@@ -451,7 +451,7 @@ namespace Frontier
                 if(target!=null)
                 {
                     if(resource){if(game.World.CanGather(actor,target))kind=OrderKind.Gather;}
-                    else if(World.Treasure(target)){if((actor.def.tags&Tags.Explorer)!=0)kind=OrderKind.Claim;}
+                    else if(World.Treasure(target)){if(World.CanClaimTreasure(actor))kind=OrderKind.Claim;}
                     else if(game.World.AreEnemies(LocalPlayer,target.owner)||World.Guardian(target)){if(!actor.def.civilian&&game.World.CanAttackTarget(actor,target))kind=OrderKind.Attack;}
                     else if(target.owner==LocalPlayer&&target.def.transportShip&&!actor.def.waterborne)kind=OrderKind.Embark;
                     else if(target.owner==LocalPlayer&&target.def.id=="dock"&&actor.def.waterborne&&actor.hp<game.World.MaxHp(actor)-1)kind=OrderKind.DockRepair;
@@ -569,15 +569,15 @@ namespace Frontier
         private EntityState Pick(Vector2 screen,bool command=false,bool shelter=false,bool repair=false)
         {
             EntityState best=null;float score=float.MaxValue;int bestRank=int.MaxValue;var point=GroundPoint(screen);var ray=game.GameCamera.ScreenPointToRay(screen);
-            bool workers=false,explorers=false;
-            if(command)foreach(int id in Selected){var actor=game.World.Get(id);if(actor==null||actor.owner!=Observer||!actor.Alive||actor.garrisonedIn!=0)continue;workers|=actor.Worker;explorers|=(actor.def.tags&Tags.Explorer)!=0;}
+            bool workers=false,treasureClaimers=false;
+            if(command)foreach(int id in Selected){var actor=game.World.Get(id);if(actor==null||actor.owner!=Observer||!actor.Alive||actor.garrisonedIn!=0)continue;workers|=actor.Worker;treasureClaimers|=World.CanClaimTreasure(actor);}
             foreach(var e in game.World.Entities)
             {
                 if(!game.World.IsVisible(Observer,e)||e.def.id=="trade_socket"&&game.World.TradingPostAt(e.id)!=null)continue;
                 var projected=game.GameCamera.WorldToScreenPoint(new Vector3(e.position.x,game.World.SurfaceHeight(e.position,e.def.waterborne)+(e.def.kind==EntityKind.Unit?1:0),e.position.y));if(projected.z<0)continue;
                 float d=Vector2.Distance(screen,projected);float threshold=e.def.kind==EntityKind.Unit?Mathf.Max(13,Screen.height/game.GameCamera.orthographicSize*.35f):20;
                 bool visualHit=false;
-                if((e.def.kind!=EntityKind.Unit||e.def.waterborne)&&game.View.TryGetPickBounds(e.id,out var bounds))visualHit=EntityPickGeometry.RayHits(bounds,ray);
+                if(game.View.TryGetPickBounds(e.id,out var bounds))visualHit=EntityPickGeometry.RayHits(bounds,ray);
                 bool footprint=e.def.kind==EntityKind.Building&&game.World.BuildingFootprintContains(e.def,e.position,point,0);
                 if(d>threshold&&!footprint&&!visualHit)continue;
                 int rank=0;
@@ -585,7 +585,7 @@ namespace Frontier
                 {
                     bool enemy=game.World.AreEnemies(Observer,e.owner)||World.Guardian(e);
                     bool resource=Selected.Exists(id=>game.World.CanGather(game.World.Get(id),e));
-                    bool treasure=explorers&&World.Treasure(e);
+                    bool treasure=treasureClaimers&&World.Treasure(e);
                     bool building=e.owner==Observer&&e.def.kind==EntityKind.Building&&(e.def.garrison>0||workers&&(!e.Complete||e.hp<game.World.MaxHp(e)-1||e.def.id=="workshop"));
                     rank=enemy?0:resource||treasure||building?1:e.owner==LocalPlayer&&e.def.kind==EntityKind.Unit?3:2;
                 }

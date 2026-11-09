@@ -108,6 +108,7 @@ namespace Frontier
             bool trainArmy=!developing||soldierCount<6;
             var p=world.Players[player];var town=Find(own,"town");bool advancing=false;
             bool portuguese=p.civilization==World.Portuguese;
+            bool german=p.civilization==World.German;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
             bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
@@ -121,7 +122,8 @@ namespace Frontier
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&e.def.range>=16&&(e.position-home).sqrMagnitude<40*40);
             bool investWorkers=!world.WorkerSourcesClosed(player)&&world.CivilianWorkersEnabled(player)&&workers.Count<workerGoal&&(!underAttack||soldierCount>=6||workers.Count<12);
             int raiders=combatEnemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
-            agePlan.Tick(town,workers.Count,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance);
+            int gatheringWorkforce=workers.Count+(german?Mathf.FloorToInt(workers.FindAll(e=>e.def.id==World.SettlerWagon).Count*.8f):0);
+            agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance);
             var politicalReserve=revolution.Reserve;
             bool saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;
             if(town!=null&&town.Complete&&town.queue.Count==0)
@@ -162,6 +164,7 @@ namespace Frontier
             Cost specialReserve=firstSpecial?world.EntityCost(player,world.Rules.Entity(specialBuilding)):new Cost();
             var factoryArtillery=world.FactoryArtilleryDefinition(player);
             int housingMargin=factoryArtillery!=null&&own.Exists(e=>e.def.id=="factory")?Math.Max(5,factoryArtillery.population):5;
+            if(german&&!world.IndependenceActive&&p.age>=2)housingMargin=p.age==2?10:16;
             var recovery=continuity.Evaluate();
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
@@ -206,9 +209,13 @@ namespace Frontier
             if(p.shipmentTokens>0)
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
+                int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
+                if(german)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card));
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
+                    int shipmentPopulation=german?world.ShipmentPopulation(player,card):0;
+                    if(shipmentPopulation>0&&shipmentPopulation>room)continue;
                     if(card.coinCost>0)
                     {
                         if(!CanSpend(new Cost(0,0,card.coinCost),workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
@@ -303,6 +310,8 @@ namespace Frontier
             // Optional investment follows military production and preserves
             // the same economic, political and siege commitments.
             var supportReserve=defenseReserve+independenceReserve;
+            if(german&&!saveForAge&&!underAttack&&p.age>=3)
+                DevelopGermanWagons(own,workers,supportReserve);
             if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)
                 DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
             bool investMedical=!saveForAge&&!underAttack;
@@ -599,6 +608,31 @@ namespace Frontier
             }
             if(unit.orders.Count==0){Vector2 point=(unit.position-enemyStart).sqrMagnitude>200?enemyStart:new Vector2(64,64);point=waterEconomy.LandArmyDestination(unit,point);Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Move,point=point});}
         }
+        private void DevelopGermanWagons(List<EntityState> own,List<EntityState> workers,Cost reserve)
+        {
+            const string farmers="german_germantown_farmers";
+            bool unlocked=world.Players[player].technologies.Contains(farmers);
+            if(!unlocked&&!world.IndependenceActive)return;
+            var wagon=world.Rules.Entity(World.SettlerWagon);
+            if(wagon==null||workers.Count>=Math.Min(44,world.WorkerLimit(player))||
+                world.UnitCountIncludingProduction(player,wagon.id)>=8)return;
+            var farm=Find(own,"farm");
+            if(farm==null)
+            {
+                var definition=world.Rules.Entity("farm");
+                if(CanSpend(world.EntityCost(player,definition),reserve))Build(own,workers,definition.id);
+                return;
+            }
+            if(!farm.Complete||farm.queue.Count>0)return;
+            if(!unlocked)
+            {
+                var technology=world.Rules.Tech(farmers);
+                if(world.ProductionReason(player,farm,farmers,true)==""&&CanSpend(world.ResearchCost(technology),reserve))
+                    Send(new GameCommand{kind=CommandKind.Research,actors=new[]{farm.id},item=farmers});
+            }
+            else if(world.ProductionReason(player,farm,wagon.id)==""&&CanSpend(world.UnitCost(player,wagon),reserve))
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{farm.id},item=wagon.id});
+        }
         private void SupportSpanishPathfinder(List<EntityState> own,int workers,Cost reserve,bool recruit)
         {
             var explorer=own.Find(unit=>unit.def.id=="explorer"&&unit.garrisonedIn==0);
@@ -789,6 +823,7 @@ namespace Frontier
                 case "card_ottoman_siege_establishment":
                     return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="artillery")?36:-22;
                 case "card_spanish_gold": return underAttack?-30:42;
+                case "card_german_germantown_farmers": return underAttack?-16:40;
                 default: return 0;
             }
         }
@@ -815,6 +850,7 @@ namespace Frontier
             if(unit.id=="abus")score=36;
             if(unit.id=="cassador")score=30;
             if(unit.id=="rodelero"||unit.id=="lancer")score=30;
+            if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;
             if(unit.repairArtillery)score=world.UnitCountIncludingProduction(player,"cannon")+world.UnitCountIncludingProduction(player,"culverin")>0?40:8;
@@ -824,8 +860,9 @@ namespace Frontier
             else foreach(var enemy in visible)
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
-                if((unit.id=="hussar"||unit.id=="cuirassier")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"?unit.meleeBonuses:unit.bonuses;
+                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan)&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan?
+                    unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }
             return score-world.UnitCountIncludingProduction(player,unit.id)*5;

@@ -117,13 +117,16 @@ namespace Frontier
             if(state.guards.Exists(id=>Get(id)?.Alive==true))return "Defeat this treasure's guardians first";
             return "";
         }
+        public static bool CanClaimTreasure(EntityState actor)=>actor!=null&&
+            ((actor.def.tags&Tags.Explorer)!=0||actor.def.id==SettlerWagon);
         public string LandmarkDescription(int player,EntityState e)
         {
             if(Treasure(e))
             {
                 var state=Treasures.Find(t=>t.entity==e.id);
+                string claimant=P(player)?.civilization==German?"Pathfinder or Settler Wagon":"Pathfinder";
                 return state==null?e.def.description:(IndependenceActive?"Reward: "+TreasureCrates(state.definition)+" in crates":
-                    e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP")+". Pathfinder: right click to claim.";
+                    e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP")+". "+claimant+": right click to claim.";
             }
             if(e.def.id=="trade_socket")return "Trading post site. Select settlers, open Build, place Trading Post here.";
             if(e.def.id=="trade_post")return "Caravan delivery: "+TradeDeliveryName(e.tradeMode)+

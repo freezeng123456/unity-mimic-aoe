@@ -6,14 +6,30 @@ namespace Frontier
     public partial class World
     {
         public const string Spanish="spanish";
+        public const string German="german";
+        public const string SettlerWagon="settler_wagon";
+        public const string Uhlan="uhlan";
         public const string WarDog="war_dog";
         public const string SpanishGold="spanish_gold";
         public const float SpanishGoldCoin=330;
         public float ShipmentXpThreshold(int player)
         {
             var state=Players[player];
-            return (Rules.initialXp+Rules.xpIncrease*state.xpLevels)*(state.civilization==Spanish?.74f:1);
+            float factor=state.civilization==Spanish?.74f:state.civilization==German?1.1f:1;
+            return (Rules.initialXp+Rules.xpIncrease*state.xpLevels)*factor;
         }
+        public int ShipmentEscortCount(int player,CardDef card)
+        {
+            if(IndependenceActive||P(player)?.civilization!=German||card==null||card.age<2)return 0;
+            return Mathf.Min(4,card.age);
+        }
+        public int ShipmentPopulation(int player,CardDef card)
+        {
+            if(card==null)return 0;
+            var cargo=RevolutionOutputDefinition(player,Rules.Entity(card.unit));
+            return (cargo?.population??0)*card.count+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card);
+        }
+        private EntityDef OpeningWorkerDefinition(int player)=>Players[player].civilization==German?Rules.Entity(SettlerWagon):WorkerDefinition(player);
         public float AutoRecruitSeconds(int player)
         {
             if(P(player)==null)return 0;

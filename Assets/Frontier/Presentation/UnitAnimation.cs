@@ -19,7 +19,7 @@ namespace Frontier
         {
             var pose=new AnimationPose{state=UnitPoseState.Idle};if(entity==null)return pose;
             pose.melee=entity.shotMelee||entity.forceMelee||entity.def.damageKind==DamageKind.Melee;
-            pose.bow=entity.def.id=="longbow"||entity.def.id=="native_scout";pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer";pose.deployed=entity.isDeployed;
+            pose.bow=entity.def.id=="longbow"||entity.def.id=="native_scout";pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan";pose.deployed=entity.isDeployed;
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;
@@ -66,6 +66,12 @@ namespace Frontier
             foreach(var wheel in rig.CartWheels)if(pose.moving)Rotate(wheel,0,pose.locomotionPhase*57,0);
             float stride=Mathf.Sin(pose.locomotionPhase),recoil=pose.state==UnitPoseState.Fire?Mathf.Sin(pose.actionPhase*Mathf.PI):0;
             bool mounted=rig.LeftHorseLeg!=null,gun=rig.Barrel!=null;
+            if(mounted&&pose.moving)
+            {
+                Rotate(rig.LeftHorseLeg,stride*24,0,0);Rotate(rig.RearRightHorseLeg,stride*24,0,0);
+                Rotate(rig.RightHorseLeg,-stride*24,0,0);Rotate(rig.RearLeftHorseLeg,-stride*24,0,0);
+                Rotate(rig.HorseHead,stride*3,0,0);Rotate(rig.HorseTail,0,stride*12,0);
+            }
             if(gun)
             {
                 if(rig.Barrel!=null){rig.Barrel.localPosition-=(rig.Barrel.localRotation*Vector3.up)*recoil*rig.ArtilleryRecoil;rig.Barrel.localRotation*=Quaternion.Euler(pose.deployed?0:pose.state==UnitPoseState.Deploying?rig.ArtilleryTravelTilt*(1-pose.actionPhase):rig.ArtilleryTravelTilt,0,0);}
@@ -78,15 +84,9 @@ namespace Frontier
                 Rotate(rig.LeftLeg,-16,0,0);Rotate(rig.RightLeg,-16,0,0);
                 Rotate(rig.LeftKnee,28,0,0);Rotate(rig.RightKnee,28,0,0);
             }
-            if(pose.moving)
+            if(pose.moving&&!mounted)
             {
-                if(!mounted){Rotate(rig.LeftLeg,stride*28,0,0);Rotate(rig.RightLeg,-stride*28,0,0);}
-                else
-                {
-                    Rotate(rig.LeftHorseLeg,stride*24,0,0);Rotate(rig.RearRightHorseLeg,stride*24,0,0);
-                    Rotate(rig.RightHorseLeg,-stride*24,0,0);Rotate(rig.RearLeftHorseLeg,-stride*24,0,0);
-                    Rotate(rig.HorseHead,stride*3,0,0);Rotate(rig.HorseTail,0,stride*12,0);
-                }
+                Rotate(rig.LeftLeg,stride*28,0,0);Rotate(rig.RightLeg,-stride*28,0,0);
             }
             if(rig.DogJaw!=null)
             {
@@ -179,6 +179,16 @@ namespace Frontier
                 bool braced=pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire;
                 Arm(rig,true,new Vector3(-.33f,braced?1.17f:1.05f,braced?.53f:.37f));
                 rig.Shield.rotation=rig.transform.rotation*Quaternion.Euler(-8,-16,6);
+            }
+            if(rig.TwoHandedBlade)
+            {
+                if(pose.state==UnitPoseState.Idle||pose.state==UnitPoseState.Move)
+                {
+                    Arm(rig,false,new Vector3(.24f,1.09f,.42f));
+                    WeaponRotation(rig,Quaternion.Euler(18,8,22));
+                }
+                var lowerGrip=rig.WeaponPivot.TransformPoint(Vector3.down*.28f);
+                Arm(rig,true,rig.transform.InverseTransformPoint(lowerGrip));
             }
             if(rig.BowStringUpper!=null)
             {

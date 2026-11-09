@@ -57,7 +57,8 @@ namespace Frontier
             {
                 Vector2 b=p==0?new Vector2(24,28):new Vector2(104,100);float s=p==0?1:-1;
                 Place("town",p,b);
-                for(int i=0;i<Rules.Civ(Players[p].civilization).startingWorkers;i++)Place(WorkerDefinition(p).id,p,b+new Vector2(5+i%3*1.3f,-3+i/3*1.4f)*s);
+                string worker=OpeningWorkerDefinition(p).id;
+                for(int i=0;i<Rules.Civ(Players[p].civilization).startingWorkers;i++)Place(worker,p,b+new Vector2(5+i%3*1.3f,-3+i/3*1.4f)*s);
                 Place("explorer",p,b+new Vector2(7,4)*s);
                 Place("berry",-1,b+new Vector2(8,-7)*s);Place("berry",-1,b+new Vector2(11,-7)*s);
                 for(int i=0;i<5;i++)Place("deer",-1,b+new Vector2(-8+i*1.8f,9+i%2*1.8f)*s);
@@ -218,7 +219,7 @@ namespace Frontier
             int accepted=0;
             for(int i=0;i<actors.Count;i++)
             {
-                var e=actors[i];if(c.order==OrderKind.Claim&&(e.def.tags&Tags.Explorer)==0)continue;
+                var e=actors[i];if(c.order==OrderKind.Claim&&!CanClaimTreasure(e))continue;
                 if(c.order==OrderKind.Scout&&!CanScout(e))continue;
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
                 if(c.order==OrderKind.Build&&!CanConstruct(e,target.def.id))continue;

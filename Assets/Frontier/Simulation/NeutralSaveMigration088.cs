@@ -65,6 +65,18 @@ namespace Frontier
         {
             var old=SnapshotCodec.Clone(current);
             if(old?.entities!=null)old.entities=old.entities.Where(entity=>entity.id!=World.RegentDefinition&&entity.id!=World.IndependenceFort).ToArray();
+            if(old?.Civ(World.German)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.German).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.German).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.German).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.German).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.German).ToArray();
+                var hussar=old.Entity("hussar");
+                if(hussar==null||hussar.excludedCivilizations.LastOrDefault()!=World.German)
+                    throw new InvalidDataException("Neutral migration: unexpected German cavalry availability");
+                Array.Resize(ref hussar.excludedCivilizations,hussar.excludedCivilizations.Length-1);
+            }
             if(old?.Civ(World.Spanish)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Spanish).ToArray();

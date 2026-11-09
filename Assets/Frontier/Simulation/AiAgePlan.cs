@@ -90,6 +90,14 @@ namespace Frontier
                     3=>underAttack?"master_of_horse":"trade_consul",
                     _=>underAttack?"imperial_tercios":"royal_treasury"
                 };
+            if(civ==World.German)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"sergeant":"quartermaster",
+                    2=>underAttack?"cavalry_marshal":"mechanic",
+                    3=>underAttack?"marshal":"viceroy",
+                    _=>underAttack?"general":"treasurer"
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";

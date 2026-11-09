@@ -188,7 +188,7 @@ namespace Frontier
             AddExpansionMenu(menuPanel);
             Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,260,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
             Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,665,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans · Portuguese · Spanish\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
+            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans · Portuguese · Spanish · Germans\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {
@@ -607,13 +607,19 @@ namespace Frontier
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);page=Mathf.Clamp(page,0,Mathf.Max(0,(cards.Count-1)/8));homePoliticalPhase071=p.politicalPhase;var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();
-            string xpTip=p.civilization=="spanish"?"Spain earns shipments at a lower XP threshold.":"XP comes from real match events.";
+            string xpTip=p.civilization switch
+            {
+                "spanish"=>"Spain earns shipments at a lower XP threshold.",
+                "german"=>"Germany needs 10% more XP. Age II–V shipments include Uhlans.",
+                _=>"XP comes from real match events."
+            };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
             {
                 var card=game.Rules.Card(cards[page*8+i]);bool sent=p.sentCards.Contains(card.id);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
                 string state=sent&&!card.repeatable?"SENT":card.repeatable?"REPEATABLE":"ONCE";
-                var cardButton=Button(box,$"{card.name.ToUpperInvariant()}  ·  AGE {card.age}\n{CardSummary(card)}\n{state}  ·  {card.travel:0}s transit",new Rect(25+(i%2)*414,145+(i/2)*112,400,101),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(page));},CardSummary(card)+"\n"+reason,available);homeButtons.Add(cardButton);homeCards.Add(card);homeReasons.Add(reason);
+                string summary=HomeCityCardSummary(card);
+                var cardButton=Button(box,$"{card.name.ToUpperInvariant()}  ·  AGE {card.age}\n{summary}\n{state}  ·  {card.travel:0}s transit",new Rect(25+(i%2)*414,145+(i/2)*112,400,101),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(page));},summary+"\n"+reason,available);homeButtons.Add(cardButton);homeCards.Add(card);homeReasons.Add(reason);
             }
             Button(box,"PREV",new Rect(25,660,130,25),()=>ShowHomeCityPage(page-1),"",page>0);
             Button(box,"NEXT "+(page+1)+"/"+Mathf.CeilToInt(cards.Count/8f),new Rect(175,660,190,25),()=>ShowHomeCityPage(page+1),"",(page+1)*8<cards.Count);
@@ -655,9 +661,20 @@ namespace Frontier
             }
             return "Collect crates: "+ShortCost(card.crates)+price;
         }
+        private string HomeCityCardSummary(CardDef card)
+        {
+            int escorts=game.World.ShipmentEscortCount(game.ObserverPlayer,card);
+            string summary=CardSummary(card);
+            return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
+        }
         private static string ObjectName(World world,EntityState entity)=>
             world.IndependenceActive&&entity.def.id=="treasure_xp"?"Supply Cache":entity.def.name;
-        private static string HomeCityName(PlayerState player)=>player.civilization=="spanish"?"HOME CITY · SEVILLE":"HOME CITY";
+        private static string HomeCityName(PlayerState player)=>player.civilization switch
+        {
+            "spanish"=>"HOME CITY · SEVILLE",
+            "german"=>"HOME CITY · BERLIN",
+            _=>"HOME CITY"
+        };
         private static string ObjectDescription(World world,EntityState entity,string original)
         {
             if(entity.def.id=="church"&&entity.owner>=0&&world.Players[entity.owner].civilization=="spanish")
@@ -705,7 +722,7 @@ namespace Frontier
                 homeButtons[i].interactable=game.CanSubmitOrders&&reason=="";
                 if(reason==homeReasons[i])continue;
                 homeReasons[i]=reason;
-                homeButtons[i].GetComponent<FrontierHover>().SetMessage(CardSummary(c)+"\n"+reason);
+                homeButtons[i].GetComponent<FrontierHover>().SetMessage(HomeCityCardSummary(c)+"\n"+reason);
             }
             string queue="";foreach(var s in p.shipments){var c=game.Rules.Card(s.card);queue+=c.name+" "+(s.waiting!=""?s.waiting:Mathf.Max(0,c.travel-s.elapsed).ToString("0")+"s")+"  ";}
             foreach(var reward in p.rewards)queue+="Governor: "+reward.waiting+"  ";

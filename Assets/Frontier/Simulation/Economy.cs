@@ -454,19 +454,39 @@ namespace Frontier
             var d=string.IsNullOrEmpty(card.unit)?null:RevolutionOutputDefinition(p.id,Rules.Entity(card.unit));
             EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
+            int escorts=ShipmentEscortCount(p.id,card);
+            EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
+            var escortReceiver=escorts==0?null:d?.waterborne==true?FindReceiver(p.id):receiver;
+            if(escorts>0&&(escort==null||escortReceiver==null))
+            {shipment.waiting="Uhlan escorts need a town center or watchtower";return;}
             bool gold=p.civilization==Spanish&&(card.tech==SpanishGold||p.technologies.Contains(SpanishGold));
             Cost crates=d==null?card.crates:new Cost();
-            List<Vector2> unitPositions=null;
-            if(d!=null)
+            List<Vector2> unitPositions=null,escortPositions=null;
+            if(d!=null&&UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
+            if((d!=null||escorts>0)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card)>Mathf.Min(p.populationCap,Rules.populationLimit))
+            {shipment.waiting="Waiting for population capacity";return;}
+            if(d!=null&&!FindSpawnPositions(receiver,card.count,d,out unitPositions))
+            {shipment.waiting="Arrival area blocked";return;}
+            var landPositions=d?.waterborne==false?unitPositions:null;
+            float landRadius=d?.radius??0;
+            if(escorts>0)
             {
-                if(UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
-                if(p.usedPopulation+p.reservedPopulation+d.population*card.count>Mathf.Min(p.populationCap,Rules.populationLimit)){shipment.waiting="Waiting for population capacity";return;}
-                if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){shipment.waiting="Naval shipment needs a completed harbor";return;}}
-                if(!FindSpawnPositions(receiver,card.count,d,out unitPositions)){shipment.waiting="Arrival area blocked";return;}
+                if(!FindSpawnPositions(escortReceiver,escorts,escort.radius,out escortPositions,landPositions,landRadius))
+                {shipment.waiting="Uhlan escort landing area blocked";return;}
+                if(escortReceiver==receiver)
+                {
+                    landPositions=landPositions==null?new List<Vector2>():new List<Vector2>(landPositions);
+                    landPositions.AddRange(escortPositions);landRadius=Mathf.Max(landRadius,escort.radius);
+                }
             }
-            if(!SpawnCrates(p.id,receiver.position,crates,d?.waterborne==false?unitPositions:null,d?.radius??0,gold?SpanishGoldCoin:0))
+            if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0))
             {shipment.waiting="Crate landing area blocked";return;}
             if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,p.id,point);
+            if(escortPositions!=null)
+            {
+                foreach(var point in escortPositions)Spawn(escort.id,p.id,point);
+                Emit("GermanEscortArrived",p.id,escortReceiver.id,"Uhlan escorts arrived",escorts);
+            }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,card.name+" arrived");

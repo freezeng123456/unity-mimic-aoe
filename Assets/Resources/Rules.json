@@ -547,7 +547,8 @@
       "trainXp": 10,
       "killXp": 20,
       "excludedCivilizations": [
-        "wayfarer"
+        "wayfarer",
+        "german"
       ],
       "canReceiveHealing": true
     },
@@ -4026,6 +4027,150 @@
           "multiplier": 2.0
         }
       ]
+    },
+    {
+      "id": "settler_wagon",
+      "name": "Settler Wagon",
+      "description": "A durable German worker that can construct buildings and gathers resources at 1.8 times a Settler's base rate. Takes two population. Germantown Farmers opens paid training at Farms.",
+      "producer": "",
+      "civilization": "german",
+      "kind": 0,
+      "tags": 128,
+      "cost": {
+        "food": 100,
+        "wood": 100
+      },
+      "hp": 300,
+      "radius": 0.58,
+      "width": 1.4,
+      "depth": 1.65,
+      "speed": 3.75,
+      "vision": 18,
+      "damage": 6,
+      "meleeDamage": 4,
+      "siegeDamage": 3,
+      "range": 7,
+      "period": 2.5,
+      "projectileSpeed": 26,
+      "damageKind": 1,
+      "time": 42,
+      "population": 2,
+      "age": 1,
+      "batch": 1,
+      "trainXp": 10,
+      "killXp": 18,
+      "gatherMultiplier": 1.8,
+      "trainingLimit": 20,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "uhlan",
+      "name": "Uhlan",
+      "description": "Fast lance cavalry with high melee attack and less health than a Hussar. Germany receives escorts with Commerce Age and later shipments.",
+      "producer": "stable",
+      "civilization": "german",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 55,
+        "coin": 100
+      },
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 6.65,
+      "vision": 18,
+      "damage": 41,
+      "meleeDamage": 41,
+      "siegeDamage": 13,
+      "range": 1.4,
+      "period": 2,
+      "projectileSpeed": 0,
+      "time": 29,
+      "population": 2,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 9,
+      "killXp": 17,
+      "rangedResist": 0.15,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "doppelsoldner",
+      "name": "Doppelsoldner",
+      "description": "Heavy swordsman with a sweeping melee attack. Strong against clustered cavalry and useful for storming buildings.",
+      "producer": "barracks",
+      "civilization": "german",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 85,
+        "coin": 100
+      },
+      "hp": 245,
+      "radius": 0.44,
+      "speed": 4.05,
+      "vision": 17,
+      "damage": 22,
+      "meleeDamage": 22,
+      "siegeDamage": 28,
+      "range": 1.4,
+      "period": 1.9,
+      "projectileSpeed": 0,
+      "time": 32,
+      "population": 2,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 9,
+      "killXp": 17,
+      "meleeResist": 0.25,
+      "meleeSplash": 1.8,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "war_wagon",
+      "name": "War Wagon",
+      "description": "Heavy ranged cavalry with a strong shot against mounted targets. Expensive and less nimble than a lighter rider.",
+      "producer": "stable",
+      "civilization": "german",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 140,
+        "coin": 160
+      },
+      "hp": 480,
+      "radius": 0.78,
+      "width": 1.75,
+      "depth": 2.15,
+      "speed": 5.05,
+      "vision": 21,
+      "damage": 36,
+      "meleeDamage": 10,
+      "siegeDamage": 12,
+      "range": 17,
+      "period": 3.1,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "time": 45,
+      "population": 3,
+      "age": 3,
+      "batch": 3,
+      "trainXp": 13,
+      "killXp": 24,
+      "rangedResist": 0.15,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.25
+        }
+      ],
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -7991,6 +8136,226 @@
       "time": 70,
       "attack": 0.5,
       "health": 0.5
+    },
+    {
+      "id": "german_germantown_farmers",
+      "name": "Germantown Farmers",
+      "description": "Farms can train Settler Wagons from Age III.",
+      "building": "",
+      "civilization": "german",
+      "age": 3,
+      "units": [
+        "settler_wagon"
+      ]
+    },
+    {
+      "id": "german_guild_artisans",
+      "name": "Guild Artisans",
+      "description": "Settler Wagons gain 15% of their base gathering rate.",
+      "building": "",
+      "civilization": "german",
+      "age": 2,
+      "units": [
+        "settler_wagon"
+      ],
+      "gather": 0.15
+    },
+    {
+      "id": "german_czapka_tactics",
+      "name": "Czapka Tactics",
+      "description": "Uhlans gain 15% base attack and 10% base health.",
+      "building": "",
+      "civilization": "german",
+      "age": 4,
+      "units": [
+        "uhlan"
+      ],
+      "attack": 0.15,
+      "health": 0.1
+    },
+    {
+      "id": "german_wagon_fittings",
+      "name": "Reinforced Wagon Fittings",
+      "description": "War Wagons gain 15% base health and 10% base speed.",
+      "building": "",
+      "civilization": "german",
+      "age": 4,
+      "units": [
+        "war_wagon"
+      ],
+      "health": 0.15,
+      "speed": 0.1
+    },
+    {
+      "id": "german_needle_guns",
+      "name": "Prussian Needle Guns",
+      "description": "Guard Skirmishers gain another 15% base attack and 10% base health.",
+      "building": "barracks",
+      "civilization": "german",
+      "age": 4,
+      "units": [
+        "skirmisher"
+      ],
+      "requires": "guard_skirmisher",
+      "cost": {
+        "wood": 150,
+        "coin": 170
+      },
+      "time": 42,
+      "attack": 0.15,
+      "health": 0.1
+    },
+    {
+      "id": "veteran_uhlan",
+      "name": "Veteran Uhlans",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "german",
+      "age": 3,
+      "units": [
+        "uhlan"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_uhlan",
+      "name": "Czapka Uhlans",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "german",
+      "age": 4,
+      "units": [
+        "uhlan"
+      ],
+      "requires": "veteran_uhlan",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.35,
+      "health": 0.35
+    },
+    {
+      "id": "imperial_uhlan",
+      "name": "Imperial Uhlans",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "german",
+      "age": 5,
+      "units": [
+        "uhlan"
+      ],
+      "requires": "guard_uhlan",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "veteran_doppelsoldner",
+      "name": "Veteran Doppelsoldners",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "german",
+      "age": 3,
+      "units": [
+        "doppelsoldner"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_doppelsoldner",
+      "name": "Guard Doppelsoldners",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "german",
+      "age": 4,
+      "units": [
+        "doppelsoldner"
+      ],
+      "requires": "veteran_doppelsoldner",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_doppelsoldner",
+      "name": "Imperial Doppelsoldners",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "german",
+      "age": 5,
+      "units": [
+        "doppelsoldner"
+      ],
+      "requires": "guard_doppelsoldner",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "guard_war_wagon",
+      "name": "Guard War Wagons",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "german",
+      "age": 4,
+      "units": [
+        "war_wagon"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_war_wagon",
+      "name": "Imperial War Wagons",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "german",
+      "age": 5,
+      "units": [
+        "war_wagon"
+      ],
+      "requires": "guard_war_wagon",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
     }
   ],
   "cards": [
@@ -10306,6 +10671,147 @@
       "unit": "lancer",
       "count": 6,
       "travel": 52
+    },
+    {
+      "id": "german_settler_wagons_1",
+      "name": "Frontier Homesteads",
+      "description": "Receive two Settler Wagons.",
+      "age": 1,
+      "civilization": "german",
+      "unit": "settler_wagon",
+      "count": 2,
+      "travel": 36
+    },
+    {
+      "id": "german_frontier_timbers_1",
+      "name": "Frontier Timbers",
+      "description": "Receive 230 wood in crates.",
+      "age": 1,
+      "civilization": "german",
+      "crates": {
+        "wood": 230
+      },
+      "travel": 35
+    },
+    {
+      "id": "german_uhlan_patrol_2",
+      "name": "Uhlan Patrol",
+      "description": "Receive two Uhlans in addition to the usual shipment escort.",
+      "age": 2,
+      "civilization": "german",
+      "unit": "uhlan",
+      "count": 2,
+      "travel": 37
+    },
+    {
+      "id": "german_guild_settler_wagons_2",
+      "name": "Guild Settler Wagons",
+      "description": "Receive two Settler Wagons.",
+      "age": 2,
+      "civilization": "german",
+      "unit": "settler_wagon",
+      "count": 2,
+      "travel": 42
+    },
+    {
+      "id": "german_doppelsoldner_company_2",
+      "name": "Doppelsoldner Company",
+      "description": "Receive three Doppelsoldners.",
+      "age": 2,
+      "civilization": "german",
+      "unit": "doppelsoldner",
+      "count": 3,
+      "travel": 43
+    },
+    {
+      "id": "card_german_guild_artisans",
+      "name": "Guild Artisans",
+      "description": "Settler Wagons gain 15% of their base gathering rate.",
+      "age": 2,
+      "civilization": "german",
+      "tech": "german_guild_artisans",
+      "travel": 40
+    },
+    {
+      "id": "card_german_germantown_farmers",
+      "name": "Germantown Farmers",
+      "description": "Receive one Settler Wagon and open paid Settler Wagon training at Farms.",
+      "age": 3,
+      "civilization": "german",
+      "unit": "settler_wagon",
+      "count": 1,
+      "tech": "german_germantown_farmers",
+      "travel": 46
+    },
+    {
+      "id": "german_war_wagon_column_3",
+      "name": "War Wagon Column",
+      "description": "Receive two War Wagons.",
+      "age": 3,
+      "civilization": "german",
+      "unit": "war_wagon",
+      "count": 2,
+      "travel": 45
+    },
+    {
+      "id": "german_coin_convoy_3",
+      "name": "Coin Convoy",
+      "description": "Receive 450 coin in crates.",
+      "age": 3,
+      "civilization": "german",
+      "crates": {
+        "coin": 450
+      },
+      "travel": 45
+    },
+    {
+      "id": "card_german_czapka_tactics",
+      "name": "Czapka Tactics",
+      "description": "Uhlans gain 15% base attack and 10% base health.",
+      "age": 4,
+      "civilization": "german",
+      "tech": "german_czapka_tactics",
+      "travel": 48
+    },
+    {
+      "id": "card_german_wagon_fittings",
+      "name": "Reinforced Wagon Fittings",
+      "description": "War Wagons gain 15% base health and 10% base speed.",
+      "age": 4,
+      "civilization": "german",
+      "tech": "german_wagon_fittings",
+      "travel": 48
+    },
+    {
+      "id": "german_heavy_battery_4",
+      "name": "Heavy Battery",
+      "description": "Pay 130 coin to receive one Heavy Cannon.",
+      "age": 4,
+      "civilization": "german",
+      "unit": "heavy_cannon",
+      "count": 1,
+      "coinCost": 130,
+      "travel": 52
+    },
+    {
+      "id": "german_imperial_column_5",
+      "name": "Imperial Sword Company",
+      "description": "Receive five Doppelsoldners.",
+      "age": 5,
+      "civilization": "german",
+      "unit": "doppelsoldner",
+      "count": 5,
+      "travel": 53
+    },
+    {
+      "id": "german_imperial_war_wagons_5",
+      "name": "Imperial War Wagons",
+      "description": "Receive five War Wagons.",
+      "age": 5,
+      "civilization": "german",
+      "unit": "war_wagon",
+      "count": 5,
+      "travel": 54
     }
   ],
   "ages": [
@@ -10510,6 +11016,22 @@
         "food": 300,
         "wood": 200,
         "coin": 100
+      },
+      "houseCost": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "german",
+      "name": "Germans",
+      "description": "Open with three durable Settler Wagons and train ordinary Settlers at the Town Center. Shipments from Age II onward bring Uhlan escorts. Doppelsoldners sweep nearby targets and War Wagons counter cavalry.",
+      "workerUnit": "villager",
+      "startingWorkers": 3,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 250,
+        "wood": 250,
+        "coin": 150
       },
       "houseCost": {
         "wood": 100
@@ -11753,6 +12275,103 @@
       "unit": "rodelero",
       "count": 8,
       "crates": {}
+    },
+    {
+      "id": "german_quartermaster_2",
+      "name": "Quartermaster",
+      "description": "Receive one Settler Wagon and 150 wood.",
+      "civilization": "german",
+      "age": 2,
+      "tech": "",
+      "unit": "settler_wagon",
+      "count": 1,
+      "crates": {
+        "wood": 150
+      }
+    },
+    {
+      "id": "german_sergeant_2",
+      "name": "Sergeant-at-Arms",
+      "description": "Receive two Doppelsoldners to guard a crossing or settlement.",
+      "civilization": "german",
+      "age": 2,
+      "tech": "",
+      "unit": "doppelsoldner",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "german_mechanic_3",
+      "name": "Mechanic",
+      "description": "Receive two Settler Wagons and 150 coin.",
+      "civilization": "german",
+      "age": 3,
+      "tech": "",
+      "unit": "settler_wagon",
+      "count": 2,
+      "crates": {
+        "coin": 150
+      }
+    },
+    {
+      "id": "german_cavalry_marshal_3",
+      "name": "Cavalry Marshal",
+      "description": "Receive two War Wagons to counter cavalry.",
+      "civilization": "german",
+      "age": 3,
+      "tech": "",
+      "unit": "war_wagon",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "german_viceroy_4",
+      "name": "Viceroy",
+      "description": "Receive three Settler Wagons and 300 wood.",
+      "civilization": "german",
+      "age": 4,
+      "tech": "",
+      "unit": "settler_wagon",
+      "count": 3,
+      "crates": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "german_marshal_4",
+      "name": "Field Marshal",
+      "description": "Receive five Uhlans for raids and counterattacks.",
+      "civilization": "german",
+      "age": 4,
+      "tech": "",
+      "unit": "uhlan",
+      "count": 5,
+      "crates": {}
+    },
+    {
+      "id": "german_treasurer_5",
+      "name": "Imperial Treasurer",
+      "description": "Receive 700 wood and 700 coin in crates.",
+      "civilization": "german",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 700,
+        "coin": 700
+      }
+    },
+    {
+      "id": "german_general_5",
+      "name": "General",
+      "description": "Receive two Heavy Cannons for a siege.",
+      "civilization": "german",
+      "age": 5,
+      "tech": "",
+      "unit": "heavy_cannon",
+      "count": 2,
+      "crates": {}
     }
   ],
   "neutralAllies": [
@@ -11990,6 +12609,12 @@
       "unit": "rodelero",
       "producer": "town",
       "age": 2
+    },
+    {
+      "technology": "german_germantown_farmers",
+      "unit": "settler_wagon",
+      "producer": "farm",
+      "age": 3
     }
   ]
 }

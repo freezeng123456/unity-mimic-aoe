@@ -746,11 +746,9 @@ namespace Frontier
         {
             if(visuals.TryGetValue(id,out var v)&&v.root.gameObject.activeInHierarchy)
             {
-                // Vessel hulls extend beyond a unit's centre-screen radius and
-                // turn during play. Measure their current geometry only when an
-                // actual click asks for it, never for every army unit per frame.
-                // EntityPickGeometry excludes the non-solid trailing wake.
-                if(v.boatMotion!=null){bounds=EntityPickGeometry.WorldBounds(v.model);return true;}
+                // Long bodies turn and extend beyond the centre-screen radius.
+                // Measure them only on a click. Boat wakes are excluded.
+                if(v.boatMotion!=null||v.rig?.PickBody==true){bounds=EntityPickGeometry.WorldBounds(v.model);return true;}
                 if(v.pickReady){bounds=v.pickBounds;return true;}
             }
             bounds=default;return false;

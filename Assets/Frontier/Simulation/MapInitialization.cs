@@ -71,7 +71,7 @@ namespace Frontier
             {
                 var start=Layout.Starts[player];
                 Spawn("town",player,MapLandPosition("town",start.Town,player));
-                string worker=WorkerDefinition(player).id;
+                string worker=OpeningWorkerDefinition(player).id;
                 for(int i=0;i<Rules.Civ(Players[player].civilization).startingWorkers;i++)
                     Spawn(worker,player,MapLandPosition(worker,start.WorkerPoint(i),player));
                 Spawn("explorer",player,MapLandPosition("explorer",start.Explorer,player));

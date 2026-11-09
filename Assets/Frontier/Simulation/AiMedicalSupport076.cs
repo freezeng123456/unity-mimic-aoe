@@ -23,7 +23,8 @@ namespace Frontier
         public bool HasStation=>hasStation;
         public string UnitId=>world.Players[player].civilization=="ottoman"?"imam":
             world.Players[player].civilization==World.Spanish?"missionary":Classic?"priest":"";
-        bool Classic=>world.Players[player].civilization=="coast"||world.Players[player].civilization=="river"||world.Players[player].civilization=="france";
+        bool Classic=>world.Players[player].civilization=="coast"||world.Players[player].civilization=="river"||
+            world.Players[player].civilization=="france"||world.Players[player].civilization==World.German;
         public string Building=>world.Rules.Entity(UnitId)?.producer??"";
         bool PatientRole(EntityState e)=>e!=null&&e.Alive&&e.Complete&&e.owner==player&&e.Military&&!e.def.waterborne&&
             e.def.canReceiveHealing&&(e.def.tags&Tags.Explorer)==0;

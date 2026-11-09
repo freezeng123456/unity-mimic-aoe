@@ -173,7 +173,7 @@ namespace Frontier
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
-            var warDogs=new int[count];
+            var warDogs=new int[count];var settlerWagons=new int[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -207,6 +207,11 @@ namespace Frontier
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Spanish,"War Dog ownership");
                     warDogs[e.owner]++;
+                }
+                if(!s.hasScenarioDocument&&definition.id==SettlerWagon&&e.Alive)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==German,"Settler Wagon ownership");
+                    settlerWagons[e.owner]++;
                 }
                 if(independence&&definition.id=="trade_post")
                     Require(Enum.IsDefined(typeof(ResourceKind),e.tradeMode)&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
@@ -291,13 +296,22 @@ namespace Frontier
                                 "age route payment or duration");
                         }
                     }
-                    if(job.kind=="Train"&&(definition.id==IndependenceFort||job.item=="spahi"||Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
+                    if(job.kind=="Train"&&(definition.id==IndependenceFort||job.item=="spahi"||job.item==SettlerWagon||Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
                         charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id)))
                     {
                         Require(e.owner>=0,"charter production owner");
                         var owner=s.players[e.owner];
                         Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,rules.Entity(job.item),definition.id,independence),
                             "charter production access");
+                    }
+                    if(job.kind=="Train"&&job.item==SettlerWagon)
+                    {
+                        var wagonDefinition=rules.Entity(SettlerWagon);
+                        Require(e.Alive&&e.Complete&&definition.id=="farm"&&s.players[e.owner].state.civilization==German&&
+                            job.count<=wagonDefinition.batch&&job.population==job.count*wagonDefinition.population&&
+                            job.paid.Equals(wagonDefinition.cost*job.count)&&job.duration==wagonDefinition.time&&job.elapsed<=job.duration,
+                            "Settler Wagon training receipt");
+                        if(!s.hasScenarioDocument)settlerWagons[e.owner]+=job.count;
                     }
                     if(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog)
                     {
@@ -320,6 +334,9 @@ namespace Frontier
             }
             var dog=rules.Entity(WarDog);
             if(dog!=null&&!s.hasScenarioDocument)foreach(int dogs in warDogs)Require(dogs<=dog.trainingLimit,"War Dog training limit");
+            var wagon=rules.Entity(SettlerWagon);
+            if(wagon!=null&&!s.hasScenarioDocument)
+                foreach(int wagons in settlerWagons)Require(wagons<=wagon.trainingLimit,"Settler Wagon training limit");
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);

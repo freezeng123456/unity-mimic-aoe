@@ -20,6 +20,7 @@ namespace Frontier
                 ["ottoman_spahi_horses"]=(IndependenceFort,new Cost(125,0,175)),
                 ["portuguese_cassador_drill"]=(IndependenceFort,new Cost(0,125,125)),
                 ["spanish_caballeros"]=("stable",new Cost(150,0,175)),
+                ["german_germantown_farmers"]=("farm",new Cost(150,150,0)),
                 ["wayfarer_customs_agreements"]=("waystation",new Cost(0,150,100)),
                 ["highland_workshop_shifts"]=("workshop",new Cost(0,125,150)),
             };
@@ -68,7 +69,8 @@ namespace Frontier
                 if(!independence)return int.MaxValue;
                 if(civilization=="coast"&&unit.id=="longbow"||civilization=="river"&&unit.id=="carabineer"||
                     civilization=="france"&&unit.id=="cuirassier"||civilization==Portuguese&&(unit.id=="cassador"||unit.id=="cannon")||
-                    civilization==Spanish&&(unit.id=="rodelero"||unit.id=="lancer"))return 3;
+                    civilization==Spanish&&(unit.id=="rodelero"||unit.id=="lancer")||
+                    civilization==German&&(unit.id==Uhlan||unit.id=="doppelsoldner"))return 3;
                 return civilization=="ottoman"&&unit.id=="spahi"?4:int.MaxValue;
             }
             int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;
@@ -89,7 +91,8 @@ namespace Frontier
         }
         public int UnitLimit(int player,EntityDef definition)
         {
-            if((definition.tags&Tags.Villager)!=0)return WorkerLimit(player);
+            if((definition.tags&Tags.Villager)!=0)
+                return definition.trainingLimit>0?Math.Min(WorkerLimit(player),definition.trainingLimit):WorkerLimit(player);
             if(definition.id=="native_scout")return 4;
             if(definition.id=="envoy")
             {
@@ -119,7 +122,16 @@ namespace Frontier
             return count;
         }
         public string UnitLimitReason(int player,EntityDef definition,int count)
-            =>((definition.tags&Tags.Villager)!=0?WorkerCountIncludingProduction(player):UnitCountIncludingProduction(player,definition.id))+count>UnitLimit(player,definition)?definition.name+" limit reached ("+UnitLimit(player,definition)+")":"";
+        {
+            if((definition.tags&Tags.Villager)!=0)
+            {
+                int workers=WorkerLimit(player);
+                if(WorkerCountIncludingProduction(player)+count>workers)return definition.name+" limit reached ("+workers+")";
+                if(definition.trainingLimit<=0)return "";
+            }
+            int limit=UnitLimit(player,definition);
+            return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
+        }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;
         public string AgeReason(int player,EntityState town)
         {
