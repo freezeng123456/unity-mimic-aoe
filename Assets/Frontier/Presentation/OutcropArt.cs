@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace Frontier
@@ -10,30 +9,44 @@ namespace Frontier
         private const int Sides=12;
         public static Mesh CreateMesh(float halfExtent,int variation)
         {
-            halfExtent=Mathf.Max(.1f,halfExtent);int seed=variation*92821+17;
+            halfExtent=Mathf.Max(.1f,halfExtent);int seed=variation*199+17;
             float Phase(int i,float scale)=>Mathf.Sin(seed*.013f+i*scale)*.5f+.5f;
             var vertices=new Vector3[Sides*4+2];var triangles=new int[Sides*24];
-            float[] levels={0,.16f,1.25f,2.3f};float[] widths={1f,.96f,.9f,.68f};
             // Twelve perimeter samples: three on each edge, with all four
             // corners retained exactly so the base follows the square grid
             // obstruction footprint.
             float[] px={-1f,-.333333f,.333333f,1f,1f,1f,1f,.333333f,-.333333f,-1f,-1f,-1f};
             float[] pz={-1f,-1f,-1f,-1f,-.333333f,.333333f,1f,1f,1f,1f,.333333f,-.333333f};
-            for(int ring=0;ring<4;ring++)for(int i=0;i<Sides;i++)
+            var drift=new Vector3((Phase(1,1.8f)-.5f)*halfExtent*.18f,0,(Phase(2,1.8f)-.5f)*halfExtent*.20f);
+            for(int i=0;i<Sides;i++)
             {
-                // A low foundation retains the occupied square. Above it,
-                // clipped corners and a sloping fractured crown read as stone.
-                float wobble=ring==0?1f:.86f+.14f*Phase(i+ring*3,2.17f);
-                bool corner=i%3==0;float bevel=ring>0&&corner?.78f:1f;
-                float scale=halfExtent*widths[ring]*wobble*bevel;
-                float h=levels[ring];
-                if(ring==1)h+=.06f*Phase(i,1.7f);
-                if(ring==2)h+=.18f*(Phase(i,1.31f)-.5f);
-                if(ring==3)h+=.22f*px[i]-.17f*pz[i]+.12f*(Phase(i,1.31f)-.5f);
-                var offset=ring>=2?new Vector3((Phase(1,1.8f)-.5f)*halfExtent*.15f,0,(Phase(2,1.8f)-.5f)*halfExtent*.15f):Vector3.zero;
-                vertices[ring*Sides+i]=new Vector3(px[i]*scale,h,pz[i]*scale)+offset;
+                // The original square survives at ground level. The raised
+                // foot, broken middle shelf and pitched crown vary independently.
+                var edge=new Vector3(px[i]*halfExtent,0,pz[i]*halfExtent);
+                float corner=i%3==0?.79f:1f;
+                float foot=corner*Mathf.Lerp(.79f,.92f,Phase(i,1.9f));
+                float shelf=corner*Mathf.Lerp(.75f,.91f,Phase(i,1.45f));
+                float crown=corner*Mathf.Lerp(.48f,.77f,Phase(i,1.66f));
+                float tilt=px[i]*(Phase(7,1.66f)-.5f)*.44f+pz[i]*.32f;
+                vertices[i]=edge;
+                vertices[Sides+i]=edge*foot+Vector3.up*Mathf.Lerp(.12f,.25f,Phase(i,1.7f));
+                vertices[2*Sides+i]=edge*shelf+drift*.65f+Vector3.up*(1.12f+tilt*.43f+(Phase(i,1.31f)-.5f)*.24f);
+                vertices[3*Sides+i]=edge*crown+drift+Vector3.up*(2.10f+tilt+(Phase(i,2.11f)-.5f)*.32f);
             }
-            vertices[Sides*4+1]=new Vector3(halfExtent*.06f,2.45f+.06f*Phase(3,1.3f),-halfExtent*.04f);
+            vertices[Sides*4+1]=drift+new Vector3(halfExtent*.04f,2.36f+.14f*Phase(3,1.3f),halfExtent*.11f);
+            // A quarter turn varies the exposed fractures without changing the occupied square.
+            int orientation=variation&3;
+            for(int i=0;i<vertices.Length;i++)
+            {
+                var p=vertices[i];
+                vertices[i]=orientation switch
+                {
+                    1=>new Vector3(-p.z,p.y,p.x),
+                    2=>new Vector3(-p.x,p.y,-p.z),
+                    3=>new Vector3(p.z,p.y,-p.x),
+                    _=>p
+                };
+            }
             int t=0;
             for(int i=0;i<Sides;i++){int n=(i+1)%Sides;triangles[t++]=i;triangles[t++]=Sides+i;triangles[t++]=n;triangles[t++]=Sides+i;triangles[t++]=Sides+n;triangles[t++]=n;}
             for(int ring=1;ring<3;ring++)for(int i=0;i<Sides;i++){int n=(i+1)%Sides;int a=ring*Sides+i,b=ring*Sides+n,c=(ring+1)*Sides+i,d=(ring+1)*Sides+n;triangles[t++]=a;triangles[t++]=c;triangles[t++]=b;triangles[t++]=c;triangles[t++]=d;triangles[t++]=b;}
@@ -52,7 +65,9 @@ namespace Frontier
                 flatNormals[i]=normal;flatNormals[i+1]=normal;flatNormals[i+2]=normal;
             }
             var flatTriangles=new int[triangles.Length];for(int i=0;i<flatTriangles.Length;i++)flatTriangles[i]=i;
-            var mesh=new Mesh{name="Frontier Outcrop "+variation};mesh.vertices=flatVertices;mesh.normals=flatNormals;mesh.triangles=flatTriangles;mesh.RecalculateBounds();return mesh;
+            var mesh=new Mesh{name="Frontier Outcrop "+variation};mesh.vertices=flatVertices;mesh.normals=flatNormals;mesh.triangles=flatTriangles;mesh.RecalculateBounds();
+            RockSurfaceArt.ProjectBeds(mesh,variation&15);
+            return mesh;
         }
     }
 }

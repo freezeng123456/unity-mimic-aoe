@@ -11,6 +11,7 @@ namespace Frontier
         public const float WaterLevel = MapTopology.WaterHeight;
         public const float BridgeDeckHeight = MapTopology.BridgeHeight;
         public const float MaximumBoatHeight = 2.35f;
+        const float StraightRiverUvScale = .125f;
         static Material water;
         static Material wake;
         static Material Wood => ArchitecturalMaterials.Get(Surface.Wood, new Color(.42f,.275f,.135f));
@@ -28,6 +29,8 @@ namespace Frontier
             if(world==null||!world.Layout.HasWater)return;
             var material=WaterMaterial();material.SetFloat("_FlowTime",world.Time);
             material.SetFloat("_RiverTheme",world.MapId==MapTopology.Estuary?1:world.MapId==MapTopology.Tropical?.45f:0);
+            material.SetFloat("_StraightUvWidth",world.MapId==MapTopology.River?
+                (MapTopology.RiverMaxX-MapTopology.RiverMinX)*StraightRiverUvScale:0);
         }
 
         public static Material WaterMaterial()
@@ -56,10 +59,11 @@ namespace Frontier
         public static Transform BuildTerrain(Transform parent,World world)
         {
             if(world==null||!world.Layout.HasWater&&!world.Layout.HasScenario)return null;
+            Tick(world);
             if(world.MapId!=MapTopology.River)return RiverLandscapePresentation.Build(parent,world,WaterMaterial());
             var root=new GameObject("River, banks and two raised crossings").transform;root.SetParent(parent,false);
             var channel=new ArchitecturalGeometry();
-            channel.Quad(new Vector3(MapTopology.RiverMinX,WaterLevel,0),new Vector3(MapTopology.RiverMinX,WaterLevel,128),new Vector3(MapTopology.RiverMaxX,WaterLevel,128),new Vector3(MapTopology.RiverMaxX,WaterLevel,0),WaterMaterial(),.125f);
+            channel.Quad(new Vector3(MapTopology.RiverMinX,WaterLevel,0),new Vector3(MapTopology.RiverMinX,WaterLevel,128),new Vector3(MapTopology.RiverMaxX,WaterLevel,128),new Vector3(MapTopology.RiverMaxX,WaterLevel,0),WaterMaterial(),StraightRiverUvScale);
             var surface=channel.Create(root,"Continuous navigable river");surface.GetComponent<MeshRenderer>().shadowCastingMode=ShadowCastingMode.Off;
             var banks=new ArchitecturalGeometry();var edge=ArchitecturalMaterials.Get(Surface.Earth,new Color(.53f,.47f,.33f));
             foreach(float x in new[]{MapTopology.RiverMinX,MapTopology.RiverMaxX})

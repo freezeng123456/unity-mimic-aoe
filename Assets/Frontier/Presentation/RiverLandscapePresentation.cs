@@ -261,23 +261,63 @@ namespace Frontier
         static void Palm(ArchitecturalGeometry g,Vector3 basePoint,float height,float lean,float phase,Material bark,Material leaves,Material lightLeaves)
         {
             Vector3 Top(float t)=>basePoint+new Vector3(lean*t*t,t*height,Mathf.Sin(phase)*t*t*.16f);
-            for(int ring=0;ring<5;ring++)
+            const int sides=8, rings=7;
+            var trunk=new Vector3[rings*sides];
+            var normals=new Vector3[trunk.Length];
+            var uv=new Vector2[trunk.Length];
+            var faces=new int[(rings-1)*sides*6];
+            for(int ring=0;ring<rings;ring++)
             {
-                Vector3 a=Top(ring/5f),b=Top((ring+1)/5f);float radius=.11f-ring*.01f;
-                g.Lathe((a+b)*.5f,new[]{new Vector2(radius,-(b-a).magnitude*.5f),new Vector2(radius*.94f,(b-a).magnitude*.5f)},bark,8,Quaternion.FromToRotation(Vector3.up,b-a));
+                float t=ring/(rings-1f), radius=Mathf.Lerp(.135f,.065f,t)+(ring%2==0?.009f:0);
+                var center=Top(t);
+                for(int side=0;side<sides;side++)
+                {
+                    float angle=side*Mathf.PI*2/sides;
+                    var outward=new Vector3(Mathf.Cos(angle),.035f,Mathf.Sin(angle));
+                    int index=ring*sides+side;
+                    trunk[index]=center+outward*radius;
+                    normals[index]=outward.normalized;
+                    uv[index]=new Vector2(outward.x*.57f+outward.z*.43f,t*.66f);
+                    if(ring==rings-1)continue;
+                    int next=ring*sides+(side+1)%sides, at=index*6;
+                    faces[at]=next;faces[at+1]=index;faces[at+2]=index+sides;
+                    faces[at+3]=next;faces[at+4]=index+sides;faces[at+5]=next+sides;
+                }
             }
+            g.AddSurface(trunk,normals,uv,faces,bark);
             Vector3 crown=Top(1);
             for(int frond=0;frond<9;frond++)
             {
-                float angle=phase+frond*Mathf.PI*2/9;Vector3 direction=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle)),cross=Vector3.Cross(Vector3.up,direction);
-                Vector3 F(float t)=>crown+direction*t*1.35f+Vector3.up*(Mathf.Sin(t*Mathf.PI)*.33f-t*t*.45f);
+                float angle=phase+frond*Mathf.PI*2/9+Mathf.Sin(frond*2.7f+phase)*.12f;
+                var direction=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                var cross=Vector3.Cross(Vector3.up,direction);
+                float length=1.24f+Mathf.Sin(angle*3)*.10f;
+                float arch=.25f+(frond%3)*.085f;
+                float curl=Mathf.Sin(frond*1.83f+phase)*.18f;
+                Vector3 Spine(float t)=>crown+direction*t*length+cross*t*t*curl+
+                    Vector3.up*(Mathf.Sin(t*Mathf.PI)*arch-t*t*.46f);
+                // Narrow midribs and staggered pinnae leave spaces between
+                // fronds while the nine directions still read from far above.
                 for(int part=0;part<3;part++)
                 {
-                    float t=part/3f,next=(part+1)/3f;
-                    float width=.19f*Mathf.Sin(t*Mathf.PI)+.06f,endWidth=next>=1?0:.19f*Mathf.Sin(next*Mathf.PI)+.06f;
-                    Vector3 a=F(t)-cross*width,b=F(next)-cross*endWidth,c=F(next)+cross*endWidth,d=F(t)+cross*width;
-                    Material material=(frond+part)%3==0?lightLeaves:leaves;
-                    g.Quad(a,b,c,d,material);g.Quad(d,c,b,a,material);
+                    float t=part/3f, next=(part+1)/3f;
+                    var from=Spine(t);
+                    var to=Spine(next);
+                    var edge=cross*Mathf.Lerp(.034f,.011f,t);
+                    if(part==2)g.Triangle(from-edge,to,from+edge,lightLeaves);
+                    else g.Quad(from-edge,to-edge,to+edge,from+edge,lightLeaves);
+                }
+                for(int side=-1;side<=1;side+=2)
+                for(int leaf=0;leaf<5;leaf++)
+                {
+                    float t=.13f+leaf*.148f+(side>0?.027f:0);
+                    float width=(.075f+.17f*Mathf.Sin(t*Mathf.PI))*(1-.21f*t);
+                    var start=Spine(t);
+                    var next=Spine(t+.13f);
+                    var tip=Spine(t+.16f)+cross*(width*side)-Vector3.up*(.05f+.12f*t);
+                    var material=(frond+leaf)%4==0?lightLeaves:leaves;
+                    g.Triangle(start,tip,next,material);
+                    g.Triangle(next,tip,start,material);
                 }
             }
         }

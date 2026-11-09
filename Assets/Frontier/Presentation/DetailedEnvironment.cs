@@ -7,7 +7,7 @@ namespace Frontier
     // Original resource models. Silhouette, grain and botanical details are authored
     // directly as geometry, then combined by material: no colliders, random-state
     // changes or changes to the simulation's resource/picking footprint.
-    public static class DetailedEnvironment
+    public static partial class DetailedEnvironment
     {
         private static readonly Color Bark = new Color(.29f, .205f, .125f);
         private static readonly Color BarkLight = new Color(.43f, .32f, .20f);
@@ -17,6 +17,10 @@ namespace Frontier
         private static readonly Color Timber = new Color(.49f, .33f, .17f);
         private static readonly Color EndGrain = new Color(.68f, .51f, .29f);
         private static readonly Color Iron = new Color(.22f, .235f, .21f);
+        private const string MineStone = "Ore fractured stone";
+        private const string MineShadow = "Ore shaded fracture faces";
+        private const string MineQuartz = "Ore silver quartz seams";
+        private const string MineOre = "Ore exposed mineral";
 
         public static bool TryBuild(Transform root, EntityState entity)
         {
@@ -37,137 +41,22 @@ namespace Frontier
                 default: Crate(model, id); break;
             }
             model.Flush();
+            if (id == "mine") FinishMineSurfaces(root);
             return true;
-        }
-
-        private static void Tree(Model m, int id)
-        {
-            int form = (int)((uint)id % 3);
-            m.Mark("Trunk", new Vector3(0, 1.6f, 0));
-            m.Mark("Crown", new Vector3(0, 4.1f, 0));
-            var bark = m.Layer("Forest trunk and branching limbs", Bark);
-            var ridges = m.Layer("Raised bark and exposed root ridges", BarkLight);
-            var low = m.Layer("Crown shaded foliage", LeafDark);
-            var mid = m.Layer("Crown layered foliage", Leaf);
-            var high = m.Layer("Crown sunlit leaf edges", LeafLight);
-            var lean = new Vector3(m.Range(-.13f, .13f), 0, m.Range(-.12f, .12f));
-            // Visible roots anchor each trunk. Their tips stay inside the existing
-            // resource ground footprint; the high canopy keeps its old extent.
-            for (int i = 0; i < 6; i++)
-            {
-                float angle = i * Mathf.PI / 3 + .17f;
-                Vector3 tip = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * m.Range(.54f, .82f);
-                bark.Tube(tip + Vector3.up * .025f, tip * .35f + Vector3.up * .20f, .04f, .13f, 5);
-                bark.Tube(tip * .35f + Vector3.up * .20f, Vector3.up * .47f, .13f, .15f, 6);
-            }
-            var bend = new Vector3(-.035f, 1.35f, .055f) + lean * .3f;
-            var fork = new Vector3(.06f, 2.45f, -.045f) + lean;
-            bark.Tube(Vector3.zero, bend, .255f, .18f, 10);
-            bark.Tube(bend, fork, .18f, .135f, 9);
-            bark.Tube(fork, new Vector3(lean.x * 1.8f, 4.25f, lean.z), .135f, .028f, 7);
-            for (int i = 0; i < 9; i++)
-            {
-                float angle = i * Mathf.PI * 2 / 9;
-                var a = new Vector3(Mathf.Cos(angle) * .247f, .1f, Mathf.Sin(angle) * .247f);
-                var b = bend + new Vector3(Mathf.Cos(angle) * .173f, -.07f, Mathf.Sin(angle) * .173f);
-                ridges.Tube(a, b, .019f, .011f, 3);
-            }
-            if (form == 2)
-            {
-                m.Mark("Layered evergreen silhouette", Vector3.up * 3.5f);
-                // Staggered, scalloped skirts with open seams expose the trunk.
-                for (int tier = 0; tier < 5; tier++)
-                {
-                    float y = 1.90f + tier * .57f;
-                    float radius = 1.28f - tier * .205f;
-                    var center = new Vector3(lean.x * (y / 2.5f), y, lean.z);
-                    for (int b = 0; b < 5; b++)
-                    {
-                        float angle = b * Mathf.PI * .4f + tier * .77f;
-                        var end = center + new Vector3(Mathf.Cos(angle) * radius * .86f, -.05f, Mathf.Sin(angle) * radius * .77f);
-                        bark.Tube(center, end, .057f - tier * .007f, .009f, 5);
-                    }
-                    Foliage(m, low, mid, high, center + Vector3.up * .39f,
-                        new Vector3(radius, .60f, radius * .67f), tier * 1.7f, true);
-                }
-                Foliage(m, low, mid, high, new Vector3(lean.x * 1.9f, 4.78f, lean.z),
-                    new Vector3(.29f, .48f, .28f), .6f, true);
-            }
-            else
-            {
-                m.Mark(form == 0 ? "Spreading broadleaf silhouette" : "Upright broadleaf silhouette", Vector3.up * 3.5f);
-                // Five forks have different elevations and leaf shapes, rather
-                // than repeating the same sphere at different positions.
-                for (int i = 0; i < 5; i++)
-                {
-                    float angle = i * Mathf.PI * .4f + .38f;
-                    float reach = form == 0 ? m.Range(.65f, .83f) : m.Range(.48f, .74f);
-                    float height = i < 3 ? 3.24f + i * .20f : 3.82f + (i - 3) * .22f;
-                    var end = new Vector3(Mathf.Cos(angle) * reach, height, Mathf.Sin(angle) * reach * .56f) + lean;
-                    var start = fork + Vector3.up * (i * .105f - .20f);
-                    var elbow = Vector3.Lerp(start, end, .63f) + Vector3.down * .20f;
-                    bark.Tube(start, elbow, .095f - i * .006f, .055f, 7);
-                    bark.Tube(elbow, end + Vector3.up * .25f, .055f, .018f, 5);
-                    var twig = elbow + new Vector3(-Mathf.Sin(angle) * .31f, .36f, Mathf.Cos(angle) * .25f);
-                    bark.Tube(elbow, twig, .033f, .009f, 5);
-                    Foliage(m, low, mid, high, end + Vector3.up * .28f,
-                        new Vector3(form == 0 ? .74f : .65f, m.Range(.68f, .88f), .45f), angle + .8f, false);
-                }
-                // Central upper leader preserves selection at the old y=4.1 crown.
-                Foliage(m, low, mid, high, new Vector3(lean.x * 1.3f, 4.31f, lean.z),
-                    new Vector3(form == 0 ? .73f : .68f, form == 0 ? .82f : 1.03f, .68f), 4.1f, false);
-            }
-        }
-
-        private static void Foliage(Model m, Batch shade, Batch leaf, Batch light, Vector3 center, Vector3 extent, float phase, bool needle)
-        {
-            int sides = needle ? 18 : 12;
-            float[] heights = needle ? new[] { -.62f, -.40f, .04f, .56f, 1f } : new[] { -.76f, -.36f, .19f, .64f, .94f };
-            float[] widths = needle ? new[] { .68f, 1f, .68f, .33f, .025f } : new[] { .24f, .91f, 1f, .71f, .15f };
-            var rings = new Vector3[5, sides];
-            for (int j = 0; j < 5; j++)
-                for (int i = 0; i < sides; i++)
-                {
-                    float a = i * Mathf.PI * 2 / sides;
-                    float irregular = 1 + .11f * Mathf.Sin(i * 2.31f + phase) + .065f * Mathf.Cos(i * 3.17f + j * .7f + phase);
-                    rings[j, i] = center + Vector3.Scale(extent, new Vector3(Mathf.Cos(a) * widths[j] * irregular,
-                        heights[j] + Mathf.Sin(i * 1.93f + phase) * .06f * widths[j], Mathf.Sin(a) * widths[j] * irregular));
-                }
-            for (int j = 0; j < 4; j++)
-                for (int i = 0; i < sides; i++)
-                {
-                    int n = (i + 1) % sides;
-                    var batch = j == 0 ? shade : j == 3 && i % 3 != 0 ? light : leaf;
-                    batch.Quad(rings[j, n], rings[j, i], rings[j + 1, i], rings[j + 1, n]);
-                }
-            for (int i = 0; i < sides; i++)
-            {
-                int n = (i + 1) % sides;
-                shade.Tri(center + Vector3.up * extent.y * heights[0], rings[0, i], rings[0, n]);
-                light.Tri(center + Vector3.up * extent.y, rings[4, n], rings[4, i]);
-                // Broad leaves catch small highlights. Pine needles use fewer,
-                // shorter dark fans: large pale triangles read as loose paper at
-                // the strategic camera angle instead of foliage on a branch.
-                if (needle && i % 3 != 0) continue;
-                var anchor = rings[1 + i % 2, i];
-                var outward = new Vector3(anchor.x - center.x, needle ? -.02f : .03f, anchor.z - center.z).normalized;
-                var side = Vector3.Cross(Vector3.up, outward) * (needle ? .065f : .13f);
-                var tip = anchor + outward * (needle ? .085f : .11f) + Vector3.up * .035f;
-                (!needle && i % 3 == 0 ? light : leaf).DoubleTri(anchor - side, tip, anchor + side + Vector3.up * .07f);
-            }
         }
 
         private static void Mine(Model m)
         {
             m.Mark("Ore", new Vector3(.3f, .55f, .3f));
-            var rock = m.Layer("Ore fractured stone", new Color(.37f, .38f, .34f));
-            var dark = m.Layer("Ore shaded fracture faces", new Color(.255f, .28f, .26f));
-            var bright = m.Layer("Ore silver quartz seams", new Color(.72f, .70f, .55f));
-            var mineral = m.Layer("Ore exposed mineral", new Color(.54f, .51f, .34f));
-            // Angular, tilted strata rather than a row of identical round lumps.
-            Stone(rock, dark, new Vector3(-.56f, .02f, .35f), new Vector3(.80f, .97f, .68f), .25f, 0, mineral);
-            Stone(rock, dark, new Vector3(.53f, .02f, .24f), new Vector3(.925f, 1.25f, .75f), -.13f, 1, bright);
-            Stone(rock, dark, new Vector3(-.02f, .01f, -.35f), new Vector3(.75f, .72f, .37f), .36f, 2, bright);
+            var rock = m.Layer(MineStone, new Color(.37f, .38f, .34f));
+            var dark = m.Layer(MineShadow, new Color(.255f, .28f, .26f));
+            var bright = m.Layer(MineQuartz, new Color(.72f, .70f, .55f));
+            var mineral = m.Layer(MineOre, new Color(.54f, .51f, .34f));
+            // The original lower rings retain the selection envelope. Split
+            // shoulders and connected seams give the upper faces a quarried profile.
+            Stone(rock, dark, new Vector3(-.56f, .02f, .35f), new Vector3(.80f, .97f, .68f), .25f, 0, bright, mineral);
+            Stone(rock, dark, new Vector3(.53f, .02f, .24f), new Vector3(.925f, 1.25f, .75f), -.13f, 1, bright, mineral);
+            Stone(rock, dark, new Vector3(-.02f, .01f, -.35f), new Vector3(.75f, .72f, .37f), .36f, 2, bright, mineral);
             Stone(rock, dark, new Vector3(.35f, .02f, .99f), new Vector3(.72f, .65f, .36f), -.21f, 3);
             for (int i = 0; i < 11; i++)
             {
@@ -178,7 +67,23 @@ namespace Frontier
             }
         }
 
-        private static void Stone(Batch rock, Batch dark, Vector3 origin, Vector3 size, float twist, int seed, Batch vein = null)
+        private static void FinishMineSurfaces(Transform root)
+        {
+            Apply(MineStone, RockSurfaceArt.Finish.Slate, true);
+            Apply(MineShadow, RockSurfaceArt.Finish.Shale, true);
+            Apply(MineQuartz, RockSurfaceArt.Finish.Quartz, false);
+            Apply(MineOre, RockSurfaceArt.Finish.Ore, false);
+            void Apply(string name, RockSurfaceArt.Finish finish, bool bedded)
+            {
+                var layer = root.Find(name);
+                if (layer == null) return;
+                if (bedded) RockSurfaceArt.ProjectBeds(layer.GetComponent<MeshFilter>().sharedMesh);
+                layer.GetComponent<MeshRenderer>().sharedMaterial = RockSurfaceArt.MaterialFor(finish);
+            }
+        }
+
+        private static void Stone(Batch rock, Batch dark, Vector3 origin, Vector3 size, float twist, int seed,
+            Batch vein = null, Batch metal = null)
         {
             const int n = 7;
             var bottom = new Vector3[n]; var shoulder = new Vector3[n]; var top = new Vector3[n];
@@ -187,39 +92,54 @@ namespace Frontier
                 float a = i * Mathf.PI * 2 / n + twist;
                 float r = 1 + Mathf.Sin(i * 7.17f + seed * 2.13f) * .12f;
                 bottom[i] = origin + new Vector3(Mathf.Cos(a) * size.x * r, 0, Mathf.Sin(a) * size.z * r);
-                shoulder[i] = origin + new Vector3(Mathf.Cos(a) * size.x * .89f * r, size.y * (.49f + .09f * Mathf.Sin(a + seed)), Mathf.Sin(a) * size.z * .89f * r);
-                top[i] = origin + new Vector3(Mathf.Cos(a) * size.x * .52f * r + size.x * .08f,
-                    size.y * (.88f + .12f * Mathf.Sin(a * 2 + seed)), Mathf.Sin(a) * size.z * .53f * r);
+                float lip = .84f + .09f * Mathf.Cos(a * 3 + seed);
+                shoulder[i] = origin + new Vector3(Mathf.Cos(a) * size.x * lip * r,
+                    size.y * (.42f + .14f * Mathf.Sin(a + seed)), Mathf.Sin(a) * size.z * lip * r);
+                float shelf = .59f + .12f * Mathf.Sin(a * 2 + seed);
+                top[i] = origin + new Vector3(Mathf.Cos(a) * size.x * shelf * r + size.x * .08f,
+                    size.y * (.82f + .13f * Mathf.Sin(a - .55f) + .045f * Mathf.Cos(a * 3 + seed)),
+                    Mathf.Sin(a) * size.z * shelf * r);
             }
             var summit = origin + new Vector3(size.x * .16f, size.y * 1.03f, -size.z * .13f);
             for (int i = 0; i < n; i++)
             {
                 int j = (i + 1) % n;
                 (i % 3 == 0 ? dark : rock).Quad(bottom[j], bottom[i], shoulder[i], shoulder[j]);
-                rock.Quad(shoulder[j], shoulder[i], top[i], top[j]);
+                (i % 4 == 3 ? dark : rock).Quad(shoulder[j], shoulder[i], top[i], top[j]);
                 rock.Tri(top[j], top[i], summit);
-                if (vein != null)
+                if (vein == null) continue;
+                if (i != 0 && i != 3)
                 {
-                    // Strips are barycentric to actual exposed triangles, with
-                    // seams on opposing faces and several top facets. The ore
-                    // remains legible when the camera sees the other side.
-                    if (i == 1 || i == 4)
-                    {
-                        var a = shoulder[j]; var b = shoulder[i]; var c = top[i];
-                        var normal = Vector3.Cross(b - a, c - a).normalized * .006f;
-                        vein.Quad(Vector3.Lerp(a, b, .29f) + normal, Vector3.Lerp(a, b, .40f) + normal,
-                            Vector3.Lerp(a, c, .87f) + normal, Vector3.Lerp(a, c, .75f) + normal);
-                    }
-                    if (i % 2 == 0)
-                    {
-                        var topNormal = Vector3.Cross(top[i] - top[j], summit - top[j]).normalized * .007f;
-                        vein.Quad(Vector3.Lerp(top[j], top[i], .22f) + topNormal,
-                            Vector3.Lerp(top[j], top[i], .37f) + topNormal,
-                            Vector3.Lerp(top[j], summit, .91f) + topNormal,
-                            Vector3.Lerp(top[j], summit, .77f) + topNormal);
-                    }
+                    float left = .53f + .19f * Mathf.Sin(j * 2.2f + seed);
+                    float right = .53f + .19f * Mathf.Sin(i * 2.2f + seed);
+                    float bend = .57f + .13f * Mathf.Cos(i * 3.5f - seed);
+                    // Work on each rendered triangle so the connected vein
+                    // follows the fracture without crossing empty space.
+                    AddOreSeam(vein, shoulder[j], shoulder[i], top[i], top[j], left, right, bend, .078f, .006f);
+                    if (metal != null && i % 3 != 1)
+                        AddOreSeam(metal, shoulder[j], shoulder[i], top[i], top[j], left, right, bend, .037f, .012f);
+                }
+                if (i % 2 == seed % 2)
+                {
+                    var a = top[j]; var b = top[i];
+                    var offset = Vector3.Cross(b - a, summit - a).normalized * .008f;
+                    vein.Quad(Vector3.Lerp(a, b, .29f) + offset, Vector3.Lerp(a, b, .39f) + offset,
+                        Vector3.Lerp(a, summit, .80f) + offset, Vector3.Lerp(a, summit, .64f) + offset);
                 }
             }
+        }
+
+        private static void AddOreSeam(Batch batch, Vector3 a, Vector3 b, Vector3 c, Vector3 d,
+            float left, float right, float bend, float width, float relief)
+        {
+            var first = Vector3.Cross(b - a, c - a).normalized * relief;
+            var second = Vector3.Cross(c - a, d - a).normalized * relief;
+            var splitLow = Vector3.Lerp(a, c, bend - width);
+            var splitHigh = Vector3.Lerp(a, c, bend + width);
+            batch.Quad(splitLow + first, Vector3.Lerp(b, c, right - width * .75f) + first,
+                Vector3.Lerp(b, c, right + width * .75f) + first, splitHigh + first);
+            batch.Quad(Vector3.Lerp(a, d, left - width * .55f) + second, splitLow + second,
+                splitHigh + second, Vector3.Lerp(a, d, left + width * .55f) + second);
         }
 
         private static void Berries(Model m)
@@ -619,10 +539,10 @@ namespace Frontier
                 state = unchecked(state * 1664525u + 1013904223u);
                 return Mathf.Lerp(min, max, (state >> 8) * (1f / 16777216f));
             }
-            public Batch Layer(string name, Color color)
+            public Batch Layer(string name, Color color, WoodlandFinish finish = WoodlandFinish.None)
             {
-                foreach (var b in batches) if (b.color == color) return b;
-                var batch = new Batch(name, color); batches.Add(batch); return batch;
+                foreach (var b in batches) if (b.color == color && b.finish == finish) return b;
+                var batch = new Batch(name, color, finish); batches.Add(batch); return batch;
             }
             public void Mark(string name, Vector3 position)
             {
@@ -635,7 +555,11 @@ namespace Frontier
                     if (b.vertices.Count == 0) continue;
                     // MeshPart also registers ownership, so pooling keeps the
                     // mesh and final world disposal releases its native memory.
-                    ProceduralArt.MeshPart(root, b.name, b.vertices.ToArray(), b.triangles.ToArray(), b.color);
+                    var part = ProceduralArt.MeshPart(root, b.name, b.vertices.ToArray(), b.triangles.ToArray(), b.color);
+                    if (b.finish == WoodlandFinish.None) continue;
+                    var mesh = part.GetComponent<MeshFilter>().sharedMesh;
+                    mesh.SetUVs(0, b.uv);
+                    part.GetComponent<MeshRenderer>().sharedMaterial = WoodlandMaterial(b.finish, b.color);
                 }
             }
         }
@@ -645,7 +569,15 @@ namespace Frontier
             public readonly string name; public readonly Color color;
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<int> triangles = new List<int>();
-            public Batch(string name, Color color) { this.name = name; this.color = color; }
+            public readonly WoodlandFinish finish;
+            public readonly List<Vector2> uv;
+            public Batch(string name, Color color, WoodlandFinish finish)
+            {
+                this.name = name;
+                this.color = color;
+                this.finish = finish;
+                if (finish != WoodlandFinish.None) uv = new List<Vector2>();
+            }
             public void Tri(Vector3 a, Vector3 b, Vector3 c)
             {
                 int n = vertices.Count; vertices.Add(a); vertices.Add(b); vertices.Add(c);

@@ -124,7 +124,7 @@ namespace Frontier
                 rock.transform.localPosition=new Vector3(footprint.center.x,game.World.SurfaceHeight(footprint.center),footprint.center.y);
                 var mesh=OutcropArt.CreateMesh(footprint.width*.5f,rocks.Count);outcropMeshes.Add(mesh);
                 rock.AddComponent<MeshFilter>().sharedMesh=mesh;
-                rock.AddComponent<MeshRenderer>().sharedMaterial=ProceduralArt.Mat(new Color(.38f,.39f,.33f));
+                rock.AddComponent<MeshRenderer>().sharedMaterial=RockSurfaceArt.MaterialFor(RockSurfaceArt.Finish.Outcrop);
                 rocks.Add(rock);
             }
         }
