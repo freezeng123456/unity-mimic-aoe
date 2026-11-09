@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Frontier
 {
-    public enum NoticeCue { None, Shipment, AgeAdvanced, PopulationShortage, ResourceDepleted, BuildingComplete, Treasure }
+    public enum NoticeCue { None, Shipment, AgeAdvanced, PopulationShortage, ResourceDepleted, BuildingComplete, Treasure, Raid }
 
     // Project-original melodic cues. Each event has a distinct contour; no
     // external recording or commercial game audio is used.
@@ -35,6 +35,7 @@ namespace Frontier
                 case NoticeCue.ResourceDepleted: frequencies = new[] { 440f, 293.66f }; seconds = .24f; stagger = .08f; noteLength = .16f; break;
                 case NoticeCue.BuildingComplete: frequencies = new[] { 392f, 523.25f }; seconds = .28f; stagger = .09f; noteLength = .19f; break;
                 case NoticeCue.Treasure: frequencies = new[] { 659.25f, 783.99f, 1046.50f }; seconds = .37f; stagger = .09f; noteLength = .19f; break;
+                case NoticeCue.Raid: frequencies = new[] { 277.18f, 415.30f }; seconds = .31f; stagger = .115f; noteLength = .19f; break;
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
             }
             int count = Mathf.CeilToInt(rate * seconds); var data = new float[count];

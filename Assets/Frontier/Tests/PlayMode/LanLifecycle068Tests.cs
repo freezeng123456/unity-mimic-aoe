@@ -89,11 +89,19 @@ namespace Frontier.Tests
             {if(pumpHost)host.PumpLan();if(pumpClient)client.PumpLan();yield return null;}
             Assert.IsTrue(condition(),reason+"; host: "+host.LanConnectionText+"; client: "+client.LanConnectionText);yield return Ready();
         }
-        IEnumerator StartRemoteMatch()
+        IEnumerator StartRemoteMatch(bool useSavedDecks = false)
         {
             host.SkirmishMode="teams";host.SelectedMap=MapTopology.Frontier;host.SelectedObjective="elimination";host.OpponentDifficulty="easy";
             client.PlayerCivilization="france";client.DeckPreset="economy";client.ResetDeckPreset();
+            string[] hostDeck = { "settlers", "coast_bow_patrol" };
+            string[] clientDeck = { "france_coureurs_1", "card_france_hunting_parties" };
+            if (useSavedDecks)
+            {
+                UseSavedDeck(host, "host", hostDeck);
+                UseSavedDeck(client, "guest", clientDeck);
+            }
             host.HostLan(0);Assert.Greater(host.LanPort,0);StringAssert.Contains("waiting for your ally",host.LanConnectionText);client.JoinLan("127.0.0.1",host.LanPort);
+            if (useSavedDecks) CollectionAssert.AreEqual(hostDeck, host.LanLobby.slots[0].deck);
             yield return PumpUntil(()=>client.IsLanClient&&client.IsLanConnected&&client.LocalPlayerSlot==RemotePlayer&&host.LanLobby?.slots?.Length==4&&!string.IsNullOrEmpty(host.LanLobby.slots[RemotePlayer].peerId),"Join did not bind the remote slot");
             Assert.AreEqual("Connected · choose your civilization and ready up",host.LanConnectionText);
             Assert.AreEqual("Connected · choose your civilization and ready up",client.LanConnectionText);
@@ -101,14 +109,39 @@ namespace Frontier.Tests
             yield return PumpUntil(()=>host.LanLobby.slots[0].ready&&host.LanLobby.slots[RemotePlayer].ready&&client.LanLobby.slots[0].ready&&client.LanLobby.slots[RemotePlayer].ready,"Both players did not become ready");
             Assert.AreEqual("Both players ready · start co-op",host.LanConnectionText);
             Assert.AreEqual("Both players ready · waiting for host to start",client.LanConnectionText);
+            if (useSavedDecks)
+            {
+                CollectionAssert.AreEqual(hostDeck, client.LanLobby.slots[0].deck);
+                CollectionAssert.AreEqual(clientDeck, host.LanLobby.slots[RemotePlayer].deck);
+            }
             host.StartLanMatch();yield return PumpUntil(()=>client.World!=null&&!client.InMenu&&client.IsLanConnected,"Start full state did not reach the client");
             Assert.IsTrue(host.IsLanHost);Assert.AreEqual(0,host.LocalPlayerSlot);Assert.AreEqual(RemotePlayer,client.LocalPlayerSlot);Assert.IsNull(client.Simulation);
             Assert.AreEqual("Cooperating with P3",host.LanConnectionText);Assert.AreEqual("Cooperating as P3",client.LanConnectionText);
             CollectionAssert.AreEquivalent(new[]{1,3},host.Simulation.CaptureState().controllers.Select(c=>c.player));
+            if (useSavedDecks)
+                foreach (var peer in new[] { host, client })
+                {
+                    CollectionAssert.AreEqual(hostDeck, peer.World.Players[0].deck);
+                    CollectionAssert.AreEqual(clientDeck, peer.World.Players[RemotePlayer].deck);
+                }
             // Controlled fixture funds still require every real order to pass
             // World.Issue and its normal payment/production rules.
             host.World.Players[RemotePlayer].resources=new Cost(3000,3000,3000);
             yield return PumpUntil(()=>client.World.Players[RemotePlayer].resources.food==3000&&client.LanStateRevision==host.LanStateRevision,"Opening funds and revision did not synchronize");
+        }
+        void UseSavedDeck(GameController peer, string profile, string[] cards)
+        {
+            string preferences = Path.Combine(directory, profile, "Preferences");
+            var library = SavedDeckLibrary.Load(peer.Rules, preferences);
+            Assert.IsTrue(library.TrySave(peer.PlayerCivilization, "Co-op opening", cards, false, out string error), error);
+            library = SavedDeckLibrary.Load(peer.Rules, preferences);
+            SetProperty(peer, "SavedDecks", library);
+            Assert.IsTrue(peer.TryUseSavedDeck(library.ForCivilization(peer.PlayerCivilization).Single(), out error), error);
+        }
+
+        [UnityTest] public IEnumerator ReadyAndStartCarryBothNamedDecksIntoTheReplicatedWorld()
+        {
+            yield return StartRemoteMatch(useSavedDecks: true);
         }
         EntityState Town(GameController peer)=>peer.World.Entities.Single(e=>e.Alive&&e.owner==RemotePlayer&&e.def.id=="town");
         GameCommand Train()=>new GameCommand{player=RemotePlayer,kind=CommandKind.Train,actors=new[]{Town(client).id},item=client.World.WorkerDefinition(RemotePlayer).id,count=1};

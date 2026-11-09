@@ -12,7 +12,7 @@ namespace Frontier
         string lanAddress="",lanPortText="47621";
         Text lanOptionsStatus,lanLobbyStatus,lanRoster,lanConfiguration,lanMatchStatus,lanPauseStatus;
         RectTransform lanMatchPanel;
-        Button lanReady,lanStart,lanCivilization,lanDeck,lanMap,lanSharedPause;
+        Button lanReady,lanStart,lanCivilization,lanDeck,lanSavedDecks,lanMap,lanSharedPause;
 
         // A terminal receipt belongs to the submitted match and modal. Closing
         // it or opening another page invalidates the callback immediately.
@@ -36,7 +36,7 @@ namespace Frontier
         void CloseLanModal()
         {
             lanLobbyVisible=false;lanOptionsStatus=null;lanLobbyStatus=null;lanRoster=null;lanConfiguration=null;
-            lanReady=null;lanStart=null;lanCivilization=null;lanDeck=null;lanMap=null;
+            lanReady=null;lanStart=null;lanCivilization=null;lanDeck=null;lanSavedDecks=null;lanMap=null;
             lanPauseStatus=null;lanSharedPause=null;
         }
 
@@ -83,8 +83,13 @@ namespace Frontier
             lanLobbyStatus=Label(box,"Connecting…",new Rect(25,77,815,60),18,gold);
             lanConfiguration=Label(box,"",new Rect(25,142,815,70),18,muted);
             lanRoster=Label(box,"",new Rect(25,222,815,215),19);
-            lanCivilization=Button(box,"YOUR CIVILIZATION",new Rect(25,452,397,52),()=>ShowCivilizations(false,0));
-            lanDeck=Button(box,"YOUR DECK",new Rect(443,452,397,52),()=>ShowDeckEditor(0));
+            lanCivilization=Button(box,"YOUR CIVILIZATION",new Rect(25,452,289,52),()=>ShowCivilizations(false,0));
+            lanDeck=Button(box,"YOUR DECK",new Rect(330,452,285,52),()=>ShowDeckEditor(0));
+            var deckLabel=lanDeck.GetComponentInChildren<Text>();
+            deckLabel.font=cjkFont??font;deckLabel.supportRichText=false;
+            deckLabel.resizeTextForBestFit=true;deckLabel.resizeTextMinSize=12;deckLabel.resizeTextMaxSize=15;
+            deckLabel.verticalOverflow=VerticalWrapMode.Truncate;
+            lanSavedDecks=Button(box,"SAVED DECKS",new Rect(631,452,209,52),()=>ShowSavedDecks(0,true),"Choose a named deck before readying up.");
             lanMap=Button(box,"MAP & OBJECTIVES",new Rect(25,520,397,52),ShowMapOptions);
             Button(box,"DECK PRESET",new Rect(443,520,397,52),()=>
             {
@@ -148,9 +153,11 @@ namespace Frontier
                         .Append("\n");
                 }
                 lanRoster.text=roster.ToString();
-                lanCivilization.interactable=configuring;lanDeck.interactable=configuring;lanMap.interactable=configuring&&game.IsLanHost;
+                lanCivilization.interactable=configuring;lanDeck.interactable=configuring;lanSavedDecks.interactable=configuring;lanMap.interactable=configuring&&game.IsLanHost;
                 lanCivilization.GetComponentInChildren<Text>().text="YOU: "+(game.Rules.Civ(game.PlayerCivilization)?.name??"Choose civilization");
-                lanDeck.GetComponentInChildren<Text>().text="DECK: "+game.SelectedDeck.Count+" / "+game.Rules.deckCapacity+" · "+game.DeckPreset.ToUpperInvariant();
+                string deckName=game.SelectedSavedDeckName;
+                lanDeck.GetComponentInChildren<Text>().text="DECK: "+game.SelectedDeck.Count+" / "+game.Rules.deckCapacity+
+                    " · "+(string.IsNullOrEmpty(deckName)?game.DeckPreset.ToUpperInvariant():deckName);
                 lanReady.GetComponentInChildren<Text>().text=local?.ready==true?"NOT READY":"READY";
                 lanReady.interactable=game.IsLanConnected&&!lobby.started&&DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck)=="";
                 bool bothReady=lobby.slots.Length==4&&lobby.slots[0]?.ready==true&&lobby.slots[2]?.ready==true;

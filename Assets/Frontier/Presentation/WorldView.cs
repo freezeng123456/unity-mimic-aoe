@@ -64,6 +64,7 @@ namespace Frontier
         }
         public void ResetWorld()
         {
+            RaidAlerts090.Clear();
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
             foreach(var visual in visuals.Values)Release(visual);visuals.Clear();
             // Building variants are tied to a match's civilizations and ages.

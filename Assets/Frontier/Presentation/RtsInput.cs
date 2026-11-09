@@ -272,7 +272,7 @@ namespace Frontier
             if(BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode){CancelTargetMode();game.Notify("Targeting cancelled");}
             else if(game.Hud.ResultVisible)game.ReturnToMenu();
             else if(game.IsPaused)game.TogglePause();
-            else if(game.Hud.ModalVisible)game.Hud.CloseModal();
+            else if(game.Hud.ModalVisible){if(!game.Hud.BackFromDeckSetup())game.Hud.CloseModal();}
             else game.TogglePause();
             // Drop pending pointer events, including a same-frame right click.
             // Later keyboard edges retain their order and see the new UI state.

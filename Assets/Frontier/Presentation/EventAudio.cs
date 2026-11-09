@@ -68,6 +68,18 @@ namespace Frontier
                 var camera=game.GameCamera.transform.position;
                 if(Vector2.Distance(new Vector2(camera.x,camera.z),ev.position)>65)return;
             }
+            PlayEvent(category,noticeCue,ev.position);
+        }
+
+        internal void OnRaidAlert(Vector2 point)
+        {
+            if(game==null||game.World==null||game.IsPaused||EffectiveSfxVolume<=0)return;
+            PlayEvent(SoundCategory.Notice,NoticeCue.Raid,point);
+        }
+
+        private void PlayEvent(SoundCategory category,NoticeCue noticeCue,Vector2 point)
+        {
+            bool notice=category==SoundCategory.Notice;
             float now=Time.unscaledTime;
             float interval=category==SoundCategory.Heal?.8f:category==SoundCategory.Impact?.035f:notice?.08f:.06f;
             if(lastByCategory.TryGetValue(category,out float last)&&now-last<interval)return;
@@ -82,7 +94,7 @@ namespace Frontier
             // PlayOneShot can overlap multiple voices on a single source. Stop the
             // replaced voice first so twelve sources also means twelve voice slots.
             chosen.source.Stop();chosen.last=now;chosen.source.volume=chosen.baseVolume*EffectiveSfxVolume;
-            chosen.source.transform.position=new Vector3(ev.position.x,0,ev.position.y);
+            chosen.source.transform.position=new Vector3(point.x,0,point.y);
             chosen.source.PlayOneShot(notice?notices[noticeCue]:clips[category]);lastByCategory[category]=now;
             LastCategory=category;LastNotice=noticeCue;PlayedCount++;
         }

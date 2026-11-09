@@ -165,8 +165,11 @@ namespace Frontier
             civilizationSummary.gameObject.name="Civilization summary";
             civilizationSummary.resizeTextForBestFit=true;civilizationSummary.resizeTextMinSize=14;civilizationSummary.resizeTextMaxSize=17;
             civilizationSummary.horizontalOverflow=HorizontalWrapMode.Wrap;civilizationSummary.verticalOverflow=VerticalWrapMode.Truncate;
-            Button(configuration,"PRESET: "+game.DeckPreset.ToUpperInvariant(),new Rect(28,520,220,48),()=>{string[] presets={"economy","military","technology"};game.DeckPreset=presets[(Array.IndexOf(presets,game.DeckPreset)+1)%presets.Length];game.ResetDeckPreset();ShowMenu();},"Economy, military and technology plans use different cards. Edit any preset before play.");
-            Button(configuration,"EDIT DECK  "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,new Rect(258,520,224,48),()=>ShowDeckEditor(0));
+            Button(configuration,"PRESET: "+game.DeckPreset.ToUpperInvariant(),new Rect(28,520,165,48),()=>{string[] presets={"economy","military","technology"};game.DeckPreset=presets[(Array.IndexOf(presets,game.DeckPreset)+1)%presets.Length];game.ResetDeckPreset();ShowMenu();},"Economy, military and technology plans use different cards. Edit any preset before play.");
+            Button(configuration,"EDIT DECK "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,new Rect(201,520,139,48),()=>ShowDeckEditor(0));
+            Button(configuration,"SAVED DECKS",new Rect(348,520,134,48),()=>ShowSavedDecks(0,true),"Save and choose named shipment decks for this civilization.");
+            if(!string.IsNullOrEmpty(game.SelectedSavedDeckName))
+                DeckPlanLabel(configuration,"Next match: "+game.SelectedSavedDeckName,new Rect(28,568,454,16),12,muted);
             string deckReason=DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck);if(deckReason=="")deckReason=game.DifficultyReason;if(deckReason=="")deckReason=game.RosterReason;
             Button(configuration,"BEGIN SKIRMISH",new Rect(28,584,454,58),()=>{game.Autoplay=false;game.StartMatch();},deckReason,deckReason=="");
             Button(configuration,"QUIT",new Rect(28,654,454,44),()=>Application.Quit());
@@ -192,13 +195,19 @@ namespace Frontier
         }
         private void ShowDeckEditor(int page)
         {
+            if(!CanConfigureDeck){ShowMenu();return;}
             var cards=DeckLibrary.Available(game.Rules,game.PlayerCivilization);int pages=Mathf.CeilToInt(cards.Count/8f);page=Mathf.Clamp(page,0,pages-1);
             var box=Modal("DECK · "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,690);
-            Label(box,"Select up to "+game.Rules.deckCapacity+" cards. Changes apply to the next match.\n"+DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck),new Rect(25,65,820,70),18,muted);
+            deckSetupBack=ShowMenu;
+            string name=game.SelectedSavedDeckName;
+            string draft=string.IsNullOrEmpty(name)?"Current draft":"Saved deck: "+name;
+            DeckPlanLabel(box,draft+" · Edit cards for the next match",new Rect(25,65,820,28),18,muted);
+            Label(box,DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck),new Rect(25,100,820,35),18,gold);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
-            {var c=cards[page*8+i];bool chosen=game.SelectedDeck.Contains(c.id);Button(box,(chosen?"[IN DECK] ":"[ADD] ")+c.name+" · AGE "+c.age+"\n"+CardSummary(c),new Rect(25+(i%2)*414,145+(i/2)*112,400,100),()=>{game.ToggleDeckCard(c.id);ShowDeckEditor(page);},c.description);}
+            {var c=cards[page*8+i];bool chosen=game.SelectedDeck.Contains(c.id);Button(box,(chosen?"[IN DECK] ":"[ADD] ")+c.name+" · AGE "+c.age+"\n"+CardSummary(c),new Rect(25+(i%2)*414,145+(i/2)*112,400,100),()=>{if(CanConfigureDeck)game.ToggleDeckCard(c.id);ShowDeckEditor(page);},c.description);}
             Button(box,"PREVIOUS",new Rect(25,610,190,52),()=>ShowDeckEditor(page-1),"",page>0);
             Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(230,610,190,52),()=>ShowDeckEditor(page+1),"",page+1<pages);
+            Button(box,"SAVED DECKS",new Rect(435,610,180,52),()=>ShowSavedDecks(page,false),"Save your draft or choose a named deck.");
             Button(box,"DONE",new Rect(630,610,210,52),()=>{CloseModal();ShowMenu();});
         }
         public void ShowGame()
@@ -213,6 +222,7 @@ namespace Frontier
             Button(top,"II",new Rect(1525,10,57,43),()=>game.TogglePause(),"Pause [Esc]");
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),background,true);
             var mini=Rect(bottom,"Interactive minimap",new Rect(12,13,181,181));var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
+            AddRaidAlertHud090();
             selection=Label(bottom,"",new Rect(213,14,530,30),23,gold);
             details=Label(bottom,"",new Rect(213,50,515,90),15);
             queuePanel=Rect(bottom,"Production queue",new Rect(213,145,530,48));
@@ -266,6 +276,7 @@ namespace Frontier
         {
             UpdateScenarioEditor069();CaptureBinding();UpdateResponsiveLayout();RefreshReplayHud();RefreshLanHud();RefreshMarket073();uiPointer?.Move(UnityEngine.InputSystem.Mouse.current?.position.ReadValue()??Vector2.zero);
             if(game.InMenu||game.World==null||gamePanel==null)return;
+            RefreshRaidAlertHud090();
             RefreshProgressionHud();
             EnsureActionContextCurrent();
             var w=game.World;var p=w.Players[game.ObserverPlayer];int idle=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==game.ObserverPlayer&&e.Worker&&e.garrisonedIn==0&&e.orders.Count==0)idle++;
@@ -443,7 +454,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;CloseLanModal();CloseMarket073();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeButtons.Clear();homeCards.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;deckSetupBack=null;CloseLanModal();CloseMarket073();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeButtons.Clear();homeCards.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowBuildMenu()
         {
             if(!game.CanSubmitOrders)return;

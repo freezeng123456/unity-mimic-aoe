@@ -78,6 +78,8 @@ namespace Frontier
             SkirmishMode="teams";var civs=RosterCivilizations();
             LanLobby=new LanLobbyState{mapId=SelectedMap,seed=MatchSeed,difficulty=OpponentDifficulty,maxAge=AgeLimit,objective=SelectedObjective,slots=new LanLobbySlot[4]};
             for(int i=0;i<4;i++)LanLobby.slots[i]=new LanLobbySlot{player=i,human=i==0||i==2,civilization=civs[i],ready=i==1||i==3,deck=DeckLibrary.Preset(Rules,civs[i],i==0?DeckPreset:"military").ToArray(),peerId=i==0?lanPeerId:""};
+            if (civs[0] == PlayerCivilization && DeckLibrary.Validate(Rules, civs[0], SelectedDeck) == "")
+                LanLobby.slots[0].deck = SelectedDeck.ToArray();
             ApplyLanScenarioConfiguration(authored);
             LanConnectionText="Hosting · port "+server.Port+" · waiting for your ally";lanLastPing=LanNow;Hud.ShowLanLobby();
         }

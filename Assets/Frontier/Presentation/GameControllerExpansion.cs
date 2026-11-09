@@ -63,6 +63,8 @@ namespace Frontier
             }
             Settings=PlayerSettingsService.Load(dataDirectoryOverride==null?null:System.IO.Path.Combine(dataDirectoryOverride,"Preferences"));Options=Settings.Current;muted=Options.muted;
             Settings.Changed+=PreferencesChanged;Progress=AccountProgressStore.Load(dataDirectoryOverride==null?null:System.IO.Path.Combine(dataDirectoryOverride,"Account"));
+            string deckDirectory = dataDirectoryOverride ?? (Application.isBatchMode ? null : Application.persistentDataPath);
+            SavedDecks = SavedDeckLibrary.Load(Rules, deckDirectory == null ? null : System.IO.Path.Combine(deckDirectory, "Preferences"));
         }
         void PreferencesChanged()
         {

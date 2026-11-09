@@ -44,9 +44,33 @@ namespace Frontier
             OpponentDifficulty=options[(current+1)%options.Length]?.id??"";
         }
         private readonly Dictionary<string,List<string>> configuredDecks=new Dictionary<string,List<string>>();
+        private readonly Dictionary<string,string> preferredDeckNames = new Dictionary<string,string>();
+        public SavedDeckLibrary SavedDecks { get; private set; }
         public List<string> SelectedDeck
         {
             get{if(!configuredDecks.TryGetValue(PlayerCivilization,out var deck)){deck=DeckLibrary.Preset(Rules,PlayerCivilization,DeckPreset);configuredDecks[PlayerCivilization]=deck;}return deck;}
+        }
+        public string SelectedSavedDeckName
+        {
+            get
+            {
+                preferredDeckNames.TryGetValue(PlayerCivilization, out string preferred);
+                return SavedDecks.MatchingName(PlayerCivilization, SelectedDeck, preferred);
+            }
+        }
+
+        public bool TryUseSavedDeck(SavedDeckPlan plan, out string error)
+        {
+            if (!InMenu || IsLan && (LanLobby?.started == true || LanLobby?.slots?[LocalPlayerSlot]?.ready == true))
+            { error = "Change decks in the setup menu before readying up."; return false; }
+            if (plan == null || plan.Civilization != PlayerCivilization)
+            { error = "Choose a saved deck for this civilization."; return false; }
+            var cards = plan.Cards;
+            error = DeckLibrary.Validate(Rules, PlayerCivilization, cards);
+            if (error != "") return false;
+            configuredDecks[PlayerCivilization] = new List<string>(cards);
+            preferredDeckNames[PlayerCivilization] = plan.Name;
+            return true;
         }
         public void ResetDeckPreset(){configuredDecks[PlayerCivilization]=DeckLibrary.Preset(Rules,PlayerCivilization,DeckPreset);}
         public void ToggleDeckCard(string id)
@@ -295,6 +319,7 @@ namespace Frontier
             while(audioCursor<World.Events.Count)
             {
                 var ev=World.Events[audioCursor++];Settings.Captions.OnEvent(World,ObserverPlayer,ev);Audio.OnEvent(ev);
+                if(ev.kind=="Damage")View.ObserveRaidDamage090(ev);
                 if(ev.player==ObserverPlayer && (ev.kind=="ShipmentArrived"||ev.kind=="AgeAdvanced"||ev.kind=="ResourceDepleted"||ev.kind=="TreasureClaimed"))Notify(ev.message);
             }
             Audio.TickActivity();
