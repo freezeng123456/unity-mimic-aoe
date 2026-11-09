@@ -28,6 +28,7 @@ namespace Frontier
         }
         private bool PoliticalCommitmentQueued(int player)
         {
+            if(UsesWonderAges(player)&&PendingAgeWonder(player)!=null)return true;
             foreach(var e in Entities)if(e.Alive&&e.owner==player)foreach(var job in e.queue)
                 if(job.kind=="Age"||job.kind=="Revolution")return true;
             return false;
@@ -176,9 +177,23 @@ namespace Frontier
                 Require(DeckLibrary.Validate(rules,p.civilization,saved.deck)=="","opening deck");
                 var sent=new HashSet<string>();foreach(string id in saved.sentCards)
                 {
+                    if(id!=null&&id.EndsWith(SecondShipmentSuffix,StringComparison.Ordinal))
+                    {
+                        string first=id.Substring(0,id.Length-SecondShipmentSuffix.Length);
+                        Require(JapaneseDoubleShipment(p.civilization,rules.Card(first))&&Array.IndexOf(saved.sentCards,first)>=0&&sent.Add(id),"second shipment receipt");
+                        continue;
+                    }
                     var card=rules.Card(id);Require(card!=null&&sent.Add(id)&&(!card.revolutionOnly?Array.IndexOf(saved.deck,id)>=0:completed&&Array.IndexOf(rule.cards,id)>=0),"card history");
                 }
-                foreach(var shipment in saved.shipments)Require(sent.Contains(shipment.card),"unpaid shipment");
+                var japanPending=new Dictionary<string,int>();
+                foreach(var shipment in saved.shipments)
+                {
+                    Require(sent.Contains(shipment.card),"unpaid shipment");
+                    if(!JapaneseDoubleShipment(p.civilization,rules.Card(shipment.card)))continue;
+                    japanPending.TryGetValue(shipment.card,out int pending);
+                    Require(pending==0||pending==1&&sent.Contains(shipment.card+SecondShipmentSuffix),"too many pending Japanese shipments");
+                    japanPending[shipment.card]=pending+1;
+                }
                 // Brazil may retain one partially delivered conversion bonus.
                 bool brazil=completed&&rule.id==BrazilRevolution;
                 bool pendingBrazilReinforcement=false;

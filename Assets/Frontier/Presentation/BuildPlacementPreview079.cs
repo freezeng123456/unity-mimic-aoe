@@ -24,5 +24,12 @@ namespace Frontier
                 :world.CanBuild(player,id,point);
             return new BuildPlacementPreview079(id,definition.name,point,reason);
         }
+        public static BuildPlacementPreview079 EvaluateWonder(World world,int player,string id,int town,string choice,Vector2 hover)
+        {
+            var definition=world.Rules.Entity(id);
+            if(definition==null||!SnapshotCodec.Finite(hover))return default;
+            var point=world.BuildPoint(player,id,hover);
+            return new BuildPlacementPreview079(id,definition.name,point,world.WonderPlacementReason(player,world.Get(town),choice,point));
+        }
     }
 }

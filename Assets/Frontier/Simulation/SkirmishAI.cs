@@ -110,6 +110,8 @@ namespace Frontier
             bool portuguese=p.civilization==World.Portuguese;
             bool german=p.civilization==World.German;
             bool swedish=p.civilization==World.Swedish;
+            bool japanese=p.civilization==World.Japanese;
+            if(japanese)advancing=world.PendingAgeWonder(player)!=null;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
             bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
@@ -139,8 +141,12 @@ namespace Frontier
                 else if(revolution.TryCommit(town))
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
                 else if(p.age<world.MaxAge&&next!=null&&CanSpend(next.cost,new Cost())&&agePlan.Saving&&revolution.AllowsAgeAdvance)
-                    Send(new GameCommand{kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=agePlan.ChooseBranch(underAttack,rangedRaid,
-                        enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0&&(e.position-home).sqrMagnitude<34*34))});
+                {
+                    string choice=agePlan.ChooseBranch(underAttack,rangedRaid,
+                        enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0&&(e.position-home).sqrMagnitude<34*34));
+                    if(japanese)StartWonder(town,choice,workers,economicThreats);
+                    else Send(new GameCommand{kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=choice});
+                }
                 else if(underAttack&&rangedRaid&&soldierCount<6&&Find(own,"stable")==null&&
                     world.ProductionReason(player,town,"hussar")==""&&
                     CanSpend(world.UnitCost(player,world.Rules.Entity("hussar")),agePlan.Reserve+politicalReserve,urgentDefense:true))
@@ -174,7 +180,20 @@ namespace Frontier
             if(p.populationCap-p.usedPopulation-p.reservedPopulation<housingMargin&&p.populationCap<world.Rules.populationLimit)
                 Build(own,workers,housing);
             if(swedish&&!saveForAge&&!underAttack&&own.FindAll(e=>e.def.id==housing).Count<Math.Min(6,p.age+1))
-                Build(own,workers,housing,minimumTorpValue:.75f);
+                Build(own,workers,housing,minimumSiteValue:.75f);
+            if(japanese&&!saveForAge&&!underAttack&&own.FindAll(e=>e.def.id==housing).Count<Math.Min(5,p.age+1))
+                Build(own,workers,housing,minimumSiteValue:1);
+            if(japanese)
+            {
+                int shrineIndex=0;
+                foreach(var shrine in own)
+                {
+                    if(!shrine.Complete||!World.IsShrine(shrine.def.id))continue;
+                    var mode=shrine.def.id==World.Toshogu?ResourceKind.Food:(ResourceKind)(1+shrineIndex++%3);
+                    if(world.ShrineOutputResource(shrine)!=mode)
+                        Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{shrine.id},index=(int)mode});
+                }
+            }
             if(firstSpecial&&p.age<2&&CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);
             if(p.age>=2)
             {
@@ -779,7 +798,27 @@ namespace Frontier
             if(p.age>=3&&!coinAvailable&&world.CanAfford(player,world.EntityCost(player,world.Rules.Entity("estate")))&&
                 continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
         }
-        private bool Build(List<EntityState> own,List<EntityState> workers,string id,float minimumTorpValue=0)
+        private bool StartWonder(EntityState town,string choice,List<EntityState> workers,List<EntityState> threats)
+        {
+            var route=world.AgeChoices(player,world.Players[player].age+1).Find(candidate=>candidate.id==choice);
+            var definition=world.Rules.Entity(route?.wonder);
+            if(definition==null)return false;
+            for(int ring=0;ring<3;ring++)for(int direction=0;direction<16;direction++)
+            {
+                float angle=(direction+buildSerial)*Mathf.PI/8;
+                var point=town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(10+ring*4);
+                if(world.WonderPlacementReason(player,town,choice,point)!=""||
+                    !AiResourceContinuity072.TryConstructionWorker(world,player,definition,point,workers,threats,out var worker))continue;
+                var crew=new List<int>{town.id,worker.id};
+                var remaining=workers.FindAll(candidate=>candidate!=worker);
+                while(crew.Count<4&&AiResourceContinuity072.TryConstructionWorker(world,player,definition,point,remaining,threats,out var helper))
+                {crew.Add(helper.id);remaining.Remove(helper);}
+                if(Send(new GameCommand{kind=CommandKind.AdvanceAge,actors=crew.ToArray(),choice=choice,point=point}).accepted)
+                {buildSerial+=3;return true;}
+            }
+            return false;
+        }
+        private bool Build(List<EntityState> own,List<EntityState> workers,string id,float minimumSiteValue=0)
         {
             if(Unfinished(own,id)||workers.Count==0)return false;
             var definition=world.Rules.Entity(id);var cost=world.EntityCost(player,definition);
@@ -792,24 +831,24 @@ namespace Frontier
             if(!CanSpend(cost,reserve,id))return false;
             var visible=new List<EntityState>();foreach(var enemy in world.Entities)
                 if(AiResourceContinuity072.EconomicThreat(world,player,enemy))visible.Add(enemy);
-            var torpSites=id==World.Torp?new List<(Vector2 point,float value)>():null;
+            var resourceSites=id==World.Torp||id==World.Shrine?new List<(Vector2 point,float value)>():null;
             for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
             {
                 float angle=(n+buildSerial)*Mathf.PI*2/20;Vector2 point=home+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+ring*5);point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
                 if(id=="waystation"&&(point-home).sqrMagnitude<18*18)continue;
                 if(world.CanBuild(player,id,point)!="")continue;
-                if(torpSites!=null)
+                if(resourceSites!=null)
                 {
-                    float value=world.TorpSiteValue(player,point);
-                    if(value>=minimumTorpValue)torpSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
+                    float value=id==World.Torp?world.TorpSiteValue(player,point):world.ShrineSiteValue(player,point);
+                    if(value>=minimumSiteValue)resourceSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
                 }
                 else if(TryPlace(point))return true;
             }
-            if(torpSites!=null)
+            if(resourceSites!=null)
             {
-                torpSites.Sort((a,b)=>b.value!=a.value?b.value.CompareTo(a.value):
+                resourceSites.Sort((a,b)=>b.value!=a.value?b.value.CompareTo(a.value):
                     a.point.x!=b.point.x?a.point.x.CompareTo(b.point.x):a.point.y.CompareTo(b.point.y));
-                foreach(var site in torpSites)if(TryPlace(site.point))return true;
+                foreach(var site in resourceSites)if(TryPlace(site.point))return true;
             }
             return false;
 
@@ -877,6 +916,8 @@ namespace Frontier
             if(unit.id=="cassador")score=30;
             if(unit.id=="rodelero"||unit.id=="lancer")score=30;
             if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
+            if(unit.id=="ashigaru")score=35;
+            if(unit.id=="yumi"||unit.id=="samurai"||unit.id=="naginata")score=30;
             if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;
@@ -887,8 +928,8 @@ namespace Frontier
             else foreach(var enemy in visible)
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
-                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan)&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan?
+                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }

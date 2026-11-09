@@ -106,6 +106,14 @@ namespace Frontier
                     3=>underAttack?"kings_musketeer":"tycoon",
                     _=>underAttack?"general":"treasurer"
                 };
+            if(civ==World.Japanese)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"torii_gates":"toshogu_shrine",
+                    2=>underAttack?"golden_pavilion":"shogunate",
+                    3=>underAttack?"golden_pavilion":"toshogu_shrine",
+                    _=>rangedRaid?"shogunate":"torii_gates"
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";
@@ -113,7 +121,7 @@ namespace Frontier
             }
             foreach(var choice in choices)
             {
-                if(world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
+                if(string.IsNullOrEmpty(choice.wonder)&&world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
                 {
                     if(!underAttack&&CanFundEarlyProduction(civ,choice.age))return choice.id;
                     continue;

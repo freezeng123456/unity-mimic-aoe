@@ -5,7 +5,7 @@ namespace Frontier
 {
     public sealed class EventAudio : MonoBehaviour
     {
-        public enum SoundCategory { Gun,Cannon,Melee,Impact,Notice,Footstep,Hoof,Wheel,Woodcut,Mine,Handling,Build,Heal }
+        public enum SoundCategory { Gun,Cannon,Melee,Impact,Notice,Bow,Footstep,Hoof,Wheel,Woodcut,Mine,Handling,Build,Heal }
         private sealed class Channel { public AudioSource source;public bool notice,activity;public float last=-999,until;public int actor;public float baseVolume; }
         private GameController game;
         private PlayerSettingsService settings;
@@ -33,6 +33,7 @@ namespace Frontier
                 channels.Add(new Channel{source=source,notice=i>=10,activity=i>=8&&i<10,baseVolume=i>=10?.3f:i>=8?.1f:.22f});
             }
             clips[SoundCategory.Gun]=Synthesize("Musket report",180,.12f,.7f);
+            clips[SoundCategory.Bow]=Synthesize("Bowstring release",420,.082f,.21f);
             clips[SoundCategory.Cannon]=Synthesize("Cannon report",70,.3f,.8f);
             clips[SoundCategory.Melee]=Synthesize("Melee contact",320,.075f,.3f);
             clips[SoundCategory.Impact]=Synthesize("Impact",110,.09f,.5f);
@@ -48,7 +49,8 @@ namespace Frontier
             if(ev.kind=="Fire")
             {
                 var source=game.World.Get(ev.entity);
-                category=ev.message=="Melee"?SoundCategory.Melee:source!=null&&(source.def.tags&(Tags.Artillery|Tags.Naval))!=0?SoundCategory.Cannon:SoundCategory.Gun;
+                category=ev.message=="Melee"?SoundCategory.Melee:ProceduralArt.UsesBow(source?.def.id)?SoundCategory.Bow:
+                    source!=null&&(source.def.tags&(Tags.Artillery|Tags.Naval))!=0?SoundCategory.Cannon:SoundCategory.Gun;
             }
             else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)
             {

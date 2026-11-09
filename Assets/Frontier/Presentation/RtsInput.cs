@@ -20,6 +20,9 @@ namespace Frontier
         public Vector2 CameraFocus {get;private set;}
         public Vector2 GroundMouse {get;private set;}
         public string BuildingToPlace="";
+        private string ageWonderChoice="";
+        private int ageWonderTown;
+        public bool WonderPlacement=>ageWonderTown!=0;
         public bool AttackMode;
         private int spyglassExplorer;
         public bool SpyglassMode=>spyglassExplorer!=0;
@@ -104,18 +107,26 @@ namespace Frontier
             game.Hud.InvalidateActions();if(FirstSelected!=null)Focus(FirstSelected.position);
         }
         public void BeginBuild(string id){if(!game.CanSubmitOrders){CancelTargetMode();return;}SuppressWorldInput();CancelTargetMode();BuildingToPlace=id;game.Notify("Place "+game.Rules.Entity(id).name+". Right click or Esc cancels.");}
+        public void BeginAgeWonder(int town,AgeChoiceDef choice)
+        {
+            if(!game.CanSubmitOrders){CancelTargetMode();return;}
+            SuppressWorldInput();CancelTargetMode();
+            BuildingToPlace=choice.wonder;ageWonderChoice=choice.id;ageWonderTown=town;
+            game.Notify("Place "+game.Rules.Entity(choice.wonder).name+". Right click or Esc cancels.");
+        }
         public BuildPlacementPreview079 CaptureBuildPlacementPreview079()
         {
             if(game==null||!game.CanSubmitOrders||string.IsNullOrEmpty(BuildingToPlace))return default;
             var pointer=Mouse.current;
             var world=game.World;
+            var hover=pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse;
+            if(WonderPlacement)return BuildPlacementPreview079.EvaluateWonder(world,LocalPlayer,BuildingToPlace,ageWonderTown,ageWonderChoice,hover);
             int coveredWagon=0;
             if(BuildingToPlace=="town")
                 coveredWagon=Selected.Find(id=>{var e=world.Get(id);return e?.def.id=="covered_wagon"&&e.owner==LocalPlayer&&world.CanConstruct(e,"town");});
-            return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,
-                pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse,coveredWagon);
+            return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,coveredWagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination");}
         public void BeginSpyglass(int actor)
@@ -229,7 +240,7 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
@@ -368,7 +379,14 @@ namespace Frontier
                 beganWorld=!game.Hud.BlocksWorldInput(pointer);if(!beganWorld){ResetDoubleClick();return;}
                 if(BuildingToPlace!="")
                 {
-                    bool append=edge.shift;game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=game.World.BuildPoint(LocalPlayer,BuildingToPlace,point),append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
+                    point=game.World.BuildPoint(LocalPlayer,BuildingToPlace,point);
+                    if(WonderPlacement)
+                        game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.AdvanceAge,actors=new[]{ageWonderTown},choice=ageWonderChoice,point=point},GuardTargetResult(CancelTargetMode));
+                    else
+                    {
+                        bool append=edge.shift;
+                        game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
+                    }
                     beganWorld=false;return;
                 }
                 if(SpyglassMode){SubmitSpyglass(point,false);beganWorld=false;return;}
@@ -456,7 +474,7 @@ namespace Frontier
                     else if(target.owner==LocalPlayer&&target.def.transportShip&&!actor.def.waterborne)kind=OrderKind.Embark;
                     else if(target.owner==LocalPlayer&&target.def.id=="dock"&&actor.def.waterborne&&actor.hp<game.World.MaxHp(actor)-1)kind=OrderKind.DockRepair;
                     else if(target.owner==LocalPlayer&&target.def.kind==EntityKind.Building)
-                    {if(!target.Complete&&game.World.CanConstruct(actor,target.def.id))kind=OrderKind.Build;else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
+                    {if(!target.Complete&&game.World.CanConstruct(actor,target))kind=OrderKind.Build;else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
                     else if(game.World.HealingTargetReason(LocalPlayer,actor,target)=="")kind=OrderKind.Heal;
                     else if(target.owner==LocalPlayer&&actor.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;
                 }

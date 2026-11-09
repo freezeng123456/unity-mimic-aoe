@@ -379,7 +379,8 @@
       "excludedCivilizations": [
         "wayfarer",
         "highland",
-        "ottoman"
+        "ottoman",
+        "japanese"
       ],
       "canReceiveHealing": true
     },
@@ -432,7 +433,8 @@
       "excludedCivilizations": [
         "river",
         "ottoman",
-        "swedish"
+        "swedish",
+        "japanese"
       ],
       "meleeBonuses": [
         {
@@ -497,7 +499,8 @@
         "wayfarer",
         "coast",
         "ottoman",
-        "portuguese"
+        "portuguese",
+        "japanese"
       ],
       "canReceiveHealing": true
     },
@@ -549,7 +552,8 @@
       "killXp": 20,
       "excludedCivilizations": [
         "wayfarer",
-        "german"
+        "german",
+        "japanese"
       ],
       "canReceiveHealing": true
     },
@@ -606,7 +610,8 @@
       "killXp": 18,
       "excludedCivilizations": [
         "river",
-        "ottoman"
+        "ottoman",
+        "japanese"
       ],
       "canReceiveHealing": true
     },
@@ -810,7 +815,8 @@
       "killXp": 20,
       "canReceiveHealing": false,
       "excludedCivilizations": [
-        "swedish"
+        "swedish",
+        "japanese"
       ]
     },
     {
@@ -2845,7 +2851,8 @@
       "garrisonAttackLimit": 0,
       "excludedCivilizations": [
         "wayfarer",
-        "highland"
+        "highland",
+        "japanese"
       ],
       "repairCost": {
         "wood": 1000
@@ -2900,7 +2907,8 @@
       "killXp": 30,
       "excludedCivilizations": [
         "wayfarer",
-        "highland"
+        "highland",
+        "japanese"
       ],
       "civilian": true,
       "canReceiveHealing": false
@@ -4285,6 +4293,291 @@
         }
       ],
       "canReceiveHealing": true
+    },
+    {
+      "id": "shrine",
+      "name": "Shrine",
+      "description": "Adds ten population capacity and produces a chosen resource. Nearby wild game raises its yield.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 120
+      },
+      "hp": 1000,
+      "radius": 0.4,
+      "width": 3,
+      "depth": 3,
+      "speed": 0,
+      "vision": 18,
+      "time": 20,
+      "population": 0,
+      "capacity": 10,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 20,
+      "killXp": 20
+    },
+    {
+      "id": "cherry_orchard",
+      "name": "Cherry Orchard",
+      "description": "A finite food source established near the Japanese Town Center at the start of a match.",
+      "producer": "",
+      "civilization": "",
+      "kind": 2,
+      "tags": 0,
+      "cost": {},
+      "hp": 100,
+      "radius": 1.2,
+      "width": 2,
+      "depth": 2,
+      "speed": 0,
+      "vision": 0,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "resource": 1,
+      "amount": 1200,
+      "gatherRate": 0.72
+    },
+    {
+      "id": "ashigaru",
+      "name": "Ashigaru Musketeer",
+      "description": "Fast, durable matchlock infantry. Bayonets counter cavalry in melee.",
+      "producer": "barracks",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 80,
+        "coin": 40
+      },
+      "hp": 220,
+      "radius": 0.41,
+      "speed": 4.45,
+      "vision": 18,
+      "damage": 27,
+      "meleeDamage": 12,
+      "siegeDamage": 11,
+      "range": 12,
+      "period": 3,
+      "projectileSpeed": 31,
+      "damageKind": 1,
+      "time": 29,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
+      "id": "yumi",
+      "name": "Yumi Archer",
+      "description": "Long-range archers that pressure heavy infantry. Keep them behind a screen against cavalry.",
+      "producer": "barracks",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 55,
+        "wood": 45
+      },
+      "hp": 110,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 21,
+      "damage": 24,
+      "meleeDamage": 6,
+      "siegeDamage": 8,
+      "range": 19,
+      "period": 3.1,
+      "projectileSpeed": 25,
+      "damageKind": 1,
+      "time": 30,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.2
+        }
+      ]
+    },
+    {
+      "id": "samurai",
+      "name": "Samurai",
+      "description": "Armored swordsmen with sweeping melee attacks and powerful building damage.",
+      "producer": "barracks",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 110,
+        "coin": 90
+      },
+      "hp": 260,
+      "radius": 0.46,
+      "speed": 4.45,
+      "vision": 17,
+      "damage": 28,
+      "meleeDamage": 28,
+      "siegeDamage": 43,
+      "range": 1.4,
+      "period": 2.05,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "time": 36,
+      "population": 2,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeResist": 0.25,
+      "meleeSplash": 1.8
+    },
+    {
+      "id": "naginata",
+      "name": "Naginata Rider",
+      "description": "Fast heavy cavalry that closes on archers and skirmishers and breaks exposed firing lines.",
+      "producer": "stable",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 110,
+        "coin": 100
+      },
+      "hp": 350,
+      "radius": 0.65,
+      "speed": 6.25,
+      "vision": 19,
+      "damage": 31,
+      "meleeDamage": 31,
+      "siegeDamage": 15,
+      "range": 1.4,
+      "period": 2.1,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "time": 37,
+      "population": 2,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 21,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "meleeBonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.6
+        }
+      ]
+    },
+    {
+      "id": "toshogu_shrine",
+      "name": "Toshogu Shrine",
+      "description": "Adds twenty population capacity and unlocks a 20% income bonus for Shrines.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2800,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 95,
+      "population": 0,
+      "capacity": 20,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 55
+    },
+    {
+      "id": "torii_gates",
+      "name": "Torii Gates",
+      "description": "Unlocks a 25% experience bonus and brings Samurai on completion.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2500,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 90,
+      "population": 0,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 55
+    },
+    {
+      "id": "golden_pavilion",
+      "name": "Golden Pavilion",
+      "description": "Unlocks 10% more base attack for the four Japanese military units and brings Yumi Archers.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2800,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 110,
+      "population": 0,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 55
+    },
+    {
+      "id": "shogunate",
+      "name": "Shogunate",
+      "description": "Trains the four Japanese military units 15% faster and brings Naginata Riders on completion.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 3100,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 115,
+      "population": 0,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 55
     }
   ],
   "techs": [
@@ -8655,6 +8948,346 @@
       "time": 70,
       "attack": 0.5,
       "health": 0.5
+    },
+    {
+      "id": "japanese_heavenly_kami",
+      "name": "Heavenly Kami",
+      "description": "Increases base Shrine income by 40%.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 1,
+      "units": [
+        "shrine"
+      ]
+    },
+    {
+      "id": "japanese_ashigaru_drill",
+      "name": "Ashigaru Combat",
+      "description": "Ashigaru Musketeers gain 12% base attack and health.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "ashigaru"
+      ],
+      "attack": 0.12,
+      "health": 0.12
+    },
+    {
+      "id": "japanese_yumi_craft",
+      "name": "Yumi Archery",
+      "description": "Yumi Archers gain 15% base attack.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "yumi"
+      ],
+      "attack": 0.15
+    },
+    {
+      "id": "japanese_samurai_armor",
+      "name": "Way of the Sword",
+      "description": "Samurai gain 15% base health and 10% base speed.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "samurai"
+      ],
+      "health": 0.15,
+      "speed": 0.1
+    },
+    {
+      "id": "japanese_naginata_barding",
+      "name": "Naginata Barding",
+      "description": "Naginata Riders gain 15% base health and 10% base attack.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "naginata"
+      ],
+      "health": 0.15,
+      "attack": 0.1
+    },
+    {
+      "id": "japanese_toshogu_blessing",
+      "name": "Toshogu Blessing",
+      "description": "Increases all Shrine income by 20%.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 2,
+      "units": [
+        "shrine",
+        "toshogu_shrine"
+      ]
+    },
+    {
+      "id": "japanese_torii_blessing",
+      "name": "Torii Blessing",
+      "description": "Earn 25% more experience.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 2
+    },
+    {
+      "id": "japanese_pavilion_blessing",
+      "name": "Golden Pavilion Training",
+      "description": "Ashigaru, Yumi, Samurai and Naginata gain 10% base attack.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "ashigaru",
+        "yumi",
+        "samurai",
+        "naginata"
+      ],
+      "attack": 0.1
+    },
+    {
+      "id": "japanese_shogunate_blessing",
+      "name": "Shogunate Muster",
+      "description": "Ashigaru, Yumi, Samurai and Naginata train 15% faster.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "ashigaru",
+        "yumi",
+        "samurai",
+        "naginata"
+      ],
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "veteran_ashigaru",
+      "name": "Veteran Ashigaru",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "ashigaru"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_ashigaru",
+      "name": "Guard Ashigaru",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "ashigaru"
+      ],
+      "requires": "veteran_ashigaru",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_ashigaru",
+      "name": "Imperial Ashigaru",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "ashigaru"
+      ],
+      "requires": "guard_ashigaru",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "veteran_yumi",
+      "name": "Veteran Yumi",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "yumi"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_yumi",
+      "name": "Guard Yumi",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "yumi"
+      ],
+      "requires": "veteran_yumi",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_yumi",
+      "name": "Imperial Yumi",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "yumi"
+      ],
+      "requires": "guard_yumi",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "veteran_samurai",
+      "name": "Veteran Samurai",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "samurai"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_samurai",
+      "name": "Guard Samurai",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "samurai"
+      ],
+      "requires": "veteran_samurai",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_samurai",
+      "name": "Imperial Samurai",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "samurai"
+      ],
+      "requires": "guard_samurai",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "veteran_naginata",
+      "name": "Veteran Naginata Riders",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "naginata"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_naginata",
+      "name": "Guard Naginata Riders",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "naginata"
+      ],
+      "requires": "veteran_naginata",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_naginata",
+      "name": "Imperial Naginata Riders",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "naginata"
+      ],
+      "requires": "guard_naginata",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
     }
   ],
   "cards": [
@@ -11250,6 +11883,155 @@
       "unit": "carolean",
       "count": 10,
       "travel": 54
+    },
+    {
+      "id": "japanese_orchard_food_1",
+      "name": "Orchard Provisions",
+      "description": "Receive 220 food in crates.",
+      "age": 1,
+      "civilization": "japanese",
+      "crates": {
+        "food": 220
+      },
+      "travel": 34
+    },
+    {
+      "id": "japanese_building_wood_1",
+      "name": "Cedar Timber",
+      "description": "Receive 200 wood in crates.",
+      "age": 1,
+      "civilization": "japanese",
+      "crates": {
+        "wood": 200
+      },
+      "travel": 34
+    },
+    {
+      "id": "card_japanese_heavenly_kami",
+      "name": "Heavenly Kami",
+      "description": "Increases base Shrine income by 40%.",
+      "age": 1,
+      "civilization": "japanese",
+      "tech": "japanese_heavenly_kami",
+      "travel": 34
+    },
+    {
+      "id": "japanese_ashigaru_company_2",
+      "name": "Ashigaru Company",
+      "description": "Receive four Ashigaru Musketeers.",
+      "age": 2,
+      "civilization": "japanese",
+      "unit": "ashigaru",
+      "count": 4,
+      "travel": 39
+    },
+    {
+      "id": "japanese_yumi_detachment_2",
+      "name": "Yumi Detachment",
+      "description": "Receive five Yumi Archers.",
+      "age": 2,
+      "civilization": "japanese",
+      "unit": "yumi",
+      "count": 5,
+      "travel": 39
+    },
+    {
+      "id": "japanese_shrine_timber_2",
+      "name": "Shrine Timber",
+      "description": "Receive 350 wood in crates.",
+      "age": 2,
+      "civilization": "japanese",
+      "crates": {
+        "wood": 350
+      },
+      "travel": 39
+    },
+    {
+      "id": "japanese_samurai_company_3",
+      "name": "Samurai Company",
+      "description": "Receive three Samurai.",
+      "age": 3,
+      "civilization": "japanese",
+      "unit": "samurai",
+      "count": 3,
+      "travel": 44
+    },
+    {
+      "id": "japanese_naginata_company_3",
+      "name": "Naginata Company",
+      "description": "Receive three Naginata Riders.",
+      "age": 3,
+      "civilization": "japanese",
+      "unit": "naginata",
+      "count": 3,
+      "travel": 44
+    },
+    {
+      "id": "card_japanese_ashigaru_drill",
+      "name": "Ashigaru Combat",
+      "description": "Ashigaru Musketeers gain 12% base attack and health.",
+      "age": 3,
+      "civilization": "japanese",
+      "tech": "japanese_ashigaru_drill",
+      "travel": 44
+    },
+    {
+      "id": "card_japanese_yumi_craft",
+      "name": "Yumi Archery",
+      "description": "Yumi Archers gain 15% base attack.",
+      "age": 3,
+      "civilization": "japanese",
+      "tech": "japanese_yumi_craft",
+      "travel": 44
+    },
+    {
+      "id": "japanese_castle_coin_4",
+      "name": "Castle Coffers",
+      "description": "Receive 750 coin in crates.",
+      "age": 4,
+      "civilization": "japanese",
+      "crates": {
+        "coin": 750
+      },
+      "travel": 50
+    },
+    {
+      "id": "card_japanese_samurai_armor",
+      "name": "Way of the Sword",
+      "description": "Samurai gain 15% base health and 10% base speed.",
+      "age": 4,
+      "civilization": "japanese",
+      "tech": "japanese_samurai_armor",
+      "travel": 50
+    },
+    {
+      "id": "card_japanese_naginata_barding",
+      "name": "Naginata Barding",
+      "description": "Naginata Riders gain 15% base health and 10% base attack.",
+      "age": 4,
+      "civilization": "japanese",
+      "tech": "japanese_naginata_barding",
+      "travel": 50
+    },
+    {
+      "id": "japanese_imperial_ashigaru_5",
+      "name": "Imperial Ashigaru Guard",
+      "description": "Receive ten Ashigaru Musketeers.",
+      "age": 5,
+      "civilization": "japanese",
+      "unit": "ashigaru",
+      "count": 10,
+      "travel": 54
+    },
+    {
+      "id": "japanese_imperial_samurai_5",
+      "name": "Imperial Samurai Guard",
+      "description": "Receive six Samurai.",
+      "age": 5,
+      "civilization": "japanese",
+      "unit": "samurai",
+      "count": 6,
+      "travel": 54
     }
   ],
   "ages": [
@@ -11496,6 +12278,22 @@
           "age": 2
         }
       ]
+    },
+    {
+      "id": "japanese",
+      "name": "Japanese",
+      "description": "Gather food from the starting Cherry Orchard because Japanese settlers cannot hunt. Build Shrines near wild game to boost their income, and raise Wonders to advance. Selected shipments can be sent twice.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 250,
+        "wood": 300,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 120
+      }
     }
   ],
   "landmarks": {
@@ -12929,6 +13727,108 @@
       "tech": "",
       "unit": "heavy_cannon",
       "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "japanese_toshogu_shrine_2",
+      "name": "Toshogu Shrine",
+      "description": "Build the Toshogu Shrine to support the Shrine economy and receive 180 wood.",
+      "civilization": "japanese",
+      "age": 2,
+      "wonder": "toshogu_shrine",
+      "tech": "japanese_toshogu_blessing",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 180
+      }
+    },
+    {
+      "id": "japanese_torii_gates_2",
+      "name": "Torii Gates",
+      "description": "Build the Torii Gates to earn experience faster and receive two Samurai.",
+      "civilization": "japanese",
+      "age": 2,
+      "wonder": "torii_gates",
+      "tech": "japanese_torii_blessing",
+      "unit": "samurai",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "japanese_golden_pavilion_3",
+      "name": "Golden Pavilion",
+      "description": "Build the Golden Pavilion to improve military units and receive four Yumi Archers.",
+      "civilization": "japanese",
+      "age": 3,
+      "wonder": "golden_pavilion",
+      "tech": "japanese_pavilion_blessing",
+      "unit": "yumi",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "japanese_shogunate_3",
+      "name": "Shogunate",
+      "description": "Build the Shogunate to streamline military recruitment and receive one Naginata Rider and 200 coin.",
+      "civilization": "japanese",
+      "age": 3,
+      "wonder": "shogunate",
+      "tech": "japanese_shogunate_blessing",
+      "unit": "naginata",
+      "count": 1,
+      "crates": {
+        "coin": 200
+      }
+    },
+    {
+      "id": "japanese_toshogu_shrine_4",
+      "name": "Toshogu Shrine",
+      "description": "Build the Toshogu Shrine to support the Shrine economy and receive 650 wood.",
+      "civilization": "japanese",
+      "age": 4,
+      "wonder": "toshogu_shrine",
+      "tech": "japanese_toshogu_blessing",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 650
+      }
+    },
+    {
+      "id": "japanese_golden_pavilion_4",
+      "name": "Golden Pavilion",
+      "description": "Build the Golden Pavilion to improve military units and receive six Yumi Archers.",
+      "civilization": "japanese",
+      "age": 4,
+      "wonder": "golden_pavilion",
+      "tech": "japanese_pavilion_blessing",
+      "unit": "yumi",
+      "count": 6,
+      "crates": {}
+    },
+    {
+      "id": "japanese_torii_gates_5",
+      "name": "Torii Gates",
+      "description": "Build the Torii Gates to earn experience faster and receive eight Samurai.",
+      "civilization": "japanese",
+      "age": 5,
+      "wonder": "torii_gates",
+      "tech": "japanese_torii_blessing",
+      "unit": "samurai",
+      "count": 8,
+      "crates": {}
+    },
+    {
+      "id": "japanese_shogunate_5",
+      "name": "Shogunate",
+      "description": "Build the Shogunate to streamline military recruitment and receive seven Naginata Riders.",
+      "civilization": "japanese",
+      "age": 5,
+      "wonder": "shogunate",
+      "tech": "japanese_shogunate_blessing",
+      "unit": "naginata",
+      "count": 7,
       "crates": {}
     }
   ],

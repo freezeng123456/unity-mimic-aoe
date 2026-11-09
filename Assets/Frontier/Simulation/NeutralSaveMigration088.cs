@@ -65,6 +65,21 @@ namespace Frontier
         {
             var old=SnapshotCodec.Clone(current);
             if(old?.entities!=null)old.entities=old.entities.Where(entity=>entity.id!=World.RegentDefinition&&entity.id!=World.IndependenceFort).ToArray();
+            if(old?.Civ(World.Japanese)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Japanese).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Japanese&&entity.id!=World.CherryOrchard).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Japanese).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Japanese).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Japanese).ToArray();
+                foreach(string id in new[]{"house","pike","musketeer","skirmisher","hussar","dragoon","factory","factory_wagon"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Japanese)
+                        throw new InvalidDataException("Neutral migration: unexpected Japanese availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.Civ(World.Swedish)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Swedish).ToArray();
@@ -142,9 +157,10 @@ namespace Frontier
         {
             if(rules.cards.Any(card=>card==null||card.coinCost!=0))
                 throw new InvalidDataException("Historical catalog contains a nonzero shipment price");
-            if(rules.ageChoices.Any(choice=>choice==null||choice.queueSeconds!=0))
-                throw new InvalidDataException("Historical catalog contains a custom age duration");
-            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"").Replace(DefaultAgeTimingField,"");
+            if(rules.ageChoices.Any(choice=>choice==null||choice.queueSeconds!=0||!string.IsNullOrEmpty(choice.wonder)))
+                throw new InvalidDataException("Historical catalog contains a custom age duration or wonder");
+            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"")
+                .Replace(DefaultAgeTimingField,"").Replace(",\"wonder\":\"\"","").Replace(",\"wonder\":null","");
         }
 
         // Validates source state as old rules, then a copy as new rules.

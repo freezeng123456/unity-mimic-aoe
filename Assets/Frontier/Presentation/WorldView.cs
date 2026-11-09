@@ -25,7 +25,7 @@ namespace Frontier
         private Color32[] fogPixels=new Color32[128*128],mapPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
-        private LineRenderer preview,previewJetty,spyglassAim,torpArea;
+        private LineRenderer preview,previewJetty,spyglassAim,gatheringArea;
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
         private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
@@ -79,7 +79,7 @@ namespace Frontier
             RaidAlerts090.Clear();
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
-            if(torpArea!=null)SetActive(torpArea.gameObject,false);
+            if(gatheringArea!=null)SetActive(gatheringArea.gameObject,false);
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
@@ -696,7 +696,7 @@ namespace Frontier
                 float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);Vector2 end=target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
                 var source=world.Get(p.source);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+(source?.def.id=="gunboat"?.83f:1.25f),p.start.y),finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*(p.splash>0?1.5f:.15f);
-                bool arrow=source?.def.id=="native_scout"||source?.def.id=="longbow";
+                bool arrow=ProceduralArt.UsesBow(source?.def.id);
                 Vector3 direction=(finish-start).normalized;
                 Vector3 tail=pos-direction*(arrow?.75f:p.splash>0?.65f:.4f);
                 if(world.Fog.At(game.ObserverPlayer,new Vector2(pos.x,pos.z))!=VisibilityState.Visible||world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
@@ -715,7 +715,7 @@ namespace Frontier
         {
             var placement=game.Controls.CaptureBuildPlacementPreview079();
             game.Hud.RefreshOrderSummary079(placement);
-            UpdateTorpArea106(placement);
+            UpdateGatheringArea(placement);
             preview.gameObject.SetActive(placement.Active);previewJetty.gameObject.SetActive(placement.Active&&placement.BuildingId=="dock");if(!placement.Active)return;
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));
@@ -724,24 +724,26 @@ namespace Frontier
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}
         }
-        private void UpdateTorpArea106(BuildPlacementPreview079 placement)
+        private void UpdateGatheringArea(BuildPlacementPreview079 placement)
         {
             var selected=game.Controls.FirstSelected;
-            bool placingTorp=placement.Active&&placement.BuildingId==World.Torp;
-            bool selectingTorp=!placement.Active&&selected?.def.id==World.Torp&&selected.owner==game.ObserverPlayer;
-            if(!placingTorp&&!selectingTorp)
+            string id=placement.Active?placement.BuildingId:selected?.owner==game.ObserverPlayer?selected.def.id:null;
+            bool shrine=World.IsShrine(id);
+            if(!shrine&&id!=World.Torp)
             {
-                if(torpArea!=null)SetActive(torpArea.gameObject,false);
+                if(gatheringArea!=null)SetActive(gatheringArea.gameObject,false);
                 return;
             }
-            if(torpArea==null)
+            if(gatheringArea==null)
             {
-                torpArea=NewLine("Torp collection radius",.10f);
-                torpArea.loop=true;torpArea.positionCount=32;
+                gatheringArea=NewLine("Passive gathering radius",.10f);
+                gatheringArea.loop=true;gatheringArea.positionCount=32;
             }
-            TintLine(torpArea,new Color(.26f,.84f,.96f));
-            SetRing(torpArea,placingTorp?placement.Point:selected.position,World.TorpCollectionRadius,false);
-            SetActive(torpArea.gameObject,true);
+            string ringName=shrine?"Shrine collection radius":"Torp collection radius";
+            if(gatheringArea.name!=ringName)gatheringArea.name=ringName;
+            TintLine(gatheringArea,shrine?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
+            SetRing(gatheringArea,placement.Active?placement.Point:selected.position,shrine?World.ShrineRadius:World.TorpCollectionRadius,false);
+            SetActive(gatheringArea.gameObject,true);
         }
         public void Pulse(Vector2 point,int target,bool attack)
         {

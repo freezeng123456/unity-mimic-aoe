@@ -33,26 +33,34 @@ namespace Frontier
         {
             return DeckLibrary.Validate(Rules,Players[player].civilization,deck);
         }
-        public bool CanConstruct(EntityState actor,string buildingId)
+        public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
+        public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            var building=Rules.Entity(buildingId);
+            if(foundation==null)return false;
+            if(!IsAgeWonder(foundation.def.id))return CanConstructDefinition(actor,foundation.def);
+            return foundation.Alive&&!foundation.Complete&&foundation.ageWonderAge>0&&actor?.owner==foundation.owner&&
+                CanConstructWonder(actor,foundation.def);
+        }
+        private bool CanConstructDefinition(EntityState actor,EntityDef building)
+        {
             return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
                 building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&EntityAvailable(actor.owner,building)&&
-                (actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),buildingId)>=0);
+                (actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0);
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
 
-        private string CanBuild(int player,string id,Vector2 point,bool coveredWagon)
+        private string CanBuild(int player,string id,Vector2 point,bool costCovered,bool ageWonder=false)
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
+            if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
             if(id=="trade_post"&&IsTradeMonopolyClaimant(player))return "Your team cannot build trade posts during its monopoly countdown";
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
-            if(p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
+            if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
             if(TreatyActive&&id!="dock"&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
-            if(!coveredWagon&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
+            if(!costCovered&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
             if(id=="trade_post"&&(SocketAt(point)==null||TradingPostAt(SocketAt(point).id)!=null))return "Place on an empty trade route site";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
             if(id=="dock")
@@ -210,6 +218,7 @@ namespace Frontier
             }
             if(c.kind==CommandKind.AdvanceAge)
             {
+                if(UsesWonderAges(c.player))return StartAgeWonder(c,b);
                 string ageReason=AgeReason(c.player,b);if(ageReason!="")return CommandResult.Fail(ageReason);
                 var choice=ResolveAgeChoice(c.player,p.age+1,c.choice);
                 if(choice==null)return CommandResult.Fail("Choose a valid civilization age route");
@@ -221,7 +230,7 @@ namespace Frontier
                 string reason=ShipmentReason(c.player,c.item);if(reason!="")return CommandResult.Fail(reason);
                 var card=Rules.Card(c.item);
                 if(card.coinCost>0)Pay(c.player,new Cost(0,0,card.coinCost),0,"Shipment "+card.name+" ("+card.id+")");
-                p.shipmentTokens--;p.shipsSent++;p.sentCards.Add(card.id);p.shipments.Add(new ShipmentJob{card=card.id});Emit("ShipmentSent",c.player,0,card.name);return CommandResult.Ok("Shipment requested: "+card.name);
+                p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);p.shipments.Add(new ShipmentJob{card=card.id});Emit("ShipmentSent",c.player,0,card.name);return CommandResult.Ok("Shipment requested: "+card.name);
             }
             return CommandResult.Fail("Unsupported command");
         }
@@ -234,7 +243,7 @@ namespace Frontier
                 var shippedUnit=Rules.Entity(card.unit);
                 if(shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
-                if(!card.repeatable&&p.sentCards.Contains(card.id))return ("Already sent this match");
+                if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
             if(Rules.Entity(card.unit)?.waterborne==true)
@@ -265,7 +274,7 @@ namespace Frontier
                         if(target==null||!target.Alive||target.garrisonedIn!=0||target.owner!=e.owner){e.orders.Dequeue();e.status="Target lost";continue;}
                         if(EdgeDistance(e,target)>1.5f)continue;
                         if(o.kind==OrderKind.Build)
-                        {if(target.Complete||!CanConstruct(e,target.def.id)){e.orders.Dequeue();e.status="Idle";continue;}builders.TryGetValue(target.id,out float n);builders[target.id]=n+1;e.status="Constructing";buildWorkers.Add(e.id);if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};}
+                        {if(target.Complete||!CanConstruct(e,target)){e.orders.Dequeue();e.status="Idle";continue;}builders.TryGetValue(target.id,out float n);builders[target.id]=n+1;e.status="Constructing";buildWorkers.Add(e.id);if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};}
                         else Repair(e,target,dt);
                     }
                 }
@@ -279,6 +288,7 @@ namespace Frontier
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
+                if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
             }
             // Worker-built factories start production after the construction tick.
             if(IndependenceActive)TickIndustrialEconomy(dt);
@@ -292,6 +302,7 @@ namespace Frontier
                 {
                     b.wagonFoundation=false;
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
+                    if(b.ageWonderAge>0)CompleteAgeWonder(b);
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
                     if(b.def.id==Torp)b.queue.Add(new ProductionJob{kind=TorpGardenJob,item="berry",count=1});
                 }
@@ -386,17 +397,8 @@ namespace Frontier
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind=="Age")
             {
-                int age=int.Parse(j.item);var a=Rules.Age(age);var p=P(b.owner);p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");b.queue.RemoveAt(0);AwardXp(p.id,100,b.id,"Age advancement");Emit("AgeAdvanced",p.id,b.id,"Reached age "+age);
-                if(p.civilization==Portuguese&&Rules.Entity(CoveredWagon)!=null)
-                    p.rewards.Add(new RewardJob{unit=CoveredWagon,count=1});
-                var choice=ResolveAgeChoice(p.id,age,j.choice);
-                if(choice!=null)
-                {
-                    if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
-                    if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
-                    if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,Rules.Entity(choice.unit)))p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
-                    Emit("AgeRouteChosen",p.id,b.id,choice.id);
-                }return;
+                int age=int.Parse(j.item);b.queue.RemoveAt(0);
+                CompleteAgeAdvancement(b,age,ResolveAgeChoice(b.owner,age,j.choice));return;
             }
             var d=RevolutionOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
@@ -413,6 +415,18 @@ namespace Frontier
             }
             AssignProducerRally(b,produced);
             b.status="Ready";
+        }
+        private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)
+        {
+            var p=Players[site.owner];p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");
+            AwardXp(p.id,100,site.id,"Age advancement");Emit("AgeAdvanced",p.id,site.id,"Reached age "+age);
+            if(p.civilization==Portuguese&&Rules.Entity(CoveredWagon)!=null)
+                p.rewards.Add(new RewardJob{unit=CoveredWagon,count=1});
+            if(choice==null)return;
+            if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
+            if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
+            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,Rules.Entity(choice.unit)))p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
+            Emit("AgeRouteChosen",p.id,site.id,choice.id);
         }
         public bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions)
             =>FindSpawnPositions(receiver,count,radius,out positions,null,0);
@@ -457,7 +471,8 @@ namespace Frontier
                 foreach(var point in positions)Spawn(d.id,p.id,point);
             }
             else if(!SpawnCrates(p.id,receiver.position,reward.crates)){reward.waiting="Age reward crate landing blocked";return;}
-            p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":"Governor reward arrived");
+            p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
+                p.civilization==Japanese?"Wonder reward arrived":"Governor reward arrived");
         }
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
         {
@@ -514,7 +529,9 @@ namespace Frontier
         }
         public void AwardXp(int player,float amount,int entity,string reason)
         {
-            var p=P(player);if(p==null||amount<=0||IndependenceActive)return;p.xp+=amount;
+            var p=P(player);if(p==null||amount<=0||IndependenceActive)return;
+            if(p.technologies.Contains("japanese_torii_blessing"))amount*=1.25f;
+            p.xp+=amount;
             if(reason!="Gathering")Emit("Experience",player,entity,reason,amount);
             float threshold=ShipmentXpThreshold(player);
             while(p.xp+1e-4f>=threshold)

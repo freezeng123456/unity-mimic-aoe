@@ -7,10 +7,11 @@ namespace Frontier.Tests
     {
         [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish"},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
-                var available=DeckLibrary.Available(r,civ.id);Assert.GreaterOrEqual(available.Count,43,civ.id);
+                var available=DeckLibrary.Available(r,civ.id);
+                Assert.GreaterOrEqual(available.Count,civ.id==World.Japanese?41:43,civ.id);
                 CollectionAssert.IsSubsetOf(new[]{"naval_transport","naval_frigate","naval_monitor"},available.Select(c=>c.id),civ.id+" needs the shared harbor support cards");
                 var presets=new[]{"economy","military","technology"}.Select(name=>DeckLibrary.Preset(r,civ.id,name)).ToArray();
                 foreach(var deck in presets)
@@ -66,19 +67,34 @@ namespace Frontier.Tests
         {
             var r=Catalog.Load();
             var fastChoices=new[]{"river_exiled_prince_3","france_exiled_prince_3","ottoman_exiled_prince_3"};
+            var japanWonders=new[]{new[]{"toshogu_shrine","torii_gates"},new[]{"golden_pavilion","shogunate"},
+                new[]{"toshogu_shrine","golden_pavilion"},new[]{"torii_gates","shogunate"}};
             CollectionAssert.AreEquivalent(fastChoices,r.ageChoices.Where(c=>c.queueSeconds>0).Select(c=>c.id));
             Assert.AreEqual(r.ageChoices.Length,r.ageChoices.Select(c=>c.id).Distinct().Count());
             foreach(var civ in r.civs)for(int age=2;age<=5;age++)
             {
                 var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
-                int expected=civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                bool japan=civ.id==World.Japanese;
+                int expected=japan||civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
+                if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));
                 foreach(var choice in choices)
                 {
+                    if(japan)
+                    {
+                        var wonder=r.Entity(choice.wonder);
+                        Assert.IsTrue(World.IsAgeWonder(choice.wonder));
+                        Assert.IsTrue(DeckLibrary.EntityAllowed(r,civ.id,choice.wonder));
+                        Assert.AreEqual(EntityKind.Building,wonder.kind);
+                        Assert.AreEqual(0,choice.queueSeconds);
+                    }
+                    else Assert.IsTrue(string.IsNullOrEmpty(choice.wonder),choice.id);
                     bool hasReward=choice.crates.food+choice.crates.wood+choice.crates.coin>0;
                     if(!string.IsNullOrEmpty(choice.tech))
                     {
-                        var tech=r.Tech(choice.tech);Assert.NotNull(tech,choice.id);Assert.AreEqual(civ.id,tech.civilization);Assert.AreEqual(age,tech.age);
+                        var tech=r.Tech(choice.tech);Assert.NotNull(tech,choice.id);Assert.AreEqual(civ.id,tech.civilization);
+                        if(japan)Assert.LessOrEqual(tech.age,age,choice.id);
+                        else Assert.AreEqual(age,tech.age);
                         Assert.IsTrue(string.IsNullOrEmpty(tech.building),choice.id+" choice cannot also be bought at a building");
                         Assert.IsFalse(r.cards.Any(c=>c.tech==choice.tech),choice.id+" choice cannot also be granted by a card");
                         hasReward=true;
@@ -86,7 +102,9 @@ namespace Frontier.Tests
                     if(!string.IsNullOrEmpty(choice.unit))
                     {
                         Assert.IsTrue(DeckLibrary.EntityAllowed(r,civ.id,choice.unit),choice.id);
-                        Assert.LessOrEqual(RequiredAge(r,civ.id,r.Entity(choice.unit)),age);Assert.Greater(choice.count,0);
+                        if(choice.id=="japanese_torii_gates_2")Assert.AreEqual("samurai",choice.unit);
+                        else Assert.LessOrEqual(RequiredAge(r,civ.id,r.Entity(choice.unit)),age);
+                        Assert.Greater(choice.count,0);
                         hasReward=true;
                     }
                     if(choice.queueSeconds>0)

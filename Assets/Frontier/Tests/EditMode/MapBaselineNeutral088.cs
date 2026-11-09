@@ -18,8 +18,10 @@ namespace Frontier.Tests
             int count=0,offset=0;while((offset=modern.IndexOf(added,offset,StringComparison.Ordinal))>=0){count++;offset+=added.Length;}
             Assert.AreEqual(3,count,"Only three empty added service fields may be normalized");
             Assert.IsTrue(rules.cards.All(card=>card.coinCost==0));
+            Assert.IsTrue(rules.ageChoices.All(choice=>choice.queueSeconds==0&&string.IsNullOrEmpty(choice.wonder)));
             Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"").Replace(",\"coinCost\":0","")
-                .Replace(",\"productionCharters\":[]","").Replace(",\"queueSeconds\":0","")),"All original catalog fields and order remain exact");
+                .Replace(",\"productionCharters\":[]","").Replace(",\"queueSeconds\":0","").Replace(",\"wonder\":\"\"","")),
+                "All original catalog fields and order remain exact");
             var snapshot=JsonUtility.FromJson<WorldSnapshot>(worldJson);
             Assert.AreEqual(legacy,snapshot.rulesHash,"The pinned snapshot belongs to the pinned catalog");
             snapshot.rulesHash=SnapshotCodec.RulesHash(rules);
@@ -95,10 +97,12 @@ namespace Frontier.Tests
             }
             Assert.AreEqual(0,snapshot.tradeRouteTier);
             Assert.IsFalse(snapshot.entities.Any(entity=>entity.state.wagonFoundation));
+            Assert.IsTrue(snapshot.entities.All(entity=>entity.state.ageWonderAge==0&&string.IsNullOrEmpty(entity.state.ageWonderChoice)));
             Assert.IsTrue(snapshot.players.All(player=>player.state.spyglassReadyAt==0&&player.state.spyglassPoint==Vector2.zero));
             snapshot.schema=5;
             return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot)
                 .Replace(",\"tradeRouteTier\":0","").Replace(",\"wagonFoundation\":false","")
+                .Replace(",\"ageWonderAge\":0,\"ageWonderChoice\":\"\"","")
                 .Replace(",\"spyglassReadyAt\":0.0,\"spyglassPoint\":{\"x\":0.0,\"y\":0.0}",""));
         }
     }

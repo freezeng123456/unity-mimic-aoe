@@ -112,6 +112,8 @@ namespace Frontier
                     id=="german_war_wagon_column_3"||id=="card_german_germantown_farmers";
                 case World.Swedish:return id=="swedish_settlers_1"||id=="swedish_carolean_company_2"||
                     id=="swedish_julita_cannon_2"||id=="card_swedish_engelsberg";
+                case World.Japanese:return id=="japanese_orchard_food_1"||id=="japanese_ashigaru_company_2"||
+                    id=="japanese_yumi_detachment_2"||id=="card_japanese_heavenly_kami";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

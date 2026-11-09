@@ -72,7 +72,7 @@ namespace Frontier
         public int bankLimit=0; public float bankRate=0; public int villagerLimit=99;
         public Cost startingResources=new Cost(300,300,100); public Cost houseCost=new Cost(0,135,0);
     }
-    [Serializable] public class AgeChoiceDef { public string id,civilization,name,description,tech,unit; public int age,count; public Cost crates; public int queueSeconds; }
+    [Serializable] public class AgeChoiceDef { public string id,civilization,name,description,tech,unit; public int age,count; public Cost crates; public int queueSeconds; public string wonder; }
     [Serializable] public class ProductionCharterDef { public string technology,unit,producer; public int age; }
     [Serializable] public class RevolutionDef
     { public string id,civilization,name,description,unit; public string[] cards=Array.Empty<string>(); public Cost cost; public float time; }
@@ -138,6 +138,8 @@ namespace Frontier
         public Vector2 recoveryProgressPosition;public float recoveryProgressAt;
         public Vector2 progressGoal,detour;public float progressDistance=float.MaxValue,progressAt,detourUntil;
         public Vector2 pathGoal; public bool isDeployed,shotMelee; public float nextEconomyLog; public Cost paidConstruction;
+        public int ageWonderAge;
+        public string ageWonderChoice="";
         public int attackTarget,garrisonedIn,rallyTarget,pathVersion=-1; public bool hold,dead,forceMelee;
         public int routeTown,routeStation,routeLeg;
         public float routeDistance,shieldReadyAt;

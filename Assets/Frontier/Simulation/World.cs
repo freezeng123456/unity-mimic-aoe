@@ -43,7 +43,7 @@ namespace Frontier
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
             ReserveOpeningTradeSites();
             InitializeEconomy();InitializeMap();InitializeLandmarks();openingTradeSites=null;
-            InitializeNeutralAllies();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
+            InitializeNeutralAllies();InitializeJapanOrchards();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");
         }
@@ -222,7 +222,7 @@ namespace Frontier
                 var e=actors[i];if(c.order==OrderKind.Claim&&!CanClaimTreasure(e))continue;
                 if(c.order==OrderKind.Scout&&!CanScout(e))continue;
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
-                if(c.order==OrderKind.Build&&!CanConstruct(e,target.def.id))continue;
+                if(c.order==OrderKind.Build&&!CanConstruct(e,target))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;

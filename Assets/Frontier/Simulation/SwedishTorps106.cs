@@ -11,9 +11,12 @@ namespace Frontier
         internal const string TorpGardenJob="TorpGarden";
         private const float TorpGardenFood=125;
 
-        public EntityDef HousingDefinition(int player)=>Rules.Entity(Players[player].civilization==Swedish?Torp:"house");
+        public EntityDef HousingDefinition(int player)=>Rules.Entity(Players[player].civilization switch
+        {
+            Swedish=>Torp,Japanese=>Shrine,_=>"house"
+        });
 
-        private bool TorpLandConnection(Vector2 start,Vector2 end)
+        private bool DryResourceConnection(Vector2 start,Vector2 end)
         {
             int steps=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(start,end)*2));
             for(int i=0;i<=steps;i++)
@@ -42,7 +45,7 @@ namespace Frontier
                     float currentDistance=(current.position-center).sqrMagnitude;
                     if(distance>currentDistance||distance==currentDistance&&resource.id>current.id)continue;
                 }
-                if(IsVisible(player,resource)&&TorpLandConnection(center,resource.position))sources[index]=resource;
+                if(IsVisible(player,resource)&&DryResourceConnection(center,resource.position))sources[index]=resource;
             }
             return sources;
         }
@@ -115,7 +118,7 @@ namespace Frontier
             {
                 float angle=direction*Mathf.PI/8;
                 var point=torp.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(3.5f+ring);
-                if(!Navigation.IsWalkable(point,berry.radius)||PositionOccupied(point,berry.radius)||!TorpLandConnection(torp.position,point))continue;
+                if(!Navigation.IsWalkable(point,berry.radius)||PositionOccupied(point,berry.radius)||!DryResourceConnection(torp.position,point))continue;
                 var garden=Spawn(berry.id,-1,point);
                 garden.remaining=TorpGardenFood;
                 Emit("TorpGardenPlanted",torp.owner,torp.id,"Torp garden planted",TorpGardenFood,garden.id);

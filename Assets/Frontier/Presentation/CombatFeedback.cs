@@ -50,7 +50,7 @@ namespace Frontier
                 if(ev.kind=="Fire"&&ev.message!="Melee")
                 {
                     var source=world.Get(ev.entity);
-                    if(source?.def.id=="longbow"||source?.def.id=="native_scout")continue;
+                    if(ProceduralArt.UsesBow(source?.def.id))continue;
                     bool heavy=source!=null&&((source.def.tags&Tags.Artillery)!=0||source.def.waterborne);
                     duration=.34f;scale=Vector3.one*(heavy?.82f:.48f);color=new Color(1,.72f,.22f);
                 }

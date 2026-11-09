@@ -89,6 +89,7 @@ namespace Frontier
             if(e.def.id=="caravan"||e.def.id=="objective_cart"){CargoCaravan(root,rig,team);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
             bool horse=(e.def.tags&Tags.Cavalry)!=0;
             bool gun=(e.def.tags&Tags.Artillery)!=0;
+            bool japanese=JapaneseFighter107(e.def.id);
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
@@ -117,6 +118,7 @@ namespace Frontier
             }
             Color coat=e.Worker?new Color(.69f,.57f,.36f):team;
             if(e.def.id=="carolean")coat=new Color(.10f,.22f,.43f);
+            if(japanese)coat=JapaneseCloth107(e.def.id);
             bool regent=e.def.id==World.RegentDefinition;
             if(regent)coat=new Color(.14f,.13f,.17f);
             if(e.def.revolutionary)coat=new Color(.42f,.38f,.30f);
@@ -142,6 +144,7 @@ namespace Frontier
             Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
             Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
             if(regent)RegentRegalia(root,team);
+            else if(japanese)JapaneseHeadwear107(root,e.def.id,riderY,team);
             else if(e.def.id=="carolean")CaroleanHat106(root,team);
             else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
@@ -162,6 +165,11 @@ namespace Frontier
                 Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
             }
             Equip(e,rig,horse);
+            if(japanese)
+            {
+                JapaneseArmor107(root,rig,e.def.id,riderY,team);
+                DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+            }
             if(regent)
             {
                 DetailedUnits.BakeAuthored(root,rig);
@@ -597,9 +605,10 @@ namespace Frontier
                 rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();rig.WorkerEquipment.InitializeConstructionOnly(rig);return;
             }
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
-            bool bow=e.def.id=="longbow"||e.def.id=="native_scout";
+            bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
-            if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
+            if(e.def.id=="samurai"||e.def.id=="naginata")JapaneseMelee107(rig,e.def.id=="naginata");
+            else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
             else if(e.def.id=="lancer")
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
@@ -624,9 +633,20 @@ namespace Frontier
             else if(bow)
             {
                 bool compact=e.def.id=="native_scout";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
-                rig.Weapon=Pivot(rig.WeaponPivot,compact?"Scout compact bow":"Longbow",Vector3.zero);
+                bool yumi=e.def.id=="yumi";
+                rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Scout compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);
                 var curve=compact?new[]{rig.BowLowerTip,new Vector3(0,-.47f,-.087f),new Vector3(0,-.26f,-.016f),Vector3.zero,new Vector3(0,.26f,-.016f),new Vector3(0,.47f,-.087f),rig.BowUpperTip}:new[]{new Vector3(0,-.88f,-.24f),new Vector3(0,-.65f,-.11f),new Vector3(0,-.36f,-.02f),Vector3.zero,new Vector3(0,.36f,-.02f),new Vector3(0,.65f,-.11f),new Vector3(0,.88f,-.24f)};
+                if(yumi)
+                {
+                    for(int i=0;i<curve.Length;i++)
+                    {
+                        var point=curve[i];
+                        point.y*=point.y<0?.84f:1.62f;curve[i]=point;
+                    }
+                    rig.BowLowerTip=curve[0];rig.BowUpperTip=curve[curve.Length-1];
+                    wood=new Color(.52f,.30f,.115f);
+                }
                 var vertices=new List<Vector3>();var faces=new List<int>();
                 for(int i=0;i<curve.Length;i++)
                 {
@@ -638,6 +658,12 @@ namespace Frontier
                 MeshPart(rig.Weapon,"Curved bow stave",vertices.ToArray(),faces.ToArray(),wood);
                 rig.BowStringUpper=Part(rig.Weapon,"Upper bow string",PrimitiveType.Cube,new Vector3(0,height*.5f,tipBack),new Vector3(.014f,height,.014f),new Color(.8f,.72f,.52f)).transform;
                 rig.BowStringLower=Part(rig.Weapon,"Lower bow string",PrimitiveType.Cube,new Vector3(0,-height*.5f,tipBack),new Vector3(.014f,height,.014f),new Color(.8f,.72f,.52f)).transform;
+                if(yumi)
+                {
+                    rig.MeleeWeapon=Pivot(rig.RightHand,"Yumi sidearm",Vector3.zero);
+                    JapaneseBlade107(rig.MeleeWeapon,.49f);
+                    rig.MeleeWeapon.gameObject.SetActive(false);
+                }
             }
             else if(e.def.id=="cuirassier"||e.def.id==World.RegentDefinition||e.def.id=="rodelero")
             {
@@ -675,6 +701,14 @@ namespace Frontier
                 if(e.def.id=="convoy_gunner")Tube(rig.Weapon,"Wide brass muzzle",new Vector3(0,.065f,length),.15f,.19f,.035f,new Color(.62f,.43f,.23f)).localRotation=Quaternion.Euler(90,0,0);
                 if(e.def.repairArtillery){rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();rig.WorkerEquipment.Initialize(rig);rig.RepairWeapon=rig.Weapon;}
                 if(e.def.id=="coureur"){rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();rig.WorkerEquipment.Initialize(rig);rig.WorkerFirearm=rig.Weapon;}
+                if(e.def.id=="ashigaru")
+                {
+                    rig.Weapon.name="Tanegashima matchlock";
+                    Part(rig.Weapon,"Matchlock brass barrel band",PrimitiveType.Cube,new Vector3(0,.06f,.67f),new Vector3(.095f,.11f,.075f),new Color(.66f,.47f,.19f));
+                    rig.MeleeWeapon=Pivot(rig.WeaponPivot,"Ashigaru short sword",Vector3.zero);
+                    JapaneseBlade107(rig.MeleeWeapon,.72f);
+                    rig.MeleeWeapon.gameObject.SetActive(false);
+                }
             }
             else
             {
@@ -1037,6 +1071,7 @@ namespace Frontier
         }
         private static void Resource(Transform root,EntityState e)
         {
+            if(e.def.id=="cherry_orchard"){CherryOrchard107(root);return;}
             if(DetailedEnvironment.TryBuild(root,e))return;
             Color wood=new Color(.3f,.22f,.12f);
             if(e.def.id=="trade_socket"){for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2)Part(root,"Site marker",PrimitiveType.Cylinder,new Vector3(x*1.8f,.35f,z*1.8f),new Vector3(.18f,.35f,.18f),new Color(.65f,.56f,.28f));return;}

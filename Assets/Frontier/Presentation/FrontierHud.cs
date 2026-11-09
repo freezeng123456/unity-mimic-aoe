@@ -118,6 +118,7 @@ namespace Frontier
             }
             if(selected?.def.id=="explorer"&&p.civilization==World.Portuguese)
                 key=unchecked((key*31+(game.World.SpyglassCooldownRemaining(p.id)>0?1:0))*31+(game.Controls.SpyglassMode?1:0));
+            if(World.IsShrine(selected?.def.id))key=unchecked(key*31+(int)game.World.ShrineOutputResource(selected));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -188,7 +189,7 @@ namespace Frontier
             AddExpansionMenu(menuPanel);
             Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,260,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
             Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,665,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans · Portuguese · Spanish · Germans · Swedish\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
+            Label(menuPanel,game.Rules.civs.Length+" civilizations · "+string.Join(" · ",Array.ConvertAll(game.Rules.civs,civ=>civ.name))+"\nManors · Banks · Trade · Workshops · Shrines · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,880,110),18,muted);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {
@@ -312,7 +313,7 @@ namespace Frontier
             notice.text=game.Notice;
             help.text=Help;
             var selected=game.Controls.FirstSelected;
-            details.resizeTextForBestFit=selected?.Healer==true;details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
+            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0;details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
             if(selected==null){selection.text="THE FRONTIER AWAITS";details.text=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
             else
             {
@@ -328,12 +329,17 @@ namespace Frontier
                     details.text+="\n"+TradeSiteSummary(w,selected);
                 else if(selected.def.id=="workshop")details.text+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
+                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.PendingAgeWonder(game.ObserverPlayer) is EntityState wonder)
+                    details.text+=$"\n{wonder.def.name} · Age {wonder.ageWonderAge} at completion\nConstruction {wonder.construction:P0}";
+                else if(selected.owner==game.ObserverPlayer&&selected.ageWonderAge>0&&!selected.Complete)
+                    details.text+=$"\nConstruction {selected.construction:P0} · Advances to Age {selected.ageWonderAge} when complete.\nRight click with settlers to assist.";
+                else if(World.IsShrine(selected.def.id)&&selected.owner==game.ObserverPlayer)details.text+="\n"+ShrineSummary107(w,selected);
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
                 else if(selected.def.garrisonAttackLimit>0)details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing settlers {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
                 else if(!selected.Healer)details.text+="\n"+ObjectDescription(w,selected,w.LandmarkDescription(game.ObserverPlayer,selected));
-                if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building)
+                if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building&&!World.IsShrine(selected.def.id)&&selected.ageWonderAge==0)
                     details.text+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
                 else if(selected.owner==game.ObserverPlayer&&w.CanRallyFromPathfinder(selected))
                     details.text+=p.civilization=="spanish"?"\nWar Dog rally: move to flag":"\nEnvoy rally: move to flag";
@@ -398,9 +404,16 @@ namespace Frontier
                 {
                     string chosen=mode;add((e.factoryMode==mode?"[ACTIVE] ":"")+mode.ToUpperInvariant(),()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FactoryMode,actors=new[]{e.id},item=chosen});InvalidateActions();},"Produce resources or civilization artillery. Changing modes resets artillery progress. Research pauses production.",true);
                 }
+                if(World.IsShrine(e.def.id))foreach(var mode in new[]{ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin})
+                {
+                    add((world.ShrineOutputResource(e)==mode?"[ACTIVE] ":"")+mode.ToString().ToUpperInvariant(),()=>{
+                        SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.TradeMode,actors=new[]{e.id},index=(int)mode});
+                        InvalidateActions();
+                    },"Generate "+mode.ToString().ToLowerInvariant()+" from this shrine. Nearby animals increase its output.",true);
+                }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
-                if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,"Queue the next age with a governor reward. "+game.World.AgeReason(game.LocalPlayerSlot,e),game.World.AgeReason(game.LocalPlayerSlot,e)=="");
+                if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":"Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
                 if(e.def.id=="town"&&!world.IndependenceActive&&world.RevolutionDefinition(player)!=null)
                     add(game.World.Players[game.LocalPlayerSlot].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":"CIVILIAN GOVERNMENT",()=>ShowRevolution071(e),"Review the paid age IV commitment and civilian rebuilding.",true);
                 if(e.def.id=="town"&&world.AutoRecruitInterval(player)>0)
@@ -576,12 +589,12 @@ namespace Frontier
             if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
             var buildings=Array.FindAll(game.Rules.entities,d=>d.kind==EntityKind.Building&&world.EntityAvailable(player,d)&&
                 (d.id!="dock"||world.Layout.HasWater)&&(d.id=="factory"&&wagon||CanBuildWithSelection(d.id)));
-            int torpIndex=Array.FindIndex(buildings,definition=>definition.id==World.Torp);
-            if(torpIndex>0)
+            int featuredIndex=Array.FindIndex(buildings,definition=>definition.id==World.Torp||definition.id==World.Shrine);
+            if(featuredIndex>0)
             {
-                var torp=buildings[torpIndex];
-                Array.Copy(buildings,0,buildings,1,torpIndex);
-                buildings[0]=torp;
+                var featured=buildings[featuredIndex];
+                Array.Copy(buildings,0,buildings,1,featuredIndex);
+                buildings[0]=featured;
             }
             const int pageSize=12;
             int pages=Mathf.Max(1,Mathf.CeilToInt(buildings.Length/(float)pageSize));page=Mathf.Clamp(page,0,pages-1);
@@ -621,13 +634,15 @@ namespace Frontier
                 "spanish"=>"Spain earns shipments at a lower XP threshold.",
                 "german"=>"Germany needs 10% more XP. Age II–V shipments include Uhlans.",
                 "swedish"=>"Send Torp upgrades or reinforce with Caroleans and Leather Cannons.",
+                "japanese"=>"Send shrine upgrades or reinforcements from Edo.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
             {
-                var card=game.Rules.Card(cards[page*8+i]);bool sent=p.sentCards.Contains(card.id);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
-                string state=sent&&!card.repeatable?"SENT":card.repeatable?"REPEATABLE":"ONCE";
+                var card=game.Rules.Card(cards[page*8+i]);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
+                int uses=game.World.ShipmentUsesRemaining(game.ObserverPlayer,card);
+                string state=uses==int.MaxValue?"REPEATABLE":uses==0?"SENT":uses+" REMAINING";
                 string summary=HomeCityCardSummary(card);
                 var cardButton=Button(box,$"{card.name.ToUpperInvariant()}  ·  AGE {card.age}\n{summary}\n{state}  ·  {card.travel:0}s transit",new Rect(25+(i%2)*414,145+(i/2)*112,400,101),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(page));},summary+"\n"+reason,available);homeButtons.Add(cardButton);homeCards.Add(card);homeReasons.Add(reason);
             }
@@ -686,6 +701,7 @@ namespace Frontier
             "spanish"=>"HOME CITY · SEVILLE",
             "german"=>"HOME CITY · BERLIN",
             "swedish"=>"HOME CITY · STOCKHOLM",
+            "japanese"=>"HOME CITY · EDO",
             _=>"HOME CITY"
         };
         private static string TorpSummary106(World world,EntityState torp)
@@ -694,6 +710,12 @@ namespace Frontier
             var rates=world.TorpIncomeRates(torp);
             if(rates.food+rates.wood+rates.coin<=0)return $"Housing +{torp.def.capacity} · No resources in range";
             return $"Housing +{torp.def.capacity} · Nearby output per second\n{rates.food:0.##} food  ·  {rates.wood:0.##} wood  ·  {rates.coin:0.##} coin";
+        }
+        private static string ShrineSummary107(World world,EntityState shrine)
+        {
+            if(!shrine.Complete)return "Housing and income begin when construction finishes.";
+            int animals=world.ShrineAnimalCount(shrine);
+            return $"Housing +{shrine.def.capacity} · Animals nearby {animals}\n{world.ShrineIncomeRate(shrine):0.##} {world.ShrineOutputResource(shrine).ToString().ToLowerInvariant()} per second";
         }
         private static string ObjectDescription(World world,EntityState entity,string original)
         {
@@ -717,6 +739,7 @@ namespace Frontier
             string description=ObjectDescription(w,entity,w.IndependenceActive?w.LandmarkDescription(game.ObserverPlayer,entity):d.description);
             string text=description+"\n\nTags: "+d.tags+"\n";
             if(d.id==World.Torp&&entity.owner==game.ObserverPlayer)text+=TorpSummary106(w,entity)+"\n";
+            if(World.IsShrine(entity.def.id)&&entity.owner==game.ObserverPlayer)text+=ShrineSummary107(w,entity)+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
@@ -770,13 +793,20 @@ namespace Frontier
             var world=game.World;int player=game.LocalPlayerSlot;
             var p=world.Players[player];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=world.MaxAge)return;
             var choices=world.AgeChoices(player,a.age);var box=Modal("ADVANCE TO AGE "+a.age,Mathf.Max(430,195+choices.Count*139));
-            Label(box,a.cost+"  ·  Paid when queued at the town center",new Rect(25,83,800,40),22);
+            bool wonder=world.UsesWonderAges(player);
+            Label(box,a.cost+(wonder?"  ·  Paid when the wonder is placed":"  ·  Paid when queued at the town center"),new Rect(25,83,800,40),22);
             string unavailable=world.AgeReason(player,e);
             for(int i=0;i<choices.Count;i++)
             {
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)rewards.Add("Crates: "+ShortCost(choice.crates));
                 if(choice.count>0)rewards.Add(choice.count+" × "+game.Rules.Entity(choice.unit)?.name);
-                if(!string.IsNullOrEmpty(choice.tech))rewards.Add(game.Rules.Tech(choice.tech)?.name+": "+TechSummary(game.Rules.Tech(choice.tech)));
+                var technology=game.Rules.Tech(choice.tech);
+                if(technology!=null)
+                {
+                    string effect=TechSummary(technology);
+                    if(string.IsNullOrEmpty(effect))effect=technology.description;
+                    rewards.Add(string.IsNullOrEmpty(effect)?technology.name:technology.name+" · "+effect);
+                }
                 string training="";
                 if(!string.IsNullOrEmpty(choice.tech)&&game.Rules.productionCharters!=null)
                     foreach(var charter in game.Rules.productionCharters)
@@ -788,9 +818,12 @@ namespace Frontier
                     }
                 string duration=world.AgeAdvanceSeconds(choice).ToString("0.#")+"s";
                 string rewardSummary=rewards.Count==0&&training.Length==0?"No bonus reward":string.Join(" · ",rewards);
-                Button(box,choice.name.ToUpperInvariant()+"  ·  "+duration+"\n"+choice.description+"\n"+rewardSummary+training,
-                    new Rect(25,145+i*139,815,128),()=>{SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});},
-                    "Advances in "+duration+". "+(rewards.Count>0||training.Length>0?"Rewards apply when the age completes. ":"No bonus reward. ")+unavailable,unavailable=="");
+                Button(box,choice.name.ToUpperInvariant()+"  ·  "+(wonder?"PLACE WONDER":duration)+"\n"+choice.description+"\n"+rewardSummary+training,
+                    new Rect(25,145+i*139,815,128),()=>{
+                        if(wonder){CloseModal();game.Controls.BeginAgeWonder(e.id,choice);}
+                        else SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});
+                    },
+                    (wonder?"Place the foundation in sight. Nearby available settlers are assigned automatically. ":"Advances in "+duration+". ")+(rewards.Count>0||training.Length>0?"Rewards apply when the age completes. ":"No bonus reward. ")+unavailable,unavailable=="");
             }
         }
         // WorldView also passes its exact outline snapshot after camera/input
@@ -801,6 +834,10 @@ namespace Frontier
             orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"PATHFINDER RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
             if(placement.Active&&placement.BuildingId==World.Torp)
                 orders.text+="\nWithin the ring, the Torp gathers from reachable berries, trees and mines.";
+            if(placement.Active&&placement.BuildingId==World.Shrine)
+                orders.text+="\nLiving animals within the ring increase shrine income.";
+            if(placement.Active&&game.Controls.WonderPlacement)
+                orders.text+="\nSettlers build the wonder to advance. Right click / Esc cancels placement.";
             if(game.Controls.TrySpyglassAimPoint(out _,out string spyglassReason)&&spyglassReason!="")
                 orders.text+="\n"+spyglassReason;
             bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;

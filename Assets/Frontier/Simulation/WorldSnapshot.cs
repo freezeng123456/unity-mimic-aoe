@@ -174,6 +174,7 @@ namespace Frontier
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
             var warDogs=new int[count];var settlerWagons=new int[count];
+            var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -203,8 +204,34 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(e.ageWonderAge!=0||!string.IsNullOrEmpty(e.ageWonderChoice))
+                {
+                    int age=e.ageWonderAge;
+                    Require(e.owner>=0&&IsAgeWonder(definition.id)&&definition.kind==EntityKind.Building&&
+                        age>=2&&age<=s.maxAge&&e.construction>=0&&e.construction<=1,"age wonder identity");
+                    var owner=s.players[e.owner].state;
+                    var choice=FindConfiguredAgeChoice(rules,owner.civilization,age,e.ageWonderChoice);
+                    var ageRule=rules.Age(age);
+                    Require(owner.civilization==Japanese&&age<=owner.age+1&&choice?.wonder==definition.id&&
+                        ageRule!=null&&e.paidConstruction.Equals(ageRule.cost),"age wonder route or payment");
+                    if(e.Complete)
+                    {
+                        int ageBit=1<<age;
+                        Require(age<=owner.age&&(completedWonderAges[e.owner]&ageBit)==0,"completed age wonder era");
+                        completedWonderAges[e.owner]|=ageBit;
+                    }
+                    else if(e.Alive)
+                    {
+                        Require(age==owner.age+1&&!pendingAgeWonders[e.owner]&&owner.politicalPhase==PoliticalPhase.Empire,"pending age wonder era");
+                        pendingAgeWonders[e.owner]=true;
+                    }
+                }
+                else Require(s.hasScenarioDocument||!IsAgeWonder(definition.id)||!e.Alive||e.Complete,"unpaid age wonder foundation");
                 if(definition.id==Torp)Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&
                     e.nextEconomyLog<=s.time+1.01f,"Torp payment clock");
+                if(IsShrine(definition.id))
+                    Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+1.01f&&
+                        e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin,"Shrine payment clock or mode");
                 if(!s.hasScenarioDocument&&definition.id==WarDog&&e.Alive)
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Spanish,"War Dog ownership");
@@ -292,6 +319,7 @@ namespace Frontier
                     {
                         int targetAge=int.Parse(job.item);
                         string civilization=e.owner>=0?s.players[e.owner].state.civilization:null;
+                        Require(civilization!=Japanese,"Japanese age advancement requires a wonder foundation");
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));

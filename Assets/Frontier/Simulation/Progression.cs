@@ -140,8 +140,9 @@ namespace Frontier
             if(town==null||!town.Alive||town.owner!=player||town.def.id!="town"||!town.Complete)return "Select a completed town center";
             var p=Players[player];if(p.age>=MaxAge)return "Maximum era reached";
             if(p.politicalPhase!=PoliticalPhase.Empire)return "Revolution permanently retains age IV";
-            if(town.queue.Count>=6)return "Production queue full";
-            if(PoliticalCommitmentQueued(player))return "Age advancement or revolution already queued";
+            bool wonder=UsesWonderAges(player);
+            if(!wonder&&town.queue.Count>=6)return "Production queue full";
+            if(PoliticalCommitmentQueued(player))return wonder?"Finish or cancel your current age wonder":"Age advancement or revolution already queued";
             var next=Rules.Age(p.age+1);if(next==null)return "Age undefined";
             return CanAfford(player,next.cost)?"":"Need "+next.cost;
         }

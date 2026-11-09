@@ -24,6 +24,7 @@ namespace Frontier
             readonly ArchitecturalGeometry ground=new ArchitecturalGeometry(),wall=new ArchitecturalGeometry(),roof=new ArchitecturalGeometry(),detail=new ArchitecturalGeometry();
             readonly Material stone,facade,trim,wood,roofMat,iron,glass,dark,team,canvas,earth,brass,leaf;
             readonly bool dutch,french,ottoman,wayfarer,highland,portuguese,spanish,german,swedish;
+            bool Japanese=>civ=="japanese";
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
@@ -48,7 +49,9 @@ namespace Frontier
                 ground.Box(new Vector3(0,.195f,0),new Vector3(w*1.95f,.07f,d*1.95f),trim);
                 switch(entity.def.id)
                 {
-                    case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;case "barracks": Barracks();break;
+                    case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;case "barracks": if(Japanese)JapaneseBarracks107();else Barracks();break;
+                    case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
+                    case "golden_pavilion": JapanesePavilion107();break;case "torii_gates": JapaneseTorii107();break;case "shogunate": JapaneseCastle107();break;
                     case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
@@ -89,6 +92,7 @@ namespace Frontier
                 if(spanish){SpanishTown103();return;}
                 if(german){GermanTown104();return;}
                 if(swedish){SwedishTown106();return;}
+                if(Japanese){JapaneseTown107();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);

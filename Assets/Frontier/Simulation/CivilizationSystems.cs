@@ -54,7 +54,7 @@ namespace Frontier
         private static AgeChoiceDef FindConfiguredAgeChoice(RuleCatalog rules,string civilization,int age,string id)=>
             Array.Find(rules.ageChoices??Array.Empty<AgeChoiceDef>(),choice=>choice!=null&&choice.id==id&&choice.age==age&&
                 (string.IsNullOrEmpty(choice.civilization)||choice.civilization==civilization));
-        public float AgeAdvanceSeconds(AgeChoiceDef choice)=>AgeAdvanceSeconds(Rules.Age(choice.age),choice);
+        public float AgeAdvanceSeconds(AgeChoiceDef choice)=>Rules.Entity(choice.wonder)?.time??AgeAdvanceSeconds(Rules.Age(choice.age),choice);
         private static float AgeAdvanceSeconds(AgeDef age,AgeChoiceDef choice)=>choice!=null&&choice.queueSeconds>0?choice.queueSeconds:age.time;
         public string AgeChoiceName(int player,int age,string choiceId)=>ResolveAgeChoice(player,age,choiceId)?.name;
         private float CivilizationFactor(int player,Func<TechDef,float> field)
