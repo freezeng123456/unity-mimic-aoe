@@ -59,8 +59,7 @@ namespace Frontier
             }
             else
             {
-                if(BridgeFootprintOverlaps(point,d.width,d.depth))return "Keep bridge decks and approaches clear";
-                if(!Navigation.IsAreaFree(point,d.width+1,d.depth+1))return "Blocked footprint or map boundary";
+                var foundation=LandFoundationReason(d,point);if(foundation!="")return foundation;
             }
             if(HasScenario&&(id=="dock"?Layout.FoundationHeightRange(point,d.width,d.depth,Layout.WaterDirection(point)):Layout.FoundationHeightRange(point,d.width,d.depth))>(id=="dock"?.5f:.25f))return "Building requires a level foundation";
             var footprintCells=new List<Vector2>(BuildingFootprintCells(d,point));int banks=0;
@@ -71,22 +70,29 @@ namespace Frontier
                 if(e.owner==player&&e.def.id=="bank")banks++;
                 if(e.def.kind==EntityKind.Building)
                 {if(BuildingFootprintsOverlap(d,point,e.def,e.position,1))return "Too close to another building";}
-                else
-                {
-                    if(BuildingFootprintContains(d,point,e.position,e.def.radius))return "Footprint occupied by units or resources";
-                    // A coarse navigation cell can project slightly beyond a
-                    // rotated wall. A foundation must not imprison an actor
-                    // that clears the mesh but overlaps its occupied cell.
-                    foreach(var cell in footprintCells)
-                    {
-                        Vector2 distance=new Vector2(Mathf.Max(0,Mathf.Abs(e.position.x-cell.x)-.5f),Mathf.Max(0,Mathf.Abs(e.position.y-cell.y)-.5f));
-                        if(distance.sqrMagnitude<e.def.radius*e.def.radius+.00001f)return "Footprint occupied by units or resources";
-                    }
-                }
+                else if(FootprintTouchesActor(d,point,footprintCells,e.def,e.position))return "Footprint occupied by units or resources";
             }
             if(id=="bank"&&banks>=CountingHouseLimit(player))return "Counting house limit reached";
             return "";
         }
+        private string LandFoundationReason(EntityDef definition,Vector2 point)
+        {
+            if(BridgeFootprintOverlaps(point,definition.width,definition.depth))return "Keep bridge decks and approaches clear";
+            return Navigation.IsAreaFree(point,definition.width+1,definition.depth+1)?"":"Blocked footprint or map boundary";
+        }
+
+        private bool FootprintTouchesActor(EntityDef building,Vector2 center,List<Vector2> cells,EntityDef actor,Vector2 position)
+        {
+            if(BuildingFootprintContains(building,center,position,actor.radius))return true;
+            // A foundation must also clear the cells occupied by its footprint.
+            foreach(var cell in cells)
+            {
+                var distance=new Vector2(Mathf.Max(0,Mathf.Abs(position.x-cell.x)-.5f),Mathf.Max(0,Mathf.Abs(position.y-cell.y)-.5f));
+                if(distance.sqrMagnitude<actor.radius*actor.radius+.00001f)return true;
+            }
+            return false;
+        }
+
         public string ProductionReason(int player,EntityState b,string item,bool research=false,int count=1)
         {
             if(P(player)==null||!IsPlayerActive(player)||b==null||!b.Alive||b.owner!=player||!b.Complete||b.garrisonedIn!=0)return "Select your completed, available producer";

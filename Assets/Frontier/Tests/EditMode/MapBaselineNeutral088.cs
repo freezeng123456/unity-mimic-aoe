@@ -43,7 +43,9 @@ namespace Frontier.Tests
             }
         }
 
-        internal static string HistoricalOpeningHash(World world)
+        internal static string HistoricalOpeningHash(World world,
+            (int id,Vector2 before,Vector2 after)[] moved,
+            params (int id,int player,int before,int after)[] changedPaths)
         {
             var snapshot=world.CaptureState();
             Assert.AreEqual(SnapshotCodec.RulesHash(world.Rules),snapshot.rulesHash);
@@ -51,6 +53,46 @@ namespace Frontier.Tests
             foreach(var player in snapshot.players)
                 player.deck=DeckLibrary.Preset(previous,player.state.civilization,"economy").ToArray();
             snapshot.rulesHash=NeutralSaveMigration088.LegacyRulesHash;
+            foreach(var path in changedPaths)
+            {
+                var e=snapshot.events.Single(x=>x.kind=="LandmarkReachability"&&x.entity==path.id&&x.player==path.player);
+                var observation=JsonUtility.FromJson<LandmarkReachabilityObservation>(e.message);
+                Assert.AreEqual(path.after,observation.pathNodes,$"Current path to landmark {path.id}, player {path.player}");
+                observation.pathNodes=path.before;
+                e.message=JsonUtility.ToJson(observation);
+            }
+            // Undo only surveyed position changes so the historical hash still covers
+            // every identity, resource amount, event payload and navigation cell.
+            foreach(var move in moved)
+            {
+                var entity=snapshot.entities.Single(x=>x.state.id==move.id);
+                var state=entity.state;var rallyOffset=new Vector2(0,-world.Rules.Entity(entity.definition).depth*.5f-3);
+                Assert.AreEqual(move.after,state.position,"Current opening position for entity "+move.id);
+                Assert.AreEqual(move.after,state.previousPosition);
+                Assert.AreEqual(move.after,state.origin);
+                Assert.AreEqual(move.after+rallyOffset,state.rally);
+                state.position=state.previousPosition=state.origin=move.before;
+                state.rally=move.before+rallyOffset;
+                foreach(var e in snapshot.events.Where(x=>x.entity==move.id))
+                {
+                    Assert.AreEqual(move.after,e.position,"Current event position for entity "+move.id+" / "+e.kind);
+                    e.position=move.before;
+                    if(e.kind=="LandmarkReachability")
+                    {
+                        var observation=JsonUtility.FromJson<LandmarkReachabilityObservation>(e.message);
+                        Assert.AreEqual(move.after,observation.position);
+                        observation.position=move.before;
+                        e.message=JsonUtility.ToJson(observation);
+                    }
+                    else if(e.kind=="LandmarkDiscovered")
+                    {
+                        var observation=JsonUtility.FromJson<LandmarkDiscoveryObservation>(e.message);
+                        Assert.AreEqual(move.after,observation.position);
+                        observation.position=move.before;
+                        e.message=JsonUtility.ToJson(observation);
+                    }
+                }
+            }
             return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot));
         }
     }

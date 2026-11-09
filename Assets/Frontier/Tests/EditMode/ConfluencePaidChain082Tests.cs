@@ -23,7 +23,7 @@ namespace Frontier.Tests
             [Serializable] sealed class PlacementBody
             {public int id,owner,container;public string definition,kind,orders;public Vector2 position;public float radius;public bool physicalOverlap,coarseCellOverlap,buildingOverlap,legalSocketAnchor,placementBlocker;}
             [Serializable] sealed class PlacementRecord
-            {public int schema=1,fixtureRevision=5,player;public float time;public string sourceFingerprint,stage,building,canBuild,worldSnapshotSha256;public Vector2 site;public Vector2[] footprintCells;public PlacementBody[] nearbyBodies,legalSocketAnchors,truePlacementBlockers;}
+            {public int schema=1,fixtureRevision=6,player;public float time;public string sourceFingerprint,stage,building,canBuild,worldSnapshotSha256;public Vector2 site;public Vector2[] footprintCells;public PlacementBody[] nearbyBodies,legalSocketAnchors,truePlacementBlockers;}
             bool LegalSocketAnchor(EntityDef definition,Vector2 site,EntityState body,Vector2 position)=>
                 definition.id=="trade_post"&&body.id==119&&body.def.id=="trade_socket"&&W.SocketAt(site)?.id==body.id&&(position-site).sqrMagnitude<.01f;
             bool Occupies(EntityDef definition,Vector2 site,EntityState body,Vector2 position)
@@ -122,12 +122,7 @@ namespace Frontier.Tests
                         {
                             if(worker.orders.Count>0&&worker.orders.Peek().kind==OrderKind.Gather&&W.Get(worker.orders.Peek().target)?.def.resource==resource)continue;
                             var source=W.Entities.Where(e=>e.def.resource==resource&&W.GatherableResource(P,e)&&W.CanGather(worker,e))
-                                // The original deer47 is a real visible food
-                                // choice after the public southern survey. It
-                                // replaces the nearest food source; it is not
-                                // injected income or a late cleanup shortcut.
-                                .OrderBy(e=>resource==ResourceKind.Food&&e.id==47?0:1)
-                                .ThenBy(e=>(e.position-worker.position).sqrMagnitude).ThenBy(e=>e.id).FirstOrDefault();
+                                .OrderBy(e=>(e.position-worker.position).sqrMagnitude).ThenBy(e=>e.id).FirstOrDefault();
                             Assert.IsNotNull(source,"A physically visible normal resource is required: "+resource);Order(worker,OrderKind.Gather,source.id);
                         }
                         Step();
@@ -240,31 +235,10 @@ namespace Frontier.Tests
             Assert.AreEqual(before,w.Players[f.P].age);Assert.IsTrue(f.Town.queue.Any(j=>j.kind=="Age"));f.Until(()=>w.Players[f.P].age==age,w.Rules.Age(age).time+3,"Actual paid age"+age);
             Assert.IsTrue(w.Events.Skip(cursor).Any(e=>e.kind=="AgeAdvanced"&&e.player==f.P));
         }
-        static void NormallyGatherStationBlocker(Fixture f,EntityState socket)
-        {
-            var w=f.W;var p=w.Players[f.P];var source=w.Get(47);Assert.IsNotNull(source);Assert.AreEqual("deer",source.def.id);Assert.AreEqual(new Vector2(33,53),source.position);
-            Assert.LessOrEqual(source.remaining,1400);Assert.GreaterOrEqual(source.remaining,0);f.StopGatherers();w.FlushEconomyLog();
-            if(!source.Alive){Assert.AreEqual(0,source.remaining);Assert.IsTrue(w.Events.Any(e=>e.kind=="ResourceDepleted"&&e.entity==source.id));TestContext.WriteLine("Confluence082 station original deer47 was already naturally depleted by preceding normal economy");return;}
-            float surveyStart=w.Time;f.Order(f.Workers[0],OrderKind.Move,point:socket.position);f.Until(()=>w.Fog.At(f.P,source.position)==VisibilityState.Visible,90,"Original worker physically surveys station resource obstruction");
-            foreach(var worker in f.Workers){Assert.IsTrue(w.CanGather(worker,source));f.Order(worker,OrderKind.Gather,source.id);}
-            var initialFunds=p.resources;var initialGathered=p.gathered;var spent=p.spent;int population=p.usedPopulation,cursor=w.Events.Count,ticks=0;float initialRemaining=source.remaining,start=w.Time;
-            for(;ticks<4500&&source.Alive;ticks++)
-            {
-                var funds=p.resources;var gathered=p.gathered;float remaining=source.remaining;f.Step();float credited=remaining-source.remaining;Assert.GreaterOrEqual(credited,0);
-                // Check each actual credit rather than comparing thousands of
-                // accumulated float additions as if they were bitwise decimals.
-                EqualCost(funds+new Cost(credited,0,0),p.resources);EqualCost(gathered+new Cost(credited,0,0),p.gathered);
-            }
-            Assert.IsFalse(source.Alive,"Original450s resource-gather cap, no manual depletion/removal");Assert.AreEqual(0,source.remaining);f.StopGatherers();w.FlushEconomyLog();
-            var receipts=w.Events.Skip(cursor).Where(e=>e.kind=="Gather").ToArray();Assert.IsNotEmpty(receipts);Assert.IsTrue(receipts.All(e=>e.player==f.P&&e.target==source.id&&f.Workers.Any(a=>a.id==e.entity)&&e.amount>0));
-            Assert.AreEqual(1,w.Events.Skip(cursor).Count(e=>e.kind=="ResourceDepleted"&&e.entity==source.id));Assert.IsFalse(w.Events.Skip(cursor).Any(e=>e.kind=="Payment"));EqualCost(spent,p.spent);Assert.AreEqual(population,p.usedPopulation);
-            Assert.Greater(p.resources.food-initialFunds.food,0);Assert.Greater(p.gathered.food-initialGathered.food,0);Assert.AreEqual(initialFunds.wood,p.resources.wood,.002f);Assert.AreEqual(initialFunds.coin,p.resources.coin,.002f);Assert.AreEqual(initialGathered.wood,p.gathered.wood,.002f);Assert.AreEqual(initialGathered.coin,p.gathered.coin,.002f);
-            TestContext.WriteLine($"Confluence082 normal station preparation resource={source.id}/{source.def.id} position={source.position} initialRemaining={initialRemaining:R} remaining={source.remaining:R} foodCredited={p.resources.food-initialFunds.food:R} gatheredCredited={p.gathered.food-initialGathered.food:R} receiptSum={receipts.Sum(e=>(double)e.amount):R} survey={start-surveyStart:R} harvest={w.Time-start:R} ticks={ticks}; all six original workers/public Gather, per-tick0.002 credit gates, actual ResourceDepleted, no source relocation/manual deletion/grant; preparation investment counted in total1800s");
-        }
         static void PublicTradeRoundTrip(Fixture f)
         {
             var w=f.W;var socket=w.TradeSockets.Single(s=>s.entity==119);Assert.AreEqual(new Vector2(30,55),w.Get(socket.entity).position);
-            NormallyGatherStationBlocker(f,w.Get(socket.entity));f.StopGatherers();var post=f.Build("trade_post",w.Get(socket.entity).position);f.Order(f.Workers[0],OrderKind.Hold);Assert.AreEqual(ResourceKind.None,post.tradeMode);
+            f.StopGatherers();var post=f.Build("trade_post",w.Get(socket.entity).position);f.Order(f.Workers[0],OrderKind.Hold);Assert.AreEqual(ResourceKind.None,post.tradeMode);
             var funds=w.Players[f.P].resources;var income=w.Players[f.P].tradeIncome;float xp=w.Players[f.P].xp,start=w.Time;var directions=new HashSet<int>();int deliveries=0;
             for(int step=0;step<1800&&directions.Count<2;step++)
             {
@@ -386,7 +360,7 @@ namespace Frontier.Tests
             float ferrySeconds=w.Time-ferryStart;TestContext.WriteLine($"Confluence082 same paid snapshot actual ferry elapsed={ferrySeconds:R} boarding={sailingStart-ferryStart:R} sailUnload={w.Time-sailingStart:R} shipLength={sailed:R} landCompleted={land.completed} landFailureElapsed={land.elapsedToFailure:R}; arrival failure has no travel-time comparison; same starting state and destination region, natural unequal threat exposure, existing-boat marginal time only; not parity/FPS/native");
             if(land.completed)TestContext.WriteLine($"Confluence082 completed land elapsed={land.completedTravelSeconds:R} ferry elapsed={ferrySeconds:R} difference={land.completedTravelSeconds-ferrySeconds:R}; both full arrivals only, marginal transport comparison");
             f.Order(cannon,OrderKind.Hold);GatherExistingNorthernResource(f,f.Workers[0],ConfluenceContent082.NorthMine);GatherExistingNorthernResource(f,f.Workers[0],ConfluenceContent082.NorthWood(3));Assert.AreEqual(3,player.age);Assert.AreEqual(f.RulesHash,SnapshotCodec.RulesHash(w.Rules));Assert.AreEqual(population,player.usedPopulation);Assert.AreEqual(0,player.losses);
-            TestContext.WriteLine($"ConfluencePaid082 t={w.Time:R} worker={ids[0]} cannon={ids[1]} dock={dock.position} source={Environment.GetEnvironmentVariable("FRONTIER_SOURCE_FINGERPRINT")}; no original resource relocation, economic grants, normal actor spawn, enemy Hold, native/fullmatch/FPS claim");
+            TestContext.WriteLine($"ConfluencePaid082 t={w.Time:R} worker={ids[0]} cannon={ids[1]} dock={dock.position} source={Environment.GetEnvironmentVariable("FRONTIER_SOURCE_FINGERPRINT")}; opening trade site reserved by the map, no fixture-side relocation, economic grants, normal actor spawn, enemy Hold, native/fullmatch/FPS claim");
         }
     }
 }

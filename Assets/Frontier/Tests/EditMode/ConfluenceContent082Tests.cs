@@ -19,14 +19,21 @@ namespace Frontier.Tests
             foreach(var p in path){Assert.IsTrue(nav.IsWalkable(p,radius));Assert.IsTrue(nav.ClearLine(previous,p,radius));previous=p;}
             return path;
         }
-        [Test] public void EntireInitialWorldRetainsTheActualOldResourcesEventsEconomyFogAndNavigation()
+        [Test] public void OpeningMatchesTheActualHistoricalWorldApartFromTradeSiteClearance()
         {
             Assert.AreEqual("0.25.0",Application.version);var w=Opening();
-            // Actual GameplayBaseline1, installed old0.24 instrumented source.
-            // Project out the deliberate change to opening shipment decks and
-            // rule identity before comparing the preserved map and world fields.
             MapBaselineNeutral088.AssertExpandedRules(w.Rules);
-            Assert.AreEqual("402e03c1a484d71b3c359234e1374b60b6f16eb3aa770b4dd392c3f5a58eeced",MapBaselineNeutral088.HistoricalOpeningHash(w),"Full world after projecting prior rules and decks");
+            var oldMiddleSite=w.TradeRoute[6]+new Vector2(0,3);
+            var relocated=new[]{
+                (47,new Vector2(33,53),new Vector2(34,53)),
+                (48,new Vector2(35,52),new Vector2(36,52)),
+                (49,new Vector2(37,53),new Vector2(38,53)),
+                (50,new Vector2(39,52),new Vector2(40,54)),
+                (51,new Vector2(41,54),new Vector2(43,54)),
+                (120,oldMiddleSite,oldMiddleSite+new Vector2(1,-1))
+            };
+            Assert.AreEqual("402e03c1a484d71b3c359234e1374b60b6f16eb3aa770b4dd392c3f5a58eeced",
+                MapBaselineNeutral088.HistoricalOpeningHash(w,relocated),"Actual GameplayBaseline1 with the prior rules, decks and approved position changes projected out");
             Assert.AreEqual(135,w.Entities.Count);Assert.AreEqual(0,w.Time);Assert.IsFalse(w.Layout.RequiresTransport);
             var mine=ConfluenceContent082.NorthMine;Assert.AreEqual(mine.Position,w.Get(103).position);Assert.AreEqual(mine.Definition,w.Get(103).def.id);Assert.AreEqual(1200,w.Get(103).remaining);
             for(int i=0;i<4;i++){var wood=ConfluenceContent082.NorthWood(i);Assert.AreEqual(wood.Position,w.Get(109+i).position);Assert.AreEqual(wood.Definition,w.Get(109+i).def.id);Assert.AreEqual(1500,w.Get(109+i).remaining);}

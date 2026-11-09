@@ -27,10 +27,12 @@ namespace Frontier
         {
             if(HasScenario){InitializeScenarioLandmarks();return;}
             var rules=Rules.landmarks;if(rules==null)return;
-            foreach(var socket in rules.sockets)
+            for(int i=0;i<rules.sockets.Length;i++)
             {
-                var e=Spawn("trade_socket",-1,MapSocketPosition(socket));TradeSockets.Add(new TradeSocketState{entity=e.id,waypoint=MapSocketWaypoint(socket)});
-                Emit("TradeSocket",-1,e.id,"Route waypoint "+MapSocketWaypoint(socket));
+                var socket=rules.sockets[i];int waypoint=MapSocketWaypoint(socket);
+                var position=openingTradeSites==null?MapSocketPosition(socket):openingTradeSites[i].position;
+                var e=Spawn("trade_socket",-1,position);TradeSockets.Add(new TradeSocketState{entity=e.id,waypoint=waypoint});
+                Emit("TradeSocket",-1,e.id,"Route waypoint "+waypoint);
             }
             int treasureIndex=0;
             foreach(var definition in rules.treasures)

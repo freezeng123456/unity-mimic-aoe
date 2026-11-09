@@ -41,7 +41,9 @@ namespace Frontier
             Navigation=new GridNavigation();WaterNavigation=new GridNavigation();Fog=new Visibility(players:Players.Length,teams:teams,activePlayer:IsPlayerActive);
             TradeRoute=MapTradeRoute();InitializeNavigationTerrain();
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
-            InitializeEconomy();InitializeMap();InitializeLandmarks();InitializeNeutralAllies();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
+            ReserveOpeningTradeSites();
+            InitializeEconomy();InitializeMap();InitializeLandmarks();openingTradeSites=null;
+            InitializeNeutralAllies();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");
         }

@@ -22,11 +22,19 @@ namespace Frontier.Tests
             return d<=0?Mathf.Lerp(layout.WaterHeight-.02f,-.9f,Mathf.SmoothStep(0,1,-d/4))
                 :(layout.WaterHeight-.02f)*(1-Mathf.SmoothStep(0,1,d/3));
         }
-        [Test] public void ActualBaseline20OpeningRemainsByteExactIncludingResourceIdentitiesAndNavigation()
+        [Test] public void OpeningMatchesTheActualHistoricalWorldApartFromTradeSiteClearance()
         {
             var w=Opening();MapBaselineNeutral088.AssertExpandedRules(w.Rules);
-            Assert.AreEqual("3f4f78e59cd69a4bd88b0eced04bc2b029e62a3dbdce3e733b495bf17bbfa0ab",MapBaselineNeutral088.HistoricalOpeningHash(w),"Recorded EstuaryBaseline20 after projecting prior rules and decks, seed42 coast/coast agecap5");
-            Assert.AreEqual(new Vector2(48,70),w.Get(103).position);Assert.AreEqual("mine",w.Get(103).def.id);Assert.AreEqual(new Vector2(82,93),w.Get(88).position);Assert.AreEqual("mine",w.Get(88).def.id);
+            var relocated=new[]{
+                (88,new Vector2(82,93),new Vector2(81,93)),
+                (130,new Vector2(83,89),new Vector2(84,88)),
+                (131,new Vector2(80.5f,91.5f),new Vector2(81.5f,90.5f)),
+                (132,new Vector2(85.5f,90.5f),new Vector2(86.5f,88.5f))
+            };
+            Assert.AreEqual("3f4f78e59cd69a4bd88b0eced04bc2b029e62a3dbdce3e733b495bf17bbfa0ab",
+                MapBaselineNeutral088.HistoricalOpeningHash(w,relocated,(130,0,2,4),(131,0,3,2),(132,0,4,6)),
+                "Actual EstuaryBaseline20 with the prior rules, decks and approved position and path changes projected out");
+            Assert.AreEqual(new Vector2(48,70),w.Get(103).position);Assert.AreEqual("mine",w.Get(103).def.id);Assert.AreEqual("mine",w.Get(88).def.id);
             Assert.AreEqual(6,w.Entities.Count(e=>e.def.id=="mine"));Assert.AreEqual(62,w.Entities.Count(e=>e.def.id=="tree"));Assert.AreEqual(6,w.Entities.Count(e=>e.def.id=="fish"));Assert.AreEqual(0,w.Time);Assert.IsFalse(w.Layout.RequiresTransport);
             CollectionAssert.AreEqual(new[]{new Vector2(44,25),new Vector2(38,103)},w.Layout.DockSites[0]);CollectionAssert.AreEqual(new[]{new Vector2(79,103),new Vector2(62,19)},w.Layout.DockSites[1]);
         }
