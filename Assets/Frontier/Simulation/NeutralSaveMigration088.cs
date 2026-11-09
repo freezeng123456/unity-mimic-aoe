@@ -64,6 +64,21 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.Civ(World.Indian)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Indian).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Indian).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Indian).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Indian).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Indian).ToArray();
+                foreach(string id in new[]{"villager","pike","musketeer","skirmisher","hussar","dragoon","stable"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Indian)
+                        throw new InvalidDataException("Neutral migration: unexpected Indian availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.Civ(World.Chinese)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Chinese).ToArray();

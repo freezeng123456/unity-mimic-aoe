@@ -138,6 +138,8 @@ namespace Frontier
             {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryJapaneseFieldFigure114(root,rig,e,team))
             {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(TryIndianFieldFigure117(root,rig,e,team))
+            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             rig.RiderSeatHeight=.95f;float riderY=horse?rig.RiderSeatHeight:0;
             if(horse)
             {

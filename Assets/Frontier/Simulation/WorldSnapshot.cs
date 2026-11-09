@@ -174,7 +174,7 @@ namespace Frontier
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];
-            var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedChineseWonders=new int[count];
+            var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var bannerPopulation=new int[count];
             var pendingConsulateResearch=new HashSet<(int,string)>();
@@ -239,6 +239,7 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
                 int chineseWonder=ChineseWonderBit(definition.id);
+                int indianWonder=IndianWonderBit(definition.id);
                 if(!s.hasScenarioDocument&&e.Alive&&IsModernMeijiUnit(definition.id))
                     Require(e.owner>=0&&restoredMeiji[e.owner],"modern Japanese troop before restoration");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&restoredMeiji[e.owner]&&MeijiReplacements.ContainsKey(definition.id))
@@ -258,13 +259,15 @@ namespace Frontier
                     var owner=s.players[e.owner].state;
                     var choice=FindConfiguredAgeChoice(rules,owner.civilization,age,e.ageWonderChoice);
                     var ageRule=rules.Age(age);
-                    Require(owner.civilization==(chineseWonder==0?Japanese:Chinese)&&owner.civilization==definition.civilization&&
+                    Require(WonderCivilization(owner.civilization)&&owner.civilization==definition.civilization&&
                         age<=owner.age+1&&choice?.wonder==definition.id&&
                         ageRule!=null&&e.paidConstruction.Equals(ageRule.cost),"age wonder route or payment");
-                    if(chineseWonder!=0&&(e.Complete||e.Alive))
+                    int uniqueWonder=chineseWonder|indianWonder;
+                    if(uniqueWonder!=0&&(e.Complete||e.Alive))
                     {
-                        Require((usedChineseWonders[e.owner]&chineseWonder)==0,"duplicate Chinese age wonder");
-                        usedChineseWonders[e.owner]|=chineseWonder;
+                        Require((usedUniqueWonders[e.owner]&uniqueWonder)==0,
+                            chineseWonder!=0?"duplicate Chinese age wonder":"duplicate Indian age wonder");
+                        usedUniqueWonders[e.owner]|=uniqueWonder;
                     }
                     if(e.Complete)
                     {
@@ -296,6 +299,11 @@ namespace Frontier
                 if(IsShrine(definition.id))
                     Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+1.01f&&
                         e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin,"Shrine payment clock or mode");
+                if(definition.id==SacredCow)
+                    Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<1,"Sacred Cow grazing clock");
+                if(definition.id==TowerOfVictory)
+                    Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+InspirationCooldown+.01f&&
+                        (e.nextEconomyLog==0||e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Indian),"Tower of Victory inspiration clock");
                 if(!s.hasScenarioDocument&&definition.id==WarDog&&e.Alive)
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Spanish,"War Dog ownership");
@@ -496,7 +504,7 @@ namespace Frontier
                     {
                         int targetAge=int.Parse(job.item);
                         string civilization=e.owner>=0?s.players[e.owner].state.civilization:null;
-                        Require(civilization!=Japanese&&civilization!=Chinese,"Wonder age advancement requires a wonder foundation");
+                        Require(!WonderCivilization(civilization),"Wonder age advancement requires a wonder foundation");
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));

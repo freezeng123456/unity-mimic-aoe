@@ -84,7 +84,8 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
-        "france"
+        "france",
+        "indian"
       ],
       "canReceiveHealing": true
     },
@@ -381,7 +382,8 @@
         "highland",
         "ottoman",
         "japanese",
-        "chinese"
+        "chinese",
+        "indian"
       ],
       "canReceiveHealing": true
     },
@@ -436,7 +438,8 @@
         "ottoman",
         "swedish",
         "japanese",
-        "chinese"
+        "chinese",
+        "indian"
       ],
       "meleeBonuses": [
         {
@@ -503,7 +506,8 @@
         "ottoman",
         "portuguese",
         "japanese",
-        "chinese"
+        "chinese",
+        "indian"
       ],
       "canReceiveHealing": true
     },
@@ -557,7 +561,8 @@
         "wayfarer",
         "german",
         "japanese",
-        "chinese"
+        "chinese",
+        "indian"
       ],
       "canReceiveHealing": true
     },
@@ -616,7 +621,8 @@
         "river",
         "ottoman",
         "japanese",
-        "chinese"
+        "chinese",
+        "indian"
       ],
       "canReceiveHealing": true
     },
@@ -928,7 +934,8 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
-        "chinese"
+        "chinese",
+        "indian"
       ]
     },
     {
@@ -6213,6 +6220,455 @@
       "batch": 1,
       "buildXp": 0,
       "killXp": 25
+    },
+    {
+      "id": "indian_villager",
+      "name": "Indian Settler",
+      "description": "Gathers and builds. Costs wood instead of food.",
+      "producer": "town",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 128,
+      "cost": {
+        "wood": 100
+      },
+      "hp": 150,
+      "speed": 4,
+      "time": 20,
+      "age": 1,
+      "radius": 0.4,
+      "vision": 18,
+      "damage": 5,
+      "meleeDamage": 5,
+      "siegeDamage": 5,
+      "range": 1,
+      "period": 2,
+      "population": 1,
+      "batch": 1,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "sepoy",
+      "name": "Sepoy",
+      "description": "Durable short-range musket infantry. Deals extra damage to cavalry, especially in melee.",
+      "producer": "barracks",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 85,
+        "coin": 35
+      },
+      "hp": 215,
+      "speed": 4.05,
+      "time": 30,
+      "age": 2,
+      "radius": 0.42,
+      "vision": 18,
+      "damage": 22,
+      "meleeDamage": 15,
+      "siegeDamage": 12,
+      "range": 10.5,
+      "period": 3,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "meleeResist": 0.1,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.25
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.6
+        }
+      ]
+    },
+    {
+      "id": "gurkha",
+      "name": "Gurkha",
+      "description": "Long-range light infantry with a rifle that excels against heavy infantry.",
+      "producer": "barracks",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 55,
+        "coin": 65
+      },
+      "hp": 118,
+      "speed": 4.3,
+      "time": 30,
+      "age": 2,
+      "radius": 0.4,
+      "vision": 22,
+      "damage": 17,
+      "meleeDamage": 6,
+      "siegeDamage": 8,
+      "range": 18,
+      "period": 3,
+      "projectileSpeed": 35,
+      "damageKind": 1,
+      "rangedResist": 0.25,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        }
+      ]
+    },
+    {
+      "id": "rajput",
+      "name": "Rajput",
+      "description": "Fast sword infantry. Chases cavalry and tears down buildings at close range.",
+      "producer": "barracks",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 75,
+        "wood": 35
+      },
+      "hp": 155,
+      "speed": 5.35,
+      "time": 25,
+      "age": 2,
+      "radius": 0.4,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 18,
+      "siegeDamage": 22,
+      "range": 1.25,
+      "period": 1.9,
+      "projectileSpeed": 0,
+      "meleeResist": 0.15,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
+      "id": "sowar",
+      "name": "Sowar",
+      "description": "Fast camel cavalry with a curved saber. Raids exposed workers and light infantry.",
+      "producer": "caravanserai",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 80,
+        "coin": 65
+      },
+      "hp": 220,
+      "speed": 6.95,
+      "time": 32,
+      "age": 2,
+      "radius": 0.64,
+      "vision": 19,
+      "damage": 25,
+      "meleeDamage": 25,
+      "siegeDamage": 11,
+      "range": 1.4,
+      "period": 2.05,
+      "projectileSpeed": 0,
+      "rangedResist": 0.15,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 8,
+      "killXp": 15,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.75
+        },
+        {
+          "tags": 2,
+          "multiplier": 0.7
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.75
+        },
+        {
+          "tags": 2,
+          "multiplier": 0.7
+        }
+      ]
+    },
+    {
+      "id": "zamburak",
+      "name": "Zamburak",
+      "description": "Camel-mounted gunner. A mobile answer to heavy cavalry.",
+      "producer": "caravanserai",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 55,
+        "coin": 55
+      },
+      "hp": 130,
+      "speed": 6,
+      "time": 29,
+      "age": 2,
+      "radius": 0.61,
+      "vision": 20,
+      "damage": 13,
+      "meleeDamage": 5,
+      "siegeDamage": 7,
+      "range": 13.5,
+      "period": 2.55,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "rangedResist": 0.15,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 7,
+      "killXp": 14,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
+      "id": "sepoy_mansabdar",
+      "name": "Sepoy Mansabdar",
+      "description": "Charminar commander who rallies nearby Sepoys. One can serve at a time.",
+      "producer": "charminar_gate",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 170,
+        "coin": 95
+      },
+      "hp": 430,
+      "speed": 4.05,
+      "time": 40,
+      "age": 4,
+      "radius": 0.45,
+      "vision": 20,
+      "damage": 36,
+      "meleeDamage": 24,
+      "siegeDamage": 18,
+      "range": 10.5,
+      "period": 3,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "meleeResist": 0.12,
+      "population": 2,
+      "batch": 1,
+      "trainXp": 12,
+      "killXp": 24,
+      "canReceiveHealing": true,
+      "trainingLimit": 1,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.25
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.6
+        }
+      ]
+    },
+    {
+      "id": "sacred_cow",
+      "name": "Sacred Cow",
+      "description": "Sacred livestock. Keep it within 9 units of an owned Sacred Field on the same bank for 0.12 experience per second.",
+      "producer": "sacred_field",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 0,
+      "cost": {
+        "wood": 70
+      },
+      "hp": 105,
+      "speed": 2.8,
+      "time": 26,
+      "age": 1,
+      "radius": 0.55,
+      "vision": 6,
+      "population": 0,
+      "batch": 1,
+      "killXp": 3,
+      "civilian": true,
+      "trainingLimit": 8
+    },
+    {
+      "id": "sacred_field",
+      "name": "Sacred Field",
+      "description": "Raises Sacred Cows. Each cow in range of a completed Sacred Field earns experience once, even where fields overlap.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 100
+      },
+      "hp": 1050,
+      "radius": 0.4,
+      "width": 3,
+      "depth": 3,
+      "speed": 0,
+      "vision": 18,
+      "time": 29,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 20,
+      "killXp": 20
+    },
+    {
+      "id": "caravanserai",
+      "name": "Caravanserai",
+      "description": "Camel recruitment building for Sowars and Zamburaks.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 200
+      },
+      "hp": 1800,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 3,
+      "speed": 0,
+      "vision": 18,
+      "time": 45,
+      "population": 0,
+      "age": 2,
+      "batch": 1,
+      "buildXp": 30,
+      "killXp": 30
+    },
+    {
+      "id": "agra_fort",
+      "name": "Agra Fort",
+      "description": "Construct to advance. A fortified muster point that recruits Indian infantry and camel troops.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2650,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 95,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "damage": 27,
+      "range": 18,
+      "period": 3,
+      "projectileSpeed": 31,
+      "damageKind": 1,
+      "garrison": 8,
+      "killXp": 50,
+      "detectionRange": 8
+    },
+    {
+      "id": "karni_mata",
+      "name": "Karni Mata",
+      "description": "Construct to advance. Nearby Indian settlers gather natural resources faster.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2200,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 86,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "killXp": 35
+    },
+    {
+      "id": "charminar_gate",
+      "name": "Charminar Gate",
+      "description": "Construct to advance. Trains a Sepoy Mansabdar to command nearby Sepoys.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2550,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 98,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "killXp": 45
+    },
+    {
+      "id": "tower_of_victory",
+      "name": "Tower of Victory",
+      "description": "Construct to advance. Use Inspiration for a temporary boost to land army attack.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2480,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 93,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "killXp": 40
     }
   ],
   "techs": [
@@ -11439,6 +11895,201 @@
       "cost": {},
       "time": 0,
       "attack": 0.15
+    },
+    {
+      "id": "indian_forestry_tools",
+      "name": "Forestry Tools",
+      "description": "Starting technology. Indian Settlers gather wood 8% faster.",
+      "building": "",
+      "civilization": "indian",
+      "age": 1,
+      "units": [
+        "indian_villager"
+      ],
+      "resource": 2,
+      "gather": 0.08
+    },
+    {
+      "id": "indian_timber_contracts",
+      "name": "Timber Contracts",
+      "description": "Starting technology. Indian Settlers gather wood 7% faster.",
+      "building": "",
+      "civilization": "indian",
+      "age": 1,
+      "units": [
+        "indian_villager"
+      ],
+      "resource": 2,
+      "gather": 0.07
+    },
+    {
+      "id": "indian_disciplined_infantry",
+      "name": "Disciplined Infantry",
+      "description": "Indian infantry gain 20% base attack and health.",
+      "building": "barracks",
+      "civilization": "indian",
+      "age": 3,
+      "units": [
+        "sepoy",
+        "gurkha",
+        "rajput",
+        "sepoy_mansabdar"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 125,
+        "coin": 125
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "indian_honored_infantry",
+      "name": "Honored Infantry",
+      "description": "Indian infantry gain 28% base attack and health.",
+      "building": "barracks",
+      "civilization": "indian",
+      "age": 4,
+      "units": [
+        "sepoy",
+        "gurkha",
+        "rajput",
+        "sepoy_mansabdar"
+      ],
+      "requires": "indian_disciplined_infantry",
+      "cost": {
+        "food": 325,
+        "coin": 325
+      },
+      "time": 55,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "indian_exalted_infantry",
+      "name": "Exalted Infantry",
+      "description": "Indian infantry gain 44% base attack and health.",
+      "building": "barracks",
+      "civilization": "indian",
+      "age": 5,
+      "units": [
+        "sepoy",
+        "gurkha",
+        "rajput",
+        "sepoy_mansabdar"
+      ],
+      "requires": "indian_honored_infantry",
+      "cost": {
+        "food": 625,
+        "coin": 625
+      },
+      "time": 70,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "indian_disciplined_camels",
+      "name": "Disciplined Camel Troops",
+      "description": "Indian camel troops gain 20% base attack and health.",
+      "building": "caravanserai",
+      "civilization": "indian",
+      "age": 3,
+      "units": [
+        "sowar",
+        "zamburak"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 125,
+        "coin": 125
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "indian_honored_camels",
+      "name": "Honored Camel Troops",
+      "description": "Indian camel troops gain 28% base attack and health.",
+      "building": "caravanserai",
+      "civilization": "indian",
+      "age": 4,
+      "units": [
+        "sowar",
+        "zamburak"
+      ],
+      "requires": "indian_disciplined_camels",
+      "cost": {
+        "food": 325,
+        "coin": 325
+      },
+      "time": 55,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "indian_exalted_camels",
+      "name": "Exalted Camel Troops",
+      "description": "Indian camel troops gain 44% base attack and health.",
+      "building": "caravanserai",
+      "civilization": "indian",
+      "age": 5,
+      "units": [
+        "sowar",
+        "zamburak"
+      ],
+      "requires": "indian_honored_camels",
+      "cost": {
+        "food": 625,
+        "coin": 625
+      },
+      "time": 70,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "indian_sepoy_drill",
+      "name": "Sepoy Drill",
+      "description": "Sepoys and their Mansabdar gain 12% base attack and health.",
+      "building": "",
+      "civilization": "indian",
+      "age": 3,
+      "units": [
+        "sepoy",
+        "sepoy_mansabdar"
+      ],
+      "attack": 0.12,
+      "health": 0.12
+    },
+    {
+      "id": "indian_camel_barding",
+      "name": "Camel Barding",
+      "description": "Sowars and Zamburaks gain 15% base health and 8% base speed.",
+      "building": "",
+      "civilization": "indian",
+      "age": 3,
+      "units": [
+        "sowar",
+        "zamburak"
+      ],
+      "health": 0.15,
+      "speed": 0.08
+    },
+    {
+      "id": "indian_gunpowder",
+      "name": "Indian Gunpowder",
+      "description": "Sepoys, Gurkhas, Zamburaks and the Mansabdar gain 12% base attack.",
+      "building": "",
+      "civilization": "indian",
+      "age": 4,
+      "units": [
+        "sepoy",
+        "gurkha",
+        "zamburak",
+        "sepoy_mansabdar"
+      ],
+      "attack": 0.12
     }
   ],
   "cards": [
@@ -14429,6 +15080,166 @@
       "travel": 52,
       "unit": "meteor_hammer",
       "count": 5
+    },
+    {
+      "id": "indian_delhi_timber_1",
+      "name": "Delhi Timber",
+      "description": "Receive 220 wood in crates.",
+      "civilization": "indian",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "indian_delhi_provisions_1",
+      "name": "Delhi Provisions",
+      "description": "Receive 220 food in crates.",
+      "civilization": "indian",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "food": 220
+      }
+    },
+    {
+      "id": "indian_settlers_1",
+      "name": "Delhi Settlers",
+      "description": "Receive two Indian Settlers.",
+      "civilization": "indian",
+      "age": 1,
+      "travel": 36,
+      "unit": "indian_villager",
+      "count": 2
+    },
+    {
+      "id": "indian_sepoy_company_2",
+      "name": "Sepoy Company",
+      "description": "Receive four Sepoys.",
+      "civilization": "indian",
+      "age": 2,
+      "travel": 39,
+      "unit": "sepoy",
+      "count": 4
+    },
+    {
+      "id": "indian_gurkha_rifles_2",
+      "name": "Gurkha Rifles",
+      "description": "Receive four Gurkhas.",
+      "civilization": "indian",
+      "age": 2,
+      "travel": 39,
+      "unit": "gurkha",
+      "count": 4
+    },
+    {
+      "id": "indian_rajput_guard_2",
+      "name": "Rajput Guard",
+      "description": "Receive five Rajputs.",
+      "civilization": "indian",
+      "age": 2,
+      "travel": 40,
+      "unit": "rajput",
+      "count": 5
+    },
+    {
+      "id": "indian_sowar_patrol_2",
+      "name": "Sowar Patrol",
+      "description": "Receive three Sowars.",
+      "civilization": "indian",
+      "age": 2,
+      "travel": 40,
+      "unit": "sowar",
+      "count": 3
+    },
+    {
+      "id": "indian_sacred_herd_2",
+      "name": "Sacred Herd",
+      "description": "Receive two Sacred Cows.",
+      "civilization": "indian",
+      "age": 2,
+      "travel": 37,
+      "unit": "sacred_cow",
+      "count": 2
+    },
+    {
+      "id": "indian_zamburak_patrol_3",
+      "name": "Zamburak Patrol",
+      "description": "Receive six Zamburaks.",
+      "civilization": "indian",
+      "age": 3,
+      "travel": 45,
+      "unit": "zamburak",
+      "count": 6
+    },
+    {
+      "id": "indian_sepoy_drill_3",
+      "name": "Sepoy Drill",
+      "description": "Sepoys and their Mansabdar gain 12% base attack and health.",
+      "civilization": "indian",
+      "age": 3,
+      "travel": 43,
+      "tech": "indian_sepoy_drill"
+    },
+    {
+      "id": "indian_camel_barding_3",
+      "name": "Camel Barding",
+      "description": "Sowars and Zamburaks gain 15% base health and 8% base speed.",
+      "civilization": "indian",
+      "age": 3,
+      "travel": 43,
+      "tech": "indian_camel_barding"
+    },
+    {
+      "id": "indian_foundry_supplies_4",
+      "name": "Foundry Supplies",
+      "description": "Receive 700 coin in crates.",
+      "civilization": "indian",
+      "age": 4,
+      "travel": 48,
+      "crates": {
+        "coin": 700
+      }
+    },
+    {
+      "id": "indian_gunpowder_4",
+      "name": "Indian Gunpowder",
+      "description": "Sepoys, Gurkhas, Zamburaks and the Mansabdar gain 12% base attack.",
+      "civilization": "indian",
+      "age": 4,
+      "travel": 48,
+      "tech": "indian_gunpowder"
+    },
+    {
+      "id": "indian_rajput_siege_company_4",
+      "name": "Rajput Siege Company",
+      "description": "Receive eight Rajputs to attack buildings or intercept cavalry.",
+      "civilization": "indian",
+      "age": 4,
+      "travel": 47,
+      "unit": "rajput",
+      "count": 8
+    },
+    {
+      "id": "indian_imperial_sepoys_5",
+      "name": "Imperial Sepoy Guard",
+      "description": "Receive ten Sepoys.",
+      "civilization": "indian",
+      "age": 5,
+      "travel": 53,
+      "unit": "sepoy",
+      "count": 10
+    },
+    {
+      "id": "indian_imperial_sowars_5",
+      "name": "Imperial Sowar Patrol",
+      "description": "Receive eight Sowars.",
+      "civilization": "indian",
+      "age": 5,
+      "travel": 54,
+      "unit": "sowar",
+      "count": 8
     }
   ],
   "ages": [
@@ -14706,6 +15517,22 @@
       },
       "houseCost": {
         "wood": 180
+      }
+    },
+    {
+      "id": "indian",
+      "name": "India",
+      "description": "Recruit settlers with wood and start with two wood-gathering improvements. Most land shipments bring a settler. Raise Sacred Cows for experience and build Wonders to advance.",
+      "workerUnit": "indian_villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 250,
+        "wood": 400,
+        "coin": 80
+      },
+      "houseCost": {
+        "wood": 120
       }
     }
   ],
@@ -16488,6 +17315,108 @@
       "tech": "",
       "unit": "iron_flail",
       "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "indian_agra_fort_2",
+      "name": "Agra Fort",
+      "description": "Build a defensive recruitment fort and receive two Sepoys.",
+      "civilization": "indian",
+      "age": 2,
+      "wonder": "agra_fort",
+      "tech": "",
+      "unit": "sepoy",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "indian_karni_mata_2",
+      "name": "Karni Mata",
+      "description": "Boost nearby settlers' gathering and receive 180 food and 140 wood.",
+      "civilization": "indian",
+      "age": 2,
+      "wonder": "karni_mata",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 180,
+        "wood": 140
+      }
+    },
+    {
+      "id": "indian_agra_fort_3",
+      "name": "Agra Fort",
+      "description": "Build a defensive recruitment fort and receive four Gurkhas.",
+      "civilization": "indian",
+      "age": 3,
+      "wonder": "agra_fort",
+      "tech": "",
+      "unit": "gurkha",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "indian_karni_mata_3",
+      "name": "Karni Mata",
+      "description": "Boost nearby settlers' gathering and receive 300 food and 260 wood.",
+      "civilization": "indian",
+      "age": 3,
+      "wonder": "karni_mata",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 300,
+        "wood": 260
+      }
+    },
+    {
+      "id": "indian_charminar_gate_4",
+      "name": "Charminar Gate",
+      "description": "Unlock Sepoy Mansabdar recruitment and receive six Sepoys.",
+      "civilization": "indian",
+      "age": 4,
+      "wonder": "charminar_gate",
+      "tech": "",
+      "unit": "sepoy",
+      "count": 6,
+      "crates": {}
+    },
+    {
+      "id": "indian_tower_of_victory_4",
+      "name": "Tower of Victory",
+      "description": "Unlock Inspiration for your land army and receive four Sowars.",
+      "civilization": "indian",
+      "age": 4,
+      "wonder": "tower_of_victory",
+      "tech": "",
+      "unit": "sowar",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "indian_charminar_gate_5",
+      "name": "Charminar Gate",
+      "description": "Unlock Sepoy Mansabdar recruitment and receive ten Sepoys.",
+      "civilization": "indian",
+      "age": 5,
+      "wonder": "charminar_gate",
+      "tech": "",
+      "unit": "sepoy",
+      "count": 10,
+      "crates": {}
+    },
+    {
+      "id": "indian_tower_of_victory_5",
+      "name": "Tower of Victory",
+      "description": "Unlock Inspiration for your land army and receive seven Sowars.",
+      "civilization": "indian",
+      "age": 5,
+      "wonder": "tower_of_victory",
+      "tech": "",
+      "unit": "sowar",
+      "count": 7,
       "crates": {}
     }
   ],

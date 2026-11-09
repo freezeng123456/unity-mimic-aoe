@@ -361,6 +361,8 @@ namespace Frontier
                 else if(selected.def.id==World.Dojo&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+DojoSummary112(w,selected);
                 else if(IsBannerSite113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+BannerSiteSummary113(w,selected);
                 else if(HasChineseWonderControls113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+ChineseWonderSummary113(w,selected);
+                else if(selected.owner==game.ObserverPlayer&&selected.Complete&&IndianSummary117(w,selected) is string indianDetails)
+                    details.text+="\n"+indianDetails;
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
@@ -444,6 +446,12 @@ namespace Frontier
                 if(e.def.id==World.Dojo)AddDojoActions112(e,add);
                 if(IsBannerSite113(e.def.id))AddBannerActions113(e,add);
                 if(HasChineseWonderControls113(e.def.id))AddChineseWonderActions113(e,add);
+                if(e.def.id==World.TowerOfVictory)
+                {
+                    string reason=world.InspirationReason(player,e);
+                    add("INSPIRATION",()=>SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.IndianInspiration,actors=new[]{e.id}}),
+                        IndianSummary117(world,e)+(reason==""?"":" · "+reason),game.CanSubmitOrders&&reason=="");
+                }
                 if(e.def.id==World.Consulate)
                 {
                     bool restored=world.HasMeijiRestoration(player);
@@ -694,6 +702,7 @@ namespace Frontier
                 "swedish"=>"Send Torp upgrades or reinforce with Caroleans and Leather Cannons.",
                 "japanese"=>homeMeiji111?"Meiji government earns half the usual XP.":"Send shrine upgrades or reinforcements from Edo.",
                 World.Chinese=>"Send supplies, specialists and upgrades for your banner armies from Beijing.",
+                World.Indian=>"Most Delhi land shipments include one settler below the settler limit. The entire shipment waits for housing or a clear landing.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -772,7 +781,19 @@ namespace Frontier
             "swedish"=>"HOME CITY · STOCKHOLM",
             "japanese"=>"HOME CITY · EDO",
             World.Chinese=>"HOME CITY · BEIJING",
+            World.Indian=>"HOME CITY · DELHI",
             _=>"HOME CITY"
+        };
+        private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch
+        {
+            World.KarniMata=>$"Settlers gather {World.KarniGatherBonus:P0} faster within {World.KarniGatherRadius:0} on the same bank.",
+            World.SacredField=>$"Sacred Cows graze within {World.SacredFieldRadius:0} to earn {World.SacredCowXpPerSecond:0.##} XP/s each.",
+            World.SacredCow=>$"Grazing experience {world.SacredCowXpRate(entity):0.##} XP/s. Move near a completed Sacred Field.",
+            World.SepoyMansabdar=>$"Nearby Sepoys gain {World.MansabdarAttackBonus:P0} attack within {World.MansabdarRadius:0}.",
+            World.TowerOfVictory=>world.InspirationRemaining(entity)>0?$"Inspiration active · {world.InspirationRemaining(entity):0.0}s":
+                world.InspirationCooldownRemaining(entity)>0?$"Inspiration recharges in {world.InspirationCooldownRemaining(entity):0.0}s":
+                $"Land army gains {World.InspirationAttackBonus:P0} attack for {World.InspirationDuration:0}s.",
+            _=>null
         };
         private static string TorpSummary106(World world,EntityState torp)
         {
@@ -818,6 +839,7 @@ namespace Frontier
             if(d.id==World.Dojo&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=DojoSummary112(w,entity)+"\n";
             if(IsBannerSite113(d.id)&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=BannerSiteSummary113(w,entity)+"\n";
             if(HasChineseWonderControls113(d.id)&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=ChineseWonderSummary113(w,entity)+"\n";
+            if(entity.owner==game.ObserverPlayer&&entity.Complete&&IndianSummary117(w,entity) is string indianDetails)text+=indianDetails+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";

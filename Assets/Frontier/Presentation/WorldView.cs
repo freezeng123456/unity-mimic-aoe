@@ -752,7 +752,8 @@ namespace Frontier
             string id=placement.Active?placement.BuildingId:selected?.owner==game.ObserverPlayer?selected.def.id:null;
             bool shrine=World.IsShrine(id);
             bool daimyo=id==World.Daimyo&&game.World.IsDaimyo(selected);
-            if(!shrine&&!daimyo&&id!=World.Torp)
+            bool karni=id==World.KarniMata, sacred=id==World.SacredField, mansabdar=id==World.SepoyMansabdar;
+            if(!shrine&&!daimyo&&!karni&&!sacred&&!mansabdar&&id!=World.Torp)
             {
                 if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
                 return;
@@ -762,10 +763,23 @@ namespace Frontier
                 selectionRadius=NewLine("Selection radius",.10f);
                 selectionRadius.loop=true;selectionRadius.positionCount=32;
             }
-            string ringName=daimyo?"Daimyo command radius":shrine?"Shrine collection radius":"Torp collection radius";
+            string ringName=id switch
+            {
+                World.KarniMata=>"Karni Mata gathering radius",
+                World.SacredField=>"Sacred Field grazing radius",
+                World.SepoyMansabdar=>"Mansabdar command radius",
+                World.Daimyo=>"Daimyo command radius",
+                World.Torp=>"Torp collection radius",
+                _=>"Shrine collection radius"
+            };
             if(selectionRadius.name!=ringName)selectionRadius.name=ringName;
-            TintLine(selectionRadius,daimyo?new Color(.79f,.67f,1f):shrine?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
-            float radius=daimyo?World.DaimyoAuraRadius:shrine?World.ShrineRadius:World.TorpCollectionRadius;
+            TintLine(selectionRadius,daimyo||mansabdar?new Color(.79f,.67f,1f):shrine||karni||sacred?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
+            float radius=id switch
+            {
+                World.KarniMata=>World.KarniGatherRadius, World.SacredField=>World.SacredFieldRadius,
+                World.SepoyMansabdar=>World.MansabdarRadius, World.Daimyo=>World.DaimyoAuraRadius,
+                World.Torp=>World.TorpCollectionRadius, _=>World.ShrineRadius
+            };
             SetRing(selectionRadius,placement.Active?placement.Point:selected.position,radius,false);
             SetActive(selectionRadius.gameObject,true);
         }

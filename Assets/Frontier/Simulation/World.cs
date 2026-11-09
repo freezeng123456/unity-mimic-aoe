@@ -158,6 +158,7 @@ namespace Frontier
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&e.def.range>2){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
             if(c.kind==CommandKind.TempleTranscendence)return UseTempleTranscendence(c);
+            if(c.kind==CommandKind.IndianInspiration)return UseInspiration(c);
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);

@@ -9,9 +9,17 @@ namespace Frontier
         private const int InitialWonderCrewLimit = 4;
 
         public static bool IsAgeWonder(string id) => id == Toshogu || id == "golden_pavilion" ||
-            id == "torii_gates" || id == "shogunate" || id == GreatBuddha || ChineseWonderBit(id)!=0;
+            id == "torii_gates" || id == "shogunate" || id == GreatBuddha || ChineseWonderBit(id)!=0 || IndianWonderBit(id)!=0;
 
-        public bool UsesWonderAges(int player) => P(player)?.civilization is Japanese or Chinese;
+        private static bool WonderCivilization(string id) => id is Japanese or Chinese or Indian;
+        public bool UsesWonderAges(int player) => WonderCivilization(P(player)?.civilization);
+
+        private bool UsedUniqueAgeWonder(int player, string id) => Players[player].civilization switch
+        {
+            Chinese => UsedChineseWonder(player, id),
+            Indian => UsedIndianWonder(player, id),
+            _ => false
+        };
 
         public EntityState PendingAgeWonder(int player) => Entities.Find(entity => entity.owner == player &&
             entity.ageWonderAge > 0 && entity.Alive && !entity.Complete);
@@ -37,7 +45,7 @@ namespace Frontier
             if (reason != "") return reason;
             choice = ResolveAgeChoice(player, Players[player].age + 1, choiceId);
             if (!IsAgeWonder(choice?.wonder)) return "Choose a wonder for the next age";
-            if(Players[player].civilization==Chinese&&UsedChineseWonder(player,choice.wonder))return "This wonder has already been completed";
+            if(UsedUniqueAgeWonder(player,choice.wonder))return "This wonder has already been completed";
             definition = Rules.Entity(choice.wonder);
             if (definition?.kind != EntityKind.Building) return "Wonder building is undefined";
             if (!SnapshotCodec.Finite(point)) return "Invalid wonder site";

@@ -20,7 +20,11 @@ namespace Frontier
             AiSaveValidation.Require(state!=null&&AiSaveValidation.Clock(state.manufactureAt),"manufacturing clock");
             manufactureAt=state.manufactureAt;
         }
-        public string Building=>world.Players[player].civilization=="wayfarer"?"waystation":world.Players[player].civilization=="highland"?"workshop":world.Players[player].civilization=="ottoman"?"mosque":"";
+        public string Building=>world.Players[player].civilization switch
+        {
+            "wayfarer"=>"waystation","highland"=>"workshop","ottoman"=>"mosque",
+            World.Indian when world.Players[player].age>=2=>World.SacredField,_=>""
+        };
         public static bool CanReassign(EntityState worker)=>worker.Alive&&worker.Worker&&worker.garrisonedIn==0&&!worker.hold&&worker.orders.Count<=1&&(worker.orders.Count==0||worker.orders.Peek().kind==OrderKind.Gather);
         public void Tick(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve,bool saving,bool underAttack,bool medicalPriority=false)
         {
@@ -28,6 +32,7 @@ namespace Frontier
             if(Building=="waystation")Trade(own,visible,reserve,saving,underAttack);
             if(Building=="workshop")Manufacture(own,workers,visible,reserve,saving,underAttack);
             if(Building=="mosque"&&!saving&&!underAttack)ResearchMosque(own,reserve,medicalPriority);
+            if(Building==World.SacredField&&!saving&&!underAttack)DevelopSacredHerd(own,visible,reserve);
         }
         public Cost Forecast(List<EntityState> own,bool saving)
         {
@@ -44,7 +49,25 @@ namespace Frontier
             if(Building=="workshop"&&p.prefabCharges<1)
                 foreach(var recipe in world.Rules.manufactureRecipes)
                     if(string.IsNullOrEmpty(recipe.requires)||p.technologies.Contains(recipe.requires))return recipe.cost;
+            if(Building==World.SacredField&&own.Exists(e=>e.Alive&&e.Complete&&e.def.id==World.SacredField)&&
+                world.UnitCountIncludingProduction(player,World.SacredCow)<3)
+                return world.UnitCost(player,world.Rules.Entity(World.SacredCow));
             return new Cost();
+        }
+        void DevelopSacredHerd(List<EntityState> own,List<EntityState> visible,Cost reserve)
+        {
+            var field=own.Find(e=>e.Alive&&e.Complete&&e.def.id==World.SacredField&&!Threatened(e,visible));
+            if(field==null)return;
+            var cowDefinition=world.Rules.Entity(World.SacredCow);
+            var cow=own.Find(e=>e.Alive&&e.Complete&&e.def.id==World.SacredCow&&e.garrisonedIn==0&&e.orders.Count==0&&
+                world.SacredCowXpRate(e)==0&&!Threatened(e,visible)&&(e.position-field.position).sqrMagnitude<30*30);
+            if(cow!=null&&world.FindSpawnPositions(field,1,cowDefinition,out var positions)&&
+                (positions[0]-field.position).sqrMagnitude<=World.SacredFieldRadius*World.SacredFieldRadius)
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{cow.id},order=OrderKind.Move,point=positions[0]});
+
+            if(field.queue.Count==0&&world.UnitCountIncludingProduction(player,World.SacredCow)<3&&
+                world.ProductionReason(player,field,World.SacredCow)==""&&CanSpend(world.UnitCost(player,cowDefinition),reserve))
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{field.id},item=World.SacredCow});
         }
         // Free settlers still need a paid infrastructure economy. Keep mosque
         // investment visible to gathering and other military queues so repeated

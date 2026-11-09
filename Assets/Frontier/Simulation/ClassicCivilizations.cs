@@ -27,7 +27,8 @@ namespace Frontier
         {
             if(card==null)return 0;
             var cargo=RevolutionOutputDefinition(player,Rules.Entity(card.unit));
-            return (cargo?.population??0)*card.count+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card);
+            return (cargo?.population??0)*card.count+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card)+
+                (DelhiShipmentSettler(player,card)?.population??0);
         }
         private EntityDef OpeningWorkerDefinition(int player)=>Players[player].civilization==German?Rules.Entity(SettlerWagon):WorkerDefinition(player);
         public float AutoRecruitSeconds(int player)

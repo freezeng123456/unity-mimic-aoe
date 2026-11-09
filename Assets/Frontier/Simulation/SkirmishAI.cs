@@ -112,8 +112,10 @@ namespace Frontier
             bool swedish=p.civilization==World.Swedish;
             bool japanese=p.civilization==World.Japanese;
             bool chinese=p.civilization==World.Chinese;
+            bool indian=p.civilization==World.Indian;
             bool wonderAges=world.UsesWonderAges(player);
             string infantryBuilding=InfantryBuilding(p);
+            string cavalryBuilding=CavalryBuilding(p);
             string artilleryBuilding=ArtilleryBuilding(p);
             if(wonderAges)advancing=world.PendingAgeWonder(player)!=null;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
@@ -204,11 +206,11 @@ namespace Frontier
             if(p.age>=2)
             {
                 if(Find(own,infantryBuilding)==null)Build(own,workers,infantryBuilding);
-                else if(!chinese&&rangedRaid&&Find(own,"stable")==null)Build(own,workers,"stable");
+                else if(!chinese&&rangedRaid&&Find(own,cavalryBuilding)==null)Build(own,workers,cavalryBuilding);
                 else if(firstSpecial){if(CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);}
                 else if(firstBank){if(CanSpend(bankReserve,workerReserve))Build(own,workers,"bank");}
                 else if(Find(own,"market")==null)Build(own,workers,"market");
-                else if(!chinese&&Find(own,"stable")==null&&workers.Count>=16)Build(own,workers,"stable");
+                else if(!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null)Build(own,workers,artilleryBuilding);
@@ -217,6 +219,14 @@ namespace Frontier
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
             if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
             if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack);
+            if(indian&&!treaty&&soldierCount>=4)
+            {
+                var tower=Find(own,World.TowerOfVictory);
+                if(tower?.Complete==true&&world.InspirationReason(player,tower)==""&&
+                    (underAttack||combatEnemies.Exists(enemy=>army.Exists(unit=>
+                        !unit.def.waterborne&&unit.garrisonedIn==0&&(unit.position-enemy.position).sqrMagnitude<=18*18))))
+                    Send(new GameCommand{kind=CommandKind.IndianInspiration,actors=new[]{tower.id}});
+            }
             foreach(var e in own)if(e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
@@ -246,11 +256,12 @@ namespace Frontier
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
-                if(german)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card));
+                bool budgetShipmentPopulation=german||p.civilization==World.Indian;
+                if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card));
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
-                    int shipmentPopulation=german?world.ShipmentPopulation(player,card):0;
+                    int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
                     if(shipmentPopulation>0&&shipmentPopulation>room)continue;
                     if(card.coinCost>0)
                     {
@@ -316,7 +327,7 @@ namespace Frontier
             if(ledgerPlan.LedgerBootstrap&&ledgerPost!=null&&world.ProductionReason(player,ledgerPost,ledgerTech.id,true)==""&&
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
-            int Priority(EntityState e)=>rangedRaid&&e.def.id=="stable"||chinese&&e.def.id==infantryBuilding?0:e.def.id==artilleryBuilding?1:2;
+            int Priority(EntityState e)=>rangedRaid&&e.def.id==cavalryBuilding||chinese&&e.def.id==infantryBuilding?0:e.def.id==artilleryBuilding?1:2;
             own.Sort((a,b)=>Priority(a).CompareTo(Priority(b)));
             foreach(var producer in own)
             {
@@ -341,7 +352,7 @@ namespace Frontier
                     for(int n=batch;n>=1;n--)
                     {
                         var cost=world.UnitCost(player,d)*n;
-                        bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id=="stable";
+                        bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
                         if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+
                             (artillery?new Cost():siegeReserve)+independenceReserve,urgentDefense:urgentCounter))continue;
                         if(producer.def.id==World.Atakebune&&!world.FindSpawnPositions(producer,n,d,out _))continue;
@@ -800,11 +811,12 @@ namespace Frontier
             if(free<12&&p.populationCap<world.Rules.populationLimit)target+=world.EntityCost(player,world.HousingDefinition(player));
             bool chinese=p.civilization==World.Chinese;
             string infantry=InfantryBuilding(p);
+            string cavalry=CavalryBuilding(p);
             if(Find(own,infantry)==null)target+=world.EntityCost(player,world.Rules.Entity(infantry));
             else if(civilizationEconomy.Building!=""&&p.age>=world.UnitAge(player,world.Rules.Entity(civilizationEconomy.Building))&&Find(own,civilizationEconomy.Building)==null)target+=world.EntityCost(player,world.Rules.Entity(civilizationEconomy.Building));
             else if(firstBank)target+=world.EntityCost(player,world.Rules.Entity("bank"));
             else if(p.age>=2&&Find(own,"market")==null)target+=world.EntityCost(player,world.Rules.Entity("market"));
-            else if(!chinese&&p.age>=2&&workers.Count>=16&&Find(own,"stable")==null)target+=world.EntityCost(player,world.Rules.Entity("stable"));
+            else if(!chinese&&p.age>=2&&workers.Count>=16&&Find(own,cavalry)==null)target+=world.EntityCost(player,world.Rules.Entity(cavalry));
             string artillery=ArtilleryBuilding(p);
             if(NeedsArtillery(p,artillery)&&Find(own,artillery)==null)target+=world.EntityCost(player,world.Rules.Entity(artillery));
             if(!save&&trainArmy)foreach(var producer in own)
@@ -1060,6 +1072,7 @@ namespace Frontier
             }
         }
         private static string InfantryBuilding(PlayerState p)=>p.civilization==World.Chinese?World.WarAcademy:"barracks";
+        private static string CavalryBuilding(PlayerState p)=>p.civilization==World.Indian?World.Caravanserai:"stable";
         private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:
             p.civilization==World.Chinese?World.ChineseCastle:"foundry";
         private bool NeedsArtillery(PlayerState p,string building)=>p.age>=world.UnitAge(player,world.Rules.Entity(building))&&

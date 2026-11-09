@@ -21,7 +21,7 @@ namespace Frontier
             var choices=new List<AgeChoiceDef>();var p=P(player);if(p==null)return choices;
             foreach(var choice in Rules.ageChoices??Array.Empty<AgeChoiceDef>())
                 if(choice.age==age&&(string.IsNullOrEmpty(choice.civilization)||choice.civilization==p.civilization)&&
-                    (p.civilization!=Chinese||!UsedChineseWonder(player,choice.wonder)))choices.Add(choice);
+                    !UsedUniqueAgeWonder(player,choice.wonder))choices.Add(choice);
             if(choices.Count==0&&Rules.Age(age)!=null)
             {
                 var a=Rules.Age(age);

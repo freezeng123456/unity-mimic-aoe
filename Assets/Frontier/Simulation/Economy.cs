@@ -22,6 +22,7 @@ namespace Frontier
                 if(HasScenario)p.age=scenarioDocument.starts[p.id].age;
                 p.deck.AddRange(DeckLibrary.Preset(Rules,p.civilization,"economy"));
                 p.ageHistory.Add(HasScenario?"Age "+p.age+" @ 0s (authored scenario)":"I @ 0s");Emit("StartingResources",p.id,0,(HasScenario?"Authored scenario opening: ":"Configured opening: ")+p.resources);
+                InitializeIndianForestry(p);
             }
         }
         public bool CanAfford(int player,Cost cost)
@@ -306,6 +307,7 @@ namespace Frontier
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
+                if(e.def.id==SacredCow)TickSacredCow(e,dt);
                 if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
                     TickChineseWonder(e,dt);
             }
@@ -462,13 +464,13 @@ namespace Frontier
         public bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions)
             =>FindSpawnPositions(receiver,count,radius,out positions,null,0);
         private bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions,
-            List<Vector2> reserved,float reservedRadius)
+            List<Vector2> reserved,float reservedRadius,bool sameDryLand=false)
         {
             positions=new List<Vector2>();
             for(int ring=0;ring<5&&positions.Count<count;ring++)for(int k=0;k<24&&positions.Count<count;k++)
             {
                 float angle=k*Mathf.PI*2/24;Vector2 point=receiver.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(Mathf.Max(receiver.def.width,receiver.def.depth)*.5f+2+ring*1.5f);
-                if(!Navigation.IsWalkable(point,radius))continue;bool blocked=false;
+                if(!Navigation.IsWalkable(point,radius)||sameDryLand&&!DryResourceConnection(receiver.position,point))continue;bool blocked=false;
                 // A moving land producer cannot eject its unit across water,
                 // a wall or an enclosed obstacle just because an outer ring is free.
                 if(receiver.id>0&&receiver.def.kind==EntityKind.Unit&&!Navigation.ClearLine(receiver.position,point,radius))continue;
@@ -521,14 +523,15 @@ namespace Frontier
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
             EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
+            var delhiSettler=DelhiShipmentSettler(p.id,card);
             var escortReceiver=escorts==0?null:d?.waterborne==true?FindReceiver(p.id):receiver;
             if(escorts>0&&(escort==null||escortReceiver==null))
             {shipment.waiting="Uhlan escorts need a town center or watchtower";return;}
             bool gold=p.civilization==Spanish&&(card.tech==SpanishGold||p.technologies.Contains(SpanishGold));
             Cost crates=d==null?card.crates*ConsulateCrateMultiplier(p.id):new Cost();
-            List<Vector2> unitPositions=null,escortPositions=null;
+            List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null;
             if(d!=null&&UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
-            if((d!=null||escorts>0)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card)>Mathf.Min(p.populationCap,Rules.populationLimit))
+            if((d!=null||escorts>0||delhiSettler!=null)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card)>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
             if(d!=null&&!FindSpawnPositions(receiver,card.count,d,out unitPositions))
             {shipment.waiting="Arrival area blocked";return;}
@@ -544,6 +547,14 @@ namespace Frontier
                     landPositions.AddRange(escortPositions);landRadius=Mathf.Max(landRadius,escort.radius);
                 }
             }
+            if(delhiSettler!=null)
+            {
+                if(!FindSpawnPositions(receiver,1,delhiSettler.radius,out settlerPositions,landPositions,landRadius,sameDryLand:true))
+                {shipment.waiting="Delhi settler landing area blocked";return;}
+                landPositions=landPositions==null?new List<Vector2>():new List<Vector2>(landPositions);
+                landPositions.Add(settlerPositions[0]);
+                landRadius=Mathf.Max(landRadius,delhiSettler.radius);
+            }
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
                 receiver.def.id==Daimyo?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
@@ -552,6 +563,11 @@ namespace Frontier
             {
                 foreach(var point in escortPositions)Spawn(escort.id,p.id,point);
                 Emit("GermanEscortArrived",p.id,escortReceiver.id,"Uhlan escorts arrived",escorts);
+            }
+            if(settlerPositions!=null)
+            {
+                var settler=Spawn(delhiSettler.id,p.id,settlerPositions[0]);
+                Emit("DelhiSettlerArrived",p.id,receiver.id,"Delhi settler arrived",1,settler.id);
             }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
@@ -619,7 +635,7 @@ namespace Frontier
             return count;
         }
         public float Attack(EntityState e)
-        {float factor=1+DaimyoAttackBonus(e)+ConsulateAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
+        {float factor=1+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1);}
         public float GatherRate(EntityState worker,EntityState resource)
@@ -630,6 +646,7 @@ namespace Frontier
             if(player.civilization==Portuguese&&(resource.def.id=="deer"||resource.def.id=="berry"))terrainBonus=1.05f;
             if(worker.Worker&&!worker.def.waterborne&&resource.def.resource==ResourceKind.Coin&&player.consulateRelation==DutchConsulate)terrainBonus*=1.1f;
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
+            if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }
     }

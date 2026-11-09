@@ -7,7 +7,7 @@ namespace Frontier.Tests
     {
         [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese,World.Chinese},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese,World.Chinese,World.Indian},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
                 var available=DeckLibrary.Available(r,civ.id);
@@ -78,13 +78,15 @@ namespace Frontier.Tests
                 var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
                 bool japan=civ.id==World.Japanese;
                 bool china=civ.id==World.Chinese;
-                int expected=china?4:civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                bool india=civ.id==World.Indian;
+                int expected=china?4:india||civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));
                 if(china)CollectionAssert.AreEquivalent(new[]{World.SummerPalace,World.PorcelainTower,World.ConfucianAcademy,World.TempleOfHeaven},choices.Select(choice=>choice.wonder));
+                if(india)CollectionAssert.AreEquivalent(age<=3?new[]{World.AgraFort,World.KarniMata}:new[]{World.CharminarGate,World.TowerOfVictory},choices.Select(choice=>choice.wonder));
                 foreach(var choice in choices)
                 {
-                    if(japan||china)
+                    if(japan||china||india)
                     {
                         var wonder=r.Entity(choice.wonder);
                         Assert.IsTrue(World.IsAgeWonder(choice.wonder));

@@ -52,7 +52,8 @@ namespace Frontier
                 }
                 switch(entity.def.id)
                 {
-                    case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;case "barracks": if(Japanese)JapaneseBarracks107();else Barracks();break;
+                    case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;
+                    case "barracks": if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
                     case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
                     case "golden_pavilion": JapanesePavilion107();break;case "torii_gates": JapaneseTorii107();break;case "shogunate": JapaneseCastle107();break;
                     case World.GreatBuddha: JapaneseBuddha108();break;
@@ -66,6 +67,12 @@ namespace Frontier
                     case World.PorcelainTower: ChinaPorcelain113();break;
                     case World.ConfucianAcademy: ChinaConfucian113();break;
                     case World.TempleOfHeaven: ChinaTemple113();break;
+                    case "sacred_field": IndiaSacredField117();break;
+                    case "caravanserai": IndiaCaravanserai117();break;
+                    case "agra_fort": IndiaAgra117();break;
+                    case "karni_mata": IndiaKarni117();break;
+                    case "charminar_gate": IndiaCharminar117();break;
+                    case "tower_of_victory": IndiaTower117();break;
                     case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
@@ -108,6 +115,7 @@ namespace Frontier
                 if(swedish){SwedishTown106();return;}
                 if(Japanese){JapaneseTown107();return;}
                 if(Chinese){ChinaTown113();return;}
+                if(Indian){IndiaTown117();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);
@@ -171,6 +179,7 @@ namespace Frontier
             }
             void House()
             {
+                if(Indian){IndiaHouse117();return;}
                 if(highland){HighlandHouse();return;}
                 float h=1.83f+(age>=3?.25f:0);
                 Hall(new Vector3(0,0,d*.06f),w*.84f,d*.77f,h,age>=3);
