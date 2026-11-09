@@ -117,6 +117,7 @@ namespace Frontier
             if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
+            if(e.owner>=0&&Players[e.owner].landShipmentDaimyo==e.id)Players[e.owner].landShipmentDaimyo=0;
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
             OnEntityRemoved(e);
             if(!consumed&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
@@ -151,10 +152,12 @@ namespace Frontier
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
+            if(c.kind==CommandKind.SetShipmentReceiver)return SetDaimyoShipmentReceiver(c);
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&e.def.range>2){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
+            if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);
             if(c.kind==CommandKind.TradeRoute)return SetCaravanRoute(c);
             if(c.kind==CommandKind.UpgradeTradeRoute)return StartTradeRouteUpgrade(c);
@@ -273,7 +276,7 @@ namespace Frontier
             try
             {
                 float previousTime=Time;
-                Time+=dt;TickTreaty();ExpireSpyglassVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+                Time+=dt;TickTreaty();ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
                 RebuildSpatial();
                 MaintainStealth075();
                 var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);

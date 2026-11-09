@@ -128,6 +128,68 @@ namespace Frontier
                 }
             }
 
+            void JapaneseBuddha108()
+            {
+                var bronze=ArchitecturalMaterials.Get(S.Metal,new Color(.28f,.51f,.46f));
+                var darkBronze=ArchitecturalMaterials.Get(S.Metal,new Color(.19f,.36f,.33f));
+                var platform=new Vector3(0,.24f,d*.09f);
+                for(int step=0;step<3;step++)
+                {
+                    float inset=1f-.12f*step;
+                    ground.Box(platform+Vector3.up*(.12f+.24f*step),new Vector3(w*1.66f*inset,.24f,d*1.56f*inset),step==1?trim:stone);
+                }
+                var basePoint=platform+Vector3.up*.72f;
+                detail.Cylinder(basePoint+Vector3.up*.13f,1.61f,.27f,darkBronze,28);
+                detail.Lathe(basePoint,new[]{
+                    new Vector2(1.60f,.25f),new Vector2(1.66f,.46f),new Vector2(1.51f,.63f),
+                    new Vector2(1.12f,.86f),new Vector2(.75f,.96f),new Vector2(0,.98f)
+                },bronze,24);
+                detail.Lathe(basePoint+new Vector3(0,.63f,.10f),new[]{
+                    new Vector2(1.05f,0),new Vector2(1.02f,.31f),new Vector2(.85f,.74f),
+                    new Vector2(.96f,1.18f),new Vector2(.99f,1.50f),new Vector2(.78f,1.72f),
+                    new Vector2(.43f,1.86f),new Vector2(.31f,1.93f)
+                },bronze,20);
+                foreach(int side in new[]{-1,1})
+                {
+                    detail.Lathe(basePoint+new Vector3(.74f*side,.66f,-.18f),new[]{
+                        new Vector2(0,-.17f),new Vector2(.46f,-.11f),new Vector2(.66f,.02f),
+                        new Vector2(.52f,.24f),new Vector2(.21f,.38f),new Vector2(0,.41f)
+                    },bronze,16);
+                    var shoulder=basePoint+new Vector3(side*.72f,2.04f,-.02f);
+                    var elbow=basePoint+new Vector3(side*.96f,1.10f,-.28f);
+                    var wrist=basePoint+new Vector3(side*.34f,.96f,-.84f);
+                    var forearm=wrist-elbow;
+                    detail.Lathe((shoulder+elbow)*.5f,new[]{
+                        new Vector2(.27f,-.53f),new Vector2(.31f,-.20f),new Vector2(.33f,.17f),new Vector2(.19f,.53f)
+                    },bronze,16,Quaternion.FromToRotation(Vector3.up,shoulder-elbow));
+                    detail.Cylinder((elbow+wrist)*.5f,.19f,forearm.magnitude,bronze,16,
+                        Quaternion.FromToRotation(Vector3.up,forearm));
+                    detail.Box(wrist,new Vector3(.47f,.13f,.34f),bronze,Quaternion.Euler(0,side*-20,0));
+                    detail.Lathe(basePoint+new Vector3(side*.44f,2.86f,.08f),new[]{
+                        new Vector2(0,-.37f),new Vector2(.12f,-.25f),new Vector2(.125f,.19f),new Vector2(0,.29f)
+                    },bronze,14);
+                    var brow=basePoint+new Vector3(side*.20f,3.02f,-.405f);
+                    detail.Beam(brow+new Vector3(-.12f,.018f,.006f),brow+new Vector3(.12f,-.018f,0),.035f,.047f,darkBronze);
+                    var lantern=new Vector3(w*.65f*side,.23f,-d*.54f);
+                    detail.Cylinder(lantern+Vector3.up*.31f,.105f,.62f,stone,12);
+                    detail.Box(lantern+Vector3.up*.71f,new Vector3(.34f,.24f,.34f),stone);
+                    detail.Cylinder(lantern+Vector3.up*.88f,.24f,.10f,trim,8);
+                }
+                var head=basePoint+new Vector3(0,2.57f,.07f);
+                detail.Lathe(head,new[]{
+                    new Vector2(.31f,-.14f),new Vector2(.35f,0),new Vector2(.43f,.13f),new Vector2(.47f,.37f),
+                    new Vector2(.45f,.62f),new Vector2(.36f,.79f),new Vector2(.17f,.88f),new Vector2(0,.89f)
+                },bronze,24);
+                detail.Lathe(head+Vector3.up*.56f,new[]{
+                    new Vector2(.46f,0),new Vector2(.48f,.10f),new Vector2(.40f,.25f),
+                    new Vector2(.26f,.38f),new Vector2(.21f,.51f),new Vector2(0,.59f)
+                },darkBronze,24);
+                detail.Beam(head+new Vector3(0,.35f,-.40f),head+new Vector3(0,.22f,-.53f),.095f,.075f,bronze);
+                detail.Box(head+new Vector3(0,.13f,-.40f),new Vector3(.19f,.034f,.075f),darkBronze);
+                detail.Beam(basePoint+new Vector3(-.73f,2.04f,-.53f),basePoint+new Vector3(.49f,1.18f,-.68f),.10f,.08f,darkBronze);
+                Flag(new Vector3(-w*.79f,1.86f,d*.50f));
+            }
+
             void JapaneseHall107(Vector3 p,float halfWidth,float halfDepth,float height,Material infill,Material joinery)
             {
                 wall.Box(p+Vector3.up*(height*.5f),new Vector3(halfWidth*2,height,halfDepth*2),infill);

@@ -109,7 +109,7 @@ namespace Frontier
         public string ProductionReason(int player,EntityState b,string item,bool research=false,int count=1)
         {
             if(P(player)==null||!IsPlayerActive(player)||b==null||!b.Alive||b.owner!=player||!b.Complete||b.garrisonedIn!=0)return "Select your completed, available producer";
-            bool mobileProducer=b.def.kind==EntityKind.Unit&&!research&&CanTrainFromPathfinder(b.def,Rules.Entity(item));
+            bool mobileProducer=b.def.kind==EntityKind.Unit&&!research&&CanTrainFromMobileProducer(b.def,Rules.Entity(item));
             if(b.def.kind!=EntityKind.Building&&!mobileProducer)return "Select a completed production building";
             var p=P(player);
             if(!research&&b.def.id=="factory")return "Use factory artillery mode";
@@ -138,6 +138,7 @@ namespace Frontier
                 if((d.tags&Tags.Villager)!=0&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
+                if(d.id==Daimyo&&DaimyoRewardPending(p))return "A Daimyo is already on the way from the Shogunate";
                 count=Mathf.Clamp(count,1,d.batch);
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
@@ -413,7 +414,7 @@ namespace Frontier
                 if(j.kind=="Gift"&&b.def.id=="house")Emit("ManorWorkerProduced",b.owner,b.id,d.id,1,unit.id);
                 if(j.kind=="Train"){owner.trained++;AwardXp(b.owner,d.trainXp,b.id,"Unit trained");Emit("UnitTrained",b.owner,b.id,d.id,1,unit.id);}
             }
-            AssignProducerRally(b,produced);
+            if(b.def.id!=Daimyo)AssignProducerRally(b,produced);
             b.status="Ready";
         }
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)
@@ -425,7 +426,9 @@ namespace Frontier
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
-            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,Rules.Entity(choice.unit)))p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
+            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,Rules.Entity(choice.unit))&&
+                (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
+                p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
             Emit("AgeRouteChosen",p.id,site.id,choice.id);
         }
         public bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions)
@@ -478,7 +481,7 @@ namespace Frontier
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
             var d=string.IsNullOrEmpty(card.unit)?null:RevolutionOutputDefinition(p.id,Rules.Entity(card.unit));
-            EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
+            EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):LandShipmentDaimyo(p.id)??FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
             EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
@@ -505,7 +508,8 @@ namespace Frontier
                     landPositions.AddRange(escortPositions);landRadius=Mathf.Max(landRadius,escort.radius);
                 }
             }
-            if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0))
+            if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
+                receiver.def.id==Daimyo?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
             if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,p.id,point);
             if(escortPositions!=null)
@@ -517,13 +521,14 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,card.name+" arrived");
         }
-        private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0)
+        private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
+            EntityState mobileReceiver=null)
         {
             var definitions=new List<string>();var amounts=new List<float>();
             if(crates.food>0){definitions.Add("crate_food");amounts.Add(crates.food);}if(crates.wood>0){definitions.Add("crate_wood");amounts.Add(crates.wood);}if(crates.coin>0){definitions.Add("crate_coin");amounts.Add(crates.coin);}
             if(extraCoin>0){definitions.Add("crate_coin");amounts.Add(extraCoin);}
             if(definitions.Count==0)return true;
-            var receiver=new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
+            var receiver=mobileReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
             if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
@@ -576,7 +581,7 @@ namespace Frontier
             return count;
         }
         public float Attack(EntityState e)
-        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
+        {float factor=1+DaimyoAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1);}
         public float GatherRate(EntityState worker,EntityState resource)

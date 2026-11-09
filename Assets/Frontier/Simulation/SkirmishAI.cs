@@ -230,6 +230,8 @@ namespace Frontier
             if(monopoly&&!underAttack&&world.TradeMonopolyReason(player)==""&&CanSpend(World.TradeMonopolyCost,routeReserve+advancementReserve)&&
                 Send(new GameCommand{kind=CommandKind.StartTradeMonopoly}).accepted)progressReserve=advancementReserve;
             if(p.age>=2&&!underAttack&&!saveForAge)UseNeutralSettlement(own,routeReserve+progressReserve);
+            if(japanese&&p.shipments.Count>0)
+                SetJapaneseShipmentDestination(p,own,army,economicThreats,world.Rules.Card(p.shipments[0].card));
             if(p.shipmentTokens>0)
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
@@ -276,7 +278,11 @@ namespace Frontier
                     }
                     if(score>best){best=score;chosen=card;}
                 }
-                if(chosen!=null)Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
+                if(chosen!=null)
+                {
+                    if(japanese&&p.shipments.Count==0)SetJapaneseShipmentDestination(p,own,army,economicThreats,chosen);
+                    Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
+                }
             }
             // Artillery pays first; other queues cannot repeatedly spend its saving target.
             string siegeUnit=portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
@@ -284,6 +290,12 @@ namespace Frontier
             Cost siegeReserve=trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,"foundry")!=null&&siegeCount<2?
                 world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve;
+            if(japanese&&!treaty&&!underAttack&&enemies.Count<3&&soldierCount>=8)
+            {
+                var buddha=own.Find(e=>e.def.id==World.GreatBuddha&&e.Complete);
+                if(buddha!=null&&world.InformersReason(player,buddha)==""&&CanSpend(World.InformersCost,defenseReserve))
+                    Send(new GameCommand{kind=CommandKind.Informers,actors=new[]{buddha.id}});
+            }
             if(independenceBuilding!=null&&CanSpend(independenceReserve,defenseReserve)&&Build(own,workers,independenceBuilding.id))
                 independenceReserve=new Cost();
             // This approved income startup remains eligible while age saving;
@@ -797,6 +809,20 @@ namespace Frontier
             bool coinAvailable=workforce.HasSafeSource(ResourceKind.Coin);
             if(p.age>=3&&!coinAvailable&&world.CanAfford(player,world.EntityCost(player,world.Rules.Entity("estate")))&&
                 continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
+        }
+        private void SetJapaneseShipmentDestination(PlayerState state,List<EntityState> own,List<EntityState> army,
+            List<EntityState> threats,CardDef card)
+        {
+            var unit=world.Rules.Entity(card?.unit);
+            var daimyo=own.Find(world.IsDaimyo);
+            bool reinforce=unit!=null&&!unit.waterborne&&!unit.civilian&&(unit.tags&Tags.Villager)==0&&daimyo!=null&&
+                (daimyo.position-home).sqrMagnitude>18*18&&
+                army.FindAll(e=>e!=daimyo&&e.garrisonedIn==0&&(e.position-daimyo.position).sqrMagnitude<World.DaimyoAuraRadius*World.DaimyoAuraRadius).Count>=4&&
+                AiResourceContinuity072.Safe(world,player,daimyo.position,threats);
+            if(reinforce&&state.landShipmentDaimyo!=daimyo.id)
+                Send(new GameCommand{kind=CommandKind.SetShipmentReceiver,index=1,actors=new[]{daimyo.id}});
+            else if(!reinforce&&state.landShipmentDaimyo!=0)
+                Send(new GameCommand{kind=CommandKind.SetShipmentReceiver,index=0});
         }
         private bool StartWonder(EntityState town,string choice,List<EntityState> workers,List<EntityState> threats)
         {

@@ -111,7 +111,7 @@ namespace Frontier
                 {
                     1=>underAttack?"torii_gates":"toshogu_shrine",
                     2=>underAttack?"golden_pavilion":"shogunate",
-                    3=>underAttack?"golden_pavilion":"toshogu_shrine",
+                    3=>rangedRaid?"great_buddha":underAttack?"golden_pavilion":"toshogu_shrine",
                     _=>rangedRaid?"shogunate":"torii_gates"
                 };
             if(underAttack&&world.Players[player].age==1)

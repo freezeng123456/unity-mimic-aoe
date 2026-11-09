@@ -9,7 +9,7 @@ namespace Frontier
         private const int InitialWonderCrewLimit = 4;
 
         public static bool IsAgeWonder(string id) => id == Toshogu || id == "golden_pavilion" ||
-            id == "torii_gates" || id == "shogunate";
+            id == "torii_gates" || id == "shogunate" || id == GreatBuddha;
 
         public bool UsesWonderAges(int player) => P(player)?.civilization == Japanese;
 

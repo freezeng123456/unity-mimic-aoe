@@ -5,12 +5,13 @@ namespace Frontier
     public static partial class ProceduralArt
     {
         internal static bool UsesBow(string id)=>id=="longbow"||id=="native_scout"||id=="yumi";
-        private static bool JapaneseFighter107(string id)=>id=="ashigaru"||id=="yumi"||id=="samurai"||id=="naginata";
+        private static bool JapaneseFighter107(string id)=>id=="ashigaru"||id=="yumi"||id=="samurai"||id=="naginata"||id==World.Daimyo;
         private static Color JapaneseCloth107(string id)=>id switch
         {
             "ashigaru"=>new Color(.23f,.28f,.35f),
             "yumi"=>new Color(.57f,.49f,.32f),
             "samurai"=>new Color(.25f,.17f,.19f),
+            World.Daimyo=>new Color(.49f,.19f,.13f),
             _=>new Color(.38f,.27f,.19f),
         };
         private static readonly Color JapanLacquer107=new Color(.16f,.18f,.20f);
@@ -20,13 +21,17 @@ namespace Frontier
         private static void JapaneseHeadwear107(Transform root,string id,float seat,Color team)
         {
             var p=new Vector3(0,1.67f+seat,.015f);
-            if(id=="samurai"||id=="naginata")
+            if(id=="samurai"||id=="naginata"||id==World.Daimyo)
             {
                 Section(root,"Kabuto helmet shell",p+Vector3.up*.10f,new Vector2(.42f,.41f),new Vector2(.27f,.29f),.25f,JapanLacquer107);
                 Section(root,"Kabuto neck guard",p+new Vector3(0,-.06f,-.09f),new Vector2(.62f,.41f),new Vector2(.41f,.31f),.16f,team);
                 Part(root,"Helmet gilt badge",PrimitiveType.Cube,p+new Vector3(0,.13f,.19f),new Vector3(.12f,.15f,.043f),JapanBrass107);
+                bool daimyo=id==World.Daimyo;
                 foreach(int side in new[]{-1,1})
-                    Beam(root,"Kabuto crest",p+new Vector3(0,.14f,.20f),p+new Vector3(side*.20f,.36f,.20f),.07f,.062f,JapanBrass107);
+                    Beam(root,"Kabuto crest",p+new Vector3(0,.14f,.20f),p+new Vector3(side*(daimyo?.35f:.20f),daimyo?.54f:.36f,.20f),
+                        daimyo?.10f:.07f,.062f,JapanBrass107);
+                if(daimyo)Part(root,"Daimyo sun crest",PrimitiveType.Cylinder,p+new Vector3(0,.28f,.24f),
+                    new Vector3(.24f,.025f,.24f),JapanBrass107).transform.localRotation=Quaternion.Euler(90,0,0);
             }
             else
             {
@@ -38,7 +43,8 @@ namespace Frontier
 
         private static void JapaneseArmor107(Transform root,UnitRig rig,string id,float seat,Color team)
         {
-            bool heavy=id=="samurai"||id=="naginata";
+            bool daimyo=id==World.Daimyo;
+            bool heavy=id=="samurai"||id=="naginata"||daimyo;
             var body=new Vector3(0,seat,0);
             for(int plate=0;plate<(heavy?5:3);plate++)
             {
@@ -58,6 +64,28 @@ namespace Frontier
                 quiver.localRotation=Quaternion.Euler(13,0,19);
                 for(int i=0;i<4;i++)
                     Beam(quiver,"White arrow fletching",new Vector3((i-1.5f)*.046f,.31f,0),new Vector3((i-1.5f)*.046f,.57f+i*.028f,0),.032f,.048f,new Color(.91f,.81f,.66f));
+            }
+            else if(daimyo)
+            {
+                var gold=new Color(.96f,.71f,.32f);
+                var fabric=Color.Lerp(team,new Color(.16f,.19f,.23f),.25f);
+                var heel=body+new Vector3(-.24f,.66f,-.39f);
+                var tip=body+new Vector3(-.24f,3.22f,-.51f);
+                Beam(root,"Daimyo command standard mast",heel,tip,.063f,.060f,JapanLacquer107);
+                Beam(root,"Daimyo command standard crossbar",tip+new Vector3(-.06f,-.06f,0),tip+new Vector3(.82f,-.06f,0),.052f,.047f,gold);
+                Vector3 P(float x,float y,float z=0)=>tip+new Vector3(x,y,z);
+                MeshPart(root,"Daimyo long command standard",new[]{
+                    P(.02f,-.07f),P(.02f,-1.14f),P(.70f,-1.04f,.09f),P(.81f,-.07f,.04f)
+                },new[]{0,2,1,0,3,2,0,1,2,0,2,3},fabric);
+                Part(root,"Daimyo gilt command mon",PrimitiveType.Cylinder,P(.39f,-.46f,.023f),
+                    new Vector3(.34f,.024f,.34f),gold).transform.localRotation=Quaternion.Euler(90,0,0);
+                foreach(int side in new[]{-1,1})
+                {
+                    var saddle=new Vector3(.49f*side,.97f,-.15f);
+                    Part(root,"Daimyo saddle blanket",PrimitiveType.Cube,saddle,new Vector3(.08f,.52f,.95f),fabric);
+                    Beam(root,"Daimyo saddle gold piping",saddle+new Vector3(side*.046f,-.235f,-.48f),
+                        saddle+new Vector3(side*.046f,-.235f,.48f),.055f,.057f,gold);
+                }
             }
             else
             {

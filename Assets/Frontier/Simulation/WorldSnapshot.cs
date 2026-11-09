@@ -173,7 +173,7 @@ namespace Frontier
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
-            var warDogs=new int[count];var settlerWagons=new int[count];
+            var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];
             for(int i=0;i<count;i++)
             {
@@ -185,6 +185,9 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(spyglass)&&spyglass>=0&&spyglass<=s.time+SpyglassCooldown+.01f&&
                     (spyglass==0?p.state.spyglassPoint==Vector2.zero:p.state.civilization==Portuguese&&spyglass>=SpyglassCooldown&&
                     SpyglassMapPoint(p.state.spyglassPoint)),"spyglass cooldown or target");
+                float informers=p.state.informersReadyAt;
+                Require(SnapshotCodec.Finite(informers)&&informers>=0&&informers<=s.time+InformersCooldown+.01f&&
+                    (informers==0||p.state.civilization==Japanese&&p.state.age>=2&&informers>=InformersCooldown),"Informers cooldown");
                 Require(rules.market!=null&&rules.market.Valid&&p.state.marketFoodPressure>=rules.market.minPrice-rules.market.basePrice&&
                     p.state.marketFoodPressure<=rules.market.maxPrice-rules.market.basePrice&&p.state.marketWoodPressure>=rules.market.minPrice-rules.market.basePrice&&
                     p.state.marketWoodPressure<=rules.market.maxPrice-rules.market.basePrice&&SnapshotCodec.Finite(p.state.marketIncome)&&
@@ -195,6 +198,13 @@ namespace Frontier
                     "Independence has no Home City or revolution activity");
                 foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
                 foreach(var shipment in p.shipments)Require(shipment!=null&&rules.Card(shipment.card)!=null&&SnapshotCodec.Finite(shipment.elapsed),"shipment");
+                foreach(var reward in p.rewards)
+                {
+                    if(reward?.unit!=Daimyo)continue;
+                    Require(p.state.civilization==Japanese&&p.state.age>=3&&Array.IndexOf(p.technologies,"japanese_shogunate_blessing")>=0&&
+                        reward.count==1&&reward.crates.Equals(new Cost())&&daimyos[i]==0,"Daimyo wonder reward");
+                    daimyos[i]++;
+                }
             }
             Require(s.tradeRouteTier>=0&&s.tradeRouteTier<=2&&
                 (s.tradeRouteTier==0||s.schema==WorldSnapshot.CurrentSchema&&s.maxAge>=TradeRouteUpgradeFor(s.tradeRouteTier).age),"trade route tier");
@@ -241,6 +251,11 @@ namespace Frontier
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==German,"Settler Wagon ownership");
                     settlerWagons[e.owner]++;
+                }
+                if(!s.hasScenarioDocument&&definition.id==Daimyo&&e.Alive)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3,"Daimyo ownership");
+                    daimyos[e.owner]++;
                 }
                 if(independence&&definition.id=="trade_post")
                     Require(Enum.IsDefined(typeof(ResourceKind),e.tradeMode)&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
@@ -354,14 +369,32 @@ namespace Frontier
                     if(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog)
                     {
                         var recruit=rules.Entity(job.item);
-                        Require(e.Alive&&e.Complete&&e.owner>=0&&job.kind=="Train"&&CanTrainFromPathfinder(definition,recruit)&&
-                            s.players[e.owner].state.civilization==recruit.civilization&&job.count==1&&job.population==recruit.population,
+                        bool daimyoProducer=definition.id==Daimyo;
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&job.kind=="Train"&&CanTrainFromMobileProducer(definition,recruit)&&
+                            s.players[e.owner].state.civilization==recruit.civilization&&
+                            (daimyoProducer?job.count<=recruit.batch:job.count==1)&&job.population==job.count*recruit.population,
                             "mobile producer queue");
+                        if(daimyoProducer)
+                        {
+                            var owner=s.players[e.owner];
+                            Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,recruit,definition.id,independence)&&
+                                job.paid.Equals(recruit.cost*job.count)&&job.duration==recruit.time&&job.elapsed<=job.duration,
+                                "Daimyo field training receipt");
+                        }
                         if(job.item==WarDog)
                         {
                             Require(job.paid.Equals(recruit.cost)&&job.duration==recruit.time&&job.elapsed<=job.duration,"War Dog training receipt");
                             if(!s.hasScenarioDocument)warDogs[e.owner]++;
                         }
+                    }
+                    if(job.kind=="Train"&&job.item==Daimyo)
+                    {
+                        var recruit=rules.Entity(Daimyo);
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&definition.id==recruit.producer&&
+                            s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=recruit.age&&
+                            job.count==1&&job.population==recruit.population&&job.paid.Equals(recruit.cost)&&
+                            job.duration==recruit.time&&job.elapsed<=job.duration,"Shogunate Daimyo training receipt");
+                        if(!s.hasScenarioDocument)daimyos[e.owner]++;
                     }
                     if(job.kind=="Train"&&(job.item=="envoy"||job.item=="native_scout"))
                     {
@@ -375,11 +408,15 @@ namespace Frontier
             var wagon=rules.Entity(SettlerWagon);
             if(wagon!=null&&!s.hasScenarioDocument)
                 foreach(int wagons in settlerWagons)Require(wagons<=wagon.trainingLimit,"Settler Wagon training limit");
+            var commander=rules.Entity(Daimyo);
+            if(commander!=null&&!s.hasScenarioDocument)
+                foreach(int countForPlayer in daimyos)Require(countForPlayer<=commander.trainingLimit,"Daimyo training limit");
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
+            ValidateDaimyoShipmentReceivers(s);
             if(s.hasScenarioDocument)
             {
                 ScenarioRuntime.Validate(s.scenarioDocument,s.scenarioHash,s.scenarioState,Array.ConvertAll(s.entities,e=>e.state),s.winner,s.time,

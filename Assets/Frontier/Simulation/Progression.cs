@@ -65,6 +65,8 @@ namespace Frontier
             EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(producer==Daimyo)
+                return civilization==Japanese&&DaimyoCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(producer==IndependenceFort)
             {
                 if(!independence)return int.MaxValue;

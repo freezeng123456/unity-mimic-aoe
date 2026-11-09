@@ -25,7 +25,7 @@ namespace Frontier
         private Color32[] fogPixels=new Color32[128*128],mapPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
-        private LineRenderer preview,previewJetty,spyglassAim,gatheringArea;
+        private LineRenderer preview,previewJetty,spyglassAim,selectionRadius;
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
         private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
@@ -79,7 +79,7 @@ namespace Frontier
             RaidAlerts090.Clear();
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
-            if(gatheringArea!=null)SetActive(gatheringArea.gameObject,false);
+            if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
@@ -715,7 +715,7 @@ namespace Frontier
         {
             var placement=game.Controls.CaptureBuildPlacementPreview079();
             game.Hud.RefreshOrderSummary079(placement);
-            UpdateGatheringArea(placement);
+            UpdateSelectionRadius(placement);
             preview.gameObject.SetActive(placement.Active);previewJetty.gameObject.SetActive(placement.Active&&placement.BuildingId=="dock");if(!placement.Active)return;
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));
@@ -724,26 +724,28 @@ namespace Frontier
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}
         }
-        private void UpdateGatheringArea(BuildPlacementPreview079 placement)
+        private void UpdateSelectionRadius(BuildPlacementPreview079 placement)
         {
             var selected=game.Controls.FirstSelected;
             string id=placement.Active?placement.BuildingId:selected?.owner==game.ObserverPlayer?selected.def.id:null;
             bool shrine=World.IsShrine(id);
-            if(!shrine&&id!=World.Torp)
+            bool daimyo=id==World.Daimyo&&game.World.IsDaimyo(selected);
+            if(!shrine&&!daimyo&&id!=World.Torp)
             {
-                if(gatheringArea!=null)SetActive(gatheringArea.gameObject,false);
+                if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
                 return;
             }
-            if(gatheringArea==null)
+            if(selectionRadius==null)
             {
-                gatheringArea=NewLine("Passive gathering radius",.10f);
-                gatheringArea.loop=true;gatheringArea.positionCount=32;
+                selectionRadius=NewLine("Selection radius",.10f);
+                selectionRadius.loop=true;selectionRadius.positionCount=32;
             }
-            string ringName=shrine?"Shrine collection radius":"Torp collection radius";
-            if(gatheringArea.name!=ringName)gatheringArea.name=ringName;
-            TintLine(gatheringArea,shrine?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
-            SetRing(gatheringArea,placement.Active?placement.Point:selected.position,shrine?World.ShrineRadius:World.TorpCollectionRadius,false);
-            SetActive(gatheringArea.gameObject,true);
+            string ringName=daimyo?"Daimyo command radius":shrine?"Shrine collection radius":"Torp collection radius";
+            if(selectionRadius.name!=ringName)selectionRadius.name=ringName;
+            TintLine(selectionRadius,daimyo?new Color(.79f,.67f,1f):shrine?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
+            float radius=daimyo?World.DaimyoAuraRadius:shrine?World.ShrineRadius:World.TorpCollectionRadius;
+            SetRing(selectionRadius,placement.Active?placement.Point:selected.position,radius,false);
+            SetActive(selectionRadius.gameObject,true);
         }
         public void Pulse(Vector2 point,int target,bool attack)
         {

@@ -27,8 +27,12 @@ namespace Frontier
         public void Tick(List<EntityState> entities)
         {
             for(int p=0;p<cells.GetLength(0);p++)for(int x=0;x<width;x++)for(int y=0;y<height;y++)if(cells[p,x,y]==VisibilityState.Visible)cells[p,x,y]=VisibilityState.Explored;
-            foreach(var e in entities)if(e.Alive&&e.owner>=0&&e.owner<cells.GetLength(0)&&(activePlayer==null||activePlayer(e.owner))&&e.garrisonedIn==0&&e.def.vision>0&&(e.def.id!="trade_post"||e.Complete))Reveal(e.owner,e.position,Mathf.CeilToInt(e.def.vision));
+            foreach(var e in entities)
+                if(e.owner>=0&&e.owner<cells.GetLength(0)&&(activePlayer==null||activePlayer(e.owner))&&ProvidesVision(e))
+                    Reveal(e.owner,e.position,Mathf.CeilToInt(e.def.vision));
         }
+        internal static bool ProvidesVision(EntityState entity)=>entity.Alive&&entity.garrisonedIn==0&&entity.def.vision>0&&
+            (entity.def.id!="trade_post"||entity.Complete);
         public VisibilityState At(int player,Vector2 point)
         {
             if(player<0||player>=cells.GetLength(0)||point.x<0||point.y<0||point.x>=width||point.y>=height)return VisibilityState.Unexplored;

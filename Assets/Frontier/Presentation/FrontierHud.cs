@@ -119,6 +119,10 @@ namespace Frontier
             if(selected?.def.id=="explorer"&&p.civilization==World.Portuguese)
                 key=unchecked((key*31+(game.World.SpyglassCooldownRemaining(p.id)>0?1:0))*31+(game.Controls.SpyglassMode?1:0));
             if(World.IsShrine(selected?.def.id))key=unchecked(key*31+(int)game.World.ShrineOutputResource(selected));
+            if(selected?.def.id==World.GreatBuddha)
+                key=unchecked(key*31+(game.World.InformersReason(p.id,selected)==""?1:0));
+            if(selected?.def.id==World.Daimyo)
+                key=unchecked(key*31+(game.World.LandShipmentDaimyo(p.id)?.id??0));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -313,7 +317,7 @@ namespace Frontier
             notice.text=game.Notice;
             help.text=Help;
             var selected=game.Controls.FirstSelected;
-            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0;details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
+            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo;details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
             if(selected==null){selection.text="THE FRONTIER AWAITS";details.text=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
             else
             {
@@ -334,6 +338,8 @@ namespace Frontier
                 else if(selected.owner==game.ObserverPlayer&&selected.ageWonderAge>0&&!selected.Complete)
                     details.text+=$"\nConstruction {selected.construction:P0} · Advances to Age {selected.ageWonderAge} when complete.\nRight click with settlers to assist.";
                 else if(World.IsShrine(selected.def.id)&&selected.owner==game.ObserverPlayer)details.text+="\n"+ShrineSummary107(w,selected);
+                else if(selected.def.id==World.GreatBuddha&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+InformersSummary108(w,p.id);
+                else if(selected.def.id==World.Daimyo&&selected.owner==game.ObserverPlayer)details.text+="\n"+DaimyoSummary108(w,selected);
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
@@ -411,6 +417,7 @@ namespace Frontier
                         InvalidateActions();
                     },"Generate "+mode.ToString().ToLowerInvariant()+" from this shrine. Nearby animals increase its output.",true);
                 }
+                if(e.def.id==World.GreatBuddha)AddInformersAction108(e,add);
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
                 if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":"Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
@@ -437,6 +444,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Unit)n=5;
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
+            if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
             bool ordinaryLandSelection=e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
                 (e.def.id!=World.RegentDefinition||game.Controls.HasOrdinaryLandUnitSelection());
             if(ordinaryLandSelection)add("GARRISON [G]",()=>game.Controls.BeginGarrison(),"Choose a completed friendly shelter, including a damaged one. Capacity is checked on arrival.",true);
@@ -572,7 +580,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowBuildMenu()=>ShowBuildMenuPage(0);
         private void ShowBuildMenuPage(int page)
         {
@@ -638,6 +646,8 @@ namespace Frontier
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
+            if(p.civilization==World.Japanese)
+                homeDestination108=Label(box,LandShipmentDestination108(game.World,p.id),new Rect(25,115,825,25),17,gold);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
             {
                 var card=game.Rules.Card(cards[page*8+i]);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
@@ -740,6 +750,8 @@ namespace Frontier
             string text=description+"\n\nTags: "+d.tags+"\n";
             if(d.id==World.Torp&&entity.owner==game.ObserverPlayer)text+=TorpSummary106(w,entity)+"\n";
             if(World.IsShrine(entity.def.id)&&entity.owner==game.ObserverPlayer)text+=ShrineSummary107(w,entity)+"\n";
+            if(d.id==World.GreatBuddha&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=InformersSummary108(w,entity.owner)+"\n";
+            if(d.id==World.Daimyo&&entity.owner==game.ObserverPlayer)text+=DaimyoSummary108(w,entity)+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
@@ -760,6 +772,7 @@ namespace Frontier
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
             if(homePoliticalPhase071!=p.politicalPhase){ShowHomeCityPage(0);return;}
             homeTitle.text=HomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
+            if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
             for(int i=0;i<homeButtons.Count;i++)
             {
                 var c=homeCards[i];string reason=game.World.ShipmentReason(game.ObserverPlayer,c.id);

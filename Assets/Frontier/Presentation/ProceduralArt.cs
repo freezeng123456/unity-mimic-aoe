@@ -607,7 +607,7 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
-            if(e.def.id=="samurai"||e.def.id=="naginata")JapaneseMelee107(rig,e.def.id=="naginata");
+            if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
             else if(e.def.id=="lancer")
             {

@@ -60,7 +60,7 @@ namespace Frontier
                 if(e.def.id=="trade_post")e.queue.RemoveAll(job=>job.kind==TradeUpgradeJob);
             }
             foreach(var state in NeutralAllies)if(state.owner==player||state.claimant==player)LoseNeutralAlliance(state,"Player eliminated");
-            if(Time<SpyglassExpiry(Players[player]))RefreshWorldVisibility();
+            if(Time<SpyglassExpiry(Players[player])||Time<InformersExpiry(Players[player]))RefreshWorldVisibility();
         }
         private void EliminatePlayer(int player,string reason)
         {

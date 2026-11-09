@@ -67,15 +67,15 @@ namespace Frontier.Tests
         {
             var r=Catalog.Load();
             var fastChoices=new[]{"river_exiled_prince_3","france_exiled_prince_3","ottoman_exiled_prince_3"};
-            var japanWonders=new[]{new[]{"toshogu_shrine","torii_gates"},new[]{"golden_pavilion","shogunate"},
-                new[]{"toshogu_shrine","golden_pavilion"},new[]{"torii_gates","shogunate"}};
+            var japanWonders=new[]{new[]{"toshogu_shrine","torii_gates",World.GreatBuddha},new[]{"golden_pavilion","shogunate",World.GreatBuddha},
+                new[]{"toshogu_shrine","golden_pavilion",World.GreatBuddha},new[]{"torii_gates","shogunate",World.GreatBuddha}};
             CollectionAssert.AreEquivalent(fastChoices,r.ageChoices.Where(c=>c.queueSeconds>0).Select(c=>c.id));
             Assert.AreEqual(r.ageChoices.Length,r.ageChoices.Select(c=>c.id).Distinct().Count());
             foreach(var civ in r.civs)for(int age=2;age<=5;age++)
             {
                 var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
                 bool japan=civ.id==World.Japanese;
-                int expected=japan||civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                int expected=civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));
                 foreach(var choice in choices)
@@ -103,6 +103,7 @@ namespace Frontier.Tests
                     {
                         Assert.IsTrue(DeckLibrary.EntityAllowed(r,civ.id,choice.unit),choice.id);
                         if(choice.id=="japanese_torii_gates_2")Assert.AreEqual("samurai",choice.unit);
+                        else if(choice.id=="japanese_great_buddha_2")Assert.AreEqual("naginata",choice.unit);
                         else Assert.LessOrEqual(RequiredAge(r,civ.id,r.Entity(choice.unit)),age);
                         Assert.Greater(choice.count,0);
                         hasReward=true;

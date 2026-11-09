@@ -61,16 +61,20 @@ namespace Frontier
         {
             Fog.Tick(Entities);
             for(int source=0;source<Players.Length;source++)
+            {
                 if(TryGetSpyglass(source,source,out var point))Fog.Reveal(source,point,SpyglassRadius);
+                if(InformersActiveRemaining(source)>0)RevealInformersVision(source);
+            }
             RecordLandmarkDiscoveries();
         }
 
-        private void ExpireSpyglassVision(float previousTime)
+        private void ExpireTemporaryVision(float previousTime)
         {
             for(int source=0;source<Players.Length;source++)
             {
-                float expires=SpyglassExpiry(Players[source]);
-                if(previousTime<expires&&Time>=expires&&IsPlayerActive(source))
+                if(!IsPlayerActive(source))continue;
+                float spyglass=SpyglassExpiry(Players[source]),informers=InformersExpiry(Players[source]);
+                if(previousTime<spyglass&&Time>=spyglass||previousTime<informers&&Time>=informers)
                 {RefreshWorldVisibility();return;}
             }
         }

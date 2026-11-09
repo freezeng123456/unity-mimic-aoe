@@ -52,6 +52,7 @@ namespace Frontier
                     case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;case "barracks": if(Japanese)JapaneseBarracks107();else Barracks();break;
                     case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
                     case "golden_pavilion": JapanesePavilion107();break;case "torii_gates": JapaneseTorii107();break;case "shogunate": JapaneseCastle107();break;
+                    case World.GreatBuddha: JapaneseBuddha108();break;
                     case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
