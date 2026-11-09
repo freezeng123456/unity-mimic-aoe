@@ -5,6 +5,15 @@ namespace Frontier
 {
     public partial class World
     {
+        public const string Spanish="spanish";
+        public const string WarDog="war_dog";
+        public const string SpanishGold="spanish_gold";
+        public const float SpanishGoldCoin=330;
+        public float ShipmentXpThreshold(int player)
+        {
+            var state=Players[player];
+            return (Rules.initialXp+Rules.xpIncrease*state.xpLevels)*(state.civilization==Spanish?.74f:1);
+        }
         public float AutoRecruitSeconds(int player)
         {
             if(P(player)==null)return 0;

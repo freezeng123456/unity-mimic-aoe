@@ -321,7 +321,8 @@
       "excludedCivilizations": [
         "wayfarer",
         "highland",
-        "ottoman"
+        "ottoman",
+        "spanish"
       ]
     },
     {
@@ -3876,6 +3877,154 @@
       "excludedCivilizations": [
         "wayfarer",
         "highland"
+      ]
+    },
+    {
+      "id": "rodelero",
+      "name": "Rodelero",
+      "description": "Fast sword-and-buckler infantry. Chases cavalry and artillery, with strong melee resistance. Pikemen deliver more damage against cavalry in a stand-up fight.",
+      "producer": "barracks",
+      "civilization": "spanish",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 65,
+        "coin": 35
+      },
+      "hp": 140,
+      "radius": 0.4,
+      "speed": 5.25,
+      "vision": 18,
+      "damage": 12,
+      "meleeDamage": 12,
+      "siegeDamage": 9,
+      "range": 1.4,
+      "period": 1.7,
+      "projectileSpeed": 0,
+      "time": 24,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "meleeResist": 0.35,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        },
+        {
+          "tags": 64,
+          "multiplier": 1.75
+        }
+      ]
+    },
+    {
+      "id": "lancer",
+      "name": "Lancer",
+      "description": "Heavy cavalry with a powerful single-target lance attack against infantry. Its ordinary strike is weaker against cavalry and buildings.",
+      "producer": "stable",
+      "civilization": "spanish",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 110,
+        "coin": 100
+      },
+      "hp": 330,
+      "radius": 0.65,
+      "speed": 5.9,
+      "vision": 19,
+      "damage": 22,
+      "meleeDamage": 22,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "period": 2,
+      "projectileSpeed": 0,
+      "time": 37,
+      "population": 2,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 22,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "meleeBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2.5
+        }
+      ]
+    },
+    {
+      "id": "missionary",
+      "name": "Missionary",
+      "description": "Mounted healer trained at the Church. Moves with cavalry and heals nearby allies out of combat. Has a shorter healing range than a Priest.",
+      "producer": "church",
+      "civilization": "spanish",
+      "kind": 0,
+      "tags": 8200,
+      "cost": {
+        "food": 80,
+        "coin": 75
+      },
+      "hp": 170,
+      "radius": 0.55,
+      "speed": 5.8,
+      "vision": 18,
+      "damage": 5,
+      "meleeDamage": 5,
+      "siegeDamage": 0,
+      "range": 1.4,
+      "period": 1.5,
+      "projectileSpeed": 0,
+      "time": 30,
+      "population": 1,
+      "age": 2,
+      "batch": 1,
+      "trainXp": 5,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "healer": true,
+      "healRate": 8,
+      "healRange": 8,
+      "trainingLimit": 10
+    },
+    {
+      "id": "war_dog",
+      "name": "War Dog",
+      "description": "A Pathfinder trains this fast companion for food. Strong against treasure guardians. Each player can keep up to five living or queued War Dogs.",
+      "producer": "explorer",
+      "civilization": "spanish",
+      "kind": 0,
+      "tags": 0,
+      "cost": {
+        "food": 80
+      },
+      "hp": 85,
+      "radius": 0.3,
+      "speed": 6.6,
+      "vision": 15,
+      "damage": 10,
+      "meleeDamage": 10,
+      "siegeDamage": 3,
+      "range": 1.4,
+      "period": 1.35,
+      "projectileSpeed": 0,
+      "time": 24,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "trainXp": 3,
+      "killXp": 8,
+      "canReceiveHealing": true,
+      "trainingLimit": 5,
+      "meleeBonuses": [
+        {
+          "tags": 1024,
+          "multiplier": 2.0
+        }
       ]
     }
   ],
@@ -7634,6 +7783,214 @@
         "organ_gun"
       ],
       "attack": 0.1
+    },
+    {
+      "id": "charter_spanish_logistician_2",
+      "name": "Logistician's Muster",
+      "description": "Town Centers can train Rodeleros from Age II.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 2,
+      "units": [
+        "rodelero"
+      ]
+    },
+    {
+      "id": "spanish_kennel_care",
+      "name": "Kennel Care",
+      "description": "War Dogs gain 25% base health and 15% base attack.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 2,
+      "units": [
+        "war_dog"
+      ],
+      "health": 0.25,
+      "attack": 0.15
+    },
+    {
+      "id": "spanish_tercio_drill",
+      "name": "Tercio Drill",
+      "description": "Pikemen and Rodeleros gain 18% base health and 10% base attack.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 3,
+      "units": [
+        "pike",
+        "rodelero"
+      ],
+      "health": 0.18,
+      "attack": 0.1
+    },
+    {
+      "id": "spanish_mission_patronage",
+      "name": "Mission Patronage",
+      "description": "Missionaries gain 20% healing rate and 10% base health.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 2,
+      "units": [
+        "missionary"
+      ],
+      "healing": 0.2,
+      "health": 0.1
+    },
+    {
+      "id": "spanish_marvelous_year",
+      "name": "Marvelous Year",
+      "description": "Settlers train 20% faster.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 3,
+      "units": [
+        "villager"
+      ],
+      "trainSpeed": 0.2
+    },
+    {
+      "id": "spanish_gold",
+      "name": "Spanish Gold",
+      "description": "Each successful Home City shipment delivers a 330 coin crate, including Spanish Gold itself.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 3,
+      "units": []
+    },
+    {
+      "id": "spanish_caballeros",
+      "name": "Caballeros",
+      "description": "Lancers gain 15% base attack and 10% base health.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 4,
+      "units": [
+        "lancer"
+      ],
+      "attack": 0.15,
+      "health": 0.1
+    },
+    {
+      "id": "spanish_fleet_ordinance",
+      "name": "Fleet Ordinance",
+      "description": "Gunboats and Frigates gain 15% base health and 8% base speed.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 4,
+      "units": [
+        "gunboat",
+        "frigate"
+      ],
+      "health": 0.15,
+      "speed": 0.08
+    },
+    {
+      "id": "charter_spanish_imperial_tercios_5",
+      "name": "Imperial Tercio Command",
+      "description": "Pikemen and Rodeleros gain 10% base attack and health.",
+      "building": "",
+      "civilization": "spanish",
+      "age": 5,
+      "units": [
+        "pike",
+        "rodelero"
+      ],
+      "health": 0.1,
+      "attack": 0.1
+    },
+    {
+      "id": "veteran_rodelero",
+      "name": "Veteran Rodelero",
+      "description": "Improves current and future Rodelero units.",
+      "building": "barracks",
+      "civilization": "spanish",
+      "age": 3,
+      "units": [
+        "rodelero"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_rodelero",
+      "name": "Espadachins",
+      "description": "Improves current and future Rodelero units.",
+      "building": "barracks",
+      "civilization": "spanish",
+      "age": 4,
+      "units": [
+        "rodelero"
+      ],
+      "requires": "veteran_rodelero",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_rodelero",
+      "name": "Imperial Espadachins",
+      "description": "Improves current and future Rodelero units.",
+      "building": "barracks",
+      "civilization": "spanish",
+      "age": 5,
+      "units": [
+        "rodelero"
+      ],
+      "requires": "guard_rodelero",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "guard_lancer",
+      "name": "Garrochistas",
+      "description": "Improves current and future Lancer units.",
+      "building": "stable",
+      "civilization": "spanish",
+      "age": 4,
+      "units": [
+        "lancer"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_lancer",
+      "name": "Imperial Garrochistas",
+      "description": "Improves current and future Lancer units.",
+      "building": "stable",
+      "civilization": "spanish",
+      "age": 5,
+      "units": [
+        "lancer"
+      ],
+      "requires": "guard_lancer",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
     }
   ],
   "cards": [
@@ -9826,6 +10183,129 @@
       "age": 4,
       "travel": 35,
       "revolutionOnly": true
+    },
+    {
+      "id": "spanish_settlers_1",
+      "name": "Seville Settlers",
+      "description": "Receive three settlers to expand the opening economy.",
+      "age": 1,
+      "civilization": "spanish",
+      "unit": "villager",
+      "count": 3,
+      "travel": 32
+    },
+    {
+      "id": "spanish_road_provisions_1",
+      "name": "Road Provisions",
+      "description": "Receive 250 wood and 100 food in crates.",
+      "age": 1,
+      "civilization": "spanish",
+      "crates": {
+        "wood": 250,
+        "food": 100
+      },
+      "travel": 35
+    },
+    {
+      "id": "spanish_rodelero_company_2",
+      "name": "Sword and Buckler Company",
+      "description": "Receive five Rodeleros.",
+      "age": 2,
+      "civilization": "spanish",
+      "unit": "rodelero",
+      "count": 5,
+      "travel": 38
+    },
+    {
+      "id": "spanish_missionary_2",
+      "name": "Mission Patronage",
+      "description": "Receive two Missionaries and improve current and future Missionaries.",
+      "age": 2,
+      "civilization": "spanish",
+      "unit": "missionary",
+      "count": 2,
+      "tech": "spanish_mission_patronage",
+      "travel": 37
+    },
+    {
+      "id": "card_spanish_kennel_care",
+      "name": "Kennel Care",
+      "description": "War Dogs gain 25% base health and 15% base attack.",
+      "age": 2,
+      "civilization": "spanish",
+      "tech": "spanish_kennel_care"
+    },
+    {
+      "id": "spanish_lancer_company_3",
+      "name": "Lancer Company",
+      "description": "Receive three Lancers.",
+      "age": 3,
+      "civilization": "spanish",
+      "unit": "lancer",
+      "count": 3,
+      "travel": 42
+    },
+    {
+      "id": "spanish_battery_3",
+      "name": "Field Battery",
+      "description": "Pay 220 coin to receive two Field Cannons.",
+      "age": 3,
+      "civilization": "spanish",
+      "unit": "cannon",
+      "count": 2,
+      "coinCost": 220,
+      "travel": 46
+    },
+    {
+      "id": "card_spanish_gold",
+      "name": "Spanish Gold",
+      "description": "This shipment and every later successful Home City delivery add a 330 coin crate.",
+      "age": 3,
+      "civilization": "spanish",
+      "tech": "spanish_gold",
+      "travel": 40
+    },
+    {
+      "id": "card_spanish_tercio_drill",
+      "name": "Tercio Drill",
+      "description": "Pikemen and Rodeleros gain 18% base health and 10% base attack.",
+      "age": 3,
+      "civilization": "spanish",
+      "tech": "spanish_tercio_drill"
+    },
+    {
+      "id": "card_spanish_marvelous_year",
+      "name": "Marvelous Year",
+      "description": "Settlers train 20% faster.",
+      "age": 3,
+      "civilization": "spanish",
+      "tech": "spanish_marvelous_year"
+    },
+    {
+      "id": "card_spanish_caballeros",
+      "name": "Caballeros",
+      "description": "Lancers gain 15% base attack and 10% base health.",
+      "age": 4,
+      "civilization": "spanish",
+      "tech": "spanish_caballeros"
+    },
+    {
+      "id": "card_spanish_fleet_ordinance",
+      "name": "Fleet Ordinance",
+      "description": "Gunboats and Frigates gain 15% base health and 8% base speed.",
+      "age": 4,
+      "civilization": "spanish",
+      "tech": "spanish_fleet_ordinance"
+    },
+    {
+      "id": "spanish_royal_lancers_5",
+      "name": "Royal Lancers",
+      "description": "Receive six Lancers.",
+      "age": 5,
+      "civilization": "spanish",
+      "unit": "lancer",
+      "count": 6,
+      "travel": 52
     }
   ],
   "ages": [
@@ -10009,6 +10489,22 @@
       "description": "Seven settlers start the economy. Each advance from Age II to V delivers one Covered Wagon to found an additional Town Center. Cassadores counter heavy infantry and Organ Guns punish grouped infantry.",
       "workerUnit": "villager",
       "startingWorkers": 7,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 300,
+        "wood": 200,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "spanish",
+      "name": "Spanish",
+      "description": "Home City shipments require 26% less experience. Pathfinder War Dogs hunt treasure guardians, Rodeleros chase cavalry, Lancers punish infantry, and mounted Missionaries heal your army.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
       "villagerLimit": 99,
       "startingResources": {
         "food": 300,
@@ -11158,6 +11654,105 @@
       "unit": "organ_gun",
       "count": 2,
       "crates": {}
+    },
+    {
+      "id": "spanish_quartermaster_2",
+      "name": "Quartermaster",
+      "description": "Receive 225 wood for housing, a barracks or a trading post.",
+      "civilization": "spanish",
+      "age": 2,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 225
+      }
+    },
+    {
+      "id": "spanish_logistician_2",
+      "name": "Logistician",
+      "description": "Receive two Rodeleros and open paid Rodelero training at Town Centers.",
+      "civilization": "spanish",
+      "age": 2,
+      "tech": "charter_spanish_logistician_2",
+      "unit": "rodelero",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "spanish_bishop_3",
+      "name": "Bishop",
+      "description": "Receive two Missionaries and 100 wood.",
+      "civilization": "spanish",
+      "age": 3,
+      "tech": "",
+      "unit": "missionary",
+      "count": 2,
+      "crates": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "spanish_lancer_captain_3",
+      "name": "Lancer Captain",
+      "description": "Receive two Lancers.",
+      "civilization": "spanish",
+      "age": 3,
+      "tech": "",
+      "unit": "lancer",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "spanish_trade_consul_4",
+      "name": "Trade Consul",
+      "description": "Receive two settlers, 350 wood and 300 coin.",
+      "civilization": "spanish",
+      "age": 4,
+      "tech": "",
+      "unit": "villager",
+      "count": 2,
+      "crates": {
+        "wood": 350,
+        "coin": 300
+      }
+    },
+    {
+      "id": "spanish_master_of_horse_4",
+      "name": "Master of Horse",
+      "description": "Receive four Lancers.",
+      "civilization": "spanish",
+      "age": 4,
+      "tech": "",
+      "unit": "lancer",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "spanish_royal_treasury_5",
+      "name": "Royal Treasury",
+      "description": "Receive 500 food, 600 wood and 600 coin.",
+      "civilization": "spanish",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 500,
+        "wood": 600,
+        "coin": 600
+      }
+    },
+    {
+      "id": "spanish_imperial_tercios_5",
+      "name": "General of Tercios",
+      "description": "Receive eight Rodeleros. Pikemen and Rodeleros gain 10% base attack and health.",
+      "civilization": "spanish",
+      "age": 5,
+      "tech": "charter_spanish_imperial_tercios_5",
+      "unit": "rodelero",
+      "count": 8,
+      "crates": {}
     }
   ],
   "neutralAllies": [
@@ -11387,6 +11982,12 @@
     {
       "technology": "charter_portuguese_logistician_2",
       "unit": "musketeer",
+      "producer": "town",
+      "age": 2
+    },
+    {
+      "technology": "charter_spanish_logistician_2",
+      "unit": "rodelero",
       "producer": "town",
       "age": 2
     }

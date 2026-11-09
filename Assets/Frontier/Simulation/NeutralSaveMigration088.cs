@@ -65,6 +65,18 @@ namespace Frontier
         {
             var old=SnapshotCodec.Clone(current);
             if(old?.entities!=null)old.entities=old.entities.Where(entity=>entity.id!=World.RegentDefinition&&entity.id!=World.IndependenceFort).ToArray();
+            if(old?.Civ(World.Spanish)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Spanish).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Spanish).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Spanish).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Spanish).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Spanish).ToArray();
+                var priest=old.Entity("priest");
+                if(priest==null||priest.excludedCivilizations.LastOrDefault()!=World.Spanish)
+                    throw new InvalidDataException("Neutral migration: unexpected Spanish healer availability");
+                Array.Resize(ref priest.excludedCivilizations,priest.excludedCivilizations.Length-1);
+            }
             if(old?.Civ(World.Portuguese)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Portuguese).ToArray();

@@ -173,6 +173,7 @@ namespace Frontier
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
+            var warDogs=new int[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -202,6 +203,11 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(!s.hasScenarioDocument&&definition.id==WarDog&&e.Alive)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Spanish,"War Dog ownership");
+                    warDogs[e.owner]++;
+                }
                 if(independence&&definition.id=="trade_post")
                     Require(Enum.IsDefined(typeof(ResourceKind),e.tradeMode)&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
                 Require(!e.wagonFoundation||definition.id=="town"&&e.Alive&&!e.Complete&&e.owner>=0&&
@@ -293,8 +299,18 @@ namespace Frontier
                         Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,rules.Entity(job.item),definition.id,independence),
                             "charter production access");
                     }
-                    if(definition.kind==EntityKind.Unit)
-                        Require(definition.id=="explorer"&&e.owner>=0&&s.players[e.owner].state.civilization=="river"&&job.kind=="Train"&&job.item=="envoy"&&job.count==1&&job.population==0,"mobile producer queue");
+                    if(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog)
+                    {
+                        var recruit=rules.Entity(job.item);
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&job.kind=="Train"&&CanTrainFromPathfinder(definition,recruit)&&
+                            s.players[e.owner].state.civilization==recruit.civilization&&job.count==1&&job.population==recruit.population,
+                            "mobile producer queue");
+                        if(job.item==WarDog)
+                        {
+                            Require(job.paid.Equals(recruit.cost)&&job.duration==recruit.time&&job.elapsed<=job.duration,"War Dog training receipt");
+                            if(!s.hasScenarioDocument)warDogs[e.owner]++;
+                        }
+                    }
                     if(job.kind=="Train"&&(job.item=="envoy"||job.item=="native_scout"))
                     {
                         var unit=rules.Entity(job.item);
@@ -302,6 +318,8 @@ namespace Frontier
                     }
                 }
             }
+            var dog=rules.Entity(WarDog);
+            if(dog!=null&&!s.hasScenarioDocument)foreach(int dogs in warDogs)Require(dogs<=dog.trainingLimit,"War Dog training limit");
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);

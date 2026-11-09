@@ -232,6 +232,7 @@ namespace Frontier.Tests
         [TestCase("france", "stable", "france_cavalry_school", 100, 0, 125)]
         [TestCase("ottoman", "fort", "ottoman_spahi_horses", 125, 0, 175)]
         [TestCase("portuguese", "fort", "portuguese_cassador_drill", 0, 125, 125)]
+        [TestCase("spanish", "stable", "spanish_caballeros", 150, 0, 175)]
         [TestCase("wayfarer", "waystation", "wayfarer_customs_agreements", 0, 150, 100)]
         [TestCase("highland", "workshop", "highland_workshop_shifts", 0, 125, 150)]
         public void EachCivilizationBuysItsOrganicTechnologyAtTheExpectedProducer(

@@ -19,7 +19,7 @@ namespace Frontier
         {
             var pose=new AnimationPose{state=UnitPoseState.Idle};if(entity==null)return pose;
             pose.melee=entity.shotMelee||entity.forceMelee||entity.def.damageKind==DamageKind.Melee;
-            pose.bow=entity.def.id=="longbow"||entity.def.id=="native_scout";pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine";pose.deployed=entity.isDeployed;
+            pose.bow=entity.def.id=="longbow"||entity.def.id=="native_scout";pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer";pose.deployed=entity.isDeployed;
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;
@@ -88,6 +88,14 @@ namespace Frontier
                     Rotate(rig.HorseHead,stride*3,0,0);Rotate(rig.HorseTail,0,stride*12,0);
                 }
             }
+            if(rig.DogJaw!=null)
+            {
+                float bite=pose.state==UnitPoseState.PreparingAttack?pose.actionPhase:pose.state==UnitPoseState.Fire?1-pose.actionPhase:0;
+                Rotate(rig.DogJaw,29*bite,0,0);
+                Rotate(rig.HorseHead,-11*bite,0,0);
+                rig.HorseHead.localPosition+=Vector3.forward*(.10f*bite);
+                return;
+            }
             if(pose.state==UnitPoseState.Heal)
             {
                 // Medical work is a book and open-hand gesture, never a repair hammer.
@@ -110,7 +118,8 @@ namespace Frontier
                 if(pose.polearm)
                 {
                     float thrust=pose.state==UnitPoseState.Fire?.1f*Mathf.Sin(pose.actionPhase*Mathf.PI):0;
-                    Arm(rig,false,new Vector3(.18f,1.07f,.3f+thrust));Arm(rig,true,new Vector3(.18f,1.07f,.51f+thrust));
+                    Arm(rig,false,new Vector3(mounted?.31f:.18f,1.07f,.3f+thrust));
+                    Arm(rig,true,mounted?new Vector3(-.2f,1.04f,.45f):new Vector3(.18f,1.07f,.51f+thrust));
                     WeaponRotation(rig,Quaternion.Euler(90,0,0));
                 }
                 else if(pose.melee)
@@ -152,14 +161,25 @@ namespace Frontier
             else if(mounted)
             {
                 // Keep the seated leg pose and reins hand while the horse walks.
-                Arm(rig,true,new Vector3(-.2f,1.04f,.45f));
+                if(rig.HealerBook!=null)
+                {
+                    Arm(rig,true,new Vector3(-.23f,1.02f,.25f));
+                    rig.HealerBook.rotation=rig.transform.rotation*Quaternion.Euler(-25,0,-8);
+                }
+                else Arm(rig,true,new Vector3(-.2f,1.04f,.45f));
                 Arm(rig,false,new Vector3(.24f,1.10f,.26f));
-                WeaponRotation(rig,pose.melee?Quaternion.Euler(15,0,-16):Quaternion.Euler(-28,0,0));
+                WeaponRotation(rig,pose.polearm?Quaternion.Euler(29,0,-8):pose.melee?Quaternion.Euler(15,0,-16):Quaternion.Euler(-28,0,0));
             }
             else if(rig.HealerBook!=null)
             {Arm(rig,true,new Vector3(-.23f,1.02f,.24f));rig.HealerBook.rotation=rig.transform.rotation*Quaternion.Euler(-25,0,-8);Rotate(rig.RightShoulder,-18,0,-6);}
             else
             {Rotate(rig.RightShoulder,-18,0,-6);Rotate(rig.LeftShoulder,-12,0,6);}
+            if(rig.SwordAndShield)
+            {
+                bool braced=pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire;
+                Arm(rig,true,new Vector3(-.33f,braced?1.17f:1.05f,braced?.53f:.37f));
+                rig.Shield.rotation=rig.transform.rotation*Quaternion.Euler(-8,-16,6);
+            }
             if(rig.BowStringUpper!=null)
             {
                 Vector3 nock=new Vector3(0,0,rig.BowUpperTip.z);

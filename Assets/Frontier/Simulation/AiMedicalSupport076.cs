@@ -21,9 +21,10 @@ namespace Frontier
         public bool IsRecovering(int id)=>recovering.Exists(r=>r.id==id);
         public Vector2 Station=>station;
         public bool HasStation=>hasStation;
-        public string UnitId=>world.Players[player].civilization=="ottoman"?"imam":Classic?"priest":"";
+        public string UnitId=>world.Players[player].civilization=="ottoman"?"imam":
+            world.Players[player].civilization==World.Spanish?"missionary":Classic?"priest":"";
         bool Classic=>world.Players[player].civilization=="coast"||world.Players[player].civilization=="river"||world.Players[player].civilization=="france";
-        public string Building=>UnitId=="imam"?"mosque":UnitId=="priest"?"church":"";
+        public string Building=>world.Rules.Entity(UnitId)?.producer??"";
         bool PatientRole(EntityState e)=>e!=null&&e.Alive&&e.Complete&&e.owner==player&&e.Military&&!e.def.waterborne&&
             e.def.canReceiveHealing&&(e.def.tags&Tags.Explorer)==0;
         bool Patient(EntityState e)=>PatientRole(e)&&e.garrisonedIn==0;

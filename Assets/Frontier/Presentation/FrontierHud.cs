@@ -188,7 +188,7 @@ namespace Frontier
             AddExpansionMenu(menuPanel);
             Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,260,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
             Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,665,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
+            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans · Portuguese · Spanish\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {
@@ -295,7 +295,7 @@ namespace Frontier
             RefreshProgressionHud();
             EnsureActionContextCurrent();
             var w=game.World;var p=w.Players[game.ObserverPlayer];int idle=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==game.ObserverPlayer&&e.Worker&&e.garrisonedIn==0&&e.orders.Count==0)idle++;
-            var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.Rules.initialXp+w.Rules.xpIncrease*p.xpLevels,used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens};
+            var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.ShipmentXpThreshold(p.id),used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens};
             if(lastResourceLabel!=resources||!display.Same(lastResources))
             {
                 resources.text=$"FOOD  {p.resources.food:0}     WOOD  {p.resources.wood:0}     COIN  {p.resources.coin:0}     POP  {p.usedPopulation}+{p.reservedPopulation}/{p.populationCap}     AGE  {p.age}";
@@ -331,11 +331,11 @@ namespace Frontier
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
                 else if(selected.def.garrisonAttackLimit>0)details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing settlers {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
-                else if(!selected.Healer)details.text+="\n"+ModeDescription(w,selected.def,w.LandmarkDescription(game.ObserverPlayer,selected));
+                else if(!selected.Healer)details.text+="\n"+ObjectDescription(w,selected,w.LandmarkDescription(game.ObserverPlayer,selected));
                 if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building)
                     details.text+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
-                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="explorer"&&selected.Alive&&selected.Complete&&selected.garrisonedIn==0&&p.civilization=="river")
-                    details.text+="\nEnvoy rally: move to flag";
+                else if(selected.owner==game.ObserverPlayer&&w.CanRallyFromPathfinder(selected))
+                    details.text+=p.civilization=="spanish"?"\nWar Dog rally: move to flag":"\nEnvoy rally: move to flag";
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="explorer"&&p.civilization==World.Portuguese)
                 {
                     float wait=w.SpyglassCooldownRemaining(p.id);
@@ -606,8 +606,9 @@ namespace Frontier
         {
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
-            var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);page=Mathf.Clamp(page,0,Mathf.Max(0,(cards.Count-1)/8));homePoliticalPhase071=p.politicalPhase;var box=Modal("HOME CITY",690);homeTitle=box.GetComponentInChildren<Text>();
-            Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · XP comes from real match events.\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
+            var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);page=Mathf.Clamp(page,0,Mathf.Max(0,(cards.Count-1)/8));homePoliticalPhase071=p.politicalPhase;var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();
+            string xpTip=p.civilization=="spanish"?"Spain earns shipments at a lower XP threshold.":"XP comes from real match events.";
+            Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
             {
                 var card=game.Rules.Card(cards[page*8+i]);bool sent=p.sentCards.Contains(card.id);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
@@ -656,6 +657,13 @@ namespace Frontier
         }
         private static string ObjectName(World world,EntityState entity)=>
             world.IndependenceActive&&entity.def.id=="treasure_xp"?"Supply Cache":entity.def.name;
+        private static string HomeCityName(PlayerState player)=>player.civilization=="spanish"?"HOME CITY · SEVILLE":"HOME CITY";
+        private static string ObjectDescription(World world,EntityState entity,string original)
+        {
+            if(entity.def.id=="church"&&entity.owner>=0&&world.Players[entity.owner].civilization=="spanish")
+                return "Train mounted Missionaries and research healing improvements.";
+            return ModeDescription(world,entity.def,original);
+        }
         private static string ModeDescription(World world,EntityDef definition,string original)
         {
             if(!world.IndependenceActive)return original;
@@ -669,7 +677,7 @@ namespace Frontier
         private void ShowObjectDetails(EntityState entity)
         {
             var d=entity.def;var w=game.World;var box=Modal(ObjectName(w,entity).ToUpperInvariant()+" · DETAILS",610);
-            string description=w.IndependenceActive?ModeDescription(w,d,w.LandmarkDescription(game.ObserverPlayer,entity)):d.description;
+            string description=ObjectDescription(w,entity,w.IndependenceActive?w.LandmarkDescription(game.ObserverPlayer,entity):d.description);
             string text=description+"\n\nTags: "+d.tags+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
@@ -690,7 +698,7 @@ namespace Frontier
         {
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
             if(homePoliticalPhase071!=p.politicalPhase){ShowHomeCityPage(0);return;}
-            homeTitle.text="HOME CITY  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
+            homeTitle.text=HomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
             for(int i=0;i<homeButtons.Count;i++)
             {
                 var c=homeCards[i];string reason=game.World.ShipmentReason(game.ObserverPlayer,c.id);
@@ -752,7 +760,7 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;orders.fontSize=placement.Active?14:17;
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"ENVOY RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"PATHFINDER RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
             if(game.Controls.TrySpyglassAimPoint(out _,out string spyglassReason)&&spyglassReason!="")
                 orders.text+="\n"+spyglassReason;
             bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;

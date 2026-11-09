@@ -23,20 +23,20 @@ namespace Frontier
             readonly Transform root;readonly EntityState entity;readonly string civ;readonly int age;readonly float w,d;
             readonly ArchitecturalGeometry ground=new ArchitecturalGeometry(),wall=new ArchitecturalGeometry(),roof=new ArchitecturalGeometry(),detail=new ArchitecturalGeometry();
             readonly Material stone,facade,trim,wood,roofMat,iron,glass,dark,team,canvas,earth,brass,leaf;
-            readonly bool dutch,french,ottoman,wayfarer,highland,portuguese;
+            readonly bool dutch,french,ottoman,wayfarer,highland,portuguese,spanish;
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
             public Builder(Transform root,EntityState e,Color teamColor,string civilization,int age)
             {
                 this.root=root;entity=e;civ=civilization;this.age=age;w=e.def.width*.46f;d=e.def.depth*.46f;
-                dutch=civ=="river";french=civ=="france";ottoman=civ=="ottoman";wayfarer=civ=="wayfarer";highland=civ=="highland";portuguese=civ=="portuguese";
+                dutch=civ=="river";french=civ=="france";ottoman=civ=="ottoman";wayfarer=civ=="wayfarer";highland=civ=="highland";portuguese=civ=="portuguese";spanish=civ=="spanish";
                 Material M(S s,float r,float g,float b)=>ArchitecturalMaterials.Get(s,new Color(r,g,b));
                 stone=M(S.Stone,highland?.43f:.57f,highland?.45f:.54f,highland?.42f:.46f);
-                facade=dutch?M(S.Brick,.64f,.29f,.19f):french?M(S.Plaster,.83f,.78f,.65f):ottoman?M(S.Stone,.79f,.69f,.49f):wayfarer?M(S.Plaster,.69f,.52f,.33f):highland?M(S.Stone,.55f,.56f,.49f):portuguese?M(S.Plaster,.94f,.89f,.76f):M(S.Brick,.64f,.39f,.27f);
+                facade=dutch?M(S.Brick,.64f,.29f,.19f):french?M(S.Plaster,.83f,.78f,.65f):ottoman?M(S.Stone,.79f,.69f,.49f):wayfarer?M(S.Plaster,.69f,.52f,.33f):highland?M(S.Stone,.55f,.56f,.49f):portuguese?M(S.Plaster,.94f,.89f,.76f):spanish?M(S.Plaster,.91f,.77f,.53f):M(S.Brick,.64f,.39f,.27f);
                 trim=M(S.Stone,french?.92f:.83f,french?.88f:.78f,french?.75f:.64f);wood=M(S.Wood,.30f,.20f,.12f);
-                roofSurface=ottoman||dutch||wayfarer||portuguese?S.Tile:S.Slate;
-                roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):new Color(.31f,.34f,.33f);
+                roofSurface=ottoman||dutch||wayfarer||portuguese||spanish?S.Tile:S.Slate;
+                roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):new Color(.31f,.34f,.33f);
                 roofMat=ArchitecturalMaterials.Get(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
                 canvas=M(S.Cloth,.80f,.73f,.54f);earth=M(S.Earth,.40f,.32f,.20f);leaf=M(S.Cloth,.39f,.47f,.22f);
@@ -86,6 +86,7 @@ namespace Frontier
                 if(wayfarer){Courtyard(false);return;}
                 if(highland){HighlandTown();return;}
                 if(portuguese){PortugueseTown098();return;}
+                if(spanish){SpanishTown103();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);
@@ -420,6 +421,7 @@ namespace Frontier
             }
             void Church076()
             {
+                if(spanish){SpanishChurch103();return;}
                 // Original village church: a long nave, smaller rear apse and
                 // a real entry bell tower rather than a renamed house facade.
                 Hall(new Vector3(0,0,d*.18f),w*.65f,d*.69f,2.40f,true);
@@ -480,6 +482,7 @@ namespace Frontier
                     float doorHeight=Mathf.Min(1.35f,height*.72f),doorWidth=Mathf.Min(.61f,halfWidth*.63f);
                     Door(p+new Vector3(0,bottom,-halfDepth-.012f),doorWidth,doorHeight,0,ottoman||wayfarer);
                     if(portuguese)PortugueseTileSkirting098(p,halfWidth,halfDepth,doorWidth);
+                    if(spanish&&entity.def.id=="house")SpanishHouseGrille103(p,halfWidth,halfDepth,height);
                     float opening=Mathf.Min(.40f,halfWidth*.38f),windowHeight=Mathf.Min(.62f,height*.32f),windowY=bottom+height*.61f;
                     RefineHallOpenings085(halfWidth,height,ref opening,ref windowHeight);
                     foreach(int side in new[]{-1,1})foreach(int i in new[]{-1,1})

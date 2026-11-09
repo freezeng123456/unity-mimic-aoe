@@ -317,6 +317,8 @@ namespace Frontier
             // so an Envoy cannot consume the first available skirmisher budget.
             ReviewScouts075(own,workers,economicThreats,progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve,!saveForAge&&!underAttack&&workers.Count>=12);
             foreach(var unit in army)if((unit.def.tags&Tags.Explorer)!=0)Explore(unit);
+            if(p.civilization==World.Spanish&&!underAttack&&armyPlan.Phase!=AiArmyPhase072.March)
+                SupportSpanishPathfinder(own,workers.Count,supportReserve,!saveForAge&&!advancing);
             // Memory remains observations at their original position; the army
             // planner owns cohorts, defense, rally and transport-compatible dispatch.
             Vector2 destination=enemyStart;float nearest=float.MaxValue;int removeId=0;bool knownTarget=false;
@@ -597,6 +599,25 @@ namespace Frontier
             }
             if(unit.orders.Count==0){Vector2 point=(unit.position-enemyStart).sqrMagnitude>200?enemyStart:new Vector2(64,64);point=waterEconomy.LandArmyDestination(unit,point);Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Move,point=point});}
         }
+        private void SupportSpanishPathfinder(List<EntityState> own,int workers,Cost reserve,bool recruit)
+        {
+            var explorer=own.Find(unit=>unit.def.id=="explorer"&&unit.garrisonedIn==0);
+            if(explorer==null)return;
+            var order=explorer.orders.Count>0?explorer.orders.Peek():null;
+            var guard=order?.kind==OrderKind.Attack?world.Get(order.target):null;
+            bool guarding=World.Guardian(guard)&&world.IsVisible(player,guard);
+            var dog=world.Rules.Entity(World.WarDog);
+            int dogs=world.UnitCountIncludingProduction(player,World.WarDog);
+            if(recruit&&workers>=6&&dogs<(guarding&&workers>=12?2:1)&&explorer.queue.Count==0&&
+                world.ProductionReason(player,explorer,World.WarDog)==""&&CanSpend(world.UnitCost(player,dog),reserve))
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{explorer.id},item=World.WarDog});
+            if(!guarding)return;
+            foreach(var escort in own)
+                if(escort.def.id==World.WarDog&&escort.garrisonedIn==0&&
+                    (escort.orders.Count==0||escort.orders.Peek().kind==OrderKind.Move)&&
+                    (escort.position-guard.position).sqrMagnitude<35*35)
+                    Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Attack,actors=new[]{escort.id},target=guard.id});
+        }
         private void ReviewScouts075(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve,bool recruit)
         {
             foreach(var scout in own)if(scout.Scout&&world.CanScout(scout)&&!scout.hold)
@@ -767,6 +788,7 @@ namespace Frontier
                     return own.FindAll(e=>e.Military&&e.def.canReceiveHealing&&e.hp<world.MaxHp(e)*.65f).Count>=3?37:-16;
                 case "card_ottoman_siege_establishment":
                     return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="artillery")?36:-22;
+                case "card_spanish_gold": return underAttack?-30:42;
                 default: return 0;
             }
         }
@@ -792,6 +814,7 @@ namespace Frontier
             if(unit.id=="cuirassier")score=38;
             if(unit.id=="abus")score=36;
             if(unit.id=="cassador")score=30;
+            if(unit.id=="rodelero"||unit.id=="lancer")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;
             if(unit.repairArtillery)score=world.UnitCountIncludingProduction(player,"cannon")+world.UnitCountIncludingProduction(player,"culverin")>0?40:8;
@@ -802,7 +825,8 @@ namespace Frontier
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
                 if((unit.id=="hussar"||unit.id=="cuirassier")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                foreach(var bonus in unit.bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"?unit.meleeBonuses:unit.bonuses;
+                foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }
             return score-world.UnitCountIncludingProduction(player,unit.id)*5;
         }

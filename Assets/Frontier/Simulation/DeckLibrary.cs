@@ -81,11 +81,14 @@ namespace Frontier
             switch(preset)
             {
                 case "economy": return id=="card_coast_provincial_mints"||id=="river_port_flotilla_2"||
-                    id=="card_river_imperial_exchange"||id=="france_royal_watch_2";
+                    id=="card_river_imperial_exchange"||id=="france_royal_watch_2"||
+                    id=="spanish_road_provisions_1"||id=="card_spanish_marvelous_year";
                 case "military": return id=="coast_royal_rocket_5"||id=="card_river_stadswacht_charter"||
-                    id=="france_royal_watch_2"||id=="france_lancer_patrol_2"||id=="ottoman_imperial_foundry_4";
+                    id=="france_royal_watch_2"||id=="france_lancer_patrol_2"||id=="ottoman_imperial_foundry_4"||
+                    id=="spanish_battery_3"||id=="card_spanish_caballeros";
                 case "technology": return id=="card_coast_foundry_sawmills"||id=="card_river_stadswacht_charter"||
-                    id=="card_france_remount_depots"||id=="ottoman_field_imams_4"||id=="card_ottoman_siege_establishment";
+                    id=="card_france_remount_depots"||id=="ottoman_field_imams_4"||id=="card_ottoman_siege_establishment"||
+                    id=="card_spanish_kennel_care"||id=="card_spanish_tercio_drill";
                 default: return false;
             }
         }
@@ -97,6 +100,8 @@ namespace Frontier
                 case "river":return id=="bankers"||id=="river_coin"||id=="reserve_carabineer";
                 case "france":return id=="france_coureurs_1"||id=="card_france_hunting_parties"||id=="france_cuirassiers_3";
                 case "ottoman":return id=="ottoman_settlers_1"||id=="card_ottoman_millet_support"||id=="ottoman_janissaries_2"||id=="ottoman_abus_2";
+                case World.Spanish:return id=="spanish_settlers_1"||id=="spanish_rodelero_company_2"||
+                    id=="spanish_lancer_company_3"||id=="card_spanish_gold";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

@@ -7,7 +7,7 @@ namespace Frontier.Tests
     {
         [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese"},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish"},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
                 var available=DeckLibrary.Available(r,civ.id);Assert.GreaterOrEqual(available.Count,43,civ.id);
@@ -69,7 +69,7 @@ namespace Frontier.Tests
             foreach(var civ in r.civs)for(int age=2;age<=5;age++)
             {
                 var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
-                int expected=civ.id=="portuguese"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                int expected=civ.id=="portuguese"||civ.id=="spanish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 foreach(var choice in choices)
                 {

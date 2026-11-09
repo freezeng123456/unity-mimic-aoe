@@ -39,13 +39,19 @@ namespace Frontier
                     $"Reveal a {World.SpyglassRadius:0}-unit radius to your team for {World.SpyglassDuration:0}s. Range {World.SpyglassRange:0}. Click the world or minimap. "+reason,
                     game.Controls.SpyglassMode||reason=="");
             }
-            if(w.Players[player].civilization!="river")return;
-            var unit=game.Rules.Entity("envoy");string training=w.ProductionReason(game.LocalPlayerSlot,first,unit.id);
-            add(unit.name+"\n"+ShortCost(w.UnitCost(game.LocalPlayerSlot,unit)),()=>{
+            var unit=w.Players[player].civilization switch
+            {
+                "river"=>game.Rules.Entity("envoy"),
+                "spanish"=>game.Rules.Entity("war_dog"),
+                _=>null,
+            };
+            if(unit==null)return;
+            string training=w.ProductionReason(player,TrainingProducer(first,unit,1),unit.id);
+            add(unit.name+"\n"+ShortCost(w.UnitCost(player,unit)),()=>{
                 var producer=TrainingProducer(first,unit,1);
-                SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{producer.id},item=unit.id});InvalidateActions();
-            },unit.description+"\n"+unit.time+"s · "+unit.population+" population. Limit "+w.UnitLimit(game.LocalPlayerSlot,unit)+" includes every living and queued Envoy. "+training,training=="");
-            add("ENVOY RALLY",()=>game.Controls.BeginEnvoyRally(),"Choose the terrain flag used by future Envoys. Right-click movement still moves the Pathfinder.",first.Alive&&first.Complete&&first.garrisonedIn==0);
+                SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Train,actors=new[]{producer.id},item=unit.id});InvalidateActions();
+            },unit.description+"\n"+unit.time+"s · "+unit.population+" population. Limit "+w.UnitLimit(player,unit)+" includes living and queued "+unit.name+" units. "+training,training=="");
+            add(unit.name.ToUpperInvariant()+" RALLY",()=>game.Controls.BeginPathfinderRally(),"Choose the terrain flag for future "+unit.name+" recruits. Right-click movement still moves the Pathfinder.",w.CanRallyFromPathfinder(first));
         }
     }
 }

@@ -282,7 +282,7 @@ namespace Frontier.Tests
         [Test] public void CombatLockAndExplicitHealingContinueExactlyAfterColdJsonSnapshot()
         {
             var f=new Fixture();var w=f.World;Accepted(w.Issue(Order(f.Medic,OrderKind.Heal,f.Patient.id)));w.ApplyDamage(f.Patient,5,DamageKind.Melee,1);Steps(w,8);
-            var saved=JsonUtility.FromJson<WorldSnapshot>(State(w));Assert.AreEqual(5,saved.schema);var cold=World.Restore(w.Rules,saved);Assert.AreEqual(State(w),State(cold));
+            var saved=JsonUtility.FromJson<WorldSnapshot>(State(w));Assert.AreEqual(WorldSnapshot.CurrentSchema,saved.schema);var cold=World.Restore(w.Rules,saved);Assert.AreEqual(State(w),State(cold));
             for(int i=0;i<40;i++){w.Tick(.1f);cold.Tick(.1f);}Assert.AreEqual(State(w),State(cold));Assert.Greater(f.Patient.hp,45);
         }
         [Test] public void HealingSnapshotRejectsForgedCapabilityTimersReferencesAndReceipt()

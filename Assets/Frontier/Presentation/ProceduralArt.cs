@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Frontier
 {
     // Original development models, assembled from authored silhouettes; no third-party game assets.
-    public static class ProceduralArt
+    public static partial class ProceduralArt
     {
         private enum RoofForm { Gable,Hip,Flat,Shed }
         private static readonly Dictionary<Color,Material> Materials=new Dictionary<Color,Material>();
@@ -73,6 +73,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Resource){Resource(root,e);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
+            if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.Healer){MedicalFigure076(root,rig,e,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id=="factory_wagon"||e.def.id=="covered_wagon")
             {
@@ -116,6 +117,7 @@ namespace Frontier
             else if(e.def.id=="abus")coat=new Color(.46f,.25f,.19f);
             else if(e.def.id=="spahi")coat=new Color(.45f,.22f,.19f);
             else if(e.def.id=="cassador")coat=new Color(.34f,.23f,.16f);
+            else if(e.def.id=="rodelero"||e.def.id=="lancer")coat=new Color(.47f,.235f,.15f);
             else if(e.def.id==World.BrazilVolunteer)coat=new Color(.29f,.39f,.28f);
             if(e.def.id=="ally_river_guard"||e.def.id=="ally_river_pike")coat=new Color(.25f,.43f,.38f);
             else if(e.def.id=="ally_highland_guard"||e.def.id=="ally_highland_rifle")coat=new Color(.42f,.35f,.24f);
@@ -127,7 +129,7 @@ namespace Frontier
             Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
             Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
             if(regent)RegentRegalia(root,team);
-            else Headwear(root,e,riderY,team);
+            else if(!SpanishHeadwear103(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
             rig.LeftShoulder=Pivot(root,"Left shoulder",new Vector3(-.3f,1.25f+riderY,.05f));rig.RightShoulder=Pivot(root,"Right shoulder",new Vector3(.3f,1.25f+riderY,.05f));
             rig.LeftElbow=Pivot(rig.LeftShoulder,"Left elbow",new Vector3(0,-.36f,0));rig.RightElbow=Pivot(rig.RightShoulder,"Right elbow",new Vector3(0,-.36f,0));
@@ -155,6 +157,7 @@ namespace Frontier
             if(e.def.revolutionary)rig.SupplyCollectorWeapon=rig.Weapon;
             ExpansionEquipment(root,e,rig,team,riderY);
             ClassicEquipment(root,e,rig,team,riderY);
+            SpanishEquipment103(root,e.def.id,rig,team,riderY);
             NeutralAllyEquipment089(root,e,team,riderY);
             DetailedUnits.Refine(root,rig,e,team);
             rig.CaptureInitialPose();
@@ -188,11 +191,14 @@ namespace Frontier
         {
             // Original support silhouettes: long unarmed robes, an Ottoman
             // wrapped turban or a European square cap, and a joint-bound book.
-            bool imam=e.def.id=="imam";rig.Unarmed=true;
+            bool imam=e.def.id=="imam",missionary=e.def.id=="missionary";rig.Unarmed=true;
+            float seat=0;
+            if(missionary){seat=rig.RiderSeatHeight=.95f;Horse(root,rig,team,new Color(.54f,.47f,.39f));}
             Color linen=new Color(.87f,.83f,.69f),cloth=imam?new Color(.72f,.72f,.58f):new Color(.16f,.18f,.20f);
+            if(missionary)cloth=new Color(.36f,.24f,.15f);
             Color skin=new Color(.77f,.59f,.40f),leather=new Color(.21f,.12f,.065f);
-            rig.HealerBody=Pivot(root,"Medical torso pivot",Vector3.zero);var body=rig.HealerBody;
-            Section(body,imam?"Imam long kaftan":"Priest full cassock",new Vector3(0,.79f,0),new Vector2(.74f,.51f),new Vector2(.52f,.37f),1.05f,cloth);
+            rig.HealerBody=Pivot(root,"Medical torso pivot",Vector3.up*seat);var body=rig.HealerBody;
+            Section(body,missionary?"Missionary riding habit":imam?"Imam long kaftan":"Priest full cassock",new Vector3(0,.79f,0),new Vector2(.74f,.51f),new Vector2(.52f,.37f),1.05f,cloth);
             Section(body,"Medical fitted shoulders",new Vector3(0,1.24f,0),new Vector2(.53f,.38f),new Vector2(.57f,.40f),.23f,cloth);
             Section(body,"Head",new Vector3(0,1.55f,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,skin);
             Section(body,"Medical collar",new Vector3(0,1.35f,.04f),new Vector2(.31f,.29f),new Vector2(.32f,.29f),.09f,linen);
@@ -203,7 +209,18 @@ namespace Frontier
                 Part(body,"Medical visible eye",PrimitiveType.Sphere,new Vector3(side*.072f,1.57f,.199f),new Vector3(.025f,.022f,.018f),leather);
             }
             Part(body,"Medical nose",PrimitiveType.Sphere,new Vector3(0,1.51f,.218f),new Vector3(.065f,.10f,.07f),skin);
-            if(imam)
+            if(missionary)
+            {
+                Section(body,"Missionary wide travel hat",new Vector3(0,1.741f,.015f),new Vector2(.76f,.64f),new Vector2(.72f,.60f),.076f,leather);
+                Section(body,"Missionary rounded hat crown",new Vector3(0,1.86f,-.02f),new Vector2(.43f,.38f),new Vector2(.34f,.33f),.22f,leather);
+                Section(body,"Missionary team hatband",new Vector3(0,1.78f,-.02f),new Vector2(.46f,.42f),new Vector2(.45f,.41f),.062f,team);
+                Section(body,"Missionary short shoulder mantle",new Vector3(0,1.23f,-.07f),new Vector2(.76f,.51f),new Vector2(.43f,.36f),.31f,linen);
+                Beam(body,"Missionary rosary cord",new Vector3(-.13f,1.33f,.28f),new Vector3(.03f,1.06f,.28f),.026f,.026f,leather);
+                Beam(body,"Missionary rosary cord",new Vector3(.15f,1.32f,.27f),new Vector3(.03f,1.06f,.28f),.026f,.026f,leather);
+                Part(body,"Missionary cross",PrimitiveType.Cube,new Vector3(.03f,1.02f,.29f),new Vector3(.037f,.16f,.024f),linen);
+                Part(body,"Missionary cross arms",PrimitiveType.Cube,new Vector3(.03f,1.045f,.29f),new Vector3(.105f,.036f,.024f),linen);
+            }
+            else if(imam)
             {
                 Section(body,"Imam felt cap",new Vector3(0,1.84f,.015f),new Vector2(.29f,.29f),new Vector2(.25f,.25f),.24f,team);
                 for(int band=0;band<3;band++)
@@ -231,8 +248,15 @@ namespace Frontier
                 Section(elbow,"Medical lower sleeve",new Vector3(0,-.15f,0),new Vector2(.17f,.19f),new Vector2(.21f,.22f),.30f,cloth);
                 Section(elbow,"Medical linen cuff",new Vector3(0,-.29f,0),new Vector2(.18f,.20f),new Vector2(.18f,.20f),.07f,linen);
                 Part(hand,"Medical open hand",PrimitiveType.Sphere,Vector3.zero,new Vector3(.13f,.15f,.13f),skin);
-                var leg=Pivot(root,side<0?"Left leg":"Right leg",new Vector3(side*.17f,.63f,0));
+                var leg=Pivot(root,side<0?"Left leg":"Right leg",new Vector3(side*(missionary?.40f:.17f),.63f+seat,missionary?-.08f:0));
                 var knee=Pivot(leg,"Knee",new Vector3(0,-.32f,0));
+                if(missionary)
+                {
+                    leg.localRotation=Quaternion.Euler(-63,0,side*7);
+                    knee.localRotation=Quaternion.Euler(63,0,0);
+                    Section(leg,"Missionary riding breeches",new Vector3(0,-.15f,0),new Vector2(.19f,.21f),new Vector2(.27f,.23f),.31f,cloth);
+                    Section(knee,"Missionary high leather boot",new Vector3(0,-.13f,0),new Vector2(.15f,.18f),new Vector2(.20f,.21f),.26f,leather);
+                }
                 Section(knee,"Medical shoe",new Vector3(0,-.22f,.07f),new Vector2(.20f,.35f),new Vector2(.20f,.30f),.17f,leather);
                 if(side<0){rig.LeftLeg=leg;rig.LeftKnee=knee;}else{rig.RightLeg=leg;rig.RightKnee=knee;}
             }
@@ -363,15 +387,15 @@ namespace Frontier
                 Part(root,"Coastal team breast badge",PrimitiveType.Cube,new Vector3(0,1.10f+y,.27f),new Vector3(.15f,.16f,.04f),team);
             }
         }
-        private static void Horse(Transform root,UnitRig rig,Color team)
+        private static void Horse(Transform root,UnitRig rig,Color team,Color? coat=null)
         {
-            Color hide=new Color(.40f,.26f,.16f),dark=new Color(.13f,.085f,.055f),hoof=new Color(.15f,.16f,.15f);
+            Color hide=coat??new Color(.40f,.26f,.16f),dark=new Color(.13f,.085f,.055f),hoof=new Color(.15f,.16f,.15f);
             Section(root,"Horse torso",new Vector3(0,.99f,0),new Vector2(.62f,1.18f),new Vector2(.78f,1.25f),.51f,hide);
             Beam(root,"Horse neck",new Vector3(0,1.03f,.42f),new Vector3(0,1.62f,.77f),.36f,.43f,hide);
             Beam(root,"Dark mane",new Vector3(0,1.16f,.32f),new Vector3(0,1.74f,.69f),.13f,.14f,dark);
             rig.HorseHead=Pivot(root,"Horse head pivot",new Vector3(0,1.62f,.79f));
             Section(rig.HorseHead,"Horse skull",Vector3.zero,new Vector2(.31f,.37f),new Vector2(.27f,.32f),.34f,hide);
-            Section(rig.HorseHead,"Horse muzzle",new Vector3(0,-.11f,.25f),new Vector2(.27f,.40f),new Vector2(.30f,.35f),.25f,new Color(.31f,.20f,.13f));
+            Section(rig.HorseHead,"Horse muzzle",new Vector3(0,-.11f,.25f),new Vector2(.27f,.40f),new Vector2(.30f,.35f),.25f,coat.HasValue?hide*.78f:new Color(.31f,.20f,.13f));
             foreach(float x in new[]{-.11f,.11f})Section(rig.HorseHead,"Pointed ear",new Vector3(x,.26f,-.07f),new Vector2(.11f,.13f),new Vector2(.025f,.04f),.26f,hide);
             Part(rig.HorseHead,"Bridle noseband",PrimitiveType.Cube,new Vector3(0,-.08f,.39f),new Vector3(.30f,.085f,.04f),dark);
             var horseLegs=new List<Transform>();
@@ -554,7 +578,16 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=e.def.id=="longbow"||e.def.id=="native_scout";
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
-            if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine")
+            if(e.def.id=="lancer")
+            {
+                rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
+                Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);
+                Section(rig.Weapon,"Lance tapered steel head",new Vector3(0,2.54f,0),new Vector2(.14f,.095f),new Vector2(.012f,.012f),.32f,new Color(.68f,.72f,.69f));
+                Section(rig.Weapon,"Lance bronze socket",new Vector3(0,2.30f,0),new Vector2(.095f,.095f),new Vector2(.085f,.085f),.20f,new Color(.60f,.44f,.23f));
+                var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
+                MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
+            }
+            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine")
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
@@ -584,9 +617,9 @@ namespace Frontier
                 rig.BowStringUpper=Part(rig.Weapon,"Upper bow string",PrimitiveType.Cube,new Vector3(0,height*.5f,tipBack),new Vector3(.014f,height,.014f),new Color(.8f,.72f,.52f)).transform;
                 rig.BowStringLower=Part(rig.Weapon,"Lower bow string",PrimitiveType.Cube,new Vector3(0,-height*.5f,tipBack),new Vector3(.014f,height,.014f),new Color(.8f,.72f,.52f)).transform;
             }
-            else if(e.def.id=="cuirassier"||e.def.id==World.RegentDefinition)
+            else if(e.def.id=="cuirassier"||e.def.id==World.RegentDefinition||e.def.id=="rodelero")
             {
-                rig.Weapon=Pivot(rig.WeaponPivot,e.def.id==World.RegentDefinition?"Regent sword":"Cuirassier heavy sword",Vector3.zero);
+                rig.Weapon=Pivot(rig.WeaponPivot,e.def.id==World.RegentDefinition?"Regent sword":e.def.id=="rodelero"?"Rodelero infantry sword":"Cuirassier heavy sword",Vector3.zero);
                 Section(rig.Weapon,"Straight steel blade",new Vector3(0,.73f,0),new Vector2(.13f,.055f),new Vector2(.045f,.035f),1.18f,new Color(.68f,.71f,.68f));
                 Part(rig.Weapon,"Basket sword guard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.31f,.13f,.19f),new Color(.62f,.53f,.31f));
                 Part(rig.Weapon,"Leather sword grip",PrimitiveType.Cylinder,new Vector3(0,-.13f,0),new Vector3(.07f,.15f,.07f),wood);

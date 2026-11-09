@@ -99,9 +99,7 @@ namespace Frontier
         public string ProductionReason(int player,EntityState b,string item,bool research=false,int count=1)
         {
             if(P(player)==null||!IsPlayerActive(player)||b==null||!b.Alive||b.owner!=player||!b.Complete||b.garrisonedIn!=0)return "Select your completed, available producer";
-            // The sole mobile producer is the Dutch Pathfinder training an
-            // Envoy. A unit must never become an arbitrary research facility.
-            bool mobileProducer=b.def.kind==EntityKind.Unit&&b.def.id=="explorer"&&!research&&item=="envoy";
+            bool mobileProducer=b.def.kind==EntityKind.Unit&&!research&&CanTrainFromPathfinder(b.def,Rules.Entity(item));
             if(b.def.kind!=EntityKind.Building&&!mobileProducer)return "Select a completed production building";
             var p=P(player);
             if(!research&&b.def.id=="factory")return "Use factory artillery mode";
@@ -366,8 +364,8 @@ namespace Frontier
             }
             if(j.kind=="Train")
             {
-                dt*=CivilizationFactor(b.owner,t=>t.trainSpeed);
                 var trained=Rules.Entity(j.item);
+                dt*=CivilizationFactor(b.owner,t=>trained!=null&&Applies(t,trained)?t.trainSpeed:0);
                 if(trained!=null&&trained.healer)dt*=HealerTrainingSpeed076(b.owner,trained);
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
@@ -406,6 +404,9 @@ namespace Frontier
             b.status="Ready";
         }
         public bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions)
+            =>FindSpawnPositions(receiver,count,radius,out positions,null,0);
+        private bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions,
+            List<Vector2> reserved,float reservedRadius)
         {
             positions=new List<Vector2>();
             for(int ring=0;ring<5&&positions.Count<count;ring++)for(int k=0;k<24&&positions.Count<count;k++)
@@ -416,6 +417,8 @@ namespace Frontier
                 // a wall or an enclosed obstacle just because an outer ring is free.
                 if(receiver.id>0&&receiver.def.kind==EntityKind.Unit&&!Navigation.ClearLine(receiver.position,point,radius))continue;
                 foreach(var e in Entities)if(e.Alive&&e.garrisonedIn==0&&e.def.kind!=EntityKind.Building&&(e.position-point).sqrMagnitude<Mathf.Pow(radius+e.def.radius+.15f,2)){blocked=true;break;}
+                if(reserved!=null)foreach(var position in reserved)
+                    if((position-point).sqrMagnitude<Mathf.Pow(radius+reservedRadius+.15f,2)){blocked=true;break;}
                 foreach(var p in positions)if((p-point).sqrMagnitude<Mathf.Pow(radius*2+.3f,2))blocked=true;
                 if(!blocked)positions.Add(point);
             }
@@ -451,33 +454,43 @@ namespace Frontier
             var d=string.IsNullOrEmpty(card.unit)?null:RevolutionOutputDefinition(p.id,Rules.Entity(card.unit));
             EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
+            bool gold=p.civilization==Spanish&&(card.tech==SpanishGold||p.technologies.Contains(SpanishGold));
+            Cost crates=d==null?card.crates:new Cost();
+            List<Vector2> unitPositions=null;
             if(d!=null)
             {
                 if(UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
                 if(p.usedPopulation+p.reservedPopulation+d.population*card.count>Mathf.Min(p.populationCap,Rules.populationLimit)){shipment.waiting="Waiting for population capacity";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){shipment.waiting="Naval shipment needs a completed harbor";return;}}
-                if(!FindSpawnPositions(receiver,card.count,d,out var positions)){shipment.waiting="Arrival area blocked";return;}
-                foreach(var point in positions)Spawn(d.id,p.id,point);
+                if(!FindSpawnPositions(receiver,card.count,d,out unitPositions)){shipment.waiting="Arrival area blocked";return;}
             }
-            else if(!SpawnCrates(p.id,receiver.position,card.crates)){shipment.waiting="Crate landing area blocked";return;}
+            if(!SpawnCrates(p.id,receiver.position,crates,d?.waterborne==false?unitPositions:null,d?.radius??0,gold?SpanishGoldCoin:0))
+            {shipment.waiting="Crate landing area blocked";return;}
+            if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,p.id,point);
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
+            if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,card.name+" arrived");
         }
-        private bool SpawnCrates(int player,Vector2 point,Cost crates)
+        private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0)
         {
             var definitions=new List<string>();var amounts=new List<float>();
             if(crates.food>0){definitions.Add("crate_food");amounts.Add(crates.food);}if(crates.wood>0){definitions.Add("crate_wood");amounts.Add(crates.wood);}if(crates.coin>0){definitions.Add("crate_coin");amounts.Add(crates.coin);}
+            if(extraCoin>0){definitions.Add("crate_coin");amounts.Add(extraCoin);}
             if(definitions.Count==0)return true;
             var receiver=new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
-            if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions))return false;
+            if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
         public void AwardXp(int player,float amount,int entity,string reason)
         {
             var p=P(player);if(p==null||amount<=0||IndependenceActive)return;p.xp+=amount;
             if(reason!="Gathering")Emit("Experience",player,entity,reason,amount);
-            while(p.xp+1e-4f>=Rules.initialXp+Rules.xpIncrease*p.xpLevels)
-            {p.xp-=Rules.initialXp+Rules.xpIncrease*p.xpLevels;p.xpLevels++;p.shipmentTokens++;Emit("ShipmentEarned",player,entity,"Shipment opportunity earned");}
+            float threshold=ShipmentXpThreshold(player);
+            while(p.xp+1e-4f>=threshold)
+            {
+                p.xp-=threshold;p.xpLevels++;p.shipmentTokens++;
+                Emit("ShipmentEarned",player,entity,"Shipment opportunity earned");threshold=ShipmentXpThreshold(player);
+            }
         }
         private void RecomputePopulationCap(int player)
         {int cap=0;foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Complete)cap+=e.def.capacity;Players[player].populationCap=Mathf.Min(Rules.populationLimit,cap);}
@@ -498,7 +511,9 @@ namespace Frontier
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
         }
-        private bool Applies(TechDef t,EntityState e)=>(t.units==null||t.units.Length==0||Array.IndexOf(t.units,e.def.id)>=0)&&(t.tags==Tags.None||(t.tags&e.def.tags)!=0);
+        private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
+        private bool Applies(TechDef t,EntityDef definition)=>(t.units==null||t.units.Length==0||Array.IndexOf(t.units,definition.id)>=0)&&
+            (t.tags==Tags.None||(t.tags&definition.tags)!=0);
         public float MaxHp(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
         public int GarrisonFirepowerCount(EntityState building)

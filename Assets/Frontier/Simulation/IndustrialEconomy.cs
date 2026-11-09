@@ -14,7 +14,8 @@ namespace Frontier
         public bool ClassicIndustryAvailable(int player)
         {
             var p=P(player);if(p==null)return false;
-            return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman"||p.civilization==Portuguese;
+            return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman"||
+                p.civilization==Portuguese||p.civilization==Spanish;
         }
 
         private int LivingIndustry(int player,bool wagons)

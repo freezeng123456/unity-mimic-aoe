@@ -148,16 +148,16 @@ namespace Frontier
             reason=world.SpyglassTargetReason(LocalPlayer,world.Get(spyglassExplorer),point);
             return true;
         }
-        public void BeginEnvoyRally()
+        public void BeginPathfinderRally()
         {
             if(!game.CanSubmitOrders)return;
-            bool capable=Selected.Exists(id=>{var actor=game.World.Get(id);return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.owner==LocalPlayer&&actor.def.id=="explorer"&&game.World.Players[LocalPlayer].civilization=="river";});
-            if(!capable){game.Notify("Select your available Dutch Pathfinder");return;}
-            CancelTargetMode();EnvoyRallyMode=true;game.Notify("Envoy rally: choose terrain in the world or minimap. Right click / Esc cancels.");
+            bool capable=Selected.Exists(id=>{var actor=game.World.Get(id);return actor!=null&&actor.owner==LocalPlayer&&game.World.CanRallyFromPathfinder(actor);});
+            if(!capable){game.Notify("Select your available Pathfinder recruiter");return;}
+            CancelTargetMode();EnvoyRallyMode=true;game.Notify("Pathfinder rally: choose terrain in the world or minimap. Right click / Esc cancels.");
         }
         private void SubmitEnvoyRally(Vector2 point)
         {
-            var actors=Selected.FindAll(id=>{var e=game.World.Get(id);return e!=null&&e.owner==LocalPlayer&&e.def.id=="explorer";});
+            var actors=Selected.FindAll(id=>{var e=game.World.Get(id);return e!=null&&e.owner==LocalPlayer&&game.World.CanRallyFromPathfinder(e);});
             game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Rally,actors=actors.ToArray(),point=point},GuardTargetResult(CancelTargetMode));
         }
         internal bool HasOrdinaryLandUnitSelection()=>Selected.Exists(id=>

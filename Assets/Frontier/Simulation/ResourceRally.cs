@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,10 +10,17 @@ namespace Frontier
             target.def.resource!=ResourceKind.None&&(target.def.kind==EntityKind.Resource||target.owner==player)&&
             (target.remaining>0||Sustainable(target));
 
+        private static bool CanTrainFromPathfinder(EntityDef producer,EntityDef recruit)=>
+            producer.id=="explorer"&&recruit?.kind==EntityKind.Unit&&recruit.producer==producer.id;
+
+        public bool CanRallyFromPathfinder(EntityState actor)=>actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&
+            actor.def.id=="explorer"&&IsPlayerActive(actor.owner)&&Array.Exists(Rules.entities,unit=>
+                CanTrainFromPathfinder(actor.def,unit)&&EntityAvailable(actor.owner,unit));
+
         private CommandResult SetRally(GameCommand command)
         {
             bool Eligible(EntityState actor)=>actor!=null&&actor.Alive&&actor.owner==command.player&&
-                (actor.def.kind==EntityKind.Building||actor.def.id=="explorer"&&actor.Complete&&actor.garrisonedIn==0&&Players[command.player].civilization=="river");
+                (actor.def.kind==EntityKind.Building||CanRallyFromPathfinder(actor));
             var target=Get(command.target);
             // Validate before touching any selected building. Hidden or invalid
             // targets cannot overwrite a previously valid player intention.
@@ -23,7 +31,7 @@ namespace Frontier
             {
                 var building=Get(id);
                 if(!Eligible(building))continue;
-                if(building.def.kind==EntityKind.Unit&&target!=null)return CommandResult.Fail("Envoys use a terrain rally point, not a gathering target");
+                if(building.def.kind==EntityKind.Unit&&target!=null)return CommandResult.Fail("Pathfinder recruits rally to terrain");
                 if(target!=null&&(building.def.id=="dock")!=target.def.waterborne)return CommandResult.Fail("Docks rally to fish; land buildings rally to land resources");
             }
             int count=0;
@@ -36,7 +44,7 @@ namespace Frontier
                 building.rally=point;building.rallyTarget=command.target;building.rallyResource=target?.def.resource??ResourceKind.None;count++;
                 Emit("RallySet",command.player,building.id,command.target==0?"Location rally set":"Resource rally set",1,command.target,point);
             }
-            if(count==0)return CommandResult.Fail("Select a building or your available Dutch Pathfinder");
+            if(count==0)return CommandResult.Fail("Select a building or a Pathfinder with recruitment");
             return CommandResult.Ok(command.target==0?"Rally point set":"Resource rally set — eligible workers will gather");
         }
 
