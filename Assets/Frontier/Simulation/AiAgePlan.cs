@@ -74,6 +74,11 @@ namespace Frontier
             }
             foreach(var choice in choices)
             {
+                if(world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
+                {
+                    if(!underAttack&&CanFundEarlyProduction(civ,choice.age))return choice.id;
+                    continue;
+                }
                 float score=0;var unit=world.Rules.Entity(choice.unit);
                 if(unit!=null)score+=underAttack?(unit.kind==EntityKind.Unit&&!unit.civilian&&(unit.tags&Tags.Villager)==0?40:0):((unit.tags&Tags.Villager)!=0?30:5);
                 float crates=choice.crates.food+choice.crates.wood+choice.crates.coin;
@@ -88,6 +93,18 @@ namespace Frontier
                 if(score>best){best=score;selected=choice.id;}
             }
             return selected;
+        }
+        private bool CanFundEarlyProduction(string civilization,int age)
+        {
+            string unitId=civilization=="france"?"cuirassier":civilization=="river"?"carabineer":civilization=="ottoman"?"cannon":null;
+            var unit=world.Rules.Entity(unitId);
+            if(unit==null||!world.EntityAvailable(player,unit)||world.MinimumTrainingAge(player,unit,unit.producer)!=age)return false;
+            var state=world.Players[player];
+            int count=Math.Min(2,unit.batch);
+            int freePopulation=Math.Min(state.populationCap,world.Rules.populationLimit)-state.usedPopulation-state.reservedPopulation;
+            if(freePopulation<unit.population*count||world.UnitLimitReason(player,unit,count)!=""||
+                !world.CanAfford(player,world.Rules.Age(age).cost+world.UnitCost(player,unit)*count))return false;
+            return world.Entities.Exists(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id==unit.producer&&e.queue.Count==0);
         }
         private float Coverage()
         {

@@ -189,9 +189,10 @@ namespace Frontier
             if(c.kind==CommandKind.AdvanceAge)
             {
                 string ageReason=AgeReason(c.player,b);if(ageReason!="")return CommandResult.Fail(ageReason);
-                if(ResolveAgeChoice(c.player,p.age+1,c.choice)==null)return CommandResult.Fail("Choose a valid civilization age route");
+                var choice=ResolveAgeChoice(c.player,p.age+1,c.choice);
+                if(choice==null)return CommandResult.Fail("Choose a valid civilization age route");
                 var a=Rules.Age(p.age+1);if(a==null)return CommandResult.Fail("Age undefined");if(!CanAfford(c.player,a.cost))return CommandResult.Fail("Need "+a.cost);
-                Pay(c.player,a.cost,b.id,"Advance to age "+a.age);b.queue.Add(new ProductionJob{item=a.age.ToString(),kind="Age",paid=a.cost,duration=a.time,choice=c.choice});return CommandResult.Ok("Age advancement queued");
+                Pay(c.player,a.cost,b.id,"Advance to age "+a.age);b.queue.Add(new ProductionJob{item=a.age.ToString(),kind="Age",paid=a.cost,duration=AgeAdvanceSeconds(a,choice),choice=c.choice});return CommandResult.Ok("Age advancement queued");
             }
             if(c.kind==CommandKind.Ship)
             {

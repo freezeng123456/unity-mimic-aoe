@@ -18,12 +18,14 @@ namespace Frontier
             "ottoman_imperial_foundry_4","ottoman_field_imams_4","card_ottoman_siege_establishment"};
         static readonly string[] ShipmentTechnologies={"coast_provincial_mints","coast_foundry_sawmills","river_imperial_exchange",
             "river_stadswacht_charter","france_remount_depots","ottoman_siege_establishment"};
+        static readonly string[] FastAgeChoices={"river_exiled_prince_3","france_exiled_prince_3","ottoman_exiled_prince_3"};
         static readonly string[] Units={"ally_river_pike","ally_highland_rifle","ally_coastal_marine"};
         static readonly string[] Techs={"ally_river_pike_drill","ally_highland_rifle_drill","ally_coastal_marine_drill"};
         static readonly string[] Allies={"river_guild","highland_covenant","coastal_league"};
         const string AddedFields=",\"additionalUnits\":[],\"additionalTechs\":[]";
         const string FreeShipmentPriceField=",\"coinCost\":0";
         const string EmptyProductionChartersField=",\"productionCharters\":[]";
+        const string DefaultAgeTimingField=",\"queueSeconds\":0";
 
         // Ordinary matches generate a canonical lowercase GUID. Restricting this
         // field also prevents an untrusted save from injecting path components
@@ -52,7 +54,7 @@ namespace Frontier
             }
             Array.Resize(ref old.entities,old.entities.Length-Units.Length);
             Array.Resize(ref old.techs,old.techs.Length-Techs.Length);
-            var modern=WithoutFreeShipmentPriceFields(old);int count=0,at=0;
+            var modern=HistoricalRulesJson(old);int count=0,at=0;
             while((at=modern.IndexOf(AddedFields,at,StringComparison.Ordinal))>=0){count++;at+=AddedFields.Length;}
             if(count!=3||SnapshotCodec.Hash(modern.Replace(AddedFields,""))!=LegacyRulesHash)
                 throw new InvalidDataException("Neutral migration: previous rules do not match the trusted baseline");
@@ -68,17 +70,23 @@ namespace Frontier
                 throw new InvalidDataException("Neutral migration: unexpected shipment additions");
             Array.Resize(ref old.cards,old.cards.Length-ShipmentCards.Length);
             Array.Resize(ref old.techs,old.techs.Length-ShipmentTechnologies.Length);
+            if(old.ageChoices==null||old.ageChoices.Length<FastAgeChoices.Length||
+                !old.ageChoices.Skip(old.ageChoices.Length-FastAgeChoices.Length).Select(choice=>choice?.id).SequenceEqual(FastAgeChoices))
+                throw new InvalidDataException("Neutral migration: unexpected fast age routes");
+            Array.Resize(ref old.ageChoices,old.ageChoices.Length-FastAgeChoices.Length);
             old.productionCharters=Array.Empty<ProductionCharterDef>();
-            if(SnapshotCodec.Hash(WithoutFreeShipmentPriceFields(old))!=NeutralExpandedRulesHash)
+            if(SnapshotCodec.Hash(HistoricalRulesJson(old))!=NeutralExpandedRulesHash)
                 throw new InvalidDataException("Neutral migration: earlier catalog differs from its trusted identity");
             return old;
         }
 
-        internal static string WithoutFreeShipmentPriceFields(RuleCatalog rules)
+        private static string HistoricalRulesJson(RuleCatalog rules)
         {
             if(rules.cards.Any(card=>card==null||card.coinCost!=0))
                 throw new InvalidDataException("Historical catalog contains a nonzero shipment price");
-            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"");
+            if(rules.ageChoices.Any(choice=>choice==null||choice.queueSeconds!=0))
+                throw new InvalidDataException("Historical catalog contains a custom age duration");
+            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"").Replace(DefaultAgeTimingField,"");
         }
 
         // Validates source state as old rules, then a copy as new rules.

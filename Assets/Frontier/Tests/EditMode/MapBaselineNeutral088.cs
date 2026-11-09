@@ -18,7 +18,8 @@ namespace Frontier.Tests
             int count=0,offset=0;while((offset=modern.IndexOf(added,offset,StringComparison.Ordinal))>=0){count++;offset+=added.Length;}
             Assert.AreEqual(3,count,"Only three empty added service fields may be normalized");
             Assert.IsTrue(rules.cards.All(card=>card.coinCost==0));
-            Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"").Replace(",\"coinCost\":0","").Replace(",\"productionCharters\":[]","")),"All original catalog fields and order remain exact");
+            Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"").Replace(",\"coinCost\":0","")
+                .Replace(",\"productionCharters\":[]","").Replace(",\"queueSeconds\":0","")),"All original catalog fields and order remain exact");
             var snapshot=JsonUtility.FromJson<WorldSnapshot>(worldJson);
             Assert.AreEqual(legacy,snapshot.rulesHash,"The pinned snapshot belongs to the pinned catalog");
             snapshot.rulesHash=SnapshotCodec.RulesHash(rules);

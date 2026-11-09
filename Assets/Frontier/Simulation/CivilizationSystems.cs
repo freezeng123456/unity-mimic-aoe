@@ -40,13 +40,20 @@ namespace Frontier
         }
         private AgeChoiceDef ResolveAgeChoice(int player,int age,string id)
         {
-            foreach(var choice in AgeChoices(player,age))if(choice.id==id)return choice;
+            var configured=FindConfiguredAgeChoice(Rules,Players[player].civilization,age,id);
+            if(configured!=null)return configured;
             // Keep old recorded commands and existing save-free fixtures valid.
             var a=Rules.Age(age);if(a==null)return null;
             if(id=="economic")return new AgeChoiceDef{id=id,age=age,crates=a.economicReward};
             if(id=="military")return new AgeChoiceDef{id=id,age=age,unit=LegacyRewardUnit(player,a.militaryUnit),count=a.militaryCount};
             return null;
         }
+        private static AgeChoiceDef FindConfiguredAgeChoice(RuleCatalog rules,string civilization,int age,string id)=>
+            Array.Find(rules.ageChoices??Array.Empty<AgeChoiceDef>(),choice=>choice!=null&&choice.id==id&&choice.age==age&&
+                (string.IsNullOrEmpty(choice.civilization)||choice.civilization==civilization));
+        public float AgeAdvanceSeconds(AgeChoiceDef choice)=>AgeAdvanceSeconds(Rules.Age(choice.age),choice);
+        private static float AgeAdvanceSeconds(AgeDef age,AgeChoiceDef choice)=>choice!=null&&choice.queueSeconds>0?choice.queueSeconds:age.time;
+        public string AgeChoiceName(int player,int age,string choiceId)=>ResolveAgeChoice(player,age,choiceId)?.name;
         private float CivilizationFactor(int player,Func<TechDef,float> field)
         {
             float result=1;foreach(var id in Players[player].technologies){var tech=Rules.Tech(id);if(tech!=null)result+=field(tech);}

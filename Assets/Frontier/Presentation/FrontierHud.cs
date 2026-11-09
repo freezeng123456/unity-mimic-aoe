@@ -408,6 +408,12 @@ namespace Frontier
             {
                 var job=e.queue[i];long queueIdentity=game.IsLan?game.LanQueueId(e.id,i):0;
                 string name=job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:game.Rules.Entity(job.item)?.name??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
+                string caption=name;
+                if(job.kind=="Age"&&int.TryParse(job.item,out int age))
+                {
+                    string choiceName=game.World.AgeChoiceName(e.owner,age,job.choice);
+                    if(!string.IsNullOrEmpty(choiceName)){caption=choiceName;name+=" · "+choiceName;}
+                }
                 string remaining=Mathf.Max(0,job.duration-job.elapsed).ToString("0")+"s";
                 var queueButton=Button(queuePanel,name+(job.count>1?" ×"+job.count:"")+"\n"+remaining,new Rect(i*86,0,80,47),()=>{
                     // Production can finish while this pointer gesture is held.
@@ -418,7 +424,7 @@ namespace Frontier
                     else game.Notify("This production order has already finished");
                     InvalidateActions();
                 },name+" · "+remaining+" remaining. Click to cancel this unfinished order and refund its paid cost.",game.CanSubmitOrders);
-                var title=queueButton.GetComponentInChildren<Text>();title.text=name+(job.count>1?" ×"+job.count:"");
+                var title=queueButton.GetComponentInChildren<Text>();title.text=caption+(job.count>1?" ×"+job.count:"");
                 Position((RectTransform)title.transform,6,3,68,26);title.alignment=TextAnchor.MiddleCenter;
                 title.resizeTextForBestFit=true;title.resizeTextMinSize=9;title.resizeTextMaxSize=12;
                 title.horizontalOverflow=HorizontalWrapMode.Wrap;title.verticalOverflow=VerticalWrapMode.Truncate;
@@ -581,9 +587,12 @@ namespace Frontier
         }
         public void ShowAgeChoices()
         {
-            var e=game.Controls.FirstSelected;if(e==null||e.def.id!="town")return;var p=game.World.Players[game.LocalPlayerSlot];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=game.World.MaxAge)return;
-            var choices=game.World.AgeChoices(game.LocalPlayerSlot,a.age);var box=Modal("ADVANCE TO AGE "+a.age,Mathf.Max(430,195+choices.Count*139));
-            Label(box,a.cost+"  ·  "+a.time+"s in the town-center queue",new Rect(25,83,800,40),22);
+            var e=game.Controls.FirstSelected;if(e==null||e.def.id!="town")return;
+            var world=game.World;int player=game.LocalPlayerSlot;
+            var p=world.Players[player];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=world.MaxAge)return;
+            var choices=world.AgeChoices(player,a.age);var box=Modal("ADVANCE TO AGE "+a.age,Mathf.Max(430,195+choices.Count*139));
+            Label(box,a.cost+"  ·  Paid when queued at the town center",new Rect(25,83,800,40),22);
+            string unavailable=world.AgeReason(player,e);
             for(int i=0;i<choices.Count;i++)
             {
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)rewards.Add("Crates: "+ShortCost(choice.crates));
@@ -598,7 +607,11 @@ namespace Frontier
                         if(unit==null||producer==null)continue;
                         training+="\n<color=#D1B86E>Train "+unit.name+" at "+producer.name+" from Age "+charter.age+"</color>";
                     }
-                Button(box,choice.name.ToUpperInvariant()+"\n"+choice.description+"\n"+string.Join(" · ",rewards)+training,new Rect(25,145+i*139,815,128),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});},"Rewards and the selected technology arrive when this age completes. "+game.World.AgeReason(game.LocalPlayerSlot,e),game.World.AgeReason(game.LocalPlayerSlot,e)=="");
+                string duration=world.AgeAdvanceSeconds(choice).ToString("0.#")+"s";
+                string rewardSummary=rewards.Count==0&&training.Length==0?"No bonus reward":string.Join(" · ",rewards);
+                Button(box,choice.name.ToUpperInvariant()+"  ·  "+duration+"\n"+choice.description+"\n"+rewardSummary+training,
+                    new Rect(25,145+i*139,815,128),()=>{SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});},
+                    "Advances in "+duration+". "+(rewards.Count>0||training.Length>0?"Rewards apply when the age completes. ":"No bonus reward. ")+unavailable,unavailable=="");
             }
         }
         // WorldView also passes its exact outline snapshot after camera/input

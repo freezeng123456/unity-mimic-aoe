@@ -72,7 +72,7 @@ namespace Frontier
         public int bankLimit=0; public float bankRate=0; public int villagerLimit=99;
         public Cost startingResources=new Cost(300,300,100); public Cost houseCost=new Cost(0,135,0);
     }
-    [Serializable] public class AgeChoiceDef { public string id,civilization,name,description,tech,unit; public int age,count; public Cost crates; }
+    [Serializable] public class AgeChoiceDef { public string id,civilization,name,description,tech,unit; public int age,count; public Cost crates; public int queueSeconds; }
     [Serializable] public class ProductionCharterDef { public string technology,unit,producer; public int age; }
     [Serializable] public class RevolutionDef
     { public string id,civilization,name,description,unit; public string[] cards=Array.Empty<string>(); public Cost cost; public float time; }

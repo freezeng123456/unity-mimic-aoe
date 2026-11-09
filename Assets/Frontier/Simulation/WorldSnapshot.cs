@@ -227,6 +227,24 @@ namespace Frontier
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
                     Require(known,"unknown production kind or item");
+                    if(job.kind=="Age")
+                    {
+                        int targetAge=int.Parse(job.item);
+                        string civilization=e.owner>=0?s.players[e.owner].state.civilization:null;
+                        var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
+                        bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
+                            (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
+                        if(timingSensitive)
+                        {
+                            var ageDefinition=rules.Age(targetAge);
+                            var choice=FindConfiguredAgeChoice(rules,civilization,targetAge,job.choice);
+                            Require(e.owner>=0&&definition.id=="town"&&targetAge==s.players[e.owner].state.age+1&&
+                                (choice!=null||job.choice=="economic"||job.choice=="military"),"age route identity");
+                            Require(job.duration==AgeAdvanceSeconds(ageDefinition,choice)&&job.elapsed<=job.duration&&
+                                job.paid.food==ageDefinition.cost.food&&job.paid.wood==ageDefinition.cost.wood&&job.paid.coin==ageDefinition.cost.coin,
+                                "age route payment or duration");
+                        }
+                    }
                     if(job.kind=="Train"&&Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
                         charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id))
                     {
