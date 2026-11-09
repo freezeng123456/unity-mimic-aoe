@@ -160,12 +160,17 @@ namespace Frontier
             var actors=Selected.FindAll(id=>{var e=game.World.Get(id);return e!=null&&e.owner==LocalPlayer&&e.def.id=="explorer";});
             game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Rally,actors=actors.ToArray(),point=point},GuardTargetResult(CancelTargetMode));
         }
+        internal bool HasOrdinaryLandUnitSelection()=>Selected.Exists(id=>
+        {
+            var e=game.World?.Get(id);
+            return e!=null&&e.owner==LocalPlayer&&e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
+                e.def.id!=World.RegentDefinition&&game.World.IsVisible(Observer,e);
+        });
         public void BeginGarrison()
         {
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
             if(GarrisonMode){CancelTargetMode();game.Notify("Garrison targeting cancelled");return;}
-            bool mobile=Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.owner==LocalPlayer&&e.def.kind==EntityKind.Unit&&game.World.IsVisible(Observer,e);});
-            if(!mobile){game.Notify("Select mobile units before choosing a shelter");return;}
+            if(!HasOrdinaryLandUnitSelection()){game.Notify("Select land units eligible for building shelter");return;}
             CancelTargetMode();GarrisonMode=true;game.Notify("Garrison: choose a completed friendly shelter. "+game.Settings.BindingLabel(PlayerAction.Garrison)+" / right click / Esc cancels.");
         }
         public void BeginEmbark(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();EmbarkMode=true;game.Notify("Board: choose your troop transport. Right click or Esc cancels.");}

@@ -135,9 +135,10 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Order,actors=new[]{ship.id},order=OrderKind.Stop});phase=0;retryAt=world.Time+8;return true;
             }
             Vector2 home=world.OpeningTownPosition(player);var chosen=new List<int>();int slots=0;
+            bool regicide=world.MapObjective.mode==World.RegicideMode;
             foreach(var soldier in own)
             {
-                if(!soldier.Alive||!soldier.Complete||soldier.garrisonedIn!=0||!soldier.Military||soldier.def.waterborne||(soldier.def.tags&Tags.Explorer)!=0)continue;
+                if(!soldier.Alive||regicide&&soldier.def.id==World.RegentDefinition||!soldier.Complete||soldier.garrisonedIn!=0||!soldier.Military||soldier.def.waterborne||(soldier.def.tags&Tags.Explorer)!=0)continue;
                 if(!OnHomeLand(soldier,home))continue;
                 int cost=world.TransportSlotCost(soldier);if(slots+cost>ship.def.transportCapacity)continue;
                 chosen.Add(soldier.id);slots+=cost;if(slots>=ship.def.transportCapacity)break;

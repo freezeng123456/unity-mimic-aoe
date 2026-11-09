@@ -39,7 +39,7 @@ namespace Frontier
         private void ShowMapOptions()
         {
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
-            var box=Modal("MAP & MISSION",785);
+            var box=Modal("MAP & MISSION",836);
             Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
             Label(box,preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
             Label(box,"SEED",new Rect(25,220,100,32),20,gold);
@@ -57,7 +57,7 @@ namespace Frontier
             Label(box,mapLegend,new Rect(530,365,280,68),showTradeSites||showTreatyTerritory?15:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40"};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
@@ -65,6 +65,7 @@ namespace Frontier
                 string missionHelp=id==World.TradeMonopolyMode
                     ?"Control a majority of trade posts, then pay "+ShortCost(World.TradeMonopolyCost)+" to start the public victory countdown."
                     :World.IsTreatyMode(id)?"Prepare your economy and army while rival factions cannot attack each other. Build within your team's starting territory. Docks may use any normally legal shore. Neutral guardians stay active."
+                    :id==World.RegicideMode?"Protect your Regent. A player falls when their Regent dies. The last team with a Regent wins."
                     :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
                 Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*54,385,48),()=>
                 {
@@ -77,8 +78,11 @@ namespace Frontier
                 },reason==""?missionHelp:reason,reason=="");
             }
             string selectedReason=preview.MapObjectiveAvailability(game.SelectedObjective);
-            Label(box,selectedReason==""?"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination"):selectedReason,new Rect(25,677,780,35),17,selectedReason==""?muted:gold);
-            Button(box,"DONE",new Rect(590,722,220,48),()=>{CloseModal();ShowMenu();});
+            string selectedMission=game.SelectedObjective==World.RegicideMode
+                ?"Protect your Regent. The last team with a surviving Regent wins."
+                :"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination");
+            Label(box,selectedReason==""?selectedMission:selectedReason,new Rect(25,728,780,35),17,selectedReason==""?muted:gold);
+            Button(box,"DONE",new Rect(590,773,220,48),()=>{CloseModal();ShowMenu();});
         }
         private void AddTradeMonopolyHud()
         {
@@ -158,6 +162,7 @@ namespace Frontier
             if(scenario!=null&&scenario.objectives.Length>0)return ScenarioObjectiveSummary069(scenario);
             var state=game.World.MapObjective;if(state==null||state.mode=="elimination")return "";
             var d=game.World.ObjectiveDefinition(state.mode);if(d==null)return "";
+            if(state.mode==World.RegicideMode)return RegicideSummary();
             if(World.IsTreatyMode(state.mode))
             {
                 if(game.World.IsMatchEnded)return "TREATY · Match ended";
@@ -167,6 +172,25 @@ namespace Frontier
             }
             string progress=state.mode=="escort_caravan"?"Checkpoint "+Mathf.Min(state.waypoint,state.route.Length)+" / "+state.route.Length:state.progress.ToString("0")+" / "+d.holdSeconds.ToString("0")+"s";
             return d.name.ToUpperInvariant()+" · "+state.status.ToUpperInvariant()+"\n"+progress+" · "+(state.contested?"CONTESTED":state.reason)+" · "+Mathf.Max(0,d.deadline-state.elapsed).ToString("0")+"s remaining";
+        }
+        private string RegicideSummary()
+        {
+            var world=game.World;int observer=game.ObserverPlayer,team=world.Players[observer].team;
+            var total=new int[4];var surviving=new int[4];
+            foreach(var player in world.Players)
+            {
+                total[player.team]++;
+                if(world.IsPlayerActive(player.id)&&world.Regent(player.id)?.Alive==true)surviving[player.team]++;
+            }
+            var regent=world.Regent(observer);
+            var carrier=regent==null?null:world.Get(regent.garrisonedIn);
+            string personal=world.Players[observer].resigned?"Resigned":
+                regent?.Alive!=true?"Regent lost":carrier!=null?"Regent aboard "+carrier.def.name:"Regent on land";
+            string summary=$"REGICIDE · Your team  {surviving[team]}/{total[team]} Regents · {personal}";
+            string rivals="";
+            for(int i=0;i<total.Length;i++)
+                if(i!=team&&total[i]>0)rivals+=(rivals==""?"":" · ")+$"T{i+1}  {surviving[i]}/{total[i]}";
+            return summary+"\nRival Regents · "+rivals;
         }
         private void ShowNeutralSettlement(int site)
         {

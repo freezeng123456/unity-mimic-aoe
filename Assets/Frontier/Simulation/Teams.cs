@@ -37,7 +37,8 @@ namespace Frontier
         {
             if(target==null)return false;
             if(owner<0)return target.owner>=0&&IsPlayerActive(target.owner);
-            return owner<Players.Length&&(target.owner<0?Guardian(target)||target.def.kind==EntityKind.Building:!TreatyActive&&AreEnemies(owner,target.owner));
+            return owner<Players.Length&&(target.owner<0?Guardian(target)||target.def.kind==EntityKind.Building:
+                !TreatyActive&&AreEnemies(owner,target.owner)&&(MapObjective.mode!=RegicideMode||IsPlayerActive(target.owner)));
         }
         private bool HostileNeutralPresence(int player,Vector2 point,float radius)
         {
@@ -61,13 +62,26 @@ namespace Frontier
             foreach(var state in NeutralAllies)if(state.owner==player||state.claimant==player)LoseNeutralAlliance(state,"Player eliminated");
             if(Time<SpyglassExpiry(Players[player]))RefreshWorldVisibility();
         }
+        private void EliminatePlayer(int player,string reason)
+        {
+            Players[player].eliminated=true;DeactivatePlayer(player);
+            var eliminated=Emit("PlayerEliminated",player,0,reason);eliminated.visibilityMask=(1<<Players.Length)-1;
+        }
+        private void OnRegentRemoved(EntityState entity)
+        {
+            if(MapObjective.mode!=RegicideMode||entity.def.id!=RegentDefinition||!IsPlayerActive(entity.owner))return;
+            var lost=Emit("RegentLost",entity.owner,0,"Regent lost");lost.visibilityMask=(1<<Players.Length)-1;
+            EliminatePlayer(entity.owner,"Regent defeated");
+            RefreshWorldVisibility();
+            if(!resolvingTick&&!IsMatchEnded)EvaluateElimination();
+        }
         private void EvaluateElimination()
         {
             for(int player=0;player<Players.Length;player++)if((!HasScenario||scenarioDocument.enableElimination)&&IsPlayerActive(player))
             {
                 bool remains=false;
                 foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.def.kind!=EntityKind.Resource){remains=true;break;}
-                if(!remains){Players[player].eliminated=true;DeactivatePlayer(player);var eliminated=Emit("PlayerEliminated",player,0,"All units and buildings eliminated");eliminated.visibilityMask=(1<<Players.Length)-1;}
+                if(!remains)EliminatePlayer(player,"All units and buildings eliminated");
             }
             int representative=-1;var surviving=new HashSet<int>();
             for(int player=0;player<Players.Length;player++)if(IsPlayerActive(player))

@@ -30,6 +30,8 @@ namespace Frontier
         public void BindTransport(Func<int,bool> owns)=>transportOwns=owns;
         bool TransportOwns(int id)=>transportOwns!=null&&transportOwns(id);
         bool HasTransportWave=>wave.Exists(TransportOwns);
+        bool Regicide=>world.MapObjective.mode==World.RegicideMode;
+        EntityState OwnRegent=>Regicide?world.Regent(player):null;
         internal static int RequiredMuster(int age)=>age<=2?6:age==3?10:14;
         public AiArmyPhase072 Phase=>phase;
         public Vector2 Destination=>destination;
@@ -65,20 +67,53 @@ namespace Frontier
         }
         // Owned scouts remain outside soldiers/waves below. An observed enemy
         // scout with a real weapon can nevertheless require economic defense.
-        bool IsThreat(EntityState enemy)=>enemy.Alive&&world.AreEnemies(player,enemy.owner)&&(enemy.Military||enemy.Scout||enemy.def.healer)&&
+        bool IsActiveRival(EntityState enemy)=>world.AreEnemies(player,enemy.owner)&&(!Regicide||world.IsPlayerActive(enemy.owner));
+        bool IsThreat(EntityState enemy)=>enemy.Alive&&IsActiveRival(enemy)&&(enemy.Military||enemy.Scout||enemy.def.healer)&&
             (enemy.def.tags&Tags.Explorer)==0&&(enemy.def.damage>0||enemy.def.meleeDamage>0||enemy.def.siegeDamage>0)&&world.IsVisible(player,enemy);
         bool IsArmedBuilding(EntityState enemy)=>enemy.Alive&&enemy.Complete&&enemy.def.kind==EntityKind.Building&&
-            world.AreEnemies(player,enemy.owner)&&(enemy.def.damage>0||enemy.def.siegeDamage>0)&&world.IsVisible(player,enemy);
+            IsActiveRival(enemy)&&(enemy.def.damage>0||enemy.def.siegeDamage>0)&&world.IsVisible(player,enemy);
         bool DangerAt(EntityState enemy,Vector2 point)
         {
             if(world.TreatyActive)return false;
             if(IsArmedBuilding(enemy))return world.BuildingFootprintDistance(enemy.def,enemy.position,point)<enemy.def.range+6;
             return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(18,enemy.def.range+8),2);
         }
-        public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies)=>ChooseThreat(own,visibleEnemies)!=null;
-        EntityState ChooseThreat(List<EntityState> own,List<EntityState> enemies)
+        public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies)=>ChooseThreat(own,visibleEnemies,out _)!=null;
+        internal static float RegentThreatReach(World world,EntityState regent,EntityState enemy)
         {
+            float weapon=(enemy.forceMelee?1.4f:enemy.def.range)+.1f;
+            if(enemy.def.kind==EntityKind.Building)return weapon;
+            float reach=Mathf.Max(14,weapon+6);
+            float edge=world.EdgeDistance(regent,enemy);
+            if(!world.Layout.HasWater||enemy.def.waterborne||edge<=weapon||edge>=reach)return reach;
+            // A shore or bridge detour matters only for an attacker that must close distance.
+            var navigation=world.Navigation;
+            if(navigation.ClearLine(enemy.position,regent.position,enemy.def.radius))return reach;
+            if(world.Layout.LandRegion(enemy.position)!=world.Layout.LandRegion(regent.position))return weapon;
+            var path=navigation.FindPath(enemy.position,regent.position,enemy.def.radius);
+            if(path.Count<2||(path[path.Count-1]-regent.position).sqrMagnitude>1)return weapon;
+            float distance=0;for(int i=1;i<path.Count;i++)distance+=Vector2.Distance(path[i-1],path[i]);
+            return distance<=reach+enemy.def.radius+regent.def.radius?reach:weapon;
+        }
+        bool ThreatensRegent(EntityState regent,EntityState enemy)=>regent?.Alive==true&&regent.garrisonedIn==0&&enemy.Complete&&
+            IsActiveRival(enemy)&&world.IsVisible(player,enemy)&&world.CanAttackTarget(enemy,regent)&&
+            world.EdgeDistance(regent,enemy)<RegentThreatReach(world,regent,enemy);
+        EntityState ChooseThreat(List<EntityState> own,List<EntityState> enemies,out bool protectsRegent,Predicate<EntityState> canIntercept=null)
+        {
+            protectsRegent=false;
             EntityState chosen=null;float best=float.MaxValue;
+            var regent=OwnRegent;
+            if(regent?.Alive==true&&regent.garrisonedIn==0)
+            {
+                foreach(var enemy in enemies)
+                {
+                    if(!ThreatensRegent(regent,enemy))continue;
+                    float edge=world.EdgeDistance(regent,enemy);
+                    if(edge>=best||canIntercept!=null&&!canIntercept(enemy))continue;
+                    chosen=enemy;best=edge;
+                }
+                if(chosen!=null){protectsRegent=true;return chosen;}
+            }
             foreach(var enemy in enemies)
             {
                 bool building=IsArmedBuilding(enemy);if(!building&&!IsThreat(enemy))continue;
@@ -97,7 +132,8 @@ namespace Frontier
                     }
                     else if(distance>=reach*reach)continue;
                     float score=distance+(asset.def.id=="town"?-300:asset.Worker?-100:0);
-                    if(score<best||score==best&&(chosen==null||enemy.id<chosen.id)){best=score;chosen=enemy;}
+                    if((score<best||score==best&&(chosen==null||enemy.id<chosen.id))&&(canIntercept==null||canIntercept(enemy)))
+                    {best=score;chosen=enemy;}
                 }
             }
             return chosen;
@@ -123,7 +159,7 @@ namespace Frontier
             var seen=new HashSet<int>();
             foreach(var group in new[]{state.wave,state.guards})foreach(int id in group)
             {
-                var e=world.Get(id);AiSaveValidation.Require(id>0&&seen.Add(id)&&e!=null&&e.owner==player&&e.Military&&
+                var e=world.Get(id);AiSaveValidation.Require(id>0&&seen.Add(id)&&e!=null&&e!=OwnRegent&&e.owner==player&&e.Military&&
                     !e.def.waterborne&&(e.def.tags&Tags.Explorer)==0,"army cohort member");
             }
             AiSaveValidation.Require(state.phase!=AiArmyPhase072.March||state.initialWaveSize>=3,"march without a committed wave");
@@ -223,19 +259,22 @@ namespace Frontier
             if(ids.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=ids.ToArray(),order=kind,point=point});
             if(parked.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=parked.ToArray(),order=OrderKind.Hold,point=stage});
         }
-        void DispatchMonopolyCounter(List<EntityState> group,EntityState post,AiWaterEconomy water)
+        bool CanPursueTarget(EntityState unit,EntityState target,AiWaterEconomy water)=>world.CanAttackTarget(unit,target)&&
+            (!target.def.waterborne&&(water.LandArmyDestination(unit,target.position)-target.position).sqrMagnitude<=1||
+            Regicide&&world.EdgeDistance(unit,target)<=(unit.forceMelee?1.4f:unit.def.range)+.1f);
+        void DispatchTarget(List<EntityState> group,EntityState target,AiWaterEconomy water)
         {
             var attackers=new List<int>();
             var approaching=new List<EntityState>();
             foreach(var unit in group)
             {
-                if((water.LandArmyDestination(unit,post.position)-post.position).sqrMagnitude>1||!world.CanAttackTarget(unit,post))
+                if(!CanPursueTarget(unit,target,water))
                 {approaching.Add(unit);continue;}
-                if(unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.Attack||unit.orders.Peek().target!=post.id)
+                if(unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.Attack||unit.orders.Peek().target!=target.id)
                     attackers.Add(unit.id);
             }
-            if(attackers.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=attackers.ToArray(),order=OrderKind.Attack,target=post.id});
-            if(approaching.Count>0)Dispatch(approaching,OrderKind.AttackMove,post.position,water);
+            if(attackers.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=attackers.ToArray(),order=OrderKind.Attack,target=target.id});
+            if(approaching.Count>0)Dispatch(approaching,OrderKind.AttackMove,target.position,water);
         }
         public void Review(List<EntityState> own,List<EntityState> landArmy,List<EntityState> visibleEnemies,
             Vector2 rememberedOrOpeningDestination,bool hasKnownTarget,AiSearchPlan search,AiWaterEconomy water,
@@ -248,9 +287,10 @@ namespace Frontier
             if(world.Time<reviewAt)return;
             reviewAt=world.Time+difficulty.ArmySeconds;
             var soldiers=new List<EntityState>();
+            var regent=OwnRegent;
             foreach(var e in landArmy)
             {
-                if(!e.Alive||e.owner!=player||!e.Military||e.def.waterborne||e.garrisonedIn!=0||(e.def.tags&Tags.Explorer)!=0||TransportOwns(e.id))continue;
+                if(!e.Alive||e==regent||e.owner!=player||!e.Military||e.def.waterborne||e.garrisonedIn!=0||(e.def.tags&Tags.Explorer)!=0||TransportOwns(e.id))continue;
                 if(medical!=null&&medical.IsRecovering(e.id))continue;
                 if(revolution.KeepSupplyGuard(e,visibleEnemies)||e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Embark)continue;
                 if(e.hp<world.MaxHp(e)*.22f&&visibleEnemies.Count>landArmy.Count)
@@ -272,11 +312,17 @@ namespace Frontier
                 if(stageReady)Dispatch(soldiers,OrderKind.Move,stage,water,true);
                 return;
             }
-            var threat=ChooseThreat(own,visibleEnemies);
+            Predicate<EntityState> canIntercept=Regicide&&soldiers.Count>0
+                ?enemy=>soldiers.Exists(unit=>CanPursueTarget(unit,enemy,water)):null;
+            var threat=ChooseThreat(own,visibleEnemies,out bool protecting,canIntercept);
             if(threat!=null)
             {
-                ChangePhase(AiArmyPhase072.Defend,"Visible military threatens owned economy");
-                Dispatch(soldiers,OrderKind.AttackMove,threat.position,water);return;
+                var defenders=canIntercept==null?soldiers:soldiers.FindAll(unit=>CanPursueTarget(unit,threat,water));
+                ChangePhase(AiArmyPhase072.Defend,protecting?"Visible enemy threatens the Regent":"Visible military threatens owned economy");
+                if(Regicide&&(threat.def.waterborne||threat.def.id==World.RegentDefinition||world.Layout.RequiresTransport))
+                    DispatchTarget(defenders,threat,water);
+                else Dispatch(defenders,OrderKind.AttackMove,threat.position,water);
+                return;
             }
             if(phase==AiArmyPhase072.Defend&&HasTransportWave)return;
             if(phase==AiArmyPhase072.Defend){wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Visible raid cleared; assemble again");}
@@ -306,11 +352,14 @@ namespace Frontier
             if(!hasKnownTarget)search.TryDestination(marching,out destination);
             // A visible military raid already returned above; objectives never
             // override defense or manufacture a departure before true muster.
-            var monopolyTarget=world.AiTradeMonopolyTarget(player);
-            if(monopolyTarget!=null)
+            var priorityTarget=Regicide
+                ?visibleEnemies.Find(e=>e.def.id==World.RegentDefinition&&IsActiveRival(e)&&world.IsVisible(player,e)&&
+                    marching.Exists(unit=>CanPursueTarget(unit,e,water)))
+                :world.AiTradeMonopolyTarget(player);
+            if(priorityTarget!=null)
             {
-                destination=monopolyTarget.position;
-                DispatchMonopolyCounter(marching,monopolyTarget,water);
+                destination=priorityTarget.position;
+                DispatchTarget(marching,priorityTarget,water);
             }
             else
             {

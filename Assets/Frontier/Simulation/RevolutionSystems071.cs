@@ -17,7 +17,7 @@ namespace Frontier
             int count=0;
             foreach(int id in command.actors)
             {
-                var unit=Get(id);if(unit==null||!unit.Alive||unit.owner!=command.player||unit.def.kind!=EntityKind.Unit||unit.def.waterborne||unit.garrisonedIn!=0)continue;
+                var unit=Get(id);if(unit==null||!unit.Alive||unit.owner!=command.player||unit.def.kind!=EntityKind.Unit||unit.def.id==RegentDefinition||unit.def.waterborne||unit.garrisonedIn!=0)continue;
                 Remove(unit);Emit("UnitDisbanded",command.player,unit.id,"Land unit dismissed without refund or combat XP",1);count++;
             }
             return count>0?CommandResult.Ok("Disbanded "+count+" land units; population released"):CommandResult.Fail("Select your living land units outside a shelter or transport");

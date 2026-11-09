@@ -64,6 +64,7 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.entities!=null)old.entities=old.entities.Where(entity=>entity.id!=World.RegentDefinition).ToArray();
             if(old?.Civ(World.Portuguese)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Portuguese).ToArray();
@@ -88,7 +89,7 @@ namespace Frontier
                 throw new InvalidDataException("Neutral migration: unexpected fast age routes");
             Array.Resize(ref old.ageChoices,old.ageChoices.Length-FastAgeChoices.Length);
             old.productionCharters=Array.Empty<ProductionCharterDef>();
-            if(old.mapObjectives!=null)old.mapObjectives=old.mapObjectives.Where(objective=>!World.IsTreatyMode(objective?.id)).ToArray();
+            if(old.mapObjectives!=null)old.mapObjectives=old.mapObjectives.Where(objective=>objective?.id!=World.RegicideMode&&!World.IsTreatyMode(objective?.id)).ToArray();
             if(old.mapObjectives==null||old.mapObjectives.Length==0||old.mapObjectives[old.mapObjectives.Length-1]?.id!=World.TradeMonopolyMode)
                 throw new InvalidDataException("Neutral migration: unexpected map objectives");
             Array.Resize(ref old.mapObjectives,old.mapObjectives.Length-1);

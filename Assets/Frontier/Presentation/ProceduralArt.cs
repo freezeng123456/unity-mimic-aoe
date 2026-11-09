@@ -105,6 +105,8 @@ namespace Frontier
                 Horse(root,rig,team);
             }
             Color coat=e.Worker?new Color(.69f,.57f,.36f):team;
+            bool regent=e.def.id==World.RegentDefinition;
+            if(regent)coat=new Color(.14f,.13f,.17f);
             if(e.def.revolutionary)coat=new Color(.42f,.38f,.30f);
             if(e.def.civilization=="wayfarer")coat=new Color(.21f,.23f,.40f);
             else if(e.def.civilization=="highland")coat=new Color(.37f,.39f,.33f);
@@ -124,7 +126,8 @@ namespace Frontier
             Section(root,"Waist sash",new Vector3(0,.88f+riderY,0),new Vector2(.61f,.42f),new Vector2(.59f,.42f),.16f,team);
             Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
             Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
-            Headwear(root,e,riderY,team);
+            if(regent)RegentRegalia(root,team);
+            else Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
             rig.LeftShoulder=Pivot(root,"Left shoulder",new Vector3(-.3f,1.25f+riderY,.05f));rig.RightShoulder=Pivot(root,"Right shoulder",new Vector3(.3f,1.25f+riderY,.05f));
             rig.LeftElbow=Pivot(rig.LeftShoulder,"Left elbow",new Vector3(0,-.36f,0));rig.RightElbow=Pivot(rig.RightShoulder,"Right elbow",new Vector3(0,-.36f,0));
@@ -143,6 +146,12 @@ namespace Frontier
                 Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
             }
             Equip(e,rig,horse);
+            if(regent)
+            {
+                DetailedUnits.BakeAuthored(root,rig);
+                rig.CaptureInitialPose();
+                return root;
+            }
             if(e.def.revolutionary)rig.SupplyCollectorWeapon=rig.Weapon;
             ExpansionEquipment(root,e,rig,team,riderY);
             ClassicEquipment(root,e,rig,team,riderY);
@@ -150,6 +159,30 @@ namespace Frontier
             DetailedUnits.Refine(root,rig,e,team);
             rig.CaptureInitialPose();
             return root;
+        }
+        private static void RegentRegalia(Transform root,Color team)
+        {
+            Color brass=new Color(.89f,.65f,.25f),ivory=new Color(.94f,.86f,.69f);
+            var crown=new Vector3(0,1.735f,.035f);
+            Tube(root,"Regent crown circlet",crown,.49f,.115f,.075f,brass);
+            for(int i=0;i<6;i++)
+            {
+                float angle=i*Mathf.PI/3;
+                var point=crown+new Vector3(Mathf.Sin(angle)*.215f,.12f,Mathf.Cos(angle)*.215f);
+                var tooth=Section(root,"Regent crown point",point,new Vector2(.12f,.10f),new Vector2(.025f,.04f),.19f,brass);
+                tooth.localRotation=Quaternion.Euler(0,i*60,0);
+            }
+            Part(root,"Regent crown enamel",PrimitiveType.Sphere,new Vector3(0,1.76f,.267f),new Vector3(.12f,.09f,.045f),team);
+            var leftShoulder=new Vector3(-.37f,1.34f,-.17f);var rightShoulder=new Vector3(.37f,1.34f,-.17f);
+            var leftHem=new Vector3(-.46f,.27f,-.43f);var rightHem=new Vector3(.42f,.37f,-.38f);
+            MeshPart(root,"Regent team mantle",new[]{leftShoulder,rightShoulder,rightHem,leftHem,leftShoulder,rightShoulder,rightHem,leftHem},
+                new[]{0,1,2,0,2,3,4,6,5,4,7,6},team);
+            Beam(root,"Regent mantle edging",leftShoulder,leftHem,.047f,.052f,brass);
+            Beam(root,"Regent mantle edging",rightShoulder,rightHem,.047f,.052f,brass);
+            Beam(root,"Regent mantle hem",leftHem,rightHem,.045f,.05f,brass);
+            Beam(root,"Regent ivory collar",new Vector3(-.34f,1.35f,.13f),new Vector3(.33f,1.35f,.13f),.16f,.13f,ivory);
+            Beam(root,"Regent team sash",new Vector3(.28f,1.36f,.20f),new Vector3(-.23f,.92f,.21f),.09f,.035f,team);
+            Part(root,"Regent mantle clasp",PrimitiveType.Sphere,new Vector3(.22f,1.32f,.25f),new Vector3(.14f,.14f,.07f),brass);
         }
         private static void MedicalFigure076(Transform root,UnitRig rig,EntityState e,Color team)
         {
@@ -551,9 +584,9 @@ namespace Frontier
                 rig.BowStringUpper=Part(rig.Weapon,"Upper bow string",PrimitiveType.Cube,new Vector3(0,height*.5f,tipBack),new Vector3(.014f,height,.014f),new Color(.8f,.72f,.52f)).transform;
                 rig.BowStringLower=Part(rig.Weapon,"Lower bow string",PrimitiveType.Cube,new Vector3(0,-height*.5f,tipBack),new Vector3(.014f,height,.014f),new Color(.8f,.72f,.52f)).transform;
             }
-            else if(e.def.id=="cuirassier")
+            else if(e.def.id=="cuirassier"||e.def.id==World.RegentDefinition)
             {
-                rig.Weapon=Pivot(rig.WeaponPivot,"Cuirassier heavy sword",Vector3.zero);
+                rig.Weapon=Pivot(rig.WeaponPivot,e.def.id==World.RegentDefinition?"Regent sword":"Cuirassier heavy sword",Vector3.zero);
                 Section(rig.Weapon,"Straight steel blade",new Vector3(0,.73f,0),new Vector2(.13f,.055f),new Vector2(.045f,.035f),1.18f,new Color(.68f,.71f,.68f));
                 Part(rig.Weapon,"Basket sword guard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.31f,.13f,.19f),new Color(.62f,.53f,.31f));
                 Part(rig.Weapon,"Leather sword grip",PrimitiveType.Cylinder,new Vector3(0,-.13f,0),new Vector3(.07f,.15f,.07f),wood);

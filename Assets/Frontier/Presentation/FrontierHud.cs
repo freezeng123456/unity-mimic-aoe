@@ -236,6 +236,8 @@ namespace Frontier
             queuePanel=Rect(bottom,"Production queue",new Rect(213,145,530,48));
             CreateActionViewport(bottom);
             orders=Label(gamePanel,"",new Rect(22,82,610,32),17,gold);
+            if(game.World.MapObjective?.mode==World.RegicideMode)
+                Panel(gamePanel,"Regicide status background",new Rect(14,115,525,55),panelColor).GetComponent<Image>().raycastTarget=false;
             objectiveLabel=Label(gamePanel,"",new Rect(22,122,770,74),17,gold);objectiveLabel.raycastTarget=false;
             if(game.World.HasScenario)objectiveLabel.font=cjkFont??font;
             AddTradeMonopolyHud();
@@ -415,7 +417,9 @@ namespace Frontier
             if(e.def.kind==EntityKind.Unit)n=5;
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
-            if(e.def.kind==EntityKind.Unit&&!e.def.waterborne)add("GARRISON [G]",()=>game.Controls.BeginGarrison(),"Choose a completed friendly shelter, including a damaged one. Capacity is checked on arrival.",true);
+            bool ordinaryLandSelection=e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
+                (e.def.id!=World.RegentDefinition||game.Controls.HasOrdinaryLandUnitSelection());
+            if(ordinaryLandSelection)add("GARRISON [G]",()=>game.Controls.BeginGarrison(),"Choose a completed friendly shelter, including a damaged one. Capacity is checked on arrival.",true);
             if(e.Worker||e.def.repairArtillery)add("REPAIR [R]",()=>game.Controls.BeginRepair(),e.Worker?"Choose a damaged friendly building. Use this to repair a workshop instead of manufacturing.":"Choose damaged friendly artillery to repair.",true);
             if(e.Worker&&e.def.meleeDamage>0&&e.def.range>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()}),"Switch the selected worker's preferred combat mode.",true);
             if(e.def.transportShip){add("UNLOAD",()=>game.Controls.BeginDisembark(),"Choose a reachable open land shore. The ship sails to a water berth before passengers disembark.",e.occupants.Count>0);add("PASSENGERS",()=>ShowTransportCargo(e),"Read passengers and population capacity.",true);}
@@ -423,7 +427,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Unit&&!e.def.waterborne)add("BOARD SHIP",()=>game.Controls.BeginEmbark(),"Choose your troop transport. Units and ship approach a reachable loading shore.",true);
             if(e.def.id=="caravan")add("TRADE ROUTE",()=>ShowCaravanRoutes(e,0),"Choose a completed waystation. The cart loads paid cargo at a nearby town and earns coin only on arrival. Move / Stop abandons cargo without refund.",true);
             if(e.def.shieldAbility)add(e.shielded?"FOLD SHIELD":"BRACE SHIELD",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleShield,actors=game.Controls.Selected.ToArray()});InvalidateActions();},"Changing stance takes 2 seconds. Bracing protects against ranged fire and prevents movement; moving or pursuing an attack folds the shield first.",game.World.Time>=e.shieldReadyAt);
-            if(e.def.kind==EntityKind.Unit&&!e.def.waterborne)add("DISBAND",ShowDisband071,"Dismiss selected land units to release population. No refund or combat XP.",e.garrisonedIn==0);
+            if(ordinaryLandSelection)add("DISBAND",ShowDisband071,"Dismiss selected land units to release population. No refund or combat XP.",e.garrisonedIn==0);
             AddScoutingActions075(e,add);
             AddHealingActions076(e,add);
         }

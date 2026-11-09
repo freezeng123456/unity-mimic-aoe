@@ -20,11 +20,31 @@ namespace Frontier
     }
     public partial class World
     {
+        public const string RegicideMode="regicide";
+        public const string RegentDefinition="regent";
         public MapObjectiveState MapObjective {get;private set;}=new MapObjectiveState();
         public MapObjectiveDef ObjectiveDefinition(string id)
         {foreach(var d in Rules.mapObjectives??Array.Empty<MapObjectiveDef>())if(d.id==id)return d;return null;}
         private EntityState ObjectiveTown(int player)
         {foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Complete&&e.def.id=="town")return e;return null;}
+        public EntityState Regent(int player)
+        {
+            if(MapObjective.mode!=RegicideMode||player<0||player>=Players.Length)return null;
+            return Entities.Find(entity=>entity.owner==player&&entity.def.id==RegentDefinition);
+        }
+        private bool TryRegentStarts(out Vector2[] starts)
+        {
+            starts=new Vector2[Players.Length];
+            var unit=Rules.Entity(RegentDefinition);
+            if(unit==null||unit.kind!=EntityKind.Unit||unit.waterborne)return false;
+            for(int slot=0;slot<starts.Length;slot++)
+            {
+                var town=ObjectiveTown(slot);
+                if(town==null||!FindSpawnPositions(town,1,unit,out var exits))return false;
+                starts[slot]=exits[0];
+            }
+            return true;
+        }
         private bool ObjectiveLandPath(Vector2 from,Vector2 to,float radius)
         {
             if(!Navigation.IsWalkable(from,radius)||!Navigation.IsWalkable(to,radius))return false;
@@ -104,6 +124,7 @@ namespace Frontier
             if(player<0||player>=Players.Length)return "Invalid objective player";
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
+            if(id==RegicideMode)return HasScenario?"Regicide is available on standard maps":TryRegentStarts(out _)?"":"No legal Regent start for each player";
             if(IsTreatyMode(id))
                 return HasScenario?"Treaty is available on standard maps":definition.deadline==TreatyDuration(id)?"":"Invalid treaty duration";
             if(id==TradeMonopolyMode)return SnapshotCodec.Finite(definition.holdSeconds)&&definition.holdSeconds>0?TradeMonopolyAvailability():"Invalid monopoly countdown";
@@ -120,7 +141,14 @@ namespace Frontier
             string reason=MapObjectiveAvailability(id,player);if(reason!="")return CommandResult.Fail(reason);
             if(id=="elimination")return CommandResult.Ok("Elimination victory");
             var definition=ObjectiveDefinition(id);var state=new MapObjectiveState{mode=id,status="active",player=player,nextProgressAt=5};
-            if(IsTreatyMode(id)){state.player=-1;state.nextProgressAt=0;}
+            if(id==RegicideMode)
+            {
+                if(!TryRegentStarts(out var starts))return CommandResult.Fail("No legal Regent start for each player");
+                state.player=-1;state.nextProgressAt=0;
+                for(int slot=0;slot<starts.Length;slot++)Spawn(RegentDefinition,slot,starts[slot]);
+                RefreshWorldVisibility();
+            }
+            else if(IsTreatyMode(id)){state.player=-1;state.nextProgressAt=0;}
             else if(id==TradeMonopolyMode)state.player=-1;
             else if(id=="capture_harbor")
             {TryObjectiveHarbor(definition,out state.center);state.target=Spawn("dock",-1,state.center).id;}
@@ -181,6 +209,12 @@ namespace Frontier
         public void FinalizeMapObjectiveForMatchEnd()
         {
             if(!IsMatchEnded||MapObjective.mode=="elimination")return;
+            if(MapObjective.mode==RegicideMode)
+            {
+                if(MapObjective.status!="active")return;
+                MapObjective.status="ended";MapObjective.reason="Regent defeated or player resigned";
+                PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
+            }
             if(IsTreatyMode(MapObjective.mode))
             {
                 if(MapObjective.status=="ended")return;
@@ -200,7 +234,7 @@ namespace Frontier
         {
             destination=Vector2.zero;var state=MapObjective;
             if(player<0||player>=Players.Length||IsMatchEnded||!IsPlayerActive(player)||state.mode=="elimination"||state.status!="active")return false;
-            if(IsTreatyMode(state.mode))return false;
+            if(IsTreatyMode(state.mode)||state.mode==RegicideMode)return false;
             if(state.mode==TradeMonopolyMode)return TryAiTradeMonopolyDestination(player,out destination);
             if(state.mode!="escort_caravan"){destination=state.center;return true;}
             var cart=Get(state.escort);if(cart==null||!cart.Alive)return false;
@@ -215,7 +249,7 @@ namespace Frontier
         }
         private void TickMapObjectives(float dt)
         {
-            var state=MapObjective;if(state.mode=="elimination"||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
+            var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
             var definition=ObjectiveDefinition(state.mode);state.elapsed+=dt;
             if(state.mode==TradeMonopolyMode){TickTradeMonopoly(definition,dt);return;}
             if(state.mode=="escort_caravan")TickEscortObjective(definition,dt);
@@ -285,6 +319,15 @@ namespace Frontier
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
             teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
+            if(state.mode==RegicideMode)
+            {
+                Require(Array.Exists(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),def=>def.id==RegicideMode)&&
+                    state.status==(winner==-1?"active":"ended")&&state.player==-1&&state.enemyPlayer==-1&&
+                    state.target==0&&state.escort==0&&state.waypoint==0&&state.route.Length==0&&
+                    state.center.x==0&&state.center.y==0&&state.elapsed==0&&state.progress==0&&
+                    state.enemyProgress==0&&state.nextProgressAt==0&&!state.contested&&!state.moving);
+                return;
+            }
             if(IsTreatyMode(state.mode)){Require(ValidTreatySnapshot(rules,state,winner));return;}
             if(state.mode==TradeMonopolyMode){Require(ValidTradeMonopolySnapshot(rules,state,winner,teams));return;}
             Require(state.player>=0&&state.player<teams.Length);

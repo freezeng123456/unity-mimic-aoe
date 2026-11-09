@@ -3824,6 +3824,25 @@
       ],
       "revolutionary": true,
       "canReceiveHealing": true
+    },
+    {
+      "id": "regent",
+      "name": "Regent",
+      "description": "Defend this commander. The player is defeated if their Regent falls. Can board transport ships.",
+      "producer": "",
+      "kind": 0,
+      "hp": 850,
+      "radius": 0.5,
+      "speed": 4,
+      "vision": 18,
+      "damage": 24,
+      "meleeDamage": 24,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "projectileSpeed": 0,
+      "population": 0,
+      "killXp": 35,
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -11199,6 +11218,10 @@
       "id": "treaty_40",
       "name": "40 Minute Treaty",
       "deadline": 2400
+    },
+    {
+      "id": "regicide",
+      "name": "Regicide"
     }
   ],
   "revolutions": [

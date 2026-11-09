@@ -127,6 +127,7 @@ namespace Frontier
             {
                 var death=Emit("Death",e.owner,e.id,e.def.name+" lost",0,killerOwner);if(concealed)death.visibilityMask&=observed;
             }
+            OnRegentRemoved(e);
         }
         public bool IsVisible(int player,EntityState e)=>e!=null&&e.Alive&&e.garrisonedIn==0&&Fog.IsVisible(player,e)&&CanObserveStealth075(player,e);
         public SimEvent Emit(string kind,int player,int entity,string message,float amount=0,int target=0,Vector2? position=null)
@@ -223,7 +224,7 @@ namespace Frontier
                 if(c.order==OrderKind.Build&&!CanConstruct(e,target.def.id))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Build&&target.def.id=="factory")continue;
-                if(c.order==OrderKind.Garrison&&e.def.waterborne)continue;
+                if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
                 if(e.def.civilian&&(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove))continue;
@@ -264,20 +265,26 @@ namespace Frontier
             unit.pathAvoidsAllies=false;unit.detourUntil=0;unit.progressDistance=float.MaxValue;unit.progressAt=Time;unit.stuckFor=0;
             unit.recoveryProgressPosition=unit.position;unit.recoveryProgressAt=Time;
         }
+        private bool resolvingTick;
         public void Tick(float dt=.1f)
         {
             if(Paused||IsMatchEnded||dt<=0)return;
-            float previousTime=Time;
-            Time+=dt;TickTreaty();ExpireSpyglassVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
-            RebuildSpatial();
-            MaintainStealth075();
-            var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);
-            TickTransportCargo();
-            MaintainStealth075();
-            TickHealing076(dt);
-            float tradeSpeed=TradeRouteSpeed;
-            sw.Restart();TickEconomy(dt);TickLandmarks(dt,tradeSpeed);TickNeutralAllies(dt);TickMapObjectives(dt);scenarioRuntime?.Tick(dt);LastEconomyMs=(float)sw.Elapsed.TotalMilliseconds;
-            if(Time>=fogAt){fogAt=Time+.4f;RefreshWorldVisibility();}
+            resolvingTick=true;
+            try
+            {
+                float previousTime=Time;
+                Time+=dt;TickTreaty();ExpireSpyglassVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+                RebuildSpatial();
+                MaintainStealth075();
+                var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);
+                TickTransportCargo();
+                MaintainStealth075();
+                TickHealing076(dt);
+                float tradeSpeed=TradeRouteSpeed;
+                sw.Restart();TickEconomy(dt);TickLandmarks(dt,tradeSpeed);TickNeutralAllies(dt);TickMapObjectives(dt);scenarioRuntime?.Tick(dt);LastEconomyMs=(float)sw.Elapsed.TotalMilliseconds;
+                if(Time>=fogAt){fogAt=Time+.4f;RefreshWorldVisibility();}
+            }
+            finally{resolvingTick=false;}
             if(!IsMatchEnded)EvaluateElimination();
         }
         private void RebuildSpatial()

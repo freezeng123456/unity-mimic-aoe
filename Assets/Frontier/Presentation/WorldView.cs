@@ -28,6 +28,10 @@ namespace Frontier
         private LineRenderer preview,previewJetty,spyglassAim;
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
+        private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
+        private static readonly Color32 AlliedRegentColor=new Color32(255,214,108,255);
+        private static readonly Color32 RivalRegentColor=new Color32(255,138,102,255);
+        private static readonly string[] RegentCrownPixels={".o.o.o.","oxoxoxo","oxxxxxo",".oxxxo.",".oxxxo.","..ooo.."};
         private Vector2 spyglassAimCenter;
         private int[] treatyBorderPixels;
         private int treatyBorderObserver=-1;
@@ -76,6 +80,7 @@ namespace Frontier
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
+            foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
             foreach(var visual in visuals.Values)Release(visual);visuals.Clear();
             // Building variants are tied to a match's civilizations and ages.
@@ -440,6 +445,7 @@ namespace Frontier
             }
             if(Time.unscaledTime>=nextFog){nextFog=Time.unscaledTime+.35f;long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();UpdateFog(world);LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);}
             UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
+            if(world.MapObjective?.mode==World.RegicideMode)UpdateRegentMarkers(world);
             if(caravan!=null)
             {
                 RefreshTradeRouteArt(world);
@@ -549,6 +555,57 @@ namespace Frontier
             var line=NewLine(name,.12f);line.loop=true;line.positionCount=32;TintLine(line,color);line.gameObject.SetActive(false);return line;
         }
 
+        private EntityState RegentMarkerAnchor(World world,int player,out bool allied)
+        {
+            int observer=game.ObserverPlayer;
+            allied=world.AreAllies(observer,player);
+            if(!world.IsPlayerActive(player))return null;
+            var regent=world.Regent(player);
+            if(regent?.Alive!=true)return null;
+            if(!allied)return world.IsVisible(observer,regent)?regent:null;
+            return regent.garrisonedIn==0?regent:world.Get(regent.garrisonedIn);
+        }
+
+        private void UpdateRegentMarkers(World world)
+        {
+            for(int player=0;player<world.Players.Length;player++)
+            {
+                var anchor=RegentMarkerAnchor(world,player,out bool allied);
+                var marker=regentMarkers[player];
+                if(anchor==null||!anchor.Alive)
+                {
+                    if(marker!=null)SetActive(marker.gameObject,false);
+                    continue;
+                }
+                if(marker==null)
+                {
+                    marker=regentMarkers[player]=NewLine("Regent crown P"+(player+1),.12f);
+                    marker.useWorldSpace=false;marker.loop=true;
+                    var crown=new[]{new Vector3(-.40f,-.23f),new Vector3(-.62f,.36f),new Vector3(-.29f,.13f),
+                        new Vector3(0,.47f),new Vector3(.29f,.13f),new Vector3(.62f,.36f),new Vector3(.40f,-.23f)};
+                    marker.positionCount=crown.Length;marker.SetPositions(crown);
+                }
+                Color color=allied?AlliedRegentColor:RivalRegentColor;
+                if(marker.startColor!=color)TintLine(marker,color);
+                var position=visuals.TryGetValue(anchor.id,out var visual)?visual.root.position:EntityPosition(anchor);
+                marker.transform.SetPositionAndRotation(position+Vector3.up*3.5f,game.GameCamera.transform.rotation);
+                SetActive(marker.gameObject,true);
+            }
+        }
+
+        private void DrawRegentCrown(Vector2 point,Color32 color)
+        {
+            int centerX=Mathf.RoundToInt(point.x),centerY=Mathf.RoundToInt(point.y);
+            for(int row=0;row<RegentCrownPixels.Length;row++)
+            for(int column=0;column<RegentCrownPixels[row].Length;column++)
+            {
+                char pixel=RegentCrownPixels[row][column];
+                int x=centerX+column-3,y=centerY+3-row;
+                if(pixel!='.'&&x>=0&&x<128&&y>=0&&y<128)
+                    mapPixels[y*128+x]=pixel=='x'?color:new Color32(24,25,22,255);
+            }
+        }
+
         private static Vector2 SpyglassRingPoint(Vector2 center,int step)
         {
             float angle=step*Mathf.PI/16;
@@ -605,6 +662,12 @@ namespace Frontier
                         if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=new Color32(98,233,239,255);
                     }
             var focus=game.Controls.CameraFocus;for(int i=-14;i<=14;i++){MapPixel((int)focus.x+i,(int)focus.y-11);MapPixel((int)focus.x+i,(int)focus.y+11);}for(int i=-11;i<=11;i++){MapPixel((int)focus.x-14,(int)focus.y+i);MapPixel((int)focus.x+14,(int)focus.y+i);}
+            if(world.MapObjective?.mode==World.RegicideMode)
+                for(int player=0;player<world.Players.Length;player++)
+                {
+                    var anchor=RegentMarkerAnchor(world,player,out bool allied);
+                    if(anchor!=null&&anchor.Alive)DrawRegentCrown(anchor.position,allied?AlliedRegentColor:RivalRegentColor);
+                }
             fogTexture.SetPixels32(fogPixels);fogTexture.Apply(false);Minimap.SetPixels32(mapPixels);Minimap.Apply(false);
         }
         private void DrawTreatyBorder(World world,int observer)

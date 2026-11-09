@@ -225,6 +225,7 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployTown)Require(definition.id==CoveredWagon&&e.owner>=0&&
                         s.players[e.owner].state.civilization==Portuguese&&order.target==0,"covered wagon deployment");
                     if(order.kind==OrderKind.Heal)Require(definition.healer&&e.owner>=0&&order.target>0,"healing order capability");
+                    if(definition.id==RegentDefinition)Require(order.kind!=OrderKind.Garrison,"Regent cannot garrison a building");
                     if(order.kind==OrderKind.Scout)
                         Require((definition.scout||(definition.tags&Tags.Explorer)!=0)&&definition.kind==EntityKind.Unit&&!definition.waterborne&&order.target==0&&order.elapsed>=0&&order.elapsed<=1024&&order.elapsed==Mathf.Floor(order.elapsed),"scouting order capability or cursor");
                 }
@@ -304,7 +305,30 @@ namespace Frontier
             if(s.schema==2&&objective!=null){objective=SnapshotCodec.Clone(objective);objective.enemyPlayer=objective.enemyProgress>0?1-objective.player:-1;}
             ValidateMapObjectiveSnapshot(rules,objective,s.entities,s.mapId,s.winner,s.seed,teams,savedLayout);
             bool treaty=IsTreatyMode(objective.mode);
+            bool regicide=objective.mode==RegicideMode;
             if(treaty)Require(!s.hasScenarioDocument&&objective.elapsed==Mathf.Min(s.time,TreatyDuration(objective.mode)),"treaty clock or map");
+            if(regicide)
+            {
+                Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Regicide requires a standard map");
+                var regents=new EntitySnapshot[count];
+                foreach(var saved in s.entities)if(saved.definition==RegentDefinition)
+                {
+                    var regent=saved.state;
+                    Require(regent.owner>=0&&regents[regent.owner]==null&&regent.Complete&&
+                        (regent.dead?regent.hp==0:regent.hp>0),"Regent identity");
+                    if(regent.garrisonedIn!=0)
+                    {
+                        var ship=Array.Find(s.entities,entity=>entity.state.id==regent.garrisonedIn);
+                        Require(ship!=null&&rules.Entity(ship.definition).transportShip,"Regent carrier");
+                    }
+                    regents[regent.owner]=saved;
+                }
+                for(int player=0;player<count;player++)
+                {
+                    var state=s.players[player].state;
+                    Require(regents[player]!=null&&(state.resigned||regents[player].state.Alive==!state.eliminated),"Regent survival and player status");
+                }
+            }
             if(objective.mode==TradeMonopolyMode)
             {
                 Require(!s.hasScenarioDocument&&s.maxAge>=TradeMonopolyAge&&!savedLayout.RequiresTransport&&
@@ -326,16 +350,17 @@ namespace Frontier
                 {
                     Require(s.discoveries[player]?.entities!=null,"landmark discoveries");var seen=new HashSet<int>();
                     foreach(int id in s.discoveries[player].entities)Require(ids.Contains(id)&&seen.Add(id),"landmark discovery identity");
-                    if(s.players[player].state.eliminated&&!s.players[player].state.resigned)
+                    if(!regicide&&s.players[player].state.eliminated&&!s.players[player].state.resigned)
                         Require(!Array.Exists(s.entities,e=>e.state.Alive&&e.state.owner==player&&rules.Entity(e.definition).kind!=EntityKind.Resource),"eliminated player has actors");
                 }
                 var surviving=new HashSet<int>();for(int i=0;i<count;i++)if(!s.players[i].state.eliminated&&!s.players[i].state.resigned)surviving.Add(teams[i]);
                 bool scenarioResult=s.hasScenarioDocument&&s.scenarioState.scenarioVictory;
-                if(s.winner==-2&&(s.mapObjective.mode=="elimination"||treaty)&&!scenarioResult)Require(surviving.Count==0,"draw still has a surviving faction");
+                bool elimination=s.mapObjective.mode=="elimination"||treaty||regicide;
+                if(s.winner==-2&&elimination&&!scenarioResult)Require(surviving.Count==0,"draw still has a surviving faction");
                 if(s.winner>=0)
                 {
                     Require(!s.players[s.winner].state.eliminated&&!s.players[s.winner].state.resigned,"winner is inactive");
-                    if((s.mapObjective.mode=="elimination"||treaty)&&!scenarioResult)Require(surviving.Count==1&&surviving.Contains(teams[s.winner]),"elimination winner factions");
+                    if(elimination&&!scenarioResult)Require(surviving.Count==1&&surviving.Contains(teams[s.winner]),"elimination winner factions");
                 }
                 if(s.winner==-1&&(!s.hasScenarioDocument||s.scenarioDocument.enableElimination))Require(surviving.Count>=2,"active match has fewer than two factions");
                 for(int player=0;player<count;player++)for(int other=0;other<player;other++)if(teams[player]==teams[other])

@@ -10,7 +10,7 @@ namespace Frontier
             var actors=new System.Collections.Generic.List<int>();
             foreach(int id in game.Controls.Selected)
             {
-                var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner==game.LocalPlayerSlot&&e.def.kind==EntityKind.Unit&&!e.def.waterborne&&e.garrisonedIn==0)actors.Add(id);
+                var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner==game.LocalPlayerSlot&&e.def.kind==EntityKind.Unit&&!e.def.waterborne&&e.def.id!=World.RegentDefinition&&e.garrisonedIn==0)actors.Add(id);
             }
             if(actors.Count==0)return;
             var box=Modal("DISBAND LAND UNITS",320);

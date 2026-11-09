@@ -81,20 +81,28 @@ namespace Frontier
                 SurveyPortugueseApproach();
             bool treaty=world.TreatyActive;
             bool developing=world.TreatyRemainingSeconds>TreatyMobilizationSeconds;
+            bool regicide=world.MapObjective.mode==World.RegicideMode;
+            var regent=regicide?world.Regent(player):null;
+            bool removedMemory=false;
             var own=new List<EntityState>();var workers=new List<EntityState>();var army=new List<EntityState>();var enemies=new List<EntityState>();var economicThreats=new List<EntityState>();
             foreach(var e in world.Entities)
             {
+                if(regicide&&e.owner>=0&&!world.IsPlayerActive(e.owner))
+                {removedMemory|=memory.Remove(e.id);continue;}
                 if(!e.Alive)continue;
-                if(e.owner==player){own.Add(e);if(e.Worker)workers.Add(e);else if(e.Military&&!e.def.waterborne)army.Add(e);}
+                if(e.owner==player){own.Add(e);if(e.Worker)workers.Add(e);else if(e!=regent&&e.Military&&!e.def.waterborne)army.Add(e);}
                 else if(world.AreEnemies(player,e.owner)&&e.def.kind!=EntityKind.Resource&&world.IsVisible(player,e))
                 {
-                    enemies.Add(e);memory[e.id]=e.position;
+                    enemies.Add(e);
+                    if(!regicide||e.def.id!=World.RegentDefinition)memory[e.id]=e.position;
                     if(!treaty)economicThreats.Add(e);
                 }
                 else if(AiResourceContinuity072.EconomicThreat(world,player,e))economicThreats.Add(e);
             }
+            if(removedMemory)CompactMemory();
             // Neutral camp weapons affect civilian safety, never enemy-faction
             // memory, counter selection or the army's strategic destination.
+            if(regent?.Alive==true&&regent.garrisonedIn==0)ProtectRegent(regent,economicThreats);
             DevelopIndustry(own,economicThreats);
             int soldierCount=army.FindAll(e=>(e.def.tags&Tags.Explorer)==0).Count;
             bool trainArmy=!developing||soldierCount<6;
@@ -314,6 +322,51 @@ namespace Frontier
             if(removeId!=0)ForgetMemory(removeId);
             armyPlan.Review(own,army,combatEnemies,destination,knownTarget,search,waterEconomy,revolution,civilizationEconomy,medicalSupport);
         }
+        private void ProtectRegent(EntityState regent,List<EntityState> visibleThreats)
+        {
+            var armed=new List<(EntityState enemy,float reach)>();
+            foreach(var enemy in visibleThreats)
+                if(enemy.Complete&&world.CanAttackTarget(enemy,regent))
+                    armed.Add((enemy,AiArmyPlan072.RegentThreatReach(world,regent,enemy)));
+            float Clearance(Vector2 point)
+            {
+                float result=float.PositiveInfinity;
+                foreach(var threat in armed)
+                {
+                    var enemy=threat.enemy;
+                    float edge=enemy.def.kind==EntityKind.Building?world.BuildingFootprintDistance(enemy.def,enemy.position,point):
+                        Vector2.Distance(enemy.position,point)-enemy.def.radius;
+                    result=Mathf.Min(result,edge-regent.def.radius-threat.reach);
+                }
+                return result;
+            }
+            float current=Clearance(regent.position);
+            var order=regent.orders.Count>0?regent.orders.Peek():null;
+            if(current>=0)
+            {
+                if(order==null&&!regent.hold)
+                    Send(new GameCommand{kind=CommandKind.Order,actors=new[]{regent.id},order=OrderKind.Hold});
+                return;
+            }
+            var navigation=world.Navigation;
+            if(order?.kind==OrderKind.Move&&Clearance(order.point)>=0&&
+                Clearance((regent.position+order.point)*.5f)>=current&&
+                navigation.ClearLine(regent.position,order.point,regent.def.radius))return;
+            float spacing=Mathf.Max(1.8f,regent.def.radius*4+.3f);
+            Vector2 best=regent.position;float score=current;
+            for(int ring=1;ring<=3;ring++)for(int direction=0;direction<8;direction++)
+            {
+                float angle=direction*Mathf.PI/4;
+                Vector2 point=regent.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*ring*8;
+                float candidate=Mathf.Min(8,Clearance(point))-ring;
+                if(candidate<=score||!navigation.IsWalkable(point,spacing*.38f)||
+                    !navigation.ClearLine(regent.position,point,regent.def.radius)||
+                    Clearance((regent.position+point)*.5f)<current)continue;
+                score=candidate;best=point;
+            }
+            if(best!=regent.position&&(order?.kind!=OrderKind.Move||(order.point-best).sqrMagnitude>1))
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{regent.id},order=OrderKind.Move,point=best});
+        }
         private void UseNeutralSettlement(List<EntityState> own,Cost reserve)
         {
             foreach(var state in world.NeutralAllies)
@@ -357,7 +410,10 @@ namespace Frontier
         }
         private void ForgetMemory(int id)
         {
-            if(!memory.Remove(id))return;
+            if(memory.Remove(id))CompactMemory();
+        }
+        private void CompactMemory()
+        {
             // A checkpoint retains entries, not Dictionary's deleted slots.
             // Compact after removal so later sightings append in the same order
             // in both the live controller and a controller restored from JSON.
