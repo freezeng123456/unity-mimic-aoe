@@ -1,0 +1,492 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Frontier.Tests
+{
+    public sealed class AiSiege105Tests
+    {
+        private sealed class Arena
+        {
+            public readonly World World;
+            public readonly AiArmyPlan072 Plan;
+            public readonly EntityState Gun;
+            public readonly EntityState[] Screens;
+            private readonly AiSearchPlan search;
+            private readonly AiWaterEconomy water;
+            private readonly AiRevolution071 revolution;
+            private readonly AiCivilizationEconomy civilization;
+
+            public Arena(string objective = "elimination", Vector2? origin = null, string map = MapTopology.Frontier)
+            {
+                World = new World(Catalog.Load(), 314159, "coast", "coast", 5, map);
+                Assert.IsTrue(World.ConfigureMapObjective(objective).accepted);
+                World.Players[0].age = 3;
+                foreach (var guard in World.Entities.Where(Frontier.World.Guardian).ToArray()) World.Remove(guard);
+
+                var center = origin ?? new Vector2(58, 63);
+                Gun = World.Spawn("cannon", 0, OpenUnitPoint("cannon", center));
+                var offsets = new[]
+                {
+                    new Vector2(-3, 0), new Vector2(-2, -3), new Vector2(-2, 3),
+                    new Vector2(-5, 0), new Vector2(-4, -4), new Vector2(-4, 4),
+                    new Vector2(0, -4), new Vector2(0, 4), new Vector2(-6, -2),
+                };
+                Screens = offsets.Select(offset => World.Spawn("musketeer", 0, OpenUnitPoint("musketeer", center + offset))).ToArray();
+                World.Fog.Tick(World.Entities);
+                var difficulty = AiDifficultyProfile.From(World.Rules, "standard");
+                search = new AiSearchPlan(World, 0, World.OpeningTownPosition(1));
+                water = new AiWaterEconomy(World, 0);
+                revolution = new AiRevolution071(World, 0, difficulty);
+                civilization = new AiCivilizationEconomy(World, 0);
+                Plan = new AiArmyPlan072(World, 0, difficulty);
+                Plan.RestoreState(CommittedWave());
+            }
+
+            public AiArmyPlan072Snapshot CommittedWave()
+            {
+                var ids = Screens.Select(unit => unit.id).Append(Gun.id).OrderBy(id => id).ToArray();
+                return new AiArmyPlan072Snapshot
+                {
+                    phase = AiArmyPhase072.March, initialWaveSize = ids.Length, wave = ids,
+                    destination = World.OpeningTownPosition(1)
+                };
+            }
+
+            public Vector2 OpenUnitPoint(string definition, Vector2 near)
+            {
+                var unit = World.Rules.Entity(definition);
+                foreach (var point in Nearby(near, 9))
+                    if (World.Navigation.IsWalkable(point, unit.radius) &&
+                        !World.Entities.Any(e => e.Alive && e.garrisonedIn == 0 &&
+                            (e.position - point).sqrMagnitude < Mathf.Pow(e.def.radius + unit.radius + .3f, 2)))
+                        return point;
+                throw new AssertionException("Controlled siege arena has no open point for " + definition);
+            }
+
+            public EntityState Building(string definition, Vector2 near, int owner = 1)
+            {
+                var building = World.Rules.Entity(definition);
+                foreach (var point in Nearby(near, 9))
+                {
+                    if (!World.Navigation.IsAreaFree(point, building.width + 1, building.depth + 1)) continue;
+                    if (World.Entities.Any(e => e.Alive && e.garrisonedIn == 0 &&
+                            (e.def.kind == EntityKind.Building
+                                ? World.BuildingFootprintsOverlap(building, point, e.def, e.position, 1)
+                                : World.BuildingFootprintContains(building, point, e.position, e.def.radius + .3f))))
+                        continue;
+                    return World.Spawn(definition, owner, point);
+                }
+                throw new AssertionException("Controlled siege arena has no footprint for " + definition);
+            }
+
+            public void Scout(EntityState target)
+            {
+                var scout = World.Spawn("explorer", 0, OpenUnitPoint("explorer", target.position + new Vector2(10, 0)));
+                var result = World.Issue(new GameCommand
+                {
+                    player = 0, kind = CommandKind.Order, order = OrderKind.Hold, actors = new[] { scout.id }
+                });
+                Assert.IsTrue(result.accepted, result.reason);
+                World.Fog.Tick(World.Entities);
+            }
+
+            public void Review(params EntityState[] extraKnown)
+            {
+                var own = World.Entities.Where(e => e.Alive && e.owner == 0).ToList();
+                var army = own.Where(e => e.Military && !e.def.waterborne).ToList();
+                var visible = World.Entities.Where(e => e.Alive && World.AreEnemies(0, e.owner) && World.IsVisible(0, e)).ToList();
+                visible.AddRange(extraKnown);
+                Plan.Review(own, army, visible, World.OpeningTownPosition(1), true, search, water, revolution, civilization);
+            }
+
+            public void TickUntil(Func<bool> condition, float seconds)
+            {
+                int steps = Mathf.CeilToInt(seconds / MatchSimulation.StepSeconds);
+                for (int i = 0; i < steps && !condition() && !World.IsMatchEnded; i++)
+                {
+                    Review();
+                    World.Tick(MatchSimulation.StepSeconds);
+                }
+                Assert.IsTrue(condition(), $"Expected siege condition by {World.Time:F1}s");
+            }
+
+            private static IEnumerable<Vector2> Nearby(Vector2 center, int maximum)
+            {
+                for (int ring = 0; ring <= maximum; ring++)
+                    for (int y = -ring; y <= ring; y++)
+                        for (int x = -ring; x <= ring; x++)
+                            if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) == ring)
+                                yield return center + new Vector2(x, y);
+            }
+        }
+
+        [Test]
+        public void VisibleFortificationReceivesTheCannonOrderWhileItsScreenKeepsSeparateOrders()
+        {
+            var arena = new Arena();
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            var farm = arena.Building("farm", new Vector2(68, 69));
+            arena.Scout(tower);
+
+            Assert.IsTrue(arena.World.IsVisible(0, tower));
+            Assert.IsTrue(arena.World.IsVisible(0, farm));
+            Assert.Less(arena.World.EdgeDistance(arena.Gun, farm), arena.World.EdgeDistance(arena.Gun, tower));
+
+            arena.Review();
+
+            Assert.AreEqual(AiArmyPhase072.March, arena.Plan.Phase);
+            Assert.IsTrue(Targeting(arena.Gun, tower));
+            Assert.IsFalse(arena.Screens.Any(unit => Targeting(unit, tower)), "A field screen must not rush the building under the gun's order");
+            Assert.IsTrue(arena.Screens.Any(unit => unit.orders.Count > 0 || unit.hold));
+            arena.TickUntil(() => Hit(arena.World, arena.Gun, tower), 15);
+            Assert.Less(tower.hp, arena.World.MaxHp(tower));
+        }
+
+        [Test]
+        public void NearbyEnemyCavalryIsInterceptedWhileCannonKeepsFiringOnTower()
+        {
+            var arena = new Arena();
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            var rider = arena.World.Spawn("hussar", 1, arena.OpenUnitPoint("hussar", new Vector2(63, 66)));
+            var hold = arena.World.Issue(new GameCommand
+            {
+                player = 1, kind = CommandKind.Order, order = OrderKind.Hold, actors = new[] { rider.id }
+            });
+            Assert.IsTrue(hold.accepted, hold.reason);
+            arena.Scout(tower);
+            Assert.IsTrue(arena.World.IsVisible(0, rider));
+
+            arena.Review();
+
+            Assert.IsTrue(Targeting(arena.Gun, tower));
+            Assert.IsTrue(arena.Screens.Any(unit => Targeting(unit, rider)));
+            arena.TickUntil(() => Hit(arena.World, arena.Gun, tower) &&
+                arena.Screens.Any(unit => Hit(arena.World, unit, rider)), 15);
+        }
+
+        [Test]
+        public void GunWaitsForDistantScreensBeforeClosingOnAVisibleTower()
+        {
+            var arena = new Arena();
+            for (int i = 0; i < arena.Screens.Length; i++)
+                arena.Screens[i].position = arena.OpenUnitPoint("musketeer", new Vector2(35 + i % 3 * 2, 33 + i / 3 * 2));
+            var tower = arena.Building("tower", new Vector2(85, 63));
+            arena.Scout(tower);
+            Assert.Greater(arena.World.EdgeDistance(arena.Gun, tower), arena.Gun.def.range);
+
+            arena.Review();
+
+            Assert.IsTrue(arena.Gun.hold, "An out-of-range gun cannot approach before its screen is available");
+            Assert.IsTrue(arena.Screens.Any(unit => unit.orders.Count > 0 && unit.orders.Peek().kind == OrderKind.Move));
+            arena.TickUntil(() => Hit(arena.World, arena.Gun, tower), 55);
+        }
+
+        [Test]
+        public void RememberedOrInjectedEnemyEntryCannotTargetABuildingHiddenByFog()
+        {
+            var arena = new Arena();
+            var barracks = arena.Building("barracks", new Vector2(82, 63));
+            arena.World.Fog.Tick(arena.World.Entities);
+            Assert.IsFalse(arena.World.IsVisible(0, barracks), "Initial position must be beyond owned sight");
+            arena.Review(barracks);
+
+            Assert.IsFalse(Targeting(arena.Gun, barracks));
+            Assert.IsFalse(arena.World.Events.Any(e => e.kind == "Command" && e.player == 0 && e.target == barracks.id));
+        }
+
+        [Test]
+        public void ClosedLandCorridorRejectsAVisibleOutOfRangeTarget()
+        {
+            var arena = new Arena(origin: new Vector2(39, 63));
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            arena.Scout(tower);
+            for (int y = 0; y < arena.World.Navigation.Height; y++)
+                arena.World.Navigation.SetTerrainBlocked(new Vector2(50, y), 0, true);
+            Assert.IsTrue(arena.World.IsVisible(0, tower));
+            Assert.Greater(arena.World.EdgeDistance(arena.Gun, tower), arena.Gun.def.range);
+
+            arena.Review();
+
+            Assert.IsFalse(Targeting(arena.Gun, tower), "Visibility alone cannot produce a siege order across blocked terrain");
+            Assert.IsFalse(arena.World.Events.Any(e => e.kind == "Command" && e.player == 0 && e.target == tower.id));
+        }
+
+        [Test]
+        public void LocalRangedGuardAnswersNavalRaidWithoutRecallingCommittedInlandWave()
+        {
+            var arena = new Arena(origin: new Vector2(30, 57), map: MapTopology.River);
+            var world = arena.World;
+            world.Fog.Reveal(0, new Vector2(55, 69), 20);
+            world.Players[0].resources = world.EntityCost(0, world.Rules.Entity("dock"));
+            var harbor = Enumerable.Range(55, 27).OrderBy(y => Mathf.Abs(y - 69))
+                .Select(y => new Vector2(55, y)).First(point => world.CanBuild(0, "dock", point) == "");
+            Assert.Greater(Vector2.Distance(harbor, arena.Plan.Home), 25);
+            var dock = world.Spawn("dock", 0, harbor);
+            var direction = world.DockWaterDirection(harbor);
+            var shipDefinition = world.Rules.Entity("gunboat");
+            var waterPoint = world.WaterNavigation.NearestWalkable(harbor + direction * 9, shipDefinition.radius);
+            var ship = world.Spawn("gunboat", 1, waterPoint);
+            var guard = world.Spawn("musketeer", 0, arena.OpenUnitPoint("musketeer", harbor + new Vector2(2, -6)));
+            var committed = arena.CommittedWave();
+            committed.guards = new[] { guard.id };
+            arena.Plan.RestoreState(committed);
+            world.Fog.Tick(world.Entities);
+            Assert.IsTrue(world.IsVisible(0, ship));
+            Assert.LessOrEqual(world.EdgeDistance(ship, dock), ship.def.range);
+            Assert.LessOrEqual(world.EdgeDistance(guard, ship), guard.def.range);
+            Assert.LessOrEqual(Vector2.Distance(ship.position, guard.position), 18);
+            var raid = world.Issue(new GameCommand
+            {
+                player = 1, kind = CommandKind.Order, order = OrderKind.Attack, actors = new[] { ship.id }, target = dock.id
+            });
+            Assert.IsTrue(raid.accepted, raid.reason);
+
+            arena.Review();
+
+            Assert.AreEqual(AiArmyPhase072.March, arena.Plan.Phase);
+            CollectionAssert.AreEqual(committed.wave, arena.Plan.WaveMembers);
+            Assert.IsTrue(Targeting(guard, ship), "The local guard should fire from the shore");
+            Assert.IsFalse(arena.Screens.Append(arena.Gun).Any(unit => Targeting(unit, ship)));
+            arena.TickUntil(() => Hit(world, guard, ship) && Hit(world, ship, dock), 12);
+        }
+
+        [Test]
+        public void PeripheralWorkerRaidKeepsItsLocalReserveAndTheExpeditionMovesOn()
+        {
+            var arena = new Arena();
+            var world = arena.World;
+            var worker = world.Spawn("villager", 0, arena.OpenUnitPoint("villager", new Vector2(66, 28)));
+            var raider = world.Spawn("pike", 1, arena.OpenUnitPoint("pike", worker.position + new Vector2(3, 0)));
+            var guard = world.Spawn("musketeer", 0, arena.OpenUnitPoint("musketeer", worker.position + new Vector2(-3, -3)));
+            var committed = arena.CommittedWave();
+            committed.guards = new[] { guard.id };
+            arena.Plan.RestoreState(committed);
+            world.Fog.Tick(world.Entities);
+            Assert.Greater(Vector2.Distance(arena.Plan.Home, worker.position), 25);
+            Assert.IsTrue(world.IsVisible(0, raider));
+            var raid = world.Issue(new GameCommand
+            {
+                player = 1, kind = CommandKind.Order, order = OrderKind.Attack, actors = new[] { raider.id }, target = worker.id
+            });
+            Assert.IsTrue(raid.accepted, raid.reason);
+
+            arena.Review();
+
+            Assert.AreEqual(AiArmyPhase072.March, arena.Plan.Phase);
+            CollectionAssert.AreEqual(committed.wave, arena.Plan.WaveMembers);
+            Assert.IsTrue(Targeting(guard, raider));
+            Assert.IsFalse(arena.Screens.Append(arena.Gun).Any(unit => Targeting(unit, raider)));
+            Assert.IsTrue(arena.Screens.Any(unit => unit.orders.Count > 0 && unit.orders.Peek().kind == OrderKind.AttackMove));
+            arena.TickUntil(() => Hit(world, guard, raider) && Hit(world, raider, worker), 12);
+        }
+
+        [Test]
+        public void HealthySurvivorsOfAFormerlyLargerWaveContinueSiegeWithoutNewMusterGround()
+        {
+            var arena = new Arena(origin: new Vector2(73, 63));
+            var tower = arena.Building("tower", new Vector2(88, 63));
+            arena.Scout(tower);
+            var commitment = arena.CommittedWave();
+            commitment.initialWaveSize = 36;
+            arena.Plan.RestoreState(commitment);
+            // Dense obstacles remove every spacious home rally candidate while
+            // leaving the already assembled expedition on open ground.
+            for (int x = 0; x <= 68; x += 4)
+                for (int y = 0; y <= 74; y++)
+                    arena.World.Navigation.SetTerrainBlocked(new Vector2(x, y), 0, true);
+            Assert.IsTrue(arena.World.Navigation.IsWalkable(arena.Gun.position, arena.Gun.def.radius));
+            Assert.IsTrue(arena.World.IsVisible(0, tower));
+
+            arena.Review();
+
+            Assert.IsFalse(arena.Plan.CaptureState().hasStage);
+            Assert.AreEqual(AiArmyPhase072.March, arena.Plan.Phase);
+            CollectionAssert.AreEqual(commitment.wave, arena.Plan.WaveMembers);
+            Assert.IsTrue(Targeting(arena.Gun, tower), "The existing wave may continue from its actual forward position");
+            arena.TickUntil(() => Hit(arena.World, arena.Gun, tower), 15);
+        }
+
+        [Test]
+        public void FirstFortressWaveIncludesAReadyGunEvenWhenItHasTheNewestIdentity()
+        {
+            var arena = new Arena();
+            var world = arena.World;
+            foreach (var unit in arena.Screens.Append(arena.Gun)) world.Remove(unit);
+            arena.Plan.RestoreState(null);
+            arena.Review();
+            Assert.IsTrue(arena.Plan.CaptureState().hasStage);
+            Assert.AreEqual(AiArmyPhase072.Muster, arena.Plan.Phase);
+            var stage = arena.Plan.RallyPoint;
+            const int muster = 10;
+            for (int i = 0; i < muster; i++)
+                world.Spawn("musketeer", 0, arena.OpenUnitPoint("musketeer", stage));
+            var gun = world.Spawn("cannon", 0, arena.OpenUnitPoint("cannon", stage));
+            world.Fog.Tick(world.Entities);
+
+            arena.TickUntil(() => arena.Plan.Phase == AiArmyPhase072.March, 20);
+
+            Assert.AreEqual(muster, arena.Plan.WaveMembers.Length);
+            CollectionAssert.Contains(arena.Plan.WaveMembers, gun.id);
+            Assert.IsTrue(world.Events.Any(e => e.kind == "AIArmyPhase" && e.message.Contains("assembled")));
+        }
+
+        [Test]
+        public void ThreePaidReinforcementsCanJoinWhenTheyBringTheExpeditionsFirstSiegeGun()
+        {
+            var arena = new Arena();
+            var world = arena.World;
+            world.Remove(arena.Gun);
+            arena.Review();
+            Assert.IsTrue(arena.Plan.CaptureState().hasStage);
+            var stage = arena.Plan.RallyPoint;
+            var barracks = arena.Building("barracks", stage + new Vector2(0, 12), 0);
+            var foundry = arena.Building("foundry", stage + new Vector2(11, -10), 0);
+            arena.Building("house", stage + new Vector2(-12, 3), 0);
+            for (int i = 0; i < 2; i++)
+                world.Spawn("musketeer", 0, arena.OpenUnitPoint("musketeer", stage));
+            world.Fog.Tick(world.Entities);
+            var price = world.UnitCost(0, world.Rules.Entity("musketeer")) * 2 + world.UnitCost(0, world.Rules.Entity("cannon"));
+            world.Players[0].resources = price;
+            var infantry = world.Issue(new GameCommand
+            {
+                player = 0, kind = CommandKind.Train, actors = new[] { barracks.id }, item = "musketeer", count = 2
+            });
+            var artillery = world.Issue(new GameCommand
+            {
+                player = 0, kind = CommandKind.Train, actors = new[] { foundry.id }, item = "cannon", count = 1
+            });
+            Assert.IsTrue(infantry.accepted, infantry.reason);
+            Assert.IsTrue(artillery.accepted, artillery.reason);
+            Assert.AreEqual(price, world.Players[0].spent);
+
+            arena.TickUntil(() => world.Events.Any(e => e.kind == "AIArmyReinforcement"), 100);
+
+            var reinforcements = world.Events.Where(e => e.kind == "AIArmyReinforcement").ToArray();
+            Assert.AreEqual(1, reinforcements.Length);
+            Assert.AreEqual(3, reinforcements[0].amount);
+            var trained = world.Events.Where(e => e.kind == "UnitTrained" && (e.entity == barracks.id || e.entity == foundry.id)).ToArray();
+            Assert.AreEqual(3, trained.Length);
+            Assert.AreEqual(2, arena.Plan.GuardMembers.Length);
+            Assert.IsTrue(trained.All(e => arena.Plan.WaveMembers.Contains(e.target)));
+        }
+
+        [Test]
+        public void TreatyRejectsRivalSiegeEvenIfTheObserverSeesTheBuilding()
+        {
+            var arena = new Arena("treaty_10");
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            arena.Scout(tower);
+            Assert.IsTrue(arena.World.TreatyActive);
+            Assert.IsTrue(arena.World.IsVisible(0, tower));
+
+            arena.Review();
+            for (int i = 0; i < 30; i++)
+            {
+                arena.World.Tick(MatchSimulation.StepSeconds);
+                arena.Review();
+            }
+
+            Assert.IsFalse(Targeting(arena.Gun, tower));
+            Assert.IsFalse(Hit(arena.World, arena.Gun, tower));
+            Assert.AreEqual(arena.World.MaxHp(tower), tower.hp);
+        }
+
+        [Test]
+        public void VisibleRegentKeepsPriorityOverNearbySiegeTarget()
+        {
+            var arena = new Arena(World.RegicideMode);
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            var regent = arena.World.Regent(1);
+            regent.position = arena.OpenUnitPoint(regent.def.id, new Vector2(70, 69));
+            arena.Scout(tower);
+            Assert.IsTrue(arena.World.IsVisible(0, regent));
+
+            arena.Review();
+
+            Assert.IsTrue(Targeting(arena.Gun, regent));
+            Assert.IsFalse(Targeting(arena.Gun, tower));
+        }
+
+        [Test]
+        public void ActiveEnemyTradeMonopolyKeepsItsVisiblePostAsThePriority()
+        {
+            var arena = new Arena(World.TradeMonopolyMode);
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            var postPosition = arena.World.Get(arena.World.TradeSockets[0].entity).position;
+            var post = arena.World.Spawn("trade_post", 1, postPosition);
+            var otherPosition = arena.World.Get(arena.World.TradeSockets[1].entity).position;
+            arena.World.Spawn("trade_post", 1, otherPosition);
+            arena.World.Players[1].age = 4;
+            arena.World.Players[1].resources = World.TradeMonopolyCost;
+            Assert.IsTrue(arena.World.Issue(new GameCommand { player = 1, kind = CommandKind.StartTradeMonopoly }).accepted);
+            arena.Scout(tower);
+            arena.World.Fog.Reveal(0, post.position, 2);
+            arena.World.Fog.Reveal(0, otherPosition, 2);
+            var objective = arena.World.AiTradeMonopolyTarget(0);
+            Assert.IsNotNull(objective);
+
+            arena.Review();
+
+            Assert.IsTrue(Targeting(arena.Gun, objective));
+            Assert.IsFalse(Targeting(arena.Gun, tower));
+        }
+
+        [Test]
+        public void ActiveCaravanMissionKeepsItsPublicDestinationOverNearbyTower()
+        {
+            var arena = new Arena("escort_caravan");
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            arena.Scout(tower);
+            Assert.IsTrue(arena.World.TryAiObjectiveDestination(0, out var objective));
+            Assert.IsTrue(arena.World.IsVisible(0, tower));
+
+            arena.Review();
+
+            Assert.Less(Vector2.Distance(arena.Plan.Destination, objective), .01f);
+            Assert.IsFalse(Targeting(arena.Gun, tower));
+        }
+
+        [Test]
+        public void CommittedSiegeReplaysAndColdRestoresActualAttackEvents()
+        {
+            var arena = new Arena();
+            var tower = arena.Building("tower", new Vector2(73, 63));
+            arena.Scout(tower);
+            var state = new MatchSimulation(arena.World, new[] { 0 }, "standard").CaptureState();
+            state.controllers.Single().armyPlan = arena.CommittedWave();
+            var host = MatchSimulation.Restore(arena.World, state);
+            var identity = ReplayIdentity.Create(arena.World.Rules, "siege-105", "siege-build", "siege-unity");
+            using var recorder = new ReplayRecorder(host, identity, segmentId: "siege105-segment", anchorInterval: 60);
+
+            for (int i = 0; i < 120 && !Hit(host.World, arena.Gun, tower); i++) Assert.IsTrue(host.Step());
+            Assert.IsTrue(Hit(host.World, arena.Gun, tower), "The ordinary AI scheduler must fire on the siege objective");
+            Assert.IsTrue(host.World.Events.Any(e => e.kind == "AISiegeFocus" && e.entity == arena.Gun.id && e.target == tower.id));
+            var coldWorld = World.Restore(host.World.Rules, SnapshotCodec.Clone(host.World.CaptureState()));
+            var cold = MatchSimulation.Restore(coldWorld, SnapshotCodec.Clone(host.CaptureState()));
+            int before = host.World.Events.Count;
+
+            for (int i = 0; i < 120; i++)
+            {
+                Assert.IsTrue(host.Step());
+                Assert.IsTrue(cold.Step());
+            }
+
+            Assert.IsTrue(host.World.Events.Skip(before).Any(e => e.kind == "Damage" && e.entity == arena.Gun.id && e.target == tower.id));
+            Assert.AreEqual(JsonUtility.ToJson(host.CaptureState()), JsonUtility.ToJson(cold.CaptureState()));
+            Assert.AreEqual(JsonUtility.ToJson(host.World.CaptureState()), JsonUtility.ToJson(cold.World.CaptureState()));
+            using var replay = new ReplaySession(host.World.Rules, recorder.Finish(), identity);
+            Assert.IsTrue(replay.Seek(host.StepCount), replay.Error);
+            Assert.IsTrue(replay.Verified, replay.Error);
+            Assert.AreEqual(JsonUtility.ToJson(host.World.CaptureState()), JsonUtility.ToJson(replay.World.CaptureState()));
+        }
+
+        private static bool Targeting(EntityState unit, EntityState target) =>
+            unit.orders.Count > 0 && unit.orders.Peek().kind == OrderKind.Attack && unit.orders.Peek().target == target.id;
+
+        private static bool Hit(World world, EntityState attacker, EntityState target) =>
+            world.Events.Any(e => e.kind == "Damage" && e.entity == attacker.id && e.target == target.id);
+    }
+}

@@ -30,7 +30,10 @@ namespace Frontier
         public void BindTransport(Func<int,bool> owns)=>transportOwns=owns;
         bool TransportOwns(int id)=>transportOwns!=null&&transportOwns(id);
         bool HasTransportWave=>wave.Exists(TransportOwns);
+        bool HasMarchingStrength=>wave.Count>=Math.Max(3,Math.Min(initialWaveSize,RequiredMuster(world.Players[player].age)*2)/2);
         bool Regicide=>world.MapObjective.mode==World.RegicideMode;
+        bool UsesLocalDefense=>!world.HasScenario&&(world.MapObjective.mode=="elimination"||
+            world.IndependenceActive||World.IsTreatyMode(world.MapObjective.mode));
         EntityState OwnRegent=>Regicide?world.Regent(player):null;
         internal static int RequiredMuster(int age)=>age<=2?6:age==3?10:14;
         public AiArmyPhase072 Phase=>phase;
@@ -67,7 +70,7 @@ namespace Frontier
         }
         // Owned scouts remain outside soldiers/waves below. An observed enemy
         // scout with a real weapon can nevertheless require economic defense.
-        bool IsActiveRival(EntityState enemy)=>world.AreEnemies(player,enemy.owner)&&(!Regicide||world.IsPlayerActive(enemy.owner));
+        bool IsActiveRival(EntityState enemy)=>world.AreEnemies(player,enemy.owner)&&world.IsPlayerActive(enemy.owner);
         bool IsThreat(EntityState enemy)=>enemy.Alive&&IsActiveRival(enemy)&&(enemy.Military||enemy.Scout||enemy.def.healer)&&
             (enemy.def.tags&Tags.Explorer)==0&&(enemy.def.damage>0||enemy.def.meleeDamage>0||enemy.def.siegeDamage>0)&&world.IsVisible(player,enemy);
         bool IsArmedBuilding(EntityState enemy)=>enemy.Alive&&enemy.Complete&&enemy.def.kind==EntityKind.Building&&
@@ -76,9 +79,22 @@ namespace Frontier
         {
             if(world.TreatyActive)return false;
             if(IsArmedBuilding(enemy))return world.BuildingFootprintDistance(enemy.def,enemy.position,point)<enemy.def.range+6;
+            if(enemy.def.waterborne)return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(enemy.def.range+2,2);
             return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(18,enemy.def.range+8),2);
         }
-        public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies)=>ChooseThreat(own,visibleEnemies,out _)!=null;
+        public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies)
+        {
+            if(world.TreatyActive)return false;
+            var threat=ChooseThreat(own,visibleEnemies,out _,out bool coreThreat);
+            return RequiresRecall(threat,coreThreat);
+        }
+        bool RequiresRecall(EntityState threat,bool coreThreat)=>threat!=null&&
+            (!UsesLocalDefense||!threat.def.waterborne&&(coreThreat||phase!=AiArmyPhase072.March));
+        bool InWeaponRange(EntityState attacker,EntityState target)
+        {
+            float edge=world.EdgeDistance(attacker,target);
+            return edge>=attacker.def.minRange&&edge<=(attacker.forceMelee?1.4f:attacker.def.range)+.1f;
+        }
         internal static float RegentThreatReach(World world,EntityState regent,EntityState enemy)
         {
             float weapon=(enemy.forceMelee?1.4f:enemy.def.range)+.1f;
@@ -98,9 +114,10 @@ namespace Frontier
         bool ThreatensRegent(EntityState regent,EntityState enemy)=>regent?.Alive==true&&regent.garrisonedIn==0&&enemy.Complete&&
             IsActiveRival(enemy)&&world.IsVisible(player,enemy)&&world.CanAttackTarget(enemy,regent)&&
             world.EdgeDistance(regent,enemy)<RegentThreatReach(world,regent,enemy);
-        EntityState ChooseThreat(List<EntityState> own,List<EntityState> enemies,out bool protectsRegent,Predicate<EntityState> canIntercept=null)
+        EntityState ChooseThreat(List<EntityState> own,List<EntityState> enemies,out bool protectsRegent,out bool coreThreat,
+            Predicate<EntityState> canIntercept=null)
         {
-            protectsRegent=false;
+            protectsRegent=false;coreThreat=false;
             EntityState chosen=null;float best=float.MaxValue;
             var regent=OwnRegent;
             if(regent?.Alive==true&&regent.garrisonedIn==0)
@@ -112,8 +129,9 @@ namespace Frontier
                     if(edge>=best||canIntercept!=null&&!canIntercept(enemy))continue;
                     chosen=enemy;best=edge;
                 }
-                if(chosen!=null){protectsRegent=true;return chosen;}
+                if(chosen!=null){protectsRegent=true;coreThreat=true;return chosen;}
             }
+            Vector2 home=Home;
             foreach(var enemy in enemies)
             {
                 bool building=IsArmedBuilding(enemy);if(!building&&!IsThreat(enemy))continue;
@@ -123,17 +141,18 @@ namespace Frontier
                         !asset.Worker&&asset.def.kind!=EntityKind.Building)continue;
                     float distance=(enemy.position-asset.position).sqrMagnitude;
                     float reach=asset.def.id=="town"?34:Mathf.Max(18,enemy.def.range+8);
-                    if(building)
-                    {
-                        float edge=world.EdgeDistance(enemy,asset);
-                        // Static weapons matter only when a real owned asset is
-                        // in their firing envelope. A distant town is no raid.
-                        if(edge<enemy.def.minRange||edge>enemy.def.range+.1f)continue;
-                    }
+                    // Static weapons and ships can pressure land only from
+                    // their firing envelope. Terrain cannot connect two islands.
+                    if(!world.CanAttackTarget(enemy,asset))continue;
+                    if(building||enemy.def.waterborne||world.Layout.RequiresTransport&&
+                        world.Layout.LandRegion(enemy.position)!=world.Layout.LandRegion(asset.position))
+                    {if(!InWeaponRange(enemy,asset))continue;}
                     else if(distance>=reach*reach)continue;
-                    float score=distance+(asset.def.id=="town"?-300:asset.Worker?-100:0);
+                    bool core=!enemy.def.waterborne&&(asset.def.id=="town"||
+                        asset.def.id!="dock"&&(asset.position-home).sqrMagnitude<=25*25);
+                    float score=distance+(asset.def.id=="town"?-300:asset.Worker?-100:0)+(core?0:10000);
                     if((score<best||score==best&&(chosen==null||enemy.id<chosen.id))&&(canIntercept==null||canIntercept(enemy)))
-                    {best=score;chosen=enemy;}
+                    {best=score;chosen=enemy;coreThreat=core;}
                 }
             }
             return chosen;
@@ -193,7 +212,7 @@ namespace Frontier
             // A committed wave keeps its still-safe, body-clear and reachable
             // rally center when nearby construction only trims the empty-area
             // margin. New/rebuilt musters still require the original5x5 room.
-            bool committedMarch=phase==AiArmyPhase072.March&&wave.Count>=Math.Max(3,initialWaveSize/2);
+            bool committedMarch=phase==AiArmyPhase072.March&&HasMarchingStrength;
             if(hasStage&&anchor==nextAnchor&&(home-lastHome).sqrMagnitude<1&&Safe(stage,enemies)&&
                 (!world.TreatyActive||world.TreatyBuildZoneContains(player,stage))&&
                 (committedMarch||world.Navigation.IsAreaFree(stage,5,5))&&Reachable(exit,stage,radius,ref pathBudget,out _))
@@ -253,22 +272,33 @@ namespace Frontier
                 // Connected bridge cohorts share one public formation command.
                 // Different islands retain the existing transport staging rule.
                 if((goal-point).sqrMagnitude>1)
-                {if(e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-goal).sqrMagnitude>18*18)Send(new GameCommand{kind=CommandKind.Order,actors=new[]{e.id},order=kind,point=goal});continue;}
+                {
+                    if(e.orders.Count==0&&(e.position-goal).sqrMagnitude<=4*4)continue;
+                    if(e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-goal).sqrMagnitude>18*18)
+                        Send(new GameCommand{kind=CommandKind.Order,actors=new[]{e.id},order=kind,point=goal});
+                    continue;
+                }
                 if(e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-point).sqrMagnitude>18*18)ids.Add(e.id);
             }
             if(ids.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=ids.ToArray(),order=kind,point=point});
             if(parked.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=parked.ToArray(),order=OrderKind.Hold,point=stage});
         }
-        bool CanPursueTarget(EntityState unit,EntityState target,AiWaterEconomy water)=>world.CanAttackTarget(unit,target)&&
-            (!target.def.waterborne&&(water.LandArmyDestination(unit,target.position)-target.position).sqrMagnitude<=1||
-            Regicide&&world.EdgeDistance(unit,target)<=(unit.forceMelee?1.4f:unit.def.range)+.1f);
+        bool CanPursueTarget(EntityState unit,EntityState target)
+        {
+            if(!world.CanAttackTarget(unit,target))return false;
+            if(InWeaponRange(unit,target))return true;
+            if(target.def.waterborne)return false;
+            if(!world.Layout.RequiresTransport)return true;
+            int shore=world.Layout.LandRegion(unit.position);
+            return shore!=0&&world.Layout.LandRegion(target.position)==shore;
+        }
         void DispatchTarget(List<EntityState> group,EntityState target,AiWaterEconomy water)
         {
             var attackers=new List<int>();
             var approaching=new List<EntityState>();
             foreach(var unit in group)
             {
-                if(!CanPursueTarget(unit,target,water))
+                if(!CanPursueTarget(unit,target))
                 {approaching.Add(unit);continue;}
                 if(unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.Attack||unit.orders.Peek().target!=target.id)
                     attackers.Add(unit.id);
@@ -312,37 +342,46 @@ namespace Frontier
                 if(stageReady)Dispatch(soldiers,OrderKind.Move,stage,water,true);
                 return;
             }
-            Predicate<EntityState> canIntercept=Regicide&&soldiers.Count>0
-                ?enemy=>soldiers.Exists(unit=>CanPursueTarget(unit,enemy,water)):null;
-            var threat=ChooseThreat(own,visibleEnemies,out bool protecting,canIntercept);
-            if(threat!=null)
+            Predicate<EntityState> canIntercept=(Regicide||world.Layout.RequiresTransport)&&soldiers.Count>0
+                ?enemy=>soldiers.Exists(unit=>CanPursueTarget(unit,enemy)):null;
+            var threat=ChooseThreat(own,visibleEnemies,out bool protecting,out bool coreThreat,canIntercept);
+            if(RequiresRecall(threat,coreThreat))
             {
-                var defenders=canIntercept==null?soldiers:soldiers.FindAll(unit=>CanPursueTarget(unit,threat,water));
+                var defenders=canIntercept==null?soldiers:soldiers.FindAll(unit=>CanPursueTarget(unit,threat));
                 ChangePhase(AiArmyPhase072.Defend,protecting?"Visible enemy threatens the Regent":"Visible military threatens owned economy");
-                if(Regicide&&(threat.def.waterborne||threat.def.id==World.RegentDefinition||world.Layout.RequiresTransport))
+                if(world.Layout.RequiresTransport||Regicide&&(threat.def.waterborne||threat.def.id==World.RegentDefinition))
                     DispatchTarget(defenders,threat,water);
                 else Dispatch(defenders,OrderKind.AttackMove,threat.position,water);
                 return;
             }
             if(phase==AiArmyPhase072.Defend&&HasTransportWave)return;
             if(phase==AiArmyPhase072.Defend){wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Visible raid cleared; assemble again");}
-            if(phase==AiArmyPhase072.March&&!HasTransportWave&&wave.Count<Math.Max(3,initialWaveSize/2))
+            if(phase==AiArmyPhase072.March&&!HasTransportWave&&!HasMarchingStrength)
             {wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Combat losses require a new cohort");}
-            if(!stageReady)return;
+            var localDefense=threat==null?null:soldiers.FindAll(unit=>!wave.Contains(unit.id)&&
+                (unit.position-threat.position).sqrMagnitude<=18*18&&CanPursueTarget(unit,threat));
+            if(localDefense?.Count>0)DispatchTarget(localDefense,threat,water);
+            if(!stageReady&&phase!=AiArmyPhase072.March)return;
             int muster=RequiredMuster(world.Players[player].age);
-            var staged=soldiers.FindAll(AtStage);
+            var reserves=soldiers.FindAll(unit=>localDefense==null||!localDefense.Contains(unit));
+            var staged=reserves.FindAll(AtStage);
             if(phase==AiArmyPhase072.Muster&&staged.Count>=muster)
             {
                 wave.Clear();guards.Clear();for(int i=0;i<muster;i++)wave.Add(staged[i].id);
-                for(int i=muster;i<Math.Min(staged.Count,muster+2);i++)guards.Add(staged[i].id);
+                if(UsesLocalDefense&&world.Players[player].age>=3&&staged.Find(AiArmySiege105.IsSiegeGun) is EntityState gun&&!wave.Contains(gun.id))
+                    wave[muster-1]=gun.id;
+                foreach(var soldier in staged)if(!wave.Contains(soldier.id))
+                {guards.Add(soldier.id);if(guards.Count>=2)break;}
                 initialWaveSize=wave.Count;ChangePhase(AiArmyPhase072.March,"Owned soldiers actually assembled for the first wave");
             }
-            if(phase==AiArmyPhase072.Muster){Dispatch(soldiers,OrderKind.Move,stage,water,true);return;}
-            var waiting=soldiers.FindAll(e=>!wave.Contains(e.id)&&!guards.Contains(e.id));
+            if(phase==AiArmyPhase072.Muster){Dispatch(reserves,OrderKind.Move,stage,water,true);return;}
+            var waiting=reserves.FindAll(e=>!wave.Contains(e.id)&&!guards.Contains(e.id));
             if(guards.Count<2)foreach(var e in waiting.FindAll(AtStage))
             {guards.Add(e.id);if(guards.Count>=2)break;}
             waiting.RemoveAll(e=>guards.Contains(e.id));var ready=waiting.FindAll(AtStage);
-            if(ready.Count>=4)
+            bool siegeReinforcement=UsesLocalDefense&&ready.Count>=3&&ready.Exists(AiArmySiege105.IsSiegeGun)&&
+                !wave.Exists(id=>world.Get(id) is EntityState unit&&AiArmySiege105.IsSiegeGun(unit));
+            if(ready.Count>=4||siegeReinforcement)
             {
                 foreach(var e in ready)wave.Add(e.id);initialWaveSize=Math.Max(initialWaveSize,wave.Count);
                 world.Emit("AIArmyReinforcement",player,ready[0].id,"A real assembled reinforcement cohort joins the expedition",ready.Count,0,stage);
@@ -354,20 +393,22 @@ namespace Frontier
             // override defense or manufacture a departure before true muster.
             var priorityTarget=Regicide
                 ?visibleEnemies.Find(e=>e.def.id==World.RegentDefinition&&IsActiveRival(e)&&world.IsVisible(player,e)&&
-                    marching.Exists(unit=>CanPursueTarget(unit,e,water)))
+                    marching.Exists(unit=>CanPursueTarget(unit,e)))
                 :world.AiTradeMonopolyTarget(player);
             if(priorityTarget!=null)
             {
                 destination=priorityTarget.position;
                 DispatchTarget(marching,priorityTarget,water);
             }
-            else
+            else if(world.TryAiObjectiveDestination(player,out var objective))
             {
-                if(world.TryAiObjectiveDestination(player,out var objective))destination=objective;
+                destination=objective;
                 Dispatch(marching,OrderKind.AttackMove,destination,water);
             }
-            Dispatch(soldiers.FindAll(e=>guards.Contains(e.id)),OrderKind.Move,stage,water,true);
-            Dispatch(soldiers.FindAll(e=>!wave.Contains(e.id)&&!guards.Contains(e.id)),OrderKind.Move,stage,water,true);
+            else if(AiArmySiege105.TryDispatch(world,player,marching,visibleEnemies,Send,out var siegeTarget))
+                destination=siegeTarget;
+            else Dispatch(marching,OrderKind.AttackMove,destination,water);
+            if(stageReady)Dispatch(reserves.FindAll(e=>!wave.Contains(e.id)),OrderKind.Move,stage,water,true);
         }
         CommandResult Send(GameCommand c){c.player=player;return world.Issue(c);}
     }
