@@ -160,6 +160,7 @@ namespace Frontier
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);
+            if(c.kind==CommandKind.DojoMode)return SetDojoMode(c);
             if(c.kind==CommandKind.TradeRoute)return SetCaravanRoute(c);
             if(c.kind==CommandKind.UpgradeTradeRoute)return StartTradeRouteUpgrade(c);
             if(c.kind==CommandKind.Market)return ExchangeAtMarket(c);
@@ -187,6 +188,7 @@ namespace Frontier
             if(c.order==OrderKind.Heal)return IssueHealOrders076(c);
             if(c.order==OrderKind.Scout&&c.target!=0)return CommandResult.Fail("Scout orders do not target an entity");
             if(c.order==OrderKind.DeployTown)return CommandResult.Fail("Use Build Town Center with a covered wagon");
+            if(c.order==OrderKind.DeployDojo)return CommandResult.Fail("Use Build Dojo with a Dojo Rickshaw");
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");
             var actors=new List<EntityState>();
             foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}

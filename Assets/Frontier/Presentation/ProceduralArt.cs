@@ -74,6 +74,11 @@ namespace Frontier
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(e.def.id==World.DojoRickshaw)
+            {
+                JapaneseDojoRickshaw112(root,rig,team);
+                DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+            }
             if(e.def.id=="settler_wagon"||e.def.id=="war_wagon")
             {
                 GermanWagon104(root,rig,team,e.def.id=="war_wagon");

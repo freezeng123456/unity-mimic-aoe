@@ -90,7 +90,7 @@ namespace Frontier
                     id=="spanish_battery_3"||id=="card_spanish_caballeros"||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||
-                    id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3";
+                    id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3"||id=="japanese_genbukan_dojo_3";
                 case "technology": return id=="card_coast_foundry_sawmills"||id=="card_river_stadswacht_charter"||
                     id=="card_france_remount_depots"||id=="ottoman_field_imams_4"||id=="card_ottoman_siege_establishment"||
                     id=="card_spanish_kennel_care"||id=="card_spanish_tercio_drill"||
@@ -114,7 +114,7 @@ namespace Frontier
                 case World.Swedish:return id=="swedish_settlers_1"||id=="swedish_carolean_company_2"||
                     id=="swedish_julita_cannon_2"||id=="card_swedish_engelsberg";
                 case World.Japanese:return id=="japanese_orchard_food_1"||id=="japanese_ashigaru_company_2"||
-                    id=="japanese_yumi_detachment_2"||id=="card_japanese_heavenly_kami";
+                    id=="japanese_yumi_detachment_2"||id=="card_japanese_heavenly_kami"||id=="japanese_renpeikan_dojo_3";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

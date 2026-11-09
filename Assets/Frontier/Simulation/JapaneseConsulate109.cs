@@ -72,7 +72,8 @@ namespace Frontier
         public string PendingConsulateRelation(int player)=>P(player)?.consulatePendingRelation??"";
         public float ConsulateRelationSecondsRemaining(int player)=>Mathf.Max(0,(P(player)?.consulateRelationReadyAt??0)-Time);
         public float ConsulateRelationCost(int player)=>ActiveConsulateRelation(player)==""?50:75;
-        public float ConsulateShipmentRate(int player)=>ActiveConsulateRelation(player)==Spanish?1.2f:1;
+        public float ConsulateShipmentRate(int player)=>1+(ActiveConsulateRelation(player)==Spanish?.2f:0)+
+            (HasConsulateResearch(player,MerchantMarine)?.15f:0);
 
         private string ConsulateSiteReason(int player,EntityState site)
         {
@@ -141,6 +142,7 @@ namespace Frontier
             }
 
             if(IsMeijiResearch(command.item))return StartMeijiResearch(command,site);
+            if(GetConsulateResearchOrder(command.item)!=null)return StartConsulateResearch(command,site);
             string recruitReason=ConsulateRecruitReason(command.player,site,command.item);
             if(recruitReason!="")return CommandResult.Fail(recruitReason);
             var offer=GetConsulateOffer(command.item);

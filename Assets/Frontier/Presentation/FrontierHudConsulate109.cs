@@ -49,7 +49,12 @@ namespace Frontier
             var active=World.GetConsulateRelation(world.ActiveConsulateRelation(player));
             bool restored=world.HasMeijiRestoration(player);
             int offers=active?.offers.Count??0,offerRows=Mathf.Max(1,(offers+1)/2);
-            float footer=restored?390:588+(offerRows-1)*96;
+            var research=new List<ConsulateResearchOrderDef>();
+            if(active!=null)foreach(var order in World.ConsulateResearchOrders)
+                if(order.relation==active.id)research.Add(order);
+            int researchRows=(research.Count+1)/2;
+            float researchTop=387+offerRows*96;
+            float footer=restored?390:588+(offerRows-1)*96+(researchRows>0?30+researchRows*95:0);
             var box=Modal(restored?"CONSULATE · MEIJI GOVERNMENT":"CONSULATE · DIPLOMATIC RELATIONS",footer+158);
             consulateBox109=box;consulateWorld109=world;consulateSite109=siteId;consulateMatch109=game.MatchId;
             consulateRelation109=active?.id??"";consulateMeiji111=restored;
@@ -97,6 +102,18 @@ namespace Frontier
                         CommandKind.ConsulateRecruit,offer.id,reason=>
                             $"{offer.name} ×{offer.count} · AGE {offer.age}\n{offer.exportCost:0} Export · {offer.seconds:0}s · {(unit?.population??0)*offer.count} POP\n"+(reason==""?unit?.description:reason),
                         ()=>world.ConsulateRecruitReason(player,site,offer.id));
+                }
+                if(researchRows>0)
+                {
+                    Label(box,"RELATION RESEARCH",new Rect(25,researchTop,815,25),19,gold);
+                    for(int i=0;i<research.Count;i++)
+                    {
+                        var order=research[i];
+                        AddConsulateButton109("RESEARCH: "+order.name,new Rect(25+(i%2)*414,researchTop+29+(i/2)*95,400,89),
+                            CommandKind.ConsulateRecruit,order.id,reason=>
+                                $"{order.name} · AGE {order.age}\n{order.exportCost:0} Export · {order.seconds:0}s\n"+(reason==""?order.description:reason),
+                            ()=>world.ConsulateResearchReason(player,site,order.id));
+                    }
                 }
                 AddConsulateButton109("MEIJI RESTORATION",new Rect(25,footer-102,814,91),CommandKind.ConsulateRecruit,"meiji_restoration",reason=>
                     $"MEIJI RESTORATION · AGE IV · {World.MeijiRestorationCost:0} Export · {World.MeijiRestorationSeconds:0}s\n"+
@@ -165,6 +182,7 @@ namespace Frontier
         private static string ConsulateJobName111(World world,ProductionJob job)
         {
             if(job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob)return world.Rules.Tech(job.item)?.name;
+            if(job.kind==World.ConsulateResearchJob)return World.GetConsulateResearchOrder(job.item)?.name;
             if(job.item==World.MeijiGatlingOffer.id)return World.MeijiGatlingOffer.name;
             return job.kind==World.ConsulateContingentJob?World.GetConsulateOffer(job.item)?.name:null;
         }

@@ -73,7 +73,8 @@ namespace Frontier
                 if(!wagon.Alive||wagon.owner!=player||wagon.id==wagonId)continue;
                 foreach(var order in wagon.orders)
                     if(order.kind==kind&&BuildingFootprintsOverlap(definition,point,definition,order.point,2))
-                        return "Another "+(building=="factory"?"factory":"covered")+" wagon is deploying to this site";
+                        return building==Dojo?"Another Dojo Rickshaw is deploying to this site":
+                            "Another "+(building=="factory"?"factory":"covered")+" wagon is deploying to this site";
             }
             return "";
         }
@@ -126,48 +127,55 @@ namespace Frontier
 
         private CommandResult BeginWagonDeployment(GameCommand command,EntityState wagon,string building,OrderKind kind)
         {
-            bool town=kind==OrderKind.DeployTown;
+            bool town=kind==OrderKind.DeployTown,dojo=kind==OrderKind.DeployDojo;
             command.point=BuildPoint(command.player,building,command.point);
-            string reason=town?CoveredWagonDeploymentReason(command.player,command.point,wagon.id):CanBuild(command.player,building,command.point);
-            if(reason==""&&!town)reason=IndustrialDeploymentReason(command.player,command.point,wagon.id);
+            string reason=WagonDeploymentReason(command.player,command.point,wagon.id,kind);
             if(reason!="")return CommandResult.Fail(reason);
             var definition=Rules.Entity(building);Vector2 direction=(wagon.position-command.point).normalized;
             if(direction.sqrMagnitude<.5f)direction=Vector2.right;
             float reach=Mathf.Max(definition.width,definition.depth)*.5f+wagon.def.radius+1.5f;
             Vector2 approach=Navigation.NearestWalkable(command.point+direction*reach,wagon.def.radius);
             if(!Navigation.IsWalkable(approach,wagon.def.radius)||BuildingFootprintDistance(definition,command.point,approach)<=wagon.def.radius+.25f)
-                return CommandResult.Fail("No safe "+(town?"covered":"factory")+" wagon approach");
+                return CommandResult.Fail(dojo?"No safe Dojo Rickshaw approach":"No safe "+(town?"covered":"factory")+" wagon approach");
             if(!command.append){wagon.orders.Clear();InvalidateCommandPath(wagon);}
             wagon.hold=false;wagon.fireAt=-1;wagon.attackTarget=0;
             wagon.orders.Enqueue(new UnitOrder(kind,command.point){resolvedPoint=approach,hasResolvedPoint=true});
             wagon.status="Moving";
-            string name=town?"Town center":"Factory";
-            Emit(town?"TownDeploymentOrdered":"FactoryDeploymentOrdered",command.player,wagon.id,"Moving to "+(town?"town center":"factory")+" site",0,0,command.point);
-            return CommandResult.Ok(name+" wagon moving to construction site");
+            string name=dojo?"Dojo":town?"Town center":"Factory";
+            Emit(dojo?"DojoDeploymentOrdered":town?"TownDeploymentOrdered":"FactoryDeploymentOrdered",command.player,wagon.id,
+                "Moving to "+(dojo?"Dojo":town?"town center":"factory")+" site",0,0,command.point);
+            return CommandResult.Ok(name+(dojo?" Rickshaw":" wagon")+" moving to construction site");
+        }
+
+        private string WagonDeploymentReason(int player,Vector2 point,int wagonId,OrderKind kind)
+        {
+            if(kind==OrderKind.DeployDojo)return DojoRickshawDeploymentReason(player,point,wagonId);
+            if(kind==OrderKind.DeployTown)return CoveredWagonDeploymentReason(player,point,wagonId);
+            string reason=CanBuild(player,"factory",point);
+            return reason!=""?reason:IndustrialDeploymentReason(player,point,wagonId);
         }
 
         // The wagon navigates to the legal construction ring before it is used.
         private void TickWagonDeployment(EntityState wagon,UnitOrder order,float dt)
         {
-            bool town=order.kind==OrderKind.DeployTown;
-            string building=town?"town":"factory",name=town?"Town center":"Factory";
-            if(wagon.def.id!=(town?CoveredWagon:"factory_wagon")||
-                (town?P(wagon.owner)?.civilization!=Portuguese:!ClassicIndustryAvailable(wagon.owner)))
+            bool town=order.kind==OrderKind.DeployTown,dojo=order.kind==OrderKind.DeployDojo;
+            string building=dojo?Dojo:town?"town":"factory",name=dojo?"Dojo":town?"Town center":"Factory";
+            if(wagon.def.id!=(dojo?DojoRickshaw:town?CoveredWagon:"factory_wagon")||
+                (dojo?P(wagon.owner)?.civilization!=Japanese:town?P(wagon.owner)?.civilization!=Portuguese:!ClassicIndustryAvailable(wagon.owner)))
             {wagon.orders.Dequeue();return;}
             var definition=Rules.Entity(building);
             if(!ResolveWagonApproach(wagon,order,definition)){wagon.path.Clear();wagon.status=name+" deployment waiting for a safe approach";return;}
             MoveTowardsTarget(wagon,order.resolvedPoint,dt);
             if(Vector2.Distance(wagon.position,order.resolvedPoint)>.15f){wagon.status="Moving";return;}
             if(Time<order.elapsed)return;
-            string reason=town?CoveredWagonDeploymentReason(wagon.owner,order.point,wagon.id):CanBuild(wagon.owner,building,order.point);
-            if(reason==""&&!town)reason=IndustrialDeploymentReason(wagon.owner,order.point,wagon.id);
+            string reason=WagonDeploymentReason(wagon.owner,order.point,wagon.id,order.kind);
             if(reason!=""){wagon.status=name+" deployment waiting: "+reason;order.elapsed=Time+.5f;return;}
             var foundation=Spawn(building,wagon.owner,order.point,false);
-            foundation.wagonFoundation=town;foundation.status=name+" under construction";
-            if(town){wagon.orders.Clear();RemoveEntity(wagon,-1,true);}
+            foundation.wagonFoundation=town||dojo;foundation.status=name+" under construction";
+            if(town||dojo){wagon.orders.Clear();RemoveEntity(wagon,-1,true);}
             else Remove(wagon);
-            Emit(town?"TownFoundationStarted":"FactoryFoundationStarted",foundation.owner,foundation.id,
-                town?"Covered wagon consumed":"Factory wagon consumed",1,wagon.id);
+            Emit(dojo?"DojoFoundationStarted":town?"TownFoundationStarted":"FactoryFoundationStarted",foundation.owner,foundation.id,
+                dojo?"Dojo Rickshaw consumed":town?"Covered wagon consumed":"Factory wagon consumed",1,wagon.id);
         }
 
         private bool SafeWagonApproach(EntityState wagon,Vector2 site,Vector2 point,EntityDef definition)
@@ -218,9 +226,9 @@ namespace Frontier
                 order.resolvedPoint=candidate;order.hasResolvedPoint=true;ResetDestinationPath(wagon);
                 if(changed)
                 {
-                    bool town=order.kind==OrderKind.DeployTown;
-                    Emit(town?"TownApproachAdjusted":"FactoryApproachAdjusted",wagon.owner,wagon.id,
-                        town?"Covered wagon changed construction side":"Factory wagon changed construction side",0,0,candidate);
+                    bool town=order.kind==OrderKind.DeployTown,dojo=order.kind==OrderKind.DeployDojo;
+                    Emit(dojo?"DojoApproachAdjusted":town?"TownApproachAdjusted":"FactoryApproachAdjusted",wagon.owner,wagon.id,
+                        dojo?"Dojo Rickshaw changed construction side":town?"Covered wagon changed construction side":"Factory wagon changed construction side",0,0,candidate);
                 }
                 return true;
             }

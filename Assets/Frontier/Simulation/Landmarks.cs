@@ -184,6 +184,7 @@ namespace Frontier
                 if(socket.waypoint!=waypoint)continue;var post=TradingPostAt(socket.entity);
                 if(post==null||!post.Complete||!IsPlayerActive(post.owner))continue;
                 var p=Players[post.owner];float factor=p.technologies.Contains("cargo_ledgers")?Rules.landmarks.tradeUpgradeMultiplier:1;
+                factor*=ConsulateCrateMultiplier(post.owner);
                 var values=Rules.landmarks.tradeResources;
                 if(post.tradeMode==ResourceKind.None)
                 {

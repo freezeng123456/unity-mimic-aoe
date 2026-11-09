@@ -3786,6 +3786,46 @@
       "canReceiveHealing": true
     },
     {
+      "id": "dojo",
+      "name": "Dojo",
+      "description": "Built by a shipped Dojo Rickshaw. Choose a free formation to train repeatedly; recruits require housing and a clear exit.",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 1800,
+      "radius": 2.1,
+      "width": 5,
+      "depth": 4,
+      "vision": 17,
+      "time": 44,
+      "population": 0,
+      "age": 3,
+      "buildXp": 28,
+      "killXp": 36
+    },
+    {
+      "id": "dojo_rickshaw",
+      "name": "Dojo Rickshaw",
+      "description": "Deploys at a clear site to build one Dojo. The rickshaw is consumed when construction starts.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "dojo"
+      ],
+      "hp": 235,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 0,
+      "population": 0,
+      "age": 3,
+      "killXp": 25
+    },
+    {
       "id": "covered_wagon",
       "name": "Covered Wagon",
       "description": "Earned on each Portuguese age advancement. Deploy on a clear foundation to build a Town Center; this consumes the wagon.",
@@ -10482,6 +10522,38 @@
       ],
       "attack": 0.1,
       "health": 0.1
+    },
+    {
+      "id": "consulate_clan_offerings",
+      "name": "Clan Offerings",
+      "description": "Each completed Castle musters one Samurai.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 3
+    },
+    {
+      "id": "consulate_bushido_principles",
+      "name": "Bushido Principles",
+      "description": "Core Japanese land troops train in larger paid batches.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 2
+    },
+    {
+      "id": "consulate_nanban_trade",
+      "name": "Nanban Trade",
+      "description": "Resource crates from shipments and age rewards and trade route deliveries yield 25% more.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 2
+    },
+    {
+      "id": "consulate_merchant_marine",
+      "name": "Merchant Marine",
+      "description": "Home City shipments travel 15% faster.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 2
     }
   ],
   "cards": [
@@ -12144,6 +12216,26 @@
       "repeatable": false,
       "unit": "factory_wagon",
       "tech": "",
+      "travel": 40
+    },
+    {
+      "id": "japanese_renpeikan_dojo_3",
+      "name": "Renpeikan Dojo",
+      "description": "Ships one Dojo Rickshaw for a Dojo that repeatedly trains the selected formation.",
+      "civilization": "japanese",
+      "age": 3,
+      "unit": "dojo_rickshaw",
+      "count": 1,
+      "travel": 40
+    },
+    {
+      "id": "japanese_genbukan_dojo_3",
+      "name": "Genbukan Dojo",
+      "description": "Ships one Dojo Rickshaw for a Dojo that repeatedly trains the selected formation.",
+      "civilization": "japanese",
+      "age": 3,
+      "unit": "dojo_rickshaw",
+      "count": 1,
       "travel": 40
     },
     {

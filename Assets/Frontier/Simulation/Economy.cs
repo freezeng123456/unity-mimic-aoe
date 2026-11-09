@@ -36,7 +36,7 @@ namespace Frontier
         public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null)return false;
+            if(foundation==null||foundation.def.id==Dojo)return false;
             if(!IsAgeWonder(foundation.def.id))return CanConstructDefinition(actor,foundation.def);
             return foundation.Alive&&!foundation.Complete&&foundation.ageWonderAge>0&&actor?.owner==foundation.owner&&
                 CanConstructWonder(actor,foundation.def);
@@ -45,7 +45,8 @@ namespace Frontier
         {
             return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
-                building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&EntityAvailable(actor.owner,building)&&
+                building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&
+                (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
                 (actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0);
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
@@ -55,6 +56,7 @@ namespace Frontier
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
             if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
+            if(id==Dojo&&!costCovered)return "Place a Dojo with a delivered Dojo Rickshaw";
             if(id=="trade_post"&&IsTradeMonopolyClaimant(player))return "Your team cannot build trade posts during its monopoly countdown";
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
             if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -141,7 +143,7 @@ namespace Frontier
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
                 if(d.id==Daimyo&&DaimyoRewardPending(p))return "A Daimyo is already on the way from the Shogunate";
-                count=Mathf.Clamp(count,1,d.batch);
+                count=Mathf.Clamp(count,1,TrainingBatchLimit(player,d));
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
                 if(p.usedPopulation+p.reservedPopulation+d.population*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
@@ -158,6 +160,7 @@ namespace Frontier
         {
             var p=P(c.player);if(p==null)return CommandResult.Fail("Invalid player");
             if(TryHandleIndustrialCommand(c,out var industrialResult))return industrialResult;
+            if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
             if(c.kind==CommandKind.Build&&c.item=="town")
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
@@ -202,8 +205,10 @@ namespace Frontier
             {
                 if(b==null||!b.Alive||b.owner!=c.player||c.index<0||c.index>=b.queue.Count)return CommandResult.Fail("No such queue entry");
                 var j=b.queue[c.index];if(j.kind==TorpGardenJob)return CommandResult.Fail("Torp gardens are planted automatically");
-                if(j.kind==ConsulateContingentJob||j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob)
+                if(j.kind==DojoDrillJobKind)return CommandResult.Fail("Pause or change the automatic Dojo formation");
+                if(j.kind==ConsulateContingentJob||j.kind==ConsulateResearchJob||j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob)
                     return CommandResult.Fail("Commissioned Consulate orders cannot be cancelled");
+                if(j.kind==ClanOfferingJob)return CommandResult.Fail("Clan Offerings muster automatically");
                 b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
                 if(j.kind=="Revolution")Emit("RevolutionCancelled",c.player,b.id,j.item);
                 return CommandResult.Ok("Unfinished order refunded");
@@ -215,7 +220,7 @@ namespace Frontier
                 {var t=Rules.Tech(c.item);var cost=ResearchCost(t);Pay(c.player,cost,b.id,t.name);b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,duration=t.time});}
                 else
                 {
-                    var d=Rules.Entity(c.item);int count=Mathf.Clamp(c.count,1,d.batch);Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
+                    var d=Rules.Entity(c.item);int count=Mathf.Clamp(c.count,1,TrainingBatchLimit(c.player,d));Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
                     Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,duration=d.time,count=count,population=pop});
                     Emit("ProductionQueued",c.player,b.id,d.id+" ×"+count,count);
                 }
@@ -382,6 +387,7 @@ namespace Frontier
         private void TickProduction(EntityState b,float dt)
         {
             var j=b.queue[0];
+            if(j.kind==DojoDrillJobKind){TickDojoDrill(b,j,dt);return;}
             if(j.kind==TorpGardenJob)
             {
                 if(TryPlantTorpGarden(b)){b.queue.RemoveAt(0);b.status="Ready";}
@@ -401,6 +407,8 @@ namespace Frontier
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
             if(j.kind==ConsulateContingentJob){DeliverConsulateContingent(b,j);return;}
+            if(j.kind==ConsulateResearchJob){CompleteConsulateResearch(b,j);return;}
+            if(j.kind==ClanOfferingJob){DeliverClanOffering(b);return;}
             if(j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob){CompleteMeijiResearch(b,j);return;}
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
             if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,Rules.Tech(j.item).name);return;}
@@ -485,7 +493,7 @@ namespace Frontier
                 if(!FindSpawnPositions(receiver,reward.count,d,out var positions)){reward.waiting="Age reward arrival blocked";return;}
                 foreach(var point in positions)Spawn(d.id,p.id,point);
             }
-            else if(!SpawnCrates(p.id,receiver.position,reward.crates)){reward.waiting="Age reward crate landing blocked";return;}
+            else if(!SpawnCrates(p.id,receiver.position,reward.crates*ConsulateCrateMultiplier(p.id))){reward.waiting="Age reward crate landing blocked";return;}
             p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
                 p.civilization==Japanese?"Wonder reward arrived":"Governor reward arrived");
         }
@@ -501,7 +509,7 @@ namespace Frontier
             if(escorts>0&&(escort==null||escortReceiver==null))
             {shipment.waiting="Uhlan escorts need a town center or watchtower";return;}
             bool gold=p.civilization==Spanish&&(card.tech==SpanishGold||p.technologies.Contains(SpanishGold));
-            Cost crates=d==null?card.crates:new Cost();
+            Cost crates=d==null?card.crates*ConsulateCrateMultiplier(p.id):new Cost();
             List<Vector2> unitPositions=null,escortPositions=null;
             if(d!=null&&UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
             if((d!=null||escorts>0)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card)>Mathf.Min(p.populationCap,Rules.populationLimit))

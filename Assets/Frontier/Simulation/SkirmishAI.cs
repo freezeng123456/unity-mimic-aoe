@@ -173,6 +173,7 @@ namespace Frontier
             var factoryArtillery=world.FactoryArtilleryDefinition(player);
             int housingMargin=factoryArtillery!=null&&own.Exists(e=>e.def.id=="factory")?Math.Max(5,factoryArtillery.population):5;
             if(german&&!world.IndependenceActive&&p.age>=2)housingMargin=p.age==2?10:16;
+            if(japanese&&own.Exists(e=>e.Complete&&e.def.id==World.Dojo))housingMargin=Math.Max(housingMargin,8);
             var recovery=continuity.Evaluate();
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
@@ -210,6 +211,7 @@ namespace Frontier
             }
             if(japanese&&p.age>=2)
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
+            if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
             foreach(var e in own)if(e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
@@ -322,7 +324,8 @@ namespace Frontier
                 if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
                     var d=choices[i];if(world.ProductionReason(player,producer,d.id)!="")continue;
-                    int batch=Math.Min(d.batch,p.age>=3?2:1);bool queued=false;
+                    int intendedBatch=japanese&&p.technologies.Contains(World.BushidoPrinciples)?4:p.age>=3?2:1;
+                    int batch=Math.Min(world.TrainingBatchLimit(player,d),intendedBatch);bool queued=false;
                     for(int n=batch;n>=1;n--)
                     {
                         var cost=world.UnitCost(player,d)*n;
@@ -848,7 +851,19 @@ namespace Frontier
             if(active!=desired&&(string.IsNullOrEmpty(active)||state.export>=225&&consulate.queue.Count==0)&&
                 world.ConsulateRelationReason(player,consulate,desired)=="")
                 Send(new GameCommand{kind=CommandKind.ConsulateRelation,actors=new[]{consulate.id},item=desired});
-            if(saveForRestoration||consulate.queue.Count>0)return;
+            if(consulate.queue.Count>0)return;
+            string research=active switch
+            {
+                "isolation" when underAttack&&Find(own,World.JapaneseCastle)?.Complete==true=>World.ClanOfferings,
+                "isolation" when state.age>=3=>World.BushidoPrinciples,
+                World.Spanish when supply.NeedsWood||supply.NeedsCoin=>World.NanbanTrade,
+                World.Spanish when state.shipments.Count>0=>World.MerchantMarine,
+                _=>null
+            };
+            if(research!=null&&(!saveForRestoration||state.export>=World.MeijiRestorationCost+225)&&
+                world.ConsulateResearchReason(player,consulate,research)==""&&
+                Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=research}).accepted)return;
+            if(saveForRestoration)return;
             var relation=World.GetConsulateRelation(active);
             if(relation==null)return;
             string selected=null;float best=float.MinValue;
@@ -861,6 +876,39 @@ namespace Frontier
             }
             if(selected!=null)
                 Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=selected});
+        }
+        private void DevelopDojo(List<EntityState> own,List<EntityState> enemies,List<EntityState> threats)
+        {
+            foreach(var wagon in own)
+            {
+                if(wagon.def.id!=World.DojoRickshaw||wagon.garrisonedIn!=0||wagon.orders.Count>0||
+                    !AiResourceContinuity072.Safe(world,player,wagon.position,threats))continue;
+                bool deployed=false;
+                int region=world.Layout.LandRegion(wagon.position);
+                for(int ring=0;ring<4&&!deployed;ring++)for(int direction=0;direction<16;direction++)
+                {
+                    float angle=(direction+buildSerial)*Mathf.PI/8;
+                    var point=wagon.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(7+ring*4);
+                    if(world.Layout.LandRegion(point)!=region||
+                        !AiResourceContinuity072.SegmentSafe(world,player,wagon.position,point,threats)||
+                        world.DojoRickshawDeploymentReason(player,point,wagon.id)!="")continue;
+                    if(!Send(new GameCommand{kind=CommandKind.Build,actors=new[]{wagon.id},item=World.Dojo,point=point}).accepted)continue;
+                    buildSerial+=3;deployed=true;break;
+                }
+            }
+            foreach(var dojo in own)
+            {
+                if(dojo.def.id!=World.Dojo||!dojo.Complete||World.DojoDrillJob(dojo)!=null)continue;
+                string selected=null;float best=float.MinValue;
+                foreach(var drill in World.DojoDrills)
+                {
+                    if(world.DojoModeReason(player,dojo,drill.unit)!="")continue;
+                    var unit=world.MeijiOutputDefinition(player,world.Rules.Entity(drill.unit));
+                    float score=CounterScore(unit,enemies)-drill.seconds*.05f;
+                    if(score>best){selected=drill.unit;best=score;}
+                }
+                if(selected!=null)Send(new GameCommand{kind=CommandKind.DojoMode,actors=new[]{dojo.id},item=selected});
+            }
         }
         private void SetJapaneseShipmentDestination(PlayerState state,List<EntityState> own,List<EntityState> army,
             List<EntityState> threats,CardDef card)
@@ -968,6 +1016,8 @@ namespace Frontier
                 case "card_german_germantown_farmers": return underAttack?-16:40;
                 case "card_swedish_blueberries":case "card_swedish_engelsberg":case "card_swedish_northern_forests":
                     return underAttack?-16:Mathf.Min(40,own.FindAll(e=>e.Complete&&e.def.id==World.Torp).Count*12);
+                case "japanese_renpeikan_dojo_3":case "japanese_genbukan_dojo_3":
+                    return underAttack?-35:own.Exists(e=>e.def.id==World.Dojo||e.def.id==World.DojoRickshaw)?26:70;
                 default: return 0;
             }
         }

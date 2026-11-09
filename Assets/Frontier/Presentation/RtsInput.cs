@@ -121,10 +121,13 @@ namespace Frontier
             var world=game.World;
             var hover=pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse;
             if(WonderPlacement)return BuildPlacementPreview079.EvaluateWonder(world,LocalPlayer,BuildingToPlace,ageWonderTown,ageWonderChoice,hover);
-            int coveredWagon=0;
-            if(BuildingToPlace=="town")
-                coveredWagon=Selected.Find(id=>{var e=world.Get(id);return e?.def.id=="covered_wagon"&&e.owner==LocalPlayer&&world.CanConstruct(e,"town");});
-            return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,coveredWagon);
+            string wagonDefinition=BuildingToPlace=="town"?"covered_wagon":BuildingToPlace==World.Dojo?World.DojoRickshaw:null;
+            int wagon=wagonDefinition==null?0:Selected.Find(id=>
+            {
+                var actor=world.Get(id);
+                return actor?.def.id==wagonDefinition&&actor.owner==LocalPlayer&&world.CanConstruct(actor,BuildingToPlace);
+            });
+            return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
         public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
@@ -385,6 +388,7 @@ namespace Frontier
                     else
                     {
                         bool append=edge.shift;
+                        append=append&&BuildingToPlace!=World.Dojo;
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     }
                     beganWorld=false;return;

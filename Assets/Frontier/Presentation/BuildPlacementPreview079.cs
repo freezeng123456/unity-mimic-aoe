@@ -13,15 +13,18 @@ namespace Frontier
         public string Label=>!Active?"":"PLACING  "+Name+"\n"+(Valid?"READY · valid footprint":Reason);
         private BuildPlacementPreview079(string id,string name,Vector2 point,string reason)
         {Active=true;BuildingId=id;Name=name;Point=point;Reason=reason;}
-        public static BuildPlacementPreview079 Evaluate(World world,int player,string id,Vector2 hover,int coveredWagonId=0)
+        public static BuildPlacementPreview079 Evaluate(World world,int player,string id,Vector2 hover,int wagonId=0)
         {
             if(world==null||string.IsNullOrEmpty(id)||!SnapshotCodec.Finite(hover))return default;
             var definition=world?.Rules.Entity(id);
             if(world==null||player<0||player>=world.Players.Length||definition==null||definition.kind!=EntityKind.Building)return default;
             var point=world.BuildPoint(player,id,hover);
-            string reason=id=="town"&&coveredWagonId>0
-                ?world.CoveredWagonDeploymentReason(player,point,coveredWagonId)
-                :world.CanBuild(player,id,point);
+            string reason=id switch
+            {
+                "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),
+                World.Dojo when wagonId>0=>world.DojoRickshawDeploymentReason(player,point,wagonId),
+                _=>world.CanBuild(player,id,point)
+            };
             return new BuildPlacementPreview079(id,definition.name,point,reason);
         }
         public static BuildPlacementPreview079 EvaluateWonder(World world,int player,string id,int town,string choice,Vector2 hover)

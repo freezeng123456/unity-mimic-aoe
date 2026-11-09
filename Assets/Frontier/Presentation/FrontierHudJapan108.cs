@@ -8,6 +8,8 @@ namespace Frontier
     {
         private Text homeDestination108;
         private bool homeMeiji111,mobileRecruitmentMeiji111,ageChoicesMeiji111;
+        private bool mobileRecruitmentBushido112;
+        private float homeCrateMultiplier112,ageChoicesCrateMultiplier112;
         private Transform mobileRecruitmentBox111,ageChoicesBox111;
         private int mobileRecruitmentProducer111;
 
@@ -16,9 +18,11 @@ namespace Frontier
             if(mobileRecruitmentBox111==null&&ageChoicesBox111==null||game.World==null||
                 (uiPointer?.IsPressed??false)||(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false))return;
             bool restored=game.World.HasMeijiRestoration(game.LocalPlayerSlot);
-            if(mobileRecruitmentBox111!=null&&mobileRecruitmentMeiji111!=restored)
+            if(mobileRecruitmentBox111!=null&&(mobileRecruitmentMeiji111!=restored||
+                mobileRecruitmentBushido112!=game.World.Players[game.LocalPlayerSlot].technologies.Contains(World.BushidoPrinciples)))
                 ShowMobileRecruitment(game.World.Get(mobileRecruitmentProducer111));
-            else if(ageChoicesBox111!=null&&ageChoicesMeiji111!=restored)
+            else if(ageChoicesBox111!=null&&(ageChoicesMeiji111!=restored||
+                ageChoicesCrateMultiplier112!=game.World.ConsulateCrateMultiplier(game.LocalPlayerSlot)))
             {
                 CloseModal();
                 ShowAgeChoices();
@@ -37,7 +41,7 @@ namespace Frontier
             var receiver=world.LandShipmentDaimyo(player);
             string destination=receiver==null?"LAND SHIPMENTS · HOME":"LAND SHIPMENTS · "+receiver.def.name.ToUpperInvariant()+" #"+receiver.id;
             float bonus=world.ConsulateShipmentRate(player)-1;
-            return bonus>0?destination+$"  ·  SPANISH RELATIONS +{bonus:P0} SHIPMENT SPEED":destination;
+            return bonus>0?destination+$"  ·  SHIPMENT SPEED +{bonus:P0}":destination;
         }
 
         private static string DaimyoSummary108(World world,EntityState daimyo)
@@ -89,6 +93,7 @@ namespace Frontier
             int footer=135+((units.Length+1)/2)*113;
             var box=Modal(producer.def.name.ToUpperInvariant()+" · FIELD RECRUITMENT",footer+85);
             mobileRecruitmentBox111=box;mobileRecruitmentProducer111=producer.id;mobileRecruitmentMeiji111=world.HasMeijiRestoration(player);
+            mobileRecruitmentBushido112=world.Players[player].technologies.Contains(World.BushidoPrinciples);
             string briefing=producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
                 :"Paid recruits appear in open ground beside the Daimyo.";
             Label(box,briefing,new Rect(25,78,820,43),20,muted);
@@ -96,7 +101,7 @@ namespace Frontier
             foreach(var unit in units)
             {
                 int age=world.MinimumTrainingAge(player,unit,producer.def.id);
-                int count=batchTraining?Mathf.Max(1,unit.batch):1;
+                int count=batchTraining?world.TrainingBatchLimit(player,unit):1;
                 string reason=world.ProductionReason(player,producer,unit.id,false,count);
                 Button(box,$"{unit.name} ×{count} · AGE {age}\n{ShortCost(world.UnitCost(player,unit)*count)} · {unit.population*count} POP\n{(reason==""?unit.description:reason)}",
                     new Rect(25+(row%2)*414,125+(row/2)*113,400,104),()=>{

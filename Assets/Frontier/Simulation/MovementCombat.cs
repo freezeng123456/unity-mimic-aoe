@@ -36,7 +36,7 @@ namespace Frontier
                 if(order!=null&&order.kind==OrderKind.Heal){TickHealApproach076(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
                 if(order!=null&&TickNavalTransportOrder(e,order,dt))continue;
-                if(order!=null&&(order.kind==OrderKind.DeployFactory||order.kind==OrderKind.DeployTown))
+                if(order!=null&&(order.kind==OrderKind.DeployFactory||order.kind==OrderKind.DeployTown||order.kind==OrderKind.DeployDojo))
                 {TickWagonDeployment(e,order,dt);continue;}
                 if(order!=null&&(order.kind==OrderKind.Gather||order.kind==OrderKind.Build||order.kind==OrderKind.Repair||order.kind==OrderKind.Garrison||order.kind==OrderKind.Claim||order.kind==OrderKind.Manufacture))
                 {
