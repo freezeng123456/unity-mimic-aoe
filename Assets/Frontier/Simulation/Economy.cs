@@ -112,6 +112,9 @@ namespace Frontier
         public string ProductionReason(int player,EntityState b,string item,bool research=false,int count=1)
         {
             if(P(player)==null||!IsPlayerActive(player)||b==null||!b.Alive||b.owner!=player||!b.Complete||b.garrisonedIn!=0)return "Select your completed, available producer";
+            if(b.def.id==SummerPalace)return "Choose an automatic Summer Palace formation";
+            if(!research&&GetBannerArmy(item)!=null)return BannerArmyReason(player,b,item);
+            if(!research&&IsBannerProducer(b.def.id))return "Recruit a complete Banner Army";
             bool mobileProducer=b.def.kind==EntityKind.Unit&&!research&&CanTrainFromMobileProducer(b.def,Rules.Entity(item));
             if(b.def.kind!=EntityKind.Building&&!mobileProducer)return "Select a completed production building";
             var p=P(player);
@@ -206,6 +209,7 @@ namespace Frontier
                 if(b==null||!b.Alive||b.owner!=c.player||c.index<0||c.index>=b.queue.Count)return CommandResult.Fail("No such queue entry");
                 var j=b.queue[c.index];if(j.kind==TorpGardenJob)return CommandResult.Fail("Torp gardens are planted automatically");
                 if(j.kind==DojoDrillJobKind)return CommandResult.Fail("Pause or change the automatic Dojo formation");
+                if(j.kind==SummerPalaceArmyJob)return CommandResult.Fail("Pause or change the automatic Summer Palace formation");
                 if(j.kind==ConsulateContingentJob||j.kind==ConsulateResearchJob||j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob)
                     return CommandResult.Fail("Commissioned Consulate orders cannot be cancelled");
                 if(j.kind==ClanOfferingJob)return CommandResult.Fail("Clan Offerings muster automatically");
@@ -215,6 +219,7 @@ namespace Frontier
             }
             if(c.kind==CommandKind.Train||c.kind==CommandKind.Research)
             {
+                if(c.kind==CommandKind.Train&&GetBannerArmy(c.item) is BannerArmyDef banner)return QueueBannerArmy(c,b,banner);
                 bool research=c.kind==CommandKind.Research;string reason=ProductionReason(c.player,b,c.item,research,c.count);if(reason!="")return CommandResult.Fail(reason);
                 if(research)
                 {var t=Rules.Tech(c.item);var cost=ResearchCost(t);Pay(c.player,cost,b.id,t.name);b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,duration=t.time});}
@@ -301,6 +306,8 @@ namespace Frontier
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
+                if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
+                    TickChineseWonder(e,dt);
             }
             // Worker-built factories start production after the construction tick.
             if(IndependenceActive)TickIndustrialEconomy(dt);
@@ -388,6 +395,7 @@ namespace Frontier
         {
             var j=b.queue[0];
             if(j.kind==DojoDrillJobKind){TickDojoDrill(b,j,dt);return;}
+            if(j.kind==BannerArmyJob||j.kind==SummerPalaceArmyJob){TickBannerArmy(b,j,dt);return;}
             if(j.kind==TorpGardenJob)
             {
                 if(TryPlantTorpGarden(b)){b.queue.RemoveAt(0);b.status="Ready";}
@@ -474,7 +482,15 @@ namespace Frontier
         }
         private EntityState FindReceiver(int player)
         {
-            EntityState receiver=null;foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Complete&&(e.def.id=="town"||e.def.id=="tower")){receiver=e;if(e.def.id=="town")break;}return receiver;
+            EntityState tower=null,village=null;
+            foreach(var e in Entities)
+            {
+                if(!e.Alive||e.owner!=player||!e.Complete)continue;
+                if(e.def.id=="town")return e;
+                if(e.def.id=="tower")tower=e;
+                if(e.def.id==ChineseVillage&&Players[player].civilization==Chinese)village=e;
+            }
+            return village??tower;
         }
         private EntityState FindNavalReceiver(int player)
         {foreach(var e in Entities)if(e.Alive&&e.Complete&&e.owner==player&&e.def.id=="dock")return e;return null;}
@@ -495,7 +511,7 @@ namespace Frontier
             }
             else if(!SpawnCrates(p.id,receiver.position,reward.crates*ConsulateCrateMultiplier(p.id))){reward.waiting="Age reward crate landing blocked";return;}
             p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
-                p.civilization==Japanese?"Wonder reward arrived":"Governor reward arrived");
+                UsesWonderAges(p.id)?"Wonder reward arrived":"Governor reward arrived");
         }
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
         {

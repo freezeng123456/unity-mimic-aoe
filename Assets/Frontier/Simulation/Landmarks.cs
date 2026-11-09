@@ -139,6 +139,7 @@ namespace Frontier
         private CommandResult SetTradeMode(GameCommand c)
         {
             var e=c.actors.Length>0?Get(c.actors[0]):null;
+            if(e?.def.id==PorcelainTower)return SetPorcelainMode(c,e);
             if(e!=null&&IsShrine(e.def.id))return SetShrineMode(c,e);
             if(e==null||!e.Alive||e.owner!=c.player||e.def.id!="trade_post"||!e.Complete)return CommandResult.Fail("Select your completed trading post");
             if(c.index<0||c.index>3)return CommandResult.Fail("Unknown trade resource");

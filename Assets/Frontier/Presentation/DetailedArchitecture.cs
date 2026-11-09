@@ -25,6 +25,7 @@ namespace Frontier
             readonly Material stone,facade,trim,wood,roofMat,iron,glass,dark,team,canvas,earth,brass,leaf;
             readonly bool dutch,french,ottoman,wayfarer,highland,portuguese,spanish,german,swedish;
             bool Japanese=>civ=="japanese";
+            bool Chinese=>civ==World.Chinese;
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
@@ -44,9 +45,11 @@ namespace Frontier
             }
             public void Build()
             {
-                ground.Box(new Vector3(0,.09f,0),new Vector3(w*2,.18f,d*2),stone);
-                // The plinth and its separate bevel-like courses ground the model.
-                ground.Box(new Vector3(0,.195f,0),new Vector3(w*1.95f,.07f,d*1.95f),trim);
+                if(!ChinaFoundation113())
+                {
+                    ground.Box(new Vector3(0,.09f,0),new Vector3(w*2,.18f,d*2),stone);
+                    ground.Box(new Vector3(0,.195f,0),new Vector3(w*1.95f,.07f,d*1.95f),trim);
+                }
                 switch(entity.def.id)
                 {
                     case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;case "barracks": if(Japanese)JapaneseBarracks107();else Barracks();break;
@@ -56,6 +59,13 @@ namespace Frontier
                     case World.Consulate: JapaneseConsulate109();break;
                     case World.Dojo: JapaneseDojo112();break;
                     case "japanese_castle": JapaneseFortress110();break;
+                    case World.ChineseVillage: ChinaVillage113();break;
+                    case World.WarAcademy: ChinaWarAcademy113();break;
+                    case World.ChineseCastle: ChinaCastle113();break;
+                    case World.SummerPalace: ChinaSummerPalace113();break;
+                    case World.PorcelainTower: ChinaPorcelain113();break;
+                    case World.ConfucianAcademy: ChinaConfucian113();break;
+                    case World.TempleOfHeaven: ChinaTemple113();break;
                     case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
@@ -97,6 +107,7 @@ namespace Frontier
                 if(german){GermanTown104();return;}
                 if(swedish){SwedishTown106();return;}
                 if(Japanese){JapaneseTown107();return;}
+                if(Chinese){ChinaTown113();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);

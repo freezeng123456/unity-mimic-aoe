@@ -97,9 +97,15 @@ namespace Frontier
             string japaneseKit=e.def.id=="consulate_hatamoto"?"samurai":e.def.id=="consulate_yamabushi"?"ashigaru":e.def.id;
             bool japanese=JapaneseFighter107(japaneseKit);
             bool meiji=MeijiUniform111(e.def.id);
+            bool chinese=ChineseFighter113(e.def.id)||civilization==World.Chinese&&(e.Worker||e.def.id=="explorer");
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
+                if(ChineseArtillery113(e.def.id))
+                {
+                    ChinaArtillery113(root,rig,e.def.id,team);
+                    DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+                }
                 if(e.def.id=="meiji_gatling")
                 {
                     MeijiGatling111(root,rig,team);
@@ -128,6 +134,8 @@ namespace Frontier
             {AuthoredInfantry.Attach(root,rig,team);Equip(e,rig,false);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
             if(e.def.id=="envoy"||e.def.id=="native_scout")
             {ScoutingFigure(root,rig,e,team);Equip(e,rig,false);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
+            if(TryChinaFieldFigure113(root,rig,e,team))
+            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             rig.RiderSeatHeight=.95f;float riderY=horse?rig.RiderSeatHeight:0;
             if(horse)
             {
@@ -159,6 +167,7 @@ namespace Frontier
             else if(e.def.id=="ally_highland_guard"||e.def.id=="ally_highland_rifle")coat=new Color(.42f,.35f,.24f);
             else if(e.def.id=="ally_coastal_guard"||e.def.id=="ally_coastal_marine")coat=new Color(.22f,.30f,.42f);
             if((e.def.tags&Tags.Explorer)!=0)coat=new Color(.33f,.39f,.25f);
+            if(chinese)coat=ChineseCoat113(e.def.id,e.Worker);
             Section(root,"Tailored coat",new Vector3(0,1.025f+riderY,0),new Vector2(.40f,.30f),new Vector2(.65f,.42f),.55f,coat);
             Section(root,"Coat skirts",new Vector3(0,.72f+riderY,0),new Vector2(.62f,.40f),new Vector2(.40f,.30f),.32f,coat);
             Section(root,"Waist sash",new Vector3(0,.88f+riderY,0),new Vector2(.61f,.42f),new Vector2(.59f,.42f),.16f,team);
@@ -167,6 +176,7 @@ namespace Frontier
             if(regent)RegentRegalia(root,team);
             else if(japanese)JapaneseHeadwear107(root,japaneseKit,riderY,team);
             else if(meiji)MeijiHeadwear111(root,e.def.id,riderY,team);
+            else if(chinese)ChineseHeadwear113(root,e.def.id,riderY,team);
             else if(e.def.id=="carolean")CaroleanHat106(root,team);
             else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
@@ -195,6 +205,11 @@ namespace Frontier
             if(japanese)
             {
                 JapaneseArmor107(root,rig,japaneseKit,riderY,team);
+                DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+            }
+            if(chinese)
+            {
+                ChineseKit113(root,rig,e.def.id,riderY,team);
                 DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
             }
             if(regent)
@@ -634,7 +649,9 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(ChineseMelee113(e.def.id,rig,wood,iron))return;
             if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
+            else if(e.def.id=="chu_ko_nu")ChineseCrossbow113(rig,wood,iron);
             else if(e.def.id=="meiji_grenadier")MeijiGrenade111(rig);
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
@@ -647,7 +664,7 @@ namespace Frontier
                 var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
                 MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
             }
-            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio")
+            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman")
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
@@ -661,9 +678,9 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id=="native_scout";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
+                bool compact=e.def.id=="native_scout"||e.def.id=="keshik";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
-                rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Scout compact bow":"Longbow",Vector3.zero);
+                rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);
                 var curve=compact?new[]{rig.BowLowerTip,new Vector3(0,-.47f,-.087f),new Vector3(0,-.26f,-.016f),Vector3.zero,new Vector3(0,.26f,-.016f),new Vector3(0,.47f,-.087f),rig.BowUpperTip}:new[]{new Vector3(0,-.88f,-.24f),new Vector3(0,-.65f,-.11f),new Vector3(0,-.36f,-.02f),Vector3.zero,new Vector3(0,.36f,-.02f),new Vector3(0,.65f,-.11f),new Vector3(0,.88f,-.24f)};
                 if(yumi)

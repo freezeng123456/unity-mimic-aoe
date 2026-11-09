@@ -7,11 +7,11 @@ namespace Frontier.Tests
     {
         [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese,World.Chinese},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
                 var available=DeckLibrary.Available(r,civ.id);
-                Assert.GreaterOrEqual(available.Count,civ.id==World.Japanese?41:43,civ.id);
+                Assert.GreaterOrEqual(available.Count,civ.id==World.Chinese?38:civ.id==World.Japanese?41:43,civ.id);
                 var harborCards=civ.id==World.Japanese?new[]{"japanese_fune_2","japanese_atakebune_3","japanese_tekkousen_4"}:
                     new[]{"naval_transport","naval_frigate","naval_monitor"};
                 CollectionAssert.IsSubsetOf(harborCards,available.Select(c=>c.id),civ.id+" needs legal harbor support cards");
@@ -77,12 +77,14 @@ namespace Frontier.Tests
             {
                 var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
                 bool japan=civ.id==World.Japanese;
-                int expected=civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                bool china=civ.id==World.Chinese;
+                int expected=china?4:civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));
+                if(china)CollectionAssert.AreEquivalent(new[]{World.SummerPalace,World.PorcelainTower,World.ConfucianAcademy,World.TempleOfHeaven},choices.Select(choice=>choice.wonder));
                 foreach(var choice in choices)
                 {
-                    if(japan)
+                    if(japan||china)
                     {
                         var wonder=r.Entity(choice.wonder);
                         Assert.IsTrue(World.IsAgeWonder(choice.wonder));

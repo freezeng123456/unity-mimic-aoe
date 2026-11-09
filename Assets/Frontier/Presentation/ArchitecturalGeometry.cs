@@ -28,6 +28,13 @@ namespace Frontier
             int n=vertices.Count;var normal=Vector3.Cross(b-a,c-a).normalized;vertices.AddRange(new[]{a,b,c});normals.AddRange(new[]{normal,normal,normal});
             uv.AddRange(new[]{new Vector2(a.x,a.y),new Vector2(b.x,b.y),new Vector2(c.x,c.y)});Triangles(material).AddRange(new[]{n,n+1,n+2});
         }
+        public void AddSurface(Vector3[] points,Vector3[] surfaceNormals,Vector2[] textureCoordinates,int[] surfaceTriangles,Material material)
+        {
+            int offset=vertices.Count;
+            vertices.AddRange(points);normals.AddRange(surfaceNormals);uv.AddRange(textureCoordinates);
+            var triangles=Triangles(material);
+            foreach(int index in surfaceTriangles)triangles.Add(offset+index);
+        }
         public void Box(Vector3 center,Vector3 size,Material material,Quaternion? rotation=null)
         {
             var q=rotation??Quaternion.identity;var r=size*.5f;Vector3 P(float x,float y,float z)=>center+q*new Vector3(x*r.x,y*r.y,z*r.z);

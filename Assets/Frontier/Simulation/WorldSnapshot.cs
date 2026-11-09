@@ -174,8 +174,9 @@ namespace Frontier
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];
-            var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];
+            var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedChineseWonders=new int[count];
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
+            var bannerPopulation=new int[count];
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];
@@ -237,6 +238,7 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                int chineseWonder=ChineseWonderBit(definition.id);
                 if(!s.hasScenarioDocument&&e.Alive&&IsModernMeijiUnit(definition.id))
                     Require(e.owner>=0&&restoredMeiji[e.owner],"modern Japanese troop before restoration");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&restoredMeiji[e.owner]&&MeijiReplacements.ContainsKey(definition.id))
@@ -256,8 +258,14 @@ namespace Frontier
                     var owner=s.players[e.owner].state;
                     var choice=FindConfiguredAgeChoice(rules,owner.civilization,age,e.ageWonderChoice);
                     var ageRule=rules.Age(age);
-                    Require(owner.civilization==Japanese&&age<=owner.age+1&&choice?.wonder==definition.id&&
+                    Require(owner.civilization==(chineseWonder==0?Japanese:Chinese)&&owner.civilization==definition.civilization&&
+                        age<=owner.age+1&&choice?.wonder==definition.id&&
                         ageRule!=null&&e.paidConstruction.Equals(ageRule.cost),"age wonder route or payment");
+                    if(chineseWonder!=0&&(e.Complete||e.Alive))
+                    {
+                        Require((usedChineseWonders[e.owner]&chineseWonder)==0,"duplicate Chinese age wonder");
+                        usedChineseWonders[e.owner]|=chineseWonder;
+                    }
                     if(e.Complete)
                     {
                         int ageBit=1<<age;
@@ -271,6 +279,18 @@ namespace Frontier
                     }
                 }
                 else Require(s.hasScenarioDocument||!IsAgeWonder(definition.id)||!e.Alive||e.Complete,"unpaid age wonder foundation");
+                if(chineseWonder!=0)
+                {
+                    float maximumDelay=definition.id switch
+                    {
+                        PorcelainTower=>1,ConfucianAcademy=>ConfucianCrowSeconds,TempleOfHeaven=>TempleTranscendenceSeconds,_=>0
+                    };
+                    bool validMode=definition.id==PorcelainTower?e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin:e.tradeMode==ResourceKind.None;
+                    bool inactive=e.nextEconomyLog==0&&e.tradeMode==ResourceKind.None;
+                    Require(validMode&&SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&
+                        (maximumDelay>0||e.nextEconomyLog==0)&&e.nextEconomyLog<=s.time+maximumDelay+.01f&&
+                        (inactive||e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Chinese),"Chinese wonder mode or clock");
+                }
                 if(definition.id==Torp)Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&
                     e.nextEconomyLog<=s.time+1.01f,"Torp payment clock");
                 if(IsShrine(definition.id))
@@ -417,6 +437,23 @@ namespace Frontier
                             job.paid.Equals(new Cost())&&(job.choice==""||job.choice==DojoDrillPaused),"Dojo formation");
                         known=true;
                     }
+                    else if(job.kind==BannerArmyJob||job.kind==SummerPalaceArmyJob)
+                    {
+                        var banner=GetBannerArmy(job.item);
+                        int population=BannerPopulation(rules,banner);
+                        bool automatic=job.kind==SummerPalaceArmyJob;
+                        Require(banner!=null&&population>0&&e.Alive&&e.Complete&&e.owner>=0&&
+                            s.players[e.owner].state.civilization==Chinese&&s.players[e.owner].state.age>=banner.age&&
+                            job.elapsed<=job.duration&&job.count==1,"Banner Army production receipt");
+                        Require(automatic?
+                            definition.id==SummerPalace&&saved.queue.Length==1&&job.duration==banner.palaceSeconds&&
+                            job.population==0&&job.paid.Equals(new Cost())&&(job.choice==""||job.choice==PalaceBannerPaused):
+                            definition.id==banner.producer&&saved.queue.Length<=6&&job.duration==banner.seconds&&
+                            job.population==population&&job.paid.Equals(banner.cost)&&job.choice=="",
+                            "Banner Army production terms");
+                        if(!automatic)bannerPopulation[e.owner]+=population;
+                        known=true;
+                    }
                     else if(job.kind==TradeUpgradeJob)
                     {
                         var upgrade=TradeRouteUpgradeFor(s.tradeRouteTier+1);
@@ -428,6 +465,8 @@ namespace Frontier
                     }
                     Require(known,"unknown production kind or item");
                     if(definition.id==Dojo)Require(job.kind==DojoDrillJobKind,"Dojo trains only automatic formations");
+                    if(definition.id==SummerPalace)Require(job.kind==SummerPalaceArmyJob,"Summer Palace trains only automatic banners");
+                    if(IsBannerProducer(definition.id))Require(job.kind!="Train","Use a Banner Army instead of individual training");
                     if(job.kind=="Research")Require(!IsMeijiResearch(job.item)&&GetConsulateResearchOrder(job.item)==null,
                         "Export research must be commissioned at a Consulate");
                     if(job.kind!=ConsulateContingentJob&&(job.item==MeijiGatling||job.item?.StartsWith("consulate_",StringComparison.Ordinal)==true))
@@ -457,7 +496,7 @@ namespace Frontier
                     {
                         int targetAge=int.Parse(job.item);
                         string civilization=e.owner>=0?s.players[e.owner].state.civilization:null;
-                        Require(civilization!=Japanese,"Japanese age advancement requires a wonder foundation");
+                        Require(civilization!=Japanese&&civilization!=Chinese,"Wonder age advancement requires a wonder foundation");
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
@@ -546,6 +585,7 @@ namespace Frontier
                 var p=s.players[i].state;
                 Require((completedConsulates[i]||string.IsNullOrEmpty(p.consulateRelation)&&string.IsNullOrEmpty(p.consulatePendingRelation))&&
                     (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
+                Require(bannerPopulation[i]==0||bannerPopulation[i]<=p.reservedPopulation,"Banner Army reserved housing");
             }
             if(s.hasScenarioDocument)
             {

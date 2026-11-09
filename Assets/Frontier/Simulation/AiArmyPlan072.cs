@@ -257,7 +257,8 @@ namespace Frontier
         {if(phase==next)return;phase=next;world.Emit("AIArmyPhase",player,0,reason,wave.Count,0,hasStage?stage:Home);}
         void RallyProducers(List<EntityState> own)
         {
-            foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||e.def.id=="factory"&&e.factoryMode=="artillery")&&
+            foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||
+                e.def.id==World.WarAcademy||e.def.id==World.ChineseCastle||e.def.id==World.SummerPalace||e.def.id=="factory"&&e.factoryMode=="artillery")&&
                 (e.rallyTarget!=0||(e.rally-stage).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=stage});
         }
         void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false)

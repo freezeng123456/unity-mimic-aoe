@@ -119,6 +119,13 @@ namespace Frontier
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";
                 if(civ=="ottoman"&&enemyHeavyInfantry)preferred="gunners";
             }
+            string chineseWonder=civ==World.Chinese?world.Players[player].age switch
+            {
+                1=>World.SummerPalace,
+                2=>underAttack?World.ConfucianAcademy:World.PorcelainTower,
+                3=>underAttack?World.TempleOfHeaven:World.ConfucianAcademy,
+                _=>World.TempleOfHeaven
+            }:null;
             foreach(var choice in choices)
             {
                 if(string.IsNullOrEmpty(choice.wonder)&&world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
@@ -137,6 +144,7 @@ namespace Frontier
                 if(!underAttack&&(id.Contains("economic")||id.Contains("trade")||id.Contains("civil")||id.Contains("bank")||id.Contains("manor")))score+=30;
                 if(!string.IsNullOrEmpty(choice.tech))score+=8;
                 if(preferred!=""&&id.Contains("_"+preferred+"_"))score+=100;
+                if(chineseWonder!=null&&choice.wonder==chineseWonder)score+=100;
                 if(score>best){best=score;selected=choice.id;}
             }
             return selected;

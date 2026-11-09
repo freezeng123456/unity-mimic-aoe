@@ -67,7 +67,7 @@ namespace Frontier
             float woodAmount=surveyed.WoodAmount;bool wood=surveyed.Wood,coin=surveyed.Coin;
             bool landWorkers=workers.Exists(e=>e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne);
             bool town=own.Exists(e=>e.Alive&&e.def.id=="town");
-            result.HasReceiver=own.Exists(e=>e.Alive&&e.Complete&&(e.def.id=="town"||e.def.id=="tower"));
+            result.HasReceiver=own.Exists(e=>e.Alive&&e.Complete&&(e.def.id=="town"||e.def.id=="tower"||e.def.id==World.ChineseVillage));
             result.TownRecovery=!town&&landWorkers;result.VisibleWoodRemaining=woodAmount;
             float coinNeed=0;
             foreach(var producer in own)if(producer.Alive&&producer.Complete)

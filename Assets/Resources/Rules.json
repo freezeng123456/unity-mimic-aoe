@@ -380,7 +380,8 @@
         "wayfarer",
         "highland",
         "ottoman",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "canReceiveHealing": true
     },
@@ -434,7 +435,8 @@
         "river",
         "ottoman",
         "swedish",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "meleeBonuses": [
         {
@@ -500,7 +502,8 @@
         "coast",
         "ottoman",
         "portuguese",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "canReceiveHealing": true
     },
@@ -553,7 +556,8 @@
       "excludedCivilizations": [
         "wayfarer",
         "german",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "canReceiveHealing": true
     },
@@ -611,7 +615,8 @@
       "excludedCivilizations": [
         "river",
         "ottoman",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "canReceiveHealing": true
     },
@@ -622,7 +627,8 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "kind": 0,
       "tags": 64,
@@ -682,7 +688,8 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "kind": 0,
       "tags": 64,
@@ -822,7 +829,8 @@
       "canReceiveHealing": false,
       "excludedCivilizations": [
         "swedish",
-        "japanese"
+        "japanese",
+        "chinese"
       ]
     },
     {
@@ -869,7 +877,10 @@
       "buildXp": 30,
       "trainXp": 0,
       "killXp": 30,
-      "canReceiveHealing": false
+      "canReceiveHealing": false,
+      "excludedCivilizations": [
+        "chinese"
+      ]
     },
     {
       "id": "stable",
@@ -915,7 +926,10 @@
       "buildXp": 30,
       "trainXp": 0,
       "killXp": 30,
-      "canReceiveHealing": false
+      "canReceiveHealing": false,
+      "excludedCivilizations": [
+        "chinese"
+      ]
     },
     {
       "id": "foundry",
@@ -924,7 +938,8 @@
       "producer": "",
       "civilization": "",
       "excludedCivilizations": [
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "kind": 1,
       "tags": 256,
@@ -2866,7 +2881,8 @@
       "excludedCivilizations": [
         "wayfarer",
         "highland",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "repairCost": {
         "wood": 1000
@@ -2922,7 +2938,8 @@
       "excludedCivilizations": [
         "wayfarer",
         "highland",
-        "japanese"
+        "japanese",
+        "chinese"
       ],
       "civilian": true,
       "canReceiveHealing": false
@@ -2982,7 +2999,8 @@
         "coast",
         "ottoman",
         "wayfarer",
-        "highland"
+        "highland",
+        "chinese"
       ],
       "repairCost": {
         "wood": 200,
@@ -3952,7 +3970,8 @@
       "killXp": 65,
       "excludedCivilizations": [
         "wayfarer",
-        "highland"
+        "highland",
+        "chinese"
       ]
     },
     {
@@ -5592,6 +5611,608 @@
       "trainXp": 18,
       "killXp": 35,
       "canReceiveHealing": true
+    },
+    {
+      "id": "village",
+      "name": "Village",
+      "description": "Provides twenty population space and shelters six land units.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 180
+      },
+      "hp": 1600,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 32,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 25,
+      "killXp": 35,
+      "capacity": 20,
+      "garrison": 6
+    },
+    {
+      "id": "war_academy",
+      "name": "War Academy",
+      "description": "Trains mixed Banner Armies as complete formations.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 200
+      },
+      "hp": 1550,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 35,
+      "population": 0,
+      "age": 2,
+      "batch": 1,
+      "buildXp": 27,
+      "killXp": 37
+    },
+    {
+      "id": "chinese_castle",
+      "name": "Chinese Castle",
+      "description": "Defensive fortification that recruits artillery Banner Armies and shelters twelve units.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 280,
+        "coin": 100
+      },
+      "hp": 2250,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 54,
+      "population": 0,
+      "age": 3,
+      "batch": 1,
+      "buildXp": 50,
+      "killXp": 60,
+      "garrison": 12,
+      "damage": 31,
+      "range": 19,
+      "period": 3.4,
+      "projectileSpeed": 34,
+      "damageKind": 1
+    },
+    {
+      "id": "chu_ko_nu",
+      "name": "Chu Ko Nu",
+      "description": "Fast repeating crossbow infantry effective against heavy infantry and light cavalry.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 45,
+        "wood": 40
+      },
+      "hp": 105,
+      "radius": 0.4,
+      "speed": 4.1,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 14,
+      "period": 2.4,
+      "damageKind": 1,
+      "time": 22,
+      "population": 1,
+      "age": 2,
+      "batch": 1,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "projectileSpeed": 25,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.55
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.3
+        }
+      ]
+    },
+    {
+      "id": "qiang_pikeman",
+      "name": "Qiang Pikeman",
+      "description": "Spear infantry that intercepts cavalry and screens the Banner Army.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 45,
+        "wood": 25
+      },
+      "hp": 155,
+      "radius": 0.4,
+      "speed": 4.3,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 18,
+      "siegeDamage": 15,
+      "range": 1.3,
+      "period": 1.95,
+      "damageKind": 0,
+      "time": 21,
+      "population": 1,
+      "age": 2,
+      "batch": 1,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3.2
+        }
+      ]
+    },
+    {
+      "id": "steppe_rider",
+      "name": "Steppe Rider",
+      "description": "Fast melee cavalry that pressures exposed workers, light infantry, and buildings.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 70,
+        "coin": 25
+      },
+      "hp": 205,
+      "radius": 0.6,
+      "speed": 6.4,
+      "vision": 18,
+      "damage": 23,
+      "meleeDamage": 23,
+      "siegeDamage": 17,
+      "range": 1.3,
+      "period": 1.9,
+      "damageKind": 0,
+      "time": 26,
+      "population": 1,
+      "age": 2,
+      "batch": 1,
+      "trainXp": 7,
+      "killXp": 14,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.35
+        }
+      ]
+    },
+    {
+      "id": "keshik",
+      "name": "Keshik",
+      "description": "Mounted bowman that stays mobile while countering heavy cavalry.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 50,
+        "coin": 40
+      },
+      "hp": 135,
+      "radius": 0.55,
+      "speed": 5.7,
+      "vision": 18,
+      "damage": 15,
+      "meleeDamage": 0,
+      "siegeDamage": 6,
+      "range": 14,
+      "period": 2.55,
+      "damageKind": 1,
+      "time": 26,
+      "population": 1,
+      "age": 2,
+      "batch": 1,
+      "trainXp": 7,
+      "killXp": 14,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "projectileSpeed": 28,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 3.0
+        }
+      ]
+    },
+    {
+      "id": "changdao_swordsman",
+      "name": "Changdao Swordsman",
+      "description": "Armored swordsman with sweeping strikes that intercept cavalry.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 75,
+        "coin": 45
+      },
+      "hp": 210,
+      "radius": 0.47,
+      "speed": 4.15,
+      "vision": 18,
+      "damage": 24,
+      "meleeDamage": 24,
+      "siegeDamage": 13,
+      "range": 1.4,
+      "period": 2.3,
+      "damageKind": 0,
+      "time": 29,
+      "population": 1,
+      "age": 3,
+      "batch": 1,
+      "trainXp": 8,
+      "killXp": 16,
+      "canReceiveHealing": true,
+      "meleeResist": 0.15,
+      "meleeSplash": 1.1,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.8
+        }
+      ]
+    },
+    {
+      "id": "arquebusier",
+      "name": "Arquebusier",
+      "description": "Long-ranged matchlock infantry effective against heavy infantry and light cavalry.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 50,
+        "coin": 60
+      },
+      "hp": 132,
+      "radius": 0.42,
+      "speed": 4.1,
+      "vision": 19,
+      "damage": 24,
+      "meleeDamage": 9,
+      "siegeDamage": 8,
+      "range": 17,
+      "period": 2.85,
+      "damageKind": 1,
+      "time": 29,
+      "population": 1,
+      "age": 3,
+      "batch": 1,
+      "trainXp": 8,
+      "killXp": 16,
+      "canReceiveHealing": true,
+      "rangedResist": 0.25,
+      "projectileSpeed": 33,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.65
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.3
+        }
+      ]
+    },
+    {
+      "id": "iron_flail",
+      "name": "Iron Flail",
+      "description": "Heavy cavalry with armored resilience and a sweeping short-range strike.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 100,
+        "coin": 85
+      },
+      "hp": 335,
+      "radius": 0.63,
+      "speed": 5.7,
+      "vision": 18,
+      "damage": 31,
+      "meleeDamage": 31,
+      "siegeDamage": 17,
+      "range": 1.4,
+      "period": 2.3,
+      "damageKind": 0,
+      "time": 33,
+      "population": 2,
+      "age": 3,
+      "batch": 1,
+      "trainXp": 11,
+      "killXp": 22,
+      "canReceiveHealing": true,
+      "rangedResist": 0.25,
+      "meleeSplash": 1.35,
+      "bonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.2
+        }
+      ]
+    },
+    {
+      "id": "meteor_hammer",
+      "name": "Meteor Hammer",
+      "description": "Heavy cavalry whose long-reach hammer strikes artillery hard.",
+      "producer": "war_academy",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 95,
+        "coin": 100
+      },
+      "hp": 295,
+      "radius": 0.63,
+      "speed": 6,
+      "vision": 18,
+      "damage": 35,
+      "meleeDamage": 35,
+      "siegeDamage": 19,
+      "range": 2.4,
+      "period": 2.5,
+      "damageKind": 0,
+      "time": 35,
+      "population": 2,
+      "age": 4,
+      "batch": 1,
+      "trainXp": 11,
+      "killXp": 22,
+      "canReceiveHealing": true,
+      "rangedResist": 0.15,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.7
+        }
+      ]
+    },
+    {
+      "id": "hand_mortar",
+      "name": "Hand Mortar",
+      "description": "Mobile light siege gun for buildings, ships, and artillery.",
+      "producer": "chinese_castle",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "wood": 50,
+        "coin": 65
+      },
+      "hp": 135,
+      "radius": 0.53,
+      "speed": 3.0,
+      "vision": 21,
+      "damage": 22,
+      "meleeDamage": 0,
+      "siegeDamage": 110,
+      "range": 19,
+      "period": 4.5,
+      "damageKind": 2,
+      "time": 31,
+      "population": 2,
+      "age": 3,
+      "batch": 1,
+      "trainXp": 9,
+      "killXp": 18,
+      "canReceiveHealing": true,
+      "minRange": 4,
+      "splash": 1.2,
+      "projectileSpeed": 23,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 2.3
+        },
+        {
+          "tags": 2048,
+          "multiplier": 1.5
+        }
+      ]
+    },
+    {
+      "id": "flamethrower",
+      "name": "Flamethrower",
+      "description": "Short-range flame artillery that burns clustered infantry.",
+      "producer": "chinese_castle",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "wood": 90,
+        "coin": 95
+      },
+      "hp": 168,
+      "radius": 0.58,
+      "speed": 2.8,
+      "vision": 18,
+      "damage": 32,
+      "meleeDamage": 0,
+      "siegeDamage": 55,
+      "range": 8,
+      "period": 2.5,
+      "damageKind": 2,
+      "time": 33,
+      "population": 3,
+      "age": 3,
+      "batch": 1,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "minRange": 1.5,
+      "splash": 1.7,
+      "projectileSpeed": 24,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2.0
+        }
+      ]
+    },
+    {
+      "id": "flying_crow",
+      "name": "Flying Crow",
+      "description": "Heavy rocket artillery effective against buildings and ships, from the Confucian Academy and Beijing shipments.",
+      "producer": "",
+      "civilization": "chinese",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "wood": 140,
+        "coin": 190
+      },
+      "hp": 205,
+      "radius": 0.67,
+      "speed": 2.6,
+      "vision": 26,
+      "damage": 62,
+      "meleeDamage": 0,
+      "siegeDamage": 180,
+      "range": 24,
+      "period": 5.6,
+      "damageKind": 2,
+      "time": 42,
+      "population": 4,
+      "age": 3,
+      "batch": 1,
+      "trainXp": 17,
+      "killXp": 34,
+      "canReceiveHealing": true,
+      "minRange": 5,
+      "splash": 2.2,
+      "deploy": true,
+      "projectileSpeed": 25,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 2048,
+          "multiplier": 1.65
+        }
+      ]
+    },
+    {
+      "id": "summer_palace",
+      "name": "Summer Palace",
+      "description": "Construct to advance. Select a free Banner Army to muster over time.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2650,
+      "radius": 0.4,
+      "width": 6,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 94,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 25
+    },
+    {
+      "id": "porcelain_tower",
+      "name": "Porcelain Tower",
+      "description": "Construct to advance. Choose the resource produced over time.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2400,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 22,
+      "time": 88,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 25
+    },
+    {
+      "id": "confucian_academy",
+      "name": "Confucian Academy",
+      "description": "Construct to advance. Produces Flying Crow artillery over time.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2500,
+      "radius": 0.4,
+      "width": 6,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 94,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 25
+    },
+    {
+      "id": "temple_of_heaven",
+      "name": "Temple of Heaven",
+      "description": "Construct to advance. Use Transcendence to heal wounded troops.",
+      "civilization": "chinese",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2450,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 90,
+      "population": 0,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 0,
+      "killXp": 25
     }
   ],
   "techs": [
@@ -10554,6 +11175,270 @@
       "building": "",
       "civilization": "japanese",
       "age": 2
+    },
+    {
+      "id": "chinese_disciplined_infantry",
+      "name": "Disciplined Infantry",
+      "description": "Improves the attack and health of Chinese infantry.",
+      "building": "war_academy",
+      "civilization": "chinese",
+      "age": 3,
+      "units": [
+        "chu_ko_nu",
+        "qiang_pikeman",
+        "changdao_swordsman",
+        "arquebusier"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 140,
+        "coin": 130
+      },
+      "time": 42,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "chinese_honored_infantry",
+      "name": "Honored Infantry",
+      "description": "Improves the attack and health of Chinese infantry.",
+      "building": "war_academy",
+      "civilization": "chinese",
+      "age": 4,
+      "units": [
+        "chu_ko_nu",
+        "qiang_pikeman",
+        "changdao_swordsman",
+        "arquebusier"
+      ],
+      "requires": "chinese_disciplined_infantry",
+      "cost": {
+        "food": 360,
+        "coin": 340
+      },
+      "time": 57,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "chinese_exalted_infantry",
+      "name": "Exalted Infantry",
+      "description": "Improves the attack and health of Chinese infantry.",
+      "building": "war_academy",
+      "civilization": "chinese",
+      "age": 5,
+      "units": [
+        "chu_ko_nu",
+        "qiang_pikeman",
+        "changdao_swordsman",
+        "arquebusier"
+      ],
+      "requires": "chinese_honored_infantry",
+      "cost": {
+        "food": 680,
+        "coin": 660
+      },
+      "time": 73,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "chinese_disciplined_cavalry",
+      "name": "Disciplined Cavalry",
+      "description": "Improves the attack and health of Chinese cavalry.",
+      "building": "war_academy",
+      "civilization": "chinese",
+      "age": 3,
+      "units": [
+        "steppe_rider",
+        "keshik",
+        "iron_flail",
+        "meteor_hammer"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 140,
+        "coin": 130
+      },
+      "time": 42,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "chinese_honored_cavalry",
+      "name": "Honored Cavalry",
+      "description": "Improves the attack and health of Chinese cavalry.",
+      "building": "war_academy",
+      "civilization": "chinese",
+      "age": 4,
+      "units": [
+        "steppe_rider",
+        "keshik",
+        "iron_flail",
+        "meteor_hammer"
+      ],
+      "requires": "chinese_disciplined_cavalry",
+      "cost": {
+        "food": 360,
+        "coin": 340
+      },
+      "time": 57,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "chinese_exalted_cavalry",
+      "name": "Exalted Cavalry",
+      "description": "Improves the attack and health of Chinese cavalry.",
+      "building": "war_academy",
+      "civilization": "chinese",
+      "age": 5,
+      "units": [
+        "steppe_rider",
+        "keshik",
+        "iron_flail",
+        "meteor_hammer"
+      ],
+      "requires": "chinese_honored_cavalry",
+      "cost": {
+        "food": 680,
+        "coin": 660
+      },
+      "time": 73,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "chinese_disciplined_artillery",
+      "name": "Disciplined Artillery",
+      "description": "Improves the attack and health of Chinese artillery.",
+      "building": "chinese_castle",
+      "civilization": "chinese",
+      "age": 3,
+      "units": [
+        "hand_mortar",
+        "flamethrower",
+        "flying_crow"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 140,
+        "coin": 130
+      },
+      "time": 42,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "chinese_honored_artillery",
+      "name": "Honored Artillery",
+      "description": "Improves the attack and health of Chinese artillery.",
+      "building": "chinese_castle",
+      "civilization": "chinese",
+      "age": 4,
+      "units": [
+        "hand_mortar",
+        "flamethrower",
+        "flying_crow"
+      ],
+      "requires": "chinese_disciplined_artillery",
+      "cost": {
+        "food": 360,
+        "coin": 340
+      },
+      "time": 57,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "chinese_exalted_artillery",
+      "name": "Exalted Artillery",
+      "description": "Improves the attack and health of Chinese artillery.",
+      "building": "chinese_castle",
+      "civilization": "chinese",
+      "age": 5,
+      "units": [
+        "hand_mortar",
+        "flamethrower",
+        "flying_crow"
+      ],
+      "requires": "chinese_honored_artillery",
+      "cost": {
+        "food": 680,
+        "coin": 660
+      },
+      "time": 73,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "chinese_standard_army_health",
+      "name": "Standard Army Endurance",
+      "description": "Increases Chu Ko Nu and Steppe Rider health.",
+      "building": "",
+      "civilization": "chinese",
+      "age": 2,
+      "units": [
+        "chu_ko_nu",
+        "steppe_rider"
+      ],
+      "requires": "",
+      "cost": {},
+      "time": 0,
+      "health": 0.2
+    },
+    {
+      "id": "chinese_banner_mobility",
+      "name": "Manchu Cavalry Tactics",
+      "description": "Improves Keshik and Steppe Rider movement and endurance.",
+      "building": "",
+      "civilization": "chinese",
+      "age": 3,
+      "units": [
+        "keshik",
+        "steppe_rider"
+      ],
+      "requires": "",
+      "cost": {},
+      "time": 0,
+      "speed": 0.08,
+      "health": 0.1
+    },
+    {
+      "id": "chinese_old_dynasty_reforms",
+      "name": "Old Dynasty Reforms",
+      "description": "Increases the health and attack of the original Banner Army troops.",
+      "building": "",
+      "civilization": "chinese",
+      "age": 4,
+      "units": [
+        "chu_ko_nu",
+        "qiang_pikeman",
+        "steppe_rider",
+        "keshik"
+      ],
+      "requires": "",
+      "cost": {},
+      "time": 0,
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "chinese_rocket_gunnery",
+      "name": "Rocket Gunnery",
+      "description": "Improves Hand Mortar, Flamethrower, and Flying Crow attack.",
+      "building": "",
+      "civilization": "chinese",
+      "age": 4,
+      "units": [
+        "hand_mortar",
+        "flamethrower",
+        "flying_crow"
+      ],
+      "requires": "",
+      "cost": {},
+      "time": 0,
+      "attack": 0.15
     }
   ],
   "cards": [
@@ -13396,6 +14281,154 @@
       "unit": "samurai",
       "count": 6,
       "travel": 54
+    },
+    {
+      "id": "chinese_northern_granaries_1",
+      "name": "Northern Granaries",
+      "description": "Send 230 food in supply crates.",
+      "civilization": "chinese",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "food": 230
+      }
+    },
+    {
+      "id": "chinese_beijing_timber_1",
+      "name": "Beijing Timber",
+      "description": "Send 220 wood in supply crates.",
+      "civilization": "chinese",
+      "age": 1,
+      "travel": 35,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "chinese_frontier_settlers_1",
+      "name": "Frontier Settlers",
+      "description": "Send three settlers.",
+      "civilization": "chinese",
+      "age": 1,
+      "travel": 38,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "chinese_chu_ko_nu_2",
+      "name": "Repeating Crossbow Detachment",
+      "description": "Send five Chu Ko Nu.",
+      "civilization": "chinese",
+      "age": 2,
+      "travel": 39,
+      "unit": "chu_ko_nu",
+      "count": 5
+    },
+    {
+      "id": "chinese_qiang_pikemen_2",
+      "name": "Frontier Spearmen",
+      "description": "Send five Qiang Pikemen.",
+      "civilization": "chinese",
+      "age": 2,
+      "travel": 38,
+      "unit": "qiang_pikeman",
+      "count": 5
+    },
+    {
+      "id": "chinese_steppe_patrol_2",
+      "name": "Steppe Patrol",
+      "description": "Send four Steppe Riders.",
+      "civilization": "chinese",
+      "age": 2,
+      "travel": 40,
+      "unit": "steppe_rider",
+      "count": 4
+    },
+    {
+      "id": "chinese_standard_army_endurance_2",
+      "name": "Standard Army Endurance",
+      "description": "Increases Chu Ko Nu and Steppe Rider health by 20%.",
+      "civilization": "chinese",
+      "age": 2,
+      "travel": 39,
+      "tech": "chinese_standard_army_health"
+    },
+    {
+      "id": "chinese_arquebusiers_3",
+      "name": "Arquebusier Company",
+      "description": "Send six Arquebusiers.",
+      "civilization": "chinese",
+      "age": 3,
+      "travel": 43,
+      "unit": "arquebusier",
+      "count": 6
+    },
+    {
+      "id": "chinese_iron_flails_3",
+      "name": "Iron Flail Company",
+      "description": "Send three Iron Flails.",
+      "civilization": "chinese",
+      "age": 3,
+      "travel": 46,
+      "unit": "iron_flail",
+      "count": 3
+    },
+    {
+      "id": "chinese_hand_mortars_3",
+      "name": "Hand Mortar Battery",
+      "description": "Send four Hand Mortars.",
+      "civilization": "chinese",
+      "age": 3,
+      "travel": 45,
+      "unit": "hand_mortar",
+      "count": 4
+    },
+    {
+      "id": "chinese_manchu_tactics_3",
+      "name": "Manchu Cavalry Tactics",
+      "description": "Keshiks and Steppe Riders move faster and gain health.",
+      "civilization": "chinese",
+      "age": 3,
+      "travel": 42,
+      "tech": "chinese_banner_mobility"
+    },
+    {
+      "id": "chinese_old_dynasty_reforms_4",
+      "name": "Old Dynasty Reforms",
+      "description": "Original banner infantry and light cavalry gain 20% attack and health.",
+      "civilization": "chinese",
+      "age": 4,
+      "travel": 47,
+      "tech": "chinese_old_dynasty_reforms"
+    },
+    {
+      "id": "chinese_rocket_gunnery_4",
+      "name": "Rocket Gunnery",
+      "description": "Chinese artillery gains 15% attack.",
+      "civilization": "chinese",
+      "age": 4,
+      "travel": 47,
+      "tech": "chinese_rocket_gunnery"
+    },
+    {
+      "id": "chinese_flying_crows_4",
+      "name": "Flying Crow Battery",
+      "description": "Send two Flying Crows.",
+      "civilization": "chinese",
+      "age": 4,
+      "travel": 49,
+      "unit": "flying_crow",
+      "count": 2
+    },
+    {
+      "id": "chinese_imperial_meteor_hammers_5",
+      "name": "Imperial Meteor Hammers",
+      "description": "Send five Meteor Hammers.",
+      "civilization": "chinese",
+      "age": 5,
+      "travel": 52,
+      "unit": "meteor_hammer",
+      "count": 5
     }
   ],
   "ages": [
@@ -13657,6 +14690,22 @@
       },
       "houseCost": {
         "wood": 120
+      }
+    },
+    {
+      "id": "chinese",
+      "name": "Chinese",
+      "description": "Deploy mixed Banner Armies from War Academies and Castles. Villages hold twenty population, and Wonders unlock the next age.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 260,
+        "wood": 310,
+        "coin": 75
+      },
+      "houseCost": {
+        "wood": 180
       }
     }
   ],
@@ -15237,6 +16286,208 @@
       "wonder": "great_buddha",
       "unit": "naginata",
       "count": 9,
+      "crates": {}
+    },
+    {
+      "id": "chinese_summer_palace_2",
+      "name": "Summer Palace",
+      "description": "Mustering grounds and two Steppe Riders.",
+      "civilization": "chinese",
+      "age": 2,
+      "wonder": "summer_palace",
+      "tech": "",
+      "unit": "steppe_rider",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "chinese_porcelain_tower_2",
+      "name": "Porcelain Tower",
+      "description": "A selectable resource supply and 250 food.",
+      "civilization": "chinese",
+      "age": 2,
+      "wonder": "porcelain_tower",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 250
+      }
+    },
+    {
+      "id": "chinese_temple_of_heaven_2",
+      "name": "Temple of Heaven",
+      "description": "Army healing and two settlers.",
+      "civilization": "chinese",
+      "age": 2,
+      "wonder": "temple_of_heaven",
+      "tech": "",
+      "unit": "villager",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "chinese_confucian_academy_2",
+      "name": "Confucian Academy",
+      "description": "Recurring Flying Crow artillery and two Chu Ko Nu.",
+      "civilization": "chinese",
+      "age": 2,
+      "wonder": "confucian_academy",
+      "tech": "",
+      "unit": "chu_ko_nu",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "chinese_summer_palace_3",
+      "name": "Summer Palace",
+      "description": "Mustering grounds and 400 food.",
+      "civilization": "chinese",
+      "age": 3,
+      "wonder": "summer_palace",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 400
+      }
+    },
+    {
+      "id": "chinese_confucian_academy_3",
+      "name": "Confucian Academy",
+      "description": "Recurring Flying Crow artillery and four Arquebusiers.",
+      "civilization": "chinese",
+      "age": 3,
+      "wonder": "confucian_academy",
+      "tech": "",
+      "unit": "arquebusier",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "chinese_temple_of_heaven_3",
+      "name": "Temple of Heaven",
+      "description": "Army healing and three settlers.",
+      "civilization": "chinese",
+      "age": 3,
+      "wonder": "temple_of_heaven",
+      "tech": "",
+      "unit": "villager",
+      "count": 3,
+      "crates": {}
+    },
+    {
+      "id": "chinese_porcelain_tower_3",
+      "name": "Porcelain Tower",
+      "description": "A selectable resource supply and 400 food.",
+      "civilization": "chinese",
+      "age": 3,
+      "wonder": "porcelain_tower",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 400
+      }
+    },
+    {
+      "id": "chinese_summer_palace_4",
+      "name": "Summer Palace",
+      "description": "Mustering grounds and two Iron Flails.",
+      "civilization": "chinese",
+      "age": 4,
+      "wonder": "summer_palace",
+      "tech": "",
+      "unit": "iron_flail",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "chinese_porcelain_tower_4",
+      "name": "Porcelain Tower",
+      "description": "A selectable resource supply and 500 food.",
+      "civilization": "chinese",
+      "age": 4,
+      "wonder": "porcelain_tower",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 500
+      }
+    },
+    {
+      "id": "chinese_confucian_academy_4",
+      "name": "Confucian Academy",
+      "description": "Recurring Flying Crow artillery and six Arquebusiers.",
+      "civilization": "chinese",
+      "age": 4,
+      "wonder": "confucian_academy",
+      "tech": "",
+      "unit": "arquebusier",
+      "count": 6,
+      "crates": {}
+    },
+    {
+      "id": "chinese_temple_of_heaven_4",
+      "name": "Temple of Heaven",
+      "description": "Army healing and four settlers.",
+      "civilization": "chinese",
+      "age": 4,
+      "wonder": "temple_of_heaven",
+      "tech": "",
+      "unit": "villager",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "chinese_confucian_academy_5",
+      "name": "Confucian Academy",
+      "description": "Recurring Flying Crow artillery and eight Arquebusiers.",
+      "civilization": "chinese",
+      "age": 5,
+      "wonder": "confucian_academy",
+      "tech": "",
+      "unit": "arquebusier",
+      "count": 8,
+      "crates": {}
+    },
+    {
+      "id": "chinese_porcelain_tower_5",
+      "name": "Porcelain Tower",
+      "description": "A selectable resource supply and 750 food.",
+      "civilization": "chinese",
+      "age": 5,
+      "wonder": "porcelain_tower",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 750
+      }
+    },
+    {
+      "id": "chinese_temple_of_heaven_5",
+      "name": "Temple of Heaven",
+      "description": "Army healing and five settlers.",
+      "civilization": "chinese",
+      "age": 5,
+      "wonder": "temple_of_heaven",
+      "tech": "",
+      "unit": "villager",
+      "count": 5,
+      "crates": {}
+    },
+    {
+      "id": "chinese_summer_palace_5",
+      "name": "Summer Palace",
+      "description": "Mustering grounds and four Iron Flails.",
+      "civilization": "chinese",
+      "age": 5,
+      "wonder": "summer_palace",
+      "tech": "",
+      "unit": "iron_flail",
+      "count": 4,
       "crates": {}
     }
   ],

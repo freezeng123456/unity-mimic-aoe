@@ -66,6 +66,7 @@ namespace Frontier
             EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(IsBannerProducer(producer))return int.MaxValue;
             if(producer==Daimyo)
                 return civilization==Japanese&&DaimyoCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(producer==Atakebune)
@@ -124,7 +125,12 @@ namespace Frontier
             {
                 if(!e.Alive||e.owner!=player)continue;
                 if(e.def.id==id)count++;
-                foreach(var job in e.queue)if(job.kind=="Train"&&job.item==id)count+=job.count;
+                foreach(var job in e.queue)
+                {
+                    if(job.kind=="Train"&&job.item==id)count+=job.count;
+                    else if(job.kind==BannerArmyJob)
+                        foreach(var member in GetBannerArmy(job.item).units)if(member.unit==id)count+=member.count;
+                }
             }
             return count;
         }

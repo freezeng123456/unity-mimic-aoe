@@ -19,6 +19,7 @@ namespace Frontier
         private readonly List<LineRenderer> rallyFlags=new List<LineRenderer>();
         private readonly List<PulseVisual> pulses=new List<PulseVisual>();
         private Texture2D fogTexture;
+        private readonly FogVeil113 fogVeil=new FogVeil113();
         private Mesh flatFogMesh;
         private ProceduralMeshLifetime fogMeshOwner;
         public Texture2D Minimap { get; private set; }
@@ -63,8 +64,10 @@ namespace Frontier
             var ground=new GameObject("Ground");ground.transform.SetParent(terrain,false);ground.AddComponent<MeshFilter>().sharedMesh=mesh;
             ground.AddComponent<ProceduralMeshLifetime>().OwnedMesh=mesh;
             var uv=new Vector2[vertices.Count];for(int i=0;i<uv.Length;i++)uv[i]=new Vector2(vertices[i].x/128,vertices[i].z/128);mesh.uv=uv;mesh.RecalculateTangents();
-            ground.AddComponent<MeshRenderer>().sharedMaterial=LandscapeArt085.GroundMaterial();
-            fogTexture=new Texture2D(128,128,TextureFormat.RGBA32,false);fogTexture.filterMode=FilterMode.Bilinear;fogTexture.wrapMode=TextureWrapMode.Clamp;
+            var groundRenderer=ground.AddComponent<MeshRenderer>();groundRenderer.sharedMaterial=LandscapeArt085.GroundMaterial();
+            var meadow=new MaterialPropertyBlock();meadow.SetColor("_TurfTint",new Color(.86f,.96f,.91f));groundRenderer.SetPropertyBlock(meadow);
+            fogTexture=new Texture2D(FogVeil113.Resolution,FogVeil113.Resolution,TextureFormat.RGBA32,false);
+            fogTexture.filterMode=FilterMode.Bilinear;fogTexture.wrapMode=TextureWrapMode.Clamp;
             Minimap=new Texture2D(128,128,TextureFormat.RGBA32,false);Minimap.filterMode=FilterMode.Point;
             var fog=GameObject.CreatePrimitive(PrimitiveType.Quad);fog.name="Three-state visibility surface";fog.transform.SetParent(terrain,false);fog.transform.position=new Vector3(64,.08f,64);fog.transform.rotation=Quaternion.Euler(90,0,0);fog.transform.localScale=new Vector3(128,128,1);Destroy(fog.GetComponent<Collider>());
             flatFogMesh=fog.GetComponent<MeshFilter>().sharedMesh;fogMeshOwner=fog.AddComponent<ProceduralMeshLifetime>();
@@ -72,11 +75,12 @@ namespace Frontier
             lineMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));lineMaterial.color=Color.white;
             preview=NewLine("Building footprint",.12f);preview.loop=true;preview.positionCount=4;preview.gameObject.SetActive(false);
             previewJetty=NewLine("Dock quay footprint",.12f);previewJetty.loop=true;previewJetty.positionCount=4;previewJetty.gameObject.SetActive(false);
-            for(int i=0;i<128*128;i++)fogPixels[i]=new Color32(9,17,21,0);fogTexture.SetPixels32(fogPixels);fogTexture.Apply();
+            HidePreviousVisibility();
         }
         public void ResetWorld()
         {
             RaidAlerts090.Clear();
+            HidePreviousVisibility();
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
             if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
@@ -122,6 +126,11 @@ namespace Frontier
             }
         }
         private Transform riverTerrain;
+        private void HidePreviousVisibility()
+        {
+            System.Array.Fill(fogPixels,FogVeil113.Colour);
+            fogVeil.Upload(fogTexture,fogPixels);
+        }
         private void ResetScenarioFog()
         {
             var fog=terrain.Find("Three-state visibility surface");
@@ -625,6 +634,7 @@ namespace Frontier
 
         private void UpdateFog(World world)
         {
+            bool fogChanged=false;
             foreach(var rock in rocks)
             {
                 var point=rock.transform.position;var state=world.Fog.At(game.ObserverPlayer,new Vector2(point.x,point.z));
@@ -635,7 +645,8 @@ namespace Frontier
             for(int y=0;y<128;y++)for(int x=0;x<128;x++)
             {
                 var visibility=world.Fog.At(game.ObserverPlayer,new Vector2(x,y));int i=y*128+x;
-                fogPixels[i]=new Color32(12,21,25,(byte)(visibility==VisibilityState.Visible?0:visibility==VisibilityState.Explored?170:255));
+                byte opacity=(byte)(visibility==VisibilityState.Visible?0:visibility==VisibilityState.Explored?170:255);
+                fogChanged|=fogPixels[i].a!=opacity;fogPixels[i].a=opacity;
                 mapPixels[i]=visibility==VisibilityState.Unexplored?new Color32(12,22,27,255):world.IsWater(new Vector2(x,y))?(world.IsBridge(new Vector2(x,y))?new Color32(133,111,73,255):visibility==VisibilityState.Explored?new Color32(26,55,64,255):new Color32(45,106,127,255)):visibility==VisibilityState.Explored?new Color32(44,53,43,255):new Color32(87,103,57,255);
                 if(world.Layout.HasScenario&&visibility!=VisibilityState.Unexplored&&!world.IsWater(new Vector2(x,y)))
                 {
@@ -668,7 +679,8 @@ namespace Frontier
                     var anchor=RegentMarkerAnchor(world,player,out bool allied);
                     if(anchor!=null&&anchor.Alive)DrawRegentCrown(anchor.position,allied?AlliedRegentColor:RivalRegentColor);
                 }
-            fogTexture.SetPixels32(fogPixels);fogTexture.Apply(false);Minimap.SetPixels32(mapPixels);Minimap.Apply(false);
+            if(fogChanged)fogVeil.Upload(fogTexture,fogPixels);
+            Minimap.SetPixels32(mapPixels);Minimap.Apply(false);
         }
         private void DrawTreatyBorder(World world,int observer)
         {
@@ -696,14 +708,15 @@ namespace Frontier
                 float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);Vector2 end=target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
                 var source=world.Get(p.source);
                 string sourceId=source?.def.id;
-                float muzzle=ProceduralArt.JapaneseMuzzleHeight110(sourceId,sourceId=="gunboat"?.83f:1.25f);
+                float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId=="gunboat"?.83f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
-                bool incendiary=sourceId=="flaming_arrow",arrow=ProceduralArt.FiresArrow(sourceId)||incendiary;
-                float arc=sourceId=="morutaru"?3.4f:p.splash>0?1.5f:.15f;
+                bool incendiary=sourceId=="flaming_arrow"||sourceId=="flying_crow";
+                bool jet=sourceId=="flamethrower",arrow=ProceduralArt.FiresArrow(sourceId)||incendiary;
+                float arc=sourceId=="morutaru"||sourceId=="hand_mortar"?3.4f:jet?.13f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
-                Vector3 tail=pos-direction*(arrow?.75f:p.splash>0?.65f:.4f);
+                Vector3 tail=pos-direction*(jet?1.45f:arrow?.75f:p.splash>0?.65f:.4f);
                 if(world.Fog.At(game.ObserverPlayer,new Vector2(pos.x,pos.z))!=VisibilityState.Visible||world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
                 while(projectiles.Count<=used)projectiles.Add(NewLine("Projectile",.055f));var line=projectiles[used++];line.gameObject.SetActive(true);line.positionCount=arrow?5:2;
                 line.SetPosition(0,tail);line.SetPosition(1,pos);
@@ -712,7 +725,7 @@ namespace Frontier
                     Vector3 side=Vector3.Cross(direction,Vector3.up).normalized*.12f;
                     line.SetPosition(2,pos-direction*.2f+side);line.SetPosition(3,pos);line.SetPosition(4,pos-direction*.2f-side);
                 }
-                TintLine(line,incendiary?new Color(1,.48f,.16f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
+                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
             }
             for(int i=used;i<projectiles.Count;i++)projectiles[i].gameObject.SetActive(false);
         }

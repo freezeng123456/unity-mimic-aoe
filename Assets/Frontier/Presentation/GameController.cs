@@ -155,7 +155,7 @@ namespace Frontier
             if(GameCamera==null) {var go=new GameObject("Strategy Camera");GameCamera=go.AddComponent<Camera>();go.tag="MainCamera";go.AddComponent<AudioListener>();go.transform.SetParent(transform,false);}
             GameCamera.orthographic=true; GameCamera.orthographicSize=26;
             GameCamera.nearClipPlane=.2f; GameCamera.farClipPlane=260;
-            GameCamera.clearFlags=CameraClearFlags.SolidColor;GameCamera.backgroundColor=new Color(.055f,.095f,.12f);
+            GameCamera.clearFlags=CameraClearFlags.SolidColor;GameCamera.backgroundColor=FogVeil113.Colour;
             View=gameObject.AddComponent<WorldView>();View.Initialize(this);
             Controls=gameObject.AddComponent<RtsInput>();Controls.Initialize(this);
             Hud=gameObject.AddComponent<FrontierHud>();Hud.Initialize(this);

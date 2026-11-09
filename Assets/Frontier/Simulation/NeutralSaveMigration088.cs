@@ -64,6 +64,22 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.Civ(World.Chinese)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Chinese).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Chinese).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Chinese).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Chinese).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Chinese).ToArray();
+                foreach(string id in new[]{"pike","musketeer","skirmisher","hussar","dragoon","cannon","mortar","heavy_cannon",
+                    "house","barracks","stable","foundry","factory","factory_wagon","fort"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Chinese)
+                        throw new InvalidDataException("Neutral migration: unexpected Chinese availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.entities!=null)old.entities=old.entities.Where(entity=>entity.id!=World.RegentDefinition&&entity.id!=World.IndependenceFort).ToArray();
             if(old?.Civ(World.Japanese)!=null)
             {

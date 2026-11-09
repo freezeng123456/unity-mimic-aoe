@@ -5,11 +5,13 @@ namespace Frontier
 {
     public static partial class ProceduralArt
     {
-        internal static float JapaneseMuzzleHeight110(string id,float fallback)=>id switch
+        internal static float AuthoredMuzzleHeight(string id,float fallback)=>id switch
         {
             "yabusame"=>2.2f, "flaming_arrow"=>1.08f, "morutaru"=>1.18f, "japanese_castle"=>2.2f,
             "fune"=>.64f, "atakebune"=>1.04f, "tekkousen"=>1.28f,
-            "meiji_dragoon"=>2.08f, "meiji_grenadier"=>1.67f, "meiji_gatling"=>1.02f, _=>fallback
+            "meiji_dragoon"=>2.08f, "meiji_grenadier"=>1.67f, "meiji_gatling"=>1.02f,
+            "chu_ko_nu"=>1.26f, "keshik"=>2.20f, "hand_mortar"=>.86f, "flamethrower"=>.88f, "flying_crow"=>1.26f,
+            "chinese_castle"=>1.74f, _=>fallback
         };
 
         private static void JapaneseArtillery110(Transform root,UnitRig rig,bool mortar,Color team)

@@ -123,6 +123,10 @@ namespace Frontier
                 key=unchecked(key*31+(game.World.InformersReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.Daimyo)
                 key=unchecked(key*31+(game.World.LandShipmentDaimyo(p.id)?.id??0));
+            if(selected?.def.id==World.PorcelainTower)
+                key=unchecked(key*31+(int)selected.tradeMode);
+            if(selected?.def.id==World.SummerPalace)
+                key=unchecked(key*31+(World.SummerPalaceBannerPaused(selected)?1:0));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -193,7 +197,7 @@ namespace Frontier
             AddExpansionMenu(menuPanel);
             Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,260,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
             Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,665,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · "+string.Join(" · ",Array.ConvertAll(game.Rules.civs,civ=>civ.name))+"\nManors · Banks · Trade · Workshops · Shrines · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,880,110),18,muted);ApplyPreferences();
+            Label(menuPanel,game.Rules.civs.Length+" civilizations · "+string.Join(" · ",Array.ConvertAll(game.Rules.civs,civ=>civ.name))+"\nManors · Banks · Trade · Workshops · Shrines · Banner Armies · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,880,110),18,muted);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {
@@ -314,6 +318,7 @@ namespace Frontier
             UpdateHomeCity();
             RefreshConsulate109();
             RefreshDojo112();
+            RefreshBannerArmies113();
             RefreshMeijiMenus111();
             RefreshObjectiveSummary(w);
             UpdateExpansionPanels();
@@ -323,7 +328,7 @@ namespace Frontier
             notice.text=game.Notice;
             help.text=Help;
             var selected=game.Controls.FirstSelected;
-            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo||selected?.def.id==World.Consulate||selected?.def.id==World.Dojo||selected?.def.id=="atakebune"||selected?.def.id=="fune";details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
+            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo||selected?.def.id==World.Consulate||selected?.def.id==World.Dojo||IsBannerSite113(selected?.def.id)||HasChineseWonderControls113(selected?.def.id)||selected?.def.id=="atakebune"||selected?.def.id=="fune";details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
             if(selected==null){selection.text="THE FRONTIER AWAITS";details.text=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
             else
             {
@@ -354,6 +359,8 @@ namespace Frontier
                 else if(selected.def.id==World.Daimyo&&selected.owner==game.ObserverPlayer)details.text+="\n"+DaimyoSummary108(w,selected);
                 else if(selected.def.id==World.Consulate&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+ConsulateSummary109(w,selected);
                 else if(selected.def.id==World.Dojo&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+DojoSummary112(w,selected);
+                else if(IsBannerSite113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+BannerSiteSummary113(w,selected);
+                else if(HasChineseWonderControls113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+ChineseWonderSummary113(w,selected);
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
@@ -435,6 +442,8 @@ namespace Frontier
                 }
                 if(e.def.id==World.GreatBuddha)AddInformersAction108(e,add);
                 if(e.def.id==World.Dojo)AddDojoActions112(e,add);
+                if(IsBannerSite113(e.def.id))AddBannerActions113(e,add);
+                if(HasChineseWonderControls113(e.def.id))AddChineseWonderActions113(e,add);
                 if(e.def.id==World.Consulate)
                 {
                     bool restored=world.HasMeijiRestoration(player);
@@ -550,10 +559,11 @@ namespace Frontier
                 var job=e.queue[i];long queueIdentity=game.IsLan?game.LanQueueId(e.id,i):0;
                 bool exportOrder=job.kind==World.ConsulateContingentJob||job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob||
                     job.kind==World.ConsulateResearchJob;
-                bool automatic=e.def.id==World.Dojo||job.kind==World.ClanOfferingJob;
+                bool automatic=e.def.id==World.Dojo||e.def.id==World.SummerPalace||job.kind==World.ClanOfferingJob;
                 var output=game.World.MeijiOutputDefinition(e.owner,game.Rules.Entity(job.item));
+                var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:output?.name??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
+                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??output?.name??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
                 string caption=name;
                 if(job.kind=="Age"&&int.TryParse(job.item,out int age))
                 {
@@ -569,7 +579,7 @@ namespace Frontier
                     if(index>=0)SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.CancelQueue,actors=new[]{e.id},index=index},expectedQueueId:queueIdentity);
                     else game.Notify("This production order has already finished");
                     InvalidateActions();
-                },name+" · "+remaining+(exportOrder?" remaining. Export order paid.":
+                },name+(banner==null?"":" · "+BannerComposition113(game.World,banner.id))+" · "+remaining+(exportOrder?" remaining. Export order paid.":
                     automatic?" remaining. Automatic recruitment.":" remaining. Click to cancel this unfinished order and refund its paid cost."),
                     game.CanSubmitOrders&&!exportOrder&&!automatic);
                 var title=queueButton.GetComponentInChildren<Text>();title.text=caption+(job.count>1?" ×"+job.count:"");
@@ -613,7 +623,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseConsulate109();CloseDojo112();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowBuildMenu()=>ShowBuildMenuPage(0);
         private void ShowBuildMenuPage(int page)
         {
@@ -633,7 +643,7 @@ namespace Frontier
             var buildings=Array.FindAll(game.Rules.entities,d=>d.kind==EntityKind.Building&&world.EntityAvailable(player,d)&&
                 (d.id!="dock"||world.Layout.HasWater)&&(d.id=="factory"&&wagon||CanBuildWithSelection(d.id)));
             int featuredCount=0;
-            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo})
+            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle})
             {
                 int index=Array.FindIndex(buildings,definition=>definition.id==id);
                 if(index<0)continue;
@@ -683,6 +693,7 @@ namespace Frontier
                 "german"=>"Germany needs 10% more XP. Age II–V shipments include Uhlans.",
                 "swedish"=>"Send Torp upgrades or reinforce with Caroleans and Leather Cannons.",
                 "japanese"=>homeMeiji111?"Meiji government earns half the usual XP.":"Send shrine upgrades or reinforcements from Edo.",
+                World.Chinese=>"Send supplies, specialists and upgrades for your banner armies from Beijing.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -760,6 +771,7 @@ namespace Frontier
             "german"=>"HOME CITY · BERLIN",
             "swedish"=>"HOME CITY · STOCKHOLM",
             "japanese"=>"HOME CITY · EDO",
+            World.Chinese=>"HOME CITY · BEIJING",
             _=>"HOME CITY"
         };
         private static string TorpSummary106(World world,EntityState torp)
@@ -804,6 +816,8 @@ namespace Frontier
             if(d.id==World.Daimyo&&entity.owner==game.ObserverPlayer)text+=DaimyoSummary108(w,entity)+"\n";
             if(d.id==World.Consulate&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=ConsulateSummary109(w,entity)+"\n";
             if(d.id==World.Dojo&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=DojoSummary112(w,entity)+"\n";
+            if(IsBannerSite113(d.id)&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=BannerSiteSummary113(w,entity)+"\n";
+            if(HasChineseWonderControls113(d.id)&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=ChineseWonderSummary113(w,entity)+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
