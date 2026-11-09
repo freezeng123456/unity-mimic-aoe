@@ -13,15 +13,29 @@ namespace Frontier
             string id = entity.def.id;
             bool pike = id == "qiang_pikeman";
             bool archer = id == "keshik";
-            bool mounted = archer || id == "steppe_rider";
-            if (!pike && !mounted && id != "chu_ko_nu") return false;
+            bool flail = id == "iron_flail";
+            bool meteor = id == "meteor_hammer";
+            bool changdao = id == "changdao_swordsman";
+            bool matchlock = id == "arquebusier";
+            bool armored = changdao || flail || meteor;
+            bool mounted = archer || flail || meteor || id == "steppe_rider";
+            if (!pike && !mounted && !changdao && !matchlock && id != "chu_ko_nu") return false;
 
             rig.RiderSeatHeight = .95f;
             float seat = mounted ? rig.RiderSeatHeight : 0;
             var figure = Pivot(root, "Banner field uniform", Vector3.up * seat);
-            Color coat = pike ? new Color(.44f, .20f, .14f) : archer ? new Color(.28f, .43f, .32f)
-                : mounted ? new Color(.58f, .42f, .23f) : new Color(.30f, .45f, .49f);
-            if (mounted) ChinaFieldHorse113(root, rig, team, archer);
+            Color coat = id switch
+            {
+                "qiang_pikeman" => new Color(.44f, .20f, .14f),
+                "keshik" => new Color(.28f, .43f, .32f),
+                "steppe_rider" => new Color(.58f, .42f, .23f),
+                "changdao_swordsman" => new Color(.40f, .48f, .33f),
+                "arquebusier" => new Color(.61f, .52f, .35f),
+                "iron_flail" => new Color(.27f, .36f, .42f),
+                "meteor_hammer" => new Color(.55f, .30f, .19f),
+                _ => new Color(.30f, .45f, .49f)
+            };
+            if (mounted) ChinaFieldHorse113(root, rig, team, archer, flail, meteor);
 
             ChinaShape113(figure, "Single tailored coat", coat,
                 Ring113(.47f, .28f, .19f, .02f), Ring113(.53f, .33f, .22f, .02f),
@@ -34,8 +48,9 @@ namespace Frontier
             ChinaShape113(figure, "Curved collar lining", BannerLinen113,
                 Ring113(1.31f, .142f, .13f, .045f), Ring113(1.35f, .13f, .12f, .025f),
                 Ring113(1.41f, .105f, .105f, .025f));
-            ChinaFigureArmor113(figure, pike, mounted, team);
-            ChinaFigureHead113(figure, pike, mounted, archer, team);
+            if (armored || matchlock) ChinaLaterUniform114(figure, coat, team, mounted, matchlock, meteor);
+            else ChinaFigureArmor113(figure, pike, mounted, team);
+            ChinaFigureHead113(figure, pike, mounted, archer, team, armored, matchlock, meteor);
 
             for (int side = -1; side <= 1; side += 2)
             {
@@ -69,6 +84,15 @@ namespace Frontier
                         Ring113(-.14f, .139f, .130f), Ring113(-.11f, .153f, .143f),
                         Ring113(-.024f, .144f, .133f), Ring113(.035f, .103f, .092f),
                         Ring113(.06f, .043f, .045f));
+                if (armored)
+                {
+                    ChinaShape113(shoulder, "Swept lamellar shoulder defense", meteor ? BannerLeather113 : ChinaSteel113,
+                        Ring113(-.245f, .128f, .12f, .006f), Ring113(-.21f, .147f, .137f, .01f),
+                        Ring113(-.128f, .171f, .149f), Ring113(-.058f, .16f, .146f),
+                        Ring113(.027f, .126f, .114f, -.012f), Ring113(.078f, .065f, .068f, -.024f));
+                    ChinaShape113(shoulder, "Leather shoulder edging", meteor ? ChinaBrass113 : BannerLeather113,
+                        Ring113(-.218f, .145f, .138f, .01f), Ring113(-.195f, .153f, .142f, .007f));
+                }
                 ChinaShape113(elbow, "Tapered forearm and rolled cuff", coat,
                     Ring113(-.347f, .064f, .075f), Ring113(-.303f, .087f, .090f),
                     Ring113(-.22f, .084f, .084f), Ring113(-.08f, .096f, .104f),
@@ -90,11 +114,14 @@ namespace Frontier
                 }
             }
 
-            if (pike || !mounted)
+            if (pike || matchlock || id == "chu_ko_nu" || armored)
             {
                 rig.WeaponPivot = Pivot(rig.RightHand, "Weapon pivot", Vector3.zero);
                 if (pike) ChinaFieldPike113(rig, team);
-                else ChinaFieldCrossbow113(rig);
+                else if (id == "chu_ko_nu") ChinaFieldCrossbow113(rig);
+                else if (matchlock) ChinaFieldMatchlock114(rig);
+                else if (changdao) ChinaFieldChangdao114(rig);
+                else ChinaFieldFlail114(rig, meteor);
             }
             else Equip(entity, rig, true);
             return true;
@@ -141,7 +168,8 @@ namespace Frontier
             }
         }
 
-        private static void ChinaFigureHead113(Transform figure, bool pike, bool mounted, bool archer, Color team)
+        private static void ChinaFigureHead113(Transform figure, bool pike, bool mounted, bool archer, Color team,
+            bool armored, bool matchlock, bool meteor)
         {
             ChinaShape113(figure, "Sculpted face and jaw", BannerSkin113,
                 Ring113(1.374f, .083f, .09f, .047f), Ring113(1.427f, .104f, .114f, .054f),
@@ -151,6 +179,11 @@ namespace Frontier
             ChinaShape113(nose, "Shaped nose", BannerSkin113,
                 Ring113(-.044f, .027f, .027f, .012f), Ring113(-.029f, .032f, .048f, .021f),
                 Ring113(.015f, .025f, .036f, .013f), Ring113(.05f, .016f, .021f));
+            if (armored || matchlock)
+            {
+                ChinaLaterHeadwear114(figure, team, mounted, matchlock, meteor);
+                return;
+            }
             Color shell = pike ? new Color(.47f, .49f, .48f) : mounted
                 ? archer ? new Color(.54f, .39f, .21f) : new Color(.38f, .25f, .14f)
                 : new Color(.25f, .31f, .33f);
@@ -178,6 +211,155 @@ namespace Frontier
                         Ring113(.026f, .053f, .071f, .012f));
                 }
             }
+        }
+
+        private static void ChinaLaterUniform114(Transform figure, Color coat, Color team, bool mounted, bool matchlock, bool meteor)
+        {
+            Color facing = matchlock ? Color.Lerp(coat, BannerLeather113, .37f)
+                : meteor ? new Color(.32f, .205f, .123f) : new Color(.26f, .295f, .30f);
+            ChinaShape113(figure, matchlock ? "Tailored wrap jacket" : "Close fitted armored vest", facing,
+                Ring113(.912f, .227f, .187f), Ring113(.945f, .257f, .217f),
+                Ring113(1.043f, .277f, .227f), Ring113(1.16f, .292f, .227f),
+                Ring113(1.252f, .282f, .193f), Ring113(1.31f, .19f, .151f));
+            if (matchlock)
+            {
+                ChinaRibbon113(figure, "Edged wrap opening", BannerLinen113, .040f,
+                    new Vector3(-.125f, 1.318f, .132f), new Vector3(-.041f, 1.226f, .208f),
+                    new Vector3(.061f, 1.145f, .229f), new Vector3(.15f, 1.055f, .196f));
+                ChinaRibbon113(figure, "Dyed powder sling", team, .076f,
+                    new Vector3(.19f, 1.326f, .12f), new Vector3(.101f, 1.25f, .18f),
+                    new Vector3(-.042f, 1.107f, .228f), new Vector3(-.155f, .96f, .188f));
+                var pouch = Pivot(figure, "Powder charge pouch", new Vector3(-.22f, .872f, .13f));
+                pouch.localRotation = Quaternion.Euler(0, -28, -15);
+                ChinaShape113(pouch, "Rounded leather pouch", BannerLeather113,
+                    Ring113(-.125f, .081f, .049f), Ring113(-.09f, .115f, .068f),
+                    Ring113(.036f, .111f, .071f), Ring113(.085f, .097f, .058f));
+                ChinaShape113(pouch, "Folded pouch flap", ChinaBrass113,
+                    Ring113(.042f, .097f, .071f), Ring113(.078f, .098f, .061f));
+                return;
+            }
+            Color binding = meteor ? ChinaBrass113 : Color.Lerp(ChinaSteel113, BannerLinen113, .31f);
+            for (int row = 0; row < 4; row++)
+            {
+                float height = 1.003f + row * .067f;
+                ChinaRibbon113(figure, "Curved overlapping armor hem", binding, .019f,
+                    new Vector3(-.247f, height + .018f, .115f), new Vector3(-.161f, height, .193f),
+                    new Vector3(0, height - .009f, .234f), new Vector3(.161f, height, .193f),
+                    new Vector3(.247f, height + .018f, .115f));
+            }
+            foreach (int side in new[] { -1, 1 })
+            {
+                ChinaRibbon113(figure, "Bound shoulder straps", team, .071f,
+                    new Vector3(side * .164f, 1.075f, .196f), new Vector3(side * .192f, 1.217f, .169f),
+                    new Vector3(side * .185f, 1.308f, .095f), new Vector3(side * .158f, 1.333f, -.054f),
+                    new Vector3(side * .189f, 1.222f, -.165f));
+            }
+            if (!mounted)
+                ChinaShape113(figure, "Flared infantry armored skirt", facing,
+                    Ring113(.57f, .302f, .201f, .015f), Ring113(.637f, .314f, .217f, .015f),
+                    Ring113(.76f, .263f, .188f), Ring113(.79f, .241f, .177f));
+        }
+
+        private static void ChinaLaterHeadwear114(Transform figure, Color team, bool mounted, bool matchlock, bool meteor)
+        {
+            if (matchlock)
+            {
+                ChinaShape113(figure, "Low conical felt field hat", new Color(.27f, .245f, .203f),
+                    Ring113(1.611f, .231f, .201f, .008f), Ring113(1.632f, .239f, .207f, .006f),
+                    Ring113(1.657f, .209f, .178f), Ring113(1.714f, .155f, .138f, -.014f),
+                    Ring113(1.773f, .089f, .086f, -.031f), Ring113(1.798f, .033f, .037f, -.039f));
+                ChinaShape113(figure, "Dyed hat binding", team,
+                    Ring113(1.645f, .229f, .198f, .003f), Ring113(1.664f, .209f, .18f));
+                return;
+            }
+            Color shell = meteor ? new Color(.43f, .30f, .178f) : new Color(.36f, .40f, .42f);
+            ChinaShape113(figure, mounted ? "Rounded cavalry helmet" : "Tall ridged infantry helmet", shell,
+                Ring113(1.592f, .173f, .154f, -.012f), Ring113(1.623f, .202f, .184f, -.008f),
+                Ring113(1.661f, .187f, .173f, -.015f), Ring113(1.742f, .166f, .155f, -.024f),
+                Ring113(mounted ? 1.802f : 1.842f, .108f, .102f, -.034f),
+                Ring113(mounted ? 1.826f : 1.892f, .036f, .042f, -.042f));
+            ChinaShape113(figure, "Beveled helmet rim", meteor ? ChinaBrass113 : BannerLeather113,
+                Ring113(1.606f, .186f, .165f, -.012f), Ring113(1.634f, .201f, .183f, -.009f),
+                Ring113(1.656f, .194f, .177f, -.012f));
+            ChinaShape113(figure, meteor ? "Knotted cavalry crest" : "Swept helmet plume", team,
+                Ring113(mounted ? 1.806f : 1.874f, .037f, .04f, -.036f),
+                Ring113(mounted ? 1.861f : 1.943f, .064f, .051f, -.063f),
+                Ring113(mounted ? 1.9f : 2.008f, .034f, .043f, -.113f),
+                Ring113(mounted ? 1.88f : 1.992f, .01f, .013f, -.159f));
+            if (mounted)
+            {
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var guard = Pivot(figure, "Helmet cheek guard", new Vector3(side * .149f, 1.603f, -.026f));
+                    guard.localRotation = Quaternion.Euler(0, 0, -side * 9);
+                    ChinaShape113(guard, "Swept cheek plate", shell,
+                        Ring113(-.163f, .029f, .064f, -.039f), Ring113(-.087f, .044f, .089f, -.015f),
+                        Ring113(.015f, .057f, .087f));
+                }
+            }
+        }
+
+        private static void ChinaFieldMatchlock114(UnitRig rig)
+        {
+            rig.Weapon = Pivot(rig.WeaponPivot, "Arquebus matchlock", Vector3.zero);
+            var bore = Pivot(rig.Weapon, "Matchlock bore axis", Vector3.zero);
+            bore.localRotation = Quaternion.Euler(90, 0, 0);
+            ChinaShape113(bore, "Continuous carved walnut stock", new Color(.40f, .231f, .113f),
+                Ring113(-.54f, .055f, .11f, .046f), Ring113(-.49f, .069f, .111f, .037f),
+                Ring113(-.26f, .058f, .081f, .026f), Ring113(-.085f, .052f, .052f, .013f),
+                Ring113(.125f, .057f, .058f), Ring113(.44f, .052f, .044f, -.003f),
+                Ring113(.71f, .043f, .035f, -.011f), Ring113(.76f, .035f, .022f, -.02f));
+            ChinaShape113(bore, "Tapered matchlock barrel", ChinaSteel113,
+                Ring113(-.065f, .048f, .048f, -.066f), Ring113(.15f, .043f, .046f, -.065f),
+                Ring113(.94f, .035f, .036f, -.064f));
+            Tube(bore, "Hollow muzzle", new Vector3(0, .934f, -.064f), .10f, .077f, .021f, ChinaSteel113);
+            foreach (float position in new[] { .22f, .62f })
+                ChinaShape113(bore, "Brass stock band", ChinaBrass113,
+                    Ring113(position, .057f, .081f, -.026f), Ring113(position + .033f, .056f, .079f, -.026f));
+            ChinaRibbon113(rig.Weapon, "Curved match holder", ChinaBrass113, .027f,
+                new Vector3(.055f, -.046f, .065f), new Vector3(.075f, .02f, .096f),
+                new Vector3(.066f, .105f, .056f), new Vector3(.048f, .109f, .028f));
+        }
+
+        private static void ChinaFieldChangdao114(UnitRig rig)
+        {
+            rig.Weapon = Pivot(rig.WeaponPivot, "Two-handed Changdao", Vector3.zero);
+            rig.TwoHandedBlade = true;
+            ChinaShape113(rig.Weapon, "Wrapped two-hand grip", BannerLeather113,
+                Ring113(-.405f, .043f, .037f), Ring113(-.374f, .049f, .043f),
+                Ring113(.058f, .042f, .039f), Ring113(.105f, .049f, .045f));
+            ChinaShape113(rig.Weapon, "Oval sword guard", ChinaBrass113,
+                Ring113(.08f, .11f, .068f), Ring113(.108f, .143f, .085f), Ring113(.13f, .112f, .068f));
+            var blade = Pivot(rig.Weapon, "Forged blade plane", Vector3.up * .11f);
+            blade.localRotation = Quaternion.Euler(0, 90, 0);
+            ChinaShape113(blade, "Slightly curved tapered blade", new Color(.69f, .73f, .70f),
+                Ring113(0, .022f, .068f), Ring113(.15f, .021f, .077f),
+                Ring113(.76f, .018f, .075f, .013f), Ring113(1.27f, .015f, .065f, .056f),
+                Ring113(1.48f, .011f, .045f, .115f), Ring113(1.58f, .002f, .002f, .175f));
+        }
+
+        private static void ChinaFieldFlail114(UnitRig rig, bool meteor)
+        {
+            rig.Weapon = Pivot(rig.WeaponPivot, meteor ? "Bronze meteor hammer" : "Long-hafted iron flail", Vector3.zero);
+            float linkStart = meteor ? .12f : .79f;
+            ChinaShape113(rig.Weapon, meteor ? "Short wrapped grip" : "Reinforced ash haft", BannerLeather113,
+                Ring113(-.29f, .047f, .045f), Ring113(-.25f, .055f, .05f),
+                Ring113(linkStart - .045f, .038f, .036f), Ring113(linkStart, .054f, .049f));
+            for (int link = 0; link < 5; link++)
+            {
+                float offset = link * .119f;
+                Tube(rig.Weapon, "Overlapping forged chain link", new Vector3(offset * .31f, linkStart + offset, offset * .26f),
+                    .125f, .031f, .023f, ChinaSteel113).localRotation = Quaternion.Euler(link % 2 == 0 ? 59 : -58, 0, 23);
+            }
+            var weight = Pivot(rig.Weapon, "Hanging weight", new Vector3(.17f, linkStart + .57f, .133f));
+            weight.localRotation = Quaternion.Euler(11, 0, -21);
+            Color metal = meteor ? ChinaBrass113 : new Color(.39f, .44f, .45f);
+            ChinaShape113(weight, meteor ? "Cast bronze weight" : "Forged tapered striking head", metal,
+                Ring113(-.056f, .035f, .039f), Ring113(-.011f, .075f, .081f),
+                Ring113(.038f, .135f, .123f), Ring113(.138f, .158f, .144f),
+                Ring113(.226f, .104f, .104f), Ring113(.263f, .052f, .058f));
+            ChinaShape113(weight, "Raised striking ring", meteor ? new Color(.66f, .48f, .20f) : ChinaSteel113,
+                Ring113(.105f, .156f, .149f), Ring113(.13f, .164f, .153f), Ring113(.157f, .159f, .147f));
         }
 
         private static void ChinaFieldPike113(UnitRig rig, Color team)
@@ -222,9 +404,10 @@ namespace Frontier
             Beam(bow, "Crosswise lever grip", new Vector3(-.098f, .273f, .13f), new Vector3(.098f, .273f, .13f), .057f, .058f, BannerLeather113);
         }
 
-        private static void ChinaFieldHorse113(Transform root, UnitRig rig, Color team, bool archer)
+        private static void ChinaFieldHorse113(Transform root, UnitRig rig, Color team, bool archer, bool flail, bool meteor)
         {
-            Color hide = archer ? new Color(.43f, .31f, .22f) : new Color(.56f, .35f, .21f);
+            Color hide = flail ? new Color(.26f, .233f, .201f) : meteor ? new Color(.64f, .405f, .235f)
+                : archer ? new Color(.43f, .31f, .22f) : new Color(.56f, .35f, .21f);
             var barrel = Pivot(root, "Horse barrel axis", new Vector3(0, 1.02f, 0));
             barrel.localRotation = Quaternion.Euler(90, 0, 0);
             ChinaShape113(barrel, "Shaped croup, flank and chest", hide,
@@ -250,6 +433,18 @@ namespace Frontier
                 Ring113(.436f, .082f, .061f));
             ChinaShape113(head, "Fitted noseband", BannerLeather113,
                 Ring113(.285f, .126f, .118f, -.022f), Ring113(.324f, .137f, .112f, -.024f));
+            if (flail)
+            {
+                ChinaShape113(head, "Tapered horse face defense", ChinaSteel113,
+                    Ring113(-.079f, .075f, .119f, -.086f), Ring113(.021f, .113f, .123f, -.076f),
+                    Ring113(.15f, .089f, .098f, -.084f), Ring113(.246f, .045f, .051f, -.098f));
+                ChinaShape113(root, "Fitted breast protection", BannerLeather113,
+                    Ring113(.81f, .187f, .083f, .52f), Ring113(.91f, .278f, .15f, .55f),
+                    Ring113(1.05f, .287f, .168f, .565f), Ring113(1.22f, .208f, .148f, .607f));
+            }
+            if (meteor)
+                ChinaShape113(head, "Dyed horse browband", team,
+                    Ring113(.017f, .155f, .175f, .012f), Ring113(.064f, .163f, .17f, .008f));
             foreach (int side in new[] { -1, 1 })
             {
                 var eye = Pivot(head, "Horse eye", new Vector3(side * .148f, .103f, -.031f));

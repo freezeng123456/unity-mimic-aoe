@@ -128,75 +128,194 @@ namespace Frontier
 
             private void ChinaCastle113()
             {
-                var masonry=ChinaMasonry113;
-                ground.Box(new Vector3(0,.43f,0),new Vector3(w*1.88f,.50f,d*1.82f),masonry);
-                wall.Box(new Vector3(0,1.05f,d*.14f),new Vector3(w*1.73f,.94f,d*1.35f),masonry);
+                float gateZ=-d*.56f,gateWidth=w*.50f,deck=1.49f;
+                ChinaTerrace113(new Vector3(0,.23f,0),w*.93f,d*.89f,.19f);
+                wall.Box(new Vector3(0,(deck+.42f)*.5f,d*.29f),new Vector3(w*1.69f,deck-.42f,d*1.09f),ChinaMasonry113);
                 foreach(int side in new[]{-1,1})
                 {
-                    float x=side*w*.72f;
-                    wall.Box(new Vector3(x,1.24f,-d*.50f),new Vector3(w*.37f,1.60f,d*.52f),masonry);
-                    ChinaEaves113(new Vector3(x,2.07f,-d*.50f),w*.25f,d*.32f,.51f,ChinaSlate113,brass);
+                    float x=side*w*.71f;
+                    float pierWidth=w*.77f-gateWidth*.5f;
+                    wall.Box(new Vector3(side*(gateWidth+pierWidth)*.5f,.955f,gateZ+d*.17f),
+                        new Vector3(pierWidth,1.07f,d*.34f),ChinaMasonry113);
+                    ChinaTerrace113(new Vector3(x,.42f,-d*.47f),w*.22f,d*.30f,.38f);
+                    wall.Box(new Vector3(x,1.11f,-d*.47f),new Vector3(w*.37f,.64f,d*.49f),ChinaMasonry113);
+                    ChinaHall113(new Vector3(x,1.40f,-d*.47f),w*.20f,d*.22f,.67f,
+                        ChinaOxide113,ChinaSlate113,ChinaMasonry113,.54f);
                     for(int i=0;i<4;i++)
-                        wall.Box(new Vector3(side*w*.78f,1.69f,d*(-.15f+i*.22f)),new Vector3(.25f,.36f,d*.13f),masonry);
-                    detail.Box(new Vector3(side*w*.63f,1.21f,-d*.78f),new Vector3(.15f,.24f,.05f),dark);
+                        wall.Box(new Vector3(side*w*.80f,deck+.13f,d*(-.09f+i*.24f)),
+                            new Vector3(.17f,.26f,d*.10f),ChinaMasonry113);
+                    for(int i=0;i<3;i++)
+                        wall.Box(new Vector3(side*w*(.15f+i*.19f),deck+.13f,d*.78f),
+                            new Vector3(w*.10f,.26f,.17f),ChinaMasonry113);
+                    Flag(new Vector3(x,1.46f,-d*.70f));
                 }
-                ChinaHall113(new Vector3(0,1.50f,d*.22f),w*.59f,d*.43f,1.25f,ChinaRed113,ChinaSlate113,brass);
-                detail.Box(new Vector3(0,.91f,-d*.58f),new Vector3(w*.45f,1.15f,.085f),dark);
-                detail.Arch(new Vector3(0,.27f,-d*.62f),w*.44f,.64f,.49f,.17f,.16f,masonry,8);
-                Flag(new Vector3(w*.78f,2.30f,-d*.41f));
+                ChinaCastlePortal113(new Vector3(0,.42f,gateZ),gateWidth,deck-.42f);
+                detail.Box(new Vector3(0,deck-.05f,gateZ+.12f),new Vector3(w*1.10f,.14f,.31f),ChinaPaving113);
+                ChinaHall113(new Vector3(0,deck,d*.27f),w*.53f,d*.42f,1.10f,ChinaRed113,ChinaSlate113,brass,.67f);
+                ChinaSteps113(w*.42f,gateZ,.42f);
+            }
+
+            private void ChinaCastlePortal113(Vector3 origin,float width,float height)
+            {
+                const int segments=8;
+                const float spring=.43f;
+                const float rise=.34f;
+                const float archDepth=.22f;
+                Vector3 Point(int segment,float z)
+                {
+                    float angle=Mathf.PI*segment/segments;
+                    return origin+new Vector3(Mathf.Cos(angle)*width*.5f,spring+Mathf.Sin(angle)*rise,z);
+                }
+                for(int segment=0;segment<segments;segment++)
+                {
+                    var right=Point(segment,0);
+                    var left=Point(segment+1,0);
+                    var aboveRight=new Vector3(right.x,origin.y+height,right.z);
+                    var aboveLeft=new Vector3(left.x,origin.y+height,left.z);
+                    wall.Quad(left,aboveLeft,aboveRight,right,ChinaMasonry113);
+                }
+                wall.Box(origin+new Vector3(0,height*.50f,.30f),new Vector3(width,height,.12f),dark);
+                detail.Arch(origin-Vector3.forward*.023f,width,spring,rise,.096f,archDepth,ChinaPaving113,segments);
+                detail.Box(origin+new Vector3(0,.28f,.21f),new Vector3(width*.92f,.56f,.06f),ChinaOxide113);
+                for(int board=-2;board<=2;board++)
+                    detail.Box(origin+new Vector3(board*width*.17f,.28f,.17f),new Vector3(.023f,.56f,.025f),dark);
+                detail.Box(origin+new Vector3(0,.41f,.16f),new Vector3(width*.90f,.055f,.030f),iron);
             }
 
             private void ChinaSummerPalace113()
             {
-                ground.Box(new Vector3(0,.40f,d*.12f),new Vector3(w*1.87f,.35f,d*1.56f),trim);
-                var center=new Vector3(0,.59f,d*.26f);
-                ChinaHall113(center,w*.62f,d*.42f,1.91f,ChinaRed113,ChinaJade113,brass);
-                ChinaEaves113(center+new Vector3(0,2.45f,0),w*.44f,d*.31f,.78f,ChinaJade113,brass);
+                ChinaTerrace113(new Vector3(0,.23f,d*.11f),w*.92f,d*.76f,.36f);
+                var center=new Vector3(0,.59f,d*.28f);
+                ChinaHall113(center,w*.59f,d*.43f,1.73f,ChinaRed113,ChinaJade113,brass,.69f);
+                ChinaHall113(center+new Vector3(0,2.08f,d*.04f),w*.34f,d*.23f,.61f,
+                    ChinaRed113,ChinaOchre113,brass,.67f);
                 foreach(int side in new[]{-1,1})
                 {
-                    ChinaGate113(new Vector3(side*w*.73f,.57f,-d*.43f),w*.20f,d*.23f,1.13f,ChinaJade113);
-                    ChinaLantern113(new Vector3(side*w*.44f,1.86f,-d*.28f));
-                    detail.Beam(new Vector3(side*w*.57f,.83f,-d*.70f),new Vector3(side*w*.90f,.83f,-d*.70f),.09f,.10f,ChinaRed113);
+                    ChinaHall113(new Vector3(side*w*.73f,.59f,-d*.32f),w*.20f,d*.25f,1.03f,
+                        ChinaRed113,ChinaJade113,ChinaBlueRidge113,.47f);
+                    ChinaLantern113(new Vector3(side*w*.43f,1.99f,-d*.26f));
+                    ChinaPalaceBalustrade113(side,-d*.62f);
+                    Flag(new Vector3(side*w*.72f,.65f,-d*.62f));
                 }
-                ChinaSteps113(w*.57f,-d*.54f,.59f);
-                Flag(new Vector3(w*.81f,2.05f,-d*.59f));
+                ChinaSteps113(w*.53f,-d*.65f,.59f);
+            }
+
+            private void ChinaPalaceBalustrade113(int side,float front)
+            {
+                float length=w*.40f,x=side*w*.65f;
+                detail.Box(new Vector3(x,.65f,front),new Vector3(length,.12f,.19f),ChinaPaving113);
+                detail.Box(new Vector3(x,.98f,front),new Vector3(length,.078f,.17f),ChinaPaving113);
+                for(int i=0;i<=5;i++)
+                {
+                    float position=x+length*(i/5f-.5f);
+                    bool end=i==0||i==5;
+                    float width=end?.13f:.066f;
+                    detail.Box(new Vector3(position,.82f,front),new Vector3(width,.33f,width),ChinaPaving113);
+                    if(end)
+                        detail.Lathe(new Vector3(position,1.00f,front),new[]{new Vector2(.075f,0),new Vector2(.075f,.032f),
+                            new Vector2(.050f,.073f),new Vector2(0,.103f)},ChinaPaving113,8);
+                }
             }
 
             private void ChinaPorcelain113()
             {
                 float radius=Mathf.Min(w,d)*.87f;
-                var tile=ChinaJade113;
-                ground.Cylinder(new Vector3(0,.34f,0),radius*1.04f,.27f,trim,8);
+                ground.Lathe(new Vector3(0,.23f,0),new[]{new Vector2(radius*1.04f,0),new Vector2(radius*1.04f,.10f),
+                    new Vector2(radius*.92f,.13f),new Vector2(radius*.92f,.21f),new Vector2(radius*.81f,.28f),
+                    new Vector2(0,.28f)},ChinaPaving113,8);
                 for(int level=0;level<5;level++)
                 {
-                    float width=radius*(1-level*.125f),y=.51f+level*.89f;
-                    wall.Cylinder(new Vector3(0,y+.35f,0),width*.72f,.70f,ChinaWhite113,8);
-                    for(int side=0;side<8;side++)
-                    {
-                        float angle=(side+.5f)*Mathf.PI/4;
-                        var direction=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
-                        detail.Box(direction*width*.69f+Vector3.up*(y+.36f),new Vector3(width*.21f,.29f,.06f),ChinaRed113,Quaternion.LookRotation(direction));
-                    }
-                    roof.Lathe(new Vector3(0,y+.65f,0),new[]{new Vector2(width,.07f),new Vector2(width*.84f,.04f),new Vector2(width*.60f,.22f),new Vector2(width*.47f,.32f)},tile,8);
-                    roof.Cylinder(new Vector3(0,y+.695f,0),width*.97f,.07f,brass,8);
+                    float width=radius*(1-level*.122f);
+                    float y=.51f+level*.89f;
+                    ChinaPorcelainStory113(y,width,level==0);
+                    ChinaOctagonalRoof113(new Vector3(0,y+.65f,0),width,.34f,level==4);
                 }
-                roof.Lathe(new Vector3(0,4.97f,0),new[]{new Vector2(.17f,0),new Vector2(.16f,.14f),new Vector2(.105f,.27f),new Vector2(.055f,.58f),new Vector2(0,.65f)},brass,10);
-                Flag(new Vector3(w*.81f,1.20f,-d*.49f));
+                roof.Lathe(new Vector3(0,4.98f,0),new[]{new Vector2(.21f,0),new Vector2(.21f,.074f),new Vector2(.11f,.13f),
+                    new Vector2(.13f,.17f),new Vector2(.105f,.24f),new Vector2(.06f,.28f),new Vector2(.082f,.36f),
+                    new Vector2(.040f,.48f),new Vector2(.025f,.61f),new Vector2(0,.64f)},brass,10);
+                Flag(new Vector3(w*.81f,.30f,-d*.49f));
+            }
+
+            private void ChinaPorcelainStory113(float y,float radius,bool entrance)
+            {
+                float wallRadius=radius*.73f;
+                float halfBay=wallRadius*Mathf.Sin(Mathf.PI/8);
+                float apothem=wallRadius*Mathf.Cos(Mathf.PI/8);
+                var origin=Vector3.up*y;
+                wall.Lathe(origin,new[]{new Vector2(wallRadius*1.04f,0),new Vector2(wallRadius*1.04f,.048f),
+                    new Vector2(wallRadius,.076f)},ChinaWhite113,8);
+                for(int side=0;side<8;side++)
+                {
+                    float angle=(side+.5f)*Mathf.PI/4;
+                    var outward=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                    var right=Vector3.Cross(Vector3.up,outward);
+                    var face=origin+outward*apothem;
+                    bool door=entrance&&side==6;
+                    float sill=door?.076f:.22f;
+                    float opening=halfBay*.52f;
+                    const float head=.48f;
+                    const float recess=.105f;
+
+                    Vector3 Point(float x,float height,float depth=0)=>face+right*x+Vector3.up*height-outward*depth;
+                    void Span(ArchitecturalGeometry geometry,float left,float rightEdge,float bottom,float top,float depth,Material material)
+                    {
+                        geometry.Quad(Point(rightEdge,bottom,depth),Point(rightEdge,top,depth),
+                            Point(left,top,depth),Point(left,bottom,depth),material);
+                    }
+                    Span(wall,-halfBay,halfBay,head,.65f,0,ChinaWhite113);
+                    if(!door)Span(wall,-halfBay,halfBay,.076f,sill,0,ChinaWhite113);
+                    Span(wall,-halfBay,-opening,sill,head,0,ChinaWhite113);
+                    Span(wall,opening,halfBay,sill,head,0,ChinaWhite113);
+                    wall.Quad(Point(-opening,sill,recess),Point(-opening,head,recess),Point(-opening,head),Point(-opening,sill),ChinaWhite113);
+                    wall.Quad(Point(opening,sill),Point(opening,head),Point(opening,head,recess),Point(opening,sill,recess),ChinaWhite113);
+                    wall.Quad(Point(opening,sill),Point(opening,sill,recess),Point(-opening,sill,recess),Point(-opening,sill),ChinaJade113);
+                    wall.Quad(Point(-opening,head),Point(-opening,head,recess),Point(opening,head,recess),Point(opening,head),ChinaJade113);
+                    Span(detail,-opening,opening,sill,head,recess,ChinaOxide113);
+                    Span(detail,-.012f,.012f,sill,head,recess-.015f,door?brass:ChinaRed113);
+                    Span(detail,-opening*1.07f,opening*1.07f,sill-.028f,sill,-.015f,ChinaJade113);
+                }
+            }
+
+            private void ChinaOctagonalRoof113(Vector3 center,float radius,float rise,bool crown)
+            {
+                for(int side=0;side<8;side++)
+                {
+                    float angle=side*Mathf.PI/4,next=angle+Mathf.PI/4;
+                    var a=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+                    var b=new Vector3(Mathf.Cos(next),0,Mathf.Sin(next));
+                    Vector3 Point(float u,float v)
+                    {
+                        float taper=Mathf.Lerp(1,crown?.12f:.52f,v);
+                        float shoulder=2*u-1;
+                        float sweep=.12f*v+.88f*v*v;
+                        float corner=.25f*shoulder*shoulder*(1-v)*(1-v);
+                        return center+Vector3.Lerp(a,b,u)*(radius*taper)+Vector3.up*(rise*(sweep+corner));
+                    }
+                    ChinaSurface113(Point,4,4,new Vector2(radius*.77f,radius*.68f),ChinaJade113);
+                    ChinaRoofLip113(u=>Point(u,0),u=>Point(u,.32f),4,.068f,ChinaJade113,ChinaOxide113);
+                    ChinaRidge113(t=>Point(0,t)+Vector3.up*.018f,.031f,4,3,ChinaJade113);
+                }
             }
 
             private void ChinaConfucian113()
             {
-                ground.Box(new Vector3(0,.35f,d*.11f),new Vector3(w*1.79f,.28f,d*1.54f),trim);
-                ChinaHall113(new Vector3(0,.49f,d*.23f),w*.66f,d*.43f,1.74f,ChinaRed113,ChinaSlate113,brass);
-                ChinaGate113(new Vector3(0,.32f,-d*.77f),w*.60f,d*.18f,1.50f,ChinaSlate113);
+                ChinaTerrace113(new Vector3(0,.23f,d*.35f),w*.84f,d*.49f,.26f);
+                ChinaHall113(new Vector3(0,.49f,d*.29f),w*.61f,d*.42f,1.73f,
+                    ChinaWhite113,ChinaSlate113,ChinaMortar113,.81f);
+                ChinaGate113(new Vector3(0,.23f,-d*.79f),w*.41f,d*.17f,1.31f,ChinaWarmSlate113);
+                ChinaPavers113(w*.39f,-d*.80f,-d*.27f,3);
                 foreach(int side in new[]{-1,1})
                 {
-                    detail.Box(new Vector3(side*w*.77f,.59f,-d*.35f),new Vector3(.33f,.67f,.32f),stone);
-                    detail.Lathe(new Vector3(side*w*.77f,.96f,-d*.35f),new[]{new Vector2(.11f,0),new Vector2(.14f,.10f),new Vector2(.20f,.22f),new Vector2(.085f,.30f)},brass,10);
-                    ChinaLantern113(new Vector3(side*w*.48f,1.76f,-d*.39f));
+                    ChinaHall113(new Vector3(side*w*.72f,.23f,-d*.31f),w*.18f,d*.25f,1.00f,
+                        ChinaWhite113,ChinaWarmSlate113,ChinaMortar113,.45f);
+                    var urn=new Vector3(side*w*.34f,.23f,-d*.48f);
+                    ChinaTerrace113(urn,.18f,.16f,.22f);
+                    detail.Lathe(urn+Vector3.up*.22f,new[]{new Vector2(.12f,0),new Vector2(.11f,.056f),new Vector2(.17f,.13f),
+                        new Vector2(.19f,.20f),new Vector2(.17f,.25f),new Vector2(.145f,.258f),new Vector2(.128f,.21f)},brass,10);
+                    ChinaLantern113(new Vector3(side*w*.41f,1.86f,-d*.24f));
                 }
-                ChinaSteps113(w*.43f,-d*.43f,.49f);
-                Flag(new Vector3(w*.77f,1.96f,-d*.67f));
+                ChinaSteps113(w*.41f,-d*.14f,.49f);
+                Flag(new Vector3(w*.77f,.30f,-d*.67f));
             }
 
             private void ChinaTemple113()

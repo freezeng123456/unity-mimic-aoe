@@ -136,6 +136,8 @@ namespace Frontier
             {ScoutingFigure(root,rig,e,team);Equip(e,rig,false);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
             if(TryChinaFieldFigure113(root,rig,e,team))
             {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(TryJapaneseFieldFigure114(root,rig,e,team))
+            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             rig.RiderSeatHeight=.95f;float riderY=horse?rig.RiderSeatHeight:0;
             if(horse)
             {
