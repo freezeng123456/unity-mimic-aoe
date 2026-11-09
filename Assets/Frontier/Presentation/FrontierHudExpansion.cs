@@ -48,18 +48,33 @@ namespace Frontier
             input.textComponent=value;input.characterValidation=InputField.CharacterValidation.Integer;input.contentType=InputField.ContentType.IntegerNumber;input.characterLimit=11;input.text=game.MatchSeed.ToString();
             Button(box,"APPLY",new Rect(354,216,140,46),()=>{if(int.TryParse(input.text,out int seed)){game.MatchSeed=seed;ShowMapOptions();}else game.Notify("Enter a signed 32-bit integer seed");});
             bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode;
+            bool showTreatyTerritory=!preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective);
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
-            image.texture=RenderMapPreview(preview,showTradeSites);image.raycastTarget=false;
-            Label(box,"P1 blue · P2 red · P3 green · P4 purple\nGold: bridges · White: harbor sites"+(showTradeSites?"\nOrange: trade route sites":""),new Rect(530,365,280,68),showTradeSites?15:17,muted);
+            image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory);image.raycastTarget=false;
+            string mapLegend="P1 blue · P2 red · P3 green · P4 purple\nGold: bridges · White: harbor sites";
+            if(showTradeSites)mapLegend+="\nOrange: trade route sites";
+            if(showTreatyTerritory)mapLegend+="\nTeal: your team's treaty build area";
+            Label(box,mapLegend,new Rect(530,365,280,68),showTradeSites||showTreatyTerritory?15:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40"};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
                     "This document uses its authored objectives. Edit them in the workshop.":preview.MapObjectiveAvailability(id);
-                string missionHelp=id==World.TradeMonopolyMode?"Control a majority of trade posts, then pay "+ShortCost(World.TradeMonopolyCost)+" to start the public victory countdown.":"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
-                Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*75,385,62),()=>{game.SelectedObjective=id;ShowMapOptions();},reason==""?missionHelp:reason,reason=="");
+                string missionHelp=id==World.TradeMonopolyMode
+                    ?"Control a majority of trade posts, then pay "+ShortCost(World.TradeMonopolyCost)+" to start the public victory countdown."
+                    :World.IsTreatyMode(id)?"Prepare your economy and army while rival factions cannot attack each other. Build within your team's starting territory. Docks may use any normally legal shore. Neutral guardians stay active."
+                    :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
+                Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*54,385,48),()=>
+                {
+                    if(game.SelectedObjective!=id)
+                    {
+                        game.SelectedObjective=id;
+                        game.NotifyLanScenarioChanged();
+                    }
+                    ShowMapOptions();
+                },reason==""?missionHelp:reason,reason=="");
             }
             string selectedReason=preview.MapObjectiveAvailability(game.SelectedObjective);
             Label(box,selectedReason==""?"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination"):selectedReason,new Rect(25,677,780,35),17,selectedReason==""?muted:gold);
@@ -116,7 +131,7 @@ namespace Frontier
             string summary="TRADE MONOPOLY · Team posts "+posts+" / "+world.TradeMonopolyRequiredPosts+" required\n"+status;
             if(objectiveLabel.text!=summary)objectiveLabel.text=summary;
         }
-        private Texture2D RenderMapPreview(World world,bool showTradeSites)
+        private Texture2D RenderMapPreview(World world,bool showTradeSites,bool showTreatyTerritory)
         {
             if(mapPreview==null){mapPreview=new Texture2D(128,128,TextureFormat.RGBA32,false);mapPreview.filterMode=FilterMode.Point;}
             var pixels=new Color32[128*128];
@@ -124,6 +139,8 @@ namespace Frontier
             {
                 var point=new Vector2(x+.5f,y+.5f);
                 pixels[y*128+x]=world.Layout.IsBridge(point)?new Color32(195,164,89,255):world.Layout.IsWater(point)?new Color32(36,99,135,255):new Color32(110,123,67,255);
+                if(showTreatyTerritory&&!world.Layout.IsWater(point)&&world.TreatyBuildZoneContains(0,point))
+                    pixels[y*128+x]=new Color32(79,156,137,255);
             }
             void Mark(Vector2 p,Color32 color,int radius){for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++){int px=Mathf.RoundToInt(p.x)+x,py=Mathf.RoundToInt(p.y)+y;if(px>=0&&px<128&&py>=0&&py<128&&x*x+y*y<=radius*radius)pixels[py*128+px]=color;}}
             foreach(var coast in world.Layout.DockSites)foreach(var point in coast)Mark(point,new Color32(235,228,200,255),2);
@@ -141,6 +158,13 @@ namespace Frontier
             if(scenario!=null&&scenario.objectives.Length>0)return ScenarioObjectiveSummary069(scenario);
             var state=game.World.MapObjective;if(state==null||state.mode=="elimination")return "";
             var d=game.World.ObjectiveDefinition(state.mode);if(d==null)return "";
+            if(World.IsTreatyMode(state.mode))
+            {
+                if(game.World.IsMatchEnded)return "TREATY · Match ended";
+                if(!game.World.TreatyActive)return "TREATY ENDED · Fight for elimination";
+                int seconds=Mathf.CeilToInt(game.World.TreatyRemainingSeconds);
+                return $"TREATY · {seconds/60}:{seconds%60:00} remaining\nRival factions cannot attack each other. The teal border marks your team's build area.";
+            }
             string progress=state.mode=="escort_caravan"?"Checkpoint "+Mathf.Min(state.waypoint,state.route.Length)+" / "+state.route.Length:state.progress.ToString("0")+" / "+d.holdSeconds.ToString("0")+"s";
             return d.name.ToUpperInvariant()+" · "+state.status.ToUpperInvariant()+"\n"+progress+" · "+(state.contested?"CONTESTED":state.reason)+" · "+Mathf.Max(0,d.deadline-state.elapsed).ToString("0")+"s remaining";
         }

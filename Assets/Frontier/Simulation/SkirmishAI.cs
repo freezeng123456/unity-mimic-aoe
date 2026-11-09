@@ -26,6 +26,7 @@ namespace Frontier
         private readonly AiCivilizationEconomy civilizationEconomy;
         private readonly AiMedicalSupport076 medicalSupport;
         private readonly AiWaterEconomy waterEconomy;
+        internal const float TreatyMobilizationSeconds=120;
         private bool searchingLastReview;
         private int rotation,buildSerial;
         public SkirmishAI(World world,int player):this(world,player,AiDifficultyProfile.From(world.Rules,"standard")){}
@@ -78,37 +79,47 @@ namespace Frontier
         {
             if(world.Players[player].civilization==World.Portuguese&&world.SpyglassCooldownRemaining(player)<=0)
                 SurveyPortugueseApproach();
+            bool treaty=world.TreatyActive;
+            bool developing=world.TreatyRemainingSeconds>TreatyMobilizationSeconds;
             var own=new List<EntityState>();var workers=new List<EntityState>();var army=new List<EntityState>();var enemies=new List<EntityState>();var economicThreats=new List<EntityState>();
             foreach(var e in world.Entities)
             {
                 if(!e.Alive)continue;
                 if(e.owner==player){own.Add(e);if(e.Worker)workers.Add(e);else if(e.Military&&!e.def.waterborne)army.Add(e);}
-                else if(world.AreEnemies(player,e.owner)&&e.def.kind!=EntityKind.Resource&&world.IsVisible(player,e)){enemies.Add(e);economicThreats.Add(e);memory[e.id]=e.position;}
+                else if(world.AreEnemies(player,e.owner)&&e.def.kind!=EntityKind.Resource&&world.IsVisible(player,e))
+                {
+                    enemies.Add(e);memory[e.id]=e.position;
+                    if(!treaty)economicThreats.Add(e);
+                }
                 else if(AiResourceContinuity072.EconomicThreat(world,player,e))economicThreats.Add(e);
             }
             // Neutral camp weapons affect civilian safety, never enemy-faction
             // memory, counter selection or the army's strategic destination.
             DevelopIndustry(own,economicThreats);
             int soldierCount=army.FindAll(e=>(e.def.tags&Tags.Explorer)==0).Count;
+            bool trainArmy=!developing||soldierCount<6;
             var p=world.Players[player];var town=Find(own,"town");bool advancing=false;
             bool portuguese=p.civilization==World.Portuguese;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
             bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
             if(town==null&&workers.Count>0&&!deployingTown)Build(own,workers,"town");
-            int workerGoal=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?24:p.age==3?34:42);
+            int workerTarget=p.age==1?12:p.age==2?24:p.age==3?34:42;
+            if(developing&&p.age>=2)workerTarget+=8;
+            int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
+            var combatEnemies=treaty?new List<EntityState>():enemies;
             var workerDefinition=world.WorkerDefinition(player);bool paidWorkers=world.AutoRecruitSeconds(player)<=0;
-            bool underAttack=armyPlan.HasImmediateThreat(own,enemies);
-            bool rangedRaid=enemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&e.def.range>=16&&(e.position-home).sqrMagnitude<40*40);
+            bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies);
+            bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&e.def.range>=16&&(e.position-home).sqrMagnitude<40*40);
             bool investWorkers=!world.WorkerSourcesClosed(player)&&world.CivilianWorkersEnabled(player)&&workers.Count<workerGoal&&(!underAttack||soldierCount>=6||workers.Count<12);
-            int raiders=enemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
+            int raiders=combatEnemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
             agePlan.Tick(town,workers.Count,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance);
             var politicalReserve=revolution.Reserve;
             bool saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;
             if(town!=null&&town.Complete&&town.queue.Count==0)
             {
                 var next=world.Rules.Age(p.age+1);
-                if(revolution.TryFreeCivilianSeat(town,enemies))
+                if(revolution.TryFreeCivilianSeat(town,combatEnemies))
                 {own.RemoveAll(e=>!e.Alive);army.RemoveAll(e=>!e.Alive);workers.RemoveAll(e=>!e.Alive);}
                 if(revolution.NeedsFirstPaidWorker&&paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&
                     world.ProductionReason(player,town,workerDefinition.id)==""&&CanSpend(world.UnitCost(player,workerDefinition),new Cost())&&
@@ -125,8 +136,11 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="hussar",count=1});
                 else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(world.UnitCost(player,workerDefinition),new Cost()))Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id});
             }
-            if(portuguese&&paidWorkers&&investWorkers&&!saveForAge)
-                RecruitPortugueseWorkers(own,town,workerDefinition,workerGoal);
+            if((portuguese||treaty)&&paidWorkers&&investWorkers&&!saveForAge)
+                RecruitExtraTownWorkers(own,town,workerDefinition,workerGoal);
+            bool expandTown=!portuguese&&world.TreatyRemainingSeconds>240&&p.age>=3&&workers.Count>=24&&
+                town?.Complete==true&&own.FindAll(e=>e.def.id=="town").Count==1;
+            if(expandTown&&Build(own,workers,"town"))expandTown=false;
             bool monopoly=world.MapObjective.mode==World.TradeMonopolyMode;
             Cost monopolyReserve=monopoly&&!underAttack&&world.TradeMonopolyReason(player,checkCost:false)==""
                 ?World.TradeMonopolyCost:new Cost();
@@ -163,8 +177,8 @@ namespace Frontier
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
             bool riverInvestment=workers.Count>=12&&soldierCount>=4&&own.Exists(e=>e.def.id=="barracks"&&e.Complete);
-            waterEconomy.Tick(own,workers,enemies,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+specialReserve+progressReserve),saveForAge||!riverInvestment,underAttack,economicThreats);
-            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,politicalReserve)+continuity.Evaluate().ResourceNeed+monopolyReserve;
+            waterEconomy.Tick(own,workers,combatEnemies,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+specialReserve+progressReserve),saveForAge||!riverInvestment,underAttack,economicThreats);
+            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+continuity.Evaluate().ResourceNeed+monopolyReserve;
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats);
             revolution.CollectCrates(army,economicThreats);
@@ -224,7 +238,7 @@ namespace Frontier
             // Artillery pays first; other queues cannot repeatedly spend its saving target.
             string siegeUnit=portuguese?"organ_gun":"cannon";
             int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
-            Cost siegeReserve=p.age>=3&&Find(own,"foundry")!=null&&siegeCount<2?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
+            Cost siegeReserve=trainArmy&&p.age>=3&&Find(own,"foundry")!=null&&siegeCount<2?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             // This approved income startup remains eligible while age saving;
             // ordinary research below keeps its existing saving/defense gate.
             var ledgerPlan=continuity.Evaluate();
@@ -243,7 +257,7 @@ namespace Frontier
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
                 if(artillery&&!portuguese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
-                if(p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
+                if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
                     var d=choices[i];if(world.ProductionReason(player,producer,d.id)!="")continue;
                     int batch=Math.Min(d.batch,p.age>=3?2:1);bool queued=false;
@@ -298,7 +312,7 @@ namespace Frontier
                 if(distance<nearest){nearest=distance;destination=pair.Value;knownTarget=true;}
             }
             if(removeId!=0)ForgetMemory(removeId);
-            armyPlan.Review(own,army,enemies,destination,knownTarget,search,waterEconomy,revolution,civilizationEconomy,medicalSupport);
+            armyPlan.Review(own,army,combatEnemies,destination,knownTarget,search,waterEconomy,revolution,civilizationEconomy,medicalSupport);
         }
         private void UseNeutralSettlement(List<EntityState> own,Cost reserve)
         {
@@ -380,7 +394,7 @@ namespace Frontier
             return false;
         }
 
-        private void RecruitPortugueseWorkers(List<EntityState> own,EntityState mainTown,EntityDef worker,int goal)
+        private void RecruitExtraTownWorkers(List<EntityState> own,EntityState mainTown,EntityDef worker,int goal)
         {
             int remaining=goal-world.WorkerCountIncludingProduction(player);
             var cost=world.UnitCost(player,worker);
@@ -587,7 +601,7 @@ namespace Frontier
             }
         }
         // Savings are inferred from actual next commands and rule costs, never awarded.
-        private Cost EconomyTarget(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool save,bool recruit,bool firstBank,Cost politicalReserve)
+        private Cost EconomyTarget(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool save,bool recruit,bool firstBank,bool trainArmy,bool expandTown,Cost politicalReserve)
         {
             var p=world.Players[player];Cost target=new Cost();
             var settler=world.WorkerDefinition(player);
@@ -603,7 +617,7 @@ namespace Frontier
             else if(p.age>=2&&Find(own,"market")==null)target+=world.EntityCost(player,world.Rules.Entity("market"));
             else if(p.age>=2&&workers.Count>=16&&Find(own,"stable")==null)target+=world.EntityCost(player,world.Rules.Entity("stable"));
             if(NeedsFoundry(p)&&Find(own,"foundry")==null)target+=world.EntityCost(player,world.Rules.Entity("foundry"));
-            if(!save)foreach(var producer in own)
+            if(!save&&trainArmy)foreach(var producer in own)
             {
                 if(producer.def.kind!=EntityKind.Building||producer.def.id=="town")continue;
                 EntityDef candidate=null;float score=float.MinValue;
@@ -614,7 +628,7 @@ namespace Frontier
                 }
                 if(candidate!=null)target+=world.UnitCost(player,candidate)*(60/candidate.time);
             }
-            if(Find(own,"town")==null)target+=world.EntityCost(player,world.Rules.Entity("town"));
+            if(expandTown||Find(own,"town")==null)target+=world.EntityCost(player,world.Rules.Entity("town"));
             // Keep a modest infrastructure reserve when the next army is already funded.
             if(p.age>=2)target.wood+=world.EntityCost(player,world.Rules.Entity("house")).wood;
             return target+civilizationEconomy.Forecast(own,save)+waterEconomy.Forecast(own,save)+(save?new Cost():medicalSupport.Forecast(own,workers.Count,own.FindAll(e=>e.Military&&!e.def.waterborne&&(e.def.tags&Tags.Explorer)==0).Count));

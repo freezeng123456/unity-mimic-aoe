@@ -75,7 +75,7 @@ namespace Frontier
                     result.fishingTarget=Mathf.Min(4,finite,Math.Max(1,Mathf.CeilToInt(result.foodDeficit/supply)));
             }
             int hostileFleet=0;bool heavyFleet=false,shoreTarget=false;
-            foreach(var enemy in world.Entities)
+            if(!world.TreatyActive)foreach(var enemy in world.Entities)
             {
                 if(!world.AreEnemies(player,enemy.owner)||!world.IsVisible(player,enemy))continue;
                 if(enemy.def.waterborne&&Armed(enemy)&&ThreatensWaterAsset(enemy,own,result.dockPoint))

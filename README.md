@@ -76,7 +76,7 @@
 
 历史客户端下载和核验见[0.7交付索引](Docs/Delivery-064.md)与[0.8交付说明](Docs/Delivery-065.md)所列包外回执。0.7客户端只有六张固定地图；当前源码菜单有九图循环、**MAP, SEED & OBJECTIVES** 和本地槽位配置，以及后来新增的录像、合作和工作坊，须使用对应版本客户端体验。
 
-源码通过 Unity Hub 使用 **Unity 6000.6.3f1** 打开；主场景为 `Assets/Frontier/Scenes/FrontierSkirmish.unity`。自由对战中选择文明、时代上限、难度、地图、牌组和模式，再点击 **BEGIN SKIRMISH**；2v2槽1+3同队、槽2+4同队，玩家只控制槽1。历史[0.8指南](Docs/Playtest-065.md)、[0.7指南](Docs/Playtest-064.md)和[0.6指南](Docs/Playtest-063.md)保留给对应版本。
+源码通过 Unity Hub 使用 **Unity 6000.6.3f1** 打开；主场景为 `Assets/Frontier/Scenes/FrontierSkirmish.unity`。自由对战中选择文明、时代上限、难度、地图、牌组和模式，再点击 **BEGIN SKIRMISH**。可在 **MAP, SEED & OBJECTIVES** 选择 10、20 或 40 分钟条约。2v2槽1+3同队、槽2+4同队，玩家只控制槽1。历史[0.8指南](Docs/Playtest-065.md)、[0.7指南](Docs/Playtest-064.md)和[0.6指南](Docs/Playtest-063.md)保留给对应版本。
 
 | 操作 | 功能 |
 |---|---|

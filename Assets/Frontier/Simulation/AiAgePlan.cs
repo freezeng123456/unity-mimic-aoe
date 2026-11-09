@@ -29,6 +29,12 @@ namespace Frontier
             var p=world.Players[player];
             if(!allowAdvance||p.politicalPhase!=PoliticalPhase.Empire||world.WorkerSourcesClosed(player))
             {if(TargetAge>0)End(town,"Political commitment replaces age savings",0);return;}
+            bool protectedDevelopment=world.TreatyRemainingSeconds>SkirmishAI.TreatyMobilizationSeconds;
+            if(world.TreatyActive&&!protectedDevelopment&&p.age>=2&&soldiers<AiArmyPlan072.RequiredMuster(p.age))
+            {
+                if(TargetAge>0)End(town,"Treaty ending; fund the field army",0);
+                return;
+            }
             int required=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?20:p.age==3?30:38);
             if(TargetAge>0)
             {
@@ -38,7 +44,8 @@ namespace Frontier
             }
             if(TargetAge==0)
             {
-                if(world.Time<retryAt||advancing||p.age>=world.MaxAge||town==null||!town.Alive||!town.Complete||workers<required||p.age>1&&soldiers<8)return;
+                if(world.Time<retryAt||advancing||p.age>=world.MaxAge||town==null||!town.Alive||!town.Complete||
+                    workers<required||!protectedDevelopment&&p.age>1&&soldiers<8)return;
                 TargetAge=p.age+1;saving=true;progressAt=world.Time;resumeAt=world.Time;bestCoverage=Coverage();
                 Log(town,"Saving for age "+TargetAge);
             }

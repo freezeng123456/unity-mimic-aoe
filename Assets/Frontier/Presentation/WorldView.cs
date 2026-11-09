@@ -29,6 +29,8 @@ namespace Frontier
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
         private Vector2 spyglassAimCenter;
+        private int[] treatyBorderPixels;
+        private int treatyBorderObserver=-1;
         private List<GameObject> rocks=new List<GameObject>();
         private readonly List<Mesh> outcropMeshes=new List<Mesh>();
         private MaterialPropertyBlock terrainTint;
@@ -71,6 +73,7 @@ namespace Frontier
         public void ResetWorld()
         {
             RaidAlerts090.Clear();
+            treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
@@ -584,6 +587,7 @@ namespace Frontier
                 }
                 if(game.Options.highContrastMinimap&&visibility!=VisibilityState.Unexplored)mapPixels[i]=world.IsWater(new Vector2(x,y))?new Color32(8,35,53,255):new Color32(24,32,23,255);
             }
+            if(world.TreatyActive)DrawTreatyBorder(world,game.ObserverPlayer);
             foreach(var e in world.Entities)
             {
                 if(!e.Alive||!world.IsVisible(game.ObserverPlayer,e))continue;
@@ -602,6 +606,24 @@ namespace Frontier
                     }
             var focus=game.Controls.CameraFocus;for(int i=-14;i<=14;i++){MapPixel((int)focus.x+i,(int)focus.y-11);MapPixel((int)focus.x+i,(int)focus.y+11);}for(int i=-11;i<=11;i++){MapPixel((int)focus.x-14,(int)focus.y+i);MapPixel((int)focus.x+14,(int)focus.y+i);}
             fogTexture.SetPixels32(fogPixels);fogTexture.Apply(false);Minimap.SetPixels32(mapPixels);Minimap.Apply(false);
+        }
+        private void DrawTreatyBorder(World world,int observer)
+        {
+            if(treatyBorderPixels==null||treatyBorderObserver!=observer)
+            {
+                var inside=new bool[128*128];
+                for(int y=0;y<128;y++)for(int x=0;x<128;x++)
+                    inside[y*128+x]=world.TreatyBuildZoneContains(observer,new Vector2(x+.5f,y+.5f));
+                var border=new List<int>();
+                for(int y=1;y<127;y++)for(int x=1;x<127;x++)
+                {
+                    int cell=y*128+x;
+                    if(inside[cell]&&(!inside[cell-1]||!inside[cell+1]||!inside[cell-128]||!inside[cell+128]))border.Add(cell);
+                }
+                treatyBorderPixels=border.ToArray();
+                treatyBorderObserver=observer;
+            }
+            foreach(int cell in treatyBorderPixels)mapPixels[cell]=new Color32(104,204,183,255);
         }
         private void MapPixel(int x,int y){if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=new Color32(225,223,180,255);}
         private void UpdateProjectiles(World world)

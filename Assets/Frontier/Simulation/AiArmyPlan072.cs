@@ -30,6 +30,7 @@ namespace Frontier
         public void BindTransport(Func<int,bool> owns)=>transportOwns=owns;
         bool TransportOwns(int id)=>transportOwns!=null&&transportOwns(id);
         bool HasTransportWave=>wave.Exists(TransportOwns);
+        internal static int RequiredMuster(int age)=>age<=2?6:age==3?10:14;
         public AiArmyPhase072 Phase=>phase;
         public Vector2 Destination=>destination;
         public Vector2 RallyPoint=>hasStage?stage:Home;
@@ -70,6 +71,7 @@ namespace Frontier
             world.AreEnemies(player,enemy.owner)&&(enemy.def.damage>0||enemy.def.siegeDamage>0)&&world.IsVisible(player,enemy);
         bool DangerAt(EntityState enemy,Vector2 point)
         {
+            if(world.TreatyActive)return false;
             if(IsArmedBuilding(enemy))return world.BuildingFootprintDistance(enemy.def,enemy.position,point)<enemy.def.range+6;
             return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(18,enemy.def.range+8),2);
         }
@@ -157,6 +159,7 @@ namespace Frontier
             // margin. New/rebuilt musters still require the original5x5 room.
             bool committedMarch=phase==AiArmyPhase072.March&&wave.Count>=Math.Max(3,initialWaveSize/2);
             if(hasStage&&anchor==nextAnchor&&(home-lastHome).sqrMagnitude<1&&Safe(stage,enemies)&&
+                (!world.TreatyActive||world.TreatyBuildZoneContains(player,stage))&&
                 (committedMarch||world.Navigation.IsAreaFree(stage,5,5))&&Reachable(exit,stage,radius,ref pathBudget,out _))
             {stageSearchCursor=0;stageNavigationVersion=world.Navigation.Version;return true;}
             var desired=home+Vector2.ClampMagnitude(new Vector2(world.Navigation.Width*.5f,world.Navigation.Height*.5f)-home,12);
@@ -173,7 +176,8 @@ namespace Frontier
                 int ring=position==0?0:1+(position-1)/8,n=position==0?0:(position-1)%8;
                 float angle=n*Mathf.PI/4;var point=desired+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*ring*4;
                 point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
-                if(world.Fog.At(player,point)!=VisibilityState.Visible||!Safe(point,enemies)||!world.Navigation.IsAreaFree(point,span,span))continue;
+                if(world.Fog.At(player,point)!=VisibilityState.Visible||!Safe(point,enemies)||!world.Navigation.IsAreaFree(point,span,span)||
+                    world.TreatyActive&&!world.TreatyBuildZoneContains(player,point))continue;
                 if(!Reachable(exit,point,radius,ref pathBudget,out bool deferred))
                 {
                     if(deferred){stageSearchCursor=candidate;hasStage=false;return false;}
@@ -263,6 +267,11 @@ namespace Frontier
             // before that dispatch, rather than sending new troops to the gun.
             bool stageReady=SelectStage(own,soldiers,visibleEnemies);
             if(stageReady)RallyProducers(own);
+            if(world.TreatyActive)
+            {
+                if(stageReady)Dispatch(soldiers,OrderKind.Move,stage,water,true);
+                return;
+            }
             var threat=ChooseThreat(own,visibleEnemies);
             if(threat!=null)
             {
@@ -274,7 +283,7 @@ namespace Frontier
             if(phase==AiArmyPhase072.March&&!HasTransportWave&&wave.Count<Math.Max(3,initialWaveSize/2))
             {wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Combat losses require a new cohort");}
             if(!stageReady)return;
-            int muster=world.Players[player].age<=2?6:world.Players[player].age==3?10:14;
+            int muster=RequiredMuster(world.Players[player].age);
             var staged=soldiers.FindAll(AtStage);
             if(phase==AiArmyPhase072.Muster&&staged.Count>=muster)
             {

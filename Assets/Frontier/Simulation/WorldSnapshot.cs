@@ -303,6 +303,8 @@ namespace Frontier
             var objective=s.mapObjective;
             if(s.schema==2&&objective!=null){objective=SnapshotCodec.Clone(objective);objective.enemyPlayer=objective.enemyProgress>0?1-objective.player:-1;}
             ValidateMapObjectiveSnapshot(rules,objective,s.entities,s.mapId,s.winner,s.seed,teams,savedLayout);
+            bool treaty=IsTreatyMode(objective.mode);
+            if(treaty)Require(!s.hasScenarioDocument&&objective.elapsed==Mathf.Min(s.time,TreatyDuration(objective.mode)),"treaty clock or map");
             if(objective.mode==TradeMonopolyMode)
             {
                 Require(!s.hasScenarioDocument&&s.maxAge>=TradeMonopolyAge&&!savedLayout.RequiresTransport&&
@@ -329,11 +331,11 @@ namespace Frontier
                 }
                 var surviving=new HashSet<int>();for(int i=0;i<count;i++)if(!s.players[i].state.eliminated&&!s.players[i].state.resigned)surviving.Add(teams[i]);
                 bool scenarioResult=s.hasScenarioDocument&&s.scenarioState.scenarioVictory;
-                if(s.winner==-2&&s.mapObjective.mode=="elimination"&&!scenarioResult)Require(surviving.Count==0,"draw still has a surviving faction");
+                if(s.winner==-2&&(s.mapObjective.mode=="elimination"||treaty)&&!scenarioResult)Require(surviving.Count==0,"draw still has a surviving faction");
                 if(s.winner>=0)
                 {
                     Require(!s.players[s.winner].state.eliminated&&!s.players[s.winner].state.resigned,"winner is inactive");
-                    if(s.mapObjective.mode=="elimination"&&!scenarioResult)Require(surviving.Count==1&&surviving.Contains(teams[s.winner]),"elimination winner factions");
+                    if((s.mapObjective.mode=="elimination"||treaty)&&!scenarioResult)Require(surviving.Count==1&&surviving.Contains(teams[s.winner]),"elimination winner factions");
                 }
                 if(s.winner==-1&&(!s.hasScenarioDocument||s.scenarioDocument.enableElimination))Require(surviving.Count>=2,"active match has fewer than two factions");
                 for(int player=0;player<count;player++)for(int other=0;other<player;other++)if(teams[player]==teams[other])

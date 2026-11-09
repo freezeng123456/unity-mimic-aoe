@@ -51,6 +51,7 @@ namespace Frontier
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
             if(p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
+            if(TreatyActive&&id!="dock"&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
             if(!coveredWagon&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
             if(id=="trade_post"&&(SocketAt(point)==null||TradingPostAt(SocketAt(point).id)!=null))return "Place on an empty trade route site";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";

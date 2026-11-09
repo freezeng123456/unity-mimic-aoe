@@ -80,9 +80,9 @@ namespace Frontier
         {
             if(!world.Layout.HasWater||world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
             var safety=economicThreats??visibleEnemies;
-            navalOperations.Tick(own,visibleEnemies,underAttack);
+            if(!world.TreatyActive)navalOperations.Tick(own,visibleEnemies,underAttack);
             AssignFishing(own,safety);
-            CommandFleet(own,visibleEnemies);
+            if(!world.TreatyActive)CommandFleet(own,visibleEnemies);
             if(world.Players[player].age<2||saving||underAttack)return;
             var plan=investment.Evaluate(own);var dock=world.Get(plan.dockId);
             if(dock==null)

@@ -88,6 +88,7 @@ namespace Frontier
                 throw new InvalidDataException("Neutral migration: unexpected fast age routes");
             Array.Resize(ref old.ageChoices,old.ageChoices.Length-FastAgeChoices.Length);
             old.productionCharters=Array.Empty<ProductionCharterDef>();
+            if(old.mapObjectives!=null)old.mapObjectives=old.mapObjectives.Where(objective=>!World.IsTreatyMode(objective?.id)).ToArray();
             if(old.mapObjectives==null||old.mapObjectives.Length==0||old.mapObjectives[old.mapObjectives.Length-1]?.id!=World.TradeMonopolyMode)
                 throw new InvalidDataException("Neutral migration: unexpected map objectives");
             Array.Resize(ref old.mapObjectives,old.mapObjectives.Length-1);

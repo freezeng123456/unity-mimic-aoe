@@ -9,9 +9,11 @@ namespace Frontier.Tests
     {
         static World Fixture(string map="river",bool shortClock=true)
         {
-            var rules=SnapshotCodec.Clone(Catalog.Load());Assert.AreEqual(3,rules.mapObjectives.Length);
+            var rules=SnapshotCodec.Clone(Catalog.Load());
+            var authored=new[]{"capture_harbor","defend_bridge","escort_caravan"};
+            CollectionAssert.IsSubsetOf(authored,rules.mapObjectives.Select(d=>d.id).ToArray());
             foreach(var e in rules.entities){e.damage=0;e.meleeDamage=0;e.siegeDamage=0;}
-            foreach(var d in rules.mapObjectives){d.holdSeconds=1;d.failureSeconds=.6f;d.deadline=shortClock?10:1200;}
+            foreach(var d in rules.mapObjectives.Where(d=>authored.Contains(d.id))){d.holdSeconds=1;d.failureSeconds=.6f;d.deadline=shortClock?10:1200;}
             var world=new World(rules,maxAge:5,mapId:map);
             foreach(var e in world.Entities.Where(e=>e.def.kind==EntityKind.Unit).ToArray())world.Remove(e);
             return world;

@@ -142,7 +142,9 @@ namespace Frontier
             if(lanLobbyVisible&&game.IsLan&&game.LanLobby!=null)
             {
                 var lobby=game.LanLobby;var local=LocalLobbySlot();bool configuring=local?.ready!=true&&!lobby.started;
-                lanConfiguration.text=MapTopology.Name(lobby.mapId)+" · seed "+lobby.seed+" · age limit "+lobby.maxAge+"\nAI: "+(game.Rules.Difficulty(lobby.difficulty)?.name??lobby.difficulty)+" · P1 and P3 cooperate";
+                string treaty=World.IsTreatyMode(lobby.objective)?Array.Find(game.Rules.mapObjectives,d=>d.id==lobby.objective)?.name:"";
+                lanConfiguration.text=MapTopology.Name(lobby.mapId)+" · seed "+lobby.seed+" · age limit "+lobby.maxAge+"\nAI: "+(game.Rules.Difficulty(lobby.difficulty)?.name??lobby.difficulty)+" · P1 and P3 cooperate"+
+                    (string.IsNullOrEmpty(treaty)?"":"\n"+treaty);
                 var roster=new StringBuilder();
                 for(int i=0;i<lobby.slots.Length;i++)
                 {

@@ -189,6 +189,8 @@ namespace Frontier
             bool targeted=c.order==OrderKind.Attack||c.order==OrderKind.Gather||c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison||c.order==OrderKind.Claim||c.order==OrderKind.Manufacture;
             if(targeted&&(target==null||!IsVisible(c.player,target)))return CommandResult.Fail("Target is not currently visible");
             if(c.order==OrderKind.Claim){string reason=TreasureReason(c.player,target);if(reason!="")return CommandResult.Fail(reason);}
+            if(c.order==OrderKind.Attack&&TreatyActive&&AreEnemies(c.player,target.owner))
+                return CommandResult.Fail("Treaty is active. Rival players cannot be attacked yet.");
             if(c.order==OrderKind.Attack&&(!IsHostileTarget(c.player,target)||target.def.kind==EntityKind.Resource))return CommandResult.Fail("Choose an enemy");
             if((c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison)&&target.owner!=c.player)return CommandResult.Fail("Choose your own building");
             if(c.order==OrderKind.Manufacture&&(target.owner!=c.player||target.def.id!="workshop"||!target.Complete||!Rules.Civ(Players[c.player].civilization).manufacturing))return CommandResult.Fail("Choose your completed workshop");
@@ -266,7 +268,7 @@ namespace Frontier
         {
             if(Paused||IsMatchEnded||dt<=0)return;
             float previousTime=Time;
-            Time+=dt;ExpireSpyglassVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+            Time+=dt;TickTreaty();ExpireSpyglassVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
             RebuildSpatial();
             MaintainStealth075();
             var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);

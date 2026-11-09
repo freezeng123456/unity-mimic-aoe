@@ -104,6 +104,8 @@ namespace Frontier
             if(player<0||player>=Players.Length)return "Invalid objective player";
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
+            if(IsTreatyMode(id))
+                return HasScenario?"Treaty is available on standard maps":definition.deadline==TreatyDuration(id)?"":"Invalid treaty duration";
             if(id==TradeMonopolyMode)return SnapshotCodec.Finite(definition.holdSeconds)&&definition.holdSeconds>0?TradeMonopolyAvailability():"Invalid monopoly countdown";
             if(!SnapshotCodec.Finite(definition.holdSeconds)||definition.holdSeconds<=0||!SnapshotCodec.Finite(definition.deadline)||definition.deadline<=0||
                 !SnapshotCodec.Finite(definition.radius)||definition.radius<=0||!SnapshotCodec.Finite(definition.failureSeconds)||definition.failureSeconds<=0)return "Invalid objective timing or radius";
@@ -118,7 +120,8 @@ namespace Frontier
             string reason=MapObjectiveAvailability(id,player);if(reason!="")return CommandResult.Fail(reason);
             if(id=="elimination")return CommandResult.Ok("Elimination victory");
             var definition=ObjectiveDefinition(id);var state=new MapObjectiveState{mode=id,status="active",player=player,nextProgressAt=5};
-            if(id==TradeMonopolyMode)state.player=-1;
+            if(IsTreatyMode(id)){state.player=-1;state.nextProgressAt=0;}
+            else if(id==TradeMonopolyMode)state.player=-1;
             else if(id=="capture_harbor")
             {TryObjectiveHarbor(definition,out state.center);state.target=Spawn("dock",-1,state.center).id;}
             else if(id=="defend_bridge")TryObjectiveBridge(definition,out state.center);
@@ -177,7 +180,14 @@ namespace Frontier
         }
         public void FinalizeMapObjectiveForMatchEnd()
         {
-            if(!IsMatchEnded||MapObjective.mode=="elimination"||MapObjective.status!="active")return;
+            if(!IsMatchEnded||MapObjective.mode=="elimination")return;
+            if(IsTreatyMode(MapObjective.mode))
+            {
+                if(MapObjective.status=="ended")return;
+                MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
+                PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
+            }
+            if(MapObjective.status!="active")return;
             if(MapObjective.mode==TradeMonopolyMode)
             {
                 MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
@@ -190,6 +200,7 @@ namespace Frontier
         {
             destination=Vector2.zero;var state=MapObjective;
             if(player<0||player>=Players.Length||IsMatchEnded||!IsPlayerActive(player)||state.mode=="elimination"||state.status!="active")return false;
+            if(IsTreatyMode(state.mode))return false;
             if(state.mode==TradeMonopolyMode)return TryAiTradeMonopolyDestination(player,out destination);
             if(state.mode!="escort_caravan"){destination=state.center;return true;}
             var cart=Get(state.escort);if(cart==null||!cart.Alive)return false;
@@ -204,7 +215,7 @@ namespace Frontier
         }
         private void TickMapObjectives(float dt)
         {
-            var state=MapObjective;if(state.mode=="elimination"||state.status!="active"||IsMatchEnded)return;
+            var state=MapObjective;if(state.mode=="elimination"||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
             var definition=ObjectiveDefinition(state.mode);state.elapsed+=dt;
             if(state.mode==TradeMonopolyMode){TickTradeMonopoly(definition,dt);return;}
             if(state.mode=="escort_caravan")TickEscortObjective(definition,dt);
@@ -274,6 +285,7 @@ namespace Frontier
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
             teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
+            if(IsTreatyMode(state.mode)){Require(ValidTreatySnapshot(rules,state,winner));return;}
             if(state.mode==TradeMonopolyMode){Require(ValidTradeMonopolySnapshot(rules,state,winner,teams));return;}
             Require(state.player>=0&&state.player<teams.Length);
             Require(state.enemyPlayer>=-1&&state.enemyPlayer<teams.Length&&(state.enemyPlayer<0||teams[state.enemyPlayer]!=teams[state.player]));
