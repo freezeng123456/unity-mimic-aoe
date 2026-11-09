@@ -91,9 +91,15 @@ namespace Frontier
             bool gun=(e.def.tags&Tags.Artillery)!=0;
             string japaneseKit=e.def.id=="consulate_hatamoto"?"samurai":e.def.id=="consulate_yamabushi"?"ashigaru":e.def.id;
             bool japanese=JapaneseFighter107(japaneseKit);
+            bool meiji=MeijiUniform111(e.def.id);
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
+                if(e.def.id=="meiji_gatling")
+                {
+                    MeijiGatling111(root,rig,team);
+                    DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+                }
                 if(e.def.id=="flaming_arrow"||e.def.id=="morutaru")
                 {
                     JapaneseArtillery110(root,rig,e.def.id=="morutaru",team);
@@ -128,6 +134,7 @@ namespace Frontier
             if(e.def.id=="consulate_blue_guard"||e.def.id=="consulate_ruyter")coat=new Color(.16f,.27f,.47f);
             if(e.def.id=="consulate_besteiro")coat=new Color(.48f,.34f,.23f);
             if(japanese)coat=JapaneseCloth107(japaneseKit);
+            if(meiji)coat=MeijiCoat111(e.def.id);
             bool regent=e.def.id==World.RegentDefinition;
             if(regent)coat=new Color(.14f,.13f,.17f);
             if(e.def.revolutionary)coat=new Color(.42f,.38f,.30f);
@@ -154,6 +161,7 @@ namespace Frontier
             Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
             if(regent)RegentRegalia(root,team);
             else if(japanese)JapaneseHeadwear107(root,japaneseKit,riderY,team);
+            else if(meiji)MeijiHeadwear111(root,e.def.id,riderY,team);
             else if(e.def.id=="carolean")CaroleanHat106(root,team);
             else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
@@ -174,6 +182,11 @@ namespace Frontier
                 Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
             }
             Equip(e,rig,horse);
+            if(meiji)
+            {
+                MeijiKit111(root,e.def.id,riderY,team);
+                DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+            }
             if(japanese)
             {
                 JapaneseArmor107(root,rig,japaneseKit,riderY,team);
@@ -617,9 +630,10 @@ namespace Frontier
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
             if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
+            else if(e.def.id=="meiji_grenadier")MeijiGrenade111(rig);
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista")
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan")
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);
@@ -703,9 +717,9 @@ namespace Frontier
             }
             else if(!e.Worker||e.def.id=="coureur")
             {
-                bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter";
+                bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon";
                 rig.Weapon=Pivot(rig.WeaponPivot,horse?(carbine?"Short carbine":"Dragoon musket"):"Musket",Vector3.zero);
-                float length=carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"?1.12f:.96f;
+                float length=carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);
                 Part(rig.Weapon,"Gun barrel",PrimitiveType.Cylinder,new Vector3(0,.065f,length*.5f),new Vector3(.075f,length*.5f,.075f),iron).transform.localRotation=Quaternion.Euler(90,0,0);
                 Part(rig.Weapon,"Gun lock",PrimitiveType.Cube,new Vector3(.085f,.06f,.08f),new Vector3(.08f,.10f,.16f),new Color(.62f,.55f,.34f));
@@ -718,6 +732,15 @@ namespace Frontier
                     Part(rig.Weapon,"Matchlock brass barrel band",PrimitiveType.Cube,new Vector3(0,.06f,.67f),new Vector3(.095f,.11f,.075f),new Color(.66f,.47f,.19f));
                     rig.MeleeWeapon=Pivot(rig.WeaponPivot,"Ashigaru short sword",Vector3.zero);
                     JapaneseBlade107(rig.MeleeWeapon,.72f);
+                    rig.MeleeWeapon.gameObject.SetActive(false);
+                }
+                if(MeijiUniform111(e.def.id))
+                {
+                    rig.Weapon.name=carbine?"Meiji breech-loading carbine":"Meiji service rifle";
+                    Part(rig.Weapon,"Rifle bolt handle",PrimitiveType.Cube,new Vector3(.075f,.115f,.15f),
+                        new Vector3(.12f,.055f,.055f),MeijiIron);
+                    rig.MeleeWeapon=Pivot(rig.WeaponPivot,"Meiji bayonet",Vector3.zero);
+                    JapaneseBlade107(rig.MeleeWeapon,.67f);
                     rig.MeleeWeapon.gameObject.SetActive(false);
                 }
             }

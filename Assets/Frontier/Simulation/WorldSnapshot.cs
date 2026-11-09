@@ -176,6 +176,8 @@ namespace Frontier
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
+            var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];
+            var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -206,6 +208,10 @@ namespace Frontier
                     p.state.marketWoodPressure<=rules.market.maxPrice-rules.market.basePrice&&SnapshotCodec.Finite(p.state.marketIncome)&&
                     SnapshotCodec.Finite(p.state.marketSold)&&SnapshotCodec.Finite(p.state.marketBought),"market economy");
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
+                restoredMeiji[i]=Array.IndexOf(p.technologies,MeijiRestorationTechnology)>=0;
+                imperialMeiji[i]=Array.IndexOf(p.technologies,MeijiImperialTechnology)>=0;
+                Require((!restoredMeiji[i]||diplomacy.civilization==Japanese&&diplomacy.age>=4&&!activeRelation&&!pendingRelation&&MeijiRosterValid(rules))&&
+                    (!imperialMeiji[i]||restoredMeiji[i]&&diplomacy.age>=5),"Meiji restoration or imperial phase");
                 if(independence)Require(p.state.xp==0&&p.state.xpLevels==0&&p.state.shipmentTokens==0&&p.state.shipsSent==0&&
                     p.sentCards.Length==0&&p.shipments.Length==0&&p.state.politicalPhase==PoliticalPhase.Empire,
                     "Independence has no Home City or revolution activity");
@@ -227,6 +233,10 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(!s.hasScenarioDocument&&e.Alive&&IsModernMeijiUnit(definition.id))
+                    Require(e.owner>=0&&restoredMeiji[e.owner],"modern Japanese troop before restoration");
+                if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&restoredMeiji[e.owner]&&MeijiReplacements.ContainsKey(definition.id))
+                    Require(false,"traditional Japanese troop after restoration");
                 if(definition.id==Consulate&&e.Alive)
                 {
                     if(!s.hasScenarioDocument)
@@ -328,9 +338,34 @@ namespace Frontier
                             s.players[e.owner].state.civilization==Japanese&&recruit?.civilization==Japanese&&
                             s.players[e.owner].state.age>=offer.age&&job.count==offer.count&&
                             job.population==recruit.population*offer.count&&job.duration==offer.seconds&&
-                            job.elapsed<=job.duration&&job.paid.Equals(new Cost())&&saved.queue.Length<=ConsulateQueueLimit,
+                            job.elapsed<=job.duration&&job.paid.Equals(new Cost())&&saved.queue.Length<=ConsulateQueueLimit&&
+                            (offer.id!=MeijiGatling||restoredMeiji[e.owner]),
                             "Consulate contingent queue");
                         consulatePopulation[e.owner]+=job.population;known=true;
+                    }
+                    else if(job.kind==MeijiRestorationJob||job.kind==MeijiImperialJob)
+                    {
+                        bool restoring=job.kind==MeijiRestorationJob;
+                        Require(definition.id==Consulate&&e.Alive&&e.Complete&&e.owner>=0&&
+                            s.players[e.owner].state.civilization==Japanese&&saved.queue.Length<=ConsulateQueueLimit&&
+                            job.item==(restoring?MeijiRestorationTechnology:MeijiImperialTechnology)&&rules.Tech(job.item)!=null&&
+                            job.duration==(restoring?MeijiRestorationSeconds:MeijiImperialSeconds)&&job.elapsed<job.duration&&
+                            job.paid.Equals(new Cost())&&job.count==1&&job.population==0,"Meiji research receipt");
+                        var state=s.players[e.owner].state;
+                        if(restoring)
+                        {
+                            Require(state.age>=4&&!restoredMeiji[e.owner]&&!restoringMeiji[e.owner]&&
+                                state.consulateRelation==IsolationConsulate&&string.IsNullOrEmpty(state.consulatePendingRelation)&&
+                                saved.queue[saved.queue.Length-1]==job&&MeijiRosterValid(rules),"pending Meiji restoration");
+                            restoringMeiji[e.owner]=true;
+                        }
+                        else
+                        {
+                            Require(state.age>=5&&restoredMeiji[e.owner]&&!imperialMeiji[e.owner]&&!researchingImperialMeiji[e.owner],
+                                "pending Imperial Meiji Army");
+                            researchingImperialMeiji[e.owner]=true;
+                        }
+                        known=true;
                     }
                     else if(job.kind==TorpGardenJob)
                     {
@@ -350,8 +385,17 @@ namespace Frontier
                         upgradingTradePost=e;known=true;
                     }
                     Require(known,"unknown production kind or item");
-                    if(job.kind!=ConsulateContingentJob&&job.item?.StartsWith("consulate_",StringComparison.Ordinal)==true)
+                    if(job.kind=="Research")Require(!IsMeijiResearch(job.item),"Meiji research must be commissioned at a Consulate");
+                    if(job.kind!=ConsulateContingentJob&&(job.item==MeijiGatling||job.item?.StartsWith("consulate_",StringComparison.Ordinal)==true))
                         Require(GetConsulateOffer(job.item)==null,"uncommissioned Consulate contingent");
+                    if(job.kind=="Train"&&IsModernMeijiUnit(job.item))
+                    {
+                        var recruit=rules.Entity(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&restoredMeiji[e.owner]&&
+                            s.players[e.owner].state.age>=MinimumTrainingAge(rules,Japanese,s.players[e.owner].technologies,recruit,definition.id,independence)&&
+                            job.count<=recruit.batch&&job.population==job.count*recruit.population&&job.paid.Equals(recruit.cost*job.count)&&
+                            job.duration==recruit.time&&job.elapsed<=job.duration,"modern Japanese troop training receipt");
+                    }
                     if(independence)
                     {
                         Require(job.kind!="Revolution","Independence revolution queue");
@@ -461,7 +505,7 @@ namespace Frontier
             {
                 ScenarioRuntime.Validate(s.scenarioDocument,s.scenarioHash,s.scenarioState,Array.ConvertAll(s.entities,e=>e.state),s.winner,s.time,
                     Array.ConvertAll(s.entities,e=>e.definition),Array.ConvertAll(s.players,p=>rules.Civ(p.state.civilization).workerUnit),
-                    rules,Array.ConvertAll(s.players,p=>p.state),s.maxAge);
+                    rules,Array.ConvertAll(s.players,p=>p.state),s.maxAge,restoredMeiji);
                 foreach(var nav in new[]{s.landNavigation,s.waterNavigation})Require(nav!=null&&nav.width==128&&nav.height==128&&nav.terrain?.Length==16384,"scenario navigation");
                 for(int y=0;y<128;y++)for(int x=0;x<128;x++)
                 {

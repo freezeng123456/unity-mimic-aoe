@@ -123,7 +123,7 @@ namespace Frontier
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)return "Requires completed revolution; civilian rebuilding is once-only";
                 if(p.age<t.age)return "Requires age "+t.age;
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
-                if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,Rules.Entity(id))))return "No available units use this technology";
+                if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,MeijiOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))return "Requires "+t.requires;
                 var cost=ResearchCost(t);
@@ -132,6 +132,7 @@ namespace Frontier
             else
             {
                 var d=Rules.Entity(item);if(d==null||d.kind!=EntityKind.Unit)return "Unknown unit";
+                if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
@@ -201,7 +202,8 @@ namespace Frontier
             {
                 if(b==null||!b.Alive||b.owner!=c.player||c.index<0||c.index>=b.queue.Count)return CommandResult.Fail("No such queue entry");
                 var j=b.queue[c.index];if(j.kind==TorpGardenJob)return CommandResult.Fail("Torp gardens are planted automatically");
-                if(j.kind==ConsulateContingentJob)return CommandResult.Fail("Commissioned contingents cannot be cancelled");
+                if(j.kind==ConsulateContingentJob||j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob)
+                    return CommandResult.Fail("Commissioned Consulate orders cannot be cancelled");
                 b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
                 if(j.kind=="Revolution")Emit("RevolutionCancelled",c.player,b.id,j.item);
                 return CommandResult.Ok("Unfinished order refunded");
@@ -244,6 +246,7 @@ namespace Frontier
                 var card=Rules.Card(id);if(card==null||!ActiveShipmentCards(player).Contains(id))return ("Card not in this active deck");
                 if(ValidateDeck(player,p.deck)!="")return ("Invalid deck");
                 var shippedUnit=Rules.Entity(card.unit);
+                if(shippedUnit?.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo recruitment";
                 if(shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
@@ -312,6 +315,7 @@ namespace Frontier
                 }
             }
             if(!IndependenceActive)TickIndustrialEconomy(dt);
+            foreach(var p in Players)if(IsPlayerActive(p.id)&&HasMeijiRestoration(p.id))p.export+=MeijiExportPerSecond*dt;
             foreach(var p in Players)if(IsPlayerActive(p.id)&&p.shipments.Count>0)
                 TickPoliticalShipments(p,dt);
             foreach(var p in Players)if(IsPlayerActive(p.id)&&p.rewards.Count>0)TickPoliticalRewards(p);
@@ -397,6 +401,7 @@ namespace Frontier
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
             if(j.kind==ConsulateContingentJob){DeliverConsulateContingent(b,j);return;}
+            if(j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob){CompleteMeijiResearch(b,j);return;}
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
             if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,Rules.Tech(j.item).name);return;}
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
@@ -433,7 +438,7 @@ namespace Frontier
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
-            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,Rules.Entity(choice.unit))&&
+            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,MeijiOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
                 (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
                 p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
             Emit("AgeRouteChosen",p.id,site.id,choice.id);
@@ -543,6 +548,7 @@ namespace Frontier
         {
             var p=P(player);if(p==null||amount<=0||IndependenceActive)return;
             if(p.technologies.Contains("japanese_torii_blessing"))amount*=1.25f;
+            if(HasMeijiRestoration(player))amount*=MeijiXpRate;
             p.xp+=amount;
             if(reason!="Gathering")Emit("Experience",player,entity,reason,amount);
             float threshold=ShipmentXpThreshold(player);
@@ -573,7 +579,7 @@ namespace Frontier
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
         }
         private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
-        private bool Applies(TechDef t,EntityDef definition)=>(t.units==null||t.units.Length==0||Array.IndexOf(t.units,definition.id)>=0)&&
+        private bool Applies(TechDef t,EntityDef definition)=>TechTargetsUnit(t.units,definition)&&
             (t.tags==Tags.None||(t.tags&definition.tags)!=0);
         public float MaxHp(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}

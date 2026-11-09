@@ -19,7 +19,7 @@ namespace Frontier
         {
             var pose=new AnimationPose{state=UnitPoseState.Idle};if(entity==null)return pose;
             pose.melee=entity.shotMelee||entity.forceMelee||entity.def.damageKind==DamageKind.Melee;
-            pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista";pose.deployed=entity.isDeployed;
+            pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan";pose.deployed=entity.isDeployed;
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;
@@ -144,6 +144,13 @@ namespace Frontier
                     var grip=rig.transform.InverseTransformPoint(rig.LeftHand.position);
                     var nock=new Vector3(grip.x,grip.y,grip.z+rig.BowUpperTip.z-.32f*draw);
                     Arm(rig,false,nock-new Vector3(0,RiderHeight(rig),0));
+                }
+                else if(rig.GrenadeThrow)
+                {
+                    float release=pose.state==UnitPoseState.Fire?pose.actionPhase:0;
+                    Arm(rig,false,Vector3.Lerp(new Vector3(.31f,1.67f,-.13f),new Vector3(.25f,1.41f,.61f),release));
+                    Arm(rig,true,new Vector3(-.27f,1.16f,.25f));
+                    WeaponRotation(rig,Quaternion.Euler(release*45,0,0));
                 }
                 else
                 {

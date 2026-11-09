@@ -12,6 +12,7 @@ namespace Frontier
         private World consulateWorld109;
         private int consulateSite109;
         private string consulateMatch109,consulateRelation109;
+        private bool consulateMeiji111;
         private Text consulateWallet109,consulateStatus109,consulateQueue109;
         private readonly List<(Button button,Text label,Func<string,string> caption,Func<string> reason)> consulateButtons109
             =new List<(Button,Text,Func<string,string>,Func<string>)>();
@@ -19,12 +20,17 @@ namespace Frontier
         private static string ShipmentEta109(World world,int player,ShipmentJob shipment)
         {
             var card=world.Rules.Card(shipment.card);
+            var original=world.Rules.Entity(card.unit);
+            var output=world.MeijiOutputDefinition(player,original);
+            string name=output!=original&&output!=null?output.name+" ×"+card.count:card.name;
             float remaining=Mathf.Max(0,card.travel-shipment.elapsed)/world.ConsulateShipmentRate(player);
-            return card.name+" "+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");
+            return name+" "+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");
         }
 
         private static string ConsulateStatus109(World world,int player)
         {
+            if(world.HasMeijiRestoration(player))
+                return world.Players[player].technologies.Contains("meiji_imperial_army")?"Imperial Meiji Army · +10% base attack and health":"Meiji Restoration complete";
             string active=World.GetConsulateRelation(world.ActiveConsulateRelation(player))?.name??"No active relation";
             var pending=World.GetConsulateRelation(world.PendingConsulateRelation(player));
             if(pending!=null)
@@ -33,7 +39,7 @@ namespace Frontier
         }
 
         private static string ConsulateSummary109(World world,EntityState site)=>
-            ConsulateStatus109(world,site.owner)+$"\nExport {world.Players[site.owner].export:0.#} · {site.queue.Count} contingent order(s)";
+            ConsulateStatus109(world,site.owner)+$"\nExport {world.Players[site.owner].export:0.#} · {site.queue.Count} queued order(s)";
 
         private void ShowConsulate109(int siteId)
         {
@@ -41,39 +47,61 @@ namespace Frontier
             var site=world?.Get(siteId);
             if(!game.CanSubmitOrders||site==null||!site.Alive||!site.Complete||site.owner!=player||site.def.id!=World.Consulate)return;
             var active=World.GetConsulateRelation(world.ActiveConsulateRelation(player));
+            bool restored=world.HasMeijiRestoration(player);
             int offers=active?.offers.Count??0,offerRows=Mathf.Max(1,(offers+1)/2);
-            float footer=486+(offerRows-1)*96;
-            var box=Modal("CONSULATE · DIPLOMATIC RELATIONS",footer+158);
+            float footer=restored?390:588+(offerRows-1)*96;
+            var box=Modal(restored?"CONSULATE · MEIJI GOVERNMENT":"CONSULATE · DIPLOMATIC RELATIONS",footer+158);
             consulateBox109=box;consulateWorld109=world;consulateSite109=siteId;consulateMatch109=game.MatchId;
-            consulateRelation109=active?.id??"";
+            consulateRelation109=active?.id??"";consulateMeiji111=restored;
             consulateWallet109=Label(box,"",new Rect(25,77,816,29),20,gold);
-            Label(box,$"Gain {World.ConsulateExportPerGatheredResource:P0} Export from settler gathering, except crates. Toshogu can grant Export.",
+            Label(box,restored?$"+{World.MeijiExportPerSecond:0.#} Export per second. Experience earned is reduced by half.":
+                $"Gain {World.ConsulateExportPerGatheredResource:P0} Export from settler gathering, except crates. Toshogu can grant Export.",
                 new Rect(25,107,815,29),16,muted);
             consulateStatus109=Label(box,"",new Rect(25,136,815,27),17);
-            for(int i=0;i<World.ConsulateRelations.Count;i++)
+            if(restored)
             {
-                var relation=World.ConsulateRelations[i];
-                AddConsulateButton109("RELATION: "+relation.name,new Rect(25+(i%2)*414,173+(i/2)*85,400,77),
-                    CommandKind.ConsulateRelation,relation.id,reason=>
-                    {
-                        bool current=world.ActiveConsulateRelation(player)==relation.id;
-                        bool pending=world.PendingConsulateRelation(player)==relation.id;
-                        string heading=(current?"[ACTIVE] ":pending?"[NEGOTIATING] ":"")+relation.name.ToUpperInvariant();
-                        string price=current?"Providing the benefit above":pending?"Relation change underway":
-                            $"{world.ConsulateRelationCost(player):0} Export · {World.ConsulateNegotiationSeconds:0}s";
-                        return heading+"\n"+relation.description+"\n"+price+(reason==""||current||pending?"":" · "+reason);
-                    },()=>world.ConsulateRelationReason(player,site,relation.id));
+                Label(box,"Recruit modern infantry at Barracks and cavalry at Stables. Existing Castle artillery and ships remain available.",
+                    new Rect(25,170,815,59),18,muted);
+                var gatling=World.MeijiGatlingOffer;
+                AddConsulateButton109("ORDER: "+gatling.name,new Rect(25,241,400,106),CommandKind.ConsulateRecruit,gatling.id,reason=>
+                    $"{gatling.name} ×{gatling.count} · AGE {gatling.age}\n{gatling.exportCost:0} Export · {gatling.seconds:0}s\n"+
+                    (reason==""?"Rapid-fire anti-infantry artillery.":reason),()=>world.ConsulateRecruitReason(player,site,gatling.id));
+                AddConsulateButton109("IMPERIAL MEIJI ARMY",new Rect(439,241,400,106),CommandKind.ConsulateRecruit,"meiji_imperial_army",reason=>
+                    "IMPERIAL MEIJI ARMY · AGE V\n"+
+                    $"{World.MeijiImperialCost:0} Export · {World.MeijiImperialSeconds:0}s\n"+
+                    (reason==""?"Modern troops gain +10% attack and health.":reason),()=>world.MeijiImperialReason(player,site));
             }
-            Label(box,"CONTINGENTS",new Rect(25,348,815,30),20,gold);
-            if(active==null)
-                Label(box,"Establish a relation to unlock its contingent offers.",new Rect(25,395,815,55),18,muted);
-            else for(int i=0;i<offers;i++)
+            else
             {
-                var offer=active.offers[i];var unit=world.Rules.Entity(offer.unit);
-                AddConsulateButton109("ORDER: "+offer.name,new Rect(25+(i%2)*414,387+(i/2)*96,400,89),
-                    CommandKind.ConsulateRecruit,offer.id,reason=>
-                        $"{offer.name} ×{offer.count} · AGE {offer.age}\n{offer.exportCost:0} Export · {offer.seconds:0}s · {(unit?.population??0)*offer.count} POP\n"+(reason==""?unit?.description:reason),
-                    ()=>world.ConsulateRecruitReason(player,site,offer.id));
+                for(int i=0;i<World.ConsulateRelations.Count;i++)
+                {
+                    var relation=World.ConsulateRelations[i];
+                    AddConsulateButton109("RELATION: "+relation.name,new Rect(25+(i%2)*414,173+(i/2)*85,400,77),
+                        CommandKind.ConsulateRelation,relation.id,reason=>
+                        {
+                            bool current=world.ActiveConsulateRelation(player)==relation.id;
+                            bool pending=world.PendingConsulateRelation(player)==relation.id;
+                            string heading=(current?"[ACTIVE] ":pending?"[NEGOTIATING] ":"")+relation.name.ToUpperInvariant();
+                            string price=current?"Providing the benefit above":pending?"Relation change underway":
+                                $"{world.ConsulateRelationCost(player):0} Export · {World.ConsulateNegotiationSeconds:0}s";
+                            return heading+"\n"+relation.description+"\n"+price+(reason==""||current||pending?"":" · "+reason);
+                        },()=>world.ConsulateRelationReason(player,site,relation.id));
+                }
+                Label(box,"CONTINGENTS",new Rect(25,348,815,30),20,gold);
+                if(active==null)
+                    Label(box,"Establish a relation to unlock its contingent offers.",new Rect(25,395,815,55),18,muted);
+                else for(int i=0;i<offers;i++)
+                {
+                    var offer=active.offers[i];var unit=world.Rules.Entity(offer.unit);
+                    AddConsulateButton109("ORDER: "+offer.name,new Rect(25+(i%2)*414,387+(i/2)*96,400,89),
+                        CommandKind.ConsulateRecruit,offer.id,reason=>
+                            $"{offer.name} ×{offer.count} · AGE {offer.age}\n{offer.exportCost:0} Export · {offer.seconds:0}s · {(unit?.population??0)*offer.count} POP\n"+(reason==""?unit?.description:reason),
+                        ()=>world.ConsulateRecruitReason(player,site,offer.id));
+                }
+                AddConsulateButton109("MEIJI RESTORATION",new Rect(25,footer-102,814,91),CommandKind.ConsulateRecruit,"meiji_restoration",reason=>
+                    $"MEIJI RESTORATION · AGE IV · {World.MeijiRestorationCost:0} Export · {World.MeijiRestorationSeconds:0}s\n"+
+                    "Permanently modernize troops. End diplomacy and Daimyo retraining. Gain passive Export and halve XP earned."+
+                    (reason==""?"":"\n"+reason),()=>world.MeijiRestorationReason(player,site));
             }
             consulateQueue109=Label(box,"",new Rect(25,footer,815,88),16,muted);
             Button(box,"BACK TO FIELD",new Rect(25,footer+95,815,48),CloseModal);
@@ -100,19 +128,22 @@ namespace Frontier
                 site==null||!site.Alive||!site.Complete||site.owner!=player)
             {CloseModal();return;}
             string relation=world.ActiveConsulateRelation(player);
-            if(consulateRelation109!=relation&&!(uiPointer?.IsPressed??false)&&!(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false))
+            if((consulateRelation109!=relation||consulateMeiji111!=world.HasMeijiRestoration(player))&&
+                !(uiPointer?.IsPressed??false)&&!(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false))
             {ShowConsulate109(consulateSite109);return;}
 
             SetText(consulateWallet109,$"EXPORT  {world.Players[player].export:0.#}");
             SetText(consulateStatus109,ConsulateStatus109(world,player));
-            var queue=new StringBuilder("CONTINGENTS IN PROGRESS");
-            if(site.queue.Count==0)queue.Append("\nNo contingent orders.");
+            var queue=new StringBuilder("ORDERS IN PROGRESS");
+            if(site.queue.Count==0)queue.Append("\nNo active orders.");
             for(int i=0;i<site.queue.Count;i++)
             {
-                var job=site.queue[i];var offer=World.GetConsulateOffer(job.item);
-                if(offer==null)continue;
+                var job=site.queue[i];string name=ConsulateJobName111(world,job);
+                if(name==null)continue;
                 queue.Append(i%2==0?"\n":"    •    ");
-                queue.Append(offer.name).Append(" ×").Append(job.count).Append(" · ");
+                queue.Append(name);
+                if(job.count>1)queue.Append(" ×").Append(job.count);
+                queue.Append(" · ");
                 if(i>0)queue.Append("queued");
                 else if(job.elapsed<job.duration)queue.Append(Mathf.CeilToInt(job.duration-job.elapsed)).Append("s");
                 else queue.Append(site.status);
@@ -129,6 +160,13 @@ namespace Frontier
             }
 
             void SetText(Text label,string value){if(label.text!=value)label.text=value;}
+        }
+
+        private static string ConsulateJobName111(World world,ProductionJob job)
+        {
+            if(job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob)return world.Rules.Tech(job.item)?.name;
+            if(job.item==World.MeijiGatlingOffer.id)return World.MeijiGatlingOffer.name;
+            return job.kind==World.ConsulateContingentJob?World.GetConsulateOffer(job.item)?.name:null;
         }
 
         private void CloseConsulate109()

@@ -826,13 +826,29 @@ namespace Frontier
                 return;
             }
             if(!consulate.Complete)return;
+            if(world.HasMeijiRestoration(player))
+            {
+                if(consulate.queue.Count>0)return;
+                if(world.MeijiImperialReason(player,consulate)=="")
+                    Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=World.MeijiImperialTechnology});
+                else if(world.UnitCountIncludingProduction(player,World.MeijiGatlingOffer.unit)<2&&
+                    world.ConsulateRecruitReason(player,consulate,World.MeijiGatlingOffer.id)=="")
+                    Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=World.MeijiGatlingOffer.id});
+                return;
+            }
+            bool saveForRestoration=world.MaxAge>=4&&state.age>=3&&!underAttack;
+            if(saveForRestoration&&world.MeijiRestorationReason(player,consulate)=="")
+            {
+                Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=World.MeijiRestorationTechnology});
+                return;
+            }
             string active=world.ActiveConsulateRelation(player);
-            string desired=underAttack?"isolation":state.age==2?"portuguese":
+            string desired=underAttack||saveForRestoration&&state.age>=4?"isolation":state.age==2?"portuguese":
                 supply.NeedsCoin?"dutch":state.shipments.Count>=2?"spanish":"isolation";
             if(active!=desired&&(string.IsNullOrEmpty(active)||state.export>=225&&consulate.queue.Count==0)&&
                 world.ConsulateRelationReason(player,consulate,desired)=="")
                 Send(new GameCommand{kind=CommandKind.ConsulateRelation,actors=new[]{consulate.id},item=desired});
-            if(consulate.queue.Count>0)return;
+            if(saveForRestoration||consulate.queue.Count>0)return;
             var relation=World.GetConsulateRelation(active);
             if(relation==null)return;
             string selected=null;float best=float.MinValue;
@@ -982,6 +998,8 @@ namespace Frontier
             if(unit.id=="ashigaru")score=35;
             if(unit.id=="yumi"||unit.id=="samurai"||unit.id=="naginata")score=30;
             if(unit.id==World.Yabusame)score=28;
+            if(unit.id=="meiji_musketeer")score=35;
+            if(unit.id=="meiji_rifleman"||unit.id=="meiji_grenadier"||unit.id=="meiji_uhlan"||unit.id=="meiji_dragoon")score=30;
             if(unit.id==World.FlamingArrow)score=37;
             if(unit.id==World.Morutaru)score=17+Math.Min(4,visible.FindAll(enemy=>enemy.def.kind==EntityKind.Building).Count)*12;
             if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
@@ -994,8 +1012,8 @@ namespace Frontier
             else foreach(var enemy in visible)
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
-                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"?
+                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }

@@ -13,6 +13,7 @@ namespace Frontier
             var p=P(player);return p!=null&&definition!=null&&(!definition.revolutionary||p.politicalPhase!=PoliticalPhase.Empire)&&
                 (definition.id!=IndependenceFort||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
+                MeijiUnitAvailable(player,definition)&&
                 (definition.excludedCivilizations==null||Array.IndexOf(definition.excludedCivilizations,p.civilization)<0);
         }
         public List<AgeChoiceDef> AgeChoices(int player,int age)

@@ -61,6 +61,7 @@ namespace Frontier
 
         public static ConsulateOfferDef GetConsulateOffer(string id)
         {
+            if(id==MeijiGatling)return MeijiGatlingOffer;
             foreach(var relation in ConsulateRelations)
                 foreach(var offer in relation.offers)
                     if(offer.id==id)return offer;
@@ -84,6 +85,7 @@ namespace Frontier
         {
             string reason=ConsulateSiteReason(player,site);
             if(reason!="")return reason;
+            if(HasMeijiRestoration(player)||MeijiResearchQueued(player,MeijiRestorationJob))return "Meiji Restoration closes traditional relations";
             if(GetConsulateRelation(relation)==null)return "Unknown Consulate relation";
             var state=Players[player];
             if(!string.IsNullOrEmpty(state.consulatePendingRelation))return "A negotiation is in progress";
@@ -97,11 +99,21 @@ namespace Frontier
             string reason=ConsulateSiteReason(player,site);
             if(reason!="")return reason;
             var state=Players[player];
-            var relation=GetConsulateRelation(state.consulateRelation);
-            if(relation==null)return "Establish a Consulate relation first";
             ConsulateOfferDef offer=null;
-            foreach(var candidate in relation.offers)
-                if(candidate.id==offerId){offer=candidate;break;}
+            if(HasMeijiRestoration(player))
+            {
+                if(offerId!=MeijiGatling)return "Meiji Restoration closes traditional contingents";
+                offer=MeijiGatlingOffer;
+            }
+            else
+            {
+                if(offerId==MeijiGatling)return "Requires completed Meiji Restoration";
+                if(MeijiResearchQueued(player,MeijiRestorationJob))return "Meiji Restoration is already queued";
+                var relation=GetConsulateRelation(state.consulateRelation);
+                if(relation==null)return "Establish a Consulate relation first";
+                foreach(var candidate in relation.offers)
+                    if(candidate.id==offerId){offer=candidate;break;}
+            }
             if(offer==null)return "This contingent requires its own active relation";
             if(state.age<offer.age)return "Requires age "+offer.age;
             if(site.queue.Count>=ConsulateQueueLimit)return "Consulate queue full";
@@ -128,6 +140,7 @@ namespace Frontier
                 return CommandResult.Ok("Consulate negotiation started");
             }
 
+            if(IsMeijiResearch(command.item))return StartMeijiResearch(command,site);
             string recruitReason=ConsulateRecruitReason(command.player,site,command.item);
             if(recruitReason!="")return CommandResult.Fail(recruitReason);
             var offer=GetConsulateOffer(command.item);
@@ -153,13 +166,18 @@ namespace Frontier
 
         private void EndConsulateRelations(EntityState site)
         {
+            if(Entities.Exists(e=>e!=site&&e.Alive&&e.Complete&&e.owner==site.owner&&e.def.id==Consulate))return;
+            ClearConsulateRelations(site,"Consulate lost");
+        }
+
+        private void ClearConsulateRelations(EntityState site,string reason)
+        {
             var state=Players[site.owner];
             if(string.IsNullOrEmpty(state.consulateRelation)&&string.IsNullOrEmpty(state.consulatePendingRelation))return;
-            if(Entities.Exists(e=>e!=site&&e.Alive&&e.Complete&&e.owner==site.owner&&e.def.id==Consulate))return;
             state.consulatePendingRelation="";
             state.consulateRelationReadyAt=0;
             state.consulateRelation="";
-            Emit("ConsulateRelationEnded",site.owner,site.id,"Consulate lost");
+            Emit("ConsulateRelationEnded",site.owner,site.id,reason);
         }
 
         private float ConsulateAttackBonus(EntityState unit)=>

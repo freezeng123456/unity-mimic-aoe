@@ -7,6 +7,23 @@ namespace Frontier
     public sealed partial class FrontierHud
     {
         private Text homeDestination108;
+        private bool homeMeiji111,mobileRecruitmentMeiji111,ageChoicesMeiji111;
+        private Transform mobileRecruitmentBox111,ageChoicesBox111;
+        private int mobileRecruitmentProducer111;
+
+        private void RefreshMeijiMenus111()
+        {
+            if(mobileRecruitmentBox111==null&&ageChoicesBox111==null||game.World==null||
+                (uiPointer?.IsPressed??false)||(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false))return;
+            bool restored=game.World.HasMeijiRestoration(game.LocalPlayerSlot);
+            if(mobileRecruitmentBox111!=null&&mobileRecruitmentMeiji111!=restored)
+                ShowMobileRecruitment(game.World.Get(mobileRecruitmentProducer111));
+            else if(ageChoicesBox111!=null&&ageChoicesMeiji111!=restored)
+            {
+                CloseModal();
+                ShowAgeChoices();
+            }
+        }
 
         private static string InformersSummary108(World world,int player)
         {
@@ -71,6 +88,7 @@ namespace Frontier
                 world.MinimumTrainingAge(player,unit,producer.def.id)!=int.MaxValue);
             int footer=135+((units.Length+1)/2)*113;
             var box=Modal(producer.def.name.ToUpperInvariant()+" · FIELD RECRUITMENT",footer+85);
+            mobileRecruitmentBox111=box;mobileRecruitmentProducer111=producer.id;mobileRecruitmentMeiji111=world.HasMeijiRestoration(player);
             string briefing=producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
                 :"Paid recruits appear in open ground beside the Daimyo.";
             Label(box,briefing,new Rect(25,78,820,43),20,muted);

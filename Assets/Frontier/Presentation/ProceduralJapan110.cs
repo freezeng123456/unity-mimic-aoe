@@ -8,7 +8,8 @@ namespace Frontier
         internal static float JapaneseMuzzleHeight110(string id,float fallback)=>id switch
         {
             "yabusame"=>2.2f, "flaming_arrow"=>1.08f, "morutaru"=>1.18f, "japanese_castle"=>2.2f,
-            "fune"=>.64f, "atakebune"=>1.04f, "tekkousen"=>1.28f, _=>fallback
+            "fune"=>.64f, "atakebune"=>1.04f, "tekkousen"=>1.28f,
+            "meiji_dragoon"=>2.08f, "meiji_grenadier"=>1.67f, "meiji_gatling"=>1.02f, _=>fallback
         };
 
         private static void JapaneseArtillery110(Transform root,UnitRig rig,bool mortar,Color team)

@@ -107,7 +107,7 @@ namespace Frontier
         }
         internal bool PlanScenarioSpawnGroup(ScenarioAction action,List<Tuple<EntityDef,Vector2>> reserved,out Vector2[] planned,out string error)
         {
-            planned=Array.Empty<Vector2>();error="";var d=Rules.Entity(action.definition);
+            planned=Array.Empty<Vector2>();error="";var d=MeijiOutputDefinition(action.player,Rules.Entity(action.definition));
             if(d==null||action.count<1||action.count>64){error="Invalid scenario spawn definition or count";return false;}
             if(!IsPlayerActive(action.player)){error="Scenario spawn player is inactive";return false;}
             var points=new List<Vector2>();
@@ -126,7 +126,8 @@ namespace Frontier
         }
         internal int[] SpawnScenarioGroup(ScenarioAction action,Vector2[] points)
         {
-            var ids=new int[points.Length];for(int i=0;i<ids.Length;i++)ids[i]=Spawn(action.definition,action.player,points[i]).id;return ids;
+            string definition=MeijiOutputDefinition(action.player,Rules.Entity(action.definition)).id;
+            var ids=new int[points.Length];for(int i=0;i<ids.Length;i++)ids[i]=Spawn(definition,action.player,points[i]).id;return ids;
         }
         internal void GrantScenarioResource(int player,ResourceKind kind,float amount)
         {

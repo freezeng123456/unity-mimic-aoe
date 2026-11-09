@@ -313,6 +313,7 @@ namespace Frontier
             ResourceSummaryFrame=Time.frameCount;ResourceSummaryTime=w.Time;ResourceSummaryMatchId=game.MatchId;
             UpdateHomeCity();
             RefreshConsulate109();
+            RefreshMeijiMenus111();
             RefreshObjectiveSummary(w);
             UpdateExpansionPanels();
             if(lastClockLabel!=clockLabel||lastClockSeconds!=(int)w.Time||lastIdle!=idle)
@@ -414,7 +415,7 @@ namespace Frontier
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
                     },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+d.time+"s."+
-                        (world.IndependenceActive?"\n":"\n"+(count*d.trainXp).ToString("0.#")+" XP on completed training. ")+reason,reason=="");
+                        (world.IndependenceActive?"\n":"\n"+(count*d.trainXp).ToString("0.#")+" base XP on completed training. ")+reason,reason=="");
                 }
                 if(supportsBatch)add(batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",()=>{batchTraining=!batchTraining;InvalidateActions();},"Choose one unit or the allowed batch per click. Shift also requests a batch. Costs and population are paid for the whole batch.",true);
                 if(e.def.id=="factory")foreach(string mode in new[]{"food","wood","coin","artillery"})
@@ -429,8 +430,13 @@ namespace Frontier
                     },"Generate "+mode.ToString().ToLowerInvariant()+" from this shrine. Nearby animals increase its output.",true);
                 }
                 if(e.def.id==World.GreatBuddha)AddInformersAction108(e,add);
-                if(e.def.id==World.Consulate)add("DIPLOMATIC RELATIONS",()=>ShowConsulate109(e.id),
-                    "Spend Export to negotiate a relation and request contingents. Only one relation provides benefits at a time.",game.CanSubmitOrders);
+                if(e.def.id==World.Consulate)
+                {
+                    bool restored=world.HasMeijiRestoration(player);
+                    add(restored?"MEIJI GOVERNMENT":"DIPLOMATIC RELATIONS",()=>ShowConsulate109(e.id),
+                        restored?"Spend Export to commission Gatling guns or research Imperial Meiji Army.":
+                            "Spend Export to negotiate a relation and request contingents. Only one relation provides benefits at a time.",game.CanSubmitOrders);
+                }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
                 if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":"Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
@@ -537,9 +543,10 @@ namespace Frontier
             for(int i=0;i<e.queue.Count&&i<6;i++)
             {
                 var job=e.queue[i];long queueIdentity=game.IsLan?game.LanQueueId(e.id,i):0;
-                bool contingent=job.kind==World.ConsulateContingentJob;
-                string name=contingent?World.GetConsulateOffer(job.item)?.name??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:game.Rules.Entity(job.item)?.name??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
+                bool exportOrder=job.kind==World.ConsulateContingentJob||job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob;
+                var output=game.World.MeijiOutputDefinition(e.owner,game.Rules.Entity(job.item));
+                string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
+                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:output?.name??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
                 string caption=name;
                 if(job.kind=="Age"&&int.TryParse(job.item,out int age))
                 {
@@ -555,8 +562,8 @@ namespace Frontier
                     if(index>=0)SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.CancelQueue,actors=new[]{e.id},index=index},expectedQueueId:queueIdentity);
                     else game.Notify("This production order has already finished");
                     InvalidateActions();
-                },name+" · "+remaining+(contingent?" remaining. Export order paid.":" remaining. Click to cancel this unfinished order and refund its paid cost."),
-                    game.CanSubmitOrders&&!contingent);
+                },name+" · "+remaining+(exportOrder?" remaining. Export order paid.":" remaining. Click to cancel this unfinished order and refund its paid cost."),
+                    game.CanSubmitOrders&&!exportOrder);
                 var title=queueButton.GetComponentInChildren<Text>();title.text=caption+(job.count>1?" ×"+job.count:"");
                 Position((RectTransform)title.transform,6,3,68,26);title.alignment=TextAnchor.MiddleCenter;
                 title.resizeTextForBestFit=true;title.resizeTextMinSize=9;title.resizeTextMaxSize=12;
@@ -598,7 +605,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseConsulate109();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseConsulate109();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowBuildMenu()=>ShowBuildMenuPage(0);
         private void ShowBuildMenuPage(int page)
         {
@@ -656,13 +663,13 @@ namespace Frontier
         {
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
-            var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);page=Mathf.Clamp(page,0,Mathf.Max(0,(cards.Count-1)/8));homePoliticalPhase071=p.politicalPhase;var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();
+            var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);page=Mathf.Clamp(page,0,Mathf.Max(0,(cards.Count-1)/8));homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();
             string xpTip=p.civilization switch
             {
                 "spanish"=>"Spain earns shipments at a lower XP threshold.",
                 "german"=>"Germany needs 10% more XP. Age II–V shipments include Uhlans.",
                 "swedish"=>"Send Torp upgrades or reinforce with Caroleans and Leather Cannons.",
-                "japanese"=>"Send shrine upgrades or reinforcements from Edo.",
+                "japanese"=>homeMeiji111?"Meiji government earns half the usual XP.":"Send shrine upgrades or reinforcements from Edo.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -722,6 +729,11 @@ namespace Frontier
         {
             int escorts=game.World.ShipmentEscortCount(game.ObserverPlayer,card);
             string summary=CardSummary(card);
+            var original=game.Rules.Entity(card.unit);
+            var output=game.World.MeijiOutputDefinition(game.ObserverPlayer,original);
+            if(output!=original&&output!=null)
+                summary=card.count+" × "+output.name+" · "+(card.count*output.population)+" population"+
+                    (card.coinCost>0?" · "+card.coinCost+" coin":"");
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }
         private static string ObjectName(World world,EntityState entity)=>
@@ -793,7 +805,7 @@ namespace Frontier
         private void UpdateHomeCity()
         {
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
-            if(homePoliticalPhase071!=p.politicalPhase){ShowHomeCityPage(0);return;}
+            if(homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)){ShowHomeCityPage(0);return;}
             homeTitle.text=HomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
             for(int i=0;i<homeButtons.Count;i++)
@@ -829,13 +841,15 @@ namespace Frontier
             var world=game.World;int player=game.LocalPlayerSlot;
             var p=world.Players[player];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=world.MaxAge)return;
             var choices=world.AgeChoices(player,a.age);var box=Modal("ADVANCE TO AGE "+a.age,Mathf.Max(430,195+choices.Count*139));
+            ageChoicesBox111=box;ageChoicesMeiji111=world.HasMeijiRestoration(player);
             bool wonder=world.UsesWonderAges(player);
             Label(box,a.cost+(wonder?"  ·  Paid when the wonder is placed":"  ·  Paid when queued at the town center"),new Rect(25,83,800,40),22);
             string unavailable=world.AgeReason(player,e);
             for(int i=0;i<choices.Count;i++)
             {
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)rewards.Add("Crates: "+ShortCost(choice.crates));
-                if(choice.count>0)rewards.Add(choice.count+" × "+game.Rules.Entity(choice.unit)?.name);
+                var troopReward=world.MeijiOutputDefinition(player,game.Rules.Entity(choice.unit));
+                if(choice.count>0&&world.EntityAvailable(player,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
                 if(technology!=null)
                 {

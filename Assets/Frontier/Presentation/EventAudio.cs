@@ -49,6 +49,7 @@ namespace Frontier
             if(ev.kind=="Fire")
             {
                 var source=game.World.Get(ev.entity);
+                if(source?.def.id=="meiji_grenadier"&&ev.message!="Melee")return;
                 category=ev.message=="Melee"?SoundCategory.Melee:ProceduralArt.FiresArrow(source?.def.id)?SoundCategory.Bow:
                     source!=null&&(source.def.tags&(Tags.Artillery|Tags.Naval))!=0?SoundCategory.Cannon:SoundCategory.Gun;
             }

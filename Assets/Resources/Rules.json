@@ -5323,6 +5323,235 @@
       "batch": 1,
       "buildXp": 0,
       "killXp": 55
+    },
+    {
+      "id": "meiji_musketeer",
+      "name": "Meiji Musketeer",
+      "description": "Line infantry with a modern service rifle and cavalry-stopping bayonet.",
+      "producer": "barracks",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 95,
+        "coin": 55
+      },
+      "hp": 265,
+      "radius": 0.41,
+      "speed": 4.35,
+      "vision": 18,
+      "damage": 32,
+      "meleeDamage": 15,
+      "siegeDamage": 13,
+      "range": 15,
+      "period": 2.9,
+      "projectileSpeed": 41,
+      "damageKind": 1,
+      "time": 30,
+      "population": 1,
+      "age": 4,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "rangedResist": 0.1
+    },
+    {
+      "id": "meiji_rifleman",
+      "name": "Meiji Rifleman",
+      "description": "Long-range rifle infantry that picks off heavy infantry from behind the line.",
+      "producer": "barracks",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "coin": 65
+      },
+      "hp": 150,
+      "radius": 0.4,
+      "speed": 4.15,
+      "vision": 23,
+      "damage": 25,
+      "meleeDamage": 8,
+      "siegeDamage": 8,
+      "range": 22,
+      "period": 3.1,
+      "projectileSpeed": 43,
+      "damageKind": 1,
+      "time": 33,
+      "population": 1,
+      "age": 4,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.65
+        }
+      ]
+    },
+    {
+      "id": "meiji_grenadier",
+      "name": "Meiji Grenadier",
+      "description": "Short-range explosive infantry for clustered troops and buildings. Keep the grenadiers behind a screen.",
+      "producer": "barracks",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 100,
+        "coin": 115
+      },
+      "hp": 290,
+      "radius": 0.46,
+      "speed": 4,
+      "vision": 18,
+      "damage": 34,
+      "meleeDamage": 21,
+      "siegeDamage": 58,
+      "range": 10,
+      "period": 3.3,
+      "projectileSpeed": 16,
+      "damageKind": 2,
+      "time": 38,
+      "population": 2,
+      "age": 4,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeResist": 0.16,
+      "meleeSplash": 0,
+      "windup": 0.5,
+      "splash": 2.2,
+      "rangedResist": 0.12
+    },
+    {
+      "id": "meiji_uhlan",
+      "name": "Meiji Uhlan",
+      "description": "Fast lancer that breaks exposed firing lines. Screen it from pikes and anti-cavalry guns.",
+      "producer": "stable",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 95,
+        "coin": 150
+      },
+      "hp": 315,
+      "radius": 0.65,
+      "speed": 6.6,
+      "vision": 19,
+      "damage": 44,
+      "meleeDamage": 44,
+      "siegeDamage": 15,
+      "range": 1.4,
+      "period": 2,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "time": 37,
+      "population": 2,
+      "age": 4,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 21,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "meleeBonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.6
+        }
+      ]
+    },
+    {
+      "id": "meiji_dragoon",
+      "name": "Meiji Dragoon",
+      "description": "Mounted carbine trooper with bonuses against cavalry and artillery.",
+      "producer": "stable",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 80,
+        "coin": 135
+      },
+      "hp": 225,
+      "radius": 0.58,
+      "speed": 6.4,
+      "vision": 22,
+      "damage": 18,
+      "meleeDamage": 10,
+      "siegeDamage": 8,
+      "range": 18,
+      "period": 2.65,
+      "projectileSpeed": 39,
+      "damageKind": 1,
+      "time": 39,
+      "population": 2,
+      "age": 4,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "rangedResist": 0.35,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.65
+        },
+        {
+          "tags": 64,
+          "multiplier": 3.4
+        }
+      ]
+    },
+    {
+      "id": "meiji_gatling",
+      "name": "Meiji Gatling Gun",
+      "description": "Export-funded rapid-fire artillery. Shreds infantry at medium range and deploys before firing.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 64,
+      "cost": {},
+      "hp": 225,
+      "radius": 0.7,
+      "speed": 2.65,
+      "vision": 23,
+      "damage": 28,
+      "siegeDamage": 38,
+      "range": 20,
+      "minRange": 3,
+      "period": 1.65,
+      "windup": 0.28,
+      "projectileSpeed": 40,
+      "splash": 1.1,
+      "damageKind": 1,
+      "time": 45,
+      "population": 4,
+      "age": 4,
+      "batch": 1,
+      "deploy": true,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2.1
+        }
+      ],
+      "trainXp": 18,
+      "killXp": 35,
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -9827,7 +10056,12 @@
         "naginata",
         "yabusame",
         "flaming_arrow",
-        "morutaru"
+        "morutaru",
+        "meiji_musketeer",
+        "meiji_rifleman",
+        "meiji_grenadier",
+        "meiji_uhlan",
+        "meiji_dragoon"
       ],
       "attack": 0.1
     },
@@ -9845,7 +10079,12 @@
         "naginata",
         "yabusame",
         "flaming_arrow",
-        "morutaru"
+        "morutaru",
+        "meiji_musketeer",
+        "meiji_rifleman",
+        "meiji_grenadier",
+        "meiji_uhlan",
+        "meiji_dragoon"
       ],
       "trainSpeed": 0.15
     },
@@ -10217,6 +10456,32 @@
       "time": 70,
       "attack": 0.5,
       "health": 0.5
+    },
+    {
+      "id": "meiji_restoration",
+      "name": "Meiji Restoration",
+      "description": "Irreversibly modernize Japanese land forces, end consulate diplomacy, gain passive Export, and reduce XP earned.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 4
+    },
+    {
+      "id": "meiji_imperial_army",
+      "name": "Imperial Meiji Army",
+      "description": "Modern Japanese troops and Gatling guns gain 10% base attack and health.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "meiji_musketeer",
+        "meiji_rifleman",
+        "meiji_grenadier",
+        "meiji_uhlan",
+        "meiji_dragoon",
+        "meiji_gatling"
+      ],
+      "attack": 0.1,
+      "health": 0.1
     }
   ],
   "cards": [
@@ -14817,7 +15082,7 @@
     {
       "id": "japanese_torii_gates_5",
       "name": "Torii Gates",
-      "description": "Build the Torii Gates to earn experience faster and receive eight Samurai.",
+      "description": "Build the Torii Gates to earn experience faster.",
       "civilization": "japanese",
       "age": 5,
       "wonder": "torii_gates",
@@ -14829,7 +15094,7 @@
     {
       "id": "japanese_shogunate_5",
       "name": "Shogunate",
-      "description": "Build the Shogunate to streamline recruitment and receive a Daimyo if needed.",
+      "description": "Build the Shogunate to streamline recruitment.",
       "civilization": "japanese",
       "age": 5,
       "wonder": "shogunate",
@@ -14874,7 +15139,7 @@
     {
       "id": "japanese_great_buddha_5",
       "name": "Great Buddha",
-      "description": "Unlock Informers to reveal enemy sight and receive nine Naginata Riders.",
+      "description": "Unlock Informers to reveal enemy sight.",
       "civilization": "japanese",
       "age": 5,
       "wonder": "great_buddha",
