@@ -207,6 +207,8 @@ namespace Frontier
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(NeedsFoundry(p)&&Find(own,"foundry")==null)Build(own,workers,"foundry");
             }
+            if(japanese&&p.age>=2)
+                DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
             foreach(var e in own)if(e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
@@ -809,6 +811,37 @@ namespace Frontier
             bool coinAvailable=workforce.HasSafeSource(ResourceKind.Coin);
             if(p.age>=3&&!coinAvailable&&world.CanAfford(player,world.EntityCost(player,world.Rules.Entity("estate")))&&
                 continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
+        }
+        private void DevelopConsulate(PlayerState state,List<EntityState> own,List<EntityState> workers,List<EntityState> enemies,
+            AiResourceContinuity072.Plan supply,bool underAttack,bool savingForAge)
+        {
+            var consulate=Find(own,World.Consulate);
+            if(consulate==null)
+            {
+                if(!underAttack&&!savingForAge&&state.export>=100&&Find(own,"barracks")?.Complete==true)
+                    Build(own,workers,World.Consulate);
+                return;
+            }
+            if(!consulate.Complete)return;
+            string active=world.ActiveConsulateRelation(player);
+            string desired=underAttack?"isolation":state.age==2?"portuguese":
+                supply.NeedsCoin?"dutch":state.shipments.Count>=2?"spanish":"isolation";
+            if(active!=desired&&(string.IsNullOrEmpty(active)||state.export>=225&&consulate.queue.Count==0)&&
+                world.ConsulateRelationReason(player,consulate,desired)=="")
+                Send(new GameCommand{kind=CommandKind.ConsulateRelation,actors=new[]{consulate.id},item=desired});
+            if(consulate.queue.Count>0)return;
+            var relation=World.GetConsulateRelation(active);
+            if(relation==null)return;
+            string selected=null;float best=float.MinValue;
+            foreach(var offer in relation.offers)
+            {
+                if(world.ConsulateRecruitReason(player,consulate,offer.id)!="")continue;
+                var unit=world.Rules.Entity(offer.unit);
+                float score=CounterScore(unit,enemies)+offer.age*3;
+                if(score>best){selected=offer.id;best=score;}
+            }
+            if(selected!=null)
+                Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=selected});
         }
         private void SetJapaneseShipmentDestination(PlayerState state,List<EntityState> own,List<EntityState> army,
             List<EntityState> threats,CardDef card)

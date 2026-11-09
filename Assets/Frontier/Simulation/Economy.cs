@@ -79,6 +79,7 @@ namespace Frontier
                 if(!e.Alive||e.garrisonedIn!=0)continue;
                 if(e.def.id=="trade_socket"&&id=="trade_post"&&(e.position-point).sqrMagnitude<.01f)continue;
                 if(e.owner==player&&e.def.id=="bank")banks++;
+                if(id==Consulate&&e.owner==player&&e.def.id==Consulate)return "Consulate limit reached";
                 if(id==Torp&&e.owner==player&&e.def.id==Torp&&(e.position-point).sqrMagnitude<TorpSeparation*TorpSeparation)
                     return "Leave at least "+TorpSeparation+" between your Torps";
                 if(e.def.kind==EntityKind.Building)
@@ -200,6 +201,7 @@ namespace Frontier
             {
                 if(b==null||!b.Alive||b.owner!=c.player||c.index<0||c.index>=b.queue.Count)return CommandResult.Fail("No such queue entry");
                 var j=b.queue[c.index];if(j.kind==TorpGardenJob)return CommandResult.Fail("Torp gardens are planted automatically");
+                if(j.kind==ConsulateContingentJob)return CommandResult.Fail("Commissioned contingents cannot be cancelled");
                 b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
                 if(j.kind=="Revolution")Emit("RevolutionCancelled",c.player,b.id,j.item);
                 return CommandResult.Ok("Unfinished order refunded");
@@ -285,6 +287,7 @@ namespace Frontier
                     builders[e.id]=crew+1;
                 }
                 TickAutoRecruitment(e,dt);
+                if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
@@ -333,6 +336,7 @@ namespace Frontier
             if(amount<=0)return;
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
             Credit(worker.owner,r.def.resource,amount,worker.id,r.id,"Gather");AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");worker.status="Gathering "+r.def.resource;
+            CreditConsulateExport(worker,r,amount);
             worker.work=new WorkActivity{kind=WorkKind.Gather,target=r.id,resource=r.def.resource,time=Time};
             if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");Remove(r);}
         }
@@ -392,6 +396,7 @@ namespace Frontier
                 if(trained!=null&&trained.healer)dt*=HealerTrainingSpeed076(b.owner,trained);
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
+            if(j.kind==ConsulateContingentJob){DeliverConsulateContingent(b,j);return;}
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
             if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,Rules.Tech(j.item).name);return;}
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
@@ -420,6 +425,7 @@ namespace Frontier
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)
         {
             var p=Players[site.owner];p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");
+            GrantToshoguExport(site,age);
             AwardXp(p.id,100,site.id,"Age advancement");Emit("AgeAdvanced",p.id,site.id,"Reached age "+age);
             if(p.civilization==Portuguese&&Rules.Entity(CoveredWagon)!=null)
                 p.rewards.Add(new RewardJob{unit=CoveredWagon,count=1});
@@ -552,6 +558,7 @@ namespace Frontier
         public void OnEntityRemoved(EntityState e)
         {
             CancelCaravan(e,"Caravan destroyed");FlushGather(e.id);var p=P(e.owner);if(p==null)return;
+            if(e.def.id==Consulate)EndConsulateRelations(e);
             if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-e.def.population);
             foreach(var j in e.queue)
             {p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);if(j.kind=="Revolution")Emit("RevolutionLost",e.owner,e.id,j.item+"; paid commitment lost with the town center");}
@@ -581,7 +588,7 @@ namespace Frontier
             return count;
         }
         public float Attack(EntityState e)
-        {float factor=1+DaimyoAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
+        {float factor=1+DaimyoAttackBonus(e)+ConsulateAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1);}
         public float GatherRate(EntityState worker,EntityState resource)
@@ -590,6 +597,7 @@ namespace Frontier
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
             float terrainBonus=resource.def.id=="mine"?Rules.Civ(player.civilization).mineGatherMultiplier:1;
             if(player.civilization==Portuguese&&(resource.def.id=="deer"||resource.def.id=="berry"))terrainBonus=1.05f;
+            if(worker.Worker&&!worker.def.waterborne&&resource.def.resource==ResourceKind.Coin&&player.consulateRelation==DutchConsulate)terrainBonus*=1.1f;
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }

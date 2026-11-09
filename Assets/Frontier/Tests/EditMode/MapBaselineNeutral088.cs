@@ -100,11 +100,15 @@ namespace Frontier.Tests
             Assert.IsTrue(snapshot.entities.All(entity=>entity.state.ageWonderAge==0&&string.IsNullOrEmpty(entity.state.ageWonderChoice)));
             Assert.IsTrue(snapshot.players.All(player=>player.state.spyglassReadyAt==0&&player.state.spyglassPoint==Vector2.zero));
             Assert.IsTrue(snapshot.players.All(player=>player.state.informersReadyAt==0&&player.state.landShipmentDaimyo==0));
+            Assert.IsTrue(snapshot.players.All(player=>player.state.export==0&&string.IsNullOrEmpty(player.state.consulateRelation)&&
+                string.IsNullOrEmpty(player.state.consulatePendingRelation)&&player.state.consulateRelationReadyAt==0));
             snapshot.schema=5;
             return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot)
                 .Replace(",\"tradeRouteTier\":0","").Replace(",\"wagonFoundation\":false","")
                 .Replace(",\"ageWonderAge\":0,\"ageWonderChoice\":\"\"","")
                 .Replace(",\"informersReadyAt\":0.0","").Replace(",\"landShipmentDaimyo\":0","")
+                .Replace(",\"export\":0.0","").Replace(",\"consulateRelation\":\"\"","")
+                .Replace(",\"consulatePendingRelation\":\"\"","").Replace(",\"consulateRelationReadyAt\":0.0","")
                 .Replace(",\"spyglassReadyAt\":0.0,\"spyglassPoint\":{\"x\":0.0,\"y\":0.0}",""));
         }
     }

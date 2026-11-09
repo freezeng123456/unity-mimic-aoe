@@ -5,6 +5,7 @@ namespace Frontier
     public static partial class ProceduralArt
     {
         internal static bool UsesBow(string id)=>id=="longbow"||id=="native_scout"||id=="yumi";
+        internal static bool FiresArrow(string id)=>UsesBow(id)||id=="consulate_besteiro";
         private static bool JapaneseFighter107(string id)=>id=="ashigaru"||id=="yumi"||id=="samurai"||id=="naginata"||id==World.Daimyo;
         private static Color JapaneseCloth107(string id)=>id switch
         {

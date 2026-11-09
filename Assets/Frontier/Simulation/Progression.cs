@@ -9,7 +9,8 @@ namespace Frontier
             var civ=Rules.Civ(Players[player].civilization);
             if((definition.tags&Tags.Villager)!=0&&civ.coinVillager)return new Cost(0,0,100);
             if(IndependenceActive&&definition.id=="factory")return IndependenceFactoryCost*(civ.id=="coast"?.6f:1);
-            return definition.id=="house"?civ.houseCost:definition.cost;
+            var cost=definition.id=="house"?civ.houseCost:definition.cost;
+            return definition.kind==EntityKind.Building&&ActiveConsulateRelation(player)==Portuguese?cost*.85f:cost;
         }
         private static readonly System.Collections.Generic.Dictionary<string,(string building,Cost cost)> IndependenceResearch =
             new System.Collections.Generic.Dictionary<string,(string,Cost)>

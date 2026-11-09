@@ -89,7 +89,8 @@ namespace Frontier
             if(e.def.id=="caravan"||e.def.id=="objective_cart"){CargoCaravan(root,rig,team);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
             bool horse=(e.def.tags&Tags.Cavalry)!=0;
             bool gun=(e.def.tags&Tags.Artillery)!=0;
-            bool japanese=JapaneseFighter107(e.def.id);
+            string japaneseKit=e.def.id=="consulate_hatamoto"?"samurai":e.def.id=="consulate_yamabushi"?"ashigaru":e.def.id;
+            bool japanese=JapaneseFighter107(japaneseKit);
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
@@ -98,9 +99,9 @@ namespace Frontier
                     LeatherCannon106(root,rig,team);
                     DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
                 }
-                if(e.def.id=="rocket"||e.def.id=="heavy_cannon"||e.def.id=="great_bombard"||e.def.id=="organ_gun")
+                if(e.def.id=="rocket"||e.def.id=="heavy_cannon"||e.def.id=="great_bombard"||e.def.id=="organ_gun"||e.def.id=="consulate_organ_gun")
                 {
-                    if(e.def.id=="organ_gun")OrganGun098(root,rig,team);
+                    if(e.def.id=="organ_gun"||e.def.id=="consulate_organ_gun")OrganGun098(root,rig,team);
                     else IndustrialArtillery(root,rig,e.def.id,team);
                     DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
                 }
@@ -118,7 +119,10 @@ namespace Frontier
             }
             Color coat=e.Worker?new Color(.69f,.57f,.36f):team;
             if(e.def.id=="carolean")coat=new Color(.10f,.22f,.43f);
-            if(japanese)coat=JapaneseCloth107(e.def.id);
+            if(e.def.id=="consulate_tercio"||e.def.id=="consulate_garrochista")coat=new Color(.64f,.25f,.17f);
+            if(e.def.id=="consulate_blue_guard"||e.def.id=="consulate_ruyter")coat=new Color(.16f,.27f,.47f);
+            if(e.def.id=="consulate_besteiro")coat=new Color(.48f,.34f,.23f);
+            if(japanese)coat=JapaneseCloth107(japaneseKit);
             bool regent=e.def.id==World.RegentDefinition;
             if(regent)coat=new Color(.14f,.13f,.17f);
             if(e.def.revolutionary)coat=new Color(.42f,.38f,.30f);
@@ -144,7 +148,7 @@ namespace Frontier
             Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
             Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
             if(regent)RegentRegalia(root,team);
-            else if(japanese)JapaneseHeadwear107(root,e.def.id,riderY,team);
+            else if(japanese)JapaneseHeadwear107(root,japaneseKit,riderY,team);
             else if(e.def.id=="carolean")CaroleanHat106(root,team);
             else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
@@ -167,7 +171,7 @@ namespace Frontier
             Equip(e,rig,horse);
             if(japanese)
             {
-                JapaneseArmor107(root,rig,e.def.id,riderY,team);
+                JapaneseArmor107(root,rig,japaneseKit,riderY,team);
                 DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
             }
             if(regent)
@@ -607,9 +611,10 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
-            if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
+            if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
+            else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer")
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista")
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);
@@ -618,7 +623,7 @@ namespace Frontier
                 var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
                 MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
             }
-            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine")
+            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio")
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
@@ -693,8 +698,9 @@ namespace Frontier
             }
             else if(!e.Worker||e.def.id=="coureur")
             {
-                rig.Weapon=Pivot(rig.WeaponPivot,horse?(e.def.id=="carabineer"?"Short carbine":"Dragoon musket"):"Musket",Vector3.zero);
-                float length=e.def.id=="carabineer"?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"?1.12f:.96f;
+                bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter";
+                rig.Weapon=Pivot(rig.WeaponPivot,horse?(carbine?"Short carbine":"Dragoon musket"):"Musket",Vector3.zero);
+                float length=carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);
                 Part(rig.Weapon,"Gun barrel",PrimitiveType.Cylinder,new Vector3(0,.065f,length*.5f),new Vector3(.075f,length*.5f,.075f),iron).transform.localRotation=Quaternion.Euler(90,0,0);
                 Part(rig.Weapon,"Gun lock",PrimitiveType.Cube,new Vector3(.085f,.06f,.08f),new Vector3(.08f,.10f,.16f),new Color(.62f,.55f,.34f));
@@ -715,6 +721,17 @@ namespace Frontier
                 rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
                 rig.WorkerEquipment.Initialize(rig);
             }
+        }
+        private static void Crossbow109(UnitRig rig,Color wood,Color iron)
+        {
+            rig.Weapon=Pivot(rig.WeaponPivot,"Besteiro crossbow",Vector3.zero);
+            Part(rig.Weapon,"Crossbow tiller",PrimitiveType.Cube,new Vector3(0,.015f,.16f),new Vector3(.13f,.15f,.98f),wood);
+            var center=new Vector3(0,.075f,.57f);
+            var left=new Vector3(-.50f,.075f,.37f);
+            var right=new Vector3(.50f,.075f,.37f);
+            Beam(rig.Weapon,"Left bow limb",center,left,.056f,.055f,iron);
+            Beam(rig.Weapon,"Right bow limb",center,right,.056f,.055f,iron);
+            Beam(rig.Weapon,"Tensioned crossbow string",left,right,.012f,.012f,new Color(.83f,.73f,.52f));
         }
         private static void ExpansionEquipment(Transform root,EntityState e,UnitRig rig,Color team,float riderY)
         {

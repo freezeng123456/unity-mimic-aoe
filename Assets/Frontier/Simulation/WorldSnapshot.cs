@@ -175,12 +175,25 @@ namespace Frontier
             var ids=new HashSet<int>();int max=0;
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];
+            var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
                 Require(s.schema==2||!p.state.resigned||p.state.eliminated,"resigned player state");
                 Require(p.state.age>=1&&p.state.age<=s.maxAge&&SnapshotCodec.Finite(p.state.resources)&&SnapshotCodec.Finite(p.state.xp),"player economy");
+                var diplomacy=p.state;
+                bool activeRelation=!string.IsNullOrEmpty(diplomacy.consulateRelation);
+                bool pendingRelation=!string.IsNullOrEmpty(diplomacy.consulatePendingRelation);
+                float relationTime=diplomacy.consulateRelationReadyAt;
+                Require(SnapshotCodec.Finite(diplomacy.export)&&diplomacy.export>=0&&
+                    (diplomacy.civilization==Japanese||diplomacy.export==0&&!activeRelation&&!pendingRelation)&&
+                    (!activeRelation||diplomacy.age>=2&&GetConsulateRelation(diplomacy.consulateRelation)!=null)&&
+                    SnapshotCodec.Finite(relationTime)&&(pendingRelation?
+                        diplomacy.age>=2&&GetConsulateRelation(diplomacy.consulatePendingRelation)!=null&&
+                        diplomacy.consulatePendingRelation!=diplomacy.consulateRelation&&relationTime>=ConsulateNegotiationSeconds&&
+                        (diplomacy.eliminated||relationTime>s.time)&&relationTime<=s.time+ConsulateNegotiationSeconds+.01f:
+                        relationTime==0),"Consulate economy or negotiation");
                 float spyglass=p.state.spyglassReadyAt;
                 Require(SnapshotCodec.Finite(spyglass)&&spyglass>=0&&spyglass<=s.time+SpyglassCooldown+.01f&&
                     (spyglass==0?p.state.spyglassPoint==Vector2.zero:p.state.civilization==Portuguese&&spyglass>=SpyglassCooldown&&
@@ -214,6 +227,13 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(definition.id==Consulate&&e.Alive)
+                {
+                    if(!s.hasScenarioDocument)
+                        Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=2&&
+                            ++consulates[e.owner]<=1,"Consulate ownership or limit");
+                    if(e.owner>=0&&e.Complete)completedConsulates[e.owner]=true;
+                }
                 if(e.ageWonderAge!=0||!string.IsNullOrEmpty(e.ageWonderChoice))
                 {
                     int age=e.ageWonderAge;
@@ -300,6 +320,18 @@ namespace Frontier
                     else if(job.kind=="Manufacture")known=Array.Exists(rules.manufactureRecipes,r=>r.id==job.item);
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
+                    else if(job.kind==ConsulateContingentJob)
+                    {
+                        var offer=GetConsulateOffer(job.item);
+                        var recruit=offer==null?null:rules.Entity(offer.unit);
+                        Require(definition.id==Consulate&&e.Alive&&e.Complete&&e.owner>=0&&
+                            s.players[e.owner].state.civilization==Japanese&&recruit?.civilization==Japanese&&
+                            s.players[e.owner].state.age>=offer.age&&job.count==offer.count&&
+                            job.population==recruit.population*offer.count&&job.duration==offer.seconds&&
+                            job.elapsed<=job.duration&&job.paid.Equals(new Cost())&&saved.queue.Length<=ConsulateQueueLimit,
+                            "Consulate contingent queue");
+                        consulatePopulation[e.owner]+=job.population;known=true;
+                    }
                     else if(job.kind==TorpGardenJob)
                     {
                         Require(definition.id==Torp&&e.Alive&&e.Complete&&e.owner>=0&&
@@ -318,6 +350,8 @@ namespace Frontier
                         upgradingTradePost=e;known=true;
                     }
                     Require(known,"unknown production kind or item");
+                    if(job.kind!=ConsulateContingentJob&&job.item?.StartsWith("consulate_",StringComparison.Ordinal)==true)
+                        Require(GetConsulateOffer(job.item)==null,"uncommissioned Consulate contingent");
                     if(independence)
                     {
                         Require(job.kind!="Revolution","Independence revolution queue");
@@ -417,6 +451,12 @@ namespace Frontier
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
             ValidateDaimyoShipmentReceivers(s);
+            for(int i=0;i<count;i++)
+            {
+                var p=s.players[i].state;
+                Require((completedConsulates[i]||string.IsNullOrEmpty(p.consulateRelation)&&string.IsNullOrEmpty(p.consulatePendingRelation))&&
+                    (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
+            }
             if(s.hasScenarioDocument)
             {
                 ScenarioRuntime.Validate(s.scenarioDocument,s.scenarioHash,s.scenarioState,Array.ConvertAll(s.entities,e=>e.state),s.winner,s.time,

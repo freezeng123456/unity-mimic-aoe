@@ -18,7 +18,9 @@ namespace Frontier
         private static string LandShipmentDestination108(World world,int player)
         {
             var receiver=world.LandShipmentDaimyo(player);
-            return receiver==null?"LAND SHIPMENTS · HOME":"LAND SHIPMENTS · "+receiver.def.name.ToUpperInvariant()+" #"+receiver.id;
+            string destination=receiver==null?"LAND SHIPMENTS · HOME":"LAND SHIPMENTS · "+receiver.def.name.ToUpperInvariant()+" #"+receiver.id;
+            float bonus=world.ConsulateShipmentRate(player)-1;
+            return bonus>0?destination+$"  ·  SPANISH RELATIONS +{bonus:P0} SHIPMENT SPEED":destination;
         }
 
         private static string DaimyoSummary108(World world,EntityState daimyo)
