@@ -283,6 +283,18 @@ namespace Frontier
             var objective=s.mapObjective;
             if(s.schema==2&&objective!=null){objective=SnapshotCodec.Clone(objective);objective.enemyPlayer=objective.enemyProgress>0?1-objective.player:-1;}
             ValidateMapObjectiveSnapshot(rules,objective,s.entities,s.mapId,s.winner,s.seed,teams,savedLayout);
+            if(objective.mode==TradeMonopolyMode)
+            {
+                Require(!s.hasScenarioDocument&&s.maxAge>=TradeMonopolyAge&&!savedLayout.RequiresTransport&&
+                    s.sockets?.Length>=2&&s.sockets.Length==rules.landmarks?.sockets?.Length,"trade monopoly map eligibility");
+                var sites=new HashSet<Vector2>();
+                foreach(var socket in s.sockets)
+                {
+                    var site=socket==null?null:Array.Find(s.entities,e=>e.state.id==socket.entity);
+                    Require(site?.definition=="trade_socket"&&site.state.owner==-1&&!site.state.dead&&
+                        sites.Add(site.state.position),"trade monopoly site identity");
+                }
+            }
             Require(s.events!=null&&s.projectiles!=null&&s.terrainObstacles!=null&&s.visibility?.Length==count*16384&&s.sockets!=null&&s.treasures!=null&&s.incomes!=null,"world collections");
             Require(s.discoveries0!=null&&s.discoveries1!=null&&s.pendingEvacuations!=null&&s.fineRecoveryQueue!=null,"world queues");
             if(s.schema!=2)

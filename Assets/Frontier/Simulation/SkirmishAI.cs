@@ -121,7 +121,11 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="hussar",count=1});
                 else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(world.UnitCost(player,workerDefinition),new Cost()))Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id});
             }
-            Cost progressReserve=agePlan.Reserve+politicalReserve;
+            bool monopoly=world.MapObjective.mode==World.TradeMonopolyMode;
+            Cost monopolyReserve=monopoly&&!underAttack&&world.TradeMonopolyReason(player,checkCost:false)==""
+                ?World.TradeMonopolyCost:new Cost();
+            Cost advancementReserve=agePlan.Reserve+politicalReserve;
+            Cost progressReserve=advancementReserve+monopolyReserve;
             Cost workerReserve=!world.WorkerSourcesClosed(player)&&paidWorkers&&town!=null&&town.Complete&&town.queue.Count==0&&investWorkers&&!saveForAge?world.UnitCost(player,workerDefinition):new Cost();
             bool firstBank=p.age>=2&&world.CountingHouseLimit(player)>0&&Find(own,"bank")==null&&!saveForAge&&!underAttack;
             Cost bankReserve=firstBank?world.EntityCost(player,world.Rules.Entity("bank")):new Cost();
@@ -154,15 +158,19 @@ namespace Frontier
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
             bool riverInvestment=workers.Count>=12&&soldierCount>=4&&own.Exists(e=>e.def.id=="barracks"&&e.Complete);
             waterEconomy.Tick(own,workers,enemies,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+specialReserve+progressReserve),saveForAge||!riverInvestment,underAttack,economicThreats);
-            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,politicalReserve)+continuity.Evaluate().ResourceNeed;
+            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,politicalReserve)+continuity.Evaluate().ResourceNeed+monopolyReserve;
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats);
             revolution.CollectCrates(army,economicThreats);
             EnsureSustainableEconomy(own,workers,p);
-            if(continuity.Evaluate().TradeBootstrap||p.age>=2&&!underAttack&&!saveForAge&&workers.Count>=16)InvestInRoute(own,workers,economicThreats);
+            if(continuity.Evaluate().TradeBootstrap||p.age>=2&&!underAttack&&!saveForAge&&workers.Count>=16)
+                InvestInRoute(own,workers,economicThreats,monopoly);
             foreach(var post in own)if(post.def.id=="trade_post"&&post.Complete&&p.technologies.Contains("cargo_ledgers"))
             {var supply=continuity.Evaluate();var wanted=supply.NeedsWood?ResourceKind.Wood:supply.CoinChannelNeeded?ResourceKind.Coin:p.resources.food<500?ResourceKind.Food:p.resources.coin<500?ResourceKind.Coin:ResourceKind.Wood;if(post.tradeMode!=wanted)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{post.id},index=(int)wanted});}
-            if(p.age>=2&&!underAttack&&!saveForAge)UseNeutralSettlement(own,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve);
+            var routeReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve;
+            if(monopoly&&!underAttack&&world.TradeMonopolyReason(player)==""&&CanSpend(World.TradeMonopolyCost,routeReserve+advancementReserve)&&
+                Send(new GameCommand{kind=CommandKind.StartTradeMonopoly}).accepted)progressReserve=advancementReserve;
+            if(p.age>=2&&!underAttack&&!saveForAge)UseNeutralSettlement(own,routeReserve+progressReserve);
             if(p.shipmentTokens>0)
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
@@ -427,9 +435,19 @@ namespace Frontier
                 {Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=definition.id});return;}
             }
         }
-        private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible)
+        private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool monopoly)
         {
-            if(Find(own,"trade_post")!=null||world.Rules.landmarks==null)return;
+            if(world.Rules.landmarks==null||(!monopoly&&Find(own,"trade_post")!=null))return;
+            if(monopoly)
+            {
+                int committed=world.TradeMonopolyPosts(player);
+                foreach(var site in world.TradeSockets)
+                {
+                    var post=world.TradingPostAt(site.entity);
+                    if(post!=null&&!post.Complete&&world.IsPlayerActive(post.owner)&&world.AreAllies(player,post.owner))committed++;
+                }
+                if(committed>=world.TradeMonopolyRequiredPosts)return;
+            }
             var definition=world.Rules.Entity("trade_post");var cost=world.EntityCost(player,definition);
             if(!world.CanAfford(player,cost))return;
             foreach(var site in world.TradeSockets)
@@ -446,7 +464,12 @@ namespace Frontier
                         (e.orders.Count==0||e.orders.Peek().kind==OrderKind.Scout)&&routes.OrdinaryPathSafe(e,world.WorkPoint(preview,e)));
                     if(builder==null)continue;
                 }
-                if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item="trade_post",point=socket.position}).accepted){own.Add(world.Entities.Find(e=>e.Alive&&e.owner==player&&e.def.id=="trade_post"));return;}
+                if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item="trade_post",point=socket.position}).accepted)
+                {
+                    var foundation=world.TradingPostAt(site.entity);
+                    if(foundation!=null&&foundation.owner==player)own.Add(foundation);
+                    return;
+                }
             }
         }
         // Savings are inferred from actual next commands and rule costs, never awarded.

@@ -8,6 +8,7 @@ namespace Frontier
     public sealed partial class FrontierHud
     {
         private Texture2D mapPreview;
+        private Button tradeMonopolyStart;
         private Text transportCargoHeading079,transportCargoPassengers079;
         private int transportCargoShip079=-1,transportCargoModalGeneration079=-1;
         private int neutralModalSite=-1;private string neutralModalSignature="";
@@ -38,7 +39,7 @@ namespace Frontier
         private void ShowMapOptions()
         {
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
-            var box=Modal("MAP & MISSION",710);
+            var box=Modal("MAP & MISSION",785);
             Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
             Label(box,preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
             Label(box,"SEED",new Rect(25,220,100,32),20,gold);
@@ -46,23 +47,76 @@ namespace Frontier
             var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22);
             input.textComponent=value;input.characterValidation=InputField.CharacterValidation.Integer;input.contentType=InputField.ContentType.IntegerNumber;input.characterLimit=11;input.text=game.MatchSeed.ToString();
             Button(box,"APPLY",new Rect(354,216,140,46),()=>{if(int.TryParse(input.text,out int seed)){game.MatchSeed=seed;ShowMapOptions();}else game.Notify("Enter a signed 32-bit integer seed");});
+            bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode;
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
-            image.texture=RenderMapPreview(preview);image.raycastTarget=false;
-            Label(box,"P1 blue · P2 red · P3 green · P4 purple\nGold: bridges · White: harbor sites",new Rect(530,365,280,68),17,muted);
+            image.texture=RenderMapPreview(preview,showTradeSites);image.raycastTarget=false;
+            Label(box,"P1 blue · P2 red · P3 green · P4 purple\nGold: bridges · White: harbor sites"+(showTradeSites?"\nOrange: trade route sites":""),new Rect(530,365,280,68),showTradeSites?15:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan"};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
                     "This document uses its authored objectives. Edit them in the workshop.":preview.MapObjectiveAvailability(id);
-                Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*75,385,62),()=>{game.SelectedObjective=id;ShowMapOptions();},reason==""?"Use this mission at match start. Progress and failure conditions appear in the game HUD.":reason,reason=="");
+                string missionHelp=id==World.TradeMonopolyMode?"Control a majority of trade posts, then pay "+ShortCost(World.TradeMonopolyCost)+" to start the public victory countdown.":"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
+                Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*75,385,62),()=>{game.SelectedObjective=id;ShowMapOptions();},reason==""?missionHelp:reason,reason=="");
             }
             string selectedReason=preview.MapObjectiveAvailability(game.SelectedObjective);
-            Label(box,selectedReason==""?"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination"):selectedReason,new Rect(25,602,780,35),17,selectedReason==""?muted:gold);
-            Button(box,"DONE",new Rect(590,647,220,48),()=>{CloseModal();ShowMenu();});
+            Label(box,selectedReason==""?"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination"):selectedReason,new Rect(25,677,780,35),17,selectedReason==""?muted:gold);
+            Button(box,"DONE",new Rect(590,722,220,48),()=>{CloseModal();ShowMenu();});
         }
-        private Texture2D RenderMapPreview(World world)
+        private void AddTradeMonopolyHud()
+        {
+            tradeMonopolyStart=null;
+            if(game.World.MapObjective?.mode!=World.TradeMonopolyMode||game.IsWatching||game.Autoplay)return;
+            var definition=game.World.ObjectiveDefinition(World.TradeMonopolyMode);
+            tradeMonopolyStart=Button(gamePanel,"START TRADE MONOPOLY · "+ShortCost(World.TradeMonopolyCost),
+                new Rect(22,184,355,42),()=>
+                {
+                    if(!game.CanSubmitOrders)return;
+                    int player=game.LocalPlayerSlot;
+                    string reason=game.World.TradeMonopolyReason(player);
+                    if(reason!=""){game.Notify(reason);return;}
+                    SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.StartTradeMonopoly});
+                },"Pay to announce the countdown. Keep a majority of trade posts for "+definition.holdSeconds.ToString("0")+" seconds to win.",false);
+        }
+        private void RefreshTradeMonopolyHud(World world)
+        {
+            var state=world.MapObjective;
+            int observer=game.ObserverPlayer;
+            int posts=world.TradeMonopolyPosts(observer);
+            string status;
+            bool canAttempt=state.player<0&&!world.IsMatchEnded&&observer==game.LocalPlayerSlot&&!game.IsWatching&&!game.Autoplay;
+            string reason=canAttempt?world.TradeMonopolyReason(game.LocalPlayerSlot):"";
+            if(tradeMonopolyStart!=null)
+            {
+                if(tradeMonopolyStart.gameObject.activeSelf!=canAttempt)
+                {
+                    tradeMonopolyStart.gameObject.SetActive(canAttempt);
+                    MarkUiLayoutDirty();
+                }
+                tradeMonopolyStart.interactable=canAttempt&&game.CanSubmitOrders&&reason=="";
+            }
+            if(state.player>=0)
+            {
+                string team=world.AreAllies(observer,state.player)?"Your team":"P"+(state.player+1)+"'s team";
+                if(state.status=="won")status=team+" won the trade monopoly.";
+                else if(world.IsMatchEnded)status="Match ended before the countdown finished.";
+                else
+                {
+                    float hold=world.ObjectiveDefinition(state.mode).holdSeconds;
+                    int seconds=Mathf.CeilToInt(Mathf.Max(0,hold-state.progress)-.0001f);
+                    status=team+" declared a monopoly · "+(seconds/60)+":"+(seconds%60).ToString("00")+" remaining";
+                }
+            }
+            else if(world.IsMatchEnded)status="Match ended.";
+            else if(!canAttempt)status="Hold a majority of trade posts to declare a monopoly.";
+            else if(reason!="")status=reason;
+            else status=game.CanSubmitOrders?"Ready to declare. Keep control through the public countdown.":"Orders are currently unavailable.";
+            string summary="TRADE MONOPOLY · Team posts "+posts+" / "+world.TradeMonopolyRequiredPosts+" required\n"+status;
+            if(objectiveLabel.text!=summary)objectiveLabel.text=summary;
+        }
+        private Texture2D RenderMapPreview(World world,bool showTradeSites)
         {
             if(mapPreview==null){mapPreview=new Texture2D(128,128,TextureFormat.RGBA32,false);mapPreview.filterMode=FilterMode.Point;}
             var pixels=new Color32[128*128];
@@ -74,6 +128,11 @@ namespace Frontier
             void Mark(Vector2 p,Color32 color,int radius){for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++){int px=Mathf.RoundToInt(p.x)+x,py=Mathf.RoundToInt(p.y)+y;if(px>=0&&px<128&&py>=0&&py<128&&x*x+y*y<=radius*radius)pixels[py*128+px]=color;}}
             foreach(var coast in world.Layout.DockSites)foreach(var point in coast)Mark(point,new Color32(235,228,200,255),2);
             for(int i=0;i<world.Players.Length;i++)Mark(world.OpeningTownPosition(i),ProceduralArt.OwnerColor(i),3);
+            if(showTradeSites)foreach(var socket in world.TradeSockets)
+            {
+                var site=world.Get(socket.entity);
+                if(site!=null)Mark(site.position,new Color32(238,117,45,255),2);
+            }
             mapPreview.SetPixels32(pixels);mapPreview.Apply(false);return mapPreview;
         }
         private string ObjectiveSummary()

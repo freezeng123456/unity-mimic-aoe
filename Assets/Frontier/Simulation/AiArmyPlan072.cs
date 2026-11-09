@@ -219,6 +219,20 @@ namespace Frontier
             if(ids.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=ids.ToArray(),order=kind,point=point});
             if(parked.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=parked.ToArray(),order=OrderKind.Hold,point=stage});
         }
+        void DispatchMonopolyCounter(List<EntityState> group,EntityState post,AiWaterEconomy water)
+        {
+            var attackers=new List<int>();
+            var approaching=new List<EntityState>();
+            foreach(var unit in group)
+            {
+                if((water.LandArmyDestination(unit,post.position)-post.position).sqrMagnitude>1||!world.CanAttackTarget(unit,post))
+                {approaching.Add(unit);continue;}
+                if(unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.Attack||unit.orders.Peek().target!=post.id)
+                    attackers.Add(unit.id);
+            }
+            if(attackers.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=attackers.ToArray(),order=OrderKind.Attack,target=post.id});
+            if(approaching.Count>0)Dispatch(approaching,OrderKind.AttackMove,post.position,water);
+        }
         public void Review(List<EntityState> own,List<EntityState> landArmy,List<EntityState> visibleEnemies,
             Vector2 rememberedOrOpeningDestination,bool hasKnownTarget,AiSearchPlan search,AiWaterEconomy water,
             AiRevolution071 revolution,AiCivilizationEconomy civilization,AiMedicalSupport076 medical=null)
@@ -283,8 +297,17 @@ namespace Frontier
             if(!hasKnownTarget)search.TryDestination(marching,out destination);
             // A visible military raid already returned above; objectives never
             // override defense or manufacture a departure before true muster.
-            if(world.TryAiObjectiveDestination(player,out var objective))destination=objective;
-            Dispatch(marching,OrderKind.AttackMove,destination,water);
+            var monopolyTarget=world.AiTradeMonopolyTarget(player);
+            if(monopolyTarget!=null)
+            {
+                destination=monopolyTarget.position;
+                DispatchMonopolyCounter(marching,monopolyTarget,water);
+            }
+            else
+            {
+                if(world.TryAiObjectiveDestination(player,out var objective))destination=objective;
+                Dispatch(marching,OrderKind.AttackMove,destination,water);
+            }
             Dispatch(soldiers.FindAll(e=>guards.Contains(e.id)),OrderKind.Move,stage,water,true);
             Dispatch(soldiers.FindAll(e=>!wave.Contains(e.id)&&!guards.Contains(e.id)),OrderKind.Move,stage,water,true);
         }

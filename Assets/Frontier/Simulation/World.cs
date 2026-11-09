@@ -140,6 +140,7 @@ namespace Frontier
             if(IsMatchEnded)return CommandResult.Fail("Match has ended");
             if(!IsPlayerActive(c.player))return CommandResult.Fail("Player is eliminated or resigned");
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
+            if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
             if(c.kind==CommandKind.ToggleMode)

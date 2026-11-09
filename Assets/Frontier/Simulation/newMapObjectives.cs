@@ -104,6 +104,7 @@ namespace Frontier
             if(player<0||player>=Players.Length)return "Invalid objective player";
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
+            if(id==TradeMonopolyMode)return SnapshotCodec.Finite(definition.holdSeconds)&&definition.holdSeconds>0?TradeMonopolyAvailability():"Invalid monopoly countdown";
             if(!SnapshotCodec.Finite(definition.holdSeconds)||definition.holdSeconds<=0||!SnapshotCodec.Finite(definition.deadline)||definition.deadline<=0||
                 !SnapshotCodec.Finite(definition.radius)||definition.radius<=0||!SnapshotCodec.Finite(definition.failureSeconds)||definition.failureSeconds<=0)return "Invalid objective timing or radius";
             if(id=="capture_harbor")return Layout.HasWater&&Rules.Entity("dock")!=null&&TryObjectiveHarbor(definition,out _)?"":"No legal harbor reachable by both players";
@@ -117,7 +118,8 @@ namespace Frontier
             string reason=MapObjectiveAvailability(id,player);if(reason!="")return CommandResult.Fail(reason);
             if(id=="elimination")return CommandResult.Ok("Elimination victory");
             var definition=ObjectiveDefinition(id);var state=new MapObjectiveState{mode=id,status="active",player=player,nextProgressAt=5};
-            if(id=="capture_harbor")
+            if(id==TradeMonopolyMode)state.player=-1;
+            else if(id=="capture_harbor")
             {TryObjectiveHarbor(definition,out state.center);state.target=Spawn("dock",-1,state.center).id;}
             else if(id=="defend_bridge")TryObjectiveBridge(definition,out state.center);
             else
@@ -125,7 +127,7 @@ namespace Frontier
                 TryObjectiveEscort(player,definition,out var start,out state.route);
                 state.escort=Spawn(definition.escortUnit,player,start).id;state.target=state.escort;state.center=state.route[state.route.Length-1];
             }
-            MapObjective=state;PublicObjectiveEvent("MapObjectiveStarted",player,definition.name);return CommandResult.Ok(definition.name);
+            MapObjective=state;PublicObjectiveEvent("MapObjectiveStarted",state.player,definition.name);return CommandResult.Ok(definition.name);
         }
         private void PublicObjectiveEvent(string kind,int player,string message,float amount=0)
         {
@@ -176,6 +178,11 @@ namespace Frontier
         public void FinalizeMapObjectiveForMatchEnd()
         {
             if(!IsMatchEnded||MapObjective.mode=="elimination"||MapObjective.status!="active")return;
+            if(MapObjective.mode==TradeMonopolyMode)
+            {
+                MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
+                PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
+            }
             MapObjective.status=IsPlayerWinner(MapObjective.player)?"ended":"failed";MapObjective.reason="Match ended before objective completion";MapObjective.moving=false;
             PublicObjectiveEvent(IsPlayerWinner(MapObjective.player)?"MapObjectiveEnded":"MapObjectiveFailed",Winner,MapObjective.reason);
         }
@@ -183,6 +190,7 @@ namespace Frontier
         {
             destination=Vector2.zero;var state=MapObjective;
             if(player<0||player>=Players.Length||IsMatchEnded||!IsPlayerActive(player)||state.mode=="elimination"||state.status!="active")return false;
+            if(state.mode==TradeMonopolyMode)return TryAiTradeMonopolyDestination(player,out destination);
             if(state.mode!="escort_caravan"){destination=state.center;return true;}
             var cart=Get(state.escort);if(cart==null||!cart.Alive)return false;
             if(AreAllies(player,state.player))
@@ -198,6 +206,7 @@ namespace Frontier
         {
             var state=MapObjective;if(state.mode=="elimination"||state.status!="active"||IsMatchEnded)return;
             var definition=ObjectiveDefinition(state.mode);state.elapsed+=dt;
+            if(state.mode==TradeMonopolyMode){TickTradeMonopoly(definition,dt);return;}
             if(state.mode=="escort_caravan")TickEscortObjective(definition,dt);
             else TickControlObjective(definition,dt);
             if(state.status!="active")return;
@@ -264,7 +273,9 @@ namespace Frontier
         public static void ValidateMapObjectiveSnapshot(RuleCatalog rules,MapObjectiveState state,EntitySnapshot[] entities,string mapId,int winner,int seed,int[] teams=null,MapLayout layout=null)
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
-            teams??=new[]{0,1};Require(state!=null&&state.route!=null&&state.player>=0&&state.player<teams.Length&&winner>=-2&&winner<teams.Length);
+            teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
+            if(state.mode==TradeMonopolyMode){Require(ValidTradeMonopolySnapshot(rules,state,winner,teams));return;}
+            Require(state.player>=0&&state.player<teams.Length);
             Require(state.enemyPlayer>=-1&&state.enemyPlayer<teams.Length&&(state.enemyPlayer<0||teams[state.enemyPlayer]!=teams[state.player]));
             Require(SnapshotCodec.Finite(state.center)&&SnapshotCodec.Finite(state.elapsed)&&state.elapsed>=0&&SnapshotCodec.Finite(state.progress)&&state.progress>=0&&SnapshotCodec.Finite(state.enemyProgress)&&state.enemyProgress>=0&&SnapshotCodec.Finite(state.nextProgressAt)&&state.nextProgressAt>=0);
             foreach(var point in state.route)Require(SnapshotCodec.Finite(point)&&point.x>=0&&point.x<=128&&point.y>=0&&point.y<=128);

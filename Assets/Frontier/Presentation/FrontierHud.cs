@@ -230,6 +230,7 @@ namespace Frontier
             CreateActionViewport(bottom);
             orders=Label(gamePanel,"",new Rect(22,82,610,32),17,gold);
             objectiveLabel=Label(gamePanel,"",new Rect(22,122,770,74),17,gold);objectiveLabel.raycastTarget=false;
+            AddTradeMonopolyHud();
             var cameraHelp=Label(gamePanel,"",new Rect(840,80,735,54),15,muted);cameraHelp.gameObject.name="Camera help";
             var messagePanel=Panel(gamePanel,"Events",new Rect(222,226,1100,38),new Color(.07f,.12f,.13f,.87f),true);messagePanel.GetComponent<Image>().raycastTarget=false;
             notice=Label(messagePanel,"",new Rect(12,8,1070,27),17,gold);
@@ -448,6 +449,7 @@ namespace Frontier
         private void RefreshObjectiveSummary(World world)
         {
             if(objectiveLabel==null)return;
+            if(world.MapObjective?.mode==World.TradeMonopolyMode){RefreshTradeMonopolyHud(world);return;}
             // A terminal tick can stop the clock within the same displayed
             // second. Events also invalidate immediate commands/goal changes;
             // world and label identity handle cold loads and rebuilt panels.

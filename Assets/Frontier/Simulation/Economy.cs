@@ -45,6 +45,7 @@ namespace Frontier
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
+            if(id=="trade_post"&&IsTradeMonopolyClaimant(player))return "Your team cannot build trade posts during its monopoly countdown";
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
             if(p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
