@@ -28,8 +28,8 @@ namespace Frontier
     [Serializable] public sealed class LandmarkDiscoverySnapshot {public int[] entities;}
     [Serializable] public sealed class WorldSnapshot
     {
-        public const int CurrentSchema=5;
-        public int schema=CurrentSchema,seed,maxAge,winner,nextId,caravanWaypoint,caravanDirection;
+        public const int CurrentSchema=6;
+        public int schema=CurrentSchema,seed,maxAge,winner,nextId,caravanWaypoint,caravanDirection,tradeRouteTier;
         public string rulesHash,mapId;public float time,fogAt,nextEvacuation;public bool paused;
         public PlayerSnapshot[] players;public EntitySnapshot[] entities;
         public SimEvent[] events;public ProjectileState[] projectiles;public Vector3[] terrainObstacles;
@@ -70,7 +70,7 @@ namespace Frontier
                 players=new PlayerSnapshot[Players.Length],entities=new EntitySnapshot[Entities.Count],events=includeEvents?Events.ToArray():Array.Empty<SimEvent>(),
                 projectiles=Projectiles.ToArray(),terrainObstacles=TerrainObstacles.ToArray(),landNavigation=Navigation.CaptureState(),
                 waterNavigation=WaterNavigation.CaptureState(),visibility=Fog.CaptureState(),caravanPosition=CaravanPosition,
-                caravanWaypoint=caravanWaypoint,caravanDirection=caravanDirection,neutralAllies=CaptureNeutralAllies(),mapObjective=CaptureMapObjective()};
+                caravanWaypoint=caravanWaypoint,caravanDirection=caravanDirection,tradeRouteTier=TradeRouteTier,neutralAllies=CaptureNeutralAllies(),mapObjective=CaptureMapObjective()};
             for(int i=0;i<Players.Length;i++)
             {
                 var p=Players[i];snapshot.players[i]=new PlayerSnapshot{state=p,technologies=new List<string>(p.technologies).ToArray(),sentCards=new List<string>(p.sentCards).ToArray(),
@@ -140,7 +140,7 @@ namespace Frontier
             foreach(var item in s.sockets)world.TradeSockets.Add(new TradeSocketState{entity=item.entity,waypoint=item.waypoint});
             foreach(var item in s.treasures)
             {var treasure=new TreasureState{entity=item.entity,definition=rules.landmarks.treasures[item.definition]};treasure.guards.AddRange(item.guards);world.Treasures.Add(treasure);}
-            world.CaravanPosition=s.caravanPosition;world.caravanWaypoint=s.caravanWaypoint;world.caravanDirection=s.caravanDirection;
+            world.CaravanPosition=s.caravanPosition;world.caravanWaypoint=s.caravanWaypoint;world.caravanDirection=s.caravanDirection;world.TradeRouteTier=s.tradeRouteTier;
             for(int i=0;i<s.players.Length;i++)
             {world.discoveredLandmarks[i].Clear();world.discoveredLandmarks[i].UnionWith(s.schema==2?(i==0?s.discoveries0:s.discoveries1):s.discoveries[i].entities);}
             world.pendingEvacuations.Clear();foreach(int id in s.pendingEvacuations)world.pendingEvacuations.Add(world.Get(id));world.nextEvacuation=s.nextEvacuation;
@@ -154,9 +154,9 @@ namespace Frontier
         public static void ValidateSnapshot(RuleCatalog rules,WorldSnapshot s)
         {
             void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
-            Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
+            Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
             Require(s.rulesHash==SnapshotCodec.RulesHash(rules),"rules changed; this save needs its original game version");
-            Require((s.hasScenarioDocument?s.schema==WorldSnapshot.CurrentSchema&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
+            Require((s.hasScenarioDocument?s.schema>=5&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
             if(s.hasScenarioDocument)
             {
                 Require(ScenarioCodec.Validate(s.scenarioDocument,rules)==""&&s.scenarioHash==ScenarioCodec.ContentHash(s.scenarioDocument)&&s.seed==s.scenarioDocument.seed,"scenario document identity");
@@ -185,6 +185,9 @@ namespace Frontier
                 foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
                 foreach(var shipment in p.shipments)Require(shipment!=null&&rules.Card(shipment.card)!=null&&SnapshotCodec.Finite(shipment.elapsed),"shipment");
             }
+            Require(s.tradeRouteTier>=0&&s.tradeRouteTier<=2&&
+                (s.tradeRouteTier==0||s.schema==WorldSnapshot.CurrentSchema&&s.maxAge>=TradeRouteUpgradeFor(s.tradeRouteTier).age),"trade route tier");
+            EntityState upgradingTradePost=null;
             foreach(var saved in s.entities)
             {
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
@@ -226,6 +229,15 @@ namespace Frontier
                     else if(job.kind=="Manufacture")known=Array.Exists(rules.manufactureRecipes,r=>r.id==job.item);
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
+                    else if(job.kind==TradeUpgradeJob)
+                    {
+                        var upgrade=TradeRouteUpgradeFor(s.tradeRouteTier+1);
+                        Require(s.schema==WorldSnapshot.CurrentSchema&&upgradingTradePost==null&&upgrade.tier!=0&&job.item==upgrade.name&&e.owner>=0&&
+                            e.Alive&&e.Complete&&definition.id=="trade_post"&&!s.players[e.owner].state.eliminated&&
+                            s.players[e.owner].state.age>=upgrade.age&&job.duration==upgrade.seconds&&job.elapsed<job.duration&&
+                            job.paid.Equals(upgrade.cost)&&job.count==1&&job.population==0,"trade route upgrade queue");
+                        upgradingTradePost=e;known=true;
+                    }
                     Require(known,"unknown production kind or item");
                     if(job.kind=="Age")
                     {
@@ -330,6 +342,12 @@ namespace Frontier
             Require(SnapshotCodec.Finite(s.caravanPosition)&&(s.caravanDirection==1||s.caravanDirection==-1),"caravan");
             int routeLength=s.hasScenarioDocument||savedLayout.HasWater?savedLayout.TradeRoute.Length:rules.landmarks?.route?.Length??0;
             Require(routeLength<2||s.caravanWaypoint>=0&&s.caravanWaypoint<routeLength,"caravan waypoint");
+            if(s.tradeRouteTier>0||upgradingTradePost!=null)
+                Require(routeLength>=2&&s.sockets.Length>0&&rules.landmarks.caravanSpeed>0,"active trade route");
+            if(upgradingTradePost!=null)
+                Require(Array.Exists(s.sockets,socket=>Array.Exists(s.entities,
+                    entity=>entity.state.id==socket.entity&&(entity.state.position-upgradingTradePost.position).sqrMagnitude<.01f)),
+                    "trade route upgrade socket");
         }
     }
 }

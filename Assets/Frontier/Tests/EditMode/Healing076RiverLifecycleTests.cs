@@ -64,7 +64,7 @@ namespace Frontier.Tests
                         simulation=warm.Simulation.CaptureState(),cameraSize=26,cameraFocus=Vector2.zero,
                         selection=new[]{selected},groups=Array.Empty<ControlGroupSnapshot>()});
                     Assert.IsTrue(File.Exists(path));Assert.Greater(new FileInfo(path).Length,0);
-                    var saved=MatchSaveStore.Read(path,Version);Assert.AreEqual(5,saved.world.schema);
+                    var saved=MatchSaveStore.Read(path,Version);Assert.AreEqual(WorldSnapshot.CurrentSchema,saved.world.schema);
                     Assert.Throws<IOException>(()=>MatchSaveStore.Read(path,"0.18.0"));
                     var world=Frontier.World.Restore(warm.World.Rules,saved.world);
                     var cold=new Fixture(world,MatchSimulation.Restore(world,saved.simulation));

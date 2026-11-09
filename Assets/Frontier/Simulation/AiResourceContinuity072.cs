@@ -63,6 +63,7 @@ namespace Frontier
         Plan EvaluatePlan(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,SourceSurvey surveyed)
         {
             var result=new Plan();var p=world.Players[player];var committed=obligations?.Invoke()??new Cost();
+            bool tradeResources=world.CanSelectTradeResources(player);
             float woodAmount=surveyed.WoodAmount;bool wood=surveyed.Wood,coin=surveyed.Coin;
             bool landWorkers=workers.Exists(e=>e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne);
             bool town=own.Exists(e=>e.Alive&&e.def.id=="town");
@@ -73,7 +74,7 @@ namespace Frontier
             {
                 if(producer.def.id=="bank")result.CoinForecast60+=world.CountingHouseRate(player)*60;
                 if(producer.def.id=="factory"&&producer.queue.Count==0&&producer.factoryMode=="coin")result.CoinForecast60+=world.FactoryResourceRate(player,ResourceKind.Coin)*60;
-                if(producer.def.id=="trade_post"&&producer.tradeMode==ResourceKind.Coin&&p.technologies.Contains("cargo_ledgers"))
+                if(producer.def.id=="trade_post"&&producer.tradeMode==ResourceKind.Coin&&tradeResources)
                     for(int i=world.Events.Count-1;i>=0&&world.Events[i].time>=world.Time-60;i--)
                     {var e=world.Events[i];if(e.player==player&&e.entity==producer.id&&e.kind=="TradeDelivery"&&e.message=="Coin")result.CoinForecast60+=e.amount;}
                 float production=0;
@@ -109,7 +110,6 @@ namespace Frontier
             bool industry=own.Exists(e=>e.Alive&&(e.def.id=="factory"||e.def.id=="factory_wagon"))||
                 p.shipments.Exists(s=>world.Rules.Card(s.card)?.unit=="factory_wagon");
             var post=own.Find(e=>e.Alive&&e.def.id=="trade_post");
-            bool ledger=p.technologies.Contains("cargo_ledgers");
             bool ledgerPending=own.Exists(e=>e.queue.Exists(j=>j.kind=="Research"&&j.item=="cargo_ledgers"))||
                 p.shipments.Exists(s=>world.Rules.Card(s.card)?.tech=="cargo_ledgers");
             bool ledgerCard=false;
@@ -117,7 +117,7 @@ namespace Frontier
                 if(world.Rules.Card(id)?.tech=="cargo_ledgers"&&world.ShipmentReason(player,id)==""){ledgerCard=true;break;}
             var research=world.Rules.Tech("cargo_ledgers");
             var startup=(post==null?world.EntityCost(player,world.Rules.Entity("trade_post")):new Cost())+
-                (ledger||ledgerPending||ledgerCard?new Cost():research.cost);
+                (tradeResources||ledgerPending||ledgerCard?new Cost():research.cost);
             float startupWood=startup.wood;
             // The competing coin facility must not consume an individually
             // funded wood startup. Count both still-unpaid expenses, including
@@ -137,7 +137,7 @@ namespace Frontier
                     // the last 200 wood into an unfinishable 400-wood dependency.
                     result.TradeBootstrap=world.CanAfford(player,cost);
                     if(result.CoreBuilding=="")result.Reserve=cost;
-                    else if(!ledger&&!ledgerPending&&!ledgerCard)
+                    else if(!tradeResources&&!ledgerPending&&!ledgerCard)
                     {
                         // A replacement Town protects wood, but an approved
                         // trade startup also needs its still-unpaid ledger fee.
@@ -149,7 +149,7 @@ namespace Frontier
                     }
                     if(result.TradeBootstrap)result.ResourceNeed+=cost;
                 }
-                else if(!ledger&&!ledgerPending)
+                else if(!tradeResources&&!ledgerPending)
                 {
                     result.LedgerBootstrap=true;result.ResourceNeed+=ledgerCard?new Cost():research.cost;
                     if(result.CoreBuilding==""&&!ledgerCard)result.Reserve=research.cost;

@@ -37,7 +37,7 @@ namespace Frontier
             Projectiles.Clear();foreach(var projectile in s.projectiles)Projectiles.Add(SnapshotCodec.Clone(projectile));TerrainObstacles.Clear();TerrainObstacles.AddRange(s.terrainObstacles);
             TradeSockets.Clear();foreach(var item in s.sockets)TradeSockets.Add(new TradeSocketState{entity=item.entity,waypoint=item.waypoint});
             Treasures.Clear();foreach(var item in s.treasures){var t=new TreasureState{entity=item.entity,definition=Rules.landmarks.treasures[item.definition]};t.guards.AddRange(item.guards);Treasures.Add(t);}
-            CaravanPosition=s.caravanPosition;caravanWaypoint=s.caravanWaypoint;caravanDirection=s.caravanDirection;
+            CaravanPosition=s.caravanPosition;caravanWaypoint=s.caravanWaypoint;caravanDirection=s.caravanDirection;TradeRouteTier=s.tradeRouteTier;
             for(int i=0;i<Players.Length;i++){discoveredLandmarks[i].Clear();discoveredLandmarks[i].UnionWith(s.discoveries[i].entities);}
             pendingEvacuations.Clear();foreach(int id in s.pendingEvacuations)pendingEvacuations.Add(Get(id));
             pendingFineRecoveries.Clear();pendingFineRecoveryQueue.Clear();

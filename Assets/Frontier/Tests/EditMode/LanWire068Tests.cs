@@ -27,7 +27,7 @@ namespace Frontier.Tests
             }
         }
 
-        private static byte[] Envelope(string payload, int schema = 1)
+        private static byte[] Envelope(string payload, int schema = LanProtocol.Version)
             => Frame(Encoding.UTF8.GetBytes(JsonUtility.ToJson(new LanEnvelope
             { schema = schema, kind = "ready", payload = payload, matchId = "match", epoch = "epoch", nonce = 9, stateRevision = 2 })));
 
@@ -69,8 +69,9 @@ namespace Frontier.Tests
             Assert.Throws<InvalidDataException>(() => LanWire.Decode(bytes));
             var invalidUtf8 = Frame(new byte[] { 0xff, 0xfe, 0x80 });
             Assert.Throws<DecoderFallbackException>(() => LanWire.Decode(invalidUtf8));
-            var badVersion = Envelope("{\"ready\":false,\"civilization\":\"\",\"deck\":[]}", LanProtocol.Version + 1);
-            Assert.Throws<InvalidDataException>(() => LanWire.Decode(badVersion));
+            const string ready = "{\"ready\":false,\"civilization\":\"\",\"deck\":[]}";
+            Assert.Throws<InvalidDataException>(() => LanWire.Decode(Envelope(ready, LanProtocol.Version + 1)));
+            Assert.Throws<InvalidDataException>(() => LanWire.Decode(Envelope(ready, LanProtocol.Version - 1)));
         }
 
         [Test]
@@ -89,7 +90,8 @@ namespace Frontier.Tests
                 var envelope = LanWire.Decode(Envelope(payload));
                 Assert.Throws<FormatException>(() => LanWire.Body<LanReady>(envelope), payload);
             }
-            var unknownEnvelope = Encoding.UTF8.GetBytes("{\"schema\":1,\"kind\":\"ready\",\"payload\":\"{}\",\"error\":\"\",\"matchId\":\"m\",\"epoch\":\"e\",\"nonce\":0,\"stateRevision\":0,\"extra\":true}");
+            var unknownEnvelope = Encoding.UTF8.GetBytes(
+                "{\"schema\":" + LanProtocol.Version + ",\"kind\":\"ready\",\"payload\":\"{}\",\"error\":\"\",\"matchId\":\"m\",\"epoch\":\"e\",\"nonce\":0,\"stateRevision\":0,\"extra\":true}");
             Assert.Throws<FormatException>(() => LanWire.Decode(Frame(unknownEnvelope)));
         }
     }

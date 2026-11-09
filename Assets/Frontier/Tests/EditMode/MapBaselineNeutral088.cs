@@ -93,7 +93,9 @@ namespace Frontier.Tests
                     }
                 }
             }
-            return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot));
+            Assert.AreEqual(0,snapshot.tradeRouteTier);
+            snapshot.schema=5;
+            return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot).Replace(",\"tradeRouteTier\":0",""));
         }
     }
 }

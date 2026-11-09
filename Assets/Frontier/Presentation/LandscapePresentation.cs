@@ -78,9 +78,9 @@ namespace Frontier
             return (n & 0x00ffffffu) / 16777216f;
         }
 
-        public static void BuildNeutralCaravan(Transform root)
+        public static Transform BuildNeutralCaravan(Transform root)
         {
-            if (root == null) return;
+            if (root == null) return null;
             var g = new ArchitecturalGeometry();
             var wood = ArchitecturalMaterials.Get(Surface.Wood, new Color(.43f, .285f, .145f));
             var edge = ArchitecturalMaterials.Get(Surface.Wood, new Color(.61f, .44f, .24f));
@@ -143,7 +143,87 @@ namespace Frontier
             Ovoid(g, new Vector3(.12f, .99f, .19f), new Vector3(.38f, .20f, .31f), canvas, 10, 6);
             g.Box(new Vector3(.13f, 1.12f, .15f), new Vector3(.045f, .08f, .50f), leather);
             DraftHorse(g, horse, leather, canvas, iron);
-            g.Create(root, "Neutral caravan / bowed canvas, spoked wheels and draft horse");
+            return g.Create(root, "Neutral caravan / bowed canvas, spoked wheels and draft horse");
+        }
+
+        public static Transform BuildStagecoach(Transform root)
+        {
+            var g = new ArchitecturalGeometry();
+            var wood = ArchitecturalMaterials.Get(Surface.Wood, new Color(.35f, .23f, .13f));
+            var paint = ArchitecturalMaterials.Get(Surface.Wood, new Color(.51f, .18f, .105f));
+            var gold = ArchitecturalMaterials.Get(Surface.Wood, new Color(.83f, .57f, .26f));
+            var iron = ArchitecturalMaterials.Get(Surface.Metal, new Color(.23f, .25f, .245f));
+            var glass = ArchitecturalMaterials.Get(Surface.Glass, new Color(.28f, .43f, .48f));
+            var leather = ArchitecturalMaterials.Get(Surface.Cloth, new Color(.25f, .17f, .105f));
+            var canvas = ArchitecturalMaterials.Get(Surface.Cloth, new Color(.81f, .735f, .55f));
+            g.Box(new Vector3(0, .60f, -.08f), new Vector3(1.51f, .20f, 2.30f), wood);
+            g.Box(new Vector3(0, 1.30f, -.30f), new Vector3(1.36f, 1.25f, 1.64f), paint);
+            g.Box(new Vector3(0, 1.96f, -.30f), new Vector3(1.55f, .11f, 1.86f), wood);
+            g.Box(new Vector3(0, .96f, .75f), new Vector3(1.21f, .32f, .48f), paint);
+            g.Box(new Vector3(0, 1.15f, .70f), new Vector3(1.15f, .09f, .35f), leather);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * .685f;
+                g.Box(new Vector3(x, 1.48f, -.30f), new Vector3(.045f, .62f, .91f), gold);
+                for (int window = -1; window <= 1; window += 2)
+                    g.Box(new Vector3(side * .715f, 1.49f, -.30f + window * .21f), new Vector3(.043f, .47f, .35f), glass);
+                g.Box(new Vector3(x, 1.02f, -.30f), new Vector3(.047f, .075f, 1.66f), gold);
+                g.Box(new Vector3(side * .78f, .65f, -.28f), new Vector3(.30f, .075f, .47f), wood);
+                g.Beam(new Vector3(side * .54f, .65f, .86f), new Vector3(side * .49f, .78f, 2.69f), .058f, .069f, wood);
+                g.Box(new Vector3(side * .64f, 1.48f, .61f), new Vector3(.16f, .20f, .17f), gold);
+                foreach (float z in new[] { -.80f, .69f }) Wheel(g, new Vector3(side * .86f, .49f, z), gold, iron);
+            }
+            g.Box(new Vector3(0, 2.10f, -.67f), new Vector3(.89f, .19f, .59f), leather);
+            g.Box(new Vector3(-.31f, 2.20f, -.49f), new Vector3(.43f, .19f, .37f), canvas);
+            g.Box(new Vector3(.28f, 2.23f, -.67f), new Vector3(.50f, .21f, .42f), wood);
+            var leftHorse = ArchitecturalMaterials.Get(Surface.Cloth, new Color(.50f, .31f, .17f));
+            var rightHorse = ArchitecturalMaterials.Get(Surface.Cloth, new Color(.32f, .28f, .235f));
+            DraftHorse(g, leftHorse, leather, canvas, iron, -.46f);
+            DraftHorse(g, rightHorse, leather, canvas, iron, .46f);
+            return g.Create(root, "Stagecoach / enclosed coach and paired horses");
+        }
+
+        public static Transform BuildTradeLocomotive(Transform root)
+        {
+            var g = new ArchitecturalGeometry();
+            var iron = ArchitecturalMaterials.Get(Surface.Metal, new Color(.24f, .265f, .26f));
+            var steel = ArchitecturalMaterials.Get(Surface.Metal, new Color(.38f, .40f, .38f));
+            var brass = ArchitecturalMaterials.Get(Surface.Metal, new Color(.78f, .55f, .23f));
+            var paint = ArchitecturalMaterials.Get(Surface.Wood, new Color(.26f, .42f, .31f));
+            var wood = ArchitecturalMaterials.Get(Surface.Wood, new Color(.35f, .25f, .15f));
+            var dark = ArchitecturalMaterials.Get(Surface.Wood, new Color(.19f, .17f, .15f));
+            var axle = Quaternion.Euler(0, 0, 90);
+            var boilerAxis = Quaternion.Euler(90, 0, 0);
+            g.Box(new Vector3(0, .61f, .22f), new Vector3(1.38f, .21f, 3.73f), iron);
+            g.Box(new Vector3(0, .72f, 2.07f), new Vector3(1.56f, .17f, .22f), paint);
+            g.Cylinder(new Vector3(0, 1.15f, .68f), .48f, 2.35f, iron, 24, boilerAxis);
+            g.Cylinder(new Vector3(0, 1.15f, 1.89f), .40f, .13f, steel, 22, boilerAxis);
+            g.Cylinder(new Vector3(0, 1.15f, 1.97f), .12f, .09f, brass, 14, boilerAxis);
+            foreach (float z in new[] { -.21f, .54f, 1.22f })
+                g.Cylinder(new Vector3(0, 1.15f, z), .487f, .055f, brass, 24, boilerAxis);
+            g.Lathe(new Vector3(0, 1.59f, 1.40f), new[] { new Vector2(.16f, 0), new Vector2(.115f, .42f), new Vector2(.23f, .56f), new Vector2(.23f, .65f), new Vector2(.175f, .67f) }, iron, 18);
+            g.Cylinder(new Vector3(0, 1.68f, .52f), .15f, .18f, brass, 16);
+            g.Box(new Vector3(0, 1.28f, -.99f), new Vector3(1.36f, 1.13f, .95f), paint);
+            g.Box(new Vector3(0, 1.92f, -.99f), new Vector3(1.52f, .12f, 1.12f), iron);
+            g.Box(new Vector3(0, .61f, -2.25f), new Vector3(1.31f, .19f, 1.34f), iron);
+            g.Box(new Vector3(0, .90f, -2.25f), new Vector3(1.24f, .44f, 1.19f), wood);
+            g.Box(new Vector3(0, 1.14f, -2.23f), new Vector3(.97f, .17f, .98f), dark);
+            g.Box(new Vector3(0, .62f, -1.62f), new Vector3(.25f, .12f, .36f), steel);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                g.Box(new Vector3(side * .691f, 1.55f, -.99f), new Vector3(.028f, .46f, .52f), brass);
+                g.Box(new Vector3(side * .711f, 1.55f, -.99f), new Vector3(.029f, .36f, .42f), dark);
+                foreach (float z in new[] { -.82f, .28f, 1.42f, -1.88f, -2.60f })
+                {
+                    float radius = z < -1.5f ? .28f : .39f;
+                    var hub = new Vector3(side * .62f, radius + .08f, z);
+                    g.Cylinder(hub, radius, .15f, iron, 22, axle);
+                    g.Cylinder(hub + Vector3.right * (side * .079f), radius * .73f, .029f, steel, 18, axle);
+                    g.Cylinder(hub + Vector3.right * (side * .10f), .083f, .042f, brass, 14, axle);
+                }
+                g.Beam(new Vector3(side * .73f, .49f, -.82f), new Vector3(side * .73f, .49f, 1.43f), .075f, .085f, brass);
+            }
+            return g.Create(root, "Railroad / steam locomotive and tender");
         }
 
         private static Vector3 CanvasPoint(float angle, float z)
@@ -173,41 +253,42 @@ namespace Frontier
             Tube(g, c - Vector3.right * .13f, c + Vector3.right * .13f, .053f, .053f, iron, 10);
         }
 
-        private static void DraftHorse(ArchitecturalGeometry g, Material coat, Material dark, Material pale, Material metal)
+        private static void DraftHorse(ArchitecturalGeometry g, Material coat, Material dark, Material pale, Material metal, float xOffset = 0)
         {
             // A compact, workmanlike horse instead of combat cavalry equipment.
-            Ovoid(g, new Vector3(0, 1.01f, 2.28f), new Vector3(.26f, .35f, .58f), coat, 12, 8);
-            Tube(g, new Vector3(0, 1.12f, 2.57f), new Vector3(0, 1.65f, 2.78f), .175f, .10f, coat, 10);
-            Ovoid(g, new Vector3(0, 1.62f, 2.89f), new Vector3(.12f, .17f, .26f), coat, 10, 6);
-            Ovoid(g, new Vector3(0, 1.53f, 3.105f), new Vector3(.108f, .09f, .094f), dark, 8, 5);
+            Vector3 P(float x, float y, float z) => new Vector3(x + xOffset, y, z);
+            Ovoid(g, P(0, 1.01f, 2.28f), new Vector3(.26f, .35f, .58f), coat, 12, 8);
+            Tube(g, P(0, 1.12f, 2.57f), P(0, 1.65f, 2.78f), .175f, .10f, coat, 10);
+            Ovoid(g, P(0, 1.62f, 2.89f), new Vector3(.12f, .17f, .26f), coat, 10, 6);
+            Ovoid(g, P(0, 1.53f, 3.105f), new Vector3(.108f, .09f, .094f), dark, 8, 5);
             for (int side = -1; side <= 1; side += 2)
             {
-                Tube(g, new Vector3(side * .08f, 1.74f, 2.79f), new Vector3(side * .11f, 1.94f, 2.75f), .055f, .015f, coat, 6);
-                Ovoid(g, new Vector3(side * .114f, 1.685f, 2.91f), new Vector3(.016f, .021f, .03f), dark, 6, 4);
+                Tube(g, P(side * .08f, 1.74f, 2.79f), P(side * .11f, 1.94f, 2.75f), .055f, .015f, coat, 6);
+                Ovoid(g, P(side * .114f, 1.685f, 2.91f), new Vector3(.016f, .021f, .03f), dark, 6, 4);
                 for (int end = -1; end <= 1; end += 2)
                 {
                     float z = 2.28f + end * .39f;
-                    var hip = new Vector3(side * .16f, .91f, z);
-                    var knee = new Vector3(side * .19f, .43f, z - (end == -1 ? .11f : -.03f));
-                    var foot = new Vector3(side * .20f, .11f, z + side * .095f);
+                    var hip = P(side * .16f, .91f, z);
+                    var knee = P(side * .19f, .43f, z - (end == -1 ? .11f : -.03f));
+                    var foot = P(side * .20f, .11f, z + side * .095f);
                     Tube(g, hip, knee, .095f, .046f, coat, 8);
                     Tube(g, knee, foot, .046f, .034f, coat, 7);
                     Ovoid(g, foot - Vector3.up * .035f + Vector3.forward * .025f, new Vector3(.067f, .071f, .102f), dark, 8, 4);
                 }
                 // Bridle cheek, forehead band and collar trace.
-                g.Beam(new Vector3(side * .113f, 1.68f, 2.84f), new Vector3(side * .107f, 1.54f, 3.075f), .021f, .020f, dark);
-                g.Beam(new Vector3(side * .12f, 1.63f, 2.95f), new Vector3(side * .31f, 1.19f, 1.16f), .012f, .012f, dark);
-                g.Beam(new Vector3(side * .24f, 1.27f, 2.57f), new Vector3(side * .24f, .83f, 2.60f), .054f, .055f, dark);
+                g.Beam(P(side * .113f, 1.68f, 2.84f), P(side * .107f, 1.54f, 3.075f), .021f, .020f, dark);
+                g.Beam(P(side * .12f, 1.63f, 2.95f), P(side * .31f, 1.19f, 1.16f), .012f, .012f, dark);
+                g.Beam(P(side * .24f, 1.27f, 2.57f), P(side * .24f, .83f, 2.60f), .054f, .055f, dark);
             }
-            g.Beam(new Vector3(-.105f, 1.61f, 3.04f), new Vector3(.105f, 1.61f, 3.04f), .026f, .024f, dark);
-            g.Box(new Vector3(0, 1.265f, 2.60f), new Vector3(.48f, .064f, .12f), dark);
-            g.Box(new Vector3(0, .87f, 2.63f), new Vector3(.45f, .11f, .074f), dark);
-            g.Box(new Vector3(.249f, 1.08f, 2.63f), new Vector3(.023f, .084f, .066f), metal);
+            g.Beam(P(-.105f, 1.61f, 3.04f), P(.105f, 1.61f, 3.04f), .026f, .024f, dark);
+            g.Box(P(0, 1.265f, 2.60f), new Vector3(.48f, .064f, .12f), dark);
+            g.Box(P(0, .87f, 2.63f), new Vector3(.45f, .11f, .074f), dark);
+            g.Box(P(.249f, 1.08f, 2.63f), new Vector3(.023f, .084f, .066f), metal);
             // Mane follows the back of the raised neck; the tail hangs free.
-            Tube(g, new Vector3(0, 1.26f, 2.48f), new Vector3(0, 1.70f, 2.72f), .062f, .026f, dark, 7);
-            Tube(g, new Vector3(0, 1.14f, 1.76f), new Vector3(.06f, .50f, 1.66f), .065f, .035f, dark, 7);
+            Tube(g, P(0, 1.26f, 2.48f), P(0, 1.70f, 2.72f), .062f, .026f, dark, 7);
+            Tube(g, P(0, 1.14f, 1.76f), P(.06f, .50f, 1.66f), .065f, .035f, dark, 7);
             // Small forehead star distinguishes the neutral trader at close zoom.
-            g.Triangle(new Vector3(0, 1.764f, 2.995f), new Vector3(-.034f, 1.698f, 3.052f), new Vector3(.034f, 1.698f, 3.052f), pale);
+            g.Triangle(P(0, 1.764f, 2.995f), P(-.034f, 1.698f, 3.052f), P(.034f, 1.698f, 3.052f), pale);
         }
 
         private static void Barrel(ArchitecturalGeometry g, Vector3 bottom, float radius, float height, Material wood, Material iron)

@@ -121,7 +121,7 @@ namespace Frontier
         {
             if(Treasure(e)){var state=Treasures.Find(t=>t.entity==e.id);return state==null?e.def.description:e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP. Pathfinder: right click to claim.";}
             if(e.def.id=="trade_socket")return "Trading post site. Select settlers, open Build, place Trading Post here.";
-            if(e.def.id=="trade_post")return "Caravan delivery: "+(e.tradeMode==ResourceKind.None?"XP":e.tradeMode.ToString())+". Upgrade Cargo Ledgers to choose resources.";
+            if(e.def.id=="trade_post")return "Caravan delivery: "+(e.tradeMode==ResourceKind.None?"XP":e.tradeMode.ToString())+". Stagecoach or Cargo Ledgers unlocks resource selection.";
             return e.def.description;
         }
         private CommandResult SetTradeMode(GameCommand c)
@@ -129,10 +129,10 @@ namespace Frontier
             var e=c.actors.Length>0?Get(c.actors[0]):null;
             if(e==null||!e.Alive||e.owner!=c.player||e.def.id!="trade_post"||!e.Complete)return CommandResult.Fail("Select your completed trading post");
             if(c.index<0||c.index>3)return CommandResult.Fail("Unknown trade resource");
-            if(c.index>0&&!Players[c.player].technologies.Contains("cargo_ledgers"))return CommandResult.Fail("Research Cargo Ledgers first");
+            if(c.index>0&&!CanSelectTradeResources(c.player))return CommandResult.Fail("Requires Stagecoach or Cargo Ledgers");
             e.tradeMode=(ResourceKind)c.index;Emit("TradeMode",c.player,e.id,e.tradeMode==ResourceKind.None?"XP":e.tradeMode.ToString());return CommandResult.Ok("Trade delivery mode changed");
         }
-        private void TickLandmarks(float dt)
+        private void TickLandmarks(float dt,float tradeSpeed)
         {
             if(Rules.landmarks==null)return;
             // Claims are resolved in entity order. Removing a claimed object makes all
@@ -153,7 +153,7 @@ namespace Frontier
                 Remove(treasure);explorer.orders.Dequeue();explorer.status="Idle";
             }
             var route=TradeRoute;if(route.Length<2)return;
-            float remaining=Mathf.Max(0,Rules.landmarks.caravanSpeed)*dt;int safety=0;
+            float remaining=tradeSpeed*dt;int safety=0;
             while(remaining>0&&safety++<64)
             {
                 var next=route[caravanWaypoint];float distance=Vector2.Distance(CaravanPosition,next);

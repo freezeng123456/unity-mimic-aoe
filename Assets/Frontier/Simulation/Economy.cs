@@ -349,6 +349,7 @@ namespace Frontier
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
             if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,Rules.Tech(j.item).name);return;}
+            if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind=="Age")
             {

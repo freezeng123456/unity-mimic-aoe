@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Surface = Frontier.ArchitecturalMaterials.Surface;
 
 namespace Frontier
 {
@@ -7,7 +8,9 @@ namespace Frontier
     {
         private GameController game;
         private Transform terrain,entityRoot,effectsRoot,caravan;
-        private Transform tradeRoad;
+        private Transform tradeRoad,tradeRail;
+        private readonly Transform[] caravanModels=new Transform[3];
+        private int caravanVisualTier=-1;
         private CombatFeedback combatFeedback;
         private int animationEventCursor;
         private readonly Dictionary<int,EntityVisual> visuals=new Dictionary<int,EntityVisual>();
@@ -89,6 +92,9 @@ namespace Frontier
             foreach(var line in rallyFlags)line.gameObject.SetActive(false);
             foreach(var p in pulses)Destroy(p.line.gameObject);pulses.Clear();preview.gameObject.SetActive(false);previewJetty.gameObject.SetActive(false);nextFog=0;
             if(caravan!=null)Destroy(caravan.gameObject);if(tradeRoad!=null)Destroy(tradeRoad.gameObject);
+            if(tradeRail!=null)Destroy(tradeRail.gameObject);
+            caravan=null;tradeRoad=null;tradeRail=null;caravanVisualTier=-1;
+            System.Array.Clear(caravanModels,0,caravanModels.Length);
             if(game.World?.Rules.landmarks!=null)CreateTradeViews();
             if(game.World!=null)foreach(var r in game.World.TerrainObstacles)
             {
@@ -235,7 +241,9 @@ namespace Frontier
 
         private void CreateTradeViews()
         {
-            var world=game.World;var route=RoadCenterline087(world,world.TradeRoute);
+            var world=game.World;
+            if(world.TradeRoute.Length<2)return;
+            var route=RoadCenterline087(world,world.TradeRoute);
             var vertices=new List<Vector3>();var colors=new List<Color>();var indices=new List<int>();var run=new List<Vector2>();
             void Flush(){AppendRoadRun087(world,run,vertices,colors,indices);run.Clear();}
             for(int i=1;i<route.Count;i++)
@@ -257,9 +265,65 @@ namespace Frontier
             var roadRenderer=tradeRoad.GetComponent<Renderer>();
             roadRenderer.sharedMaterial=LandscapePresentation.RoadMaterial();
             roadRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            caravan=new GameObject("Neutral caravan").transform;caravan.SetParent(terrain,false);var caravanStart=game.World.CaravanPosition;caravan.position=new Vector3(caravanStart.x,0,caravanStart.y);
-            LandscapePresentation.BuildNeutralCaravan(caravan);
+            caravan=new GameObject("Neutral caravan").transform;caravan.SetParent(terrain,false);var caravanStart=world.CaravanPosition;
+            caravan.position=new Vector3(caravanStart.x,world.SurfaceHeight(caravanStart),caravanStart.y);
+            RefreshTradeRouteArt(world);
             caravan.gameObject.SetActive(false);
+        }
+
+        private void RefreshTradeRouteArt(World world)
+        {
+            int tier=world.TradeRouteTier;
+            if(tier==caravanVisualTier)return;
+            if(caravanModels[tier]==null)
+            {
+                if(tier==0)caravanModels[tier]=LandscapePresentation.BuildNeutralCaravan(caravan);
+                else if(tier==1)caravanModels[tier]=LandscapePresentation.BuildStagecoach(caravan);
+                else caravanModels[tier]=LandscapePresentation.BuildTradeLocomotive(caravan);
+            }
+            if(caravanVisualTier>=0)SetActive(caravanModels[caravanVisualTier].gameObject,false);
+            SetActive(caravanModels[tier].gameObject,true);
+            if(tier==2&&tradeRail==null)tradeRail=BuildTradeRail(world);
+            if(tradeRail!=null)SetActive(tradeRail.gameObject,tier==2);
+            caravanVisualTier=tier;
+        }
+
+        private Transform BuildTradeRail(World world)
+        {
+            var samples=new List<Vector2>{world.TradeRoute[0]};
+            for(int i=1;i<world.TradeRoute.Length;i++)
+            {
+                var from=world.TradeRoute[i-1];var to=world.TradeRoute[i];
+                float distance=Vector2.Distance(from,to);
+                if(distance<.01f)continue;
+                int spans=Mathf.CeilToInt(distance/.8f);
+                for(int step=1;step<=spans;step++)samples.Add(Vector2.Lerp(from,to,step/(float)spans));
+            }
+
+            var track=new ArchitecturalGeometry();
+            var iron=ArchitecturalMaterials.Get(Surface.Metal,new Color(.38f,.40f,.37f));
+            var wood=ArchitecturalMaterials.Get(Surface.Wood,new Color(.36f,.29f,.18f));
+            Vector3 previousLeft=default,previousRight=default;
+            for(int i=0;i<samples.Count;i++)
+            {
+                var point=samples[i];
+                var forward=(samples[Mathf.Min(i+1,samples.Count-1)]-samples[Mathf.Max(i-1,0)]).normalized;
+                if(forward.sqrMagnitude<.01f&&i>0)forward=(point-samples[i-1]).normalized;
+                if(forward.sqrMagnitude<.01f)continue;
+                float height=world.SurfaceHeight(point);
+                var center=new Vector3(point.x,height+.055f,point.y);
+                var side=new Vector3(forward.y,0,-forward.x);
+                var left=center-side*.62f;var right=center+side*.62f;
+                track.Box(new Vector3(point.x,height+.025f,point.y),new Vector3(1.58f,.043f,.19f),
+                    wood,Quaternion.LookRotation(new Vector3(forward.x,0,forward.y)));
+                if(i>0)
+                {
+                    track.Beam(previousLeft,left,.064f,.041f,iron);
+                    track.Beam(previousRight,right,.064f,.041f,iron);
+                }
+                previousLeft=left;previousRight=right;
+            }
+            return track.Create(terrain,"Trade railroad");
         }
         private void Release(EntityVisual visual)
         {
@@ -368,7 +432,16 @@ namespace Frontier
             }
             if(Time.unscaledTime>=nextFog){nextFog=Time.unscaledTime+.35f;long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();UpdateFog(world);LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);}
             UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();
-            if(caravan!=null){var p=world.CaravanPosition;caravan.gameObject.SetActive(world.Fog.At(game.ObserverPlayer,p)==VisibilityState.Visible);var delta=new Vector3(p.x,world.SurfaceHeight(p),p.y)-caravan.position;if(delta.sqrMagnitude>.00001f)caravan.rotation=Quaternion.LookRotation(delta);caravan.position=new Vector3(p.x,world.SurfaceHeight(p),p.y);}
+            if(caravan!=null)
+            {
+                RefreshTradeRouteArt(world);
+                var p=world.CaravanPosition;
+                SetActive(caravan.gameObject,world.Fog.At(game.ObserverPlayer,p)==VisibilityState.Visible);
+                var position=new Vector3(p.x,world.SurfaceHeight(p),p.y);
+                var delta=position-caravan.position;
+                if(delta.sqrMagnitude>.00001f)caravan.rotation=Quaternion.LookRotation(delta);
+                caravan.position=position;
+            }
             for(int i=pulses.Count-1;i>=0;i--)
             {var pulse=pulses[i];float elapsed=Time.unscaledTime-pulse.time;if(elapsed>1){Destroy(pulse.line.gameObject);pulses.RemoveAt(i);continue;}SetRing(pulse.line,pulse.point,.5f+elapsed*1.3f,pulse.waterborne);}
             LastFrameMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-started)*1000.0/System.Diagnostics.Stopwatch.Frequency);

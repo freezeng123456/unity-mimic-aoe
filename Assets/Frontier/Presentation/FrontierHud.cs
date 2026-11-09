@@ -111,6 +111,11 @@ namespace Frontier
             // The existing pointer-capture guard still defers same-context rebuilds.
             key=unchecked((((key*397+(selected?.occupants.Count??0))*31+(selected?.shielded==true?1:0))*31+(selected?.autoRecruitPaused==true?1:0))*31+(selected?.factoryMode?.GetHashCode()??0));
             key=unchecked((key*31+(int)p.politicalPhase)*31+(selected?.def.id?.GetHashCode()??0));
+            if(selected?.def.id=="trade_post")
+            {
+                var world=game.World;
+                key=unchecked(((key*31+world.TradeRouteTier)*31+(world.TradeRouteUpgradePost?.id??0))*31+(int)selected.tradeMode);
+            }
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -309,6 +314,8 @@ namespace Frontier
                 if(selected.def.transportShip){var cargo=TransportCargoSummary079(selected);if(cargo!="")details.text+="\n"+cargo;}
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitSeconds(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
                 else if(selected.def.id=="caravan")details.text+="\n"+CaravanSummary(selected);
+                else if((selected.def.id=="trade_post"||selected.def.id=="trade_socket")&&w.SocketAt(selected.position)!=null)
+                    details.text+="\n"+TradeSiteSummary(w,selected);
                 else if(selected.def.id=="workshop")details.text+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
@@ -372,8 +379,7 @@ namespace Frontier
                 {
                     string chosen=mode;add((e.factoryMode==mode?"[ACTIVE] ":"")+mode.ToUpperInvariant(),()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FactoryMode,actors=new[]{e.id},item=chosen});InvalidateActions();},"Produce resources or civilization artillery. Changing modes resets artillery progress. Research pauses production.",true);
                 }
-                if(e.def.id=="trade_post"){var socket=game.World.SocketAt(e.position);if(socket!=null&&game.World.NeutralAt(socket.id)!=null)add("SETTLEMENT",()=>ShowNeutralSettlement(socket.id),"Negotiate, recruit allies or research their settlement technology.",true);}
-                if(e.def.id=="trade_post")for(int mode=0;mode<4;mode++){int chosen=mode;string label=mode==0?"XP":((ResourceKind)mode).ToString();add((mode==(int)e.tradeMode?"[ACTIVE] ":"")+label,()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.TradeMode,actors=new[]{e.id},index=chosen});InvalidateActions();},"Choose the reward paid when the caravan reaches this site.",mode==0||game.World.Players[game.LocalPlayerSlot].technologies.Contains("cargo_ledgers"));}
+                if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
                 if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,"Queue the next age with a governor reward. "+game.World.AgeReason(game.LocalPlayerSlot,e),game.World.AgeReason(game.LocalPlayerSlot,e)=="");
                 if(e.def.id=="town"&&game.World.RevolutionDefinition(game.LocalPlayerSlot)!=null)
@@ -402,6 +408,61 @@ namespace Frontier
             AddScoutingActions075(e,add);
             AddHealingActions076(e,add);
         }
+        private static string TradeSiteSummary(World world,EntityState site)
+        {
+            int tier=world.TradeRouteTier;
+            string route=tier==0?"Caravan":World.TradeRouteUpgradeFor(tier).name;
+            string summary="Trade route: "+route;
+            if(tier>0)summary+=" · "+World.TradeRouteUpgradeFor(tier).speedMultiplier.ToString("0.0#")+"× speed";
+            var producer=world.TradeRouteUpgradePost;
+            if(producer!=null)
+            {
+                int jobIndex=producer.queue.FindIndex(job=>job.kind=="TradeUpgrade");
+                if(jobIndex>=0)
+                {
+                    var job=producer.queue[jobIndex];
+                    summary+=" · "+job.item+(jobIndex>0?" queued":" in "+Mathf.CeilToInt(Mathf.Max(0,job.duration-job.elapsed))+"s");
+                }
+            }
+            return site.def.id=="trade_post"?summary+"\nDelivery: "+(site.tradeMode==ResourceKind.None?"XP":site.tradeMode.ToString())
+                :summary+"\nBuild a trading post here to collect deliveries.";
+        }
+
+        private void AddTradePostActions(EntityState post,Action<string,Action,string,bool> add)
+        {
+            var world=game.World;
+            int player=game.LocalPlayerSlot;
+            var socket=world.SocketAt(post.position);
+            if(socket!=null&&world.TradeRouteTier<2)
+            {
+                int nextTier=world.TradeRouteTier+1;
+                var upgrade=World.TradeRouteUpgradeFor(nextTier);
+                string reason=world.TradeRouteUpgradeReason(player,post,nextTier);
+                string tooltip="Age "+upgrade.age+" · "+upgrade.seconds+"s. The route carries "+upgrade.speedMultiplier.ToString("0.0#")+
+                    "× as fast as the original caravan. Every trading post benefits, including opponents.";
+                if(nextTier==1)tooltip+=" Unlocks food, wood and coin deliveries for everyone.";
+                if(reason!="")tooltip+="\n"+reason;
+                add(upgrade.name.ToUpperInvariant()+"\n"+ShortCost(upgrade.cost),()=>{
+                    SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.UpgradeTradeRoute,actors=new[]{post.id},index=nextTier});
+                    InvalidateActions();
+                },tooltip,reason=="");
+            }
+            if(socket!=null&&world.NeutralAt(socket.id)!=null)
+                add("SETTLEMENT",()=>ShowNeutralSettlement(socket.id),"Negotiate, recruit allies or research their settlement technology.",true);
+            for(int mode=0;mode<4;mode++)
+            {
+                int chosen=mode;
+                string label=mode==0?"XP":((ResourceKind)mode).ToString();
+                bool enabled=mode==0||world.CanSelectTradeResources(player);
+                string tooltip=enabled?"Choose the reward paid when the caravan reaches this site."
+                    :"Requires Stagecoach on the route or Cargo Ledgers for your civilization.";
+                add((mode==(int)post.tradeMode?"[ACTIVE] ":"")+label,()=>{
+                    SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.TradeMode,actors=new[]{post.id},index=chosen});
+                    InvalidateActions();
+                },tooltip,enabled);
+            }
+        }
+
         private void RebuildQueue(EntityState e)
         {
             if(e.owner!=game.LocalPlayerSlot)return;

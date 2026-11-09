@@ -165,7 +165,7 @@ namespace Frontier
             EnsureSustainableEconomy(own,workers,p);
             if(continuity.Evaluate().TradeBootstrap||p.age>=2&&!underAttack&&!saveForAge&&workers.Count>=16)
                 InvestInRoute(own,workers,economicThreats,monopoly);
-            foreach(var post in own)if(post.def.id=="trade_post"&&post.Complete&&p.technologies.Contains("cargo_ledgers"))
+            foreach(var post in own)if(post.def.id=="trade_post"&&post.Complete&&world.CanSelectTradeResources(player))
             {var supply=continuity.Evaluate();var wanted=supply.NeedsWood?ResourceKind.Wood:supply.CoinChannelNeeded?ResourceKind.Coin:p.resources.food<500?ResourceKind.Food:p.resources.coin<500?ResourceKind.Coin:ResourceKind.Wood;if(post.tradeMode!=wanted)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{post.id},index=(int)wanted});}
             var routeReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve;
             if(monopoly&&!underAttack&&world.TradeMonopolyReason(player)==""&&CanSpend(World.TradeMonopolyCost,routeReserve+advancementReserve)&&
@@ -202,7 +202,8 @@ namespace Frontier
                         if(supply.NeedsWood&&industry==0)score+=180;
                     }
                     if(supply.NeedsWood&&supply.HasReceiver&&card.crates.wood>0)score+=200+Math.Min(card.crates.wood,Math.Max(0,supply.ResourceNeed.wood-p.resources.wood))*.1f;
-                    if(supply.NeedsWood&&supply.HasReceiver&&card.tech=="cargo_ledgers"&&own.Exists(e=>e.Alive&&e.def.id=="trade_post"))score+=240;
+                    if(supply.NeedsWood&&supply.HasReceiver&&card.tech=="cargo_ledgers"&&!world.CanSelectTradeResources(player)&&
+                        own.Exists(e=>e.Alive&&e.def.id=="trade_post"))score+=240;
                     if(saveForAge)
                     {
                         var need=progressReserve;
@@ -262,9 +263,11 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=t.id});break;
                 }
             }
-            // Medical spending follows ordinary military queues and protects
-            // all economic, political, civilization and siege commitments.
+            // Optional investment follows military production and preserves
+            // the same economic, political and siege commitments.
             var supportReserve=progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve;
+            if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)
+                DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
             bool investMedical=!saveForAge&&!underAttack;
             if(investMedical&&medicalSupport.NeedsBuilding(own,workers.Count,soldierCount))
             {
@@ -435,10 +438,33 @@ namespace Frontier
                 {Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=definition.id});return;}
             }
         }
-        private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool monopoly)
+        private void DevelopTradeRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve,bool monopoly)
         {
-            if(world.Rules.landmarks==null||(!monopoly&&Find(own,"trade_post")!=null))return;
-            if(monopoly)
+            if(world.TradeRouteTier>=2||world.TradeSockets.Count<2)return;
+            var next=World.TradeRouteUpgradeFor(world.TradeRouteTier+1);
+            if(world.Players[player].age<next.age||!CanSpend(next.cost,reserve))return;
+            var post=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="trade_post");
+            if(post==null)return;
+            if(world.TradeMonopolyPosts(player)<world.TradeMonopolyRequiredPosts)
+            {
+                if(!monopoly)InvestInRoute(own,workers,visible,false,reserve+next.cost);
+                return;
+            }
+            // The rival posts also benefit. Wait until our side holds most
+            // of the stations, then choose an idle post that can finish safely.
+            foreach(var candidate in own)
+            {
+                if(!candidate.Alive||!candidate.Complete||candidate.def.id!="trade_post"||candidate.queue.Count>0||
+                    !AiResourceContinuity072.Safe(world,player,candidate.position,visible)||
+                    world.TradeRouteUpgradeReason(player,candidate,next.tier)!="")continue;
+                Send(new GameCommand{kind=CommandKind.UpgradeTradeRoute,actors=new[]{candidate.id},index=next.tier});
+                return;
+            }
+        }
+        private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool monopoly,Cost? expansionReserve=null)
+        {
+            if(world.Rules.landmarks==null||(!monopoly&&!expansionReserve.HasValue&&Find(own,"trade_post")!=null))return;
+            if(monopoly||expansionReserve.HasValue)
             {
                 int committed=world.TradeMonopolyPosts(player);
                 foreach(var site in world.TradeSockets)
@@ -454,7 +480,7 @@ namespace Frontier
             {
                 var socket=world.Get(site.entity);if(!world.IsVisible(player,socket)||world.CanBuild(player,"trade_post",socket.position)!="")continue;
                 var plan=continuity.Evaluate();
-                var reserve=plan.TradeBootstrap?new Cost():agePlan.Reserve+revolution.Reserve;
+                var reserve=expansionReserve??(plan.TradeBootstrap?new Cost():agePlan.Reserve+revolution.Reserve);
                 if(!CanSpend(cost,reserve,"trade_post"))continue;
                 if(!AiResourceContinuity072.TryConstructionWorker(world,player,definition,socket.position,workers,visible,out var builder))
                 {

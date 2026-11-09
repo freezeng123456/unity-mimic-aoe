@@ -226,7 +226,7 @@ namespace Frontier.Tests
                 }
             }
         }
-        [TestCase(2)][TestCase(3)]
+        [TestCase(2)][TestCase(3)][TestCase(5)]
         public void ExplicitLegacyWorldSchemaStillRestoresBuiltInMaps(int schema)
         {
             var world=new World(Catalog.Load());var snapshot=world.CaptureState();snapshot.schema=schema;
