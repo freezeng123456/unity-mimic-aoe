@@ -11,10 +11,18 @@ namespace Frontier
     {
         public const string LegacyAppVersion="0.25.0";
         public const string LegacyRulesHash="ad70350d6ed009c853117f4d4beafaa4c9d5d6bbd55e80da72dff02c07e4243b";
+        internal const string NeutralExpandedRulesHash="be43d23923c334be31b757cbd916275c3882bb0146ebe5a03574fe438dfa5cc3";
+        static readonly string[] ShipmentCards={"card_coast_provincial_mints","card_coast_foundry_sawmills","coast_royal_rocket_5",
+            "river_port_flotilla_2","card_river_imperial_exchange","card_river_stadswacht_charter",
+            "france_royal_watch_2","france_lancer_patrol_2","card_france_remount_depots",
+            "ottoman_imperial_foundry_4","ottoman_field_imams_4","card_ottoman_siege_establishment"};
+        static readonly string[] ShipmentTechnologies={"coast_provincial_mints","coast_foundry_sawmills","river_imperial_exchange",
+            "river_stadswacht_charter","france_remount_depots","ottoman_siege_establishment"};
         static readonly string[] Units={"ally_river_pike","ally_highland_rifle","ally_coastal_marine"};
         static readonly string[] Techs={"ally_river_pike_drill","ally_highland_rifle_drill","ally_coastal_marine_drill"};
         static readonly string[] Allies={"river_guild","highland_covenant","coastal_league"};
         const string AddedFields=",\"additionalUnits\":[],\"additionalTechs\":[]";
+        const string FreeShipmentPriceField=",\"coinCost\":0";
 
         // Ordinary matches generate a canonical lowercase GUID. Restricting this
         // field also prevents an untrusted save from injecting path components
@@ -28,7 +36,7 @@ namespace Frontier
         {
             if(current?.entities==null||current.techs==null||current.neutralAllies==null||current.neutralAllies.Length!=3)
                 throw new InvalidDataException("Neutral migration: unexpected current rules");
-            var old=SnapshotCodec.Clone(current);
+            var old=ReconstructNeutralExpandedRules(current);
             if(old.entities.Length<Units.Length||old.techs.Length<Techs.Length)
                 throw new InvalidDataException("Neutral migration: missing additions");
             for(int i=0;i<Units.Length;i++)
@@ -43,11 +51,32 @@ namespace Frontier
             }
             Array.Resize(ref old.entities,old.entities.Length-Units.Length);
             Array.Resize(ref old.techs,old.techs.Length-Techs.Length);
-            var modern=JsonUtility.ToJson(old);int count=0,at=0;
+            var modern=WithoutFreeShipmentPriceFields(old);int count=0,at=0;
             while((at=modern.IndexOf(AddedFields,at,StringComparison.Ordinal))>=0){count++;at+=AddedFields.Length;}
             if(count!=3||SnapshotCodec.Hash(modern.Replace(AddedFields,""))!=LegacyRulesHash)
                 throw new InvalidDataException("Neutral migration: previous rules do not match the trusted baseline");
             return old;
+        }
+
+        internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
+        {
+            var old=SnapshotCodec.Clone(current);
+            if(old?.cards==null||old.techs==null||old.cards.Length<ShipmentCards.Length||old.techs.Length<ShipmentTechnologies.Length||
+                !old.cards.Skip(old.cards.Length-ShipmentCards.Length).Select(card=>card?.id).SequenceEqual(ShipmentCards)||
+                !old.techs.Skip(old.techs.Length-ShipmentTechnologies.Length).Select(tech=>tech?.id).SequenceEqual(ShipmentTechnologies))
+                throw new InvalidDataException("Neutral migration: unexpected shipment additions");
+            Array.Resize(ref old.cards,old.cards.Length-ShipmentCards.Length);
+            Array.Resize(ref old.techs,old.techs.Length-ShipmentTechnologies.Length);
+            if(SnapshotCodec.Hash(WithoutFreeShipmentPriceFields(old))!=NeutralExpandedRulesHash)
+                throw new InvalidDataException("Neutral migration: earlier catalog differs from its trusted identity");
+            return old;
+        }
+
+        internal static string WithoutFreeShipmentPriceFields(RuleCatalog rules)
+        {
+            if(rules.cards.Any(card=>card==null||card.coinCost!=0))
+                throw new InvalidDataException("Historical catalog contains a nonzero shipment price");
+            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"");
         }
 
         // Validates source state as old rules, then a copy as new rules.

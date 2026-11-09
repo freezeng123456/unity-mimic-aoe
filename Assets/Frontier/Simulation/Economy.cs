@@ -196,6 +196,7 @@ namespace Frontier
             {
                 string reason=ShipmentReason(c.player,c.item);if(reason!="")return CommandResult.Fail(reason);
                 var card=Rules.Card(c.item);
+                if(card.coinCost>0)Pay(c.player,new Cost(0,0,card.coinCost),0,"Shipment "+card.name+" ("+card.id+")");
                 p.shipmentTokens--;p.shipsSent++;p.sentCards.Add(card.id);p.shipments.Add(new ShipmentJob{card=card.id});Emit("ShipmentSent",c.player,0,card.name);return CommandResult.Ok("Shipment requested: "+card.name);
             }
             return CommandResult.Fail("Unsupported command");
@@ -213,7 +214,11 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
             if(Rules.Entity(card.unit)?.waterborne==true)
             {if(!Layout.HasWater)return "Naval shipment needs water";if(FindNavalReceiver(player)==null)return "Build a completed harbor for this shipment";}
-            return IndustrialShipmentReason(player,card);
+            string industrialReason=IndustrialShipmentReason(player,card);
+            if(industrialReason!="")return industrialReason;
+            if(card.coinCost<0)return "Invalid shipment cost";
+            if(card.coinCost>0&&!(p.resources.coin>=card.coinCost))return "Need "+card.coinCost+" coin for this shipment";
+            return "";
         }
         public void TickEconomy(float dt)
         {

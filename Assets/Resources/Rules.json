@@ -7252,6 +7252,90 @@
         "ally_coastal_marine"
       ],
       "health": 0.15
+    },
+    {
+      "id": "coast_provincial_mints",
+      "name": "Provincial Mints",
+      "civilization": "coast",
+      "age": 3,
+      "description": "Settlers gather coin 12% faster from all coin sources.",
+      "building": "",
+      "cost": {},
+      "time": 40,
+      "requires": "",
+      "tags": 128,
+      "gather": 0.12,
+      "resource": 3
+    },
+    {
+      "id": "coast_foundry_sawmills",
+      "name": "Industrial Sawmills",
+      "civilization": "coast",
+      "age": 4,
+      "description": "Factories generate 25% more base wood in wood mode.",
+      "building": "",
+      "cost": {},
+      "time": 40,
+      "requires": "",
+      "factoryIncome": 0.25,
+      "resource": 2
+    },
+    {
+      "id": "river_imperial_exchange",
+      "name": "Imperial Exchange",
+      "civilization": "river",
+      "age": 5,
+      "description": "Build one additional Bank. Each Bank generates 10% more base coin.",
+      "building": "",
+      "cost": {},
+      "time": 40,
+      "requires": "",
+      "bankLimit": 1,
+      "bankIncome": 0.1
+    },
+    {
+      "id": "river_stadswacht_charter",
+      "name": "Stadswacht Charter",
+      "civilization": "river",
+      "age": 5,
+      "description": "Halberdiers gain 10% base speed and 12% base health.",
+      "building": "",
+      "cost": {},
+      "time": 40,
+      "requires": "",
+      "units": [
+        "halberdier"
+      ],
+      "speed": 0.1,
+      "health": 0.12
+    },
+    {
+      "id": "france_remount_depots",
+      "name": "Remount Depots",
+      "civilization": "france",
+      "age": 4,
+      "description": "Hussars and Cuirassiers gain 8% base movement speed.",
+      "building": "",
+      "cost": {},
+      "time": 40,
+      "requires": "",
+      "units": [
+        "hussar",
+        "cuirassier"
+      ],
+      "speed": 0.08
+    },
+    {
+      "id": "ottoman_siege_establishment",
+      "name": "Siege Establishment",
+      "civilization": "ottoman",
+      "age": 5,
+      "description": "Factories produce Great Bombards 20% faster in artillery mode.",
+      "building": "",
+      "cost": {},
+      "time": 40,
+      "requires": "",
+      "factoryArtillerySpeed": 0.2
     }
   ],
   "cards": [
@@ -9176,6 +9260,124 @@
       "travel": 35,
       "repeatable": false,
       "revolutionOnly": true
+    },
+    {
+      "id": "card_coast_provincial_mints",
+      "name": "Provincial Mints",
+      "description": "Settlers gather coin 12% faster from all coin sources. Supports sustained paid recruitment.",
+      "civilization": "coast",
+      "age": 3,
+      "tech": "coast_provincial_mints",
+      "travel": 35
+    },
+    {
+      "id": "card_coast_foundry_sawmills",
+      "name": "Industrial Sawmills",
+      "description": "Factories generate 25% more base wood in wood mode. Switching modes changes the output.",
+      "civilization": "coast",
+      "age": 4,
+      "tech": "coast_foundry_sawmills",
+      "travel": 35
+    },
+    {
+      "id": "coast_royal_rocket_5",
+      "name": "Royal Rocket Battery",
+      "description": "Delivers one Rocket for a siege without waiting for a factory production cycle.",
+      "civilization": "coast",
+      "age": 5,
+      "unit": "rocket",
+      "count": 1,
+      "travel": 50
+    },
+    {
+      "id": "river_port_flotilla_2",
+      "name": "Port Flotilla",
+      "description": "Pay 80 coin to deliver two Fishing Boats to a completed harbor. Open a second source of food.",
+      "civilization": "river",
+      "age": 2,
+      "unit": "fishing_boat",
+      "count": 2,
+      "coinCost": 80,
+      "travel": 35
+    },
+    {
+      "id": "card_river_imperial_exchange",
+      "name": "Imperial Exchange",
+      "description": "Build one additional Bank. Each Bank generates 10% more base coin.",
+      "civilization": "river",
+      "age": 5,
+      "tech": "river_imperial_exchange",
+      "travel": 35
+    },
+    {
+      "id": "card_river_stadswacht_charter",
+      "name": "Stadswacht Charter",
+      "description": "Halberdiers gain 10% base speed and 12% base health. Use them to screen your Ruyters and artillery.",
+      "civilization": "river",
+      "age": 5,
+      "tech": "river_stadswacht_charter",
+      "travel": 35
+    },
+    {
+      "id": "france_royal_watch_2",
+      "name": "Royal Watch",
+      "description": "Delivers four Musketeers for a defensive screen or early infantry push.",
+      "civilization": "france",
+      "age": 2,
+      "unit": "musketeer",
+      "count": 4,
+      "travel": 35
+    },
+    {
+      "id": "france_lancer_patrol_2",
+      "name": "Royal Hussar Patrol",
+      "description": "Pay 120 coin to deliver three Hussars for raids and pursuit.",
+      "civilization": "france",
+      "age": 2,
+      "unit": "hussar",
+      "count": 3,
+      "coinCost": 120,
+      "travel": 45
+    },
+    {
+      "id": "card_france_remount_depots",
+      "name": "Remount Depots",
+      "description": "Hussars and Cuirassiers gain 8% base movement speed for flanking and pursuit.",
+      "civilization": "france",
+      "age": 4,
+      "tech": "france_remount_depots",
+      "travel": 35
+    },
+    {
+      "id": "ottoman_imperial_foundry_4",
+      "name": "Imperial Foundry Commission",
+      "description": "Pay 400 coin to deliver one Great Bombard without waiting for a factory production cycle.",
+      "civilization": "ottoman",
+      "age": 4,
+      "unit": "great_bombard",
+      "count": 1,
+      "coinCost": 400,
+      "travel": 55
+    },
+    {
+      "id": "ottoman_field_imams_4",
+      "name": "Field Imams",
+      "description": "Pay 100 coin to deliver three Imams to heal troops and sustain the army between engagements.",
+      "civilization": "ottoman",
+      "age": 4,
+      "unit": "imam",
+      "count": 3,
+      "coinCost": 100,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_siege_establishment",
+      "name": "Siege Establishment",
+      "description": "Factories produce Great Bombards 20% faster in artillery mode.",
+      "civilization": "ottoman",
+      "age": 5,
+      "tech": "ottoman_siege_establishment",
+      "travel": 35
     }
   ],
   "ages": [

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -6,8 +7,6 @@ namespace Frontier.Tests
 {
     internal static class MapBaselineNeutral088
     {
-        // Observed in NeutralArt120 actual source-bound Editor map receipts.
-        internal const string CurrentRulesHash="be43d23923c334be31b757cbd916275c3882bb0146ebe5a03574fe438dfa5cc3";
         // Exact historical fixture catalog, byte-for-byte captured by the
         // individual tests. New empty DTO fields alter only its runtime hash.
         internal static World RestoreHistoricalFixture(string rulesJson,string worldJson)
@@ -18,7 +17,8 @@ namespace Frontier.Tests
             var rules=JsonUtility.FromJson<RuleCatalog>(rulesJson);string modern=JsonUtility.ToJson(rules);
             int count=0,offset=0;while((offset=modern.IndexOf(added,offset,StringComparison.Ordinal))>=0){count++;offset+=added.Length;}
             Assert.AreEqual(3,count,"Only three empty added service fields may be normalized");
-            Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"")),"All original catalog fields and order remain exact");
+            Assert.IsTrue(rules.cards.All(card=>card.coinCost==0));
+            Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"").Replace(",\"coinCost\":0","")),"All original catalog fields and order remain exact");
             var snapshot=JsonUtility.FromJson<WorldSnapshot>(worldJson);
             Assert.AreEqual(legacy,snapshot.rulesHash,"The pinned snapshot belongs to the pinned catalog");
             snapshot.rulesHash=SnapshotCodec.RulesHash(rules);
@@ -26,9 +26,8 @@ namespace Frontier.Tests
         }
         internal static void AssertExpandedRules(RuleCatalog rules)
         {
-            Assert.AreEqual(CurrentRulesHash,SnapshotCodec.RulesHash(rules),"Current complete catalog identity");
-            // The migration guard independently strips only the six additions and
-            // checks every original catalog field against the pinned legacy hash.
+            // The migration guard checks the complete prior catalog after
+            // projecting out the named additions and the zero price field.
             Assert.DoesNotThrow(()=>NeutralSaveMigration088.ReconstructPreviousRules(rules));
             string[] allies={"river_guild","highland_covenant","coastal_league"};
             string[] units={"ally_river_pike","ally_highland_rifle","ally_coastal_marine"};
@@ -41,6 +40,17 @@ namespace Frontier.Tests
                 CollectionAssert.AreEqual(new[]{d.unit,units[i]},World.NeutralOptions(d,CommandKind.NeutralRecruit));
                 CollectionAssert.AreEqual(new[]{d.tech,techs[i]},World.NeutralOptions(d,CommandKind.NeutralResearch));
             }
+        }
+
+        internal static string HistoricalOpeningHash(World world)
+        {
+            var snapshot=world.CaptureState();
+            Assert.AreEqual(SnapshotCodec.RulesHash(world.Rules),snapshot.rulesHash);
+            var previous=NeutralSaveMigration088.ReconstructPreviousRules(world.Rules);
+            foreach(var player in snapshot.players)
+                player.deck=DeckLibrary.Preset(previous,player.state.civilization,"economy").ToArray();
+            snapshot.rulesHash=NeutralSaveMigration088.LegacyRulesHash;
+            return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot));
         }
     }
 }

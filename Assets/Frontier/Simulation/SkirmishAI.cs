@@ -139,7 +139,8 @@ namespace Frontier
                 else if(firstBank){if(CanSpend(bankReserve,workerReserve))Build(own,workers,"bank");}
                 else if(Find(own,"market")==null)Build(own,workers,"market");
                 else if(Find(own,"stable")==null&&workers.Count>=16)Build(own,workers,"stable");
-                else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<Math.Min(world.CountingHouseLimit(player),p.age))Build(own,workers,"bank");
+                else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
+                    Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(p.age>=world.UnitAge(player,world.Rules.Entity("foundry"))&&Find(own,"foundry")==null)Build(own,workers,"foundry");
             }
             foreach(var e in own)if(e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
@@ -163,7 +164,19 @@ namespace Frontier
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
+                    if(card.coinCost>0)
+                    {
+                        if(!CanSpend(new Cost(0,0,card.coinCost),workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
+                        var unit=world.Rules.Entity(card.unit);
+                        if(unit!=null&&unit.population*card.count>p.populationCap-p.usedPopulation-p.reservedPopulation)continue;
+                        if(card.id=="river_port_flotilla_2")
+                        {
+                            var fishing=new AiWaterInvestment084(world,player);
+                            if(fishing.FishingFleetSize()+card.count>fishing.Evaluate(own).fishingTarget)continue;
+                        }
+                    }
                     float score=card.repeatable?0:8;score+=card.age*2;
+                    score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
                     if(card.unit=="cannon"&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
                     else if(!string.IsNullOrEmpty(card.unit)&&soldierCount<12)score+=15;
@@ -499,6 +512,30 @@ namespace Frontier
         }
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
         private static bool Unfinished(List<EntityState> list,string id)=>list.Exists(e=>e.Alive&&e.def.id==id&&!e.Complete);
+        private float ShipmentStrategyBonus(CardDef card,List<EntityState> own,List<EntityState> enemies,
+            AiResourceContinuity072.Plan supply,bool underAttack,bool rangedRaid,int soldiers,int workers)
+        {
+            switch(card.id)
+            {
+                case "france_royal_watch_2": return underAttack&&soldiers<10?32:6;
+                case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
+                case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;
+                case "card_coast_provincial_mints": return workers>=12&&supply.NeedsCoin?23:2;
+                case "card_coast_foundry_sawmills": return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="wood")?35:-22;
+                case "river_port_flotilla_2": return underAttack?-20:12;
+                case "card_river_imperial_exchange": return own.FindAll(e=>e.Complete&&e.def.id=="bank").Count>=2?32:-20;
+                case "card_river_stadswacht_charter":
+                    return own.Exists(e=>e.def.id=="halberdier")&&enemies.Exists(e=>(e.def.tags&Tags.Cavalry)!=0)?32:-16;
+                case "coast_royal_rocket_5":
+                case "ottoman_imperial_foundry_4": return enemies.Exists(e=>e.def.kind==EntityKind.Building)?50:10;
+                case "ottoman_field_imams_4":
+                    if(own.Exists(e=>e.def.id=="imam"))return -30;
+                    return own.FindAll(e=>e.Military&&e.def.canReceiveHealing&&e.hp<world.MaxHp(e)*.65f).Count>=3?37:-16;
+                case "card_ottoman_siege_establishment":
+                    return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="artillery")?36:-22;
+                default: return 0;
+            }
+        }
         private bool CanSpend(Cost cost,Cost reserve,string consumer="",bool urgentDefense=false)
         {
             if(!world.CanAfford(player,cost))return false;

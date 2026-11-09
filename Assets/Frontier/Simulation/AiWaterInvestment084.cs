@@ -86,7 +86,7 @@ namespace Frontier
             if(Count("gunboat")<defenseGunboats)result.nextShip="gunboat";
             else if((hostileFleet>=2||heavyFleet)&&Available("frigate")&&Count("frigate")<1)result.nextShip="frigate";
             else if(requiredTransport&&Count("transport_ship")==0)result.nextShip="transport_ship";
-            else if(result.fishingTarget>Count("fishing_boat"))result.nextShip="fishing_boat";
+            else if(result.fishingTarget>FishingFleetSize())result.nextShip="fishing_boat";
             else if(shoreTarget&&Count("gunboat")<1)result.nextShip="gunboat";
             else if(shoreTarget&&Available("monitor")&&Count("monitor")<1&&
                 own.Exists(e=>e.Alive&&e.owner==player&&e.Complete&&(e.def.id=="gunboat"||e.def.id=="frigate")))result.nextShip="monitor";
@@ -119,6 +119,16 @@ namespace Frontier
         }
         bool Available(string id){var d=world.Rules.Entity(id);return d!=null&&world.EntityAvailable(player,d)&&world.UnitAge(player,d)<=world.Players[player].age;}
         int Count(string id)=>world.UnitCountIncludingProduction(player,id);
+        internal int FishingFleetSize()
+        {
+            int count=Count("fishing_boat");
+            foreach(var shipment in world.Players[player].shipments)
+            {
+                var card=world.Rules.Card(shipment.card);
+                if(card?.unit=="fishing_boat")count+=card.count;
+            }
+            return count;
+        }
         bool ActiveSurvey(List<EntityState> own,Vector2 shore)
         {
             foreach(var worker in own)

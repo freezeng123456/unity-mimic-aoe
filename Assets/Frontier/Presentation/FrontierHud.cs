@@ -22,6 +22,7 @@ namespace Frontier
         public string ResourceSummaryMatchId { get; private set; } = "";
         private readonly List<Button> homeButtons=new List<Button>();
         private readonly List<CardDef> homeCards=new List<CardDef>();
+        private readonly List<string> homeReasons=new List<string>();
         private Image dragBox;
         private Font font;
         private int actionKey,actionEntity=-1;
@@ -454,7 +455,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;deckSetupBack=null;CloseLanModal();CloseMarket073();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeButtons.Clear();homeCards.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;deckSetupBack=null;CloseLanModal();CloseMarket073();replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowBuildMenu()
         {
             if(!game.CanSubmitOrders)return;
@@ -485,7 +486,7 @@ namespace Frontier
             {
                 var card=game.Rules.Card(cards[page*8+i]);bool sent=p.sentCards.Contains(card.id);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
                 string state=sent&&!card.repeatable?"SENT":card.repeatable?"REPEATABLE":"ONCE";
-                var cardButton=Button(box,$"{card.name.ToUpperInvariant()}  ·  AGE {card.age}\n{CardSummary(card)}\n{state}  ·  {card.travel:0}s transit",new Rect(25+(i%2)*414,145+(i/2)*112,400,101),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(page));},CardSummary(card)+"\n"+reason,available);homeButtons.Add(cardButton);homeCards.Add(card);
+                var cardButton=Button(box,$"{card.name.ToUpperInvariant()}  ·  AGE {card.age}\n{CardSummary(card)}\n{state}  ·  {card.travel:0}s transit",new Rect(25+(i%2)*414,145+(i/2)*112,400,101),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(page));},CardSummary(card)+"\n"+reason,available);homeButtons.Add(cardButton);homeCards.Add(card);homeReasons.Add(reason);
             }
             Button(box,"PREV",new Rect(25,660,130,25),()=>ShowHomeCityPage(page-1),"",page>0);
             Button(box,"NEXT "+(page+1)+"/"+Mathf.CeilToInt(cards.Count/8f),new Rect(175,660,190,25),()=>ShowHomeCityPage(page+1),"",(page+1)*8<cards.Count);
@@ -504,6 +505,8 @@ namespace Frontier
             if(t.speed!=0)parts.Add("speed +"+(t.speed*100).ToString("0")+"%");
             if(t.caravanProfit!=0)parts.Add("caravan profit +"+(t.caravanProfit*100).ToString("0")+"%");
             if(t.manufactureSpeed!=0)parts.Add("manufacture +"+(t.manufactureSpeed*100).ToString("0")+"%");
+            if(t.factoryIncome!=0)parts.Add("factory "+(t.resource==ResourceKind.None?"income":t.resource.ToString().ToLowerInvariant())+" +"+(t.factoryIncome*100).ToString("0")+"%");
+            if(t.factoryArtillerySpeed!=0)parts.Add("factory artillery production +"+(t.factoryArtillerySpeed*100).ToString("0")+"%");
             if(t.buildSpeed!=0)parts.Add("construction +"+(t.buildSpeed*100).ToString("0")+"%");
             if(t.healing!=0)parts.Add("healing +"+(t.healing*100).ToString("0")+"%");
             if(t.healerTrainSpeed!=0)parts.Add("medical training +"+(t.healerTrainSpeed*100).ToString("0")+"%");
@@ -514,9 +517,16 @@ namespace Frontier
         }
         private string CardSummary(CardDef card)
         {
-            var unit=game.Rules.Entity(card.unit);if(unit!=null)return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population";
-            var tech=game.Rules.Tech(card.tech);if(tech!=null)return TechSummary(tech);
-            return "Collect crates: "+ShortCost(card.crates);
+            string price=card.coinCost>0?"  ·  "+card.coinCost+" coin":"";
+            var unit=game.Rules.Entity(card.unit);if(unit!=null)return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population"+price;
+            var tech=game.Rules.Tech(card.tech);
+            if(tech!=null)
+            {
+                string units=tech.units!=null&&tech.units.Length>0?
+                    string.Join(", ",Array.ConvertAll(tech.units,id=>game.Rules.Entity(id)?.name??id))+": ":"";
+                return units+TechSummary(tech)+price;
+            }
+            return "Collect crates: "+ShortCost(card.crates)+price;
         }
         private void ShowObjectDetails(EntityState entity)
         {
@@ -541,7 +551,14 @@ namespace Frontier
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
             if(homePoliticalPhase071!=p.politicalPhase){ShowHomeCityPage(0);return;}
             homeTitle.text="HOME CITY  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
-            for(int i=0;i<homeButtons.Count;i++){var c=homeCards[i];homeButtons[i].interactable=game.CanSubmitOrders&&game.World.ShipmentReason(game.LocalPlayerSlot,c.id)=="";}
+            for(int i=0;i<homeButtons.Count;i++)
+            {
+                var c=homeCards[i];string reason=game.World.ShipmentReason(game.ObserverPlayer,c.id);
+                homeButtons[i].interactable=game.CanSubmitOrders&&reason=="";
+                if(reason==homeReasons[i])continue;
+                homeReasons[i]=reason;
+                homeButtons[i].GetComponent<FrontierHover>().SetMessage(CardSummary(c)+"\n"+reason);
+            }
             string queue="";foreach(var s in p.shipments){var c=game.Rules.Card(s.card);queue+=c.name+" "+(s.waiting!=""?s.waiting:Mathf.Max(0,c.travel-s.elapsed).ToString("0")+"s")+"  ";}
             foreach(var reward in p.rewards)queue+="Governor: "+reward.waiting+"  ";
             homeTransit.text=queue==""?"No shipments in transit.":"IN TRANSIT  "+queue;
@@ -691,6 +708,7 @@ namespace Frontier
         public FrontierHud hud;public string message;private bool hovering;
         public void OnPointerEnter(PointerEventData data){hovering=true;hud.Help=message;}
         public void OnPointerExit(PointerEventData data){hovering=false;hud.Help="";}
+        internal void SetMessage(string value){if(hovering&&hud.Help==message)hud.Help=value;message=value;}
         private void OnDisable(){if(hovering&&hud!=null&&hud.Help==message)hud.Help="";}
     }
     public sealed class FrontierUiTrace : MonoBehaviour,IPointerDownHandler,IPointerUpHandler,IPointerClickHandler

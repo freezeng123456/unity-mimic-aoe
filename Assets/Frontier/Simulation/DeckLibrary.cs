@@ -58,6 +58,7 @@ namespace Frontier
             // Industrial play needs the real, once-only wagon shipment in a
             // finite deck. Never mistake its civilian wagon for military aid.
             if(card.unit=="factory_wagon")return -75;
+            if(StrategyAnchor(card.id,preset))return -65;
             var unit=string.IsNullOrEmpty(card.unit)?null:rules.Entity(card.unit);
             var tech=string.IsNullOrEmpty(card.tech)?null:rules.Tech(card.tech);
             bool military=unit!=null&&(unit.tags&Tags.Villager)==0&&!unit.civilian;
@@ -74,6 +75,19 @@ namespace Frontier
             else category=military?30:militaryTech?20:0;
             // Faction identity wins ties over shared reinforcements. Card age still orders each group.
             return category+(card.civilization==civilization?0:4);
+        }
+        private static bool StrategyAnchor(string id,string preset)
+        {
+            switch(preset)
+            {
+                case "economy": return id=="card_coast_provincial_mints"||id=="river_port_flotilla_2"||
+                    id=="card_river_imperial_exchange"||id=="france_royal_watch_2";
+                case "military": return id=="coast_royal_rocket_5"||id=="card_river_stadswacht_charter"||
+                    id=="france_royal_watch_2"||id=="france_lancer_patrol_2"||id=="ottoman_imperial_foundry_4";
+                case "technology": return id=="card_coast_foundry_sawmills"||id=="card_river_stadswacht_charter"||
+                    id=="card_france_remount_depots"||id=="ottoman_field_imams_4"||id=="card_ottoman_siege_establishment";
+                default: return false;
+            }
         }
         private static bool CoreCard(string id,string civilization)
         {
