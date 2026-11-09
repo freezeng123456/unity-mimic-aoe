@@ -152,6 +152,7 @@ namespace Frontier
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&e.def.range>2){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
+            if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);
             if(c.kind==CommandKind.TradeRoute)return SetCaravanRoute(c);
             if(c.kind==CommandKind.UpgradeTradeRoute)return StartTradeRouteUpgrade(c);
@@ -264,7 +265,8 @@ namespace Frontier
         public void Tick(float dt=.1f)
         {
             if(Paused||IsMatchEnded||dt<=0)return;
-            Time+=dt;foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+            float previousTime=Time;
+            Time+=dt;ExpireSpyglassVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
             RebuildSpatial();
             MaintainStealth075();
             var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);
@@ -273,7 +275,7 @@ namespace Frontier
             TickHealing076(dt);
             float tradeSpeed=TradeRouteSpeed;
             sw.Restart();TickEconomy(dt);TickLandmarks(dt,tradeSpeed);TickNeutralAllies(dt);TickMapObjectives(dt);scenarioRuntime?.Tick(dt);LastEconomyMs=(float)sw.Elapsed.TotalMilliseconds;
-            if(Time>=fogAt){fogAt=Time+.4f;Fog.Tick(Entities);RecordLandmarkDiscoveries();}
+            if(Time>=fogAt){fogAt=Time+.4f;RefreshWorldVisibility();}
             if(!IsMatchEnded)EvaluateElimination();
         }
         private void RebuildSpatial()

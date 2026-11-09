@@ -114,6 +114,7 @@ namespace Frontier
             else if(e.def.id=="abus")coat=new Color(.46f,.25f,.19f);
             else if(e.def.id=="spahi")coat=new Color(.45f,.22f,.19f);
             else if(e.def.id=="cassador")coat=new Color(.34f,.23f,.16f);
+            else if(e.def.id==World.BrazilVolunteer)coat=new Color(.29f,.39f,.28f);
             if(e.def.id=="ally_river_guard"||e.def.id=="ally_river_pike")coat=new Color(.25f,.43f,.38f);
             else if(e.def.id=="ally_highland_guard"||e.def.id=="ally_highland_rifle")coat=new Color(.42f,.35f,.24f);
             else if(e.def.id=="ally_coastal_guard"||e.def.id=="ally_coastal_marine")coat=new Color(.22f,.30f,.42f);
@@ -642,6 +643,15 @@ namespace Frontier
                 Section(root,"Cassador green tuft",new Vector3(.04f,2.13f,0),new Vector2(.10f,.095f),new Vector2(.073f,.073f),.18f,new Color(.25f,.42f,.25f));
                 return true;
             }
+            if(e.def.id==World.BrazilVolunteer)
+            {
+                Color charcoal=new Color(.22f,.21f,.17f), ochre=new Color(.70f,.59f,.31f);
+                Section(root,"Volunteer broad felt brim",new Vector3(0,1.755f,0),new Vector2(.66f,.59f),new Vector2(.64f,.57f),.055f,charcoal);
+                Section(root,"Volunteer soft crown",new Vector3(0,1.86f,-.025f),new Vector2(.43f,.40f),new Vector2(.34f,.33f),.20f,charcoal);
+                Section(root,"Volunteer ochre hatband",new Vector3(0,1.79f,-.025f),new Vector2(.46f,.43f),new Vector2(.45f,.42f),.043f,ochre);
+                Part(root,"Volunteer team cockade",PrimitiveType.Cube,new Vector3(-.16f,1.84f,.16f),new Vector3(.11f,.12f,.05f),team);
+                return true;
+            }
             if(e.def.id=="coureur")
             {
                 Section(root,"Coureur fur cap",new Vector3(0,1.81f,0),new Vector2(.52f,.48f),new Vector2(.44f,.41f),.25f,new Color(.31f,.26f,.20f));
@@ -680,6 +690,13 @@ namespace Frontier
                     Section(elbow,"Cassador cuff",new Vector3(0,-.30f,0),new Vector2(.17f,.19f),new Vector2(.17f,.19f),.09f,facing);
                 Part(root,"Cassador cartridge box",PrimitiveType.Cube,new Vector3(.32f,.91f,-.18f),new Vector3(.25f,.20f,.16f),leather);
                 Part(root,"Cassador rolled field cloak",PrimitiveType.Cylinder,new Vector3(0,1.24f,-.29f),new Vector3(.19f,.29f,.19f),facing).transform.localRotation=Quaternion.Euler(0,0,90);
+            }
+            if(e.def.id==World.BrazilVolunteer)
+            {
+                var ochre=new Color(.70f,.59f,.31f);
+                Beam(root,"Volunteer crossbelt",new Vector3(-.24f,1.27f,.22f),new Vector3(.23f,.84f,.23f),.10f,.05f,ochre);
+                Section(root,"Volunteer leather cartridge pouch",new Vector3(.29f,.87f,-.16f),new Vector2(.22f,.16f),new Vector2(.20f,.15f),.22f,leather);
+                Part(root,"Volunteer rolled field cloth",PrimitiveType.Cylinder,new Vector3(0,1.04f,-.26f),new Vector3(.18f,.25f,.18f),new Color(.64f,.58f,.43f)).transform.localRotation=Quaternion.Euler(0,0,90);
             }
             if(e.def.id=="coureur")
             {

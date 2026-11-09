@@ -116,6 +116,8 @@ namespace Frontier
                 var world=game.World;
                 key=unchecked(((key*31+world.TradeRouteTier)*31+(world.TradeRouteUpgradePost?.id??0))*31+(int)selected.tradeMode);
             }
+            if(selected?.def.id=="explorer"&&p.civilization==World.Portuguese)
+                key=unchecked((key*31+(game.World.SpyglassCooldownRemaining(p.id)>0?1:0))*31+(game.Controls.SpyglassMode?1:0));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -313,7 +315,7 @@ namespace Frontier
                 if(selected.Healer&&selected.owner==game.ObserverPlayer)details.text+="\n"+HealingSummary076(selected);
                 if(selected.def.canStealth&&selected.owner==game.ObserverPlayer)details.text+="\nStealth: "+(selected.stealth?(selected.revealedUntil>w.Time?"REVEALED · "+(selected.revealedUntil-w.Time).ToString("0.0")+"s":"ACTIVE · detector proximity can reveal you"):"OFF")+" · Vision "+selected.def.vision;
                 if(selected.def.transportShip){var cargo=TransportCargoSummary079(selected);if(cargo!="")details.text+="\n"+cargo;}
-                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitSeconds(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
+                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitInterval(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
                 else if(selected.def.id=="caravan")details.text+="\n"+CaravanSummary(selected);
                 else if((selected.def.id=="trade_post"||selected.def.id=="trade_socket")&&w.SocketAt(selected.position)!=null)
                     details.text+="\n"+TradeSiteSummary(w,selected);
@@ -327,6 +329,11 @@ namespace Frontier
                     details.text+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="explorer"&&selected.Alive&&selected.Complete&&selected.garrisonedIn==0&&p.civilization=="river")
                     details.text+="\nEnvoy rally: move to flag";
+                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="explorer"&&p.civilization==World.Portuguese)
+                {
+                    float wait=w.SpyglassCooldownRemaining(p.id);
+                    details.text+="\nSpyglass: "+(wait>0?Mathf.CeilToInt(wait)+"s cooldown":selected.garrisonedIn==0?"READY":"Requires an unsheltered Pathfinder");
+                }
             }
             if(lastShift!=game.Controls.Shift){lastShift=game.Controls.Shift;InvalidateActions();}
             int key=CurrentActionKey(selected);
@@ -387,7 +394,16 @@ namespace Frontier
                 if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,"Queue the next age with a governor reward. "+game.World.AgeReason(game.LocalPlayerSlot,e),game.World.AgeReason(game.LocalPlayerSlot,e)=="");
                 if(e.def.id=="town"&&game.World.RevolutionDefinition(game.LocalPlayerSlot)!=null)
                     add(game.World.Players[game.LocalPlayerSlot].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":"CIVILIAN GOVERNMENT",()=>ShowRevolution071(e),"Review the paid age IV commitment and civilian rebuilding.",true);
-                if(e.def.id=="town"&&game.World.AutoRecruitSeconds(game.LocalPlayerSlot)>0)add(e.autoRecruitPaused?"AUTO SETTLERS: OFF":"AUTO SETTLERS: ON",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleRecruitment,actors=new[]{e.id}});InvalidateActions();},"Free recruitment at each town center. Toggle to pause or resume. Worker limit, housing, safe exits and mosque technologies still apply.",true);
+                if(e.def.id=="town"&&world.AutoRecruitInterval(player)>0)
+                {
+                    bool volunteers=world.AutoRecruitUnit(player)?.id==World.BrazilVolunteer;
+                    string title=volunteers?"AUTO VOLUNTEERS":"AUTO SETTLERS";
+                    string tip=volunteers?"Each completed town center must have population space and safe exits for its volunteers. Toggle to pause or resume muster."
+                        :"Free recruitment at each town center. Toggle to pause or resume. Worker limit, housing, safe exits and mosque technologies still apply.";
+                    add(title+(e.autoRecruitPaused?": OFF":": ON"),()=>{
+                        SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.ToggleRecruitment,actors=new[]{e.id}});InvalidateActions();
+                    },tip,true);
+                }
                 if(e.def.id=="workshop")add("MANUFACTURE",()=>ShowManufacture(e,0),"Assign settlers by right-clicking this workshop. Orders need artisans physically working here.",true);
                 if(Array.Exists(game.Rules.techs,t=>t.building==e.def.id&&(string.IsNullOrEmpty(t.civilization)||t.civilization==game.World.Players[game.LocalPlayerSlot].civilization)))add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
                 if(e.def.garrison>0)add("UNGARRISON "+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release sheltered units at a safe exit.",e.occupants.Count>0);
@@ -693,8 +709,10 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;orders.fontSize=placement.Active?14:17;
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.EnvoyRallyMode?"ENVOY RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
-            bool choosingTarget=game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"ENVOY RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
+            if(game.Controls.TrySpyglassAimPoint(out _,out string spyglassReason)&&spyglassReason!="")
+                orders.text+="\n"+spyglassReason;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
             orders.resizeTextForBestFit=false;orders.horizontalOverflow=HorizontalWrapMode.Wrap;orders.verticalOverflow=VerticalWrapMode.Overflow;
             if(!placement.Active&&!choosingTarget&&TryMovementFeedback084(game.Controls.FirstSelected,out string movement,out _))
             {
@@ -710,9 +728,12 @@ namespace Frontier
         }
         private string AutoRecruitSummary(EntityState town)
         {
-            var w=game.World;int workers=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==town.owner&&e.Worker)workers++;
-            float seconds=w.AutoRecruitSeconds(town.owner);string reason=w.AutoRecruitReason(town);
-            return "Free settlers: "+Mathf.Min(town.autoRecruitElapsed,seconds).ToString("0.0")+"/"+seconds.ToString("0.0")+"s · Workers "+workers+"/"+w.WorkerLimit(town.owner)+"\n"+(reason==""?"Recruiting automatically":reason);
+            var w=game.World;var unit=w.AutoRecruitUnit(town.owner);
+            float seconds=w.AutoRecruitInterval(town.owner);string reason=w.AutoRecruitReason(town);
+            string time=Mathf.Min(town.autoRecruitElapsed,seconds).ToString("0.0")+"/"+seconds.ToString("0.0")+"s";
+            if(unit?.id==World.BrazilVolunteer)return "Volunteers ×"+w.AutoRecruitBatch(town.owner)+": "+time+"\n"+(reason==""?"Mustering automatically":reason);
+            int workers=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==town.owner&&e.Worker)workers++;
+            return "Free settlers: "+time+" · Workers "+workers+"/"+w.WorkerLimit(town.owner)+"\n"+(reason==""?"Recruiting automatically":reason);
         }
         private void ShowCaravanRoutes(EntityState cart,int page)
         {

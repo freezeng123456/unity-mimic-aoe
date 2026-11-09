@@ -76,6 +76,8 @@ namespace Frontier
         }
         void ReviewDecision(float dt)
         {
+            if(world.Players[player].civilization==World.Portuguese&&world.SpyglassCooldownRemaining(player)<=0)
+                SurveyPortugueseApproach();
             var own=new List<EntityState>();var workers=new List<EntityState>();var army=new List<EntityState>();var enemies=new List<EntityState>();var economicThreats=new List<EntityState>();
             foreach(var e in world.Entities)
             {
@@ -447,6 +449,44 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{factory.id},point=rally});
             }
         }
+        private void SurveyPortugueseApproach()
+        {
+            var explorer=world.Entities.Find(e=>world.SpyglassReason(player,e)=="");
+            if(explorer==null)return;
+            var navigation=world.Navigation;
+            int region=world.Layout.LandRegion(explorer.position);
+            if(region==0)return;
+            Vector2 selected=Vector2.zero;float best=float.PositiveInfinity;
+
+            void Consider(Vector2 point)
+            {
+                float distance=(point-explorer.position).sqrMagnitude;
+                if(distance>=best||(point-home).sqrMagnitude<24*24||world.Fog.At(player,point)==VisibilityState.Visible||
+                    world.SpyglassTargetReason(player,explorer,point)!="")return;
+                var approach=navigation.NearestWalkable(point,explorer.def.radius);
+                if((approach-point).sqrMagnitude>36||world.Layout.LandRegion(approach)!=region)return;
+                if(!navigation.ClearLine(explorer.position,approach,explorer.def.radius))
+                {
+                    var path=navigation.FindPath(explorer.position,approach,explorer.def.radius);
+                    if(path.Count==0||(path[path.Count-1]-approach).sqrMagnitude>.0001f)return;
+                }
+                selected=point;best=distance;
+            }
+
+            // Survey public route sites first. A previously seen enemy position
+            // is the fallback; no current hidden position enters the decision.
+            foreach(var socket in world.TradeSockets)
+            {
+                var site=world.Get(socket.entity);
+                if(site!=null&&world.Fog.At(player,site.position)==VisibilityState.Unexplored)
+                    Consider(site.position);
+            }
+            if(float.IsPositiveInfinity(best))
+                foreach(var sighting in memory)Consider(sighting.Value);
+            if(!float.IsPositiveInfinity(best))
+                Send(new GameCommand{kind=CommandKind.Spyglass,actors=new[]{explorer.id},point=selected});
+        }
+
         private void Explore(EntityState unit)
         {
             if(unit.orders.Count>0&&unit.orders.Peek().kind!=OrderKind.Move)return;

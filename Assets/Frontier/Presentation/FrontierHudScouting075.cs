@@ -30,7 +30,16 @@ namespace Frontier
                     SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleStealth,actors=stealthUnits.ToArray()});InvalidateActions();
                 },"Native Scouts move at 60% speed in stealth. Scouts, Pathfinders, town centers, towers and nearby guardians can detect them. Attacking breaks stealth; damage reveals them for 6 seconds. The last surviving unit cannot hide. "+reason,reason=="");
             }
-            if(first.def.id!="explorer"||w.Players[game.LocalPlayerSlot].civilization!="river")return;
+            if(first.def.id!="explorer")return;
+            int player=game.LocalPlayerSlot;
+            if(w.Players[player].civilization==World.Portuguese)
+            {
+                string reason=w.SpyglassReason(player,first);
+                add(game.Controls.SpyglassMode?"CANCEL SPYGLASS":"SPYGLASS",()=>game.Controls.BeginSpyglass(first.id),
+                    $"Reveal a {World.SpyglassRadius:0}-unit radius to your team for {World.SpyglassDuration:0}s. Range {World.SpyglassRange:0}. Click the world or minimap. "+reason,
+                    game.Controls.SpyglassMode||reason=="");
+            }
+            if(w.Players[player].civilization!="river")return;
             var unit=game.Rules.Entity("envoy");string training=w.ProductionReason(game.LocalPlayerSlot,first,unit.id);
             add(unit.name+"\n"+ShortCost(w.UnitCost(game.LocalPlayerSlot,unit)),()=>{
                 var producer=TrainingProducer(first,unit,1);

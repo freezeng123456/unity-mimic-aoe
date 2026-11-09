@@ -71,6 +71,7 @@ namespace Frontier
                 old.cards=old.cards.Where(card=>card.civilization!=World.Portuguese).ToArray();
                 old.techs=old.techs.Where(tech=>tech.civilization!=World.Portuguese).ToArray();
                 old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Portuguese).ToArray();
+                old.revolutions=old.revolutions.Where(revolution=>revolution.id!="rev_portuguese_brazil").ToArray();
                 var skirmisher=old.Entity("skirmisher");
                 if(skirmisher==null||skirmisher.excludedCivilizations.LastOrDefault()!=World.Portuguese)
                     throw new InvalidDataException("Neutral migration: unexpected Portuguese availability");

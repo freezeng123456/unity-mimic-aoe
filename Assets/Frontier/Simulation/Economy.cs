@@ -155,10 +155,12 @@ namespace Frontier
             if(c.kind==CommandKind.Revolution)return StartRevolution(c,b);
             if(c.kind==CommandKind.ToggleRecruitment)
             {
-                if(b==null||!b.Alive||b.owner!=c.player||!b.Complete||b.def.id!="town"||AutoRecruitSeconds(c.player)<=0)return CommandResult.Fail("Select your completed automatic recruiting town center");
+                var recruit=AutoRecruitUnit(c.player);
+                if(b==null||!b.Alive||b.owner!=c.player||!b.Complete||b.def.id!="town"||recruit==null)return CommandResult.Fail("Select your completed automatic recruiting town center");
                 b.autoRecruitPaused=!b.autoRecruitPaused;
                 Emit("AutoRecruitmentToggled",c.player,b.id,b.autoRecruitPaused?"Paused":"Recruiting");
-                return CommandResult.Ok(b.autoRecruitPaused?"Automatic settlers paused":"Automatic settlers resumed");
+                string group=recruit.revolutionary?"volunteers":"settlers";
+                return CommandResult.Ok("Automatic "+group+(b.autoRecruitPaused?" paused":" resumed"));
             }
             if(c.kind==CommandKind.Build)
             {
@@ -423,6 +425,8 @@ namespace Frontier
             reward??=p.rewards[0];var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             var receiver=d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
             if(receiver==null){reward.waiting=d?.waterborne==true?"Naval reward needs a completed harbor":"Age reward needs a town center or watchtower";return;}
+            if(d?.id==BrazilVolunteer&&reward.unit==BrazilVolunteer&&HasBrazilRevolution(p.id))
+            {DeliverBrazilReinforcements(p,reward,receiver,d);return;}
             if(d!=null)
             {
                 if(UnitLimitReason(p.id,d,reward.count)!=""){reward.waiting=UnitLimitReason(p.id,d,reward.count);return;}

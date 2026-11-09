@@ -12,38 +12,48 @@ namespace Frontier
             return seconds<=0?0:seconds/CivilizationFactor(player,t=>t.autoVillagerSpeed);
         }
 
+        public EntityDef AutoRecruitUnit(int player)
+            =>HasBrazilRevolution(player)?Rules.Entity(BrazilVolunteer):AutoRecruitSeconds(player)>0?WorkerDefinition(player):null;
+
+        public float AutoRecruitInterval(int player)=>HasBrazilRevolution(player)?BrazilVolunteerSeconds:AutoRecruitSeconds(player);
+
+        public int AutoRecruitBatch(int player)=>HasBrazilRevolution(player)?BrazilVolunteerBatch:1;
+
         public string AutoRecruitReason(EntityState town)
         {
             if(town==null||!town.Alive||town.def.id!="town"||P(town.owner)==null)return "Requires a living town center";
-            if(AutoRecruitSeconds(town.owner)<=0)return "This civilization trains settlers manually";
+            var recruit=AutoRecruitUnit(town.owner);
+            if(recruit==null)return "This civilization trains settlers manually";
             if(!town.Complete)return "Town center under construction";
             if(IsMatchEnded)return "Match has ended";
-            if(!CivilianWorkersEnabled(town.owner))return "Revolution: rebuild civilian government to resume settlers";
+            if(!recruit.revolutionary&&!CivilianWorkersEnabled(town.owner))return "Revolution: rebuild civilian government to resume settlers";
             if(town.autoRecruitPaused)return "Paused by player";
             if(town.queue.Count>0)return "Town center queue busy";
-            var worker=WorkerDefinition(town.owner);
-            string limit=UnitLimitReason(town.owner,worker,1);if(limit!="")return limit;
+            int count=AutoRecruitBatch(town.owner);
+            string limit=UnitLimitReason(town.owner,recruit,count);if(limit!="")return limit;
             var p=Players[town.owner];
-            if(p.usedPopulation+p.reservedPopulation+worker.population>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
-            if(town.autoRecruitElapsed>=AutoRecruitSeconds(town.owner)&&!FindSpawnPositions(town,1,worker.radius,out _))return "Town center exit blocked";
+            if(p.usedPopulation+p.reservedPopulation+recruit.population*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
+            if(town.autoRecruitElapsed>=AutoRecruitInterval(town.owner)&&!FindSpawnPositions(town,count,recruit,out _))return "Town center exit blocked";
             return "";
         }
 
         private void TickAutoRecruitment(EntityState town,float dt)
         {
             if(dt<=0||Paused||IsMatchEnded||town.def.id!="town"||!IsPlayerActive(town.owner)||P(town.owner)==null)return;
-            float seconds=AutoRecruitSeconds(town.owner);
+            float seconds=AutoRecruitInterval(town.owner);
             if(seconds<=0||AutoRecruitReason(town)!="")return;
-            // One ready recruit at most; a blocked exit, cap or queue never
-            // accumulates several invisible villagers for a later burst.
+            // A blocked exit, cap or queue never accumulates several batches.
             town.autoRecruitElapsed=Mathf.Min(seconds,town.autoRecruitElapsed+dt);
             if(town.autoRecruitElapsed<seconds)return;
-            var worker=WorkerDefinition(town.owner);
-            if(!FindSpawnPositions(town,1,worker.radius,out var points)){town.status="Town center exit blocked";return;}
-            var recruit=Spawn(worker.id,town.owner,points[0]);
-            AssignProducerRally(town,new List<EntityState>{recruit});
-            town.autoRecruitElapsed=0;town.status="Automatic settler recruited";
-            Emit("AutomaticWorkerProduced",town.owner,town.id,worker.id,1,recruit.id);
+            var recruit=AutoRecruitUnit(town.owner);
+            int count=AutoRecruitBatch(town.owner);
+            if(!FindSpawnPositions(town,count,recruit,out var points)){town.status="Town center exit blocked";return;}
+            var produced=new List<EntityState>(count);
+            foreach(var point in points)produced.Add(Spawn(recruit.id,town.owner,point));
+            AssignProducerRally(town,produced);
+            town.autoRecruitElapsed=0;
+            town.status=recruit.revolutionary?"Brazilian volunteers mustered":"Automatic settler recruited";
+            Emit(recruit.revolutionary?"BrazilVolunteersMustered":"AutomaticWorkerProduced",town.owner,town.id,recruit.id,count,produced[0].id);
         }
     }
 }

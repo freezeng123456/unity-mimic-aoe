@@ -7,6 +7,11 @@ namespace Frontier
     public partial class World
     {
         public const string CivilianRebuildingTechnology="civilian_rebuilding";
+        public const string BrazilRevolution="rev_portuguese_brazil";
+        public const string BrazilVolunteer="voluntario";
+        public const int BrazilVolunteerBatch=9;
+        public const float BrazilVolunteerSeconds=146;
+        private bool HasBrazilRevolution(int player)=>P(player)?.revolutionId==BrazilRevolution;
         private CommandResult DisbandLandUnits(GameCommand command)
         {
             int count=0;
@@ -91,6 +96,8 @@ namespace Frontier
                 unit.def=soldier;unit.hp=MaxHp(unit)*ratio;unit.status="Revolutionary";converted++;
                 Emit("WorkerConverted",p.id,unit.id,rule.unit,1);
             }
+            if(rule.id==BrazilRevolution&&converted>0)
+                p.rewards.Add(new RewardJob{unit=rule.unit,count=converted});
             town.queue.RemoveAt(0);p.ageHistory.Add(rule.name+" @ "+Time.ToString("0.0")+"s (age IV)");
             Emit("RevolutionCompleted",p.id,town.id,rule.id,converted);
         }
@@ -103,6 +110,22 @@ namespace Frontier
         public bool RevolutionaryCanCollect(EntityState unit,EntityState resource)
             =>unit!=null&&unit.Alive&&unit.def.revolutionary&&resource!=null&&resource.Alive&&resource.owner==unit.owner&&
               (resource.def.id=="crate_food"||resource.def.id=="crate_wood"||resource.def.id=="crate_coin");
+
+        private void DeliverBrazilReinforcements(PlayerState player,RewardJob reward,EntityState receiver,EntityDef volunteer)
+        {
+            int capacity=Mathf.Min(player.populationCap,Rules.populationLimit)-player.usedPopulation-player.reservedPopulation;
+            int count=Mathf.Min(reward.count,capacity/volunteer.population);
+            if(count<=0){reward.waiting="Brazilian reinforcements need housing";return;}
+            // The reinforcement entitlement can be larger than the currently
+            // clear space at a town. Deliver what fits and retain the rest.
+            FindSpawnPositions(receiver,count,volunteer,out var positions);
+            if(positions.Count==0){reward.waiting="Brazilian reinforcement landing blocked";return;}
+            foreach(var point in positions)Spawn(volunteer.id,player.id,point);
+            reward.count-=positions.Count;
+            if(reward.count==0)player.rewards.Remove(reward);
+            else reward.waiting="Remaining Brazilian reinforcements await room";
+            Emit("BrazilReinforcementsArrived",player.id,receiver.id,volunteer.id,positions.Count);
+        }
 
         private void TickPoliticalShipments(PlayerState player,float dt)
         {
@@ -155,18 +178,28 @@ namespace Frontier
                     var card=rules.Card(id);Require(card!=null&&sent.Add(id)&&(!card.revolutionOnly?Array.IndexOf(saved.deck,id)>=0:completed&&Array.IndexOf(rule.cards,id)>=0),"card history");
                 }
                 foreach(var shipment in saved.shipments)Require(sent.Contains(shipment.card),"unpaid shipment");
-                // Revolutionaries arrive through worker conversion or their
-                // accepted shipment cards, never direct production or age gifts.
+                // Brazil may retain one partially delivered conversion bonus.
+                bool brazil=completed&&rule.id==BrazilRevolution;
+                bool pendingBrazilReinforcement=false;
                 foreach(var reward in saved.rewards)
-                    Require(reward!=null&&rules.Entity(reward.unit)?.revolutionary!=true,"direct revolutionary age reward");
+                {
+                    Require(reward!=null,"missing reward");
+                    if(rules.Entity(reward.unit)?.revolutionary!=true)continue;
+                    Require(brazil&&!pendingBrazilReinforcement&&reward.unit==rule.unit&&reward.count>0&&
+                        reward.count<=rules.populationLimit&&reward.crates.Equals(new Cost()),"direct revolutionary age reward");
+                    pendingBrazilReinforcement=true;
+                }
                 int commitments=0,used=0,reserved=0,rebuilds=0;
                 foreach(var entity in snapshot.entities)if(entity.state.owner==player)
                 {
                     var def=rules.Entity(entity.definition);
+                    if(brazil&&def.id=="town")
+                        Require(SnapshotCodec.Finite(entity.state.autoRecruitElapsed)&&entity.state.autoRecruitElapsed>=0&&
+                            entity.state.autoRecruitElapsed<=BrazilVolunteerSeconds,"Brazilian muster clock");
                     if(entity.state.Alive)
                     {
                         if(def.kind==EntityKind.Unit)used+=def.population;
-                        Require(!def.revolutionary||completed,"soldier without completed revolution");
+                        Require(!def.revolutionary||completed&&(def.id!=BrazilVolunteer||brazil),"soldier without completed revolution");
                         if(def.revolutionary)foreach(var order in entity.orders)
                             Require(order.kind!=OrderKind.Build&&order.kind!=OrderKind.Repair&&order.kind!=OrderKind.Manufacture,"infantry cannot perform civilian work");
                         Require(p.politicalPhase!=PoliticalPhase.Revolutionary||(def.tags&Tags.Villager)==0||def.waterborne,"civilian in military phase");

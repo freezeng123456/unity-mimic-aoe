@@ -25,7 +25,10 @@ namespace Frontier
         private Color32[] fogPixels=new Color32[128*128],mapPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
-        private LineRenderer preview,previewJetty;
+        private LineRenderer preview,previewJetty,spyglassAim;
+        private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
+        private readonly Vector2[] spyglassRingCenters=new Vector2[4];
+        private Vector2 spyglassAimCenter;
         private List<GameObject> rocks=new List<GameObject>();
         private readonly List<Mesh> outcropMeshes=new List<Mesh>();
         private MaterialPropertyBlock terrainTint;
@@ -68,6 +71,8 @@ namespace Frontier
         public void ResetWorld()
         {
             RaidAlerts090.Clear();
+            if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
+            foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
             foreach(var visual in visuals.Values)Release(visual);visuals.Clear();
             // Building variants are tied to a match's civilizations and ages.
@@ -431,7 +436,7 @@ namespace Frontier
                 }
             }
             if(Time.unscaledTime>=nextFog){nextFog=Time.unscaledTime+.35f;long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();UpdateFog(world);LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);}
-            UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();
+            UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
             if(caravan!=null)
             {
                 RefreshTradeRouteArt(world);
@@ -504,6 +509,60 @@ namespace Frontier
             var position=new Vector3(0,bob-pose.death*.28f,0);if(!visual.model.localPosition.Equals(position))visual.model.localPosition=position;
             var rotation=visual.facing*Quaternion.Euler(pose.hurt*-9,0,pose.death*84);if(!visual.model.rotation.Equals(rotation))visual.model.rotation=rotation;
         }
+        private void UpdateSpyglassMarkers(World world)
+        {
+            bool aiming=game.Controls.TrySpyglassAimPoint(out var cursor,out string reason);
+            if(aiming)
+            {
+                var tint=reason==""?new Color(.45f,.94f,.59f):new Color(1,.37f,.28f);
+                if(spyglassAim==null)spyglassAim=NewSpyglassMarker("Spyglass targeting radius",tint);
+                else if(spyglassAim.startColor!=tint)TintLine(spyglassAim,tint);
+                if(!spyglassAim.gameObject.activeSelf||!spyglassAimCenter.Equals(cursor))
+                {
+                    DrawSpyglassMarker(world,spyglassAim,cursor);
+                    spyglassAimCenter=cursor;
+                }
+            }
+            if(spyglassAim!=null)SetActive(spyglassAim.gameObject,aiming);
+            for(int source=0;source<spyglassRings.Length;source++)
+            {
+                bool active=world.TryGetSpyglass(game.ObserverPlayer,source,out var point);
+                var ring=spyglassRings[source];
+                if(active)
+                {
+                    if(ring==null)ring=spyglassRings[source]=NewSpyglassMarker("Team spyglass sight",new Color(.35f,.93f,.94f));
+                    if(!ring.gameObject.activeSelf||!spyglassRingCenters[source].Equals(point))
+                    {
+                        DrawSpyglassMarker(world,ring,point);
+                        spyglassRingCenters[source]=point;
+                    }
+                }
+                if(ring!=null)SetActive(ring.gameObject,active);
+            }
+        }
+
+        private LineRenderer NewSpyglassMarker(string name,Color color)
+        {
+            var line=NewLine(name,.12f);line.loop=true;line.positionCount=32;TintLine(line,color);line.gameObject.SetActive(false);return line;
+        }
+
+        private static Vector2 SpyglassRingPoint(Vector2 center,int step)
+        {
+            float angle=step*Mathf.PI/16;
+            return center+new Vector2(Mathf.Sin(angle),Mathf.Cos(angle))*World.SpyglassRadius;
+        }
+
+        private static void DrawSpyglassMarker(World world,LineRenderer line,Vector2 center)
+        {
+            for(int i=0;i<line.positionCount;i++)
+            {
+                var point=SpyglassRingPoint(center,i);
+                point=new Vector2(Mathf.Clamp(point.x,0,128),Mathf.Clamp(point.y,0,128));
+                float height=world.SurfaceHeight(point,world.IsWater(point)&&!world.IsBridge(point));
+                line.SetPosition(i,new Vector3(point.x,height+.23f,point.y));
+            }
+        }
+
         private void UpdateFog(World world)
         {
             foreach(var rock in rocks)
@@ -533,6 +592,14 @@ namespace Frontier
                 for(int dy=-r;dy<=r;dy++)for(int dx=-r;dx<=r;dx++){int x=Mathf.RoundToInt(e.position.x)+dx,y=Mathf.RoundToInt(e.position.y)+dy;if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=c;}
                 if(game.Options.friendEnemyPatterns&&e.owner>=0&&e.def.kind!=EntityKind.Resource)MarkPlayerPattern(e);
             }
+            for(int source=0;source<world.Players.Length;source++)
+                if(world.TryGetSpyglass(game.ObserverPlayer,source,out var point))
+                    for(int i=0;i<32;i++)
+                    {
+                        var edge=SpyglassRingPoint(point,i);
+                        int x=Mathf.RoundToInt(edge.x),y=Mathf.RoundToInt(edge.y);
+                        if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=new Color32(98,233,239,255);
+                    }
             var focus=game.Controls.CameraFocus;for(int i=-14;i<=14;i++){MapPixel((int)focus.x+i,(int)focus.y-11);MapPixel((int)focus.x+i,(int)focus.y+11);}for(int i=-11;i<=11;i++){MapPixel((int)focus.x-14,(int)focus.y+i);MapPixel((int)focus.x+14,(int)focus.y+i);}
             fogTexture.SetPixels32(fogPixels);fogTexture.Apply(false);Minimap.SetPixels32(mapPixels);Minimap.Apply(false);
         }

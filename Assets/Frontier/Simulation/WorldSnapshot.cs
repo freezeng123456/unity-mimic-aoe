@@ -177,6 +177,10 @@ namespace Frontier
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
                 Require(s.schema==2||!p.state.resigned||p.state.eliminated,"resigned player state");
                 Require(p.state.age>=1&&p.state.age<=s.maxAge&&SnapshotCodec.Finite(p.state.resources)&&SnapshotCodec.Finite(p.state.xp),"player economy");
+                float spyglass=p.state.spyglassReadyAt;
+                Require(SnapshotCodec.Finite(spyglass)&&spyglass>=0&&spyglass<=s.time+SpyglassCooldown+.01f&&
+                    (spyglass==0?p.state.spyglassPoint==Vector2.zero:p.state.civilization==Portuguese&&spyglass>=SpyglassCooldown&&
+                    SpyglassMapPoint(p.state.spyglassPoint)),"spyglass cooldown or target");
                 Require(rules.market!=null&&rules.market.Valid&&p.state.marketFoodPressure>=rules.market.minPrice-rules.market.basePrice&&
                     p.state.marketFoodPressure<=rules.market.maxPrice-rules.market.basePrice&&p.state.marketWoodPressure>=rules.market.minPrice-rules.market.basePrice&&
                     p.state.marketWoodPressure<=rules.market.maxPrice-rules.market.basePrice&&SnapshotCodec.Finite(p.state.marketIncome)&&

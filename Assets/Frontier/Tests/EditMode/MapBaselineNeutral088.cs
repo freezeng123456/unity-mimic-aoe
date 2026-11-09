@@ -95,9 +95,11 @@ namespace Frontier.Tests
             }
             Assert.AreEqual(0,snapshot.tradeRouteTier);
             Assert.IsFalse(snapshot.entities.Any(entity=>entity.state.wagonFoundation));
+            Assert.IsTrue(snapshot.players.All(player=>player.state.spyglassReadyAt==0&&player.state.spyglassPoint==Vector2.zero));
             snapshot.schema=5;
             return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot)
-                .Replace(",\"tradeRouteTier\":0","").Replace(",\"wagonFoundation\":false",""));
+                .Replace(",\"tradeRouteTier\":0","").Replace(",\"wagonFoundation\":false","")
+                .Replace(",\"spyglassReadyAt\":0.0,\"spyglassPoint\":{\"x\":0.0,\"y\":0.0}",""));
         }
     }
 }

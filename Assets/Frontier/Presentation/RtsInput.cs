@@ -21,6 +21,9 @@ namespace Frontier
         public Vector2 GroundMouse {get;private set;}
         public string BuildingToPlace="";
         public bool AttackMode;
+        private int spyglassExplorer;
+        public bool SpyglassMode=>spyglassExplorer!=0;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
@@ -71,7 +74,7 @@ namespace Frontier
             ResetSelection();if(members==null||game.World==null)return;
             foreach(int id in members){var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner>=-1&&e.owner<game.World.Players.Length&&game.World.IsVisible(Observer,e)&&!Selected.Contains(id))Selected.Add(id);}game.Hud?.InvalidateActions();
         }
-        public void ResetSelection(){targetGeneration++;ResetDoubleClick();Selected.Clear();groups.Clear();BuildingToPlace="";AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
+        public void ResetSelection(){CancelTargetMode();Selected.Clear();groups.Clear();Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
         private void UpdateCamera()
         {
             if(game.GameCamera==null)return;
@@ -112,9 +115,39 @@ namespace Frontier
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,
                 pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse,coveredWagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();BuildingToPlace="";AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination");}
+        public void BeginSpyglass(int actor)
+        {
+            if(!game.CanSubmitOrders){CancelTargetMode();return;}
+            if(SpyglassMode){CancelTargetMode();return;}
+            var reason=game.World.SpyglassReason(LocalPlayer,game.World.Get(actor));
+            if(reason!=""){game.Notify(reason);return;}
+            SuppressWorldInput();CancelTargetMode();spyglassExplorer=actor;
+            game.Notify("Spyglass: choose a point in the world or minimap. Right click or Esc cancels.");
+        }
+        private void SubmitSpyglass(Vector2 point,bool focus)
+        {
+            if(!Selected.Contains(spyglassExplorer)){CancelTargetMode();return;}
+            game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Spyglass,actors=new[]{spyglassExplorer},point=point},
+                GuardTargetResult(()=>{CancelTargetMode();if(focus)Focus(point);}));
+        }
+        public bool TrySpyglassAimPoint(out Vector2 point,out string reason)
+        {
+            point=default;reason="";
+            var mouse=Mouse.current;
+            if(!SpyglassMode||!Selected.Contains(spyglassExplorer)||mouse==null||!game.CanSubmitOrders||game.Hud.ModalVisible)return false;
+            var screen=mouse.position.ReadValue();
+            if(!game.Hud.TryMinimapPoint(screen,out point))
+            {
+                if(game.Hud.BlocksWorldInput(screen))return false;
+                point=HoverGroundPoint(screen);
+            }
+            var world=game.World;
+            reason=world.SpyglassTargetReason(LocalPlayer,world.Get(spyglassExplorer),point);
+            return true;
+        }
         public void BeginEnvoyRally()
         {
             if(!game.CanSubmitOrders)return;
@@ -191,11 +224,12 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode;
+        private string TargetSignature()=>BuildingToPlace+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
             ResetDoubleClick();if(!game.CanSubmitOrders){CancelTargetMode();if(!right)Focus(point);return;}
+            if(SpyglassMode){if(right)CancelTargetMode();else SubmitSpyglass(point,true);return;}
             if(right)ContextOrder(point,null,append);
             else if(EnvoyRallyMode)SubmitEnvoyRally(point);
             else if(DisembarkMode)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Disembark,actors=Selected.ToArray(),point=point},GuardTargetResult(CancelTargetMode));
@@ -213,7 +247,7 @@ namespace Frontier
         private void LateUpdate()
         {
             if(game==null||input==null)return;
-            if((game.IsWatching||game.IsLan&&!game.CanSubmitOrders)&&(BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode))CancelTargetMode();
+            if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)))CancelTargetMode();
             if(input.TakePointerReset())
             {ResetDoubleClick();game.Hud.CancelUiPointer();beganWorld=false;beganMinimap=false;Dragging=false;}
             // Only UI edges wait for newly rebuilt graphics. World commands and
@@ -265,7 +299,7 @@ namespace Frontier
             if(game.IsLan)
             {
                 if(game.InMenu)game.Hud.ShowLanLobby();
-                else if(BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode)CancelTargetMode();
+                else if(HasTargetMode)CancelTargetMode();
                 else if(game.LocalMenuPaused)game.CloseLocalMenu();
                 else if(game.Hud.ResultVisible)game.TogglePause();
                 else if(game.Hud.ModalVisible)game.Hud.CloseModal();
@@ -274,7 +308,7 @@ namespace Frontier
             }
             if(game.IsWatching)
             {CancelTargetMode();if(game.Hud.ModalVisible)game.Hud.CloseModal();else game.ToggleReplayPlayback();SuppressWorldInput();return;}
-            if(BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode){CancelTargetMode();game.Notify("Targeting cancelled");}
+            if(HasTargetMode){CancelTargetMode();game.Notify("Targeting cancelled");}
             else if(game.Hud.ResultVisible)game.ReturnToMenu();
             else if(game.IsPaused)game.TogglePause();
             else if(game.Hud.ModalVisible){if(!game.Hud.BackFromDeckSetup())game.Hud.CloseModal();}
@@ -315,7 +349,7 @@ namespace Frontier
         {
             ResetDoubleClick();beganWorld=false;beganMinimap=false;Dragging=false;
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
-            if(BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode){CancelTargetMode();return;}
+            if(HasTargetMode){CancelTargetMode();return;}
             if(game.Hud.TryMinimapPoint(edge.position,out var mini)){MinimapOrder(mini,true,edge.shift);return;}
             if(!game.Hud.BlocksWorldInput(edge.position))ContextOrder(GroundPoint(edge.position),Pick(edge.position,true),edge.shift);
         }
@@ -325,13 +359,14 @@ namespace Frontier
             if(edge.pressed)
             {
                 beganMinimap=game.Hud.TryMinimapPoint(pointer,out var mini);
-                if(beganMinimap){beganWorld=false;Dragging=false;MinimapOrder(mini,false,edge.shift);return;}
+                if(beganMinimap){beganWorld=false;Dragging=false;if(SpyglassMode)beganMinimap=false;MinimapOrder(mini,false,edge.shift);return;}
                 beganWorld=!game.Hud.BlocksWorldInput(pointer);if(!beganWorld){ResetDoubleClick();return;}
                 if(BuildingToPlace!="")
                 {
                     bool append=edge.shift;game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=game.World.BuildPoint(LocalPlayer,BuildingToPlace,point),append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     beganWorld=false;return;
                 }
+                if(SpyglassMode){SubmitSpyglass(point,false);beganWorld=false;return;}
                 if(EnvoyRallyMode){SubmitEnvoyRally(point);beganWorld=false;return;}
                 if(AttackMode){var target=Pick(pointer,true);IssueOrder(target!=null&&(game.World.AreEnemies(LocalPlayer,target.owner)||World.Guardian(target))?OrderKind.Attack:OrderKind.AttackMove,point,target?.id??0,edge.shift,CancelTargetMode);beganWorld=false;return;}
                 if(EmbarkMode||DisembarkMode||DockRepairMode)

@@ -3768,6 +3768,62 @@
       "population": 0,
       "age": 2,
       "killXp": 25
+    },
+    {
+      "id": "voluntario",
+      "name": "Voluntário da Pátria",
+      "description": "Brazilian volunteer infantry. Weaker individually, but reinforced in numbers. Collects your supply crates and fights. Town centers muster volunteers automatically.",
+      "producer": "",
+      "civilization": "portuguese",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 0,
+        "wood": 0,
+        "coin": 0
+      },
+      "hp": 95,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 11,
+      "meleeDamage": 5,
+      "siegeDamage": 6,
+      "range": 14,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 4,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 0,
+      "killXp": 5,
+      "excludedCivilizations": [],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "revolutionary": true,
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -9666,6 +9722,57 @@
       "age": 5,
       "civilization": "portuguese",
       "tech": "portuguese_imperial_cassadores"
+    },
+    {
+      "id": "rev_portuguese_reserve",
+      "name": "Brazilian Volunteer Reserves",
+      "description": "Send ten Voluntários as a paid Home City shipment opportunity.",
+      "unit": "voluntario",
+      "count": 10,
+      "repeatable": true,
+      "civilization": "portuguese",
+      "age": 4,
+      "travel": 35,
+      "revolutionOnly": true
+    },
+    {
+      "id": "rev_portuguese_food",
+      "name": "Brazilian Food Convoy",
+      "description": "Food lands in crates for your volunteers to collect.",
+      "crates": {
+        "food": 1000
+      },
+      "repeatable": true,
+      "civilization": "portuguese",
+      "age": 4,
+      "travel": 35,
+      "revolutionOnly": true
+    },
+    {
+      "id": "rev_portuguese_engineering",
+      "name": "Minas Gerais Supply",
+      "description": "Wood and coin crates fund the military or civilian rebuilding.",
+      "crates": {
+        "wood": 800,
+        "coin": 400
+      },
+      "repeatable": true,
+      "civilization": "portuguese",
+      "age": 4,
+      "travel": 35,
+      "revolutionOnly": true
+    },
+    {
+      "id": "rev_portuguese_guard",
+      "name": "Guard of Honor",
+      "description": "Send four Portuguese Dragoons as a one-time military reinforcement.",
+      "unit": "dragoon",
+      "count": 4,
+      "repeatable": false,
+      "civilization": "portuguese",
+      "age": 4,
+      "travel": 35,
+      "revolutionOnly": true
     }
   ],
   "ages": [
@@ -11148,6 +11255,25 @@
         "rev_ottoman_food",
         "rev_ottoman_engineering",
         "rev_ottoman_guard"
+      ],
+      "cost": {
+        "food": 800,
+        "wood": 800,
+        "coin": 800
+      },
+      "time": 90
+    },
+    {
+      "id": "rev_portuguese_brazil",
+      "civilization": "portuguese",
+      "name": "Brazilian Independence",
+      "description": "Remain in age IV. Settlers become Voluntários, with matching reinforcements. Town Centers muster nine volunteers every 146 seconds. Paid civilian rebuilding restores settler training.",
+      "unit": "voluntario",
+      "cards": [
+        "rev_portuguese_reserve",
+        "rev_portuguese_food",
+        "rev_portuguese_engineering",
+        "rev_portuguese_guard"
       ],
       "cost": {
         "food": 800,
