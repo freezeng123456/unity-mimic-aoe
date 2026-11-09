@@ -188,7 +188,7 @@ namespace Frontier
             AddExpansionMenu(menuPanel);
             Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,260,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
             Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,665,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans · Portuguese · Spanish · Germans\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
+            Label(menuPanel,game.Rules.civs.Length+" civilizations · British · Dutch · French · Ottomans · Portuguese · Spanish · Germans · Swedish\nManors · Banks · Trade · Workshops · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,820,110),18,muted);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {
@@ -327,6 +327,7 @@ namespace Frontier
                 else if((selected.def.id=="trade_post"||selected.def.id=="trade_socket")&&w.SocketAt(selected.position)!=null)
                     details.text+="\n"+TradeSiteSummary(w,selected);
                 else if(selected.def.id=="workshop")details.text+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
+                else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
@@ -495,7 +496,8 @@ namespace Frontier
 
         private void RebuildQueue(EntityState e)
         {
-            if(e.owner!=game.LocalPlayerSlot)return;
+            // The Torp queue only tracks automatic garden placement retries.
+            if(e.owner!=game.LocalPlayerSlot||e.def.id==World.Torp)return;
             for(int i=0;i<e.queue.Count&&i<6;i++)
             {
                 var job=e.queue[i];long queueIdentity=game.IsLan?game.LanQueueId(e.id,i):0;
@@ -574,6 +576,13 @@ namespace Frontier
             if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
             var buildings=Array.FindAll(game.Rules.entities,d=>d.kind==EntityKind.Building&&world.EntityAvailable(player,d)&&
                 (d.id!="dock"||world.Layout.HasWater)&&(d.id=="factory"&&wagon||CanBuildWithSelection(d.id)));
+            int torpIndex=Array.FindIndex(buildings,definition=>definition.id==World.Torp);
+            if(torpIndex>0)
+            {
+                var torp=buildings[torpIndex];
+                Array.Copy(buildings,0,buildings,1,torpIndex);
+                buildings[0]=torp;
+            }
             const int pageSize=12;
             int pages=Mathf.Max(1,Mathf.CeilToInt(buildings.Length/(float)pageSize));page=Mathf.Clamp(page,0,pages-1);
             var box=Modal("CONSTRUCTION",pages>1?675:640);var p=world.Players[player];
@@ -611,6 +620,7 @@ namespace Frontier
             {
                 "spanish"=>"Spain earns shipments at a lower XP threshold.",
                 "german"=>"Germany needs 10% more XP. Age II–V shipments include Uhlans.",
+                "swedish"=>"Send Torp upgrades or reinforce with Caroleans and Leather Cannons.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -655,9 +665,11 @@ namespace Frontier
             var tech=game.Rules.Tech(card.tech);
             if(tech!=null)
             {
+                string effect=TechSummary(tech);
+                if(string.IsNullOrEmpty(effect))return tech.description+price;
                 string units=tech.units!=null&&tech.units.Length>0?
                     string.Join(", ",Array.ConvertAll(tech.units,id=>game.Rules.Entity(id)?.name??id))+": ":"";
-                return units+TechSummary(tech)+price;
+                return units+effect+price;
             }
             return "Collect crates: "+ShortCost(card.crates)+price;
         }
@@ -673,8 +685,16 @@ namespace Frontier
         {
             "spanish"=>"HOME CITY · SEVILLE",
             "german"=>"HOME CITY · BERLIN",
+            "swedish"=>"HOME CITY · STOCKHOLM",
             _=>"HOME CITY"
         };
+        private static string TorpSummary106(World world,EntityState torp)
+        {
+            if(!torp.Complete)return "Housing and gathering begin when construction finishes.";
+            var rates=world.TorpIncomeRates(torp);
+            if(rates.food+rates.wood+rates.coin<=0)return $"Housing +{torp.def.capacity} · No resources in range";
+            return $"Housing +{torp.def.capacity} · Nearby output per second\n{rates.food:0.##} food  ·  {rates.wood:0.##} wood  ·  {rates.coin:0.##} coin";
+        }
         private static string ObjectDescription(World world,EntityState entity,string original)
         {
             if(entity.def.id=="church"&&entity.owner>=0&&world.Players[entity.owner].civilization=="spanish")
@@ -696,6 +716,7 @@ namespace Frontier
             var d=entity.def;var w=game.World;var box=Modal(ObjectName(w,entity).ToUpperInvariant()+" · DETAILS",610);
             string description=ObjectDescription(w,entity,w.IndependenceActive?w.LandmarkDescription(game.ObserverPlayer,entity):d.description);
             string text=description+"\n\nTags: "+d.tags+"\n";
+            if(d.id==World.Torp&&entity.owner==game.ObserverPlayer)text+=TorpSummary106(w,entity)+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
@@ -778,6 +799,8 @@ namespace Frontier
         {
             if(orders==null)return;orders.fontSize=placement.Active?14:17;
             orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"PATHFINDER RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
+            if(placement.Active&&placement.BuildingId==World.Torp)
+                orders.text+="\nWithin the ring, the Torp gathers from reachable berries, trees and mines.";
             if(game.Controls.TrySpyglassAimPoint(out _,out string spyglassReason)&&spyglassReason!="")
                 orders.text+="\n"+spyglassReason;
             bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;

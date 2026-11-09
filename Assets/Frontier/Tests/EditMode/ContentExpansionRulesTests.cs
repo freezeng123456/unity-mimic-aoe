@@ -7,7 +7,7 @@ namespace Frontier.Tests
     {
         [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german"},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish"},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
                 var available=DeckLibrary.Available(r,civ.id);Assert.GreaterOrEqual(available.Count,43,civ.id);
@@ -19,6 +19,8 @@ namespace Frontier.Tests
                     Assert.AreEqual("",DeckLibrary.Validate(r,civ.id,deck));
                     Assert.IsTrue(deck.Select(r.Card).Any(c=>c.age==1),civ.id+" needs an opening shipment");
                     Assert.IsTrue(deck.Select(r.Card).Any(c=>c.age==5),civ.id+" needs a late-game shipment");
+                    if(civ.id=="swedish")
+                        CollectionAssert.IsSubsetOf(new[]{"swedish_settlers_1","swedish_carolean_company_2","swedish_julita_cannon_2","card_swedish_engelsberg"},deck);
                 }
                 for(int i=0;i<presets.Length;i++)for(int j=i+1;j<presets.Length;j++)
                     Assert.IsFalse(presets[i].OrderBy(x=>x).SequenceEqual(presets[j].OrderBy(x=>x)),civ.id+" presets need different contents");
@@ -69,7 +71,7 @@ namespace Frontier.Tests
             foreach(var civ in r.civs)for(int age=2;age<=5;age++)
             {
                 var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
-                int expected=civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                int expected=civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 foreach(var choice in choices)
                 {

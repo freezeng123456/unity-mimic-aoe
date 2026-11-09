@@ -21,6 +21,7 @@ namespace Frontier
                 ["portuguese_cassador_drill"]=(IndependenceFort,new Cost(0,125,125)),
                 ["spanish_caballeros"]=("stable",new Cost(150,0,175)),
                 ["german_germantown_farmers"]=("farm",new Cost(150,150,0)),
+                ["swedish_engelsberg"]=("market",new Cost(0,150,125)),
                 ["wayfarer_customs_agreements"]=("waystation",new Cost(0,150,100)),
                 ["highland_workshop_shifts"]=("workshop",new Cost(0,125,150)),
             };
@@ -70,7 +71,8 @@ namespace Frontier
                 if(civilization=="coast"&&unit.id=="longbow"||civilization=="river"&&unit.id=="carabineer"||
                     civilization=="france"&&unit.id=="cuirassier"||civilization==Portuguese&&(unit.id=="cassador"||unit.id=="cannon")||
                     civilization==Spanish&&(unit.id=="rodelero"||unit.id=="lancer")||
-                    civilization==German&&(unit.id==Uhlan||unit.id=="doppelsoldner"))return 3;
+                    civilization==German&&(unit.id==Uhlan||unit.id=="doppelsoldner")||
+                    civilization==Swedish&&(unit.id=="carolean"||unit.id=="leather_cannon"))return 3;
                 return civilization=="ottoman"&&unit.id=="spahi"?4:int.MaxValue;
             }
             int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;

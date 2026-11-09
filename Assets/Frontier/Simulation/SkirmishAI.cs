@@ -109,6 +109,7 @@ namespace Frontier
             var p=world.Players[player];var town=Find(own,"town");bool advancing=false;
             bool portuguese=p.civilization==World.Portuguese;
             bool german=p.civilization==World.German;
+            bool swedish=p.civilization==World.Swedish;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
             bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
@@ -169,7 +170,11 @@ namespace Frontier
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
             if(recovery.CoreBuilding!=""&&recovery.CoreBuilding!="town")Build(own,workers,recovery.CoreBuilding);
-            if(p.populationCap-p.usedPopulation-p.reservedPopulation<housingMargin&&!Unfinished(own,"house")&&p.populationCap<world.Rules.populationLimit)Build(own,workers,"house");
+            string housing=world.HousingDefinition(player).id;
+            if(p.populationCap-p.usedPopulation-p.reservedPopulation<housingMargin&&p.populationCap<world.Rules.populationLimit)
+                Build(own,workers,housing);
+            if(swedish&&!saveForAge&&!underAttack&&own.FindAll(e=>e.def.id==housing).Count<Math.Min(6,p.age+1))
+                Build(own,workers,housing,minimumTorpValue:.75f);
             if(firstSpecial&&p.age<2&&CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);
             if(p.age>=2)
             {
@@ -255,9 +260,10 @@ namespace Frontier
                 if(chosen!=null)Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
             }
             // Artillery pays first; other queues cannot repeatedly spend its saving target.
-            string siegeUnit=portuguese?"organ_gun":"cannon";
+            string siegeUnit=portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
             int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
-            Cost siegeReserve=trainArmy&&p.age>=3&&Find(own,"foundry")!=null&&siegeCount<2?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
+            Cost siegeReserve=trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,"foundry")!=null&&siegeCount<2?
+                world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve;
             if(independenceBuilding!=null&&CanSpend(independenceReserve,defenseReserve)&&Build(own,workers,independenceBuilding.id))
                 independenceReserve=new Cost();
@@ -527,7 +533,7 @@ namespace Frontier
             // Housing must not wait behind food or the next age's savings while a ready gun holds its progress.
             if(continuity.Evaluate().NeedsWood)resource="wood";
             if(p.populationCap-p.usedPopulation-p.reservedPopulation<artillery.population&&p.populationCap<world.Rules.populationLimit&&
-                resources.wood<world.EntityCost(player,world.Rules.Entity("house")).wood)resource="wood";
+                resources.wood<world.EntityCost(player,world.HousingDefinition(player)).wood)resource="wood";
             int guards=army.FindAll(e=>e.Complete&&e.garrisonedIn==0&&!e.def.civilian&&(e.def.tags&(Tags.Explorer|Tags.Artillery))==0).Count;
             int guns=own.FindAll(e=>e.def.id==artillery.id).Count;
             Vector2 rally=world.Navigation.NearestWalkable(armyPlan.RallyPoint,artillery.radius);
@@ -741,7 +747,7 @@ namespace Frontier
             else if(p.age==1&&revolution.AllowsAgeAdvance&&p.age<world.MaxAge)target+=world.Rules.Age(p.age+1).cost;
             target+=politicalReserve;
             int free=p.populationCap-p.usedPopulation-p.reservedPopulation;
-            if(free<12&&p.populationCap<world.Rules.populationLimit)target+=world.EntityCost(player,world.Rules.Entity("house"));
+            if(free<12&&p.populationCap<world.Rules.populationLimit)target+=world.EntityCost(player,world.HousingDefinition(player));
             if(Find(own,"barracks")==null)target+=world.EntityCost(player,world.Rules.Entity("barracks"));
             else if(civilizationEconomy.Building!=""&&p.age>=world.UnitAge(player,world.Rules.Entity(civilizationEconomy.Building))&&Find(own,civilizationEconomy.Building)==null)target+=world.EntityCost(player,world.Rules.Entity(civilizationEconomy.Building));
             else if(firstBank)target+=world.EntityCost(player,world.Rules.Entity("bank"));
@@ -761,7 +767,7 @@ namespace Frontier
             }
             if(expandTown||Find(own,"town")==null)target+=world.EntityCost(player,world.Rules.Entity("town"));
             // Keep a modest infrastructure reserve when the next army is already funded.
-            if(p.age>=2)target.wood+=world.EntityCost(player,world.Rules.Entity("house")).wood;
+            if(p.age>=2)target.wood+=world.EntityCost(player,world.HousingDefinition(player)).wood;
             return target+civilizationEconomy.Forecast(own,save)+waterEconomy.Forecast(own,save)+(save?new Cost():medicalSupport.Forecast(own,workers.Count,own.FindAll(e=>e.Military&&!e.def.waterborne&&(e.def.tags&Tags.Explorer)==0).Count));
         }
         private void EnsureSustainableEconomy(List<EntityState> ownEconomy,List<EntityState> workers,PlayerState p)
@@ -773,7 +779,7 @@ namespace Frontier
             if(p.age>=3&&!coinAvailable&&world.CanAfford(player,world.EntityCost(player,world.Rules.Entity("estate")))&&
                 continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
         }
-        private bool Build(List<EntityState> own,List<EntityState> workers,string id)
+        private bool Build(List<EntityState> own,List<EntityState> workers,string id,float minimumTorpValue=0)
         {
             if(Unfinished(own,id)||workers.Count==0)return false;
             var definition=world.Rules.Entity(id);var cost=world.EntityCost(player,definition);
@@ -786,16 +792,34 @@ namespace Frontier
             if(!CanSpend(cost,reserve,id))return false;
             var visible=new List<EntityState>();foreach(var enemy in world.Entities)
                 if(AiResourceContinuity072.EconomicThreat(world,player,enemy))visible.Add(enemy);
+            var torpSites=id==World.Torp?new List<(Vector2 point,float value)>():null;
             for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
             {
                 float angle=(n+buildSerial)*Mathf.PI*2/20;Vector2 point=home+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+ring*5);point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
                 if(id=="waystation"&&(point-home).sqrMagnitude<18*18)continue;
                 if(world.CanBuild(player,id,point)!="")continue;
-                if(!AiResourceContinuity072.TryConstructionWorker(world,player,definition,point,workers,visible,out var worker))continue;
-                var r=Send(new GameCommand{kind=CommandKind.Build,actors=new[]{worker.id},item=id,point=point});
-                if(r.accepted){var foundation=world.Entities.FindLast(e=>e.Alive&&e.owner==player&&e.def.id==id);if(foundation!=null&&!own.Contains(foundation))own.Add(foundation);buildSerial+=3;return true;}
+                if(torpSites!=null)
+                {
+                    float value=world.TorpSiteValue(player,point);
+                    if(value>=minimumTorpValue)torpSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
+                }
+                else if(TryPlace(point))return true;
+            }
+            if(torpSites!=null)
+            {
+                torpSites.Sort((a,b)=>b.value!=a.value?b.value.CompareTo(a.value):
+                    a.point.x!=b.point.x?a.point.x.CompareTo(b.point.x):a.point.y.CompareTo(b.point.y));
+                foreach(var site in torpSites)if(TryPlace(site.point))return true;
             }
             return false;
+
+            bool TryPlace(Vector2 point)
+            {
+                if(!AiResourceContinuity072.TryConstructionWorker(world,player,definition,point,workers,visible,out var worker))return false;
+                var r=Send(new GameCommand{kind=CommandKind.Build,actors=new[]{worker.id},item=id,point=point});
+                if(r.accepted){var foundation=world.Entities.FindLast(e=>e.Alive&&e.owner==player&&e.def.id==id);if(foundation!=null&&!own.Contains(foundation))own.Add(foundation);buildSerial+=3;return true;}
+                return false;
+            }
         }
         private bool NeedsFoundry(PlayerState p)=>p.age>=world.UnitAge(player,world.Rules.Entity("foundry"))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
@@ -824,6 +848,8 @@ namespace Frontier
                     return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="artillery")?36:-22;
                 case "card_spanish_gold": return underAttack?-30:42;
                 case "card_german_germantown_farmers": return underAttack?-16:40;
+                case "card_swedish_blueberries":case "card_swedish_engelsberg":case "card_swedish_northern_forests":
+                    return underAttack?-16:Mathf.Min(40,own.FindAll(e=>e.Complete&&e.def.id==World.Torp).Count*12);
                 default: return 0;
             }
         }
@@ -850,6 +876,7 @@ namespace Frontier
             if(unit.id=="abus")score=36;
             if(unit.id=="cassador")score=30;
             if(unit.id=="rodelero"||unit.id=="lancer")score=30;
+            if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
             if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;

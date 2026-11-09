@@ -203,6 +203,8 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(definition.id==Torp)Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&
+                    e.nextEconomyLog<=s.time+1.01f,"Torp payment clock");
                 if(!s.hasScenarioDocument&&definition.id==WarDog&&e.Alive)
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Spanish,"War Dog ownership");
@@ -256,6 +258,14 @@ namespace Frontier
                     else if(job.kind=="Manufacture")known=Array.Exists(rules.manufactureRecipes,r=>r.id==job.item);
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
+                    else if(job.kind==TorpGardenJob)
+                    {
+                        Require(definition.id==Torp&&e.Alive&&e.Complete&&e.owner>=0&&
+                            s.players[e.owner].state.civilization==Swedish&&job.item=="berry"&&saved.queue.Length==1&&
+                            job.elapsed==0&&job.duration==0&&job.paid.Equals(new Cost())&&job.count==1&&job.population==0,
+                            "Torp garden queue");
+                        known=true;
+                    }
                     else if(job.kind==TradeUpgradeJob)
                     {
                         var upgrade=TradeRouteUpgradeFor(s.tradeRouteTier+1);

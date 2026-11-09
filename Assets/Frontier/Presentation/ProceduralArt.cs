@@ -92,6 +92,11 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
+                if(e.def.id=="leather_cannon")
+                {
+                    LeatherCannon106(root,rig,team);
+                    DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+                }
                 if(e.def.id=="rocket"||e.def.id=="heavy_cannon"||e.def.id=="great_bombard"||e.def.id=="organ_gun")
                 {
                     if(e.def.id=="organ_gun")OrganGun098(root,rig,team);
@@ -111,6 +116,7 @@ namespace Frontier
                 Horse(root,rig,team);
             }
             Color coat=e.Worker?new Color(.69f,.57f,.36f):team;
+            if(e.def.id=="carolean")coat=new Color(.10f,.22f,.43f);
             bool regent=e.def.id==World.RegentDefinition;
             if(regent)coat=new Color(.14f,.13f,.17f);
             if(e.def.revolutionary)coat=new Color(.42f,.38f,.30f);
@@ -136,6 +142,7 @@ namespace Frontier
             Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
             Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
             if(regent)RegentRegalia(root,team);
+            else if(e.def.id=="carolean")CaroleanHat106(root,team);
             else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
             rig.LeftShoulder=Pivot(root,"Left shoulder",new Vector3(-.3f,1.25f+riderY,.05f));rig.RightShoulder=Pivot(root,"Right shoulder",new Vector3(.3f,1.25f+riderY,.05f));
@@ -166,6 +173,7 @@ namespace Frontier
             ClassicEquipment(root,e,rig,team,riderY);
             SpanishEquipment103(root,e.def.id,rig,team,riderY);
             GermanUniform104(root,e.def.id,riderY,team);
+            if(e.def.id=="carolean")CaroleanKit106(root,rig,team);
             NeutralAllyEquipment089(root,e,team,riderY);
             DetailedUnits.Refine(root,rig,e,team);
             rig.CaptureInitialPose();

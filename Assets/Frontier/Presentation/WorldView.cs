@@ -25,7 +25,7 @@ namespace Frontier
         private Color32[] fogPixels=new Color32[128*128],mapPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
-        private LineRenderer preview,previewJetty,spyglassAim;
+        private LineRenderer preview,previewJetty,spyglassAim,torpArea;
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
         private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
@@ -79,6 +79,7 @@ namespace Frontier
             RaidAlerts090.Clear();
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
+            if(torpArea!=null)SetActive(torpArea.gameObject,false);
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
@@ -714,6 +715,7 @@ namespace Frontier
         {
             var placement=game.Controls.CaptureBuildPlacementPreview079();
             game.Hud.RefreshOrderSummary079(placement);
+            UpdateTorpArea106(placement);
             preview.gameObject.SetActive(placement.Active);previewJetty.gameObject.SetActive(placement.Active&&placement.BuildingId=="dock");if(!placement.Active)return;
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));
@@ -721,6 +723,25 @@ namespace Frontier
             for(int i=0;i<4;i++)preview.SetPosition(i,new Vector3(corners[i].x,game.World.SurfaceHeight(corners[i])+.2f,corners[i].y));
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}
+        }
+        private void UpdateTorpArea106(BuildPlacementPreview079 placement)
+        {
+            var selected=game.Controls.FirstSelected;
+            bool placingTorp=placement.Active&&placement.BuildingId==World.Torp;
+            bool selectingTorp=!placement.Active&&selected?.def.id==World.Torp&&selected.owner==game.ObserverPlayer;
+            if(!placingTorp&&!selectingTorp)
+            {
+                if(torpArea!=null)SetActive(torpArea.gameObject,false);
+                return;
+            }
+            if(torpArea==null)
+            {
+                torpArea=NewLine("Torp collection radius",.10f);
+                torpArea.loop=true;torpArea.positionCount=32;
+            }
+            TintLine(torpArea,new Color(.26f,.84f,.96f));
+            SetRing(torpArea,placingTorp?placement.Point:selected.position,World.TorpCollectionRadius,false);
+            SetActive(torpArea.gameObject,true);
         }
         public void Pulse(Vector2 point,int target,bool attack)
         {

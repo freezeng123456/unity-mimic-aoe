@@ -431,7 +431,8 @@
       "killXp": 10,
       "excludedCivilizations": [
         "river",
-        "ottoman"
+        "ottoman",
+        "swedish"
       ],
       "meleeBonuses": [
         {
@@ -807,7 +808,10 @@
       "buildXp": 20,
       "trainXp": 0,
       "killXp": 20,
-      "canReceiveHealing": false
+      "canReceiveHealing": false,
+      "excludedCivilizations": [
+        "swedish"
+      ]
     },
     {
       "id": "barracks",
@@ -4168,6 +4172,116 @@
         {
           "tags": 8,
           "multiplier": 2.25
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "torp",
+      "name": "Torp",
+      "description": "Swedish housing for ten people. A completed Torp collects nearby berries, wood and coin from finite natural deposits.",
+      "producer": "",
+      "civilization": "swedish",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 125
+      },
+      "hp": 1000,
+      "radius": 0.4,
+      "width": 3,
+      "depth": 3,
+      "speed": 0,
+      "vision": 17,
+      "time": 19,
+      "population": 0,
+      "capacity": 10,
+      "age": 1,
+      "batch": 1,
+      "buildXp": 20,
+      "killXp": 20
+    },
+    {
+      "id": "carolean",
+      "name": "Carolean",
+      "description": "Mobile musket infantry. Its sword excels against cavalry in close combat, while light infantry can punish a charge.",
+      "producer": "barracks",
+      "civilization": "swedish",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 65,
+        "coin": 40
+      },
+      "hp": 180,
+      "radius": 0.4,
+      "speed": 4.5,
+      "vision": 18,
+      "damage": 16,
+      "meleeDamage": 19,
+      "siegeDamage": 10,
+      "range": 11,
+      "period": 2.1,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "meleeResist": 0.18,
+      "time": 26,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 6,
+      "killXp": 11,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.75
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "leather_cannon",
+      "name": "Leather Cannon",
+      "description": "Light mobile artillery that fires without setting up. Its splash is effective against infantry, but heavy cavalry can close in quickly.",
+      "producer": "foundry",
+      "civilization": "swedish",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "food": 300,
+        "wood": 100
+      },
+      "hp": 135,
+      "radius": 0.62,
+      "speed": 3.3,
+      "vision": 18,
+      "damage": 48,
+      "siegeDamage": 45,
+      "range": 16,
+      "minRange": 3,
+      "period": 4,
+      "projectileSpeed": 28,
+      "splash": 2.5,
+      "damageKind": 2,
+      "deploy": false,
+      "time": 38,
+      "population": 3,
+      "age": 2,
+      "batch": 2,
+      "trainXp": 12,
+      "killXp": 24,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.8
+        },
+        {
+          "tags": 16,
+          "multiplier": 0.5
         }
       ],
       "canReceiveHealing": true
@@ -8356,6 +8470,191 @@
       "time": 70,
       "attack": 0.5,
       "health": 0.5
+    },
+    {
+      "id": "swedish_blueberries",
+      "name": "Blueberries",
+      "description": "Torps gather food from nearby berries 35% faster.",
+      "building": "",
+      "civilization": "swedish",
+      "age": 2,
+      "units": [
+        "torp"
+      ]
+    },
+    {
+      "id": "swedish_engelsberg",
+      "name": "Engelsberg Ironworks",
+      "description": "Torps gather coin from nearby mines 50% faster.",
+      "building": "",
+      "civilization": "swedish",
+      "age": 2,
+      "units": [
+        "torp"
+      ]
+    },
+    {
+      "id": "swedish_northern_forests",
+      "name": "Great Northern Forests",
+      "description": "Torps gather wood from nearby trees 60% faster.",
+      "building": "",
+      "civilization": "swedish",
+      "age": 4,
+      "units": [
+        "torp"
+      ]
+    },
+    {
+      "id": "swedish_torp_timber",
+      "name": "Timbered Homesteads",
+      "description": "Torps gain 20% base health.",
+      "building": "",
+      "civilization": "swedish",
+      "age": 3,
+      "units": [
+        "torp"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "swedish_clenched_fist",
+      "name": "Clenched Fist",
+      "description": "Caroleans gain 12% base attack and 10% base speed.",
+      "building": "",
+      "civilization": "swedish",
+      "age": 3,
+      "units": [
+        "carolean"
+      ],
+      "attack": 0.12,
+      "speed": 0.1
+    },
+    {
+      "id": "swedish_light_gun_carriages",
+      "name": "Light Gun Carriages",
+      "description": "Leather Cannons gain 18% base speed and 10% base health.",
+      "building": "",
+      "civilization": "swedish",
+      "age": 3,
+      "units": [
+        "leather_cannon"
+      ],
+      "speed": 0.18,
+      "health": 0.1
+    },
+    {
+      "id": "veteran_carolean",
+      "name": "Veteran Caroleans",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "swedish",
+      "age": 3,
+      "units": [
+        "carolean"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_carolean",
+      "name": "Guard Caroleans",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "swedish",
+      "age": 4,
+      "units": [
+        "carolean"
+      ],
+      "requires": "veteran_carolean",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_carolean",
+      "name": "Imperial Caroleans",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "barracks",
+      "civilization": "swedish",
+      "age": 5,
+      "units": [
+        "carolean"
+      ],
+      "requires": "guard_carolean",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "veteran_leather_cannon",
+      "name": "Veteran Leather Cannons",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "foundry",
+      "civilization": "swedish",
+      "age": 3,
+      "units": [
+        "leather_cannon"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "guard_leather_cannon",
+      "name": "Infantry Guns",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "foundry",
+      "civilization": "swedish",
+      "age": 4,
+      "units": [
+        "leather_cannon"
+      ],
+      "requires": "veteran_leather_cannon",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_leather_cannon",
+      "name": "Imperial Infantry Guns",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "foundry",
+      "civilization": "swedish",
+      "age": 5,
+      "units": [
+        "leather_cannon"
+      ],
+      "requires": "guard_leather_cannon",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
     }
   ],
   "cards": [
@@ -10812,6 +11111,145 @@
       "unit": "war_wagon",
       "count": 5,
       "travel": 54
+    },
+    {
+      "id": "swedish_settlers_1",
+      "name": "Three Settlers",
+      "description": "Receive three settlers for the frontier.",
+      "age": 1,
+      "civilization": "swedish",
+      "unit": "villager",
+      "count": 3,
+      "travel": 34
+    },
+    {
+      "id": "swedish_frontier_timber_1",
+      "name": "Frontier Timber",
+      "description": "Receive 260 wood in crates to fund Torps or military buildings.",
+      "age": 1,
+      "civilization": "swedish",
+      "crates": {
+        "wood": 260
+      },
+      "travel": 32
+    },
+    {
+      "id": "swedish_food_reserve_1",
+      "name": "Stockholm Provisions",
+      "description": "Receive 230 food in crates.",
+      "age": 1,
+      "civilization": "swedish",
+      "crates": {
+        "food": 230
+      },
+      "travel": 34
+    },
+    {
+      "id": "swedish_carolean_company_2",
+      "name": "Carolean Company",
+      "description": "Receive four Caroleans.",
+      "age": 2,
+      "civilization": "swedish",
+      "unit": "carolean",
+      "count": 4,
+      "travel": 39
+    },
+    {
+      "id": "swedish_julita_cannon_2",
+      "name": "Julita Styckebruk",
+      "description": "Receive one Leather Cannon for early infantry support.",
+      "age": 2,
+      "civilization": "swedish",
+      "unit": "leather_cannon",
+      "count": 1,
+      "travel": 40
+    },
+    {
+      "id": "card_swedish_blueberries",
+      "name": "Blueberries",
+      "description": "Torps gather food from nearby berries 35% faster.",
+      "age": 2,
+      "civilization": "swedish",
+      "tech": "swedish_blueberries",
+      "travel": 37
+    },
+    {
+      "id": "card_swedish_engelsberg",
+      "name": "Engelsberg Ironworks",
+      "description": "Torps gather coin from nearby mines 50% faster.",
+      "age": 2,
+      "civilization": "swedish",
+      "tech": "swedish_engelsberg",
+      "travel": 38
+    },
+    {
+      "id": "swedish_leather_battery_3",
+      "name": "Leather Cannon Battery",
+      "description": "Pay 125 coin to receive two Leather Cannons.",
+      "age": 3,
+      "civilization": "swedish",
+      "unit": "leather_cannon",
+      "count": 2,
+      "coinCost": 125,
+      "travel": 46
+    },
+    {
+      "id": "card_swedish_clenched_fist",
+      "name": "Clenched Fist",
+      "description": "Caroleans gain 12% base attack and 10% base speed.",
+      "age": 3,
+      "civilization": "swedish",
+      "tech": "swedish_clenched_fist",
+      "travel": 44
+    },
+    {
+      "id": "card_swedish_light_gun_carriages",
+      "name": "Light Gun Carriages",
+      "description": "Leather Cannons gain 18% base speed and 10% base health.",
+      "age": 3,
+      "civilization": "swedish",
+      "tech": "swedish_light_gun_carriages",
+      "travel": 44
+    },
+    {
+      "id": "card_swedish_torp_timber",
+      "name": "Timbered Homesteads",
+      "description": "Torps gain 20% base health.",
+      "age": 3,
+      "civilization": "swedish",
+      "tech": "swedish_torp_timber",
+      "travel": 43
+    },
+    {
+      "id": "card_swedish_northern_forests",
+      "name": "Great Northern Forests",
+      "description": "Torps gather wood from nearby trees 60% faster.",
+      "age": 4,
+      "civilization": "swedish",
+      "tech": "swedish_northern_forests",
+      "travel": 49
+    },
+    {
+      "id": "swedish_foundry_reserves_4",
+      "name": "Foundry Reserves",
+      "description": "Receive 320 wood and 360 coin in crates.",
+      "age": 4,
+      "civilization": "swedish",
+      "crates": {
+        "wood": 320,
+        "coin": 360
+      },
+      "travel": 48
+    },
+    {
+      "id": "swedish_royal_caroleans_5",
+      "name": "Royal Carolean Guard",
+      "description": "Receive ten Caroleans.",
+      "age": 5,
+      "civilization": "swedish",
+      "unit": "carolean",
+      "count": 10,
+      "travel": 54
     }
   ],
   "ages": [
@@ -11036,6 +11474,28 @@
       "houseCost": {
         "wood": 100
       }
+    },
+    {
+      "id": "swedish",
+      "name": "Swedes",
+      "description": "Build Torps to house settlers and collect local resources. Caroleans fend off cavalry at close quarters, while mobile Leather Cannons break up infantry formations.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 90,
+      "startingResources": {
+        "food": 250,
+        "wood": 325,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 125
+      },
+      "unitAges": [
+        {
+          "unit": "foundry",
+          "age": 2
+        }
+      ]
     }
   ],
   "landmarks": {
@@ -12367,6 +12827,104 @@
       "name": "General",
       "description": "Receive two Heavy Cannons for a siege.",
       "civilization": "german",
+      "age": 5,
+      "tech": "",
+      "unit": "heavy_cannon",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "swedish_quartermaster_2",
+      "name": "Quartermaster",
+      "description": "Receive 300 wood to build Torps or a Foundry.",
+      "civilization": "swedish",
+      "age": 2,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "swedish_logistician_2",
+      "name": "Logistician",
+      "description": "Receive one Leather Cannon for early infantry support.",
+      "civilization": "swedish",
+      "age": 2,
+      "tech": "",
+      "unit": "leather_cannon",
+      "count": 1,
+      "crates": {}
+    },
+    {
+      "id": "swedish_bishop_3",
+      "name": "Bishop",
+      "description": "Receive three settlers and 180 wood to settle a new resource area.",
+      "civilization": "swedish",
+      "age": 3,
+      "tech": "",
+      "unit": "villager",
+      "count": 3,
+      "crates": {
+        "wood": 180
+      }
+    },
+    {
+      "id": "swedish_marksman_3",
+      "name": "Marksman",
+      "description": "Receive two Leather Cannons.",
+      "civilization": "swedish",
+      "age": 3,
+      "tech": "",
+      "unit": "leather_cannon",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "swedish_tycoon_4",
+      "name": "Tycoon",
+      "description": "Receive 500 wood and 500 coin in crates.",
+      "civilization": "swedish",
+      "age": 4,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 500,
+        "coin": 500
+      }
+    },
+    {
+      "id": "swedish_kings_musketeer_4",
+      "name": "King's Musketeer",
+      "description": "Receive eight Caroleans.",
+      "civilization": "swedish",
+      "age": 4,
+      "tech": "",
+      "unit": "carolean",
+      "count": 8,
+      "crates": {}
+    },
+    {
+      "id": "swedish_treasurer_5",
+      "name": "Imperial Treasurer",
+      "description": "Receive 650 wood and 900 coin in crates.",
+      "civilization": "swedish",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 650,
+        "coin": 900
+      }
+    },
+    {
+      "id": "swedish_general_5",
+      "name": "General",
+      "description": "Receive two Heavy Cannons for a siege.",
+      "civilization": "swedish",
       "age": 5,
       "tech": "",
       "unit": "heavy_cannon",

@@ -65,6 +65,21 @@ namespace Frontier
         {
             var old=SnapshotCodec.Clone(current);
             if(old?.entities!=null)old.entities=old.entities.Where(entity=>entity.id!=World.RegentDefinition&&entity.id!=World.IndependenceFort).ToArray();
+            if(old?.Civ(World.Swedish)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Swedish).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Swedish).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Swedish).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Swedish).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Swedish).ToArray();
+                foreach(string id in new[]{"house","musketeer"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Swedish)
+                        throw new InvalidDataException("Neutral migration: unexpected Swedish unit availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.Civ(World.German)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.German).ToArray();

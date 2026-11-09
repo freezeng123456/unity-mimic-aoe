@@ -71,6 +71,8 @@ namespace Frontier
                 if(!e.Alive||e.garrisonedIn!=0)continue;
                 if(e.def.id=="trade_socket"&&id=="trade_post"&&(e.position-point).sqrMagnitude<.01f)continue;
                 if(e.owner==player&&e.def.id=="bank")banks++;
+                if(id==Torp&&e.owner==player&&e.def.id==Torp&&(e.position-point).sqrMagnitude<TorpSeparation*TorpSeparation)
+                    return "Leave at least "+TorpSeparation+" between your Torps";
                 if(e.def.kind==EntityKind.Building)
                 {if(BuildingFootprintsOverlap(d,point,e.def,e.position,1))return "Too close to another building";}
                 else if(FootprintTouchesActor(d,point,footprintCells,e.def,e.position))return "Footprint occupied by units or resources";
@@ -188,7 +190,8 @@ namespace Frontier
             if(c.kind==CommandKind.CancelQueue)
             {
                 if(b==null||!b.Alive||b.owner!=c.player||c.index<0||c.index>=b.queue.Count)return CommandResult.Fail("No such queue entry");
-                var j=b.queue[c.index];b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
+                var j=b.queue[c.index];if(j.kind==TorpGardenJob)return CommandResult.Fail("Torp gardens are planted automatically");
+                b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
                 if(j.kind=="Revolution")Emit("RevolutionCancelled",c.player,b.id,j.item);
                 return CommandResult.Ok("Unfinished order refunded");
             }
@@ -275,6 +278,7 @@ namespace Frontier
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
+                if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
             }
             // Worker-built factories start production after the construction tick.
             if(IndependenceActive)TickIndustrialEconomy(dt);
@@ -289,6 +293,7 @@ namespace Frontier
                     b.wagonFoundation=false;
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
+                    if(b.def.id==Torp)b.queue.Add(new ProductionJob{kind=TorpGardenJob,item="berry",count=1});
                 }
             }
             if(!IndependenceActive)TickIndustrialEconomy(dt);
@@ -357,6 +362,12 @@ namespace Frontier
         private void TickProduction(EntityState b,float dt)
         {
             var j=b.queue[0];
+            if(j.kind==TorpGardenJob)
+            {
+                if(TryPlantTorpGarden(b)){b.queue.RemoveAt(0);b.status="Ready";}
+                else b.status="Waiting for room to plant berries";
+                return;
+            }
             if(b.def.id=="workshop"&&(j.kind=="Train"||j.kind=="Manufacture"))
             {
                 int artisans=AssignedArtisans(b);if(artisans==0){b.status="Assign settlers to manufacture";return;}

@@ -98,6 +98,14 @@ namespace Frontier
                     3=>underAttack?"marshal":"viceroy",
                     _=>underAttack?"general":"treasurer"
                 };
+            if(civ==World.Swedish)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"logistician":"quartermaster",
+                    2=>underAttack?"marksman":"bishop",
+                    3=>underAttack?"kings_musketeer":"tycoon",
+                    _=>underAttack?"general":"treasurer"
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";
