@@ -24,6 +24,7 @@ namespace Frontier
         public string MapId {get; internal set;}
         // A default retains the identity of all revision-1 lessons and checkpoints.
         public string PlayerCivilization {get; internal set;}="coast";
+        public string EnemyCivilization {get; internal set;}="france";
         public int Seed {get; internal set;}
         public int StartingAge {get; internal set;}
         public Cost ScenarioGrant {get; internal set;}
@@ -103,7 +104,7 @@ namespace Frontier
                 if(i>0)additions[i].UnlockAfterId=additions[i-1].Id;
                 if(i+1<additions.Length)additions[i].NextId=additions[i+1].Id;
             }
-            var all=new List<GuidedPlayDefinition>(a);all.AddRange(additions);all.AddRange(ClassicCivilizationRoutes084.Definitions());all.AddRange(ClassicCivilizationTactics084.Definitions());return all.ToArray();
+            var all=new List<GuidedPlayDefinition>(a);all.AddRange(additions);all.Add(PowderSiege097.Definition());all.AddRange(ClassicCivilizationRoutes084.Definitions());all.AddRange(ClassicCivilizationTactics084.Definitions());return all.ToArray();
         }
     }
 }

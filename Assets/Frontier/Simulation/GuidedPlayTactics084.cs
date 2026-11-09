@@ -11,7 +11,10 @@ namespace Frontier
     {
         bool IsTactic084=>ClassicCivilizationTactics084.Contains(Definition.Id);
         static ScenarioDocument BuildGuidedDocument084(RuleCatalog rules,GuidedPlayDefinition d)
-            =>ClassicCivilizationTactics084.Contains(d.Id)?ClassicCivilizationTactics084.Build(rules,d.Id):RiverContent070.Build(rules,d.AuthoredScenarioId);
+        {
+            if(d.AuthoredScenarioId==PowderSiege097.Id)return PowderSiege097.Build(rules);
+            return ClassicCivilizationTactics084.Contains(d.Id)?ClassicCivilizationTactics084.Build(rules,d.Id):RiverContent070.Build(rules,d.AuthoredScenarioId);
+        }
         static bool InDeployment084(ScenarioDocument d,Vector2 point)
         {
             var r=Array.Find(d.regions,x=>x.id=="deployment");

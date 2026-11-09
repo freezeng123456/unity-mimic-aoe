@@ -20,7 +20,13 @@ namespace Frontier
         {options=settings.Current;lines.RemoveAll(line=>line.hint?!options.eventHints:!options.subtitles);Publish();}
         public void OnEvent(World world,int viewer,SimEvent ev)
         {
-            if(!options.subtitles||world==null||ev==null||world.Paused||viewer<0||viewer>=world.Players.Length)return;
+            if(world==null||ev==null||world.Paused||viewer<0||viewer>=world.Players.Length)return;
+            if(ev.kind=="ScenarioMessage")
+            {
+                if(ev.player==viewer&&(ev.visibilityMask&(1<<viewer))!=0)Hint(ev.message);
+                return;
+            }
+            if(!options.subtitles)return;
             string text=null;
             if(NoticeSoundClips.TryClassify(ev.kind,out var cue))
             {

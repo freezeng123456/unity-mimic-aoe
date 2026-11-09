@@ -116,8 +116,8 @@ namespace Frontier
         {
             var definition=GuidedPlayCatalog.Find(id)??throw new ArgumentException("Unknown guided scenario",nameof(id));
             attemptId??=Guid.NewGuid().ToString("N");Require(ValidAttempt(attemptId),"attempt ID");
-            var world=definition.AuthoredScenarioId==""?new World(rules,definition.Seed,definition.PlayerCivilization,"france",5,definition.MapId):
-                new World(rules,BuildGuidedDocument084(rules,definition),new[]{definition.PlayerCivilization,"france"},new[]{0,1},5);
+            var world=definition.AuthoredScenarioId==""?new World(rules,definition.Seed,definition.PlayerCivilization,definition.EnemyCivilization,5,definition.MapId):
+                new World(rules,BuildGuidedDocument084(rules,definition),new[]{definition.PlayerCivilization,definition.EnemyCivilization},new[]{0,1},5);
             var saved=new GuidedPlaySnapshot{definitionId=id,attemptId=attemptId,rulesHash=SnapshotCodec.RulesHash(rules),startingWood=world.Players[0].gathered.wood,scenarioHash=world.HasScenario?world.ScenarioHash:""};
             Configure(world,definition,saved);var simulation=new MatchSimulation(world,Array.Empty<int>(),"standard");
             saved.startEventIndex=world.Events.Count;
@@ -130,7 +130,7 @@ namespace Frontier
             var definition=GuidedPlayCatalog.Find(saved.definitionId);Require(definition!=null,"unknown scenario");
             Require(saved.schema==1&&saved.catalogRevision==GuidedPlayCatalog.Revision,"schema or catalog revision");
             Require(ValidAttempt(saved.attemptId)&&saved.rulesHash==SnapshotCodec.RulesHash(world.Rules),"attempt or rules");
-            Require(world.MapId==definition.MapId&&world.Seed==definition.Seed&&world.MaxAge==5&&world.Players.Length==2&&world.Players[0].civilization==definition.PlayerCivilization&&world.Players[1].civilization=="france","scenario/world identity");
+            Require(world.MapId==definition.MapId&&world.Seed==definition.Seed&&world.MaxAge==5&&world.Players.Length==2&&world.Players[0].civilization==definition.PlayerCivilization&&world.Players[1].civilization==definition.EnemyCivilization,"scenario/world identity");
             if(definition.AuthoredScenarioId!="")
                 Require(world.HasScenario&&saved.scenarioHash==world.ScenarioHash&&world.ScenarioHash==ScenarioCodec.ContentHash(BuildGuidedDocument084(world.Rules,definition)),"authored campaign content identity");
             else Require(!world.HasScenario&&saved.scenarioHash=="","unexpected authored campaign identity");

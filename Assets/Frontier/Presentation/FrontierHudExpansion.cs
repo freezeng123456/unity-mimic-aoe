@@ -137,7 +137,8 @@ namespace Frontier
         }
         private string ObjectiveSummary()
         {
-            if(game.World.HasScenario&&game.World.ScenarioDocument.objectives.Length>0)return ScenarioObjectiveSummary069();
+            var scenario=ScenarioHudDocument(game.World);
+            if(scenario!=null&&scenario.objectives.Length>0)return ScenarioObjectiveSummary069(scenario);
             var state=game.World.MapObjective;if(state==null||state.mode=="elimination")return "";
             var d=game.World.ObjectiveDefinition(state.mode);if(d==null)return "";
             string progress=state.mode=="escort_caravan"?"Checkpoint "+Mathf.Min(state.waypoint,state.route.Length)+" / "+state.route.Length:state.progress.ToString("0")+" / "+d.holdSeconds.ToString("0")+"s";

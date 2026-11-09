@@ -70,7 +70,7 @@
 
 0.10 录像操作见[玩家指南](Docs/Player-Guide-067.md)：正常开局、课程和检查点恢复会自动创建录制段；暂停菜单 **SAVE REPLAY** 保存当前片段并继续录制，主菜单或暂停菜单 **RECORDING LIBRARY** 打开后默认暂停。**PLAY / PAUSE**、**0.5× / 1× / 2× / 4×**、**−30s / +30s** 与时间轴控制播放；**VIEW P1–P4** 仅切换已有观察槽位。镜头、选取、资源与迷雾跟随该槽位，观看不会下达命令、保存检查点或写入任务完成记录。上述最终构建已核验手动导出、冷启动完整播放和代表性跳转，更多课程、长片段与操作组合仍需分别验收。
 
-初次可从 **GUIDED LESSONS** 学习，**RIVER CAMPAIGN** 进入原创三章，**SETTINGS** 调整音频、可访问性和改键。基础操作沿用[0.9指南](Docs/Player-Guide-066.md)，其设置/单课/团队冷恢复证据仅属于对应旧构建。
+初次可从 **GUIDED LESSONS** 学习，**RIVER CAMPAIGN** 进入两组原创三章战役，第二页可直接开始独立攻城战《断火围城》，**SETTINGS** 调整音频、可访问性和改键。基础操作沿用[0.9指南](Docs/Player-Guide-066.md)，其设置/单课/团队冷恢复证据仅属于对应旧构建。
 
 历史[0.9私有交付目录](https://drive.google.com/drive/folders/1wzczmUUktYSDSn92KuwpUQ4dZkIK-h-3)提供源码、macOS客户端和原生图集；源码快照为`e75407c78522374ed7e327a1ed1727212d27ffd3`，该版运行代码为`c9747695d91fa203b05116a1fc0c15a8aac32de2`，上传后三ZIP未重建。包外回执见[Delivery-066](Docs/Delivery-066.md)，私有开发分支推送及草稿PR说明读回已通过；[远端回执](Docs/Evidence/066/Delivery/github-delivery-readback.json)绑定首轮交付提交`72f84c8`，后续仅追加包外文档，最末提交以PR当前head为准。
 
@@ -90,7 +90,7 @@
 | E / U / K；BOARD SHIP / UNLOAD / HARBOR REPAIR | 陆军岸边会合登船 / 指定岸段卸载 / 舰船靠己方码头付费维修 |
 | MAP, SEED & OBJECTIVES / SETTLEMENT | 选择地图种子与目标 / 接触中立据点后缔约、招募和研究 |
 | 模式按钮 / LOCAL PLAYERS & TEAMS | 1v1、2v2或四方FFA / 配置各槽文明 |
-| GUIDED LESSONS / RIVER CAMPAIGN / SETTINGS | 七课 / 三章原创战役 / 持久音频、可访问性与20动作改键 |
+| GUIDED LESSONS / RIVER CAMPAIGN / SETTINGS | 七课 / 六章原创战役与独立攻城战 / 持久音频、可访问性与20动作改键 |
 | SCENARIO WORKSHOP / VALIDATE / PLAYTEST | 自定义地图与任务编辑 / 检查实际开局 / 运行独立副本 |
 | UNDO / REDO / PREV DRAFT / DRAFT HISTORY | 整笔撤销/重做 / 恢复当前会话中的此前草稿 |
 | LAN CO-OP / HOST CO-OP / JOIN HOST / READY | 两真人合作对抗房主 AI / 建房 / 加入 / 准备 |

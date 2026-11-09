@@ -232,13 +232,47 @@ namespace Frontier
             if(a.kind=="complete_objective"||a.kind=="fail_objective")InspectorChoice069("OBJECTIVE",a.objectiveId,EditorObjectiveIds069(doc),v=>EditAction069(x=>x.objectiveId=v),ref y);
             if(a.kind=="enable_trigger"||a.kind=="disable_trigger")InspectorChoice069("TRIGGER",a.triggerId,EditorTriggerIds069(doc),v=>EditAction069(x=>x.triggerId=v),ref y);
         }
-        string ScenarioObjectiveSummary069()
+        ScenarioDocument scenarioHudDocument;
+        string scenarioHudHash;
+        ScenarioDocument ScenarioHudDocument(World world)
         {
-            var doc=game.World.ScenarioDocument;var states=game.World.ScenarioObjectiveStates;var text=new StringBuilder();int count=0;
-            foreach(var state in states)
-            {var definition=Array.Find(doc.objectives,o=>o.id==state.id);if(definition==null||definition.player!=game.ObserverPlayer||state.status=="locked")continue;
-                if(count++>=2){text.Append(" + more objectives");break;}if(text.Length>0)text.Append('\n');text.Append(definition.title).Append(" · ").Append(state.status.ToUpperInvariant()).Append(" · ").Append(state.progress.ToString("0.#"));}
+            if(!world.HasScenario)return null;
+            if(scenarioHudHash!=world.ScenarioHash)
+            {
+                scenarioHudDocument=world.ScenarioDocument;
+                scenarioHudHash=world.ScenarioHash;
+            }
+            return scenarioHudDocument;
+        }
+        string ScenarioObjectiveSummary069(ScenarioDocument doc)
+        {
+            var world=game.World;var states=world.ScenarioObjectiveStates;var text=new StringBuilder();int count=0;
+            // Active goals and the side-goal result stay visible when a
+            // completed phase gives way to a new objective.
+            const int maxVisibleGoals=3;
+            for(int priority=0;priority<3&&count<maxVisibleGoals;priority++)
+            for(int i=0;i<states.Length&&count<maxVisibleGoals;i++)
+            {
+                var definition=doc.objectives[i];var state=states[i];
+                if(definition.player!=game.ObserverPlayer||state.status=="locked")continue;
+                int order=definition.required?(state.status=="active"?0:2):1;
+                if(order!=priority)continue;
+                if(count++>0)text.Append('\n');
+                AppendScenarioGoal(text,definition,state,world.IsMatchEnded);
+            }
             return text.ToString();
+        }
+        static void AppendScenarioGoal(StringBuilder text,ScenarioObjective goal,ScenarioObjectiveState state,bool terminal=false)
+        {
+            if(!goal.required)text.Append("[OPTIONAL] ");
+            text.Append(goal.title).Append(" · ").Append(terminal&&state.status=="active"?"INCOMPLETE":state.status.ToUpperInvariant());
+            if(terminal||state.status!="active")return;
+            if(goal.kind=="hold_region")
+                text.Append(" · ").Append(state.progress.ToString("0")).Append('/').Append(goal.holdSeconds.ToString("0")).Append('s');
+            else if(goal.kind!="destroy_object")
+                text.Append(" · ").Append(state.progress.ToString("0.#")).Append('/').Append(goal.amount.ToString("0.#"));
+            if(goal.deadline>0)
+                text.Append(" · ").Append(Mathf.Max(0,Mathf.CeilToInt(goal.deadline-state.elapsed))).Append("s remaining");
         }
     }
 }

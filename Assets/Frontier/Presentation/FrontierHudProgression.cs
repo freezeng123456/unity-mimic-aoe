@@ -7,7 +7,8 @@ namespace Frontier
 {
     public sealed partial class FrontierHud
     {
-        Text guideLabel,captionLabel;
+        Text guideLabel,captionLabel,briefingChecklist;
+        Button briefingOptional;
         float nextGuideRefresh;
         int guideRevision=-1,captionRevision=-1;
         void AddExpansionMenu(Transform parent)
@@ -56,8 +57,8 @@ namespace Frontier
             var items=new System.Collections.Generic.List<GuidedPlayDefinition>();
             foreach(var d in GuidedPlayCatalog.Definitions)if(!ClassicCivilizationTactics084.Contains(d.Id)&&(d.Kind==GuidedPlayKind.Campaign)==campaign)items.Add(d);
             int pages=Mathf.Max(1,Mathf.CeilToInt(items.Count/4f));page=Mathf.Clamp(page,0,pages-1);
-            var box=Modal(campaign?"ORIGINAL RIVER CAMPAIGN":"GUIDED LESSONS",720);
-            Label(box,campaign?items.Count+" original missions in two expeditions. Each expedition unlocks its following chapters.":"七项操作课程与四国付费发展路线。新路线从真实时代 I 经营起步。",new Rect(25,76,820,55),18,muted);
+            var box=Modal(campaign?"CAMPAIGNS & BATTLES":"GUIDED LESSONS",720);
+            Label(box,campaign?"两组河流战役与独立攻城战。战役后续章节按通关顺序解锁。":"七项操作课程与四国付费发展路线。新路线从真实时代 I 经营起步。",new Rect(25,76,820,55),18,muted);
             for(int i=0;i<4&&page*4+i<items.Count;i++)
             {
                 var d=items[page*4+i];bool unlocked=game.Progress.IsUnlocked(d.Id);
@@ -89,6 +90,11 @@ namespace Frontier
             {captionRevision=game.Settings.Captions.Revision;captionLabel.text=game.Settings.Captions.Text;}
             if(guideLabel==null||game.Guided==null||Time.unscaledTime<nextGuideRefresh)return;
             nextGuideRefresh=Time.unscaledTime+.25f;var s=game.Guided;
+            if(briefingChecklist!=null)
+            {
+                briefingChecklist.text=GuidedChecklistText(s,out var optionalPoint);
+                if(briefingOptional!=null)briefingOptional.interactable=optionalPoint.HasValue;
+            }
             if(s.Revision==guideRevision)return;guideRevision=s.Revision;
             var b=new StringBuilder();b.Append(s.Definition.Title).Append(" · ").Append(s.Status).Append('\n');
             if(s.Stage!=null)b.Append(s.Stage.Title).Append(": ").Append(s.Stage.Instruction);
@@ -99,17 +105,52 @@ namespace Frontier
         {
             var s=game.Guided;if(s==null)return;var box=Modal(s.Definition.Title,720);
             Label(box,s.StartingSetupDescription,new Rect(25,77,820,100),19,muted);
-            var b=new StringBuilder();foreach(var item in s.Checklist)b.Append(item.Complete?"[DONE] ":item.Current?"> ":"  ").Append(item.Text).Append("  ").Append(item.Progress.ToString("0")).Append('/').Append(item.Required.ToString("0")).Append('\n');
-            Label(box,b.ToString(),new Rect(25,188,820,350),s.Checklist.Count>9?15:19,gold);
+            briefingChecklist=Label(box,GuidedChecklistText(s,out var optionalPoint),new Rect(25,188,820,350),s.Checklist.Count>9?15:19,gold);
+            briefingChecklist.supportRichText=false;
+            briefingOptional=null;
             Label(box,"Use your normal unit and building controls. Save/Load preserves this attempt and checklist. Retry creates a new attempt on the same seed.",new Rect(25,550,815,60),18,muted);
             Button(box,"LOCATE",new Rect(25,640,250,52),()=>{CloseModal();game.Controls.Focus(s.ObjectivePoint);});
+            if(optionalPoint.HasValue)
+                briefingOptional=Button(box,"LOCATE OPTIONAL",new Rect(310,640,245,52),()=>
+                {
+                    GuidedChecklistText(s,out var point);
+                    if(point.HasValue){CloseModal();game.Controls.Focus(point.Value);}
+                });
             Button(box,"CONTINUE",new Rect(590,640,250,52),CloseModal);
+        }
+        string GuidedChecklistText(GuidedPlaySession session,out Vector2? optionalPoint)
+        {
+            var text=new StringBuilder();
+            foreach(var item in session.Checklist)
+                text.Append(item.Complete?"[DONE] ":item.Current?"> ":"  ").Append(item.Text).Append("  ")
+                    .Append(item.Progress.ToString("0")).Append('/').Append(item.Required.ToString("0")).Append('\n');
+            optionalPoint=AppendGuidedSideGoals(text,true);
+            return text.ToString();
+        }
+        Vector2? AppendGuidedSideGoals(StringBuilder text,bool includeBriefing)
+        {
+            var world=game.World;var doc=ScenarioHudDocument(world);if(doc==null)return null;
+            var states=world.ScenarioObjectiveStates;Vector2? point=null;
+            for(int i=0;i<doc.objectives.Length;i++)
+            {
+                var goal=doc.objectives[i];var state=states[i];
+                if(goal.required||goal.player!=game.ObserverPlayer||state.status=="locked")continue;
+                text.Append('\n');AppendScenarioGoal(text,goal,state,!includeBriefing);
+                if(!includeBriefing)continue;
+                text.Append('\n').Append(goal.description).Append('\n');
+                if(point.HasValue||state.status!="active")continue;
+                if(goal.regionId!="")point=Array.Find(doc.regions,r=>r.id==goal.regionId)?.center;
+                else if(goal.objectId!="")point=world.ScenarioEntity(goal.objectId)?.position;
+            }
+            return point;
         }
         public void ShowGuidedResult()
         {
             var s=game.Guided;if(s==null)return;ResultVisible=true;
             var box=Modal(s.Status==GuidedPlayStatus.Completed?"CHALLENGE COMPLETED":"CHALLENGE FAILED",640);
-            Label(box,s.Definition.Title+"\n"+s.Reason,new Rect(25,90,820,130),23,gold);
+            var result=new StringBuilder(s.Definition.Title).Append('\n').Append(s.Reason);
+            AppendGuidedSideGoals(result,false);
+            Label(box,result.ToString(),new Rect(25,90,820,130),23,gold);
             Label(box,s.StartingSetupDescription+"\nThis result belongs to this authored challenge and its stated starting conditions.",new Rect(25,245,820,100),18,muted);
             bool next=s.Status==GuidedPlayStatus.Completed&&!string.IsNullOrEmpty(s.NextId)&&game.Progress.IsUnlocked(s.NextId);
             Button(box,"RETRY",new Rect(25,385,397,60),()=>game.StartGuided(s.Definition.Id));

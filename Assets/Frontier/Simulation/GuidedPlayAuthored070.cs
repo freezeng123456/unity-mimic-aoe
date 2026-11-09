@@ -7,7 +7,12 @@ namespace Frontier
     public sealed partial class GuidedPlaySession
     {
         readonly ScenarioDocument authoredDocument;
-        static string AuthoredArmyGroup(string id)=>id==RiverContent070.Scout?"field-force":id==RiverContent070.Convoy?"landing-force":"rear-guard";
+        static string AuthoredArmyGroup(string id)
+        {
+            if(id==PowderSiege097.Id)return PowderSiege097.ArmyGroup;
+            if(id==RiverContent070.Scout)return "field-force";
+            return id==RiverContent070.Convoy?"landing-force":"rear-guard";
+        }
         bool IsAuthored=>authoredDocument!=null;
         ScenarioObjective AuthoredObjective(GuidedPlayStage stage)=>stage==null?null:Array.Find(authoredDocument.objectives,o=>o.id==stage.Id);
         ScenarioObjectiveState AuthoredState(string id)=>Array.Find(World.ScenarioObjectiveStates,o=>o.id==id);
@@ -36,7 +41,15 @@ namespace Frontier
             {
                 var goal=AuthoredObjective(Stage);if(goal==null)return Array.Empty<int>();
                 if(goal.kind=="escort_group")return World.ScenarioEntities(goal.targetId).Where(id=>World.Get(id)?.Alive==true).ToArray();
-                if(goal.kind=="destroy_object")return state.soldiers.Where(id=>World.Get(id)?.Alive==true).ToArray();
+                if(goal.kind=="destroy_object")
+                {
+                    if(Definition.Id==PowderSiege097.Id)
+                    {
+                        var guns=World.ScenarioEntities("siege-guns").Where(id=>World.Get(id)?.Alive==true).ToArray();
+                        if(guns.Length>0)return guns;
+                    }
+                    return state.soldiers.Where(id=>World.Get(id)?.Alive==true).ToArray();
+                }
                 return World.ScenarioEntities(goal.objectId).Where(id=>World.Get(id)?.Alive==true).ToArray();
             }
         }
@@ -68,7 +81,10 @@ namespace Frontier
                 stageEvents.Add(index);state.stageIndex++;state.revision++;
             }
             if(state.stageIndex==Definition.Stages.Count)
-            {Finish(GuidedPlayStatus.Completed,"远征目标全部完成；可保存进度并进入下一章。");return;}
+            {
+                string result=Definition.NextId!=""?"远征目标全部完成，可保存进度并进入下一章。":"战役目标全部完成。";
+                Finish(GuidedPlayStatus.Completed,result);return;
+            }
             if(World.IsMatchEnded){Finish(GuidedPlayStatus.Failed,"战局结束时仍有远征目标未完成。");return;}
             RefreshChecklist();
         }
@@ -76,9 +92,17 @@ namespace Frontier
         {
             string group=AuthoredArmyGroup(d.Id);
             s.soldiers=w.ScenarioEntities(group);s.transport=w.ScenarioEntity("transport")?.id??0;
-            string target=d.Id==RiverContent070.Scout?"road-market":d.Id==RiverContent070.Convoy?"island-blockade":"supply-cache";
-            s.firstTarget=w.ScenarioEntity(target)?.id??0;
             var doc=w.ScenarioDocument;
+            if(d.Id==PowderSiege097.Id)
+            {
+                var target=Array.Find(doc.objectives,o=>o.kind=="destroy_object"&&o.required);
+                s.firstTarget=w.ScenarioEntity(target.objectId).id;
+            }
+            else
+            {
+                string target=d.Id==RiverContent070.Scout?"road-market":d.Id==RiverContent070.Convoy?"island-blockade":"supply-cache";
+                s.firstTarget=w.ScenarioEntity(target)?.id??0;
+            }
             var first=Array.Find(doc.objectives,o=>o.id==d.Stages[0].Id);
             s.movePoint=first.regionId!=""?Array.Find(doc.regions,r=>r.id==first.regionId).center:w.Get(s.town).position;
             s.boardingPoint=s.soldiers.Length>0?w.Get(s.soldiers[0]).position:w.Get(s.scout).position;
