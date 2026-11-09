@@ -12,8 +12,6 @@ namespace Frontier
     {
         static readonly Color Skin=new Color(.77f,.59f,.40f),Leather=new Color(.18f,.105f,.057f),Dark=new Color(.055f,.048f,.040f);
         static readonly Color Linen=new Color(.84f,.79f,.64f),Brass=new Color(.64f,.47f,.23f),Steel=new Color(.43f,.48f,.49f);
-        static readonly Dictionary<Color,int> palette=new Dictionary<Color,int>();
-        static Texture2D atlas;static Material material;
 
         // Merge authored industrial geometry without applying the ordinary
         // cannon silhouette to rocket rails or the larger bronze bombard.
@@ -337,23 +335,6 @@ namespace Frontier
             if(old!=null){if(Application.isPlaying)UnityEngine.Object.Destroy(old);else UnityEngine.Object.DestroyImmediate(old);}
         }
 
-        static Vector2 PaletteUV(Color color)
-        {
-            if(atlas==null)
-            {
-                palette.Clear();
-                atlas=new Texture2D(1024,1,TextureFormat.RGBA32,false){name="Original unit cloth leather metal palette",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
-                material=new Material(Shader.Find("Universal Render Pipeline/Lit")){name="Original unit surface atlas",color=Color.white,mainTexture=atlas};
-                material.SetFloat("_Smoothness",.19f);material.enableInstancing=true;
-            }
-            if(!palette.TryGetValue(color,out int index))
-            {
-                if(palette.Count>=1024)throw new InvalidOperationException("Original unit palette exhausted");
-                index=palette.Count;palette.Add(color,index);atlas.SetPixel(index,0,color);atlas.Apply(false,false);
-            }
-            return new Vector2((index+.5f)/1024f,.5f);
-        }
-
         static void Bake(Transform root,UnitRig rig)
         {
             var joints=new HashSet<Transform>{root,rig.HealerBody,rig.HealerBook,rig.ScoutBody,rig.LeftShoulder,rig.RightShoulder,rig.LeftElbow,rig.RightElbow,rig.LeftHand,rig.RightHand,rig.LeftLeg,rig.RightLeg,rig.LeftKnee,rig.RightKnee,rig.WeaponPivot,rig.Weapon,rig.MeleeWeapon,rig.Barrel,rig.Carriage,rig.LeftWheel,rig.RightWheel,rig.LeftHorseLeg,rig.RightHorseLeg,rig.RearLeftHorseLeg,rig.RearRightHorseLeg,rig.HorseHead,rig.HorseTail,rig.Shield,rig.Cargo,rig.RepairWeapon,rig.WorkerFirearm,rig.BowStringLower,rig.BowStringUpper};
@@ -370,19 +351,29 @@ namespace Frontier
             foreach(var group in groups)
             {
                 var vertices=new List<Vector3>();var normals=new List<Vector3>();var uvs=new List<Vector2>();var triangles=new List<int>();
+                int metalIndices=0;
+                bool hasBlade=false;
                 foreach(var renderer in group.Value)
                 {
                     var filter=renderer.GetComponent<MeshFilter>();if(filter==null||filter.sharedMesh==null)continue;
                     var src=filter.sharedMesh;var matrix=group.Key.worldToLocalMatrix*filter.transform.localToWorldMatrix;var normalMatrix=matrix.inverse.transpose;
                     var input=src.vertices;var ns=src.normals;var sourceUV=src.uv;var mats=renderer.sharedMaterials;
+                    var projection=new UnitSurfaceProjection(src.bounds);
+                    string partName=renderer.name.ToLowerInvariant();
                     for(int sub=0;sub<src.subMeshCount;sub++)
                     {
                         var mat=mats[Math.Min(sub,mats.Length-1)];bool own=mat==material;
-                        var uv=own?Vector2.zero:PaletteUV(mat!=null?mat.color:Color.white);
+                        Color color=mat!=null?mat.color:Color.white;
+                        var finish=own?UnitFinish.Cloth:SurfaceFinish(partName,color);
+                        hasBlade|=finish==UnitFinish.Steel&&partName.Contains("blade");
+                        var uv=own?Vector2.zero:PaletteUV(color,finish);
                         foreach(int ix in src.GetTriangles(sub))
                         {
                             triangles.Add(vertices.Count);vertices.Add(matrix.MultiplyPoint3x4(input[ix]));normals.Add(ns.Length>ix?normalMatrix.MultiplyVector(ns[ix]).normalized:Vector3.up);
-                            uvs.Add(own&&sourceUV.Length>ix?sourceUV[ix]:uv);
+                            Vector2 swatch=own&&sourceUV.Length>ix?sourceUV[ix]:uv;
+                            UnitFinish vertexFinish=own?FinishAt(swatch):finish;
+                            if(vertexFinish==UnitFinish.Steel||vertexFinish==UnitFinish.Brass)metalIndices++;
+                            uvs.Add(swatch+projection.Offset(input[ix],vertexFinish));
                         }
                     }
                     renderer.enabled=false;
@@ -396,8 +387,10 @@ namespace Frontier
                     }
                 }
                 var mesh=new Mesh{name="Rig surface / "+group.Key.name,indexFormat=vertices.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16};mesh.SetVertices(vertices);mesh.SetNormals(normals);mesh.SetUVs(0,uvs);mesh.SetTriangles(triangles,0);mesh.RecalculateBounds();
-                var go=new GameObject("Batched rig surface");go.transform.SetParent(group.Key,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;go.AddComponent<ProceduralMeshLifetime>().OwnedMesh=mesh;
+                bool forged=hasBlade||metalIndices>vertices.Count*.70f;
+                var go=new GameObject("Batched rig surface");go.transform.SetParent(group.Key,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=forged?metalMaterial:material;go.AddComponent<ProceduralMeshLifetime>().OwnedMesh=mesh;
             }
+            UploadUnitAtlas();
         }
 
         sealed class Surface

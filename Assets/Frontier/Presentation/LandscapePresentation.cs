@@ -17,25 +17,31 @@ namespace Frontier
             var colors = new Color32[size * size];
             var heights = new float[size * size];
             var normals = new Color32[size * size];
-            var grass = new Color(.365f, .405f, .245f);
-            var shade = new Color(.30f, .35f, .19f);
-            var earth = new Color(.48f, .435f, .30f);
+            var grass = new Color(.365f, .424f, .298f);
+            var shade = new Color(.26f, .333f, .244f);
+            var straw = new Color(.50f, .479f, .331f);
+            var earth = new Color(.45f, .368f, .255f);
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
                     float wx = x * worldSize / size, wz = y * worldSize / size;
+                    // Linked straw and bare-earth patches are large enough to
+                    // read from the tactics camera. Fine detail stays in the mips.
                     float broad = Mathf.PerlinNoise(wx * .063f + 8.3f, wz * .063f + 19.1f);
-                    float patch = Mathf.PerlinNoise(wx * .19f + 23.4f, wz * .19f + 3.2f);
-                    float clump = Mathf.PerlinNoise(wx * 1.7f + 17.2f, wz * 1.7f + 41.8f);
-                    float dry = Mathf.SmoothStep(.52f, .78f, broad * .72f + patch * .28f);
+                    float patch = Mathf.PerlinNoise(wx * .23f + broad * 1.7f + 23.4f, wz * .21f - broad * 1.3f + 3.2f);
+                    float clump = Mathf.PerlinNoise(wx * 1.3f + 17.2f, wz * 1.7f + 41.8f);
+                    float dryness = broad * .50f + patch * .40f + clump * .10f;
+                    float dry = Mathf.InverseLerp(.45f, .71f, dryness);
+                    float bare = Mathf.InverseLerp(.64f, .78f, dryness);
+                    bare = bare * bare * (3 - 2 * bare);
                     float grit = Hash(x, y) - .5f;
-                    float blades = Mathf.Sin(wx * 35f + wz * 7f + clump * 5f) * Mathf.Sin(wz * 23f - wx * 5f);
-                    Color c = Color.Lerp(shade, grass, .25f + broad * .75f);
-                    c = Color.Lerp(c, earth, dry * .63f);
-                    float fine = (clump - .5f) * .065f + grit * .027f + blades * .013f * (1 - dry);
+                    Color c = Color.Lerp(shade, grass, Mathf.InverseLerp(.20f, .64f, patch));
+                    c = Color.Lerp(c, straw, dry * .88f);
+                    c = Color.Lerp(c, earth, bare * .93f);
+                    float fine = (clump - .5f) * Mathf.Lerp(.080f, .047f, bare) + grit * .029f;
                     c.r += fine; c.g += fine; c.b += fine * .72f;
                     colors[x + y * size] = c;
-                    heights[x + y * size] = clump * .48f + grit * .065f + blades * .10f * (1 - dry);
+                    heights[x + y * size] = patch * .51f + clump * Mathf.Lerp(.85f, .25f, bare) + grit * .065f;
                 }
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
@@ -46,9 +52,9 @@ namespace Frontier
                     normals[x + y * size] = new Color(normal.x * .5f + .5f, normal.y * .5f + .5f, normal.z * .5f + .5f, 1);
                 }
             var albedo = new Texture2D(size, size, TextureFormat.RGBA32, true, false)
-            { name = "Frontier meadow and bare earth", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            { name = "Frontier / fresh grass, dry straw and bare earth", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             var normalMap = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
-            { name = "Frontier short grass and grit normal", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            { name = "Frontier / turf clumps and soil relief", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             albedo.SetPixels32(colors); albedo.Apply(true, true);
             normalMap.SetPixels32(normals); normalMap.Apply(true, true);
             groundMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"))

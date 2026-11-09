@@ -39,7 +39,7 @@ namespace Frontier
         public static void ApplyRiver(Material material)
         {
             var texture=Meadow;if(texture==null||!material.HasProperty("_MeadowDetail"))return;
-            material.SetTexture("_MeadowDetail",texture);material.SetFloat("_PaintedStrength",.48f);
+            material.SetTexture("_MeadowDetail",texture);material.SetFloat("_PaintedStrength",.34f);
         }
     }
 }

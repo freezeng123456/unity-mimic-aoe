@@ -9,16 +9,17 @@ namespace Frontier
         {
             private Material ChinaRed113=>ArchitecturalMaterials.Get(S.Wood,new Color(.70f,.22f,.15f));
             private Material ChinaOxide113=>ArchitecturalMaterials.Get(S.Wood,new Color(.39f,.13f,.10f));
-            private Material ChinaJade113=>ArchitecturalMaterials.Get(S.Tile,new Color(.16f,.43f,.35f));
-            private Material ChinaBlue113=>ArchitecturalMaterials.Get(S.Tile,new Color(.15f,.33f,.59f));
-            private Material ChinaOchre113=>ArchitecturalMaterials.Get(S.Tile,new Color(.83f,.56f,.23f));
+            private Material ChinaJade113=>ArchitecturalMaterials.Get(S.GlazedTile,new Color(.16f,.43f,.35f));
+            private Material ChinaBlue113=>ArchitecturalMaterials.Get(S.GlazedTile,new Color(.15f,.33f,.59f));
+            private Material ChinaOchre113=>ArchitecturalMaterials.Get(S.GlazedTile,new Color(.83f,.56f,.23f));
             private Material ChinaWhite113=>ArchitecturalMaterials.Get(S.Plaster,new Color(.86f,.84f,.74f));
             private Material ChinaMasonry113=>ArchitecturalMaterials.Get(S.Brick,new Color(.49f,.52f,.51f));
             private Material ChinaSlate113=>ArchitecturalMaterials.Get(S.Tile,new Color(.27f,.32f,.33f));
             private Material ChinaWarmSlate113=>ArchitecturalMaterials.Get(S.Tile,new Color(.37f,.36f,.32f));
             private Material ChinaMortar113=>ArchitecturalMaterials.Get(S.Stone,new Color(.46f,.44f,.38f));
             private Material ChinaPaving113=>ArchitecturalMaterials.Get(S.Stone,new Color(.72f,.67f,.55f));
-            private Material ChinaBlueRidge113=>ArchitecturalMaterials.Get(S.Tile,new Color(.24f,.44f,.65f));
+            private Material ChinaBlueRidge113=>ArchitecturalMaterials.Get(S.GlazedTile,new Color(.24f,.44f,.65f));
+            private Material ChinaPorcelainFinish115=>ArchitecturalMaterials.Get(S.Porcelain,new Color(.86f,.84f,.74f));
 
             private bool ChinaFoundation113()
             {
@@ -243,7 +244,7 @@ namespace Frontier
                 float apothem=wallRadius*Mathf.Cos(Mathf.PI/8);
                 var origin=Vector3.up*y;
                 wall.Lathe(origin,new[]{new Vector2(wallRadius*1.04f,0),new Vector2(wallRadius*1.04f,.048f),
-                    new Vector2(wallRadius,.076f)},ChinaWhite113,8);
+                    new Vector2(wallRadius,.076f)},ChinaPorcelainFinish115,8);
                 for(int side=0;side<8;side++)
                 {
                     float angle=(side+.5f)*Mathf.PI/4;
@@ -262,12 +263,12 @@ namespace Frontier
                         geometry.Quad(Point(rightEdge,bottom,depth),Point(rightEdge,top,depth),
                             Point(left,top,depth),Point(left,bottom,depth),material);
                     }
-                    Span(wall,-halfBay,halfBay,head,.65f,0,ChinaWhite113);
-                    if(!door)Span(wall,-halfBay,halfBay,.076f,sill,0,ChinaWhite113);
-                    Span(wall,-halfBay,-opening,sill,head,0,ChinaWhite113);
-                    Span(wall,opening,halfBay,sill,head,0,ChinaWhite113);
-                    wall.Quad(Point(-opening,sill,recess),Point(-opening,head,recess),Point(-opening,head),Point(-opening,sill),ChinaWhite113);
-                    wall.Quad(Point(opening,sill),Point(opening,head),Point(opening,head,recess),Point(opening,sill,recess),ChinaWhite113);
+                    Span(wall,-halfBay,halfBay,head,.65f,0,ChinaPorcelainFinish115);
+                    if(!door)Span(wall,-halfBay,halfBay,.076f,sill,0,ChinaPorcelainFinish115);
+                    Span(wall,-halfBay,-opening,sill,head,0,ChinaPorcelainFinish115);
+                    Span(wall,opening,halfBay,sill,head,0,ChinaPorcelainFinish115);
+                    wall.Quad(Point(-opening,sill,recess),Point(-opening,head,recess),Point(-opening,head),Point(-opening,sill),ChinaPorcelainFinish115);
+                    wall.Quad(Point(opening,sill),Point(opening,head),Point(opening,head,recess),Point(opening,sill,recess),ChinaPorcelainFinish115);
                     wall.Quad(Point(opening,sill),Point(opening,sill,recess),Point(-opening,sill,recess),Point(-opening,sill),ChinaJade113);
                     wall.Quad(Point(-opening,head),Point(-opening,head,recess),Point(opening,head,recess),Point(opening,head),ChinaJade113);
                     Span(detail,-opening,opening,sill,head,recess,ChinaOxide113);

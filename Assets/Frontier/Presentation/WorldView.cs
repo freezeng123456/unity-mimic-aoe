@@ -7,6 +7,7 @@ namespace Frontier
     public sealed partial class WorldView : MonoBehaviour
     {
         private GameController game;
+        private BattlefieldLighting lighting;
         private Transform terrain,entityRoot,effectsRoot,caravan;
         private Transform tradeRoad,tradeRail;
         private readonly Transform[] caravanModels=new Transform[3];
@@ -47,6 +48,7 @@ namespace Frontier
         public int LastCameraRelevantUnits { get; private set; }
         public void Initialize(GameController controller)
         {
+            lighting=new BattlefieldLighting();
             game=controller;terrainTint=new MaterialPropertyBlock();terrain=new GameObject("Authored Frontier Terrain").transform;terrain.SetParent(transform);
             entityRoot=new GameObject("Simulation Entity Views").transform;entityRoot.SetParent(transform);
             effectsRoot=new GameObject("Transient Effects").transform;effectsRoot.SetParent(transform);combatFeedback=effectsRoot.gameObject.AddComponent<CombatFeedback>();
@@ -79,6 +81,7 @@ namespace Frontier
         }
         public void ResetWorld()
         {
+            lighting.Apply(game.World?.MapId);
             RaidAlerts090.Clear();
             HidePreviousVisibility();
             treatyBorderPixels=null;treatyBorderObserver=-1;
@@ -159,6 +162,7 @@ namespace Frontier
         }
         private void OnDestroy()
         {
+            lighting?.Apply(null);
             ClearOutcrops();
             if(fogTexture!=null)Destroy(fogTexture);if(Minimap!=null)Destroy(Minimap);
             if(fogMaterial!=null)Destroy(fogMaterial);if(bridgeFogMaterial!=null)Destroy(bridgeFogMaterial);if(lineMaterial!=null)Destroy(lineMaterial);

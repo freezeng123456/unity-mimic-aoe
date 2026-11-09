@@ -28,9 +28,9 @@ namespace Frontier
             var meadow=LandscapePresentation.GroundMaterial();var soil=ArchitecturalMaterials.Get(Surface.Earth,Color.white);
             cached.SetTexture("_GrassMap",meadow.GetTexture("_BaseMap"));cached.SetTexture("_GrassNormals",meadow.GetTexture("_BumpMap"));
             cached.SetTexture("_SoilMap",soil.GetTexture("_BaseMap"));cached.SetTexture("_SoilNormals",soil.GetTexture("_BumpMap"));
-            cached.SetColor("_TurfTint",tropical?new Color(.79f,1.06f,.76f):new Color(.82f,.98f,.77f));
-            cached.SetColor("_MudColor",tropical?new Color(.43f,.335f,.22f):new Color(.42f,.385f,.285f));
-            cached.SetColor("_SandColor",tropical?new Color(.69f,.57f,.36f):winding?new Color(.72f,.63f,.43f):new Color(.65f,.59f,.42f));
+            cached.SetColor("_TurfTint",tropical?new Color(.80f,1.05f,.74f):new Color(.86f,.96f,.82f));
+            cached.SetColor("_MudColor",tropical?new Color(.43f,.335f,.22f):new Color(.39f,.352f,.265f));
+            cached.SetColor("_SandColor",tropical?new Color(.72f,.60f,.39f):winding?new Color(.75f,.665f,.46f):new Color(.68f,.62f,.45f));
             LandscapeArt085.ApplyRiver(cached);
             groundMaterials[key]=cached;return cached;
         }
