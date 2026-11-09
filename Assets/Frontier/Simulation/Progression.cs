@@ -8,8 +8,24 @@ namespace Frontier
         {
             var civ=Rules.Civ(Players[player].civilization);
             if((definition.tags&Tags.Villager)!=0&&civ.coinVillager)return new Cost(0,0,100);
+            if(IndependenceActive&&definition.id=="factory")return IndependenceFactoryCost*(civ.id=="coast"?.6f:1);
             return definition.id=="house"?civ.houseCost:definition.cost;
         }
+        private static readonly System.Collections.Generic.Dictionary<string,(string building,Cost cost)> IndependenceResearch =
+            new System.Collections.Generic.Dictionary<string,(string,Cost)>
+            {
+                ["coast_foundry_sawmills"]=("factory",new Cost(0,150,100)),
+                ["river_clearing_houses"]=("bank",new Cost(0,100,175)),
+                ["france_cavalry_school"]=("stable",new Cost(100,0,125)),
+                ["ottoman_spahi_horses"]=(IndependenceFort,new Cost(125,0,175)),
+                ["portuguese_cassador_drill"]=(IndependenceFort,new Cost(0,125,125)),
+                ["wayfarer_customs_agreements"]=("waystation",new Cost(0,150,100)),
+                ["highland_workshop_shifts"]=("workshop",new Cost(0,125,150)),
+            };
+        public string ResearchBuilding(TechDef technology)
+            =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.building:technology.building;
+        public Cost ResearchCost(TechDef technology)
+            =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.cost:technology.cost;
         public int CountingHouseLimit(int player)
         {
             int limit=Rules.Civ(Players[player].civilization).bankLimit;
@@ -39,13 +55,20 @@ namespace Frontier
         public int MinimumTrainingAge(int player,EntityDef unit,string producer)
         {
             var state=P(player);
-            return state==null?int.MaxValue:MinimumTrainingAge(Rules,state.civilization,state.technologies,unit,producer);
+            return state==null?int.MaxValue:MinimumTrainingAge(Rules,state.civilization,state.technologies,unit,producer,IndependenceActive);
         }
 
         private static int MinimumTrainingAge(RuleCatalog rules,string civilization,System.Collections.Generic.ICollection<string> technologies,
-            EntityDef unit,string producer)
+            EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(producer==IndependenceFort)
+            {
+                if(!independence)return int.MaxValue;
+                if(civilization=="coast"&&unit.id=="longbow"||civilization=="river"&&unit.id=="carabineer"||
+                    civilization=="france"&&unit.id=="cuirassier"||civilization==Portuguese&&(unit.id=="cassador"||unit.id=="cannon"))return 3;
+                return civilization=="ottoman"&&unit.id=="spahi"?4:int.MaxValue;
+            }
             int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;
             foreach(var charter in rules.productionCharters??Array.Empty<ProductionCharterDef>())
             {

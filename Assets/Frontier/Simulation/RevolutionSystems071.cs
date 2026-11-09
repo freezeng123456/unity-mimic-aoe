@@ -42,12 +42,13 @@ namespace Frontier
         public bool CivilianWorkersEnabled(int player)=>P(player)!=null&&P(player).politicalPhase!=PoliticalPhase.Revolutionary;
         public List<string> ActiveShipmentCards(int player)
         {
-            var p=P(player);if(p==null)return new List<string>();
+            var p=P(player);if(p==null||IndependenceActive)return new List<string>();
             return p.politicalPhase==PoliticalPhase.Empire?new List<string>(p.deck):new List<string>(RevolutionDefinition(player)?.cards??Array.Empty<string>());
         }
         public string RevolutionReason(int player,EntityState town)
         {
             var p=P(player);if(p==null||!IsPlayerActive(player))return "Player is inactive";
+            if(IndependenceActive)return "Independence uses the regular five ages without revolutions";
             if(IsMatchEnded)return "Match has ended";if(Paused)return "Resume before issuing orders";
             if(town==null||!town.Alive||town.owner!=player||town.def.id!="town"||!town.Complete)return "Select a completed town center";
             var rule=RevolutionDefinition(player);if(rule==null)return "This civilization follows its existing age routes";

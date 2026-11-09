@@ -40,7 +40,7 @@ namespace Frontier
         }
 
         public bool CanSelectTradeResources(int player)=>P(player)!=null&&
-            (TradeRouteTier>0||P(player).technologies.Contains("cargo_ledgers"));
+            (TradeRouteTier>0||!IndependenceActive&&P(player).technologies.Contains("cargo_ledgers"));
 
         public EntityState TradeRouteUpgradePost=>Entities.Find(e=>e.Alive&&e.Complete&&e.def.id=="trade_post"&&
             IsPlayerActive(e.owner)&&e.queue.Exists(job=>job.kind==TradeUpgradeJob));

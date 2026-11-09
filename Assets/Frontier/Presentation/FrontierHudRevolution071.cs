@@ -14,7 +14,9 @@ namespace Frontier
             }
             if(actors.Count==0)return;
             var box=Modal("DISBAND LAND UNITS",320);
-            Label(box,"Dismiss "+actors.Count+" selected land units permanently in this match.\nTheir population is released. No resources or combat XP are refunded.\nUse a free population slot to resume settlers after civilian rebuilding.",new Rect(25,85,815,130),19);
+            string consequence=game.World.IndependenceActive?"Their population is released. No resources are refunded.":
+                "Their population is released. No resources or combat XP are refunded.\nUse a free population slot to resume settlers after civilian rebuilding.";
+            Label(box,"Dismiss "+actors.Count+" selected land units permanently in this match.\n"+consequence,new Rect(25,85,815,130),19);
             Button(box,"DISBAND "+actors.Count+" UNITS",new Rect(25,235,397,60),()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Disband,actors=actors.ToArray()},box,r=>{if(r.accepted){CloseModal();InvalidateActions();}}),"",game.CanSubmitOrders);
             Button(box,"KEEP UNITS",new Rect(443,235,397,60),CloseModal);
         }

@@ -170,6 +170,8 @@ namespace Frontier
             Require(teams!=null&&teams.Length==count,"team roster");var factions=new HashSet<int>();
             for(int i=0;i<count;i++){Require(teams[i]>=0&&teams[i]<=3,"team identity");factions.Add(teams[i]);}
             Require(factions.Count>=2,"at least two factions");
+            bool independence=s.mapObjective?.mode==IndependenceMode;
+            if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
             for(int i=0;i<count;i++)
             {
@@ -186,6 +188,9 @@ namespace Frontier
                     p.state.marketWoodPressure<=rules.market.maxPrice-rules.market.basePrice&&SnapshotCodec.Finite(p.state.marketIncome)&&
                     SnapshotCodec.Finite(p.state.marketSold)&&SnapshotCodec.Finite(p.state.marketBought),"market economy");
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
+                if(independence)Require(p.state.xp==0&&p.state.xpLevels==0&&p.state.shipmentTokens==0&&p.state.shipsSent==0&&
+                    p.sentCards.Length==0&&p.shipments.Length==0&&p.state.politicalPhase==PoliticalPhase.Empire,
+                    "Independence has no Home City or revolution activity");
                 foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
                 foreach(var shipment in p.shipments)Require(shipment!=null&&rules.Card(shipment.card)!=null&&SnapshotCodec.Finite(shipment.elapsed),"shipment");
             }
@@ -197,6 +202,8 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(independence&&definition.id=="trade_post")
+                    Require(Enum.IsDefined(typeof(ResourceKind),e.tradeMode)&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
                 Require(!e.wagonFoundation||definition.id=="town"&&e.Alive&&!e.Complete&&e.owner>=0&&
                     s.players[e.owner].state.civilization==Portuguese&&e.paidConstruction.Equals(new Cost()),"covered wagon foundation");
                 Require(SnapshotCodec.Finite(e.stealthReadyAt)&&e.stealthReadyAt>=0&&SnapshotCodec.Finite(e.revealedUntil)&&e.revealedUntil>=0,"stealth timers");
@@ -248,6 +255,18 @@ namespace Frontier
                         upgradingTradePost=e;known=true;
                     }
                     Require(known,"unknown production kind or item");
+                    if(independence)
+                    {
+                        Require(job.kind!="Revolution","Independence revolution queue");
+                        if(job.kind=="Research"&&IndependenceResearch.TryGetValue(job.item,out var conversion))
+                        {
+                            var technology=rules.Tech(job.item);
+                            Require(e.owner>=0&&e.Complete&&definition.id==conversion.building&&job.paid.Equals(conversion.cost)&&
+                                job.duration==technology.time&&job.elapsed<=job.duration&&
+                                s.players[e.owner].state.age>=technology.age&&s.players[e.owner].state.civilization==technology.civilization,
+                                "Independence research queue");
+                        }
+                    }
                     if(job.kind=="Age")
                     {
                         int targetAge=int.Parse(job.item);
@@ -266,12 +285,12 @@ namespace Frontier
                                 "age route payment or duration");
                         }
                     }
-                    if(job.kind=="Train"&&Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
-                        charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id))
+                    if(job.kind=="Train"&&(definition.id==IndependenceFort||job.item=="spahi"||Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
+                        charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id)))
                     {
                         Require(e.owner>=0,"charter production owner");
                         var owner=s.players[e.owner];
-                        Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,rules.Entity(job.item),definition.id),
+                        Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,rules.Entity(job.item),definition.id,independence),
                             "charter production access");
                     }
                     if(definition.kind==EntityKind.Unit)
@@ -355,7 +374,7 @@ namespace Frontier
                 }
                 var surviving=new HashSet<int>();for(int i=0;i<count;i++)if(!s.players[i].state.eliminated&&!s.players[i].state.resigned)surviving.Add(teams[i]);
                 bool scenarioResult=s.hasScenarioDocument&&s.scenarioState.scenarioVictory;
-                bool elimination=s.mapObjective.mode=="elimination"||treaty||regicide;
+                bool elimination=s.mapObjective.mode=="elimination"||treaty||regicide||independence;
                 if(s.winner==-2&&elimination&&!scenarioResult)Require(surviving.Count==0,"draw still has a surviving faction");
                 if(s.winner>=0)
                 {

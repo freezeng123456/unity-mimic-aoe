@@ -47,8 +47,9 @@ namespace Frontier
         {
             var size=CanvasSize;float width=size.x;
             var top=(RectTransform)gamePanel.Find("Resource and age bar");top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.anchoredPosition=Vector2.zero;top.sizeDelta=new Vector2(0,64);
-            Position(resources.rectTransform,83,14,width-490,40);resources.resizeTextForBestFit=true;resources.resizeTextMinSize=16;resources.resizeTextMaxSize=22;
-            Position(clockLabel.rectTransform,width-408,19,150,30);
+            bool independence=game.World?.IndependenceActive==true;
+            Position(resources.rectTransform,83,14,width-(independence?324:490),40);resources.resizeTextForBestFit=true;resources.resizeTextMinSize=16;resources.resizeTextMaxSize=22;
+            Position(clockLabel.rectTransform,width-(independence?242:408),19,150,30);
             foreach(var b in top.GetComponentsInChildren<Button>())
             {
                 var label=b.GetComponentInChildren<Text>();if(label.text.StartsWith("HOME CITY")){label.text="HOME CITY ["+game.Settings.BindingLabel(PlayerAction.HomeCity)+"]";Position((RectTransform)b.transform,width-248,10,162,43);}

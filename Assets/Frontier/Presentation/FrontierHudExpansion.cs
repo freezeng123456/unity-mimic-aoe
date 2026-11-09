@@ -47,7 +47,7 @@ namespace Frontier
             var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22);
             input.textComponent=value;input.characterValidation=InputField.CharacterValidation.Integer;input.contentType=InputField.ContentType.IntegerNumber;input.characterLimit=11;input.text=game.MatchSeed.ToString();
             Button(box,"APPLY",new Rect(354,216,140,46),()=>{if(int.TryParse(input.text,out int seed)){game.MatchSeed=seed;ShowMapOptions();}else game.Notify("Enter a signed 32-bit integer seed");});
-            bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode;
+            bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode;
             bool showTreatyTerritory=!preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective);
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
             image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory);image.raycastTarget=false;
@@ -57,7 +57,7 @@ namespace Frontier
             Label(box,mapLegend,new Rect(530,365,280,68),showTradeSites||showTreatyTerritory?15:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
@@ -66,6 +66,7 @@ namespace Frontier
                     ?"Control a majority of trade posts, then pay "+ShortCost(World.TradeMonopolyCost)+" to start the public victory countdown."
                     :World.IsTreatyMode(id)?"Prepare your economy and army while rival factions cannot attack each other. Build within your team's starting territory. Docks may use any normally legal shore. Neutral guardians stay active."
                     :id==World.RegicideMode?"Protect your Regent. A player falls when their Regent dies. The last team with a Regent wins."
+                    :id==World.IndependenceMode?"Build an economy without Home City shipments. Settlers gather faster, and trade routes provide food, wood and coin from the start."
                     :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
                 Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*54,385,48),()=>
                 {
@@ -80,6 +81,7 @@ namespace Frontier
             string selectedReason=preview.MapObjectiveAvailability(game.SelectedObjective);
             string selectedMission=game.SelectedObjective==World.RegicideMode
                 ?"Protect your Regent. The last team with a surviving Regent wins."
+                :game.SelectedObjective==World.IndependenceMode?"Faster gathering and resource deliveries replace Home City support."
                 :"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination");
             Label(box,selectedReason==""?selectedMission:selectedReason,new Rect(25,728,780,35),17,selectedReason==""?muted:gold);
             Button(box,"DONE",new Rect(590,773,220,48),()=>{CloseModal();ShowMenu();});
@@ -162,6 +164,8 @@ namespace Frontier
             if(scenario!=null&&scenario.objectives.Length>0)return ScenarioObjectiveSummary069(scenario);
             var state=game.World.MapObjective;if(state==null||state.mode=="elimination")return "";
             var d=game.World.ObjectiveDefinition(state.mode);if(d==null)return "";
+            if(game.World.IndependenceActive)
+                return "INDEPENDENCE · Faster settler gathering\nTrade routes pay resources · Win by eliminating rivals";
             if(state.mode==World.RegicideMode)return RegicideSummary();
             if(World.IsTreatyMode(state.mode))
             {

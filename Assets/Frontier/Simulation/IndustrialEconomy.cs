@@ -6,7 +6,9 @@ namespace Frontier
 {
     public partial class World
     {
-        public const int FactoryLimit=2;
+        public const int FactoryLimit=2, IndependenceFortLimit=2;
+        public const string IndependenceFort="fort";
+        public static readonly Cost IndependenceFactoryCost=new Cost(0,750,500);
         public const string Portuguese="portuguese",CoveredWagon="covered_wagon";
 
         public bool ClassicIndustryAvailable(int player)
@@ -41,9 +43,18 @@ namespace Frontier
 
         public string IndustrialBuildingReason(int player,string building)
         {
+            if(building==IndependenceFort)
+            {
+                if(!IndependenceActive||!ClassicIndustryAvailable(player))return "Forts require a classic civilization in Independence";
+                int forts=0;
+                foreach(var e in Entities)
+                    if(e.Alive&&e.owner==player&&e.def.id==building&&++forts>=IndependenceFortLimit)return "Fort limit reached";
+                return "";
+            }
             if(building!="factory")return "";
             if(!ClassicIndustryAvailable(player))return "Factories require a classic civilization";
             if(LivingIndustry(player,false)>=FactoryLimit)return "Factory limit reached";
+            if(IndependenceActive)return "";
             foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.def.id=="factory_wagon"&&e.garrisonedIn==0)return "";
             return "A delivered factory wagon is required";
         }
@@ -90,7 +101,7 @@ namespace Frontier
                 }
                 result=CommandResult.Ok("Factory production: "+command.item);return true;
             }
-            if(command.kind!=CommandKind.Build||command.item!="factory")return false;
+            if(command.kind!=CommandKind.Build||command.item!="factory"||IndependenceActive)return false;
             EntityState wagon=null;
             if(command.actors!=null)foreach(int id in command.actors)
             {
@@ -253,6 +264,7 @@ namespace Frontier
                 if(!factory.Alive||factory.def.id!="factory"||factory.garrisonedIn!=0||!IsPlayerActive(factory.owner)||!ClassicIndustryAvailable(factory.owner))continue;
                 if(!factory.Complete)
                 {
+                    if(IndependenceActive)continue;
                     float delta=dt*CivilizationFactor(factory.owner,t=>t.buildSpeed)/Mathf.Max(1,factory.def.time);
                     factory.construction=Mathf.Min(1,factory.construction+delta);
                     factory.hp=Mathf.Min(MaxHp(factory),factory.hp+delta*MaxHp(factory)*.95f);

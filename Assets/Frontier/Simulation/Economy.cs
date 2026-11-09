@@ -38,7 +38,7 @@ namespace Frontier
             var building=Rules.Entity(buildingId);
             return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
-                building.kind==EntityKind.Building&&building.id!="factory"&&EntityAvailable(actor.owner,building)&&
+                building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&EntityAvailable(actor.owner,building)&&
                 (actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),buildingId)>=0);
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
@@ -109,20 +109,22 @@ namespace Frontier
             if(research)
             {
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
-                if(t.building!=b.def.id)return "Requires "+t.building;
+                string building=ResearchBuilding(t);
+                if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)return "Requires completed revolution; civilian rebuilding is once-only";
                 if(p.age<t.age)return "Requires age "+t.age;
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,Rules.Entity(id))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))return "Requires "+t.requires;
-                if(!CanAfford(player,t.cost))return "Need "+t.cost;
+                var cost=ResearchCost(t);
+                if(!CanAfford(player,cost))return "Need "+cost;
             }
             else
             {
                 var d=Rules.Entity(item);if(d==null||d.kind!=EntityKind.Unit)return "Unknown unit";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
-                if(trainingAge==int.MaxValue)return "Requires "+d.producer;
+                if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
                 if(!EntityAvailable(player,d))return "Civilization requirement";
                 if((d.tags&Tags.Villager)!=0&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
@@ -196,7 +198,7 @@ namespace Frontier
             {
                 bool research=c.kind==CommandKind.Research;string reason=ProductionReason(c.player,b,c.item,research,c.count);if(reason!="")return CommandResult.Fail(reason);
                 if(research)
-                {var t=Rules.Tech(c.item);Pay(c.player,t.cost,b.id,t.name);b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=t.cost,duration=t.time});}
+                {var t=Rules.Tech(c.item);var cost=ResearchCost(t);Pay(c.player,cost,b.id,t.name);b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,duration=t.time});}
                 else
                 {
                     var d=Rules.Entity(c.item);int count=Mathf.Clamp(c.count,1,d.batch);Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
@@ -225,6 +227,7 @@ namespace Frontier
         public string ShipmentReason(int player,string id)
         {
             var p=P(player);if(p==null)return "Invalid player";
+            if(IndependenceActive)return "Home City shipments are disabled in Independence";
                 var card=Rules.Card(id);if(card==null||!ActiveShipmentCards(player).Contains(id))return ("Card not in this active deck");
                 if(ValidateDeck(player,p.deck)!="")return ("Invalid deck");
                 var shippedUnit=Rules.Entity(card.unit);
@@ -275,10 +278,13 @@ namespace Frontier
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
             }
+            // Worker-built factories start production after the construction tick.
+            if(IndependenceActive)TickIndustrialEconomy(dt);
             foreach(var pair in builders)
             {
                 var b=Get(pair.Key);if(b==null||!b.Alive||b.Complete)continue;
-                float speed=(1+.5f*(Mathf.Min(8,pair.Value)-1))*CivilizationFactor(b.owner,t=>t.buildSpeed),delta=dt*speed/Mathf.Max(1,b.def.time);
+                float crew=IndependenceActive?pair.Value:Mathf.Min(8,pair.Value);
+                float speed=(1+.5f*(crew-1))*CivilizationFactor(b.owner,t=>t.buildSpeed),delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
                 if(b.Complete)
                 {
@@ -287,7 +293,7 @@ namespace Frontier
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
                 }
             }
-            TickIndustrialEconomy(dt);
+            if(!IndependenceActive)TickIndustrialEconomy(dt);
             foreach(var p in Players)if(IsPlayerActive(p.id)&&p.shipments.Count>0)
                 TickPoliticalShipments(p,dt);
             foreach(var p in Players)if(IsPlayerActive(p.id)&&p.rewards.Count>0)TickPoliticalRewards(p);
@@ -468,7 +474,7 @@ namespace Frontier
         }
         public void AwardXp(int player,float amount,int entity,string reason)
         {
-            var p=P(player);if(p==null||amount<=0)return;p.xp+=amount;
+            var p=P(player);if(p==null||amount<=0||IndependenceActive)return;p.xp+=amount;
             if(reason!="Gathering")Emit("Experience",player,entity,reason,amount);
             while(p.xp+1e-4f>=Rules.initialXp+Rules.xpIncrease*p.xpLevels)
             {p.xp-=Rules.initialXp+Rules.xpIncrease*p.xpLevels;p.xpLevels++;p.shipmentTokens++;Emit("ShipmentEarned",player,entity,"Shipment opportunity earned");}
@@ -516,6 +522,7 @@ namespace Frontier
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
             float terrainBonus=resource.def.id=="mine"?Rules.Civ(player.civilization).mineGatherMultiplier:1;
             if(player.civilization==Portuguese&&(resource.def.id=="deer"||resource.def.id=="berry"))terrainBonus=1.05f;
+            if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }
     }

@@ -50,7 +50,7 @@ namespace Frontier
                 {
                     case "town": Town();break;case "house": House();break;case "barracks": Barracks();break;
                     case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
-                    case "tower": Tower();break;case "farm": Farm();break;case "bank": Bank();break;
+                    case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": Mosque();break;case "church": Church076();break;case "factory": Factory();break;
                     default: House();break;
@@ -277,6 +277,59 @@ namespace Frontier
                 }
                 Roof(new Vector3(0,h+1.02f,0),w*.88f,d*.84f,.76f,ottoman||wayfarer?1:0);
                 Flag(new Vector3(w*.69f,h+1.23f,d*.41f));
+            }
+            void Fort102()
+            {
+                float side=w*.79f,back=d*.76f,front=-back;
+                const float rampart=1.48f;
+                var masonry=ottoman?facade:stone;
+                ground.Box(new Vector3(0,.234f,0),new Vector3(w*1.56f,.025f,d*1.50f),earth);
+                ground.Box(new Vector3(0,.25f,-d*.22f),new Vector3(.95f,.027f,d*.98f),trim);
+                foreach(int x in new[]{-1,1})
+                {
+                    wall.Box(new Vector3(x*side,.23f+rampart*.5f,0),new Vector3(.41f,rampart,back*2),masonry);
+                    detail.Box(new Vector3(x*side,.25f+rampart,0),new Vector3(.49f,.10f,back*2),trim);
+                    for(int step=-2;step<=2;step++)
+                        detail.Box(new Vector3(x*(side+.10f),rampart+.42f,step*back*.30f),new Vector3(.22f,.34f,.38f),masonry);
+
+                    float gateWall=side-.61f,center=.61f+gateWall*.5f;
+                    wall.Box(new Vector3(x*center,.23f+rampart*.5f,front),new Vector3(gateWall,rampart,.43f),masonry);
+                    detail.Box(new Vector3(x*center,.25f+rampart,front),new Vector3(gateWall,.10f,.51f),trim);
+                    for(int step=0;step<3;step++)
+                        detail.Box(new Vector3(x*(.78f+step*gateWall*.27f),rampart+.42f,front-.10f),new Vector3(.28f,.34f,.22f),masonry);
+
+                    foreach(int z in new[]{-1,1})
+                    {
+                        var bastion=new Vector3(x*w*.69f,.23f,z*d*.69f);
+                        var profile=new[]{new Vector2(.84f,0),new Vector2(.69f,1.63f),new Vector2(.77f,1.77f),new Vector2(.77f,1.89f),new Vector2(0,1.89f)};
+                        wall.Lathe(bastion,profile,masonry,8,Quaternion.Euler(0,22.5f,0));
+                        var cap=new[]{new Vector2(.772f,1.78f),new Vector2(.772f,1.87f)};
+                        detail.Lathe(bastion,cap,trim,8,Quaternion.Euler(0,22.5f,0));
+                        for(int n=0;n<8;n++)
+                        {
+                            float angle=n*Mathf.PI/4;
+                            var merlon=bastion+new Vector3(Mathf.Sin(angle)*.60f,2.02f,Mathf.Cos(angle)*.60f);
+                            detail.Box(merlon,new Vector3(.28f,.27f,.24f),masonry,Quaternion.Euler(0,n*45,0));
+                        }
+                        if(z>0)Flag(bastion+Vector3.up*2.05f);
+                    }
+                }
+                wall.Box(new Vector3(0,.23f+rampart*.5f,back),new Vector3(side*2,rampart,.41f),masonry);
+                detail.Box(new Vector3(0,.25f+rampart,back),new Vector3(side*2,.10f,.49f),trim);
+                for(int n=-2;n<=2;n++)
+                    detail.Box(new Vector3(n*side*.30f,rampart+.42f,back+.10f),new Vector3(.38f,.34f,.22f),masonry);
+
+                var gate=new Vector3(0,.25f,front-.24f);
+                wall.Box(gate+new Vector3(0,1.35f,.23f),new Vector3(1.42f,.73f,.62f),masonry);
+                detail.Arch(gate,1.10f,.92f,.34f,.17f,.12f,trim);
+                detail.Box(gate+new Vector3(0,.56f,.09f),new Vector3(1.07f,1.12f,.13f),wood);
+                foreach(int sign in new[]{-1,1})
+                    detail.Beam(gate+new Vector3(0,.10f,.01f),gate+new Vector3(sign*.46f,.90f,.01f),.055f,.036f,iron);
+                Flag(gate+new Vector3(0,1.78f,.24f));
+
+                Hall(new Vector3(0,0,d*.33f),w*.39f,d*.27f,1.30f,false);
+                Crate(new Vector3(-w*.36f,.25f,-d*.32f),.39f,.38f,.40f);
+                Barrel(new Vector3(w*.39f,.25f,-d*.26f),.15f,.34f);
             }
             void Farm()
             {

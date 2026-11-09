@@ -119,18 +119,27 @@ namespace Frontier
         }
         public string LandmarkDescription(int player,EntityState e)
         {
-            if(Treasure(e)){var state=Treasures.Find(t=>t.entity==e.id);return state==null?e.def.description:e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP. Pathfinder: right click to claim.";}
+            if(Treasure(e))
+            {
+                var state=Treasures.Find(t=>t.entity==e.id);
+                return state==null?e.def.description:(IndependenceActive?"Reward: "+TreasureCrates(state.definition)+" in crates":
+                    e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP")+". Pathfinder: right click to claim.";
+            }
             if(e.def.id=="trade_socket")return "Trading post site. Select settlers, open Build, place Trading Post here.";
-            if(e.def.id=="trade_post")return "Caravan delivery: "+(e.tradeMode==ResourceKind.None?"XP":e.tradeMode.ToString())+". Stagecoach or Cargo Ledgers unlocks resource selection.";
+            if(e.def.id=="trade_post")return "Caravan delivery: "+TradeDeliveryName(e.tradeMode)+
+                (IndependenceActive?". Stagecoach unlocks single-resource deliveries.":". Stagecoach or Cargo Ledgers unlocks resource selection.");
             return e.def.description;
         }
+        public string TradeDeliveryName(ResourceKind mode)=>mode!=ResourceKind.None?mode.ToString():IndependenceActive?"Balanced supplies":"XP";
+        private Cost TreasureCrates(TreasureDef treasure)=>treasure.crates+
+            (IndependenceActive?new Cost(0,0,treasure.xp):new Cost());
         private CommandResult SetTradeMode(GameCommand c)
         {
             var e=c.actors.Length>0?Get(c.actors[0]):null;
             if(e==null||!e.Alive||e.owner!=c.player||e.def.id!="trade_post"||!e.Complete)return CommandResult.Fail("Select your completed trading post");
             if(c.index<0||c.index>3)return CommandResult.Fail("Unknown trade resource");
-            if(c.index>0&&!CanSelectTradeResources(c.player))return CommandResult.Fail("Requires Stagecoach or Cargo Ledgers");
-            e.tradeMode=(ResourceKind)c.index;Emit("TradeMode",c.player,e.id,e.tradeMode==ResourceKind.None?"XP":e.tradeMode.ToString());return CommandResult.Ok("Trade delivery mode changed");
+            if(c.index>0&&!CanSelectTradeResources(c.player))return CommandResult.Fail(IndependenceActive?"Requires Stagecoach":"Requires Stagecoach or Cargo Ledgers");
+            e.tradeMode=(ResourceKind)c.index;Emit("TradeMode",c.player,e.id,TradeDeliveryName(e.tradeMode));return CommandResult.Ok("Trade delivery mode changed");
         }
         private void TickLandmarks(float dt,float tradeSpeed)
         {
@@ -147,9 +156,10 @@ namespace Frontier
                 if(EdgeDistance(explorer,treasure)>1.5f){order.elapsed=0;continue;}
                 order.elapsed+=dt;explorer.status="Claiming treasure";if(order.elapsed<Rules.landmarks.claimTime)continue;
                 var state=Treasures.Find(t=>t.entity==treasure.id);
-                if(!SpawnCrates(explorer.owner,treasure.position,state.definition.crates)){explorer.status="Treasure reward landing blocked";continue;}
-                AwardXp(explorer.owner,state.definition.xp,treasure.id,"Treasure reward");Players[explorer.owner].treasuresClaimed++;
-                Emit("TreasureClaimed",explorer.owner,treasure.id,"Treasure secured; collect any reward crates",state.definition.xp,explorer.id);
+                if(!SpawnCrates(explorer.owner,treasure.position,TreasureCrates(state.definition))){explorer.status="Treasure reward landing blocked";continue;}
+                float xp=IndependenceActive?0:state.definition.xp;
+                AwardXp(explorer.owner,xp,treasure.id,"Treasure reward");Players[explorer.owner].treasuresClaimed++;
+                Emit("TreasureClaimed",explorer.owner,treasure.id,"Treasure secured; collect any reward crates",xp,explorer.id);
                 Remove(treasure);explorer.orders.Dequeue();explorer.status="Idle";
             }
             var route=TradeRoute;if(route.Length<2)return;
@@ -170,14 +180,33 @@ namespace Frontier
                 if(socket.waypoint!=waypoint)continue;var post=TradingPostAt(socket.entity);
                 if(post==null||!post.Complete||!IsPlayerActive(post.owner))continue;
                 var p=Players[post.owner];float factor=p.technologies.Contains("cargo_ledgers")?Rules.landmarks.tradeUpgradeMultiplier:1;
-                if(post.tradeMode==ResourceKind.None){float xp=Rules.landmarks.tradeXp*factor;AwardXp(post.owner,xp,post.id,"Trade route delivery");Emit("TradeDelivery",post.owner,post.id,"XP",xp,socket.entity);}
+                var values=Rules.landmarks.tradeResources;
+                if(post.tradeMode==ResourceKind.None)
+                {
+                    if(IndependenceActive)
+                    {
+                        CreditTrade(post,socket.entity,ResourceKind.Food,values.food*factor/3);
+                        CreditTrade(post,socket.entity,ResourceKind.Wood,values.wood*factor/3);
+                        CreditTrade(post,socket.entity,ResourceKind.Coin,values.coin*factor/3);
+                    }
+                    else
+                    {
+                        float xp=Rules.landmarks.tradeXp*factor;AwardXp(post.owner,xp,post.id,"Trade route delivery");
+                        Emit("TradeDelivery",post.owner,post.id,"XP",xp,socket.entity);
+                    }
+                }
                 else
                 {
-                    var values=Rules.landmarks.tradeResources;float amount=(post.tradeMode==ResourceKind.Food?values.food:post.tradeMode==ResourceKind.Wood?values.wood:values.coin)*factor;
-                    var credit=ResourceCost(post.tradeMode,amount);p.resources+=credit;p.tradeIncome+=credit;
-                    Emit("TradeDelivery",post.owner,post.id,post.tradeMode.ToString(),amount,socket.entity);
+                    float amount=(post.tradeMode==ResourceKind.Food?values.food:post.tradeMode==ResourceKind.Wood?values.wood:values.coin)*factor;
+                    CreditTrade(post,socket.entity,post.tradeMode,amount);
                 }
             }
+        }
+        private void CreditTrade(EntityState post,int socket,ResourceKind resource,float amount)
+        {
+            var player=Players[post.owner];var credit=ResourceCost(resource,amount);
+            player.resources+=credit;player.tradeIncome+=credit;
+            Emit("TradeDelivery",post.owner,post.id,resource.ToString(),amount,socket);
         }
         private bool Observes(EntityState observer,EntityState target)
         {return observer.owner>=0?IsVisible(observer.owner,target):target!=null&&target.Alive&&target.garrisonedIn==0&&Vector2.Distance(observer.position,target.position)<=observer.def.vision;}

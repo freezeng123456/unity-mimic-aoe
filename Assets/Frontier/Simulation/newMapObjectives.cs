@@ -22,7 +22,9 @@ namespace Frontier
     {
         public const string RegicideMode="regicide";
         public const string RegentDefinition="regent";
+        public const string IndependenceMode="independence";
         public MapObjectiveState MapObjective {get;private set;}=new MapObjectiveState();
+        public bool IndependenceActive=>MapObjective.mode==IndependenceMode;
         public MapObjectiveDef ObjectiveDefinition(string id)
         {foreach(var d in Rules.mapObjectives??Array.Empty<MapObjectiveDef>())if(d.id==id)return d;return null;}
         private EntityState ObjectiveTown(int player)
@@ -44,6 +46,21 @@ namespace Frontier
                 starts[slot]=exits[0];
             }
             return true;
+        }
+        private void CreditIndependenceOpening()
+        {
+            var supplies=new Cost[Players.Length];
+            foreach(var crate in Entities)
+            {
+                if(!crate.Alive||crate.owner<0||crate.def.id!="crate_food"&&crate.def.id!="crate_wood")continue;
+                supplies[crate.owner]+=ResourceCost(crate.def.resource,crate.remaining);
+                RemoveEntity(crate,-1,true);
+            }
+            foreach(var player in Players)
+            {
+                player.resources+=supplies[player.id];
+                Emit("IndependenceSupplies",player.id,0,"Starting crates credited immediately: "+supplies[player.id]);
+            }
         }
         private bool ObjectiveLandPath(Vector2 from,Vector2 to,float radius)
         {
@@ -124,6 +141,7 @@ namespace Frontier
             if(player<0||player>=Players.Length)return "Invalid objective player";
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
+            if(id==IndependenceMode)return HasScenario?"Independence is available on standard maps":"";
             if(id==RegicideMode)return HasScenario?"Regicide is available on standard maps":TryRegentStarts(out _)?"":"No legal Regent start for each player";
             if(IsTreatyMode(id))
                 return HasScenario?"Treaty is available on standard maps":definition.deadline==TreatyDuration(id)?"":"Invalid treaty duration";
@@ -147,6 +165,14 @@ namespace Frontier
                 state.player=-1;state.nextProgressAt=0;
                 for(int slot=0;slot<starts.Length;slot++)Spawn(RegentDefinition,slot,starts[slot]);
                 RefreshWorldVisibility();
+            }
+            else if(id==IndependenceMode)
+            {
+                if(Array.Exists(Players,playerState=>playerState.xp!=0||playerState.xpLevels!=0||
+                    playerState.shipmentTokens!=0||playerState.shipsSent!=0||playerState.shipments.Count!=0||playerState.sentCards.Count!=0||
+                    playerState.politicalPhase!=PoliticalPhase.Empire||PoliticalCommitmentQueued(playerState.id)))
+                    return CommandResult.Fail("Independence must be chosen before shipments or political commitments");
+                state.player=-1;state.nextProgressAt=0;CreditIndependenceOpening();
             }
             else if(IsTreatyMode(id)){state.player=-1;state.nextProgressAt=0;}
             else if(id==TradeMonopolyMode)state.player=-1;
@@ -215,6 +241,12 @@ namespace Frontier
                 MapObjective.status="ended";MapObjective.reason="Regent defeated or player resigned";
                 PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
             }
+            if(IndependenceActive)
+            {
+                if(MapObjective.status!="active")return;
+                MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
+                PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
+            }
             if(IsTreatyMode(MapObjective.mode))
             {
                 if(MapObjective.status=="ended")return;
@@ -234,7 +266,7 @@ namespace Frontier
         {
             destination=Vector2.zero;var state=MapObjective;
             if(player<0||player>=Players.Length||IsMatchEnded||!IsPlayerActive(player)||state.mode=="elimination"||state.status!="active")return false;
-            if(IsTreatyMode(state.mode)||state.mode==RegicideMode)return false;
+            if(IsTreatyMode(state.mode)||state.mode==RegicideMode||IndependenceActive)return false;
             if(state.mode==TradeMonopolyMode)return TryAiTradeMonopolyDestination(player,out destination);
             if(state.mode!="escort_caravan"){destination=state.center;return true;}
             var cart=Get(state.escort);if(cart==null||!cart.Alive)return false;
@@ -249,7 +281,7 @@ namespace Frontier
         }
         private void TickMapObjectives(float dt)
         {
-            var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
+            var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||IndependenceActive||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
             var definition=ObjectiveDefinition(state.mode);state.elapsed+=dt;
             if(state.mode==TradeMonopolyMode){TickTradeMonopoly(definition,dt);return;}
             if(state.mode=="escort_caravan")TickEscortObjective(definition,dt);
@@ -319,9 +351,9 @@ namespace Frontier
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
             teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
-            if(state.mode==RegicideMode)
+            if(state.mode==RegicideMode||state.mode==IndependenceMode)
             {
-                Require(Array.Exists(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),def=>def.id==RegicideMode)&&
+                Require(Array.Exists(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),def=>def.id==state.mode)&&
                     state.status==(winner==-1?"active":"ended")&&state.player==-1&&state.enemyPlayer==-1&&
                     state.target==0&&state.escort==0&&state.waypoint==0&&state.route.Length==0&&
                     state.center.x==0&&state.center.y==0&&state.elapsed==0&&state.progress==0&&

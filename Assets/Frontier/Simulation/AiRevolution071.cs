@@ -14,7 +14,7 @@ namespace Frontier
         readonly AiDifficultyProfile difficulty;
         public AiRevolution071(World world,int player,AiDifficultyProfile difficulty)
         {this.world=world;this.player=player;this.difficulty=difficulty;}
-        public bool PrefersRevolution=>((world.Seed^player^(difficulty.Id=="hard"?1:0))&1)==0;
+        public bool PrefersRevolution=>!world.IndependenceActive&&((world.Seed^player^(difficulty.Id=="hard"?1:0))&1)==0;
         public bool AllowsAgeAdvance=>world.Players[player].politicalPhase==PoliticalPhase.Empire&&!world.WorkerSourcesClosed(player)&&
             !(world.Players[player].age==4&&world.MaxAge==5&&world.RevolutionDefinition(player)!=null&&PrefersRevolution);
         public Cost StarterWorkerCost=>world.AutoRecruitSeconds(player)>0?new Cost():world.UnitCost(player,world.WorkerDefinition(player));

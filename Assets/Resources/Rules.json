@@ -3843,6 +3843,40 @@
       "population": 0,
       "killXp": 35,
       "canReceiveHealing": true
+    },
+    {
+      "id": "fort",
+      "name": "Fort",
+      "description": "Independence stronghold with long-range guns, shelter, and civilization-specific recruitment.",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 500,
+        "coin": 300
+      },
+      "hp": 3500,
+      "radius": 0.4,
+      "width": 6,
+      "depth": 6,
+      "speed": 0,
+      "vision": 25,
+      "damage": 48,
+      "range": 24,
+      "period": 2.5,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "time": 80,
+      "population": 0,
+      "age": 3,
+      "garrison": 12,
+      "detectionRange": 10,
+      "buildXp": 55,
+      "killXp": 65,
+      "excludedCivilizations": [
+        "wayfarer",
+        "highland"
+      ]
     }
   ],
   "techs": [
@@ -11222,6 +11256,10 @@
     {
       "id": "regicide",
       "name": "Regicide"
+    },
+    {
+      "id": "independence",
+      "name": "Independence"
     }
   ],
   "revolutions": [

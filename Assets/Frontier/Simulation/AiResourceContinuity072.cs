@@ -63,7 +63,7 @@ namespace Frontier
         Plan EvaluatePlan(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,SourceSurvey surveyed)
         {
             var result=new Plan();var p=world.Players[player];var committed=obligations?.Invoke()??new Cost();
-            bool tradeResources=world.CanSelectTradeResources(player);
+            bool tradeResources=world.IndependenceActive||world.CanSelectTradeResources(player);
             float woodAmount=surveyed.WoodAmount;bool wood=surveyed.Wood,coin=surveyed.Coin;
             bool landWorkers=workers.Exists(e=>e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne);
             bool town=own.Exists(e=>e.Alive&&e.def.id=="town");
@@ -74,7 +74,8 @@ namespace Frontier
             {
                 if(producer.def.id=="bank")result.CoinForecast60+=world.CountingHouseRate(player)*60;
                 if(producer.def.id=="factory"&&producer.queue.Count==0&&producer.factoryMode=="coin")result.CoinForecast60+=world.FactoryResourceRate(player,ResourceKind.Coin)*60;
-                if(producer.def.id=="trade_post"&&producer.tradeMode==ResourceKind.Coin&&tradeResources)
+                if(producer.def.id=="trade_post"&&tradeResources&&
+                    (producer.tradeMode==ResourceKind.Coin||world.IndependenceActive&&producer.tradeMode==ResourceKind.None))
                     for(int i=world.Events.Count-1;i>=0&&world.Events[i].time>=world.Time-60;i--)
                     {var e=world.Events[i];if(e.player==player&&e.entity==producer.id&&e.kind=="TradeDelivery"&&e.message=="Coin")result.CoinForecast60+=e.amount;}
                 float production=0;

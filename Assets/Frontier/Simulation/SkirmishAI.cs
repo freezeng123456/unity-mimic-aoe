@@ -186,7 +186,11 @@ namespace Frontier
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
             bool riverInvestment=workers.Count>=12&&soldierCount>=4&&own.Exists(e=>e.def.id=="barracks"&&e.Complete);
             waterEconomy.Tick(own,workers,combatEnemies,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+specialReserve+progressReserve),saveForAge||!riverInvestment,underAttack,economicThreats);
-            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+continuity.Evaluate().ResourceNeed+monopolyReserve;
+            var independenceBuilding=!saveForAge&&!underAttack&&!advancing&&workers.Count>=20&&soldierCount>=8
+                ?IndependenceConstructionTarget(own,workers.Count,soldierCount):null;
+            var independenceReserve=independenceBuilding==null?new Cost():world.EntityCost(player,independenceBuilding);
+            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve;
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats);
             revolution.CollectCrates(army,economicThreats);
@@ -247,6 +251,9 @@ namespace Frontier
             string siegeUnit=portuguese?"organ_gun":"cannon";
             int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
             Cost siegeReserve=trainArmy&&p.age>=3&&Find(own,"foundry")!=null&&siegeCount<2?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
+            var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve;
+            if(independenceBuilding!=null&&CanSpend(independenceReserve,defenseReserve)&&Build(own,workers,independenceBuilding.id))
+                independenceReserve=new Cost();
             // This approved income startup remains eligible while age saving;
             // ordinary research below keeps its existing saving/defense gate.
             var ledgerPlan=continuity.Evaluate();
@@ -273,7 +280,8 @@ namespace Frontier
                     {
                         var cost=world.UnitCost(player,d)*n;
                         bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id=="stable";
-                        if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+(artillery?new Cost():siegeReserve),urgentDefense:urgentCounter))continue;
+                        if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+
+                            (artillery?new Cost():siegeReserve)+independenceReserve,urgentDefense:urgentCounter))continue;
                         var result=Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=d.id,count=n});
                         if(result.accepted){rotation++;queued=true;break;}
                     }
@@ -286,15 +294,15 @@ namespace Frontier
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
                     if(t.units!=null&&t.units.Length>0&&world.UnitCountIncludingProduction(player,t.units[0])<4)continue;
-                    var techReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve;
+                    var techReserve=defenseReserve+independenceReserve;
                     if(t.id=="cargo_ledgers"&&continuity.Evaluate().LedgerBootstrap)techReserve=new Cost();
-                    if(!CanSpend(t.cost,techReserve,t.id))continue;
+                    if(!CanSpend(world.ResearchCost(t),techReserve,t.id))continue;
                     Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=t.id});break;
                 }
             }
             // Optional investment follows military production and preserves
             // the same economic, political and siege commitments.
-            var supportReserve=progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve;
+            var supportReserve=defenseReserve+independenceReserve;
             if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)
                 DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
             bool investMedical=!saveForAge&&!underAttack;
@@ -483,6 +491,18 @@ namespace Frontier
                     buildSerial+=3;built=true;break;
                 }
             }
+        }
+        private EntityDef IndependenceConstructionTarget(List<EntityState> own,int workers,int soldiers)
+        {
+            if(!world.IndependenceActive||!world.ClassicIndustryAvailable(player))return null;
+            int age=world.Players[player].age;
+            if(age>=4&&!Unfinished(own,"factory"))
+            {
+                int factories=own.FindAll(e=>e.Alive&&e.def.id=="factory").Count;
+                int desired=workers>=34&&soldiers>=12?World.FactoryLimit:1;
+                if(factories<desired)return world.Rules.Entity("factory");
+            }
+            return age>=3&&Find(own,World.IndependenceFort)==null?world.Rules.Entity(World.IndependenceFort):null;
         }
         private void ChooseFactoryProduction(List<EntityState> own,List<EntityState> army,Cost target,float dt)
         {
