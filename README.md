@@ -2,7 +2,7 @@
 
 **当前私有下载：[0.25.0 四国发展预览与原图](https://drive.google.com/drive/folders/135YyVrETv164RbU0spprFQ0Rh-eogfnV)**，客户端91包含四国正常付费发展练习，237项相关检查通过，完整回归继续单独验收，交付范围见[084交付](Docs/Delivery-084.md)
 
-**当前开发源码：四国船运、河谷与战场反馈**。在四国兵种、港口、中立盟友与迷雾改进之上，新增命名卡组库、画面外遇袭提醒和 12 张文明专属船运。玩法对照和新增卡见[迭代路线](Docs/AoE3-Gap-Roadmap.md)。云盘 Preview91 为较早的试玩包，项目位置和素材见[项目交接](Docs/Project-Handoff.md)。
+**当前开发源码：四国升代与船运、河谷与战场反馈**。四国的第二时代路线可改变训练地点或解锁时代，母城新增命名卡组库和 12 张文明专属船运，小地图可定位画面外遇袭。玩法对照见[迭代路线](Docs/AoE3-Gap-Roadmap.md)。云盘 Preview91 为较早的试玩包，项目位置和素材见[项目交接](Docs/Project-Handoff.md)。
 
 历史[0.24.0／081私有交付](https://drive.google.com/drive/folders/1U9lTHF0b9HbVE6DyhoTqNPRvdSSG6zHN)的1877项完整回归与原包保持原身份，见[081验收](Docs/Verification-081.md)
 

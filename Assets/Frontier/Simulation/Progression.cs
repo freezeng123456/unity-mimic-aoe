@@ -27,10 +27,34 @@ namespace Frontier
             return Rules.Entity(string.IsNullOrEmpty(id)?"villager":id);
         }
         public int UnitAge(int player,EntityDef definition)
+            => UnitAge(Rules,Players[player].civilization,definition);
+
+        private static int UnitAge(RuleCatalog rules,string civilization,EntityDef definition)
         {
-            var overrides=Rules.Civ(Players[player].civilization).unitAges;
+            var overrides=rules.Civ(civilization).unitAges;
             if(overrides!=null)foreach(var item in overrides)if(item.unit==definition.id)return item.age;
             return definition.age;
+        }
+
+        public int MinimumTrainingAge(int player,EntityDef unit,string producer)
+        {
+            var state=P(player);
+            return state==null?int.MaxValue:MinimumTrainingAge(Rules,state.civilization,state.technologies,unit,producer);
+        }
+
+        private static int MinimumTrainingAge(RuleCatalog rules,string civilization,System.Collections.Generic.ICollection<string> technologies,
+            EntityDef unit,string producer)
+        {
+            if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;
+            foreach(var charter in rules.productionCharters??Array.Empty<ProductionCharterDef>())
+            {
+                if(charter==null||charter.unit!=unit.id||charter.producer!=producer||charter.age<2||charter.age>=minimum||
+                    !technologies.Contains(charter.technology))continue;
+                var technology=rules.Tech(charter.technology);
+                if(technology!=null&&technology.civilization==civilization&&technology.age<=charter.age)minimum=charter.age;
+            }
+            return minimum;
         }
         public int WorkerLimit(int player)
         {

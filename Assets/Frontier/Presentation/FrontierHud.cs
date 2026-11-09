@@ -351,17 +351,20 @@ namespace Frontier
             {
                 if(!e.Complete){add("CANCEL BUILD",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.CancelBuilding,actors=new[]{e.id}}),"Refund 75% of the original construction cost.",true);return;}
                 bool supportsBatch=false;
-                foreach(var d in game.Rules.entities)if(e.def.id!="factory"&&d.kind==EntityKind.Unit&&d.producer==e.def.id&&game.World.EntityAvailable(game.LocalPlayerSlot,d))
+                var world=game.World;int player=game.LocalPlayerSlot;
+                foreach(var d in game.Rules.entities)if(e.def.id!="factory"&&d.kind==EntityKind.Unit&&world.EntityAvailable(player,d))
                 {
+                    int trainingAge=world.MinimumTrainingAge(player,d,e.def.id);
+                    if(trainingAge==int.MaxValue)continue;
                     // Automatic Ottoman settlers use their own visible timer and
                     // toggle. A second paid train button would misstate their economy.
-                    if((d.tags&Tags.Villager)!=0&&game.World.AutoRecruitSeconds(game.LocalPlayerSlot)>0)continue;
+                    if((d.tags&Tags.Villager)!=0&&world.AutoRecruitSeconds(player)>0)continue;
                     supportsBatch|=d.batch>1;var unit=d;int count=TrainingCount(unit);
-                    var producer=TrainingProducer(e,unit,count);string reason=game.World.ProductionReason(game.LocalPlayerSlot,producer,unit.id,false,count);
-                    add(d.name+(count>1?" ×"+count:"")+"\n"+ShortCost(game.World.UnitCost(game.LocalPlayerSlot,d)*count),()=>{
+                    var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
+                    add(d.name+(count>1?" ×"+count:"")+"\n"+ShortCost(world.UnitCost(player,d)*count),()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
-                    },d.description+"\nAge "+game.World.UnitAge(game.LocalPlayerSlot,d)+" · "+count+" unit(s), "+(count*d.population)+" population, "+d.time+"s.\n"+(count*d.trainXp).ToString("0.#")+" XP on completed training. "+reason,reason=="");
+                    },d.description+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+d.time+"s.\n"+(count*d.trainXp).ToString("0.#")+" XP on completed training. "+reason,reason=="");
                 }
                 if(supportsBatch)add(batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",()=>{batchTraining=!batchTraining;InvalidateActions();},"Choose one unit or the allowed batch per click. Shift also requests a batch. Costs and population are paid for the whole batch.",true);
                 if(e.def.id=="factory")foreach(string mode in new[]{"food","wood","coin","artillery"})
@@ -586,7 +589,16 @@ namespace Frontier
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)rewards.Add("Crates: "+ShortCost(choice.crates));
                 if(choice.count>0)rewards.Add(choice.count+" × "+game.Rules.Entity(choice.unit)?.name);
                 if(!string.IsNullOrEmpty(choice.tech))rewards.Add(game.Rules.Tech(choice.tech)?.name+": "+TechSummary(game.Rules.Tech(choice.tech)));
-                Button(box,choice.name.ToUpperInvariant()+"\n"+choice.description+"\n"+string.Join(" · ",rewards),new Rect(25,145+i*139,815,128),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});},"Rewards and the selected technology arrive when this age completes. "+game.World.AgeReason(game.LocalPlayerSlot,e),game.World.AgeReason(game.LocalPlayerSlot,e)=="");
+                string training="";
+                if(!string.IsNullOrEmpty(choice.tech)&&game.Rules.productionCharters!=null)
+                    foreach(var charter in game.Rules.productionCharters)
+                    {
+                        if(charter==null||charter.technology!=choice.tech)continue;
+                        var unit=game.Rules.Entity(charter.unit);var producer=game.Rules.Entity(charter.producer);
+                        if(unit==null||producer==null)continue;
+                        training+="\n<color=#D1B86E>Train "+unit.name+" at "+producer.name+" from Age "+charter.age+"</color>";
+                    }
+                Button(box,choice.name.ToUpperInvariant()+"\n"+choice.description+"\n"+string.Join(" · ",rewards)+training,new Rect(25,145+i*139,815,128),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});},"Rewards and the selected technology arrive when this age completes. "+game.World.AgeReason(game.LocalPlayerSlot,e),game.World.AgeReason(game.LocalPlayerSlot,e)=="");
             }
         }
         // WorldView also passes its exact outline snapshot after camera/input

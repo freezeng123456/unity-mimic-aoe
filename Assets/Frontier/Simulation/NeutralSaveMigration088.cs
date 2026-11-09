@@ -23,6 +23,7 @@ namespace Frontier
         static readonly string[] Allies={"river_guild","highland_covenant","coastal_league"};
         const string AddedFields=",\"additionalUnits\":[],\"additionalTechs\":[]";
         const string FreeShipmentPriceField=",\"coinCost\":0";
+        const string EmptyProductionChartersField=",\"productionCharters\":[]";
 
         // Ordinary matches generate a canonical lowercase GUID. Restricting this
         // field also prevents an untrusted save from injecting path components
@@ -67,6 +68,7 @@ namespace Frontier
                 throw new InvalidDataException("Neutral migration: unexpected shipment additions");
             Array.Resize(ref old.cards,old.cards.Length-ShipmentCards.Length);
             Array.Resize(ref old.techs,old.techs.Length-ShipmentTechnologies.Length);
+            old.productionCharters=Array.Empty<ProductionCharterDef>();
             if(SnapshotCodec.Hash(WithoutFreeShipmentPriceFields(old))!=NeutralExpandedRulesHash)
                 throw new InvalidDataException("Neutral migration: earlier catalog differs from its trusted identity");
             return old;
@@ -76,7 +78,7 @@ namespace Frontier
         {
             if(rules.cards.Any(card=>card==null||card.coinCost!=0))
                 throw new InvalidDataException("Historical catalog contains a nonzero shipment price");
-            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"");
+            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"");
         }
 
         // Validates source state as old rules, then a copy as new rules.

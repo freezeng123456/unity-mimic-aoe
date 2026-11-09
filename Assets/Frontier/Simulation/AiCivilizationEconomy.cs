@@ -128,7 +128,7 @@ namespace Frontier
                 if(!producer.Alive||!producer.Complete||producer.def.kind!=EntityKind.Building||producer.queue.Count>0)continue;
                 foreach(var unit in world.Rules.entities)
                 {
-                    if(unit.kind!=EntityKind.Unit||unit.civilian||unit.scout||unit.healer||(unit.tags&Tags.Villager)!=0||unit.producer!=producer.def.id||world.UnitAge(player,unit)>p.age||!world.EntityAvailable(player,unit))continue;
+                    if(unit.kind!=EntityKind.Unit||unit.civilian||unit.scout||unit.healer||(unit.tags&Tags.Villager)!=0||world.MinimumTrainingAge(player,unit,producer.def.id)>p.age||!world.EntityAvailable(player,unit))continue;
                     float food=world.UnitCost(player,unit).food;if(food>0)minimum=Mathf.Min(minimum,food);
                 }
             }
@@ -145,7 +145,7 @@ namespace Frontier
                 if(!producer.Alive||!producer.Complete||producer.def.kind!=EntityKind.Building)continue;
                 float largest=0;
                 foreach(var unit in world.Rules.entities)
-                    if(unit.kind==EntityKind.Unit&&!unit.civilian&&!unit.scout&&!unit.healer&&(unit.tags&Tags.Villager)==0&&unit.producer==producer.def.id&&world.UnitAge(player,unit)<=p.age&&world.EntityAvailable(player,unit))
+                    if(unit.kind==EntityKind.Unit&&!unit.civilian&&!unit.scout&&!unit.healer&&(unit.tags&Tags.Villager)==0&&world.MinimumTrainingAge(player,unit,producer.def.id)<=p.age&&world.EntityAvailable(player,unit))
                         largest=Mathf.Max(largest,world.UnitCost(player,unit).coin);
                 target+=largest*2;
             }

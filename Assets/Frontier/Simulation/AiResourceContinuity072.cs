@@ -77,8 +77,8 @@ namespace Frontier
                     for(int i=world.Events.Count-1;i>=0&&world.Events[i].time>=world.Time-60;i--)
                     {var e=world.Events[i];if(e.player==player&&e.entity==producer.id&&e.kind=="TradeDelivery"&&e.message=="Coin")result.CoinForecast60+=e.amount;}
                 float production=0;
-                foreach(var unit in world.Rules.entities)if(unit.kind==EntityKind.Unit&&!unit.healer&&unit.producer==producer.def.id&&
-                    world.EntityAvailable(player,unit)&&world.UnitAge(player,unit)<=p.age)production=Mathf.Max(production,world.UnitCost(player,unit).coin);
+                foreach(var unit in world.Rules.entities)if(unit.kind==EntityKind.Unit&&!unit.healer&&
+                    world.EntityAvailable(player,unit)&&world.MinimumTrainingAge(player,unit,producer.def.id)<=p.age)production=Mathf.Max(production,world.UnitCost(player,unit).coin);
                 coinNeed+=production*2;
             }
             int ageWorkers=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?20:p.age==3?30:38);

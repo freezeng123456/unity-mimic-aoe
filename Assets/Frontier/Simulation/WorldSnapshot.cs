@@ -227,6 +227,14 @@ namespace Frontier
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
                     Require(known,"unknown production kind or item");
+                    if(job.kind=="Train"&&Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
+                        charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id))
+                    {
+                        Require(e.owner>=0,"charter production owner");
+                        var owner=s.players[e.owner];
+                        Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,rules.Entity(job.item),definition.id),
+                            "charter production access");
+                    }
                     if(definition.kind==EntityKind.Unit)
                         Require(definition.id=="explorer"&&e.owner>=0&&s.players[e.owner].state.civilization=="river"&&job.kind=="Train"&&job.item=="envoy"&&job.count==1&&job.population==0,"mobile producer queue");
                     if(job.kind=="Train"&&(job.item=="envoy"||job.item=="native_scout"))

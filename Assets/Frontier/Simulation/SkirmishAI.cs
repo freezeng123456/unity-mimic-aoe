@@ -113,7 +113,12 @@ namespace Frontier
                 else if(revolution.TryCommit(town))
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
                 else if(p.age<world.MaxAge&&next!=null&&CanSpend(next.cost,new Cost())&&agePlan.Saving&&revolution.AllowsAgeAdvance)
-                    Send(new GameCommand{kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=agePlan.ChooseBranch(underAttack)});
+                    Send(new GameCommand{kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=agePlan.ChooseBranch(underAttack,rangedRaid,
+                        enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0&&(e.position-home).sqrMagnitude<34*34))});
+                else if(underAttack&&rangedRaid&&soldierCount<6&&Find(own,"stable")==null&&
+                    world.ProductionReason(player,town,"hussar")==""&&
+                    CanSpend(world.UnitCost(player,world.Rules.Entity("hussar")),agePlan.Reserve+politicalReserve,urgentDefense:true))
+                    Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="hussar",count=1});
                 else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(world.UnitCost(player,workerDefinition),new Cost()))Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id});
             }
             Cost progressReserve=agePlan.Reserve+politicalReserve;
@@ -141,7 +146,7 @@ namespace Frontier
                 else if(Find(own,"stable")==null&&workers.Count>=16)Build(own,workers,"stable");
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
-                if(p.age>=world.UnitAge(player,world.Rules.Entity("foundry"))&&Find(own,"foundry")==null)Build(own,workers,"foundry");
+                if(NeedsFoundry(p)&&Find(own,"foundry")==null)Build(own,workers,"foundry");
             }
             foreach(var e in own)if(e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
@@ -219,7 +224,7 @@ namespace Frontier
                 if(!producer.Complete||producer.queue.Count>0)continue;
                 bool artillery=producer.def.id=="foundry";
                 var choices=new List<EntityDef>();foreach(var d in world.Rules.entities)
-                    if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&d.producer==producer.def.id&&(d.tags&Tags.Villager)==0&&world.EntityAvailable(player,d)&&world.UnitAge(player,d)<=p.age)choices.Add(d);
+                    if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
                 if(artillery)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
                 if(p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
@@ -460,14 +465,14 @@ namespace Frontier
             else if(firstBank)target+=world.EntityCost(player,world.Rules.Entity("bank"));
             else if(p.age>=2&&Find(own,"market")==null)target+=world.EntityCost(player,world.Rules.Entity("market"));
             else if(p.age>=2&&workers.Count>=16&&Find(own,"stable")==null)target+=world.EntityCost(player,world.Rules.Entity("stable"));
-            if(p.age>=world.UnitAge(player,world.Rules.Entity("foundry"))&&Find(own,"foundry")==null)target+=world.EntityCost(player,world.Rules.Entity("foundry"));
+            if(NeedsFoundry(p)&&Find(own,"foundry")==null)target+=world.EntityCost(player,world.Rules.Entity("foundry"));
             if(!save)foreach(var producer in own)
             {
                 if(producer.def.kind!=EntityKind.Building||producer.def.id=="town")continue;
                 EntityDef candidate=null;float score=float.MinValue;
                 foreach(var d in world.Rules.entities)
                 {
-                    if(d.kind!=EntityKind.Unit||d.civilian||d.scout||d.healer||d.waterborne||(d.tags&Tags.Villager)!=0||d.producer!=producer.def.id||world.UnitAge(player,d)>p.age||!world.EntityAvailable(player,d))continue;
+                    if(d.kind!=EntityKind.Unit||d.civilian||d.scout||d.healer||d.waterborne||(d.tags&Tags.Villager)!=0||world.MinimumTrainingAge(player,d,producer.def.id)>p.age||!world.EntityAvailable(player,d))continue;
                     float value=CounterScore(d,visible);if(value>score){score=value;candidate=d;}
                 }
                 if(candidate!=null)target+=world.UnitCost(player,candidate)*(60/candidate.time);
@@ -510,6 +515,8 @@ namespace Frontier
             }
             return false;
         }
+        private bool NeedsFoundry(PlayerState p)=>p.age>=world.UnitAge(player,world.Rules.Entity("foundry"))&&
+            (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
         private static bool Unfinished(List<EntityState> list,string id)=>list.Exists(e=>e.Alive&&e.def.id==id&&!e.Complete);
         private float ShipmentStrategyBonus(CardDef card,List<EntityState> own,List<EntityState> enemies,

@@ -111,7 +111,7 @@ namespace Frontier
                 float next=0;
                 foreach(var d in world.Rules.entities)
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&
-                        d.producer==producer.def.id&&world.EntityAvailable(player,d)&&world.UnitAge(player,d)<=world.Players[player].age)
+                        world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=world.Players[player].age)
                         next=Mathf.Max(next,world.UnitCost(player,d).food);
                 food+=next*2;
             }

@@ -73,6 +73,7 @@ namespace Frontier
         public Cost startingResources=new Cost(300,300,100); public Cost houseCost=new Cost(0,135,0);
     }
     [Serializable] public class AgeChoiceDef { public string id,civilization,name,description,tech,unit; public int age,count; public Cost crates; }
+    [Serializable] public class ProductionCharterDef { public string technology,unit,producer; public int age; }
     [Serializable] public class RevolutionDef
     { public string id,civilization,name,description,unit; public string[] cards=Array.Empty<string>(); public Cost cost; public float time; }
     [Serializable] public class ManufactureRecipeDef { public string id,name,description,requires; public Cost cost; public float time=40; public int prefabs=1; }
@@ -100,6 +101,7 @@ namespace Frontier
         public AiDifficultyDef[] aiDifficulties=Array.Empty<AiDifficultyDef>();
         public AiDifficultyDef Difficulty(string id) => Array.Find(aiDifficulties??Array.Empty<AiDifficultyDef>(),x=>x!=null&&x.id==id);
         public int deckCapacity=8,populationLimit=200; public float initialXp=150,xpIncrease=75,constructionRefund=.75f;
+        public ProductionCharterDef[] productionCharters=Array.Empty<ProductionCharterDef>();
         public EntityDef Entity(string id) => Array.Find(entities,x=>x.id==id);
         public TechDef Tech(string id) => Array.Find(techs,x=>x.id==id);
         public CardDef Card(string id) => Array.Find(cards,x=>x.id==id);

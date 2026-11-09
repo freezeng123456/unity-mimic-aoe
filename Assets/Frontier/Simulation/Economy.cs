@@ -111,8 +111,9 @@ namespace Frontier
             else
             {
                 var d=Rules.Entity(item);if(d==null||d.kind!=EntityKind.Unit)return "Unknown unit";
-                if(d.producer!=b.def.id)return "Requires "+d.producer;
-                if(p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
+                int trainingAge=MinimumTrainingAge(player,d,b.def.id);
+                if(trainingAge==int.MaxValue)return "Requires "+d.producer;
+                if(p.age<trainingAge)return "Requires age "+trainingAge;
                 if(!EntityAvailable(player,d))return "Civilization requirement";
                 if((d.tags&Tags.Villager)!=0&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";

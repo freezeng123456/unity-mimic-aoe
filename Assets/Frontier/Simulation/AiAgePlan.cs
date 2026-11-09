@@ -56,7 +56,7 @@ namespace Frontier
             if(coverage>bestCoverage+.02f){bestCoverage=coverage;progressAt=world.Time;}
             if(world.Time-progressAt>150)End(town,"Age savings stalled; rebuild economy",30);
         }
-        public string ChooseBranch(bool underAttack)
+        public string ChooseBranch(bool underAttack,bool rangedRaid=false,bool enemyHeavyInfantry=false)
         {
             var choices=world.AgeChoices(player,world.Players[player].age+1);
             string selected=underAttack?"military":"economic";float best=float.MinValue;
@@ -67,6 +67,11 @@ namespace Frontier
                 civ=="ottoman"?(underAttack?"janissaries":"administration"):
                 civ=="wayfarer"?(underAttack?"armed":world.Players[player].age==1?"safe":"distant"):
                 civ=="highland"?(underAttack?"fortress":world.Players[player].age==1?"civil":"ordnance"):"";
+            if(underAttack&&world.Players[player].age==1)
+            {
+                if(civ=="coast"&&rangedRaid)preferred="bowguard";
+                if(civ=="ottoman"&&enemyHeavyInfantry)preferred="gunners";
+            }
             foreach(var choice in choices)
             {
                 float score=0;var unit=world.Rules.Entity(choice.unit);
