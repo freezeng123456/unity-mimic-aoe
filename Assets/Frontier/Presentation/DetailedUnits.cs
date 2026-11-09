@@ -232,7 +232,7 @@ namespace Frontier
             var detail=new Surface();
             if(rig.Weapon.Find("Gun barrel")!=null)
             {
-                float length=id=="carabineer"?.78f:id=="convoy_gunner"?.62f:id=="dragoon"?1.12f:.96f;
+                float length=id=="carabineer"?.78f:id=="convoy_gunner"?.62f:id=="dragoon"||id=="cassador"?1.12f:.96f;
                 foreach(float z in new[]{.22f,length*.69f})detail.Box(new Vector3(0,.060f,z),new Vector3(.09f,.11f,.033f),Brass);
                 detail.Beam(new Vector3(0,-.065f,-.19f),new Vector3(0,-.065f,length*.82f),.021f,.021f,Steel);
                 detail.Beam(new Vector3(.080f,.07f,.04f),new Vector3(.105f,.174f,.035f),.026f,.022f,Steel);

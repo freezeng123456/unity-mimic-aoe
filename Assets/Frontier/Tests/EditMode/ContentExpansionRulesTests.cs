@@ -5,12 +5,12 @@ namespace Frontier.Tests
 {
     public sealed class ContentExpansionRulesTests
     {
-        [Test] public void SixCivilizationsHaveSubstantialLegalPoolsAndDistinctCompletePresets()
+        [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland"},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese"},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
-                var available=DeckLibrary.Available(r,civ.id);Assert.That(available.Count,Is.InRange(43,53),civ.id);
+                var available=DeckLibrary.Available(r,civ.id);Assert.GreaterOrEqual(available.Count,43,civ.id);
                 CollectionAssert.IsSubsetOf(new[]{"naval_transport","naval_frigate","naval_monitor"},available.Select(c=>c.id),civ.id+" needs the shared harbor support cards");
                 var presets=new[]{"economy","military","technology"}.Select(name=>DeckLibrary.Preset(r,civ.id,name)).ToArray();
                 foreach(var deck in presets)
@@ -54,27 +54,45 @@ namespace Frontier.Tests
                 Assert.AreEqual(id!="skirmishers"&&id!="reserve_skirmisher",DeckLibrary.CardAllowed(r,"coast",r.Card(id)),id+" respects British longbow replacement");
                 Assert.IsTrue(DeckLibrary.CardAllowed(r,"river",r.Card(id)),id+" still belongs in existing river pool");
             }
+            foreach(var id in new[]{"skirmishers","reserve_skirmisher"})
+                Assert.IsFalse(DeckLibrary.CardAllowed(r,"portuguese",r.Card(id)),id+" respects the Cassador replacement");
+            Assert.IsTrue(DeckLibrary.EntityAllowed(r,"portuguese","cannon"));
             Assert.IsFalse(DeckLibrary.CardAllowed(r,"highland",r.Card("reserve_pike")));
             Assert.IsFalse(DeckLibrary.CardAllowed(r,"coast",r.Card("highland_culverin_battery")));
         }
-        [Test] public void EveryAdvancementOffersThreeFactionSpecificPermanentChoices()
+        [Test] public void EveryAdvancementOffersValidFactionSpecificChoices()
         {
-            var r=Catalog.Load();Assert.AreEqual(72,r.ageChoices.Length);
-            Assert.AreEqual(72,r.ageChoices.Select(x=>x.id).Distinct().Count());
+            var r=Catalog.Load();
+            var fastChoices=new[]{"river_exiled_prince_3","france_exiled_prince_3","ottoman_exiled_prince_3"};
+            CollectionAssert.AreEquivalent(fastChoices,r.ageChoices.Where(c=>c.queueSeconds>0).Select(c=>c.id));
+            Assert.AreEqual(r.ageChoices.Length,r.ageChoices.Select(c=>c.id).Distinct().Count());
             foreach(var civ in r.civs)for(int age=2;age<=5;age++)
             {
-                var choices=r.ageChoices.Where(x=>x.civilization==civ.id&&x.age==age).ToArray();Assert.AreEqual(3,choices.Length,civ.id+age);
+                var choices=r.ageChoices.Where(c=>c.civilization==civ.id&&c.age==age).ToArray();
+                int expected=civ.id=="portuguese"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                Assert.AreEqual(expected,choices.Length,civ.id+age);
                 foreach(var choice in choices)
                 {
-                    var tech=r.Tech(choice.tech);Assert.NotNull(tech,choice.id);Assert.AreEqual(civ.id,tech.civilization);Assert.AreEqual(age,tech.age);
-                    Assert.IsTrue(string.IsNullOrEmpty(tech.building),choice.id+" choice cannot also be bought at a building");
-                    Assert.IsFalse(r.cards.Any(c=>c.tech==choice.tech),choice.id+" choice cannot also be granted by a card");
+                    bool hasReward=choice.crates.food+choice.crates.wood+choice.crates.coin>0;
+                    if(!string.IsNullOrEmpty(choice.tech))
+                    {
+                        var tech=r.Tech(choice.tech);Assert.NotNull(tech,choice.id);Assert.AreEqual(civ.id,tech.civilization);Assert.AreEqual(age,tech.age);
+                        Assert.IsTrue(string.IsNullOrEmpty(tech.building),choice.id+" choice cannot also be bought at a building");
+                        Assert.IsFalse(r.cards.Any(c=>c.tech==choice.tech),choice.id+" choice cannot also be granted by a card");
+                        hasReward=true;
+                    }
                     if(!string.IsNullOrEmpty(choice.unit))
                     {
                         Assert.IsTrue(DeckLibrary.EntityAllowed(r,civ.id,choice.unit),choice.id);
                         Assert.LessOrEqual(RequiredAge(r,civ.id,r.Entity(choice.unit)),age);Assert.Greater(choice.count,0);
+                        hasReward=true;
                     }
-                    else Assert.Greater(choice.crates.food+choice.crates.wood+choice.crates.coin,0,choice.id);
+                    if(choice.queueSeconds>0)
+                    {
+                        Assert.Less(choice.queueSeconds,r.Age(age).time,choice.id);
+                        Assert.IsFalse(hasReward,choice.id+" fast age trades its reward for speed");
+                    }
+                    else Assert.IsTrue(hasReward,choice.id+" must grant a valid reward");
                 }
             }
         }

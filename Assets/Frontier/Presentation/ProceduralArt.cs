@@ -74,15 +74,24 @@ namespace Frontier
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             if(e.Healer){MedicalFigure076(root,rig,e,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(e.def.id=="factory_wagon"){FactoryWagon(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(e.def.id=="factory_wagon"||e.def.id=="covered_wagon")
+            {
+                if(e.def.id=="covered_wagon")CoveredWagon098(root,rig,team);
+                else FactoryWagon(root,rig,team);
+                DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+            }
             if(e.def.id=="caravan"||e.def.id=="objective_cart"){CargoCaravan(root,rig,team);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
             bool horse=(e.def.tags&Tags.Cavalry)!=0;
             bool gun=(e.def.tags&Tags.Artillery)!=0;
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
-                if(e.def.id=="rocket"||e.def.id=="heavy_cannon"||e.def.id=="great_bombard")
-                {IndustrialArtillery(root,rig,e.def.id,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+                if(e.def.id=="rocket"||e.def.id=="heavy_cannon"||e.def.id=="great_bombard"||e.def.id=="organ_gun")
+                {
+                    if(e.def.id=="organ_gun")OrganGun098(root,rig,team);
+                    else IndustrialArtillery(root,rig,e.def.id,team);
+                    DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+                }
                 Artillery(root,rig,e.def.id=="mortar",team,e.def.id=="culverin");
                 DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;
             }
@@ -104,6 +113,7 @@ namespace Frontier
             else if(e.def.id=="janissary")coat=new Color(.76f,.71f,.56f);
             else if(e.def.id=="abus")coat=new Color(.46f,.25f,.19f);
             else if(e.def.id=="spahi")coat=new Color(.45f,.22f,.19f);
+            else if(e.def.id=="cassador")coat=new Color(.34f,.23f,.16f);
             if(e.def.id=="ally_river_guard"||e.def.id=="ally_river_pike")coat=new Color(.25f,.43f,.38f);
             else if(e.def.id=="ally_highland_guard"||e.def.id=="ally_highland_rifle")coat=new Color(.42f,.35f,.24f);
             else if(e.def.id=="ally_coastal_guard"||e.def.id=="ally_coastal_marine")coat=new Color(.22f,.30f,.42f);
@@ -387,6 +397,80 @@ namespace Frontier
             Part(root,"Industrial team plate",PrimitiveType.Cube,new Vector3(0,1.10f,-.75f),new Vector3(.63f,.27f,.06f),team);
             foreach(float x in new[]{-.42f,.42f})Beam(root,"Wagon drawbar",new Vector3(x,.66f,.48f),new Vector3(x,.44f,1.28f),.075f,.09f,wood);
         }
+        private static void OrganGun098(Transform root,UnitRig rig,Color team)
+        {
+            Color wood=new Color(.31f,.20f,.12f),iron=new Color(.20f,.24f,.23f),bronze=new Color(.67f,.49f,.26f);
+            rig.Carriage=Part(root,"Organ gun low oak carriage",PrimitiveType.Cube,new Vector3(0,.57f,-.25f),new Vector3(1.22f,.24f,1.76f),wood).transform;
+            rig.Barrel=Pivot(root,"Organ gun barrel rack",new Vector3(0,.99f,.06f));
+            rig.Barrel.localRotation=Quaternion.Euler(82,0,0);
+            rig.ArtilleryTravelTilt=9;
+            rig.ArtilleryRecoil=.21f;
+            Part(rig.Barrel,"Broad iron barrel cradle",PrimitiveType.Cube,new Vector3(0,-.21f,.09f),new Vector3(1.22f,1.29f,.13f),iron);
+            for(int i=-3;i<=3;i++)
+            {
+                float x=i*.162f;
+                Tube(rig.Barrel,"Bronze volley barrel",new Vector3(x,.075f,-.026f),.13f,1.43f,.024f,bronze);
+                Tube(rig.Barrel,"Dark open muzzle ring",new Vector3(x,.77f,-.026f),.15f,.09f,.036f,iron);
+            }
+            Part(rig.Barrel,"Barrel rack transverse strap",PrimitiveType.Cube,new Vector3(0,.26f,-.072f),new Vector3(1.16f,.093f,.095f),iron);
+            foreach(float x in new[]{-.72f,.72f})
+            {
+                var wheel=Pivot(root,"Organ gun wheel",new Vector3(x,.47f,-.12f));
+                wheel.localRotation=Quaternion.Euler(0,0,90);
+                Tube(wheel,"Iron wheel rim",Vector3.zero,.91f,.15f,.07f,iron);
+                Tube(wheel,"Bronze axle cap",Vector3.zero,.25f,.20f,.061f,bronze);
+                for(int i=0;i<4;i++)
+                    Part(wheel,"Oak spoke",PrimitiveType.Cube,Vector3.zero,new Vector3(.77f,.11f,.061f),wood).transform.localRotation=Quaternion.Euler(0,i*45,0);
+                if(x<0)rig.LeftWheel=wheel;else rig.RightWheel=wheel;
+            }
+            Part(root,"Team gun carriage plate",PrimitiveType.Cube,new Vector3(0,.67f,-1.14f),new Vector3(.66f,.25f,.062f),team);
+            foreach(float x in new[]{-.44f,.44f})
+                Beam(root,"Wide carriage trail",new Vector3(x,.59f,-.35f),new Vector3(x*.84f,.29f,-1.33f),.14f,.17f,wood);
+        }
+
+        private static void CoveredWagon098(Transform root,UnitRig rig,Color team)
+        {
+            Color wood=new Color(.42f,.26f,.14f),iron=new Color(.23f,.25f,.24f),canvas=new Color(.84f,.79f,.63f);
+            rig.Carriage=Part(root,"Covered wagon plank bed",PrimitiveType.Cube,new Vector3(0,.65f,0),new Vector3(1.24f,.21f,1.83f),wood).transform;
+            var wheels=new List<Transform>();
+            foreach(float x in new[]{-.68f,.68f})foreach(float z in new[]{-.60f,.60f})
+            {
+                var wheel=Pivot(root,"Covered wagon wheel",new Vector3(x,.38f,z));
+                wheel.localRotation=Quaternion.Euler(0,0,90);
+                Tube(wheel,"Iron wheel rim",Vector3.zero,.73f,.14f,.064f,iron);
+                for(int i=0;i<4;i++)
+                    Part(wheel,"Oak spoke",PrimitiveType.Cube,Vector3.zero,new Vector3(.65f,.10f,.055f),wood).transform.localRotation=Quaternion.Euler(0,i*45,0);
+                wheels.Add(wheel);
+            }
+            rig.CartWheels=wheels.ToArray();
+            var profile=new[]{new Vector2(-.60f,.82f),new Vector2(-.57f,1.17f),new Vector2(-.37f,1.46f),
+                new Vector2(0,1.54f),new Vector2(.37f,1.46f),new Vector2(.57f,1.17f),new Vector2(.60f,.82f)};
+            var vertices=new List<Vector3>();
+            var triangles=new List<int>();
+            for(int i=0;i<profile.Length;i++)
+            {
+                var p=profile[i];
+                vertices.Add(new Vector3(p.x,p.y,-.83f));vertices.Add(new Vector3(p.x,p.y,.83f));
+                if(i+1<profile.Length)
+                {
+                    int k=i*2;
+                    triangles.AddRange(new[]{k,k+1,k+2,k+1,k+3,k+2});
+                }
+            }
+            MeshPart(root,"Pale canvas covered wagon hood",vertices.ToArray(),triangles.ToArray(),canvas);
+            for(int i=1;i<profile.Length;i++)foreach(float z in new[]{-.81f,0,.81f})
+            {
+                var a=profile[i-1];var b=profile[i];
+                Beam(root,"Canvas cover seam",new Vector3(a.x*1.016f,a.y+.016f,z),new Vector3(b.x*1.016f,b.y+.016f,z),.025f,.027f,wood);
+            }
+            foreach(float x in new[]{-.61f,.61f})
+            {
+                Part(root,"Team wagon side rail",PrimitiveType.Cube,new Vector3(x,.86f,0),new Vector3(.06f,.19f,1.75f),team);
+                Beam(root,"Covered wagon drawbar",new Vector3(x*.69f,.65f,.55f),new Vector3(x*.56f,.46f,1.42f),.071f,.084f,wood);
+            }
+            Part(root,"Packed settlement timber",PrimitiveType.Cube,new Vector3(0,.88f,-.76f),new Vector3(.97f,.27f,.32f),wood);
+        }
+
         private static void IndustrialArtillery(Transform root,UnitRig rig,string id,Color team)
         {
             bool rocket=id=="rocket",bombard=id=="great_bombard";
@@ -495,7 +579,7 @@ namespace Frontier
             else if(!e.Worker||e.def.id=="coureur")
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,horse?(e.def.id=="carabineer"?"Short carbine":"Dragoon musket"):"Musket",Vector3.zero);
-                float length=e.def.id=="carabineer"?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"?1.12f:.96f;
+                float length=e.def.id=="carabineer"?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);
                 Part(rig.Weapon,"Gun barrel",PrimitiveType.Cylinder,new Vector3(0,.065f,length*.5f),new Vector3(.075f,length*.5f,.075f),iron).transform.localRotation=Quaternion.Euler(90,0,0);
                 Part(rig.Weapon,"Gun lock",PrimitiveType.Cube,new Vector3(.085f,.06f,.08f),new Vector3(.08f,.10f,.16f),new Color(.62f,.55f,.34f));
@@ -549,6 +633,15 @@ namespace Frontier
         private static bool ClassicHeadwear(Transform root,EntityState e,float riderY,Color team)
         {
             Color cream=new Color(.82f,.78f,.64f),iron=new Color(.42f,.46f,.46f),brass=new Color(.64f,.53f,.29f);
+            if(e.def.id=="cassador")
+            {
+                Color felt=new Color(.14f,.115f,.095f);
+                Section(root,"Cassador shako peak",new Vector3(0,1.73f,.14f),new Vector2(.40f,.28f),new Vector2(.37f,.27f),.06f,felt);
+                Section(root,"Cassador tapered shako",new Vector3(0,1.89f,0),new Vector2(.35f,.34f),new Vector2(.46f,.41f),.34f,felt);
+                Part(root,"Cassador team cockade",PrimitiveType.Cylinder,new Vector3(0,1.92f,.198f),new Vector3(.13f,.026f,.13f),team).transform.localRotation=Quaternion.Euler(90,0,0);
+                Section(root,"Cassador green tuft",new Vector3(.04f,2.13f,0),new Vector2(.10f,.095f),new Vector2(.073f,.073f),.18f,new Color(.25f,.42f,.25f));
+                return true;
+            }
             if(e.def.id=="coureur")
             {
                 Section(root,"Coureur fur cap",new Vector3(0,1.81f,0),new Vector2(.52f,.48f),new Vector2(.44f,.41f),.25f,new Color(.31f,.26f,.20f));
@@ -579,6 +672,15 @@ namespace Frontier
         private static void ClassicEquipment(Transform root,EntityState e,UnitRig rig,Color team,float riderY)
         {
             Color leather=new Color(.30f,.20f,.12f),steel=new Color(.52f,.56f,.55f),brass=new Color(.65f,.53f,.29f);
+            if(e.def.id=="cassador")
+            {
+                var facing=new Color(.25f,.36f,.25f);
+                Section(root,"Cassador dark green collar",new Vector3(0,1.34f,0),new Vector2(.38f,.33f),new Vector2(.34f,.32f),.12f,facing);
+                foreach(var elbow in new[]{rig.LeftElbow,rig.RightElbow})
+                    Section(elbow,"Cassador cuff",new Vector3(0,-.30f,0),new Vector2(.17f,.19f),new Vector2(.17f,.19f),.09f,facing);
+                Part(root,"Cassador cartridge box",PrimitiveType.Cube,new Vector3(.32f,.91f,-.18f),new Vector3(.25f,.20f,.16f),leather);
+                Part(root,"Cassador rolled field cloak",PrimitiveType.Cylinder,new Vector3(0,1.24f,-.29f),new Vector3(.19f,.29f,.19f),facing).transform.localRotation=Quaternion.Euler(0,0,90);
+            }
             if(e.def.id=="coureur")
             {
                 Section(root,"Coureur field pack",new Vector3(0,1.07f,-.30f),new Vector2(.46f,.28f),new Vector2(.42f,.25f),.54f,leather);

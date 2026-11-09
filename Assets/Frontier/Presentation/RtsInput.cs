@@ -105,7 +105,12 @@ namespace Frontier
         {
             if(game==null||!game.CanSubmitOrders||string.IsNullOrEmpty(BuildingToPlace))return default;
             var pointer=Mouse.current;
-            return BuildPlacementPreview079.Evaluate(game.World,LocalPlayer,BuildingToPlace,pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse);
+            var world=game.World;
+            int coveredWagon=0;
+            if(BuildingToPlace=="town")
+                coveredWagon=Selected.Find(id=>{var e=world.Get(id);return e?.def.id=="covered_wagon"&&e.owner==LocalPlayer&&world.CanConstruct(e,"town");});
+            return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,
+                pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse,coveredWagon);
         }
         public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();BuildingToPlace="";AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});

@@ -193,6 +193,8 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                Require(!e.wagonFoundation||definition.id=="town"&&e.Alive&&!e.Complete&&e.owner>=0&&
+                    s.players[e.owner].state.civilization==Portuguese&&e.paidConstruction.Equals(new Cost()),"covered wagon foundation");
                 Require(SnapshotCodec.Finite(e.stealthReadyAt)&&e.stealthReadyAt>=0&&SnapshotCodec.Finite(e.revealedUntil)&&e.revealedUntil>=0,"stealth timers");
                 Require(!e.stealth||(definition.canStealth&&definition.scout&&definition.kind==EntityKind.Unit&&!definition.waterborne&&e.owner>=0&&e.Alive&&e.Complete&&e.garrisonedIn==0),"stealth capability or actor state");
                 Require(SnapshotCodec.Finite(e.healingBlockedUntil)&&e.healingBlockedUntil>=0&&e.healingBlockedUntil<=s.time+HealingCombatDelay076+.01f&&SnapshotCodec.Finite(e.healingReviewAt)&&e.healingReviewAt>=0&&e.healingReviewAt<=s.time+HealingReviewDelay076+.01f,"healing timers");
@@ -216,6 +218,8 @@ namespace Frontier
                     if(order.bridgeTransitIndex>0)
                         Require(definition.kind==EntityKind.Unit&&!definition.waterborne&&e.garrisonedIn==0&&ReferenceEquals(order,saved.orders[0])&&
                             order.kind!=OrderKind.Stop&&order.kind!=OrderKind.Hold&&savedLayout.Bridges[order.bridgeTransitIndex-1].Approach(e.position),"bridge transit actor or position");
+                    if(order.kind==OrderKind.DeployTown)Require(definition.id==CoveredWagon&&e.owner>=0&&
+                        s.players[e.owner].state.civilization==Portuguese&&order.target==0,"covered wagon deployment");
                     if(order.kind==OrderKind.Heal)Require(definition.healer&&e.owner>=0&&order.target>0,"healing order capability");
                     if(order.kind==OrderKind.Scout)
                         Require((definition.scout||(definition.tags&Tags.Explorer)!=0)&&definition.kind==EntityKind.Unit&&!definition.waterborne&&order.target==0&&order.elapsed>=0&&order.elapsed<=1024&&order.elapsed==Mathf.Floor(order.elapsed),"scouting order capability or cursor");

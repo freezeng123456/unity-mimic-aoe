@@ -64,6 +64,18 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.Civ(World.Portuguese)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Portuguese).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Portuguese).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Portuguese).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Portuguese).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Portuguese).ToArray();
+                var skirmisher=old.Entity("skirmisher");
+                if(skirmisher==null||skirmisher.excludedCivilizations.LastOrDefault()!=World.Portuguese)
+                    throw new InvalidDataException("Neutral migration: unexpected Portuguese availability");
+                Array.Resize(ref skirmisher.excludedCivilizations,skirmisher.excludedCivilizations.Length-1);
+            }
             if(old?.cards==null||old.techs==null||old.cards.Length<ShipmentCards.Length||old.techs.Length<ShipmentTechnologies.Length||
                 !old.cards.Skip(old.cards.Length-ShipmentCards.Length).Select(card=>card?.id).SequenceEqual(ShipmentCards)||
                 !old.techs.Skip(old.techs.Length-ShipmentTechnologies.Length).Select(tech=>tech?.id).SequenceEqual(ShipmentTechnologies))

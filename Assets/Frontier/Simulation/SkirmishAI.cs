@@ -89,9 +89,11 @@ namespace Frontier
             DevelopIndustry(own,economicThreats);
             int soldierCount=army.FindAll(e=>(e.def.tags&Tags.Explorer)==0).Count;
             var p=world.Players[player];var town=Find(own,"town");bool advancing=false;
+            bool portuguese=p.civilization==World.Portuguese;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
-            if(town==null&&workers.Count>0)Build(own,workers,"town");
+            bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
+            if(town==null&&workers.Count>0&&!deployingTown)Build(own,workers,"town");
             int workerGoal=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?24:p.age==3?34:42);
             var workerDefinition=world.WorkerDefinition(player);bool paidWorkers=world.AutoRecruitSeconds(player)<=0;
             bool underAttack=armyPlan.HasImmediateThreat(own,enemies);
@@ -121,6 +123,8 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="hussar",count=1});
                 else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(world.UnitCost(player,workerDefinition),new Cost()))Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id});
             }
+            if(portuguese&&paidWorkers&&investWorkers&&!saveForAge)
+                RecruitPortugueseWorkers(own,town,workerDefinition,workerGoal);
             bool monopoly=world.MapObjective.mode==World.TradeMonopolyMode;
             Cost monopolyReserve=monopoly&&!underAttack&&world.TradeMonopolyReason(player,checkCost:false)==""
                 ?World.TradeMonopolyCost:new Cost();
@@ -190,7 +194,7 @@ namespace Frontier
                     }
                     float score=card.repeatable?0:8;score+=card.age*2;
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
-                    if(card.unit=="cannon"&&p.age>=3)score+=40;
+                    if((card.unit=="cannon"||card.unit=="organ_gun")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
                     else if(!string.IsNullOrEmpty(card.unit)&&soldierCount<12)score+=15;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
@@ -216,8 +220,9 @@ namespace Frontier
                 if(chosen!=null)Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
             }
             // Artillery pays first; other queues cannot repeatedly spend its saving target.
-            int cannonCount=world.UnitCountIncludingProduction(player,"cannon");
-            Cost siegeReserve=p.age>=3&&Find(own,"foundry")!=null&&cannonCount<2?world.UnitCost(player,world.Rules.Entity("cannon")):new Cost();
+            string siegeUnit=portuguese?"organ_gun":"cannon";
+            int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
+            Cost siegeReserve=p.age>=3&&Find(own,"foundry")!=null&&siegeCount<2?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             // This approved income startup remains eligible while age saving;
             // ordinary research below keeps its existing saving/defense gate.
             var ledgerPlan=continuity.Evaluate();
@@ -234,7 +239,7 @@ namespace Frontier
                 bool artillery=producer.def.id=="foundry";
                 var choices=new List<EntityDef>();foreach(var d in world.Rules.entities)
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
-                if(artillery)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
+                if(artillery&&!portuguese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
                 if(p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
@@ -343,6 +348,49 @@ namespace Frontier
             var retained=new List<KeyValuePair<int,Vector2>>(memory);memory.Clear();
             foreach(var item in retained)memory.Add(item.Key,item.Value);
         }
+        private bool DevelopPortugueseSettlement(List<EntityState> own,List<EntityState> visibleEnemies)
+        {
+            var wagon=own.Find(e=>e.Alive&&e.Complete&&e.def.id==World.CoveredWagon&&e.garrisonedIn==0&&
+                (e.orders.Count==0||e.orders.Peek().kind==OrderKind.DeployTown));
+            if(wagon==null)return false;
+            if(wagon.orders.Count>0)
+            {
+                if(AiResourceContinuity072.SegmentSafe(world,player,wagon.position,wagon.orders.Peek().point,visibleEnemies))return true;
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{wagon.id},order=OrderKind.Stop});
+            }
+            // A separate site extends useful shelter without moving a slow
+            // wagon to another land region or through an observed attack.
+            var towns=own.FindAll(e=>e.Alive&&e.def.id=="town");
+            int region=world.Layout.LandRegion(wagon.position);
+            for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
+            {
+                float angle=(n+buildSerial)*Mathf.PI*2/20;
+                Vector2 point=wagon.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+ring*5);
+                point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
+                if(towns.Exists(e=>(e.position-point).sqrMagnitude<14*14)||
+                    world.Fog.At(player,point)!=VisibilityState.Visible||world.Layout.LandRegion(point)!=region||
+                    !AiResourceContinuity072.SegmentSafe(world,player,wagon.position,point,visibleEnemies)||
+                    world.CoveredWagonDeploymentReason(player,point,wagon.id)!="")continue;
+                if(!Send(new GameCommand{kind=CommandKind.Build,actors=new[]{wagon.id},item="town",point=point}).accepted)continue;
+                buildSerial+=3;
+                return true;
+            }
+            return false;
+        }
+
+        private void RecruitPortugueseWorkers(List<EntityState> own,EntityState mainTown,EntityDef worker,int goal)
+        {
+            int remaining=goal-world.WorkerCountIncludingProduction(player);
+            var cost=world.UnitCost(player,worker);
+            foreach(var town in own)
+            {
+                if(remaining<=0)return;
+                if(town==mainTown||town.def.id!="town"||town.queue.Count>0||world.ProductionReason(player,town,worker.id)!="")continue;
+                if(!CanSpend(cost,new Cost()))return;
+                if(Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=worker.id}).accepted)remaining--;
+            }
+        }
+
         private void DevelopIndustry(List<EntityState> own,List<EntityState> visibleEnemies)
         {
             if(!world.ClassicIndustryAvailable(player)||world.Players[player].age<4)return;
@@ -613,10 +661,14 @@ namespace Frontier
             if(unit.id=="escort"||unit.id=="shield_guard"||unit.id=="janissary")score=38;
             if(unit.id=="cuirassier")score=38;
             if(unit.id=="abus")score=36;
+            if(unit.id=="cassador")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;
             if(unit.repairArtillery)score=world.UnitCountIncludingProduction(player,"cannon")+world.UnitCountIncludingProduction(player,"culverin")>0?40:8;
-            foreach(var enemy in visible)
+            bool portugueseArtillery=world.Players[player].civilization==World.Portuguese&&
+                (unit.id=="cannon"||unit.id=="organ_gun"||unit.id=="mortar");
+            if(portugueseArtillery)score=PortugueseArtilleryScore(unit.id,visible);
+            else foreach(var enemy in visible)
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
                 if((unit.id=="hussar"||unit.id=="cuirassier")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
@@ -624,6 +676,20 @@ namespace Frontier
             }
             return score-world.UnitCountIncludingProduction(player,unit.id)*5;
         }
+        private static float PortugueseArtilleryScore(string unit,List<EntityState> visible)
+        {
+            int infantry=0,structures=0;
+            foreach(var enemy in visible)
+            {
+                if(enemy.def.kind==EntityKind.Building)structures++;
+                else if(enemy.Military&&(enemy.def.tags&Tags.Infantry)!=0)infantry++;
+            }
+            infantry=Math.Min(6,infantry);structures=Math.Min(3,structures);
+            if(unit=="organ_gun")return 32+8*infantry;
+            if(unit=="mortar")return 16+14*structures;
+            return 34+4*infantry+5*structures;
+        }
+
         private CommandResult Send(GameCommand c)
         {c.player=player;var result=world.Issue(c);if(result.accepted)continuity.InvalidateSourceSurvey();return result;}
     }

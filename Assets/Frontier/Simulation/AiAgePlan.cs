@@ -67,6 +67,14 @@ namespace Frontier
                 civ=="ottoman"?(underAttack?"janissaries":"administration"):
                 civ=="wayfarer"?(underAttack?"armed":world.Players[player].age==1?"safe":"distant"):
                 civ=="highland"?(underAttack?"fortress":world.Players[player].age==1?"civil":"ordnance"):"";
+            if(civ==World.Portuguese)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"logistician":"quartermaster",
+                    2=>underAttack?"cassador":"navigator",
+                    3=>underAttack?"engineer":"viceroy",
+                    _=>underAttack?"arsenal":"treasury"
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";

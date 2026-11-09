@@ -41,7 +41,9 @@ namespace Frontier
                 building.kind==EntityKind.Building&&building.id!="factory"&&EntityAvailable(actor.owner,building)&&
                 (actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),buildingId)>=0);
         }
-        public string CanBuild(int player,string id,Vector2 point)
+        public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
+
+        private string CanBuild(int player,string id,Vector2 point,bool coveredWagon)
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
@@ -49,7 +51,7 @@ namespace Frontier
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
             if(p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
-            if(!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
+            if(!coveredWagon&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
             if(id=="trade_post"&&(SocketAt(point)==null||TradingPostAt(SocketAt(point).id)!=null))return "Place on an empty trade route site";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
             if(id=="dock")
@@ -142,6 +144,13 @@ namespace Frontier
         {
             var p=P(c.player);if(p==null)return CommandResult.Fail("Invalid player");
             if(TryHandleIndustrialCommand(c,out var industrialResult))return industrialResult;
+            if(c.kind==CommandKind.Build&&c.item=="town")
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var wagon=Get(actor);
+                    if(wagon?.def.id==CoveredWagon&&CanConstruct(wagon,"town")&&wagon.owner==c.player)
+                        return BeginWagonDeployment(c,wagon,"town",OrderKind.DeployTown);
+                }
             var b=c.actors!=null&&c.actors.Length>0?Get(c.actors[0]):null;
             if(c.kind==CommandKind.Revolution)return StartRevolution(c,b);
             if(c.kind==CommandKind.ToggleRecruitment)
@@ -253,6 +262,11 @@ namespace Frontier
                         else Repair(e,target,dt);
                     }
                 }
+                if(e.wagonFoundation&&!e.Complete)
+                {
+                    builders.TryGetValue(e.id,out float crew);
+                    builders[e.id]=crew+1;
+                }
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 if(e.Complete&&e.def.id=="bank")
@@ -265,6 +279,7 @@ namespace Frontier
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
                 if(b.Complete)
                 {
+                    b.wagonFoundation=false;
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
                 }
@@ -354,6 +369,8 @@ namespace Frontier
             if(j.kind=="Age")
             {
                 int age=int.Parse(j.item);var a=Rules.Age(age);var p=P(b.owner);p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");b.queue.RemoveAt(0);AwardXp(p.id,100,b.id,"Age advancement");Emit("AgeAdvanced",p.id,b.id,"Reached age "+age);
+                if(p.civilization==Portuguese&&Rules.Entity(CoveredWagon)!=null)
+                    p.rewards.Add(new RewardJob{unit=CoveredWagon,count=1});
                 var choice=ResolveAgeChoice(p.id,age,j.choice);
                 if(choice!=null)
                 {
@@ -409,13 +426,13 @@ namespace Frontier
             if(d!=null)
             {
                 if(UnitLimitReason(p.id,d,reward.count)!=""){reward.waiting=UnitLimitReason(p.id,d,reward.count);return;}
-                if(p.usedPopulation+p.reservedPopulation+d.population*reward.count>Mathf.Min(p.populationCap,Rules.populationLimit)){reward.waiting="Age reward needs housing";return;}
+                if(d.id!=CoveredWagon&&p.usedPopulation+p.reservedPopulation+d.population*reward.count>Mathf.Min(p.populationCap,Rules.populationLimit)){reward.waiting="Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
                 if(!FindSpawnPositions(receiver,reward.count,d,out var positions)){reward.waiting="Age reward arrival blocked";return;}
                 foreach(var point in positions)Spawn(d.id,p.id,point);
             }
             else if(!SpawnCrates(p.id,receiver.position,reward.crates)){reward.waiting="Age reward crate landing blocked";return;}
-            p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,"Governor reward arrived");
+            p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":"Governor reward arrived");
         }
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
         {
@@ -489,6 +506,12 @@ namespace Frontier
         public float Speed(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1);}
         public float GatherRate(EntityState worker,EntityState resource)
-        {float factor=1;foreach(var id in Players[worker.owner].technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}float mine=resource.def.id=="mine"?Rules.Civ(Players[worker.owner].civilization).mineGatherMultiplier:1;return resource.def.gatherRate*factor*worker.def.gatherMultiplier*mine;}
+        {
+            var player=Players[worker.owner];float factor=1;
+            foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
+            float terrainBonus=resource.def.id=="mine"?Rules.Civ(player.civilization).mineGatherMultiplier:1;
+            if(player.civilization==Portuguese&&(resource.def.id=="deer"||resource.def.id=="berry"))terrainBonus=1.05f;
+            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
+        }
     }
 }

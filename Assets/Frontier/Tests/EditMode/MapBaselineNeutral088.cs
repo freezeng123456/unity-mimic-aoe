@@ -94,8 +94,10 @@ namespace Frontier.Tests
                 }
             }
             Assert.AreEqual(0,snapshot.tradeRouteTier);
+            Assert.IsFalse(snapshot.entities.Any(entity=>entity.state.wagonFoundation));
             snapshot.schema=5;
-            return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot).Replace(",\"tradeRouteTier\":0",""));
+            return SnapshotCodec.Hash(JsonUtility.ToJson(snapshot)
+                .Replace(",\"tradeRouteTier\":0","").Replace(",\"wagonFoundation\":false",""));
         }
     }
 }

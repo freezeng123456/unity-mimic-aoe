@@ -351,7 +351,9 @@ namespace Frontier
                 add("ATTACK MOVE [A]",()=>game.Controls.BeginAttackMove(),"Selected armed units attack enemies encountered while travelling.",game.Controls.HasCombatSelection);
                 add("STOP [S]",()=>game.Controls.IssueOrder(OrderKind.Stop,Vector2.zero),"Stop orders. Attack cooldown continues.",true);
                 add("HOLD [J]",()=>game.Controls.IssueOrder(OrderKind.Hold,Vector2.zero),"Defend this position without chasing.",true);
-                if(e.Worker||(e.def.constructs?.Length??0)>0)add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
+                if(e.def.id=="covered_wagon")add("DEPLOY TOWN CENTER",()=>game.Controls.BeginBuild("town"),
+                    "Choose a clear site in current vision. The wagon is consumed when the Town Center is founded, with no resource cost.",game.World.CanConstruct(e,"town"));
+                else if(e.Worker||(e.def.constructs?.Length??0)>0)add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuild("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
                 if(!e.Worker&&e.def.meleeDamage>0&&e.def.range>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
@@ -534,10 +536,18 @@ namespace Frontier
             if(!game.CanSubmitOrders)return;
             game.Controls.CancelTargetMode();
             bool builder=game.Controls.Selected.Exists(id=>{var actor=game.World.Get(id);return actor!=null&&actor.owner==game.LocalPlayerSlot&&game.World.CanConstruct(actor,"trade_post");}),wagon=game.Controls.Selected.Exists(id=>{var actor=game.World.Get(id);return actor!=null&&actor.Alive&&actor.owner==game.LocalPlayerSlot&&actor.garrisonedIn==0&&actor.def.id=="factory_wagon";});
-            if(game.Controls.FirstSelected==null||(!builder&&!wagon)){game.Notify("Select settlers, an Envoy or a factory wagon before opening the building menu");return;}
+            bool coveredWagon=game.Controls.Selected.Exists(id=>{var actor=game.World.Get(id);return actor?.def.id=="covered_wagon"&&actor.owner==game.LocalPlayerSlot&&game.World.CanConstruct(actor,"town");});
+            if(game.Controls.FirstSelected==null||(!builder&&!wagon&&!coveredWagon)){game.Notify("Select settlers, an Envoy or a construction wagon before opening the building menu");return;}
+            if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
             var box=Modal("CONSTRUCTION",640);int n=0;var p=game.World.Players[game.LocalPlayerSlot];
             foreach(var d in game.Rules.entities)if(d.kind==EntityKind.Building&&game.World.EntityAvailable(game.LocalPlayerSlot,d)&&(d.id!="dock"||game.World.Layout.HasWater)&&(d.id=="factory"?wagon:game.Controls.Selected.Exists(id=>{var actor=game.World.Get(id);return actor!=null&&actor.owner==game.LocalPlayerSlot&&game.World.CanConstruct(actor,d.id);})))
-            {var def=d;int i=n++;int age=game.World.UnitAge(game.LocalPlayerSlot,d);Button(box,d.name+"  ·  "+ShortCost(game.World.EntityCost(game.LocalPlayerSlot,d))+"\nAge "+age+"  ·  "+d.time+"s",new Rect(25+(i%3)*275,90+(i/3)*133,265,117),()=>{CloseModal();game.Controls.BeginBuild(def.id);},d.description,p.age>=age);}
+            {
+                var def=d;int i=n++;int age=game.World.UnitAge(game.LocalPlayerSlot,d);
+                bool deploy=d.id=="town"&&coveredWagon;
+                string label=deploy?"DEPLOY TOWN CENTER\nCovered Wagon · no resource cost":
+                    d.name+"  ·  "+ShortCost(game.World.EntityCost(game.LocalPlayerSlot,d))+"\nAge "+age+"  ·  "+d.time+"s";
+                Button(box,label,new Rect(25+(i%3)*275,90+(i/3)*133,265,117),()=>{CloseModal();game.Controls.BeginBuild(def.id);},d.description,p.age>=age);
+            }
         }
         public void ShowGroups()
         {

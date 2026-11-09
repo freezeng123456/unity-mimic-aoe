@@ -109,19 +109,24 @@ namespace Frontier
             foreach(var cell in BuildingFootprintCells(e.def,e.position))
             {Navigation.SetBlocked(cell,0,blocked);WaterNavigation.SetBlocked(cell,0,blocked);}
         }
-        public void Remove(EntityState e,int killerOwner=-1)
+        public void Remove(EntityState e,int killerOwner=-1)=>RemoveEntity(e,killerOwner,false);
+
+        private void RemoveEntity(EntityState e,int killerOwner,bool consumed)
         {
             if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
-            e.stealth=false;e.dead=true;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
+            e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
             OnEntityRemoved(e);
-            if(e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
+            if(!consumed&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
             if(killerOwner>=0&&killerOwner<Players.Length&&IsHostileTarget(killerOwner,e)&&e.def.kind!=EntityKind.Resource)
             {if(Guardian(e))Players[killerOwner].guardiansDefeated++;else Players[killerOwner].kills++;AwardXp(killerOwner,e.def.killXp,e.id,"Combat bounty");}
             bool removedTransport=HandleTransportRemoval(e,killerOwner);
             if(e.occupants.Count>0&&!removedTransport)EvacuateDestroyedBuilding(e);
-            var death=Emit("Death",e.owner,e.id,e.def.name+" lost",0,killerOwner);if(concealed)death.visibilityMask&=observed;
+            if(!consumed)
+            {
+                var death=Emit("Death",e.owner,e.id,e.def.name+" lost",0,killerOwner);if(concealed)death.visibilityMask&=observed;
+            }
         }
         public bool IsVisible(int player,EntityState e)=>e!=null&&e.Alive&&e.garrisonedIn==0&&Fog.IsVisible(player,e)&&CanObserveStealth075(player,e);
         public SimEvent Emit(string kind,int player,int entity,string message,float amount=0,int target=0,Vector2? position=null)
@@ -174,6 +179,7 @@ namespace Frontier
             if(!System.Enum.IsDefined(typeof(OrderKind),c.order))return CommandResult.Fail("Invalid order");
             if(c.order==OrderKind.Heal)return IssueHealOrders076(c);
             if(c.order==OrderKind.Scout&&c.target!=0)return CommandResult.Fail("Scout orders do not target an entity");
+            if(c.order==OrderKind.DeployTown)return CommandResult.Fail("Use Build Town Center with a covered wagon");
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");
             var actors=new List<EntityState>();
             foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}

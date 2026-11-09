@@ -7,11 +7,12 @@ namespace Frontier
     public partial class World
     {
         public const int FactoryLimit=2;
+        public const string Portuguese="portuguese",CoveredWagon="covered_wagon";
 
         public bool ClassicIndustryAvailable(int player)
         {
             var p=P(player);if(p==null)return false;
-            return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman";
+            return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman"||p.civilization==Portuguese;
         }
 
         private int LivingIndustry(int player,bool wagons)
@@ -49,16 +50,18 @@ namespace Frontier
 
         public string IndustrialDeploymentReason(int player,Vector2 point,int wagonId=0)
         {
-            var definition=Rules.Entity("factory");if(definition==null)return "Unknown factory";
+            return WagonSiteReservationReason(player,point,wagonId,"factory",OrderKind.DeployFactory);
+        }
+
+        private string WagonSiteReservationReason(int player,Vector2 point,int wagonId,string building,OrderKind kind)
+        {
+            var definition=Rules.Entity(building);if(definition==null)return "Unknown "+building;
             foreach(var wagon in Entities)
             {
-                if(!wagon.Alive||wagon.owner!=player||wagon.id==wagonId||wagon.def.id!="factory_wagon")continue;
+                if(!wagon.Alive||wagon.owner!=player||wagon.id==wagonId)continue;
                 foreach(var order in wagon.orders)
-                    // CanBuild checks width/depth + 1 through inclusive
-                    // floor/ceil grid bounds. Two integer 4m foundations at
-                    // 5m separation would therefore block each other's check.
-                    if(order.kind==OrderKind.DeployFactory&&BuildingFootprintsOverlap(definition,point,definition,order.point,2))
-                        return "Another factory wagon is deploying to this site";
+                    if(order.kind==kind&&BuildingFootprintsOverlap(definition,point,definition,order.point,2))
+                        return "Another "+(building=="factory"?"factory":"covered")+" wagon is deploying to this site";
             }
             return "";
         }
@@ -95,48 +98,68 @@ namespace Frontier
                 if(selected!=null&&selected.Alive&&selected.owner==command.player&&selected.def.id=="factory_wagon"&&selected.garrisonedIn==0){wagon=selected;break;}
             }
             if(wagon==null){result=CommandResult.Fail("Select a delivered factory wagon");return true;}
-            command.point=BuildPoint(command.player,command.item,command.point);
-            string reason=CanBuild(command.player,command.item,command.point);
-            if(reason!=""){result=CommandResult.Fail(reason);return true;}
-            reason=IndustrialDeploymentReason(command.player,command.point,wagon.id);
-            if(reason!=""){result=CommandResult.Fail(reason);return true;}
-            var definition=Rules.Entity("factory");Vector2 direction=(wagon.position-command.point).normalized;
+            result=BeginWagonDeployment(command,wagon,"factory",OrderKind.DeployFactory);
+            return true;
+        }
+
+        public string CoveredWagonDeploymentReason(int player,Vector2 point,int wagonId)
+        {
+            var wagon=Get(wagonId);
+            if(wagon==null||wagon.owner!=player||wagon.def.id!=CoveredWagon||P(player)?.civilization!=Portuguese||
+                !CanConstruct(wagon,"town")||P(player).age<2)
+                return "Select your completed Portuguese covered wagon";
+            string reason=CanBuild(player,"town",point,true);
+            return reason!=""?reason:WagonSiteReservationReason(player,point,wagonId,"town",OrderKind.DeployTown);
+        }
+
+        private CommandResult BeginWagonDeployment(GameCommand command,EntityState wagon,string building,OrderKind kind)
+        {
+            bool town=kind==OrderKind.DeployTown;
+            command.point=BuildPoint(command.player,building,command.point);
+            string reason=town?CoveredWagonDeploymentReason(command.player,command.point,wagon.id):CanBuild(command.player,building,command.point);
+            if(reason==""&&!town)reason=IndustrialDeploymentReason(command.player,command.point,wagon.id);
+            if(reason!="")return CommandResult.Fail(reason);
+            var definition=Rules.Entity(building);Vector2 direction=(wagon.position-command.point).normalized;
             if(direction.sqrMagnitude<.5f)direction=Vector2.right;
             float reach=Mathf.Max(definition.width,definition.depth)*.5f+wagon.def.radius+1.5f;
             Vector2 approach=Navigation.NearestWalkable(command.point+direction*reach,wagon.def.radius);
             if(!Navigation.IsWalkable(approach,wagon.def.radius)||BuildingFootprintDistance(definition,command.point,approach)<=wagon.def.radius+.25f)
-            {result=CommandResult.Fail("No safe factory wagon approach");return true;}
+                return CommandResult.Fail("No safe "+(town?"covered":"factory")+" wagon approach");
             if(!command.append){wagon.orders.Clear();InvalidateCommandPath(wagon);}
             wagon.hold=false;wagon.fireAt=-1;wagon.attackTarget=0;
-            wagon.orders.Enqueue(new UnitOrder(OrderKind.DeployFactory,command.point){resolvedPoint=approach,hasResolvedPoint=true});
+            wagon.orders.Enqueue(new UnitOrder(kind,command.point){resolvedPoint=approach,hasResolvedPoint=true});
             wagon.status="Moving";
-            Emit("FactoryDeploymentOrdered",command.player,wagon.id,"Moving to factory site",0,0,command.point);
-            result=CommandResult.Ok("Factory wagon moving to construction site");return true;
+            string name=town?"Town center":"Factory";
+            Emit(town?"TownDeploymentOrdered":"FactoryDeploymentOrdered",command.player,wagon.id,"Moving to "+(town?"town center":"factory")+" site",0,0,command.point);
+            return CommandResult.Ok(name+" wagon moving to construction site");
         }
 
-        // A deployment is a mobile order, so rivers and occupied corridors use
-        // the same navigation and body sweeps as every other land actor.
-        public void TickFactoryDeployment(EntityState wagon,UnitOrder order,float dt)
+        // The wagon navigates to the legal construction ring before it is used.
+        private void TickWagonDeployment(EntityState wagon,UnitOrder order,float dt)
         {
-            if(wagon==null||!wagon.Alive||wagon.def.id!="factory_wagon"||!ClassicIndustryAvailable(wagon.owner))
-            {if(wagon!=null&&wagon.orders.Count>0)wagon.orders.Dequeue();return;}
-            if(!ResolveFactoryApproach(wagon,order)){wagon.path.Clear();wagon.status="Factory deployment waiting for a safe approach";return;}
+            bool town=order.kind==OrderKind.DeployTown;
+            string building=town?"town":"factory",name=town?"Town center":"Factory";
+            if(wagon.def.id!=(town?CoveredWagon:"factory_wagon")||
+                (town?P(wagon.owner)?.civilization!=Portuguese:!ClassicIndustryAvailable(wagon.owner)))
+            {wagon.orders.Dequeue();return;}
+            var definition=Rules.Entity(building);
+            if(!ResolveWagonApproach(wagon,order,definition)){wagon.path.Clear();wagon.status=name+" deployment waiting for a safe approach";return;}
             MoveTowardsTarget(wagon,order.resolvedPoint,dt);
             if(Vector2.Distance(wagon.position,order.resolvedPoint)>.15f){wagon.status="Moving";return;}
             if(Time<order.elapsed)return;
-            string reason=CanBuild(wagon.owner,"factory",order.point);
-            if(reason=="")reason=IndustrialDeploymentReason(wagon.owner,order.point,wagon.id);
-            if(reason!=""){wagon.status="Factory deployment waiting: "+reason;order.elapsed=Time+.5f;return;}
-            // Only arrival consumes the wagon. A rejected or stopped deployment
-            // leaves the real shipment entitlement available for another site.
-            var foundation=Spawn("factory",wagon.owner,order.point,false);
-            foundation.status="Factory under construction";Remove(wagon);
-            Emit("FactoryFoundationStarted",foundation.owner,foundation.id,"Factory wagon consumed",1,wagon.id);
+            string reason=town?CoveredWagonDeploymentReason(wagon.owner,order.point,wagon.id):CanBuild(wagon.owner,building,order.point);
+            if(reason==""&&!town)reason=IndustrialDeploymentReason(wagon.owner,order.point,wagon.id);
+            if(reason!=""){wagon.status=name+" deployment waiting: "+reason;order.elapsed=Time+.5f;return;}
+            var foundation=Spawn(building,wagon.owner,order.point,false);
+            foundation.wagonFoundation=town;foundation.status=name+" under construction";
+            if(town){wagon.orders.Clear();RemoveEntity(wagon,-1,true);}
+            else Remove(wagon);
+            Emit(town?"TownFoundationStarted":"FactoryFoundationStarted",foundation.owner,foundation.id,
+                town?"Covered wagon consumed":"Factory wagon consumed",1,wagon.id);
         }
 
-        private bool SafeFactoryApproach(EntityState wagon,Vector2 site,Vector2 point)
+        private bool SafeWagonApproach(EntityState wagon,Vector2 site,Vector2 point,EntityDef definition)
         {
-            var definition=Rules.Entity("factory");
             if(!Navigation.IsWalkable(point,wagon.def.radius))return false;
             float edge=BuildingFootprintDistance(definition,site,point)-wagon.def.radius;
             if(edge<.15f||edge>1.55f)return false;
@@ -150,24 +173,23 @@ namespace Frontier
             return true;
         }
 
-        private bool ResolveFactoryApproach(EntityState wagon,UnitOrder order)
+        private bool ResolveWagonApproach(EntityState wagon,UnitOrder order,EntityDef definition)
         {
             // Reuse ordinary destination occupancy, including reserved Move
             // endpoints, while constraining candidates to the construction ring.
             GatherDestinationSpaces(wagon,order.point);
-            if(order.hasResolvedPoint&&SafeFactoryApproach(wagon,order.point,order.resolvedPoint)&&
+            if(order.hasResolvedPoint&&SafeWagonApproach(wagon,order.point,order.resolvedPoint,definition)&&
                 DestinationAvailable(wagon,order.resolvedPoint)&&DestinationSpaceFree(wagon,order.resolvedPoint))return true;
             bool revised=order.destinationVersion!=Navigation.Version;
             if(!revised&&Time<order.destinationRetryAt)return false;
             order.destinationVersion=Navigation.Version;order.destinationRetryAt=Time+1.2f;
             if(revised)order.destinationCursor=0;
-            var definition=Rules.Entity("factory");
             float reach=Mathf.Max(definition.width,definition.depth)*.5f+wagon.def.radius+1.5f;
             var candidates=new List<DestinationCandidate>();
             for(int k=0;k<32;k++)
             {
                 float angle=k*Mathf.PI*2/32;Vector2 point=order.point+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*reach;
-                if(!SafeFactoryApproach(wagon,order.point,point)||!DestinationAvailable(wagon,point)||!DestinationSpaceFree(wagon,point))continue;
+                if(!SafeWagonApproach(wagon,order.point,point,definition)||!DestinationAvailable(wagon,point)||!DestinationSpaceFree(wagon,point))continue;
                 candidates.Add(new DestinationCandidate{point=point,score=(point-wagon.position).sqrMagnitude});
             }
             candidates.Sort(CompareDestinationCandidates);
@@ -182,7 +204,12 @@ namespace Frontier
                 }
                 bool changed=!order.hasResolvedPoint||(order.resolvedPoint-candidate).sqrMagnitude>.0001f;
                 order.resolvedPoint=candidate;order.hasResolvedPoint=true;ResetDestinationPath(wagon);
-                if(changed)Emit("FactoryApproachAdjusted",wagon.owner,wagon.id,"Factory wagon changed construction side",0,0,candidate);
+                if(changed)
+                {
+                    bool town=order.kind==OrderKind.DeployTown;
+                    Emit(town?"TownApproachAdjusted":"FactoryApproachAdjusted",wagon.owner,wagon.id,
+                        town?"Covered wagon changed construction side":"Factory wagon changed construction side",0,0,candidate);
+                }
                 return true;
             }
             return false;
