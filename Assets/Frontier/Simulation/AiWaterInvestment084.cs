@@ -29,9 +29,12 @@ namespace Frontier
             if(!world.Layout.HasWater||p.age<2||!world.IsPlayerActive(player))return result;
             var dangers=VisibleDangers();EntityState dock=null;
             foreach(var e in own)if(e.Alive&&e.owner==player&&e.def.id=="dock"&&(dock==null||e.id<dock.id))dock=e;
-            var fishing=world.Rules.Entity("fishing_boat");var gunboat=world.Rules.Entity("gunboat");
+            var fishing=world.FishingShipDefinition(player);var gunboat=world.PatrolShipDefinition(player);
             if(fishing==null||gunboat==null)return result;
-            bool requiredTransport=world.Layout.RequiresTransport&&world.Rules.Entity("transport_ship")!=null;
+            var transport=world.TransportShipDefinition(player);var bombardment=world.BombardmentShipDefinition(player);
+            bool japanese=p.civilization==World.Japanese;
+            string heavy=japanese?bombardment?.id:"frigate";
+            bool requiredTransport=world.Layout.RequiresTransport&&transport!=null;
             Vector2 origin=Vector2.zero;bool hasOrigin=false,hasFish=false;
             float available=0,trip=float.MaxValue;int budget=MaximumPathQueries;
             if(dock!=null)
@@ -79,17 +82,17 @@ namespace Frontier
             {
                 if(!world.AreEnemies(player,enemy.owner)||!world.IsVisible(player,enemy))continue;
                 if(enemy.def.waterborne&&Armed(enemy)&&ThreatensWaterAsset(enemy,own,result.dockPoint))
-                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor";}
+                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen;}
                 if(enemy.def.kind==EntityKind.Building&&ReachableShoreTarget(origin,enemy,gunboat,ref budget))shoreTarget=true;
             }
             int defenseGunboats=Mathf.Clamp(hostileFleet,0,2);
-            if(Count("gunboat")<defenseGunboats)result.nextShip="gunboat";
-            else if((hostileFleet>=2||heavyFleet)&&Available("frigate")&&Count("frigate")<1)result.nextShip="frigate";
-            else if(requiredTransport&&Count("transport_ship")==0)result.nextShip="transport_ship";
-            else if(result.fishingTarget>FishingFleetSize())result.nextShip="fishing_boat";
-            else if(shoreTarget&&Count("gunboat")<1)result.nextShip="gunboat";
-            else if(shoreTarget&&Available("monitor")&&Count("monitor")<1&&
-                own.Exists(e=>e.Alive&&e.owner==player&&e.Complete&&(e.def.id=="gunboat"||e.def.id=="frigate")))result.nextShip="monitor";
+            if(Available(gunboat.id)&&Count(gunboat.id)<defenseGunboats)result.nextShip=gunboat.id;
+            else if((hostileFleet>=2||heavyFleet)&&Available(heavy)&&Count(heavy)<1)result.nextShip=heavy;
+            else if(requiredTransport&&Count(transport.id)==0)result.nextShip=transport.id;
+            else if(result.fishingTarget>FishingFleetSize())result.nextShip=fishing.id;
+            else if(shoreTarget&&Available(gunboat.id)&&Count(gunboat.id)<1)result.nextShip=gunboat.id;
+            else if(shoreTarget&&Available(bombardment?.id)&&Count(bombardment.id)<1&&
+                own.Exists(e=>e.Alive&&e.owner==player&&e.Complete&&(e.def.id==gunboat.id||e.def.id==heavy)))result.nextShip=bombardment.id;
             bool purpose=requiredTransport||result.fishingTarget>0||hostileFleet>0||shoreTarget;
             result.buildDock=dock==null&&purpose&&world.Fog.At(player,result.dockPoint)==VisibilityState.Visible;
             result.survey=dock==null&&(result.survey||purpose);
@@ -121,11 +124,13 @@ namespace Frontier
         int Count(string id)=>world.UnitCountIncludingProduction(player,id);
         internal int FishingFleetSize()
         {
-            int count=Count("fishing_boat");
+            var fishing=world.FishingShipDefinition(player);
+            if(fishing==null)return 0;
+            int count=Count(fishing.id);
             foreach(var shipment in world.Players[player].shipments)
             {
                 var card=world.Rules.Card(shipment.card);
-                if(card?.unit=="fishing_boat")count+=card.count;
+                if(card?.unit==fishing.id)count+=card.count;
             }
             return count;
         }

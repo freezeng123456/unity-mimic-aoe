@@ -58,7 +58,8 @@ namespace Frontier
             startedAt=state.startedAt;retryAt=state.retryAt;passengers.Clear();passengers.AddRange(state.passengers);
             bridge?.Restore(state.hasBridgeCandidate?state.bridgeCandidate:null,state.hasBridgeMission?state.bridgeMission:null,state.bridgeReview,state.bridgeRetryAt);
         }
-        public bool NeedsTransport=>world.Layout.RequiresTransport&&world.Players[player].age>=2&&world.Rules.Entity("transport_ship")!=null;
+        public bool NeedsTransport=>world.Layout.RequiresTransport&&world.Players[player].age>=2&&world.TransportShipDefinition(player)!=null;
+        internal bool UsesTransportHull(int id)=>phase!=0&&shipId==id||bridge?.Mission?.ship==id||bridge?.Candidate?.ship==id;
         public bool Tick(List<EntityState> own,List<EntityState> visibleEnemies,bool underAttack)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return false;

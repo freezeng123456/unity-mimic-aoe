@@ -12,7 +12,9 @@ namespace Frontier.Tests
             {
                 var available=DeckLibrary.Available(r,civ.id);
                 Assert.GreaterOrEqual(available.Count,civ.id==World.Japanese?41:43,civ.id);
-                CollectionAssert.IsSubsetOf(new[]{"naval_transport","naval_frigate","naval_monitor"},available.Select(c=>c.id),civ.id+" needs the shared harbor support cards");
+                var harborCards=civ.id==World.Japanese?new[]{"japanese_fune_2","japanese_atakebune_3","japanese_tekkousen_4"}:
+                    new[]{"naval_transport","naval_frigate","naval_monitor"};
+                CollectionAssert.IsSubsetOf(harborCards,available.Select(c=>c.id),civ.id+" needs legal harbor support cards");
                 var presets=new[]{"economy","military","technology"}.Select(name=>DeckLibrary.Preset(r,civ.id,name)).ToArray();
                 foreach(var deck in presets)
                 {

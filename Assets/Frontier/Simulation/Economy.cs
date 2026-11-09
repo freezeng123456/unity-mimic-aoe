@@ -410,7 +410,8 @@ namespace Frontier
             var owner=P(b.owner);
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
             if(j.kind=="Gift"&&owner.usedPopulation+owner.reservedPopulation+d.population*j.count>Mathf.Min(owner.populationCap,Rules.populationLimit)){b.status="Reward waiting for housing";return;}
-            if(!FindSpawnPositions(b,j.count,d,out var points)){b.status="Production exit blocked";return;}
+            if(!FindSpawnPositions(b,j.count,d,out var points))
+            {b.status=b.def.id==Atakebune?"Move beside a clear shore to land recruits":"Production exit blocked";return;}
             b.queue.RemoveAt(0);owner.reservedPopulation=Mathf.Max(0,owner.reservedPopulation-j.population);
             var produced=new List<EntityState>();
             foreach(var point in points)
@@ -419,7 +420,7 @@ namespace Frontier
                 if(j.kind=="Gift"&&b.def.id=="house")Emit("ManorWorkerProduced",b.owner,b.id,d.id,1,unit.id);
                 if(j.kind=="Train"){owner.trained++;AwardXp(b.owner,d.trainXp,b.id,"Unit trained");Emit("UnitTrained",b.owner,b.id,d.id,1,unit.id);}
             }
-            if(b.def.id!=Daimyo)AssignProducerRally(b,produced);
+            if(b.def.id!=Daimyo&&b.def.id!=Atakebune)AssignProducerRally(b,produced);
             b.status="Ready";
         }
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)

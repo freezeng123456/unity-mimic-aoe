@@ -111,6 +111,7 @@ namespace Frontier
             bool german=p.civilization==World.German;
             bool swedish=p.civilization==World.Swedish;
             bool japanese=p.civilization==World.Japanese;
+            string artilleryBuilding=ArtilleryBuilding(p);
             if(japanese)advancing=world.PendingAgeWonder(player)!=null;
             foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
@@ -205,7 +206,7 @@ namespace Frontier
                 else if(Find(own,"stable")==null&&workers.Count>=16)Build(own,workers,"stable");
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
-                if(NeedsFoundry(p)&&Find(own,"foundry")==null)Build(own,workers,"foundry");
+                if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null)Build(own,workers,artilleryBuilding);
             }
             if(japanese&&p.age>=2)
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
@@ -257,7 +258,7 @@ namespace Frontier
                     }
                     float score=card.repeatable?0:8;score+=card.age*2;
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
-                    if((card.unit=="cannon"||card.unit=="organ_gun")&&p.age>=3)score+=40;
+                    if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow)&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
                     else if(!string.IsNullOrEmpty(card.unit)&&soldierCount<12)score+=15;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
@@ -287,9 +288,9 @@ namespace Frontier
                 }
             }
             // Artillery pays first; other queues cannot repeatedly spend its saving target.
-            string siegeUnit=portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
+            string siegeUnit=japanese?World.FlamingArrow:portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
             int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
-            Cost siegeReserve=trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,"foundry")!=null&&siegeCount<2?
+            Cost siegeReserve=trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<2?
                 world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve;
             if(japanese&&!treaty&&!underAttack&&enemies.Count<3&&soldierCount>=8)
@@ -308,15 +309,15 @@ namespace Frontier
             if(ledgerPlan.LedgerBootstrap&&ledgerPost!=null&&world.ProductionReason(player,ledgerPost,ledgerTech.id,true)==""&&
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
-            int Priority(EntityState e)=>rangedRaid&&e.def.id=="stable"?0:e.def.id=="foundry"?1:2;
+            int Priority(EntityState e)=>rangedRaid&&e.def.id=="stable"?0:e.def.id==artilleryBuilding?1:2;
             own.Sort((a,b)=>Priority(a).CompareTo(Priority(b)));
             foreach(var producer in own)
             {
                 if(!producer.Complete||producer.queue.Count>0)continue;
-                bool artillery=producer.def.id=="foundry";
+                bool artillery=producer.def.id==artilleryBuilding;
                 var choices=new List<EntityDef>();foreach(var d in world.Rules.entities)
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
-                if(artillery&&!portuguese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
+                if(artillery&&!portuguese&&!japanese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
                 if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
@@ -328,6 +329,7 @@ namespace Frontier
                         bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id=="stable";
                         if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+
                             (artillery?new Cost():siegeReserve)+independenceReserve,urgentDefense:urgentCounter))continue;
+                        if(producer.def.id==World.Atakebune&&!world.FindSpawnPositions(producer,n,d,out _))continue;
                         var result=Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=d.id,count=n});
                         if(result.accepted){rotation++;queued=true;break;}
                     }
@@ -786,7 +788,8 @@ namespace Frontier
             else if(firstBank)target+=world.EntityCost(player,world.Rules.Entity("bank"));
             else if(p.age>=2&&Find(own,"market")==null)target+=world.EntityCost(player,world.Rules.Entity("market"));
             else if(p.age>=2&&workers.Count>=16&&Find(own,"stable")==null)target+=world.EntityCost(player,world.Rules.Entity("stable"));
-            if(NeedsFoundry(p)&&Find(own,"foundry")==null)target+=world.EntityCost(player,world.Rules.Entity("foundry"));
+            string artillery=ArtilleryBuilding(p);
+            if(NeedsArtillery(p,artillery)&&Find(own,artillery)==null)target+=world.EntityCost(player,world.Rules.Entity(artillery));
             if(!save&&trainArmy)foreach(var producer in own)
             {
                 if(producer.def.kind!=EntityKind.Building||producer.def.id=="town")continue;
@@ -919,7 +922,8 @@ namespace Frontier
                 return false;
             }
         }
-        private bool NeedsFoundry(PlayerState p)=>p.age>=world.UnitAge(player,world.Rules.Entity("foundry"))&&
+        private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:"foundry";
+        private bool NeedsArtillery(PlayerState p,string building)=>p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
         private static bool Unfinished(List<EntityState> list,string id)=>list.Exists(e=>e.Alive&&e.def.id==id&&!e.Complete);
@@ -977,6 +981,9 @@ namespace Frontier
             if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
             if(unit.id=="ashigaru")score=35;
             if(unit.id=="yumi"||unit.id=="samurai"||unit.id=="naginata")score=30;
+            if(unit.id==World.Yabusame)score=28;
+            if(unit.id==World.FlamingArrow)score=37;
+            if(unit.id==World.Morutaru)score=17+Math.Min(4,visible.FindAll(enemy=>enemy.def.kind==EntityKind.Building).Count)*12;
             if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;

@@ -94,6 +94,11 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f), iron=new Color(.19f,.22f,.22f);
             if(gun)
             {
+                if(e.def.id=="flaming_arrow"||e.def.id=="morutaru")
+                {
+                    JapaneseArtillery110(root,rig,e.def.id=="morutaru",team);
+                    DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+                }
                 if(e.def.id=="leather_cannon")
                 {
                     LeatherCannon106(root,rig,team);
@@ -638,7 +643,7 @@ namespace Frontier
             else if(bow)
             {
                 bool compact=e.def.id=="native_scout";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
-                bool yumi=e.def.id=="yumi";
+                bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Scout compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);
                 var curve=compact?new[]{rig.BowLowerTip,new Vector3(0,-.47f,-.087f),new Vector3(0,-.26f,-.016f),Vector3.zero,new Vector3(0,.26f,-.016f),new Vector3(0,.47f,-.087f),rig.BowUpperTip}:new[]{new Vector3(0,-.88f,-.24f),new Vector3(0,-.65f,-.11f),new Vector3(0,-.36f,-.02f),Vector3.zero,new Vector3(0,.36f,-.02f),new Vector3(0,.65f,-.11f),new Vector3(0,.88f,-.24f)};

@@ -96,9 +96,12 @@ namespace Frontier
             }
             return MapId==MapTopology.River?(socket.waypoint==2?4:socket.waypoint==3?5:socket.waypoint):Layout.HasWater?(socket.waypoint<=1?1:socket.waypoint==2?TradeRoute.Length-3:TradeRoute.Length-1):socket.waypoint;
         }
+        public const string Yabusame="yabusame", FlamingArrow="flaming_arrow", Morutaru="morutaru", JapaneseCastle="japanese_castle";
+
         public bool CanAttackTarget(EntityState actor,EntityState target)
         {
             if(actor==null||target==null||!actor.Alive||!target.Alive||target.def.kind==EntityKind.Resource||actor.def.civilian||actor.def.damage<=0||!IsHostileTarget(actor.owner,target))return false;
+            if(actor.def.id==Morutaru&&target.def.kind!=EntityKind.Building&&!target.def.waterborne)return false;
             if(actor.def.waterborne==target.def.waterborne)return true;
             // Weapons cannot make a melee contact between the bridge/shore and
             // water channels. A musket close to a boat keeps its ranged shot.

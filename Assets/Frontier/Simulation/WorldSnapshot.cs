@@ -403,17 +403,17 @@ namespace Frontier
                     if(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog)
                     {
                         var recruit=rules.Entity(job.item);
-                        bool daimyoProducer=definition.id==Daimyo;
+                        bool japaneseMobileProducer=definition.id==Daimyo||definition.id==Atakebune;
                         Require(e.Alive&&e.Complete&&e.owner>=0&&job.kind=="Train"&&CanTrainFromMobileProducer(definition,recruit)&&
                             s.players[e.owner].state.civilization==recruit.civilization&&
-                            (daimyoProducer?job.count<=recruit.batch:job.count==1)&&job.population==job.count*recruit.population,
+                            (japaneseMobileProducer?job.count<=recruit.batch:job.count==1)&&job.population==job.count*recruit.population,
                             "mobile producer queue");
-                        if(daimyoProducer)
+                        if(japaneseMobileProducer)
                         {
                             var owner=s.players[e.owner];
                             Require(owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,recruit,definition.id,independence)&&
                                 job.paid.Equals(recruit.cost*job.count)&&job.duration==recruit.time&&job.elapsed<=job.duration,
-                                "Daimyo field training receipt");
+                                "Japanese mobile training receipt");
                         }
                         if(job.item==WarDog)
                         {

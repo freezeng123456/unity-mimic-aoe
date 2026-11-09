@@ -151,7 +151,9 @@ namespace Frontier
         // use only their producer's water-facing side and their own clearance.
         public bool FindSpawnPositions(EntityState receiver,int count,EntityDef unit,out List<Vector2> positions)
         {
-            if(!unit.waterborne)return FindSpawnPositions(receiver,count,unit.radius,out positions);
+            if(!unit.waterborne)
+                return receiver?.def.id==Atakebune?FindAtakebuneRecruitPositions(receiver,count,unit,out positions):
+                    FindSpawnPositions(receiver,count,unit.radius,out positions);
             positions=new List<Vector2>();
             if(receiver==null||receiver.def.id!="dock"||!Layout.HasWater)return false;
             Vector2 direction=DockWaterDirection(receiver.position);if(direction==Vector2.zero)return false;

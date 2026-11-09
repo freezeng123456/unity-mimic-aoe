@@ -71,7 +71,9 @@ namespace Frontier
                 if(effect.patient!=0)healingShownAt[effect.patient]=ev.time;
                 var entity=world.Get(ev.kind=="Impact"||ev.kind=="Heal"?ev.target:ev.entity);
                 float height=world.SurfaceHeight(ev.position,entity?.def.waterborne??false);
-                effect.origin=new Vector3(ev.position.x,height+(ev.kind=="Fire"?(entity?.def.id=="gunboat"?.83f:1.2f):.6f),ev.position.y);
+                string entityId=entity?.def.id;
+                float muzzleHeight=ProceduralArt.JapaneseMuzzleHeight110(entityId,entityId=="gunboat"?.83f:1.2f);
+                effect.origin=new Vector3(ev.position.x,height+(effect.fire?muzzleHeight:.6f),ev.position.y);
                 // The event stores the facing at fire time; never consult a hidden target.
                 Vector3 facing=new Vector3(ev.facing.x,0,ev.facing.y);
                 if(effect.fire&&facing.sqrMagnitude>.0001f)

@@ -4,13 +4,15 @@ namespace Frontier
 {
     public static partial class ProceduralArt
     {
-        internal static bool UsesBow(string id)=>id=="longbow"||id=="native_scout"||id=="yumi";
+        internal static bool UsesBow(string id)=>id=="longbow"||id=="native_scout"||id=="yumi"||id=="yabusame";
         internal static bool FiresArrow(string id)=>UsesBow(id)||id=="consulate_besteiro";
-        private static bool JapaneseFighter107(string id)=>id=="ashigaru"||id=="yumi"||id=="samurai"||id=="naginata"||id==World.Daimyo;
+        private static bool JapaneseFighter107(string id)=>id=="ashigaru"||id=="yumi"||id=="samurai"||id=="naginata"||
+            id=="yabusame"||id==World.Daimyo;
         private static Color JapaneseCloth107(string id)=>id switch
         {
             "ashigaru"=>new Color(.23f,.28f,.35f),
             "yumi"=>new Color(.57f,.49f,.32f),
+            "yabusame"=>new Color(.26f,.42f,.35f),
             "samurai"=>new Color(.25f,.17f,.19f),
             World.Daimyo=>new Color(.49f,.19f,.13f),
             _=>new Color(.38f,.27f,.19f),
@@ -22,7 +24,13 @@ namespace Frontier
         private static void JapaneseHeadwear107(Transform root,string id,float seat,Color team)
         {
             var p=new Vector3(0,1.67f+seat,.015f);
-            if(id=="samurai"||id=="naginata"||id==World.Daimyo)
+            if(id=="yabusame")
+            {
+                Section(root,"Yabusame swept riding cap",p+new Vector3(0,.19f,-.08f),new Vector2(.36f,.46f),new Vector2(.21f,.22f),.37f,JapanLacquer107)
+                    .localRotation=Quaternion.Euler(-22,0,0);
+                Section(root,"Yabusame ivory headband",p,new Vector2(.39f,.43f),new Vector2(.36f,.40f),.07f,new Color(.85f,.76f,.57f));
+            }
+            else if(id=="samurai"||id=="naginata"||id==World.Daimyo)
             {
                 Section(root,"Kabuto helmet shell",p+Vector3.up*.10f,new Vector2(.42f,.41f),new Vector2(.27f,.29f),.25f,JapanLacquer107);
                 Section(root,"Kabuto neck guard",p+new Vector3(0,-.06f,-.09f),new Vector2(.62f,.41f),new Vector2(.41f,.31f),.16f,team);
@@ -59,7 +67,7 @@ namespace Frontier
                     for(int plate=0;plate<3;plate++)
                         Section(shoulder,"Sode shoulder plates",new Vector3(0,-.055f-plate*.089f,.046f),new Vector2(.30f,.31f),new Vector2(.29f,.28f),.075f,plate==1?team:JapanLacquer107);
             }
-            if(id=="yumi")
+            if(id=="yumi"||id=="yabusame")
             {
                 var quiver=Section(root,"Archer's lacquer quiver",body+new Vector3(.24f,1.12f,-.28f),new Vector2(.17f,.17f),new Vector2(.20f,.20f),.68f,JapanLacquer107);
                 quiver.localRotation=Quaternion.Euler(13,0,19);

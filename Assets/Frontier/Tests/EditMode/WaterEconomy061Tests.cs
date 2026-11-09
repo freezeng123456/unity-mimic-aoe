@@ -32,7 +32,8 @@ namespace Frontier.Tests
             foreach(var civ in rules.civs)
             {
                 Player.civilization=civ.id;
-                foreach(string id in new[]{"dock","fishing_boat","gunboat"})Assert.IsTrue(world.EntityAvailable(0,rules.Entity(id)),civ.id+" "+id);
+                var roster=civ.id==World.Japanese?new[]{"dock",World.Fune,World.Atakebune}:new[]{"dock","fishing_boat","gunboat"};
+                foreach(string id in roster)Assert.IsTrue(world.EntityAvailable(0,rules.Entity(id)),civ.id+" "+id);
             }
             var fishing=rules.Entity("fishing_boat");Assert.IsTrue(fishing.civilian&&fishing.fishingBoat&&fishing.waterborne);Assert.AreEqual(Tags.Naval,fishing.tags);Assert.AreEqual(70,fishing.cost.wood);
             var gun=rules.Entity("gunboat");Assert.IsTrue(gun.waterborne&&!gun.civilian&&!gun.deploy);Assert.AreEqual(3,gun.population);Assert.AreEqual(40,gun.siegeDamage);

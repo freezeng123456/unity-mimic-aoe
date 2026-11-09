@@ -125,6 +125,7 @@ namespace Frontier
                 case "fishing_boat":BuildBoat(root,team,false);return true;
                 case "gunboat":BuildBoat(root,team,true);return true;
                 case "transport_ship":case "frigate":case "monitor":BuildFleetVessel(root,team,entity.def.id);return true;
+                case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.def.id);return true;
                 case "fish":BuildFish(root);return true;
                 default:return false;
             }

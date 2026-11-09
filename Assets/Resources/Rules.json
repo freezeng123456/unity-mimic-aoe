@@ -621,6 +621,9 @@
       "description": "Deployed artillery with splash damage.",
       "producer": "foundry",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 0,
       "tags": 64,
       "cost": {
@@ -678,6 +681,9 @@
       "description": "Long-range siege artillery. Vulnerable to cavalry and unable to fire at close range.",
       "producer": "foundry",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 0,
       "tags": 64,
       "cost": {
@@ -917,6 +923,9 @@
       "description": "Artillery production building. Ottomans can build it in Age II to train Abus Gunners; other unit age requirements still apply.",
       "producer": "",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 1,
       "tags": 256,
       "cost": {
@@ -2685,7 +2694,9 @@
       "buildXp": 0,
       "trainXp": 5,
       "killXp": 10,
-      "excludedCivilizations": [],
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "civilian": true,
       "waterborne": true,
       "fishingBoat": true,
@@ -2701,6 +2712,9 @@
       "description": "Armed river vessel. Can bombard visible enemy vessels, soldiers and riverbank buildings while remaining on the water.",
       "producer": "dock",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 0,
       "tags": 2048,
       "cost": {
@@ -3098,6 +3112,9 @@
       "description": "Unarmed transport. Carries 14 population slots of friendly land units. Board at a reachable shore and choose an open landing. Sinking loses all passengers. Project rules P.",
       "producer": "dock",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 0,
       "tags": 2048,
       "cost": {
@@ -3153,6 +3170,9 @@
       "description": "Heavy fleet fighter. Durable broadside batteries excel against naval vessels. Slower and more expensive than a gunboat. Project rules P.",
       "producer": "dock",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 0,
       "tags": 2048,
       "cost": {
@@ -3211,6 +3231,9 @@
       "description": "Slow siege vessel with long range, minimum range and a heavy reload. Effective against shore buildings; vulnerable to nearby fleet attackers. Project rules P.",
       "producer": "dock",
       "civilization": "",
+      "excludedCivilizations": [
+        "japanese"
+      ],
       "kind": 0,
       "tags": 2048,
       "cost": {
@@ -4488,6 +4511,160 @@
       ]
     },
     {
+      "id": "yabusame",
+      "name": "Yabusame Archer",
+      "description": "Mounted bowman with long reach and strong bonuses against cavalry and artillery.",
+      "producer": "stable",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 70,
+        "coin": 125
+      },
+      "hp": 185,
+      "radius": 0.58,
+      "speed": 6.5,
+      "vision": 23,
+      "damage": 12,
+      "meleeDamage": 7,
+      "siegeDamage": 8,
+      "range": 21,
+      "period": 2.8,
+      "projectileSpeed": 29,
+      "damageKind": 1,
+      "time": 40,
+      "population": 2,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "rangedResist": 0.35,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.75
+        },
+        {
+          "tags": 64,
+          "multiplier": 5
+        }
+      ]
+    },
+    {
+      "id": "flaming_arrow",
+      "name": "Flaming Arrow",
+      "description": "Light rocket artillery with a small blast. Pressures infantry formations and enemy guns, and deploys before firing.",
+      "producer": "japanese_castle",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "wood": 120,
+        "coin": 240
+      },
+      "hp": 195,
+      "radius": 0.69,
+      "speed": 2.7,
+      "vision": 26,
+      "damage": 52,
+      "siegeDamage": 90,
+      "range": 25,
+      "minRange": 5,
+      "period": 5.5,
+      "projectileSpeed": 24,
+      "splash": 2.25,
+      "damageKind": 2,
+      "time": 44,
+      "population": 4,
+      "age": 3,
+      "batch": 3,
+      "deploy": true,
+      "trainXp": 18,
+      "killXp": 35,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2
+        },
+        {
+          "tags": 64,
+          "multiplier": 2.25
+        }
+      ]
+    },
+    {
+      "id": "morutaru",
+      "name": "Morutaru",
+      "description": "Long-range mortar that bombards buildings and ships. Has a minimum range and requires an escort.",
+      "producer": "japanese_castle",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "wood": 120,
+        "coin": 300
+      },
+      "hp": 175,
+      "radius": 0.72,
+      "speed": 2.2,
+      "vision": 28,
+      "damage": 48,
+      "siegeDamage": 335,
+      "range": 30,
+      "minRange": 8,
+      "period": 7.5,
+      "windup": 0.65,
+      "projectileSpeed": 21,
+      "damageKind": 2,
+      "time": 55,
+      "population": 4,
+      "age": 4,
+      "batch": 3,
+      "trainXp": 20,
+      "killXp": 40,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 2048,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
+      "id": "japanese_castle",
+      "name": "Japanese Castle",
+      "description": "Fortified artillery producer. Trains Flaming Arrows and Morutaru, fires on nearby enemies, and shelters twelve land units.",
+      "producer": "",
+      "civilization": "japanese",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 300,
+        "coin": 125
+      },
+      "hp": 2150,
+      "radius": 0.45,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 23,
+      "damage": 35,
+      "range": 19,
+      "period": 3.4,
+      "projectileSpeed": 34,
+      "damageKind": 1,
+      "time": 57,
+      "population": 0,
+      "age": 3,
+      "batch": 1,
+      "garrison": 12,
+      "buildXp": 55,
+      "killXp": 70
+    },
+    {
       "id": "daimyo",
       "name": "Daimyo",
       "description": "Mounted commander. Nearby land troops you own gain 10% attack. Trains Japanese infantry and cavalry in the field.",
@@ -4992,6 +5169,137 @@
       "batch": 1,
       "buildXp": 0,
       "killXp": 55
+    },
+    {
+      "id": "fune",
+      "name": "Fune",
+      "description": "Versatile Japanese boat. Gathers fish at a reduced rate, carries 14 population slots, and can fire light defensive weapons.",
+      "producer": "dock",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "civilian": false,
+      "damageKind": 1,
+      "width": 1,
+      "depth": 1,
+      "batch": 1,
+      "canReceiveHealing": false,
+      "cost": {
+        "wood": 105,
+        "coin": 25
+      },
+      "repairCost": {
+        "wood": 105,
+        "coin": 25
+      },
+      "hp": 325,
+      "radius": 0.85,
+      "speed": 4.1,
+      "vision": 22,
+      "damage": 12,
+      "range": 10,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 25,
+      "time": 34,
+      "population": 2,
+      "age": 2,
+      "trainXp": 12,
+      "killXp": 22,
+      "gatherMultiplier": 0.75,
+      "fishingBoat": true,
+      "transportShip": true,
+      "transportCapacity": 14
+    },
+    {
+      "id": "atakebune",
+      "name": "Atakebune",
+      "description": "Armored patrol ship. Trains Ashigaru, Yumi and Samurai; paid recruits land when the ship nears a clear bank.",
+      "producer": "dock",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "civilian": false,
+      "damageKind": 1,
+      "width": 1,
+      "depth": 1,
+      "batch": 1,
+      "canReceiveHealing": false,
+      "cost": {
+        "wood": 310,
+        "coin": 210
+      },
+      "repairCost": {
+        "wood": 310,
+        "coin": 210
+      },
+      "hp": 1080,
+      "radius": 1.16,
+      "speed": 3.1,
+      "vision": 23,
+      "damage": 42,
+      "siegeDamage": 62,
+      "range": 14,
+      "period": 3.6,
+      "windup": 0.55,
+      "projectileSpeed": 24,
+      "splash": 1,
+      "time": 62,
+      "population": 5,
+      "age": 3,
+      "trainXp": 30,
+      "killXp": 55,
+      "rangedResist": 0.12,
+      "trainingLimit": 4,
+      "bonuses": [
+        {
+          "tags": 2048,
+          "multiplier": 1.45
+        }
+      ]
+    },
+    {
+      "id": "tekkousen",
+      "name": "Tekkousen",
+      "description": "Heavy ironclad with long-range shore bombardment. Its minimum range and slow turn make it vulnerable to close vessels.",
+      "producer": "dock",
+      "civilization": "japanese",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "civilian": false,
+      "damageKind": 1,
+      "width": 1,
+      "depth": 1,
+      "batch": 1,
+      "canReceiveHealing": false,
+      "cost": {
+        "wood": 420,
+        "coin": 340
+      },
+      "repairCost": {
+        "wood": 420,
+        "coin": 340
+      },
+      "hp": 1320,
+      "radius": 1.25,
+      "speed": 2.3,
+      "vision": 25,
+      "damage": 36,
+      "siegeDamage": 225,
+      "range": 25,
+      "minRange": 6,
+      "period": 6.8,
+      "windup": 0.95,
+      "projectileSpeed": 20,
+      "splash": 1.6,
+      "time": 80,
+      "population": 6,
+      "age": 4,
+      "trainXp": 40,
+      "killXp": 65
     },
     {
       "id": "shogunate",
@@ -8414,6 +8722,43 @@
       "attack": 0.5
     },
     {
+      "id": "japanese_honored_fleet",
+      "name": "Honored Japanese Fleet",
+      "description": "Fune and Atakebune gain 18% base health and 10% base attack.",
+      "building": "dock",
+      "civilization": "japanese",
+      "age": 4,
+      "cost": {
+        "wood": 200,
+        "coin": 250
+      },
+      "time": 47,
+      "units": [
+        "fune",
+        "atakebune"
+      ],
+      "health": 0.18,
+      "attack": 0.1
+    },
+    {
+      "id": "japanese_exalted_tekkousen",
+      "name": "Exalted Tekkousen",
+      "description": "Tekkousen gain 40% base health and 25% base attack.",
+      "building": "dock",
+      "civilization": "japanese",
+      "age": 5,
+      "cost": {
+        "wood": 650,
+        "coin": 650
+      },
+      "time": 65,
+      "units": [
+        "tekkousen"
+      ],
+      "health": 0.4,
+      "attack": 0.25
+    },
+    {
       "id": "naval_hullwork",
       "name": "Reinforced Hulls",
       "description": "All vessels gain 20% maximum health. Existing health preserves its proportion. Project rules P.",
@@ -9471,7 +9816,7 @@
     {
       "id": "japanese_pavilion_blessing",
       "name": "Golden Pavilion Training",
-      "description": "Ashigaru, Yumi, Samurai and Naginata gain 10% base attack.",
+      "description": "Japanese land troops and Castle artillery gain 10% base attack.",
       "building": "",
       "civilization": "japanese",
       "age": 3,
@@ -9479,14 +9824,17 @@
         "ashigaru",
         "yumi",
         "samurai",
-        "naginata"
+        "naginata",
+        "yabusame",
+        "flaming_arrow",
+        "morutaru"
       ],
       "attack": 0.1
     },
     {
       "id": "japanese_shogunate_blessing",
       "name": "Shogunate Muster",
-      "description": "Ashigaru, Yumi, Samurai and Naginata train 15% faster.",
+      "description": "Japanese land troops and Castle artillery train 15% faster.",
       "building": "",
       "civilization": "japanese",
       "age": 3,
@@ -9494,9 +9842,153 @@
         "ashigaru",
         "yumi",
         "samurai",
-        "naginata"
+        "naginata",
+        "yabusame",
+        "flaming_arrow",
+        "morutaru"
       ],
       "trainSpeed": 0.15
+    },
+    {
+      "id": "guard_yabusame",
+      "name": "Guard Yabusame Archer",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "yabusame"
+      ],
+      "requires": "",
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_yabusame",
+      "name": "Imperial Yabusame Archer",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "stable",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "yabusame"
+      ],
+      "requires": "guard_yabusame",
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "guard_flaming_arrow",
+      "name": "Guard Flaming Arrow",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "japanese_castle",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "flaming_arrow"
+      ],
+      "requires": "",
+      "cost": {
+        "wood": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_flaming_arrow",
+      "name": "Imperial Flaming Arrow",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "japanese_castle",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "flaming_arrow"
+      ],
+      "requires": "guard_flaming_arrow",
+      "cost": {
+        "wood": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "guard_morutaru",
+      "name": "Guard Morutaru",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "japanese_castle",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "morutaru"
+      ],
+      "requires": "",
+      "cost": {
+        "wood": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "imperial_morutaru",
+      "name": "Imperial Morutaru",
+      "description": "Improves attack and health for current and future units of this type.",
+      "building": "japanese_castle",
+      "civilization": "japanese",
+      "age": 5,
+      "units": [
+        "morutaru"
+      ],
+      "requires": "guard_morutaru",
+      "cost": {
+        "wood": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.5,
+      "health": 0.5
+    },
+    {
+      "id": "japanese_yabusame_training",
+      "name": "Mounted Archery",
+      "description": "Yabusame gain 15% base attack and 10% base health.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 3,
+      "units": [
+        "yabusame"
+      ],
+      "attack": 0.15,
+      "health": 0.1
+    },
+    {
+      "id": "japanese_castle_gunnery",
+      "name": "Castle Gunnery",
+      "description": "Flaming Arrows and Morutaru gain 12% base attack and 10% base health.",
+      "building": "",
+      "civilization": "japanese",
+      "age": 4,
+      "units": [
+        "flaming_arrow",
+        "morutaru"
+      ],
+      "attack": 0.12,
+      "health": 0.1
     },
     {
       "id": "veteran_ashigaru",
@@ -11390,6 +11882,36 @@
       "travel": 40
     },
     {
+      "id": "japanese_fune_2",
+      "name": "Fune Coastal Patrol",
+      "description": "Receive one Fune at a completed harbor.",
+      "civilization": "japanese",
+      "age": 2,
+      "unit": "fune",
+      "count": 1,
+      "travel": 40
+    },
+    {
+      "id": "japanese_atakebune_3",
+      "name": "Atakebune Reinforcement",
+      "description": "Receive one Atakebune at a completed harbor.",
+      "civilization": "japanese",
+      "age": 3,
+      "unit": "atakebune",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "japanese_tekkousen_4",
+      "name": "Tekkousen Siege Squadron",
+      "description": "Receive one Tekkousen at a completed harbor.",
+      "civilization": "japanese",
+      "age": 4,
+      "unit": "tekkousen",
+      "count": 1,
+      "travel": 51
+    },
+    {
       "id": "naval_transport",
       "name": "Chartered Transport",
       "description": "One Troop Transport delivered through a completed harbor. Requires available housing and a clear water launch. Project rules P.",
@@ -12420,6 +12942,54 @@
       "civilization": "japanese",
       "tech": "japanese_yumi_craft",
       "travel": 44
+    },
+    {
+      "id": "japanese_yabusame_patrol_3",
+      "name": "Yabusame Patrol",
+      "description": "Ships four mounted archers to counter cavalry and enemy artillery.",
+      "civilization": "japanese",
+      "age": 3,
+      "unit": "yabusame",
+      "count": 4,
+      "travel": 43
+    },
+    {
+      "id": "japanese_flaming_arrow_battery_3",
+      "name": "Flaming Arrow Battery",
+      "description": "Ships two light rocket pieces for fighting infantry and gun crews.",
+      "civilization": "japanese",
+      "age": 3,
+      "unit": "flaming_arrow",
+      "count": 2,
+      "travel": 48
+    },
+    {
+      "id": "japanese_morutaru_battery_4",
+      "name": "Morutaru Battery",
+      "description": "Ships two long-range mortars for attacking structures and ships.",
+      "civilization": "japanese",
+      "age": 4,
+      "unit": "morutaru",
+      "count": 2,
+      "travel": 53
+    },
+    {
+      "id": "card_japanese_yabusame_training",
+      "name": "Mounted Archery",
+      "description": "Improves Yabusame attack and hit points.",
+      "civilization": "japanese",
+      "age": 3,
+      "tech": "japanese_yabusame_training",
+      "travel": 42
+    },
+    {
+      "id": "card_japanese_castle_gunnery",
+      "name": "Castle Gunnery",
+      "description": "Improves Flaming Arrow and Morutaru attack and hit points.",
+      "civilization": "japanese",
+      "age": 4,
+      "tech": "japanese_castle_gunnery",
+      "travel": 46
     },
     {
       "id": "japanese_castle_coin_4",

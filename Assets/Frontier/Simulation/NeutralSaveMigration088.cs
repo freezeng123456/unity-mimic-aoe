@@ -72,7 +72,8 @@ namespace Frontier
                 old.cards=old.cards.Where(card=>card.civilization!=World.Japanese).ToArray();
                 old.techs=old.techs.Where(tech=>tech.civilization!=World.Japanese).ToArray();
                 old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Japanese).ToArray();
-                foreach(string id in new[]{"house","pike","musketeer","skirmisher","hussar","dragoon","factory","factory_wagon"})
+                foreach(string id in new[]{"house","pike","musketeer","skirmisher","hussar","dragoon","factory","factory_wagon",
+                    "cannon","mortar","foundry","fishing_boat","transport_ship","gunboat","frigate","monitor"})
                 {
                     var definition=old.Entity(id);
                     if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Japanese)

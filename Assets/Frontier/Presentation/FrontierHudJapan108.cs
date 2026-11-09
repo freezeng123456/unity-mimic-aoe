@@ -47,7 +47,7 @@ namespace Frontier
         {
             var world=game.World;
             int player=game.LocalPlayerSlot;
-            add("RECRUIT TROOPS",()=>ShowDaimyoRecruitment108(daimyo),
+            add("RECRUIT TROOPS",()=>ShowMobileRecruitment(daimyo),
                 "Pay for Japanese infantry or cavalry. Recruits arrive next to the Daimyo.",world.IsDaimyo(daimyo));
             if(world.IndependenceActive)return;
             bool active=world.LandShipmentDaimyo(player)==daimyo;
@@ -61,31 +61,36 @@ namespace Frontier
             },tooltip+"\n"+reason,active||reason=="");
         }
 
-        private void ShowDaimyoRecruitment108(EntityState daimyo)
+        private void ShowMobileRecruitment(EntityState producer)
         {
             var world=game.World;
-            if(!game.CanSubmitOrders||!world.IsDaimyo(daimyo)){CloseModal();return;}
             int player=game.LocalPlayerSlot;
-            var box=Modal(daimyo.def.name.ToUpperInvariant()+" · FIELD RECRUITMENT",445);
-            Label(box,"Paid recruits appear in open ground beside the Daimyo.",new Rect(25,78,820,43),20,muted);
+            if(!game.CanSubmitOrders||producer==null||!producer.Alive||!producer.Complete||producer.owner!=player||producer.garrisonedIn!=0)
+            {CloseModal();return;}
+            var units=Array.FindAll(game.Rules.entities,unit=>world.EntityAvailable(player,unit)&&
+                world.MinimumTrainingAge(player,unit,producer.def.id)!=int.MaxValue);
+            int footer=135+((units.Length+1)/2)*113;
+            var box=Modal(producer.def.name.ToUpperInvariant()+" · FIELD RECRUITMENT",footer+85);
+            string briefing=producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
+                :"Paid recruits appear in open ground beside the Daimyo.";
+            Label(box,briefing,new Rect(25,78,820,43),20,muted);
             int row=0;
-            foreach(var unit in game.Rules.entities)
+            foreach(var unit in units)
             {
-                int age=world.MinimumTrainingAge(player,unit,daimyo.def.id);
-                if(age==int.MaxValue||!world.EntityAvailable(player,unit))continue;
+                int age=world.MinimumTrainingAge(player,unit,producer.def.id);
                 int count=batchTraining?Mathf.Max(1,unit.batch):1;
-                string reason=world.ProductionReason(player,daimyo,unit.id,false,count);
+                string reason=world.ProductionReason(player,producer,unit.id,false,count);
                 Button(box,$"{unit.name} ×{count} · AGE {age}\n{ShortCost(world.UnitCost(player,unit)*count)} · {unit.population*count} POP\n{(reason==""?unit.description:reason)}",
                     new Rect(25+(row%2)*414,125+(row/2)*113,400,104),()=>{
-                        SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.Train,actors=new[]{daimyo.id},
-                            item=unit.id,count=count},box,_=>ShowDaimyoRecruitment108(world.Get(daimyo.id)));
+                        SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.Train,actors=new[]{producer.id},
+                            item=unit.id,count=count},box,_=>ShowMobileRecruitment(world.Get(producer.id)));
                     },unit.description,reason=="");
                 row++;
             }
-            Button(box,batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",new Rect(25,359,220,53),()=>{
-                batchTraining=!batchTraining;ShowDaimyoRecruitment108(daimyo);
+            Button(box,batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",new Rect(25,footer,220,53),()=>{
+                batchTraining=!batchTraining;ShowMobileRecruitment(producer);
             },"Choose one unit or the allowed batch per order.");
-            Button(box,"BACK TO FIELD",new Rect(634,359,200,53),CloseModal);
+            Button(box,"BACK TO FIELD",new Rect(634,footer,200,53),CloseModal);
         }
     }
 }

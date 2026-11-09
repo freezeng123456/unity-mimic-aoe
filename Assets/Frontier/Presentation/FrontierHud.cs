@@ -321,7 +321,7 @@ namespace Frontier
             notice.text=game.Notice;
             help.text=Help;
             var selected=game.Controls.FirstSelected;
-            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo||selected?.def.id==World.Consulate;details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
+            details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo||selected?.def.id==World.Consulate||selected?.def.id=="atakebune"||selected?.def.id=="fune";details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
             if(selected==null){selection.text="THE FRONTIER AWAITS";details.text=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
             else
             {
@@ -330,7 +330,13 @@ namespace Frontier
                 details.text=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {(selected.forceMelee?1.4f:selected.def.range):0.#}     POP {selected.def.population}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
                 if(selected.Healer&&selected.owner==game.ObserverPlayer)details.text+="\n"+HealingSummary076(selected);
                 if(selected.def.canStealth&&selected.owner==game.ObserverPlayer)details.text+="\nStealth: "+(selected.stealth?(selected.revealedUntil>w.Time?"REVEALED · "+(selected.revealedUntil-w.Time).ToString("0.0")+"s":"ACTIVE · detector proximity can reveal you"):"OFF")+" · Vision "+selected.def.vision;
-                if(selected.def.transportShip){var cargo=TransportCargoSummary079(selected);if(cargo!="")details.text+="\n"+cargo;}
+                if(selected.def.transportShip)
+                {
+                    var cargo=TransportCargoSummary079(selected);
+                    if(cargo!="")details.text+="\n"+cargo;
+                    if(selected.def.fishingBoat)details.text+="\nRight click a fish school to gather food.";
+                }
+                else if(selected.def.id=="atakebune")details.text+="\nTrains infantry that land on a nearby clear shore.";
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitInterval(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
                 else if(selected.def.id=="caravan")details.text+="\n"+CaravanSummary(selected);
                 else if((selected.def.id=="trade_post"||selected.def.id=="trade_socket")&&w.SocketAt(selected.position)!=null)
@@ -452,6 +458,8 @@ namespace Frontier
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
+            if(e.def.id=="atakebune")add("RECRUIT INFANTRY",()=>ShowMobileRecruitment(e),
+                "Pay for Japanese infantry. Move beside a clear shore to land them when training is complete.",e.Complete&&e.garrisonedIn==0);
             bool ordinaryLandSelection=e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
                 (e.def.id!=World.RegentDefinition||game.Controls.HasOrdinaryLandUnitSelection());
             if(ordinaryLandSelection)add("GARRISON [G]",()=>game.Controls.BeginGarrison(),"Choose a completed friendly shelter, including a damaged one. Capacity is checked on arrival.",true);
@@ -743,6 +751,8 @@ namespace Frontier
         {
             if(entity.def.id=="church"&&entity.owner>=0&&world.Players[entity.owner].civilization=="spanish")
                 return "Train mounted Missionaries and research healing improvements.";
+            if(entity.def.id=="dock"&&entity.owner>=0&&world.Players[entity.owner].civilization==World.Japanese)
+                return "Build Fune to fish and ferry troops, Atakebune to land new infantry, and Tekkousen for shore bombardment. Ships repair at a paid berth.";
             return ModeDescription(world,entity.def,original);
         }
         private static string ModeDescription(World world,EntityDef definition,string original)

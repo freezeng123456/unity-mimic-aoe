@@ -93,7 +93,7 @@ namespace Frontier
             if(!dock.Complete||dock.queue.Count>0)return;
             string next=plan.nextShip;
             if(next==""||world.ProductionReason(player,dock,next)!=""||!CanSpend(plan.cost,reserve))return;
-            if(next=="fishing_boat"&&plan.fish!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=plan.fish.id});
+            if(next==world.FishingShipDefinition(player)?.id&&plan.fish!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=plan.fish.id});
             Send(new GameCommand{kind=CommandKind.Train,actors=new[]{dock.id},item=next});
         }
         public Cost Forecast(List<EntityState> own,bool saving)
@@ -159,7 +159,9 @@ namespace Frontier
         {
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.fishingBoat)continue;
+                if(!boat.Alive||!boat.def.fishingBoat||boat.def.transportShip&&
+                    (boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||boat.orders.Count>0&&
+                        (boat.orders.Peek().kind==OrderKind.TransportBerth||boat.orders.Peek().kind==OrderKind.Disembark)))continue;
                 bool dangerousGather=false;
                 if(boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.Gather)
                 {

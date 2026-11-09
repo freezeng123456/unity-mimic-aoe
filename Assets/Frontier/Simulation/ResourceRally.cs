@@ -39,8 +39,9 @@ namespace Frontier
             {
                 var building=Get(id);
                 if(!Eligible(building))continue;
-                var navigation=building.def.id=="dock"?NavigationFor(Rules.Entity("fishing_boat")):Navigation;
-                Vector2 point=navigation.NearestWalkable(target?.position??command.point,building.def.id=="dock"?.65f:.5f);
+                var fishingShip=building.def.id=="dock"?FishingShipDefinition(building.owner):null;
+                var navigation=fishingShip!=null?NavigationFor(fishingShip):Navigation;
+                Vector2 point=navigation.NearestWalkable(target?.position??command.point,fishingShip?.radius??.5f);
                 building.rally=point;building.rallyTarget=command.target;building.rallyResource=target?.def.resource??ResourceKind.None;count++;
                 Emit("RallySet",command.player,building.id,command.target==0?"Location rally set":"Resource rally set",1,command.target,point);
             }
