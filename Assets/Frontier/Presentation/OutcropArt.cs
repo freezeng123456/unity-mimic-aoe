@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace Frontier
 {
-    // Deterministic authored geometry for terrain outcrops. The caller owns
+    // Imported rock surfaces with a procedural fallback. The caller owns
     // material, renderer, collider and GameObject lifetime.
     public static class OutcropArt
     {
         private const int Sides=12;
         public static Mesh CreateMesh(float halfExtent,int variation)
         {
+            if(AuthoredOutcrop140.TryCreateMesh(halfExtent,variation,out var authored))return authored;
             halfExtent=Mathf.Max(.1f,halfExtent);int seed=variation*199+17;
             float Phase(int i,float scale)=>Mathf.Sin(seed*.013f+i*scale)*.5f+.5f;
             var vertices=new Vector3[Sides*4+2];var triangles=new int[Sides*24];

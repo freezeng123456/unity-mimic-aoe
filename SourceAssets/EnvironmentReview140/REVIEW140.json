@@ -1,0 +1,118 @@
+{
+  "status": "passed",
+  "scope": "Controlled environment review fixtures; British versus Ottomans, seed 42, paused at time zero, three selected British musketeers per case. Explicit local reveals for the outcrop and river; ordinary native WorldView and HUD. Not gameplay or crowd acceptance.",
+  "beforeBuildGuid": "a42997733d6d4c4aa96a6ebb723f3e5a",
+  "afterBuildGuid": "91b9e48ec1bc49ab8d8b425062b08b7d",
+  "matched": "Camera, simulation snapshot, entities, surface probes, obstacles, rules and logical fog",
+  "cases": [
+    {
+      "name": "01-frontier-home",
+      "changedFields": [
+        "imageSha256",
+        "lastNonzeroFogMs",
+        "maxFogMs"
+      ],
+      "beforeImageSha256": "3af8afbb0421c113eeb2cb72c8cdc3419e2f07be696d7a287abe7ff59376611b",
+      "afterImageSha256": "0e8f8b14a64c0e142b7124d81acfe454bcbc086e5e9dc6a74b596db0369e8cbf",
+      "simulationSha256": "cebe4a843993e7ff1a3184f058f64f6ab812dcf4f3969839aeae260d3490c663",
+      "rulesSha256": "9f9d045af15a76cb6c6748d036b30498138dbabca0629b847a1adbe637379b5a",
+      "beforeLastFogMs": 1.0979000329971313,
+      "afterLastFogMs": 1.2170000076293945
+    },
+    {
+      "name": "02-frontier-outcrop",
+      "changedFields": [
+        "imageSha256",
+        "lastNonzeroFogMs",
+        "maxFogMs"
+      ],
+      "beforeImageSha256": "d60faf4f781416f321bc755b38161e40108734bc523220ad020c8a5701d7f614",
+      "afterImageSha256": "9b93948d3b20a392d8912b504fadc6706f31287ca8e19e39512bbba11bd311e2",
+      "simulationSha256": "8b1ec265e323a81e839576191a368e36984979ab0b133c5f3051663fd18bdd5e",
+      "rulesSha256": "9f9d045af15a76cb6c6748d036b30498138dbabca0629b847a1adbe637379b5a",
+      "beforeLastFogMs": 1.1670000553131104,
+      "afterLastFogMs": 1.2223000526428223
+    },
+    {
+      "name": "03-winding-overview",
+      "changedFields": [
+        "imageSha256",
+        "lastNonzeroFogMs",
+        "maxFogMs"
+      ],
+      "beforeImageSha256": "830ea0d492e442b38e2a0e2f7ce04d899e224cc4864c62a753df12ada101c538",
+      "afterImageSha256": "89563b0d1e4bd5bf3fe66e2392d31c38d786306bfbc3fd530cac799a8117e383",
+      "simulationSha256": "a92ef01b951a3d7465dffcc03e1c025df0fe1da0e288051f10a9058a2dd5bdff",
+      "rulesSha256": "9f9d045af15a76cb6c6748d036b30498138dbabca0629b847a1adbe637379b5a",
+      "beforeLastFogMs": 2.914400100708008,
+      "afterLastFogMs": 1.1797000169754028
+    },
+    {
+      "name": "04-winding-close",
+      "changedFields": [
+        "imageSha256",
+        "lastNonzeroFogMs",
+        "maxFogMs"
+      ],
+      "beforeImageSha256": "6b404aaefcdb04de0e0d90042cf0891821ed7ba38a4eab7c224e2fe2359f0e22",
+      "afterImageSha256": "a60455b72f7698d30dbd1916d3837028ea81571fe22fd24b41f2315e33d0e1f5",
+      "simulationSha256": "a92ef01b951a3d7465dffcc03e1c025df0fe1da0e288051f10a9058a2dd5bdff",
+      "rulesSha256": "9f9d045af15a76cb6c6748d036b30498138dbabca0629b847a1adbe637379b5a",
+      "beforeLastFogMs": 1.690000057220459,
+      "afterLastFogMs": 1.2170000076293945
+    }
+  ],
+  "tests": {
+    "EditMode": {
+      "passed": 14,
+      "report": "Builds/AssetResearch140/editmode-final.xml"
+    },
+    "PlayMode": {
+      "passed": 8,
+      "reports": [
+        "Builds/AssetResearch140/playmode-final.xml (7 passing non-road cases)",
+        "Builds/AssetResearch140/road-fog-wide.xml (1 passing road case)"
+      ]
+    }
+  },
+  "roadFogBoundary": {
+    "scope": "Real road crossing a locally revealed frontier; actual fogged pair and fog-disabled comparison pair. Test requires unknown and visible samples over road pixels and checks maximum channel difference in unknown pixels.",
+    "point": {
+      "x": 48.51238250732422,
+      "y": 72.66799926757812
+    },
+    "roiX": 820,
+    "roiY": 403,
+    "roiSize": 280,
+    "unknownRoadPixels": 4789,
+    "visibleRoadPixels": 5769,
+    "softVisibleRoadPixels": 2803,
+    "clearVisibleRoadPixels": 2062,
+    "maxUnknownChannel": 0.0,
+    "originalSha256": "e2c0dbe410c822c9b548d688a63b855877a150e97c25fb0a184871eb9ed7edb2",
+    "roadHiddenSha256": "0a2a22e60258660b183694664192f95ce19d8faf3786adcf521549de23436c12",
+    "fogHiddenSha256": "816762d5dfa830e56a0bcbc85b1f06d5d8c24a0e32425106b3bb9834869c94a0",
+    "bothHiddenSha256": "4cf37e82d58d974b6bee632279bf091704f7d98dedf2f91f4754cebea2012c78"
+  },
+  "driveFolder": "https://drive.google.com/drive/folders/1ywHBWQeb3F97w84vHN0U0_zD9j7va_DM",
+  "cleanup": {
+    "deletedTargets": 124,
+    "projectGiBBefore": 53.93,
+    "projectGiBAfter": 29.43,
+    "freeGiBBefore": 17.54,
+    "freeGiBAfter": 33.34,
+    "retainedFilesVerified": 61464,
+    "evidenceHashesVerified": 2333,
+    "report": "Builds/Cleanup140-report.json",
+    "measurementNote": "Cleanup completion snapshot; later build output adds new files."
+  },
+  "normalClient": {
+    "path": "Builds/macOS/Frontier-Reckoning-140.app",
+    "buildReportedBytes": 305564718,
+    "signedFileBytes": 304663304,
+    "buildSucceeded": true,
+    "adHocSignatureVerified": true,
+    "log": "Builds/AssetResearch140/build-main.log"
+  },
+  "sourceReviewedAndBuiltMatch": true
+}

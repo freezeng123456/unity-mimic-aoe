@@ -12,6 +12,7 @@ namespace Frontier
 
         internal static Material MaterialFor(Finish finish)
         {
+            if (finish == Finish.Outcrop && AuthoredOutcrop140.Material is Material authored) return authored;
             int index = (int)finish;
             if (Materials[index] != null) return Materials[index];
 

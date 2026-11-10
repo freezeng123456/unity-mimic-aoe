@@ -38,8 +38,11 @@ namespace Frontier
         }
         public static void ApplyRiver(Material material)
         {
-            var texture=Meadow;if(texture==null||!material.HasProperty("_MeadowDetail"))return;
-            material.SetTexture("_MeadowDetail",texture);material.SetFloat("_PaintedStrength",.34f);
+            if(material==null)return;
+            var texture=Meadow;
+            if(texture!=null&&material.HasProperty("_MeadowDetail"))
+            {material.SetTexture("_MeadowDetail",texture);material.SetFloat("_PaintedStrength",.34f);}
+            LandscapeSurface140.Apply(material);
         }
     }
 }

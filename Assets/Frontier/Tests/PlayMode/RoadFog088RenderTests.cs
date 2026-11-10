@@ -139,7 +139,9 @@ namespace Frontier.Tests
             var boundary=FindRoadBoundary(w);game.Controls.RestoreCamera(boundary,16);game.Controls.enabled=false;
             var fog=game.View.GetComponentsInChildren<Transform>(true).Single(t=>t.name=="Three-state visibility surface").GetComponent<Renderer>();Assert.IsNotNull(fog);Assert.IsTrue(fog.enabled);
             var viewport=camera.WorldToViewportPoint(new Vector3(boundary.x,w.SurfaceHeight(boundary)+.08f,boundary.y));Assert.Greater(viewport.z,0);
-            const int size=120;int x0=Mathf.RoundToInt(viewport.x*Width)-size/2,y0=Mathf.RoundToInt(viewport.y*Height)-size/2;
+            // Include the clear interior beyond the 2.85-cell soft frontier as
+            // well as the unknown side; a 120px crop only covers the fade now.
+            const int size=280;int x0=Mathf.RoundToInt(viewport.x*Width)-size/2,y0=Mathf.RoundToInt(viewport.y*Height)-size/2;
             Assert.That(x0,Is.InRange(0,Width-size));Assert.That(y0,Is.InRange(0,Height-size));
             Color32[] actual=null,roadHidden=null,fogHidden=null,bothHidden=null;
             try

@@ -695,7 +695,10 @@ namespace Frontier
             {
                 var point=rock.transform.position;var state=world.Fog.At(game.ObserverPlayer,new Vector2(point.x,point.z));
                 rock.SetActive(state!=VisibilityState.Unexplored);
-                terrainTint.SetColor("_BaseColor",state==VisibilityState.Visible?new Color(.38f,.39f,.33f):new Color(.17f,.18f,.15f));
+                bool authored=AuthoredOutcrop140.Material!=null;
+                terrainTint.SetColor("_BaseColor",authored
+                    ?(state==VisibilityState.Visible?Color.white:new Color(.45f,.46f,.44f))
+                    :(state==VisibilityState.Visible?new Color(.38f,.39f,.33f):new Color(.17f,.18f,.15f)));
                 rock.GetComponent<Renderer>().SetPropertyBlock(terrainTint);
             }
             for(int y=0;y<128;y++)for(int x=0;x<128;x++)

@@ -1,5 +1,7 @@
 # 烽岸纪元 · Frontier Reckoning
 
+**美术迭代 140**：新增免费 CC0 扫描岩石与地表贴图，柔化迷雾边缘；四组原生同视角对照、14 项 EditMode 与 8 项 PlayMode 检查通过。[本轮画面与验收](SourceAssets/EnvironmentReview140/README.md)
+
 **当前私有下载：[0.25.0 四国发展预览与原图](https://drive.google.com/drive/folders/135YyVrETv164RbU0spprFQ0Rh-eogfnV)**，客户端91包含四国正常付费发展练习，237项相关检查通过，完整回归继续单独验收，交付范围见[084交付](Docs/Delivery-084.md)
 
 **印度文明**。花木材训练村民，在圣地养牛积累经验，从德里调遣船运，并在五座奇观中选择升代路线。骑象婆罗门负责开局侦察，商队驿站可训练骆驼和四种战象，泰姬陵可发动短时停战。中国的混编旗军、奇观和中日模型更新也已接入。玩法见[迭代路线](Docs/AoE3-Gap-Roadmap.md)。云盘 Preview91 为较早的试玩包，项目位置和素材见[项目交接](Docs/Project-Handoff.md)。

@@ -2,18 +2,21 @@ using UnityEngine;
 
 namespace Frontier
 {
-    // A finer visual opacity field. Each known cell may borrow opacity from its
-    // neighbours, and each unknown cell stays opaque even under linear sampling.
+    // Presentation-only opacity field. Fade into known terrain over several
+    // cells, retaining an opaque apron around every unknown cell for bilinear
+    // sampling. Entity eligibility and the simulation visibility never change.
     internal sealed class FogVeil113
     {
         internal const int Cells = 128;
         private const int Scale = 4;
+        private const int Radius = 3;
+        private const int Diameter = Radius * 2 + 1;
         internal const int Resolution = Cells * Scale;
         internal static readonly Color32 Colour = new Color32(12, 21, 25, 255);
-        private static readonly byte[,] unknownWeights = Weights(1.42f, .21f);
-        private static readonly byte[,] exploredWeights = Weights(.86f, .18f);
+        private static readonly byte[,] unknownWeights = Weights(2.85f, .21f);
+        private static readonly byte[,] exploredWeights = Weights(1.6f, .18f);
         private readonly Color32[] pixels = new Color32[Resolution * Resolution];
-        private readonly byte[] neighbours = new byte[25];
+        private readonly byte[] neighbours = new byte[Diameter * Diameter];
 
         internal void Upload(Texture2D texture, Color32[] cells)
         {
@@ -39,12 +42,12 @@ namespace Frontier
         private bool ReadNeighbours(Color32[] cells, int x, int z, byte opacity)
         {
             bool blend = false;
-            for (int dz = -2; dz <= 2; dz++)
-            for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -Radius; dz <= Radius; dz++)
+            for (int dx = -Radius; dx <= Radius; dx++)
             {
                 int nx = Mathf.Clamp(x + dx, 0, Cells - 1), nz = Mathf.Clamp(z + dz, 0, Cells - 1);
                 byte neighbour = cells[nx + nz * Cells].a;
-                neighbours[dx + 2 + (dz + 2) * 5] = neighbour;
+                neighbours[dx + Radius + (dz + Radius) * Diameter] = neighbour;
                 blend |= neighbour > opacity;
             }
             return blend;
@@ -65,20 +68,21 @@ namespace Frontier
 
         private static byte[,] Weights(float reach, float safeBorder)
         {
-            var weights = new byte[Scale * Scale, 25];
+            var weights = new byte[Scale * Scale, Diameter * Diameter];
             for (int subZ = 0; subZ < Scale; subZ++)
             for (int subX = 0; subX < Scale; subX++)
             {
                 float x = (subX + .5f) / Scale - .5f, z = (subZ + .5f) / Scale - .5f;
-                for (int dz = -2; dz <= 2; dz++)
-                for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -Radius; dz <= Radius; dz++)
+                for (int dx = -Radius; dx <= Radius; dx++)
                 {
                     float gapX = Mathf.Max(0, Mathf.Abs(x - dx) - .5f), gapZ = Mathf.Max(0, Mathf.Abs(z - dz) - .5f);
                     float gap = Mathf.Sqrt(gapX * gapX + gapZ * gapZ);
-                    // The solid border covers the diagonal reach of any
-                    // bilinear texel straddling an unexplored cell boundary.
+                    // A bilinear footprint extends at most sqrt(2)/(2*Scale)
+                    // cells across a corner. The .21-cell unknown apron is
+                    // wider, so all four taps stay opaque in unknown terrain.
                     float fade = Mathf.InverseLerp(safeBorder, reach, gap);
-                    weights[subX + subZ * Scale, dx + 2 + (dz + 2) * 5] =
+                    weights[subX + subZ * Scale, dx + Radius + (dz + Radius) * Diameter] =
                         (byte)Mathf.RoundToInt(255 * (1 - Mathf.SmoothStep(0, 1, fade)));
                 }
             }

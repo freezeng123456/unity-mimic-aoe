@@ -9,6 +9,16 @@ Shader "Frontier/River Ground"
         _MeadowOnly("Use legacy meadow surface",Float)=0
         _SoilMap("Soil and sand texture",2D)="white"{}
         _SoilNormals("Soil normals",2D)="bump"{}
+        _SurfaceGrass("Photographed grass and stones",2D)="white"{}
+        _SurfaceGrassNormal("Grass RGB normal",2D)="bump"{}
+        _SurfaceSoil("Photographed soil detail",2D)="white"{}
+        _SurfaceSoilNormal("Soil RGB normal",2D)="bump"{}
+        _SurfaceStrength("Photographed surface blend",Range(0,1))=0
+        _SurfaceGrassMetres("Grass texture metres",Float)=40
+        _SurfaceSoilMetres("Soil texture metres",Float)=9
+        _SurfaceGrassTint("Photographed grass tint",Color)=(.88,1.00,1.04,1)
+        _SurfaceNormalStrength("Photographed normal strength",Range(0,1))=.32
+        _SurfaceSoilDetail("Soil detail contrast",Range(0,1))=.30
         _TurfTint("Meadow tint",Color)=(1,1,1,1)
         _MudColor("Wet soil tint",Color)=(.39,.335,.225,1)
         _SandColor("Dry sand tint",Color)=(.62,.555,.37,1)
@@ -33,10 +43,16 @@ Shader "Frontier/River Ground"
             TEXTURE2D(_MeadowDetail); SAMPLER(sampler_MeadowDetail);
             TEXTURE2D(_SoilMap); SAMPLER(sampler_SoilMap);
             TEXTURE2D(_SoilNormals); SAMPLER(sampler_SoilNormals);
+            TEXTURE2D(_SurfaceGrass); SAMPLER(sampler_SurfaceGrass);
+            TEXTURE2D(_SurfaceGrassNormal); SAMPLER(sampler_SurfaceGrassNormal);
+            TEXTURE2D(_SurfaceSoil); SAMPLER(sampler_SurfaceSoil);
+            TEXTURE2D(_SurfaceSoilNormal); SAMPLER(sampler_SurfaceSoilNormal);
             CBUFFER_START(UnityPerMaterial)
-            half4 _TurfTint,_MudColor,_SandColor;
+            half4 _TurfTint,_MudColor,_SandColor,_SurfaceGrassTint;
             float4 _DetailOrigin;
             half _PaintedStrength,_MeadowOnly;
+            float _SurfaceGrassMetres,_SurfaceSoilMetres;
+            half _SurfaceStrength,_SurfaceNormalStrength,_SurfaceSoilDetail;
             CBUFFER_END
             struct Attributes {float4 positionOS:POSITION;float3 normalOS:NORMAL;float4 tangentOS:TANGENT;float4 color:COLOR;};
             struct Varyings {float4 positionCS:SV_POSITION;float3 positionWS:TEXCOORD0;half3 normalWS:TEXCOORD1;half3 tangentWS:TEXCOORD2;half3 bitangentWS:TEXCOORD3;half3 layers:TEXCOORD4;};
@@ -77,32 +93,73 @@ Shader "Frontier/River Ground"
                 half wet=min(1-turf,smoothstep(.70,.98,weights.r));
                 weights=half3(wet,max(0,1-wet-turf),turf);
                 weights=lerp(weights,half3(0,0,1),saturate(_MeadowOnly));
-                float2 meadowUV=i.positionWS.xz/128,soilUV=i.positionWS.xz*.5;
-                half3 grass=SAMPLE_TEXTURE2D(_GrassMap,sampler_GrassMap,meadowUV).rgb*_TurfTint.rgb;
-                // Independent scales soften obvious tiling; broad pigment and
-                // authored shoreline weights remain shared with the map.
-                float2 paintedUV=(i.positionWS.xz+_DetailOrigin.xy)/14;
-                half3 painted=SAMPLE_TEXTURE2D(_MeadowDetail,sampler_MeadowDetail,paintedUV).rgb;
-                half3 turned=SAMPLE_TEXTURE2D(_MeadowDetail,sampler_MeadowDetail,float2(-paintedUV.y,paintedUV.x)*.63+float2(.31,.57)).rgb;
-                painted=lerp(painted,turned,.28);
-                half paintedValue=dot(painted,half3(.2126,.7152,.0722));
-                painted=lerp(paintedValue.xxx,painted,.65)*.92;
-                grass=lerp(grass,painted*_TurfTint.rgb,saturate(_PaintedStrength));
-                half3 soil=SAMPLE_TEXTURE2D(_SoilMap,sampler_SoilMap,soilUV).rgb;
-                // Low-frequency cool growth patches and warm dry flecks remain
-                // readable at the ordinary strategy camera, with subdued grit.
-                half growth=smoothstep(.24,.76,broad);
-                grass*=lerp(half3(.64,.84,.69),half3(1.08,1.06,.92),growth);
-                // Patchy damp sediment breaks up the dry shoulder without
-                // placing a second painted waterline on navigable terrain.
-                half damp=smoothstep(.38,.80,1-patch)*.28;
-                half3 sand=lerp(_SandColor.rgb,_MudColor.rgb,damp)*lerp(.88,1.08,patch);
-                half3 mud=_MudColor.rgb*lerp(.77,1.02,broad*.4+patch*.6);
-                half3 albedo=soil*mud*weights.r+soil*sand*weights.g+grass*weights.b;
-                half3 meadowN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_GrassNormals,sampler_GrassNormals,meadowUV));
-                half3 soilN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SoilNormals,sampler_SoilNormals,soilUV));
-                half3 tangentN=normalize(lerp(soilN,meadowN,weights.b));
-                tangentN.xy*=lerp(.30,.60,weights.b);tangentN=normalize(tangentN);
+                half surfaceStrength=saturate(_SurfaceStrength);
+                half3 albedo=0,tangentN=half3(0,0,1);
+                if(surfaceStrength<1)
+                {
+                    float2 meadowUV=i.positionWS.xz/128,soilUV=i.positionWS.xz*.5;
+                    half3 grass=SAMPLE_TEXTURE2D(_GrassMap,sampler_GrassMap,meadowUV).rgb*_TurfTint.rgb;
+                    // Independent scales soften obvious tiling; broad pigment and
+                    // authored shoreline weights remain shared with the map.
+                    float2 paintedUV=(i.positionWS.xz+_DetailOrigin.xy)/14;
+                    half3 painted=SAMPLE_TEXTURE2D(_MeadowDetail,sampler_MeadowDetail,paintedUV).rgb;
+                    half3 turned=SAMPLE_TEXTURE2D(_MeadowDetail,sampler_MeadowDetail,float2(-paintedUV.y,paintedUV.x)*.63+float2(.31,.57)).rgb;
+                    painted=lerp(painted,turned,.28);
+                    half paintedValue=dot(painted,half3(.2126,.7152,.0722));
+                    painted=lerp(paintedValue.xxx,painted,.65)*.92;
+                    grass=lerp(grass,painted*_TurfTint.rgb,saturate(_PaintedStrength));
+                    half3 soil=SAMPLE_TEXTURE2D(_SoilMap,sampler_SoilMap,soilUV).rgb;
+                    // Low-frequency cool growth patches and warm dry flecks remain
+                    // readable at the ordinary strategy camera, with subdued grit.
+                    half growth=smoothstep(.24,.76,broad);
+                    grass*=lerp(half3(.64,.84,.69),half3(1.08,1.06,.92),growth);
+                    // Patchy damp sediment breaks up the dry shoulder without
+                    // placing a second painted waterline on navigable terrain.
+                    half damp=smoothstep(.38,.80,1-patch)*.28;
+                    half3 sand=lerp(_SandColor.rgb,_MudColor.rgb,damp)*lerp(.88,1.08,patch);
+                    half3 mud=_MudColor.rgb*lerp(.77,1.02,broad*.4+patch*.6);
+                    albedo=soil*mud*weights.r+soil*sand*weights.g+grass*weights.b;
+                    half3 meadowN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_GrassNormals,sampler_GrassNormals,meadowUV));
+                    half3 soilN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SoilNormals,sampler_SoilNormals,soilUV));
+                    tangentN=normalize(lerp(soilN,meadowN,weights.b));
+                    tangentN.xy*=lerp(.30,.60,weights.b);tangentN=normalize(tangentN);
+                }
+                if(surfaceStrength>0)
+                {
+                    float2 grassUV=detail/max(1,_SurfaceGrassMetres);
+                    float2 grassTurn=float2(-grassUV.y,grassUV.x)*.83+float2(.37,.19);
+                    float2 soilUV=detail/max(1,_SurfaceSoilMetres);
+                    float2 soilTurn=float2(-soilUV.y,soilUV.x)*.73+float2(.17,.53);
+                    half3 grass=lerp(SAMPLE_TEXTURE2D(_SurfaceGrass,sampler_SurfaceGrass,grassUV).rgb,
+                        SAMPLE_TEXTURE2D(_SurfaceGrass,sampler_SurfaceGrass,grassTurn).rgb,.26);
+                    half grassValue=dot(grass,half3(.2126,.7152,.0722));
+                    grass=lerp(grassValue.xxx,grass,.65);
+                    grass*=_SurfaceGrassTint.rgb*_TurfTint.rgb*lerp(.96,1.04,broad);
+                    half3 soil=lerp(SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilUV).rgb,
+                        SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilTurn).rgb,.24);
+                    // The bank keeps its wet/dry pigment. Photographed grains
+                    // add restrained contrast without multiplying two albedos.
+                    half3 soilDetail=lerp(half3(1,1,1),soil*2,saturate(_SurfaceSoilDetail));
+                    half damp=smoothstep(.38,.80,1-patch)*.28;
+                    half3 sand=lerp(_SandColor.rgb,_MudColor.rgb,damp)*soilDetail;
+                    half3 mud=_MudColor.rgb*soilDetail;
+                    half3 photographed=grass*weights.b+sand*weights.g+mud*weights.r;
+
+                    half3 grassN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SurfaceGrassNormal,sampler_SurfaceGrassNormal,grassUV));
+                    half3 grassTurnN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SurfaceGrassNormal,sampler_SurfaceGrassNormal,grassTurn));
+                    half3 soilN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SurfaceSoilNormal,sampler_SurfaceSoilNormal,soilUV));
+                    half3 soilTurnN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SurfaceSoilNormal,sampler_SurfaceSoilNormal,soilTurn));
+                    // UVs turn +90 degrees, so sampled tangent normals turn
+                    // -90 degrees back into the original terrain basis.
+                    grassTurnN.xy=half2(grassTurnN.y,-grassTurnN.x);
+                    soilTurnN.xy=half2(soilTurnN.y,-soilTurnN.x);
+                    grassN=normalize(lerp(grassN,grassTurnN,.26));
+                    soilN=normalize(lerp(soilN,soilTurnN,.24));
+                    half3 photographedN=normalize(lerp(soilN,grassN,weights.b));
+                    photographedN.xy*=_SurfaceNormalStrength*lerp(.70,1,weights.b);
+                    albedo=lerp(albedo,photographed,surfaceStrength);
+                    tangentN=normalize(lerp(tangentN,normalize(photographedN),surfaceStrength));
+                }
                 half3 n=normalize(i.tangentWS*tangentN.x+i.bitangentWS*tangentN.y+i.normalWS*tangentN.z);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half3 illumination=SampleSH(n)+sun.color*saturate(dot(n,sun.direction))*sun.shadowAttenuation;
