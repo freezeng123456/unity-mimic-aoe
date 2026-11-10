@@ -524,3 +524,26 @@ macOS 原生回归 767 项通过，其中 11 项覆盖选址、付费、视野�
 [步兵改动前](Showcase/infantry-forms-before.png) · [骑兵改动前](Showcase/cavalry-forms-before.png) · [实际开火画面](Showcase/powder-volley.png)
 
 本地证据：`Builds/Tests/native-smoke-132-ui-before-4ma3w8k5/`、`Builds/Tests/native-smoke-132-ui-after-7a7bn_co/` 与 `Builds/Tests/native-smoke-132-production-psvrqm2d/`。整体美术、动作演出与自然对局体验继续按前述路线完善。
+
+
+## 133 美术路线否决与调研（2026-11-10）
+
+用户否决132造型与133法国火枪手样板，要求停止自行拼造人物、先研究成熟流程。133本地模型、测试与构建是实验记录，不作为美术验收通过，不推广到其他兵种。
+
+改进路线：优先筛选已有贴图、蒙皮及完整动作的历史角色；无合适成品时使用成熟人体底模，再适配军服。当前AuthoredInfantry替换导入材质，DetailedUnits按刚性关节合并，无法直接承接新路线；接入时须保留蒙皮、UV与材质。动画使用完整片段和状态混合，程序只做手脚接触修正，保持模拟移动与攻击时序。
+
+主要来源：[AoE3DE官方美术访谈](https://www.ageofempires.com/news/the-art-of-aoe3de/)、[Unity动画系统](https://docs.unity3d.com/6000.0/Documentation/Manual/AnimationOverview.html)、[MakeHuman核心资产许可](https://www.makehumancommunity.org/about/license.html)、[British Redcoat Soldier作者商品页](https://www.cgtrader.com/3d-models/character/man/british-redcoat-soldier)、[Adobe Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)。红衣兵为候选，未购买；Unity版为2018旧包需核兼容。Mixamo不支持中国国家代码账号，不能默认可用；火枪装填须单独检查。
+
+下一验收产物：现成资产原始预览与独立Unity场景中20—30秒待机、行走、停步、瞄准、开火、装填录像，同时查看普通RTS镜头。脸、衣料、连续关节、身体重心、手握枪和脚着地是主要标准；功能测试不能代替美术验收。
+
+### 134 现成角色接入与历史步兵选型（2026-11-10）
+
+133 被否决的法国火枪手模型、接入修改及测试已归档到本地 `Builds/Tests/rejected-art-133/`，默认游戏恢复到本轮实验前的资产路径。停止继续扩大程序拼人物方案。
+
+用 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 的 MIT 许可人物验证完整蒙皮接入：保留原始 FBX 层级、五组颜色/法线贴图及全部 80 根蒙皮骨骼，直接混合原作者的待机、行走和转身片段。修复 Generic 根节点设置后，走路循环不再把原动作每周期约 1.5 米的前进位移留在人物内部。独立 macOS 客户端输出 14 秒、1280×720、30 fps 录像，视频已解码检查。该人物穿现代军服，是导入流程样板；历史军服、持枪射击、装填和普通 RTS 镜头仍按上一节标准验收。
+
+复现代码、原始下载清单、许可和检查记录见 [CharacterImportReview](../SourceAssets/CharacterImportReview/README.md)。本地录像在 `Builds/Tests/native-smoke-134-assets-nfm06274/output-v2/rocketbox-motion-review.mp4`，未把现代人物加入游戏文明。
+
+首选历史资源为 [Andy Woodhead 的 1815 英国步兵](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)。作者页面提供免费、CC BY 4.0、两种头部的绑定 FBX、服装贴图变体，并说明设置了三档 LOD；当前官方元数据没有附带动画。原始预览已查看，取得原包后先核对各 LOD 面数、肩肘变形与火枪对象，再接入动作。不能仅把英国制服改色后当作法国兵。
+
+[WDallgraphics 红衣兵](https://marketplace.unity.com/packages/3d/characters/british-redcoat-soldier-109148)带更多动作，但属于付费资源，原模型/贴图不能放入公开源码仓库；[albin 法国拿破仑步兵](https://www.cgtrader.com/3d-models/military/military-character/soldier-napoleon-infantry-rigged)没有随包动画，暂列备选。当前没有购买任何资源。下一步先完成可再分发的历史步兵实物验证，再决定法国与奥斯曼采用的成品或服装资产。

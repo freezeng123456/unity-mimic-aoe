@@ -1,5 +1,13 @@
 # 素材来源与许可
 
+## 134 角色导入研究（2026-11-10）
+
+独立导入样板使用 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 的 `Military_Male_01`、原始贴图及三段配套动作，固定提交 `0943055db6ec570bcef9f2c8b41c9e5467c808f9`，按 MIT 许可使用。完整 [MIT 通知](../SourceAssets/CharacterImportReview/Rocketbox-LICENSE.md)与[来源和哈希清单](../SourceAssets/CharacterImportReview/SOURCE-MANIFEST.json)保留在研究目录；模型、贴图和录像保存在本地忽略目录，未加入游戏运行资产。预览保留作者网格与 UV，Unity 材质重连原始颜色及法线贴图，动作采用 Generic 根运动提取和片段混合。
+
+[Andy Woodhead 的英国步兵](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)目前为候选，页面许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。实际纳入时须保留作者、模型来源、许可链接和实际修改说明。付费候选尚未购买或导入。
+
+以下为各历史版本的来源记录。
+
 本轮核对日期：2026-10-05，适用 064 / 0.7.0 候选。新增工业重炮、工厂马车与砖砌工厂均由既有原创几何代码扩展；没有新增下载模型、商业游戏素材、外部纹理、动画或音频。既有 Noto 字体、原创火枪手 FBX / Blender 源文件、Unity 依赖及随附许可继续沿用。下文带版本号的记录保留各自历史身份，不能作为 0.7.0 的美术或原生运行验收结果。当前范围见 [Classic-Industry-064](Classic-Industry-064.md) 与 [Known-Issues](Known-Issues.md)。
 
 ## 0.7.0 / 064 原创工业资产增量
