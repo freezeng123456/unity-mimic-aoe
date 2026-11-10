@@ -549,3 +549,13 @@ macOS 原生回归 767 项通过，其中 11 项覆盖选址、付费、视野�
 游戏侧新增完整蒙皮与作者动作的可选接入路径，按兵种和文明配置，保留原网格、材质、UV 和骨骼，由模拟时间控制播放、暂停及死亡；枪口挂点同时提供该发子弹与烟雾的固定起点。2026-11-11 的 13 项资源映射测试、16 项播放及对局接入测试全部通过，覆盖空网格回退、迷雾、死亡回收和旧路径。当前没有安装正式角色配置，英国原包仍在研究目录；低面数模型与完整火枪动作通过视觉验收后再启用。
 
 [WDallgraphics 红衣兵](https://marketplace.unity.com/packages/3d/characters/british-redcoat-soldier-109148)带更多动作，但属于付费资源，原模型/贴图不能放入公开源码仓库；[albin 法国拿破仑步兵](https://www.cgtrader.com/3d-models/military/military-character/soldier-napoleon-infantry-rigged)没有随包动画，暂列备选。当前没有购买任何资源。下一步先完成可再分发的历史步兵实物验证，再决定法国与奥斯曼采用的成品或服装资产。
+
+### 135 英国步兵减面与动作实物对照（2026-11-11）
+
+英国原版 134,235 面模型已制作成 17,996、7,979 和 3,488 面三档版本，保留原骨骼、贴图和材质分组。近景使用第一档，第二档面向普通 RTS 距离，第三档只作远景候选。四个版本都在 Unity 中完成 Humanoid 映射，并通过现有蒙皮播放组件重定向 Rocketbox 待机与行走动作。原始下载文件保持不变。
+
+独立 macOS 客户端录制 20 秒近景及战场距离对照，包含走路、停步、暂停和恢复；四个模型实际发生蒙皮变形，暂停期间采样姿势一致。视频已解码查看，连同截图和署名上传到 [Google 云盘](https://drive.google.com/drive/folders/1mRKMRh7nlvujgUeci9QuP69X-IAss-C7)。[复现与检查记录](../SourceAssets/CharacterImportReview/README.md)
+
+![英国原版与精简模型的客户端对照](Showcase/british-skinned-lod-review.png)
+
+当前动作是空手行走样本，枪与手的接触不自然，脚底仍有少量离地；下一步优先取得完整持枪待机、移动、瞄准、射击、装填与死亡动作，再统一接触和对局镜头。正式兵种尚未替换，400 人验收继续暂缓。

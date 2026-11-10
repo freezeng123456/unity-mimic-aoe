@@ -1,0 +1,183 @@
+{
+  "date": "2026-11-11",
+  "scope": "Isolated British source and reduced-mesh locomotion review; no production catalog enabled",
+  "unity": "6000.6.3f1",
+  "blender": "5.2.1 LTS",
+  "source_preserved": true,
+  "source_sha256": "6e7fddf301640299490794e4dcfaf96692453445533e7d7cd5cf1f4cc0b26e0c",
+  "variants": [
+    {
+      "name": "Source134k",
+      "triangles": 134235,
+      "vertices": 67324,
+      "bones": 67,
+      "parts": 11,
+      "unweighted_vertices": 0,
+      "max_sampled_jacket_deformation_m": 0.3105185925960541,
+      "sampled_sole_y_range_m": [
+        0.018414735794067383,
+        0.058206379413604736
+      ],
+      "pause_sample_count": 4,
+      "pause_poses_identical": true
+    },
+    {
+      "name": "LOD0_18k",
+      "triangles": 17996,
+      "vertices": 9196,
+      "bones": 67,
+      "parts": 11,
+      "unweighted_vertices": 0,
+      "max_sampled_jacket_deformation_m": 0.3112110197544098,
+      "sampled_sole_y_range_m": [
+        0.017611026763916016,
+        0.058248698711395264
+      ],
+      "pause_sample_count": 4,
+      "pause_poses_identical": true
+    },
+    {
+      "name": "LOD1_8k",
+      "triangles": 7979,
+      "vertices": 4188,
+      "bones": 67,
+      "parts": 11,
+      "unweighted_vertices": 0,
+      "max_sampled_jacket_deformation_m": 0.311210960149765,
+      "sampled_sole_y_range_m": [
+        0.01769047975540161,
+        0.06475526094436646
+      ],
+      "pause_sample_count": 4,
+      "pause_poses_identical": true
+    },
+    {
+      "name": "LOD2_3k",
+      "triangles": 3488,
+      "vertices": 1921,
+      "bones": 67,
+      "parts": 11,
+      "unweighted_vertices": 0,
+      "max_sampled_jacket_deformation_m": 0.3119553029537201,
+      "sampled_sole_y_range_m": [
+        0.019272446632385254,
+        0.058709561824798584
+      ],
+      "pause_sample_count": 4,
+      "pause_poses_identical": true
+    }
+  ],
+  "humanoid_imports": [
+    {
+      "path": "Assets/Review135/British/A Inf fig.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.1668615341186523,
+      "mapped_bones": 52
+    },
+    {
+      "path": "Assets/Review135/British/British_A_LOD0_18k.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.1668609380722046,
+      "mapped_bones": 52
+    },
+    {
+      "path": "Assets/Review135/British/British_A_LOD1_8k.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.1668609380722046,
+      "mapped_bones": 52
+    },
+    {
+      "path": "Assets/Review135/British/British_A_LOD2_3k.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.1668609380722046,
+      "mapped_bones": 52
+    },
+    {
+      "path": "Assets/Review135/Animations/m_idle_breathe_01.max.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.0432844161987305,
+      "mapped_bones": 52
+    },
+    {
+      "path": "Assets/Review135/Animations/m_turn_left_90.max.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.0432844161987305,
+      "mapped_bones": 52
+    },
+    {
+      "path": "Assets/Review135/Animations/m_walk_neutral.max.fbx",
+      "valid": true,
+      "human": true,
+      "humanScale": 1.0213161706924438,
+      "mapped_bones": 52
+    }
+  ],
+  "video": {
+    "frames": 600,
+    "duration_seconds": 20,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "decoded_sample_seconds": [
+      1,
+      4.7,
+      11.5,
+      16.7
+    ]
+  },
+  "files": [
+    {
+      "path": "Builds/AssetResearch135/BritishLOD/British_A_LOD0_18k.fbx",
+      "bytes": 12392348,
+      "sha256": "fded9c65033114b04d219aa386d499954a5d96839650395583e6aa207ebe45ea",
+      "md5": "b78630ab1b27aa6bb707bc4d19541cd2"
+    },
+    {
+      "path": "Builds/AssetResearch135/BritishLOD/British_A_LOD1_8k.fbx",
+      "bytes": 11954492,
+      "sha256": "6044855f3fca97edfa30be314d141bd7fc4b9f08708620867797c72eca25d952",
+      "md5": "4e97963a1d831a435682b624bf4a9dcc"
+    },
+    {
+      "path": "Builds/AssetResearch135/BritishLOD/British_A_LOD2_3k.fbx",
+      "bytes": 11746540,
+      "sha256": "231e37468e8fc166092c74d1f945618f4032fa0df715211c344a008612b31fc1",
+      "md5": "156d7dfe7c5946c8b9a50dc8ecbf91d5"
+    },
+    {
+      "path": "Builds/AssetResearch135/native-v3/british-lod-motion-review.mp4",
+      "bytes": 7375539,
+      "sha256": "4f5f086caa65d802f3bd5e12284c3875bded33757786902531bd2801c47e0759",
+      "md5": "10a813734aff4267ec3c26439e50f629"
+    },
+    {
+      "path": "Builds/AssetResearch135/native-v3/preview-140.png",
+      "bytes": 225765,
+      "sha256": "e0d92e5889ab263e9d3ad1fd652d8528a562cf3394de7f16ecff3cd0c679e98b",
+      "md5": "c72760331d67fc548c8b7c091dd38630"
+    },
+    {
+      "path": "Builds/AssetResearch135/native-v3/preview-500.png",
+      "bytes": 66926,
+      "sha256": "5a07e6d7f5d64cd7c68c3347218f82034698c2cda4db87fd83669e3854efdc8a",
+      "md5": "4736a3367d32a5161d485fbd443fea25"
+    },
+    {
+      "path": "Builds/AssetResearch135/native-v3/receipt.json",
+      "bytes": 108081,
+      "sha256": "1622eeeb76c28795d51af37621e00a650303e13c0b379111c0d8c52992d4d970",
+      "md5": "deac509a5b6d7a2c7859204b5cc09b62"
+    }
+  ],
+  "next_art_work": [
+    "Authored long-musket grip, aim, fire, reload and death",
+    "Improve foot contact after final armed clips are selected",
+    "Review complete unit in normal gameplay before enabling the catalog"
+  ]
+}

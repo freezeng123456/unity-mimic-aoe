@@ -6,4 +6,8 @@ The original-format archive was downloaded through the author's signed-in Sketch
 
 The static Blender import preview retains the original geometry, UV coordinates, skin weights, embedded color/normal textures and bind pose. Its material conversion corrects imported zero opacity and uniform metallic flags, reconnects the supplied metallic maps, and uses neutral preview lighting. These preview changes are not changes to the preserved FBX files.
 
-This source is a British infantry uniform based on Waterloo, 1815. It is not a French or Ottoman uniform. It is not yet enabled as a game unit. Any future reduced mesh, retargeted animation or other adaptation must extend this modification notice and retain the attribution with the delivered asset.
+On 2026-11-11, study 135 created reduced A variants with 17,996, 7,979 and 3,488 triangles. Mesh collapse retains the original skeleton and named material groups, interpolates atlas UVs and normalizes interpolated skin weights. Original packed textures are extracted without re-encoding. Blender previews reconnect supplied metallic/roughness maps; Unity previews use opaque URP Lit with original color/normal textures, supplied metallic maps and fixed smoothness. Humanoid mappings retarget Microsoft Rocketbox's MIT-licensed breathing and neutral walking clips, with root-motion import and blending adjustments. The original downloaded source files are unchanged.
+
+The study's screenshots and video depict these adaptations. Motion attribution and the full license notice are retained in `Rocketbox-LICENSE.md` and the delivered README. The clips do not include authored musket combat actions.
+
+This source is a British infantry uniform based on Waterloo, 1815. It is not a French or Ottoman uniform and is not yet enabled as a game unit. Retain this attribution and modification notice with derived assets and previews.
