@@ -1,0 +1,80 @@
+{
+  "status": "source-and-lod-accepted; unarmed-locomotion-candidate; not-installed-in-game",
+  "era": "French infantry, Franco-Prussian War, 1870-71",
+  "sourceTriangles": 612138,
+  "lodTriangles": 20990,
+  "meshes": 13,
+  "bones": 67,
+  "texturesPreserved": 25,
+  "sourceToLodP95MmMax": 4.012,
+  "uvFinite": true,
+  "sourceAndTextureHashesUnchanged": true,
+  "binding": {
+    "scale": 0.8873177322180141,
+    "allVerticesWeighted": true,
+    "maxInfluences": 4,
+    "uvUnchanged": true
+  },
+  "native": {
+    "scope": "French 1870-71 isolated character candidate; locomotion only, not installed in gameplay",
+    "sources": "Andy Woodhead geometry/textures CC BY 4.0; Rocketbox locomotion MIT; British rig CC BY 4.0",
+    "triangles": 20990,
+    "skins": 13,
+    "frames": 360,
+    "maxJacketDeformation": 0.30518490076065063,
+    "allFinite": true
+  },
+  "sampledSoleMinYRangeM": [
+    0.021455496549606323,
+    0.05759108066558838
+  ],
+  "video": {
+    "seconds": 12,
+    "fps": 30,
+    "frames": 360,
+    "dimensions": [
+      1280,
+      720
+    ],
+    "fullDecodePassed": true
+  },
+  "evidenceRoot": "Builds/AssetResearch141/French",
+  "files": [
+    {
+      "path": "original/source/French soldier 78.fbx",
+      "bytes": 31059744,
+      "sha256": "eb42f1a2461d21470c64d1964aaf0819ff9386182243820f7ef818ba7a260c0b"
+    },
+    {
+      "path": "LOD/French_LOD0_21k.fbx",
+      "bytes": 13935308,
+      "sha256": "e28f50e1449bd9e94f18ad34f7b390070f748f367e1f44cc23c1c226c5aeb241"
+    },
+    {
+      "path": "Bound/FrenchCandidate141.fbx",
+      "bytes": 14999132,
+      "sha256": "92d408e59f9fb70abc0fec0c48e8d904ceb7106c58252dd9f521f8db88649b8e"
+    },
+    {
+      "path": "Motion/receipt.json",
+      "bytes": 30448,
+      "sha256": "d45722bd9370c211238ebb199e2b55de0d848d81f28562bf078e1f9057b1f9c3"
+    },
+    {
+      "path": "french-locomotion141.mp4",
+      "bytes": 4685699,
+      "sha256": "1a7ade8bdd88ce8a9191259bde6139ecb5a3e1da08ffd268149e4e8b626f139e"
+    },
+    {
+      "path": "Motion/preview-160.png",
+      "bytes": 224038,
+      "sha256": "aa2f2b81cf976d530b7af28655efeb0f1ec5e4e869fff3f8e66ba2695174ec76"
+    }
+  ],
+  "driveFolder": "https://drive.google.com/drive/folders/1L_9GHjmJJF3vKlgrZFYZaN-KkU6BQt3e",
+  "next": [
+    "Matching late-era rifle and armed animation with hand contacts",
+    "Age-appropriate visual selection before any production installation",
+    "Retain early-era French identity; do not globally substitute this late uniform"
+  ]
+}

@@ -4,6 +4,8 @@ These isolated studies retain third-party skinning, texture coordinates and mate
 
 Current local state, study 138: the British musketeer now uses the imported model and nine ranged/melee motion slots in the main local project. The licensed pack lives in ignored `Assets/LocalArt`; the public repository retains the import tools, attribution and fallback art. See the latest section below for the native encounter, installation and normal-client build.
 
+Study 141 adds a free [French 1870–71 candidate](FRENCH-REVIEW141.md): original textures, a 20,990-triangle LOD, 67-bone skin and native locomotion preview. It remains separate from the production catalog until period-appropriate weapons and combat are ready. All further character sourcing is free-only. The [Ottoman candidate audit](OTTOMAN-CANDIDATE141.md) rejects the downloaded GLB because its UV coordinates are all zero.
+
 ## Source
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`, MIT license. `SOURCE-MANIFEST.json` records the original paths, URLs, sizes, SHA-256 hashes and Git blob IDs. `Rocketbox-LICENSE.md` retains the notice. Model and texture binaries are kept in the ignored local research cache, not the game Resources folder.
@@ -171,7 +173,7 @@ The local pack contains separately licensed Kevin source-derived clips, so `.git
 
 ### Next visual work
 
-Other armies still use the older style. Selection portraits and player-color markings were aligned with the British model in study 139 below. A bounded six-candidate review found no suitable free, fully rigged French/Ottoman replacement. [Albin Merle's French infantry](https://www.cgtrader.com/3d-models/military/military-character/soldier-napoleon-infantry-rigged) is a plausible US$60 candidate as checked on 2026-11-11, with rigged FBXs and 4K textures but no included animation; its source files cannot accompany public Git. No purchase was made. The reviewed Ottoman candidates were unsuitable in period, rigging or style, so they were not adopted to fill the slot.
+Other armies still use the older style. Selection portraits and player-color markings were aligned with the British model in study 139 below. The user requires **free character assets only**; paid candidates from earlier research are no longer part of the implementation plan and no purchase was made. Free candidates must be checked from their actual packages for usable UVs, textures, anatomy and animation support before replacing an army. French and Ottoman uniforms need their own shapes and equipment; changing the British coat color is insufficient.
 
 ## British team colors and matching portraits 139, 2026-11-11
 
