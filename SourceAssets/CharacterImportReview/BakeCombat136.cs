@@ -15,6 +15,11 @@ public static class BakeCombat136
     const string Root="Assets/Review136";
     const string British="Assets/Review135/British/British_A_LOD0_18k.fbx";
     static Vector3 weaponLocalPosition;static Quaternion weaponLocalRotation;
+    static Vector3 aimedWeaponPosition;static Quaternion aimedWeaponRotation;
+    static Vector3 aimedHandFromShoulder,buttContact;
+    static string AimFamily=>Environment.GetEnvironmentVariable("FRONTIER_AIM_FAMILY")??"Rifle";
+    static bool GroundContacts=>Environment.GetEnvironmentVariable("FRONTIER_GROUND_CONTACTS")=="1";
+    static bool ShoulderContact=>Environment.GetEnvironmentVariable("FRONTIER_SHOULDER_CONTACT")=="1";
     static AnimationClip Clip(string name)=>AssetDatabase.LoadAllAssetsAtPath(Root+"/Motions/"+name+".fbx").OfType<AnimationClip>().First(c=>!c.name.StartsWith("__preview__"));
     sealed class Layered:IDisposable
     {
@@ -92,22 +97,27 @@ public static class BakeCombat136
         var instance=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(British));
         var source=Clip(input);int steps=Mathf.RoundToInt(source.length*30);
         var animator=instance.GetComponent<Animator>();
-        var weapon=new GameObject("Authored musket attachment").transform;weapon.SetParent(animator.GetBoneTransform(HumanBodyBones.RightHand),false);weapon.localPosition=weaponLocalPosition;weapon.localRotation=weaponLocalRotation;
+        bool aimed=input.Contains("Rifle_Aim");
+        var weapon=new GameObject("Authored musket attachment").transform;weapon.SetParent(animator.GetBoneTransform(HumanBodyBones.RightHand),false);weapon.localPosition=aimed?aimedWeaponPosition:weaponLocalPosition;weapon.localRotation=aimed?aimedWeaponRotation:weaponLocalRotation;
         var transforms=instance.GetComponentsInChildren<Transform>(true).Where(t=>t!=instance.transform).ToArray();
         var curves=transforms.Select(t=>Enumerable.Range(0,7).Select(_=>new AnimationCurve()).ToArray()).ToArray();
         bool historicalReload=input.StartsWith("Laguna");var reloadSource=historicalReload?new ReloadSource():null;
+        var groundMesh=GroundContacts?new Mesh():null;
         using(var graph=new Layered(animator,source,carry,!historicalReload))
         for(int frame=0;frame<=steps;frame++)
         {
             float time=Mathf.Min(frame/30f,source.length);graph.Sample(time);
-            if(carry||input.Contains("Rifle_Aim"))FitLeftSupport(animator,weapon);
+            if(aimed&&ShoulderContact)FitShoulderContact(animator,weapon);
+            else if(carry||aimed)FitLeftSupport(animator,weapon);
             reloadSource?.Sample(time,animator,weapon);
+            if(GroundContacts)FitGround(instance,animator,groundMesh,name=="Death");
             for(int j=0;j<transforms.Length;j++)
             {
                 var p=transforms[j].localPosition;var q=transforms[j].localRotation;
                 var values=new[]{p.x,p.y,p.z,q.x,q.y,q.z,q.w};for(int k=0;k<7;k++)curves[j][k].AddKey(time,values[k]);
             }
         }
+        if(groundMesh!=null)UnityEngine.Object.DestroyImmediate(groundMesh);
         var clip=new AnimationClip{name=name,frameRate=30,wrapMode=loop?WrapMode.Loop:WrapMode.Once};
         var properties=new[]{"m_LocalPosition.x","m_LocalPosition.y","m_LocalPosition.z","m_LocalRotation.x","m_LocalRotation.y","m_LocalRotation.z","m_LocalRotation.w"};
         for(int j=0;j<transforms.Length;j++)for(int k=0;k<7;k++)
@@ -137,9 +147,11 @@ public static class BakeCombat136
     static void FitLeftSupport(Animator animator,Transform weapon)
     {FitLeftPalm(animator,weapon.TransformPoint(new Vector3(0,0,.28f)));}
     static void FitLeftPalm(Animator animator,Vector3 palmGoal)
+    {FitPalm(animator,palmGoal,false);}
+    static void FitPalm(Animator animator,Vector3 palmGoal,bool right)
     {
-        var upper=animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);var lower=animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);var hand=animator.GetBoneTransform(HumanBodyBones.LeftHand);
-        Quaternion handRotation=hand.rotation;Vector3 palmOffset=Palm(animator,false)-hand.position;
+        var upper=animator.GetBoneTransform(right?HumanBodyBones.RightUpperArm:HumanBodyBones.LeftUpperArm);var lower=animator.GetBoneTransform(right?HumanBodyBones.RightLowerArm:HumanBodyBones.LeftLowerArm);var hand=animator.GetBoneTransform(right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
+        Quaternion handRotation=hand.rotation;Vector3 palmOffset=Palm(animator,right)-hand.position;
         Vector3 goal=palmGoal-palmOffset;
         Vector3 start=upper.position,elbow=lower.position,wrist=hand.position;
         float a=Vector3.Distance(start,elbow),b=Vector3.Distance(elbow,wrist),distance=Mathf.Clamp(Vector3.Distance(start,goal),Mathf.Abs(a-b)+.0001f,a+b-.0001f);
@@ -150,6 +162,29 @@ public static class BakeCombat136
         upper.rotation=Quaternion.FromToRotation(elbow-start,desiredElbow-start)*upper.rotation;
         lower.rotation=Quaternion.FromToRotation(hand.position-lower.position,start+direction*distance-lower.position)*lower.rotation;
         hand.rotation=handRotation;
+    }
+    static void FitShoulderContact(Animator animator,Transform weapon)
+    {
+        Vector3 shoulder=animator.GetBoneTransform(HumanBodyBones.RightUpperArm).position;
+        Vector3 authoredRecoil=Palm(animator,true)-shoulder-aimedHandFromShoulder;
+        Vector3 pocket=shoulder+Vector3.forward*.035f-Vector3.up*.025f;
+        Vector3 grip=pocket-weapon.rotation*buttContact+authoredRecoil;
+        FitPalm(animator,grip,true);
+        FitLeftPalm(animator,weapon.TransformPoint(new Vector3(0,0,.20f)));
+    }
+    static void FitGround(GameObject instance,Animator animator,Mesh scratch,bool falling)
+    {
+        // Keep the authored relative joint pose. Only correct the vertical placement
+        // of the skeleton against the ground; during a fall, use the whole body.
+        float lowest=float.PositiveInfinity;
+        foreach(var skin in instance.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            if(skin.name=="Musket"||(!falling&&skin.name!="Shoes"))continue;
+            skin.BakeMesh(scratch);
+            foreach(var point in scratch.vertices)lowest=Mathf.Min(lowest,skin.transform.TransformPoint(point).y);
+        }
+        if(!float.IsFinite(lowest))throw new Exception("No contact geometry for "+instance.name);
+        animator.GetBoneTransform(HumanBodyBones.Hips).position+=Vector3.up*(.003f-lowest);
     }
     public static void Run()
     {
@@ -168,11 +203,16 @@ public static class BakeCombat136
         mesh.vertices=vertices.Select(p=>local(p-grip)).ToArray();mesh.normals=mesh.normals.Select(n=>local(skin.transform.TransformDirection(n)).normalized).ToArray();
         if(mesh.tangents.Length>0)mesh.tangents=mesh.tangents.Select(t=>{var v=local(skin.transform.TransformDirection(new Vector3(t.x,t.y,t.z))).normalized;return new Vector4(v.x,v.y,v.z,t.w);}).ToArray();
         mesh.boneWeights=Array.Empty<BoneWeight>();mesh.bindposes=Array.Empty<Matrix4x4>();mesh.RecalculateBounds();mesh.name="Original musket with trigger grip origin";
+        var buttVertices=mesh.vertices.Where(p=>p.z<mesh.bounds.min.z+.015f).ToArray();
+        buttContact=buttVertices.Aggregate(Vector3.zero,(sum,p)=>sum+p)/buttVertices.Length;
         AssetDatabase.DeleteAsset(Root+"/Baked/Musket.asset");AssetDatabase.CreateAsset(mesh,Root+"/Baked/Musket.asset");
         using(var reference=new Layered(animator,Clip("HumanM@Rifle_Aim01"),false))reference.Sample(Clip("HumanM@Rifle_Aim01").length*.5f);
         var rightHand=animator.GetBoneTransform(HumanBodyBones.RightHand);Vector3 rightPalm=Palm(animator,true),leftPalm=Palm(animator,false);
         var weapon=new GameObject("Authored musket attachment");weapon.transform.position=rightPalm;weapon.transform.rotation=Quaternion.LookRotation(Vector3.forward,Vector3.up);weapon.transform.SetParent(rightHand,true);
         weaponLocalPosition=weapon.transform.localPosition;weaponLocalRotation=weapon.transform.localRotation;
+        using(var reference=new Layered(animator,Clip("HumanM@"+AimFamily+"_Aim01"),false))reference.Sample(Clip("HumanM@"+AimFamily+"_Aim01").length*.5f);
+        aimedWeaponPosition=rightHand.InverseTransformPoint(Palm(animator,true));aimedWeaponRotation=Quaternion.Inverse(rightHand.rotation);
+        aimedHandFromShoulder=Palm(animator,true)-animator.GetBoneTransform(HumanBodyBones.RightUpperArm).position;
         weapon.AddComponent<MeshFilter>().sharedMesh=mesh;weapon.AddComponent<MeshRenderer>().sharedMaterials=skin.sharedMaterials;skin.enabled=false;
         var muzzle=new GameObject("Muzzle").transform;muzzle.SetParent(weapon.transform,false);muzzle.localPosition=new Vector3(0,0,vertices.Max(p=>Vector3.Dot(p-grip,axis)));
         var support=new GameObject("ForeEnd").transform;support.SetParent(weapon.transform,false);support.localPosition=new Vector3(0,0,.28f);
@@ -180,7 +220,7 @@ public static class BakeCombat136
         animator.avatar=null;animator.runtimeAnimatorController=null;
         string prefabPath=Root+"/Baked/BritishArmed.prefab";var prefab=PrefabUtility.SaveAsPrefabAsset(instance,prefabPath);UnityEngine.Object.DestroyImmediate(instance);
         var idle=Bake("ArmedIdle","HumanM@Idle01",true,true);var walk=Bake("ArmedWalk","HumanM@Walk01_Forward",true,true);
-        var aim=Bake("Aim","HumanM@Rifle_Aim01",false,true);var fire=Bake("Fire","HumanM@Rifle_Aim01_Shoot01",false,false);
+        var aim=Bake("Aim","HumanM@"+AimFamily+"_Aim01",false,true);var fire=Bake("Fire","HumanM@"+AimFamily+"_Aim01_Shoot01",false,false);
         var reload=Bake("HistoricalReload","LagunaMusketReload-original-rig",false,false);var death=Bake("Death","HumanM@Death01",false,false);
         var asset=ScriptableObject.CreateInstance<SkinnedUnitAsset>();asset.name="British authored combat study";asset.prefab=prefab;asset.blendSeconds=.18f;asset.muzzlePath=muzzlePath;
         asset.motions=new[]{

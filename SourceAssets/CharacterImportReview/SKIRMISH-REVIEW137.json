@@ -1,0 +1,222 @@
+{
+  "study": 137,
+  "date": "2026-11-11",
+  "native": {
+    "scope": "Controlled spawned British versus Ottoman encounter; real commands, navigation, simulation damage and WorldView. No paid production, full-match or crowd-performance claim.",
+    "buildGuid": "b83a322615514019aed55819e094caaa",
+    "frames": 1200,
+    "steps": 380,
+    "unitTarget": 136,
+    "buildingTarget": 138,
+    "unitHits": 10,
+    "buildingHits": 34,
+    "britishDeaths": 3,
+    "meleeShots": 0,
+    "simulationSeconds": 37.99999237060547,
+    "pauseMaxDelta": 0.0,
+    "orders": [
+      {
+        "time": 0.0,
+        "order": "Hold",
+        "reason": "Hold order accepted",
+        "target": 0,
+        "actors": [
+          130,
+          131,
+          132,
+          133,
+          134,
+          135
+        ],
+        "accepted": true,
+        "point": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      {
+        "time": 2.000000238418579,
+        "order": "Move",
+        "reason": "Move order accepted",
+        "target": 0,
+        "actors": [
+          130,
+          131,
+          132,
+          133,
+          134,
+          135
+        ],
+        "accepted": true,
+        "point": {
+          "x": 74.0,
+          "y": 25.0
+        }
+      },
+      {
+        "time": 5.999996662139893,
+        "order": "Attack",
+        "reason": "Attack order accepted",
+        "target": 136,
+        "actors": [
+          130,
+          131,
+          132,
+          133,
+          134,
+          135
+        ],
+        "accepted": true,
+        "point": {
+          "x": 83.0,
+          "y": 26.0
+        }
+      },
+      {
+        "time": 12.000009536743164,
+        "order": "Attack",
+        "reason": "Attack order accepted",
+        "target": 138,
+        "actors": [
+          130,
+          131,
+          132,
+          133,
+          134,
+          135
+        ],
+        "accepted": true,
+        "point": {
+          "x": 87.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 30.000078201293945,
+        "order": "Move",
+        "reason": "Move order accepted",
+        "target": 0,
+        "actors": [
+          131,
+          132,
+          134,
+          135
+        ],
+        "accepted": true,
+        "point": {
+          "x": 67.0,
+          "y": 25.0
+        }
+      }
+    ]
+  },
+  "video": {
+    "path": "Builds/AssetResearch137/native-1/british-skirmish-review.mp4",
+    "bytes": 23312764,
+    "sha256": "518e49eb1864266a22ffe326e481c3c131918af5b39b57fab28a74525f202027",
+    "durationSeconds": 40,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "exactDecodedSeconds": [
+      2,
+      8,
+      14,
+      17,
+      26,
+      35
+    ]
+  },
+  "nativeRuntimeBase": "6075ac6",
+  "nativeVersionNote": "The native-1 recording predates the runtime weapon-variant changes tested below. It uses Common combat clips, contains no melee Fire events, and does not validate the pending authored melee asset.",
+  "receipts": {
+    "native-1/receipt.json": "1dd76a3c135091d05fbb893d3f6d48ef093fbd8db7cfda68a09de38d7549a49b",
+    "native-1/events.jsonl": "a66c9bd3b5ef94f106236f7b55012d6145376e37d2b42e2d7f856fb5c01a22b1",
+    "native-1/video-verification.txt": "3c9e6a053288a61279f50904f9a45a27b23fe76c52a3594bca2f7a1106b800ef"
+  },
+  "groundingByState": {
+    "Death": {
+      "samples": 6,
+      "minMeters": 0.043364107608795166,
+      "maxMeters": 0.04414033889770508
+    },
+    "Fire": {
+      "samples": 91,
+      "minMeters": 0.002994537353515625,
+      "maxMeters": 0.003041684627532959
+    },
+    "Idle": {
+      "samples": 19,
+      "minMeters": 0.002843141555786133,
+      "maxMeters": 0.0038820505142211914
+    },
+    "Move": {
+      "samples": 92,
+      "minMeters": -0.0007678866386413574,
+      "maxMeters": 0.006154179573059082
+    },
+    "PreparingAttack": {
+      "samples": 87,
+      "minMeters": 0.0029938817024230957,
+      "maxMeters": 0.0030138492584228516
+    },
+    "Reloading": {
+      "samples": 436,
+      "minMeters": 0.0028261542320251465,
+      "maxMeters": 0.006141841411590576
+    }
+  },
+  "tests": {
+    "EditMode": {
+      "total": "24",
+      "passed": "24",
+      "failed": "0",
+      "result": "Passed",
+      "sha256": "3c7e3d5cb1c0daeaa09ed39b52b4c38d49070671882df80a0362d59ceb3042ae"
+    },
+    "PlayMode": {
+      "total": "24",
+      "passed": "24",
+      "failed": "0",
+      "result": "Passed",
+      "sha256": "0575f39c312bca1c1cb5a0bf1456c35f0d8e769ad1692b5c016d497c3c91ec44"
+    }
+  },
+  "testedSourceSha256": {
+    "Assets/Frontier/Presentation/SkinnedUnitAsset.cs": "01c1268f6893febbc6772b199cd8339ee475e97e711bae150fd53b297519fc44",
+    "Assets/Frontier/Presentation/SkinnedUnitAnimation.cs": "a98bd88220c41bf691bc5595fb3330be53d0dba5ec099510b66261bc6064267e",
+    "Assets/Frontier/Presentation/UnitAnimation.cs": "d92fc2a6dc749d144c1db1a7bec7ee2ea261c9aef4ca7b70aa79dd2a0693ffae",
+    "Assets/Frontier/Tests/EditMode/SkinnedUnitCatalog134Tests.cs": "73777a5f47a6e51d677331b7bf88bce24505583fb08523bef530b706520eb665",
+    "Assets/Frontier/Tests/PlayMode/SkinnedUnitAnimation134Tests.cs": "a8ebcd4294cd1d62bd50e558d15ad64f9079026697d2bcce3b0b47ad93d505b0",
+    "Assets/Frontier/Tests/PlayMode/SkinnedUnitWorldView134Tests.cs": "0ab42541b43d3fc194c0e0d23b34f7bd971f6fb98e4ec51c32d5d5ec5802a2ae",
+    "Assets/Frontier/Tests/PlayMode/AnimationLifecycleTests.cs": "fd91ed0130e482de795e78a10b99fe46ea7fd6d0734b6b0fe4a71c707987ceb8"
+  },
+  "limits": [
+    "Spawned controlled encounter, not a natural complete match or performance benchmark.",
+    "Only British musketeers use the imported model in this disposable app; Ottoman figures remain legacy.",
+    "The production repository has no installed SkinnedUnits catalog.",
+    "A forward-stroke source candidate has been exported, but full authored melee and recovery remain unconfigured.",
+    "New and legacy units still need consistent proportions and visual treatment.",
+    "The user-deferred 400-person acceptance was not run."
+  ],
+  "driveFolder": "https://drive.google.com/drive/folders/15gTxHdMGz92-kc6w9cnmFdomzg9TRfkU",
+  "sharingVideo": {
+    "path": "Builds/AssetResearch137/native-1/british-skirmish-review-share.mp4",
+    "bytes": 9053953,
+    "sha256": "2633df69024d027e8619e8494be7d3348f978ced36c81fb0e85e6d28d64bbdbc",
+    "targetBitRate": 1800000,
+    "exactDecodedSeconds": [
+      8,
+      14,
+      26,
+      35
+    ],
+    "driveUrl": "https://drive.google.com/file/d/1AF4gJiciK0PFZGQP2VTL91CYJCeIZVxj/view?usp=drivesdk",
+    "driveReadback": {
+      "size": "9053953",
+      "parent": "15gTxHdMGz92-kc6w9cnmFdomzg9TRfkU",
+      "shared": false
+    },
+    "deliveryNote": "Original 23,312,764-byte transfer timed out before Drive upload. Smaller copy was encoded from the same original PNG frames and decoded for review."
+  }
+}

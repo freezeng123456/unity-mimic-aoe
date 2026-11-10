@@ -6,10 +6,11 @@ import CoreGraphics
 
 let directory = URL(fileURLWithPath:CommandLine.arguments[1])
 let output = URL(fileURLWithPath:CommandLine.arguments[2])
+let bitRate = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 5_000_000
 let files = try FileManager.default.contentsOfDirectory(at:directory,includingPropertiesForKeys:nil).filter{$0.pathExtension == "png"}.sorted{$0.lastPathComponent < $1.lastPathComponent}
 if FileManager.default.fileExists(atPath:output.path){try FileManager.default.removeItem(at:output)}
 let writer=try AVAssetWriter(outputURL:output,fileType:.mp4)
-let input=AVAssetWriterInput(mediaType:.video,outputSettings:[AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:1280,AVVideoHeightKey:720,AVVideoCompressionPropertiesKey:[AVVideoAverageBitRateKey:5_000_000,AVVideoProfileLevelKey:AVVideoProfileLevelH264HighAutoLevel]])
+let input=AVAssetWriterInput(mediaType:.video,outputSettings:[AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:1280,AVVideoHeightKey:720,AVVideoCompressionPropertiesKey:[AVVideoAverageBitRateKey:bitRate,AVVideoProfileLevelKey:AVVideoProfileLevelH264HighAutoLevel]])
 let adaptor=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:input,sourcePixelBufferAttributes:[kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_32ARGB,kCVPixelBufferWidthKey as String:1280,kCVPixelBufferHeightKey as String:720,kCVPixelBufferCGImageCompatibilityKey as String:true,kCVPixelBufferCGBitmapContextCompatibilityKey as String:true])
 writer.add(input);writer.startWriting();writer.startSession(atSourceTime:.zero)
 for (index,url) in files.enumerated(){

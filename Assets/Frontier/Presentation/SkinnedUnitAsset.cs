@@ -8,11 +8,14 @@ namespace Frontier
     public sealed class SkinnedUnitAsset:ScriptableObject
     {
         public enum Sampling { Loop,ActionPhase,Once }
+        public enum Variant { Common=0,Ranged,Melee }
 
         [Serializable]
         public sealed class Motion
         {
             public UnitPoseState state;
+            // Zero preserves the behavior of assets authored before variants existed.
+            public Variant variant;
             public AnimationClip clip;
             public Sampling sampling;
             public float speed=1;
@@ -41,13 +44,19 @@ namespace Frontier
             {reason="Placement must be finite and scale must be greater than zero.";return false;}
             if(!Finite(blendSeconds)||blendSeconds<0)
             {reason="Blend duration must be finite and nonnegative.";return false;}
-            var states=new HashSet<UnitPoseState>();
+            var states=new HashSet<(UnitPoseState,Variant)>();
             if(motions!=null)foreach(var motion in motions)
             {
                 // An empty optional slot deliberately falls back to Idle.
                 if(motion==null||motion.clip==null)continue;
-                if(!states.Add(motion.state))
-                {reason="More than one clip is assigned to "+motion.state+".";return false;}
+                if(!Enum.IsDefined(typeof(Variant),motion.variant))
+                {reason=motion.state+" has an invalid motion variant.";return false;}
+                // Weapon variants belong only to combat actions. Common locomotion and death
+                // retain their existing fallback and WorldView death-lifetime contracts.
+                if(motion.variant!=Variant.Common&&motion.state!=UnitPoseState.PreparingAttack&&motion.state!=UnitPoseState.Fire&&motion.state!=UnitPoseState.Reloading)
+                {reason=motion.state+" only supports the Common variant; Ranged and Melee are limited to PreparingAttack, Fire and Reloading.";return false;}
+                if(!states.Add((motion.state,motion.variant)))
+                {reason="More than one clip is assigned to "+motion.state+" ("+motion.variant+").";return false;}
                 if(motion.clip.legacy||!Finite(motion.clip.length)||motion.clip.length<=0)
                 {reason=motion.state+" requires a nonlegacy clip with a positive duration.";return false;}
                 if(!Finite(motion.speed)||motion.speed<=0||!Enum.IsDefined(typeof(Sampling),motion.sampling))
@@ -55,8 +64,8 @@ namespace Frontier
                 if(motion.clip.humanMotion&&(animator.avatar==null||!animator.avatar.isValid||!animator.avatar.isHuman))
                 {reason=motion.state+" is humanoid and requires a valid humanoid Avatar.";return false;}
             }
-            if(!states.Contains(UnitPoseState.Idle)||!states.Contains(UnitPoseState.Move))
-            {reason="Both Idle and Move clips are required; other states may fall back to Idle.";return false;}
+            if(!states.Contains((UnitPoseState.Idle,Variant.Common))||!states.Contains((UnitPoseState.Move,Variant.Common)))
+            {reason="Both Idle and Move clips are required in the Common variant; other states may fall back to Idle.";return false;}
             reason=null;return true;
         }
 

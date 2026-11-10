@@ -101,6 +101,75 @@ namespace Frontier.Tests
             Assert.That(Vector3.Dot(reused.ModelRoot.up,Vector3.up),Is.GreaterThan(.999f));
         }
 
+        [UnityTest] public IEnumerator RealCombatModeChangesPreserveCommittedAttacksUntilTheNextPreparation()
+        {
+            game.enabled=false;game.Controls.enabled=false;world.Paused=false;
+            // Use the real fixed-step scheduler without AI rewriting the held test targets.
+            var simulation=new MatchSimulation(world);
+            foreach(var guardian in world.Entities.Where(World.Guardian).ToArray())world.Remove(guardian);
+            foreach(var state in new[]{UnitPoseState.PreparingAttack,UnitPoseState.Fire,UnitPoseState.Reloading})
+            {
+                skin.AddMotion(state,SkinnedUnitAsset.Variant.Ranged,8);
+                skin.AddMotion(state,SkinnedUnitAsset.Variant.Melee,-4);
+            }
+            var entity=world.Spawn("musketeer",0,new Vector2(70,25));
+            var target=world.Spawn("pike",1,new Vector2(78,25));
+            var distantTarget=world.Spawn("pike",1,new Vector2(88,25));
+            world.Fog.Tick(world.Entities);game.Controls.RestoreSelection(new[]{entity.id});
+            foreach(var enemy in new[]{target,distantTarget})
+                Assert.IsTrue(world.Issue(new GameCommand{player=1,kind=CommandKind.Order,actors=new[]{enemy.id},order=OrderKind.Hold,point=enemy.position}).accepted);
+            yield return null;
+            var actor=FindSkin(entity.id);Assert.IsNotNull(actor);
+            Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{entity.id},order=OrderKind.Attack,target=target.id,point=target.position});
+            yield return AdvanceUntil(simulation,()=>entity.fireAt>=0,10);
+            Assert.IsFalse(entity.shotMelee);AssertVariant(actor,UnitPoseState.PreparingAttack,SkinnedUnitAsset.Variant.Ranged);
+            float fireAt=entity.fireAt,readyAt=entity.attackReadyAt;
+            Issue(new GameCommand{player=0,kind=CommandKind.ToggleMode,actors=new[]{entity.id}});
+            Assert.IsTrue(entity.forceMelee);Assert.AreEqual(fireAt,entity.fireAt);Assert.AreEqual(readyAt,entity.attackReadyAt);
+            yield return null;
+            AssertVariant(actor,UnitPoseState.PreparingAttack,SkinnedUnitAsset.Variant.Ranged);
+            yield return AdvanceUntil(simulation,()=>world.Events.Any(e=>e.kind=="Fire"&&e.entity==entity.id&&e.target==target.id&&e.message=="Ranged"),10);
+            AssertVariant(actor,UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged);
+            Assert.IsTrue(simulation.Step());yield return null;
+            AssertVariant(actor,UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged);
+            Assert.That(skin.Tip(actor).localPosition.x,Is.GreaterThan(0),"The real shot must sample the ranged authored curve");
+            // The force-melee preference makes the soldier approach, then finish the old
+            // shot's cooldown before committing a melee strike. Recovery keeps the old mode.
+            yield return AdvanceUntil(simulation,()=>actor.CurrentState==UnitPoseState.Reloading,70);
+            AssertVariant(actor,UnitPoseState.Reloading,SkinnedUnitAsset.Variant.Ranged);
+            yield return AdvanceUntil(simulation,()=>entity.fireAt>=0&&entity.shotMelee,50);
+            AssertVariant(actor,UnitPoseState.PreparingAttack,SkinnedUnitAsset.Variant.Melee);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Damage"&&e.entity==entity.id&&e.target==target.id&&e.message=="Ranged"));
+            Issue(new GameCommand{player=0,kind=CommandKind.ToggleMode,actors=new[]{entity.id}});
+            Assert.IsFalse(entity.forceMelee);yield return null;
+            AssertVariant(actor,UnitPoseState.PreparingAttack,SkinnedUnitAsset.Variant.Melee);
+            yield return AdvanceUntil(simulation,()=>world.Events.Any(e=>e.kind=="Fire"&&e.entity==entity.id&&e.target==target.id&&e.message=="Melee"),10);
+            AssertVariant(actor,UnitPoseState.Fire,SkinnedUnitAsset.Variant.Melee);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Damage"&&e.entity==entity.id&&e.target==target.id&&e.message=="Melee"));
+            Assert.IsTrue(simulation.Step());yield return null;
+            AssertVariant(actor,UnitPoseState.Fire,SkinnedUnitAsset.Variant.Melee);
+            Assert.That(skin.Tip(actor).localPosition.x,Is.LessThan(0),"The real strike must sample the melee authored curve");
+            // A distant explicit target makes the following attack ranged; merely toggling
+            // at contact distance would still legitimately select automatic melee.
+            Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{entity.id},order=OrderKind.Attack,target=distantTarget.id,point=distantTarget.position});
+            yield return AdvanceUntil(simulation,()=>actor.CurrentState==UnitPoseState.Reloading,10);
+            AssertVariant(actor,UnitPoseState.Reloading,SkinnedUnitAsset.Variant.Melee);
+            yield return AdvanceUntil(simulation,()=>entity.fireAt>=0&&!entity.shotMelee,50);
+            AssertVariant(actor,UnitPoseState.PreparingAttack,SkinnedUnitAsset.Variant.Ranged);
+            yield return AdvanceUntil(simulation,()=>world.Events.Any(e=>e.kind=="Fire"&&e.entity==entity.id&&e.target==distantTarget.id&&e.message=="Ranged"),10);
+            AssertVariant(actor,UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged);
+        }
+
+        void Issue(GameCommand command)
+        {var result=game.Command(command);Assert.IsTrue(result.accepted,result.reason);}
+        static IEnumerator AdvanceUntil(MatchSimulation simulation,System.Func<bool> complete,int maxSteps)
+        {
+            for(int i=0;i<maxSteps&&!complete();i++){Assert.IsTrue(simulation.Step());yield return null;}
+            Assert.IsTrue(complete(),"The real simulation did not reach the requested combat phase");
+        }
+        static void AssertVariant(SkinnedUnitAnimation actor,UnitPoseState state,SkinnedUnitAsset.Variant variant)
+        {Assert.AreEqual(state,actor.CurrentState);Assert.AreEqual(variant,actor.CurrentVariant);Assert.IsFalse(actor.UsingFallbackIdle);}
+
         SkinnedUnitAnimation FindSkin(int id)=>game.View.GetComponentsInChildren<SkinnedUnitAnimation>(true)
             .SingleOrDefault(actor=>actor.transform.parent.name=="Entity "+id);
         UnitRig FindRig(int id)=>game.View.GetComponentsInChildren<UnitRig>(true)

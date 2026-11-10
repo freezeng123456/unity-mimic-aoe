@@ -12,7 +12,9 @@ namespace Frontier.Tests
             var root=new GameObject("Animation lifecycle test");
             try
             {
-                var game=root.AddComponent<GameController>();yield return null;game.StartMatch();var world=game.World;world.Paused=true;world.Time=10;
+                var game=root.AddComponent<GameController>();yield return null;
+                // This fixture exercises UnitRig; authored catalog entries have their own lifecycle tests.
+                game.View.SkinnedUnits=null;game.StartMatch();var world=game.World;world.Paused=true;world.Time=10;
                 var entity=world.Spawn("musketeer",0,new Vector2(31,30));world.Fog.Reveal(0,entity.position,8);yield return null;
                 var model=game.View.GetComponentsInChildren<UnitRig>().Single(r=>r.transform.parent.name=="Entity "+entity.id);
                 entity.facing=Vector2.up;world.Emit("Fire",0,entity.id,"Ranged");entity.facing=Vector2.right;yield return null;

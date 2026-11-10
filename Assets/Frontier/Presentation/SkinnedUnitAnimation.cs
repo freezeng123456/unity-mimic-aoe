@@ -15,13 +15,14 @@ namespace Frontier
         public float DeathDuration { get; private set; }
         public bool UsingFallbackIdle { get; private set; }
         public UnitPoseState CurrentState=>motions!=null&&current>=0?motions[current].state:UnitPoseState.Idle;
+        public SkinnedUnitAsset.Variant CurrentVariant=>motions!=null&&current>=0?motions[current].variant:SkinnedUnitAsset.Variant.Common;
 
         Animator animator;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] clips;
         SkinnedUnitAsset.Motion[] motions;
-        readonly Dictionary<UnitPoseState,int> indices=new Dictionary<UnitPoseState,int>();
+        readonly Dictionary<(UnitPoseState,SkinnedUnitAsset.Variant),int> indices=new Dictionary<(UnitPoseState,SkinnedUnitAsset.Variant),int>();
         Transform[] sourceTransforms;
         Vector3[] sourcePositions,sourceScales;
         Quaternion[] sourceRotations;
@@ -30,7 +31,7 @@ namespace Frontier
         double loopOffset;
         int current=-1,entityId;
         UnitPoseState requestedState;
-        bool initialized,hasApplied,needsEvaluation;
+        bool initialized,hasApplied,needsEvaluation,requestedMelee;
 
         internal void Initialize(SkinnedUnitAsset asset,GameObject instance)
         {
@@ -55,14 +56,14 @@ namespace Frontier
             foreach(var motion in asset.motions)
             {
                 if(motion==null||motion.clip==null)continue;
-                indices.Add(motion.state,configured.Count);
-                configured.Add(new SkinnedUnitAsset.Motion{state=motion.state,clip=motion.clip,sampling=motion.sampling,speed=motion.speed});
+                indices.Add((motion.state,motion.variant),configured.Count);
+                configured.Add(new SkinnedUnitAsset.Motion{state=motion.state,variant=motion.variant,clip=motion.clip,sampling=motion.sampling,speed=motion.speed});
             }
             motions=configured.ToArray();blendSeconds=asset.blendSeconds;
             weights=new float[motions.Length];blendFrom=new float[motions.Length];
             phases=new float[motions.Length];enteredAt=new float[motions.Length];
             clips=new AnimationClipPlayable[motions.Length];
-            if(indices.TryGetValue(UnitPoseState.Death,out int death))DeathDuration=motions[death].clip.length/motions[death].speed;
+            if(indices.TryGetValue((UnitPoseState.Death,SkinnedUnitAsset.Variant.Common),out int death))DeathDuration=motions[death].clip.length/motions[death].speed;
             graph=PlayableGraph.Create("Skinned unit / "+asset.name);
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             mixer=AnimationMixerPlayable.Create(graph,motions.Length);
@@ -94,7 +95,7 @@ namespace Frontier
                 sourceTransforms[i].localRotation=sourceRotations[i];
                 sourceTransforms[i].localScale=sourceScales[i];
             }
-            current=indices[UnitPoseState.Idle];requestedState=UnitPoseState.Idle;
+            current=indices[(UnitPoseState.Idle,SkinnedUnitAsset.Variant.Common)];requestedState=UnitPoseState.Idle;requestedMelee=false;
             UsingFallbackIdle=false;lastTime=simulationTime;lastPhase=0;blendStarted=simulationTime;
             for(int i=0;i<motions.Length;i++)
             {weights[i]=blendFrom[i]=i==current?1:0;phases[i]=0;enteredAt[i]=simulationTime;}
@@ -109,10 +110,10 @@ namespace Frontier
             if(simulationTime<lastTime)ResetPlayback(simulationTime,entityId);
             float phase=pose.state==UnitPoseState.Death?pose.death:pose.actionPhase;
             phase=SkinnedUnitAsset.Finite(phase)?Mathf.Clamp01(phase):0;
-            // Pauses freeze time, but events may still supply a new state or normalized phase.
-            if(hasApplied&&simulationTime==lastTime&&pose.state==requestedState&&phase==lastPhase&&!needsEvaluation)return;
-            bool found=indices.TryGetValue(pose.state,out int next);
-            if(!found)next=indices[UnitPoseState.Idle];
+            // Pauses freeze time, but events may supply a new state, phase or weapon mode.
+            if(hasApplied&&simulationTime==lastTime&&pose.state==requestedState&&phase==lastPhase&&pose.melee==requestedMelee&&!needsEvaluation)return;
+            bool found=TryGetMotion(pose.state,pose.melee,out int next);
+            if(!found)next=indices[(UnitPoseState.Idle,SkinnedUnitAsset.Variant.Common)];
             UsingFallbackIdle=!found;
             UpdateWeights(simulationTime);
             if(!hasApplied)
@@ -134,8 +135,14 @@ namespace Frontier
             phases[next]=phase;
             UpdateWeights(simulationTime);
             Evaluate(simulationTime);
-            requestedState=pose.state;lastPhase=phase;lastTime=simulationTime;
+            requestedState=pose.state;requestedMelee=pose.melee;lastPhase=phase;lastTime=simulationTime;
             hasApplied=true;needsEvaluation=false;PoseApplicationCount++;
+        }
+
+        bool TryGetMotion(UnitPoseState state,bool melee,out int index)
+        {
+            var variant=melee?SkinnedUnitAsset.Variant.Melee:SkinnedUnitAsset.Variant.Ranged;
+            return indices.TryGetValue((state,variant),out index)||indices.TryGetValue((state,SkinnedUnitAsset.Variant.Common),out index);
         }
 
         void UpdateWeights(float simulationTime)

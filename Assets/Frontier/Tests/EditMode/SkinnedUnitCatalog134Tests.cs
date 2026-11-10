@@ -74,6 +74,46 @@ namespace Frontier.Tests
             Assert.IsNull(catalog.Resolve("musketeer","france"));
         }
 
+        [TestCase(UnitPoseState.PreparingAttack)] [TestCase(UnitPoseState.Fire)] [TestCase(UnitPoseState.Reloading)]
+        public void CombatStateAcceptsCommonRangedAndMeleeTogether(UnitPoseState state)
+        {
+            var asset=Asset("Combat variants");var motions=new List<SkinnedUnitAsset.Motion>(asset.motions);
+            foreach(var variant in new[]{SkinnedUnitAsset.Variant.Common,SkinnedUnitAsset.Variant.Ranged,SkinnedUnitAsset.Variant.Melee})
+                motions.Add(new SkinnedUnitAsset.Motion{state=state,variant=variant,clip=asset.motions[0].clip});
+            asset.motions=motions.ToArray();
+            Assert.AreEqual(SkinnedUnitAsset.Variant.Common,asset.motions[0].variant,"Existing assets default to Common");
+            Assert.IsTrue(asset.IsUsable(out string reason),reason);
+        }
+
+        [TestCase(SkinnedUnitAsset.Variant.Common)] [TestCase(SkinnedUnitAsset.Variant.Ranged)] [TestCase(SkinnedUnitAsset.Variant.Melee)]
+        public void DuplicateStateAndVariantIsRejected(SkinnedUnitAsset.Variant variant)
+        {
+            var asset=Asset("Duplicate combat variant");var motions=new List<SkinnedUnitAsset.Motion>(asset.motions);
+            for(int i=0;i<2;i++)motions.Add(new SkinnedUnitAsset.Motion{state=UnitPoseState.Fire,variant=variant,clip=asset.motions[0].clip});
+            asset.motions=motions.ToArray();
+            Assert.IsFalse(asset.IsUsable(out string reason));
+            StringAssert.Contains("More than one clip",reason);StringAssert.Contains("Fire ("+variant+")",reason);
+        }
+
+        [TestCase(UnitPoseState.Idle,SkinnedUnitAsset.Variant.Ranged)]
+        [TestCase(UnitPoseState.Move,SkinnedUnitAsset.Variant.Melee)]
+        [TestCase(UnitPoseState.Death,SkinnedUnitAsset.Variant.Melee)]
+        [TestCase(UnitPoseState.Gather,SkinnedUnitAsset.Variant.Ranged)]
+        public void NoncombatStatesOnlyAcceptCommon(UnitPoseState state,SkinnedUnitAsset.Variant variant)
+        {
+            var asset=Asset("Invalid noncombat variant");var motions=new List<SkinnedUnitAsset.Motion>(asset.motions)
+            {new SkinnedUnitAsset.Motion{state=state,variant=variant,clip=asset.motions[0].clip}};
+            asset.motions=motions.ToArray();
+            Assert.IsFalse(asset.IsUsable(out string reason));
+            StringAssert.Contains(state+" only supports the Common variant",reason);
+        }
+
+        [Test] public void UndefinedMotionVariantIsRejected()
+        {
+            var asset=Asset("Undefined variant");asset.motions[0].variant=(SkinnedUnitAsset.Variant)99;
+            Assert.IsFalse(asset.IsUsable(out string reason));StringAssert.Contains("invalid motion variant",reason);
+        }
+
         SkinnedUnitCatalog Catalog(SkinnedUnitCatalog.Entry[] entries)
         {
             var catalog=Own(ScriptableObject.CreateInstance<SkinnedUnitCatalog>());catalog.entries=entries;return catalog;

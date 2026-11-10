@@ -18,7 +18,10 @@ namespace Frontier
         public static AnimationPose Evaluate(EntityState entity,float time,float firedAt=-1000,float hurtAt=-1000,float deathAt=-1000,EntityState workTarget=null)
         {
             var pose=new AnimationPose{state=UnitPoseState.Idle};if(entity==null)return pose;
-            pose.melee=entity.shotMelee||entity.forceMelee||entity.def.damageKind==DamageKind.Melee;
+            // ToggleMode changes the next attack's preference, while the simulation keeps
+            // shotMelee locked for the prepared strike and its committed recovery period.
+            bool committedAttack=entity.fireAt>=0||time<entity.attackReadyAt||time-firedAt>=0&&time-firedAt<.22f;
+            pose.melee=entity.shotMelee||(!committedAttack&&entity.forceMelee)||entity.def.damageKind==DamageKind.Melee;
             pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan"||entity.def.id=="qiang_pikeman"||entity.def.id=="mahout_lancer"||entity.def.id=="lakota_tokala"||entity.def.id=="lakota_war_chief";pose.deployed=entity.isDeployed;
             pose.polearm|=entity.def.id=="lifidi_knight";
             pose.polearm|=pose.melee&&ProceduralArt.EthiopianJavelin122(entity.def.id);

@@ -152,7 +152,104 @@ namespace Frontier.Tests
             }
         }
 
-        static AnimationPose Pose(UnitPoseState state,float phase=0)=>new AnimationPose{state=state,actionPhase=phase};
+        [TestCase(UnitPoseState.PreparingAttack)] [TestCase(UnitPoseState.Fire)] [TestCase(UnitPoseState.Reloading)]
+        public void WeaponVariantsDeformSkinAndSwitchAtTheSameTimeStateAndPhase(UnitPoseState state)
+        {
+            using(var f=new SkinFixture(configure:fixture=>
+            {
+                fixture.AddMotion(state,SkinnedUnitAsset.Variant.Ranged,8);
+                fixture.AddMotion(state,SkinnedUnitAsset.Variant.Melee,-4);
+            }))
+            {
+                var actor=f.Actor;actor.ResetPlayback(5,0);
+                actor.Apply(Pose(state,.5f),5);var ranged=f.Bake(actor);
+                Assert.AreEqual(SkinnedUnitAsset.Variant.Ranged,actor.CurrentVariant);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(4).Within(Tolerance));
+                int count=actor.PoseApplicationCount;
+                actor.Apply(Pose(state,.5f,true),5);var melee=f.Bake(actor);
+                Assert.AreEqual(state,actor.CurrentState);Assert.AreEqual(SkinnedUnitAsset.Variant.Melee,actor.CurrentVariant);
+                Assert.IsFalse(actor.UsingFallbackIdle);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(-2).Within(Tolerance));
+                Assert.That(melee[2].x-ranged[2].x,Is.EqualTo(-6).Within(Tolerance),"The chosen authored variant must deform the actual mesh");
+                Assert.That(Vector3.Distance(melee[0],ranged[0]),Is.LessThan(Tolerance));
+                Assert.AreEqual(count+1,actor.PoseApplicationCount);
+                actor.Apply(Pose(state,.5f,true),5);Assert.AreEqual(count+1,actor.PoseApplicationCount);
+                actor.Apply(Pose(state,.5f),5);
+                AssertVerticesEqual(ranged,f.Bake(actor));Assert.AreEqual(count+2,actor.PoseApplicationCount);
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void MissingRequestedVariantUsesCommonBeforeIdleAndNeverUsesTheOtherMode(bool melee)
+        {
+            var available=melee?SkinnedUnitAsset.Variant.Ranged:SkinnedUnitAsset.Variant.Melee;
+            using(var f=new SkinFixture(configure:fixture=>fixture.AddMotion(UnitPoseState.Fire,available,8)))
+            {
+                var actor=f.Actor;actor.ResetPlayback(0,0);actor.Apply(Pose(UnitPoseState.Fire,.5f,!melee),0);
+                var specific=f.Bake(actor);actor.Apply(Pose(UnitPoseState.Fire,.5f,melee),0);
+                Assert.AreEqual(UnitPoseState.Fire,actor.CurrentState);Assert.AreEqual(SkinnedUnitAsset.Variant.Common,actor.CurrentVariant);
+                Assert.IsFalse(actor.UsingFallbackIdle);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(2).Within(Tolerance));
+                Assert.That(f.Bake(actor)[2].x-specific[2].x,Is.EqualTo(-2).Within(Tolerance));
+            }
+            using(var f=new SkinFixture(configure:fixture=>fixture.Asset.motions[2].variant=available))
+            {
+                var actor=f.Actor;actor.ResetPlayback(0,0);actor.Apply(Pose(UnitPoseState.Fire,.5f,melee),0);
+                Assert.IsTrue(actor.UsingFallbackIdle);Assert.AreEqual(UnitPoseState.Idle,actor.CurrentState);
+                Assert.AreEqual(SkinnedUnitAsset.Variant.Common,actor.CurrentVariant);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(0).Within(Tolerance));
+                actor.Apply(Pose(UnitPoseState.Fire,.5f,!melee),0);
+                Assert.IsFalse(actor.UsingFallbackIdle);Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(2).Within(Tolerance));
+            }
+        }
+
+        [UnityTest] public IEnumerator VariantBlendUsesOnlySimulationTimeAndStaysFrozenWhilePaused()
+        {
+            using(var f=new SkinFixture(blendSeconds:1,configure:fixture=>
+            {
+                fixture.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged,8);
+                fixture.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Melee,-4);
+            }))
+            {
+                var actor=f.Actor;actor.ResetPlayback(5,0);actor.Apply(Pose(UnitPoseState.Fire,.5f),5);
+                actor.Apply(Pose(UnitPoseState.Fire,.5f,true),5);
+                Assert.AreEqual(SkinnedUnitAsset.Variant.Melee,actor.CurrentVariant);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(4).Within(Tolerance),"New input starts a blend without advancing paused time");
+                var before=f.Bake(actor);int count=actor.PoseApplicationCount;
+                for(int i=0;i<3;i++){yield return null;actor.Apply(Pose(UnitPoseState.Fire,.5f,true),5);}
+                AssertVerticesEqual(before,f.Bake(actor));Assert.AreEqual(count,actor.PoseApplicationCount);
+                actor.Apply(Pose(UnitPoseState.Fire,.5f,true),5.5f);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(1).Within(Tolerance));
+                actor.Apply(Pose(UnitPoseState.Fire,.5f,true),6);
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(-2).Within(Tolerance));
+            }
+        }
+
+        [Test] public void VariantResetAndRewindClearPreviousModeAndKeepCommonDeathDuration()
+        {
+            using(var f=new SkinFixture(deathSpeed:2,configure:fixture=>
+            {
+                fixture.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged,8);
+                fixture.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Melee,-4);
+            }))
+            {
+                var actor=f.Actor;actor.ResetPlayback(5,7);actor.Apply(Pose(UnitPoseState.Fire,.5f,true),5);
+                actor.Apply(new AnimationPose{state=UnitPoseState.Death,melee=true,death=.25f},6);
+                Assert.AreEqual(SkinnedUnitAsset.Variant.Common,actor.CurrentVariant);
+                Assert.That(actor.DeathDuration,Is.EqualTo(2).Within(Tolerance));
+                Assert.That(f.Tip(actor).localPosition.x,Is.EqualTo(2).Within(Tolerance));
+                actor.gameObject.SetActive(false);actor.ResetPlayback(5,7);actor.gameObject.SetActive(true);
+                Assert.AreEqual(UnitPoseState.Idle,actor.CurrentState);Assert.AreEqual(SkinnedUnitAsset.Variant.Common,actor.CurrentVariant);
+                actor.Apply(Pose(UnitPoseState.Fire,.5f),5);
+                var fresh=f.Create();fresh.ResetPlayback(5,7);fresh.Apply(Pose(UnitPoseState.Fire,.5f),5);
+                AssertVerticesEqual(f.Bake(fresh),f.Bake(actor));
+                actor.Apply(Pose(UnitPoseState.Fire,.75f,true),7);actor.Apply(Pose(UnitPoseState.Fire,.5f),4);
+                fresh.ResetPlayback(4,7);fresh.Apply(Pose(UnitPoseState.Fire,.5f),4);
+                AssertVerticesEqual(f.Bake(fresh),f.Bake(actor));
+            }
+        }
+
+        static AnimationPose Pose(UnitPoseState state,float phase=0,bool melee=false)=>new AnimationPose{state=state,actionPhase=phase,melee=melee};
         static void AssertVerticesEqual(Vector3[] expected,Vector3[] actual)
         {
             Assert.AreEqual(expected.Length,actual.Length);
@@ -170,7 +267,7 @@ namespace Frontier.Tests
             readonly GameObject container;
             readonly List<Object> resources=new List<Object>();
 
-            public SkinFixture(float blendSeconds=0,float deathSpeed=1)
+            public SkinFixture(float blendSeconds=0,float deathSpeed=1,Action<SkinFixture> configure=null)
             {
                 container=new GameObject("Test-only skinned clip fixture");
                 var source=new GameObject("Source skin");source.transform.SetParent(container.transform,false);
@@ -202,9 +299,16 @@ namespace Frontier.Tests
                     Motion(UnitPoseState.Death,Clip("Death",4,8),SkinnedUnitAsset.Sampling.ActionPhase,deathSpeed),
                     Motion(UnitPoseState.Reloading,Clip("Reload",2,4),SkinnedUnitAsset.Sampling.Once,2)
                 };
+                configure?.Invoke(this);
                 Assert.IsTrue(Asset.IsUsable(out string reason),reason);Actor=Create();
             }
 
+            public void AddMotion(UnitPoseState state,SkinnedUnitAsset.Variant variant,float end)
+            {
+                var motions=new List<SkinnedUnitAsset.Motion>(Asset.motions);
+                motions.Add(new SkinnedUnitAsset.Motion{state=state,variant=variant,clip=Clip(state+" "+variant,2,end),sampling=SkinnedUnitAsset.Sampling.ActionPhase});
+                Asset.motions=motions.ToArray();
+            }
             public SkinnedUnitAnimation Create()=>Asset.Create(container.transform);
             public Transform Tip(SkinnedUnitAnimation actor)=>actor.GetComponentInChildren<SkinnedMeshRenderer>().bones[1];
             public Vector3[] Bake(SkinnedUnitAnimation actor)
