@@ -38,7 +38,7 @@ namespace Frontier
             if(target==null)return false;
             if(owner<0)return target.owner>=0&&IsPlayerActive(target.owner);
             return owner<Players.Length&&(target.owner<0?Guardian(target)||target.def.kind==EntityKind.Building:
-                !TreatyActive&&AreEnemies(owner,target.owner)&&(MapObjective.mode!=RegicideMode||IsPlayerActive(target.owner)));
+                !TreatyActive&&!CeasefireActive&&AreEnemies(owner,target.owner)&&(MapObjective.mode!=RegicideMode||IsPlayerActive(target.owner)));
         }
         private bool HostileNeutralPresence(int player,Vector2 point,float radius)
         {

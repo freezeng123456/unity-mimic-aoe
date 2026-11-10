@@ -73,6 +73,7 @@ namespace Frontier
                     case "karni_mata": IndiaKarni117();break;
                     case "charminar_gate": IndiaCharminar117();break;
                     case "tower_of_victory": IndiaTower117();break;
+                    case "taj_mahal": TajMahal118();break;
                     case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;

@@ -47,7 +47,7 @@ namespace Frontier
                 pendingFineRecoveries.Add(id,request);pendingFineRecoveryQueue.Enqueue(request);
             }
             gatherLog.Clear();gatherLogTarget.Clear();incomeKinds.Clear();foreach(var item in s.incomes){gatherLog[item.source]=item.amount;gatherLogTarget[item.source]=item.target;incomeKinds[item.source]=item.kind;}
-            RestoreNeutralAllies(s.neutralAllies);RestoreMapObjective(s.mapObjective);RebuildSpatial();
+            RestoreNeutralAllies(s.neutralAllies);RestoreMapObjective(s.mapObjective);RestoreCeasefire();RebuildSpatial();
             if(HasScenario)RestoreScenarioState(s.scenarioState);
         }
     }

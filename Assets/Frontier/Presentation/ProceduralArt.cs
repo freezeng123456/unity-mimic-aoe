@@ -73,6 +73,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Resource){Resource(root,e);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
+            if(TryIndianElephant118(root,rig,e,team)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id==World.DojoRickshaw)
             {
@@ -682,7 +683,7 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id=="native_scout"||e.def.id=="keshik";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
+                bool compact=e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);

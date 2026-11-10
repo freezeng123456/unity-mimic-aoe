@@ -87,7 +87,7 @@ namespace Frontier
             var excluded=new HashSet<int>();
             for(int player=0;player<playerCount;player++)
             {
-                var p=world.Players[player];var town=world.Entities.Find(e=>e.owner==player&&e.def.id=="town");var explorer=world.Entities.Find(e=>e.owner==player&&e.def.id=="explorer");
+                var p=world.Players[player];var town=world.Entities.Find(e=>e.owner==player&&e.def.id=="town");var explorer=world.Entities.Find(e=>e.owner==player&&(e.def.tags&Tags.Explorer)!=0);
                 var workers=world.Entities.FindAll(e=>e.owner==player&&e.Worker);var positions=new Vector2[workers.Count];
                 for(int i=0;i<workers.Count;i++){positions[i]=workers[i].position;excluded.Add(workers[i].id);}
                 d.starts[player]=new ScenarioStart{player=player,team=p.team,age=p.age,civilization=p.civilization,initialResources=p.resources,town=town.position,explorer=explorer.position,workers=positions};

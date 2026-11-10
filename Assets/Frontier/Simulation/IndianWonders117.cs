@@ -13,7 +13,7 @@ namespace Frontier
 
         private static int IndianWonderBit(string id) => id switch
         {
-            AgraFort => 1, KarniMata => 2, CharminarGate => 4, TowerOfVictory => 8, _ => 0
+            AgraFort => 1, KarniMata => 2, CharminarGate => 4, TowerOfVictory => 8, TajMahal => 16, _ => 0
         };
 
         private bool UsedIndianWonder(int player, string id) => IndianWonderBit(id) != 0 &&

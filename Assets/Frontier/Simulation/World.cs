@@ -59,7 +59,7 @@ namespace Frontier
                 Place("town",p,b);
                 string worker=OpeningWorkerDefinition(p).id;
                 for(int i=0;i<Rules.Civ(Players[p].civilization).startingWorkers;i++)Place(worker,p,b+new Vector2(5+i%3*1.3f,-3+i/3*1.4f)*s);
-                Place("explorer",p,b+new Vector2(7,4)*s);
+                Place(OpeningScoutDefinition(p),p,b+new Vector2(7,4)*s);
                 Place("berry",-1,b+new Vector2(8,-7)*s);Place("berry",-1,b+new Vector2(11,-7)*s);
                 for(int i=0;i<5;i++)Place("deer",-1,b+new Vector2(-8+i*1.8f,9+i%2*1.8f)*s);
                 Place("mine",-1,b+new Vector2(-10,-5)*s);
@@ -159,6 +159,7 @@ namespace Frontier
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
             if(c.kind==CommandKind.TempleTranscendence)return UseTempleTranscendence(c);
             if(c.kind==CommandKind.IndianInspiration)return UseInspiration(c);
+            if(c.kind==CommandKind.IndianCeasefire)return UseCeasefire(c);
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);
@@ -202,6 +203,8 @@ namespace Frontier
             if(c.order==OrderKind.Claim){string reason=TreasureReason(c.player,target);if(reason!="")return CommandResult.Fail(reason);}
             if(c.order==OrderKind.Attack&&TreatyActive&&AreEnemies(c.player,target.owner))
                 return CommandResult.Fail("Treaty is active. Rival players cannot be attacked yet.");
+            if(c.order==OrderKind.Attack&&CeasefireBlocksAttack(c.player,target))
+                return CommandResult.Fail(CeasefireAttackMessage);
             if(c.order==OrderKind.Attack&&(!IsHostileTarget(c.player,target)||target.def.kind==EntityKind.Resource))return CommandResult.Fail("Choose an enemy");
             if((c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison)&&target.owner!=c.player)return CommandResult.Fail("Choose your own building");
             if(c.order==OrderKind.Manufacture&&(target.owner!=c.player||target.def.id!="workshop"||!target.Complete||!Rules.Civ(Players[c.player].civilization).manufacturing))return CommandResult.Fail("Choose your completed workshop");
@@ -282,7 +285,7 @@ namespace Frontier
             try
             {
                 float previousTime=Time;
-                Time+=dt;TickTreaty();ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+                Time+=dt;TickTreaty();ExpireCeasefire(previousTime);ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
                 RebuildSpatial();
                 MaintainStealth075();
                 var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);

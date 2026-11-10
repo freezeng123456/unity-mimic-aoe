@@ -79,11 +79,15 @@ namespace Frontier.Tests
                 bool japan=civ.id==World.Japanese;
                 bool china=civ.id==World.Chinese;
                 bool india=civ.id==World.Indian;
-                int expected=china?4:india||civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                int expected=china?4:india?age==2?2:3:civ.id=="portuguese"||civ.id=="spanish"||civ.id=="german"||civ.id=="swedish"?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));
                 if(china)CollectionAssert.AreEquivalent(new[]{World.SummerPalace,World.PorcelainTower,World.ConfucianAcademy,World.TempleOfHeaven},choices.Select(choice=>choice.wonder));
-                if(india)CollectionAssert.AreEquivalent(age<=3?new[]{World.AgraFort,World.KarniMata}:new[]{World.CharminarGate,World.TowerOfVictory},choices.Select(choice=>choice.wonder));
+                if(india)
+                {
+                    var indianWonders=age<=3?new[]{World.AgraFort,World.KarniMata}:new[]{World.CharminarGate,World.TowerOfVictory};
+                    CollectionAssert.AreEquivalent(age==2?indianWonders:indianWonders.Append(World.TajMahal),choices.Select(choice=>choice.wonder));
+                }
                 foreach(var choice in choices)
                 {
                     if(japan||china||india)

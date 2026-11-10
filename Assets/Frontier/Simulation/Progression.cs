@@ -72,7 +72,7 @@ namespace Frontier
             if(producer==Atakebune)
                 return civilization==Japanese&&AtakebuneCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(producer==AgraFort)
-                return civilization==Indian&&unit.civilization==Indian&&(unit.producer is "barracks" or Caravanserai)
+                return civilization==Indian&&unit.civilization==Indian&&(unit.producer is "barracks" or Caravanserai)&&!IsIndianWarElephant(unit.id)
                     ?Math.Max(2,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(producer==IndependenceFort)
             {

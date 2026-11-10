@@ -19,7 +19,7 @@ namespace Frontier
         {
             var pose=new AnimationPose{state=UnitPoseState.Idle};if(entity==null)return pose;
             pose.melee=entity.shotMelee||entity.forceMelee||entity.def.damageKind==DamageKind.Melee;
-            pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan"||entity.def.id=="qiang_pikeman";pose.deployed=entity.isDeployed;
+            pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan"||entity.def.id=="qiang_pikeman"||entity.def.id=="mahout_lancer";pose.deployed=entity.isDeployed;
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;
@@ -27,6 +27,7 @@ namespace Frontier
             if(!entity.Alive){pose.state=UnitPoseState.Death;pose.death=Mathf.Clamp01((time-deathAt)/.65f);return pose;}
             bool moving=(entity.status=="Moving"||entity.status=="Scouting"||entity.def.id=="caravan")&&(entity.position-entity.previousPosition).sqrMagnitude>.0001f;
             float gaitSpeed=entity.def.speed*(entity.stealth&&entity.def.canStealth?entity.def.stealthSpeedMultiplier:1);
+            if(ProceduralArt.IsIndianElephant118(entity.def.id))gaitSpeed*=.65f;
             pose.moving=moving;pose.locomotionPhase=time*Mathf.Max(.5f,gaitSpeed)*2.2f+entity.id*.6f;
             pose.reloading=entity.fireAt<0&&time<entity.attackReadyAt;
             if(time-firedAt>=0&&time-firedAt<.22f)
@@ -68,9 +69,16 @@ namespace Frontier
             bool mounted=rig.LeftHorseLeg!=null,gun=rig.Barrel!=null;
             if(mounted&&pose.moving)
             {
-                Rotate(rig.LeftHorseLeg,stride*24,0,0);Rotate(rig.RearRightHorseLeg,stride*24,0,0);
-                Rotate(rig.RightHorseLeg,-stride*24,0,0);Rotate(rig.RearLeftHorseLeg,-stride*24,0,0);
+                float step=stride*(rig.ElephantMount?14:24);
+                Rotate(rig.LeftHorseLeg,step,0,0);Rotate(rig.RearRightHorseLeg,step,0,0);
+                Rotate(rig.RightHorseLeg,-step,0,0);Rotate(rig.RearLeftHorseLeg,-step,0,0);
                 Rotate(rig.HorseHead,stride*3,0,0);Rotate(rig.HorseTail,0,stride*12,0);
+            }
+            if(rig.ElephantMount&&pose.melee&&(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire))
+            {
+                float stamp=pose.state==UnitPoseState.PreparingAttack?pose.actionPhase:1-pose.actionPhase;
+                Rotate(rig.HorseHead,-13*stamp,0,0);
+                Rotate(rig.LeftHorseLeg,15*stamp,0,0);Rotate(rig.RightHorseLeg,11*stamp,0,0);
             }
             if(gun)
             {

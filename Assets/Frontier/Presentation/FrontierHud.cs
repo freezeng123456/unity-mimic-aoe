@@ -42,7 +42,7 @@ namespace Frontier
         }
         private ResourceDisplay lastResources;
         private Text lastResourceLabel,lastClockLabel;
-        private int lastClockSeconds=-1,lastIdle=-1;
+        private int lastClockSeconds=-1,lastIdle=-1,lastCeasefireSeconds=-1;
         private Text lastObjectiveLabel;
         private World lastObjectiveWorld;
         private float lastObjectiveTime=-1;
@@ -322,8 +322,13 @@ namespace Frontier
             RefreshMeijiMenus111();
             RefreshObjectiveSummary(w);
             UpdateExpansionPanels();
-            if(lastClockLabel!=clockLabel||lastClockSeconds!=(int)w.Time||lastIdle!=idle)
-            {clockLabel.text=$"{(int)w.Time/60:00}:{(int)w.Time%60:00}   IDLE {idle}";lastClockLabel=clockLabel;lastClockSeconds=(int)w.Time;lastIdle=idle;}
+            int ceasefireSeconds=Mathf.CeilToInt(w.CeasefireRemainingSeconds);
+            if(lastClockLabel!=clockLabel||lastClockSeconds!=(int)w.Time||lastIdle!=idle||lastCeasefireSeconds!=ceasefireSeconds)
+            {
+                clockLabel.text=ceasefireSeconds>0?$"CEASEFIRE {ceasefireSeconds}s":$"{(int)w.Time/60:00}:{(int)w.Time%60:00}   IDLE {idle}";
+                clockLabel.color=ceasefireSeconds>0?gold:muted;
+                lastClockLabel=clockLabel;lastClockSeconds=(int)w.Time;lastIdle=idle;lastCeasefireSeconds=ceasefireSeconds;
+            }
             RefreshOrderSummary079(game.Controls.CaptureBuildPlacementPreview079());
             notice.text=game.Notice;
             help.text=Help;
@@ -451,6 +456,14 @@ namespace Frontier
                     string reason=world.InspirationReason(player,e);
                     add("INSPIRATION",()=>SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.IndianInspiration,actors=new[]{e.id}}),
                         IndianSummary117(world,e)+(reason==""?"":" · "+reason),game.CanSubmitOrders&&reason=="");
+                }
+                if(e.def.id==World.TajMahal)
+                {
+                    string reason=world.CeasefireReason(player,e);
+                    add("CEASEFIRE",()=>{
+                        SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.IndianCeasefire,actors=new[]{e.id}});
+                        InvalidateActions();
+                    },CeasefireSummary118(world,player)+(reason==""?"":" · "+reason),game.CanSubmitOrders&&reason=="");
                 }
                 if(e.def.id==World.Consulate)
                 {
@@ -790,11 +803,19 @@ namespace Frontier
             World.SacredField=>$"Sacred Cows graze within {World.SacredFieldRadius:0} to earn {World.SacredCowXpPerSecond:0.##} XP/s each.",
             World.SacredCow=>$"Grazing experience {world.SacredCowXpRate(entity):0.##} XP/s. Move near a completed Sacred Field.",
             World.SepoyMansabdar=>$"Nearby Sepoys gain {World.MansabdarAttackBonus:P0} attack within {World.MansabdarRadius:0}.",
+            World.TajMahal=>CeasefireSummary118(world,entity.owner),
             World.TowerOfVictory=>world.InspirationRemaining(entity)>0?$"Inspiration active · {world.InspirationRemaining(entity):0.0}s":
                 world.InspirationCooldownRemaining(entity)>0?$"Inspiration recharges in {world.InspirationCooldownRemaining(entity):0.0}s":
                 $"Land army gains {World.InspirationAttackBonus:P0} attack for {World.InspirationDuration:0}s.",
             _=>null
         };
+        private static string CeasefireSummary118(World world,int player)
+        {
+            if(world.CeasefireActive)return $"Rival attacks suspended for {world.CeasefireRemainingSeconds:0.0}s.";
+            float cooldown=world.CeasefireCooldownRemaining(player);
+            if(cooldown>0)return $"Ceasefire recharges in {cooldown:0.0}s.";
+            return $"Rivals cease fire for {World.CeasefireDuration:0}s. Your army moves {World.CeasefireSpeedPenalty:P0} slower.";
+        }
         private static string TorpSummary106(World world,EntityState torp)
         {
             if(!torp.Complete)return "Housing and gathering begin when construction finishes.";
@@ -850,7 +871,9 @@ namespace Frontier
             text+="Target bonuses (highest matching bonus applies):\n";foreach(var bonus in d.bonuses)text+=bonus.tags+" ×"+bonus.multiplier.ToString("0.##")+"    ";
             if(d.bonuses.Length==0)text+="None";
             if(d.meleeBonuses.Length>0){text+="\nMelee-only bonuses: ";foreach(var bonus in d.meleeBonuses)text+=bonus.tags+" ×"+bonus.multiplier.ToString("0.##")+"    ";}
-            if(d.meleeSplash>0)text+="\nMelee area radius: "+d.meleeSplash.ToString("0.##");
+            float area=w.MeleeAreaRadius(entity);
+            if(area>0)text+="\nMelee area radius: "+area.ToString("0.##");
+            else if(d.id==World.Brahmin)text+="\nStomp unlocks in Age II.";
             text+="\n\nCost: "+(entity.owner>=0?w.UnitCost(entity.owner,d).ToString():d.cost.ToString())+"    Time "+d.time+"s    Age "+(entity.owner>=0?w.UnitAge(entity.owner,d):d.age);
             if(entity.owner==game.ObserverPlayer){text+="\nActive matching upgrades: ";foreach(var id in w.Players[entity.owner].technologies){var t=game.Rules.Tech(id);if((t.units==null||t.units.Length==0||Array.IndexOf(t.units,d.id)>=0)&&(t.tags==Tags.None||(t.tags&d.tags)!=0))text+=t.name+" ("+TechSummary(t)+")  ";}}
             Label(box,text,new Rect(25,90,815,485),18);

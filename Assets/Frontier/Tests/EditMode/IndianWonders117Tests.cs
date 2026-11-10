@@ -25,8 +25,9 @@ namespace Frontier.Tests
             {
                 int index = age - 2;
                 var available = world.AgeChoices(0, age);
-                CollectionAssert.AreEquivalent(age % 2 == 0 ? choices.Skip(index).Take(2) : choices.Skip(index).Take(1),
-                    available.Select(choice => choice.wonder));
+                var expected = choices.Skip(index).Take(age % 2 == 0 ? 2 : 1);
+                if (age >= 3) expected = expected.Append(World.TajMahal);
+                CollectionAssert.AreEquivalent(expected, available.Select(choice => choice.wonder));
                 var choice = available.Single(entry => entry.wonder == choices[index]);
                 var cost = world.Rules.Age(age).cost;
                 var funds = owner.resources;

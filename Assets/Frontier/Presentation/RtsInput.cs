@@ -462,6 +462,9 @@ namespace Frontier
         {
             if(!game.CanSubmitOrders)return;
             var buildings=new List<int>();var mobile=new List<int>();foreach(int id in Selected){var e=game.World.Get(id);if(e==null||e.owner!=LocalPlayer)continue;if(e.def.kind==EntityKind.Building)buildings.Add(id);else if(e.def.kind==EntityKind.Unit)mobile.Add(id);}
+            if(game.World.CeasefireBlocksAttack(LocalPlayer,target)&&mobile.Exists(id=>
+                game.World.Get(id) is EntityState actor&&!actor.def.civilian&&actor.def.damage>0))
+            {game.Notify(World.CeasefireAttackMessage);return;}
             bool resource=game.World.GatherableResource(LocalPlayer,target);
             if(buildings.Count>0)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Rally,actors=buildings.ToArray(),point=point,target=resource?target.id:0});
             // Context is resolved per capability. A mixed group retains both its

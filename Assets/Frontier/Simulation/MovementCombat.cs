@@ -70,6 +70,8 @@ namespace Frontier
                 if(order!=null&&order.kind==OrderKind.Attack)
                 {
                     enemy=Get(order.target);
+                    if(enemy?.Alive==true&&CeasefireBlocksAttack(e.owner,enemy))
+                    {e.status="Waiting for ceasefire to end";continue;}
                     if(enemy==null||!enemy.Alive||!Observes075(e,enemy)||!CanAttackTarget(e,enemy)){e.orders.Dequeue();e.attackTarget=0;e.status="Target lost";continue;}
                 }
                 else if(!e.Healer||order!=null&&order.kind==OrderKind.AttackMove)
@@ -327,10 +329,11 @@ namespace Frontier
             {
                 var impact=target.position;
                 ApplyDamage(target,damage,kind,e.owner,e.id);
-                if(e.def.meleeSplash>0&&kind==DamageKind.Melee)
+                float area=kind==DamageKind.Melee?MeleeAreaRadius(e):0;
+                if(area>0)
                 {
                     var victims=new List<EntityState>();
-                    foreach(var other in Nearby(impact,e.def.meleeSplash))
+                    foreach(var other in Nearby(impact,area))
                         if(other.id!=target.id&&other.garrisonedIn==0&&(other.owner>=0||Guardian(other))&&IsHostileTarget(e.owner,other)&&other.def.kind==EntityKind.Unit&&other.def.waterborne==e.def.waterborne)victims.Add(other);
                     foreach(var other in victims)
                     {

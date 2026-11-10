@@ -80,6 +80,7 @@ namespace Frontier
             if(world.Players[player].civilization==World.Portuguese&&world.SpyglassCooldownRemaining(player)<=0)
                 SurveyPortugueseApproach();
             bool treaty=world.TreatyActive;
+            bool hostilitiesPaused=treaty||world.CeasefireActive;
             bool developing=world.TreatyRemainingSeconds>TreatyMobilizationSeconds;
             bool regicide=world.MapObjective.mode==World.RegicideMode;
             var regent=regicide?world.Regent(player):null;
@@ -95,7 +96,7 @@ namespace Frontier
                 {
                     enemies.Add(e);
                     if(!regicide||e.def.id!=World.RegentDefinition)memory[e.id]=e.position;
-                    if(!treaty)economicThreats.Add(e);
+                    if(!hostilitiesPaused)economicThreats.Add(e);
                 }
                 else if(AiResourceContinuity072.EconomicThreat(world,player,e))economicThreats.Add(e);
             }
@@ -125,7 +126,7 @@ namespace Frontier
             int workerTarget=p.age==1?12:p.age==2?24:p.age==3?34:42;
             if(developing&&p.age>=2)workerTarget+=8;
             int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
-            var combatEnemies=treaty?new List<EntityState>():enemies;
+            var combatEnemies=hostilitiesPaused?new List<EntityState>():enemies;
             var workerDefinition=world.WorkerDefinition(player);bool paidWorkers=world.AutoRecruitSeconds(player)<=0;
             bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&e.def.range>=16&&(e.position-home).sqrMagnitude<40*40);
@@ -219,7 +220,13 @@ namespace Frontier
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
             if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
             if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack);
-            if(indian&&!treaty&&soldierCount>=4)
+            if(indian&&!hostilitiesPaused&&underAttack&&raiders>=3&&raiders>soldierCount)
+            {
+                var taj=Find(own,World.TajMahal);
+                if(world.CeasefireReason(player,taj)=="")
+                    Send(new GameCommand{kind=CommandKind.IndianCeasefire,actors=new[]{taj.id}});
+            }
+            if(indian&&!hostilitiesPaused&&!world.CeasefireActive&&soldierCount>=4)
             {
                 var tower=Find(own,World.TowerOfVictory);
                 if(tower?.Complete==true&&world.InspirationReason(player,tower)==""&&
@@ -236,8 +243,15 @@ namespace Frontier
             var independenceBuilding=!saveForAge&&!underAttack&&!advancing&&workers.Count>=20&&soldierCount>=8
                 ?IndependenceConstructionTarget(own,workers.Count,soldierCount):null;
             var independenceReserve=independenceBuilding==null?new Cost():world.EntityCost(player,independenceBuilding);
+            // Protect the first siege purchase so repeated infantry or camel
+            // orders cannot spend its budget while the economy is gathering it.
+            string siegeUnit=indian?World.SiegeElephant:japanese?World.FlamingArrow:portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
+            int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
+            bool planSiege=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<(indian?1:2)&&
+                (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
+            var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
-                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve;
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+(indian?siegeReserve:new Cost());
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats);
             revolution.CollectCrates(army,economicThreats);
@@ -305,12 +319,10 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
                 }
             }
-            // Artillery pays first; other queues cannot repeatedly spend its saving target.
-            string siegeUnit=japanese?World.FlamingArrow:portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
-            int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
-            Cost siegeReserve=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<2?
-                world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve;
+            if(indian&&!saveForAge&&!underAttack&&workers.Count>=10&&town?.Complete==true&&town.queue.Count==0&&
+                world.ProductionReason(player,town,World.Brahmin)==""&&CanSpend(world.UnitCost(player,world.Rules.Entity(World.Brahmin)),defenseReserve))
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=World.Brahmin});
             if(japanese&&!treaty&&!underAttack&&enemies.Count<3&&soldierCount>=8)
             {
                 var buddha=own.Find(e=>e.def.id==World.GreatBuddha&&e.Complete);
@@ -327,7 +339,8 @@ namespace Frontier
             if(ledgerPlan.LedgerBootstrap&&ledgerPost!=null&&world.ProductionReason(player,ledgerPost,ledgerTech.id,true)==""&&
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
-            int Priority(EntityState e)=>rangedRaid&&e.def.id==cavalryBuilding||chinese&&e.def.id==infantryBuilding?0:e.def.id==artilleryBuilding?1:2;
+            int Priority(EntityState e)=>rangedRaid&&e.def.id==cavalryBuilding||chinese&&e.def.id==infantryBuilding?0:
+                e.def.id==artilleryBuilding&&(!indian||p.age>=3)?1:2;
             own.Sort((a,b)=>Priority(a).CompareTo(Priority(b)));
             foreach(var producer in own)
             {
@@ -342,7 +355,8 @@ namespace Frontier
                 }
                 var choices=new List<EntityDef>();foreach(var d in world.Rules.entities)
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
-                if(artillery&&!portuguese&&!japanese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
+                if(artillery&&indian&&planSiege)choices.Sort((a,b)=>(a.id==siegeUnit?0:1).CompareTo(b.id==siegeUnit?0:1));
+                else if(artillery&&!indian&&!portuguese&&!japanese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
                 if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
@@ -353,8 +367,9 @@ namespace Frontier
                     {
                         var cost=world.UnitCost(player,d)*n;
                         bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
+                        var protectedSiege=artillery&&(!indian||d.id==siegeUnit)?new Cost():siegeReserve;
                         if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+
-                            (artillery?new Cost():siegeReserve)+independenceReserve,urgentDefense:urgentCounter))continue;
+                            protectedSiege+independenceReserve,urgentDefense:urgentCounter))continue;
                         if(producer.def.id==World.Atakebune&&!world.FindSpawnPositions(producer,n,d,out _))continue;
                         var result=Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=d.id,count=n});
                         if(result.accepted){rotation++;queued=true;break;}
@@ -406,7 +421,8 @@ namespace Frontier
                 if(distance<nearest){nearest=distance;destination=pair.Value;knownTarget=true;}
             }
             if(removeId!=0)ForgetMemory(removeId);
-            armyPlan.Review(own,army,combatEnemies,destination,knownTarget,search,waterEconomy,revolution,civilizationEconomy,medicalSupport);
+            if(!world.CeasefireActive)
+                armyPlan.Review(own,army,combatEnemies,destination,knownTarget,search,waterEconomy,revolution,civilizationEconomy,medicalSupport);
         }
         private void ProtectRegent(EntityState regent,List<EntityState> visibleThreats)
         {
@@ -1074,8 +1090,9 @@ namespace Frontier
         private static string InfantryBuilding(PlayerState p)=>p.civilization==World.Chinese?World.WarAcademy:"barracks";
         private static string CavalryBuilding(PlayerState p)=>p.civilization==World.Indian?World.Caravanserai:"stable";
         private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:
-            p.civilization==World.Chinese?World.ChineseCastle:"foundry";
-        private bool NeedsArtillery(PlayerState p,string building)=>p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
+            p.civilization==World.Chinese?World.ChineseCastle:p.civilization==World.Indian?World.Caravanserai:"foundry";
+        private bool NeedsArtillery(PlayerState p,string building)=>(p.civilization!=World.Indian||p.age>=3)&&
+            p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
         private static bool Unfinished(List<EntityState> list,string id)=>list.Exists(e=>e.Alive&&e.def.id==id&&!e.Complete);
@@ -1140,6 +1157,14 @@ namespace Frontier
             if(unit.id=="meiji_rifleman"||unit.id=="meiji_grenadier"||unit.id=="meiji_uhlan"||unit.id=="meiji_dragoon")score=30;
             if(unit.id==World.FlamingArrow)score=37;
             if(unit.id==World.Morutaru)score=17+Math.Min(4,visible.FindAll(enemy=>enemy.def.kind==EntityKind.Building).Count)*12;
+            if(unit.id==World.MahoutLancer)
+                score=24+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.Infantry)!=0).Count)*6;
+            if(unit.id==World.Howdah)
+                score=24+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&(Tags.Cavalry|Tags.Artillery))!=0).Count)*6;
+            if(unit.id is World.FlailElephant or World.SiegeElephant)
+                score=13+Math.Min(3,visible.FindAll(enemy=>enemy.def.kind==EntityKind.Building).Count)*13;
+            if(unit.id==World.SiegeElephant)
+                score+=Math.Min(3,visible.FindAll(enemy=>enemy.def.waterborne||(enemy.def.tags&Tags.Artillery)!=0).Count)*9;
             if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;
@@ -1151,7 +1176,7 @@ namespace Frontier
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
                 if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"?
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }

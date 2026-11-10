@@ -128,6 +128,8 @@ namespace Frontier
                     3=>underAttack?World.TempleOfHeaven:World.ConfucianAcademy,
                     _=>World.TempleOfHeaven
                 },
+                World.Indian when world.Players[player].age>=2&&underAttack&&rangedRaid&&
+                    choices.Exists(choice=>choice.wonder==World.TajMahal)=>World.TajMahal,
                 World.Indian=>world.Players[player].age<3
                     ?underAttack||rangedRaid?World.AgraFort:World.KarniMata
                     :underAttack?World.TowerOfVictory:World.CharminarGate,

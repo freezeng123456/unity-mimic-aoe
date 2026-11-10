@@ -6558,7 +6558,7 @@
     {
       "id": "caravanserai",
       "name": "Caravanserai",
-      "description": "Camel recruitment building for Sowars and Zamburaks.",
+      "description": "Trains camels and war elephants; research elephant upgrades here.",
       "civilization": "indian",
       "producer": "",
       "kind": 1,
@@ -6669,6 +6669,231 @@
       "age": 1,
       "batch": 1,
       "killXp": 40
+    },
+    {
+      "id": "brahmin",
+      "name": "Brahmin",
+      "description": "Elephant-mounted explorer. Scouts and claims treasures. From Age II, melee strikes stomp nearby enemies and a lost Brahmin can be retrained.",
+      "producer": "town",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 520,
+      "cost": {
+        "food": 50,
+        "coin": 120
+      },
+      "hp": 450,
+      "speed": 4.25,
+      "time": 30,
+      "age": 2,
+      "radius": 0.76,
+      "vision": 24,
+      "damage": 14,
+      "meleeDamage": 14,
+      "siegeDamage": 12,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.45,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "population": 0,
+      "batch": 1,
+      "trainXp": 0,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "trainingLimit": 1,
+      "detectionRange": 8,
+      "meleeSplash": 1.5
+    },
+    {
+      "id": "flail_elephant",
+      "name": "Flail Elephant",
+      "description": "Early siege elephant. Its weighted flail breaks buildings but is inefficient against troops.",
+      "producer": "caravanserai",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 125,
+        "wood": 110,
+        "coin": 75
+      },
+      "hp": 430,
+      "speed": 3.25,
+      "time": 37,
+      "age": 2,
+      "radius": 0.9,
+      "vision": 16,
+      "damage": 10,
+      "meleeDamage": 10,
+      "siegeDamage": 56,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2.7,
+      "windup": 0.65,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "meleeResist": 0.2,
+      "siegeResist": 0.1,
+      "population": 3,
+      "batch": 1,
+      "trainXp": 13,
+      "killXp": 26,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "mahout_lancer",
+      "name": "Mahout Lancer",
+      "description": "Armored shock cavalry. Its lance and trampling elephant strike clustered infantry.",
+      "producer": "caravanserai",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 230,
+        "coin": 200
+      },
+      "hp": 850,
+      "speed": 4.55,
+      "time": 50,
+      "age": 3,
+      "radius": 0.99,
+      "vision": 19,
+      "damage": 28,
+      "meleeDamage": 28,
+      "siegeDamage": 27,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2.35,
+      "windup": 0.52,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "meleeResist": 0.15,
+      "rangedResist": 0.2,
+      "population": 5,
+      "batch": 1,
+      "trainXp": 20,
+      "killXp": 41,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.45
+        }
+      ],
+      "meleeSplash": 1.75
+    },
+    {
+      "id": "howdah",
+      "name": "Howdah",
+      "description": "Elephant-borne archers. A durable ranged screen against enemy cavalry.",
+      "producer": "caravanserai",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 190,
+        "coin": 200
+      },
+      "hp": 620,
+      "speed": 3.85,
+      "time": 47,
+      "age": 3,
+      "radius": 0.97,
+      "vision": 21,
+      "damage": 21,
+      "meleeDamage": 10,
+      "siegeDamage": 17,
+      "range": 16,
+      "minRange": 0,
+      "period": 2.8,
+      "windup": 0.46,
+      "projectileSpeed": 33,
+      "damageKind": 1,
+      "meleeResist": 0.15,
+      "rangedResist": 0.15,
+      "population": 4,
+      "batch": 1,
+      "trainXp": 18,
+      "killXp": 37,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.65
+        },
+        {
+          "tags": 16,
+          "multiplier": 2
+        }
+      ]
+    },
+    {
+      "id": "siege_elephant",
+      "name": "Siege Elephant",
+      "description": "Elephant-mounted heavy gun. Long reach against buildings, ships and artillery; cannot fire at close range.",
+      "producer": "caravanserai",
+      "civilization": "indian",
+      "kind": 0,
+      "tags": 72,
+      "cost": {
+        "wood": 210,
+        "coin": 240
+      },
+      "hp": 530,
+      "speed": 2.65,
+      "time": 52,
+      "age": 3,
+      "radius": 1.02,
+      "vision": 26,
+      "damage": 36,
+      "meleeDamage": 0,
+      "siegeDamage": 110,
+      "range": 24,
+      "minRange": 4,
+      "period": 5,
+      "windup": 0.7,
+      "projectileSpeed": 26,
+      "damageKind": 2,
+      "rangedResist": 0.3,
+      "siegeResist": 0.1,
+      "population": 5,
+      "batch": 1,
+      "trainXp": 20,
+      "killXp": 43,
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 2.5
+        },
+        {
+          "tags": 2048,
+          "multiplier": 2.15
+        }
+      ]
+    },
+    {
+      "id": "taj_mahal",
+      "name": "Taj Mahal",
+      "description": "Construct to advance. Ceasefire stops battlefield combat for 20 seconds and slows your army by 15%. Recharges in 180 seconds.",
+      "civilization": "indian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 2450,
+      "radius": 0.4,
+      "width": 5,
+      "depth": 5,
+      "speed": 0,
+      "vision": 18,
+      "time": 96,
+      "population": 0,
+      "age": 2,
+      "batch": 1,
+      "killXp": 45
     }
   ],
   "techs": [
@@ -12090,6 +12315,88 @@
         "sepoy_mansabdar"
       ],
       "attack": 0.12
+    },
+    {
+      "id": "indian_disciplined_elephants",
+      "name": "Disciplined Elephants",
+      "description": "War elephants gain 20% base attack and health.",
+      "building": "caravanserai",
+      "civilization": "indian",
+      "age": 3,
+      "units": [
+        "flail_elephant",
+        "mahout_lancer",
+        "howdah",
+        "siege_elephant"
+      ],
+      "requires": "",
+      "cost": {
+        "wood": 160,
+        "coin": 140
+      },
+      "time": 42,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "indian_honored_elephants",
+      "name": "Honored Elephants",
+      "description": "War elephants gain 28% base attack and health.",
+      "building": "caravanserai",
+      "civilization": "indian",
+      "age": 4,
+      "units": [
+        "flail_elephant",
+        "mahout_lancer",
+        "howdah",
+        "siege_elephant"
+      ],
+      "requires": "indian_disciplined_elephants",
+      "cost": {
+        "wood": 350,
+        "coin": 300
+      },
+      "time": 55,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "indian_exalted_elephants",
+      "name": "Exalted Elephants",
+      "description": "War elephants gain 44% base attack and health.",
+      "building": "caravanserai",
+      "civilization": "indian",
+      "age": 5,
+      "units": [
+        "flail_elephant",
+        "mahout_lancer",
+        "howdah",
+        "siege_elephant"
+      ],
+      "requires": "indian_honored_elephants",
+      "cost": {
+        "wood": 650,
+        "coin": 600
+      },
+      "time": 70,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "indian_elephant_combat",
+      "name": "Elephant Combat",
+      "description": "War elephants gain 16% base attack and health.",
+      "building": "",
+      "civilization": "indian",
+      "age": 4,
+      "units": [
+        "flail_elephant",
+        "mahout_lancer",
+        "howdah",
+        "siege_elephant"
+      ],
+      "attack": 0.16,
+      "health": 0.16
     }
   ],
   "cards": [
@@ -15240,6 +15547,56 @@
       "travel": 54,
       "unit": "sowar",
       "count": 8
+    },
+    {
+      "id": "indian_flail_elephant_2",
+      "name": "Flail Elephant",
+      "description": "Receive one Flail Elephant for early siege.",
+      "civilization": "indian",
+      "age": 2,
+      "travel": 40,
+      "unit": "flail_elephant",
+      "count": 1
+    },
+    {
+      "id": "indian_mahout_lancers_3",
+      "name": "Mahout Lance Company",
+      "description": "Receive two Mahout Lancers to break infantry formations.",
+      "civilization": "indian",
+      "age": 3,
+      "travel": 49,
+      "unit": "mahout_lancer",
+      "count": 2
+    },
+    {
+      "id": "indian_howdahs_3",
+      "name": "Howdah Guard",
+      "description": "Receive two Howdahs to counter enemy cavalry.",
+      "civilization": "indian",
+      "age": 3,
+      "travel": 48,
+      "unit": "howdah",
+      "count": 2
+    },
+    {
+      "id": "indian_elephant_combat_4",
+      "name": "Elephant Combat",
+      "description": "War elephants gain 16% base attack and health.",
+      "civilization": "indian",
+      "age": 4,
+      "travel": 48,
+      "tech": "indian_elephant_combat"
+    },
+    {
+      "id": "indian_siege_elephants_4",
+      "name": "Royal Siege Elephants",
+      "description": "Pay 240 coin to receive two Siege Elephants.",
+      "civilization": "indian",
+      "age": 4,
+      "travel": 52,
+      "coinCost": 240,
+      "unit": "siege_elephant",
+      "count": 2
     }
   ],
   "ages": [
@@ -17418,6 +17775,48 @@
       "unit": "sowar",
       "count": 7,
       "crates": {}
+    },
+    {
+      "id": "indian_taj_mahal_3",
+      "name": "Taj Mahal",
+      "description": "Unlock a 20-second Ceasefire and receive 460 wood.",
+      "civilization": "indian",
+      "age": 3,
+      "wonder": "taj_mahal",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 460
+      }
+    },
+    {
+      "id": "indian_taj_mahal_4",
+      "name": "Taj Mahal",
+      "description": "Unlock a 20-second Ceasefire and receive 700 wood.",
+      "civilization": "indian",
+      "age": 4,
+      "wonder": "taj_mahal",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 700
+      }
+    },
+    {
+      "id": "indian_taj_mahal_5",
+      "name": "Taj Mahal",
+      "description": "Unlock a 20-second Ceasefire and receive 1100 wood.",
+      "civilization": "indian",
+      "age": 5,
+      "wonder": "taj_mahal",
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 1100
+      }
     }
   ],
   "neutralAllies": [

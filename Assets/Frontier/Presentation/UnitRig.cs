@@ -14,7 +14,7 @@ namespace Frontier
         public Transform Barrel,Carriage,LeftWheel,RightWheel,LeftHorseLeg,RightHorseLeg,RearLeftHorseLeg,RearRightHorseLeg;
         public Transform LeftKnee,RightKnee,HorseHead,HorseTail;
         public Transform DogJaw;
-        public bool SwordAndShield,TwoHandedBlade,PickBody,GrenadeThrow;
+        public bool SwordAndShield,TwoHandedBlade,PickBody,GrenadeThrow,ElephantMount;
         public Transform Shield,Cargo,RepairWeapon;
         public Transform WorkerFirearm;
         public Transform SupplyCollectorWeapon;

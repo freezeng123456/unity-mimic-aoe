@@ -147,7 +147,7 @@ namespace Frontier
             foreach(int id in s.fineRecoveryQueue)
             {var e=world.Get(id);var request=new FineRecoveryRequest{unit=e,order=e.orders.Count>0?e.orders.Peek():null};world.pendingFineRecoveries.Add(id,request);world.pendingFineRecoveryQueue.Enqueue(request);}
             foreach(var item in s.incomes){world.gatherLog[item.source]=item.amount;world.gatherLogTarget[item.source]=item.target;world.incomeKinds[item.source]=item.kind;}
-            world.RestoreNeutralAllies(s.neutralAllies);world.RestoreMapObjective(s.mapObjective);
+            world.RestoreNeutralAllies(s.neutralAllies);world.RestoreMapObjective(s.mapObjective);world.RestoreCeasefire();
             if(world.HasScenario)world.RestoreScenarioState(s.scenarioState);
             world.RebuildSpatial();return world;
         }
@@ -173,8 +173,9 @@ namespace Frontier
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
-            var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];
+            var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];var brahmins=new int[count];
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
+            bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var bannerPopulation=new int[count];
             var pendingConsulateResearch=new HashSet<(int,string)>();
@@ -240,6 +241,11 @@ namespace Frontier
                 var definition=rules.Entity(saved.definition);
                 int chineseWonder=ChineseWonderBit(definition.id);
                 int indianWonder=IndianWonderBit(definition.id);
+                if(!s.hasScenarioDocument&&e.Alive&&definition.id==Brahmin)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Indian,"Brahmin ownership");
+                    brahmins[e.owner]++;
+                }
                 if(!s.hasScenarioDocument&&e.Alive&&IsModernMeijiUnit(definition.id))
                     Require(e.owner>=0&&restoredMeiji[e.owner],"modern Japanese troop before restoration");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&restoredMeiji[e.owner]&&MeijiReplacements.ContainsKey(definition.id))
@@ -304,6 +310,17 @@ namespace Frontier
                 if(definition.id==TowerOfVictory)
                     Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+InspirationCooldown+.01f&&
                         (e.nextEconomyLog==0||e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Indian),"Tower of Victory inspiration clock");
+                if(definition.id==TajMahal)
+                {
+                    Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+CeasefireCooldown+.01f&&
+                        (e.nextEconomyLog==0||e.nextEconomyLog>=CeasefireCooldown&&e.Complete&&e.owner>=0&&
+                            s.players[e.owner].state.civilization==Indian),"Taj Mahal ceasefire clock");
+                    if(CeasefireExpiry(e.nextEconomyLog)>s.time)
+                    {
+                        Require(!activeCeasefire,"overlapping ceasefires");
+                        activeCeasefire=true;
+                    }
+                }
                 if(!s.hasScenarioDocument&&definition.id==WarDog&&e.Alive)
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Spanish,"War Dog ownership");
@@ -567,6 +584,15 @@ namespace Frontier
                             job.duration==recruit.time&&job.elapsed<=job.duration,"Shogunate Daimyo training receipt");
                         if(!s.hasScenarioDocument)daimyos[e.owner]++;
                     }
+                    if(job.kind=="Train"&&(job.item==Brahmin||IsIndianWarElephant(job.item)))
+                    {
+                        var recruit=rules.Entity(job.item);
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Indian&&
+                            recruit!=null&&definition.id==recruit.producer&&s.players[e.owner].state.age>=recruit.age&&
+                            job.count==1&&job.population==recruit.population&&job.paid.Equals(recruit.cost)&&
+                            job.duration==recruit.time&&job.elapsed<=job.duration,"Indian elephant training receipt");
+                        if(!s.hasScenarioDocument&&job.item==Brahmin)brahmins[e.owner]++;
+                    }
                     if(job.kind=="Train"&&(job.item=="envoy"||job.item=="native_scout"))
                     {
                         var unit=rules.Entity(job.item);
@@ -582,6 +608,7 @@ namespace Frontier
             var commander=rules.Entity(Daimyo);
             if(commander!=null&&!s.hasScenarioDocument)
                 foreach(int countForPlayer in daimyos)Require(countForPlayer<=commander.trainingLimit,"Daimyo training limit");
+            if(!s.hasScenarioDocument)foreach(int countForPlayer in brahmins)Require(countForPlayer<=1,"Brahmin training limit");
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);
@@ -614,6 +641,7 @@ namespace Frontier
             bool treaty=IsTreatyMode(objective.mode);
             bool regicide=objective.mode==RegicideMode;
             if(treaty)Require(!s.hasScenarioDocument&&objective.elapsed==Mathf.Min(s.time,TreatyDuration(objective.mode)),"treaty clock or map");
+            Require(!activeCeasefire||!treaty||s.time>=TreatyDuration(objective.mode),"ceasefire during the opening treaty");
             if(regicide)
             {
                 Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Regicide requires a standard map");
@@ -675,6 +703,16 @@ namespace Frontier
             }
             foreach(int value in s.visibility)Require(value>=0&&value<=2,"visibility cell");
             foreach(var projectile in s.projectiles)Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&ids.Contains(projectile.target)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
+            if(activeCeasefire)
+            {
+                var owners=new Dictionary<int,int>();
+                foreach(var saved in s.entities)owners.Add(saved.state.id,saved.state.owner);
+                bool IsRival(int player,int id)=>player>=0&&owners.TryGetValue(id,out int other)&&other>=0&&teams[player]!=teams[other];
+                foreach(var projectile in s.projectiles)
+                    Require(!IsRival(projectile.owner,projectile.target),"rival projectile during ceasefire");
+                foreach(var saved in s.entities)
+                    Require(!saved.state.Alive||saved.state.fireAt<0||!IsRival(saved.state.owner,saved.state.attackTarget),"rival windup during ceasefire");
+            }
             foreach(var ev in s.events)Require(ev!=null&&ev.player>=-2&&ev.player<count&&(ev.visibilityMask&~((1<<count)-1))==0&&SnapshotCodec.Finite(ev.time)&&SnapshotCodec.Finite(ev.position),"event roster");
             foreach(var saved in s.entities){var e=saved.state;Require(e.garrisonedIn==0||ids.Contains(e.garrisonedIn),"garrison reference");foreach(int id in saved.occupants)Require(ids.Contains(id),"occupant reference");}
             foreach(int id in s.pendingEvacuations)Require(ids.Contains(id),"evacuation reference");
