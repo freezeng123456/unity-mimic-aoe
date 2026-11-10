@@ -177,14 +177,16 @@ namespace Frontier.Tests
             var market=host.World.Spawn("market",RemotePlayer,hostTown.position+new Vector2(12,8));host.World.Fog.Reveal(RemotePlayer,market.position,15);
             yield return PumpUntil(()=>client.World.Get(market.id)!=null,"Controlled completed market did not synchronize");
             Select(client.World.Get(market.id));yield return Ready();Button("TECHNOLOGIES").onClick.Invoke();yield return Ready();
+            Assert.IsTrue(client.Hud.IsResearchPaletteOpen);Assert.IsFalse(client.Hud.ModalVisible);
             var tech=client.Rules.techs.Where(t=>t.building=="market"&&(string.IsNullOrEmpty(t.civilization)||t.civilization==client.World.Players[RemotePlayer].civilization))
                 .OrderBy(t=>t.age).ThenBy(t=>t.id,StringComparer.Ordinal).Take(8)
                 .First(t=>client.World.ProductionReason(RemotePlayer,client.World.Get(market.id),t.id,true)=="");
             var resources=client.World.Players[RemotePlayer].resources;var spent=client.World.Players[RemotePlayer].spent;var hostSpent=host.World.Players[RemotePlayer].spent;
-            Button(tech.name+" · AGE ").onClick.Invoke();PendingWithoutLocalPayment(resources,spent);
+            var research=Button(tech.name+"\nRESEARCH");Assert.IsTrue(research.interactable);
+            research.onClick.Invoke();research.onClick.Invoke();PendingWithoutLocalPayment(resources,spent);
             client.Hud.ShowHomeCity();yield return Ready();Assert.IsTrue(VisibleTextPrefix("HOME CITY"));
             yield return PumpUntil(()=>client.LanPendingCount==0&&client.World.Get(market.id).queue.Any(q=>q.kind=="Research"&&q.item==tech.id),"Remote research did not resolve and replicate");
-            Assert.IsTrue(VisibleTextPrefix("HOME CITY"),"A delayed research result must not reopen its old modal");
+            Assert.IsTrue(VisibleTextPrefix("HOME CITY"),"A delayed research result must not replace the current Home City modal");
             EqualCost(tech.cost,Difference(host.World.Players[RemotePlayer].spent,hostSpent),"Host research payment");OneRecordedCommand(CommandKind.Research,tech.id);
             var player=client.World.Players[RemotePlayer];var card=player.deck.Take(8).Select(client.Rules.Card).First(c=>client.World.ShipmentReason(RemotePlayer,c.id)=="");
             int tokens=player.shipmentTokens,sent=player.shipsSent,hostSent=host.World.Players[0].shipsSent;

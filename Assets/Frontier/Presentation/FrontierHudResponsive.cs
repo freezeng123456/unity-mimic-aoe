@@ -22,7 +22,7 @@ namespace Frontier
             canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/(game.Options?.uiScale??1);
             previousCanvasSize=CanvasSize;MarkUiLayoutDirty();InvalidateActions();
             if(menuPanel!=null)LayoutMenu();if(gamePanel!=null)LayoutGame();
-            if(modal!=null)foreach(Transform child in modal)if(child is RectTransform rt)CenterModal(rt,rt.sizeDelta.y);
+            if(modal!=null)foreach(Transform child in modal)if(child is RectTransform rt&&rt!=modalTooltip)CenterModal(rt,rt.sizeDelta.y);
         }
         void UpdateResponsiveLayout()
         {if((CanvasSize-previousCanvasSize).sqrMagnitude>.5f)ApplyPreferences();}

@@ -7,6 +7,8 @@ namespace Frontier
     {
         private RectTransform battleTooltip;
         private string displayedBattleHelp;
+        private RectTransform modalTooltip;
+        private Text modalTooltipText;
 
         // Command confirmations already appear in the event toast. Audio captions stay visible.
         private static string BattleAudioCaptions(string text)
@@ -40,6 +42,7 @@ namespace Frontier
 
         private void RefreshBattleFeedback()
         {
+            RefreshModalTooltip();
             if(notice!=null)
                 notice.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(notice.text));
             if(battleTooltip==null)return;
@@ -51,6 +54,40 @@ namespace Frontier
             }
             battleTooltip.gameObject.SetActive(!string.IsNullOrEmpty(Help)&&!ModalVisible);
             if(battleTooltip.gameObject.activeSelf)battleTooltip.SetAsLastSibling();
+        }
+
+        private void RefreshModalTooltip()
+        {
+            bool visible=ModalVisible&&!string.IsNullOrEmpty(Help);
+            if(!visible){if(modalTooltip!=null)modalTooltip.gameObject.SetActive(false);return;}
+            if(modalTooltip==null||modalTooltip.parent!=modal)
+            {
+                // A passive overlay cannot change any interactive hit target.
+                // Preserve pending layout state so hovering does not delay a click.
+                bool layoutWasDirty=uiLayoutDirty;int layoutFrame=uiLayoutFrame;
+                modalTooltip=Panel(modal,"Card tooltip",new Rect(0,0,420,100),new Color(.075f,.067f,.048f,.98f),true);
+                modalTooltip.GetComponent<Image>().raycastTarget=false;
+                var border=modalTooltip.gameObject.AddComponent<Outline>();
+                border.effectColor=new Color(.52f,.43f,.25f,.9f);border.effectDistance=new Vector2(1,-1);
+                modalTooltipText=Label(modalTooltip,"",new Rect(14,11,392,78),15,ink);
+                modalTooltipText.font=cjkFont??font;modalTooltipText.raycastTarget=false;
+                modalTooltipText.verticalOverflow=VerticalWrapMode.Truncate;
+                uiLayoutDirty=layoutWasDirty;uiLayoutFrame=layoutFrame;
+            }
+            modalTooltipText.text=Help;
+            var size=CanvasSize;float width=Mathf.Min(420,size.x-24);
+            modalTooltipText.rectTransform.sizeDelta=new Vector2(width-28,300);
+            float height=Mathf.Clamp(modalTooltipText.preferredHeight+24,60,Mathf.Min(360,size.y-24));
+            var pointer=UnityEngine.InputSystem.Mouse.current?.position.ReadValue()??new Vector2(Screen.width*.5f,Screen.height*.5f);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)root,pointer,null,out var point);
+            point-=((RectTransform)root).rect.min;
+            float x=point.x+18,y=point.y+22;
+            if(x+width>size.x-12)x=point.x-width-18;
+            if(y+height>size.y-12)y=point.y-height-22;
+            modalTooltip.anchoredPosition=new Vector2(Mathf.Clamp(x,12,size.x-width-12),Mathf.Clamp(y,12,size.y-height-12));
+            modalTooltip.sizeDelta=new Vector2(width,height);
+            Position(modalTooltipText.rectTransform,14,11,width-28,height-22);
+            modalTooltip.gameObject.SetActive(true);modalTooltip.SetAsLastSibling();
         }
     }
 }

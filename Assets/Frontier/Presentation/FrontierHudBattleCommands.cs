@@ -44,6 +44,12 @@ namespace Frontier
 
         private BattleCommandIcon.Glyph CommandSymbol(string caption)
         {
+            if(caption.EndsWith("\nRESEARCH",StringComparison.Ordinal))
+            {
+                string name=caption.Split('\n')[0];
+                foreach(var technology in game.Rules.techs)
+                    if(technology.name==name)return ResearchSymbol(technology);
+            }
             string text=caption.ToUpperInvariant();
             if(text.StartsWith("BACK")||text.StartsWith("PREVIOUS"))return BattleCommandIcon.Glyph.Back;
             if(text.StartsWith("NEXT"))return BattleCommandIcon.Glyph.Next;
@@ -72,6 +78,17 @@ namespace Frontier
                 if(identity.Contains("cannon")||identity.Contains("artillery")||identity.Contains("falconet")||identity.Contains("mortar"))return BattleCommandIcon.Glyph.Cannon;
                 return BattleCommandIcon.Glyph.Person;
             }
+            return BattleCommandIcon.Glyph.Book;
+        }
+
+        private static BattleCommandIcon.Glyph ResearchSymbol(TechDef technology)
+        {
+            if(technology.attack>0)return BattleCommandIcon.Glyph.Sword;
+            if(technology.health>0)return BattleCommandIcon.Glyph.Shield;
+            if(technology.gather>0||technology.bankIncome>0||technology.factoryIncome>0)return BattleCommandIcon.Glyph.Hammer;
+            if(technology.speed>0||technology.trainSpeed>0)return BattleCommandIcon.Glyph.Next;
+            if(technology.healing>0||technology.healerTrainSpeed>0)return BattleCommandIcon.Glyph.Heal;
+            if(technology.bankLimit>0||technology.buildSpeed>0)return BattleCommandIcon.Glyph.Fort;
             return BattleCommandIcon.Glyph.Book;
         }
     }

@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Frontier
+{
+    public sealed partial class FrontierHud
+    {
+        private bool researchPaletteOpen;
+        private int researchPalettePage,researchPaletteProducer;
+        private readonly HashSet<string> pendingResearch=new HashSet<string>();
+        public bool IsResearchPaletteOpen=>researchPaletteOpen;
+
+        private void ShowTechnologies(EntityState producer,int page)
+        {
+            if(!game.CanSubmitOrders||game.World==null||actionPanel==null||producer==null)return;
+            EnsureActionContextCurrent();
+            producer=game.World.Get(producer.id);
+            if(producer==null||!producer.Alive||!producer.Complete||producer.owner!=game.LocalPlayerSlot||
+                producer.def.kind!=EntityKind.Building||game.Controls.FirstSelected?.id!=producer.id||ResearchChoices(producer).Count==0)return;
+            game.Controls.CancelTargetMode();
+            if(ModalVisible)CloseModal();
+            constructionPaletteOpen=false;researchPaletteOpen=true;
+            researchPaletteProducer=producer.id;researchPalettePage=page;
+            RebuildActions(producer);ResetConstructionScroll();
+        }
+
+        public bool CloseResearchPalette()
+        {
+            if(!researchPaletteOpen)return false;
+            researchPaletteOpen=false;researchPaletteProducer=0;Help="";
+            if(actionPanel!=null&&game.World!=null&&!game.InMenu)RebuildActions(game.Controls.FirstSelected);
+            ResetConstructionScroll();return true;
+        }
+
+        private List<TechDef> ResearchChoices(EntityState producer)
+        {
+            var world=game.World;var player=world.Players[game.LocalPlayerSlot];var choices=new List<TechDef>();
+            foreach(var technology in game.Rules.techs)
+                if(world.ResearchBuilding(technology)==producer.def.id&&
+                    (!technology.requiresRevolution||player.politicalPhase!=PoliticalPhase.Empire)&&
+                    (string.IsNullOrEmpty(technology.civilization)||technology.civilization==player.civilization))choices.Add(technology);
+            choices.Sort((a,b)=>a.age!=b.age?a.age.CompareTo(b.age):string.CompareOrdinal(a.id,b.id));
+            return choices;
+        }
+
+        private string ResearchPendingKey(string technology)=>game.MatchId+"|"+game.LocalPlayerSlot+"|"+technology;
+
+        private bool RebuildResearchPalette(EntityState producer)
+        {
+            if(producer.id!=researchPaletteProducer||!producer.Alive||!producer.Complete||producer.def.kind!=EntityKind.Building)
+            {researchPaletteOpen=false;researchPaletteProducer=0;return false;}
+            var choices=ResearchChoices(producer);
+            if(choices.Count==0){researchPaletteOpen=false;researchPaletteProducer=0;return false;}
+            int pageSize=choices.Count<=17?17:15;
+            int pages=Mathf.CeilToInt(choices.Count/(float)pageSize);
+            researchPalettePage=Mathf.Clamp(researchPalettePage,0,pages-1);
+            var world=game.World;int player=game.LocalPlayerSlot,first=researchPalettePage*pageSize;
+            for(int i=0;i<pageSize&&first+i<choices.Count;i++)
+            {
+                var technology=choices[first+i];
+                string reason=pendingResearch.Contains(ResearchPendingKey(technology.id))?"Awaiting host confirmation":world.ProductionReason(player,producer,technology.id,true);
+                string description=world.IndependenceActive&&technology.id=="ottoman_spahi_horses"?"Fort-trained Spahi gain 15% base health.":technology.description;
+                int influence=world.InfluenceCost(technology.id);
+                string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology));
+                string summary=TechSummary(technology);
+                string tooltip=price+" · "+technology.time.ToString("0.#")+"s research\nAge "+technology.age+
+                    (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
+                if(!string.IsNullOrEmpty(technology.requires))tooltip+="\nRequires "+(game.Rules.Tech(technology.requires)?.name??technology.requires);
+                if(reason!="")tooltip+="\n"+reason;
+                AddCompactCommand(i,technology.name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="");
+            }
+            AddCompactCommand(pages==1?17:15,"BACK [Esc]",()=>CloseResearchPalette(),"Return to building commands.",true);
+            if(pages>1)
+            {
+                AddCompactCommand(16,"PREVIOUS",()=>ChangeResearchPage(-1),"Research page "+(researchPalettePage+1)+" / "+pages,researchPalettePage>0);
+                AddCompactCommand(17,"NEXT",()=>ChangeResearchPage(1),"Research page "+(researchPalettePage+1)+" / "+pages,researchPalettePage+1<pages);
+            }
+            return true;
+        }
+
+        private void SubmitResearch(int producerId,string technology)
+        {
+            if(!researchPaletteOpen||!game.CanSubmitOrders||game.World==null||researchPaletteProducer!=producerId||game.Controls.FirstSelected?.id!=producerId)return;
+            int player=game.LocalPlayerSlot;string match=game.MatchId,key=ResearchPendingKey(technology);
+            if(pendingResearch.Contains(key))return;
+            string reason=game.World.ProductionReason(player,game.World.Get(producerId),technology,true);
+            if(reason!=""){game.Notify(reason);InvalidateActions();return;}
+            pendingResearch.Add(key);InvalidateActions();
+            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{producerId},item=technology},result=>
+            {
+                if(this==null)return;
+                pendingResearch.Remove(key);
+                // A receipt refreshes availability without reopening a palette
+                // that the player has closed or replacing a newer modal.
+                if(match==game.MatchId&&player==game.LocalPlayerSlot)InvalidateActions();
+            });
+        }
+
+        private void ChangeResearchPage(int direction)
+        {researchPalettePage+=direction;RebuildActions(game.Controls.FirstSelected);ResetConstructionScroll();}
+    }
+}

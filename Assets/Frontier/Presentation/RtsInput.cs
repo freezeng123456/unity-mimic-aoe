@@ -336,7 +336,7 @@ namespace Frontier
                 else if(game.LocalMenuPaused)game.CloseLocalMenu();
                 else if(game.Hud.ResultVisible)game.TogglePause();
                 else if(game.Hud.ModalVisible)game.Hud.CloseModal();
-                else if(!game.Hud.CloseConstructionPalette())game.TogglePause();
+                else if(!game.Hud.CloseConstructionPalette()&&!game.Hud.CloseResearchPalette())game.TogglePause();
                 SuppressWorldInput();return;
             }
             if(game.IsWatching)
@@ -345,7 +345,7 @@ namespace Frontier
             else if(game.Hud.ResultVisible)game.ReturnToMenu();
             else if(game.IsPaused)game.TogglePause();
             else if(game.Hud.ModalVisible){if(!game.Hud.BackFromDeckSetup())game.Hud.CloseModal();}
-            else if(!game.Hud.CloseConstructionPalette())game.TogglePause();
+            else if(!game.Hud.CloseConstructionPalette()&&!game.Hud.CloseResearchPalette())game.TogglePause();
             // Drop pending pointer events, including a same-frame right click.
             // Later keyboard edges retain their order and see the new UI state.
             SuppressWorldInput();

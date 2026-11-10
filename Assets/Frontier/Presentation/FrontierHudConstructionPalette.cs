@@ -21,7 +21,7 @@ namespace Frontier
             {game.Notify("Select settlers, an Envoy or a construction wagon before opening the building menu");return;}
             if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
             if(dojoRickshaw&&!builder&&!wagon&&!coveredWagon){game.Controls.BeginBuild(World.Dojo);return;}
-            constructionPaletteOpen=true;constructionPalettePage=0;
+            researchPaletteOpen=false;constructionPaletteOpen=true;constructionPalettePage=0;
             RebuildActions(game.Controls.FirstSelected);ResetConstructionScroll();
         }
 

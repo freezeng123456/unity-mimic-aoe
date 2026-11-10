@@ -56,6 +56,7 @@ namespace Frontier
             queuePanel=Rect(compactSelection,"Production queue",new Rect(12,125,306,31));
             queuePanel.localScale=Vector3.one;
             queuePanel.gameObject.SetActive(false);
+            BuildSelectionRoster();
             compactSelection.gameObject.SetActive(false);
         }
 
@@ -71,15 +72,16 @@ namespace Frontier
         private void RefreshCompactSelection(EntityState selected)
         {
             if(compactSelection==null)return;
+            RefreshSelectionRoster();
             bool visible=selected!=null;
             compactSelection.gameObject.SetActive(visible);
-            queuePanel.gameObject.SetActive(visible);
             if(!visible)return;
 
             var world=game.World;
             string name=ObjectName(world,selected);
             int count=game.Controls.Selected.Count;
-            selection.text=name+(count>1?" ×"+count:"");
+            bool mixed=selectionRosterGroups.Count>1;
+            selection.text=mixed?count+" SELECTED":name+(count>1?" ×"+count:"");
             compactSelectionHover.SetMessage(selection.text+"\n"+details.text);
 
             string role=selected.def.kind==EntityKind.Resource?"Resource":
@@ -90,16 +92,36 @@ namespace Frontier
             var glyph=CommandSymbol(name);if(compactSelectionIcon.Symbol!=glyph){compactSelectionIcon.Symbol=glyph;compactSelectionIcon.SetVerticesDirty();}
             compactSelectionOwner.text=(selected.owner<0?"Neutral":game.Rules.Civ(world.Players[selected.owner].civilization)?.name??world.Players[selected.owner].civilization)+" · "+role;
             compactSelectionOwnerStripe.color=selected.owner<0?muted:ProceduralArt.OwnerColor(selected.owner);
+            if(mixed)
+            {
+                compactSelectionOwner.text=selectionRosterGroups.Count+" groups · "+selectionRosterOwners.Count+" owner"+(selectionRosterOwners.Count==1?"":"s");
+                if(selectionRosterOwners.Count>1)compactSelectionOwnerStripe.color=muted;
+            }
 
-            float maxHp=world.MaxHp(selected);
-            float fraction=maxHp>0?Mathf.Clamp01(selected.hp/maxHp):0;
-            compactSelectionHealth.text=$"HP {selected.hp:0} / {maxHp:0}";
+            float hp=count>1?selectionRosterHp:selected.hp;
+            float maxHp=count>1?selectionRosterMaxHp:world.MaxHp(selected);
+            float fraction=maxHp>0?Mathf.Clamp01(hp/maxHp):0;
+            compactSelectionHealth.text=$"HP {hp:0} / {maxHp:0}";
             compactSelectionHealthFill.sizeDelta=new Vector2(226*fraction,6);
             compactSelectionHealthFill.GetComponent<Image>().color=fraction>.5f?new Color(.39f,.59f,.31f):
                 fraction>.25f?new Color(.76f,.59f,.25f):new Color(.77f,.30f,.21f);
 
             details.resizeTextForBestFit=false;
             details.fontSize=14;
+            if(count>1&&selectionRoster.gameObject.activeSelf)
+            {
+                details.text="";
+                for(int i=0;i<Mathf.Min(2,selectionRosterGroups.Count);i++)
+                {
+                    var group=selectionRosterGroups[i];
+                    details.text+=(i==0?"":" · ")+group.definition.name+" ×"+group.count;
+                }
+                if(selectionRosterGroups.Count>2)details.text+=" · +"+(selectionRosterGroups.Count-2)+" groups";
+                details.resizeTextForBestFit=true;details.resizeTextMinSize=11;details.resizeTextMaxSize=13;
+                compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text+
+                    "\nClick a group to keep it · Shift-click to remove it");
+                return;
+            }
             if(selected.def.resource!=ResourceKind.None)
             {
                 string remaining=World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";

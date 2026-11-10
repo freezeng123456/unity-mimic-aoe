@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -18,8 +19,27 @@ namespace Frontier.Tests
         private EntityState Town()=>game.World.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id=="town");
         private int Workers()=>game.World.Entities.Count(e=>e.Alive&&e.owner==0&&e.Worker);
         private void Tick(float seconds){for(int i=0;i<Mathf.CeilToInt(seconds/.1f);i++)game.World.Tick(.1f);}
-        private bool HasText(string text)=>session.GetComponentsInChildren<Text>().Any(t=>t.text.Contains(text));
+        private bool HasText(string text)=>session.GetComponentsInChildren<Text>().Any(t=>t.isActiveAndEnabled&&t.text.Contains(text));
         private string[] Actions()=>session.GetComponentsInChildren<Button>().Where(b=>b.transform.parent.name=="Context actions").Select(b=>b.name).ToArray();
+        private IEnumerator HoverSelectionDetails()
+        {
+            var hover=session.GetComponentsInChildren<FrontierHover>().Single(h=>h.name=="Selection details hover");
+            var rect=(RectTransform)hover.transform;
+            var point=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=point});yield return Ready();
+            Assert.AreEqual(hover.message,game.Hud.Help,"The actual pointer must expose the current selected-object details");
+        }
+        private Button CivilizationButton(string id)
+        {
+            string name=game.Rules.Civ(id).name.ToUpperInvariant()+"\n";
+            return session.GetComponentsInChildren<Button>().Single(b=>b.name.StartsWith(name)||b.name.StartsWith("[SELECTED] "+name));
+        }
+        private static Rect ScreenBounds(Button button)
+        {
+            var corners=new Vector3[4];((RectTransform)button.transform).GetWorldCorners(corners);
+            var lower=RectTransformUtility.WorldToScreenPoint(null,corners[0]);var upper=RectTransformUtility.WorldToScreenPoint(null,corners[2]);
+            return Rect.MinMaxRect(lower.x,lower.y,upper.x,upper.y);
+        }
 
         [UnityTest] public IEnumerator EveryCivilizationSummaryFitsFullyAboveDeckButtons()
         {
@@ -71,11 +91,18 @@ namespace Frontier.Tests
         {
             game.ReturnToMenu();yield return Ready();yield return Click(ButtonCenter(FindButton("YOU:")));
             CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman"},game.Rules.civs.Take(4).Select(c=>c.id));
-            foreach(var civ in game.Rules.civs.Take(4))Assert.IsTrue(HasText(civ.name.ToUpperInvariant()));
-            Assert.IsTrue(FindButton("NEXT 1/2").interactable);yield return Click(ButtonCenter(FindButton("NEXT 1/2")));
-            Assert.IsTrue(HasText("WAYFARER CITIES"));Assert.IsTrue(HasText("HIGHLAND GUILD"));Assert.IsFalse(FindButton("NEXT 2/2").interactable);
-            yield return Click(ButtonCenter(FindButton("PREVIOUS")));Assert.IsNotNull(FindButton("NEXT 1/2"));
-            yield return Click(ButtonCenter(FindButton("FRENCH")));Assert.AreEqual("france",game.PlayerCivilization);
+            int pages=Mathf.CeilToInt(game.Rules.civs.Length/4f);bool wayfarer=false,highland=false;
+            for(int page=0;page<pages;page++)
+            {
+                foreach(var civ in game.Rules.civs.Skip(page*4).Take(4))Assert.IsNotNull(CivilizationButton(civ.id));
+                wayfarer|=HasText("WAYFARER CITIES");highland|=HasText("HIGHLAND GUILD");
+                var next=FindButton("NEXT "+(page+1)+"/"+pages);Assert.AreEqual(page+1<pages,next.interactable);
+                if(next.interactable)yield return Click(ButtonCenter(next));
+            }
+            Assert.IsTrue(wayfarer);Assert.IsTrue(highland);
+            for(int page=pages-1;page>0;page--)
+            {yield return Click(ButtonCenter(FindButton("PREVIOUS")));Assert.IsNotNull(FindButton("NEXT "+page+"/"+pages));}
+            yield return Click(ButtonCenter(CivilizationButton("france")));Assert.AreEqual("france",game.PlayerCivilization);
         }
         [UnityTest] public IEnumerator FrenchTownProducesCoureurForItsActualFoodCost()
         {
@@ -88,9 +115,9 @@ namespace Frontier.Tests
         [UnityTest] public IEnumerator OttomanTogglePausesAndResumesActualFreeRecruitment()
         {
             yield return PrepareCivilization("ottoman");var town=Town();int initial=Workers();var resources=game.World.Players[0].resources;Tick(5);
-            yield return Ready();Assert.IsTrue(HasText("Free settlers:"));Assert.IsTrue(HasText("Workers "+initial+"/"+game.World.WorkerLimit(0)));
+            yield return Ready();yield return HoverSelectionDetails();Assert.IsTrue(HasText("Free settlers:"));Assert.IsTrue(HasText("Workers "+initial+"/"+game.World.WorkerLimit(0)));
             yield return Click(ButtonCenter(FindButton("AUTO SETTLERS: ON")));Assert.IsTrue(town.autoRecruitPaused);float elapsed=town.autoRecruitElapsed;
-            Tick(game.World.AutoRecruitSeconds(0)+1);yield return Ready();Assert.AreEqual(initial,Workers());Assert.AreEqual(elapsed,town.autoRecruitElapsed,.001f);Assert.IsTrue(HasText("Paused by player"));
+            Tick(game.World.AutoRecruitSeconds(0)+1);yield return Ready();yield return HoverSelectionDetails();Assert.AreEqual(initial,Workers());Assert.AreEqual(elapsed,town.autoRecruitElapsed,.001f);Assert.IsTrue(HasText("Paused by player"));
             yield return Click(ButtonCenter(FindButton("AUTO SETTLERS: OFF")));Assert.IsFalse(town.autoRecruitPaused);
             Tick(game.World.AutoRecruitSeconds(0)-elapsed+.2f);yield return Ready();Assert.AreEqual(initial+1,Workers());Assert.IsEmpty(town.queue);
             Assert.AreEqual(resources.food,game.World.Players[0].resources.food);Assert.AreEqual(resources.wood,game.World.Players[0].resources.wood);Assert.AreEqual(resources.coin,game.World.Players[0].resources.coin);
@@ -100,7 +127,7 @@ namespace Frontier.Tests
         [UnityTest] public IEnumerator CoureurMeleeControlDoesNotOverlapDetailsOrLoseBuildAndRepair()
         {
             yield return PrepareCivilization("france");var worker=game.World.Entities.First(e=>e.owner==0&&e.Worker);game.Controls.Select(worker);yield return Ready();
-            var mode=FindButton("MELEE MODE");var details=FindButton("DETAILS");Assert.Greater(Vector2.Distance(ButtonCenter(mode),ButtonCenter(details)),100);
+            var mode=FindButton("MELEE MODE");var details=FindButton("DETAILS");Assert.IsFalse(ScreenBounds(mode).Overlaps(ScreenBounds(details)),"Melee and Details must have separate pointer hit regions");
             Assert.IsNotNull(FindButton("BUILD [B]"));Assert.IsNotNull(FindButton("REPAIR [R]"));yield return Click(ButtonCenter(mode));
             Assert.IsTrue(worker.forceMelee);Assert.IsFalse(game.Hud.ModalVisible);yield return Click(ButtonCenter(FindButton("DETAILS")));Assert.IsTrue(game.Hud.ModalVisible);
         }
@@ -108,7 +135,7 @@ namespace Frontier.Tests
         {
             yield return PrepareCivilization("ottoman");var p=game.World.Players[0];var town=Town();
             while(p.usedPopulation<p.populationCap)SpawnHere("janissary",0,site+Vector2.right*8);
-            var count=Workers();Tick(game.World.AutoRecruitSeconds(0)*2);yield return Ready();
+            var count=Workers();Tick(game.World.AutoRecruitSeconds(0)*2);yield return Ready();yield return HoverSelectionDetails();
             Assert.AreEqual("Need more housing",game.World.AutoRecruitReason(town));Assert.IsTrue(HasText("Need more housing"));Assert.AreEqual(count,Workers());Assert.AreEqual(0,town.autoRecruitElapsed,.001f);
             SpawnHere("house",0,site);Tick(.1f);yield return Ready();Assert.AreEqual("",game.World.AutoRecruitReason(town));Assert.Greater(town.autoRecruitElapsed,0);Assert.AreEqual(count,Workers());
         }
@@ -117,7 +144,7 @@ namespace Frontier.Tests
             yield return PrepareCivilization("ottoman");var limit=game.World.WorkerLimit(0);
             for(int i=0;i<3;i++)SpawnHere("house",0,site+new Vector2(i*8,0));
             while(Workers()<limit)SpawnHere("villager",0,site+Vector2.up*9);
-            var town=Town();Assert.Greater(game.World.Players[0].populationCap,game.World.Players[0].usedPopulation);Tick(.2f);yield return Ready();
+            var town=Town();Assert.Greater(game.World.Players[0].populationCap,game.World.Players[0].usedPopulation);Tick(.2f);yield return Ready();yield return HoverSelectionDetails();
             StringAssert.Contains("limit reached",game.World.AutoRecruitReason(town));Assert.IsTrue(HasText("Workers "+limit+"/"+limit));Assert.IsTrue(HasText(game.World.AutoRecruitReason(town)));
         }
         [UnityTest] public IEnumerator MosqueResearchUpdatesDisplayedAutomaticCycle()
@@ -125,9 +152,9 @@ namespace Frontier.Tests
             yield return PrepareCivilization("ottoman");game.World.Players[0].resources=new Cost(5000,5000,5000);var mosque=SpawnHere("mosque",0);
             var technology=game.Rules.techs.First(t=>t.building=="mosque"&&t.autoVillagerSpeed>0&&string.IsNullOrEmpty(t.requires));
             float before=game.World.AutoRecruitSeconds(0);game.Controls.Select(mosque);yield return Ready();yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
-            var button=FindButton(technology.name+" ·");StringAssert.Contains("automatic settlers",button.name);yield return Click(ButtonCenter(button));
+            var button=FindButton(technology.name+"\nRESEARCH");StringAssert.Contains("automatic settlers",button.GetComponent<FrontierHover>().message);yield return Click(ButtonCenter(button));
             Assert.AreEqual(technology.id,mosque.queue.Single().item);Tick(technology.time+.2f);Assert.IsTrue(game.World.Players[0].technologies.Contains(technology.id));
-            yield return Press(Key.Escape);game.Controls.Select(Town());yield return Ready();var after=game.World.AutoRecruitSeconds(0);Assert.Less(after,before);Assert.IsTrue(HasText("/"+after.ToString("0.0")+"s"));
+            yield return Press(Key.Escape);game.Controls.Select(Town());yield return Ready();yield return HoverSelectionDetails();var after=game.World.AutoRecruitSeconds(0);Assert.Less(after,before);Assert.IsTrue(HasText("/"+after.ToString("0.0")+"s"));
         }
         [UnityTest] public IEnumerator DutchSkirmisherUsesAgeTwoAndExcludedMusketeerIsAbsent()
         {
@@ -140,7 +167,7 @@ namespace Frontier.Tests
         {
             yield return PrepareCivilization("ottoman");game.World.Players[0].age=2;game.World.Players[0].resources=new Cost(5000,5000,5000);
             game.Controls.Select(game.World.Entities.First(e=>e.owner==0&&e.Worker));yield return Ready();yield return Press(Key.B);
-            var building=FindButton(game.Rules.Entity("foundry").name+"  ·");Assert.IsTrue(building.interactable);StringAssert.Contains("Age 2",building.name);
+            var building=FindButton(game.Rules.Entity("foundry").name);Assert.IsTrue(building.interactable);StringAssert.Contains("Age 2",building.GetComponent<FrontierHover>().message);
             yield return Press(Key.Escape);var foundry=SpawnHere("foundry",0);game.Controls.Select(foundry);yield return Ready();
             var gunner=FindButton("Abus Gunner\n");Assert.IsTrue(gunner.interactable);yield return Click(ButtonCenter(gunner));Assert.AreEqual("abus",foundry.queue.Single().item);
             var stable=SpawnHere("stable",0,site+Vector2.up*9);game.Controls.Select(stable);yield return Ready();Assert.IsFalse(Actions().Any(t=>t.StartsWith("Spahi")));

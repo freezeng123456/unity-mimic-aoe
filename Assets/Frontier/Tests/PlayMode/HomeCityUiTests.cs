@@ -36,17 +36,21 @@ namespace Frontier.Tests
         private void Click(Vector2 point)
         {InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(MouseButton.Left));InputSystem.QueueStateEvent(mouse,new MouseState{position=point});}
         private int Ships()=>game.World.Events.Count(e=>e.kind=="ShipmentSent"&&e.player==0);
-        private IEnumerator PrepareRecordedShipmentSlot()
+        private Button[] ShipmentButtons()=>session.GetComponentsInChildren<Button>()
+            .Where(b=>b.transform.parent.name.StartsWith("HOME CITY")&&b.name.Contains("  ·  AGE ")).ToArray();
+        private Vector2 HomeCityBackgroundPoint()=>RectTransformUtility.WorldToScreenPoint(null,
+            ShipmentButtons()[0].transform.parent.TransformPoint(new Vector3(30,-125,0)));
+        private IEnumerator PrepareShipmentCards()
         {
-            // These four regressions replay a 0.2.5 input gesture, including one
-            // exact card rectangle. Pin its card to the recorded seventh slot;
-            // civilization preset ordering is separately tested and may evolve.
-            var deck=game.World.Players[0].deck;deck.Remove("food_supply_2");deck.Insert(6,"food_supply_2");
-            if(deck.Count>game.Rules.deckCapacity)deck.RemoveAt(deck.Count-1);
-            Assert.AreEqual(25,deck.Count);Assert.AreEqual("food_supply_2",deck[6]);
+            // Keep two real, distinct Age II shipments in a legal full deck.
+            // Pointer assertions use their current visible rectangles.
+            var deck=game.World.Players[0].deck;deck.Remove("food_supply_2");deck.Remove("wood_supply_2");
+            while(deck.Count>game.Rules.deckCapacity-2)deck.RemoveAt(deck.Count-1);
+            deck.Add("food_supply_2");deck.Add("wood_supply_2");
+            Assert.AreEqual(25,deck.Count);
             Assert.AreEqual("",DeckLibrary.Validate(game.Rules,game.World.Players[0].civilization,deck));
             game.Hud.ShowHomeCity();yield return null;Canvas.ForceUpdateCanvases();yield return null;
-            Assert.IsNotNull(Find("NEXT 1/4"));Assert.IsNotNull(Find("FOOD CONVOY 2"));
+            Assert.IsTrue(Find("FOOD CONVOY 2").interactable);Assert.IsTrue(Find("WOOD CONVOY 2").interactable);
         }
         private IEnumerator FinishAutoplayFixture()
         {
@@ -72,42 +76,57 @@ namespace Frontier.Tests
             Assert.AreNotSame(oldWorld,game.World);Assert.AreEqual(-1,game.World.Winner);
             Assert.IsFalse(game.Hud.ResultVisible);Assert.IsFalse(game.InMenu);
         }
-        [UnityTest] public IEnumerator NextClicksRebuildPagesWithoutSendingAvailableCards()
+        [UnityTest] public IEnumerator FullDeckShowsAllTwentyFiveCardsInsideModalWithoutPagination()
         {
-            var next=Center(Find("NEXT 1/"));Click(next);yield return null;yield return null;
-            Assert.IsNotNull(Find("NEXT 2/"));Assert.AreEqual(0,Ships());
-            Assert.Less(Vector2.Distance(next,Center(Find("NEXT 2/"))),.01f);
-            Click(next);yield return null;yield return null;
-            Assert.IsNotNull(Find("NEXT 3/"));Assert.AreEqual(0,Ships());Assert.AreEqual(3,game.World.Players[0].shipmentTokens);
+            var cards=ShipmentButtons();Assert.AreEqual(25,cards.Length);
+            var modal=(RectTransform)cards[0].transform.parent;var corners=new Vector3[4];var bounds=new Rect[cards.Length];
+            for(int i=0;i<cards.Length;i++)
+            {
+                var card=cards[i];
+                Assert.IsTrue(card.gameObject.activeInHierarchy,card.name);
+                Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(t=>t.enabled&&!string.IsNullOrEmpty(t.text)),card.name);
+                ((RectTransform)card.transform).GetWorldCorners(corners);
+                bounds[i]=Rect.MinMaxRect(corners[0].x,corners[0].y,corners[2].x,corners[2].y);
+                for(int j=0;j<i;j++)Assert.IsFalse(bounds[i].Overlaps(bounds[j]),card.name+" overlaps another shipment card");
+                foreach(var corner in corners)
+                {
+                    var screen=RectTransformUtility.WorldToScreenPoint(null,corner);
+                    Assert.IsTrue(RectTransformUtility.RectangleContainsScreenPoint(modal,screen),card.name+" extends beyond the modal");
+                    Assert.That(screen.x,Is.InRange(0f,(float)Screen.width),card.name);
+                    Assert.That(screen.y,Is.InRange(0f,(float)Screen.height),card.name);
+                }
+            }
+            Assert.IsFalse(session.GetComponentsInChildren<Button>().Any(b=>b.transform.parent==modal&&(b.name.StartsWith("NEXT")||b.name.StartsWith("PREV"))));
+            Click(HomeCityBackgroundPoint());yield return null;yield return null;
+            Assert.AreEqual(0,Ships());Assert.AreEqual(3,game.World.Players[0].shipmentTokens);
         }
-        [UnityTest] public IEnumerator UnlockingCardsUnderStationaryPointerDoesNotSendThemWhenNextIsClicked()
+        [UnityTest] public IEnumerator UnlockingCardsUnderStationaryPointerDoesNotSendThem()
         {
-            yield return PrepareRecordedShipmentSlot();
+            yield return PrepareShipmentCards();
             var player=game.World.Players[0];player.age=1;player.shipmentTokens=0;yield return null;
             var card=Find("FOOD CONVOY 2");InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(card)});yield return null;
             Assert.IsFalse(card.interactable);player.age=2;player.shipmentTokens=1;yield return null;
-            Assert.IsTrue(card.interactable);Click(Center(Find("NEXT 1/")));yield return null;yield return null;
-            Assert.IsNotNull(Find("NEXT 2/"));Assert.AreEqual(0,Ships());
+            Assert.IsTrue(card.interactable);Assert.AreEqual(0,Ships());
+            Click(HomeCityBackgroundPoint());yield return null;yield return null;
+            Assert.AreEqual(0,Ships());Assert.AreEqual(1,player.shipmentTokens);
         }
-        [UnityTest] public IEnumerator NativeRecordedCardThenNextCoordinatesExplainOneShipmentAndPageTwo()
+        [UnityTest] public IEnumerator NativeCardClickRequestsOneShipmentAndRetainsFullDeck()
         {
-            yield return PrepareRecordedShipmentSlot();
-            // 0.2.5 native received points, normalized from a 2560x1440 render.
-            var canvas=(RectTransform)session.GetComponentInChildren<Canvas>().transform;
-            System.Func<Vector2,Vector2> fromNative=point=>RectTransformUtility.WorldToScreenPoint(null,canvas.TransformPoint(new Vector2(canvas.rect.xMin+point.x/1.6f,canvas.rect.yMax-(1440-point.y)/1.6f)));
-            var cardPoint=fromNative(new Vector2(1008,415));
+            yield return PrepareShipmentCards();
+            var cardPoint=Center(Find("FOOD CONVOY 2"));
             Assert.IsTrue(RectTransformUtility.RectangleContainsScreenPoint((RectTransform)Find("FOOD CONVOY 2").transform,cardPoint));
             Click(cardPoint);yield return null;yield return null;
             Assert.AreEqual(1,Ships());Assert.IsTrue(game.World.Players[0].sentCards.Contains("food_supply_2"));
-            Click(fromNative(new Vector2(1002,212)));yield return null;yield return null;
-            Assert.IsNotNull(Find("NEXT 2/"));Assert.AreEqual(1,Ships());
+            Assert.AreEqual(25,ShipmentButtons().Length);Assert.IsFalse(Find("FOOD CONVOY 2").interactable);
+            Click(HomeCityBackgroundPoint());yield return null;yield return null;
+            Assert.AreEqual(1,Ships());Assert.AreEqual(2,game.World.Players[0].shipmentTokens);
         }
-        [UnityTest] public IEnumerator PressNextReleaseOverCardDoesNotSendEither()
+        [UnityTest] public IEnumerator PressOneCardReleaseOverAnotherDoesNotSendEither()
         {
-            yield return PrepareRecordedShipmentSlot();
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(Find("NEXT 1/"))}.WithButton(MouseButton.Left));yield return null;
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(Find("FOOD CONVOY 2"))});yield return null;yield return null;
-            Assert.AreEqual(0,Ships());Assert.IsNotNull(Find("NEXT 1/"));
+            yield return PrepareShipmentCards();
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(Find("FOOD CONVOY 2"))}.WithButton(MouseButton.Left));yield return null;
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(Find("WOOD CONVOY 2"))});yield return null;yield return null;
+            Assert.AreEqual(0,Ships());Assert.AreEqual(3,game.World.Players[0].shipmentTokens);
         }
 
         private EntityState PrepareBarracks(Cost resources)
@@ -149,31 +168,36 @@ namespace Frontier.Tests
             Assert.AreEqual(6,first.queue.Count);Assert.AreEqual(1,second.queue.Count);
         }
 
-        [UnityTest] public IEnumerator ReleaseInsideNextThenMoveAwaySameUpdateStillClicksNext()
+        [UnityTest] public IEnumerator ReleaseInsideCardThenMoveAwaySameUpdateStillSendsThatCard()
         {
-            var next=Center(Find("NEXT 1/"));
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=next}.WithButton(MouseButton.Left));yield return null;
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=next});
+            yield return PrepareShipmentCards();var point=Center(Find("FOOD CONVOY 2"));
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(MouseButton.Left));yield return null;
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=point});
             InputSystem.QueueStateEvent(mouse,new MouseState{position=new Vector2(10,Screen.height-10)});
             yield return null;yield return null;
-            Assert.IsNotNull(Find("NEXT 2/"));Assert.AreEqual(0,Ships());
+            Assert.AreEqual(1,Ships());Assert.IsTrue(game.World.Players[0].sentCards.Contains("food_supply_2"));
+            Assert.IsFalse(game.World.Players[0].sentCards.Contains("wood_supply_2"));
         }
-        [UnityTest] public IEnumerator CompletedNextClickThenMoveToCardCannotSendThatCard()
+        [UnityTest] public IEnumerator CompletedBackgroundClickThenMoveToCardCannotSendThatCard()
         {
-            yield return PrepareRecordedShipmentSlot();
-            Click(Center(Find("NEXT 1/")));
+            yield return PrepareShipmentCards();
+            Click(HomeCityBackgroundPoint());
             InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(Find("FOOD CONVOY 2"))});
             yield return null;yield return null;
             Assert.AreEqual(0,Ships(),"A later hover position must not replace the completed click's coordinates");
-            Assert.IsNotNull(Find("NEXT 2/"));
+            Assert.AreEqual(3,game.World.Players[0].shipmentTokens);
         }
 
-        [UnityTest] public IEnumerator TwoCompletedNextClicksInOneUpdateReachPageThree()
+        [UnityTest] public IEnumerator TwoIndependentCardClicksInOneUpdateSendBothShipmentsOnce()
         {
-            var point=Center(Find("NEXT 1/"));Click(point);Click(point);
-            // Page creation needs one canvas render before the next preserved edge.
+            yield return PrepareShipmentCards();
+            var first=Center(Find("FOOD CONVOY 2"));var second=Center(Find("WOOD CONVOY 2"));
+            Click(first);Click(second);
+            // The first shipment rebuilds the modal before the second preserved gesture.
             yield return null;yield return null;yield return null;
-            Assert.IsNotNull(Find("NEXT 3/"));Assert.AreEqual(0,Ships());
+            Assert.AreEqual(2,Ships());Assert.AreEqual(1,game.World.Players[0].shipmentTokens);
+            Assert.IsTrue(game.World.Players[0].sentCards.Contains("food_supply_2"));
+            Assert.IsTrue(game.World.Players[0].sentCards.Contains("wood_supply_2"));
         }
         [UnityTest] public IEnumerator HeldUiPressSurvivesPeriodicActionRefresh()
         {

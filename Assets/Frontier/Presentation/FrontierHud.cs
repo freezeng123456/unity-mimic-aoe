@@ -84,12 +84,13 @@ namespace Frontier
             if(game.InMenu||game.World==null||actionPanel==null)return;
             var controls=game.Controls;
             controls.PruneInvisibleSelection();
+            RefreshSelectionRoster();
             var selected=controls.FirstSelected;int id=selected?.id??0;
             bool changed=id!=actionEntity||actionSelection.Count!=controls.Selected.Count;
             if(!changed)for(int i=0;i<actionSelection.Count;i++)if(actionSelection[i]!=controls.Selected[i]){changed=true;break;}
             int key=CurrentActionKey(selected);
             if(!changed&&(key==actionKey||(uiPointer?.IsPressed??false)))return;
-            if(changed){uiPointer?.CancelWithin(actionPanel,queuePanel);constructionPaletteOpen=false;}
+            if(changed){uiPointer?.CancelWithin(actionPanel,queuePanel);constructionPaletteOpen=false;researchPaletteOpen=false;}
             actionEntity=id;actionSelection.Clear();actionSelection.AddRange(controls.Selected);
             actionKey=key;refreshAt=Time.unscaledTime+1;
             RebuildActions(selected);
@@ -206,7 +207,7 @@ namespace Frontier
         }
         public void ShowGame()
         {
-            portraits?.Clear();batchTraining=false;lastShift=false;constructionPaletteOpen=false;CloseModal();ResultVisible=false;if(menuPanel!=null){menuPanel.gameObject.SetActive(false);Destroy(menuPanel.gameObject);menuPanel=null;}if(gamePanel!=null){gamePanel.gameObject.SetActive(false);Destroy(gamePanel.gameObject);}
+            portraits?.Clear();batchTraining=false;lastShift=false;constructionPaletteOpen=false;researchPaletteOpen=false;CloseModal();ResultVisible=false;if(menuPanel!=null){menuPanel.gameObject.SetActive(false);Destroy(menuPanel.gameObject);menuPanel=null;}if(gamePanel!=null){gamePanel.gameObject.SetActive(false);Destroy(gamePanel.gameObject);}
             gamePanel=Rect(root,"Skirmish HUD",new Rect(0,0,1600,900));Fill(gamePanel);
             BuildBattleEconomy();
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),Color.clear,true);
@@ -370,6 +371,7 @@ namespace Frontier
             if(e.def.id=="trade_socket"&&game.World.NeutralAt(e.id)!=null){add("SETTLEMENT",()=>ShowNeutralSettlement(e.id),"Negotiate a paid treaty, recruit allies and research their technology.",true);add("DETAILS",()=>ShowObjectDetails(e),"Read settlement attributes.",true);return;}
             if(e.owner!=game.LocalPlayerSlot){add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);return;}
             if(constructionPaletteOpen&&RebuildConstructionPalette())return;
+            if(researchPaletteOpen&&RebuildResearchPalette(e))return;
             if(e.def.kind==EntityKind.Unit)
             {
                 add("ATTACK MOVE [A]",()=>game.Controls.BeginAttackMove(),"Selected armed units attack enemies encountered while travelling.",game.Controls.HasCombatSelection);
@@ -644,9 +646,12 @@ namespace Frontier
         {
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
-            var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);page=Mathf.Clamp(page,0,Mathf.Max(0,(cards.Count-1)/8));homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
+            var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
+            cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(left.name,right.name);});
             homeCrateMultiplier112=game.World.ConsulateCrateMultiplier(p.id);
-            var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();
+            var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();homeCardVisuals131.Clear();
+            homeTitle.resizeTextForBestFit=true;homeTitle.resizeTextMinSize=19;homeTitle.resizeTextMaxSize=29;
+            homeTitle.verticalOverflow=VerticalWrapMode.Truncate;
             string xpTip=p.civilization switch
             {
                 "spanish"=>"Spain earns shipments at a lower XP threshold.",
@@ -661,21 +666,17 @@ namespace Frontier
                 World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
                 _=>"XP comes from real match events."
             };
-            Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
+            var deckHelp=Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect crates. Hover a card for details.",new Rect(25,70,825,42),14,muted);
+            deckHelp.verticalOverflow=VerticalWrapMode.Truncate;
             if(p.civilization==World.Japanese)
                 homeDestination108=Label(box,LandShipmentDestination108(game.World,p.id),new Rect(25,115,825,25),17,gold);
-            for(int i=0;i<8&&page*8+i<cards.Count;i++)
-            {
-                var card=game.Rules.Card(cards[page*8+i]);string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);bool available=game.CanSubmitOrders&&reason=="";
-                int uses=game.World.ShipmentUsesRemaining(game.ObserverPlayer,card);
-                string state=uses==int.MaxValue?"REPEATABLE":uses==0?"SENT":uses+" REMAINING";
-                string summary=HomeCityCardSummary(card);
-                var cardButton=Button(box,$"{card.name.ToUpperInvariant()}  ·  AGE {card.age}\n{summary}\n{state}  ·  {card.travel:0}s base transit",new Rect(25+(i%2)*414,145+(i/2)*112,400,101),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(page));},summary+"\n"+reason,available);homeButtons.Add(cardButton);homeCards.Add(card);homeReasons.Add(reason);
-            }
-            Button(box,"PREV",new Rect(25,660,130,25),()=>ShowHomeCityPage(page-1),"",page>0);
-            Button(box,"NEXT "+(page+1)+"/"+Mathf.CeilToInt(cards.Count/8f),new Rect(175,660,190,25),()=>ShowHomeCityPage(page+1),"",(page+1)*8<cards.Count);
+            int rows=Mathf.Max(1,Mathf.CeilToInt(cards.Count/5f));
+            for(int i=0;i<cards.Count;i++)AddHomeCityCard131(box,game.Rules.Card(cards[i]),i,rows);
             string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"    ";
-            homeTransit=Label(box,p.shipments.Count==0?"No shipments in transit.":"IN TRANSIT  "+queue,new Rect(25,610,820,60),17,gold);
+            homeTransit=Label(box,p.shipments.Count==0?"No shipments in transit.":"IN TRANSIT  "+queue,new Rect(25,612,820,58),14,gold);
+            homeTransit.resizeTextForBestFit=true;homeTransit.resizeTextMinSize=11;homeTransit.resizeTextMaxSize=14;
+            homeTransit.verticalOverflow=VerticalWrapMode.Truncate;
+            UpdateHomeCity();
         }
         private string TechSummary(TechDef t)
         {
@@ -836,30 +837,12 @@ namespace Frontier
             {
                 var c=homeCards[i];string reason=game.World.ShipmentReason(game.ObserverPlayer,c.id);
                 homeButtons[i].interactable=game.CanSubmitOrders&&reason=="";
-                if(reason==homeReasons[i])continue;
                 homeReasons[i]=reason;
-                homeButtons[i].GetComponent<FrontierHover>().SetMessage(HomeCityCardSummary(c)+"\n"+reason);
+                RefreshHomeCityCard131(i,c,reason);
             }
             string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"  ";
             foreach(var reward in p.rewards)queue+="Governor: "+reward.waiting+"  ";
             homeTransit.text=queue==""?"No shipments in transit.":"IN TRANSIT  "+queue;
-        }
-        private void ShowTechnologies(EntityState producer,int page)
-        {
-            var world=game.World;var p=world.Players[game.LocalPlayerSlot];
-            var list=new List<TechDef>();foreach(var t in game.Rules.techs)if(world.ResearchBuilding(t)==producer.def.id&&(!t.requiresRevolution||p.politicalPhase!=PoliticalPhase.Empire)&&(string.IsNullOrEmpty(t.civilization)||t.civilization==p.civilization))list.Add(t);
-            list.Sort((a,b)=>a.age!=b.age?a.age.CompareTo(b.age):string.CompareOrdinal(a.id,b.id));
-            var box=Modal(producer.def.name.ToUpperInvariant()+" · TECHNOLOGIES",690);
-            for(int i=0;i<8&&page*8+i<list.Count;i++)
-            {
-                var t=list[page*8+i];string reason=game.World.ProductionReason(game.LocalPlayerSlot,producer,t.id,true);
-                string description=world.IndependenceActive&&t.id=="ottoman_spahi_horses"?"Fort-trained Spahi gain 15% base health.":t.description;
-                int influence=world.InfluenceCost(t.id);
-                string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(t));
-                Button(box,t.name+" · AGE "+t.age+"\n"+TechSummary(t)+"\n"+price+" · "+t.time+"s\n"+reason,new Rect(25+(i%2)*414,90+(i/2)*125,400,115),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Research,actors=new[]{producer.id},item=t.id},box,r=>{var current=game.World.Get(producer.id);if(current!=null)ShowTechnologies(current,page);});},description,reason=="");
-            }
-            Button(box,"PREVIOUS",new Rect(25,615,220,55),()=>ShowTechnologies(producer,page-1),"",page>0);
-            Button(box,"NEXT",new Rect(265,615,220,55),()=>ShowTechnologies(producer,page+1),"",(page+1)*8<list.Count);
         }
         public void ShowAgeChoices()
         {

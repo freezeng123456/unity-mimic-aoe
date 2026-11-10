@@ -148,7 +148,7 @@ namespace Frontier.Tests
             var recipe=game.Rules.manufactureRecipes.Single(r=>r.id=="construction_prefab");
             yield return Click(ButtonCenter(FindButton("MANUFACTURE")));Assert.IsFalse(FindButton(recipe.name+" ·").interactable,"The recipe must stay locked before Standard Jigs");
             yield return Press(Key.Escape);yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
-            var unlock=game.Rules.Tech(recipe.requires);Assert.IsNotNull(unlock);yield return Click(ButtonCenter(FindButton(unlock.name+" ·")));
+            var unlock=game.Rules.Tech(recipe.requires);Assert.IsNotNull(unlock);yield return Click(ButtonCenter(FindButton(unlock.name+"\nRESEARCH")));
             Assert.AreEqual(recipe.requires,workshop.queue.Single().item);
             for(int i=0;i<Mathf.CeilToInt(unlock.time/.1f)+2;i++)game.World.Tick(.1f);
             Assert.IsTrue(p.technologies.Contains(recipe.requires));Assert.IsEmpty(workshop.queue);
