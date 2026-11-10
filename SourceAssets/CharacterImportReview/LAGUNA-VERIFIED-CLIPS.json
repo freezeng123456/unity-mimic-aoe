@@ -1,0 +1,140 @@
+[
+  {
+    "name": "Idle",
+    "file": "human_male-f414996b.blend",
+    "commit": "f414996bf27fa090b98f1c15b277ae718563e2fc",
+    "action": "human_male_idle_combat_two_handed_crossbow",
+    "end": 20,
+    "game_fps": 24,
+    "weapon": true,
+    "mapping_evidence": "Original active action and scene range in the Oct 15 source snapshot; top-view gun/body pose matches game idle sprites.",
+    "source_sha256": "1df6e0e4916d6bf32f5137e8efc4e54eaeb023359cb2e1fec258140bb6c852a4",
+    "source_active_action": "human_male_idle_combat_two_handed_crossbow",
+    "export_frame_range": [
+      0,
+      20
+    ],
+    "source_action_range": [
+      1.0,
+      19.0
+    ],
+    "fps": 24,
+    "source_url": "https://codeberg.org/ed3800/RecordsOfTheLagunaRetreat/src/commit/f414996bf27fa090b98f1c15b277ae718563e2fc/sources/human_male.blend",
+    "bone_count": 43,
+    "max_rest_matrix_delta_from_reload": 0.0,
+    "parent_mismatches": [],
+    "weapon_action": null,
+    "weapon_constraints": [
+      {
+        "type": "CHILD_OF",
+        "target": "human_male",
+        "subtarget": "arm_lower_L"
+      }
+    ],
+    "weapon_exported": true,
+    "coordinates": "Original Blender Z-up coordinates; original scene units and scale. Row-major 4x4 matrices multiply column vectors. Bone local basis is Blender pose-bone matrix at bone head; +Y runs along bone. No Unity conversion or retarget scaling applied.",
+    "license": "CC BY-SA 4.0; see ATTRIBUTION.txt and upstream-credits.csv",
+    "fbx": "LagunaMusketIdle-original-rig.fbx",
+    "fbx_sha256": "069c084389cd2d9a4f96640291e20ffcfccae49f6cdaa44a7e22c95d6eb3a51d",
+    "roundtrip": {
+      "bone_count": 43,
+      "frame_range": [
+        1.0,
+        21.0
+      ],
+      "frame_offset": 1.0,
+      "max_bone_head_error_source_units": 4.105432168796686e-06,
+      "max_weapon_matrix_element_error": 2.682209014892578e-07
+    }
+  },
+  {
+    "name": "Run",
+    "file": "human_male-3f58b162.blend",
+    "commit": "3f58b162365cda42846aa526809bc01ccd817bd6",
+    "action": "human_male_idle_combat_two_handed_bow",
+    "end": 22,
+    "game_fps": 18,
+    "weapon": true,
+    "mapping_evidence": "Original active action and scene range in the last pre-reload snapshot; matches the 23-frame moving sprite animation. This snapshot retains the original left-forearm gun constraint.",
+    "source_sha256": "18d5bb4008937ee0f163958d859bf1024e8f9ec5ac1225daec7a954b09fa3958",
+    "source_active_action": "human_male_idle_combat_two_handed_bow",
+    "export_frame_range": [
+      0,
+      22
+    ],
+    "source_action_range": [
+      1.0,
+      25.0
+    ],
+    "fps": 24,
+    "source_url": "https://codeberg.org/ed3800/RecordsOfTheLagunaRetreat/src/commit/3f58b162365cda42846aa526809bc01ccd817bd6/sources/human_male.blend",
+    "bone_count": 43,
+    "max_rest_matrix_delta_from_reload": 0.0,
+    "parent_mismatches": [],
+    "weapon_action": null,
+    "weapon_constraints": [
+      {
+        "type": "CHILD_OF",
+        "target": "human_male",
+        "subtarget": "arm_lower_L"
+      }
+    ],
+    "weapon_exported": true,
+    "coordinates": "Original Blender Z-up coordinates; original scene units and scale. Row-major 4x4 matrices multiply column vectors. Bone local basis is Blender pose-bone matrix at bone head; +Y runs along bone. No Unity conversion or retarget scaling applied.",
+    "license": "CC BY-SA 4.0; see ATTRIBUTION.txt and upstream-credits.csv",
+    "fbx": "LagunaMusketRun-original-rig.fbx",
+    "fbx_sha256": "9961eb684b59f17545e197375b9f0c6ee8fa6bdc2a163be0a8d0310f091055ff",
+    "roundtrip": {
+      "bone_count": 43,
+      "frame_range": [
+        1.0,
+        23.0
+      ],
+      "frame_offset": 1.0,
+      "max_bone_head_error_source_units": 5.510629928978375e-06,
+      "max_weapon_matrix_element_error": 2.682209014892578e-07
+    }
+  },
+  {
+    "name": "Death",
+    "file": "human_male-f414996b.blend",
+    "commit": "f414996bf27fa090b98f1c15b277ae718563e2fc",
+    "action": "human_male_death",
+    "end": 20,
+    "game_fps": 24,
+    "weapon": false,
+    "mapping_evidence": "Body collapse poses match the game unconscious sprite animation. No matching source gun binding was found; weapon is deliberately omitted.",
+    "source_sha256": "1df6e0e4916d6bf32f5137e8efc4e54eaeb023359cb2e1fec258140bb6c852a4",
+    "source_active_action": "human_male_idle_combat_two_handed_crossbow",
+    "export_frame_range": [
+      0,
+      20
+    ],
+    "source_action_range": [
+      1.0,
+      20.0
+    ],
+    "fps": 24,
+    "source_url": "https://codeberg.org/ed3800/RecordsOfTheLagunaRetreat/src/commit/f414996bf27fa090b98f1c15b277ae718563e2fc/sources/human_male.blend",
+    "bone_count": 43,
+    "max_rest_matrix_delta_from_reload": 0.0,
+    "parent_mismatches": [],
+    "weapon_action": null,
+    "weapon_constraints": [],
+    "weapon_exported": false,
+    "coordinates": "Original Blender Z-up coordinates; original scene units and scale. Row-major 4x4 matrices multiply column vectors. Bone local basis is Blender pose-bone matrix at bone head; +Y runs along bone. No Unity conversion or retarget scaling applied.",
+    "license": "CC BY-SA 4.0; see ATTRIBUTION.txt and upstream-credits.csv",
+    "fbx": "LagunaMusketDeath-body-only.fbx",
+    "fbx_sha256": "b2d61a149abc5cf0411b3874701b15d2a26326fb3581138b0379fbc67edab9b7",
+    "roundtrip": {
+      "bone_count": 43,
+      "frame_range": [
+        1.0,
+        21.0
+      ],
+      "frame_offset": 1.0,
+      "max_bone_head_error_source_units": 5.114637718883693e-06,
+      "max_weapon_matrix_element_error": null
+    }
+  }
+]

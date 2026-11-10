@@ -1,0 +1,68 @@
+{
+  "study": 136,
+  "date": "2026-11-11",
+  "native_exit_code": 0,
+  "unity": "6000.6.3f1",
+  "video": {
+    "path": "Builds/AssetResearch136/native-v2/british-combat-motion-review.mp4",
+    "duration_seconds": 24,
+    "fps": 30,
+    "size": [
+      1280,
+      720
+    ],
+    "exact_decoded_seconds": [
+      3.6,
+      6.5,
+      7.4,
+      8.8,
+      9.3,
+      15.5,
+      19.6,
+      23.0
+    ]
+  },
+  "receipt": {
+    "frames": 720,
+    "poseApplications": 660,
+    "pauseMaxDelta": 0.0,
+    "maxJacketDeformation": 1.8290959596633911,
+    "scope": "One British infantry actor; imported animation review, not a battle or crowd benchmark"
+  },
+  "states": [
+    "Death",
+    "Fire",
+    "Idle",
+    "Move",
+    "PreparingAttack",
+    "Reloading"
+  ],
+  "limits": [
+    "Single actor; staged extended action timings",
+    "No production catalog enabled",
+    "Shoulder seating, fingers, ground contact and transitions need refinement",
+    "No crowd or 400-person performance test"
+  ],
+  "files": [
+    {
+      "path": "Builds/AssetResearch136/native-v2/british-combat-motion-review.mp4",
+      "bytes": 5021143,
+      "sha256": "853aa96ea8a86ecf3ecbf1915c2d469c220e8eb4164b5bcd4803c955c0fb4f10"
+    },
+    {
+      "path": "Builds/AssetResearch136/native-v2/receipt.json",
+      "bytes": 26396,
+      "sha256": "43d8551ab7c42856ea1ae229bacb562bca4047bc3258721a98b59be7d2aa6883"
+    },
+    {
+      "path": "Builds/AssetResearch136/native-v2/decoded/decoded-8.8.png",
+      "bytes": 157295,
+      "sha256": "58a2c1e2be4e9f6e2226bf98d5a781e1d357b4cebc49bfe04ec34dcfe0aca0f0"
+    }
+  ],
+  "drive": {
+    "folder": "https://drive.google.com/drive/folders/1ZnGueorduEJMRC-i-2HLHqKXbpZkXFwg",
+    "video": "https://drive.google.com/file/d/1iLLLyr9OpoUspewL-cLIxq9WS0QB5GaS/view",
+    "readback": "Five files: matching sizes, expected folder, shared=false; remote content hashes unavailable"
+  }
+}

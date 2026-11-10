@@ -1,0 +1,75 @@
+{
+  "study": 136,
+  "scope": "Isolated British combat-motion study; no production catalog enabled",
+  "kevin_iglesias": {
+    "title": "Human Soldier Animations FREE",
+    "author": "Kevin Iglesias",
+    "source_url": "https://kevdev.itch.io/human-soldier-animations-free",
+    "documentation": "https://www.keviniglesias.com/documentation/Human%20Soldier%20Animations%20FREE.pdf",
+    "license": "Standard Unity Asset Store EULA; source and derived animation binaries excluded from public repository",
+    "package_bytes": 17916443,
+    "package_sha256": "5a9f20fb075363c8b28a97c3360c3c93d9a6004af6e5caf7bcb1e852f6783b40",
+    "clips": [
+      {
+        "file": "Human@ObjectGripHands01.fbx",
+        "bytes": 394768,
+        "sha256": "12b84c8be8b90b5b897ec2e4d4ad424e6b16cb366fd6fd35bf2333b5e11bd85e",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Death01.fbx",
+        "bytes": 468592,
+        "sha256": "66739ea0f422938e616489bc60f1257a5e71057ac235c25bb1d44ad779d6446c",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Idle01.fbx",
+        "bytes": 831792,
+        "sha256": "3702df28d81122f2c7465466cbcb5cc3c1be4a9e82ad27a82bf24b56cb8e29d2",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Rifle_Aim01.fbx",
+        "bytes": 764112,
+        "sha256": "0ca8911f50fcfd78cdea8822a8588ad977c16b6cb87ccf345418273ab01279e1",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Rifle_Aim01_Shoot01.fbx",
+        "bytes": 480976,
+        "sha256": "5e875353eb06b05b71a560faae5c91602185ebf065f4c78adba7dc6ef6e71aed",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Rifle_Reload01.fbx",
+        "bytes": 647152,
+        "sha256": "3ba4e85a363c77e65ee535ca402e409f1e7ed45b959eed83ca978febd0c9e3d9",
+        "used_in_final_review": false
+      },
+      {
+        "file": "HumanM@Walk01_Forward.fbx",
+        "bytes": 480944,
+        "sha256": "e72bce8ba4f12efcc12ba877e33f86aa3626e9a0ba2a183c2368b37e6573bf27",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@WeaponHold_Rifle01.fbx",
+        "bytes": 394784,
+        "sha256": "761627bf44d6289194a5dcbeb4f67e7668f65834395f46fe4e27e6f832401899",
+        "used_in_final_review": true
+      }
+    ]
+  },
+  "laguna": {
+    "source_manifest": "LAGUNA-SOURCE-MANIFEST.json",
+    "attribution": "LAGUNA-ATTRIBUTION.md",
+    "recovered_clips": "LAGUNA-VERIFIED-CLIPS.json",
+    "used_in_final_review": "Reload body and independently evaluated weapon track",
+    "missing": "No confirmed authored fire clip with original weapon pairing recovered"
+  },
+  "british_model": {
+    "source_manifest": "BRITISH-SOURCE-MANIFEST.json",
+    "attribution": "BRITISH-ATTRIBUTION.md",
+    "mesh": "LOD0, 17996 triangles before exact musket geometry attachment conversion"
+  }
+}

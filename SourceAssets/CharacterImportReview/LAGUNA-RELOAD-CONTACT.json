@@ -1,0 +1,261 @@
+{
+  "units": "Original source world units, Z-up; all points and barrel direction evaluated from original coupled body+weapon motion. Palm points are bone origins, not fingertips.",
+  "summary": "Source muzzle contact peaks at frames 7\u20138, normalized 32\u201336%; midpoint is the return stroke",
+  "samples": [
+    {
+      "frame": 0,
+      "normalized_time": 0.0,
+      "left_palm_origin_world": [
+        0.15367761254310608,
+        -0.4626888334751129,
+        2.4712274074554443
+      ],
+      "right_palm_origin_world": [
+        -0.4083511531352997,
+        -0.30906835198402405,
+        2.261730194091797
+      ],
+      "left_palm_to_muzzle": 1.283818476038206,
+      "right_palm_to_muzzle": 1.8784894458371753,
+      "barrel_forward_world": [
+        0.8115729452350882,
+        -0.1004650540239985,
+        0.5755485448529946
+      ],
+      "left_finger_tips_world": {
+        "thumb_lower_L": [
+          0.14017361592222458,
+          -0.5527632708627636,
+          2.3409504674156643
+        ],
+        "index_lower_L": [
+          0.09056312892386034,
+          -0.5425374741680582,
+          2.363047830469183
+        ],
+        "middle_lower_L": [
+          0.10897744891600193,
+          -0.5432466190087931,
+          2.3974929959190474
+        ],
+        "ring_lower_L": [
+          0.12849246836565328,
+          -0.5696769877295326,
+          2.4075266573287992
+        ],
+        "pinky_lower_L": [
+          0.14240282622668338,
+          -0.613152780860209,
+          2.386050669201557
+        ]
+      },
+      "nearest_left_finger_tip": "ring_lower_L",
+      "nearest_left_finger_tip_to_muzzle": 1.3310074795608449,
+      "left_palm_axial_distance_behind_muzzle": 1.2771487205486889
+    },
+    {
+      "frame": 7,
+      "normalized_time": 0.3181818181818182,
+      "left_palm_origin_world": [
+        0.5223594307899475,
+        -0.4627622961997986,
+        3.8835268020629883
+      ],
+      "right_palm_origin_world": [
+        -0.38671934604644775,
+        -0.30907130241394043,
+        2.292508602142334
+      ],
+      "left_palm_to_muzzle": 0.1666241963765495,
+      "right_palm_to_muzzle": 1.8889431496111595,
+      "barrel_forward_world": [
+        0.4587816693240404,
+        -0.05928449799382743,
+        0.8865690769420432
+      ],
+      "left_finger_tips_world": {
+        "thumb_lower_L": [
+          0.48481684275989856,
+          -0.6084996077277395,
+          3.9347030959454194
+        ],
+        "index_lower_L": [
+          0.49184577015062503,
+          -0.5739037101028486,
+          3.9772205442280057
+        ],
+        "middle_lower_L": [
+          0.5188930624365926,
+          -0.5566352147835771,
+          3.9549435013987075
+        ],
+        "ring_lower_L": [
+          0.5449897076421519,
+          -0.5738954944262218,
+          3.940761335959862
+        ],
+        "pinky_lower_L": [
+          0.5587238767846415,
+          -0.622432718641766,
+          3.9401365285608723
+        ]
+      },
+      "nearest_left_finger_tip": "thumb_lower_L",
+      "nearest_left_finger_tip_to_muzzle": 0.01777049468213431,
+      "left_palm_axial_distance_behind_muzzle": 0.04282282287507143
+    },
+    {
+      "frame": 8,
+      "normalized_time": 0.36363636363636365,
+      "left_palm_origin_world": [
+        0.512525737285614,
+        -0.491939514875412,
+        3.8762729167938232
+      ],
+      "right_palm_origin_world": [
+        -0.3833376169204712,
+        -0.3090440630912781,
+        2.2974026203155518
+      ],
+      "left_palm_to_muzzle": 0.12610215077049974,
+      "right_palm_to_muzzle": 1.8889433077729172,
+      "barrel_forward_world": [
+        0.4510956096614749,
+        -0.034970486725670775,
+        0.891790230941286
+      ],
+      "left_finger_tips_world": {
+        "thumb_lower_L": [
+          0.4640765734899258,
+          -0.6426196305685086,
+          3.8909689823514153
+        ],
+        "index_lower_L": [
+          0.42827626043393374,
+          -0.6080001772445686,
+          3.9149248215067085
+        ],
+        "middle_lower_L": [
+          0.45954472313942557,
+          -0.5862106077572455,
+          3.923500520259438
+        ],
+        "ring_lower_L": [
+          0.48689319939814624,
+          -0.5987633686134,
+          3.940070577618918
+        ],
+        "pinky_lower_L": [
+          0.4994167855222925,
+          -0.6443955363553953,
+          3.9575560485085353
+        ]
+      },
+      "nearest_left_finger_tip": "middle_lower_L",
+      "nearest_left_finger_tip_to_muzzle": 0.049898877820554015,
+      "left_palm_axial_distance_behind_muzzle": 0.06101362456197247
+    },
+    {
+      "frame": 10,
+      "normalized_time": 0.45454545454545453,
+      "left_palm_origin_world": [
+        0.5485300421714783,
+        -0.7522082328796387,
+        3.5274288654327393
+      ],
+      "right_palm_origin_world": [
+        -0.3818624019622803,
+        -0.3090752959251404,
+        2.29940128326416
+      ],
+      "left_palm_to_muzzle": 0.5024251741975264,
+      "right_palm_to_muzzle": 1.8889431455201553,
+      "barrel_forward_world": [
+        0.4477759766200238,
+        -0.024803349273864815,
+        0.893801694240273
+      ],
+      "left_finger_tips_world": {
+        "thumb_lower_L": [
+          0.4682218552423874,
+          -0.617791800892873,
+          3.5000307164627897
+        ],
+        "index_lower_L": [
+          0.478446623175514,
+          -0.6445960748523393,
+          3.4527966034520925
+        ],
+        "middle_lower_L": [
+          0.5116805179562938,
+          -0.6560218416219015,
+          3.4698548367746436
+        ],
+        "ring_lower_L": [
+          0.5340106046699641,
+          -0.6338474061647893,
+          3.4836293068381567
+        ],
+        "pinky_lower_L": [
+          0.5346530459369527,
+          -0.5837358288139014,
+          3.4894007086965613
+        ]
+      },
+      "nearest_left_finger_tip": "thumb_lower_L",
+      "nearest_left_finger_tip_to_muzzle": 0.48119833737426243,
+      "left_palm_axial_distance_behind_muzzle": 0.3543388387499991
+    },
+    {
+      "frame": 20,
+      "normalized_time": 0.9090909090909091,
+      "left_palm_origin_world": [
+        0.15367764234542847,
+        -0.46268871426582336,
+        2.4712274074554443
+      ],
+      "right_palm_origin_world": [
+        -0.4083511531352997,
+        -0.30906835198402405,
+        2.261730194091797
+      ],
+      "left_palm_to_muzzle": 1.3213982544222664,
+      "right_palm_to_muzzle": 1.8806177192543236,
+      "barrel_forward_world": [
+        0.7183417551288771,
+        -0.1464425420998253,
+        0.680102716287551
+      ],
+      "left_finger_tips_world": {
+        "thumb_lower_L": [
+          0.1275439395961835,
+          -0.5470741718505504,
+          2.33907595700595
+        ],
+        "index_lower_L": [
+          0.08005874252624537,
+          -0.5360373532129146,
+          2.365103562368357
+        ],
+        "middle_lower_L": [
+          0.10086010276940441,
+          -0.5387233603124145,
+          2.398059027213968
+        ],
+        "ring_lower_L": [
+          0.12005833382713156,
+          -0.566176773990694,
+          2.4056645278640345
+        ],
+        "pinky_lower_L": [
+          0.1307789229369151,
+          -0.6092264090828323,
+          2.3816505216462267
+        ]
+      },
+      "nearest_left_finger_tip": "ring_lower_L",
+      "nearest_left_finger_tip_to_muzzle": 1.3734746485321476,
+      "left_palm_axial_distance_behind_muzzle": 1.3026731311521769
+    }
+  ]
+}

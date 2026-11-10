@@ -1,0 +1,237 @@
+{
+  "source_file": "originals/human_male.blend",
+  "source_sha256": "80092b00510315003070c4a19356c397652e30d8ff5f8d9c0e1721d8a21c4841",
+  "weapon_object": "Mosquete",
+  "source_frame": 0,
+  "source_fps": 24,
+  "coordinates": {
+    "weapon_local": "Original mesh/object local coordinates, before original Mosquete scale. Source matrices are row-major and multiply column vectors.",
+    "source_world": "Original Blender Z-up scene coordinates, not metres or Unity coordinates.",
+    "character_forward_source_world": [
+      0,
+      -1,
+      0
+    ],
+    "character_up_source_world": [
+      0,
+      0,
+      1
+    ],
+    "character_left_source_world": [
+      1,
+      0,
+      0
+    ],
+    "character_forward_evidence": "Rest anatomy and source pose face -Y. Frame 0 left toe head-to-tail horizontal direction is nearly (0,-1,0); right foot is turned outward. Left body bones occupy positive X.",
+    "barrel_forward_weapon_local": [
+      0,
+      -1,
+      0
+    ],
+    "weapon_up_weapon_local": [
+      0,
+      0,
+      1
+    ],
+    "barrel_forward_source_frame0_world": [
+      0.8115729093551636,
+      -0.10046505182981491,
+      0.575548529624939
+    ],
+    "weapon_local_to_source_frame0_world": [
+      [
+        0.07890605926513672,
+        -0.47235944867134094,
+        -0.33076950907707214,
+        -0.43389415740966797
+      ],
+      [
+        0.576557993888855,
+        0.058473631739616394,
+        0.05403637886047363,
+        -0.5241318345069885
+      ],
+      [
+        -0.010623693466186523,
+        -0.33498626947402954,
+        0.47584646940231323,
+        2.1643917560577393
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "right_palm_local_to_source_frame0_world": [
+      [
+        -0.569381833076477,
+        0.2259977161884308,
+        -0.7903982400894165,
+        -0.4083511531352997
+      ],
+      [
+        0.5954402685165405,
+        -0.5495259165763855,
+        -0.5860646367073059,
+        -0.30906835198402405
+      ],
+      [
+        -0.5667937397956848,
+        -0.8043293952941895,
+        0.17832180857658386,
+        2.261730194091797
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "anchors": {
+    "muzzle": {
+      "weapon_local": [
+        0.07325123250484467,
+        -3.3064162731170654,
+        0.026087921112775803
+      ],
+      "source_frame0_world": [
+        1.1250736713409424,
+        -0.6738267540931702,
+        3.2836313247680664
+      ],
+      "source_frame0_right_palm_local": [
+        -1.6695032119750977,
+        -0.27495092153549194,
+        -0.8160167932510376
+      ],
+      "method": "Centre of the actual concentric inner and outer barrel-end rings at minimum local Y; 64 mesh vertices within 1e-5 of the end plane."
+    },
+    "butt_stock": {
+      "weapon_local": [
+        0.07325804978609085,
+        1.420361042022705,
+        -0.38376203179359436
+      ],
+      "source_frame0_world": [
+        -0.9720978140830994,
+        -0.4195777475833893,
+        1.5052002668380737
+      ],
+      "source_frame0_right_palm_local": [
+        0.683981716632843,
+        0.5418216586112976,
+        0.375444233417511
+      ],
+      "method": "Area-weighted centroid of the wooden butt end surface: 51 Madera faces with centre Y > 1.3 and normal Y > 0.8; avoids using a single corner of the sloped butt."
+    },
+    "right_hand_grip": {
+      "weapon_local": [
+        0.12083300203084946,
+        -0.06821438670158386,
+        -0.10043547302484512
+      ],
+      "source_frame0_world": [
+        -0.3589169979095459,
+        -0.4638805091381073,
+        2.138167142868042
+      ],
+      "source_frame0_right_palm_local": [
+        -0.05029357969760895,
+        0.19563058018684387,
+        0.029623359441757202
+      ],
+      "method": "Physical wood contact nearest the authored wep_pos_R head at frame 0. This is a contact point, not the palm bone origin or a claim of a unique handle centre."
+    },
+    "authored_right_hand_socket": {
+      "weapon_local": [
+        0.16584154963493347,
+        -0.06837780773639679,
+        -0.138424813747406
+      ],
+      "source_frame0_world": [
+        -0.34272265434265137,
+        -0.43999284505844116,
+        2.119666576385498
+      ],
+      "source_frame0_right_palm_local": [
+        -0.03480462729930878,
+        0.20104411244392395,
+        -0.0004754066467285156
+      ],
+      "method": "Original wep_pos_R bone head evaluated at frame 0. Preserve for authored hand/gun alignment; it lies just outside/below the wood surface."
+    },
+    "grip_cross_section_center": {
+      "weapon_local": [
+        0.07921095937490463,
+        -0.06837780773639679,
+        -0.04179031401872635
+      ],
+      "source_frame0_world": [
+        -0.3815220594406128,
+        -0.4847186207771301,
+        2.1665701866149902
+      ],
+      "source_frame0_right_palm_local": [
+        -0.065929114818573,
+        0.17912746965885162,
+        0.0647677481174469
+      ],
+      "method": "Auxiliary geometric centre of the wood cross-section bounds at authored socket local Y; use if the target gun grip is defined through the stock centre."
+    },
+    "right_palm_bone_origin": {
+      "weapon_local": [
+        0.36892974376678467,
+        -0.09474898874759674,
+        0.14609424769878387
+      ],
+      "source_frame0_world": [
+        -0.4083513021469116,
+        -0.30906835198402405,
+        2.261730432510376
+      ],
+      "source_frame0_right_palm_local": [
+        -1.4901161193847656e-08,
+        -5.438923835754395e-07,
+        2.086162567138672e-07
+      ],
+      "method": "palm_R origin at frame 0, supplied to preserve the contact-to-palm offset rather than forcing a surface anchor onto the wrist."
+    }
+  },
+  "measurements": {
+    "mesh_vertex_count": 7020,
+    "weapon_local_bounds_min": [
+      -0.026136964559555054,
+      -3.3064188957214355,
+      -0.618242084980011
+    ],
+    "weapon_local_bounds_max": [
+      0.15240035951137543,
+      1.4393523931503296,
+      0.18604916334152222
+    ],
+    "total_length_definition": "Overall extent along the barrel axis: maximum local Y minus minimum local Y. The butt is sloped, so this differs slightly from muzzle-centre to butt-face-centre distance.",
+    "total_length_weapon_local": 4.745771288871765,
+    "total_length_source_world": 2.762179254018277,
+    "muzzle_to_butt_center_weapon_local": 4.744512563039434,
+    "muzzle_to_butt_center_source_world": 2.761446734390496,
+    "muzzle_to_right_grip_weapon_local": 3.241022001899054,
+    "muzzle_to_right_grip_source_world": 1.8863705852862092,
+    "original_weapon_world_axis_scales": [
+      0.5820293431107795,
+      0.5820295642661958,
+      0.5820294348557222
+    ],
+    "authored_socket_to_wood_contact_weapon_local": 0.05889809876680374,
+    "authored_socket_to_wood_contact_source_world": 0.03428043478222593,
+    "target_length_m": 1.5,
+    "target_metres_per_weapon_mesh_local_unit_for_1_5m": 0.31607085733720686,
+    "target_metres_per_source_world_unit_for_1_5m": 0.5430494772625191,
+    "muzzle_outer_radius_weapon_local": 0.029560953378677604
+  },
+  "attachment_note": "Use the chosen target gun grip offset and source grip-to-palm offset consistently. Do not replace the authored independent weapon rotation with a fixed right-hand bind. reload-source-trajectory.json preserves the time-varying weapon-in-palm/forearm matrices; these anchors describe geometry and frame 0 only. If using the butt and muzzle for orientation, the true barrel direction is local -Y; the butt centre is lower than the barrel, so the butt-to-muzzle vector is slightly tilted.",
+  "sampling_note": "Only source geometry, material face membership and actual evaluated hand bones were read. No source mesh, skeleton, action or project asset was changed."
+}
