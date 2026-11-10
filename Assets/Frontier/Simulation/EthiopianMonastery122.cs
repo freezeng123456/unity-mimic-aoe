@@ -45,8 +45,18 @@ namespace Frontier
         private bool MonasteryGatherer(EntityState actor)
             =>actor.def.id==Abun&&!actor.def.waterborne&&Players[actor.owner].civilization==Ethiopian;
 
-        public EntityState MiningWorkplace(EntityState mine)
-            =>mine?.def.id=="mine"?MonasteryAtMine(mine.id)??mine:mine;
+        public EntityState MiningWorkplace(EntityState mine)=>MiningWorkplace(mine,-1);
+
+        public EntityState MiningWorkplace(EntityState mine,int player)
+        {
+            if(mine?.def.id!="mine")return mine;
+            if(P(player)?.civilization==Lakota)
+            {
+                var market=TribalMarketplaceAtMine(mine.id);
+                return market?.owner==player&&market.Complete?market:mine;
+            }
+            return MonasteryAtMine(mine.id)??mine;
+        }
 
         private float MonasteryInfluenceShare(EntityState workplace)
             =>workplace?.def.id==MountainMonastery&&workplace.Complete?

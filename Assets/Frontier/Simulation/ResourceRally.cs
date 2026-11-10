@@ -8,7 +8,8 @@ namespace Frontier
     {
         public bool GatherableResource(int player,EntityState target)=>IsVisible(player,target)&&target.Complete&&
             target.def.resource!=ResourceKind.None&&(target.def.kind==EntityKind.Resource||target.owner==player)&&
-            (target.remaining>0||Sustainable(target));
+            (target.remaining>0||Sustainable(target))&&
+            (target.def.id!="mine"||P(player)?.civilization!=Lakota||TribalMarketplaceCanWork(player,target));
 
         private static bool CanTrainFromPathfinder(EntityDef producer,EntityDef recruit)=>
             producer.id=="explorer"&&recruit?.kind==EntityKind.Unit&&recruit.producer==producer.id;
@@ -25,6 +26,11 @@ namespace Frontier
             if(target?.def.id==MountainMonastery)
             {
                 target=MonasteryGatherTarget(command.player,target);
+                if(target!=null)command.target=target.id;
+            }
+            if(target?.def.id==LakotaTribalMarketplace)
+            {
+                target=TribalMarketplaceGatherTarget(command.player,target);
                 if(target!=null)command.target=target.id;
             }
             // Validate before touching any selected building. Hidden or invalid
@@ -46,7 +52,7 @@ namespace Frontier
                 if(!Eligible(building))continue;
                 var fishingShip=building.def.id=="dock"?FishingShipDefinition(building.owner):null;
                 var navigation=fishingShip!=null?NavigationFor(fishingShip):Navigation;
-                Vector2 point=navigation.NearestWalkable(target?.position??command.point,fishingShip?.radius??.5f);
+                Vector2 point=navigation.NearestWalkable((P(command.player)?.civilization==Lakota?MiningWorkplace(target,command.player):target)?.position??command.point,fishingShip?.radius??.5f);
                 building.rally=point;building.rallyTarget=command.target;building.rallyResource=target?.def.resource??ResourceKind.None;count++;
                 Emit("RallySet",command.player,building.id,command.target==0?"Location rally set":"Resource rally set",1,command.target,point);
             }

@@ -181,6 +181,7 @@ namespace Frontier
             var russianBatchPopulation=new int[count];
             var influencePaidPopulation=new int[count];
             var monasteryClaims=new HashSet<int>();
+            var tribalMarketplaceClaims=new HashSet<int>();
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];
@@ -239,6 +240,8 @@ namespace Frontier
             Require(s.tradeRouteTier>=0&&s.tradeRouteTier<=2&&
                 (s.tradeRouteTier==0||s.schema==WorldSnapshot.CurrentSchema&&s.maxAge>=TradeRouteUpgradeFor(s.tradeRouteTier).age),"trade route tier");
             EntityState upgradingTradePost=null;
+            Dictionary<int,EntitySnapshot> lakotaPlazas=null;
+            var livingLakotaPlazas=new HashSet<int>();
             foreach(var saved in s.entities)
             {
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
@@ -319,7 +322,17 @@ namespace Frontier
                         mine?.definition=="mine"&&mine.state.owner==-1&&(mine.state.position-e.position).sqrMagnitude<.01f&&
                         (!e.Alive||monasteryClaims.Add(e.monasteryMine))),"Mountain Monastery mine binding or output");
                 }
-                else Require(e.monasteryMine==0&&e.monasteryMode==0,"Unexpected Mountain Monastery state");
+                else if(definition.id==LakotaTribalMarketplace)
+                {
+                    var mine=Array.Find(s.entities,m=>m?.state!=null&&m.state.id==e.monasteryMine);
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Lakota&&e.monasteryMode==0&&
+                        (s.hasScenarioDocument&&e.monasteryMine==0||
+                        mine?.definition=="mine"&&mine.state.owner==-1&&
+                        AdjacentTribalMarketplaceMine(definition,e.position,rules.Entity("mine"),mine.state.position)&&
+                        s.terrainObstacles!=null&&DryResourceConnection(savedLayout,s.terrainObstacles,e.position,mine.state.position)&&
+                        (!e.Alive||tribalMarketplaceClaims.Add(e.monasteryMine))),"Tribal Marketplace mine binding");
+                }
+                else Require(e.monasteryMine==0&&e.monasteryMode==0,"Unexpected mine worksite state");
                 if(IsShrine(definition.id))
                     Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+1.01f&&
                         e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin,"Shrine payment clock or mode");
@@ -378,6 +391,13 @@ namespace Frontier
                 // cursor; it is reset when a new path is assigned. This is a legal
                 // boundary state and must be preserved by an exact checkpoint.
                 Require(saved.orders!=null&&saved.path!=null&&saved.queue!=null&&saved.occupants!=null&&e.pathIndex>=0&&(saved.path.Length==0||e.pathIndex<=saved.path.Length),"entity collections");
+                if(definition.id==LakotaCommunityPlaza)
+                {
+                    Require(ValidLakotaCeremonyClock(s,e,independence)&&(!e.Alive||livingLakotaPlazas.Add(e.owner)),"Community Plaza mode, clock or limit");
+                    lakotaPlazas??=new Dictionary<int,EntitySnapshot>();
+                    lakotaPlazas.Add(e.id,saved);
+                }
+                else Require(e.lakotaCeremony==LakotaCeremonyMode.Idle&&e.lakotaGiftXp==0,"Unexpected Community Plaza state");
                 foreach(var order in saved.orders)
                 {
                     Require(order!=null&&Enum.IsDefined(typeof(OrderKind),order.kind)&&SnapshotCodec.Finite(order.point)&&SnapshotCodec.Finite(order.elapsed)&&(!order.hasResolvedPoint||SnapshotCodec.Finite(order.resolvedPoint)),"order");
@@ -649,6 +669,7 @@ namespace Frontier
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);
+            ValidateLakotaCeremonyRoster(s,rules,lakotaPlazas);
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
             ValidateDaimyoShipmentReceivers(s);

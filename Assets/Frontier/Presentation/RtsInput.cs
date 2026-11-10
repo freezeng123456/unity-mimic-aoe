@@ -468,7 +468,7 @@ namespace Frontier
             bool resource=game.World.GatherableResource(LocalPlayer,target);
             if(buildings.Count>0)
             {
-                var rallyResource=resource?target:game.World.MonasteryGatherTarget(LocalPlayer,target);
+                var rallyResource=resource?target:game.World.MonasteryGatherTarget(LocalPlayer,target)??game.World.TribalMarketplaceGatherTarget(LocalPlayer,target);
                 game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Rally,actors=buildings.ToArray(),
                     point=point,target=game.World.GatherableResource(LocalPlayer,rallyResource)?rallyResource.id:0});
             }
@@ -486,7 +486,7 @@ namespace Frontier
                     else if(target.owner==LocalPlayer&&target.def.transportShip&&!actor.def.waterborne)kind=OrderKind.Embark;
                     else if(target.owner==LocalPlayer&&target.def.id=="dock"&&actor.def.waterborne&&actor.hp<game.World.MaxHp(actor)-1)kind=OrderKind.DockRepair;
                     else if(target.owner==LocalPlayer&&target.def.kind==EntityKind.Building)
-                    {if(!target.Complete&&game.World.CanConstruct(actor,target))kind=OrderKind.Build;else if(target.def.id==World.MountainMonastery&&game.World.CanGather(actor,target))kind=OrderKind.Gather;else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
+                    {if(!target.Complete&&game.World.CanConstruct(actor,target))kind=OrderKind.Build;else if((target.def.id is World.MountainMonastery or World.LakotaTribalMarketplace)&&game.World.CanGather(actor,target))kind=OrderKind.Gather;else if(target.def.id==World.LakotaCommunityPlaza){if(actor.Worker&&target.Complete)kind=OrderKind.Garrison;}else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
                     else if(game.World.HealingTargetReason(LocalPlayer,actor,target)=="")kind=OrderKind.Heal;
                     else if(target.owner==LocalPlayer&&actor.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;
                 }

@@ -162,6 +162,7 @@ namespace Frontier
             if(c.kind==CommandKind.IndianCeasefire)return UseCeasefire(c);
             if(c.kind==CommandKind.HausaUniversityMode)return SetHausaUniversityMode(c);
             if(c.kind==CommandKind.HausaSellCattle)return SellHausaCattle(c);
+            if(c.kind==CommandKind.LakotaCeremony)return SetLakotaCeremony(c);
             if(c.kind==CommandKind.EthiopianMonasteryMode)return SetEthiopianMonasteryMode(c);
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
@@ -209,6 +210,12 @@ namespace Frontier
                     return CommandResult.Fail("Choose your completed Mountain Monastery over a working mine");
                 target=mine;c.target=mine.id;
             }
+            if(c.order==OrderKind.Gather&&target.def.id==LakotaTribalMarketplace)
+            {
+                if(TribalMarketplaceGatherTarget(c.player,target) is not EntityState mine||!mine.Alive)
+                    return CommandResult.Fail("Choose your completed Tribal Marketplace beside a working mine");
+                target=mine;c.target=mine.id;
+            }
             if(c.order==OrderKind.Claim){string reason=TreasureReason(c.player,target);if(reason!="")return CommandResult.Fail(reason);}
             if(c.order==OrderKind.Attack&&TreatyActive&&AreEnemies(c.player,target.owner))
                 return CommandResult.Fail("Treaty is active. Rival players cannot be attacked yet.");
@@ -245,7 +252,8 @@ namespace Frontier
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
                 if(c.order==OrderKind.Build&&!CanConstruct(e,target))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
-                if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition))continue;
+                if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition||
+                    target.def.id==LakotaCommunityPlaza&&!CanAttendLakotaCeremony(e.def)))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
                 if(e.def.civilian&&(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove))continue;

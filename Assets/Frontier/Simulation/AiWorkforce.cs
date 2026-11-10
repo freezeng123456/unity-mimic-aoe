@@ -150,7 +150,7 @@ namespace Frontier
             bool alreadyExposed=!routes.PointSafe(worker.position);
             foreach(var building in world.Entities)
             {
-                if(!building.Alive||!building.Complete||building.owner!=player||building.def.garrison<=building.occupants.Count)continue;
+                if(!building.Alive||!building.Complete||building.owner!=player||building.def.id==World.LakotaCommunityPlaza||building.def.garrison<=building.occupants.Count)continue;
                 // A worker still outside danger must not be diverted through it
                 // merely because the nearest shelter is on the opposite bank.
                 // Preserve the existing emergency exit for an already exposed

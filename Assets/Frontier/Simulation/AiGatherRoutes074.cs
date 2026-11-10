@@ -50,8 +50,9 @@ namespace Frontier
             if(!available)return false;
             long key=((long)worker.id<<32)|(uint)source.id;
             if(gatherRoutes.TryGetValue(key,out bool cached))return cached;
-            var workplace=world.MiningWorkplace(source);
-            bool safe=PointSafe(worker.position)&&PointSafe(source.position);
+            var workplace=world.MiningWorkplace(source,worker.owner);
+            bool safe=PointSafe(worker.position)&&PointSafe(source.position)&&
+                (workplace.def.id!=World.LakotaTribalMarketplace||PointSafe(workplace.position));
             // Movement stops at 1.35, while gathering itself admits 1.5. Use the
             // former so a nearby worker never bypasses a movement check.
             if(safe&&world.EdgeDistance(worker,workplace)>1.35f)

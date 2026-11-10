@@ -24,7 +24,7 @@ namespace Frontier
         private Mesh flatFogMesh;
         private ProceduralMeshLifetime fogMeshOwner;
         public Texture2D Minimap { get; private set; }
-        private Color32[] fogPixels=new Color32[128*128],mapPixels=new Color32[128*128];
+        private Color32[] fogPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
         private LineRenderer preview,previewJetty,spyglassAim,selectionRadius;
@@ -70,7 +70,7 @@ namespace Frontier
             var meadow=new MaterialPropertyBlock();meadow.SetColor("_TurfTint",new Color(.86f,.96f,.91f));groundRenderer.SetPropertyBlock(meadow);
             fogTexture=new Texture2D(FogVeil113.Resolution,FogVeil113.Resolution,TextureFormat.RGBA32,false);
             fogTexture.filterMode=FilterMode.Bilinear;fogTexture.wrapMode=TextureWrapMode.Clamp;
-            Minimap=new Texture2D(128,128,TextureFormat.RGBA32,false);Minimap.filterMode=FilterMode.Point;
+            Minimap=MinimapCartography.CreateTexture("Tactical cartography");
             var fog=GameObject.CreatePrimitive(PrimitiveType.Quad);fog.name="Three-state visibility surface";fog.transform.SetParent(terrain,false);fog.transform.position=new Vector3(64,.08f,64);fog.transform.rotation=Quaternion.Euler(90,0,0);fog.transform.localScale=new Vector3(128,128,1);Destroy(fog.GetComponent<Collider>());
             flatFogMesh=fog.GetComponent<MeshFilter>().sharedMesh;fogMeshOwner=fog.AddComponent<ProceduralMeshLifetime>();
             fogMaterial=new Material(Shader.Find("Frontier/Fog"));fogMaterial.mainTexture=fogTexture;fog.GetComponent<Renderer>().sharedMaterial=fogMaterial;
@@ -79,7 +79,6 @@ namespace Frontier
             previewJetty=NewLine("Dock quay footprint",.12f);previewJetty.loop=true;previewJetty.positionCount=4;previewJetty.gameObject.SetActive(false);
             HidePreviousVisibility();
         }
-        private Color32[] reliefMinimap;
 
         public void ResetWorld()
         {
@@ -111,7 +110,7 @@ namespace Frontier
             terrain.Find("Ground").GetComponent<MeshRenderer>().enabled=game.World==null||!game.World.Layout.HasScenario&&!game.World.Layout.HasLandRelief&&(!game.World.Layout.HasWater||game.World.MapId==MapTopology.River);
             riverTerrain=WaterPresentation.BuildTerrain(terrain,game.World);
             ResetTerrainFog();
-            reliefMinimap=LandReliefPresentation.Minimap(game.World?.Layout);
+            ResetMinimap(game.World);
             AddBridgeFog();
             foreach(var line in projectiles)line.gameObject.SetActive(false);
             foreach(var line in rallyFlags)line.gameObject.SetActive(false);
@@ -137,6 +136,7 @@ namespace Frontier
         {
             System.Array.Fill(fogPixels,FogVeil113.Colour);
             fogVeil.Upload(fogTexture,fogPixels);
+            ClearMinimap();
         }
         private void ResetTerrainFog()
         {
@@ -615,19 +615,6 @@ namespace Frontier
             }
         }
 
-        private void DrawRegentCrown(Vector2 point,Color32 color)
-        {
-            int centerX=Mathf.RoundToInt(point.x),centerY=Mathf.RoundToInt(point.y);
-            for(int row=0;row<RegentCrownPixels.Length;row++)
-            for(int column=0;column<RegentCrownPixels[row].Length;column++)
-            {
-                char pixel=RegentCrownPixels[row][column];
-                int x=centerX+column-3,y=centerY+3-row;
-                if(pixel!='.'&&x>=0&&x<128&&y>=0&&y<128)
-                    mapPixels[y*128+x]=pixel=='x'?color:new Color32(24,25,22,255);
-            }
-        }
-
         private static Vector2 SpyglassRingPoint(Vector2 center,int step)
         {
             float angle=step*Mathf.PI/16;
@@ -660,65 +647,10 @@ namespace Frontier
                 var visibility=world.Fog.At(game.ObserverPlayer,new Vector2(x,y));int i=y*128+x;
                 byte opacity=(byte)(visibility==VisibilityState.Visible?0:visibility==VisibilityState.Explored?170:255);
                 fogChanged|=fogPixels[i].a!=opacity;fogPixels[i].a=opacity;
-                mapPixels[i]=visibility==VisibilityState.Unexplored?new Color32(12,22,27,255):world.IsWater(new Vector2(x,y))?(world.IsBridge(new Vector2(x,y))?new Color32(133,111,73,255):visibility==VisibilityState.Explored?new Color32(26,55,64,255):new Color32(45,106,127,255)):visibility==VisibilityState.Explored?new Color32(44,53,43,255):new Color32(87,103,57,255);
-                if(world.Layout.HasScenario&&visibility!=VisibilityState.Unexplored&&!world.IsWater(new Vector2(x,y)))
-                {
-                    int surface=world.Layout.SurfaceKind(new Vector2(x,y));Color color=surface==1?new Color32(166,148,98,255):surface==2?new Color32(99,82,59,255):surface==3?new Color32(108,115,116,255):new Color32(87,103,57,255);
-                    if(visibility==VisibilityState.Explored)color*=.5f;color.a=1;mapPixels[i]=color;
-                }
-                if(reliefMinimap!=null&&visibility!=VisibilityState.Unexplored)
-                {
-                    Color color=reliefMinimap[i];if(visibility==VisibilityState.Explored)color*=.52f;
-                    color.a=1;mapPixels[i]=color;
-                }
-                if(game.Options.highContrastMinimap&&visibility!=VisibilityState.Unexplored)mapPixels[i]=world.IsWater(new Vector2(x,y))?new Color32(8,35,53,255):new Color32(24,32,23,255);
             }
-            if(world.TreatyActive)DrawTreatyBorder(world,game.ObserverPlayer);
-            foreach(var e in world.Entities)
-            {
-                if(!e.Alive||!world.IsVisible(game.ObserverPlayer,e))continue;
-                int r=e.def.kind==EntityKind.Building?2:1;
-                Color32 c=e.def.kind==EntityKind.Resource?(e.def.resource==ResourceKind.Coin?new Color32(210,188,108,255):new Color32(134,146,72,255)):ProceduralArt.OwnerColor(e.owner);
-                for(int dy=-r;dy<=r;dy++)for(int dx=-r;dx<=r;dx++){int x=Mathf.RoundToInt(e.position.x)+dx,y=Mathf.RoundToInt(e.position.y)+dy;if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=c;}
-                if(game.Options.friendEnemyPatterns&&e.owner>=0&&e.def.kind!=EntityKind.Resource)MarkPlayerPattern(e);
-            }
-            for(int source=0;source<world.Players.Length;source++)
-                if(world.TryGetSpyglass(game.ObserverPlayer,source,out var point))
-                    for(int i=0;i<32;i++)
-                    {
-                        var edge=SpyglassRingPoint(point,i);
-                        int x=Mathf.RoundToInt(edge.x),y=Mathf.RoundToInt(edge.y);
-                        if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=new Color32(98,233,239,255);
-                    }
-            var focus=game.Controls.CameraFocus;for(int i=-14;i<=14;i++){MapPixel((int)focus.x+i,(int)focus.y-11);MapPixel((int)focus.x+i,(int)focus.y+11);}for(int i=-11;i<=11;i++){MapPixel((int)focus.x-14,(int)focus.y+i);MapPixel((int)focus.x+14,(int)focus.y+i);}
-            if(world.MapObjective?.mode==World.RegicideMode)
-                for(int player=0;player<world.Players.Length;player++)
-                {
-                    var anchor=RegentMarkerAnchor(world,player,out bool allied);
-                    if(anchor!=null&&anchor.Alive)DrawRegentCrown(anchor.position,allied?AlliedRegentColor:RivalRegentColor);
-                }
             if(fogChanged)fogVeil.Upload(fogTexture,fogPixels);
-            Minimap.SetPixels32(mapPixels);Minimap.Apply(false);
+            UpdateMinimap(world,game.ObserverPlayer);
         }
-        private void DrawTreatyBorder(World world,int observer)
-        {
-            if(treatyBorderPixels==null||treatyBorderObserver!=observer)
-            {
-                var inside=new bool[128*128];
-                for(int y=0;y<128;y++)for(int x=0;x<128;x++)
-                    inside[y*128+x]=world.TreatyBuildZoneContains(observer,new Vector2(x+.5f,y+.5f));
-                var border=new List<int>();
-                for(int y=1;y<127;y++)for(int x=1;x<127;x++)
-                {
-                    int cell=y*128+x;
-                    if(inside[cell]&&(!inside[cell-1]||!inside[cell+1]||!inside[cell-128]||!inside[cell+128]))border.Add(cell);
-                }
-                treatyBorderPixels=border.ToArray();
-                treatyBorderObserver=observer;
-            }
-            foreach(int cell in treatyBorderPixels)mapPixels[cell]=new Color32(104,204,183,255);
-        }
-        private void MapPixel(int x,int y){if(x>=0&&x<128&&y>=0&&y<128)mapPixels[y*128+x]=new Color32(225,223,180,255);}
         private void UpdateProjectiles(World world)
         {
             int used=0;foreach(var p in world.Projectiles)

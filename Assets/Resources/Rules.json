@@ -8230,6 +8230,49 @@
       ],
       "canReceiveHealing": true,
       "meleeResist": 0.12
+    },
+    {
+      "id": "lakota_tribal_marketplace",
+      "name": "Tribal Marketplace",
+      "description": "Free mining workplace. Build beside an unclaimed coin deposit, then send villagers to work the remaining stock.",
+      "civilization": "lakota",
+      "kind": 1,
+      "tags": 256,
+      "cost": {},
+      "hp": 750,
+      "radius": 1.5,
+      "width": 3,
+      "depth": 3,
+      "vision": 14,
+      "time": 20,
+      "age": 1,
+      "population": 0,
+      "capacity": 0,
+      "buildXp": 0,
+      "killXp": 28
+    },
+    {
+      "id": "lakota_community_plaza",
+      "name": "Community Plaza",
+      "description": "Assign villagers to a ceremony. Gift generates experience; Harvest accelerates paid military training.",
+      "civilization": "lakota",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 125
+      },
+      "hp": 780,
+      "radius": 2.5,
+      "width": 5,
+      "depth": 5,
+      "vision": 16,
+      "time": 30,
+      "age": 1,
+      "population": 0,
+      "capacity": 0,
+      "garrison": 10,
+      "buildXp": 20,
+      "killXp": 38
     }
   ],
   "techs": [
@@ -18829,7 +18872,7 @@
     {
       "id": "lakota",
       "name": "Lakota",
-      "description": "Begin with full population capacity. Shelter hunters with Teepees and lead fast cavalry with the mounted War Chief.",
+      "description": "Start at full population. Hunt bison near Teepees, work finite ore at Tribal Marketplaces, and assign villagers to Community Plaza ceremonies.",
       "workerUnit": "villager",
       "startingWorkers": 6,
       "villagerLimit": 99,

@@ -131,6 +131,8 @@ namespace Frontier
                 key=unchecked(key*31+(selected.hausaUniversityXp?1:0));
             if(selected?.def.id==World.MountainMonastery)
                 key=unchecked((key*31+selected.monasteryMode)*31+(game.World.MonasteryMine(selected)?.Alive==true?1:0));
+            if(selected?.def.id==World.LakotaCommunityPlaza)
+                key=unchecked(key*31+(int)selected.lakotaCeremony);
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -170,38 +172,7 @@ namespace Frontier
             if(game.IsLan){ShowLanLobby();return;}
             CloseModal();ResultVisible=false;if(gamePanel!=null)Destroy(gamePanel.gameObject);if(menuPanel!=null)Destroy(menuPanel.gameObject);
             menuPanel=Panel(root,"Main menu",new Rect(0,0,1600,900),background);Fill(menuPanel);
-            Label(menuPanel,"FRONTIER\nRECKONING",new Rect(95,100,960,170),66,gold);
-            Label(menuPanel,"A LAND OF CHOICES",new Rect(100,294,750,40),23,muted);
-            Label(menuPanel,"Build an economy. Advance your age. Call for support.\nLead your army across the frontier.",new Rect(100,350,800,90),23);
-            var configuration=Panel(menuPanel,"Skirmish configuration",new Rect(980,85,510,710),panelColor);
-            Label(configuration,"LOCAL SKIRMISH",new Rect(28,25,450,40),26,gold);
-            Button(configuration,"YOU: "+game.Rules.Civ(game.PlayerCivilization).name,new Rect(28,82,454,48),()=>ShowCivilizations(false,0),"Choose an economy, military roster and age progression.");
-            Button(configuration,"AI: "+game.Rules.Civ(game.OpponentCivilization).name,new Rect(28,138,454,48),()=>ShowCivilizations(true,0));
-            Button(configuration,"ERA LIMIT: "+game.AgeLimit+" / "+game.Rules.ages.Length,new Rect(28,194,454,48),()=>{game.AgeLimit=game.AgeLimit==3?game.Rules.ages.Length:3;ShowMenu();});
-            var difficulty=game.Rules.Difficulty(game.OpponentDifficulty);
-            Button(configuration,"AI DIFFICULTY: "+(difficulty?.name?.ToUpperInvariant()??"INVALID"),new Rect(28,250,454,48),()=>{game.CycleDifficulty();ShowMenu();},difficulty?.description??game.DifficultyReason);
-            Label(configuration,difficulty?.description??game.DifficultyReason,new Rect(28,308,450,55),17,muted);
-            Button(configuration,"MAP: "+game.MapName,new Rect(28,367,454,44),()=>{game.CycleMap();ShowMenu();},"Choose authored maps or seeded rivers, straits, highlands and caravan plains. MAP, SEED & OBJECTIVES shows a preview and mission rules.");
-            var civilizationSummary=Label(configuration,"SEED "+game.MatchSeed+" · "+game.Rules.Civ(game.PlayerCivilization).description,new Rect(28,418,450,96),17,muted);
-            civilizationSummary.gameObject.name="Civilization summary";
-            civilizationSummary.resizeTextForBestFit=true;civilizationSummary.resizeTextMinSize=14;civilizationSummary.resizeTextMaxSize=17;
-            civilizationSummary.horizontalOverflow=HorizontalWrapMode.Wrap;civilizationSummary.verticalOverflow=VerticalWrapMode.Truncate;
-            Button(configuration,"PRESET: "+game.DeckPreset.ToUpperInvariant(),new Rect(28,520,165,48),()=>{string[] presets={"economy","military","technology"};game.DeckPreset=presets[(Array.IndexOf(presets,game.DeckPreset)+1)%presets.Length];game.ResetDeckPreset();ShowMenu();},"Economy, military and technology plans use different cards. Edit any preset before play.");
-            Button(configuration,"EDIT DECK "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,new Rect(201,520,139,48),()=>ShowDeckEditor(0));
-            Button(configuration,"SAVED DECKS",new Rect(348,520,134,48),()=>ShowSavedDecks(0,true),"Save and choose named shipment decks for this civilization.");
-            if(game.SelectedObjective==World.IndependenceMode)
-                DeckPlanLabel(configuration,"Independence · Deck reserved for shipment modes",new Rect(28,568,454,16),12,muted);
-            else if(!string.IsNullOrEmpty(game.SelectedSavedDeckName))
-                DeckPlanLabel(configuration,"Next match: "+game.SelectedSavedDeckName,new Rect(28,568,454,16),12,muted);
-            string deckReason=DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck);if(deckReason=="")deckReason=game.DifficultyReason;if(deckReason=="")deckReason=game.RosterReason;
-            Button(configuration,"BEGIN SKIRMISH",new Rect(28,584,454,58),()=>{game.Autoplay=false;game.StartMatch();},deckReason,deckReason=="");
-            Button(configuration,"QUIT",new Rect(28,654,454,44),()=>Application.Quit());
-            Button(menuPanel,"LOAD SAVED MATCH",new Rect(100,586,430,52),()=>ShowSaveSlots(false),"Continue a local match, including AI and production progress.");
-            Button(menuPanel,"MAP, SEED & OBJECTIVES",new Rect(544,586,430,52),ShowMapOptions,"Preview terrain, enter a seed and choose a map objective.");
-            AddExpansionMenu(menuPanel);
-            Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,208,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
-            Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,700,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · "+string.Join(" · ",Array.ConvertAll(game.Rules.civs,civ=>civ.name))+"\nManors · Banks · Trade · Workshops · Shrines · Banner Armies · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,748,880,110),18,muted);ApplyPreferences();
+            BuildMainMenu(menuPanel);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {
@@ -245,7 +216,13 @@ namespace Frontier
                 Button(top,"HOME CITY  [H]",new Rect(1352,10,162,43),ShowHomeCity,"Spend earned shipment opportunities.");
             Button(top,"II",new Rect(1525,10,57,43),()=>game.TogglePause(),"Pause [Esc]");
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),background,true);
-            var mini=Rect(bottom,"Interactive minimap",new Rect(12,13,181,181));var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
+            var mapRim=Panel(bottom,"Tactical map rim",new Rect(8,9,189,189),new Color(.45f,.39f,.26f));
+            mapRim.GetComponent<Image>().raycastTarget=false;
+            var mapInset=Panel(bottom,"Tactical map inset",new Rect(10,11,185,185),new Color(.035f,.065f,.08f));
+            mapInset.GetComponent<Image>().raycastTarget=false;
+            var mini=Rect(bottom,"Interactive minimap",new Rect(12,13,181,181));
+            var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
+            Label(bottom,"N",new Rect(199,11,13,18),12,gold);
             AddRaidAlertHud090();
             selection=Label(bottom,"",new Rect(213,14,530,30),23,gold);
             details=Label(bottom,"",new Rect(213,50,515,90),15);
@@ -375,6 +352,8 @@ namespace Frontier
                     details.text+="\n"+indianDetails;
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&HausaSummary121(w,selected) is string hausaDetails)
                     details.text+="\n"+hausaDetails;
+                else if(selected.owner==game.ObserverPlayer&&selected.Complete&&LakotaEconomySummary(w,selected) is string lakotaDetails)
+                    details.text+="\n"+lakotaDetails;
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&EthiopianSummary122(w,selected) is string ethiopianDetails)
                     details.text+="\n"+ethiopianDetails;
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
@@ -463,6 +442,7 @@ namespace Frontier
                 if(e.def.id==World.Dojo)AddDojoActions112(e,add);
                 if(e.def.id is World.HausaUniversity or World.HausaMarket)AddHausaActions121(e,add);
                 if(e.def.id==World.MountainMonastery)AddMonasteryActions122(e,add);
+                if(e.def.id==World.LakotaCommunityPlaza)AddLakotaCeremonyActions(e,add);
                 if(IsBannerSite113(e.def.id))AddBannerActions113(e,add);
                 if(HasChineseWonderControls113(e.def.id))AddChineseWonderActions113(e,add);
                 if(e.def.id==World.TowerOfVictory)
@@ -503,7 +483,7 @@ namespace Frontier
                 }
                 if(e.def.id=="workshop")add("MANUFACTURE",()=>ShowManufacture(e,0),"Assign settlers by right-clicking this workshop. Orders need artisans physically working here.",true);
                 if(Array.Exists(game.Rules.techs,t=>world.ResearchBuilding(t)==e.def.id&&(string.IsNullOrEmpty(t.civilization)||t.civilization==world.Players[player].civilization)))add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
-                if(e.def.garrison>0)add("UNGARRISON "+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release sheltered units at a safe exit.",e.occupants.Count>0);
+                if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release sheltered units at a safe exit.",e.occupants.Count>0);
                 if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
                 add("DEMOLISH",()=>{var box=Modal("DEMOLISH "+e.def.name.ToUpperInvariant(),300);Label(box,"Remove this building and release its footprint. No refund.",new Rect(25,85,800,60),20);Button(box,"DEMOLISH BUILDING",new Rect(25,175,397,70),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Demolish,actors=new[]{e.id}},box,r=>{if(r.accepted)CloseModal();});});Button(box,"KEEP BUILDING",new Rect(443,175,397,70),CloseModal);},"Destroy this completed building without refund.",true);
             }
@@ -737,7 +717,7 @@ namespace Frontier
                 World.Russian=>"Send supplies, infantry and raiders from Saint Petersburg.",
                 World.Hausa=>"Send livestock and reinforcements from Kano. Save Influence for Palace recruits.",
                 World.Ethiopian=>"Send supplies and reinforcements from Gondar. Mines fund alliances and Palace recruits.",
-                World.Lakota=>"Send hunters, riders and bison through the Great Council. Teepees support nearby hunts.",
+                World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);

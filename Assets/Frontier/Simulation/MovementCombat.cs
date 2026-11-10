@@ -41,13 +41,23 @@ namespace Frontier
                 if(order!=null&&(order.kind==OrderKind.Gather||order.kind==OrderKind.Build||order.kind==OrderKind.Repair||order.kind==OrderKind.Garrison||order.kind==OrderKind.Claim||order.kind==OrderKind.Manufacture))
                 {
                     var target=Get(order.target);
-                    if(order.kind==OrderKind.Gather&&target?.Alive==true)target=MiningWorkplace(target);
+                    if(order.kind==OrderKind.Gather&&target?.Alive==true)target=MiningWorkplace(target,e.owner);
                     if(order.kind==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition))
                     {e.orders.Dequeue();e.status=e.def.waterborne?"Cannot garrison a ship":"Regents cannot enter buildings";continue;}
                     if(target==null||!target.Alive||target.garrisonedIn!=0){if(order.kind!=OrderKind.Gather){e.orders.Dequeue();e.status="Target lost";}continue;}
                     if(order.kind==OrderKind.Garrison&&EdgeDistance(e,target)<=1.5f)
                     {
-                        if(target.def.kind==EntityKind.Building&&target.owner==e.owner&&target.occupants.Count<target.def.garrison){BreakStealth075(e);e.garrisonedIn=target.id;ClearHealing076(e);ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();target.occupants.Add(e.id);e.status="Garrisoned";Emit("Garrison",e.owner,e.id,"Entered "+target.def.name,0,target.id);}
+                        bool ceremony=target.def.id==LakotaCommunityPlaza;
+                        if(ceremony&&(!target.Complete||!CanAttendLakotaCeremony(e.def)))
+                        {e.status="Only villagers can join a completed Community Plaza";e.orders.Dequeue();continue;}
+                        int capacity=ceremony?Mathf.Min(LakotaCeremonyCapacity,target.def.garrison):target.def.garrison;
+                        if(target.def.kind==EntityKind.Building&&target.owner==e.owner&&target.occupants.Count<capacity)
+                        {
+                            if(ceremony)FlushGather(e.id);
+                            BreakStealth075(e);e.garrisonedIn=target.id;ClearHealing076(e);ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();
+                            target.occupants.Add(e.id);e.status=ceremony?"Participating":"Garrisoned";
+                            Emit("Garrison",e.owner,e.id,"Entered "+target.def.name,0,target.id);
+                        }
                         else {e.status="Garrison full";e.orders.Dequeue();}continue;
                     }
                     if(EdgeDistance(e,target)>1.35f)MoveTowardsTarget(e,WorkPoint(target,e),dt);
@@ -361,7 +371,7 @@ namespace Frontier
             if(damage>=target.hp){Remove(target,owner);return;}target.hp-=damage;
             if(target.Worker&&target.orders.Count>0&&target.orders.Peek().kind==OrderKind.Gather)
             {
-                EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&building.Complete&&building.def.kind==EntityKind.Building&&building.owner==target.owner&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
+                EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&building.Complete&&building.def.kind==EntityKind.Building&&building.owner==target.owner&&building.def.id!=LakotaCommunityPlaza&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
                 if(shelter!=null){target.orders.Clear();target.path.Clear();target.orders.Enqueue(new UnitOrder(OrderKind.Garrison,shelter.position,shelter.id));}
             }
         }

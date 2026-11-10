@@ -1,0 +1,196 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static Frontier.MinimapCartography;
+
+namespace Frontier
+{
+    public sealed partial class WorldView
+    {
+        private readonly Color32[] mapPixels=new Color32[MapResolution*MapResolution];
+        private readonly Color32[] exploredMapTerrain=new Color32[MapResolution*MapResolution];
+        private readonly bool[] mapWater=new bool[MapResolution*MapResolution];
+        private Color32[] mapTerrain;
+        private static readonly Color32 ContrastWater=new Color32(11,41,63,255);
+        private static readonly Color32 ContrastLand=new Color32(31,40,28,255);
+        private static readonly Color32 CameraOutline=new Color32(225,225,192,255);
+
+        private void ResetMinimap(World world)
+        {
+            mapTerrain=world==null?null:RenderTerrain(world,mapWater);
+            if(mapTerrain==null)return;
+            for(int i=0;i<mapTerrain.Length;i++)
+            {
+                var color=mapTerrain[i];
+                exploredMapTerrain[i]=Color32.Lerp(Hidden,color,.52f);
+            }
+        }
+
+        private void ClearMinimap()
+        {
+            if(Minimap==null)return;
+            System.Array.Fill(mapPixels,Hidden);
+            Minimap.SetPixels32(mapPixels);
+            Minimap.Apply(false);
+        }
+
+        private void UpdateMinimap(World world,int observer)
+        {
+            if(mapTerrain==null)ResetMinimap(world);
+            bool contrast=game.Options.highContrastMinimap;
+            for(int y=0;y<WorldSize;y++)for(int x=0;x<WorldSize;x++)
+            {
+                byte opacity=fogPixels[y*WorldSize+x].a;
+                int index=y*SamplesPerTile*MapResolution+x*SamplesPerTile;
+                if(opacity==255)
+                {
+                    mapPixels[index]=mapPixels[index+1]=mapPixels[index+MapResolution]=mapPixels[index+MapResolution+1]=Hidden;
+                    continue;
+                }
+                var terrain=opacity==0?mapTerrain:exploredMapTerrain;
+                mapPixels[index]=TerrainPixel(terrain,index,contrast);
+                mapPixels[index+1]=TerrainPixel(terrain,index+1,contrast);
+                mapPixels[index+MapResolution]=TerrainPixel(terrain,index+MapResolution,contrast);
+                mapPixels[index+MapResolution+1]=TerrainPixel(terrain,index+MapResolution+1,contrast);
+            }
+
+            if(world.TreatyActive)DrawTreatyBorder(world,observer);
+            foreach(var entity in world.Entities)
+                if(entity.def.kind==EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapResource(entity);
+            foreach(var entity in world.Entities)
+                if(entity.def.kind!=EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapActor(entity);
+            for(int source=0;source<world.Players.Length;source++)
+                if(world.TryGetSpyglass(observer,source,out var point))
+                    for(int i=0;i<96;i++)
+                    {
+                        float angle=i*Mathf.PI/48;
+                        var edge=point+new Vector2(Mathf.Sin(angle),Mathf.Cos(angle))*World.SpyglassRadius;
+                        Plot(mapPixels,Pixel(edge.x),Pixel(edge.y),new Color32(98,233,239,255));
+                    }
+
+            DrawCameraWindow();
+            if(world.MapObjective?.mode==World.RegicideMode)
+                for(int player=0;player<world.Players.Length;player++)
+                {
+                    var anchor=RegentMarkerAnchor(world,player,out bool allied);
+                    if(anchor!=null&&anchor.Alive)DrawRegentCrown(anchor.position,allied?AlliedRegentColor:RivalRegentColor);
+                }
+            Minimap.SetPixels32(mapPixels);
+            Minimap.Apply(false);
+        }
+
+        private Color32 TerrainPixel(Color32[] terrain,int index,bool contrast)
+            =>contrast?(mapWater[index]?ContrastWater:ContrastLand):terrain[index];
+
+        private void DrawMapResource(EntityState entity)
+        {
+            if(entity.def.id=="mine")
+            {
+                Diamond(mapPixels,entity.position,new Color32(224,193,112,255),3);
+                return;
+            }
+            if(entity.def.id=="trade_socket")
+            {
+                Diamond(mapPixels,entity.position,new Color32(224,163,97,255),3);
+                return;
+            }
+            Color32 color=entity.def.resource==ResourceKind.Food
+                ?new Color32(166,171,108,255):new Color32(82,112,77,255);
+            Dot(mapPixels,entity.position,color,1);
+        }
+
+        private void DrawMapActor(EntityState entity)
+        {
+            Color32 color=ProceduralArt.OwnerColor(entity.owner);
+            if(entity.def.id=="town")
+                Town(mapPixels,entity.position,color);
+            else if(entity.def.kind==EntityKind.Building)
+            {
+                int x=Pixel(entity.position.x),y=Pixel(entity.position.y);
+                for(int dy=-3;dy<=3;dy++)for(int dx=-3;dx<=3;dx++)
+                    Plot(mapPixels,x+dx,y+dy,Mathf.Abs(dx)==3||Mathf.Abs(dy)==3?MarkerOutline:color);
+            }
+            else if(entity.Military||entity.def.waterborne)
+            {
+                Dot(mapPixels,entity.position,MarkerOutline,3);
+                Dot(mapPixels,entity.position,Color32.Lerp(color,new Color32(237,242,237,255),.27f),2);
+            }
+            else Dot(mapPixels,entity.position,color,2);
+            if(game.Options.friendEnemyPatterns&&entity.owner>=0)MarkPlayerPattern(entity);
+        }
+
+        private void DrawCameraWindow()
+        {
+            var camera=game.GameCamera;
+            if(camera==null)return;
+            // Trace the unobstructed portion of the camera on the horizontal
+            // battle plane. Brackets leave the terrain and entity symbols readable.
+            var plane=new Plane(Vector3.up,new Vector3(0,game.World.Layout.HasScenario?game.World.SurfaceHeight(game.Controls.CameraFocus):0,0));
+            bool Ground(float x,float y,out Vector2 point)
+            {
+                var ray=camera.ViewportPointToRay(new Vector3(x,y,0));
+                if(!plane.Raycast(ray,out float distance)){point=default;return false;}
+                var hit=ray.GetPoint(distance);
+                point=new Vector2(hit.x,hit.z);
+                return true;
+            }
+            if(!Ground(.03f,.25f,out var sw)||!Ground(.97f,.25f,out var se)||
+                !Ground(.97f,.92f,out var ne)||!Ground(.03f,.92f,out var nw))return;
+            Corner(sw,nw,se);Corner(se,sw,ne);Corner(ne,se,nw);Corner(nw,ne,sw);
+        }
+
+        private void Corner(Vector2 corner,Vector2 adjacentA,Vector2 adjacentB)
+        {
+            Edge(corner,Vector2.Lerp(corner,adjacentA,.26f));
+            Edge(corner,Vector2.Lerp(corner,adjacentB,.26f));
+        }
+
+        private void Edge(Vector2 from,Vector2 to)
+        {
+            int x0=Pixel(from.x),y0=Pixel(from.y),x1=Pixel(to.x),y1=Pixel(to.y);
+            int steps=Mathf.Max(Mathf.Abs(x1-x0),Mathf.Abs(y1-y0));
+            for(int i=0;i<=steps;i++)
+            {
+                float progress=steps==0?0:i/(float)steps;
+                Plot(mapPixels,Mathf.RoundToInt(Mathf.Lerp(x0,x1,progress)),Mathf.RoundToInt(Mathf.Lerp(y0,y1,progress)),CameraOutline);
+            }
+        }
+
+        private void DrawRegentCrown(Vector2 point,Color32 color)
+        {
+            int x=Pixel(point.x),y=Pixel(point.y);
+            for(int row=0;row<RegentCrownPixels.Length;row++)for(int column=0;column<RegentCrownPixels[row].Length;column++)
+            {
+                char pixel=RegentCrownPixels[row][column];
+                if(pixel=='.')continue;
+                var ink=pixel=='x'?color:MarkerOutline;
+                for(int dy=0;dy<SamplesPerTile;dy++)for(int dx=0;dx<SamplesPerTile;dx++)
+                    Plot(mapPixels,x+(column-3)*SamplesPerTile+dx,y+(3-row)*SamplesPerTile+dy,ink);
+            }
+        }
+
+        private void DrawTreatyBorder(World world,int observer)
+        {
+            if(treatyBorderPixels==null||treatyBorderObserver!=observer)
+            {
+                var inside=new bool[WorldSize*WorldSize];
+                for(int y=0;y<WorldSize;y++)for(int x=0;x<WorldSize;x++)
+                    inside[y*WorldSize+x]=world.TreatyBuildZoneContains(observer,new Vector2(x+.5f,y+.5f));
+                var border=new List<int>();
+                for(int y=1;y<WorldSize-1;y++)for(int x=1;x<WorldSize-1;x++)
+                {
+                    int cell=y*WorldSize+x;
+                    if(inside[cell]&&(!inside[cell-1]||!inside[cell+1]||!inside[cell-WorldSize]||!inside[cell+WorldSize]))
+                        border.Add(cell);
+                }
+                treatyBorderPixels=border.ToArray();
+                treatyBorderObserver=observer;
+            }
+            var ink=new Color32(104,204,183,255);
+            foreach(int cell in treatyBorderPixels)
+            {
+                int x=(cell%WorldSize)*SamplesPerTile,y=(cell/WorldSize)*SamplesPerTile;
+                Plot(mapPixels,x,y,ink);Plot(mapPixels,x+1,y,ink);Plot(mapPixels,x,y+1,ink);
+            }
+        }
+    }
+}

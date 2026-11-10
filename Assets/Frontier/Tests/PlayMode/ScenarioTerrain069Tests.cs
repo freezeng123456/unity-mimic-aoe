@@ -130,10 +130,14 @@ namespace Frontier.Tests
             Assert.AreNotSame(materials[1], materials[2], "Sand and mud must have distinct visible material tints");
             world.Fog.Reveal(0, new Vector2(64, 64), 40);
             Invoke(game.View, "UpdateFog", world);
-            Assert.AreEqual(new Color32(166, 148, 98, 255), (Color32)game.View.Minimap.GetPixel(42, 70));
-            Assert.AreEqual(new Color32(99, 82, 59, 255), (Color32)game.View.Minimap.GetPixel(44, 70));
-            Assert.AreEqual(new Color32(108, 115, 116, 255), (Color32)game.View.Minimap.GetPixel(46, 70));
-            Assert.AreEqual(new Color32(87, 103, 57, 255), (Color32)game.View.Minimap.GetPixel(48, 70));
+            var minimap = game.View.Minimap;
+            int pixelsPerTile = minimap.width / 128;
+            Assert.AreEqual(2, pixelsPerTile);
+            Assert.AreEqual(FilterMode.Bilinear, minimap.filterMode);
+            Assert.AreEqual(new Color32(166, 148, 98, 255), (Color32)minimap.GetPixel(42 * pixelsPerTile, 70 * pixelsPerTile));
+            Assert.AreEqual(new Color32(99, 82, 59, 255), (Color32)minimap.GetPixel(44 * pixelsPerTile, 70 * pixelsPerTile));
+            Assert.AreEqual(new Color32(108, 115, 116, 255), (Color32)minimap.GetPixel(46 * pixelsPerTile, 70 * pixelsPerTile));
+            Assert.AreEqual(new Color32(87, 103, 57, 255), (Color32)minimap.GetPixel(48 * pixelsPerTile, 70 * pixelsPerTile));
 
             SetProperty(game, "World", new World(game.Rules, 314159, "coast", "river"));
             game.View.ResetWorld();

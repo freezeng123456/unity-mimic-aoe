@@ -11,17 +11,6 @@ namespace Frontier
         Button briefingOptional;
         float nextGuideRefresh;
         int guideRevision=-1,captionRevision=-1;
-        void AddExpansionMenu(Transform parent)
-        {
-            Button(parent,"GUIDED LESSONS",new Rect(100,464,208,52),()=>ShowGuidedLibrary(GuidedPlayKind.Lesson));
-            Button(parent,"RIVER CAMPAIGN",new Rect(322,464,208,52),()=>ShowGuidedLibrary(GuidedPlayKind.Campaign));
-            Button(parent,"SETTINGS",new Rect(544,464,208,52),ShowSettings);
-            Button(parent,game.SkirmishModeLabel+" / ROSTER",new Rect(766,464,208,52),ShowRoster);
-            Button(parent,"RECORDING LIBRARY",new Rect(100,525,208,52),ShowReplayLibrary);
-            Button(parent,"LAN CO-OP",new Rect(322,525,208,52),ShowLanOptions);
-            Button(parent,"HISTORICAL BATTLES",new Rect(766,525,208,52),()=>ShowGuidedLibrary(GuidedPlayKind.HistoricalBattle),"按历史交战改编的独立撤退与攻城任务。");
-            Button(parent,"CLASSIC CIVILIZATIONS",new Rect(100,648,874,40),ShowClassicCivilizations,"四国正常开局发展练习与独立受控战术遭遇。");
-        }
         public void ShowClassicCivilizations()
         {
             if(game.IsLan){game.Notify("Leave LAN play before opening civilization practice");return;}

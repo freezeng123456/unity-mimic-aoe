@@ -8,7 +8,8 @@ namespace Frontier
         sealed partial class Builder
         {
             bool Lakota => civ == "lakota";
-            bool LakotaCamp => entity.def.id is "lakota_teepee" or "lakota_war_hut" or "lakota_corral" || Lakota && entity.def.id == "town";
+            bool LakotaCamp => entity.def.id is "lakota_teepee" or "lakota_war_hut" or "lakota_corral"
+                or "lakota_tribal_marketplace" or "lakota_community_plaza" || Lakota && entity.def.id == "town";
             Material CampHide126 => ArchitecturalMaterials.Get(S.Cloth, new Color(.78f, .655f, .46f));
             Material CampPaleHide126 => ArchitecturalMaterials.Get(S.Cloth, new Color(.89f, .785f, .59f));
             Material CampWeathered126 => ArchitecturalMaterials.Get(S.Cloth, new Color(.68f, .545f, .37f));

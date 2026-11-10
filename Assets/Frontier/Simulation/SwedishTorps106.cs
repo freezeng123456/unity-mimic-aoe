@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Frontier
@@ -17,14 +18,20 @@ namespace Frontier
         });
 
         private bool DryResourceConnection(Vector2 start,Vector2 end)
+            =>DryResourceConnection(Layout,TerrainObstacles,start,end);
+
+        private static bool DryResourceConnection(MapLayout layout,IReadOnlyList<Vector3> obstacles,Vector2 start,Vector2 end)
         {
             int steps=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(start,end)*2));
             for(int i=0;i<=steps;i++)
             {
                 Vector2 point=Vector2.Lerp(start,end,(float)i/steps);
-                if(IsWater(point)||Layout.IsTerrainBlocked(point))return false;
-                foreach(var obstacle in TerrainObstacles)
+                if(layout.IsWater(point)||layout.IsTerrainBlocked(point))return false;
+                for(int j=0;j<obstacles.Count;j++)
+                {
+                    var obstacle=obstacles[j];
                     if(GridNavigation.BlockedFootprint(obstacle,obstacle.z).Contains(point))return false;
+                }
             }
             return true;
         }

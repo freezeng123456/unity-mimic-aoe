@@ -111,6 +111,7 @@ namespace Frontier.Tests
                 .Replace(",\"influence\":0.0","").Replace(",\"paidInfluence\":0.0","")
                 .Replace(",\"hausaUniversityXp\":false","").Replace(",\"hausaCattleAge\":0.0","")
                 .Replace(",\"monasteryMine\":0","").Replace(",\"monasteryMode\":0","")
+                .Replace(",\"lakotaCeremony\":0","").Replace(",\"lakotaGiftXp\":0.0","")
                 .Replace(",\"consulatePendingRelation\":\"\"","").Replace(",\"consulateRelationReadyAt\":0.0","")
                 .Replace(",\"spyglassReadyAt\":0.0,\"spyglassPoint\":{\"x\":0.0,\"y\":0.0}",""));
         }

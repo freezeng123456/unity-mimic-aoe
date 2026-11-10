@@ -50,19 +50,12 @@ namespace Frontier
             return new Color(wash*.84f,1-grass,grass);
         }
 
-        internal static Color32[] Minimap(MapLayout layout)
+        internal static Color32 MinimapColor(MapLayout layout,Vector2 point)
         {
-            if(layout==null||!layout.HasLandRelief)return null;
-            var pixels=new Color32[128*128];
-            bool highlands=layout.Id==MapTopology.Highlands;
-            for(int y=0;y<128;y++)for(int x=0;x<128;x++)
-            {
-                var point=new Vector2(x,y);
-                pixels[x+y*128]=highlands
-                    ? layout.IsTerrainBlocked(point)?new Color32(68,75,84,255):Color.Lerp(new Color32(101,118,69,255),new Color32(172,165,110,255),layout.BankHeight(point)/8.4f)
-                    : Color.Lerp(new Color32(165,142,81,255),new Color32(108,91,59,255),SahelMap.WashStrength(layout.Seed,point));
-            }
-            return pixels;
+            if(layout.Id==MapTopology.Highlands)
+                return layout.IsTerrainBlocked(point)?new Color32(78,88,95,255):
+                    Color.Lerp(new Color32(90,118,77,255),new Color32(172,165,110,255),layout.BankHeight(point)/8.4f);
+            return Color.Lerp(new Color32(165,142,81,255),new Color32(108,91,59,255),SahelMap.WashStrength(layout.Seed,point));
         }
 
         private static float Slope(MapLayout layout,Vector2 point)

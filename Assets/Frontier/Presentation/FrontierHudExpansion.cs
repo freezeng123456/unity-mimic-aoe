@@ -141,37 +141,35 @@ namespace Frontier
         }
         private Texture2D RenderMapPreview(World world,bool showTradeSites,bool showTreatyTerritory)
         {
-            if(mapPreview==null){mapPreview=new Texture2D(128,128,TextureFormat.RGBA32,false);mapPreview.filterMode=FilterMode.Point;}
-            var relief=LandReliefPresentation.Minimap(world.Layout);
-            var pixels=relief??new Color32[128*128];
-            for(int y=0;y<128;y++)for(int x=0;x<128;x++)
-            {
-                var point=new Vector2(x+.5f,y+.5f);
-                if(relief==null)pixels[y*128+x]=world.Layout.IsBridge(point)?new Color32(195,164,89,255):world.Layout.IsWater(point)?new Color32(36,99,135,255):new Color32(110,123,67,255);
-                if(showTreatyTerritory&&!world.Layout.IsWater(point)&&world.TreatyBuildZoneContains(0,point))
-                    pixels[y*128+x]=new Color32(79,156,137,255);
-            }
-            void Mark(Vector2 p,Color32 color,int radius){for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++){int px=Mathf.RoundToInt(p.x)+x,py=Mathf.RoundToInt(p.y)+y;if(px>=0&&px<128&&py>=0&&py<128&&x*x+y*y<=radius*radius)pixels[py*128+px]=color;}}
-            foreach(var coast in world.Layout.DockSites)foreach(var point in coast)Mark(point,new Color32(235,228,200,255),2);
+            if(mapPreview==null)mapPreview=MinimapCartography.CreateTexture("Skirmish terrain preview");
+            var pixels=MinimapCartography.RenderTerrain(world);
+            if(showTreatyTerritory)
+                for(int y=0;y<MinimapCartography.WorldSize;y++)for(int x=0;x<MinimapCartography.WorldSize;x++)
+                {
+                    var point=new Vector2(x+.5f,y+.5f);
+                    if(world.Layout.IsWater(point)||!world.TreatyBuildZoneContains(0,point))continue;
+                    int at=y*2*MinimapCartography.MapResolution+x*2;
+                    for(int dy=0;dy<2;dy++)for(int dx=0;dx<2;dx++)
+                    {
+                        int index=at+dy*MinimapCartography.MapResolution+dx;
+                        pixels[index]=Color32.Lerp(pixels[index],new Color32(79,156,137,255),.6f);
+                    }
+                }
+            foreach(var coast in world.Layout.DockSites)foreach(var point in coast)
+                MinimapCartography.Dot(pixels,point,new Color32(235,228,200,255),3);
             if(world.MapId==MapTopology.Highlands)
                 foreach(var anchor in world.Layout.SharedResources)
-                    if(anchor.Definition=="mine")Mark(anchor.Position,new Color32(235,191,90,255),2);
-            for(int i=0;i<world.Players.Length;i++)Mark(world.OpeningTownPosition(i),ProceduralArt.OwnerColor(i),3);
+                    if(anchor.Definition=="mine")MinimapCartography.Diamond(pixels,anchor.Position,new Color32(235,191,90,255),5);
+            for(int i=0;i<world.Players.Length;i++)
+                MinimapCartography.Town(pixels,world.OpeningTownPosition(i),ProceduralArt.OwnerColor(i));
             if(showTradeSites)foreach(var socket in world.TradeSockets)
             {
                 var site=world.Get(socket.entity);
-                if(site!=null)Mark(site.position,new Color32(238,117,45,255),2);
+                if(site!=null)MinimapCartography.Diamond(pixels,site.position,new Color32(238,144,69,255),5);
             }
             foreach(var state in world.NeutralAllies)
-            {
                 if(world.NeutralDefinition(state.id)?.maps?.Length>0&&world.Get(state.site) is EntityState site)
-                {
-                    var color=new Color32(119,225,202,255);
-                    Mark(site.position,color,2);
-                    foreach(var offset in new[]{Vector2.right,Vector2.left,Vector2.up,Vector2.down})
-                        Mark(site.position+offset*3,color,0);
-                }
-            }
+                    MinimapCartography.Diamond(pixels,site.position,new Color32(119,225,202,255),6);
             mapPreview.SetPixels32(pixels);mapPreview.Apply(false);return mapPreview;
         }
         private string ObjectiveSummary()

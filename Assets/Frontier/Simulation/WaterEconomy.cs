@@ -14,6 +14,11 @@ namespace Frontier
                 if(actor==null)return false;
                 target=MonasteryGatherTarget(actor.owner,target);
             }
+            if(target?.def.id==LakotaTribalMarketplace)
+            {
+                if(actor==null)return false;
+                target=TribalMarketplaceGatherTarget(actor.owner,target);
+            }
             return GatheringDomainAllowed(actor,target)&&IsVisible(actor.owner,target)&&(target.remaining>0||Sustainable(target));
         }
 
@@ -22,6 +27,8 @@ namespace Frontier
             if(actor==null||!actor.Alive||actor.owner<0||actor.garrisonedIn!=0||target==null||!target.Alive||target.def.resource==ResourceKind.None||
                 (target.def.kind!=EntityKind.Resource&&target.owner!=actor.owner))return false;
             if(actor.def.fishingBoat)return actor.def.waterborne&&target.def.id=="fish"&&target.def.waterborne&&IsWater(actor.position)&&IsWater(target.position);
+            if(target.def.id=="mine"&&Players[actor.owner].civilization==Lakota)
+                return actor.Worker&&!actor.def.waterborne&&TribalMarketplaceCanWork(actor.owner,target);
             if(actor.def.revolutionary)return RevolutionaryCanCollect(actor,target);
             if(target.def.id=="mine"&&MonasteryAtMine(target.id) is EntityState site)
                 return site.owner==actor.owner&&!actor.def.waterborne&&(actor.Worker||site.Complete&&MonasteryGatherer(actor));

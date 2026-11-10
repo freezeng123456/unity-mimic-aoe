@@ -78,37 +78,10 @@ namespace Frontier
         void LayoutMenu()
         {
             if(game.ScenarioEditorOpen&&menuPanel.name=="Scenario workshop"){LayoutScenarioEditor069();return;}
+            if(menuPanel.Find("Main menu composition") is not RectTransform composition)return;
             var size=CanvasSize;
-            var config=menuPanel.Find("Skirmish configuration") as RectTransform;if(config==null)return;
-            float scale=Mathf.Min(1,(size.y-80)/710);config.localScale=Vector3.one*scale;Position(config,size.x-510*scale-35,40,510,710);
-            float leftWidth=config.anchoredPosition.x-90;
-            int expansion=0;
-            foreach(Transform child in menuPanel)
-            {
-                if(child==config)continue;
-                var text=child.GetComponent<Text>();var button=child.GetComponent<Button>();var rt=(RectTransform)child;
-                if(button!=null)
-                {
-                    var label=child.GetComponentInChildren<Text>();string title=label.text;
-                    float third=(leftWidth-20)/3;
-                    if(title=="LOAD SAVED MATCH")Position(rt,45,474,third,48);
-                    else if(title=="SCENARIO WORKSHOP")Position(rt,45+third+10,474,third,48);
-                    else if(title=="CLASSIC CIVILIZATIONS")Position(rt,45+2*(third+10),474,third,48);
-                    else if(title=="MAP, SEED & OBJECTIVES")Position(rt,45,538,(leftWidth-10)/2,48);
-                    else if(title=="HISTORICAL BATTLES")Position(rt,50+leftWidth/2,538,(leftWidth-10)/2,48);
-                    else {float cell=(leftWidth+10)/3;Position(rt,45+(expansion%3)*cell,338+(expansion/3)*65,cell-10,52);expansion++;}
-                    Position(label.rectTransform,10,4,rt.sizeDelta.x-20,rt.sizeDelta.y-8);
-                    label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=15;
-                }
-                else if(text!=null)
-                {
-                    if(text.text.StartsWith("FRONTIER")){Position(rt,45,32,leftWidth,140);text.fontSize=46;}
-                    else if(text.text=="A LAND OF CHOICES"){Position(rt,45,188,leftWidth,35);text.fontSize=20;}
-                    else if(text.text.StartsWith("Build an economy")){Position(rt,45,243,leftWidth,75);text.fontSize=19;}
-                    else if(text.text=="FIVE-ERA FRONTIER"){Position(rt,45,Mathf.Min(610,size.y-96),leftWidth,25);text.fontSize=17;}
-                    else {Position(rt,45,Mathf.Min(645,size.y-66),leftWidth,61);text.fontSize=13;}
-                }
-            }
+            float fit=Mathf.Max(.1f,Mathf.Min(1.1f,(size.x-48)/MenuDesignWidth,(size.y-40)/MenuDesignHeight));
+            composition.localScale=Vector3.one*fit;
         }
     }
 }

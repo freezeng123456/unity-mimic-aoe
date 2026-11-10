@@ -60,6 +60,8 @@ namespace Frontier
             if(id==Dojo&&!costCovered)return "Place a Dojo with a delivered Dojo Rickshaw";
             if(id=="trade_post"&&IsTradeMonopolyClaimant(player))return "Your team cannot build trade posts during its monopoly countdown";
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
+            if(id==LakotaCommunityPlaza&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==LakotaCommunityPlaza))
+                return "Community Plaza limit reached";
             if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
             if(TreatyActive&&id!="dock"&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
@@ -68,6 +70,8 @@ namespace Frontier
             var monasteryMine=id==MountainMonastery?VisibleMonasteryMine(player,point,.1f):null;
             if(id==MountainMonastery&&(monasteryMine==null||MonasteryAtMine(monasteryMine.id)!=null))
                 return "Place on a visible, unclaimed coin mine";
+            if(id==LakotaTribalMarketplace&&VisibleTribalMarketplaceMine(player,d,point)==null)
+                return "Place beside a visible coin mine without a Tribal Marketplace";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
             if(id=="dock")
             {
@@ -206,6 +210,13 @@ namespace Frontier
                     placed.monasteryMine=mine.id;
                     Emit("MonasteryLinked",c.player,placed.id,"Mountain Monastery claims coin mine",mine.remaining,mine.id);
                 }
+                if(c.item==LakotaTribalMarketplace)
+                {
+                    var mine=VisibleTribalMarketplaceMine(c.player,d,c.point);
+                    // Both mine worksite types store the original resource ID.
+                    placed.monasteryMine=mine.id;
+                    Emit("TribalMarketplaceLinked",c.player,placed.id,"Tribal Marketplace links to coin mine",mine.remaining,mine.id);
+                }
                 foreach(var w in workers){if(!c.append){w.orders.Clear();w.path.Clear();w.fireAt=-1;}w.orders.Enqueue(new UnitOrder(OrderKind.Build,c.point,placed.id));}
                 return CommandResult.Ok("Construction started: "+d.name);
             }
@@ -332,6 +343,7 @@ namespace Frontier
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
                 if(e.def.id==SacredCow)TickSacredCow(e,dt);
                 if(e.def.id is HausaUniversity or HausaZebu)TickHausaSite(e,dt);
+                if(e.def.id==LakotaCommunityPlaza)TickLakotaCeremony(e,dt);
                 if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
                     TickChineseWonder(e,dt);
             }
@@ -371,11 +383,23 @@ namespace Frontier
             }
             if(!GatheringDomainAllowed(worker,r)){FlushGather(worker.id);worker.orders.Dequeue();worker.status="Resource unavailable";return;}
             if(!r.Complete){worker.status="Waiting for completion";return;}
-            var workplace=MiningWorkplace(r);
+            var workplace=MiningWorkplace(r,worker.owner);
             if(EdgeDistance(worker,workplace)>1.5f)return;
-            float radius=workplace==r?3.2f:Mathf.Max(workplace.def.width,workplace.def.depth)*.71f+2;
-            int atPoint=0;foreach(var e in Nearby(r.position,radius))if((e.Worker||e.def.id==Abun||e.def.fishingBoat||e.def.revolutionary)&&e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Gather&&e.orders.Peek().target==r.id&&e.id<worker.id)atPoint++;
-            if(atPoint>=8){worker.status="Waiting for a work position";return;}
+            if(workplace.def.id==LakotaTribalMarketplace)
+            {
+                if(!TribalMarketplaceHasRoom(workplace,worker,r.id))
+                {worker.status="Waiting for a Tribal Marketplace work position";return;}
+            }
+            else
+            {
+                float radius=workplace==r?3.2f:Mathf.Max(workplace.def.width,workplace.def.depth)*.71f+2;
+                int atPoint=0;
+                foreach(var e in Nearby(r.position,radius))
+                    if((e.Worker||e.def.id==Abun||e.def.fishingBoat||e.def.revolutionary)&&e.orders.Count>0&&
+                        e.orders.Peek().kind==OrderKind.Gather&&e.orders.Peek().target==r.id&&e.id<worker.id&&
+                        (r.def.id!="mine"||P(e.owner)?.civilization!=Lakota))atPoint++;
+                if(atPoint>=8){worker.status="Waiting for a work position";return;}
+            }
             float amount=GatherRate(worker,r)*dt;if(!Sustainable(r))amount=Mathf.Min(r.remaining,amount);
             if(amount<=0)return;
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
@@ -444,6 +468,7 @@ namespace Frontier
                 var trained=Rules.Entity(j.item);
                 dt*=CivilizationFactor(b.owner,t=>trained!=null&&Applies(t,trained)?t.trainSpeed:0);
                 if(trained!=null&&trained.healer)dt*=HealerTrainingSpeed076(b.owner,trained);
+                dt*=LakotaHarvestTrainingFactor(b.owner,trained);
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
             if(j.kind==ConsulateContingentJob){DeliverConsulateContingent(b,j);return;}
@@ -644,6 +669,9 @@ namespace Frontier
         public void OnEntityRemoved(EntityState e)
         {
             CancelCaravan(e,"Caravan destroyed");FlushGather(e.id);var p=P(e.owner);if(p==null)return;
+            if(e.def.id==LakotaCommunityPlaza)FlushLakotaGift(e);
+            if(e.garrisonedIn!=0&&Get(e.garrisonedIn) is EntityState plaza&&plaza.def.id==LakotaCommunityPlaza)
+            {plaza.occupants.Remove(e.id);e.garrisonedIn=0;}
             if(e.def.id==Consulate)EndConsulateRelations(e);
             if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-e.def.population);
             foreach(var j in e.queue)

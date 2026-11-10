@@ -36,12 +36,12 @@ namespace Frontier
         }
         void MarkPlayerPattern(EntityState entity)
         {
-            int x=Mathf.RoundToInt(entity.position.x),y=Mathf.RoundToInt(entity.position.y);
+            int x=MinimapCartography.Pixel(entity.position.x),y=MinimapCartography.Pixel(entity.position.y);
             Color32 cue=game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color32(45,214,237,255):new Color32(252,245,200,255);
-            for(int dy=-2;dy<=2;dy++)for(int dx=-2;dx<=2;dx++)
+            for(int dy=-3;dy<=3;dy++)for(int dx=-3;dx<=3;dx++)
             {
-                bool mark=entity.owner==0?(dx==0||dy==0):entity.owner==1?Mathf.Abs(dx)==Mathf.Abs(dy):entity.owner==2?Mathf.Abs(dx)+Mathf.Abs(dy)==2:Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dy))==2;
-                int px=x+dx,py=y+dy;if(mark&&px>=0&&px<128&&py>=0&&py<128)mapPixels[py*128+px]=cue;
+                bool mark=entity.owner==0?(dx==0||dy==0):entity.owner==1?Mathf.Abs(dx)==Mathf.Abs(dy):entity.owner==2?Mathf.Abs(dx)+Mathf.Abs(dy)==3:Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dy))==3;
+                if(mark)MinimapCartography.Plot(mapPixels,x+dx,y+dy,cue);
             }
         }
     }

@@ -185,7 +185,8 @@ namespace Frontier
             string hausaBuilding=hausa&&town?.Complete==true&&!underAttack?HausaBuildingNeeded(own,p.age,workers.Count,saveForAge):"";
             Cost hausaReserve=hausaBuilding==""?new Cost():world.EntityCost(player,world.Rules.Entity(hausaBuilding));
             var ethiopianRoutes=ethiopian?new AiGatherRoutes074(world,player,economicThreats):null;
-            var workingMine=ethiopian?WorkingEthiopianMine(own,workers,ethiopianRoutes):null;
+            var workingMine=ethiopian?WorkingEthiopianMine(own,workers,ethiopianRoutes):
+                p.civilization==World.Lakota?WorkingLakotaMine(own,workers,economicThreats):null;
             bool investEthiopian=ethiopian&&town?.Complete==true&&(!underAttack||soldierCount>=6);
             var monasterySite=investEthiopian?EthiopianMineForConstruction(own,workingMine,workers,economicThreats):null;
             bool needPalace=investEthiopian&&p.age>=3&&Find(own,World.EthiopianPalace)==null&&
@@ -276,7 +277,7 @@ namespace Frontier
                         !unit.def.waterborne&&unit.garrisonedIn==0&&(unit.position-enemy.position).sqrMagnitude<=18*18))))
                     Send(new GameCommand{kind=CommandKind.IndianInspiration,actors=new[]{tower.id}});
             }
-            foreach(var e in own)if(e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
+            foreach(var e in own)if(e.def.id!=World.LakotaCommunityPlaza&&e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
@@ -447,6 +448,8 @@ namespace Frontier
             // Optional investment follows military production and preserves
             // the same economic, political and siege commitments.
             var supportReserve=defenseReserve+independenceReserve;
+            if(p.civilization==World.Lakota)
+                ReviewLakotaPlaza(own,workers,economicThreats,supportReserve,p.age>=2&&!saveForAge&&!underAttack&&!advancing);
             if(german&&!saveForAge&&!underAttack&&p.age>=3)
                 DevelopGermanWagons(own,workers,supportReserve);
             if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)

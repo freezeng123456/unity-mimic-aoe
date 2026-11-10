@@ -89,6 +89,8 @@ namespace Frontier
                     case "lakota_teepee": LakotaTipi126(new Vector3(0,.025f,0),Mathf.Min(w,d)*.86f,2.03f,0);break;
                     case "lakota_war_hut": LakotaWarHut126();break;
                     case "lakota_corral": LakotaCorral126();break;
+                    case "lakota_tribal_marketplace": LakotaTribalMarketplace127();break;
+                    case "lakota_community_plaza": LakotaCommunityPlaza127();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": Mosque();break;case "church": Church076();break;case "factory": Factory();break;
