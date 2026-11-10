@@ -23,7 +23,7 @@ namespace Frontier
                 Button(box,"EDIT COPY",new Rect(650,150+i*112,190,100),()=>game.OpenScenarioDocument(RiverContent070.Build(game.Rules,id)),
                     "Opens an independent author draft. Workshop playtest does not earn campaign unlocks.");
             }
-            Button(box,"ALL CAMPAIGNS",new Rect(25,645,390,48),()=>ShowGuidedLibrary(true));
+            Button(box,"ALL CAMPAIGNS",new Rect(25,645,390,48),()=>ShowGuidedLibrary(GuidedPlayKind.Campaign));
             Button(box,"MENU",new Rect(445,645,395,48),()=>{CloseModal();ShowMenu();});
         }
     }

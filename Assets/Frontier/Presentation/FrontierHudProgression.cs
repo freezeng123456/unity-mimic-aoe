@@ -13,13 +13,14 @@ namespace Frontier
         int guideRevision=-1,captionRevision=-1;
         void AddExpansionMenu(Transform parent)
         {
-            Button(parent,"GUIDED LESSONS",new Rect(100,464,208,52),()=>ShowGuidedLibrary(false));
-            Button(parent,"RIVER CAMPAIGN",new Rect(322,464,208,52),()=>ShowGuidedLibrary(true));
+            Button(parent,"GUIDED LESSONS",new Rect(100,464,208,52),()=>ShowGuidedLibrary(GuidedPlayKind.Lesson));
+            Button(parent,"RIVER CAMPAIGN",new Rect(322,464,208,52),()=>ShowGuidedLibrary(GuidedPlayKind.Campaign));
             Button(parent,"SETTINGS",new Rect(544,464,208,52),ShowSettings);
             Button(parent,game.SkirmishModeLabel+" / ROSTER",new Rect(766,464,208,52),ShowRoster);
             Button(parent,"RECORDING LIBRARY",new Rect(100,525,208,52),ShowReplayLibrary);
             Button(parent,"LAN CO-OP",new Rect(322,525,208,52),ShowLanOptions);
-            Button(parent,"CLASSIC CIVILIZATIONS",new Rect(100,620,874,40),ShowClassicCivilizations,"四国正常开局发展练习与独立受控战术遭遇。");
+            Button(parent,"HISTORICAL BATTLES",new Rect(766,525,208,52),()=>ShowGuidedLibrary(GuidedPlayKind.HistoricalBattle),"按历史交战改编的独立撤退与攻城任务。");
+            Button(parent,"CLASSIC CIVILIZATIONS",new Rect(100,648,874,40),ShowClassicCivilizations,"四国正常开局发展练习与独立受控战术遭遇。");
         }
         public void ShowClassicCivilizations()
         {
@@ -52,13 +53,26 @@ namespace Frontier
             Button(box,"BACK / 返回主菜单",new Rect(590,648,250,48),()=>{CloseModal();ShowMenu();});
         }
         public void ShowGuidedLibrary(bool campaign,int page=0)
+            =>ShowGuidedLibrary(campaign?GuidedPlayKind.Campaign:GuidedPlayKind.Lesson,page);
+
+        void ShowGuidedLibrary(GuidedPlayKind kind,int page=0)
         {
             if(game.IsLan){game.Notify("Leave LAN play before opening guided missions");return;}
             var items=new System.Collections.Generic.List<GuidedPlayDefinition>();
-            foreach(var d in GuidedPlayCatalog.Definitions)if(!ClassicCivilizationTactics084.Contains(d.Id)&&(d.Kind==GuidedPlayKind.Campaign)==campaign)items.Add(d);
+            foreach(var d in GuidedPlayCatalog.Definitions)if(d.Kind==kind)items.Add(d);
             int pages=Mathf.Max(1,Mathf.CeilToInt(items.Count/4f));page=Mathf.Clamp(page,0,pages-1);
-            var box=Modal(campaign?"CAMPAIGNS & BATTLES":"GUIDED LESSONS",720);
-            Label(box,campaign?"两组河流战役与独立攻城战。战役后续章节按通关顺序解锁。":"七项操作课程与四国付费发展路线。新路线从真实时代 I 经营起步。",new Rect(25,76,820,55),18,muted);
+            string title,description;
+            switch(kind)
+            {
+                case GuidedPlayKind.Campaign:
+                    title="CAMPAIGNS & BATTLES";description="两组河流战役与独立攻城战。战役后续章节按通关顺序解锁。";break;
+                case GuidedPlayKind.HistoricalBattle:
+                    title="HISTORICAL BATTLES";description="从两场历史交战出发，体验过河撤退和围攻堡垒。两关均可直接进入。";break;
+                default:
+                    title="GUIDED LESSONS";description="七项操作课程与四国付费发展路线。新路线从真实时代 I 经营起步。";break;
+            }
+            var box=Modal(title,720);
+            Label(box,description,new Rect(25,76,820,55),18,muted);
             for(int i=0;i<4&&page*4+i<items.Count;i++)
             {
                 var d=items[page*4+i];bool unlocked=game.Progress.IsUnlocked(d.Id);
@@ -66,8 +80,11 @@ namespace Frontier
                 if(!unlocked)label+="\nRequires: "+GuidedPlayCatalog.Find(d.UnlockAfterId)?.Title;
                 Button(box,label,new Rect(25,144+i*120,815,108),()=>game.StartGuided(d.Id),d.StartingSetupDescription,unlocked);
             }
-            Button(box,"PREVIOUS",new Rect(25,648,200,48),()=>ShowGuidedLibrary(campaign,page-1),"",page>0);
-            Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(245,648,200,48),()=>ShowGuidedLibrary(campaign,page+1),"",page+1<pages);
+            if(pages>1)
+            {
+                Button(box,"PREVIOUS",new Rect(25,648,200,48),()=>ShowGuidedLibrary(kind,page-1),"",page>0);
+                Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(245,648,200,48),()=>ShowGuidedLibrary(kind,page+1),"",page+1<pages);
+            }
             Button(box,"MENU",new Rect(645,648,195,48),()=>{CloseModal();ShowMenu();});
         }
         void AddGuidedHud()

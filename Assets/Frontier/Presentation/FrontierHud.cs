@@ -192,12 +192,12 @@ namespace Frontier
             string deckReason=DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck);if(deckReason=="")deckReason=game.DifficultyReason;if(deckReason=="")deckReason=game.RosterReason;
             Button(configuration,"BEGIN SKIRMISH",new Rect(28,584,454,58),()=>{game.Autoplay=false;game.StartMatch();},deckReason,deckReason=="");
             Button(configuration,"QUIT",new Rect(28,654,454,44),()=>Application.Quit());
-            Button(menuPanel,"LOAD SAVED MATCH",new Rect(100,555,454,58),()=>ShowSaveSlots(false),"Continue a local match, including AI and production progress.");
-            Button(menuPanel,"MAP, SEED & OBJECTIVES",new Rect(585,555,420,58),ShowMapOptions,"Preview terrain, enter a seed and choose a map objective.");
+            Button(menuPanel,"LOAD SAVED MATCH",new Rect(100,586,430,52),()=>ShowSaveSlots(false),"Continue a local match, including AI and production progress.");
+            Button(menuPanel,"MAP, SEED & OBJECTIVES",new Rect(544,586,430,52),ShowMapOptions,"Preview terrain, enter a seed and choose a map objective.");
             AddExpansionMenu(menuPanel);
-            Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,260,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
-            Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,665,840,35),23,gold);
-            Label(menuPanel,game.Rules.civs.Length+" civilizations · "+string.Join(" · ",Array.ConvertAll(game.Rules.civs,civ=>civ.name))+"\nManors · Banks · Trade · Workshops · Shrines · Banner Armies · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,715,880,110),18,muted);ApplyPreferences();
+            Button(menuPanel,"SCENARIO WORKSHOP",new Rect(544,525,208,52),()=>game.OpenScenarioEditor(),"Paint terrain, shape rivers, place armies and build original missions.");
+            Label(menuPanel,"FIVE-ERA FRONTIER",new Rect(100,700,840,35),23,gold);
+            Label(menuPanel,game.Rules.civs.Length+" civilizations · "+string.Join(" · ",Array.ConvertAll(game.Rules.civs,civ=>civ.name))+"\nManors · Banks · Trade · Workshops · Shrines · Banner Armies · Rivers · Docks\nIndependent project. Not affiliated with Age of Empires or its publishers.",new Rect(100,748,880,110),18,muted);ApplyPreferences();
         }
         private void ShowCivilizations(bool opponent,int page)
         {

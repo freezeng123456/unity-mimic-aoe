@@ -13,6 +13,8 @@ namespace Frontier
         static ScenarioDocument BuildGuidedDocument084(RuleCatalog rules,GuidedPlayDefinition d)
         {
             if(d.AuthoredScenarioId==PowderSiege097.Id)return PowderSiege097.Build(rules);
+            if(d.AuthoredScenarioId==HistoricalMonongahela119.Id)return HistoricalMonongahela119.Build(rules);
+            if(d.AuthoredScenarioId==HistoricalYorktown119.Id)return HistoricalYorktown119.Build(rules);
             return ClassicCivilizationTactics084.Contains(d.Id)?ClassicCivilizationTactics084.Build(rules,d.Id):RiverContent070.Build(rules,d.AuthoredScenarioId);
         }
         static bool InDeployment084(ScenarioDocument d,Vector2 point)

@@ -10,6 +10,8 @@ namespace Frontier
         static string AuthoredArmyGroup(string id)
         {
             if(id==PowderSiege097.Id)return PowderSiege097.ArmyGroup;
+            if(id==HistoricalMonongahela119.Id)return HistoricalMonongahela119.ArmyGroup;
+            if(id==HistoricalYorktown119.Id)return HistoricalYorktown119.ArmyGroup;
             if(id==RiverContent070.Scout)return "field-force";
             return id==RiverContent070.Convoy?"landing-force":"rear-guard";
         }
@@ -43,9 +45,11 @@ namespace Frontier
                 if(goal.kind=="escort_group")return World.ScenarioEntities(goal.targetId).Where(id=>World.Get(id)?.Alive==true).ToArray();
                 if(goal.kind=="destroy_object")
                 {
-                    if(Definition.Id==PowderSiege097.Id)
+                    string gunGroup=Definition.Id==PowderSiege097.Id?"siege-guns":
+                        Definition.Id==HistoricalYorktown119.Id?HistoricalYorktown119.Guns:"";
+                    if(gunGroup!="")
                     {
-                        var guns=World.ScenarioEntities("siege-guns").Where(id=>World.Get(id)?.Alive==true).ToArray();
+                        var guns=World.ScenarioEntities(gunGroup).Where(id=>World.Get(id)?.Alive==true).ToArray();
                         if(guns.Length>0)return guns;
                     }
                     return state.soldiers.Where(id=>World.Get(id)?.Alive==true).ToArray();

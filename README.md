@@ -4,6 +4,8 @@
 
 **印度文明**。花木材训练村民，在圣地养牛积累经验，从德里调遣船运，并在五座奇观中选择升代路线。骑象婆罗门负责开局侦察，商队驿站可训练骆驼和四种战象，泰姬陵可发动短时停战。中国的混编旗军、奇观和中日模型更新也已接入。玩法见[迭代路线](Docs/AoE3-Gap-Roadmap.md)。云盘 Preview91 为较早的试玩包，项目位置和素材见[项目交接](Docs/Project-Handoff.md)。
 
+**历史战斗**。从 `HISTORICAL BATTLES` 直接进入莫农加希拉河撤退或约克镇围城。前者要掩护伤员和后卫过桥，后者要部署重炮、攻破两座堡垒并应对英军反击。两关均可保存、续打和重试。[关卡说明](Docs/AoE3-Gap-Roadmap.md#历史战斗)
+
 **当前开发源码支持独立、弑君和条约对战**。在 `MAP, SEED & OBJECTIVES` 选择 `INDEPENDENCE`，用村民、商路和本地生产打无船运对局。选择 `REGICIDE` 可保护本队国王并追击对手国王，也可选择 10、20 或 40 分钟条约。这些玩法都可用于局域网标准地图。
 
 历史[0.24.0／081私有交付](https://drive.google.com/drive/folders/1U9lTHF0b9HbVE6DyhoTqNPRvdSSG6zHN)的1877项完整回归与原包保持原身份，见[081验收](Docs/Verification-081.md)
@@ -92,7 +94,7 @@
 | E / U / K；BOARD SHIP / UNLOAD / HARBOR REPAIR | 陆军岸边会合登船 / 指定岸段卸载 / 舰船靠己方码头付费维修 |
 | MAP, SEED & OBJECTIVES / SETTLEMENT | 选择地图种子与目标 / 接触中立据点后缔约、招募和研究 |
 | 模式按钮 / LOCAL PLAYERS & TEAMS | 1v1、2v2或四方FFA / 配置各槽文明 |
-| GUIDED LESSONS / RIVER CAMPAIGN / SETTINGS | 七课 / 六章原创战役与独立攻城战 / 持久音频、可访问性与20动作改键 |
+| GUIDED LESSONS / RIVER CAMPAIGN / HISTORICAL BATTLES / SETTINGS | 七课 / 六章原创战役与独立攻城战 / 两场历史战斗 / 持久音频、可访问性与20动作改键 |
 | SCENARIO WORKSHOP / VALIDATE / PLAYTEST | 自定义地图与任务编辑 / 检查实际开局 / 运行独立副本 |
 | UNDO / REDO / PREV DRAFT / DRAFT HISTORY | 整笔撤销/重做 / 恢复当前会话中的此前草稿 |
 | LAN CO-OP / HOST CO-OP / JOIN HOST / READY | 两真人合作对抗房主 AI / 建房 / 加入 / 准备 |
