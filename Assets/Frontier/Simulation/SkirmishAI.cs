@@ -447,7 +447,10 @@ namespace Frontier
             if(german&&!saveForAge&&!underAttack&&p.age>=3)
                 DevelopGermanWagons(own,workers,supportReserve);
             if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)
-                DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
+            {
+                bool tacticalPost=!monopoly&&InvestInTacticalAlliance(own,workers,economicThreats,supportReserve);
+                if(!tacticalPost)DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
+            }
             bool investMedical=!saveForAge&&!underAttack;
             if(investMedical&&medicalSupport.NeedsBuilding(own,workers.Count,soldierCount))
             {
@@ -830,42 +833,88 @@ namespace Frontier
                 return;
             }
         }
-        private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool monopoly,Cost? expansionReserve=null)
+        private int TradeCommitments(out bool underConstruction)
         {
-            if(world.Rules.landmarks==null||(!monopoly&&!expansionReserve.HasValue&&Find(own,"trade_post")!=null))return;
-            if(monopoly||expansionReserve.HasValue)
-            {
-                int committed=world.TradeMonopolyPosts(player);
-                foreach(var site in world.TradeSockets)
-                {
-                    var post=world.TradingPostAt(site.entity);
-                    if(post!=null&&!post.Complete&&world.IsPlayerActive(post.owner)&&world.AreAllies(player,post.owner))committed++;
-                }
-                if(committed>=world.TradeMonopolyRequiredPosts)return;
-            }
-            var definition=world.Rules.Entity("trade_post");var cost=world.EntityCost(player,definition);
-            if(!world.CanAfford(player,cost))return;
+            int committed=world.TradeMonopolyPosts(player);
+            underConstruction=false;
             foreach(var site in world.TradeSockets)
             {
-                var socket=world.Get(site.entity);if(!world.IsVisible(player,socket)||world.CanBuild(player,"trade_post",socket.position)!="")continue;
-                var plan=continuity.Evaluate();
-                var reserve=expansionReserve??(plan.TradeBootstrap?new Cost():agePlan.Reserve+revolution.Reserve);
-                if(!CanSpend(cost,reserve,"trade_post"))continue;
+                var post=world.TradingPostAt(site.entity);
+                if(post==null||post.Complete||!world.IsPlayerActive(post.owner)||!world.AreAllies(player,post.owner))continue;
+                committed++;
+                underConstruction=true;
+            }
+            return committed;
+        }
+
+        private bool InvestInTacticalAlliance(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve)
+        {
+            if(world.Players[player].age<3||workers.Count<20||world.TreatyActive||world.CeasefireActive||
+                !own.Exists(entity=>entity.Alive&&entity.Complete&&entity.def.id=="trade_post"))return false;
+            int committed=TradeCommitments(out bool pending);
+            if(pending||committed>=Mathf.Min(2,world.TradeMonopolyRequiredPosts))return false;
+            return BuildBestTradePost(own,workers,visible,reserve,true);
+        }
+
+        private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool monopoly,Cost? expansionReserve=null)
+        {
+            if(world.Rules.landmarks==null||!monopoly&&!expansionReserve.HasValue&&Find(own,"trade_post")!=null)return;
+            if((monopoly||expansionReserve.HasValue)&&TradeCommitments(out _)>=world.TradeMonopolyRequiredPosts)return;
+            var plan=continuity.Evaluate();
+            var reserve=expansionReserve??(plan.TradeBootstrap?new Cost():agePlan.Reserve+revolution.Reserve);
+            BuildBestTradePost(own,workers,visible,reserve,false);
+        }
+
+        private bool BuildBestTradePost(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve,bool tactical)
+        {
+            var definition=world.Rules.Entity("trade_post");
+            if(definition==null)return false;
+            var postCost=world.EntityCost(player,definition);
+            var protectedFunds=continuity.Evaluate().ProtectedReserve(reserve,tactical?"":"trade_post");
+            if(!AiResourceContinuity072.CanSpend(world,player,postCost,protectedFunds))return false;
+            var origin=home;
+            var state=world.Players[player];
+            int room=Mathf.Min(state.populationCap,world.Rules.populationLimit)-state.usedPopulation-state.reservedPopulation;
+            var candidates=new List<(EntityState socket,float score)>();
+            foreach(var site in world.TradeSockets)
+            {
+                var socket=world.Get(site.entity);
+                if(!world.IsVisible(player,socket)||world.CanBuild(player,"trade_post",socket.position)!=""||
+                    !AiResourceContinuity072.Safe(world,player,socket.position,visible))continue;
+                var ally=world.NeutralDefinition(world.NeutralAt(site.entity)?.id);
+                float demand=AlliedCounterDemand(ally,visible,out var recruit);
+                bool serviceAffordable=recruit!=null&&recruit.population<=room&&
+                    AiResourceContinuity072.CanSpend(world,player,postCost+ally.allianceCost+world.UnitCost(player,recruit),protectedFunds);
+                if(tactical&&(demand<2||!serviceAffordable))continue;
+                // Travel cost breaks ties even when neither site opens an
+                // immediate military option. Real path safety is checked below.
+                float distance=Vector2.Distance(origin,socket.position);
+                candidates.Add((socket,(serviceAffordable?demand*12:0)-distance));
+            }
+            candidates.Sort((a,b)=>
+            {
+                int order=b.score.CompareTo(a.score);
+                return order!=0?order:a.socket.id.CompareTo(b.socket.id);
+            });
+            AiGatherRoutes074 routes=null;
+            foreach(var candidate in candidates)
+            {
+                var socket=candidate.socket;
                 if(!AiResourceContinuity072.TryConstructionWorker(world,player,definition,socket.position,workers,visible,out var builder))
                 {
-                    var routes=new AiGatherRoutes074(world,player,visible);
+                    if(tactical)continue;
+                    routes??=new AiGatherRoutes074(world,player,visible);
                     var preview=new EntityState{def=definition,position=socket.position};
                     builder=own.Find(e=>e.Scout&&!e.hold&&world.CanConstruct(e,definition.id)&&e.orders.Count<=1&&
                         (e.orders.Count==0||e.orders.Peek().kind==OrderKind.Scout)&&routes.OrdinaryPathSafe(e,world.WorkPoint(preview,e)));
                     if(builder==null)continue;
                 }
-                if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item="trade_post",point=socket.position}).accepted)
-                {
-                    var foundation=world.TradingPostAt(site.entity);
-                    if(foundation!=null&&foundation.owner==player)own.Add(foundation);
-                    return;
-                }
+                if(!Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item="trade_post",point=socket.position}).accepted)continue;
+                var foundation=world.TradingPostAt(socket.id);
+                if(foundation!=null&&foundation.owner==player)own.Add(foundation);
+                return true;
             }
+            return false;
         }
         // Savings are inferred from actual next commands and rule costs, never awarded.
         private Cost EconomyTarget(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool save,bool recruit,bool firstBank,bool trainArmy,bool expandTown,Cost politicalReserve)
