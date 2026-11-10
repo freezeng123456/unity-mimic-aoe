@@ -9,6 +9,7 @@ namespace Frontier
         public string id,name,unit,tech;
         // Optional extra services; legacy definitions and commands retain their defaults.
         public string[] additionalUnits=Array.Empty<string>(),additionalTechs=Array.Empty<string>();
+        public string[] maps=Array.Empty<string>();
         public int socketIndex;
         public Cost allianceCost;
         public float allianceSeconds=8,controlRadius=9,lossSeconds=15;
@@ -54,9 +55,15 @@ namespace Frontier
         // rejected instead of silently hiding buttons or corrupting a paid queue.
         private static void ValidateNeutralServices(RuleCatalog rules)
         {
+            var ids=new HashSet<string>();
             foreach(var definition in rules.neutralAllies??Array.Empty<NeutralAllyDef>())
             {
-                if(definition==null)throw new ArgumentException("Invalid neutral service definition");
+                if(definition==null||string.IsNullOrEmpty(definition.id)||!ids.Add(definition.id))
+                    throw new ArgumentException("Invalid neutral service definition");
+                var mapIds=new HashSet<string>();
+                foreach(string map in definition.maps??Array.Empty<string>())
+                    if(!MapTopology.IsValid(map)||!mapIds.Add(map))
+                        throw new ArgumentException("Invalid neutral settlement map: "+map);
                 var units=new HashSet<string>();var techs=new HashSet<string>();
                 bool Unit(string id)
                 {
@@ -69,19 +76,44 @@ namespace Frontier
                 foreach(string id in definition.additionalTechs??Array.Empty<string>())if(!Tech(id))throw new ArgumentException("Invalid neutral technology service: "+id);
             }
         }
+
+        private static List<NeutralAllyDef> NeutralSettlementsForMap(RuleCatalog rules,string map)
+        {
+            var definitions=rules.neutralAllies??Array.Empty<NeutralAllyDef>();
+            var active=new List<NeutralAllyDef>();
+            var sockets=new HashSet<int>();
+            foreach(var definition in definitions)
+            {
+                if(definition.maps?.Length>0)continue;
+                if(!sockets.Add(definition.socketIndex))throw new ArgumentException("Duplicate default neutral socket");
+                active.Add(definition);
+            }
+            sockets.Clear();
+            foreach(var definition in definitions)
+            {
+                if(definition.maps==null||!Array.Exists(definition.maps,id=>id==map))continue;
+                if(!sockets.Add(definition.socketIndex))throw new ArgumentException("Duplicate regional neutral socket");
+                int index=active.FindIndex(d=>d.socketIndex==definition.socketIndex);
+                if(index<0)active.Add(definition);
+                else active[index]=definition;
+            }
+            return active;
+        }
+
         private void InitializeNeutralAllies()
         {
             ValidateNeutralServices(Rules);
             if(HasScenario){InitializeScenarioNeutralAllies();return;}
-            var ids=new HashSet<string>();var sockets=new HashSet<int>();
-            foreach(var d in Rules.neutralAllies??Array.Empty<NeutralAllyDef>())
+            foreach(var definition in NeutralSettlementsForMap(Rules,MapId))
             {
-                if(d==null||string.IsNullOrEmpty(d.id)||!ids.Add(d.id)||!sockets.Add(d.socketIndex)||d.socketIndex<0||d.socketIndex>=TradeSockets.Count||
-                    Rules.Entity(d.unit)?.kind!=EntityKind.Unit||Rules.Tech(d.tech)==null||!SnapshotCodec.Finite(d.allianceCost)||
-                    d.allianceCost.food<0||d.allianceCost.wood<0||d.allianceCost.coin<0||d.allianceCost.food+d.allianceCost.wood+d.allianceCost.coin<=0||
-                    !SnapshotCodec.Finite(d.allianceSeconds)||d.allianceSeconds<=0||!SnapshotCodec.Finite(d.lossSeconds)||d.lossSeconds<=0||!SnapshotCodec.Finite(d.controlRadius)||d.controlRadius<=0)
-                    throw new ArgumentException("Neutral ally needs valid paid services and a unique trade socket");
-                NeutralAllies.Add(new NeutralAllianceState{id=d.id,site=TradeSockets[d.socketIndex].entity});
+                if(definition.socketIndex<0||definition.socketIndex>=TradeSockets.Count||!SnapshotCodec.Finite(definition.allianceCost)||
+                    definition.allianceCost.food<0||definition.allianceCost.wood<0||definition.allianceCost.coin<0||
+                    definition.allianceCost.food+definition.allianceCost.wood+definition.allianceCost.coin<=0||
+                    !SnapshotCodec.Finite(definition.allianceSeconds)||definition.allianceSeconds<=0||
+                    !SnapshotCodec.Finite(definition.lossSeconds)||definition.lossSeconds<=0||
+                    !SnapshotCodec.Finite(definition.controlRadius)||definition.controlRadius<=0)
+                    throw new ArgumentException("Neutral ally needs a valid alliance cost and trade socket");
+                NeutralAllies.Add(new NeutralAllianceState{id=definition.id,site=TradeSockets[definition.socketIndex].entity});
             }
         }
 
@@ -221,10 +253,12 @@ namespace Frontier
         {var states=new NeutralAllianceState[NeutralAllies.Count];for(int i=0;i<states.Length;i++)states[i]=SnapshotCodec.Clone(NeutralAllies[i]);return states;}
         public void RestoreNeutralAllies(NeutralAllianceState[] states)
         {NeutralAllies.Clear();foreach(var state in states)NeutralAllies.Add(SnapshotCodec.Clone(state));}
-        public static void ValidateNeutralAlliesSnapshot(RuleCatalog rules,NeutralAllianceState[] states,EntitySnapshot[] entities,PlayerSnapshot[] players,ScenarioDocument scenario=null,ScenarioRuntimeState runtime=null)
+        public static void ValidateNeutralAlliesSnapshot(RuleCatalog rules,NeutralAllianceState[] states,EntitySnapshot[] entities,PlayerSnapshot[] players,
+            string map,SocketSnapshot[] sockets,ScenarioDocument scenario=null,ScenarioRuntimeState runtime=null)
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved neutral alliances");}
-            var defs=rules.neutralAllies??Array.Empty<NeutralAllyDef>();Require(states!=null&&states.Length==(scenario==null?defs.Length:scenario.neutralBindings.Length));
+            var defs=scenario==null?NeutralSettlementsForMap(rules,map).ToArray():rules.neutralAllies??Array.Empty<NeutralAllyDef>();
+            Require(states!=null&&states.Length==(scenario==null?defs.Length:scenario.neutralBindings.Length));
             var ids=new HashSet<string>();var sites=new HashSet<int>();var reserved=new int[players.Length];
             EntitySnapshot Find(int id)=>Array.Find(entities,e=>e.state.id==id);
             foreach(var state in states)
@@ -237,6 +271,8 @@ namespace Frontier
                     var socket=declared==null?null:Array.Find(runtime?.bindings??Array.Empty<ScenarioBindingState>(),b=>b.objectId==declared.socketId);
                     Require(socket?.entityIds?.Length==1&&socket.entityIds[0]==state.site);
                 }
+                else
+                    Require(sockets!=null&&d.socketIndex>=0&&d.socketIndex<sockets.Length&&sockets[d.socketIndex]?.entity==state.site);
                 Require(state.owner>=-1&&state.owner<players.Length&&state.claimant>=-1&&state.claimant<players.Length&&!(state.owner>=0&&state.claimant>=0));
                 Require(SnapshotCodec.Finite(state.claimProgress)&&state.claimProgress>=0&&state.claimProgress<=d.allianceSeconds+.001f&&SnapshotCodec.Finite(state.lossProgress)&&state.lossProgress>=0&&state.lossProgress<=d.lossSeconds+.001f);
                 Require(state.jobs!=null&&state.jobs.Count<=1);int player=state.owner>=0?state.owner:state.claimant;

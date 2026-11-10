@@ -7782,6 +7782,78 @@
           "multiplier": 1.35
         }
       ]
+    },
+    {
+      "id": "ally_somali_javelineer",
+      "name": "Somali Caravan Javelineer",
+      "description": "Fast ranged infantry that throws javelins against enemy foot soldiers. Recruit through a paid Somali Caravan alliance.",
+      "producer": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 80,
+        "coin": 45
+      },
+      "hp": 145,
+      "radius": 0.4,
+      "speed": 4.65,
+      "vision": 19,
+      "time": 25,
+      "age": 2,
+      "population": 1,
+      "damage": 17,
+      "meleeDamage": 9,
+      "siegeDamage": 10,
+      "range": 14,
+      "period": 2.55,
+      "projectileSpeed": 26,
+      "damageKind": 1,
+      "rangedResist": 0.12,
+      "trainXp": 7,
+      "killXp": 13,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.4
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_berber_camel",
+      "name": "Berber Caravan Camel Rider",
+      "description": "Mobile ranged cavalry that intercepts heavy horsemen. Recruit through a paid Berber Caravan alliance.",
+      "producer": "",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 110,
+        "coin": 110
+      },
+      "hp": 225,
+      "radius": 0.65,
+      "speed": 5.9,
+      "vision": 20,
+      "time": 32,
+      "age": 3,
+      "population": 2,
+      "damage": 21,
+      "meleeDamage": 12,
+      "siegeDamage": 10,
+      "range": 13,
+      "period": 2.5,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "rangedResist": 0.15,
+      "trainXp": 9,
+      "killXp": 17,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 2.2
+        }
+      ],
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -13963,6 +14035,38 @@
       ],
       "attack": 0.12,
       "health": 0.12
+    },
+    {
+      "id": "ally_somali_skirmish_drill",
+      "name": "Caravan Skirmish Drill",
+      "description": "Somali Caravan Javelineers gain 15% attack damage.",
+      "building": "",
+      "age": 2,
+      "cost": {
+        "food": 100,
+        "coin": 125
+      },
+      "time": 33,
+      "units": [
+        "ally_somali_javelineer"
+      ],
+      "attack": 0.15
+    },
+    {
+      "id": "ally_berber_caravan_tack",
+      "name": "Caravan Tack",
+      "description": "Berber Caravan Camel Riders move 15% faster.",
+      "building": "",
+      "age": 3,
+      "cost": {
+        "wood": 130,
+        "coin": 140
+      },
+      "time": 38,
+      "units": [
+        "ally_berber_camel"
+      ],
+      "speed": 0.15
     }
   ],
   "cards": [
@@ -20252,6 +20356,40 @@
       "allianceCost": {
         "wood": 150,
         "coin": 100
+      },
+      "allianceSeconds": 10,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "somali_caravans",
+      "name": "Somali Caravans",
+      "maps": [
+        "ethiopian_highlands"
+      ],
+      "socketIndex": 1,
+      "unit": "ally_somali_javelineer",
+      "tech": "ally_somali_skirmish_drill",
+      "allianceCost": {
+        "wood": 110,
+        "coin": 90
+      },
+      "allianceSeconds": 9,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "berber_caravans",
+      "name": "Berber Caravans",
+      "maps": [
+        "sahel_caravan_plains"
+      ],
+      "socketIndex": 1,
+      "unit": "ally_berber_camel",
+      "tech": "ally_berber_caravan_tack",
+      "allianceCost": {
+        "food": 120,
+        "coin": 110
       },
       "allianceSeconds": 10,
       "controlRadius": 9,

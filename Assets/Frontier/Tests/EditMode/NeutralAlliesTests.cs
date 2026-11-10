@@ -9,7 +9,7 @@ namespace Frontier.Tests
     {
         static World Fixture(int index,out NeutralAllianceState alliance,out EntityState contact)
         {
-            var rules=SnapshotCodec.Clone(Catalog.Load());Assert.AreEqual(3,rules.neutralAllies.Length,"Three authored original settlements must be configured");
+            var rules=SnapshotCodec.Clone(Catalog.Load());Assert.AreEqual(3,rules.neutralAllies.Count(definition=>definition.maps==null||definition.maps.Length==0),"Three authored original settlements must be configured");
             foreach(var unit in rules.entities){unit.damage=0;unit.meleeDamage=0;unit.siegeDamage=0;}
             foreach(var d in rules.neutralAllies){d.allianceSeconds=.5f;d.lossSeconds=.5f;rules.Entity(d.unit).time=.5f;rules.Tech(d.tech).time=.5f;}
             var world=new World(rules,maxAge:5);

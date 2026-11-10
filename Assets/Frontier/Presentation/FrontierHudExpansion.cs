@@ -54,8 +54,9 @@ namespace Frontier
             string mapLegend="P1 blue · P2 red · P3 green · P4 purple";
             mapLegend+=preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
             if(showTradeSites)mapLegend+="\nOrange: trade route sites";
+            if(preview.Layout.HasLandRelief)mapLegend+="\nTeal diamond: regional ally";
             if(showTreatyTerritory)mapLegend+="\nTeal: your team's treaty build area";
-            Label(box,mapLegend,new Rect(530,365,280,68),showTradeSites||showTreatyTerritory?15:17,muted);
+            Label(box,mapLegend,new Rect(530,365,280,68),preview.Layout.HasLandRelief||showTradeSites||showTreatyTerritory?14:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
             string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode};
@@ -160,6 +161,16 @@ namespace Frontier
             {
                 var site=world.Get(socket.entity);
                 if(site!=null)Mark(site.position,new Color32(238,117,45,255),2);
+            }
+            foreach(var state in world.NeutralAllies)
+            {
+                if(world.NeutralDefinition(state.id)?.maps?.Length>0&&world.Get(state.site) is EntityState site)
+                {
+                    var color=new Color32(119,225,202,255);
+                    Mark(site.position,color,2);
+                    foreach(var offset in new[]{Vector2.right,Vector2.left,Vector2.up,Vector2.down})
+                        Mark(site.position+offset*3,color,0);
+                }
             }
             mapPreview.SetPixels32(pixels);mapPreview.Apply(false);return mapPreview;
         }

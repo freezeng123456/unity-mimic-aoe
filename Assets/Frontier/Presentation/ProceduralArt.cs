@@ -65,12 +65,12 @@ namespace Frontier
             }
             var part=MeshPart(parent,name,vertices.ToArray(),triangles.ToArray(),color).transform;part.localPosition=position;return part;
         }
-        public static Transform BuildEntity(EntityState e,Transform parent,string civilization=null,int age=1)
+        public static Transform BuildEntity(EntityState e,Transform parent,string civilization=null,int age=1,string mapId=null)
         {
-            var root=new GameObject(e.def.name).transform;root.SetParent(parent,false);
+            var root=new GameObject(DetailedEnvironment.ResourceName(e,mapId)).transform;root.SetParent(parent,false);
             Color team=OwnerColor(e.owner);
             if(WaterPresentation.TryBuildEntity(root,e,team))return root;
-            if(e.def.kind==EntityKind.Resource){Resource(root,e);return root;}
+            if(e.def.kind==EntityKind.Resource){Resource(root,e,mapId);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             if(TryEthiopianFigure122(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
@@ -1145,10 +1145,10 @@ namespace Frontier
             }
             MeshPart(root,"Crop rows",vertices.ToArray(),faces.ToArray(),color);
         }
-        private static void Resource(Transform root,EntityState e)
+        private static void Resource(Transform root,EntityState e,string mapId)
         {
             if(e.def.id=="cherry_orchard"){CherryOrchard107(root);return;}
-            if(DetailedEnvironment.TryBuild(root,e))return;
+            if(DetailedEnvironment.TryBuild(root,e,mapId))return;
             Color wood=new Color(.3f,.22f,.12f);
             if(e.def.id=="trade_socket"){for(int x=-1;x<=1;x+=2)for(int z=-1;z<=1;z+=2)Part(root,"Site marker",PrimitiveType.Cylinder,new Vector3(x*1.8f,.35f,z*1.8f),new Vector3(.18f,.35f,.18f),new Color(.65f,.56f,.28f));return;}
             if(World.Treasure(e)){Part(root,"Treasure chest",PrimitiveType.Cube,new Vector3(0,.5f,0),new Vector3(1.2f,.8f,.8f),wood);Part(root,"Brass lid",PrimitiveType.Cube,new Vector3(0,.96f,0),new Vector3(1.3f,.2f,.9f),new Color(.77f,.61f,.24f));Part(root,"Cache marker",PrimitiveType.Cylinder,new Vector3(0,1.6f,0),new Vector3(.08f,.65f,.08f),wood);return;}

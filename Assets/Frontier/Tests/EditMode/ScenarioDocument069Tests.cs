@@ -190,11 +190,12 @@ namespace Frontier.Tests
         }
         [TestCase("frontier")] [TestCase("river")] [TestCase("winding")] [TestCase("tropical")] [TestCase("tributaries")] [TestCase("estuary")]
         [TestCase("generated_river")] [TestCase("generated_delta")] [TestCase("generated_strait")]
+        [TestCase(MapTopology.Highlands)] [TestCase(MapTopology.Sahel)]
         public void FromMapExpandsEveryBuiltinTemplateIntoOwnedEditableData(string map)
         {
             var d=ScenarioEditorSession.FromMap(rules,map,314159,2);Assert.AreEqual("",ScenarioCodec.Validate(d,rules));
             Assert.AreEqual(2,d.starts.Length);Assert.Greater(d.resources.Length,60);Assert.AreEqual(6,d.starts[0].workers.Length);
-            Assert.AreEqual(3,d.tradeSockets.Length);Assert.AreEqual(rules.neutralAllies.Length,d.neutralBindings.Length);
+            Assert.AreEqual(3,d.tradeSockets.Length);Assert.AreEqual(3,d.neutralBindings.Length);
             Assert.IsFalse(d.objects.Any(x=>x.definition=="town"||x.definition=="explorer"||x.definition=="guardian"));
             string before=ScenarioCodec.ContentHash(d);var session=new ScenarioEditorSession(rules,d);Assert.IsTrue(session.Apply(x=>x.heightsCm[0]+=100,out _));
             Assert.AreEqual(before,ScenarioCodec.ContentHash(d));Assert.AreNotEqual(before,ScenarioCodec.ContentHash(session.Document));

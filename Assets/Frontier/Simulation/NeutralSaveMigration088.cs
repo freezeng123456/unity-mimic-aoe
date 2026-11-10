@@ -37,10 +37,10 @@ namespace Frontier
         // covers all old values and ordering, not only the known additions.
         public static RuleCatalog ReconstructPreviousRules(RuleCatalog current)
         {
-            if(current?.entities==null||current.techs==null||current.neutralAllies==null||current.neutralAllies.Length!=3)
+            if(current?.entities==null||current.techs==null||current.neutralAllies==null)
                 throw new InvalidDataException("Neutral migration: unexpected current rules");
             var old=ReconstructNeutralExpandedRules(current);
-            if(old.entities.Length<Units.Length||old.techs.Length<Techs.Length)
+            if(old.entities.Length<Units.Length||old.techs.Length<Techs.Length||old.neutralAllies.Length!=Allies.Length)
                 throw new InvalidDataException("Neutral migration: missing additions");
             for(int i=0;i<Units.Length;i++)
             {
@@ -64,6 +64,12 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.neutralAllies!=null)
+            {
+                old.neutralAllies=old.neutralAllies.Where(ally=>ally.id!="somali_caravans"&&ally.id!="berber_caravans").ToArray();
+                old.entities=old.entities.Where(entity=>entity.id!="ally_somali_javelineer"&&entity.id!="ally_berber_camel").ToArray();
+                old.techs=old.techs.Where(tech=>tech.id!="ally_somali_skirmish_drill"&&tech.id!="ally_berber_caravan_tack").ToArray();
+            }
             if(old?.Civ(World.Ethiopian)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Ethiopian).ToArray();
@@ -236,7 +242,9 @@ namespace Frontier
                 throw new InvalidDataException("Historical catalog contains a nonzero shipment price");
             if(rules.ageChoices.Any(choice=>choice==null||choice.queueSeconds!=0||!string.IsNullOrEmpty(choice.wonder)))
                 throw new InvalidDataException("Historical catalog contains a custom age duration or wonder");
-            return JsonUtility.ToJson(rules).Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"")
+            if(rules.neutralAllies.Any(ally=>ally.maps?.Length>0))
+                throw new InvalidDataException("Historical catalog contains a regional settlement");
+            return JsonUtility.ToJson(rules).Replace(",\"maps\":[]","").Replace(FreeShipmentPriceField,"").Replace(EmptyProductionChartersField,"")
                 .Replace(DefaultAgeTimingField,"").Replace(",\"wonder\":\"\"","").Replace(",\"wonder\":null","");
         }
 

@@ -649,7 +649,7 @@ namespace Frontier
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);
-            ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
+            ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
             ValidateDaimyoShipmentReceivers(s);
             for(int i=0;i<count;i++)
@@ -757,9 +757,9 @@ namespace Frontier
             foreach(int id in s.pendingEvacuations)Require(ids.Contains(id),"evacuation reference");
             var recoveryIds=new HashSet<int>();foreach(int id in s.fineRecoveryQueue)Require(ids.Contains(id)&&recoveryIds.Add(id),"recovery queue");
             foreach(var t in s.treasures)Require(t!=null&&ids.Contains(t.entity)&&t.definition>=0&&t.definition<(rules.landmarks?.treasures?.Length??0)&&t.guards!=null,"treasure");
-            foreach(var socket in s.sockets)Require(socket!=null&&ids.Contains(socket.entity)&&socket.waypoint>=0&&socket.waypoint<(s.hasScenarioDocument||savedLayout.HasWater?savedLayout.TradeRoute.Length:rules.landmarks.route.Length),"trade socket");
+            int routeLength=TradeRouteFor(rules,savedLayout).Length;
+            foreach(var socket in s.sockets)Require(socket!=null&&ids.Contains(socket.entity)&&socket.waypoint>=0&&socket.waypoint<routeLength,"trade socket");
             Require(SnapshotCodec.Finite(s.caravanPosition)&&(s.caravanDirection==1||s.caravanDirection==-1),"caravan");
-            int routeLength=s.hasScenarioDocument||savedLayout.HasWater?savedLayout.TradeRoute.Length:rules.landmarks?.route?.Length??0;
             Require(routeLength<2||s.caravanWaypoint>=0&&s.caravanWaypoint<routeLength,"caravan waypoint");
             if(s.tradeRouteTier>0||upgradingTradePost!=null)
                 Require(routeLength>=2&&s.sockets.Length>0&&rules.landmarks.caravanSpeed>0,"active trade route");

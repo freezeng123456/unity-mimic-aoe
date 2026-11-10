@@ -807,7 +807,7 @@ namespace Frontier
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }
         private static string ObjectName(World world,EntityState entity)=>
-            world.IndependenceActive&&entity.def.id=="treasure_xp"?"Supply Cache":entity.def.name;
+            world.IndependenceActive&&entity.def.id=="treasure_xp"?"Supply Cache":DetailedEnvironment.ResourceName(entity,world.MapId);
         private static string HomeCityName(PlayerState player)=>player.civilization switch
         {
             "spanish"=>"HOME CITY · SEVILLE",

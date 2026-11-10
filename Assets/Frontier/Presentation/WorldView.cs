@@ -103,6 +103,7 @@ namespace Frontier
                 oldBuildingKeys.Add(entry.Key);
             }
             foreach(string key in oldBuildingKeys)pool.Remove(key);
+            ClearRegionalSettlements();
             ClearOutcrops();
             if(riverTerrain!=null)Destroy(riverTerrain.gameObject);
             // Curved maps own a bank-height terrain mesh; the legacy maps keep
@@ -368,7 +369,7 @@ namespace Frontier
             {
                 var root=new GameObject("Entity "+entity.id).transform;root.SetParent(entityRoot,false);
                 var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
-                var model=ProceduralArt.BuildEntity(entity,root,player?.civilization,player?.age??1);
+                var model=ProceduralArt.BuildEntity(entity,root,player?.civilization,player?.age??1,game.World.MapId);
                 var architecture=model.GetComponent<ArchitectureModel>();
                 var circle=NewLine("Selection",.055f,root);circle.useWorldSpace=false;circle.loop=true;circle.positionCount=32;
                 float radius=entity.def.kind==EntityKind.Building?Mathf.Max(entity.def.width,entity.def.depth)*.7f:entity.def.radius+ .35f;
@@ -386,6 +387,7 @@ namespace Frontier
         private string VisualKey(EntityState entity)
         {
             string key=entity.def.id+"_"+entity.owner;
+            if(DetailedEnvironment.UsesSahelModel(entity,game.World.MapId))return key+"_sahel";
             if(entity.def.kind!=EntityKind.Building||entity.def.id=="dock")return key;
             var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
             return key+"_"+DetailedArchitecture.CivilizationFor(entity,player?.civilization)+"_"+(player?.age??1);
@@ -405,6 +407,7 @@ namespace Frontier
             if(game.World!=null)WaterPresentation.Tick(game.World);
             UpdateGuidedMarker();
             var world=game.World;if(game.InMenu||world==null)return;ConsumeAnimationEvents(world);
+            UpdateRegionalSettlements(world);
             foreach(var entity in world.Entities)
             {
                 bool show=entity.Alive&&world.IsVisible(game.ObserverPlayer,entity)&&

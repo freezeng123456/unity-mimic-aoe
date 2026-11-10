@@ -173,6 +173,7 @@ namespace Frontier
         private static void WoodlandVertex(Batch batch, Vector3 p)
         {
             batch.vertices.Add(p);
+            if (batch.uv == null) return;
             batch.uv.Add(batch.finish == WoodlandFinish.Bark
                 ? new Vector2(p.x * 1.73f + p.z * 1.21f, p.y * .43f)
                 : new Vector2((p.x + p.z * .73f) * .82f, (p.y - p.z * .47f) * .87f));

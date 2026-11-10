@@ -39,7 +39,7 @@ namespace Frontier
             Layout=HasScenario?ScenarioCompiler.Compile(scenarioDocument,rules,Players.Length):MapLayout.Create(MapId,Seed,Players.Length);
             if(HasScenario)foreach(var start in scenarioDocument.starts)if(start.age>MaxAge)throw new ArgumentException("Scenario opening age exceeds the match age limit");
             Navigation=new GridNavigation();WaterNavigation=new GridNavigation();Fog=new Visibility(players:Players.Length,teams:teams,activePlayer:IsPlayerActive);
-            TradeRoute=MapTradeRoute();InitializeNavigationTerrain();
+            TradeRoute=(Vector2[])TradeRouteFor(Rules,Layout).Clone();InitializeNavigationTerrain();
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
             ReserveOpeningTradeSites();
             InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();openingTradeSites=null;

@@ -22,7 +22,13 @@ namespace Frontier
         private const string MineQuartz = "Ore silver quartz seams";
         private const string MineOre = "Ore exposed mineral";
 
-        public static bool TryBuild(Transform root, EntityState entity)
+        internal static bool UsesSahelModel(EntityState entity,string mapId)
+            =>mapId==MapTopology.Sahel&&entity?.def?.kind==EntityKind.Resource&&(entity.def.id=="tree"||entity.def.id=="deer");
+
+        internal static string ResourceName(EntityState entity,string mapId)
+            =>UsesSahelModel(entity,mapId)?entity.def.id=="tree"?"Acacia":"Gazelle Herd":entity.def.name;
+
+        public static bool TryBuild(Transform root, EntityState entity,string mapId=null)
         {
             if (root == null || entity == null || entity.def == null || entity.def.kind != EntityKind.Resource) return false;
             var id = entity.def.id;
@@ -32,10 +38,14 @@ namespace Frontier
             var model = new Model(root, unchecked((uint)entity.id * 747796405u + 2891336453u));
             switch (id)
             {
-                case "tree": Tree(model, entity.id); break;
+                case "tree":
+                    if(UsesSahelModel(entity,mapId))Acacia(model);else Tree(model,entity.id);
+                    break;
                 case "mine": Mine(model); break;
                 case "berry": Berries(model); break;
-                case "deer": Deer(model, entity.id); break;
+                case "deer":
+                    if(UsesSahelModel(entity,mapId))Gazelle(model,entity.id);else Deer(model,entity.id);
+                    break;
                 case "trade_socket": TradeSite(model); break;
                 case "treasure_coin": case "treasure_wood": case "treasure_xp": Treasure(model, id); break;
                 default: Crate(model, id); break;

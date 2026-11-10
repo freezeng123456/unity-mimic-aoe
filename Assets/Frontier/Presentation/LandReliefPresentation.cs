@@ -9,8 +9,8 @@ namespace Frontier
         private static readonly Dictionary<string,Material> materials=new Dictionary<string,Material>();
 
         internal static string Description(string map)=>map==MapTopology.Highlands
-            ?"Three passages link the valleys. Take the ramps to claim the two summit mines."
-            :"Open flanks, seasonal washes and three trade sites along a cross-map caravan road.";
+            ?"Three passes link the valleys. Take the ramps for summit ore or meet the Somali caravan settlement."
+            :"Open flanks and seasonal washes. The central Berber caravan settlement offers camel riders.";
 
         internal static Material Material(string map)
         {

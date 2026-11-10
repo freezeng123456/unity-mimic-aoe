@@ -19,7 +19,7 @@ namespace Frontier.Tests
             Assert.AreEqual(3,count,"Only three empty added service fields may be normalized");
             Assert.IsTrue(rules.cards.All(card=>card.coinCost==0));
             Assert.IsTrue(rules.ageChoices.All(choice=>choice.queueSeconds==0&&string.IsNullOrEmpty(choice.wonder)));
-            Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"").Replace(",\"coinCost\":0","")
+            Assert.AreEqual(legacy,SnapshotCodec.Hash(modern.Replace(added,"").Replace(",\"maps\":[]","").Replace(",\"coinCost\":0","")
                 .Replace(",\"productionCharters\":[]","").Replace(",\"queueSeconds\":0","").Replace(",\"wonder\":\"\"","")),
                 "All original catalog fields and order remain exact");
             var snapshot=JsonUtility.FromJson<WorldSnapshot>(worldJson);
@@ -35,7 +35,7 @@ namespace Frontier.Tests
             string[] allies={"river_guild","highland_covenant","coastal_league"};
             string[] units={"ally_river_pike","ally_highland_rifle","ally_coastal_marine"};
             string[] techs={"ally_river_pike_drill","ally_highland_rifle_drill","ally_coastal_marine_drill"};
-            Assert.AreEqual(allies.Length,rules.neutralAllies.Length);
+            Assert.AreEqual(allies.Length,rules.neutralAllies.Count(definition=>definition.maps==null||definition.maps.Length==0));
             for(int i=0;i<allies.Length;i++)
             {
                 var d=rules.neutralAllies[i];Assert.AreEqual(allies[i],d.id);

@@ -31,7 +31,7 @@ namespace Frontier
             }
             bool localWorker=civilization=="hausa"&&entity.Worker;
             bool localScout=civilization=="hausa"&&id=="explorer";
-            bool heavy=id=="lifidi_knight",guard=id=="maigadi",camel=id=="hausa_berber_camel";
+            bool heavy=id=="lifidi_knight",guard=id=="maigadi",camel=id=="hausa_berber_camel"||id=="ally_berber_camel";
             bool mounted=heavy||camel||id=="hausa_raider";
             bool archer=id=="fulani_archer";
             if(!mounted&&!guard&&!archer&&!localWorker&&!localScout&&id!="hausa_akan_musketeer")return false;
@@ -43,6 +43,7 @@ namespace Frontier
                 "lifidi_knight"=>new Color(.52f,.39f,.26f),
                 "hausa_akan_musketeer"=>new Color(.73f,.45f,.25f),
                 "hausa_berber_camel"=>HausaLinen121,
+                "ally_berber_camel"=>new Color(.51f,.36f,.26f),
                 "hausa_raider"=>new Color(.30f,.43f,.38f),
                 _=>new Color(.62f,.55f,.40f)
             };

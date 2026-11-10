@@ -11,7 +11,7 @@ namespace Frontier
         static readonly Color EthiopiaBrass122=new Color(.79f,.58f,.31f);
         static readonly Color EthiopiaIndigo122=new Color(.24f,.35f,.49f);
 
-        internal static bool EthiopianJavelin122(string id)=>id=="gascenya"||id=="ethiopian_somali_javelin";
+        internal static bool EthiopianJavelin122(string id)=>id=="gascenya"||id=="ethiopian_somali_javelin"||id=="ally_somali_javelineer";
 
         static bool TryEthiopianFigure122(Transform root,UnitRig rig,EntityState e,Color team,string civilization)
         {
@@ -31,6 +31,7 @@ namespace Frontier
                 "oromo_warrior"=>new Color(.45f,.49f,.35f),
                 "ethiopian_portuguese_musketeer"=>new Color(.53f,.27f,.24f),
                 "ethiopian_somali_javelin"=>new Color(.50f,.42f,.61f),
+                "ally_somali_javelineer"=>new Color(.33f,.49f,.48f),
                 _=>new Color(.69f,.63f,.49f)
             };
             float seat=mounted?.91f:0;

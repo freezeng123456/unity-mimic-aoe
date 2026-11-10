@@ -72,10 +72,10 @@ namespace Frontier
             Navigation.ConfigureTerrain(point=>IsWater(point)&&!IsBridge(point)||Layout.IsBridgeSideBarrierCell(point)||Layout.IsTerrainBlocked(point));
             WaterNavigation.ConfigureTerrain(point=>!IsWater(point));
         }
-        private Vector2[] MapTradeRoute()
+        private static Vector2[] TradeRouteFor(RuleCatalog rules,MapLayout layout)
         {
-            if(HasScenario||Layout.HasWater||Layout.HasLandRelief)return (Vector2[])Layout.TradeRoute.Clone();
-            return Rules.landmarks?.route==null?Array.Empty<Vector2>():(Vector2[])Rules.landmarks.route.Clone();
+            if(layout.HasScenario||layout.HasWater||layout.HasLandRelief)return layout.TradeRoute;
+            return rules.landmarks?.route??Array.Empty<Vector2>();
         }
         private Vector2 MapSocketPosition(TradeSocketDef socket)
         {
