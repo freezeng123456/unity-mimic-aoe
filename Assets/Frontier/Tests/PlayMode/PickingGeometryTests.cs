@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
@@ -81,7 +83,11 @@ namespace Frontier.Tests
         }
         [UnityTest] public IEnumerator HudPanelBlocksEntityProjectedDirectlyBeneathIt()
         {
-            game.Controls.Focus(new Vector2(76,60));var point=new Vector2(Screen.width*.35f,Screen.height*.13f);
+            game.Controls.Focus(new Vector2(76,60));yield return Ready();
+            // Use a real visible panel: empty lower HUD space permits world input.
+            var bar=session.GetComponentsInChildren<Image>().Single(i=>i.name=="Resource and age bar"&&i.isActiveAndEnabled&&i.raycastTarget);
+            var rect=bar.rectTransform;
+            var point=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
             var ray=game.GameCamera.ScreenPointToRay(point);var plane=new Plane(Vector3.up,new Vector3(0,4.1f,0));
             Assert.IsTrue(plane.Raycast(ray,out float distance));var p=ray.GetPoint(distance);
             var tree=SpawnHere("tree",-1,new Vector2(p.x,p.z));yield return Ready();

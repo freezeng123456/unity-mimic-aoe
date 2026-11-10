@@ -1,5 +1,11 @@
 # 素材来源与许可
 
+## 142 免费树木与法国步兵（2026-11-11）
+
+普通地图的阔叶树使用 Rico Cilliers / Poly Haven 的 [Tree Small 02](https://polyhaven.com/a/tree_small_02)，按 [CC0](https://polyhaven.com/license) 分发。原分枝、树冠布局与木材贴图保留，叶簇烘焙为互补透明裁剪卡片，原树枝材质使用的第二 UV 通道提升到导出 UV0。运行所需网格、贴图和材质保存在 `Assets/Frontier/Resources/Environment142`，随源码保存；[处理记录](../SourceAssets/VegetationReview142/REVIEW.md)列出来源与修改。
+
+法国 1870–71 步兵与 Chassepot 1866 步枪均为 Andy Woodhead 的免费 CC BY 4.0 素材，采用原贴图并进行减面、蒙皮与动作适配。[动作审查与完整署名](../SourceAssets/CharacterImportReview/FRENCH-COMBAT142.md)记录两者来源、修改和结果。人物目前保留在本地审查目录；Kevin Iglesias 免费动作包及其派生二进制按单独许可留在本地，公开仓库保存适配代码和来源说明。
+
 ## 134 角色导入研究（2026-11-10）
 
 独立导入样板使用 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 的 `Military_Male_01`、原始贴图及三段配套动作，固定提交 `0943055db6ec570bcef9f2c8b41c9e5467c808f9`，按 MIT 许可使用。完整 [MIT 通知](../SourceAssets/CharacterImportReview/Rocketbox-LICENSE.md)与[来源和哈希清单](../SourceAssets/CharacterImportReview/SOURCE-MANIFEST.json)保留在研究目录；模型、贴图和录像保存在本地忽略目录，未加入游戏运行资产。预览保留作者网格与 UV，Unity 材质重连原始颜色及法线贴图，动作采用 Generic 根运动提取和片段混合。

@@ -1,0 +1,491 @@
+{
+  "study": 142,
+  "status": "isolated-armed-motion-review-complete; not-installed-in-production",
+  "era": "French infantry 1870-71 with Chassepot model 1866",
+  "sources": {
+    "character": {
+      "url": "https://sketchfab.com/3d-models/french-infantry-franco-prussian-war-b935801d58874c72a27a3bd371286811",
+      "author": "Andy Woodhead",
+      "license": "CC BY 4.0",
+      "manifest": "FRENCH-SOURCE-MANIFEST141.json",
+      "archive": {
+        "archive": "french-infantry-franco-prussian-war.zip",
+        "archiveBytes": 43435597,
+        "archiveSha256": "28be4b49ccc5f9bb8b946b6100ca80ce2e5f429ff5359d3ce1559979aea3dc6c"
+      },
+      "fbx": {
+        "path": "original/source/French soldier 78.fbx",
+        "bytes": 31059744,
+        "sha256": "eb42f1a2461d21470c64d1964aaf0819ff9386182243820f7ef818ba7a260c0b"
+      },
+      "boundFbx": {
+        "path": "Bound/FrenchCandidate141.fbx",
+        "bytes": 14999132,
+        "sha256": "92d408e59f9fb70abc0fec0c48e8d904ceb7106c58252dd9f521f8db88649b8e"
+      }
+    },
+    "rifle": {
+      "manifest": "CHASSEPOT-SOURCE142.json",
+      "url": "https://sketchfab.com/3d-models/chassepot-1866-rifle-free-game-asset-9f81b7f0da6346e7ae06ff90aedbbdc1",
+      "author": "Andy Woodhead",
+      "license": "CC BY 4.0"
+    },
+    "rig": {
+      "source": "BRITISH-SOURCE-MANIFEST.json",
+      "attribution": "BRITISH-ATTRIBUTION.md",
+      "author": "Andy Woodhead",
+      "license": "CC BY 4.0",
+      "use": "Existing 67-bone donor skeleton and transferred skin weights; French geometry and textures retained"
+    },
+    "motions": {
+      "title": "Human Soldier Animations FREE",
+      "author": "Kevin Iglesias",
+      "source_url": "https://kevdev.itch.io/human-soldier-animations-free",
+      "documentation": "https://www.keviniglesias.com/documentation/Human%20Soldier%20Animations%20FREE.pdf",
+      "license": "Standard Unity Asset Store EULA; source and derived animation binaries excluded from public repository",
+      "package_bytes": 17916443,
+      "package_sha256": "5a9f20fb075363c8b28a97c3360c3c93d9a6004af6e5caf7bcb1e852f6783b40"
+    }
+  },
+  "geometry": {
+    "bodyMeshCount": 13,
+    "bodyTriangles": 20990,
+    "bodyBones": 67,
+    "rifleMeshCount": 2,
+    "rifleTriangles": 3951,
+    "rifleBodyTriangles": 3131,
+    "rifleBoltTriangles": 820,
+    "combinedTriangles": 24941,
+    "rifleTargetLengthM": 1.31
+  },
+  "motion": {
+    "stateSources": {
+      "Idle": "HumanM@Idle01.fbx",
+      "Move": "HumanM@Walk01_Forward.fbx",
+      "PreparingAttack": "HumanM@Rifle_Aim01.fbx",
+      "Fire": "HumanM@Rifle_Aim01_Shoot01.fbx",
+      "Reloading": "HumanM@Idle01.fbx",
+      "Death": "HumanM@Death01.fbx"
+    },
+    "additionalLayers": [
+      "HumanM@WeaponHold_Rifle01.fbx",
+      "Human@ObjectGripHands01.fbx"
+    ],
+    "selectedSourceClips": [
+      {
+        "file": "Human@ObjectGripHands01.fbx",
+        "bytes": 394768,
+        "sha256": "12b84c8be8b90b5b897ec2e4d4ad424e6b16cb366fd6fd35bf2333b5e11bd85e",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Death01.fbx",
+        "bytes": 468592,
+        "sha256": "66739ea0f422938e616489bc60f1257a5e71057ac235c25bb1d44ad779d6446c",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Idle01.fbx",
+        "bytes": 831792,
+        "sha256": "3702df28d81122f2c7465466cbcb5cc3c1be4a9e82ad27a82bf24b56cb8e29d2",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Rifle_Aim01.fbx",
+        "bytes": 764112,
+        "sha256": "0ca8911f50fcfd78cdea8822a8588ad977c16b6cb87ccf345418273ab01279e1",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Rifle_Aim01_Shoot01.fbx",
+        "bytes": 480976,
+        "sha256": "5e875353eb06b05b71a560faae5c91602185ebf065f4c78adba7dc6ef6e71aed",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@Walk01_Forward.fbx",
+        "bytes": 480944,
+        "sha256": "e72bce8ba4f12efcc12ba877e33f86aa3626e9a0ba2a183c2368b37e6573bf27",
+        "used_in_final_review": true
+      },
+      {
+        "file": "HumanM@WeaponHold_Rifle01.fbx",
+        "bytes": 394784,
+        "sha256": "761627bf44d6289194a5dcbeb4f67e7668f65834395f46fe4e27e6f832401899",
+        "used_in_final_review": true
+      }
+    ],
+    "excludedModernReload": "HumanM@Rifle_Reload01.fbx",
+    "reloadAdaptation": {
+      "author": "Project adaptation",
+      "base": "Kevin Iglesias HumanM@Idle01 plus rifle-hold/finger layers",
+      "method": "Two-bone arm IK and independent bolt curves for single-shot breech loading; torso/legs retain authored source motion",
+      "clipDurationSeconds": 4,
+      "reviewActionDurationSeconds": 3,
+      "boltOpenTravelM": 0.095,
+      "boltLiftDegrees": 90,
+      "returnToCarryPhase": [
+        0.88,
+        1.0
+      ],
+      "notSourceAuthoredChassepotReload": true
+    },
+    "derivedAnimationBinaries": "Remain local and unpublished under the separately restricted source animation license"
+  },
+  "review": {
+    "receipt": {
+      "path": "Builds/AssetResearch142/FrenchCombat/receipt.json",
+      "bytes": 40952,
+      "sha256": "4d5ace25c28d2ff9a021ade56af56be625a1232c78211d168fb6d54fed704eb9"
+    },
+    "sampleCount": 72,
+    "captureFrames": 720,
+    "poseApplications": 660,
+    "pauseMaxDelta": 0.0,
+    "metricsSummary": "Builds/AssetResearch142/french-metrics-summary.json",
+    "perStateMetricsM": {
+      "Idle": {
+        "sampleCount": 6,
+        "frames": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "soleMinY": {
+          "minM": 0.0029995888471603394,
+          "maxM": 0.002999819815158844,
+          "minFrame": 50,
+          "maxFrame": 20
+        },
+        "rightGripDistance": {
+          "minM": 2.389999451679614e-07,
+          "maxM": 4.792177037415968e-07,
+          "minFrame": 40,
+          "maxFrame": 30
+        },
+        "leftSupportDistance": {
+          "minM": 1.043081283569336e-07,
+          "maxM": 1.519626238177807e-07,
+          "minFrame": 10,
+          "maxFrame": 20
+        },
+        "rightBoltDistance": {
+          "minM": 0.12757693231105804,
+          "maxM": 0.12757699191570282,
+          "minFrame": 10,
+          "maxFrame": 40
+        },
+        "boltTravel": {
+          "minM": 0.0,
+          "maxM": 0.0,
+          "minFrame": 0,
+          "maxFrame": 0
+        }
+      },
+      "Move": {
+        "sampleCount": 16,
+        "frames": [
+          60,
+          70,
+          80,
+          90,
+          100,
+          110,
+          120,
+          130,
+          140,
+          560,
+          570,
+          580,
+          590,
+          600,
+          610,
+          620
+        ],
+        "soleMinY": {
+          "minM": 0.0009976252913475037,
+          "maxM": 0.003000617027282715,
+          "minFrame": 560,
+          "maxFrame": 590
+        },
+        "rightGripDistance": {
+          "minM": 1.6049041562382627e-07,
+          "maxM": 0.0071929139085114,
+          "minFrame": 580,
+          "maxFrame": 560
+        },
+        "leftSupportDistance": {
+          "minM": 1.2287812012345967e-07,
+          "maxM": 0.0014185537584125996,
+          "minFrame": 120,
+          "maxFrame": 560
+        },
+        "rightBoltDistance": {
+          "minM": 0.12054945528507233,
+          "maxM": 0.127577006816864,
+          "minFrame": 560,
+          "maxFrame": 580
+        },
+        "boltTravel": {
+          "minM": 0.0,
+          "maxM": 0.0,
+          "minFrame": 60,
+          "maxFrame": 60
+        }
+      },
+      "PreparingAttack": {
+        "sampleCount": 12,
+        "frames": [
+          150,
+          160,
+          170,
+          180,
+          190,
+          200,
+          330,
+          340,
+          350,
+          360,
+          370,
+          380
+        ],
+        "soleMinY": {
+          "minM": 0.0029995962977409363,
+          "maxM": 0.00299990177154541,
+          "minFrame": 150,
+          "maxFrame": 200
+        },
+        "rightGripDistance": {
+          "minM": 6.664001972467304e-08,
+          "maxM": 3.129243850708008e-07,
+          "minFrame": 200,
+          "maxFrame": 180
+        },
+        "leftSupportDistance": {
+          "minM": 1.5840151945667458e-07,
+          "maxM": 6.258487701416016e-07,
+          "minFrame": 160,
+          "maxFrame": 190
+        },
+        "rightBoltDistance": {
+          "minM": 0.12757688760757446,
+          "maxM": 0.1275770515203476,
+          "minFrame": 180,
+          "maxFrame": 340
+        },
+        "boltTravel": {
+          "minM": 0.0,
+          "maxM": 0.0,
+          "minFrame": 150,
+          "maxFrame": 150
+        }
+      },
+      "Fire": {
+        "sampleCount": 5,
+        "frames": [
+          210,
+          220,
+          230,
+          390,
+          400
+        ],
+        "soleMinY": {
+          "minM": 0.002999633550643921,
+          "maxM": 0.0030000507831573486,
+          "minFrame": 390,
+          "maxFrame": 220
+        },
+        "rightGripDistance": {
+          "minM": 8.429369557916289e-08,
+          "maxM": 3.9761258108228503e-07,
+          "minFrame": 400,
+          "maxFrame": 220
+        },
+        "leftSupportDistance": {
+          "minM": 6.664001972467304e-08,
+          "maxM": 3.478711221305275e-07,
+          "minFrame": 220,
+          "maxFrame": 390
+        },
+        "rightBoltDistance": {
+          "minM": 0.12757673859596252,
+          "maxM": 0.1275770664215088,
+          "minFrame": 390,
+          "maxFrame": 400
+        },
+        "boltTravel": {
+          "minM": 0.0,
+          "maxM": 0.0,
+          "minFrame": 210,
+          "maxFrame": 210
+        }
+      },
+      "Reloading": {
+        "sampleCount": 24,
+        "frames": [
+          240,
+          250,
+          260,
+          270,
+          280,
+          290,
+          300,
+          310,
+          320,
+          410,
+          420,
+          430,
+          440,
+          450,
+          460,
+          470,
+          480,
+          490,
+          500,
+          510,
+          520,
+          530,
+          540,
+          550
+        ],
+        "soleMinY": {
+          "minM": 0.0029885098338127136,
+          "maxM": 0.00333297997713089,
+          "minFrame": 280,
+          "maxFrame": 410
+        },
+        "rightGripDistance": {
+          "minM": 0.019509440287947655,
+          "maxM": 0.3885031044483185,
+          "minFrame": 530,
+          "maxFrame": 270
+        },
+        "leftSupportDistance": {
+          "minM": 8.688795105626923e-08,
+          "maxM": 0.1025451123714447,
+          "minFrame": 420,
+          "maxFrame": 410
+        },
+        "rightBoltDistance": {
+          "minM": 2.321507395208755e-07,
+          "maxM": 0.3801508843898773,
+          "minFrame": 540,
+          "maxFrame": 270
+        },
+        "boltTravel": {
+          "minM": 0.0,
+          "maxM": 0.0949999988079071,
+          "minFrame": 240,
+          "maxFrame": 270
+        }
+      },
+      "Death": {
+        "sampleCount": 9,
+        "frames": [
+          630,
+          640,
+          650,
+          660,
+          670,
+          680,
+          690,
+          700,
+          710
+        ],
+        "soleMinY": {
+          "minM": 0.002999592572450638,
+          "maxM": 0.07776719331741333,
+          "minFrame": 630,
+          "maxFrame": 700
+        },
+        "rightGripDistance": {
+          "minM": 2.528810796320613e-07,
+          "maxM": 0.014099519699811935,
+          "minFrame": 630,
+          "maxFrame": 680
+        },
+        "leftSupportDistance": {
+          "minM": 4.339283634635649e-07,
+          "maxM": 1.440333366394043,
+          "minFrame": 630,
+          "maxFrame": 690
+        },
+        "rightBoltDistance": {
+          "minM": 0.12461890280246735,
+          "maxM": 0.13404597342014313,
+          "minFrame": 640,
+          "maxFrame": 680
+        },
+        "boltTravel": {
+          "minM": 0.0,
+          "maxM": 0.0,
+          "minFrame": 630,
+          "maxFrame": 630
+        }
+      }
+    },
+    "moveMaxRightGripM": 0.0071929139085114,
+    "moveMaxLeftSupportM": 0.0014185537584125996,
+    "reloadAfterBlendMaxLeftSupportM": 0.0008182546007446945,
+    "reloadInitialBlendMaxLeftSupportM": 0.1025451123714447,
+    "reloadContactWindowMaxRightBoltM": 0.000837448111269623,
+    "deathAndReloadReachAreNotPersistentGripConstraints": true,
+    "reloadToMoveCorrection": {
+      "firstReceipt": {
+        "path": "Builds/AssetResearch142/FrenchCombat-first/receipt.json",
+        "sha256": "1fd1ab460c6c347e15e1b2ea0139528e2fcfdd2db2c8115c83dcce11fac3772a"
+      },
+      "frame": 560,
+      "firstRightGripM": 0.10553708672523499,
+      "firstLeftSupportM": 0.09869979321956635,
+      "finalRightGripM": 0.0071929139085114,
+      "finalLeftSupportM": 0.0014185537584125996,
+      "change": "Reload phase .88-1 returns the independent gun curve to the same carried frame used by Idle/Move"
+    }
+  },
+  "video": {
+    "file": {
+      "path": "Builds/AssetResearch142/french-combat142.mp4",
+      "bytes": 4551886,
+      "sha256": "42c56b52cf2171ec7d7d48628c191a9646957bb2b6324d2a9799eacba0a53746"
+    },
+    "seconds": 24,
+    "fps": 30,
+    "frames": 720,
+    "dimensions": [
+      1280,
+      720
+    ],
+    "fullDecodePassed": true,
+    "decodeLog": {
+      "path": "Builds/AssetResearch142/french-video-full-decode.log",
+      "bytes": 4146,
+      "sha256": "6cf32b352e837dd92b08523faf0dd51c4a7976566333915ec698a74ccef8bda5"
+    },
+    "passLine": "FULL_DECODE_PASS frames=720 duration=24.0"
+  },
+  "tools": [
+    {
+      "path": "SourceAssets/CharacterImportReview/BakeFrenchCombat142.cs",
+      "bytes": 19445,
+      "sha256": "5b0801d85f9bd8563d5b0405dae4de023347ce1c010744a3ca1ccbc558da477f"
+    },
+    {
+      "path": "SourceAssets/CharacterImportReview/FrenchCombatReview142.cs",
+      "bytes": 7574,
+      "sha256": "19e5d304d334d59ae74c8b1a92fbd29f01fd6c7bd0ac3b2c7acd5b45c49929a5"
+    },
+    {
+      "path": "SourceAssets/CharacterImportReview/BuildFrenchCombat142.cs",
+      "bytes": 2932,
+      "sha256": "25b978fc2a43cbc6f9f987f49d02e7dc1cf38b66fdd089b7b5499df3785c8aca"
+    }
+  ],
+  "next": [
+    "Melee action adaptation and review",
+    "Age-aware unit catalog selection before production installation"
+  ]
+}

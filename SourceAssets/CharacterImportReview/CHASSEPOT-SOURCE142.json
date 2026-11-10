@@ -1,0 +1,74 @@
+{
+  "source": "https://sketchfab.com/3d-models/chassepot-1866-rifle-free-game-asset-9f81b7f0da6346e7ae06ff90aedbbdc1",
+  "author": "Andy Woodhead",
+  "license": "CC BY 4.0",
+  "acquisition": "Signed-in official original-format download",
+  "archive": "chassepot-1866-rifle-free-game-asset.zip",
+  "archiveBytes": 3014059,
+  "archiveSha256": "786e70c3ce6cc913fc49392c0bddfb2043c9c1bf125b8f6295b2ca042ded97e8",
+  "files": [
+    {
+      "path": "original/source/Musket 01.fbx",
+      "bytes": 1917152,
+      "sha256": "f841d17dc0880e037d1f8d553fd47d6b3876047ef84fd52868baa5b0a59e7ad1"
+    },
+    {
+      "path": "original/textures/Chassepot_19_NM.jpeg",
+      "bytes": 377690,
+      "sha256": "356580407fd5be9d8fc8dd7e7c5b001dda08e68b2693ed3743d9f91224500557"
+    },
+    {
+      "path": "original/textures/Chassepot_19_TXTR.jpeg",
+      "bytes": 708870,
+      "sha256": "2e284b1f4cf836a0884f69ccc46ddc35403a8ac17803036694c35bf7ffc2a2a5"
+    },
+    {
+      "path": "original/textures/internal_ground_ao_texture.jpeg",
+      "bytes": 9781,
+      "sha256": "cea5e1e260668a7e9d0dcbfa4b84beebe286acf4f66bc19ab59868c374290d8a"
+    }
+  ],
+  "study": 142,
+  "pricePaid": 0,
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "authorUrl": "https://sketchfab.com/Andywoodhead",
+  "sourceManifest": "Builds/AssetResearch142/FrenchRifle/source-manifest.json",
+  "historicalReference": {
+    "url": "https://musee-armee.fr/fileadmin/user_upload/Documents/Support-Visite-Fiches-Objets/Fiches-1815-1870/MA_fiche-chassepot.pdf",
+    "page": 1,
+    "factsUsed": [
+      "Model 1866",
+      "breech loading",
+      "rifle without bayonet length 1.31 m"
+    ]
+  },
+  "adaptation": {
+    "sourceTriangles": 26318,
+    "lodTriangles": 3951,
+    "parts": [
+      {
+        "name": "Chassepot_Body",
+        "vertices": 1566,
+        "triangles": 3131,
+        "uv_finite": true
+      },
+      {
+        "name": "Chassepot_Bolt",
+        "vertices": 415,
+        "triangles": 820,
+        "uv_finite": true
+      }
+    ],
+    "targetLengthM": 1.31,
+    "actualLodLengthM": 1.3097583055496216,
+    "lodFbx": {
+      "path": "Builds/AssetResearch142/FrenchRifle/LOD/Chassepot_1866_LOD4k.fbx",
+      "bytes": 1311804,
+      "sha256": "4b656fff556cd12c0304ff1974e9055affa5b71ee3d0c1ba78e994daf3f1429d"
+    },
+    "sourceUnchanged": true,
+    "roundtripPassed": true,
+    "roundtripOriginalTextureHashesMatch": true,
+    "changes": "Per-component reduction preserving original UVs/materials; uniform scale to 1.31 m; separate Body and Bolt plus geometry-derived contact markers. Project-authored bolt animation is not part of the source weapon."
+  }
+}

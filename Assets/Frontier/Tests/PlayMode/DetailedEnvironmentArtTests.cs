@@ -24,7 +24,8 @@ namespace Frontier.Tests
             foreach (var renderer in renderers.Skip(1)) bounds.Encapsulate(renderer.bounds);
             return bounds;
         }
-        private static Vector3[] Vertices(Transform model) => model.GetComponentsInChildren<MeshFilter>().SelectMany(f => f.sharedMesh.vertices).ToArray();
+        private static Vector3[] Vertices(Transform model) => model.GetComponentsInChildren<MeshFilter>()
+            .SelectMany(f => f.sharedMesh.vertices.Select(v => model.InverseTransformPoint(f.transform.TransformPoint(v)))).ToArray();
 
         [TestCase("tree")][TestCase("mine")][TestCase("berry")][TestCase("deer")]
         [TestCase("crate_food")][TestCase("crate_wood")][TestCase("crate_coin")]
@@ -52,7 +53,7 @@ namespace Frontier.Tests
         }
 
         [Test]
-        public void TreeFormsRemainWithinTheirEstablishedCanopyAndSelectionEnvelope()
+        public void TreeFormsRetainCrownPickingWithNaturalCanopiesAndRepeatableVariation()
         {
             var meshes = new Vector3[3][];
             for (int i = 0; i < 3; i++)
@@ -60,8 +61,17 @@ namespace Frontier.Tests
                 var model = Build("tree", i); var bounds = GeometryBounds(model); meshes[i] = Vertices(model);
                 Assert.IsTrue(bounds.Contains(new Vector3(0, 4.1f, 0)), "Existing near/far tree-crown picking location must survive every form.");
                 Assert.LessOrEqual(bounds.max.y, 5.45f); Assert.Greater(bounds.max.y, 4.8f);
-                Assert.LessOrEqual(Mathf.Max(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)), 1.86f);
-                Assert.LessOrEqual(Mathf.Max(Mathf.Abs(bounds.min.z), Mathf.Abs(bounds.max.z)), 1.16f);
+                // Imported broadleaf trees preserve their natural crown proportions.
+                // WorldView derives picking bounds from those renderers; navigation
+                // and resource quantities still use the unchanged simulation entity.
+                if (i == 2)
+                {
+                    Assert.LessOrEqual(Mathf.Max(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)), 1.86f);
+                    Assert.LessOrEqual(Mathf.Max(Mathf.Abs(bounds.min.z), Mathf.Abs(bounds.max.z)), 1.16f);
+                }
+                else
+                    Assert.LessOrEqual(meshes[i].Max(v => new Vector2(v.x, v.z).magnitude), 3.5f,
+                        "Source canopy radius 2.9452m scales to at most 3.448m at 5.1m height plus 5% variation.");
                 Assert.IsNotNull(model.Find("Trunk")); Assert.IsNotNull(model.Find("Crown"));
             }
             Assert.IsFalse(meshes[0].SequenceEqual(meshes[1]));
@@ -78,7 +88,7 @@ namespace Frontier.Tests
             Assert.AreEqual(originalRandom, Random.state);
             Assert.AreEqual(new Vector2(11, 23), entity.position); Assert.AreEqual(813, entity.remaining); Assert.AreEqual(7, entity.hp);
             CollectionAssert.AreEqual(Vertices(first), Vertices(Build("tree", 42)));
-            Assert.IsFalse(Vertices(first).SequenceEqual(Vertices(Build("tree", 45))), "Trees of the same form also vary their branches.");
+            Assert.IsFalse(Vertices(first).SequenceEqual(Vertices(Build("tree", 45))), "Trees of the same form vary through deterministic geometry or instance placement.");
         }
 
         [Test]
