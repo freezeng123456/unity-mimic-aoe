@@ -544,6 +544,8 @@ macOS 原生回归 767 项通过，其中 11 项覆盖选址、付费、视野�
 
 复现代码、原始下载清单、许可和检查记录见 [CharacterImportReview](../SourceAssets/CharacterImportReview/README.md)。本地录像在 `Builds/Tests/native-smoke-134-assets-nfm06274/output-v2/rocketbox-motion-review.mp4`，未把现代人物加入游戏文明。
 
-首选历史资源为 [Andy Woodhead 的 1815 英国步兵](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)。作者页面提供免费、CC BY 4.0、两种头部的绑定 FBX、服装贴图变体，并说明设置了三档 LOD；当前官方元数据没有附带动画。原始预览已查看，取得原包后先核对各 LOD 面数、肩肘变形与火枪对象，再接入动作。不能仅把英国制服改色后当作法国兵。
+首选历史资源为 [Andy Woodhead 的 1815 英国步兵](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)。2026-11-10 已完成登录并下载 47,949,022 字节原始包，按 CC BY 4.0 保存署名与来源。两版角色分别有 134,235 / 132,399 个三角面、67 根骨骼、11 个材质，所有顶点带权重，21 张嵌入颜色/法线贴图均成功读取。火枪有效权重只绑定右手。原包未检出动画，也未检出作者说明中提到的三档 LOD，需自行制作低面数版本并对照外形。静态导入已纠正 FBX 材质的零透明度与全金属标记；接下来检查动作重定向、肩肘变形、持枪/装填及正常 RTS 镜头。不能仅把英国制服改色后当作法国兵。
+
+游戏侧新增完整蒙皮与作者动作的可选接入路径，按兵种和文明配置，保留原网格、材质、UV 和骨骼，由模拟时间控制播放、暂停及死亡；枪口挂点同时提供该发子弹与烟雾的固定起点。2026-11-11 的 13 项资源映射测试、16 项播放及对局接入测试全部通过，覆盖空网格回退、迷雾、死亡回收和旧路径。当前没有安装正式角色配置，英国原包仍在研究目录；低面数模型与完整火枪动作通过视觉验收后再启用。
 
 [WDallgraphics 红衣兵](https://marketplace.unity.com/packages/3d/characters/british-redcoat-soldier-109148)带更多动作，但属于付费资源，原模型/贴图不能放入公开源码仓库；[albin 法国拿破仑步兵](https://www.cgtrader.com/3d-models/military/military-character/soldier-napoleon-infantry-rigged)没有随包动画，暂列备选。当前没有购买任何资源。下一步先完成可再分发的历史步兵实物验证，再决定法国与奥斯曼采用的成品或服装资产。

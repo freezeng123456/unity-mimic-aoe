@@ -4,7 +4,7 @@
 
 独立导入样板使用 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 的 `Military_Male_01`、原始贴图及三段配套动作，固定提交 `0943055db6ec570bcef9f2c8b41c9e5467c808f9`，按 MIT 许可使用。完整 [MIT 通知](../SourceAssets/CharacterImportReview/Rocketbox-LICENSE.md)与[来源和哈希清单](../SourceAssets/CharacterImportReview/SOURCE-MANIFEST.json)保留在研究目录；模型、贴图和录像保存在本地忽略目录，未加入游戏运行资产。预览保留作者网格与 UV，Unity 材质重连原始颜色及法线贴图，动作采用 Generic 根运动提取和片段混合。
 
-[Andy Woodhead 的英国步兵](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)目前为候选，页面许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。实际纳入时须保留作者、模型来源、许可链接和实际修改说明。付费候选尚未购买或导入。
+[Andy Woodhead 的英国步兵](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)已于 2026-11-10 通过登录后的作者页面下载原始包，许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。两种头部 FBX、原始贴图与变体保留在本地研究目录；[来源哈希](../SourceAssets/CharacterImportReview/BRITISH-SOURCE-MANIFEST.json)、[作者署名与修改说明](../SourceAssets/CharacterImportReview/BRITISH-ATTRIBUTION.md)及[导入检查](../SourceAssets/CharacterImportReview/BRITISH-IMPORT-AUDIT.json)已记录。静态预览只修正导入材质的透明度/金属度并重连原贴图，尚未启用为正式游戏单位。付费候选尚未购买或导入。
 
 以下为各历史版本的来源记录。
 

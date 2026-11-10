@@ -7,6 +7,8 @@ namespace Frontier
     public sealed partial class WorldView : MonoBehaviour
     {
         private GameController game;
+        [SerializeField] private SkinnedUnitCatalog skinnedUnits;
+        public SkinnedUnitCatalog SkinnedUnits { get=>skinnedUnits; set=>skinnedUnits=value; }
         private BattlefieldLighting lighting;
         private Transform terrain,entityRoot,effectsRoot,caravan;
         private Transform tradeRoad,tradeRail;
@@ -16,6 +18,9 @@ namespace Frontier
         private int animationEventCursor;
         private readonly Dictionary<int,EntityVisual> visuals=new Dictionary<int,EntityVisual>();
         private readonly Dictionary<string,Stack<EntityVisual>> pool=new Dictionary<string,Stack<EntityVisual>>();
+        private readonly List<SimEvent> pendingMuzzleEvents=new List<SimEvent>();
+        private readonly Dictionary<(int source,float time),MuzzleShot> muzzleShots=new Dictionary<(int,float),MuzzleShot>();
+        private readonly List<(int source,float time)> expiredMuzzleShots=new List<(int,float)>();
         private readonly List<LineRenderer> projectiles=new List<LineRenderer>();
         private readonly List<LineRenderer> rallyFlags=new List<LineRenderer>();
         private readonly List<PulseVisual> pulses=new List<PulseVisual>();
@@ -48,6 +53,7 @@ namespace Frontier
         public int LastCameraRelevantUnits { get; private set; }
         public void Initialize(GameController controller)
         {
+            if(skinnedUnits==null)skinnedUnits=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedUnits");
             lighting=new BattlefieldLighting();
             game=controller;terrainTint=new MaterialPropertyBlock();terrain=new GameObject("Authored Frontier Terrain").transform;terrain.SetParent(transform);
             entityRoot=new GameObject("Simulation Entity Views").transform;entityRoot.SetParent(transform);
@@ -90,7 +96,8 @@ namespace Frontier
             if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
-            combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot);animationEventCursor=game.World?.Events.Count??0;
+            pendingMuzzleEvents.Clear();muzzleShots.Clear();expiredMuzzleShots.Clear();
+            combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot,ResolveMuzzleOrigin);animationEventCursor=game.World?.Events.Count??0;
             foreach(var visual in visuals.Values)Release(visual);visuals.Clear();
             // Building variants are tied to a match's civilizations and ages.
             // Do not retain whole previous towns when switching civilizations.
@@ -369,7 +376,9 @@ namespace Frontier
             {
                 var root=new GameObject("Entity "+entity.id).transform;root.SetParent(entityRoot,false);
                 var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
-                var model=ProceduralArt.BuildEntity(entity,root,player?.civilization,player?.age??1,game.World.MapId);
+                var skinnedAsset=ResolveSkinnedAsset(entity);
+                var skinned=skinnedAsset!=null?skinnedAsset.Create(root):null;
+                var model=skinned!=null?skinned.ModelRoot:ProceduralArt.BuildEntity(entity,root,player?.civilization,player?.age??1,game.World.MapId);
                 var architecture=model.GetComponent<ArchitectureModel>();
                 var circle=NewLine("Selection",.055f,root);circle.useWorldSpace=false;circle.loop=true;circle.positionCount=32;
                 float radius=entity.def.kind==EntityKind.Building?Mathf.Max(entity.def.width,entity.def.depth)*.7f:entity.def.radius+ .35f;
@@ -377,16 +386,24 @@ namespace Frontier
                 var health=new GameObject("Health").transform;health.SetParent(root,false);health.localPosition=new Vector3(0,architecture!=null?architecture.LocalBounds.max.y+.35f:2.8f,0);
                 ProceduralArt.Part(health,"Health backing",PrimitiveType.Cube,Vector3.zero,new Vector3(1.65f,.16f,.035f),new Color(.12f,.15f,.12f));
                 var bar=ProceduralArt.Part(health,"Health remaining",PrimitiveType.Cube,new Vector3(0,0,-.04f),new Vector3(1.55f,.11f,.045f),new Color(.3f,.74f,.34f)).transform;
-                v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,rig=model.GetComponent<UnitRig>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
+                v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,rig=model.GetComponent<UnitRig>(),skinned=skinned,boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
             }
             v.root.gameObject.SetActive(true);v.root.name="Entity "+entity.id;v.root.position=EntityPosition(entity);v.model.localScale=Vector3.one;v.model.localPosition=Vector3.zero;
             v.firedAt=v.hurtAt=v.deathAt=-1000;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
             if(v.roleMarker!=null)TintLine(v.roleMarker,game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color(.16f,.78f,.89f):new Color(.98f,.96f,.78f));
-            v.model.rotation=v.facing;v.rig?.RestoreInitialPose();return v;
+            v.model.rotation=v.facing;v.rig?.RestoreInitialPose();v.skinned?.ResetPlayback(game.World.Time,entity.id);return v;
+        }
+        private SkinnedUnitAsset ResolveSkinnedAsset(EntityState entity)
+        {
+            if(skinnedUnits==null||entity.def.kind!=EntityKind.Unit)return null;
+            var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
+            return skinnedUnits.Resolve(entity.def.id,player?.civilization);
         }
         private string VisualKey(EntityState entity)
         {
             string key=entity.def.id+"_"+entity.owner;
+            var skinnedAsset=ResolveSkinnedAsset(entity);
+            if(skinnedAsset!=null)return key+"_skin_"+skinnedAsset.CacheKey;
             if(DetailedEnvironment.UsesSahelModel(entity,game.World.MapId))return key+"_sahel";
             if(entity.Worker&&entity.owner>=0&&game.World.Players[entity.owner].civilization=="lakota")return key+"_lakota";
             if(entity.def.kind!=EntityKind.Building||entity.def.id=="dock")return key;
@@ -418,7 +435,7 @@ namespace Frontier
                 {if(!show)continue;visual=Acquire(entity);visuals.Add(entity.id,visual);}
                 if(!show)
                 {
-                    if(!entity.Alive&&entity.def.kind==EntityKind.Unit&&world.Time-visual.deathAt<.7f&&world.Fog.At(game.ObserverPlayer,entity.position)==VisibilityState.Visible)
+                    if(!entity.Alive&&entity.def.kind==EntityKind.Unit&&world.Time-visual.deathAt<Mathf.Max(.7f,(visual.skinned?.DeathDuration??0)+.05f)&&world.Fog.At(game.ObserverPlayer,entity.position)==VisibilityState.Visible)
                     {visual.root.gameObject.SetActive(true);visual.circle.gameObject.SetActive(false);visual.health.gameObject.SetActive(false);ApplyPose(visual,entity,world);continue;}
                     if(!entity.Alive){Release(visual);visuals.Remove(entity.id);}else visual.root.gameObject.SetActive(false);
                     continue;
@@ -462,12 +479,12 @@ namespace Frontier
                     bool relevant=selected||CameraContainsAnimation(game.GameCamera,visual.root.position+Vector3.up);
                     if(relevant)LastCameraRelevantUnits++;
                     if(relevant||!visual.poseSeen||Time.unscaledTime>=visual.nextOffscreenPose)
-                    {int count=visual.rig?.PoseApplicationCount??0;ApplyPose(visual,entity,world);LastPoseApplications+=(visual.rig?.PoseApplicationCount??0)-count;visual.poseSeen=true;visual.nextOffscreenPose=Time.unscaledTime+OffscreenPoseInterval;}
+                    {int count=PoseCount(visual);ApplyPose(visual,entity,world);LastPoseApplications+=PoseCount(visual)-count;visual.poseSeen=true;visual.nextOffscreenPose=Time.unscaledTime+OffscreenPoseInterval;}
                     else LastOffscreenPoseSkips++;
                 }
             }
             if(Time.unscaledTime>=nextFog){nextFog=Time.unscaledTime+.35f;long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();UpdateFog(world);LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);}
-            UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
+            CaptureMuzzleOrigins(world);UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
             if(world.MapObjective?.mode==World.RegicideMode)UpdateRegentMarkers(world);
             if(caravan!=null)
             {
@@ -504,11 +521,42 @@ namespace Frontier
                     if(entity==null||entity.def.kind!=EntityKind.Unit||world.Time-ev.time>=.7f||world.Fog.At(game.ObserverPlayer,entity.position)!=VisibilityState.Visible)continue;
                     visual=Acquire(entity);visuals.Add(id,visual);
                 }
-                if(ev.kind=="Fire"){visual.firedAt=ev.time;if(ev.facing.sqrMagnitude>.001f)visual.facing=Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y));}
+                if(ev.kind=="Fire")
+                {
+                    visual.firedAt=ev.time;if(ev.facing.sqrMagnitude>.001f)visual.facing=Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y));
+                    if(visual.skinned?.Muzzle!=null)pendingMuzzleEvents.Add(ev);
+                }
                 else if(ev.kind=="Damage")visual.hurtAt=ev.time;
                 else if(ev.kind=="Death")visual.deathAt=ev.time;
             }
         }
+        private void CaptureMuzzleOrigins(World world)
+        {
+            expiredMuzzleShots.Clear();
+            foreach(var shot in muzzleShots)if(world.Time>shot.Value.expiresAt)expiredMuzzleShots.Add(shot.Key);
+            foreach(var key in expiredMuzzleShots)muzzleShots.Remove(key);
+            foreach(var ev in pendingMuzzleEvents)
+            {
+                var key=(ev.entity,ev.time);
+                if(muzzleShots.ContainsKey(key)||!CombatFeedback.CanDisplay(world,game.ObserverPlayer,ev)||
+                    !visuals.TryGetValue(ev.entity,out var visual)||visual.skinned?.Muzzle==null||!visual.root.gameObject.activeInHierarchy)continue;
+                var entity=world.Get(ev.entity);if(entity==null)continue;
+                // A fresh shot also samples offscreen bones. Preserve the event's ground
+                // position and facing; later movement must never drag this shot's origin.
+                int count=PoseCount(visual);ApplyPose(visual,entity,world);LastPoseApplications+=PoseCount(visual)-count;
+                var facing=ev.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y)):visual.facing;
+                var offset=Quaternion.Inverse(visual.model.rotation)*(visual.skinned.Muzzle.position-visual.root.position);
+                var origin=new Vector3(ev.position.x,world.SurfaceHeight(ev.position,entity.def.waterborne),ev.position.y)+facing*offset;
+                if(!SkinnedUnitAsset.Finite(origin.x)||!SkinnedUnitAsset.Finite(origin.y)||!SkinnedUnitAsset.Finite(origin.z)||
+                    world.Fog.At(game.ObserverPlayer,new Vector2(origin.x,origin.z))!=VisibilityState.Visible)continue;
+                float expiresAt=ev.time+2;
+                foreach(var projectile in world.Projectiles)
+                    if(projectile.source==ev.entity&&projectile.firedAt==ev.time)expiresAt=Mathf.Max(expiresAt,projectile.hitAt+.1f);
+                muzzleShots.Add(key,new MuzzleShot{origin=origin,expiresAt=expiresAt});
+            }
+            pendingMuzzleEvents.Clear();
+        }
+        private Vector3? ResolveMuzzleOrigin(int source,float time)=>muzzleShots.TryGetValue((source,time),out var shot)?shot.origin:(Vector3?)null;
         private void UpdateRallyFlags(World world)
         {
             int used=0;
@@ -529,11 +577,18 @@ namespace Frontier
         }
         public static bool CanShowMedicalActivity076(World world,int observer,EntityState actor)
         {return actor==null||!actor.Healer||actor.healingTarget==0||world.IsVisible(observer,world.Get(actor.healingTarget));}
+        private static int PoseCount(EntityVisual visual)=>visual.skinned?.PoseApplicationCount??visual.rig?.PoseApplicationCount??0;
         private void ApplyPose(EntityVisual visual,EntityState entity,World world)
         {
             var pose=UnitAnimation.Evaluate(entity,world.Time,visual.firedAt,visual.hurtAt,visual.deathAt,world.Get(entity.work.target));
             if(pose.state==UnitPoseState.Heal&&!CanShowMedicalActivity076(world,game.ObserverPlayer,entity))
             {pose.state=UnitPoseState.Idle;pose.actionPhase=0;}
+            if(visual.skinned!=null)
+            {
+                if(pose.state==UnitPoseState.Death)pose.death=Mathf.Clamp01((world.Time-visual.deathAt)/Mathf.Max(.01f,visual.skinned.DeathDuration));
+                visual.model.localPosition=Vector3.zero;visual.model.rotation=visual.facing;
+                visual.skinned.Apply(pose,world.Time);return;
+            }
             UnitAnimation.Apply(visual.rig,pose);
             visual.boatMotion?.Apply(pose,world.Time);
             float bob=pose.moving?Mathf.Abs(Mathf.Sin(pose.locomotionPhase))*.035f:0;
@@ -660,6 +715,7 @@ namespace Frontier
                 string sourceId=source?.def.id;
                 float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId=="gunboat"?.83f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
+                start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
                 bool incendiary=sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId);
@@ -767,7 +823,8 @@ namespace Frontier
             }
             bounds=default;return false;
         }
-        private class EntityVisual {public string key;public Transform root,model,health,bar;public UnitRig rig;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady;public int ringTintOwner;}
+        private class EntityVisual {public string key;public Transform root,model,health,bar;public UnitRig rig;public SkinnedUnitAnimation skinned;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady;public int ringTintOwner;}
+        private sealed class MuzzleShot {public Vector3 origin;public float expiresAt;}
         private class PulseVisual {public LineRenderer line;public Vector2 point;public float time;public bool waterborne;}
     }
 }

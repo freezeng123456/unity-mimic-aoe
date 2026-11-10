@@ -1,0 +1,145 @@
+{
+  "tool": "Blender 5.2.1 LTS FBX importer",
+  "source_modifications": "None; original archives and FBX files preserved",
+  "variants": [
+    {
+      "file": "source/A Inf fig.fbx",
+      "vertices": 67324,
+      "triangles": 134235,
+      "mesh_count": 11,
+      "material_count": 11,
+      "bones": 67,
+      "weighted_vertices": 67324,
+      "animation_count": 0,
+      "texture_count": 21,
+      "textures_loaded": true,
+      "texture_dimensions": [
+        [
+          2048,
+          2048
+        ]
+      ],
+      "mesh_parts": [
+        {
+          "name": "Bags_1",
+          "triangles": 20856
+        },
+        {
+          "name": "Buttons",
+          "triangles": 2400
+        },
+        {
+          "name": "Hands",
+          "triangles": 6336
+        },
+        {
+          "name": "Head_1",
+          "triangles": 11508
+        },
+        {
+          "name": "Jacket",
+          "triangles": 16228
+        },
+        {
+          "name": "Musket",
+          "triangles": 11986
+        },
+        {
+          "name": "Pack",
+          "triangles": 25318
+        },
+        {
+          "name": "Shako",
+          "triangles": 10811
+        },
+        {
+          "name": "Shoes",
+          "triangles": 16348
+        },
+        {
+          "name": "Sling",
+          "triangles": 5528
+        },
+        {
+          "name": "Trousers",
+          "triangles": 6916
+        }
+      ]
+    },
+    {
+      "file": "source/B inf fig.fbx",
+      "vertices": 66406,
+      "triangles": 132399,
+      "mesh_count": 11,
+      "material_count": 11,
+      "bones": 67,
+      "weighted_vertices": 66406,
+      "animation_count": 0,
+      "texture_count": 21,
+      "textures_loaded": true,
+      "texture_dimensions": [
+        [
+          2048,
+          2048
+        ]
+      ],
+      "mesh_parts": [
+        {
+          "name": "Bags_1",
+          "triangles": 20856
+        },
+        {
+          "name": "Buttons",
+          "triangles": 2400
+        },
+        {
+          "name": "Hands",
+          "triangles": 6336
+        },
+        {
+          "name": "Head_3",
+          "triangles": 9672
+        },
+        {
+          "name": "Jacket",
+          "triangles": 16228
+        },
+        {
+          "name": "Musket",
+          "triangles": 11986
+        },
+        {
+          "name": "Pack",
+          "triangles": 25318
+        },
+        {
+          "name": "Shako",
+          "triangles": 10811
+        },
+        {
+          "name": "Shoes",
+          "triangles": 16348
+        },
+        {
+          "name": "Sling",
+          "triangles": 5528
+        },
+        {
+          "name": "Trousers",
+          "triangles": 6916
+        }
+      ]
+    }
+  ],
+  "render_import_corrections": [
+    "Opaque alpha=1: imported FBX materials reported alpha=0",
+    "Cloth and skin metallic=0 instead of imported uniform metallic=1; reconnect supplied metal maps for Bags, Musket, Pack, Shako",
+    "Retain source color maps, normal maps, UV, topology, skinning and bind pose"
+  ],
+  "next_gates": [
+    "Create and visually compare lower-detail game meshes; source archive contains only one detected mesh set per variant",
+    "Retarget complete authored musket motions; source contains no animation clips",
+    "Review hand grip, shoulder/elbow deformation, muzzle effects and normal RTS camera before production activation"
+  ],
+  "musket_skinning": "All nonzero weights belong to hand_r; full-source FBX group slots include additional unused groups."
+}

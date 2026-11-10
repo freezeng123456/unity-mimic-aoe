@@ -14,6 +14,7 @@ namespace Frontier
             public readonly Transform[] smoke=new Transform[3];public readonly Renderer[] smokeRenderers=new Renderer[3];
         }
         private World world;private Transform parent;private int observer,eventCursor;
+        private System.Func<int,float,Vector3?> muzzleOrigin;
         private readonly List<Effect> active=new List<Effect>();
         private readonly Stack<Effect> pool=new Stack<Effect>();
         private readonly Dictionary<int,float> healingShownAt=new Dictionary<int,float>();
@@ -21,9 +22,10 @@ namespace Frontier
         public const int Capacity=48;
         public int ActiveCount=>active.Count;
         public int PooledCount=>pool.Count;
-        public void Bind(World value,int player,Transform effectParent)
+        public void Bind(World value,int player,Transform effectParent,System.Func<int,float,Vector3?> fireOrigin=null)
         {
             Dispose();world=value;observer=player;parent=effectParent!=null?effectParent:transform;
+            muzzleOrigin=fireOrigin;
             eventCursor=world?.Events.Count??0;
         }
         public static bool CanDisplay(World value,int player,SimEvent ev)
@@ -83,6 +85,12 @@ namespace Frontier
                 {
                     facing.Normalize();var muzzle=effect.origin+facing*.35f;
                     if(world.Fog.At(observer,new Vector2(muzzle.x,muzzle.z))==VisibilityState.Visible)effect.origin=muzzle;
+                }
+                if(effect.fire&&muzzleOrigin!=null)
+                {
+                    var authored=muzzleOrigin(ev.entity,ev.time);
+                    if(authored.HasValue&&SkinnedUnitAsset.Finite(authored.Value.x)&&SkinnedUnitAsset.Finite(authored.Value.y)&&SkinnedUnitAsset.Finite(authored.Value.z)&&
+                        world.Fog.At(observer,new Vector2(authored.Value.x,authored.Value.z))==VisibilityState.Visible)effect.origin=authored.Value;
                 }
                 effect.go.transform.SetParent(parent,false);effect.go.transform.position=effect.origin;
                 effect.go.transform.rotation=facing.sqrMagnitude>.0001f?Quaternion.LookRotation(facing):Quaternion.identity;
@@ -181,6 +189,7 @@ namespace Frontier
         private void Recycle(Effect effect){effect.go.SetActive(false);pool.Push(effect);}
         public void Dispose()
         {
+            muzzleOrigin=null;
             foreach(var effect in active)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}active.Clear();
             while(pool.Count>0){var effect=pool.Pop();if(effect.go!=null)Destroy(effect.go);}
             if(material!=null)Destroy(material);if(smokeMaterial!=null)Destroy(smokeMaterial);if(smokeTexture!=null)Destroy(smokeTexture);if(flashTexture!=null)Destroy(flashTexture);material=null;smokeMaterial=null;smokeTexture=null;flashTexture=null;world=null;eventCursor=0;healingShownAt.Clear();
