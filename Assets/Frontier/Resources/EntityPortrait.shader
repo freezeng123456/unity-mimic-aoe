@@ -4,6 +4,9 @@ Shader "Frontier/Entity Portrait"
     {
         [MainTexture] _BaseMap("Model albedo", 2D) = "white" {}
         [MainColor] _BaseColor("Model tint", Color) = (1, 1, 1, 1)
+        _TeamTint("Owner colour", Color) = (1, 1, 1, 1)
+        _TeamTintEnabled("Enable owner colour", Float) = 0
+        _TeamMaskEnabled("Use yellow trim mask", Float) = 0
     }
     SubShader
     {
@@ -16,11 +19,15 @@ Shader "Frontier/Entity Portrait"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "SkinnedTeamTint.hlsl"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
+                half4 _TeamTint;
+                half _TeamTintEnabled;
+                half _TeamMaskEnabled;
             CBUFFER_END
             struct Attributes
             {
@@ -50,6 +57,7 @@ Shader "Frontier/Entity Portrait"
                 half fill = saturate(dot(normal, normalize(half3(1, .35, -.25))));
                 half light = .46h + .58h * key + .16h * fill;
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+                albedo = FrontierApplyTeamTint(albedo, _TeamTint, _TeamTintEnabled, _TeamMaskEnabled);
                 return half4(albedo * light, 1);
             }
             ENDHLSL

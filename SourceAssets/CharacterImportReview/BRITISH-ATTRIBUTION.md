@@ -10,4 +10,4 @@ On 2026-11-11, study 135 created reduced A variants with 17,996, 7,979 and 3,488
 
 The study's screenshots and video depict these adaptations. Motion attribution and the full license notice are retained in `Rocketbox-LICENSE.md` and the delivered README. The clips do not include authored musket combat actions.
 
-This source is a British infantry uniform based on Waterloo, 1815. It is not a French or Ottoman uniform and is not yet enabled as a game unit. Retain this attribution and modification notice with derived assets and previews.
+This source is a British infantry uniform based on Waterloo, 1815. It is not a French or Ottoman uniform. Study 138 enabled it for the local British musketeer with separately attributed combat clips; the private local pack remains excluded from public source. Study 139 adds selective player-color replacement on the Jacket's yellow cuffs/collar through a shader, retaining the source textures and the other material regions, and renders selection portraits from the same configured model. Retain this attribution and modification notice with derived assets and previews.

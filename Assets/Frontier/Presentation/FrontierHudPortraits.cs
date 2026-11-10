@@ -14,7 +14,7 @@ namespace Frontier
             var image=Rect(parent,"Model portrait",bounds).gameObject.AddComponent<RawImage>();
             image.raycastTarget=false;image.enabled=false;
             var binding=image.gameObject.AddComponent<EntityPortraitBinding>();
-            binding.Initialize(portraits,image,fallback);
+            binding.Initialize(portraits,image,fallback,game);
             return binding;
         }
 
@@ -40,12 +40,13 @@ namespace Frontier
         private EntityPortraits source;
         private RawImage image;
         private Graphic fallback;
+        private GameController game;
         private EntityDef definition;
         private string civilization,mapId;
         private int age,owner;
 
-        public void Initialize(EntityPortraits service,RawImage target,Graphic placeholder)
-        {source=service;image=target;fallback=placeholder;}
+        public void Initialize(EntityPortraits service,RawImage target,Graphic placeholder,GameController controller)
+        {source=service;image=target;fallback=placeholder;game=controller;}
 
         public void Bind(EntityDef next,string civ,int era,int player,string map,bool available)
         {
@@ -58,7 +59,7 @@ namespace Frontier
         private void Refresh()
         {
             if(source==null||image==null)return;
-            var texture=source.Request(definition,civilization,age,owner,mapId);
+            var texture=source.Request(definition,civilization,age,owner,mapId,game?.View?.SkinnedUnits);
             image.texture=texture;image.enabled=texture!=null;
             if(fallback!=null)fallback.enabled=texture==null;
         }

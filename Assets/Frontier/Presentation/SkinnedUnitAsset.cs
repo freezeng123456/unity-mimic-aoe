@@ -69,7 +69,7 @@ namespace Frontier
             reason=null;return true;
         }
 
-        public SkinnedUnitAnimation Create(Transform parent)
+        public SkinnedUnitAnimation Create(Transform parent,int owner=-1)
         {
             if(!IsUsable(out string reason))throw new InvalidOperationException(name+": "+reason);
             var wrapper=new GameObject(name+" skinned model");
@@ -85,6 +85,7 @@ namespace Frontier
                 instance.SetActive(true);
                 var playback=wrapper.AddComponent<SkinnedUnitAnimation>();
                 playback.Initialize(this,instance);
+                playback.SetOwner(owner);
                 return playback;
             }
             catch

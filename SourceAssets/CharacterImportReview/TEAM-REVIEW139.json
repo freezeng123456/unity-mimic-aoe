@@ -1,0 +1,97 @@
+{
+  "study": 139,
+  "date": "2026-11-11",
+  "base_commit": "4860299",
+  "scope": "Matching authored British portraits and per-owner uniform facings; controlled six-unit native encounter, not full-match or crowd acceptance",
+  "tests": {
+    "platform": "PlayMode",
+    "passed": 34,
+    "failed": 0,
+    "result": {
+      "path": "Builds/AssetResearch139/PlayMode-accepted.xml",
+      "bytes": 32627,
+      "sha256": "145857ee45a2f4effce76bc4bac7b209cd642d26c6e418cc8f5857556741242e"
+    },
+    "fixtures": [
+      "EntityPortrait139Tests",
+      "SkinnedUnitTeam139Tests",
+      "SkinnedUnitAnimation134Tests",
+      "SkinnedUnitWorldView134Tests",
+      "SkinnedUnitMuzzle134Tests",
+      "AnimationLifecycleTests"
+    ]
+  },
+  "native": {
+    "scope": "Three British musketeers per side; actual simulation and HUD, controlled camera and commands. No full-match or crowd claim.",
+    "buildGuid": "71da11062409442799860eb1d476e1c1",
+    "frames": 540,
+    "steps": 180,
+    "blueHits": 9,
+    "redHits": 6,
+    "configuredActors": 6,
+    "simulationSeconds": 18.000032424926758,
+    "hudPortraitMatches": true,
+    "sourceMaterialUntouched": true
+  },
+  "media": [
+    {
+      "path": "Builds/AssetResearch139/native-3/british-team-review-verified.mp4",
+      "bytes": 4088125,
+      "sha256": "5e1e7459dd9f01687e1df21931689342c7dcde6286d8134b44fb0f4726fd3b0a"
+    },
+    {
+      "path": "Builds/AssetResearch139/native-3/preview-180.png",
+      "bytes": 1193546,
+      "sha256": "8fcb3ed3c3536e006bc80cb164c0612fcb9efbc0bb2f9a4b372a302f2268d5bf"
+    },
+    {
+      "path": "Builds/AssetResearch139/native-3/portrait-blue.png",
+      "bytes": 8142,
+      "sha256": "383e24303c7fcef70fdb4fa3b7e8fa9af878d98170c912403a15b1f538613fbe"
+    },
+    {
+      "path": "Builds/AssetResearch139/native-3/portrait-red.png",
+      "bytes": 8145,
+      "sha256": "f9c8492bf1b5303b7a616f9e45f227a1568501659248db4d9cf36a6662094458"
+    }
+  ],
+  "video_verification": {
+    "decoded_frames": 540,
+    "seconds": 18,
+    "size": [
+      1280,
+      720
+    ],
+    "fps": 30,
+    "audio": false,
+    "exact_sample_seconds": [
+      1,
+      6,
+      10,
+      16
+    ]
+  },
+  "delivery": {
+    "folder": "https://drive.google.com/drive/folders/1YQWKQ-gcpGtTuCSeYc_v0NjHylQi5DJL",
+    "video_id": "1_jBs3T6hMUXG1IMF7MxaeXd14GPGjMv2",
+    "metadata_readback": {
+      "video_bytes": 4088125,
+      "shared": false,
+      "parent": "1YQWKQ-gcpGtTuCSeYc_v0NjHylQi5DJL"
+    },
+    "recovery": "Disk-full interrupted the first encode and left a partial upload; all source frames were intact. Re-encoded, decoded all 540 frames and replaced the same Drive file with the verified video."
+  },
+  "local_install": {
+    "app": "Builds/macOS/Frontier-Reckoning-139.app",
+    "build_bytes": 296942555,
+    "signature": "ad-hoc, deep strict verification passed",
+    "motion_slots_validated": 9,
+    "files_checked_against_138_manifest": 100,
+    "changed_files": [
+      "Assets/LocalArt/British/Review135/Materials/Jacket.mat"
+    ],
+    "material_matches_native": true,
+    "restricted_source_pack": "Assets/LocalArt, ignored and untracked"
+  },
+  "remaining": "Replace other armies with appropriate authored models; preserve the deferred 400-person acceptance."
+}

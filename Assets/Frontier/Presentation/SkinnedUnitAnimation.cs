@@ -32,6 +32,10 @@ namespace Frontier
         int current=-1,entityId;
         UnitPoseState requestedState;
         bool initialized,hasApplied,needsEvaluation,requestedMelee;
+        static readonly int TeamTint=Shader.PropertyToID("_TeamTint"),TeamTintEnabled=Shader.PropertyToID("_TeamTintEnabled"),TeamMaskEnabled=Shader.PropertyToID("_TeamMaskEnabled");
+        readonly List<(Renderer renderer,int slot)> teamSurfaces=new List<(Renderer,int)>();
+        MaterialPropertyBlock teamProperties;
+        int appearanceOwner=int.MinValue;
 
         internal void Initialize(SkinnedUnitAsset asset,GameObject instance)
         {
@@ -43,6 +47,13 @@ namespace Frontier
             animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
             animator.enabled=true;
             Muzzle=string.IsNullOrEmpty(asset.muzzlePath)?null:instance.transform.Find(asset.muzzlePath);
+            foreach(var renderer in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                var materials=renderer.sharedMaterials;
+                for(int slot=0;slot<materials.Length;slot++)
+                    if(materials[slot]!=null&&materials[slot].HasProperty(TeamMaskEnabled)&&materials[slot].GetFloat(TeamMaskEnabled)>.5f)
+                        teamSurfaces.Add((renderer,slot));
+            }
             sourceTransforms=instance.GetComponentsInChildren<Transform>(true);
             sourcePositions=new Vector3[sourceTransforms.Length];sourceScales=new Vector3[sourceTransforms.Length];
             sourceRotations=new Quaternion[sourceTransforms.Length];
@@ -77,6 +88,30 @@ namespace Frontier
             AnimationPlayableOutput.Create(graph,"Imported skeleton",animator).SetSourcePlayable(mixer);
             initialized=true;
             ResetPlayback(0,0);
+        }
+
+        // Opt-in surfaces only; keep shared imported materials and other owners untouched.
+        // The same override is copied when the HUD bakes a still portrait of this instance.
+        public void SetOwner(int owner)
+        {
+            if(!initialized||appearanceOwner==owner)return;
+            appearanceOwner=owner;
+            if(teamSurfaces.Count==0)return;
+            teamProperties??=new MaterialPropertyBlock();
+            var color=ProceduralArt.OwnerColor(owner);
+            if(QualitySettings.activeColorSpace==ColorSpace.Linear)color=color.linear;
+            foreach(var surface in teamSurfaces)
+            {
+                if(surface.renderer==null)continue;
+                teamProperties.Clear();
+                surface.renderer.GetPropertyBlock(teamProperties,surface.slot);
+                // A slot block takes precedence over a renderer-wide block; preserve
+                // existing renderer overrides when creating the first slot override.
+                if(teamProperties.isEmpty)surface.renderer.GetPropertyBlock(teamProperties);
+                teamProperties.SetVector(TeamTint,color);
+                teamProperties.SetFloat(TeamTintEnabled,owner>=0?1:0);
+                surface.renderer.SetPropertyBlock(teamProperties,surface.slot);
+            }
         }
 
         public void ResetPlayback(float simulationTime,int entityId)

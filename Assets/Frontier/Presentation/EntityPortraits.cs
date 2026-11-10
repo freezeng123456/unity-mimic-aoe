@@ -11,20 +11,22 @@ namespace Frontier
     {
         const int Size = 128, Capacity = 128, PortraitLayer = 31;
         static readonly Vector3 StagePosition = new Vector3(4096, -4096, 4096);
-        readonly Dictionary<(string, string, int, int, string), Entry> entries = new();
+        readonly Dictionary<(string, string, int, int, string, string), Entry> entries = new();
         readonly LinkedList<Entry> recent = new();
         readonly LinkedList<Entry> pending = new();
         GameObject stage;
         Camera portraitCamera;
         RenderTexture renderTarget;
         Shader portraitShader;
+        SkinnedUnitCatalog activeCatalog;
         int lastRenderFrame = -1;
         bool unavailable;
 
         sealed class Entry
         {
-            public (string, string, int, int, string) key;
+            public (string, string, int, int, string, string) key;
             public EntityDef definition;
+            public SkinnedUnitAsset skinnedAsset;
             public RenderTexture texture;
             public LinkedListNode<Entry> recentNode, pendingNode;
             public bool failed;
@@ -32,14 +34,21 @@ namespace Frontier
 
         /// <summary>
         /// Poll from the HUD. A new request returns null until a later frame.
+        /// Pass the current battlefield catalog; replacing it invalidates cached images.
         /// Returned textures belong to this service and may be evicted; keep polling
         /// while displayed, and do not destroy or modify them.
         /// </summary>
-        public Texture Request(EntityDef definition, string civilization, int age, int owner, string mapId)
+        public Texture Request(EntityDef definition, string civilization, int age, int owner, string mapId, SkinnedUnitCatalog catalog = null)
         {
+            if (activeCatalog != catalog)
+            {
+                Clear();
+                activeCatalog = catalog;
+            }
             if (definition == null || unavailable) return null;
+            var skinnedAsset = definition.kind == EntityKind.Unit ? catalog?.Resolve(definition.id, civilization) : null;
             var key = (definition.id ?? string.Empty, civilization ?? string.Empty,
-                Mathf.Clamp(age, 1, 5), owner, mapId ?? string.Empty);
+                Mathf.Clamp(age, 1, 5), owner, mapId ?? string.Empty, skinnedAsset != null ? skinnedAsset.CacheKey : "legacy");
             if (entries.TryGetValue(key, out var entry))
             {
                 recent.Remove(entry.recentNode);
@@ -54,7 +63,7 @@ namespace Frontier
                 return entry.texture;
             }
             if (entries.Count >= Capacity) Evict(recent.First.Value);
-            entry = new Entry { key = key, definition = definition };
+            entry = new Entry { key = key, definition = definition, skinnedAsset = skinnedAsset };
             entry.recentNode = recent.AddLast(entry);
             entry.pendingNode = pending.AddLast(entry);
             entries.Add(key, entry);
@@ -138,6 +147,7 @@ namespace Frontier
             var holder = new GameObject("Portrait model") { hideFlags = HideFlags.HideAndDontSave };
             holder.transform.SetParent(stage.transform, false);
             var materials = new Dictionary<Material, Material>();
+            var posedMeshes = new List<Mesh>();
             RenderTexture result = null;
             var previousTarget = RenderTexture.active;
             // Model authoring must not advance Unity's shared random stream.
@@ -153,10 +163,22 @@ namespace Frontier
                     hp = entry.definition.hp, construction = 1,
                     remaining = entry.definition.amount, facing = Vector2.up
                 };
-                var model = ProceduralArt.BuildEntity(entity, holder.transform,
-                    entry.key.Item2, entry.key.Item3, entry.key.Item5);
-                var rig = model.GetComponent<UnitRig>();
-                if (rig != null) UnitAnimation.Apply(rig, UnitAnimation.Evaluate(entity, 0));
+                if (entry.skinnedAsset != null)
+                {
+                    var playback = entry.skinnedAsset.Create(holder.transform, entity.owner);
+                    // Every portrait samples the same authored Idle instant, independent
+                    // of match time, entity identity, owner and HUD request order.
+                    playback.ResetPlayback(0, 0);
+                    playback.Apply(new AnimationPose { state = UnitPoseState.Idle }, 0);
+                    BakePortraitPose(playback, posedMeshes);
+                }
+                else
+                {
+                    var model = ProceduralArt.BuildEntity(entity, holder.transform,
+                        entry.key.Item2, entry.key.Item3, entry.key.Item5);
+                    var rig = model.GetComponent<UnitRig>();
+                    if (rig != null) UnitAnimation.Apply(rig, UnitAnimation.Evaluate(entity, 0));
+                }
                 foreach (var child in holder.GetComponentsInChildren<Transform>(true))
                     child.gameObject.layer = PortraitLayer;
                 foreach (var collider in holder.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
@@ -215,8 +237,41 @@ namespace Frontier
                 foreach (var lifetime in holder.GetComponentsInChildren<ProceduralMeshLifetime>(true))
                     lifetime.ReleaseOwnedMesh();
                 DestroyOwned(holder);
+                foreach (var mesh in posedMeshes) DestroyOwned(mesh);
                 foreach (var material in materials.Values) DestroyOwned(material);
                 Release(result);
+            }
+        }
+
+        static void BakePortraitPose(SkinnedUnitAnimation playback, List<Mesh> ownedMeshes)
+        {
+            foreach (var skin in playback.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!skin.enabled || !skin.gameObject.activeInHierarchy || skin.sharedMesh == null || skin.sharedMesh.vertexCount == 0) continue;
+                var mesh = new Mesh
+                {
+                    name = "Portrait pose / " + skin.name,
+                    hideFlags = HideFlags.HideAndDontSave,
+                    indexFormat = skin.sharedMesh.indexFormat
+                };
+                ownedMeshes.Add(mesh);
+                skin.BakeMesh(mesh);
+                mesh.RecalculateBounds();
+                var snapshot = new GameObject("Portrait posed surface") { hideFlags = HideFlags.HideAndDontSave };
+                snapshot.transform.SetParent(skin.transform, false);
+                snapshot.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = snapshot.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = skin.sharedMaterials;
+                var overrides = new MaterialPropertyBlock();
+                skin.GetPropertyBlock(overrides);
+                renderer.SetPropertyBlock(overrides);
+                for (int i = 0; i < renderer.sharedMaterials.Length; i++)
+                {
+                    overrides.Clear();
+                    skin.GetPropertyBlock(overrides, i);
+                    if (!overrides.isEmpty) renderer.SetPropertyBlock(overrides, i);
+                }
+                skin.enabled = false;
             }
         }
 
@@ -236,6 +291,11 @@ namespace Frontier
                 material.SetTextureScale("_BaseMap", source.GetTextureScale(textureProperty));
                 material.SetTextureOffset("_BaseMap", source.GetTextureOffset(textureProperty));
             }
+            // Material opt-in and instance overrides use the same contract as the
+            // battlefield shader. Nonparticipating imported surfaces retain their albedo.
+            if (source.HasProperty("_TeamTint")) material.SetColor("_TeamTint", source.GetColor("_TeamTint"));
+            if (source.HasProperty("_TeamTintEnabled")) material.SetFloat("_TeamTintEnabled", source.GetFloat("_TeamTintEnabled"));
+            if (source.HasProperty("_TeamMaskEnabled")) material.SetFloat("_TeamMaskEnabled", source.GetFloat("_TeamMaskEnabled"));
             return material;
         }
 
@@ -300,6 +360,7 @@ namespace Frontier
             Release(renderTarget);
             renderTarget = null;
             unavailable = false;
+            activeCatalog = null;
         }
 
         void OnDestroy() => Clear();
