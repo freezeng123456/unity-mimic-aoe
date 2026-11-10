@@ -24,29 +24,30 @@ namespace Frontier
             compactSelectionHover.hud=this;
             compactSelectionHover.message="";
 
-            var badge=Panel(compactSelection,"Object badge",new Rect(12,12,36,36),new Color(.18f,.17f,.13f));
+            var badge=Panel(compactSelection,"Object badge",new Rect(12,12,64,64),new Color(.18f,.17f,.13f));
             badge.GetComponent<Image>().raycastTarget=false;
-            compactSelectionOwnerStripe=Panel(badge,"Owner color",new Rect(0,0,3,36),gold).GetComponent<Image>();
+            compactSelectionOwnerStripe=Panel(badge,"Owner color",new Rect(0,0,3,64),gold).GetComponent<Image>();
             compactSelectionOwnerStripe.raycastTarget=false;
             compactSelectionBadge=Label(badge,"",new Rect(3,0,33,36),17,gold);
             compactSelectionBadge.alignment=TextAnchor.MiddleCenter;compactSelectionBadge.enabled=false;
-            compactSelectionIcon=Rect(badge,"Unit pictogram",new Rect(7,5,25,26)).gameObject.AddComponent<BattleCommandIcon>();
+            compactSelectionIcon=Rect(badge,"Unit pictogram",new Rect(20,18,25,26)).gameObject.AddComponent<BattleCommandIcon>();
             compactSelectionIcon.raycastTarget=false;compactSelectionIcon.color=gold;
+            selectionPortrait=AddEntityPortrait(badge,new Rect(4,0,60,64),compactSelectionIcon);
 
-            selection=Label(compactSelection,"",new Rect(58,11,260,25),17,gold);
+            selection=Label(compactSelection,"",new Rect(92,11,226,25),17,gold);
             selection.font=cjkFont??font;
             selection.resizeTextForBestFit=true;
             selection.resizeTextMinSize=13;
             selection.resizeTextMaxSize=17;
             selection.verticalOverflow=VerticalWrapMode.Truncate;
-            compactSelectionOwner=Label(compactSelection,"",new Rect(58,36,260,17),11,muted);
+            compactSelectionOwner=Label(compactSelection,"",new Rect(92,36,226,17),11,muted);
             compactSelectionOwner.verticalOverflow=VerticalWrapMode.Truncate;
-            compactSelectionHealth=Label(compactSelection,"",new Rect(12,51,306,16),12,ink);
+            compactSelectionHealth=Label(compactSelection,"",new Rect(92,51,226,16),12,ink);
             compactSelectionHealth.alignment=TextAnchor.MiddleRight;
 
-            var healthTrack=Panel(compactSelection,"Health track",new Rect(12,69,306,6),new Color(.025f,.028f,.021f));
+            var healthTrack=Panel(compactSelection,"Health track",new Rect(92,69,226,6),new Color(.025f,.028f,.021f));
             healthTrack.GetComponent<Image>().raycastTarget=false;
-            compactSelectionHealthFill=Panel(healthTrack,"Health remaining",new Rect(0,0,306,6),new Color(.39f,.59f,.31f));
+            compactSelectionHealthFill=Panel(healthTrack,"Health remaining",new Rect(0,0,226,6),new Color(.39f,.59f,.31f));
             compactSelectionHealthFill.GetComponent<Image>().raycastTarget=false;
             details=Label(compactSelection,"",new Rect(12,81,306,38),14,ink);
             details.font=cjkFont??font;
@@ -84,15 +85,16 @@ namespace Frontier
             string role=selected.def.kind==EntityKind.Resource?"Resource":
                 selected.def.kind==EntityKind.Building?"Building":selected.Worker?"Worker":
                 selected.Healer?"Healer":selected.Scout?"Scout":selected.def.waterborne?"Ship":"Unit";
+            BindEntityPortrait(selectionPortrait,selected.def,selected.owner);
             compactSelectionBadge.text=role.Substring(0,1);
             var glyph=CommandSymbol(name);if(compactSelectionIcon.Symbol!=glyph){compactSelectionIcon.Symbol=glyph;compactSelectionIcon.SetVerticesDirty();}
-            compactSelectionOwner.text=(selected.owner<0?"Neutral":"Player "+(selected.owner+1))+" · "+role;
+            compactSelectionOwner.text=(selected.owner<0?"Neutral":game.Rules.Civ(world.Players[selected.owner].civilization)?.name??world.Players[selected.owner].civilization)+" · "+role;
             compactSelectionOwnerStripe.color=selected.owner<0?muted:ProceduralArt.OwnerColor(selected.owner);
 
             float maxHp=world.MaxHp(selected);
             float fraction=maxHp>0?Mathf.Clamp01(selected.hp/maxHp):0;
             compactSelectionHealth.text=$"HP {selected.hp:0} / {maxHp:0}";
-            compactSelectionHealthFill.sizeDelta=new Vector2(306*fraction,6);
+            compactSelectionHealthFill.sizeDelta=new Vector2(226*fraction,6);
             compactSelectionHealthFill.GetComponent<Image>().color=fraction>.5f?new Color(.39f,.59f,.31f):
                 fraction>.25f?new Color(.76f,.59f,.25f):new Color(.77f,.30f,.21f);
 

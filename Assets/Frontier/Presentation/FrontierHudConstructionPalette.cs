@@ -1,0 +1,114 @@
+using System;
+using UnityEngine;
+
+namespace Frontier
+{
+    public sealed partial class FrontierHud
+    {
+        private bool constructionPaletteOpen;
+        private int constructionPalettePage;
+        public bool IsConstructionPaletteOpen=>constructionPaletteOpen;
+
+        public void ShowBuildMenu()
+        {
+            if(!game.CanSubmitOrders||game.World==null||actionPanel==null)return;
+            // Synchronize selection before opening: the next input edge must not
+            // mistake this selection for a change made after the palette opened.
+            EnsureActionContextCurrent();
+            game.Controls.CancelTargetMode();
+            var buildings=ConstructionChoices(out bool builder,out bool wagon,out bool coveredWagon,out bool dojoRickshaw);
+            if(game.Controls.FirstSelected==null||buildings.Length==0)
+            {game.Notify("Select settlers, an Envoy or a construction wagon before opening the building menu");return;}
+            if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
+            if(dojoRickshaw&&!builder&&!wagon&&!coveredWagon){game.Controls.BeginBuild(World.Dojo);return;}
+            constructionPaletteOpen=true;constructionPalettePage=0;
+            RebuildActions(game.Controls.FirstSelected);ResetConstructionScroll();
+        }
+
+        public bool CloseConstructionPalette()
+        {
+            if(!constructionPaletteOpen)return false;
+            constructionPaletteOpen=false;Help="";
+            if(actionPanel!=null&&game.World!=null&&!game.InMenu)RebuildActions(game.Controls.FirstSelected);
+            ResetConstructionScroll();return true;
+        }
+
+        private void ResetConstructionScroll()
+        {
+            if(actionScroll==null)return;
+            actionScroll.StopMovement();actionScroll.verticalNormalizedPosition=1;
+            ((RectTransform)actionPanel).anchoredPosition=Vector2.zero;
+        }
+
+        private bool CanBuildWithSelection(string building)
+        {
+            var world=game.World;int player=game.LocalPlayerSlot;
+            return game.Controls.Selected.Exists(id=>
+            {var actor=world.Get(id);return actor!=null&&actor.owner==player&&world.CanConstruct(actor,building);});
+        }
+
+        private EntityDef[] ConstructionChoices(out bool builder,out bool wagon,out bool coveredWagon,out bool dojoRickshaw)
+        {
+            var world=game.World;int player=game.LocalPlayerSlot;
+            builder=CanBuildWithSelection("trade_post");
+            wagon=game.Controls.Selected.Exists(id=>
+            {var actor=world.Get(id);return actor!=null&&actor.Alive&&actor.owner==player&&actor.garrisonedIn==0&&actor.def.id=="factory_wagon";});
+            coveredWagon=game.Controls.Selected.Exists(id=>
+            {var actor=world.Get(id);return actor?.def.id==World.CoveredWagon&&actor.owner==player&&world.CanConstruct(actor,"town");});
+            dojoRickshaw=CanBuildWithSelection(World.Dojo);
+            bool factoryWagon=wagon;
+            var buildings=Array.FindAll(game.Rules.entities,definition=>definition.kind==EntityKind.Building&&
+                world.EntityAvailable(player,definition)&&(definition.id!="dock"||world.Layout.HasWater)&&
+                (definition.id=="factory"&&factoryWagon||CanBuildWithSelection(definition.id)));
+            int featuredCount=0;
+            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle})
+            {
+                int index=Array.FindIndex(buildings,definition=>definition.id==id);if(index<0)continue;
+                var featured=buildings[index];
+                if(index>featuredCount)Array.Copy(buildings,featuredCount,buildings,featuredCount+1,index-featuredCount);
+                buildings[featuredCount++]=featured;
+            }
+            return buildings;
+        }
+
+        private bool RebuildConstructionPalette()
+        {
+            var buildings=ConstructionChoices(out _,out bool wagon,out bool coveredWagon,out _);
+            if(buildings.Length==0){constructionPaletteOpen=false;return false;}
+            // Eighteen tiles fit the command tray without scrolling. Pagination
+            // reserves its final row positions so navigation never moves offscreen.
+            int pageSize=buildings.Length<=17?17:15;
+            int pages=Mathf.CeilToInt(buildings.Length/(float)pageSize);
+            constructionPalettePage=Mathf.Clamp(constructionPalettePage,0,pages-1);
+            var world=game.World;int player=game.LocalPlayerSlot;
+            int first=constructionPalettePage*pageSize;
+            for(int i=0;i<pageSize&&first+i<buildings.Length;i++)
+            {
+                var definition=buildings[first+i];int age=world.UnitAge(player,definition);
+                bool deployTown=definition.id=="town"&&coveredWagon;
+                bool deployDojo=definition.id==World.Dojo;
+                bool deployFactory=definition.id=="factory"&&wagon&&!world.IndependenceActive;
+                bool free=deployTown||deployDojo||deployFactory;
+                var cost=world.EntityCost(player,definition);
+                string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
+                if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
+                string deployment=deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":"";
+                string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+definition.time+"s\n"+
+                    ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
+                string title=deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":definition.name;
+                AddCompactCommand(i,title,()=>
+                {CloseConstructionPalette();game.Controls.BeginBuildFromCommand(definition.id);},description,reason=="",portraitEntity:definition);
+            }
+            AddCompactCommand(pages==1?17:15,"BACK [Esc]",()=>CloseConstructionPalette(),"Return to unit commands.",true);
+            if(pages>1)
+            {
+                AddCompactCommand(16,"PREVIOUS",()=>ChangeConstructionPage(-1),"Construction page "+(constructionPalettePage+1)+" / "+pages,constructionPalettePage>0);
+                AddCompactCommand(17,"NEXT",()=>ChangeConstructionPage(1),"Construction page "+(constructionPalettePage+1)+" / "+pages,constructionPalettePage+1<pages);
+            }
+            return true;
+        }
+
+        private void ChangeConstructionPage(int direction)
+        {constructionPalettePage+=direction;RebuildActions(game.Controls.FirstSelected);ResetConstructionScroll();}
+    }
+}

@@ -106,7 +106,21 @@ namespace Frontier
             if(!groups.TryGetValue(number,out var group))return;Selected.Clear();foreach(int id in group){var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner==GroupOwner&&game.World.IsVisible(Observer,e))Selected.Add(id);}
             game.Hud.InvalidateActions();if(FirstSelected!=null)Focus(FirstSelected.position);
         }
-        public void BeginBuild(string id){if(!game.CanSubmitOrders){CancelTargetMode();return;}SuppressWorldInput();CancelTargetMode();BuildingToPlace=id;game.Notify("Place "+game.Rules.Entity(id).name+". Right click or Esc cancels.");}
+        public void BeginBuild(string id)=>BeginBuildTarget(id,true);
+        internal void BeginBuildFromCommand(string id)=>BeginBuildTarget(id,false);
+        private void BeginBuildTarget(string id,bool suppressPointer)
+        {
+            if(!game.CanSubmitOrders){CancelTargetMode();return;}
+            if(suppressPointer)SuppressWorldInput();
+            else
+            {
+                // The HUD already owns the tile gesture. A later terrain click
+                // may place immediately without a modal's click-through delay.
+                ResetDoubleClick();suppressUntil=0;beganWorld=false;beganMinimap=false;Dragging=false;
+            }
+            CancelTargetMode();BuildingToPlace=id;
+            game.Notify("Place "+game.Rules.Entity(id).name+". Right click or Esc cancels.");
+        }
         public void BeginAgeWonder(int town,AgeChoiceDef choice)
         {
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
@@ -322,7 +336,7 @@ namespace Frontier
                 else if(game.LocalMenuPaused)game.CloseLocalMenu();
                 else if(game.Hud.ResultVisible)game.TogglePause();
                 else if(game.Hud.ModalVisible)game.Hud.CloseModal();
-                else game.TogglePause();
+                else if(!game.Hud.CloseConstructionPalette())game.TogglePause();
                 SuppressWorldInput();return;
             }
             if(game.IsWatching)
@@ -331,7 +345,7 @@ namespace Frontier
             else if(game.Hud.ResultVisible)game.ReturnToMenu();
             else if(game.IsPaused)game.TogglePause();
             else if(game.Hud.ModalVisible){if(!game.Hud.BackFromDeckSetup())game.Hud.CloseModal();}
-            else game.TogglePause();
+            else if(!game.Hud.CloseConstructionPalette())game.TogglePause();
             // Drop pending pointer events, including a same-frame right click.
             // Later keyboard edges retain their order and see the new UI state.
             SuppressWorldInput();

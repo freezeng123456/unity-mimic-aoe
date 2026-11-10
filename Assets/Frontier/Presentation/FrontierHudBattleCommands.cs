@@ -10,7 +10,7 @@ namespace Frontier
         private RectTransform commandFrame;
         private Text commandOverflow;
 
-        private void AddCompactCommand(int index,string title,Action click,string description,bool available)
+        private void AddCompactCommand(int index,string title,Action click,string description,bool available,EntityDef portraitEntity=null)
         {
             string caption=DynamicBindingLabel(title);
             var button=Button(actionPanel,caption,new Rect(index%ActionColumns*CommandPitch,index/ActionColumns*CommandPitch,CommandSize,CommandSize),click,
@@ -22,6 +22,9 @@ namespace Frontier
             button.GetComponentInChildren<Text>().enabled=false;
             var glyph=Rect(button.transform,"Command icon",new Rect(8,5,29,29)).gameObject.AddComponent<BattleCommandIcon>();
             glyph.raycastTarget=false;glyph.Symbol=CommandSymbol(caption);glyph.color=available?new Color(.88f,.79f,.57f):new Color(.41f,.40f,.34f);
+            portraitEntity=portraitEntity??ProductionPortrait(caption);
+            if(portraitEntity!=null)
+                BindEntityPortrait(AddEntityPortrait(button.transform,new Rect(2,2,41,41),glyph),portraitEntity,game.ObserverPlayer,available);
             int left=caption.IndexOf('['),right=caption.IndexOf(']');
             string key=left>=0&&right>left?caption.Substring(left+1,right-left-1):"";
             if(key.Length>0&&key.Length<=5&&key!="ON"&&key!="OFF")
@@ -42,6 +45,8 @@ namespace Frontier
         private BattleCommandIcon.Glyph CommandSymbol(string caption)
         {
             string text=caption.ToUpperInvariant();
+            if(text.StartsWith("BACK")||text.StartsWith("PREVIOUS"))return BattleCommandIcon.Glyph.Back;
+            if(text.StartsWith("NEXT"))return BattleCommandIcon.Glyph.Next;
             if(text.StartsWith("ATTACK MOVE"))return BattleCommandIcon.Glyph.Attack;
             if(text.StartsWith("STOP"))return BattleCommandIcon.Glyph.Stop;
             if(text.StartsWith("HOLD")||text.Contains("SHIELD"))return BattleCommandIcon.Glyph.Shield;
@@ -72,9 +77,10 @@ namespace Frontier
     }
 
     // Original vector pictograms keep the small command tiles sharp at every HUD scale.
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class BattleCommandIcon : MaskableGraphic
     {
-        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon }
+        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next }
         public Glyph Symbol;
         private VertexHelper mesh;
         private Color? drawingTint;
@@ -83,6 +89,8 @@ namespace Frontier
             mesh=helper;mesh.Clear();
             switch(Symbol)
             {
+                case Glyph.Back: Line(5,16,28,16,3);Line(5,16,15,26,3);Line(5,16,15,6,3);break;
+                case Glyph.Next: Line(4,16,27,16,3);Line(27,16,17,26,3);Line(27,16,17,6,3);break;
                 case Glyph.Attack: Line(4,5,27,27,3);Line(16,27,27,27,3);Line(27,16,27,27,3);Ring(10,12,7,1.8f);break;
                 case Glyph.Stop: Quad(7,7,18,18);break;
                 case Glyph.Shield: Poly(6,26,16,29,26,26,24,13,16,4,8,13);Line(16,24,16,11,2,new Color(.20f,.16f,.09f));break;

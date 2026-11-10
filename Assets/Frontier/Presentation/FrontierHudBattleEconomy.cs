@@ -221,6 +221,7 @@ namespace Frontier
     }
 
     // Small vector shapes stay sharp when the UI scale changes.
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class BattleEconomyIcon : MaskableGraphic
     {
         public enum Glyph { None, Food, Wood, Coin, Influence, Export, Population, Age, Experience }

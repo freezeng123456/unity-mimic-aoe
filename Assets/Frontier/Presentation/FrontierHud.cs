@@ -89,7 +89,7 @@ namespace Frontier
             if(!changed)for(int i=0;i<actionSelection.Count;i++)if(actionSelection[i]!=controls.Selected[i]){changed=true;break;}
             int key=CurrentActionKey(selected);
             if(!changed&&(key==actionKey||(uiPointer?.IsPressed??false)))return;
-            if(changed)uiPointer?.CancelWithin(actionPanel,queuePanel);
+            if(changed){uiPointer?.CancelWithin(actionPanel,queuePanel);constructionPaletteOpen=false;}
             actionEntity=id;actionSelection.Clear();actionSelection.AddRange(controls.Selected);
             actionKey=key;refreshAt=Time.unscaledTime+1;
             RebuildActions(selected);
@@ -170,7 +170,7 @@ namespace Frontier
         {
             if(game.ScenarioEditorOpen&&!game.IsLan){ShowScenarioEditor();return;}
             if(game.IsLan){ShowLanLobby();return;}
-            CloseModal();ResultVisible=false;if(gamePanel!=null)Destroy(gamePanel.gameObject);if(menuPanel!=null)Destroy(menuPanel.gameObject);
+            CloseModal();ResultVisible=false;if(gamePanel!=null){gamePanel.gameObject.SetActive(false);Destroy(gamePanel.gameObject);}if(menuPanel!=null)Destroy(menuPanel.gameObject);
             menuPanel=Panel(root,"Main menu",new Rect(0,0,1600,900),background);Fill(menuPanel);
             BuildMainMenu(menuPanel);ApplyPreferences();
         }
@@ -206,7 +206,7 @@ namespace Frontier
         }
         public void ShowGame()
         {
-            batchTraining=false;lastShift=false;CloseModal();ResultVisible=false;if(menuPanel!=null){Destroy(menuPanel.gameObject);menuPanel=null;}if(gamePanel!=null)Destroy(gamePanel.gameObject);
+            portraits?.Clear();batchTraining=false;lastShift=false;constructionPaletteOpen=false;CloseModal();ResultVisible=false;if(menuPanel!=null){menuPanel.gameObject.SetActive(false);Destroy(menuPanel.gameObject);menuPanel=null;}if(gamePanel!=null){gamePanel.gameObject.SetActive(false);Destroy(gamePanel.gameObject);}
             gamePanel=Rect(root,"Skirmish HUD",new Rect(0,0,1600,900));Fill(gamePanel);
             BuildBattleEconomy();
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),Color.clear,true);
@@ -369,6 +369,7 @@ namespace Frontier
             if(game.IsWatching||game.Autoplay||game.IsLan&&!game.CanSubmitOrders){add("DETAILS",()=>ShowObjectDetails(e),"Inspect attributes without issuing orders.",true);add("FOCUS",()=>game.Controls.Focus(e.position),"Center the viewing camera.",true);if(e.def.transportShip)add("PASSENGERS",()=>ShowTransportCargo(e),"Inspect the current passengers.",true);return;}
             if(e.def.id=="trade_socket"&&game.World.NeutralAt(e.id)!=null){add("SETTLEMENT",()=>ShowNeutralSettlement(e.id),"Negotiate a paid treaty, recruit allies and research their technology.",true);add("DETAILS",()=>ShowObjectDetails(e),"Read settlement attributes.",true);return;}
             if(e.owner!=game.LocalPlayerSlot){add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);return;}
+            if(constructionPaletteOpen&&RebuildConstructionPalette())return;
             if(e.def.kind==EntityKind.Unit)
             {
                 add("ATTACK MOVE [A]",()=>game.Controls.BeginAttackMove(),"Selected armed units attack enemies encountered while travelling.",game.Controls.HasCombatSelection);
@@ -582,6 +583,7 @@ namespace Frontier
                 queueButton.GetComponent<Image>().color=new Color(.19f,.16f,.105f);
                 var icon=Rect(queueButton.transform,"Queued item",new Rect(13,1,19,19)).gameObject.AddComponent<BattleCommandIcon>();
                 icon.raycastTarget=false;icon.Symbol=CommandSymbol(name);icon.color=gold;
+                if(output!=null)BindEntityPortrait(AddEntityPortrait(queueButton.transform,new Rect(12,0,21,21),icon),output,e.owner);
                 var clock=Label(queueButton.transform,remaining,new Rect(0,16,45,16),10);clock.alignment=TextAnchor.MiddleCenter;
                 clock.verticalOverflow=VerticalWrapMode.Truncate;
                 var progress=Panel(queueButton.transform,"Training progress",new Rect(0,29,45*Mathf.Clamp01(job.elapsed/Mathf.Max(.01f,job.duration)),2),gold);
@@ -626,50 +628,6 @@ namespace Frontier
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
         public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
-        public void ShowBuildMenu()=>ShowBuildMenuPage(0);
-        private void ShowBuildMenuPage(int page)
-        {
-            if(!game.CanSubmitOrders)return;
-            game.Controls.CancelTargetMode();
-            var world=game.World;int player=game.LocalPlayerSlot;
-            bool CanBuildWithSelection(string id)=>game.Controls.Selected.Exists(key=>
-            {
-                var actor=world.Get(key);return actor!=null&&actor.owner==player&&world.CanConstruct(actor,id);
-            });
-            bool builder=CanBuildWithSelection("trade_post"),wagon=game.Controls.Selected.Exists(id=>{var actor=world.Get(id);return actor!=null&&actor.Alive&&actor.owner==player&&actor.garrisonedIn==0&&actor.def.id=="factory_wagon";});
-            bool coveredWagon=game.Controls.Selected.Exists(id=>{var actor=world.Get(id);return actor?.def.id=="covered_wagon"&&actor.owner==player&&world.CanConstruct(actor,"town");});
-            bool dojoRickshaw=CanBuildWithSelection(World.Dojo);
-            if(game.Controls.FirstSelected==null||(!builder&&!wagon&&!coveredWagon&&!dojoRickshaw)){game.Notify("Select settlers, an Envoy or a construction wagon before opening the building menu");return;}
-            if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
-            if(dojoRickshaw&&!builder&&!wagon&&!coveredWagon){game.Controls.BeginBuild(World.Dojo);return;}
-            var buildings=Array.FindAll(game.Rules.entities,d=>d.kind==EntityKind.Building&&world.EntityAvailable(player,d)&&
-                (d.id!="dock"||world.Layout.HasWater)&&(d.id=="factory"&&wagon||CanBuildWithSelection(d.id)));
-            int featuredCount=0;
-            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle})
-            {
-                int index=Array.FindIndex(buildings,definition=>definition.id==id);
-                if(index<0)continue;
-                var featured=buildings[index];
-                if(index>featuredCount)Array.Copy(buildings,featuredCount,buildings,featuredCount+1,index-featuredCount);
-                buildings[featuredCount++]=featured;
-            }
-            const int pageSize=12;
-            int pages=Mathf.Max(1,Mathf.CeilToInt(buildings.Length/(float)pageSize));page=Mathf.Clamp(page,0,pages-1);
-            var box=Modal("CONSTRUCTION",pages>1?675:640);var p=world.Players[player];
-            for(int i=0;i<pageSize&&page*pageSize+i<buildings.Length;i++)
-            {
-                var def=buildings[page*pageSize+i];int age=world.UnitAge(player,def);
-                bool deploy=def.id=="town"&&coveredWagon;
-                string label=deploy?"DEPLOY TOWN CENTER\nCovered Wagon · no resource cost":
-                    def.id==World.Dojo?"DEPLOY DOJO\nDojo Rickshaw · no resource cost":
-                    def.name+"  ·  "+ShortCost(world.EntityCost(player,def))+"\nAge "+age+"  ·  "+def.time+"s";
-                Button(box,label,new Rect(25+(i%3)*275,90+(i/3)*133,265,117),()=>{CloseModal();game.Controls.BeginBuild(def.id);},ModeDescription(world,def,def.description),p.age>=age);
-            }
-            if(pages<=1)return;
-            Button(box,"PREVIOUS",new Rect(25,620,200,36),()=>ShowBuildMenuPage(page-1),"",page>0);
-            Label(box,$"PAGE {page+1} / {pages}",new Rect(376,627,125,30),17,muted);
-            Button(box,"NEXT",new Rect(650,620,200,36),()=>ShowBuildMenuPage(page+1),"",page+1<pages);
-        }
         public void ShowGroups()
         {
             var box=Modal("CONTROL GROUPS",620);

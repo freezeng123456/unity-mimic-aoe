@@ -201,7 +201,7 @@ namespace Frontier.Tests
             yield return StartRemoteMatch();var town=Town(client);Select(town);client.Hud.ShowAgeChoices();yield return Ready();
             var choice=client.World.AgeChoices(RemotePlayer,2).First();var age=host.Rules.Age(2);
             var resources=client.World.Players[RemotePlayer].resources;var spent=client.World.Players[RemotePlayer].spent;var hostSpent=host.World.Players[RemotePlayer].spent;
-            Assert.IsEmpty(client.World.AgeReason(RemotePlayer,town));Button(choice.name.ToUpperInvariant()+"\n").onClick.Invoke();PendingWithoutLocalPayment(resources,spent);
+            Assert.IsEmpty(client.World.AgeReason(RemotePlayer,town));Button(choice.name.ToUpperInvariant()+"  ·  ").onClick.Invoke();PendingWithoutLocalPayment(resources,spent);
             Assert.IsTrue(VisibleText("ADVANCE TO AGE 2"),"Pending age advancement must keep its current modal open");
             client.Hud.ShowHomeCity();yield return Ready();Assert.IsTrue(VisibleTextPrefix("HOME CITY"));
             yield return PumpUntil(()=>client.LanPendingCount==0&&Town(client).queue.Any(q=>q.kind=="Age"&&q.choice==choice.id),"Actual host age outcome did not arrive");
@@ -223,7 +223,9 @@ namespace Frontier.Tests
         {
             yield return StartRemoteMatch();var worker=client.World.Entities.First(e=>e.Alive&&e.owner==RemotePlayer&&e.Worker);Select(worker);
             var point=LegalHousePoint();client.Controls.Focus(point);client.Hud.ShowBuildMenu();yield return Ready();
-            Button(client.Rules.Entity("house").name+"  ·  ").onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);yield return Ready();
+            Assert.IsTrue(client.Hud.IsConstructionPaletteOpen);Assert.IsFalse(client.Hud.ModalVisible);
+            Button(client.Rules.Entity("house").name).onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);yield return Ready();
+            Assert.IsFalse(client.Hud.IsConstructionPaletteOpen);
             Assert.AreEqual("house",client.Controls.BuildingToPlace);
             var screen=(Vector2)client.GameCamera.WorldToScreenPoint(new Vector3(point.x,0,point.y));
             Assert.That(screen.x,Is.InRange(1,Screen.width-1));Assert.That(screen.y,Is.InRange(1,Screen.height-1));Assert.IsFalse(client.Hud.BlocksWorldInput(screen));
