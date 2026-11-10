@@ -41,7 +41,7 @@ namespace Frontier
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
             var box=Modal("MAP & MISSION",836);
             Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
-            Label(box,preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
+            Label(box,preview.Layout.HasLandRelief?LandReliefPresentation.Description(preview.MapId):preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
             Label(box,"SEED",new Rect(25,220,100,32),20,gold);
             var field=Rect(box,"Map seed",new Rect(130,216,210,46));field.gameObject.AddComponent<Image>().color=background;
             var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22);
@@ -51,7 +51,8 @@ namespace Frontier
             bool showTreatyTerritory=!preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective);
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
             image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory);image.raycastTarget=false;
-            string mapLegend="P1 blue · P2 red · P3 green · P4 purple\nGold: bridges · White: harbor sites";
+            string mapLegend="P1 blue · P2 red · P3 green · P4 purple";
+            mapLegend+=preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
             if(showTradeSites)mapLegend+="\nOrange: trade route sites";
             if(showTreatyTerritory)mapLegend+="\nTeal: your team's treaty build area";
             Label(box,mapLegend,new Rect(530,365,280,68),showTradeSites||showTreatyTerritory?15:17,muted);
@@ -140,16 +141,20 @@ namespace Frontier
         private Texture2D RenderMapPreview(World world,bool showTradeSites,bool showTreatyTerritory)
         {
             if(mapPreview==null){mapPreview=new Texture2D(128,128,TextureFormat.RGBA32,false);mapPreview.filterMode=FilterMode.Point;}
-            var pixels=new Color32[128*128];
+            var relief=LandReliefPresentation.Minimap(world.Layout);
+            var pixels=relief??new Color32[128*128];
             for(int y=0;y<128;y++)for(int x=0;x<128;x++)
             {
                 var point=new Vector2(x+.5f,y+.5f);
-                pixels[y*128+x]=world.Layout.IsBridge(point)?new Color32(195,164,89,255):world.Layout.IsWater(point)?new Color32(36,99,135,255):new Color32(110,123,67,255);
+                if(relief==null)pixels[y*128+x]=world.Layout.IsBridge(point)?new Color32(195,164,89,255):world.Layout.IsWater(point)?new Color32(36,99,135,255):new Color32(110,123,67,255);
                 if(showTreatyTerritory&&!world.Layout.IsWater(point)&&world.TreatyBuildZoneContains(0,point))
                     pixels[y*128+x]=new Color32(79,156,137,255);
             }
             void Mark(Vector2 p,Color32 color,int radius){for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++){int px=Mathf.RoundToInt(p.x)+x,py=Mathf.RoundToInt(p.y)+y;if(px>=0&&px<128&&py>=0&&py<128&&x*x+y*y<=radius*radius)pixels[py*128+px]=color;}}
             foreach(var coast in world.Layout.DockSites)foreach(var point in coast)Mark(point,new Color32(235,228,200,255),2);
+            if(world.MapId==MapTopology.Highlands)
+                foreach(var anchor in world.Layout.SharedResources)
+                    if(anchor.Definition=="mine")Mark(anchor.Position,new Color32(235,191,90,255),2);
             for(int i=0;i<world.Players.Length;i++)Mark(world.OpeningTownPosition(i),ProceduralArt.OwnerColor(i),3);
             if(showTradeSites)foreach(var socket in world.TradeSockets)
             {

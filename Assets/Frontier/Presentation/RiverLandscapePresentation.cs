@@ -37,7 +37,7 @@ namespace Frontier
 
         public static Transform Build(Transform parent,World world,Material water)
         {
-            var root=new GameObject("Sculpted "+world.MapId+" river valley").transform;root.SetParent(parent,false);
+            var root=new GameObject("Sculpted "+world.MapId+" terrain").transform;root.SetParent(parent,false);
             BuildGround(root,world.Layout,world.Seed);
             int index=0;
             if(world.Layout.Channels.Length>1)ConfluenceWaterPresentation.Build(root,world.Layout,water);
@@ -79,7 +79,7 @@ namespace Frontier
                 vertices[i]=new Vector3(p.x,layout.BankHeight(p),p.y);uv[i]=p/128;
                 // Shared map-owned bend profile: inner sediment lobes and outer
                 // cut-banks agree with picking/heights, not a second shore mask.
-                layers[i]=layout.BankLayers(p);
+                layers[i]=layout.HasLandRelief?LandReliefPresentation.Layers(layout,p):layout.BankLayers(p);
             }
             for(int z=0;z<count-1;z++)for(int x=0;x<count-1;x++)
             {
@@ -103,7 +103,7 @@ namespace Frontier
             if(authored!=null){mesh.subMeshCount=4;for(int i=0;i<4;i++)mesh.SetTriangles(authored[i],i);}
             else mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
-            var materials=authored==null?new[]{GroundMaterial(layout.Id)}:new[]{LandscapeArt085.GroundMaterial(),
+            var materials=authored==null?new[]{layout.HasLandRelief?LandReliefPresentation.Material(layout.Id):GroundMaterial(layout.Id)}:new[]{LandscapeArt085.GroundMaterial(),
                 ArchitecturalMaterials.Get(Surface.Earth,new Color(.62f,.555f,.37f)),
                 ArchitecturalMaterials.Get(Surface.Earth,new Color(.39f,.335f,.225f)),
                 ArchitecturalMaterials.Get(Surface.Stone,new Color(.42f,.45f,.43f))};

@@ -79,6 +79,7 @@ namespace Frontier
                 foreach(var anchor in start.Resources)
                     Spawn(anchor.Definition,anchor.Owned?player:-1,MapLandPosition(anchor.Definition,anchor.Position,player));
             }
+            foreach(var anchor in Layout.SharedResources)Spawn(anchor.Definition,-1,MapLandPosition(anchor.Definition,anchor.Position));
             foreach(var point in Layout.FishPoints)Spawn("fish",-1,point);
             if(MapId==MapTopology.Frontier)for(int y=42;y<=86;y+=4)
             {
@@ -104,6 +105,7 @@ namespace Frontier
                 if(Players.Length>2&&homePlayer>=0&&!Layout.InOpeningTerritory(homePlayer,p))return false;
                 if((Layout.Generated||Players.Length>2)&&d.id!="town"&&MapGeneration.ProtectedShore(Layout,p,d.radius+4))return false;
                 if(!Navigation.IsAreaFree(p,width,depth)||!ClearsOpeningTradeSites(d,p))return false;
+                if(Layout.HasLandRelief&&d.kind==EntityKind.Building&&Layout.FoundationHeightRange(p,width,depth)>.25f)return false;
                 foreach(var v in new[]{Vector2.zero,new Vector2(-width*.5f,-depth*.5f),new Vector2(width*.5f,-depth*.5f),new Vector2(-width*.5f,depth*.5f),new Vector2(width*.5f,depth*.5f)})
                     if(IsWater(p+v))return false;
                 // Moving several authored resources away from the same curved

@@ -67,7 +67,7 @@ namespace Frontier.Tests
         }
 
         [TestCaseSource(nameof(Maps))]
-        public void ThreeSlotFfaUsesAllNineActualMapLayouts(string map)
+        public void ThreeSlotFfaUsesEveryMapLayout(string map)
         {
             var world=new World(Catalog.Load(),314159,new[]{"coast","france","river"},new[]{0,1,2},5,map);
             Assert.AreEqual(3,world.Layout.Starts.Length);Assert.AreEqual(3,world.Layout.DockSites.Length);Assert.AreEqual(3,world.Layout.LandingSites.Length);

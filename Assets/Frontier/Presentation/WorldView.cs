@@ -79,6 +79,8 @@ namespace Frontier
             previewJetty=NewLine("Dock quay footprint",.12f);previewJetty.loop=true;previewJetty.positionCount=4;previewJetty.gameObject.SetActive(false);
             HidePreviousVisibility();
         }
+        private Color32[] reliefMinimap;
+
         public void ResetWorld()
         {
             lighting.Apply(game.World?.MapId);
@@ -105,9 +107,10 @@ namespace Frontier
             if(riverTerrain!=null)Destroy(riverTerrain.gameObject);
             // Curved maps own a bank-height terrain mesh; the legacy maps keep
             // their original ground. Never place a flat plane over a carved bank.
-            terrain.Find("Ground").GetComponent<MeshRenderer>().enabled=game.World==null||!game.World.Layout.HasScenario&&(!game.World.Layout.HasWater||game.World.MapId==MapTopology.River);
+            terrain.Find("Ground").GetComponent<MeshRenderer>().enabled=game.World==null||!game.World.Layout.HasScenario&&!game.World.Layout.HasLandRelief&&(!game.World.Layout.HasWater||game.World.MapId==MapTopology.River);
             riverTerrain=WaterPresentation.BuildTerrain(terrain,game.World);
-            ResetScenarioFog();
+            ResetTerrainFog();
+            reliefMinimap=LandReliefPresentation.Minimap(game.World?.Layout);
             AddBridgeFog();
             foreach(var line in projectiles)line.gameObject.SetActive(false);
             foreach(var line in rallyFlags)line.gameObject.SetActive(false);
@@ -134,16 +137,16 @@ namespace Frontier
             System.Array.Fill(fogPixels,FogVeil113.Colour);
             fogVeil.Upload(fogTexture,fogPixels);
         }
-        private void ResetScenarioFog()
+        private void ResetTerrainFog()
         {
             var fog=terrain.Find("Three-state visibility surface");
             if(fogMeshOwner.OwnedMesh!=null)Destroy(fogMeshOwner.OwnedMesh);fogMeshOwner.OwnedMesh=null;
-            if(game.World?.Layout.HasScenario!=true)
+            if(game.World?.Layout is not MapLayout layout||!layout.HasScenario&&!layout.HasLandRelief)
             {
                 fog.GetComponent<MeshFilter>().sharedMesh=flatFogMesh;
                 fog.localPosition=new Vector3(64,.08f,64);fog.localRotation=Quaternion.Euler(90,0,0);fog.localScale=new Vector3(128,128,1);return;
             }
-            var layout=game.World.Layout;const int size=129;var vertices=new Vector3[size*size];var uv=new Vector2[vertices.Length];var triangles=new int[128*128*6];
+            const int size=129;var vertices=new Vector3[size*size];var uv=new Vector2[vertices.Length];var triangles=new int[128*128*6];
             for(int z=0;z<size;z++)for(int x=0;x<size;x++)
             {
                 var p=new Vector2(x,z);float height=layout.BankHeight(p);if(layout.IsWater(p))height=Mathf.Max(height,layout.WaterHeight);
@@ -151,7 +154,7 @@ namespace Frontier
                 if(x==128||z==128)continue;int at=(x+z*128)*6,a=i,b=i+size,c=b+1,d=a+1;
                 triangles[at]=a;triangles[at+1]=b;triangles[at+2]=c;triangles[at+3]=a;triangles[at+4]=c;triangles[at+5]=d;
             }
-            var mesh=new Mesh{name="Scenario conforming visibility",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};mesh.vertices=vertices;mesh.uv=uv;mesh.triangles=triangles;mesh.RecalculateBounds();
+            var mesh=new Mesh{name="Terrain conforming visibility",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};mesh.vertices=vertices;mesh.uv=uv;mesh.triangles=triangles;mesh.RecalculateBounds();
             fog.localPosition=Vector3.zero;fog.localRotation=Quaternion.identity;fog.localScale=Vector3.one;
             fog.GetComponent<MeshFilter>().sharedMesh=mesh;fogMeshOwner.OwnedMesh=mesh;
         }
@@ -658,6 +661,11 @@ namespace Frontier
                 {
                     int surface=world.Layout.SurfaceKind(new Vector2(x,y));Color color=surface==1?new Color32(166,148,98,255):surface==2?new Color32(99,82,59,255):surface==3?new Color32(108,115,116,255):new Color32(87,103,57,255);
                     if(visibility==VisibilityState.Explored)color*=.5f;color.a=1;mapPixels[i]=color;
+                }
+                if(reliefMinimap!=null&&visibility!=VisibilityState.Unexplored)
+                {
+                    Color color=reliefMinimap[i];if(visibility==VisibilityState.Explored)color*=.52f;
+                    color.a=1;mapPixels[i]=color;
                 }
                 if(game.Options.highContrastMinimap&&visibility!=VisibilityState.Unexplored)mapPixels[i]=world.IsWater(new Vector2(x,y))?new Color32(8,35,53,255):new Color32(24,32,23,255);
             }

@@ -11,11 +11,19 @@ namespace Frontier
         public static MapLayout Create(string id,int seed,int players)
         {
             if(players<2||players>4)throw new ArgumentOutOfRangeException(nameof(players));
-            var original=Create(id,seed);if(players==2)return original;
+            bool seededLand=MapTopology.IsSeededLand(id);
+            if(players==2&&!seededLand)return Create(id,seed);
             string key=id+":"+seed.ToString(System.Globalization.CultureInfo.InvariantCulture)+":"+players;
             lock(rosterLayouts)
             {
                 if(rosterLayouts.TryGetValue(key,out var known))return known;
+                if(seededLand)
+                {
+                    var land=CreateSeededLand(id,seed,players);
+                    RememberRosterLayout(key,land);
+                    return land;
+                }
+                var original=Create(id,seed);
                 var navigation=new GridNavigation();navigation.ConfigureTerrain(p=>original.IsWater(p)&&!original.IsBridge(p)||original.IsBridgeSideBarrierCell(p));
                 var starts=new MapStartLayout[players];
                 for(int player=0;player<players;player++)
@@ -35,10 +43,30 @@ namespace Frontier
                 var layout=new MapLayout(id,original.Channels,original.Bridges,original.FishPoints,original.PatrolPoints,original.TradeRoute,
                     seed,starts,(Vector2[])original.NeutralSites.Clone(),(Vector2[])original.ObjectiveSites.Clone(),original.RequiresTransport);
                 foreach(var start in starts)FillOpeningResources(start);
-                rosterLayouts.Add(key,layout);rosterLayoutOrder.Enqueue(key);
-                while(rosterLayoutOrder.Count>12)rosterLayouts.Remove(rosterLayoutOrder.Dequeue());
+                RememberRosterLayout(key,layout);
                 return layout;
             }
+        }
+
+        private static void RememberRosterLayout(string key,MapLayout layout)
+        {
+            rosterLayouts.Add(key,layout);
+            rosterLayoutOrder.Enqueue(key);
+            while(rosterLayoutOrder.Count>12)rosterLayouts.Remove(rosterLayoutOrder.Dequeue());
+        }
+
+        private static MapLayout CreateSeededLand(string id,int seed,int players)
+        {
+            var random=new MapGeneration.RandomSequence(seed,id==MapTopology.Highlands?0xb314f09du:0x6f11c805u);
+            float x=random.Range(22,25),y=random.Range(23,27);
+            var corners=new[]{new Vector2(x,y),new Vector2(128-x,128-y),new Vector2(x,128-y),new Vector2(128-x,y)};
+            var starts=new MapStartLayout[players];
+            for(int player=0;player<players;player++)
+            {
+                starts[player]=new MapStartLayout(player,corners[player],43);
+                FillOpeningResources(starts[player]);
+            }
+            return id==MapTopology.Highlands?HighlandMap.Create(seed,starts):SahelMap.Create(seed,starts);
         }
         private static void FillOpeningResources(MapStartLayout start)
         {

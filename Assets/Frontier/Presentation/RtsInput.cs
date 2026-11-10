@@ -497,7 +497,7 @@ namespace Frontier
         public Vector2 GroundPoint(Vector2 screen)
         {
             var ray=game.GameCamera.ScreenPointToRay(screen);var plane=new Plane(Vector3.up,Vector3.zero);
-            if(game.World?.Layout.HasScenario==true)return ScenarioGroundPoint(ray,OnlySelectedBoats());
+            if(game.World?.Layout is MapLayout layout&&(layout.HasScenario||layout.HasLandRelief))return SculptedGroundPoint(ray,OnlySelectedBoats());
             if(!plane.Raycast(ray,out float enter))return CameraFocus;
             // Resolve actual elevated bridge surfaces before the base plane. A
             // boat-only selection targets the water channel beneath the deck.
@@ -535,7 +535,7 @@ namespace Frontier
             }
             var p=ray.GetPoint(enter);return new Vector2(Mathf.Clamp(p.x,1,126),Mathf.Clamp(p.z,1,126));
         }
-        private Vector2 ScenarioGroundPoint(Ray ray,bool boatsOnly)
+        private Vector2 SculptedGroundPoint(Ray ray,bool boatsOnly)
         {
             // The authored contract allows -20..100m; water-bed carving needs
             // another metre below it. Traverse actual rendered grid faces so a

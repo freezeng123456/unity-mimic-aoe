@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using UnityEngine;
+using Surface = Frontier.ArchitecturalMaterials.Surface;
+
+namespace Frontier
+{
+    internal static class LandReliefPresentation
+    {
+        private static readonly Dictionary<string,Material> materials=new Dictionary<string,Material>();
+
+        internal static string Description(string map)=>map==MapTopology.Highlands
+            ?"Three passages link the valleys. Take the ramps to claim the two summit mines."
+            :"Open flanks, seasonal washes and three trade sites along a cross-map caravan road.";
+
+        internal static Material Material(string map)
+        {
+            if(materials.TryGetValue(map,out var material)&&material!=null)return material;
+            var shader=Resources.Load<Shader>("RiverGround");
+            if(shader==null)return LandscapePresentation.GroundMaterial();
+            material=new Material(shader){name="Frontier / "+MapTopology.Name(map)+" terrain"};
+            var meadow=LandscapePresentation.GroundMaterial();
+            var soil=ArchitecturalMaterials.Get(Surface.Earth,Color.white);
+            material.SetTexture("_GrassMap",meadow.GetTexture("_BaseMap"));
+            material.SetTexture("_GrassNormals",meadow.GetTexture("_BumpMap"));
+            material.SetTexture("_SoilMap",soil.GetTexture("_BaseMap"));
+            material.SetTexture("_SoilNormals",soil.GetTexture("_BumpMap"));
+            bool highlands=map==MapTopology.Highlands;
+            material.SetColor("_TurfTint",highlands?new Color(.94f,.95f,.77f):new Color(1.23f,1.01f,.66f));
+            material.SetColor("_MudColor",highlands?new Color(.36f,.34f,.31f):new Color(.40f,.29f,.18f));
+            material.SetColor("_SandColor",highlands?new Color(.57f,.49f,.39f):new Color(.78f,.60f,.35f));
+            LandscapeArt085.ApplyRiver(material);
+            materials[map]=material;
+            return material;
+        }
+
+        internal static Color Layers(MapLayout layout,Vector2 point)
+        {
+            float noise=Mathf.PerlinNoise(point.x*.07f+22,point.y*.07f+40);
+            if(layout.Id==MapTopology.Highlands)
+            {
+                float slope=Slope(layout,point);
+                float height=layout.BankHeight(point);
+                float rock=Mathf.SmoothStep(0,1,(slope-.32f)/.9f);
+                float bands=.5f+.5f*Mathf.Sin(height*5f+noise*4);
+                float turf=Mathf.Clamp01(1-rock*(.82f+bands*.2f));
+                return new Color(rock*(.8f+bands*.2f),1-turf,turf);
+            }
+            float wash=SahelMap.WashStrength(layout.Seed,point);
+            float grass=Mathf.Clamp01(.12f+noise*.86f+wash*.30f);
+            return new Color(wash*.84f,1-grass,grass);
+        }
+
+        internal static Color32[] Minimap(MapLayout layout)
+        {
+            if(layout==null||!layout.HasLandRelief)return null;
+            var pixels=new Color32[128*128];
+            bool highlands=layout.Id==MapTopology.Highlands;
+            for(int y=0;y<128;y++)for(int x=0;x<128;x++)
+            {
+                var point=new Vector2(x,y);
+                pixels[x+y*128]=highlands
+                    ? layout.IsTerrainBlocked(point)?new Color32(68,75,84,255):Color.Lerp(new Color32(101,118,69,255),new Color32(172,165,110,255),layout.BankHeight(point)/8.4f)
+                    : Color.Lerp(new Color32(165,142,81,255),new Color32(108,91,59,255),SahelMap.WashStrength(layout.Seed,point));
+            }
+            return pixels;
+        }
+
+        private static float Slope(MapLayout layout,Vector2 point)
+        {
+            var east=new Vector2(.5f,0);var north=new Vector2(0,.5f);
+            return new Vector2(layout.BankHeight(point+east)-layout.BankHeight(point-east),
+                layout.BankHeight(point+north)-layout.BankHeight(point-north)).magnitude;
+        }
+    }
+}

@@ -98,7 +98,9 @@ namespace Frontier
         private string LandFoundationReason(EntityDef definition,Vector2 point)
         {
             if(BridgeFootprintOverlaps(point,definition.width,definition.depth))return "Keep bridge decks and approaches clear";
-            return Navigation.IsAreaFree(point,definition.width+1,definition.depth+1)?"":"Blocked footprint or map boundary";
+            if(!Navigation.IsAreaFree(point,definition.width+1,definition.depth+1))return "Blocked footprint or map boundary";
+            if(Layout.HasLandRelief&&Layout.FoundationHeightRange(point,definition.width,definition.depth)>.25f)return "Building requires a level foundation";
+            return "";
         }
 
         private bool FootprintTouchesActor(EntityDef building,Vector2 center,List<Vector2> cells,EntityDef actor,Vector2 position)

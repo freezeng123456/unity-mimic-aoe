@@ -77,11 +77,17 @@ namespace Frontier
         private readonly Vector2[] nearestCenter;
         private static readonly Dictionary<string,MapLayout> layouts=new Dictionary<string,MapLayout>();
         private readonly ScenarioDocument scenarioDefinition;
+        private readonly Func<Vector2,float> landHeight;
+        private readonly Func<Vector2,bool> landBlocked;
+        internal readonly MapResourceAnchor[] SharedResources;
+        public bool HasLandRelief=>landHeight!=null;
         public bool HasScenario=>scenarioDefinition!=null;
         internal MapLayout(string id,RiverChannel[] channels,BridgeSpan[] bridges,Vector2[] fish,Vector2[] patrol,Vector2[] trade,
-            int seed=0,MapStartLayout[] starts=null,Vector2[] neutral=null,Vector2[] objectives=null,bool requiresTransport=false,ScenarioDocument scenario=null)
+            int seed=0,MapStartLayout[] starts=null,Vector2[] neutral=null,Vector2[] objectives=null,bool requiresTransport=false,ScenarioDocument scenario=null,
+            Func<Vector2,float> landHeight=null,Func<Vector2,bool> landBlocked=null,MapResourceAnchor[] sharedResources=null)
         {
             scenarioDefinition=scenario;Seed=seed;Generated=scenario==null&&MapTopology.IsGenerated(id);RequiresTransport=requiresTransport;
+            this.landHeight=landHeight;this.landBlocked=landBlocked;SharedResources=sharedResources??Array.Empty<MapResourceAnchor>();
             Starts=starts??MapGeneration.AuthoredStarts();NeutralSites=neutral??Array.Empty<Vector2>();ObjectiveSites=objectives??Array.Empty<Vector2>();
             Id=id;HasWater=channels.Length>0;WaterHeight=scenario!=null?scenario.waterHeightCm*.01f:id==MapTopology.Frontier?0:id==MapTopology.River?MapTopology.WaterHeight:-.4f;Channels=channels;Bridges=bridges;FishPoints=fish;PatrolPoints=patrol;TradeRoute=trade;
             if(HasWater&&id!=MapTopology.River)
@@ -108,6 +114,13 @@ namespace Frontier
             {
                 DockSites=ScenarioShoreSites(false);LandingSites=ScenarioShoreSites(true);IslandLandingSites=Array.Empty<Vector2>();
                 RequiresTransport=ScenarioRequiresTransport();return;
+            }
+            if(HasLandRelief)
+            {
+                DockSites=new Vector2[Starts.Length][];LandingSites=new Vector2[Starts.Length][];
+                for(int i=0;i<Starts.Length;i++)DockSites[i]=LandingSites[i]=Array.Empty<Vector2>();
+                IslandLandingSites=Array.Empty<Vector2>();
+                return;
             }
             if(Starts.Length>2)
             {
@@ -167,6 +180,7 @@ namespace Frontier
                 if(scenarioDistance<=0)return Mathf.Min(authored,edge-Mathf.SmoothStep(0,1,-scenarioDistance/4)*.9f);
                 return Mathf.Lerp(Mathf.Min(authored,edge),authored,Mathf.SmoothStep(0,1,scenarioDistance/3));
             }
+            if(HasLandRelief)return landHeight(point);
             if(!HasWater||Id==MapTopology.River)return 0;
             float distance=CachedShore(point);
             if(distance<=0)return Mathf.Lerp(WaterHeight-.02f,-.9f,Mathf.SmoothStep(0,1,-distance/4));

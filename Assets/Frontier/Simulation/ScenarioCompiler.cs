@@ -196,6 +196,7 @@ namespace Frontier
         }
         public bool IsTerrainBlocked(Vector2 p)
         {
+            if(HasLandRelief)return landBlocked?.Invoke(p)??false;
             if(!HasScenario)return false;
             if(scenarioTerrainMask==null)
             {

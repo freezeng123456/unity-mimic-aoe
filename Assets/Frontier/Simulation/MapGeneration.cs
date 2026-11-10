@@ -29,7 +29,7 @@ namespace Frontier
         private const int CacheLimit=12;
         private static readonly Dictionary<string,MapLayout> cache=new Dictionary<string,MapLayout>();
         private static readonly Queue<string> cacheOrder=new Queue<string>();
-        private sealed class RandomSequence
+        internal sealed class RandomSequence
         {
             private uint state;
             public RandomSequence(int seed,uint salt){state=unchecked((uint)seed)^salt;for(int i=0;i<4;i++)Next();}
@@ -47,6 +47,7 @@ namespace Frontier
         public static MapLayout Create(string id,int seed)
         {
             if(!MapTopology.IsGenerated(id))throw new ArgumentException("Not a generated map: "+id);
+            if(MapTopology.IsSeededLand(id))return MapLayout.Create(id,seed,2);
             string key=id+":"+seed.ToString(System.Globalization.CultureInfo.InvariantCulture);
             lock(cache)
             {

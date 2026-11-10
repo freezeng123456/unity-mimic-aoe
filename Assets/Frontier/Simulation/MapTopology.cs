@@ -9,13 +9,16 @@ namespace Frontier
     {
         public const string Frontier="frontier",River="river",Winding="winding",Tropical="tropical",Tributaries="tributaries",Estuary="estuary";
         public const string GeneratedRiver="generated_river",GeneratedDelta="generated_delta",GeneratedStrait="generated_strait";
+        public const string Highlands="ethiopian_highlands",Sahel="sahel_caravan_plains";
         public const string Scenario="custom_scenario";
         public static readonly string[] Authored={Frontier,River,Winding,Tropical,Tributaries,Estuary};
         public static readonly string[] Generated={GeneratedRiver,GeneratedDelta,GeneratedStrait};
-        public static readonly string[] All={Frontier,River,Winding,Tropical,Tributaries,Estuary,GeneratedRiver,GeneratedDelta,GeneratedStrait};
-        public static bool IsGenerated(string id)=>id==GeneratedRiver||id==GeneratedDelta||id==GeneratedStrait;
-        public static bool IsValid(string id)=>id==Frontier||IsRiverMap(id);
-        public static bool IsRiverMap(string id)=>id==River||id==Winding||id==Tropical||id==Tributaries||id==Estuary||IsGenerated(id);
+        public static readonly string[] All={Frontier,River,Winding,Tropical,Tributaries,Estuary,GeneratedRiver,GeneratedDelta,GeneratedStrait,Highlands,Sahel};
+        private static bool IsGeneratedRiver(string id)=>id==GeneratedRiver||id==GeneratedDelta||id==GeneratedStrait;
+        public static bool IsGenerated(string id)=>IsGeneratedRiver(id)||IsSeededLand(id);
+        public static bool IsSeededLand(string id)=>id==Highlands||id==Sahel;
+        public static bool IsValid(string id)=>id==Frontier||IsRiverMap(id)||IsSeededLand(id);
+        public static bool IsRiverMap(string id)=>id==River||id==Winding||id==Tropical||id==Tributaries||id==Estuary||IsGeneratedRiver(id);
         public static string Name(string id)
         {
             switch(id)
@@ -24,6 +27,7 @@ namespace Frontier
                 case Winding:return "Winding River Valley";case Tropical:return "Tropical River Bay";
                 case Tributaries:return "Confluence Rivers";case Estuary:return "River Estuary";
                 case GeneratedRiver:return "Seeded River Valley";case GeneratedDelta:return "Seeded Braided Delta";case GeneratedStrait:return "Seeded Island Straits";
+                case Highlands:return "Ethiopian Highlands";case Sahel:return "Sahel Caravan Plains";
                 default:return id??"";
             }
         }
@@ -70,8 +74,7 @@ namespace Frontier
         }
         private Vector2[] MapTradeRoute()
         {
-            if(HasScenario)return (Vector2[])Layout.TradeRoute.Clone();
-            if(Layout.HasWater)return (Vector2[])Layout.TradeRoute.Clone();
+            if(HasScenario||Layout.HasWater||Layout.HasLandRelief)return (Vector2[])Layout.TradeRoute.Clone();
             return Rules.landmarks?.route==null?Array.Empty<Vector2>():(Vector2[])Rules.landmarks.route.Clone();
         }
         private Vector2 MapSocketPosition(TradeSocketDef socket)

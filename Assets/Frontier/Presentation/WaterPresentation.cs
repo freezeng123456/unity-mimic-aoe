@@ -58,7 +58,9 @@ namespace Frontier
 
         public static Transform BuildTerrain(Transform parent,World world)
         {
-            if(world==null||!world.Layout.HasWater&&!world.Layout.HasScenario)return null;
+            if(world==null)return null;
+            if(world.Layout.HasLandRelief)return RiverLandscapePresentation.Build(parent,world,null);
+            if(!world.Layout.HasWater&&!world.Layout.HasScenario)return null;
             Tick(world);
             if(world.MapId!=MapTopology.River)return RiverLandscapePresentation.Build(parent,world,WaterMaterial());
             var root=new GameObject("River, banks and two raised crossings").transform;root.SetParent(parent,false);

@@ -65,7 +65,7 @@ namespace Frontier
             for(int y=0;y<=128;y++)for(int x=0;x<=128;x++)d.heightsCm[x+y*129]=Mathf.RoundToInt(layout.BankHeight(new Vector2(x,y))*100);
             for(int y=0;y<128;y++)for(int x=0;x<128;x++)
             {
-                var p=new Vector2(x+.5f,y+.5f);float shore=layout.SignedBankDistance(p);d.surfaces[x+y*128]=shore<=0?2:shore<3?1:0;
+                var p=new Vector2(x+.5f,y+.5f);float shore=layout.SignedBankDistance(p);d.surfaces[x+y*128]=layout.HasLandRelief&&layout.IsTerrainBlocked(new Vector2(x,y))?3:shore<=0?2:shore<3?1:0;
                 foreach(var obstacle in world.TerrainObstacles)if(Mathf.Abs(p.x-obstacle.x)<=obstacle.z+.5f&&Mathf.Abs(p.y-obstacle.y)<=obstacle.z+.5f){d.surfaces[x+y*128]=3;break;}
             }
             d.rivers=new ScenarioRiver[layout.Channels.Length];int total=0;
