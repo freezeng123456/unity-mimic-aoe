@@ -14,8 +14,8 @@ namespace Frontier
         private Transform root,gamePanel,menuPanel,modal;
         private Transform actionPanel,queuePanel;
         private RectTransform minimapRect;
-        private Text resources,selection,details,notice,help,orders,clockLabel,homeTransit,homeTitle,objectiveLabel;
-        public string ResourceSummary => resources != null ? resources.text : "";
+        private Text selection,details,notice,help,orders,clockLabel,homeTransit,homeTitle,objectiveLabel;
+        public string ResourceSummary => battleEconomyRail != null ? battleResourceSummary : "";
         public string OrderSummary=>orders!=null?orders.text:"";
         public int ResourceSummaryFrame { get; private set; } = -1;
         public float ResourceSummaryTime { get; private set; }
@@ -41,7 +41,7 @@ namespace Frontier
             public bool Same(ResourceDisplay b)=>amount.food==b.amount.food&&amount.wood==b.amount.wood&&amount.coin==b.amount.coin&&xp==b.xp&&threshold==b.threshold&&used==b.used&&reserved==b.reserved&&capacity==b.capacity&&age==b.age&&shipments==b.shipments&&export==b.export&&influence==b.influence;
         }
         private ResourceDisplay lastResources;
-        private Text lastResourceLabel,lastClockLabel;
+        private Text lastClockLabel;
         private int lastClockSeconds=-1,lastIdle=-1,lastCeasefireSeconds=-1;
         private Text lastObjectiveLabel;
         private World lastObjectiveWorld;
@@ -208,14 +208,9 @@ namespace Frontier
         {
             batchTraining=false;lastShift=false;CloseModal();ResultVisible=false;if(menuPanel!=null){Destroy(menuPanel.gameObject);menuPanel=null;}if(gamePanel!=null)Destroy(gamePanel.gameObject);
             gamePanel=Rect(root,"Skirmish HUD",new Rect(0,0,1600,900));Fill(gamePanel);
-            var top=Panel(gamePanel,"Resource and age bar",new Rect(0,0,1600,64),background);
-            Label(top,"FR",new Rect(16,14,52,40),27,gold);
-            resources=Label(top,"",new Rect(83,14,1160,40),22);
-            clockLabel=Label(top,"",new Rect(1190,19,180,30),17,muted);
-            if(!game.World.IndependenceActive)
-                Button(top,"HOME CITY  [H]",new Rect(1352,10,162,43),ShowHomeCity,"Spend earned shipment opportunities.");
-            Button(top,"II",new Rect(1525,10,57,43),()=>game.TogglePause(),"Pause [Esc]");
-            var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),background,true);
+            BuildBattleEconomy();
+            var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),Color.clear,true);
+            bottom.GetComponent<Image>().raycastTarget=false;
             var mapRim=Panel(bottom,"Tactical map rim",new Rect(8,9,189,189),new Color(.45f,.39f,.26f));
             mapRim.GetComponent<Image>().raycastTarget=false;
             var mapInset=Panel(bottom,"Tactical map inset",new Rect(10,11,185,185),new Color(.035f,.065f,.08f));
@@ -224,9 +219,7 @@ namespace Frontier
             var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
             Label(bottom,"N",new Rect(199,11,13,18),12,gold);
             AddRaidAlertHud090();
-            selection=Label(bottom,"",new Rect(213,14,530,30),23,gold);
-            details=Label(bottom,"",new Rect(213,50,515,90),15);
-            queuePanel=Rect(bottom,"Production queue",new Rect(213,145,530,48));
+            BuildCompactSelection(bottom);
             CreateActionViewport(bottom);
             orders=Label(gamePanel,"",new Rect(22,82,610,32),17,gold);
             if(game.World.MapObjective?.mode==World.RegicideMode||game.World.IndependenceActive)
@@ -235,9 +228,10 @@ namespace Frontier
             if(game.World.HasScenario)objectiveLabel.font=cjkFont??font;
             AddTradeMonopolyHud();
             var cameraHelp=Label(gamePanel,"",new Rect(840,80,735,54),15,muted);cameraHelp.gameObject.name="Camera help";
-            var messagePanel=Panel(gamePanel,"Events",new Rect(222,226,1100,38),new Color(.07f,.12f,.13f,.87f),true);messagePanel.GetComponent<Image>().raycastTarget=false;
-            notice=Label(messagePanel,"",new Rect(12,8,1070,27),17,gold);
-            var helpPanel=Rect(gamePanel,"Tooltips",new Rect(222,269,1110,75),true);help=Label(helpPanel,"",new Rect(0,0,1110,72),17);
+            var messagePanel=Panel(gamePanel,"Events",new Rect(222,226,600,44),new Color(.075f,.067f,.048f,.86f),true);messagePanel.GetComponent<Image>().raycastTarget=false;
+            notice=Label(messagePanel,"",new Rect(12,8,576,32),14,gold);
+            BuildBattleTooltip();
+            var mapHover=mini.gameObject.AddComponent<FrontierHover>();mapHover.hud=this;mapHover.message="MINIMAP\nLeft-click to view · Right-click to move\nIn Attack Move mode, click to choose the destination.";
             AddGuidedHud();AddReplayHud();AddLanHud();actionEntity=-1;actionSelection.Clear();InvalidateActions();ApplyPreferences();
         }
         internal bool NeedsUiLayoutAt(Vector2 point)
@@ -286,16 +280,7 @@ namespace Frontier
             EnsureActionContextCurrent();
             var w=game.World;var p=w.Players[game.ObserverPlayer];int idle=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==game.ObserverPlayer&&e.Worker&&e.garrisonedIn==0&&e.orders.Count==0)idle++;
             var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.ShipmentXpThreshold(p.id),used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens,export=p.civilization==World.Japanese?Mathf.FloorToInt(p.export):-1,influence=World.UsesInfluence(p.civilization)?Mathf.FloorToInt(p.influence):-1};
-            if(lastResourceLabel!=resources||!display.Same(lastResources))
-            {
-                string gap=display.export>=0||display.influence>=0?"   ":"     ";
-                resources.text=$"FOOD  {p.resources.food:0}{gap}WOOD  {p.resources.wood:0}{gap}COIN  {p.resources.coin:0}";
-                if(display.export>=0)resources.text+=$"{gap}EXPORT  {display.export}";
-                if(display.influence>=0)resources.text+=$"{gap}INFLUENCE  {display.influence}";
-                resources.text+=$"{gap}POP  {p.usedPopulation}+{p.reservedPopulation}/{p.populationCap}{gap}AGE  {p.age}";
-                if(!w.IndependenceActive)resources.text+=$"{gap}XP  {p.xp:0}/{display.threshold:0}{gap}SHIP  {p.shipmentTokens}";
-                lastResources=display;lastResourceLabel=resources;
-            }
+            RefreshBattleEconomy(display,w.IndependenceActive);
             ResourceSummaryFrame=Time.frameCount;ResourceSummaryTime=w.Time;ResourceSummaryMatchId=game.MatchId;
             UpdateHomeCity();
             RefreshConsulate109();
@@ -304,16 +289,10 @@ namespace Frontier
             RefreshMeijiMenus111();
             RefreshObjectiveSummary(w);
             UpdateExpansionPanels();
-            int ceasefireSeconds=Mathf.CeilToInt(w.CeasefireRemainingSeconds);
-            if(lastClockLabel!=clockLabel||lastClockSeconds!=(int)w.Time||lastIdle!=idle||lastCeasefireSeconds!=ceasefireSeconds)
-            {
-                clockLabel.text=ceasefireSeconds>0?$"CEASEFIRE {ceasefireSeconds}s":$"{(int)w.Time/60:00}:{(int)w.Time%60:00}   IDLE {idle}";
-                clockLabel.color=ceasefireSeconds>0?gold:muted;
-                lastClockLabel=clockLabel;lastClockSeconds=(int)w.Time;lastIdle=idle;lastCeasefireSeconds=ceasefireSeconds;
-            }
+            RefreshBattleClock((int)w.Time,idle,Mathf.CeilToInt(w.CeasefireRemainingSeconds));
             RefreshOrderSummary079(game.Controls.CaptureBuildPlacementPreview079());
             notice.text=game.Notice;
-            help.text=Help;
+            RefreshBattleFeedback();
             var selected=game.Controls.FirstSelected;
             details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo||selected?.def.id==World.Consulate||selected?.def.id==World.Dojo||IsBannerSite113(selected?.def.id)||HasChineseWonderControls113(selected?.def.id)||selected?.def.id=="atakebune"||selected?.def.id=="fune";details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
             if(selected==null){selection.text="THE FRONTIER AWAITS";details.text=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
@@ -371,6 +350,7 @@ namespace Frontier
                     details.text+="\nSpyglass: "+(wait>0?Mathf.CeilToInt(wait)+"s cooldown":selected.garrisonedIn==0?"READY":"Requires an unsheltered Pathfinder");
                 }
             }
+            RefreshCompactSelection(selected);
             if(lastShift!=game.Controls.Shift){lastShift=game.Controls.Shift;InvalidateActions();}
             int key=CurrentActionKey(selected);
             if((key!=actionKey||Time.unscaledTime>refreshAt)&&!(uiPointer?.IsPressed??false)&&!(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false)){actionKey=key;refreshAt=Time.unscaledTime+1;RebuildActions(selected);}
@@ -384,8 +364,8 @@ namespace Frontier
         private void ClearChildren(Transform parent){MarkUiLayoutDirty();for(int i=parent.childCount-1;i>=0;i--){var child=parent.GetChild(i).gameObject;child.SetActive(false);Destroy(child);}}
         private void RebuildActions(EntityState e)
         {
-            ClearChildren(actionPanel);ClearChildren(queuePanel);if(e==null)return;RebuildQueue(e);int n=0;
-            Action<string,Action,string,bool> add=(title,click,tooltip,enabled)=>{int i=n++;int columns=ActionColumns;float step=ActionWidth/columns;Button(actionPanel,DynamicBindingLabel(title),new Rect((i%columns)*step,(i/columns)*57,step-7,50),click,tooltip,enabled);ResizeActionContent(n);};
+            ClearChildren(actionPanel);ClearChildren(queuePanel);commandFrame.gameObject.SetActive(e!=null);if(e==null)return;RebuildQueue(e);int n=0;
+            Action<string,Action,string,bool> add=(title,click,tooltip,enabled)=>AddCompactCommand(n++,title,click,tooltip,enabled);
             if(game.IsWatching||game.Autoplay||game.IsLan&&!game.CanSubmitOrders){add("DETAILS",()=>ShowObjectDetails(e),"Inspect attributes without issuing orders.",true);add("FOCUS",()=>game.Controls.Focus(e.position),"Center the viewing camera.",true);if(e.def.transportShip)add("PASSENGERS",()=>ShowTransportCargo(e),"Inspect the current passengers.",true);return;}
             if(e.def.id=="trade_socket"&&game.World.NeutralAt(e.id)!=null){add("SETTLEMENT",()=>ShowNeutralSettlement(e.id),"Negotiate a paid treaty, recruit allies and research their technology.",true);add("DETAILS",()=>ShowObjectDetails(e),"Read settlement attributes.",true);return;}
             if(e.owner!=game.LocalPlayerSlot){add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);return;}
@@ -586,7 +566,7 @@ namespace Frontier
                     if(!string.IsNullOrEmpty(choiceName)){caption=choiceName;name+=" · "+choiceName;}
                 }
                 string remaining=Mathf.Max(0,job.duration-job.elapsed).ToString("0")+"s";
-                var queueButton=Button(queuePanel,name+(job.count>1?" ×"+job.count:"")+"\n"+remaining,new Rect(i*86,0,80,47),()=>{
+                var queueButton=Button(queuePanel,name+(job.count>1?" ×"+job.count:"")+"\n"+remaining,new Rect(i*50,0,45,31),()=>{
                     // Production can finish while this pointer gesture is held.
                     // Follow the clicked job if it moved forward in the queue;
                     // a completed job must never cancel its successor.
@@ -598,11 +578,14 @@ namespace Frontier
                     automatic?" remaining. Automatic recruitment.":" remaining. Click to cancel this unfinished order and refund its paid cost."),
                     game.CanSubmitOrders&&!exportOrder&&!automatic);
                 var title=queueButton.GetComponentInChildren<Text>();title.text=caption+(job.count>1?" ×"+job.count:"");
-                Position((RectTransform)title.transform,6,3,68,26);title.alignment=TextAnchor.MiddleCenter;
-                title.resizeTextForBestFit=true;title.resizeTextMinSize=9;title.resizeTextMaxSize=12;
-                title.horizontalOverflow=HorizontalWrapMode.Wrap;title.verticalOverflow=VerticalWrapMode.Truncate;
-                var clock=Label(queueButton.transform,remaining,new Rect(6,29,68,18),12);clock.alignment=TextAnchor.MiddleCenter;
+                title.enabled=false;
+                queueButton.GetComponent<Image>().color=new Color(.19f,.16f,.105f);
+                var icon=Rect(queueButton.transform,"Queued item",new Rect(13,1,19,19)).gameObject.AddComponent<BattleCommandIcon>();
+                icon.raycastTarget=false;icon.Symbol=CommandSymbol(name);icon.color=gold;
+                var clock=Label(queueButton.transform,remaining,new Rect(0,16,45,16),10);clock.alignment=TextAnchor.MiddleCenter;
                 clock.verticalOverflow=VerticalWrapMode.Truncate;
+                var progress=Panel(queueButton.transform,"Training progress",new Rect(0,29,45*Mathf.Clamp01(job.elapsed/Mathf.Max(.01f,job.duration)),2),gold);
+                progress.GetComponent<Image>().raycastTarget=false;
             }
         }
         private int TrainingCount(EntityDef unit)
@@ -967,7 +950,7 @@ namespace Frontier
         // updates, so edge-pan cannot leave the displayed reason a frame behind.
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
-            if(orders==null)return;orders.fontSize=placement.Active?14:17;
+            if(orders==null)return;orders.fontSize=14;
             orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"PATHFINDER RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
             if(placement.Active&&placement.BuildingId==World.Torp)
                 orders.text+="\nWithin the ring, the Torp gathers from reachable berries, trees and mines.";
@@ -985,6 +968,7 @@ namespace Frontier
             {
                 orders.text=movement;orders.fontSize=14;orders.resizeTextForBestFit=true;orders.resizeTextMinSize=11;orders.resizeTextMaxSize=14;orders.verticalOverflow=VerticalWrapMode.Truncate;
             }
+            orders.enabled=placement.Active||choosingTarget||TryMovementFeedback084(game.Controls.FirstSelected,out _,out _)||game.IsWatching||game.Autoplay;
             if(game.IsWatching||game.Autoplay)orders.text=game.Autoplay?"AI OBSERVATION · camera and selection · army orders are controlled by AI":"WATCHING · camera and selection · recorded orders are read-only";
         }
         private string CaravanSummary(EntityState cart)

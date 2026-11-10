@@ -15,7 +15,7 @@ namespace Frontier
             get{float scale=Mathf.Min(Screen.width/1600f,Screen.height/900f)*(game.Options?.uiScale??1);return new Vector2(Screen.width,Screen.height)/Mathf.Max(.01f,scale);}
         }
         float ActionWidth=>actionViewport!=null?actionViewport.sizeDelta.x:807;
-        int ActionColumns=>Mathf.Clamp(Mathf.FloorToInt(ActionWidth/155),2,5);
+        int ActionColumns=>Mathf.Clamp(Mathf.FloorToInt((ActionWidth+5)/CommandPitch),2,6);
         public void ApplyPreferences()
         {
             if(canvas==null)return;
@@ -33,47 +33,42 @@ namespace Frontier
         }
         void CreateActionViewport(Transform bottom)
         {
-            actionViewport=Rect(bottom,"Context action viewport",new Rect(757,14,807,180));
+            commandFrame=Panel(bottom,"Command tray",new Rect(1264,30,316,164),new Color(.105f,.09f,.06f,.95f));
+            var rim=commandFrame.gameObject.AddComponent<Outline>();rim.effectColor=new Color(.50f,.41f,.25f,.75f);rim.effectDistance=new Vector2(1,-1);
+            actionViewport=Rect(commandFrame,"Context action viewport",new Rect(10,10,295,145));
+            commandOverflow=Label(commandFrame,"▾",new Rect(300,141,14,18),12,gold);commandOverflow.gameObject.SetActive(false);
             actionViewport.gameObject.AddComponent<RectMask2D>();
             actionScroll=actionViewport.gameObject.AddComponent<ScrollRect>();actionScroll.horizontal=false;actionScroll.vertical=true;
             actionScroll.movementType=ScrollRect.MovementType.Clamped;actionScroll.scrollSensitivity=30;actionScroll.viewport=actionViewport;
-            actionPanel=Rect(actionViewport,"Context actions",new Rect(0,0,807,180));actionScroll.content=(RectTransform)actionPanel;
+            actionPanel=Rect(actionViewport,"Context actions",new Rect(0,0,295,145));actionScroll.content=(RectTransform)actionPanel;
         }
         void ResizeActionContent(int count)
-        {if(actionPanel is RectTransform rt)rt.sizeDelta=new Vector2(ActionWidth,Mathf.Max(180,Mathf.Ceil(count/(float)ActionColumns)*57));}
+        {
+            float height=Mathf.Ceil(count/(float)ActionColumns)*CommandPitch-5;
+            if(actionPanel is RectTransform rt)rt.sizeDelta=new Vector2(ActionWidth,Mathf.Max(actionViewport.rect.height,height));
+            if(commandOverflow!=null)commandOverflow.gameObject.SetActive(height>actionViewport.rect.height);
+        }
         static void Position(RectTransform rt,float x,float y,float width,float height)
         {rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(0,1);rt.anchoredPosition=new Vector2(x,-y);rt.sizeDelta=new Vector2(width,height);}
         void LayoutGame()
         {
             var size=CanvasSize;float width=size.x;
-            var top=(RectTransform)gamePanel.Find("Resource and age bar");top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.anchoredPosition=Vector2.zero;top.sizeDelta=new Vector2(0,64);
-            bool independence=game.World?.IndependenceActive==true;
-            Position(resources.rectTransform,83,14,width-(independence?324:490),40);resources.resizeTextForBestFit=true;resources.resizeTextMinSize=16;resources.resizeTextMaxSize=22;
-            Position(clockLabel.rectTransform,width-(independence?242:408),19,150,30);
-            foreach(var b in top.GetComponentsInChildren<Button>())
-            {
-                var label=b.GetComponentInChildren<Text>();if(label.text.StartsWith("HOME CITY")){label.text="HOME CITY ["+game.Settings.BindingLabel(PlayerAction.HomeCity)+"]";Position((RectTransform)b.transform,width-248,10,162,43);}
-                else Position((RectTransform)b.transform,width-75,10,57,43);
-            }
+            LayoutBattleEconomy(width);
             var bottom=(RectTransform)gamePanel.Find("Orders and economy");bottom.anchorMin=Vector2.zero;bottom.anchorMax=new Vector2(1,0);bottom.pivot=Vector2.zero;bottom.anchoredPosition=new Vector2(10,10);bottom.sizeDelta=new Vector2(-20,208);
-            float detailWidth=Mathf.Clamp(530-(1600-width)*.4f,300,530),actionsX=213+detailWidth+14;
-            Position(selection.rectTransform,213,14,detailWidth,30);selection.resizeTextForBestFit=true;selection.resizeTextMinSize=16;selection.resizeTextMaxSize=23;
-            Position(details.rectTransform,213,50,detailWidth-15,90);
-            Position((RectTransform)queuePanel,213,145,530,48);queuePanel.localScale=Vector3.one*Mathf.Min(1,detailWidth/530);
-            Position(actionViewport,actionsX,14,width-20-actionsX-16,180);ResizeActionContent(actionPanel.childCount);
+            LayoutCompactSelection(width);
+            Position(commandFrame,width-336,30,316,164);Position(actionViewport,10,10,295,145);ResizeActionContent(actionPanel.GetComponentsInChildren<Button>().Length);
             if(captionLabel!=null){Position(captionLabel.rectTransform,width*.61f,146,width*.37f,100);captionLabel.resizeTextForBestFit=true;captionLabel.resizeTextMinSize=14;captionLabel.resizeTextMaxSize=18;}
             var cameraHelp=gamePanel.Find("Camera help").GetComponent<Text>();
-            Position(cameraHelp.rectTransform,width*.61f,78,width*.37f,60);cameraHelp.fontSize=14;
-            cameraHelp.text="CAMERA: "+game.Settings.BindingLabel(PlayerAction.CameraLeft)+" / "+game.Settings.BindingLabel(PlayerAction.CameraRight)+" / "+game.Settings.BindingLabel(PlayerAction.CameraUp)+" / "+game.Settings.BindingLabel(PlayerAction.CameraDown)+" or window edge\nMINIMAP: left to view / right to move";
-            if(game.IsWatching)cameraHelp.text="VIEWING CAMERA: arrow keys / window edge\nMINIMAP: left to view · recorded commands are read-only";
+            cameraHelp.gameObject.SetActive(false);
+            LayoutBattleTooltip(width);
             LayoutReplayHud(width);
             if(guideLabel!=null)
             {
                 float guideWidth=Mathf.Min(710,width*.57f);((RectTransform)guideLabel.transform.parent).sizeDelta=new Vector2(guideWidth,116);guideLabel.rectTransform.sizeDelta=new Vector2(guideWidth-25,96);
             }
             if(orders!=null)orders.rectTransform.sizeDelta=new Vector2(Mathf.Min(610,width-40),32);
-            var eventPanel=notice.transform.parent as RectTransform;if(eventPanel!=null)eventPanel.sizeDelta=new Vector2(width-444,38);notice.rectTransform.sizeDelta=new Vector2(width-468,27);
-            if(help!=null)help.rectTransform.sizeDelta=new Vector2(width-444,72);
+            var eventPanel=notice.transform.parent as RectTransform;float eventWidth=Mathf.Clamp(width-730,300,600);if(eventPanel!=null)eventPanel.sizeDelta=new Vector2(eventWidth,44);notice.rectTransform.sizeDelta=new Vector2(eventWidth-24,32);
+
         }
         void LayoutMenu()
         {

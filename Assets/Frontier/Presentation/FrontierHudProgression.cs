@@ -93,7 +93,7 @@ namespace Frontier
         void RefreshProgressionHud()
         {
             if(captionLabel!=null&&captionRevision!=game.Settings.Captions.Revision)
-            {captionRevision=game.Settings.Captions.Revision;captionLabel.text=game.Settings.Captions.Text;}
+            {captionRevision=game.Settings.Captions.Revision;captionLabel.text=BattleAudioCaptions(game.Settings.Captions.Text);}
             if(guideLabel==null||game.Guided==null||Time.unscaledTime<nextGuideRefresh)return;
             nextGuideRefresh=Time.unscaledTime+.25f;var s=game.Guided;
             if(briefingChecklist!=null)

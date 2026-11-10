@@ -1,0 +1,115 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Frontier
+{
+    public sealed partial class FrontierHud
+    {
+        private RectTransform compactSelection;
+        private RectTransform compactSelectionHealthFill;
+        private Text compactSelectionOwner,compactSelectionHealth,compactSelectionBadge;
+        private Image compactSelectionOwnerStripe;
+        private FrontierHover compactSelectionHover;
+        private BattleCommandIcon compactSelectionIcon;
+
+        private void BuildCompactSelection(Transform bottom)
+        {
+            compactSelection=Panel(bottom,"Selected object",new Rect(922,30,330,164),new Color(.40f,.34f,.23f,.98f));
+            compactSelection.GetComponent<Image>().raycastTarget=false;
+            Panel(compactSelection,"Selection inset",new Rect(1,1,328,162),new Color(.085f,.079f,.061f,.98f)).GetComponent<Image>().raycastTarget=false;
+
+            // The hover target is confined to the information above the queue.
+            var hoverArea=Panel(compactSelection,"Selection details hover",new Rect(0,0,330,118),Color.clear);
+            compactSelectionHover=hoverArea.gameObject.AddComponent<FrontierHover>();
+            compactSelectionHover.hud=this;
+            compactSelectionHover.message="";
+
+            var badge=Panel(compactSelection,"Object badge",new Rect(12,12,36,36),new Color(.18f,.17f,.13f));
+            badge.GetComponent<Image>().raycastTarget=false;
+            compactSelectionOwnerStripe=Panel(badge,"Owner color",new Rect(0,0,3,36),gold).GetComponent<Image>();
+            compactSelectionOwnerStripe.raycastTarget=false;
+            compactSelectionBadge=Label(badge,"",new Rect(3,0,33,36),17,gold);
+            compactSelectionBadge.alignment=TextAnchor.MiddleCenter;compactSelectionBadge.enabled=false;
+            compactSelectionIcon=Rect(badge,"Unit pictogram",new Rect(7,5,25,26)).gameObject.AddComponent<BattleCommandIcon>();
+            compactSelectionIcon.raycastTarget=false;compactSelectionIcon.color=gold;
+
+            selection=Label(compactSelection,"",new Rect(58,11,260,25),17,gold);
+            selection.font=cjkFont??font;
+            selection.resizeTextForBestFit=true;
+            selection.resizeTextMinSize=13;
+            selection.resizeTextMaxSize=17;
+            selection.verticalOverflow=VerticalWrapMode.Truncate;
+            compactSelectionOwner=Label(compactSelection,"",new Rect(58,36,260,17),11,muted);
+            compactSelectionOwner.verticalOverflow=VerticalWrapMode.Truncate;
+            compactSelectionHealth=Label(compactSelection,"",new Rect(12,51,306,16),12,ink);
+            compactSelectionHealth.alignment=TextAnchor.MiddleRight;
+
+            var healthTrack=Panel(compactSelection,"Health track",new Rect(12,69,306,6),new Color(.025f,.028f,.021f));
+            healthTrack.GetComponent<Image>().raycastTarget=false;
+            compactSelectionHealthFill=Panel(healthTrack,"Health remaining",new Rect(0,0,306,6),new Color(.39f,.59f,.31f));
+            compactSelectionHealthFill.GetComponent<Image>().raycastTarget=false;
+            details=Label(compactSelection,"",new Rect(12,81,306,38),14,ink);
+            details.font=cjkFont??font;
+            details.verticalOverflow=VerticalWrapMode.Truncate;
+            Panel(compactSelection,"Queue divider",new Rect(12,117,306,1),new Color(.33f,.29f,.20f,.7f)).GetComponent<Image>().raycastTarget=false;
+            queuePanel=Rect(compactSelection,"Production queue",new Rect(12,125,306,31));
+            queuePanel.localScale=Vector3.one;
+            queuePanel.gameObject.SetActive(false);
+            compactSelection.gameObject.SetActive(false);
+        }
+
+        private void LayoutCompactSelection(float canvasWidth)
+        {
+            if(compactSelection==null)return;
+            Position(compactSelection,canvasWidth-20-300-12-330-16,30,330,164);
+            Position((RectTransform)queuePanel,12,125,306,31);
+            queuePanel.localScale=Vector3.one;
+        }
+
+        // Call after the existing complete details text has been assembled.
+        private void RefreshCompactSelection(EntityState selected)
+        {
+            if(compactSelection==null)return;
+            bool visible=selected!=null;
+            compactSelection.gameObject.SetActive(visible);
+            queuePanel.gameObject.SetActive(visible);
+            if(!visible)return;
+
+            var world=game.World;
+            string name=ObjectName(world,selected);
+            int count=game.Controls.Selected.Count;
+            selection.text=name+(count>1?" ×"+count:"");
+            compactSelectionHover.SetMessage(selection.text+"\n"+details.text);
+
+            string role=selected.def.kind==EntityKind.Resource?"Resource":
+                selected.def.kind==EntityKind.Building?"Building":selected.Worker?"Worker":
+                selected.Healer?"Healer":selected.Scout?"Scout":selected.def.waterborne?"Ship":"Unit";
+            compactSelectionBadge.text=role.Substring(0,1);
+            var glyph=CommandSymbol(name);if(compactSelectionIcon.Symbol!=glyph){compactSelectionIcon.Symbol=glyph;compactSelectionIcon.SetVerticesDirty();}
+            compactSelectionOwner.text=(selected.owner<0?"Neutral":"Player "+(selected.owner+1))+" · "+role;
+            compactSelectionOwnerStripe.color=selected.owner<0?muted:ProceduralArt.OwnerColor(selected.owner);
+
+            float maxHp=world.MaxHp(selected);
+            float fraction=maxHp>0?Mathf.Clamp01(selected.hp/maxHp):0;
+            compactSelectionHealth.text=$"HP {selected.hp:0} / {maxHp:0}";
+            compactSelectionHealthFill.sizeDelta=new Vector2(306*fraction,6);
+            compactSelectionHealthFill.GetComponent<Image>().color=fraction>.5f?new Color(.39f,.59f,.31f):
+                fraction>.25f?new Color(.76f,.59f,.25f):new Color(.77f,.30f,.21f);
+
+            details.resizeTextForBestFit=false;
+            details.fontSize=14;
+            if(selected.def.resource!=ResourceKind.None)
+            {
+                string remaining=World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";
+                details.text=selected.def.resource+" · "+remaining+$"\nGather {selected.def.gatherRate:0.##}/s per settler";
+            }
+            else
+            {
+                string stats=selected.Healer?$"Heal {selected.def.healRate:0.#}/s · Range {selected.def.healRange:0.#}":
+                    $"ATK {world.Attack(selected):0} · RNG {(selected.forceMelee?1.4f:selected.def.range):0.#} · POP {selected.def.population}";
+                string status=selected.Complete?MovementStatus084(selected):$"Construction {selected.construction:P0}";
+                details.text=stats+"\n"+status;
+            }
+        }
+    }
+}
