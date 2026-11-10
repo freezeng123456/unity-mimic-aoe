@@ -32,7 +32,7 @@ namespace Frontier
         {
             if (root == null || entity == null || entity.def == null || entity.def.kind != EntityKind.Resource) return false;
             var id = entity.def.id;
-            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" &&
+            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && id != "lakota_bison" &&
                 id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != "trade_socket" &&
                 id != "treasure_coin" && id != "treasure_wood" && id != "treasure_xp") return false;
             var model = new Model(root, unchecked((uint)entity.id * 747796405u + 2891336453u));
@@ -46,6 +46,7 @@ namespace Frontier
                 case "deer":
                     if(UsesSahelModel(entity,mapId))Gazelle(model,entity.id);else Deer(model,entity.id);
                     break;
+                case "lakota_bison": Bison126(model); break;
                 case "trade_socket": TradeSite(model); break;
                 case "treasure_coin": case "treasure_wood": case "treasure_xp": Treasure(model, id); break;
                 default: Crate(model, id); break;

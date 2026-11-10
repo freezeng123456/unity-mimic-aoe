@@ -208,6 +208,9 @@ namespace Frontier
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
             if(recovery.CoreBuilding!=""&&recovery.CoreBuilding!="town")Build(own,workers,recovery.CoreBuilding);
             string housing=world.HousingDefinition(player).id;
+            if(p.civilization==World.Lakota&&!underAttack&&!saveForAge)
+                InvestInLakotaHunt(own,workers,workerReserve+(p.age>=2&&Find(own,infantryBuilding)==null?
+                    world.EntityCost(player,world.Rules.Entity(infantryBuilding)):new Cost()));
             if(p.populationCap-p.usedPopulation-p.reservedPopulation<housingMargin&&p.populationCap<world.Rules.populationLimit)
                 Build(own,workers,housing);
             if(swedish&&!saveForAge&&!underAttack&&own.FindAll(e=>e.def.id==housing).Count<Math.Min(6,p.age+1))
@@ -462,7 +465,8 @@ namespace Frontier
             // Support scouting spends only after military queues and research,
             // so an Envoy cannot consume the first available skirmisher budget.
             ReviewScouts075(own,workers,economicThreats,progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve,!saveForAge&&!underAttack&&workers.Count>=12);
-            foreach(var unit in army)if((unit.def.tags&Tags.Explorer)!=0)Explore(unit);
+            foreach(var unit in army)
+                if((unit.def.tags&Tags.Explorer)!=0&&!LeadLakotaArmy(unit))Explore(unit);
             if(p.civilization==World.Spanish&&!underAttack&&armyPlan.Phase!=AiArmyPhase072.March)
                 SupportSpanishPathfinder(own,workers.Count,supportReserve,!saveForAge&&!advancing);
             // Memory remains observations at their original position; the army
@@ -956,7 +960,7 @@ namespace Frontier
             }
             if(expandTown||Find(own,"town")==null)target+=world.EntityCost(player,world.Rules.Entity("town"));
             // Keep a modest infrastructure reserve when the next army is already funded.
-            if(p.age>=2)target.wood+=world.EntityCost(player,world.HousingDefinition(player)).wood;
+            if(p.age>=2&&p.civilization!=World.Lakota)target.wood+=world.EntityCost(player,world.HousingDefinition(player)).wood;
             return target+civilizationEconomy.Forecast(own,save)+waterEconomy.Forecast(own,save)+(save?new Cost():medicalSupport.Forecast(own,workers.Count,own.FindAll(e=>e.Military&&!e.def.waterborne&&(e.def.tags&Tags.Explorer)==0).Count));
         }
         private Cost ProductionForecast(EntityDef unit)
@@ -1209,9 +1213,15 @@ namespace Frontier
         {
             World.Chinese=>World.WarAcademy,
             World.Russian=>World.Blockhouse,
+            World.Lakota=>World.LakotaWarHut,
             _=>"barracks"
         };
-        private static string CavalryBuilding(PlayerState p)=>p.civilization==World.Indian?World.Caravanserai:"stable";
+        private static string CavalryBuilding(PlayerState p)=>p.civilization switch
+        {
+            World.Indian=>World.Caravanserai,
+            World.Lakota=>World.LakotaCorral,
+            _=>"stable"
+        };
         private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:
             p.civilization==World.Chinese?World.ChineseCastle:p.civilization==World.Indian?World.Caravanserai:"foundry";
         private bool NeedsArtillery(PlayerState p,string building)=>(p.civilization!=World.Indian||p.age>=3)&&
@@ -1293,6 +1303,9 @@ namespace Frontier
             if(unit.id=="fulani_archer")score=37;
             if(unit.id=="hausa_raider")score=33;
             if(unit.id=="lifidi_knight")score=36;
+            if(unit.id is World.LakotaCetanBow or World.LakotaAxeRider)score=35;
+            if(unit.id is World.LakotaBowRider or World.LakotaClubWarrior)score=32;
+            if(unit.id is World.LakotaRifleRider or World.LakotaTokala)score=38;
             if(unit.id=="maigadi")score=36;
             if(unit.id=="hausa_akan_musketeer"||unit.id=="hausa_berber_camel")score=30;
             if(unit.id==World.Gascenya)score=37;
@@ -1314,7 +1327,7 @@ namespace Frontier
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
                 if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan"||unit.id=="cossack")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer||unit.id==World.RussianMusketeer||unit.id=="cossack"||unit.id=="oprichnik"||unit.id=="hausa_raider"||unit.id=="lifidi_knight"||unit.id=="hausa_akan_musketeer"||unit.id==World.Gascenya||unit.id==World.EthiopianPortugueseMusketeer?
+                var bonuses=unit.id is World.LakotaAxeRider or World.LakotaTokala or World.LakotaClubWarrior||unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer||unit.id==World.RussianMusketeer||unit.id=="cossack"||unit.id=="oprichnik"||unit.id=="hausa_raider"||unit.id=="lifidi_knight"||unit.id=="hausa_akan_musketeer"||unit.id==World.Gascenya||unit.id==World.EthiopianPortugueseMusketeer?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }

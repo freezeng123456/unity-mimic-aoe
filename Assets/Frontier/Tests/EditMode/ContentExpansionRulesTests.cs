@@ -7,7 +7,7 @@ namespace Frontier.Tests
     {
         [Test] public void EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets()
         {
-            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese,World.Chinese,World.Indian,World.Russian,World.Hausa,World.Ethiopian},r.civs.Select(c=>c.id));
+            var r=Catalog.Load();CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german","swedish",World.Japanese,World.Chinese,World.Indian,World.Russian,World.Hausa,World.Ethiopian,World.Lakota},r.civs.Select(c=>c.id));
             foreach(var civ in r.civs)
             {
                 var available=DeckLibrary.Available(r,civ.id);
@@ -80,7 +80,7 @@ namespace Frontier.Tests
                 bool china=civ.id==World.Chinese;
                 bool india=civ.id==World.Indian;
                 int expected=china?4:india?age==2?2:3:
-                    civ.id is "portuguese" or "spanish" or "german" or "swedish" or World.Russian or World.Hausa or World.Ethiopian?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
+                    civ.id is "portuguese" or "spanish" or "german" or "swedish" or World.Russian or World.Hausa or World.Ethiopian or World.Lakota?2:fastChoices.Contains(civ.id+"_exiled_prince_"+age)?4:3;
                 Assert.AreEqual(expected,choices.Length,civ.id+age);
                 if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));
                 if(china)CollectionAssert.AreEquivalent(new[]{World.SummerPalace,World.PorcelainTower,World.ConfucianAcademy,World.TempleOfHeaven},choices.Select(choice=>choice.wonder));

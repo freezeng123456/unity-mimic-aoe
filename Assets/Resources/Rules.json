@@ -385,7 +385,8 @@
         "japanese",
         "chinese",
         "indian",
-        "russia"
+        "russia",
+        "lakota"
       ],
       "canReceiveHealing": true
     },
@@ -444,7 +445,8 @@
         "indian",
         "russia",
         "hausa",
-        "ethiopia"
+        "ethiopia",
+        "lakota"
       ],
       "meleeBonuses": [
         {
@@ -515,7 +517,8 @@
         "indian",
         "russia",
         "hausa",
-        "ethiopia"
+        "ethiopia",
+        "lakota"
       ],
       "canReceiveHealing": true
     },
@@ -572,7 +575,8 @@
         "chinese",
         "indian",
         "russia",
-        "hausa"
+        "hausa",
+        "lakota"
       ],
       "canReceiveHealing": true
     },
@@ -632,7 +636,8 @@
         "ottoman",
         "japanese",
         "chinese",
-        "indian"
+        "indian",
+        "lakota"
       ],
       "canReceiveHealing": true
     },
@@ -847,7 +852,8 @@
       "excludedCivilizations": [
         "swedish",
         "japanese",
-        "chinese"
+        "chinese",
+        "lakota"
       ]
     },
     {
@@ -897,7 +903,8 @@
       "canReceiveHealing": false,
       "excludedCivilizations": [
         "chinese",
-        "russia"
+        "russia",
+        "lakota"
       ]
     },
     {
@@ -947,7 +954,8 @@
       "canReceiveHealing": false,
       "excludedCivilizations": [
         "chinese",
-        "indian"
+        "indian",
+        "lakota"
       ]
     },
     {
@@ -7854,6 +7862,374 @@
         }
       ],
       "canReceiveHealing": true
+    },
+    {
+      "id": "lakota_war_chief",
+      "name": "Lakota War Chief",
+      "description": "Mounted explorer who scouts, claims treasures and increases the speed of your nearby land troops.",
+      "producer": "",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 520,
+      "cost": {},
+      "hp": 420,
+      "radius": 0.64,
+      "speed": 5.45,
+      "vision": 24,
+      "time": 20,
+      "age": 1,
+      "population": 0,
+      "batch": 1,
+      "damage": 16,
+      "meleeDamage": 16,
+      "siegeDamage": 10,
+      "range": 1.45,
+      "period": 2.2,
+      "windup": 0.36,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.06,
+      "trainXp": 0,
+      "killXp": 20,
+      "bonuses": [],
+      "canReceiveHealing": true,
+      "detectionRange": 8
+    },
+    {
+      "id": "lakota_teepee",
+      "name": "Teepee",
+      "description": "Camp shelter that improves nearby hunters. Provides no population capacity.",
+      "producer": "",
+      "civilization": "lakota",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 50
+      },
+      "hp": 390,
+      "radius": 0.4,
+      "width": 2.5,
+      "depth": 2.5,
+      "vision": 10,
+      "time": 19,
+      "age": 1,
+      "capacity": 0,
+      "buildXp": 8,
+      "killXp": 8,
+      "canReceiveHealing": false
+    },
+    {
+      "id": "lakota_war_hut",
+      "name": "War Hut",
+      "description": "Trains Cetan Bows and Club Warriors and researches infantry upgrades.",
+      "producer": "",
+      "civilization": "lakota",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 200
+      },
+      "hp": 1600,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "vision": 18,
+      "time": 43,
+      "age": 2,
+      "capacity": 0,
+      "buildXp": 30,
+      "killXp": 30,
+      "canReceiveHealing": false
+    },
+    {
+      "id": "lakota_corral",
+      "name": "Corral",
+      "description": "Trains Lakota cavalry and researches mounted upgrades.",
+      "producer": "",
+      "civilization": "lakota",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 200
+      },
+      "hp": 1550,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "vision": 18,
+      "time": 43,
+      "age": 2,
+      "capacity": 0,
+      "buildXp": 30,
+      "killXp": 30,
+      "canReceiveHealing": false
+    },
+    {
+      "id": "lakota_bison",
+      "name": "Bison",
+      "description": "A finite food source for hunters.",
+      "producer": "",
+      "civilization": "lakota",
+      "kind": 2,
+      "tags": 0,
+      "cost": {},
+      "hp": 100,
+      "radius": 1.05,
+      "width": 1,
+      "depth": 1,
+      "vision": 0,
+      "time": 20,
+      "age": 1,
+      "population": 0,
+      "capacity": 0,
+      "batch": 1,
+      "resource": 1,
+      "amount": 360,
+      "gatherRate": 0.94,
+      "canReceiveHealing": false
+    },
+    {
+      "id": "lakota_cetan_bow",
+      "name": "Cetan Bow",
+      "description": "Light bow infantry that counters heavy infantry. Protect it from mounted raiders.",
+      "producer": "lakota_war_hut",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "wood": 40
+      },
+      "hp": 120,
+      "radius": 0.38,
+      "speed": 4.4,
+      "vision": 19,
+      "time": 23,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "damage": 15,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 15,
+      "period": 2.35,
+      "windup": 0.33,
+      "projectileSpeed": 27,
+      "damageKind": 1,
+      "rangedResist": 0.12,
+      "trainXp": 6,
+      "killXp": 11,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.6
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "lakota_club_warrior",
+      "name": "Club Warrior",
+      "description": "Melee infantry that protects hunters and archers against cavalry.",
+      "producer": "lakota_war_hut",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "wood": 30
+      },
+      "hp": 173,
+      "radius": 0.42,
+      "speed": 4.35,
+      "vision": 18,
+      "time": 24,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "damage": 17,
+      "meleeDamage": 17,
+      "siegeDamage": 14,
+      "range": 1.1,
+      "period": 2.1,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.06,
+      "trainXp": 6,
+      "killXp": 12,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.65
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "lakota_bow_rider",
+      "name": "Bow Rider",
+      "description": "Mounted archer that intercepts heavy cavalry at range.",
+      "producer": "lakota_corral",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 105,
+        "coin": 60
+      },
+      "hp": 205,
+      "radius": 0.62,
+      "speed": 6.15,
+      "vision": 19,
+      "time": 31,
+      "age": 2,
+      "population": 2,
+      "batch": 5,
+      "damage": 19,
+      "meleeDamage": 9,
+      "siegeDamage": 8,
+      "range": 13,
+      "period": 2.35,
+      "windup": 0.32,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "rangedResist": 0.15,
+      "trainXp": 8,
+      "killXp": 16,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 2.3
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "lakota_axe_rider",
+      "name": "Axe Rider",
+      "description": "Fast melee cavalry that raids exposed settlers and pursues artillery.",
+      "producer": "lakota_corral",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 105,
+        "coin": 65
+      },
+      "hp": 294,
+      "radius": 0.64,
+      "speed": 6.35,
+      "vision": 19,
+      "time": 32,
+      "age": 2,
+      "population": 2,
+      "batch": 5,
+      "damage": 27,
+      "meleeDamage": 27,
+      "siegeDamage": 16,
+      "range": 1.35,
+      "period": 2.05,
+      "windup": 0.33,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.1,
+      "trainXp": 9,
+      "killXp": 18,
+      "bonuses": [
+        {
+          "tags": 128,
+          "multiplier": 1.25
+        },
+        {
+          "tags": 64,
+          "multiplier": 1.35
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "lakota_rifle_rider",
+      "name": "Rifle Rider",
+      "description": "Mobile marksman who counters heavy infantry and exposed artillery at range.",
+      "producer": "lakota_corral",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 100,
+        "coin": 110
+      },
+      "hp": 235,
+      "radius": 0.65,
+      "speed": 5.75,
+      "vision": 20,
+      "time": 36,
+      "age": 3,
+      "population": 2,
+      "batch": 5,
+      "damage": 28,
+      "meleeDamage": 10,
+      "siegeDamage": 9,
+      "range": 15,
+      "period": 3,
+      "windup": 0.41,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "rangedResist": 0.12,
+      "trainXp": 10,
+      "killXp": 19,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.6
+        },
+        {
+          "tags": 64,
+          "multiplier": 1.45
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "lakota_tokala",
+      "name": "Tokala Soldier",
+      "description": "Heavy shock cavalry that breaks exposed ranged and artillery positions.",
+      "producer": "lakota_corral",
+      "civilization": "lakota",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 145,
+        "coin": 125
+      },
+      "hp": 450,
+      "radius": 0.7,
+      "speed": 6.15,
+      "vision": 19,
+      "time": 44,
+      "age": 4,
+      "population": 3,
+      "batch": 5,
+      "damage": 36,
+      "meleeDamage": 36,
+      "siegeDamage": 25,
+      "range": 1.4,
+      "period": 2.25,
+      "windup": 0.42,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.19,
+      "trainXp": 13,
+      "killXp": 25,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.5
+        }
+      ],
+      "canReceiveHealing": true,
+      "meleeResist": 0.12
     }
   ],
   "techs": [
@@ -14067,6 +14443,189 @@
         "ally_berber_camel"
       ],
       "speed": 0.15
+    },
+    {
+      "id": "lakota_veteran_camp_infantry",
+      "name": "Veteran Camp Infantry",
+      "description": "Affected camp infantry gain 13% attack and 15% health.",
+      "building": "lakota_war_hut",
+      "civilization": "lakota",
+      "age": 3,
+      "cost": {
+        "food": 170,
+        "coin": 155
+      },
+      "units": [
+        "lakota_cetan_bow",
+        "lakota_club_warrior"
+      ],
+      "time": 36,
+      "attack": 0.13,
+      "health": 0.15
+    },
+    {
+      "id": "lakota_guard_camp_infantry",
+      "name": "Guard Camp Infantry",
+      "description": "Affected camp infantry gain 18% attack and 20% health.",
+      "building": "lakota_war_hut",
+      "civilization": "lakota",
+      "age": 4,
+      "cost": {
+        "food": 260,
+        "coin": 225
+      },
+      "units": [
+        "lakota_cetan_bow",
+        "lakota_club_warrior"
+      ],
+      "time": 45,
+      "attack": 0.18,
+      "health": 0.2,
+      "requires": "lakota_veteran_camp_infantry"
+    },
+    {
+      "id": "lakota_imperial_camp_infantry",
+      "name": "Imperial Camp Infantry",
+      "description": "Affected camp infantry gain 22% attack and 24% health.",
+      "building": "lakota_war_hut",
+      "civilization": "lakota",
+      "age": 5,
+      "cost": {
+        "food": 345,
+        "coin": 300
+      },
+      "units": [
+        "lakota_cetan_bow",
+        "lakota_club_warrior"
+      ],
+      "time": 54,
+      "attack": 0.22,
+      "health": 0.24,
+      "requires": "lakota_guard_camp_infantry"
+    },
+    {
+      "id": "lakota_veteran_plains_cavalry",
+      "name": "Veteran Plains Cavalry",
+      "description": "Affected plains cavalry gain 13% attack and 15% health.",
+      "building": "lakota_corral",
+      "civilization": "lakota",
+      "age": 3,
+      "cost": {
+        "food": 170,
+        "coin": 155
+      },
+      "units": [
+        "lakota_bow_rider",
+        "lakota_axe_rider",
+        "lakota_rifle_rider"
+      ],
+      "time": 36,
+      "attack": 0.13,
+      "health": 0.15
+    },
+    {
+      "id": "lakota_guard_plains_cavalry",
+      "name": "Guard Plains Cavalry",
+      "description": "Affected plains cavalry gain 18% attack and 20% health.",
+      "building": "lakota_corral",
+      "civilization": "lakota",
+      "age": 4,
+      "cost": {
+        "food": 260,
+        "coin": 225
+      },
+      "units": [
+        "lakota_bow_rider",
+        "lakota_axe_rider",
+        "lakota_rifle_rider",
+        "lakota_tokala"
+      ],
+      "time": 45,
+      "attack": 0.18,
+      "health": 0.2,
+      "requires": "lakota_veteran_plains_cavalry"
+    },
+    {
+      "id": "lakota_imperial_plains_cavalry",
+      "name": "Imperial Plains Cavalry",
+      "description": "Affected plains cavalry gain 22% attack and 24% health.",
+      "building": "lakota_corral",
+      "civilization": "lakota",
+      "age": 5,
+      "cost": {
+        "food": 345,
+        "coin": 300
+      },
+      "units": [
+        "lakota_bow_rider",
+        "lakota_axe_rider",
+        "lakota_rifle_rider",
+        "lakota_tokala"
+      ],
+      "time": 54,
+      "attack": 0.22,
+      "health": 0.24,
+      "requires": "lakota_guard_plains_cavalry"
+    },
+    {
+      "id": "lakota_prairie_hunt",
+      "name": "Prairie Hunt",
+      "description": "Settlers gather food 10% faster.",
+      "building": "",
+      "civilization": "lakota",
+      "age": 2,
+      "cost": {},
+      "units": [
+        "villager"
+      ],
+      "gather": 0.1,
+      "resource": 1
+    },
+    {
+      "id": "lakota_bowyer_craft",
+      "name": "Bowyer Craft",
+      "description": "Cetan Bows and Bow Riders gain 12% attack.",
+      "building": "",
+      "civilization": "lakota",
+      "age": 3,
+      "cost": {},
+      "units": [
+        "lakota_cetan_bow",
+        "lakota_bow_rider"
+      ],
+      "attack": 0.12
+    },
+    {
+      "id": "lakota_camp_craft",
+      "name": "Camp Craft",
+      "description": "Teepees, War Huts and Corrals gain 20% health.",
+      "building": "",
+      "civilization": "lakota",
+      "age": 3,
+      "cost": {},
+      "units": [
+        "lakota_teepee",
+        "lakota_war_hut",
+        "lakota_corral"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "lakota_remount_routes",
+      "name": "Remount Routes",
+      "description": "Lakota cavalry gains 5% speed and 12% health.",
+      "building": "",
+      "civilization": "lakota",
+      "age": 4,
+      "cost": {},
+      "units": [
+        "lakota_bow_rider",
+        "lakota_axe_rider",
+        "lakota_rifle_rider",
+        "lakota_tokala"
+      ],
+      "speed": 0.05,
+      "health": 0.12
     }
   ],
   "cards": [
@@ -17741,6 +18300,189 @@
         "wood": 500,
         "coin": 450
       }
+    },
+    {
+      "id": "lakota_lodge_timber_1",
+      "name": "Lodge Timber",
+      "description": "Receive 230 wood in crates.",
+      "civilization": "lakota",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "wood": 230
+      }
+    },
+    {
+      "id": "lakota_camp_settlers_1",
+      "name": "Camp Settlers",
+      "description": "Receive 3 Settlers.",
+      "civilization": "lakota",
+      "age": 1,
+      "travel": 35,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "lakota_tanning_supplies_1",
+      "name": "Tanning Supplies",
+      "description": "Receive 210 coin in crates.",
+      "civilization": "lakota",
+      "age": 1,
+      "travel": 35,
+      "crates": {
+        "coin": 210
+      }
+    },
+    {
+      "id": "lakota_cetan_company_2",
+      "name": "Cetan Company",
+      "description": "Receive 5 Cetan Bows.",
+      "civilization": "lakota",
+      "age": 2,
+      "travel": 37,
+      "unit": "lakota_cetan_bow",
+      "count": 5
+    },
+    {
+      "id": "lakota_club_company_2",
+      "name": "Camp Guard",
+      "description": "Receive 5 Club Warriors.",
+      "civilization": "lakota",
+      "age": 2,
+      "travel": 37,
+      "unit": "lakota_club_warrior",
+      "count": 5
+    },
+    {
+      "id": "lakota_bow_riders_2",
+      "name": "Bow Rider Patrol",
+      "description": "Receive 3 Bow Riders.",
+      "civilization": "lakota",
+      "age": 2,
+      "travel": 39,
+      "unit": "lakota_bow_rider",
+      "count": 3
+    },
+    {
+      "id": "lakota_axe_patrol_2",
+      "name": "Axe Rider Patrol",
+      "description": "Receive 3 Axe Riders.",
+      "civilization": "lakota",
+      "age": 2,
+      "travel": 39,
+      "unit": "lakota_axe_rider",
+      "count": 3
+    },
+    {
+      "id": "lakota_prairie_hunt_2",
+      "name": "Prairie Hunt",
+      "description": "Settlers gather food 10% faster.",
+      "civilization": "lakota",
+      "age": 2,
+      "travel": 39,
+      "tech": "lakota_prairie_hunt"
+    },
+    {
+      "id": "lakota_rifle_riders_3",
+      "name": "Rifle Rider Detachment",
+      "description": "Receive 4 Rifle Riders.",
+      "civilization": "lakota",
+      "age": 3,
+      "travel": 43,
+      "unit": "lakota_rifle_rider",
+      "count": 4
+    },
+    {
+      "id": "lakota_axe_column_3",
+      "name": "Axe Rider Column",
+      "description": "Receive 5 Axe Riders.",
+      "civilization": "lakota",
+      "age": 3,
+      "travel": 44,
+      "unit": "lakota_axe_rider",
+      "count": 5
+    },
+    {
+      "id": "lakota_bowyer_craft_3",
+      "name": "Bowyer Craft",
+      "description": "Cetan Bows and Bow Riders gain 12% attack.",
+      "civilization": "lakota",
+      "age": 3,
+      "travel": 42,
+      "tech": "lakota_bowyer_craft"
+    },
+    {
+      "id": "lakota_camp_craft_3",
+      "name": "Camp Craft",
+      "description": "Teepees, War Huts and Corrals gain 20% health.",
+      "civilization": "lakota",
+      "age": 3,
+      "travel": 44,
+      "tech": "lakota_camp_craft"
+    },
+    {
+      "id": "lakota_bison_herd_4",
+      "name": "Bison Herd",
+      "description": "Bring 6 finite bison food sources to the shipment point.",
+      "civilization": "lakota",
+      "age": 4,
+      "travel": 46,
+      "unit": "lakota_bison",
+      "count": 6
+    },
+    {
+      "id": "lakota_tokala_company_4",
+      "name": "Tokala Company",
+      "description": "Receive 2 Tokala Soldiers.",
+      "civilization": "lakota",
+      "age": 4,
+      "travel": 46,
+      "unit": "lakota_tokala",
+      "count": 2
+    },
+    {
+      "id": "lakota_remount_routes_4",
+      "name": "Remount Routes",
+      "description": "Lakota cavalry gains 5% speed and 12% health.",
+      "civilization": "lakota",
+      "age": 4,
+      "travel": 47,
+      "tech": "lakota_remount_routes"
+    },
+    {
+      "id": "lakota_camp_supply_4",
+      "name": "Camp Supply Train",
+      "description": "Receive 400 wood and 250 coin in crates.",
+      "civilization": "lakota",
+      "age": 4,
+      "travel": 47,
+      "crates": {
+        "wood": 400,
+        "coin": 250
+      }
+    },
+    {
+      "id": "lakota_tokala_column_5",
+      "name": "Tokala Column",
+      "description": "Receive 4 Tokala Soldiers.",
+      "civilization": "lakota",
+      "age": 5,
+      "travel": 49,
+      "unit": "lakota_tokala",
+      "count": 4
+    },
+    {
+      "id": "lakota_council_provisions_5",
+      "name": "Council Provisions",
+      "description": "Receive 650 food, 450 wood and 500 coin.",
+      "civilization": "lakota",
+      "age": 5,
+      "travel": 50,
+      "crates": {
+        "food": 650,
+        "wood": 450,
+        "coin": 500
+      }
     }
   ],
   "ages": [
@@ -18082,6 +18824,19 @@
       },
       "houseCost": {
         "wood": 100
+      }
+    },
+    {
+      "id": "lakota",
+      "name": "Lakota",
+      "description": "Begin with full population capacity. Shelter hunters with Teepees and lead fast cavalry with the mounted War Chief.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 320,
+        "wood": 240,
+        "coin": 120
       }
     }
   ],
@@ -20309,6 +21064,106 @@
       "tech": "",
       "unit": "sebastopol_mortar",
       "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "lakota_timbers_council_2",
+      "name": "Lodge Council",
+      "description": "Receive 230 wood to set up your camp.",
+      "civilization": "lakota",
+      "age": 2,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 230
+      }
+    },
+    {
+      "id": "lakota_camp_guard_2",
+      "name": "Guard Council",
+      "description": "Receive 4 Club Warriors to protect the camp.",
+      "civilization": "lakota",
+      "age": 2,
+      "tech": "",
+      "unit": "lakota_club_warrior",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "lakota_herdward_council_3",
+      "name": "Hunt Council",
+      "description": "Receive 340 food and 170 coin in crates.",
+      "civilization": "lakota",
+      "age": 3,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 340,
+        "coin": 170
+      }
+    },
+    {
+      "id": "lakota_mounted_council_3",
+      "name": "Rider Council",
+      "description": "Receive 4 Bow Riders.",
+      "civilization": "lakota",
+      "age": 3,
+      "tech": "",
+      "unit": "lakota_bow_rider",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "lakota_trade_council_4",
+      "name": "Trade Council",
+      "description": "Receive 350 wood and 350 coin in crates.",
+      "civilization": "lakota",
+      "age": 4,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 350,
+        "coin": 350
+      }
+    },
+    {
+      "id": "lakota_tokala_council_4",
+      "name": "Tokala Council",
+      "description": "Receive 3 Tokala Soldiers.",
+      "civilization": "lakota",
+      "age": 4,
+      "tech": "",
+      "unit": "lakota_tokala",
+      "count": 3,
+      "crates": {}
+    },
+    {
+      "id": "lakota_provisions_council_5",
+      "name": "Provisions Council",
+      "description": "Receive 600 food, 500 wood and 650 coin.",
+      "civilization": "lakota",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 600,
+        "wood": 500,
+        "coin": 650
+      }
+    },
+    {
+      "id": "lakota_rifle_council_5",
+      "name": "Marksmen Council",
+      "description": "Receive 6 Rifle Riders.",
+      "civilization": "lakota",
+      "age": 5,
+      "tech": "",
+      "unit": "lakota_rifle_rider",
+      "count": 6,
       "crates": {}
     }
   ],

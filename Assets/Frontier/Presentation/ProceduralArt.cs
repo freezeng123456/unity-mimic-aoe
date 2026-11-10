@@ -73,6 +73,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Resource){Resource(root,e,mapId);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
+            if(TryLakotaFigure126(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryEthiopianFigure122(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryHausaFieldFigure121(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryIndianElephant118(root,rig,e,team)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
@@ -687,7 +688,7 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
+                bool compact=e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);
@@ -748,7 +749,7 @@ namespace Frontier
             }
             else if(!e.Worker||e.def.id=="coureur")
             {
-                bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon";
+                bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon"||e.def.id=="lakota_rifle_rider";
                 rig.Weapon=Pivot(rig.WeaponPivot,horse?(carbine?"Short carbine":"Dragoon musket"):"Musket",Vector3.zero);
                 float length=carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);

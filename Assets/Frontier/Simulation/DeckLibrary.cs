@@ -125,6 +125,8 @@ namespace Frontier
                     id=="hausa_fulani_bows_2"||id=="hausa_raider_patrol_2";
                 case World.Ethiopian:return id=="ethiopian_gondar_timber_1"||id=="ethiopian_highland_settlers_1"||
                     id=="ethiopian_gascenya_2"||id=="ethiopian_shotel_company_2";
+                case World.Lakota:return id=="lakota_lodge_timber_1"||id=="lakota_camp_settlers_1"||
+                    id=="lakota_bison_herd_4"||id=="lakota_bow_riders_2";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

@@ -18,7 +18,7 @@ namespace Frontier
         {
             foreach(var p in Players)
             {
-                p.resources=HasScenario?scenarioDocument.starts[p.id].initialResources:Rules.Civ(p.civilization).startingResources;p.populationCap=0;
+                p.resources=HasScenario?scenarioDocument.starts[p.id].initialResources:Rules.Civ(p.civilization).startingResources;p.populationCap=p.civilization==Lakota?Rules.populationLimit:0;
                 if(HasScenario)p.age=scenarioDocument.starts[p.id].age;
                 p.deck.AddRange(DeckLibrary.Preset(Rules,p.civilization,"economy"));
                 p.ageHistory.Add(HasScenario?"Age "+p.age+" @ 0s (authored scenario)":"I @ 0s");Emit("StartingResources",p.id,0,(HasScenario?"Authored scenario opening: ":"Configured opening: ")+p.resources);
@@ -542,7 +542,7 @@ namespace Frontier
                 if(d.id!=CoveredWagon&&p.usedPopulation+p.reservedPopulation+d.population*reward.count>Mathf.Min(p.populationCap,Rules.populationLimit)){reward.waiting="Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
                 if(!FindSpawnPositions(receiver,reward.count,d,out var positions)){reward.waiting="Age reward arrival blocked";return;}
-                foreach(var point in positions)Spawn(d.id,p.id,point);
+                foreach(var point in positions)Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
             }
             else if(!SpawnCrates(p.id,receiver.position,reward.crates*ConsulateCrateMultiplier(p.id))){reward.waiting="Age reward crate landing blocked";return;}
             p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
@@ -591,7 +591,7 @@ namespace Frontier
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
                 receiver.def.id==Daimyo?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
-            if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,p.id,point);
+            if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
             if(escortPositions!=null)
             {
                 foreach(var point in escortPositions)Spawn(escort.id,p.id,point);
@@ -632,7 +632,13 @@ namespace Frontier
             }
         }
         private void RecomputePopulationCap(int player)
-        {int cap=0;foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Complete)cap+=e.def.capacity;Players[player].populationCap=Mathf.Min(Rules.populationLimit,cap);}
+        {
+            var state=Players[player];
+            if(state.civilization==Lakota){state.populationCap=Rules.populationLimit;return;}
+            int cap=0;
+            foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Complete)cap+=e.def.capacity;
+            state.populationCap=Mathf.Min(Rules.populationLimit,cap);
+        }
         public void OnEntitySpawned(EntityState e)
         {var p=P(e.owner);if(p==null)return;if(e.def.kind==EntityKind.Unit)p.usedPopulation+=e.def.population;if(e.Complete)RecomputePopulationCap(e.owner);}
         public void OnEntityRemoved(EntityState e)
@@ -670,7 +676,7 @@ namespace Frontier
         public float Attack(EntityState e)
         {float factor=1+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)
-        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e);}
+        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e);}
         public float GatherRate(EntityState worker,EntityState resource)
         {
             var player=Players[worker.owner];float factor=1;
@@ -680,6 +686,7 @@ namespace Frontier
             if(worker.Worker&&!worker.def.waterborne&&resource.def.resource==ResourceKind.Coin&&player.consulateRelation==DutchConsulate)terrainBonus*=1.1f;
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
+            if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }
     }

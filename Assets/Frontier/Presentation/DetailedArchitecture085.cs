@@ -19,7 +19,7 @@ namespace Frontier
 
             void RefineArchitecture085()
             {
-                if(Japanese||Indian||Russian)return;
+                if(Japanese||Indian||Russian||LakotaCamp)return;
                 if(entity.def.id=="town")
                 {
                     if(wayfarer||highland||portuguese||spanish||german||swedish||Chinese||Hausa||Ethiopian)return;

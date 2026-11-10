@@ -42,7 +42,7 @@ namespace Frontier
             TradeRoute=(Vector2[])TradeRouteFor(Rules,Layout).Clone();InitializeNavigationTerrain();
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
             ReserveOpeningTradeSites();
-            InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();openingTradeSites=null;
+            InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();AddLakotaOpeningBison();openingTradeSites=null;
             InitializeNeutralAllies();InitializeJapanOrchards();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");

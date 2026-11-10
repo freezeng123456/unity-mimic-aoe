@@ -737,6 +737,7 @@ namespace Frontier
                 World.Russian=>"Send supplies, infantry and raiders from Saint Petersburg.",
                 World.Hausa=>"Send livestock and reinforcements from Kano. Save Influence for Palace recruits.",
                 World.Ethiopian=>"Send supplies and reinforcements from Gondar. Mines fund alliances and Palace recruits.",
+                World.Lakota=>"Send hunters, riders and bison through the Great Council. Teepees support nearby hunts.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -819,6 +820,7 @@ namespace Frontier
             World.Russian=>"HOME CITY · SAINT PETERSBURG",
             World.Hausa=>"HOME CITY · KANO",
             World.Ethiopian=>"HOME CITY · GONDAR",
+            World.Lakota=>"HOME CITY · GREAT COUNCIL",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

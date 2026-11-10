@@ -9,7 +9,12 @@ namespace Frontier
             id is FlailElephant or MahoutLancer or Howdah or SiegeElephant;
 
         private string OpeningScoutDefinition(int player) =>
-            Players[player].civilization == Indian ? Brahmin : "explorer";
+            Players[player].civilization switch
+            {
+                Indian=>Brahmin,
+                Lakota=>LakotaWarChief,
+                _=>"explorer"
+            };
 
         public float MeleeAreaRadius(EntityState unit) =>
             unit.def.id == Brahmin && (P(unit.owner)?.age ?? 0) < 2 ? 0 : unit.def.meleeSplash;

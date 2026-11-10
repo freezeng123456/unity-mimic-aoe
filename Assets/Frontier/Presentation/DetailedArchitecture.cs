@@ -48,7 +48,8 @@ namespace Frontier
             }
             public void Build()
             {
-                if(Hausa)HausaFoundation121();
+                if(LakotaCamp)LakotaGround126();
+                else if(Hausa)HausaFoundation121();
                 else if(entity.def.id!="mountain_monastery"&&!ChinaFoundation113())
                 {
                     ground.Box(new Vector3(0,.09f,0),new Vector3(w*2,.18f,d*2),stone);
@@ -85,6 +86,9 @@ namespace Frontier
                     case "hausa_palace": HausaPalace121();break;
                     case "mountain_monastery": MountainMonastery122();break;
                     case "ethiopian_palace": EthiopianPalace122();break;
+                    case "lakota_teepee": LakotaTipi126(new Vector3(0,.025f,0),Mathf.Min(w,d)*.86f,2.03f,0);break;
+                    case "lakota_war_hut": LakotaWarHut126();break;
+                    case "lakota_corral": LakotaCorral126();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": Mosque();break;case "church": Church076();break;case "factory": Factory();break;
@@ -130,6 +134,7 @@ namespace Frontier
                 if(Russian){RussianTown120();return;}
                 if(Hausa){HausaTown121();return;}
                 if(Ethiopian){EthiopianTown122();return;}
+                if(Lakota){LakotaTown126();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);

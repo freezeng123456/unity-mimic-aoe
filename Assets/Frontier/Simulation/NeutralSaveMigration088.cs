@@ -70,6 +70,21 @@ namespace Frontier
                 old.entities=old.entities.Where(entity=>entity.id!="ally_somali_javelineer"&&entity.id!="ally_berber_camel").ToArray();
                 old.techs=old.techs.Where(tech=>tech.id!="ally_somali_skirmish_drill"&&tech.id!="ally_berber_caravan_tack").ToArray();
             }
+            if(old?.Civ(World.Lakota)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Lakota).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Lakota).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Lakota).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Lakota).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Lakota).ToArray();
+                foreach(string id in new[]{"house","barracks","stable","pike","musketeer","skirmisher","hussar","dragoon"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Lakota)
+                        throw new InvalidDataException("Neutral migration: unexpected Lakota availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.Civ(World.Ethiopian)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Ethiopian).ToArray();

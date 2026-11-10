@@ -388,6 +388,7 @@ namespace Frontier
         {
             string key=entity.def.id+"_"+entity.owner;
             if(DetailedEnvironment.UsesSahelModel(entity,game.World.MapId))return key+"_sahel";
+            if(entity.Worker&&entity.owner>=0&&game.World.Players[entity.owner].civilization=="lakota")return key+"_lakota";
             if(entity.def.kind!=EntityKind.Building||entity.def.id=="dock")return key;
             var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
             return key+"_"+DetailedArchitecture.CivilizationFor(entity,player?.civilization)+"_"+(player?.age??1);
