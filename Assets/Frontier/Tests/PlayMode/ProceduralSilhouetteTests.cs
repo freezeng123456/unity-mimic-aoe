@@ -15,6 +15,27 @@ namespace Frontier.Tests
         private Transform Build(string id,int owner=0)
         {var def=rules.Entity(id);Assert.IsNotNull(def,id);return ProceduralArt.BuildEntity(new EntityState{id=1,owner=owner,def=def,hp=def.hp,construction=1},stage.transform);}
 
+        static float HalfWidthAtHeight(Transform model,Transform part,float height)
+        {
+            var mesh=part.GetComponent<MeshFilter>().sharedMesh;
+            var points=mesh.vertices.Select(v=>model.InverseTransformPoint(part.TransformPoint(v))).ToArray();
+            var indices=mesh.triangles;float width=0;
+            // Intersect real triangle edges so a new collar, hem or extra profile
+            // ring does not change what the shoulder and waist measurements mean.
+            for(int i=0;i<indices.Length;i+=3)for(int edge=0;edge<3;edge++)
+            {
+                var a=points[indices[i+edge]];var b=points[indices[i+(edge+1)%3]];
+                if(Mathf.Abs(a.y-b.y)<.00001f)
+                {
+                    if(Mathf.Abs(a.y-height)<.00001f)width=Mathf.Max(width,Mathf.Abs(a.x),Mathf.Abs(b.x));
+                    continue;
+                }
+                float t=(height-a.y)/(b.y-a.y);
+                if(t>=0&&t<=1)width=Mathf.Max(width,Mathf.Abs(Mathf.Lerp(a.x,b.x,t)));
+            }
+            return width;
+        }
+
         [TestCase("town")][TestCase("house")][TestCase("barracks")][TestCase("stable")]
         [TestCase("foundry")][TestCase("market")][TestCase("tower")][TestCase("farm")]
         [TestCase("bank")][TestCase("estate")][TestCase("trade_post")]
@@ -36,13 +57,21 @@ namespace Frontier.Tests
         {
             foreach(int owner in new[]{0,1})
             {
-                var model=Build(id,owner);var coat=model.Find("Tailored coat").GetComponent<MeshFilter>().sharedMesh;
-                float low=coat.vertices.Min(v=>v.y),high=coat.vertices.Max(v=>v.y);
-                float waist=coat.vertices.Where(v=>Mathf.Abs(v.y-low)<.001f).Max(v=>Mathf.Abs(v.x));
-                float shoulder=coat.vertices.Where(v=>Mathf.Abs(v.y-high)<.001f).Max(v=>Mathf.Abs(v.x));
-                Assert.Greater(shoulder,waist*1.4f,"The actual coat mesh must taper, rather than a renamed cube");
+                var model=Build(id,owner);var coat=model.Find("Tailored coat");var rig=model.GetComponent<UnitRig>();
                 var sash=model.Find("Waist sash").GetComponent<MeshRenderer>();
-                var expected=owner==0?ProceduralArt.Blue:ProceduralArt.Red;var actual=sash.sharedMaterial.color;
+                float waistHeight=model.InverseTransformPoint(sash.transform.position).y;
+                float shoulderHeight=model.InverseTransformPoint(rig.LeftShoulder.position).y-.05f;
+                float waist=HalfWidthAtHeight(model,coat,waistHeight),shoulder=HalfWidthAtHeight(model,coat,shoulderHeight);
+                Assert.Greater(waist,.18f,"The waist section must intersect the actual torso");
+                Assert.Greater(shoulder,waist*1.25f,"The anatomical shoulder section must remain broader than the fitted waist");
+                var expected=owner==0?ProceduralArt.Blue:ProceduralArt.Red;
+                // Team identity can occupy a broad coat or a broad sash. A leather
+                // belt must not force a second, oversized team-colour waist block.
+                var cloth=new[]{coat.GetComponent<MeshRenderer>(),sash}.FirstOrDefault(r=>
+                    r.bounds.size.x>.55f&&r.bounds.size.y>.14f&&r.bounds.size.z>.39f&&
+                    Enumerable.Range(0,4).All(c=>Mathf.Abs(r.sharedMaterial.color[c]-expected[c])<=1e-5f));
+                Assert.IsNotNull(cloth,"A broad coat or sash must retain exact team colour / "+id+" / owner "+owner);
+                var actual=cloth.sharedMaterial.color;
                 for(int channel=0;channel<4;channel++)
                 {
                     // URP MainColor is written/read through native Material storage.
@@ -51,8 +80,7 @@ namespace Frontier.Tests
                     if(delta!=0)Debug.Log($"FRONTIER_TEAM_COLOR unit={id} owner={owner} channel={channel} expected={expected[channel]:R} material={actual[channel]:R} delta={delta:R}");
                     Assert.That(actual[channel],Is.EqualTo(expected[channel]).Within(1e-5f),"Stored URP team color / "+id+" / owner "+owner+" / RGBA channel "+channel);
                 }
-                Assert.Greater(sash.bounds.size.x,.55f);Assert.Greater(sash.bounds.size.y,.14f);Assert.Greater(sash.bounds.size.z,.39f);
-                var rig=model.GetComponent<UnitRig>();Assert.IsTrue(rig.LeftKnee.IsChildOf(rig.LeftLeg));
+                Assert.IsTrue(rig.LeftKnee.IsChildOf(rig.LeftLeg));
             }
         }
 

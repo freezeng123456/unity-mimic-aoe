@@ -10,14 +10,15 @@ namespace Frontier
         {
             public GameObject go;public Renderer renderer;public readonly MaterialPropertyBlock tint=new MaterialPropertyBlock();
             public float start,duration;public Vector3 origin,scale;
-            public int healer,patient;public bool fire;public readonly Transform[] smoke=new Transform[3];
+            public int healer,patient;public bool fire,dust,heavy;public float variation;public Color color;
+            public readonly Transform[] smoke=new Transform[3];public readonly Renderer[] smokeRenderers=new Renderer[3];
         }
         private World world;private Transform parent;private int observer,eventCursor;
         private readonly List<Effect> active=new List<Effect>();
         private readonly Stack<Effect> pool=new Stack<Effect>();
         private readonly Dictionary<int,float> healingShownAt=new Dictionary<int,float>();
-        private Material material,smokeMaterial;private Texture2D smokeTexture;
-        public const int Capacity=24;
+        private Material material,smokeMaterial;private Texture2D smokeTexture,flashTexture;
+        public const int Capacity=48;
         public int ActiveCount=>active.Count;
         public int PooledCount=>pool.Count;
         public void Bind(World value,int player,Transform effectParent)
@@ -40,25 +41,24 @@ namespace Frontier
                     effect.patient!=0&&(!world.IsVisible(observer,world.Get(effect.patient))||!world.IsVisible(observer,world.Get(effect.healer))))
                 {Recycle(effect);active.RemoveAt(i);continue;}
                 float t=Mathf.Clamp01(elapsed/effect.duration);
-                effect.go.transform.position=effect.origin+Vector3.up*(t*.4f);
                 Animate(effect,t);
             }
             if(world.Paused)return;
             for(;eventCursor<world.Events.Count;eventCursor++)
             {
-                var ev=world.Events[eventCursor];float duration;Vector3 scale;Color color;
+                var ev=world.Events[eventCursor];float duration;Vector3 scale;Color color;bool heavy=false;
                 if(ev.kind=="Fire"&&ev.message!="Melee")
                 {
                     var source=world.Get(ev.entity);
                     if(ProceduralArt.FiresArrow(source?.def.id)||ProceduralArt.EthiopianJavelin122(source?.def.id)||
                         source?.def.id=="meiji_grenadier")continue;
-                    bool heavy=source!=null&&((source.def.tags&Tags.Artillery)!=0||source.def.waterborne);
-                    duration=.34f;scale=Vector3.one*(heavy?.82f:.48f);color=new Color(1,.72f,.22f);
+                    heavy=source!=null&&((source.def.tags&Tags.Artillery)!=0||source.def.waterborne);
+                    duration=heavy?1.8f:1.15f;scale=Vector3.one*(heavy?1.15f:.75f);color=new Color(1,.72f,.22f);
                 }
                 else if(ev.kind=="Impact")
-                {duration=.28f;scale=new Vector3(.8f,.4f,.8f);color=new Color(.7f,.54f,.3f);}
+                {duration=.75f;scale=Vector3.one*.65f;color=new Color(.58f,.48f,.34f);}
                 else if(ev.kind=="Death")
-                {duration=.6f;scale=new Vector3(1,.8f,1);color=new Color(.46f,.38f,.28f);}
+                {duration=.85f;scale=Vector3.one*.72f;color=new Color(.48f,.42f,.32f);}
                 else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)
                 {
                     if(!world.IsVisible(observer,world.Get(ev.entity))||!world.IsVisible(observer,world.Get(ev.target)))continue;
@@ -68,13 +68,15 @@ namespace Frontier
                 else continue;
                 if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||active.Count>=Capacity)continue;
                 var effect=pool.Count>0?pool.Pop():Create();effect.start=ev.time;effect.duration=duration;effect.scale=scale;
-                effect.fire=ev.kind=="Fire";effect.healer=ev.kind=="Heal"?ev.entity:0;effect.patient=ev.kind=="Heal"?ev.target:0;
+                effect.fire=ev.kind=="Fire";effect.dust=ev.kind=="Impact"||ev.kind=="Death";effect.heavy=heavy;effect.color=color;
+                effect.variation=Mathf.Repeat(ev.entity*.618034f+ev.position.x*.17f+ev.position.y*.23f,1);
+                effect.healer=ev.kind=="Heal"?ev.entity:0;effect.patient=ev.kind=="Heal"?ev.target:0;
                 if(effect.patient!=0)healingShownAt[effect.patient]=ev.time;
                 var entity=world.Get(ev.kind=="Impact"||ev.kind=="Heal"?ev.target:ev.entity);
                 float height=world.SurfaceHeight(ev.position,entity?.def.waterborne??false);
                 string entityId=entity?.def.id;
                 float muzzleHeight=ProceduralArt.AuthoredMuzzleHeight(entityId,entityId=="gunboat"?.83f:1.2f);
-                effect.origin=new Vector3(ev.position.x,height+(effect.fire?muzzleHeight:.6f),ev.position.y);
+                effect.origin=new Vector3(ev.position.x,height+(effect.fire?muzzleHeight:effect.dust?.16f:.6f),ev.position.y);
                 // The event stores the facing at fire time; never consult a hidden target.
                 Vector3 facing=new Vector3(ev.facing.x,0,ev.facing.y);
                 if(effect.fire&&facing.sqrMagnitude>.0001f)
@@ -85,57 +87,85 @@ namespace Frontier
                 effect.go.transform.SetParent(parent,false);effect.go.transform.position=effect.origin;
                 effect.go.transform.rotation=facing.sqrMagnitude>.0001f?Quaternion.LookRotation(facing):Quaternion.identity;
                 Animate(effect,Mathf.Clamp01((world.Time-ev.time)/duration));
-                effect.tint.SetColor("_BaseColor",color);effect.renderer.SetPropertyBlock(effect.tint);
                 effect.go.SetActive(true);active.Add(effect);
             }
         }
-        // Muzzle flash expires early, leaving three small, rising powder-smoke
-        // puffs. All pieces belong to the same bounded, visibility-gated effect.
+        // Brief flash, expanding powder plume and a soft ground impact have distinct
+        // lifetimes. Everything is driven by recorded event time, including pause.
         private static void Animate(Effect effect,float t)
         {
-            effect.go.transform.localScale=effect.scale*(effect.fire?1-t*.3f:1-t);
-            // The core is a separate child so reducing flash size does not shrink
-            // the smoke. At 0.34 seconds lifetime it lasts under 0.055 seconds.
-            effect.renderer.enabled=!effect.fire||t<.16f;
-            effect.renderer.transform.localScale=effect.fire?Vector3.one*(.30f*Mathf.Clamp01(1-t/.16f)):Vector3.one;
+            var camera=Camera.main;
+            var billboard=camera!=null?Quaternion.LookRotation(camera.transform.forward,camera.transform.up):Quaternion.identity;
+            effect.go.transform.position=effect.origin;effect.go.transform.localScale=effect.scale;
+            float seconds=t*effect.duration;
+            effect.renderer.enabled=!effect.dust&&(!effect.fire||seconds<.055f);
+            effect.renderer.transform.rotation=billboard;
+            float coreSize=effect.fire?.85f*(1-Mathf.Clamp01(seconds/.055f)):1+t*.7f;
+            effect.renderer.transform.localScale=new Vector3(coreSize,coreSize,coreSize);
+            effect.tint.SetColor("_BaseColor",new Color(effect.color.r,effect.color.g,effect.color.b,
+                effect.fire?1-Mathf.Clamp01(seconds/.055f):(1-t)*.7f));
+            effect.renderer.SetPropertyBlock(effect.tint);
             for(int i=0;i<effect.smoke.Length;i++)
             {
-                var puff=effect.smoke[i];puff.gameObject.SetActive(effect.fire);
-                if(!effect.fire)continue;
-                float size=Mathf.Sin(Mathf.PI*Mathf.Clamp01((t+.08f)/(1f+i*.08f)))*(1.40f+i*.15f);
-                puff.localScale=new Vector3(size,size*.8f,1);
-                var camera=Camera.main;if(camera!=null)puff.rotation=Quaternion.LookRotation(camera.transform.forward,camera.transform.up);
-                puff.localPosition=new Vector3((i-1)*.22f,.10f+t*(.32f+i*.12f),.16f+i*.12f+t*.22f);
+                var puff=effect.smoke[i];puff.gameObject.SetActive(effect.fire||effect.dust);
+                if(!effect.fire&&!effect.dust)continue;
+                float age=Mathf.Clamp01(t-i*.025f);
+                float expansion=effect.fire?.50f+age*(effect.heavy?2.5f:2.2f):.32f+age*1.9f;
+                float size=expansion*(1+i*.15f);
+                puff.localScale=new Vector3(size,size*(.82f+i*.05f),1);
+                puff.rotation=billboard*Quaternion.AngleAxis(effect.variation*93+i*73,Vector3.forward);
+                float side=(i-1)*.20f+Mathf.Sin(effect.variation*6.283f+i)*age*.24f;
+                // Forward blast gives way to rising smoke; no target position is read.
+                float drift=effect.fire?.12f+i*.19f+(1-Mathf.Exp(-age*6))*.65f:0;
+                float rise=effect.fire?.08f+age*(effect.heavy?1.15f:.75f):age*.36f;
+                puff.localPosition=new Vector3(side+age*.24f,rise,drift);
+                float alpha=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.30f,1,age)))*(effect.fire?.72f:.43f)*(1-i*.12f);
+                float shade=.76f+i*.035f;
+                var tint=effect.fire?new Color(shade,shade*.98f,shade*.92f,alpha):
+                    new Color(effect.color.r,effect.color.g,effect.color.b,alpha);
+                effect.tint.SetColor("_BaseColor",tint);effect.smokeRenderers[i].SetPropertyBlock(effect.tint);
             }
         }
+
+        private static Material TransparentMaterial(string name,Texture2D texture)
+        {
+            // Explicit alpha blending is included in the player through Resources.
+            // Runtime-created URP Unlit materials may lose their transparent variant.
+            var result=new Material(Resources.Load<Shader>("CombatBillboard")){name=name,renderQueue=3000,enableInstancing=true};
+            result.SetTexture("_BaseMap",texture);
+            return result;
+        }
+
         private Effect Create()
         {
-            if(material==null){material=new Material(Shader.Find("Universal Render Pipeline/Unlit")){name="Frontier combat feedback",enableInstancing=true};}
-            var go=new GameObject("Pooled combat feedback");
-            var core=GameObject.CreatePrimitive(PrimitiveType.Sphere);core.name="Flash or impact core";core.transform.SetParent(go.transform,false);
-            var collider=core.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
-            var renderer=core.GetComponent<Renderer>();renderer.sharedMaterial=material;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             if(smokeMaterial==null)
             {
-                smokeTexture=new Texture2D(32,32,TextureFormat.RGBA32,false){name="Soft powder smoke",wrapMode=TextureWrapMode.Clamp};
-                var pixels=new Color32[32*32];
-                for(int y=0;y<32;y++)for(int x=0;x<32;x++)
+                smokeTexture=new Texture2D(64,64,TextureFormat.RGBA32,false){name="Billowing powder smoke",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+                flashTexture=new Texture2D(64,64,TextureFormat.RGBA32,false){name="Soft muzzle flash",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+                var smoke=new Color32[64*64];var flash=new Color32[64*64];
+                for(int y=0;y<64;y++)for(int x=0;x<64;x++)
                 {
-                    float dx=(x-15.5f)/15.5f,dy=(y-15.5f)/15.5f;
-                    // Keep the edge transparent while giving the cloud a visible soft
-                    // interior; deterministic irregularity avoids a perfect disc.
-                    float radial=Mathf.Clamp01(1-Mathf.Sqrt(dx*dx+dy*dy));
-                    float grain=.88f+.12f*Mathf.PerlinNoise(x*.18f,y*.18f);
-                    float alpha=Mathf.Pow(radial,1.25f)*.72f*grain;
-                    pixels[y*32+x]=new Color(1,1,1,alpha);
+                    float dx=(x-31.5f)/31.5f,dy=(y-31.5f)/31.5f;
+                    float r=Mathf.Sqrt(dx*dx+dy*dy),theta=Mathf.Atan2(dy,dx);
+                    float edge=.83f+.08f*Mathf.Sin(theta*5+.5f)+.045f*Mathf.Cos(theta*3);
+                    float billow=Mathf.Clamp01((edge-r)/.48f);
+                    float grain=.60f+.40f*Mathf.PerlinNoise(x*.105f+3.1f,y*.105f+1.8f);
+                    float light=Mathf.Clamp01(.80f+dy*.13f-dx*.08f)*grain;
+                    smoke[y*64+x]=new Color(light,light,light,Mathf.SmoothStep(0,1,billow)*.86f);
+                    float glow=Mathf.Pow(Mathf.Clamp01(1-r),3);
+                    float rays=Mathf.Pow(Mathf.Max(0,1-r/(.40f+.45f*Mathf.Pow(Mathf.Abs(Mathf.Cos(theta*3)),7))),2);
+                    flash[y*64+x]=new Color(1,.84f+.16f*glow,.45f+.55f*glow,Mathf.Clamp01(glow*1.5f+rays*.65f));
                 }
-                smokeTexture.SetPixels32(pixels);smokeTexture.Apply(false,true);
-                smokeMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit")){name="Frontier soft powder smoke",renderQueue=3000};
-                smokeMaterial.SetTexture("_BaseMap",smokeTexture);smokeMaterial.SetFloat("_Surface",1);
-                smokeMaterial.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                smokeMaterial.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                smokeMaterial.SetFloat("_ZWrite",0);smokeMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                smokeTexture.SetPixels32(smoke);smokeTexture.Apply(false,true);
+                flashTexture.SetPixels32(flash);flashTexture.Apply(false,true);
+                smokeMaterial=TransparentMaterial("Frontier drifting powder smoke",smokeTexture);
+                material=TransparentMaterial("Frontier soft combat flash",flashTexture);
             }
+            var go=new GameObject("Pooled combat feedback");
+            var core=GameObject.CreatePrimitive(PrimitiveType.Quad);core.name="Flash or impact core";core.transform.SetParent(go.transform,false);
+            var collider=core.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
+            var renderer=core.GetComponent<Renderer>();renderer.sharedMaterial=material;
+            renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;
             var effect=new Effect{go=go,renderer=renderer};
             for(int i=0;i<effect.smoke.Length;i++)
             {
@@ -143,10 +173,8 @@ namespace Frontier
                 puff.transform.SetParent(go.transform,false);
                 var smokeCollider=puff.GetComponent<Collider>();smokeCollider.enabled=false;Destroy(smokeCollider);
                 var smokeRenderer=puff.GetComponent<Renderer>();smokeRenderer.sharedMaterial=smokeMaterial;
-                smokeRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-                var tint=new MaterialPropertyBlock();float shade=.76f+i*.035f;
-                tint.SetColor("_BaseColor",new Color(shade,shade*.98f,shade*.90f));smokeRenderer.SetPropertyBlock(tint);
-                puff.SetActive(false);effect.smoke[i]=puff.transform;
+                smokeRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;smokeRenderer.receiveShadows=false;
+                puff.SetActive(false);effect.smoke[i]=puff.transform;effect.smokeRenderers[i]=smokeRenderer;
             }
             return effect;
         }
@@ -155,7 +183,7 @@ namespace Frontier
         {
             foreach(var effect in active)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}active.Clear();
             while(pool.Count>0){var effect=pool.Pop();if(effect.go!=null)Destroy(effect.go);}
-            if(material!=null)Destroy(material);if(smokeMaterial!=null)Destroy(smokeMaterial);if(smokeTexture!=null)Destroy(smokeTexture);material=null;smokeMaterial=null;smokeTexture=null;world=null;eventCursor=0;healingShownAt.Clear();
+            if(material!=null)Destroy(material);if(smokeMaterial!=null)Destroy(smokeMaterial);if(smokeTexture!=null)Destroy(smokeTexture);if(flashTexture!=null)Destroy(flashTexture);material=null;smokeMaterial=null;smokeTexture=null;flashTexture=null;world=null;eventCursor=0;healingShownAt.Clear();
         }
         private void OnDestroy(){Dispose();}
     }

@@ -41,6 +41,9 @@ namespace Frontier.Tests
                 w.Paused=true;for(int i=0;i<10;i++)w.Tick(.1f);feedback.Tick();
                 Assert.AreEqual(CombatFeedback.Capacity,feedback.ActiveCount);
                 w.Paused=false;for(int i=0;i<4;i++)w.Tick(.1f);feedback.Tick();
+                Assert.AreEqual(CombatFeedback.Capacity,feedback.ActiveCount,"Powder smoke persists after the brief flash");
+                Assert.IsFalse(go.GetComponentsInChildren<Renderer>().Any(r=>r.name=="Flash or impact core"&&r.enabled));
+                for(int i=0;i<16;i++)w.Tick(.1f);feedback.Tick();
                 Assert.AreEqual(0,feedback.ActiveCount);Assert.AreEqual(CombatFeedback.Capacity,feedback.PooledCount);
                 w.Emit("Impact",0,0,"Projectile impact",1,0,point);feedback.Tick();Assert.AreEqual(1,feedback.ActiveCount);
                 w.Fog.Tick(new System.Collections.Generic.List<EntityState>());feedback.Tick();Assert.AreEqual(0,feedback.ActiveCount,"Losing current vision must hide existing effects too");

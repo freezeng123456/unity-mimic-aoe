@@ -90,7 +90,12 @@ namespace Frontier.Tests
             Assert.IsFalse(game.Controls.HealMode);Assert.AreEqual(OrderKind.Heal,healer.orders.Single().kind);Assert.AreEqual(patient.id,healer.orders.Peek().target);
             Assert.AreSame(original,soldier.orders.Single(),"Incapable mixed actors retain their exact intent");
             float hp=patient.hp;Tick();Assert.Greater(patient.hp,hp);Assert.IsTrue(healer.IsWorkingAt(game.World.Time));Assert.AreEqual(WorkKind.Heal,healer.work.kind);
-            game.Controls.Select(healer);yield return Ready();Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(t=>t.isActiveAndEnabled&&t.text.Contains("Heal 10 HP/s")&&t.text.Contains("Patient:")));
+            game.Controls.Select(healer);yield return Ready();
+            var hover=session.GetComponentsInChildren<RectTransform>().Single(t=>t.name=="Selection details hover");
+            var hoverPoint=RectTransformUtility.WorldToScreenPoint(null,hover.TransformPoint(hover.rect.center));
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=hoverPoint});yield return Ready();
+            Assert.IsTrue(game.Hud.Help.Contains("Heal 10 HP/s")&&game.Hud.Help.Contains("Patient:"));
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(t=>t.isActiveAndEnabled&&t.text.Contains("Heal 10 HP/s")&&t.text.Contains("Patient:")));
         }
 
         [UnityTest] public IEnumerator ShiftQueuesTwoPatientsAndStopClearsExplicitAndAutomaticHealing()

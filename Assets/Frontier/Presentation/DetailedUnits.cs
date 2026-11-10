@@ -24,6 +24,8 @@ namespace Frontier
             else if(rig.Barrel!=null)Gun(root,rig,e.def.id);
             else Figure(root,rig,e,team);
             ClassicReadability085(root,rig,e.def.id,team);
+            InfantryForms132(root,rig,e,team);
+            CavalryForms132(root,rig,e,team);
             Bake(root,rig);
         }
 
