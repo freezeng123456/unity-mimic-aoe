@@ -14,8 +14,15 @@ namespace Frontier
         public ReplayEventChain(int count,string hash){Count=count;Hash=hash;}
         public string Append(SimEvent value)
         {
-            byte[] bytes=sha.ComputeHash(Encoding.UTF8.GetBytes(Hash+"\n"+JsonUtility.ToJson(value)));
+            byte[] bytes=sha.ComputeHash(Encoding.UTF8.GetBytes(Hash+"\n"+SimulationJson(value)));
             Hash=BitConverter.ToString(bytes).Replace("-","").ToLowerInvariant();Count++;return Hash;
+        }
+        internal static string SimulationJson(SimEvent value)
+        {
+            // Keep the existing event ledger byte-for-byte stable. These optional
+            // visual fields neither affect simulation nor invalidate older recordings.
+            return JsonUtility.ToJson(value).Replace(",\"hasFireMode\":true","").Replace(",\"hasFireMode\":false","")
+                .Replace(",\"fireMelee\":true","").Replace(",\"fireMelee\":false","");
         }
         public void Dispose()=>sha.Dispose();
     }

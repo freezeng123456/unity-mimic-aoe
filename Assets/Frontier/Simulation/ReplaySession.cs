@@ -47,7 +47,7 @@ namespace Frontier
             {
                 int index=chain.Count;if(index>=document.events.Length){Fail("unexpected event at "+index);return false;}
                 var actual=ReplayEventCopy.Copy(World.Events[index]);
-                if(JsonUtility.ToJson(actual)!=JsonUtility.ToJson(document.events[index])){Fail("event "+index+" at completed step "+CurrentStep);return false;}
+                if(ReplayEventChain.SimulationJson(actual)!=ReplayEventChain.SimulationJson(document.events[index])){Fail("event "+index+" at completed step "+CurrentStep);return false;}
                 chain.Append(actual);
             }
             return true;

@@ -36,7 +36,7 @@ namespace Frontier
             else if((ev.kind=="Fire"||ev.kind=="Impact")&&CombatFeedback.CanDisplay(world,viewer,ev)&&world.Time>=ev.time&&world.Time-ev.time<=.4f)
             {
                 if(ev.kind=="Impact")text="[Impact]";
-                else if(ev.message=="Melee")text="[Melee contact]";
+                else if(CombatFeedback.IsMeleeFire(ev))text="[Melee contact]";
                 else
                 {
                     var actor=world.Get(ev.entity);bool visibleActor=actor!=null&&world.IsVisible(viewer,actor);

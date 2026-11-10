@@ -93,6 +93,62 @@ namespace Frontier.Tests
             Assert.AreEqual(0,resolved);Assert.AreEqual(0,feedback.ActiveCount);
         }
 
+        [UnityTest] public IEnumerator ActualMeleeSiegeUsesContactAudioAndMeleeClipWithoutGunFlash()
+        {yield return CheckActualSiege(true);}
+
+        [UnityTest] public IEnumerator ActualRangedSiegeRetainsGunAudioFlashProjectileAndRangedClip()
+        {yield return CheckActualSiege(false);}
+
+        IEnumerator CheckActualSiege(bool melee)
+        {
+            game.enabled=false;game.Controls.enabled=false;world.Paused=false;
+            var simulation=new MatchSimulation(world);
+            foreach(var guardian in world.Entities.Where(World.Guardian).ToArray())world.Remove(guardian);
+            skin.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged,8);
+            skin.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Melee,-4);
+            var source=world.Spawn("musketeer",0,new Vector2(70,25));
+            var target=world.Spawn("house",1,new Vector2(80,25));float hp=target.hp;
+            world.Fog.Tick(world.Entities);game.Controls.RestoreSelection(new[]{source.id});game.Controls.RestoreCamera(source.position,12);
+            if(melee)Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.ToggleMode,actors=new[]{source.id}}).accepted);
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{source.id},order=OrderKind.Attack,target=target.id,point=target.position}).accepted);
+            int cursor=world.Events.Count;SimEvent shot=null;
+            for(int i=0;i<100&&shot==null;i++)
+            {
+                Assert.IsTrue(simulation.Step());
+                shot=world.Events.Skip(cursor).FirstOrDefault(e=>e.kind=="Fire"&&e.entity==source.id&&e.target==target.id);
+                if(shot==null)yield return null;
+            }
+            Assert.IsNotNull(shot,"The actual simulation must attack the requested building");
+            Assert.AreEqual("Siege",shot.message,"Damage category must stay Siege in both weapon modes");
+            Assert.IsTrue(shot.hasFireMode);Assert.AreEqual(melee,shot.fireMelee);
+            Assert.That(shot.amount,Is.EqualTo(source.def.siegeDamage).Within(.0001f));
+            Assert.AreEqual(!melee,world.Projectiles.Any(p=>p.source==source.id&&p.firedAt==shot.time));
+            string frozen=JsonUtility.ToJson(shot);
+            // Model a newer projected unit state arriving alongside an older Fire event.
+            // Consumers must use the event's frozen mode, not these now-opposite fields.
+            source.shotMelee=!melee;source.forceMelee=!melee;
+            yield return null;
+            var actor=FindSkin(source.id);Assert.AreEqual(UnitPoseState.Fire,actor.CurrentState);
+            Assert.AreEqual(melee?SkinnedUnitAsset.Variant.Melee:SkinnedUnitAsset.Variant.Ranged,actor.CurrentVariant);
+            var feedback=game.View.GetComponentInChildren<CombatFeedback>();
+            var flashes=feedback.GetComponentsInChildren<Renderer>().Where(r=>r.name=="Flash or impact core"&&r.enabled).ToArray();
+            Assert.AreEqual(melee?0:1,flashes.Length,"Melee siege must not produce a muzzle flash");
+            if(!melee)Near(actor.Muzzle.position,flashes[0].transform.parent.position);
+            game.Audio.ResetMatch();game.Audio.OnEvent(shot);
+            Assert.AreEqual(1,game.Audio.PlayedCount);
+            Assert.AreEqual(melee?EventAudio.SoundCategory.Melee:EventAudio.SoundCategory.Gun,game.Audio.LastCategory);
+            game.Settings.Captions.Clear();game.Settings.Captions.OnEvent(world,0,shot);
+            StringAssert.Contains(melee?"[Melee contact]":"[Gunfire]",game.Settings.Captions.Text);
+            Assert.IsTrue(simulation.Step());yield return null;
+            Assert.AreEqual(melee?SkinnedUnitAsset.Variant.Melee:SkinnedUnitAsset.Variant.Ranged,actor.CurrentVariant);
+            Assert.That(skin.Tip(actor).localPosition.x*(melee?-1:1),Is.GreaterThan(0));
+            for(int i=0;i<10&&!world.Events.Skip(cursor).Any(e=>e.kind=="Damage"&&e.entity==source.id&&e.target==target.id);i++)
+            {Assert.IsTrue(simulation.Step());yield return null;}
+            var damage=world.Events.Skip(cursor).First(e=>e.kind=="Damage"&&e.entity==source.id&&e.target==target.id);
+            Assert.AreEqual("Siege",damage.message);Assert.That(hp-target.hp,Is.EqualTo(damage.amount).Within(.0001f));
+            Assert.AreEqual(frozen,JsonUtility.ToJson(shot),"Presentation must leave the event and its damage data unchanged");
+        }
+
         ProjectileState Fire(EntityState source,EntityState target)
         {
             world.Emit("Fire",source.owner,source.id,"Ranged");

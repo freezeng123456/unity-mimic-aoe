@@ -234,6 +234,9 @@ namespace Frontier
         public EconomyTransaction economy;
         public PopulationSnapshot population;
         public float time; public string kind,message; public int player,entity,target,visibilityMask; public float amount; public Vector2 position,facing;
+        // Optional presentation metadata. Siege remains the damage category; the
+        // committed weapon mode is frozen separately so later orders cannot change it.
+        public bool hasFireMode,fireMelee;
     }
     [Serializable] public class ProjectileState
     {

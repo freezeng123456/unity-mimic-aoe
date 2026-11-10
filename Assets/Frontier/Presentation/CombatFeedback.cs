@@ -33,6 +33,12 @@ namespace Frontier
             return value!=null&&ev!=null&&player>=0&&player<value.Players.Length
                 &&(ev.visibilityMask&(1<<player))!=0&&value.Fog.At(player,ev.position)==VisibilityState.Visible;
         }
+        public static bool IsMeleeFire(SimEvent ev)
+        {
+            // Old events have no frozen mode: retain their explicit Melee classification
+            // and historic Siege feedback, never infer history from mutable entity state.
+            return ev!=null&&ev.kind=="Fire"&&(ev.hasFireMode?ev.fireMelee:ev.message=="Melee");
+        }
         public void Tick()
         {
             if(world==null)return;
@@ -49,7 +55,7 @@ namespace Frontier
             for(;eventCursor<world.Events.Count;eventCursor++)
             {
                 var ev=world.Events[eventCursor];float duration;Vector3 scale;Color color;bool heavy=false;
-                if(ev.kind=="Fire"&&ev.message!="Melee")
+                if(ev.kind=="Fire"&&!IsMeleeFire(ev))
                 {
                     var source=world.Get(ev.entity);
                     if(ProceduralArt.FiresArrow(source?.def.id)||ProceduralArt.EthiopianJavelin122(source?.def.id)||

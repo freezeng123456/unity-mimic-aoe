@@ -1,0 +1,208 @@
+{
+  "study": 138,
+  "date": "2026-11-11",
+  "native": {
+    "scope": "Spawned British/Ottoman encounter with actual commands, navigation, combat and WorldView; no full-match or crowd claim.",
+    "buildGuid": "fa2b875ccd2f44bda1c9f958aef786a2",
+    "frames": 1200,
+    "steps": 400,
+    "meleeTarget": 133,
+    "buildingTarget": 134,
+    "rangedTarget": 137,
+    "meleeUnitHits": 3,
+    "meleeBuildingHits": 10,
+    "rangedUnitHits": 5,
+    "britishDeaths": 1,
+    "simulationSeconds": 39.999961853027344,
+    "orders": [
+      {
+        "time": 0.0,
+        "kind": "Hold",
+        "target": 0,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 2.000000238418579,
+        "kind": "Attack",
+        "target": 133,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 5.999996662139893,
+        "kind": "ToggleMode",
+        "target": 0,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 12.000009536743164,
+        "kind": "Attack",
+        "target": 134,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 24.00005531311035,
+        "kind": "ToggleMode",
+        "target": 0,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 24.00005531311035,
+        "kind": "Move",
+        "target": 0,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 26.000062942504883,
+        "kind": "Attack",
+        "target": 137,
+        "accepted": true,
+        "actors": [
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "time": 33.00006866455078,
+        "kind": "Move",
+        "target": 0,
+        "accepted": true,
+        "actors": [
+          131,
+          132
+        ]
+      }
+    ]
+  },
+  "nativeScope": "Actual simulation, opponent AI, commands and WorldView; controlled spawned actors. No full-match or crowd-performance claim.",
+  "video": {
+    "path": "Builds/AssetResearch138/native-2/british-melee-review.mp4",
+    "durationSeconds": 40,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "audioTrack": false,
+    "bytes": 8880748,
+    "sha256": "0b011c9a5f3ccda3967b3899ab736586c57cdc8d64f93da690483250714a3806",
+    "exactDecodedSeconds": [
+      3,
+      9.3,
+      15.3,
+      28,
+      35
+    ],
+    "driveUrl": "https://drive.google.com/file/d/1prcuXKMI-ttVabrTUJiynoDqOPkwkHYz/view?usp=drivesdk"
+  },
+  "driveFolder": "https://drive.google.com/drive/folders/1kbEsHF8Op8B-9FDSO7gRlgTIcPgAa-JB",
+  "receipts": {
+    "native-2/receipt.json": "0b5a1f9b8716fb2f1c478bafee532c72008f39812e2c1f0d6cac97b1687bc026",
+    "native-2/events.jsonl": "74d6914c8f2e63e81ec80e88d1bafefe9f7f89f07a2ecdd3663cf510ce853eb0",
+    "native-2/video-verification.txt": "50ebee854a8cdf76cdd19ae34a7a6aad202aacc520f8bd8b46e663cc239100b2",
+    "root-install-validation.txt": "f3c86ab321548d63227275b740b0add3f294ac9ffd16e54af5328e5a967a41c2"
+  },
+  "tests": {
+    "EditMode": {
+      "total": "34",
+      "passed": "34",
+      "failed": "0",
+      "result": "Passed",
+      "sha256": "b9a7037a05773cdd49e81c8abbc0be297235696a5498a8301dc42f9d5932d683"
+    },
+    "PlayMode": {
+      "total": "31",
+      "passed": "31",
+      "failed": "0",
+      "result": "Passed",
+      "sha256": "aeb71eceb62708126d7a42fc4f9c91e6ecb3a4a4e0a98c8223911e7f8b9550b4"
+    }
+  },
+  "testedSourceSha256": {
+    "Assets/Frontier/Presentation/CombatFeedback.cs": "cff4ad9abd72f4a2fe7a14623471ba649723d553f27399560df565b6de08099a",
+    "Assets/Frontier/Presentation/EventAudio.cs": "40979dbe11331e20fffa7290676c8b847e87315ca3cbc649e3b1bbac0b9e3634",
+    "Assets/Frontier/Presentation/PlayerCaptions.cs": "4187b559e44ab580a34918156e88e72db6671658b4fc73dae811536d3acb47a5",
+    "Assets/Frontier/Presentation/WorldView.cs": "921963cbcc73fa4feb3ae899e2c833093ccaccd1146b542e1b9b30a768c81046",
+    "Assets/Frontier/Simulation/Model.cs": "e5bf3f03eb535aaec5ce26d2b0daa748f59727c02f803ab231c34720c687db93",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "1a8048049afb9a90c1b21b70d3bd8cba82896a3f491e23be350d742d3f07f9a0",
+    "Assets/Frontier/Simulation/ReplayDigest.cs": "096ad5a9c2f4aa82b1b1f100a63edd829f4ff3bb26381b064af9308b785be897",
+    "Assets/Frontier/Simulation/ReplayRecorder.cs": "5f4e65ab4df9397904d3689560c181f8fdb59681218432c754f0c377d797664a",
+    "Assets/Frontier/Simulation/ReplaySession.cs": "28b8c489a1f0b3e28a609331c7da069a6fcba5af5d1b8c20cd65619c56bf56eb",
+    "Assets/Frontier/Tests/PlayMode/SkinnedUnitMuzzle134Tests.cs": "65926c6351c5ca5198e0a1d72580db089241cc569b342e5cb67b8e87d3561303",
+    "Assets/Frontier/Tests/EditMode/FirePresentation138Tests.cs": "950c2ff66ea10becb67dcc2c02f0fe5aba5d2b1331f84949991e04eac0a91f8d"
+  },
+  "localInstallation": {
+    "path": "Assets/LocalArt",
+    "fileCount": 100,
+    "bytes": 40565924,
+    "postImportHashesMatch": true,
+    "configuredMotionSlots": 9,
+    "mapping": "coast/musketeer only",
+    "manifestSha256": "9a6b791cea80c3eff610c933e46b23a737290d5d1225dbf202b513c1b6efeb04",
+    "publicGitContainsPack": false,
+    "normalClient": "Builds/macOS/Frontier-Reckoning-138.app",
+    "normalClientBuild": "Succeeded; normal project scene, without review component"
+  },
+  "previousAttempt": "native-1 verified melee hits but failed the distant-target gate because the opponent AI had moved that target into contact. native-2 explicitly disengages and introduces a new ranged reinforcement; AI remains enabled.",
+  "remaining": [
+    "Other armies still use the previous model style.",
+    "Portraits and player-color markings need to match the authored models.",
+    "Melee recovery reverses an adapted source segment; not an upstream authored bayonet recovery.",
+    "The restricted local visual pack is omitted from public Git.",
+    "The deferred 400-person gate was not run."
+  ],
+  "driveReadback": {
+    "parent": "1kbEsHF8Op8B-9FDSO7gRlgTIcPgAa-JB",
+    "shared": false,
+    "files": [
+      {
+        "id": "1prcuXKMI-ttVabrTUJiynoDqOPkwkHYz",
+        "bytes": 8880748,
+        "kind": "video"
+      },
+      {
+        "id": "1Iga5TzaWxfQRbfRPQEcwwZ0mhgp6goVD",
+        "bytes": 84846,
+        "kind": "close view"
+      },
+      {
+        "id": "1TxACHX-jX5bXYohA988-KzZ8YVWQt-Rc",
+        "bytes": 2110,
+        "kind": "description and attribution"
+      },
+      {
+        "id": "1f9TLbxtjRzrOHoiXVxDIfeEg0lZpwLFe",
+        "bytes": 5475,
+        "kind": "upstream credits"
+      }
+    ]
+  }
+}

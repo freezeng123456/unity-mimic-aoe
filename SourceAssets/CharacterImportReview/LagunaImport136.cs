@@ -7,8 +7,10 @@ public static class LagunaImport136
 {
     public const string Path="Assets/Review136/Motions/LagunaMusketReload-original-rig.fbx";
     public static void Run()
+    { Import(Path);ProbeCombat136.Run(); }
+    public static void Import(string path)
     {
-        var importer=(ModelImporter)AssetImporter.GetAtPath(Path);var original=AssetDatabase.LoadAssetAtPath<GameObject>(Path);
+        var importer=(ModelImporter)AssetImporter.GetAtPath(path);var original=AssetDatabase.LoadAssetAtPath<GameObject>(path);
         var names=new[]{"Hips:pelvis","Spine:torso","Head:head","LeftShoulder:shoulder_L","LeftUpperArm:arm_upper_L","LeftLowerArm:arm_lower_L","LeftHand:palm_L","RightShoulder:shoulder_R","RightUpperArm:arm_upper_R","RightLowerArm:arm_lower_R","RightHand:palm_R","LeftUpperLeg:leg_upper_L","LeftLowerLeg:leg_lower_L","LeftFoot:foot_L","LeftToes:toes_L","RightUpperLeg:leg_upper_R","RightLowerLeg:leg_lower_R","RightFoot:foot_R","RightToes:toes_R"};
         names=names.Concat(new[]{"Left:L","Right:R"}.SelectMany(side=>new[]{"Thumb:thumb","Index:index","Middle:middle","Ring:ring","Little:pinky"}.SelectMany(finger=>new[]{"Proximal:upper","Intermediate:lower"}.Select(segment=>side.Split(':')[0]+finger.Split(':')[0]+segment.Split(':')[0]+":"+finger.Split(':')[1]+"_"+segment.Split(':')[1]+"_"+side.Split(':')[1])))).ToArray();
         var description=importer.humanDescription;
@@ -34,9 +36,9 @@ public static class LagunaImport136
         importer.animationType=ModelImporterAnimationType.Human;importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;importer.humanDescription=description;importer.importAnimation=true;importer.isReadable=true;
         var clips=importer.defaultClipAnimations;foreach(var clip in clips){clip.loopTime=false;clip.loopPose=false;clip.lockRootRotation=true;clip.keepOriginalOrientation=true;clip.lockRootPositionXZ=true;clip.keepOriginalPositionXZ=true;clip.lockRootHeightY=true;clip.keepOriginalPositionY=false;clip.heightFromFeet=true;}
         importer.clipAnimations=clips;importer.SaveAndReimport();
-        var avatar=AssetDatabase.LoadAssetAtPath<GameObject>(Path).GetComponent<Animator>()?.avatar;
+        var avatar=AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<Animator>()?.avatar;
         if(avatar==null||!avatar.isValid||!avatar.isHuman)throw new Exception("Laguna humanoid mapping failed");
-        foreach(var clip in AssetDatabase.LoadAllAssetsAtPath(Path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")))Debug.Log("LAGUNA_CLIP "+clip.name+" duration="+clip.length+" human="+clip.humanMotion);
-        Debug.Log("LAGUNA_HUMANOID_PASS");ProbeCombat136.Run();
+        foreach(var clip in AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")))Debug.Log("LAGUNA_CLIP "+clip.name+" duration="+clip.length+" human="+clip.humanMotion);
+        Debug.Log("LAGUNA_HUMANOID_PASS "+path);
     }
 }
