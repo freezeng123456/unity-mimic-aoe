@@ -178,6 +178,7 @@ namespace Frontier
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var bannerPopulation=new int[count];
+            var russianBatchPopulation=new int[count];
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];
@@ -593,6 +594,18 @@ namespace Frontier
                             job.duration==recruit.time&&job.elapsed<=job.duration,"Indian elephant training receipt");
                         if(!s.hasScenarioDocument&&job.item==Brahmin)brahmins[e.owner]++;
                     }
+                    if(job.kind=="Train"&&(IsRussianInfantry(job.item)||
+                        job.item=="villager"&&e.owner>=0&&s.players[e.owner].state.civilization==Russian))
+                    {
+                        var unit=rules.Entity(job.item);
+                        int batchCount=FixedTrainingBatch(Russian,job.item);
+                        Cost cost=job.item=="villager"?RussianSettlerCost:unit.cost;
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Russian&&
+                            definition.id==unit.producer&&s.players[e.owner].state.age>=UnitAge(rules,Russian,unit)&&
+                            job.count==batchCount&&job.population==unit.population*batchCount&&job.paid.Equals(cost*batchCount)&&
+                            job.duration==TrainingDuration(Russian,unit)&&job.elapsed<=job.duration,"Russian training batch receipt");
+                        russianBatchPopulation[e.owner]+=job.population;
+                    }
                     if(job.kind=="Train"&&(job.item=="envoy"||job.item=="native_scout"))
                     {
                         var unit=rules.Entity(job.item);
@@ -621,6 +634,7 @@ namespace Frontier
                 Require((completedConsulates[i]||string.IsNullOrEmpty(p.consulateRelation)&&string.IsNullOrEmpty(p.consulatePendingRelation))&&
                     (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
                 Require(bannerPopulation[i]==0||bannerPopulation[i]<=p.reservedPopulation,"Banner Army reserved housing");
+                Require(russianBatchPopulation[i]<=p.reservedPopulation,"Russian training batch reserved housing");
             }
             if(s.hasScenarioDocument)
             {

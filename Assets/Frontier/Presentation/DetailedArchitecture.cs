@@ -36,6 +36,7 @@ namespace Frontier
                 Material M(S s,float r,float g,float b)=>ArchitecturalMaterials.Get(s,new Color(r,g,b));
                 stone=M(S.Stone,highland?.43f:.57f,highland?.45f:.54f,highland?.42f:.46f);
                 facade=dutch?M(S.Brick,.64f,.29f,.19f):french?M(S.Plaster,.83f,.78f,.65f):ottoman?M(S.Stone,.79f,.69f,.49f):wayfarer?M(S.Plaster,.69f,.52f,.33f):highland?M(S.Stone,.55f,.56f,.49f):portuguese?M(S.Plaster,.94f,.89f,.76f):spanish?M(S.Plaster,.91f,.77f,.53f):german?M(S.Plaster,.84f,.77f,.63f):swedish?M(S.Wood,.55f,.21f,.15f):M(S.Brick,.64f,.39f,.27f);
+                if(Russian)facade=RussianLog120;
                 trim=M(S.Stone,french?.92f:.83f,french?.88f:.78f,french?.75f:.64f);wood=M(S.Wood,.30f,.20f,.12f);
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
@@ -74,7 +75,8 @@ namespace Frontier
                     case "charminar_gate": IndiaCharminar117();break;
                     case "tower_of_victory": IndiaTower117();break;
                     case "taj_mahal": TajMahal118();break;
-                    case "stable": Stable();break;case "foundry": Foundry();break;case "market": Market();break;
+                    case "stable": Stable();break;case "foundry": Foundry();break;case "market": if(Russian)RussianMarket120();else Market();break;
+                    case "blockhouse": RussianBlockhouse120();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": Mosque();break;case "church": Church076();break;case "factory": Factory();break;
@@ -117,6 +119,7 @@ namespace Frontier
                 if(Japanese){JapaneseTown107();return;}
                 if(Chinese){ChinaTown113();return;}
                 if(Indian){IndiaTown117();return;}
+                if(Russian){RussianTown120();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);
@@ -181,6 +184,7 @@ namespace Frontier
             void House()
             {
                 if(Indian){IndiaHouse117();return;}
+                if(Russian){RussianHouse120();return;}
                 if(highland){HighlandHouse();return;}
                 float h=1.83f+(age>=3?.25f:0);
                 Hall(new Vector3(0,0,d*.06f),w*.84f,d*.77f,h,age>=3);

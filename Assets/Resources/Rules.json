@@ -383,7 +383,8 @@
         "ottoman",
         "japanese",
         "chinese",
-        "indian"
+        "indian",
+        "russia"
       ],
       "canReceiveHealing": true
     },
@@ -439,7 +440,8 @@
         "swedish",
         "japanese",
         "chinese",
-        "indian"
+        "indian",
+        "russia"
       ],
       "meleeBonuses": [
         {
@@ -507,7 +509,8 @@
         "portuguese",
         "japanese",
         "chinese",
-        "indian"
+        "indian",
+        "russia"
       ],
       "canReceiveHealing": true
     },
@@ -562,7 +565,8 @@
         "german",
         "japanese",
         "chinese",
-        "indian"
+        "indian",
+        "russia"
       ],
       "canReceiveHealing": true
     },
@@ -885,7 +889,8 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
-        "chinese"
+        "chinese",
+        "russia"
       ]
     },
     {
@@ -1079,7 +1084,10 @@
       "trainXp": 0,
       "killXp": 30,
       "detectionRange": 8,
-      "canReceiveHealing": false
+      "canReceiveHealing": false,
+      "excludedCivilizations": [
+        "russia"
+      ]
     },
     {
       "id": "farm",
@@ -6894,6 +6902,179 @@
       "age": 2,
       "batch": 1,
       "killXp": 45
+    },
+    {
+      "id": "blockhouse",
+      "name": "Blockhouse",
+      "description": "Fortifies a forward position, trains infantry in full companies, and adds five population space.",
+      "producer": "",
+      "civilization": "russia",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 240
+      },
+      "hp": 1900,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 23,
+      "damage": 20,
+      "range": 19,
+      "period": 2.6,
+      "projectileSpeed": 25,
+      "damageKind": 1,
+      "time": 44,
+      "population": 0,
+      "capacity": 5,
+      "age": 2,
+      "batch": 1,
+      "garrison": 5,
+      "buildXp": 32,
+      "killXp": 35,
+      "detectionRange": 7
+    },
+    {
+      "id": "strelet",
+      "name": "Strelet",
+      "description": "Affordable rifle infantry trained in companies of five. Strong in volleys against heavy infantry and vulnerable to cavalry.",
+      "producer": "blockhouse",
+      "civilization": "russia",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 34,
+        "wood": 10
+      },
+      "hp": 104,
+      "radius": 0.4,
+      "speed": 4.15,
+      "vision": 19,
+      "damage": 14,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 16,
+      "period": 3,
+      "damageKind": 1,
+      "rangedResist": 0.12,
+      "time": 28,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 4,
+      "killXp": 6,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.8
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "russian_musketeer",
+      "name": "Northern Musketeer",
+      "description": "Affordable bayonet infantry trained in companies of five. The bayonet counters cavalry in melee.",
+      "producer": "blockhouse",
+      "civilization": "russia",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 52,
+        "coin": 20
+      },
+      "hp": 166,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 11,
+      "siegeDamage": 9,
+      "range": 12,
+      "period": 3,
+      "damageKind": 1,
+      "time": 32,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 8,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "cossack",
+      "name": "Cossack",
+      "description": "Fast saber cavalry that takes just one population slot. Use it to flank ranged infantry and intercept artillery.",
+      "producer": "stable",
+      "civilization": "russia",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 75,
+        "coin": 55
+      },
+      "hp": 232,
+      "radius": 0.58,
+      "speed": 6.5,
+      "vision": 20,
+      "damage": 25,
+      "meleeDamage": 25,
+      "siegeDamage": 11,
+      "range": 1.35,
+      "period": 2,
+      "projectileSpeed": 0,
+      "rangedResist": 0.15,
+      "time": 31,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 8,
+      "killXp": 14,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "oprichnik",
+      "name": "Oprichnik",
+      "description": "Mobile raider with additional melee damage against settlers and a strong siege attack against buildings.",
+      "producer": "stable",
+      "civilization": "russia",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 85,
+        "coin": 80
+      },
+      "hp": 252,
+      "radius": 0.6,
+      "speed": 6.4,
+      "vision": 20,
+      "damage": 23,
+      "meleeDamage": 23,
+      "siegeDamage": 50,
+      "range": 1.35,
+      "period": 2.35,
+      "projectileSpeed": 0,
+      "rangedResist": 0.1,
+      "time": 35,
+      "population": 2,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 18,
+      "meleeBonuses": [
+        {
+          "tags": 128,
+          "multiplier": 1.8
+        }
+      ],
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -12397,6 +12578,214 @@
       ],
       "attack": 0.16,
       "health": 0.16
+    },
+    {
+      "id": "russian_veteran_companies",
+      "name": "Veteran Companies",
+      "description": "Strelets and Northern Musketeers gain 20% base attack and health.",
+      "building": "blockhouse",
+      "civilization": "russia",
+      "age": 3,
+      "units": [
+        "strelet",
+        "russian_musketeer"
+      ],
+      "cost": {
+        "food": 125,
+        "coin": 125
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "russian_guard_companies",
+      "name": "Guard Companies",
+      "description": "Strelets and Northern Musketeers gain another 28% base attack and health.",
+      "building": "blockhouse",
+      "civilization": "russia",
+      "age": 4,
+      "units": [
+        "strelet",
+        "russian_musketeer"
+      ],
+      "requires": "russian_veteran_companies",
+      "cost": {
+        "food": 325,
+        "coin": 325
+      },
+      "time": 55,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "russian_imperial_companies",
+      "name": "Imperial Companies",
+      "description": "Strelets and Northern Musketeers gain another 44% base attack and health.",
+      "building": "blockhouse",
+      "civilization": "russia",
+      "age": 5,
+      "units": [
+        "strelet",
+        "russian_musketeer"
+      ],
+      "requires": "russian_guard_companies",
+      "cost": {
+        "food": 625,
+        "coin": 625
+      },
+      "time": 70,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "russian_frontier_blockhouse",
+      "name": "Frontier Blockhouse",
+      "description": "Blockhouses gain 20% base attack and health.",
+      "building": "blockhouse",
+      "civilization": "russia",
+      "age": 3,
+      "units": [
+        "blockhouse"
+      ],
+      "cost": {
+        "wood": 125,
+        "coin": 100
+      },
+      "time": 36,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "russian_fortified_blockhouse",
+      "name": "Fortified Blockhouse",
+      "description": "Blockhouses gain another 20% base attack and 25% base health.",
+      "building": "blockhouse",
+      "civilization": "russia",
+      "age": 4,
+      "units": [
+        "blockhouse"
+      ],
+      "requires": "russian_frontier_blockhouse",
+      "cost": {
+        "wood": 250,
+        "coin": 225
+      },
+      "time": 48,
+      "attack": 0.2,
+      "health": 0.25
+    },
+    {
+      "id": "russian_veteran_riders",
+      "name": "Veteran Riders",
+      "description": "Cossacks and Oprichniks gain 20% base attack and health.",
+      "building": "stable",
+      "civilization": "russia",
+      "age": 3,
+      "units": [
+        "cossack",
+        "oprichnik"
+      ],
+      "cost": {
+        "food": 125,
+        "coin": 125
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "russian_guard_riders",
+      "name": "Guard Riders",
+      "description": "Cossacks and Oprichniks gain another 28% base attack and health.",
+      "building": "stable",
+      "civilization": "russia",
+      "age": 4,
+      "units": [
+        "cossack",
+        "oprichnik"
+      ],
+      "requires": "russian_veteran_riders",
+      "cost": {
+        "food": 325,
+        "coin": 325
+      },
+      "time": 55,
+      "attack": 0.28,
+      "health": 0.28
+    },
+    {
+      "id": "russian_imperial_riders",
+      "name": "Imperial Riders",
+      "description": "Cossacks and Oprichniks gain another 44% base attack and health.",
+      "building": "stable",
+      "civilization": "russia",
+      "age": 5,
+      "units": [
+        "cossack",
+        "oprichnik"
+      ],
+      "requires": "russian_guard_riders",
+      "cost": {
+        "food": 625,
+        "coin": 625
+      },
+      "time": 70,
+      "attack": 0.44,
+      "health": 0.44
+    },
+    {
+      "id": "russian_forest_survey",
+      "name": "Forest Survey",
+      "description": "Settlers gather wood 12% faster.",
+      "building": "",
+      "civilization": "russia",
+      "age": 2,
+      "units": [
+        "villager"
+      ],
+      "resource": 2,
+      "gather": 0.12
+    },
+    {
+      "id": "russian_boyars",
+      "name": "Boyar Retainers",
+      "description": "Strelets, Cossacks and Oprichniks gain 10% base attack and health.",
+      "building": "",
+      "civilization": "russia",
+      "age": 3,
+      "units": [
+        "strelet",
+        "cossack",
+        "oprichnik"
+      ],
+      "attack": 0.1,
+      "health": 0.1
+    },
+    {
+      "id": "russian_frontier_stockades",
+      "name": "Frontier Stockades",
+      "description": "Blockhouses gain 15% base health.",
+      "building": "",
+      "civilization": "russia",
+      "age": 2,
+      "units": [
+        "blockhouse"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "russian_regimental_muster",
+      "name": "Regimental Muster",
+      "description": "Infantry companies train 20% faster.",
+      "building": "",
+      "civilization": "russia",
+      "age": 4,
+      "units": [
+        "strelet",
+        "russian_musketeer"
+      ],
+      "trainSpeed": 0.2
     }
   ],
   "cards": [
@@ -15597,6 +15986,158 @@
       "coinCost": 240,
       "unit": "siege_elephant",
       "count": 2
+    },
+    {
+      "id": "russian_neva_timber_1",
+      "name": "Neva Timber",
+      "description": "Receive 220 wood in crates.",
+      "civilization": "russia",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "russian_settler_family_1",
+      "name": "Settler Family",
+      "description": "Receive three Settlers.",
+      "civilization": "russia",
+      "age": 1,
+      "travel": 38,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "russian_winter_grain_1",
+      "name": "Winter Grain",
+      "description": "Receive 240 food in crates.",
+      "civilization": "russia",
+      "age": 1,
+      "travel": 36,
+      "crates": {
+        "food": 240
+      }
+    },
+    {
+      "id": "russian_strelet_company_2",
+      "name": "Strelet Company",
+      "description": "Receive five Strelets.",
+      "civilization": "russia",
+      "age": 2,
+      "travel": 38,
+      "unit": "strelet",
+      "count": 5
+    },
+    {
+      "id": "russian_cossack_patrol_2",
+      "name": "Cossack Patrol",
+      "description": "Receive three Cossacks.",
+      "civilization": "russia",
+      "age": 2,
+      "travel": 40,
+      "unit": "cossack",
+      "count": 3
+    },
+    {
+      "id": "russian_northern_muskets_2",
+      "name": "Northern Muskets",
+      "description": "Receive five Northern Musketeers.",
+      "civilization": "russia",
+      "age": 2,
+      "travel": 40,
+      "unit": "russian_musketeer",
+      "count": 5
+    },
+    {
+      "id": "russian_forest_survey_2",
+      "name": "Forest Survey",
+      "description": "Settlers gather wood 12% faster.",
+      "civilization": "russia",
+      "age": 2,
+      "travel": 41,
+      "tech": "russian_forest_survey"
+    },
+    {
+      "id": "russian_frontier_stockades_2",
+      "name": "Frontier Stockades",
+      "description": "Blockhouses gain 15% base health.",
+      "civilization": "russia",
+      "age": 2,
+      "travel": 41,
+      "tech": "russian_frontier_stockades"
+    },
+    {
+      "id": "russian_oprichnik_raid_3",
+      "name": "Oprichnik Detachment",
+      "description": "Receive four Oprichniks.",
+      "civilization": "russia",
+      "age": 3,
+      "travel": 44,
+      "unit": "oprichnik",
+      "count": 4
+    },
+    {
+      "id": "russian_boyars_3",
+      "name": "Boyar Retainers",
+      "description": "Strelets, Cossacks and Oprichniks gain 10% base attack and health.",
+      "civilization": "russia",
+      "age": 3,
+      "travel": 44,
+      "tech": "russian_boyars"
+    },
+    {
+      "id": "russian_regimental_pay_3",
+      "name": "Regimental Pay",
+      "description": "Receive 450 food and 250 coin in crates.",
+      "civilization": "russia",
+      "age": 3,
+      "travel": 45,
+      "crates": {
+        "food": 450,
+        "coin": 250
+      }
+    },
+    {
+      "id": "russian_regimental_muster_4",
+      "name": "Regimental Muster",
+      "description": "Infantry companies train 20% faster.",
+      "civilization": "russia",
+      "age": 4,
+      "travel": 48,
+      "tech": "russian_regimental_muster"
+    },
+    {
+      "id": "russian_siege_battery_4",
+      "name": "Siege Battery",
+      "description": "Receive two Field Cannons.",
+      "civilization": "russia",
+      "age": 4,
+      "travel": 49,
+      "unit": "cannon",
+      "count": 2
+    },
+    {
+      "id": "russian_imperial_guard_5",
+      "name": "Imperial Guard",
+      "description": "Receive ten Northern Musketeers.",
+      "civilization": "russia",
+      "age": 5,
+      "travel": 53,
+      "unit": "russian_musketeer",
+      "count": 10
+    },
+    {
+      "id": "russian_imperial_supply_5",
+      "name": "Imperial Supply Train",
+      "description": "Receive 900 wood and 600 coin in crates.",
+      "civilization": "russia",
+      "age": 5,
+      "travel": 52,
+      "crates": {
+        "wood": 900,
+        "coin": 600
+      }
     }
   ],
   "ages": [
@@ -15887,6 +16428,22 @@
         "food": 250,
         "wood": 400,
         "coin": 80
+      },
+      "houseCost": {
+        "wood": 120
+      }
+    },
+    {
+      "id": "russia",
+      "name": "Russians",
+      "description": "Train Settlers in groups of three and infantry in companies of five. Blockhouses recruit and defend. Cossacks flank; Oprichniks raid settlers and buildings.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 350,
+        "wood": 300,
+        "coin": 60
       },
       "houseCost": {
         "wood": 120
@@ -17817,6 +18374,105 @@
       "crates": {
         "wood": 1100
       }
+    },
+    {
+      "id": "russian_frontier_builder_2",
+      "name": "Frontier Builder",
+      "description": "Receive 220 wood for a Blockhouse or housing.",
+      "civilization": "russia",
+      "age": 2,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "russian_strelet_captain_2",
+      "name": "Strelet Captain",
+      "description": "Receive five Strelets to secure the frontier.",
+      "civilization": "russia",
+      "age": 2,
+      "tech": "",
+      "unit": "strelet",
+      "count": 5,
+      "crates": {}
+    },
+    {
+      "id": "russian_neva_steward_3",
+      "name": "Neva Steward",
+      "description": "Receive 300 wood and 150 coin in crates.",
+      "civilization": "russia",
+      "age": 3,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 300,
+        "coin": 150
+      }
+    },
+    {
+      "id": "russian_military_governor_3",
+      "name": "Military Governor",
+      "description": "Receive five Northern Musketeers.",
+      "civilization": "russia",
+      "age": 3,
+      "tech": "",
+      "unit": "russian_musketeer",
+      "count": 5,
+      "crates": {}
+    },
+    {
+      "id": "russian_provincial_treasurer_4",
+      "name": "Provincial Treasurer",
+      "description": "Receive 450 wood and 500 coin in crates.",
+      "civilization": "russia",
+      "age": 4,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 450,
+        "coin": 500
+      }
+    },
+    {
+      "id": "russian_raid_commander_4",
+      "name": "Raid Commander",
+      "description": "Receive five Oprichniks.",
+      "civilization": "russia",
+      "age": 4,
+      "tech": "",
+      "unit": "oprichnik",
+      "count": 5,
+      "crates": {}
+    },
+    {
+      "id": "russian_imperial_steward_5",
+      "name": "Imperial Steward",
+      "description": "Receive 850 wood and 850 coin in crates.",
+      "civilization": "russia",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 850,
+        "coin": 850
+      }
+    },
+    {
+      "id": "russian_artillery_marshal_5",
+      "name": "Artillery Marshal",
+      "description": "Receive two Heavy Cannons.",
+      "civilization": "russia",
+      "age": 5,
+      "tech": "",
+      "unit": "heavy_cannon",
+      "count": 2,
+      "crates": {}
     }
   ],
   "neutralAllies": [

@@ -119,6 +119,8 @@ namespace Frontier
                     id=="chinese_chu_ko_nu_2"||id=="chinese_standard_army_endurance_2";
                 case World.Indian:return id=="indian_delhi_timber_1"||id=="indian_settlers_1"||
                     id=="indian_sepoy_company_2"||id=="indian_gurkha_rifles_2"||id=="indian_sacred_herd_2";
+                case World.Russian:return id=="russian_neva_timber_1"||id=="russian_settler_family_1"||
+                    id=="russian_strelet_company_2"||id=="russian_cossack_patrol_2";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

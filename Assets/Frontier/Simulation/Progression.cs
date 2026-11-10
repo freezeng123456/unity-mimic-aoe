@@ -7,6 +7,7 @@ namespace Frontier
         public Cost EntityCost(int player,EntityDef definition)
         {
             var civ=Rules.Civ(Players[player].civilization);
+            if(civ.id==Russian&&definition.id=="villager")return RussianSettlerCost;
             if((definition.tags&Tags.Villager)!=0&&civ.coinVillager)return new Cost(0,0,100);
             if(IndependenceActive&&definition.id=="factory")return IndependenceFactoryCost*(civ.id=="coast"?.6f:1);
             var cost=definition.id=="house"?civ.houseCost:definition.cost;
@@ -81,7 +82,8 @@ namespace Frontier
                     civilization=="france"&&unit.id=="cuirassier"||civilization==Portuguese&&(unit.id=="cassador"||unit.id=="cannon")||
                     civilization==Spanish&&(unit.id=="rodelero"||unit.id=="lancer")||
                     civilization==German&&(unit.id==Uhlan||unit.id=="doppelsoldner")||
-                    civilization==Swedish&&(unit.id=="carolean"||unit.id=="leather_cannon"))return 3;
+                    civilization==Swedish&&(unit.id=="carolean"||unit.id=="leather_cannon")||
+                    civilization==Russian&&(unit.id=="cossack"||unit.id=="oprichnik"))return 3;
                 return civilization=="ottoman"&&unit.id=="spahi"?4:int.MaxValue;
             }
             int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;

@@ -114,6 +114,7 @@ namespace Frontier
             bool japanese=p.civilization==World.Japanese;
             bool chinese=p.civilization==World.Chinese;
             bool indian=p.civilization==World.Indian;
+            bool russian=p.civilization==World.Russian;
             bool wonderAges=world.UsesWonderAges(player);
             string infantryBuilding=InfantryBuilding(p);
             string cavalryBuilding=CavalryBuilding(p);
@@ -128,9 +129,16 @@ namespace Frontier
             int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
             var combatEnemies=hostilitiesPaused?new List<EntityState>():enemies;
             var workerDefinition=world.WorkerDefinition(player);bool paidWorkers=world.AutoRecruitSeconds(player)<=0;
+            int workerBatch=world.TrainingBatchSize(player,workerDefinition.id);
+            var workerCost=world.UnitCost(player,workerDefinition)*workerBatch;
             bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&e.def.range>=16&&(e.position-home).sqrMagnitude<40*40);
-            bool investWorkers=!world.WorkerSourcesClosed(player)&&world.CivilianWorkersEnabled(player)&&workers.Count<workerGoal&&(!underAttack||soldierCount>=6||workers.Count<12);
+            // Fund the first company before another three settlers consume the opening food surplus.
+            bool fundOpeningInfantry=russian&&p.age==2&&workers.Count>=12&&soldierCount<5&&trainArmy&&
+                Find(own,infantryBuilding)?.Complete==true&&world.UnitCountIncludingProduction(player,World.Strelet)+
+                world.UnitCountIncludingProduction(player,World.RussianMusketeer)<5;
+            bool investWorkers=!world.WorkerSourcesClosed(player)&&world.CivilianWorkersEnabled(player)&&workers.Count<workerGoal&&
+                !fundOpeningInfantry&&(!underAttack||soldierCount>=6||workers.Count<12);
             int raiders=combatEnemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
             int gatheringWorkforce=workers.Count+(german?Mathf.FloorToInt(workers.FindAll(e=>e.def.id==World.SettlerWagon).Count*.8f):0);
             agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance);
@@ -142,8 +150,8 @@ namespace Frontier
                 if(revolution.TryFreeCivilianSeat(town,combatEnemies))
                 {own.RemoveAll(e=>!e.Alive);army.RemoveAll(e=>!e.Alive);workers.RemoveAll(e=>!e.Alive);}
                 if(revolution.NeedsFirstPaidWorker&&paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&
-                    world.ProductionReason(player,town,workerDefinition.id)==""&&CanSpend(world.UnitCost(player,workerDefinition),new Cost())&&
-                    Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id}).accepted)
+                    world.ProductionReason(player,town,workerDefinition.id,count:workerBatch)==""&&CanSpend(workerCost,new Cost())&&
+                    Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id,count=workerBatch}).accepted)
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
                 else if(revolution.TryCommit(town))
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
@@ -158,7 +166,8 @@ namespace Frontier
                     world.ProductionReason(player,town,"hussar")==""&&
                     CanSpend(world.UnitCost(player,world.Rules.Entity("hussar")),agePlan.Reserve+politicalReserve,urgentDefense:true))
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="hussar",count=1});
-                else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(world.UnitCost(player,workerDefinition),new Cost()))Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id});
+                else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(workerCost,new Cost()))
+                    Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id,count=workerBatch});
             }
             if((portuguese||treaty)&&paidWorkers&&investWorkers&&!saveForAge)
                 RecruitExtraTownWorkers(own,town,workerDefinition,workerGoal);
@@ -170,7 +179,7 @@ namespace Frontier
                 ?World.TradeMonopolyCost:new Cost();
             Cost advancementReserve=agePlan.Reserve+politicalReserve;
             Cost progressReserve=advancementReserve+monopolyReserve;
-            Cost workerReserve=!world.WorkerSourcesClosed(player)&&paidWorkers&&town!=null&&town.Complete&&town.queue.Count==0&&investWorkers&&!saveForAge?world.UnitCost(player,workerDefinition):new Cost();
+            Cost workerReserve=!world.WorkerSourcesClosed(player)&&paidWorkers&&town!=null&&town.Complete&&town.queue.Count==0&&investWorkers&&!saveForAge?workerCost:new Cost();
             bool firstBank=p.age>=2&&world.CountingHouseLimit(player)>0&&Find(own,"bank")==null&&!saveForAge&&!underAttack;
             Cost bankReserve=firstBank?world.EntityCost(player,world.Rules.Entity("bank")):new Cost();
             string specialBuilding=civilizationEconomy.Building;
@@ -181,6 +190,7 @@ namespace Frontier
             if(german&&!world.IndependenceActive&&p.age>=2)housingMargin=p.age==2?10:16;
             if(japanese&&own.Exists(e=>e.Complete&&e.def.id==World.Dojo))housingMargin=Math.Max(housingMargin,8);
             if(chinese&&p.age>=2)housingMargin=Math.Max(housingMargin,12);
+            if(russian&&p.age>=2)housingMargin=Math.Max(housingMargin,8);
             var recovery=continuity.Evaluate();
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
@@ -210,8 +220,8 @@ namespace Frontier
                 else if(!chinese&&rangedRaid&&Find(own,cavalryBuilding)==null)Build(own,workers,cavalryBuilding);
                 else if(firstSpecial){if(CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);}
                 else if(firstBank){if(CanSpend(bankReserve,workerReserve))Build(own,workers,"bank");}
-                else if(Find(own,"market")==null)Build(own,workers,"market");
-                else if(!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
+                else if(!fundOpeningInfantry&&Find(own,"market")==null)Build(own,workers,"market");
+                else if(!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null)Build(own,workers,artilleryBuilding);
@@ -251,7 +261,7 @@ namespace Frontier
                 (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
-                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+(indian?siegeReserve:new Cost());
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+(indian||russian?siegeReserve:new Cost());
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats);
             revolution.CollectCrates(army,economicThreats);
@@ -270,7 +280,7 @@ namespace Frontier
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
-                bool budgetShipmentPopulation=german||p.civilization==World.Indian;
+                bool budgetShipmentPopulation=german||indian||russian;
                 if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card));
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
@@ -346,6 +356,8 @@ namespace Frontier
             {
                 if(!producer.Complete||producer.queue.Count>0)continue;
                 bool artillery=producer.def.id==artilleryBuilding;
+                if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
+                    TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;
                 if(chinese&&(artillery||producer.def.id==infantryBuilding)&&trainArmy&&(!saveForAge||underAttack))
                 {
                     var reserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+independenceReserve;
@@ -360,10 +372,12 @@ namespace Frontier
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
                 if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
-                    var d=choices[i];if(world.ProductionReason(player,producer,d.id)!="")continue;
+                    var d=choices[i];
+                    int minimum=world.TrainingBatchSize(player,d.id);
+                    if(world.ProductionReason(player,producer,d.id,count:minimum)!="")continue;
                     int intendedBatch=japanese&&p.technologies.Contains(World.BushidoPrinciples)?4:p.age>=3?2:1;
-                    int batch=Math.Min(world.TrainingBatchLimit(player,d),intendedBatch);bool queued=false;
-                    for(int n=batch;n>=1;n--)
+                    int batch=Math.Max(minimum,Math.Min(world.TrainingBatchLimit(player,d),intendedBatch));bool queued=false;
+                    for(int n=batch;n>=minimum;n--)
                     {
                         var cost=world.UnitCost(player,d)*n;
                         bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
@@ -555,13 +569,14 @@ namespace Frontier
         private void RecruitExtraTownWorkers(List<EntityState> own,EntityState mainTown,EntityDef worker,int goal)
         {
             int remaining=goal-world.WorkerCountIncludingProduction(player);
-            var cost=world.UnitCost(player,worker);
+            int batch=world.TrainingBatchSize(player,worker.id);
+            var cost=world.UnitCost(player,worker)*batch;
             foreach(var town in own)
             {
                 if(remaining<=0)return;
-                if(town==mainTown||town.def.id!="town"||town.queue.Count>0||world.ProductionReason(player,town,worker.id)!="")continue;
+                if(town==mainTown||town.def.id!="town"||town.queue.Count>0||world.ProductionReason(player,town,worker.id,count:batch)!="")continue;
                 if(!CanSpend(cost,new Cost()))return;
-                if(Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=worker.id}).accepted)remaining--;
+                if(Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=worker.id,count=batch}).accepted)remaining-=batch;
             }
         }
 
@@ -819,7 +834,7 @@ namespace Frontier
         {
             var p=world.Players[player];Cost target=new Cost();
             var settler=world.WorkerDefinition(player);
-            if(recruit&&world.AutoRecruitSeconds(player)<=0)target+=world.UnitCost(player,settler)*(60/settler.time);
+            if(recruit&&world.AutoRecruitSeconds(player)<=0)target+=ProductionForecast(settler);
             if(agePlan.Saving)target+=agePlan.Reserve;
             else if(p.age==1&&revolution.AllowsAgeAdvance&&p.age<world.MaxAge)target+=world.Rules.Age(p.age+1).cost;
             target+=politicalReserve;
@@ -850,12 +865,27 @@ namespace Frontier
                     if(d.kind!=EntityKind.Unit||d.civilian||d.scout||d.healer||d.waterborne||(d.tags&Tags.Villager)!=0||world.MinimumTrainingAge(player,d,producer.def.id)>p.age||!world.EntityAvailable(player,d))continue;
                     float value=CounterScore(d,visible);if(value>score){score=value;candidate=d;}
                 }
-                if(candidate!=null)target+=world.UnitCost(player,candidate)*(60/candidate.time);
+                if(candidate!=null)target+=ProductionForecast(candidate);
             }
             if(expandTown||Find(own,"town")==null)target+=world.EntityCost(player,world.Rules.Entity("town"));
             // Keep a modest infrastructure reserve when the next army is already funded.
             if(p.age>=2)target.wood+=world.EntityCost(player,world.HousingDefinition(player)).wood;
             return target+civilizationEconomy.Forecast(own,save)+waterEconomy.Forecast(own,save)+(save?new Cost():medicalSupport.Forecast(own,workers.Count,own.FindAll(e=>e.Military&&!e.def.waterborne&&(e.def.tags&Tags.Explorer)==0).Count));
+        }
+        private Cost ProductionForecast(EntityDef unit)
+            =>world.UnitCost(player,unit)*(world.TrainingBatchSize(player,unit.id)*60/world.TrainingDuration(player,unit));
+
+        private bool TryResearchRussianBlockhouse(EntityState blockhouse,Cost reserve)
+        {
+            int infantry=world.UnitCountIncludingProduction(player,World.Strelet)+world.UnitCountIncludingProduction(player,World.RussianMusketeer);
+            foreach(var technology in world.Rules.techs)
+            {
+                if(technology.building!=World.Blockhouse||technology.units==null||technology.units.Length==0||
+                    (technology.units[0]!=World.Blockhouse&&infantry<8)||world.ProductionReason(player,blockhouse,technology.id,true)!=""||
+                    !CanSpend(world.ResearchCost(technology),reserve,technology.id))continue;
+                if(Send(new GameCommand{kind=CommandKind.Research,actors=new[]{blockhouse.id},item=technology.id}).accepted)return true;
+            }
+            return false;
         }
         private void EnsureSustainableEconomy(List<EntityState> ownEconomy,List<EntityState> workers,PlayerState p)
         {
@@ -1087,7 +1117,12 @@ namespace Frontier
                 return false;
             }
         }
-        private static string InfantryBuilding(PlayerState p)=>p.civilization==World.Chinese?World.WarAcademy:"barracks";
+        private static string InfantryBuilding(PlayerState p)=>p.civilization switch
+        {
+            World.Chinese=>World.WarAcademy,
+            World.Russian=>World.Blockhouse,
+            _=>"barracks"
+        };
         private static string CavalryBuilding(PlayerState p)=>p.civilization==World.Indian?World.Caravanserai:"stable";
         private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:
             p.civilization==World.Chinese?World.ChineseCastle:p.civilization==World.Indian?World.Caravanserai:"foundry";
@@ -1165,6 +1200,11 @@ namespace Frontier
                 score=13+Math.Min(3,visible.FindAll(enemy=>enemy.def.kind==EntityKind.Building).Count)*13;
             if(unit.id==World.SiegeElephant)
                 score+=Math.Min(3,visible.FindAll(enemy=>enemy.def.waterborne||(enemy.def.tags&Tags.Artillery)!=0).Count)*9;
+            if(unit.id==World.Strelet)score=39;
+            if(unit.id==World.RussianMusketeer)score=33;
+            if(unit.id=="cossack")score=30;
+            if(unit.id=="oprichnik")
+                score=18+Math.Min(4,visible.FindAll(enemy=>enemy.Worker||enemy.def.kind==EntityKind.Building).Count)*7;
             if(unit.id==World.Uhlan||unit.id=="doppelsoldner"||unit.id=="war_wagon")score=30;
             if(unit.id=="convoy_gunner")score=36;
             if(unit.id=="outrider")score=30;
@@ -1175,8 +1215,8 @@ namespace Frontier
             else foreach(var enemy in visible)
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
-                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer?
+                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan"||unit.id=="cossack")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer||unit.id==World.RussianMusketeer||unit.id=="cossack"||unit.id=="oprichnik"?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }

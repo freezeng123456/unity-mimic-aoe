@@ -17,7 +17,15 @@ namespace Frontier
         public bool PrefersRevolution=>!world.IndependenceActive&&((world.Seed^player^(difficulty.Id=="hard"?1:0))&1)==0;
         public bool AllowsAgeAdvance=>world.Players[player].politicalPhase==PoliticalPhase.Empire&&!world.WorkerSourcesClosed(player)&&
             !(world.Players[player].age==4&&world.MaxAge==5&&world.RevolutionDefinition(player)!=null&&PrefersRevolution);
-        public Cost StarterWorkerCost=>world.AutoRecruitSeconds(player)>0?new Cost():world.UnitCost(player,world.WorkerDefinition(player));
+        public Cost StarterWorkerCost
+        {
+            get
+            {
+                if(world.AutoRecruitSeconds(player)>0)return new Cost();
+                var worker=world.WorkerDefinition(player);
+                return world.UnitCost(player,worker)*world.TrainingBatchSize(player,worker.id);
+            }
+        }
         public bool NeedsFirstCivilian
         {
             get
@@ -109,7 +117,8 @@ namespace Frontier
                 world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player)||!world.CanAfford(player,StarterWorkerCost))return false;
             if(visibleEnemies.Exists(e=>e.Alive&&e.Military&&world.IsVisible(player,e)&&(e.position-town.position).sqrMagnitude<34*34))return false;
             var worker=world.WorkerDefinition(player);var p=world.Players[player];
-            int missing=worker.population-(Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation);
+            int required=worker.population*world.TrainingBatchSize(player,worker.id);
+            int missing=required-(Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation);
             if(missing<=0)return false;
             string reason=world.AutoRecruitSeconds(player)>0?world.AutoRecruitReason(town):world.ProductionReason(player,town,worker.id);
             if(reason!="Need more housing")return false;

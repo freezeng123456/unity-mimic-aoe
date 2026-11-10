@@ -41,6 +41,13 @@ namespace Frontier
             if(civ=="ottoman")return unit=="pike"||unit=="musketeer"?"janissary":unit=="skirmisher"?"abus":"";
             if(civ==German&&unit=="hussar")return Uhlan;
             if(civ==Swedish&&unit=="musketeer")return "carolean";
+            if(civ==Russian)return unit switch
+            {
+                "pike" or "musketeer"=>RussianMusketeer,
+                "skirmisher"=>Strelet,
+                "hussar"=>"cossack",
+                _=>""
+            };
             return "";
         }
         private AgeChoiceDef ResolveAgeChoice(int player,int age,string id)

@@ -258,7 +258,7 @@ namespace Frontier
         void RallyProducers(List<EntityState> own)
         {
             foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||
-                e.def.id==World.WarAcademy||e.def.id==World.ChineseCastle||e.def.id==World.SummerPalace||
+                e.def.id==World.WarAcademy||e.def.id==World.ChineseCastle||e.def.id==World.SummerPalace||e.def.id==World.Blockhouse||
                 e.def.id==World.AgraFort||e.def.id==World.Caravanserai||e.def.id==World.CharminarGate||e.def.id=="factory"&&e.factoryMode=="artillery")&&
                 (e.rallyTarget!=0||(e.rally-stage).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=stage});
         }

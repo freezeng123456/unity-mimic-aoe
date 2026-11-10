@@ -147,7 +147,9 @@ namespace Frontier
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
                 if(d.id==Daimyo&&DaimyoRewardPending(p))return "A Daimyo is already on the way from the Shogunate";
-                count=Mathf.Clamp(count,1,TrainingBatchLimit(player,d));
+                int fixedCount=TrainingBatchSize(player,d.id);
+                if(fixedCount>1&&count!=1&&count!=fixedCount)return "Train in groups of "+fixedCount;
+                count=TrainingCountForRequest(player,d,count);
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
                 if(p.usedPopulation+p.reservedPopulation+d.population*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
@@ -226,8 +228,8 @@ namespace Frontier
                 {var t=Rules.Tech(c.item);var cost=ResearchCost(t);Pay(c.player,cost,b.id,t.name);b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,duration=t.time});}
                 else
                 {
-                    var d=Rules.Entity(c.item);int count=Mathf.Clamp(c.count,1,TrainingBatchLimit(c.player,d));Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
-                    Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,duration=d.time,count=count,population=pop});
+                    var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
+                    Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,duration=TrainingDuration(c.player,d),count=count,population=pop});
                     Emit("ProductionQueued",c.player,b.id,d.id+" ×"+count,count);
                 }
                 return CommandResult.Ok("Added to production queue");
@@ -431,6 +433,8 @@ namespace Frontier
             }
             var d=RevolutionOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
+            if(j.kind=="Train"&&TrainingBatchSize(b.owner,j.item)>1&&owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
+            {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
             if(j.kind=="Gift"&&owner.usedPopulation+owner.reservedPopulation+d.population*j.count>Mathf.Min(owner.populationCap,Rules.populationLimit)){b.status="Reward waiting for housing";return;}
             if(!FindSpawnPositions(b,j.count,d,out var points))
@@ -489,7 +493,7 @@ namespace Frontier
             {
                 if(!e.Alive||e.owner!=player||!e.Complete)continue;
                 if(e.def.id=="town")return e;
-                if(e.def.id=="tower")tower=e;
+                if(e.def.id=="tower"||e.def.id==Blockhouse)tower=e;
                 if(e.def.id==ChineseVillage&&Players[player].civilization==Chinese)village=e;
             }
             return village??tower;

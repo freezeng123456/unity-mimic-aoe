@@ -427,12 +427,13 @@ namespace Frontier
                     // Automatic Ottoman settlers use their own visible timer and
                     // toggle. A second paid train button would misstate their economy.
                     if((d.tags&Tags.Villager)!=0&&world.AutoRecruitSeconds(player)>0)continue;
-                    supportsBatch|=world.TrainingBatchLimit(player,d)>1;var unit=d;int count=TrainingCount(unit);
+                    supportsBatch|=world.TrainingBatchSize(player,d.id)==1&&world.TrainingBatchLimit(player,d)>1;
+                    var unit=d;int count=TrainingCount(unit);
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
                     add(d.name+(count>1?" ×"+count:"")+"\n"+ShortCost(world.UnitCost(player,d)*count),()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
-                    },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+d.time+"s."+
+                    },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+world.TrainingDuration(player,d)+"s."+
                         (world.IndependenceActive?"\n":"\n"+(count*d.trainXp).ToString("0.#")+" base XP on completed training. ")+reason,reason=="");
                 }
                 if(supportsBatch)add(batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",()=>{batchTraining=!batchTraining;InvalidateActions();},"Choose one unit or the allowed batch per click. Shift also requests a batch. Costs and population are paid for the whole batch.",true);
@@ -611,7 +612,11 @@ namespace Frontier
                 clock.verticalOverflow=VerticalWrapMode.Truncate;
             }
         }
-        private int TrainingCount(EntityDef unit)=>(batchTraining||game.Controls.Shift)?game.World.TrainingBatchLimit(game.LocalPlayerSlot,unit):1;
+        private int TrainingCount(EntityDef unit)
+        {
+            var world=game.World;int player=game.LocalPlayerSlot;
+            return batchTraining||game.Controls.Shift?world.TrainingBatchLimit(player,unit):world.TrainingBatchSize(player,unit.id);
+        }
         private EntityState TrainingProducer(EntityState fallback,EntityDef unit,int count)
         {
             EntityState best=fallback;bool ready=game.World.ProductionReason(game.LocalPlayerSlot,best,unit.id,false,count)=="";
@@ -716,6 +721,7 @@ namespace Frontier
                 "japanese"=>homeMeiji111?"Meiji government earns half the usual XP.":"Send shrine upgrades or reinforcements from Edo.",
                 World.Chinese=>"Send supplies, specialists and upgrades for your banner armies from Beijing.",
                 World.Indian=>"Most Delhi land shipments include one settler below the settler limit. The entire shipment waits for housing or a clear landing.",
+                World.Russian=>"Send supplies, infantry and raiders from Saint Petersburg.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -795,6 +801,7 @@ namespace Frontier
             "japanese"=>"HOME CITY · EDO",
             World.Chinese=>"HOME CITY · BEIJING",
             World.Indian=>"HOME CITY · DELHI",
+            World.Russian=>"HOME CITY · SAINT PETERSBURG",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

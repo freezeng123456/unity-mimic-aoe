@@ -50,7 +50,8 @@ namespace Frontier
 
         public float ConsulateCrateMultiplier(int player)=>HasConsulateResearch(player,NanbanTrade)?1.25f:1;
 
-        public int TrainingBatchLimit(int player,EntityDef unit)=>TrainingBatchLimit(unit,HasConsulateResearch(player,BushidoPrinciples));
+        public int TrainingBatchLimit(int player,EntityDef unit)
+            =>Math.Max(TrainingBatchSize(player,unit.id),TrainingBatchLimit(unit,HasConsulateResearch(player,BushidoPrinciples)));
 
         private static int TrainingBatchLimit(EntityDef unit,bool bushido)
         {

@@ -114,6 +114,14 @@ namespace Frontier
                     3=>rangedRaid?"great_buddha":underAttack?"golden_pavilion":"toshogu_shrine",
                     _=>rangedRaid?"shogunate":"torii_gates"
                 };
+            if(civ==World.Russian)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"strelet_captain":"frontier_builder",
+                    2=>underAttack?"military_governor":"neva_steward",
+                    3=>underAttack?"raid_commander":"provincial_treasurer",
+                    _=>underAttack?"artillery_marshal":"imperial_steward"
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";

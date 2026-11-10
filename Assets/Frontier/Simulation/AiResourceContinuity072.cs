@@ -67,7 +67,8 @@ namespace Frontier
             float woodAmount=surveyed.WoodAmount;bool wood=surveyed.Wood,coin=surveyed.Coin;
             bool landWorkers=workers.Exists(e=>e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne);
             bool town=own.Exists(e=>e.Alive&&e.def.id=="town");
-            result.HasReceiver=own.Exists(e=>e.Alive&&e.Complete&&(e.def.id=="town"||e.def.id=="tower"||e.def.id==World.ChineseVillage));
+            result.HasReceiver=own.Exists(e=>e.Alive&&e.Complete&&
+                (e.def.id=="town"||e.def.id=="tower"||e.def.id==World.ChineseVillage||e.def.id==World.Blockhouse));
             result.TownRecovery=!town&&landWorkers;result.VisibleWoodRemaining=woodAmount;
             float coinNeed=0;
             foreach(var producer in own)if(producer.Alive&&producer.Complete)
@@ -80,7 +81,8 @@ namespace Frontier
                     {var e=world.Events[i];if(e.player==player&&e.entity==producer.id&&e.kind=="TradeDelivery"&&e.message=="Coin")result.CoinForecast60+=e.amount;}
                 float production=0;
                 foreach(var unit in world.Rules.entities)if(unit.kind==EntityKind.Unit&&!unit.healer&&
-                    world.EntityAvailable(player,unit)&&world.MinimumTrainingAge(player,unit,producer.def.id)<=p.age)production=Mathf.Max(production,world.UnitCost(player,unit).coin);
+                    world.EntityAvailable(player,unit)&&world.MinimumTrainingAge(player,unit,producer.def.id)<=p.age)
+                    production=Mathf.Max(production,world.UnitCost(player,unit).coin*world.TrainingBatchSize(player,unit.id));
                 coinNeed+=production*2;
             }
             int ageWorkers=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?20:p.age==3?30:38);
