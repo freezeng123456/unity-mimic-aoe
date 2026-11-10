@@ -42,21 +42,26 @@ namespace Frontier
         }
         public bool CanGather(EntityState worker,EntityState source)
         {
-            if(worker==null||source==null||worker.owner!=player||!AiCivilizationEconomy.CanReassign(worker)||worker.def.waterborne||
+            if(worker==null||source==null||worker.owner!=player||worker.def.waterborne||
                 !world.GatherableResource(player,source)||!world.CanGather(worker,source))return false;
+            bool available=AiCivilizationEconomy.CanReassign(worker)||worker.def.id==World.Abun&&worker.Alive&&
+                worker.garrisonedIn==0&&!worker.hold&&worker.orders.Count<=1&&
+                (worker.orders.Count==0||worker.orders.Peek().kind==OrderKind.Gather);
+            if(!available)return false;
             long key=((long)worker.id<<32)|(uint)source.id;
             if(gatherRoutes.TryGetValue(key,out bool cached))return cached;
+            var workplace=world.MiningWorkplace(source);
             bool safe=PointSafe(worker.position)&&PointSafe(source.position);
             // Movement stops at 1.35, while gathering itself admits 1.5. Use the
             // former so a nearby worker never bypasses a movement check.
-            if(safe&&world.EdgeDistance(worker,source)>1.35f)
+            if(safe&&world.EdgeDistance(worker,workplace)>1.35f)
             {
-                var goal=world.WorkPoint(source,worker);
+                var goal=world.WorkPoint(workplace,worker);
                 // Projection may find a walkable point beyond actual extraction
                 // range. Reuse Gather's geometry with a separate arrival probe;
                 // no live actor position or manual command behavior changes.
                 var arrival=new EntityState{def=worker.def,position=goal};
-                safe=world.EdgeDistance(arrival,source)<=1.5f&&OrdinaryPathSafe(worker,goal);
+                safe=world.EdgeDistance(arrival,workplace)<=1.5f&&OrdinaryPathSafe(worker,goal);
                 // A valid cached path may survive the movement retarget threshold
                 // or ally recovery. Check its remaining legs as well, rather than
                 // proving only a fresh route which the current order might not use.

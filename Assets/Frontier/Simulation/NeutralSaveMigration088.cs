@@ -64,6 +64,21 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.Civ(World.Ethiopian)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Ethiopian).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Ethiopian).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Ethiopian).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Ethiopian).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Ethiopian).ToArray();
+                foreach(string id in new[]{"musketeer","skirmisher","priest","mortar"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Ethiopian)
+                        throw new InvalidDataException("Neutral migration: unexpected Ethiopian availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.Civ(World.Hausa)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Hausa).ToArray();

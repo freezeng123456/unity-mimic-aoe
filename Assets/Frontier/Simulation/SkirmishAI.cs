@@ -116,6 +116,7 @@ namespace Frontier
             bool indian=p.civilization==World.Indian;
             bool russian=p.civilization==World.Russian;
             bool hausa=p.civilization==World.Hausa;
+            bool ethiopian=p.civilization==World.Ethiopian;
             bool wonderAges=world.UsesWonderAges(player);
             string infantryBuilding=InfantryBuilding(p);
             string cavalryBuilding=CavalryBuilding(p);
@@ -183,6 +184,14 @@ namespace Frontier
             Cost workerReserve=!world.WorkerSourcesClosed(player)&&paidWorkers&&town!=null&&town.Complete&&town.queue.Count==0&&investWorkers&&!saveForAge?workerCost:new Cost();
             string hausaBuilding=hausa&&town?.Complete==true&&!underAttack?HausaBuildingNeeded(own,p.age,workers.Count,saveForAge):"";
             Cost hausaReserve=hausaBuilding==""?new Cost():world.EntityCost(player,world.Rules.Entity(hausaBuilding));
+            var ethiopianRoutes=ethiopian?new AiGatherRoutes074(world,player,economicThreats):null;
+            var workingMine=ethiopian?WorkingEthiopianMine(own,workers,ethiopianRoutes):null;
+            bool investEthiopian=ethiopian&&town?.Complete==true&&(!underAttack||soldierCount>=6);
+            var monasterySite=investEthiopian?EthiopianMineForConstruction(own,workingMine,workers,economicThreats):null;
+            bool needPalace=investEthiopian&&p.age>=3&&Find(own,World.EthiopianPalace)==null&&
+                (workingMine!=null||monasterySite==null&&p.influence>=115);
+            string ethiopianBuilding=needPalace?World.EthiopianPalace:monasterySite!=null?World.MountainMonastery:"";
+            Cost ethiopianReserve=ethiopianBuilding==""?new Cost():world.EntityCost(player,world.Rules.Entity(ethiopianBuilding));
             bool firstBank=p.age>=2&&world.CountingHouseLimit(player)>0&&Find(own,"bank")==null&&!saveForAge&&!underAttack;
             Cost bankReserve=firstBank?world.EntityCost(player,world.Rules.Entity("bank")):new Cost();
             string specialBuilding=civilizationEconomy.Building;
@@ -219,6 +228,8 @@ namespace Frontier
             if(firstSpecial&&p.age<2&&CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);
             if(hausaBuilding!=""&&p.age<2&&BuildHausaInfrastructure(own,workers,hausaBuilding,hausaReserve,workerReserve+progressReserve))
                 hausaReserve=new Cost();
+            if(p.age<2&&monasterySite!=null&&BuildEthiopianMonastery(own,workers,monasterySite,economicThreats,workerReserve+progressReserve))
+                ethiopianReserve=new Cost();
             if(p.age>=2)
             {
                 if(Find(own,infantryBuilding)==null)Build(own,workers,infantryBuilding);
@@ -228,6 +239,12 @@ namespace Frontier
                     if(BuildHausaInfrastructure(own,workers,hausaBuilding,hausaReserve,workerReserve+progressReserve))
                         hausaReserve=new Cost();
                 }
+                else if(ethiopianBuilding!="")
+                {
+                    bool placed=needPalace?CanSpend(ethiopianReserve,workerReserve+progressReserve,ethiopianBuilding)&&
+                        Build(own,workers,ethiopianBuilding):BuildEthiopianMonastery(own,workers,monasterySite,economicThreats,workerReserve+progressReserve);
+                    if(placed)ethiopianReserve=new Cost();
+                }
                 else if(firstSpecial){if(CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);}
                 else if(firstBank){if(CanSpend(bankReserve,workerReserve))Build(own,workers,"bank");}
                 else if(!fundOpeningInfantry&&Find(own,"market")==null)Build(own,workers,"market");
@@ -235,7 +252,7 @@ namespace Frontier
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null&&
-                    (hausaBuilding==""||hausaReserve.wood==0))Build(own,workers,artilleryBuilding);
+                    (hausaBuilding==""||hausaReserve.wood==0)&&ethiopianReserve.wood==0)Build(own,workers,artilleryBuilding);
             }
             if(japanese&&p.age>=2)
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
@@ -273,10 +290,11 @@ namespace Frontier
                 (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
-                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+
                 (indian||russian?siegeReserve:new Cost())+(hausa?HausaHerdForecast(own,saveForAge):new Cost());
             ChooseFactoryProduction(own,army,economyTarget,dt);
-            workforce.Assign(workers,economyTarget,economicThreats);
+            workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
+            if(ethiopian)AssignEthiopianAbun(own,workingMine,ethiopianRoutes);
             revolution.CollectCrates(army,economicThreats);
             EnsureSustainableEconomy(own,workers,p);
             if(continuity.Evaluate().TradeBootstrap||p.age>=2&&!underAttack&&!saveForAge&&workers.Count>=16)
@@ -293,7 +311,7 @@ namespace Frontier
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
-                bool budgetShipmentPopulation=german||indian||russian||hausa;
+                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian;
                 if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card));
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
@@ -342,7 +360,7 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
                 }
             }
-            var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve+hausaReserve;
+            var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve+hausaReserve+ethiopianReserve;
             if(indian&&!saveForAge&&!underAttack&&workers.Count>=10&&town?.Complete==true&&town.queue.Count==0&&
                 world.ProductionReason(player,town,World.Brahmin)==""&&CanSpend(world.UnitCost(player,world.Rules.Entity(World.Brahmin)),defenseReserve))
                 Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=World.Brahmin});
@@ -371,6 +389,10 @@ namespace Frontier
                 bool artillery=producer.def.id==artilleryBuilding;
                 if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack))
                     continue;
+                if(ethiopian&&producer.def.id==World.EthiopianPalace&&trainArmy&&
+                    TryRecruitEthiopianPalace(producer,enemies,underAttack&&soldierCount<8))continue;
+                if(ethiopian&&producer.def.id==World.MountainMonastery&&
+                    DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
                 if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
                     TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;
                 if(chinese&&(artillery||producer.def.id==infantryBuilding)&&trainArmy&&(!saveForAge||underAttack))
@@ -382,7 +404,7 @@ namespace Frontier
                 }
                 var choices=new List<EntityDef>();foreach(var d in world.Rules.entities)
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&
-                        (!hausa||world.HausaInfluenceCost(d.id)<=0)&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
+                        world.InfluenceCost(d.id)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
                 if(artillery&&indian&&planSiege)choices.Sort((a,b)=>(a.id==siegeUnit?0:1).CompareTo(b.id==siegeUnit?0:1));
                 else if(artillery&&!indian&&!portuguese&&!japanese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
@@ -398,7 +420,7 @@ namespace Frontier
                         var cost=world.UnitCost(player,d)*n;
                         bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
                         var protectedSiege=artillery&&(!indian||d.id==siegeUnit)?new Cost():siegeReserve;
-                        if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+hausaReserve+
+                        if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+hausaReserve+ethiopianReserve+
                             protectedSiege+independenceReserve,urgentDefense:urgentCounter))continue;
                         if(producer.def.id==World.Atakebune&&!world.FindSpawnPositions(producer,n,d,out _))continue;
                         var result=Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=d.id,count=n});
@@ -409,7 +431,7 @@ namespace Frontier
                 if(producer.queue.Count>0||saveForAge||underAttack&&soldierCount<6||medicalPriority&&producer.def.id=="mosque")continue;
                 foreach(var t in world.Rules.techs)
                 {
-                    if(t.healing>0||t.healerTrainSpeed>0)continue; // Medical investment owns this optional support budget.
+                    if(t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
                     if(t.units!=null&&t.units.Length>0&&world.UnitCountIncludingProduction(player,t.units[0])<4)continue;
@@ -1224,6 +1246,11 @@ namespace Frontier
             if(unit.id=="lifidi_knight")score=36;
             if(unit.id=="maigadi")score=36;
             if(unit.id=="hausa_akan_musketeer"||unit.id=="hausa_berber_camel")score=30;
+            if(unit.id==World.Gascenya)score=37;
+            if(unit.id==World.ShotelWarrior)score=34;
+            if(unit.id==World.Neftenya||unit.id==World.OromoWarrior)score=38;
+            if(unit.id==World.EthiopianPortugueseMusketeer||unit.id==World.EthiopianSomaliJavelin)score=35;
+            if(unit.id==World.SebastopolMortar)score=32;
             if(unit.id=="cossack")score=30;
             if(unit.id=="oprichnik")
                 score=18+Math.Min(4,visible.FindAll(enemy=>enemy.Worker||enemy.def.kind==EntityKind.Building).Count)*7;
@@ -1238,7 +1265,7 @@ namespace Frontier
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
                 if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan"||unit.id=="cossack")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
-                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer||unit.id==World.RussianMusketeer||unit.id=="cossack"||unit.id=="oprichnik"||unit.id=="hausa_raider"||unit.id=="lifidi_knight"||unit.id=="hausa_akan_musketeer"?
+                var bonuses=unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer||unit.id==World.RussianMusketeer||unit.id=="cossack"||unit.id=="oprichnik"||unit.id=="hausa_raider"||unit.id=="lifidi_knight"||unit.id=="hausa_akan_musketeer"||unit.id==World.Gascenya||unit.id==World.EthiopianPortugueseMusketeer?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }

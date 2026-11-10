@@ -102,6 +102,7 @@ namespace Frontier
         }
         public Vector2 BuildPoint(int player,string id,Vector2 point)
         {
+            if(id==MountainMonastery&&VisibleMonasteryMine(player,point,6) is EntityState mine)return mine.position;
             if(id=="trade_post")
             {
                 EntityState best=null;float distance=6*6;

@@ -323,7 +323,8 @@
         "wayfarer",
         "highland",
         "ottoman",
-        "spanish"
+        "spanish",
+        "ethiopia"
       ]
     },
     {
@@ -442,7 +443,8 @@
         "chinese",
         "indian",
         "russia",
-        "hausa"
+        "hausa",
+        "ethiopia"
       ],
       "meleeBonuses": [
         {
@@ -512,7 +514,8 @@
         "chinese",
         "indian",
         "russia",
-        "hausa"
+        "hausa",
+        "ethiopia"
       ],
       "canReceiveHealing": true
     },
@@ -702,7 +705,8 @@
       "civilization": "",
       "excludedCivilizations": [
         "japanese",
-        "chinese"
+        "chinese",
+        "ethiopia"
       ],
       "kind": 0,
       "tags": 64,
@@ -7438,6 +7442,346 @@
         }
       ],
       "canReceiveHealing": true
+    },
+    {
+      "id": "mountain_monastery",
+      "name": "Mountain Monastery",
+      "description": "Build on a coin mine. Villagers and Abuns split the remaining ore between coin and Influence. Recruit Abuns and research mining here.",
+      "cost": {
+        "wood": 150
+      },
+      "hp": 1400,
+      "width": 4,
+      "depth": 4,
+      "vision": 18,
+      "time": 40,
+      "age": 1,
+      "buildXp": 22,
+      "killXp": 24,
+      "civilization": "ethiopia",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "radius": 0.4,
+      "speed": 0,
+      "population": 0,
+      "batch": 1
+    },
+    {
+      "id": "ethiopian_palace",
+      "name": "Palace",
+      "description": "Defends the highlands and recruits alliance troops and Sebastopol Mortars with Influence.",
+      "cost": {
+        "wood": 265,
+        "coin": 100
+      },
+      "hp": 2450,
+      "width": 6,
+      "depth": 6,
+      "vision": 23,
+      "time": 56,
+      "age": 3,
+      "buildXp": 45,
+      "killXp": 46,
+      "civilization": "ethiopia",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "radius": 0.4,
+      "speed": 0,
+      "population": 0,
+      "batch": 1,
+      "damage": 22,
+      "range": 19,
+      "period": 3,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "garrison": 8,
+      "capacity": 5,
+      "detectionRange": 7
+    },
+    {
+      "id": "abun",
+      "name": "Abun",
+      "description": "Heals friendly units at range or works a Mountain Monastery. Cannot gather ordinary resources. Limit three.",
+      "producer": "mountain_monastery",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 8192,
+      "cost": {
+        "food": 60,
+        "coin": 50
+      },
+      "hp": 175,
+      "radius": 0.4,
+      "speed": 4,
+      "time": 27,
+      "age": 1,
+      "population": 1,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "healer": true,
+      "healRate": 9,
+      "healRange": 11,
+      "trainingLimit": 3,
+      "vision": 17,
+      "damageKind": 0,
+      "trainXp": 6,
+      "killXp": 12
+    },
+    {
+      "id": "gascenya",
+      "name": "Gascenya",
+      "description": "Javelin infantry with an anti-cavalry spear in melee. Stronger as part of a mixed line.",
+      "producer": "barracks",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "coin": 25
+      },
+      "hp": 165,
+      "radius": 0.4,
+      "speed": 4.45,
+      "time": 24,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "canReceiveHealing": true,
+      "damage": 19,
+      "meleeDamage": 13,
+      "siegeDamage": 10,
+      "range": 12,
+      "period": 2.65,
+      "projectileSpeed": 25,
+      "damageKind": 1,
+      "rangedResist": 0.06,
+      "trainXp": 6,
+      "killXp": 12,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3.5
+        }
+      ]
+    },
+    {
+      "id": "shotel_warrior",
+      "name": "Shotel Warrior",
+      "description": "Fast assault infantry with paired curved blades. Flank ranged troops or close in on exposed siege crews.",
+      "producer": "barracks",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "coin": 35
+      },
+      "hp": 145,
+      "radius": 0.41,
+      "speed": 5.65,
+      "time": 24,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "canReceiveHealing": true,
+      "damage": 23,
+      "meleeDamage": 23,
+      "siegeDamage": 13,
+      "range": 1.35,
+      "period": 1.6,
+      "windup": 0.28,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "meleeResist": 0.1,
+      "trainXp": 7,
+      "killXp": 13,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.45
+        }
+      ]
+    },
+    {
+      "id": "neftenya",
+      "name": "Neftenya",
+      "description": "Long-range marksman with strong damage against heavy infantry. Needs protection from mounted troops.",
+      "producer": "barracks",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 70,
+        "coin": 65
+      },
+      "hp": 185,
+      "radius": 0.4,
+      "speed": 4.1,
+      "time": 31,
+      "age": 3,
+      "population": 1,
+      "batch": 5,
+      "canReceiveHealing": true,
+      "damage": 25,
+      "siegeDamage": 10,
+      "range": 17,
+      "period": 3.25,
+      "projectileSpeed": 33,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "trainXp": 8,
+      "killXp": 15,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.85
+        }
+      ]
+    },
+    {
+      "id": "oromo_warrior",
+      "name": "Oromo Warrior",
+      "description": "Heavy mounted marksman. Shoots light infantry and uses a lance against cavalry in melee.",
+      "producer": "stable",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 135,
+        "coin": 120
+      },
+      "hp": 365,
+      "radius": 0.67,
+      "speed": 5.9,
+      "time": 45,
+      "age": 3,
+      "population": 3,
+      "batch": 5,
+      "canReceiveHealing": true,
+      "damage": 33,
+      "meleeDamage": 34,
+      "siegeDamage": 19,
+      "range": 12,
+      "period": 2.7,
+      "projectileSpeed": 31,
+      "damageKind": 1,
+      "meleeResist": 0.15,
+      "rangedResist": 0.14,
+      "trainXp": 14,
+      "killXp": 24,
+      "bonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.6
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.65
+        }
+      ]
+    },
+    {
+      "id": "sebastopol_mortar",
+      "name": "Sebastopol Mortar",
+      "description": "Slow, long-range siege artillery with a large blast. Deploy it away from cavalry. Recruit from a Palace with 360 Influence.",
+      "producer": "ethiopian_palace",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 64,
+      "cost": {},
+      "hp": 375,
+      "radius": 0.93,
+      "speed": 1.95,
+      "time": 54,
+      "age": 4,
+      "population": 5,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "vision": 21,
+      "damage": 82,
+      "siegeDamage": 335,
+      "range": 27,
+      "minRange": 7,
+      "period": 7.3,
+      "projectileSpeed": 18,
+      "windup": 0.54,
+      "splash": 3.8,
+      "damageKind": 2,
+      "deploy": true,
+      "trainXp": 24,
+      "killXp": 45
+    },
+    {
+      "id": "ethiopian_portuguese_musketeer",
+      "name": "Portuguese Musketeer",
+      "description": "Bayonet infantry hired through the Jesuit Alliance. Costs 140 Influence at a Palace.",
+      "producer": "ethiopian_palace",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 205,
+      "radius": 0.4,
+      "speed": 4.05,
+      "time": 29,
+      "age": 3,
+      "population": 1,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "damage": 25,
+      "meleeDamage": 13,
+      "siegeDamage": 12,
+      "range": 13,
+      "period": 2.9,
+      "projectileSpeed": 31,
+      "damageKind": 1,
+      "meleeResist": 0.08,
+      "trainXp": 9,
+      "killXp": 16,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.75
+        }
+      ]
+    },
+    {
+      "id": "ethiopian_somali_javelin",
+      "name": "Somali Javelineer",
+      "description": "Mobile ranged infantry hired through the Somali Alliance. Costs 115 Influence at a Palace.",
+      "producer": "ethiopian_palace",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 5,
+      "cost": {},
+      "hp": 150,
+      "radius": 0.4,
+      "speed": 4.65,
+      "time": 25,
+      "age": 3,
+      "population": 1,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "damage": 22,
+      "meleeDamage": 9,
+      "siegeDamage": 11,
+      "range": 14,
+      "period": 2.55,
+      "projectileSpeed": 26,
+      "damageKind": 1,
+      "rangedResist": 0.12,
+      "trainXp": 8,
+      "killXp": 14,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.35
+        }
+      ]
     }
   ],
   "techs": [
@@ -13386,6 +13730,239 @@
         "hausa_berber_camel"
       ],
       "health": 0.15
+    },
+    {
+      "id": "ethiopian_mining_hymns",
+      "name": "Mining Hymns",
+      "description": "Villagers and Abuns gather coin-bearing ore 15% faster. Costs 110 Influence.",
+      "building": "mountain_monastery",
+      "civilization": "ethiopia",
+      "age": 2,
+      "cost": {},
+      "time": 32,
+      "units": [
+        "villager",
+        "abun"
+      ],
+      "gather": 0.15,
+      "resource": 3
+    },
+    {
+      "id": "ethiopian_axum_liturgy",
+      "name": "Axum Liturgy",
+      "description": "Abuns heal 15% faster.",
+      "building": "mountain_monastery",
+      "civilization": "ethiopia",
+      "age": 2,
+      "cost": {
+        "food": 100,
+        "coin": 115
+      },
+      "time": 35,
+      "units": [
+        "abun"
+      ],
+      "healing": 0.15
+    },
+    {
+      "id": "ethiopian_highland_fields",
+      "name": "Highland Fields",
+      "description": "Villagers gather food 10% faster.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 2,
+      "cost": {},
+      "units": [
+        "villager"
+      ],
+      "gather": 0.1,
+      "resource": 1
+    },
+    {
+      "id": "ethiopian_jesuit_alliance",
+      "name": "Jesuit Alliance",
+      "description": "Unlocks Portuguese Musketeers at the Palace.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 3,
+      "cost": {}
+    },
+    {
+      "id": "ethiopian_somali_alliance",
+      "name": "Somali Alliance",
+      "description": "Unlocks Somali Javelineers at the Palace.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 3,
+      "cost": {}
+    },
+    {
+      "id": "ethiopian_veteran_infantry",
+      "name": "Veteran Highlands Infantry",
+      "description": "Gascenya and Shotel Warriors gain 15% attack and health.",
+      "building": "barracks",
+      "civilization": "ethiopia",
+      "age": 3,
+      "cost": {
+        "food": 180,
+        "coin": 170
+      },
+      "time": 35,
+      "units": [
+        "gascenya",
+        "shotel_warrior"
+      ],
+      "attack": 0.15,
+      "health": 0.15
+    },
+    {
+      "id": "ethiopian_guard_infantry",
+      "name": "Guard Highlands Infantry",
+      "description": "Gascenya, Shotel Warriors and Neftenya gain 20% attack and health.",
+      "building": "barracks",
+      "civilization": "ethiopia",
+      "age": 4,
+      "cost": {
+        "food": 260,
+        "coin": 240
+      },
+      "requires": "ethiopian_veteran_infantry",
+      "time": 45,
+      "units": [
+        "gascenya",
+        "shotel_warrior",
+        "neftenya"
+      ],
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "ethiopian_imperial_infantry",
+      "name": "Imperial Highlands Infantry",
+      "description": "Gascenya, Shotel Warriors and Neftenya gain 25% attack and health.",
+      "building": "barracks",
+      "civilization": "ethiopia",
+      "age": 5,
+      "cost": {
+        "food": 340,
+        "coin": 320
+      },
+      "requires": "ethiopian_guard_infantry",
+      "time": 55,
+      "units": [
+        "gascenya",
+        "shotel_warrior",
+        "neftenya"
+      ],
+      "attack": 0.25,
+      "health": 0.25
+    },
+    {
+      "id": "ethiopian_oromo_saddlery",
+      "name": "Oromo Saddlery",
+      "description": "Oromo Warriors gain 15% health and 8% speed.",
+      "building": "stable",
+      "civilization": "ethiopia",
+      "age": 4,
+      "cost": {
+        "food": 180,
+        "coin": 230
+      },
+      "time": 43,
+      "units": [
+        "oromo_warrior"
+      ],
+      "health": 0.15,
+      "speed": 0.08
+    },
+    {
+      "id": "ethiopian_gondar_foundry",
+      "name": "Gondar Foundry",
+      "description": "Sebastopol Mortars gain 15% attack and health.",
+      "building": "ethiopian_palace",
+      "civilization": "ethiopia",
+      "age": 5,
+      "cost": {
+        "wood": 270,
+        "coin": 320
+      },
+      "time": 53,
+      "units": [
+        "sebastopol_mortar"
+      ],
+      "attack": 0.15,
+      "health": 0.15
+    },
+    {
+      "id": "ethiopian_shotel_forging",
+      "name": "Shotel Forging",
+      "description": "Shotel Warriors gain 12% attack.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 2,
+      "cost": {},
+      "units": [
+        "shotel_warrior"
+      ],
+      "attack": 0.12
+    },
+    {
+      "id": "ethiopian_neftenya_drill",
+      "name": "Neftenya Drill",
+      "description": "Neftenya gain 12% attack and 10% health.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 3,
+      "cost": {},
+      "units": [
+        "neftenya"
+      ],
+      "attack": 0.12,
+      "health": 0.1
+    },
+    {
+      "id": "ethiopian_royal_masonry",
+      "name": "Royal Masonry",
+      "description": "Palaces and Mountain Monasteries gain 20% health.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 3,
+      "cost": {},
+      "units": [
+        "mountain_monastery",
+        "ethiopian_palace"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "ethiopian_royal_chroniclers",
+      "name": "Royal Chroniclers",
+      "description": "Abuns heal 20% faster and gain 15% health.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 4,
+      "cost": {},
+      "units": [
+        "abun"
+      ],
+      "healing": 0.2,
+      "health": 0.15
+    },
+    {
+      "id": "ethiopian_highland_arsenal",
+      "name": "Highland Arsenal",
+      "description": "Gascenya, Neftenya and Oromo Warriors gain 12% attack and health.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 5,
+      "cost": {},
+      "units": [
+        "gascenya",
+        "neftenya",
+        "oromo_warrior"
+      ],
+      "attack": 0.12,
+      "health": 0.12
     }
   ],
   "cards": [
@@ -16899,6 +17476,167 @@
         "food": 750,
         "wood": 650
       }
+    },
+    {
+      "id": "ethiopian_gondar_timber_1",
+      "name": "Gondar Timber",
+      "description": "Receive 230 wood in crates.",
+      "civilization": "ethiopia",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "wood": 230
+      }
+    },
+    {
+      "id": "ethiopian_highland_settlers_1",
+      "name": "Highland Settlers",
+      "description": "Receive 3 Settlers.",
+      "civilization": "ethiopia",
+      "age": 1,
+      "travel": 36,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "ethiopian_market_coin_1",
+      "name": "Highland Market Coin",
+      "description": "Receive 220 coin in crates.",
+      "civilization": "ethiopia",
+      "age": 1,
+      "travel": 34,
+      "crates": {
+        "coin": 220
+      }
+    },
+    {
+      "id": "ethiopian_gascenya_2",
+      "name": "Gascenya Company",
+      "description": "Receive 5 Gascenya.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "travel": 37,
+      "unit": "gascenya",
+      "count": 5
+    },
+    {
+      "id": "ethiopian_shotel_company_2",
+      "name": "Shotel Company",
+      "description": "Receive 4 Shotel Warriors.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "travel": 37,
+      "unit": "shotel_warrior",
+      "count": 4
+    },
+    {
+      "id": "ethiopian_shotel_forging_2",
+      "name": "Shotel Forging",
+      "description": "Shotel Warriors gain 12% attack.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "travel": 40,
+      "tech": "ethiopian_shotel_forging"
+    },
+    {
+      "id": "ethiopian_highland_fields_2",
+      "name": "Highland Fields",
+      "description": "Villagers gather food 10% faster.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "travel": 39,
+      "tech": "ethiopian_highland_fields"
+    },
+    {
+      "id": "ethiopian_monastery_supplies_2",
+      "name": "Monastery Supplies",
+      "description": "Receive 260 wood and 160 coin in crates.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "travel": 39,
+      "crates": {
+        "wood": 260,
+        "coin": 160
+      }
+    },
+    {
+      "id": "ethiopian_neftenya_3",
+      "name": "Neftenya Detachment",
+      "description": "Receive 5 Neftenya.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "travel": 42,
+      "unit": "neftenya",
+      "count": 5
+    },
+    {
+      "id": "ethiopian_oromo_patrol_3",
+      "name": "Oromo Patrol",
+      "description": "Receive 3 Oromo Warriors.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "travel": 43,
+      "unit": "oromo_warrior",
+      "count": 3
+    },
+    {
+      "id": "ethiopian_neftenya_drill_3",
+      "name": "Neftenya Drill",
+      "description": "Neftenya gain 12% attack and 10% health.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "travel": 44,
+      "tech": "ethiopian_neftenya_drill"
+    },
+    {
+      "id": "ethiopian_royal_masonry_3",
+      "name": "Royal Masonry",
+      "description": "Palaces and Mountain Monasteries gain 20% health.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "travel": 45,
+      "tech": "ethiopian_royal_masonry"
+    },
+    {
+      "id": "ethiopian_royal_chroniclers_4",
+      "name": "Royal Chroniclers",
+      "description": "Abuns heal 20% faster and gain 15% health.",
+      "civilization": "ethiopia",
+      "age": 4,
+      "travel": 47,
+      "tech": "ethiopian_royal_chroniclers"
+    },
+    {
+      "id": "ethiopian_sebastopol_battery_4",
+      "name": "Sebastopol Battery",
+      "description": "Receive one Sebastopol Mortar.",
+      "civilization": "ethiopia",
+      "age": 4,
+      "travel": 48,
+      "unit": "sebastopol_mortar",
+      "count": 1
+    },
+    {
+      "id": "ethiopian_highland_arsenal_5",
+      "name": "Highland Arsenal",
+      "description": "Gascenya, Neftenya and Oromo Warriors gain 12% attack and health.",
+      "civilization": "ethiopia",
+      "age": 5,
+      "travel": 49,
+      "tech": "ethiopian_highland_arsenal"
+    },
+    {
+      "id": "ethiopian_royal_provisions_5",
+      "name": "Royal Provisions",
+      "description": "Receive 600 food, 500 wood and 450 coin in crates.",
+      "civilization": "ethiopia",
+      "age": 5,
+      "travel": 50,
+      "crates": {
+        "food": 600,
+        "wood": 500,
+        "coin": 450
+      }
     }
   ],
   "ages": [
@@ -17220,6 +17958,22 @@
       "startingResources": {
         "food": 320,
         "wood": 310,
+        "coin": 110
+      },
+      "houseCost": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "ethiopia",
+      "name": "Ethiopians",
+      "description": "Work finite ore at Mountain Monasteries for coin or Influence. Abuns mine or heal, alliances unlock Palace troops and Sebastopol Mortars anchor a siege.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 320,
+        "wood": 300,
         "coin": 110
       },
       "houseCost": {
@@ -19351,6 +20105,107 @@
         "wood": 550,
         "coin": 650
       }
+    },
+    {
+      "id": "ethiopian_habesha_alliance_2",
+      "name": "Habesha Alliance",
+      "description": "Receive 220 wood for highland infrastructure.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "ethiopian_sudanese_alliance_2",
+      "name": "Sudanese Alliance",
+      "description": "Receive 4 Gascenya to reinforce your army.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "tech": "",
+      "unit": "gascenya",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "ethiopian_jesuit_alliance_3",
+      "name": "Jesuit Alliance",
+      "description": "Unlock Portuguese Musketeers at the Palace and receive 140 coin.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "tech": "ethiopian_jesuit_alliance",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "coin": 140
+      }
+    },
+    {
+      "id": "ethiopian_somali_alliance_3",
+      "name": "Somali Alliance",
+      "description": "Unlock Somali Javelineers at the Palace and receive 180 food.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "tech": "ethiopian_somali_alliance",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 180
+      }
+    },
+    {
+      "id": "ethiopian_indian_alliance_4",
+      "name": "Indian Alliance",
+      "description": "Receive 360 wood and 330 coin in crates.",
+      "civilization": "ethiopia",
+      "age": 4,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 360,
+        "coin": 330
+      }
+    },
+    {
+      "id": "ethiopian_omani_alliance_4",
+      "name": "Omani Alliance",
+      "description": "Receive 3 Oromo Warriors.",
+      "civilization": "ethiopia",
+      "age": 4,
+      "tech": "",
+      "unit": "oromo_warrior",
+      "count": 3,
+      "crates": {}
+    },
+    {
+      "id": "ethiopian_gondar_coalition_5",
+      "name": "Gondar Coalition",
+      "description": "Receive 500 food, 550 wood and 650 coin.",
+      "civilization": "ethiopia",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 500,
+        "wood": 550,
+        "coin": 650
+      }
+    },
+    {
+      "id": "ethiopian_red_sea_league_5",
+      "name": "Red Sea League",
+      "description": "Receive 2 Sebastopol Mortars to reinforce your siege.",
+      "civilization": "ethiopia",
+      "age": 5,
+      "tech": "",
+      "unit": "sebastopol_mortar",
+      "count": 2,
+      "crates": {}
     }
   ],
   "neutralAllies": [

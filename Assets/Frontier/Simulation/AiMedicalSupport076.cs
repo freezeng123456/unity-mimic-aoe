@@ -188,7 +188,8 @@ namespace Frontier
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player)||world.Time<reviewAt)return;
             reviewAt=world.Time+ReviewSeconds;CleanCooldowns();
-            var doctors=own.FindAll(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.healer&&e.garrisonedIn==0);
+            var doctors=own.FindAll(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.healer&&e.garrisonedIn==0&&
+                (e.def.id!=World.Abun||e.orders.Count==0||e.orders.Peek().kind!=OrderKind.Gather));
             doctors.Sort((a,b)=>a.id.CompareTo(b.id));
             bool ready=SelectStation(own,doctors,visible,home);
             for(int i=recovering.Count-1;i>=0;i--)

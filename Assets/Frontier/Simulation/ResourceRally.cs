@@ -22,6 +22,11 @@ namespace Frontier
             bool Eligible(EntityState actor)=>actor!=null&&actor.Alive&&actor.owner==command.player&&
                 (actor.def.kind==EntityKind.Building||CanRallyFromPathfinder(actor));
             var target=Get(command.target);
+            if(target?.def.id==MountainMonastery)
+            {
+                target=MonasteryGatherTarget(command.player,target);
+                if(target!=null)command.target=target.id;
+            }
             // Validate before touching any selected building. Hidden or invalid
             // targets cannot overwrite a previously valid player intention.
             if(command.target!=0&&!GatherableResource(command.player,target))
@@ -70,7 +75,7 @@ namespace Frontier
             var moving=new List<EntityState>(group);
             if(producer.rallyTarget!=0)
             {
-                var workers=new List<int>();foreach(var unit in group)if(unit.Worker||unit.def.fishingBoat)workers.Add(unit.id);
+                var workers=new List<int>();foreach(var unit in group)if(unit.Worker||unit.def.fishingBoat||unit.def.id==Abun)workers.Add(unit.id);
                 var resource=Get(producer.rallyTarget);bool retargeted=false;
                 if(!GatherableResource(producer.owner,resource)||workers.Count>0&&!CanGather(Get(workers[0]),resource))
                 {
@@ -83,7 +88,7 @@ namespace Frontier
                     var result=Issue(new GameCommand{player=producer.owner,kind=CommandKind.Order,actors=workers.ToArray(),order=OrderKind.Gather,target=resource.id});
                     if(result.accepted)
                     {
-                        assigned=true;moving.RemoveAll(unit=>unit.Worker||unit.def.fishingBoat);
+                        assigned=true;moving.RemoveAll(unit=>unit.Worker||unit.def.fishingBoat||unit.def.id==Abun);
                         if(retargeted)Emit("RallyRetargeted",producer.owner,producer.id,"Gathering the same resource near the original flag",workers.Count,resource.id,resource.position);
                         foreach(int id in workers)Emit("RallyAssigned",producer.owner,id,"Automatic resource gathering",0,resource.id,resource.position);
                     }

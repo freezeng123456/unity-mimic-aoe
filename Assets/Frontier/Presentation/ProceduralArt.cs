@@ -73,6 +73,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Resource){Resource(root,e);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
+            if(TryEthiopianFigure122(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryHausaFieldFigure121(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryIndianElephant118(root,rig,e,team)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}

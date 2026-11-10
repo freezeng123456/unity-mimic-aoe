@@ -15,7 +15,7 @@ namespace Frontier
         {
             var p=P(player);if(p==null)return false;
             return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman"||
-                p.civilization==Portuguese||p.civilization==Spanish||p.civilization==German||p.civilization==Swedish||p.civilization==Russian||p.civilization==Hausa;
+                p.civilization==Portuguese||p.civilization==Spanish||p.civilization==German||p.civilization==Swedish||p.civilization==Russian||UsesInfluence(p.civilization);
         }
 
         private int LivingIndustry(int player,bool wagons)

@@ -21,8 +21,7 @@ namespace Frontier
         {
             var axe=Root(rig.WeaponPivot,WorkerTool.Axe);Handle(axe,.8f);
             Extrude(axe,"Axe blade",new[]{new Vector2(-.06f,.46f),new Vector2(-.06f,.65f),new Vector2(.18f,.64f),new Vector2(.47f,.73f),new Vector2(.43f,.37f),new Vector2(.15f,.45f)},.055f,Steel,new[]{0,1,2,0,2,5,2,3,4,2,4,5});
-            var pick=Root(rig.WeaponPivot,WorkerTool.Pick);Handle(pick,.9f);
-            Extrude(pick,"Curved pick head",new[]{new Vector2(-.56f,.35f),new Vector2(-.35f,.61f),new Vector2(0,.68f),new Vector2(.34f,.6f),new Vector2(.55f,.34f),new Vector2(.25f,.5f),new Vector2(0,.54f),new Vector2(-.25f,.5f)},.05f,Steel,new[]{0,1,7,1,2,6,1,6,7,2,3,5,2,5,6,3,4,5});
+            AddPick(rig);
             var hammer=Root(rig.WeaponPivot,WorkerTool.Hammer);Handle(hammer,.52f);
             ProceduralArt.Part(hammer,"Hammer head",PrimitiveType.Cube,new Vector3(0,.31f,0),new Vector3(.38f,.19f,.17f),Steel);
             basket=Root(rig.LeftHand,WorkerTool.Basket);
@@ -39,6 +38,16 @@ namespace Frontier
             Segment(basket,new Vector3(-.14f,-.02f,0),new Vector3(.14f,-.02f,0));
             Segment(basket,new Vector3(.14f,-.02f,0),new Vector3(.24f,-.2f,0));
             Show(WorkerTool.None);
+        }
+        public void InitializeMiningOnly(UnitRig rig)
+        {
+            AddPick(rig);
+            Show(WorkerTool.None);
+        }
+        private void AddPick(UnitRig rig)
+        {
+            var pick=Root(rig.WeaponPivot,WorkerTool.Pick);Handle(pick,.9f);
+            Extrude(pick,"Curved pick head",new[]{new Vector2(-.56f,.35f),new Vector2(-.35f,.61f),new Vector2(0,.68f),new Vector2(.34f,.6f),new Vector2(.55f,.34f),new Vector2(.25f,.5f),new Vector2(0,.54f),new Vector2(-.25f,.5f)},.05f,Steel,new[]{0,1,7,1,2,6,1,6,7,2,3,5,2,5,6,3,4,5});
         }
         Transform Root(Transform parent,WorkerTool tool){var go=new GameObject(tool.ToString());go.transform.SetParent(parent,false);models.Add(tool,go);return go.transform;}
         static void Handle(Transform parent,float length){ProceduralArt.Part(parent,"Wood handle",PrimitiveType.Cube,new Vector3(0,length*.25f,0),new Vector3(.075f,length,.085f),Wood);}

@@ -24,7 +24,8 @@ namespace Frontier
             available.Clear();resources.Clear();assigned.Clear();
         }
         public bool HasSafeSource(ResourceKind kind)=>resources.Exists(e=>e.def.resource==kind);
-        public void Assign(List<EntityState> workers,Cost target,List<EntityState> visibleEnemies)
+        public void Assign(List<EntityState> workers,Cost target,List<EntityState> visibleEnemies,
+            EntityState preferredCoinMine=null,int minimumMineWorkers=0)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
             available.Clear();resources.Clear();assigned.Clear();var current=new int[4];
@@ -84,6 +85,14 @@ namespace Frontier
                 wantedCounts[kind]=Mathf.FloorToInt(share);fraction[kind]=share-wantedCounts[kind];remaining-=wantedCounts[kind];
             }
             while(remaining-->0&&total>0){int kind=1;for(int k=2;k<4;k++)if(fraction[k]>fraction[kind])kind=k;wantedCounts[kind]++;fraction[kind]=-1;}
+            int mineQuota=preferredCoinMine!=null&&resources.Contains(preferredCoinMine)?
+                Mathf.Clamp(minimumMineWorkers,0,available.Count):0;
+            while(wantedCounts[3]<mineQuota&&wantedCounts[1]+wantedCounts[2]>0)
+            {
+                int replace=wantedCounts[1]>=wantedCounts[2]?1:2;
+                wantedCounts[replace]--;
+                wantedCounts[3]++;
+            }
             bool rebalance=world.Time>=rebalanceAt;if(rebalance)rebalanceAt=world.Time+12;
             int changes=0,limit=Mathf.Max(2,Mathf.CeilToInt(available.Count*.25f));
             // Idle workers fill shortages before already productive workers move.
@@ -101,10 +110,17 @@ namespace Frontier
                 if(!routes.PointSafe(worker.position)&&SeekShelter(worker,visibleEnemies,routes))
                 {if(countedPrevious){current[(int)previous.def.resource]--;if(assigned.ContainsKey(previous.id))assigned[previous.id]--;}continue;}
                 if(order!=null&&!unsafeOrder&&(!rebalance||changes>=limit))continue;
-                if(countedPrevious&&!unsafeOrder&&current[(int)previous.def.resource]<=wantedCounts[(int)previous.def.resource])continue;
+                bool fillMine=false;
+                if(mineQuota>0)
+                {
+                    assigned.TryGetValue(preferredCoinMine.id,out int miners);
+                    if(previous==preferredCoinMine&&miners<=mineQuota&&!unsafeOrder)continue;
+                    fillMine=previous!=preferredCoinMine&&miners<mineQuota&&routes.CanGather(worker,preferredCoinMine);
+                }
+                if(countedPrevious&&!unsafeOrder&&!fillMine&&current[(int)previous.def.resource]<=wantedCounts[(int)previous.def.resource])continue;
                 int kind=1;for(int k=2;k<4;k++)if(wantedCounts[k]-current[k]>wantedCounts[kind]-current[kind])kind=k;
-                EntityState best=null;float bestScore=float.MaxValue;
-                foreach(var resource in resources)
+                EntityState best=fillMine?preferredCoinMine:null;float bestScore=float.MaxValue;
+                if(!fillMine)foreach(var resource in resources)
                 {
                     assigned.TryGetValue(resource.id,out int count);if(previous==resource)count--;
                     if(count>=8)continue;

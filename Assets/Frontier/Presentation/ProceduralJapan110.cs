@@ -11,6 +11,7 @@ namespace Frontier
             "fune"=>.64f, "atakebune"=>1.04f, "tekkousen"=>1.28f,
             "meiji_dragoon"=>2.08f, "meiji_grenadier"=>1.67f, "meiji_gatling"=>1.02f,
             "chu_ko_nu"=>1.26f, "keshik"=>2.20f, "hand_mortar"=>.86f, "flamethrower"=>.88f, "flying_crow"=>1.26f,
+            "gascenya" or "ethiopian_somali_javelin"=>1.55f, "oromo_warrior"=>2.08f, "sebastopol_mortar"=>1.55f,
             "chinese_castle"=>1.74f, _=>fallback
         };
 

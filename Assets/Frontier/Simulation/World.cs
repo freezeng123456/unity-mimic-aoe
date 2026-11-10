@@ -162,6 +162,7 @@ namespace Frontier
             if(c.kind==CommandKind.IndianCeasefire)return UseCeasefire(c);
             if(c.kind==CommandKind.HausaUniversityMode)return SetHausaUniversityMode(c);
             if(c.kind==CommandKind.HausaSellCattle)return SellHausaCattle(c);
+            if(c.kind==CommandKind.EthiopianMonasteryMode)return SetEthiopianMonasteryMode(c);
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);
@@ -202,6 +203,12 @@ namespace Frontier
             var target=Get(c.target);
             bool targeted=c.order==OrderKind.Attack||c.order==OrderKind.Gather||c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison||c.order==OrderKind.Claim||c.order==OrderKind.Manufacture;
             if(targeted&&(target==null||!IsVisible(c.player,target)))return CommandResult.Fail("Target is not currently visible");
+            if(c.order==OrderKind.Gather&&target.def.id==MountainMonastery)
+            {
+                if(MonasteryGatherTarget(c.player,target) is not EntityState mine||!mine.Alive)
+                    return CommandResult.Fail("Choose your completed Mountain Monastery over a working mine");
+                target=mine;c.target=mine.id;
+            }
             if(c.order==OrderKind.Claim){string reason=TreasureReason(c.player,target);if(reason!="")return CommandResult.Fail(reason);}
             if(c.order==OrderKind.Attack&&TreatyActive&&AreEnemies(c.player,target.owner))
                 return CommandResult.Fail("Treaty is active. Rival players cannot be attacked yet.");

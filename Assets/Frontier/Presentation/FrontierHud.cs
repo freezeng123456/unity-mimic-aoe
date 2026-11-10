@@ -129,6 +129,8 @@ namespace Frontier
                 key=unchecked(key*31+(World.SummerPalaceBannerPaused(selected)?1:0));
             if(selected?.def.id==World.HausaUniversity)
                 key=unchecked(key*31+(selected.hausaUniversityXp?1:0));
+            if(selected?.def.id==World.MountainMonastery)
+                key=unchecked((key*31+selected.monasteryMode)*31+(game.World.MonasteryMine(selected)?.Alive==true?1:0));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -306,7 +308,7 @@ namespace Frontier
             RefreshProgressionHud();
             EnsureActionContextCurrent();
             var w=game.World;var p=w.Players[game.ObserverPlayer];int idle=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==game.ObserverPlayer&&e.Worker&&e.garrisonedIn==0&&e.orders.Count==0)idle++;
-            var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.ShipmentXpThreshold(p.id),used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens,export=p.civilization==World.Japanese?Mathf.FloorToInt(p.export):-1,influence=p.civilization==World.Hausa?Mathf.FloorToInt(p.influence):-1};
+            var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.ShipmentXpThreshold(p.id),used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens,export=p.civilization==World.Japanese?Mathf.FloorToInt(p.export):-1,influence=World.UsesInfluence(p.civilization)?Mathf.FloorToInt(p.influence):-1};
             if(lastResourceLabel!=resources||!display.Same(lastResources))
             {
                 string gap=display.export>=0||display.influence>=0?"   ":"     ";
@@ -373,6 +375,8 @@ namespace Frontier
                     details.text+="\n"+indianDetails;
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&HausaSummary121(w,selected) is string hausaDetails)
                     details.text+="\n"+hausaDetails;
+                else if(selected.owner==game.ObserverPlayer&&selected.Complete&&EthiopianSummary122(w,selected) is string ethiopianDetails)
+                    details.text+="\n"+ethiopianDetails;
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
@@ -435,7 +439,7 @@ namespace Frontier
                     supportsBatch|=world.TrainingBatchSize(player,d.id)==1&&world.TrainingBatchLimit(player,d)>1;
                     var unit=d;int count=TrainingCount(unit);
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
-                    float influence=world.HausaInfluenceCost(d.id)*count;
+                    int influence=world.InfluenceCost(d.id)*count;
                     string cost=influence>0?$"{influence:0} INFLUENCE":ShortCost(world.UnitCost(player,d)*count);
                     add(d.name+(count>1?" ×"+count:"")+"\n"+cost,()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
@@ -458,6 +462,7 @@ namespace Frontier
                 if(e.def.id==World.GreatBuddha)AddInformersAction108(e,add);
                 if(e.def.id==World.Dojo)AddDojoActions112(e,add);
                 if(e.def.id is World.HausaUniversity or World.HausaMarket)AddHausaActions121(e,add);
+                if(e.def.id==World.MountainMonastery)AddMonasteryActions122(e,add);
                 if(IsBannerSite113(e.def.id))AddBannerActions113(e,add);
                 if(HasChineseWonderControls113(e.def.id))AddChineseWonderActions113(e,add);
                 if(e.def.id==World.TowerOfVictory)
@@ -731,6 +736,7 @@ namespace Frontier
                 World.Indian=>"Most Delhi land shipments include one settler below the settler limit. The entire shipment waits for housing or a clear landing.",
                 World.Russian=>"Send supplies, infantry and raiders from Saint Petersburg.",
                 World.Hausa=>"Send livestock and reinforcements from Kano. Save Influence for Palace recruits.",
+                World.Ethiopian=>"Send supplies and reinforcements from Gondar. Mines fund alliances and Palace recruits.",
                 _=>"XP comes from real match events."
             };
             Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect your crates.",new Rect(25,70,825,60),17,muted);
@@ -812,6 +818,7 @@ namespace Frontier
             World.Indian=>"HOME CITY · DELHI",
             World.Russian=>"HOME CITY · SAINT PETERSBURG",
             World.Hausa=>"HOME CITY · KANO",
+            World.Ethiopian=>"HOME CITY · GONDAR",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch
@@ -924,7 +931,9 @@ namespace Frontier
             {
                 var t=list[page*8+i];string reason=game.World.ProductionReason(game.LocalPlayerSlot,producer,t.id,true);
                 string description=world.IndependenceActive&&t.id=="ottoman_spahi_horses"?"Fort-trained Spahi gain 15% base health.":t.description;
-                Button(box,t.name+" · AGE "+t.age+"\n"+TechSummary(t)+"\n"+ShortCost(world.ResearchCost(t))+" · "+t.time+"s\n"+reason,new Rect(25+(i%2)*414,90+(i/2)*125,400,115),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Research,actors=new[]{producer.id},item=t.id},box,r=>{var current=game.World.Get(producer.id);if(current!=null)ShowTechnologies(current,page);});},description,reason=="");
+                int influence=world.InfluenceCost(t.id);
+                string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(t));
+                Button(box,t.name+" · AGE "+t.age+"\n"+TechSummary(t)+"\n"+price+" · "+t.time+"s\n"+reason,new Rect(25+(i%2)*414,90+(i/2)*125,400,115),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Research,actors=new[]{producer.id},item=t.id},box,r=>{var current=game.World.Get(producer.id);if(current!=null)ShowTechnologies(current,page);});},description,reason=="");
             }
             Button(box,"PREVIOUS",new Rect(25,615,220,55),()=>ShowTechnologies(producer,page-1),"",page>0);
             Button(box,"NEXT",new Rect(265,615,220,55),()=>ShowTechnologies(producer,page+1),"",(page+1)*8<list.Count);

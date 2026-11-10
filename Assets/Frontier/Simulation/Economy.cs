@@ -65,6 +65,9 @@ namespace Frontier
             if(TreatyActive&&id!="dock"&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
             if(!costCovered&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
             if(id=="trade_post"&&(SocketAt(point)==null||TradingPostAt(SocketAt(point).id)!=null))return "Place on an empty trade route site";
+            var monasteryMine=id==MountainMonastery?VisibleMonasteryMine(player,point,.1f):null;
+            if(id==MountainMonastery&&(monasteryMine==null||MonasteryAtMine(monasteryMine.id)!=null))
+                return "Place on a visible, unclaimed coin mine";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
             if(id=="dock")
             {
@@ -79,7 +82,7 @@ namespace Frontier
             var footprintCells=new List<Vector2>(BuildingFootprintCells(d,point));int banks=0;
             foreach(var e in Entities)
             {
-                if(!e.Alive||e.garrisonedIn!=0)continue;
+                if(!e.Alive||e.garrisonedIn!=0||e==monasteryMine)continue;
                 if(e.def.id=="trade_socket"&&id=="trade_post"&&(e.position-point).sqrMagnitude<.01f)continue;
                 if(e.owner==player&&e.def.id=="bank")banks++;
                 if(id==Consulate&&e.owner==player&&e.def.id==Consulate)return "Consulate limit reached";
@@ -132,6 +135,7 @@ namespace Frontier
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,MeijiOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))return "Requires "+t.requires;
+                string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 var cost=ResearchCost(t);
                 if(!CanAfford(player,cost))return "Need "+cost;
             }
@@ -151,7 +155,7 @@ namespace Frontier
                 if(fixedCount>1&&count!=1&&count!=fixedCount)return "Train in groups of "+fixedCount;
                 count=TrainingCountForRequest(player,d,count);
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
-                string influenceReason=HausaInfluenceReason(player,d.id,count);if(influenceReason!="")return influenceReason;
+                string influenceReason=InfluenceOrderReason(player,b,d.id,false,count);if(influenceReason!="")return influenceReason;
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
                 if(p.usedPopulation+p.reservedPopulation+d.population*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
             }
@@ -194,6 +198,12 @@ namespace Frontier
                 if(workers.Count==0)return CommandResult.Fail("Select an eligible constructor");
                 var d=Rules.Entity(c.item);var cost=EntityCost(c.player,d);Pay(c.player,cost,workers[0].id,"Foundation "+d.name);
                 var placed=Spawn(c.item,c.player,c.point,false);placed.paidConstruction=cost;ApplyPrefab(placed);
+                if(c.item==MountainMonastery)
+                {
+                    var mine=VisibleMonasteryMine(c.player,c.point,.1f);
+                    placed.monasteryMine=mine.id;
+                    Emit("MonasteryLinked",c.player,placed.id,"Mountain Monastery claims coin mine",mine.remaining,mine.id);
+                }
                 foreach(var w in workers){if(!c.append){w.orders.Clear();w.path.Clear();w.fireAt=-1;}w.orders.Enqueue(new UnitOrder(OrderKind.Build,c.point,placed.id));}
                 return CommandResult.Ok("Construction started: "+d.name);
             }
@@ -219,10 +229,7 @@ namespace Frontier
                 if(j.kind==ClanOfferingJob)return CommandResult.Fail("Clan Offerings muster automatically");
                 b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
                 if(j.paidInfluence>0)
-                {
-                    ChangeHausaInfluence(c.player,j.paidInfluence);
-                    Emit("HausaInfluenceRefunded",c.player,b.id,j.item,j.paidInfluence);
-                }
+                    ChangePaidInfluence(c.player,b.id,j.item,j.paidInfluence,"Refunded");
                 if(j.kind=="Revolution")Emit("RevolutionCancelled",c.player,b.id,j.item);
                 return CommandResult.Ok("Unfinished order refunded");
             }
@@ -231,16 +238,16 @@ namespace Frontier
                 if(c.kind==CommandKind.Train&&GetBannerArmy(c.item) is BannerArmyDef banner)return QueueBannerArmy(c,b,banner);
                 bool research=c.kind==CommandKind.Research;string reason=ProductionReason(c.player,b,c.item,research,c.count);if(reason!="")return CommandResult.Fail(reason);
                 if(research)
-                {var t=Rules.Tech(c.item);var cost=ResearchCost(t);Pay(c.player,cost,b.id,t.name);b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,duration=t.time});}
+                {
+                    var t=Rules.Tech(c.item);var cost=ResearchCost(t);
+                    float influence=PayInfluence(c.player,b.id,t.id);
+                    Pay(c.player,cost,b.id,t.name);
+                    b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=t.time});
+                }
                 else
                 {
                     var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
-                    int influence=HausaInfluencePrice(d.id)*count;
-                    if(influence>0)
-                    {
-                        ChangeHausaInfluence(c.player,-influence);
-                        Emit("HausaInfluencePaid",c.player,b.id,d.id,influence);
-                    }
+                    float influence=PayInfluence(c.player,b.id,d.id);
                     Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop});
                     Emit("ProductionQueued",c.player,b.id,d.id+" ×"+count,count);
                 }
@@ -291,10 +298,10 @@ namespace Frontier
             for(int i=0;i<originalCount;i++)
             {
                 var e=Entities[i];if(!e.Alive||e.garrisonedIn!=0||e.owner>=0&&!IsPlayerActive(e.owner))continue;
-                if((e.Worker||e.def.repairArtillery||e.def.fishingBoat||e.def.revolutionary||e.def.constructs!=null&&e.def.constructs.Length>0)&&e.orders.Count>0)
+                if((e.Worker||e.def.id==Abun||e.def.repairArtillery||e.def.fishingBoat||e.def.revolutionary||e.def.constructs!=null&&e.def.constructs.Length>0)&&e.orders.Count>0)
                 {
                     var o=e.orders.Peek();var target=Get(o.target);
-                    if(o.kind==OrderKind.Gather&&(e.Worker||e.def.fishingBoat||e.def.revolutionary))Gather(e,o,dt);
+                    if(o.kind==OrderKind.Gather&&(e.Worker||e.def.id==Abun||e.def.fishingBoat||e.def.revolutionary))Gather(e,o,dt);
                     else if(o.kind==OrderKind.Manufacture&&e.Worker)
                     {
                         if(target==null||!target.Alive||!target.Complete){e.orders.Dequeue();e.status="Workshop lost";continue;}
@@ -362,13 +369,19 @@ namespace Frontier
             }
             if(!GatheringDomainAllowed(worker,r)){FlushGather(worker.id);worker.orders.Dequeue();worker.status="Resource unavailable";return;}
             if(!r.Complete){worker.status="Waiting for completion";return;}
-            if(EdgeDistance(worker,r)>1.5f)return;
-            int atPoint=0;foreach(var e in Nearby(r.position,3.2f))if((e.Worker||e.def.fishingBoat||e.def.revolutionary)&&e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Gather&&e.orders.Peek().target==r.id&&e.id<worker.id)atPoint++;
+            var workplace=MiningWorkplace(r);
+            if(EdgeDistance(worker,workplace)>1.5f)return;
+            float radius=workplace==r?3.2f:Mathf.Max(workplace.def.width,workplace.def.depth)*.71f+2;
+            int atPoint=0;foreach(var e in Nearby(r.position,radius))if((e.Worker||e.def.id==Abun||e.def.fishingBoat||e.def.revolutionary)&&e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Gather&&e.orders.Peek().target==r.id&&e.id<worker.id)atPoint++;
             if(atPoint>=8){worker.status="Waiting for a work position";return;}
             float amount=GatherRate(worker,r)*dt;if(!Sustainable(r))amount=Mathf.Min(r.remaining,amount);
             if(amount<=0)return;
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
-            Credit(worker.owner,r.def.resource,amount,worker.id,r.id,"Gather");AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");worker.status="Gathering "+r.def.resource;
+            float influence=amount*MonasteryInfluenceShare(workplace);
+            if(influence>0)ChangeInfluence(worker.owner,influence);
+            if(amount>influence)Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
+            AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
+            worker.status=influence>0?(amount==influence?"Gathering Influence":"Gathering Coin and Influence"):"Gathering "+r.def.resource;
             CreditConsulateExport(worker,r,amount);
             worker.work=new WorkActivity{kind=WorkKind.Gather,target=r.id,resource=r.def.resource,time=Time};
             if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");Remove(r);}
@@ -507,7 +520,7 @@ namespace Frontier
             {
                 if(!e.Alive||e.owner!=player||!e.Complete)continue;
                 if(e.def.id=="town")return e;
-                if(e.def.id=="tower"||e.def.id==Blockhouse||e.def.id==HausaPalace)tower=e;
+                if(e.def.id=="tower"||e.def.id==Blockhouse||e.def.id==HausaPalace||e.def.id==EthiopianPalace)tower=e;
                 if(e.def.id==ChineseVillage&&Players[player].civilization==Chinese)village=e;
             }
             return village??tower;

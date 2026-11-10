@@ -466,7 +466,12 @@ namespace Frontier
                 game.World.Get(id) is EntityState actor&&!actor.def.civilian&&actor.def.damage>0))
             {game.Notify(World.CeasefireAttackMessage);return;}
             bool resource=game.World.GatherableResource(LocalPlayer,target);
-            if(buildings.Count>0)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Rally,actors=buildings.ToArray(),point=point,target=resource?target.id:0});
+            if(buildings.Count>0)
+            {
+                var rallyResource=resource?target:game.World.MonasteryGatherTarget(LocalPlayer,target);
+                game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Rally,actors=buildings.ToArray(),
+                    point=point,target=game.World.GatherableResource(LocalPlayer,rallyResource)?rallyResource.id:0});
+            }
             // Context is resolved per capability. A mixed group retains both its
             // workers' task and its soldiers' movement, including Shift appends.
             var kinds=new List<OrderKind>();var groups=new Dictionary<OrderKind,List<int>>();
@@ -481,7 +486,7 @@ namespace Frontier
                     else if(target.owner==LocalPlayer&&target.def.transportShip&&!actor.def.waterborne)kind=OrderKind.Embark;
                     else if(target.owner==LocalPlayer&&target.def.id=="dock"&&actor.def.waterborne&&actor.hp<game.World.MaxHp(actor)-1)kind=OrderKind.DockRepair;
                     else if(target.owner==LocalPlayer&&target.def.kind==EntityKind.Building)
-                    {if(!target.Complete&&game.World.CanConstruct(actor,target))kind=OrderKind.Build;else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
+                    {if(!target.Complete&&game.World.CanConstruct(actor,target))kind=OrderKind.Build;else if(target.def.id==World.MountainMonastery&&game.World.CanGather(actor,target))kind=OrderKind.Gather;else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
                     else if(game.World.HealingTargetReason(LocalPlayer,actor,target)=="")kind=OrderKind.Heal;
                     else if(target.owner==LocalPlayer&&actor.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;
                 }
@@ -598,7 +603,8 @@ namespace Frontier
             if(command)foreach(int id in Selected){var actor=game.World.Get(id);if(actor==null||actor.owner!=Observer||!actor.Alive||actor.garrisonedIn!=0)continue;workers|=actor.Worker;treasureClaimers|=World.CanClaimTreasure(actor);}
             foreach(var e in game.World.Entities)
             {
-                if(!game.World.IsVisible(Observer,e)||e.def.id=="trade_socket"&&game.World.TradingPostAt(e.id)!=null)continue;
+                if(!game.World.IsVisible(Observer,e)||e.def.id=="trade_socket"&&game.World.TradingPostAt(e.id)!=null||
+                    WorldView.MineCoveredByVisibleMonastery(game.World,Observer,e))continue;
                 var projected=game.GameCamera.WorldToScreenPoint(new Vector3(e.position.x,game.World.SurfaceHeight(e.position,e.def.waterborne)+(e.def.kind==EntityKind.Unit?1:0),e.position.y));if(projected.z<0)continue;
                 float d=Vector2.Distance(screen,projected);float threshold=e.def.kind==EntityKind.Unit?Mathf.Max(13,Screen.height/game.GameCamera.orthographicSize*.35f):20;
                 bool visualHit=false;

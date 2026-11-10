@@ -404,7 +404,9 @@ namespace Frontier
             var world=game.World;if(game.InMenu||world==null)return;ConsumeAnimationEvents(world);
             foreach(var entity in world.Entities)
             {
-                bool show=entity.Alive&&world.IsVisible(game.ObserverPlayer,entity)&&!(entity.def.id=="trade_socket"&&world.TradingPostAt(entity.id)!=null);
+                bool show=entity.Alive&&world.IsVisible(game.ObserverPlayer,entity)&&
+                    !(entity.def.id=="trade_socket"&&world.TradingPostAt(entity.id)!=null)&&
+                    !MineCoveredByVisibleMonastery(world,game.ObserverPlayer,entity);
                 if(!visuals.TryGetValue(entity.id,out var visual))
                 {if(!show)continue;visual=Acquire(entity);visuals.Add(entity.id,visual);}
                 if(!show)
@@ -716,11 +718,12 @@ namespace Frontier
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
                 bool incendiary=sourceId=="flaming_arrow"||sourceId=="flying_crow";
-                bool jet=sourceId=="flamethrower",arrow=ProceduralArt.FiresArrow(sourceId)||incendiary;
-                float arc=sourceId=="morutaru"||sourceId=="hand_mortar"?3.4f:jet?.13f:p.splash>0?1.5f:.15f;
+                bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId);
+                bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
+                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
-                Vector3 tail=pos-direction*(jet?1.45f:arrow?.75f:p.splash>0?.65f:.4f);
+                Vector3 tail=pos-direction*(jet?1.45f:javelin?1.16f:arrow?.75f:p.splash>0?.65f:.4f);
                 if(world.Fog.At(game.ObserverPlayer,new Vector2(pos.x,pos.z))!=VisibilityState.Visible||world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
                 while(projectiles.Count<=used)projectiles.Add(NewLine("Projectile",.055f));var line=projectiles[used++];line.gameObject.SetActive(true);line.positionCount=arrow?5:2;
                 line.SetPosition(0,tail);line.SetPosition(1,pos);
@@ -729,7 +732,7 @@ namespace Frontier
                     Vector3 side=Vector3.Cross(direction,Vector3.up).normalized*.12f;
                     line.SetPosition(2,pos-direction*.2f+side);line.SetPosition(3,pos);line.SetPosition(4,pos-direction*.2f-side);
                 }
-                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
+                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):javelin?new Color(.83f,.75f,.56f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
             }
             for(int i=used;i<projectiles.Count;i++)projectiles[i].gameObject.SetActive(false);
         }
@@ -802,6 +805,12 @@ namespace Frontier
                 var point=p+new Vector2(Mathf.Sin(i*Mathf.PI/16),Mathf.Cos(i*Mathf.PI/16))*radius;
                 line.SetPosition(i,new Vector3(point.x,game.World.SurfaceHeight(point,waterborne)+.16f,point.y));
             }
+        }
+        public static bool MineCoveredByVisibleMonastery(World world,int observer,EntityState entity)
+        {
+            if(entity.def.id!="mine")return false;
+            var monastery=world.MonasteryAtMine(entity.id);
+            return monastery!=null&&monastery.Complete&&world.IsVisible(observer,monastery);
         }
         public bool TryGetPickBounds(int id,out Bounds bounds)
         {

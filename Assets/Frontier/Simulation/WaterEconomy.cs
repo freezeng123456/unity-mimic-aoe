@@ -7,7 +7,15 @@ namespace Frontier
     {
         // Gathering authority belongs to the actor, not just to the resource's
         // Food/Wood/Coin category. A fish is never a land settler's food source.
-        public bool CanGather(EntityState actor,EntityState target)=>GatheringDomainAllowed(actor,target)&&IsVisible(actor.owner,target)&&(target.remaining>0||Sustainable(target));
+        public bool CanGather(EntityState actor,EntityState target)
+        {
+            if(target?.def.id==MountainMonastery)
+            {
+                if(actor==null)return false;
+                target=MonasteryGatherTarget(actor.owner,target);
+            }
+            return GatheringDomainAllowed(actor,target)&&IsVisible(actor.owner,target)&&(target.remaining>0||Sustainable(target));
+        }
 
         private bool GatheringDomainAllowed(EntityState actor,EntityState target)
         {
@@ -15,6 +23,8 @@ namespace Frontier
                 (target.def.kind!=EntityKind.Resource&&target.owner!=actor.owner))return false;
             if(actor.def.fishingBoat)return actor.def.waterborne&&target.def.id=="fish"&&target.def.waterborne&&IsWater(actor.position)&&IsWater(target.position);
             if(actor.def.revolutionary)return RevolutionaryCanCollect(actor,target);
+            if(target.def.id=="mine"&&MonasteryAtMine(target.id) is EntityState site)
+                return site.owner==actor.owner&&!actor.def.waterborne&&(actor.Worker||site.Complete&&MonasteryGatherer(actor));
             return actor.Worker&&!actor.def.waterborne&&!target.def.waterborne&&
                 (Players[actor.owner].civilization!=Japanese||!IsHunt(target));
         }

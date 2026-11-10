@@ -9,26 +9,6 @@ namespace Frontier
             HausaAkanMusketeer="hausa_akan_musketeer", HausaBerberCamel="hausa_berber_camel";
         public const string HausaAkanAlliance="hausa_akan_alliance", HausaBerberAlliance="hausa_berber_alliance";
         public const float HausaMatureAge=240, HausaMarketRadius=12, HausaUniversityRadius=20;
-        private const float HausaInfluenceLimit=1000000;
-
-        public float HausaInfluenceCost(string unit)=>HausaInfluencePrice(unit);
-
-        private static int HausaInfluencePrice(string unit)=>unit switch
-        {
-            Maigadi=>190,
-            HausaCannon=>320,
-            HausaAkanMusketeer=>125,
-            HausaBerberCamel=>145,
-            _=>0
-        };
-
-        private static string HausaRequiredAlliance(string unit)=>unit switch
-        {
-            HausaAkanMusketeer=>HausaAkanAlliance,
-            HausaBerberCamel=>HausaBerberAlliance,
-            _=>""
-        };
-
         private void AddHausaOpeningHerd()
         {
             if(HasScenario)return;
@@ -81,25 +61,13 @@ namespace Frontier
             {
                 float earned=HausaUniversityRate(e)*dt;
                 if(e.hausaUniversityXp)AwardXp(e.owner,earned,e.id,"University scholarship");
-                else ChangeHausaInfluence(e.owner,earned);
+                else ChangeInfluence(e.owner,earned);
             }
             else if(e.def.id==HausaZebu)
             {
                 e.hausaCattleAge=Mathf.Min(HausaMatureAge,e.hausaCattleAge+dt);
-                ChangeHausaInfluence(e.owner,HausaCattleInfluenceRate(e)*dt);
+                ChangeInfluence(e.owner,HausaCattleInfluenceRate(e)*dt);
             }
-        }
-
-        private void ChangeHausaInfluence(int player,float amount)
-            =>Players[player].influence=Mathf.Clamp(Players[player].influence+amount,0,HausaInfluenceLimit);
-
-        private string HausaInfluenceReason(int player,string unit,int count)
-        {
-            int cost=HausaInfluencePrice(unit)*count;
-            if(cost==0)return "";
-            string alliance=HausaRequiredAlliance(unit);
-            if(alliance!=""&&!Players[player].technologies.Contains(alliance))return "Requires the "+(alliance==HausaAkanAlliance?"Akan":"Berber")+" alliance";
-            return Players[player].influence<cost?"Need "+cost+" Influence":"";
         }
 
         public EntityState HausaCattleForSale(int player,EntityState market)

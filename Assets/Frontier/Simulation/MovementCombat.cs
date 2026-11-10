@@ -41,6 +41,7 @@ namespace Frontier
                 if(order!=null&&(order.kind==OrderKind.Gather||order.kind==OrderKind.Build||order.kind==OrderKind.Repair||order.kind==OrderKind.Garrison||order.kind==OrderKind.Claim||order.kind==OrderKind.Manufacture))
                 {
                     var target=Get(order.target);
+                    if(order.kind==OrderKind.Gather&&target?.Alive==true)target=MiningWorkplace(target);
                     if(order.kind==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition))
                     {e.orders.Dequeue();e.status=e.def.waterborne?"Cannot garrison a ship":"Regents cannot enter buildings";continue;}
                     if(target==null||!target.Alive||target.garrisonedIn!=0){if(order.kind!=OrderKind.Gather){e.orders.Dequeue();e.status="Target lost";}continue;}

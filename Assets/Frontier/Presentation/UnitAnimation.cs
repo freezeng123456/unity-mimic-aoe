@@ -21,6 +21,7 @@ namespace Frontier
             pose.melee=entity.shotMelee||entity.forceMelee||entity.def.damageKind==DamageKind.Melee;
             pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan"||entity.def.id=="qiang_pikeman"||entity.def.id=="mahout_lancer";pose.deployed=entity.isDeployed;
             pose.polearm|=entity.def.id=="lifidi_knight";
+            pose.polearm|=pose.melee&&ProceduralArt.EthiopianJavelin122(entity.def.id);
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;
@@ -43,7 +44,8 @@ namespace Frontier
             else if(entity.IsWorkingAt(time))
             {
                 pose.state=entity.work.kind==WorkKind.Gather?UnitPoseState.Gather:entity.work.kind==WorkKind.Build||entity.work.kind==WorkKind.Manufacture?UnitPoseState.Build:UnitPoseState.Repair;
-                pose.tool=entity.work.kind!=WorkKind.Gather?WorkerTool.Hammer:workTarget?.def.id=="tree"?WorkerTool.Axe:workTarget?.def.id=="mine"?WorkerTool.Pick:WorkerTool.Basket;
+                pose.tool=entity.work.kind!=WorkKind.Gather?WorkerTool.Hammer:workTarget?.def.id=="tree"?WorkerTool.Axe:
+                    workTarget?.def.id is "mine" or "mountain_monastery"?WorkerTool.Pick:WorkerTool.Basket;
                 pose.actionPhase=Mathf.Repeat(time*(pose.tool==WorkerTool.Hammer?1.3f:pose.tool==WorkerTool.Pick?.85f:1.1f)+entity.id*.13f,1);
             }
             else if(pose.reloading)pose.state=UnitPoseState.Reloading;
@@ -61,6 +63,7 @@ namespace Frontier
             SetActive(rig.RepairWeapon,pose.tool==WorkerTool.None);
             SetActive(rig.WorkerFirearm,pose.tool==WorkerTool.None);
             SetActive(rig.SupplyCollectorWeapon,pose.state!=UnitPoseState.Gather);
+            SetActive(rig.HealerBook,pose.state!=UnitPoseState.Gather);
             if(rig.MeleeWeapon!=null){SetActive(rig.Weapon,!pose.melee);SetActive(rig.MeleeWeapon,pose.melee);}
             SetActive(rig.Cargo,pose.loadedCargo);
             if(rig.Shield!=null&&rig.FoldingPavise)
@@ -143,6 +146,8 @@ namespace Frontier
                     {
                         Arm(rig,false,new Vector3(.24f+(pose.sweepingMelee?.3f*Mathf.Sin(swing*Mathf.PI):0),1.48f-.5f*swing,.3f));
                         WeaponRotation(rig,Quaternion.Euler(Mathf.Lerp(20,125,swing),pose.sweepingMelee?Mathf.Lerp(-40,40,swing):0,-20));
+                        if(rig.DualBlades)
+                            Arm(rig,true,Vector3.Lerp(new Vector3(-.38f,1.09f,.21f),new Vector3(-.27f,1.47f,.61f),Mathf.Sin(swing*Mathf.PI)));
                     }
                 }
                 else if(pose.bow)
@@ -153,6 +158,12 @@ namespace Frontier
                     var grip=rig.transform.InverseTransformPoint(rig.LeftHand.position);
                     var nock=new Vector3(grip.x,grip.y,grip.z+rig.BowUpperTip.z-.32f*draw);
                     Arm(rig,false,nock-new Vector3(0,RiderHeight(rig),0));
+                }
+                else if(rig.JavelinThrow)
+                {
+                    float release=pose.state==UnitPoseState.Fire?pose.actionPhase:0;
+                    Arm(rig,false,Vector3.Lerp(new Vector3(.31f,1.64f,.032f),new Vector3(.29f,1.43f,.66f),release));
+                    WeaponRotation(rig,Quaternion.Euler(Mathf.Lerp(58,109,release),0,-4));
                 }
                 else if(rig.GrenadeThrow)
                 {
