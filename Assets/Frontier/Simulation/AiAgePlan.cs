@@ -122,6 +122,13 @@ namespace Frontier
                     3=>underAttack?"raid_commander":"provincial_treasurer",
                     _=>underAttack?"artillery_marshal":"imperial_steward"
                 };
+            if(civ==World.Hausa)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"fulani_alliance":"songhai_alliance",
+                    2=>underAttack&&!rangedRaid?"akan_alliance":"berber_alliance",
+                    _=>""
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";

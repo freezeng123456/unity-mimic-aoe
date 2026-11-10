@@ -179,6 +179,7 @@ namespace Frontier
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var bannerPopulation=new int[count];
             var russianBatchPopulation=new int[count];
+            var hausaPaidPopulation=new int[count];
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];
@@ -189,6 +190,8 @@ namespace Frontier
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
                 Require(s.schema==2||!p.state.resigned||p.state.eliminated,"resigned player state");
                 Require(p.state.age>=1&&p.state.age<=s.maxAge&&SnapshotCodec.Finite(p.state.resources)&&SnapshotCodec.Finite(p.state.xp),"player economy");
+                Require(SnapshotCodec.Finite(p.state.influence)&&p.state.influence>=0&&p.state.influence<=HausaInfluenceLimit&&
+                    (p.state.civilization==Hausa||p.state.influence==0),"Hausa Influence balance");
                 var diplomacy=p.state;
                 bool activeRelation=!string.IsNullOrEmpty(diplomacy.consulateRelation);
                 bool pendingRelation=!string.IsNullOrEmpty(diplomacy.consulatePendingRelation);
@@ -303,6 +306,10 @@ namespace Frontier
                 }
                 if(definition.id==Torp)Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&
                     e.nextEconomyLog<=s.time+1.01f,"Torp payment clock");
+                Require((!e.hausaUniversityXp||definition.id==HausaUniversity&&e.owner>=0&&e.Complete&&s.players[e.owner].state.civilization==Hausa)&&
+                    SnapshotCodec.Finite(e.hausaCattleAge)&&e.hausaCattleAge>=0&&e.hausaCattleAge<=HausaMatureAge&&e.hausaCattleAge<=s.time+.02f&&
+                    (e.hausaCattleAge==0||definition.id==HausaZebu&&e.owner>=0&&s.players[e.owner].state.civilization==Hausa),
+                    "Hausa University mode or Zebu maturity");
                 if(IsShrine(definition.id))
                     Require(SnapshotCodec.Finite(e.nextEconomyLog)&&e.nextEconomyLog>=0&&e.nextEconomyLog<=s.time+1.01f&&
                         e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin,"Shrine payment clock or mode");
@@ -383,6 +390,19 @@ namespace Frontier
                 foreach(var job in saved.queue)
                 {
                     Require(job!=null&&SnapshotCodec.Finite(job.elapsed)&&job.elapsed>=0&&SnapshotCodec.Finite(job.duration)&&job.duration>=0&&SnapshotCodec.Finite(job.paid)&&job.count>0,"production");
+                    int influencePrice=HausaInfluencePrice(job.item);
+                    if(influencePrice==0)Require(job.paidInfluence==0,"Unexpected Influence receipt");
+                    else
+                    {
+                        var unit=rules.Entity(job.item);
+                        var alliance=HausaRequiredAlliance(job.item);
+                        Require(job.kind=="Train"&&e.Alive&&e.Complete&&e.owner>=0&&definition.id==HausaPalace&&unit!=null&&
+                            s.players[e.owner].state.civilization==Hausa&&s.players[e.owner].state.age>=unit.age&&
+                            (alliance==""||Array.IndexOf(s.players[e.owner].technologies,alliance)>=0)&&
+                            job.count==1&&job.population==unit.population&&job.paid.Equals(unit.cost)&&
+                            job.paidInfluence==influencePrice&&job.duration==unit.time&&job.elapsed<=job.duration,"Hausa Palace Influence receipt");
+                        hausaPaidPopulation[e.owner]+=job.population;
+                    }
                     bool known=false;
                     if(job.kind=="Train"||job.kind=="Gift")known=rules.Entity(job.item)?.kind==EntityKind.Unit;
                     else if(job.kind=="Research")known=rules.Tech(job.item)!=null;
@@ -526,12 +546,12 @@ namespace Frontier
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
-                        if(timingSensitive)
+                        if(timingSensitive||civilization==Hausa)
                         {
                             var ageDefinition=rules.Age(targetAge);
                             var choice=FindConfiguredAgeChoice(rules,civilization,targetAge,job.choice);
                             Require(e.owner>=0&&definition.id=="town"&&targetAge==s.players[e.owner].state.age+1&&
-                                (choice!=null||job.choice=="economic"||job.choice=="military"),"age route identity");
+                                (choice!=null||civilization!=Hausa&&(job.choice=="economic"||job.choice=="military")),"age route identity");
                             Require(job.duration==AgeAdvanceSeconds(ageDefinition,choice)&&job.elapsed<=job.duration&&
                                 job.paid.food==ageDefinition.cost.food&&job.paid.wood==ageDefinition.cost.wood&&job.paid.coin==ageDefinition.cost.coin,
                                 "age route payment or duration");
@@ -635,6 +655,7 @@ namespace Frontier
                     (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
                 Require(bannerPopulation[i]==0||bannerPopulation[i]<=p.reservedPopulation,"Banner Army reserved housing");
                 Require(russianBatchPopulation[i]<=p.reservedPopulation,"Russian training batch reserved housing");
+                Require(hausaPaidPopulation[i]<=p.reservedPopulation,"Hausa Palace reserved housing");
             }
             if(s.hasScenarioDocument)
             {

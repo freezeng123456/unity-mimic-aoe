@@ -64,6 +64,21 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.Civ(World.Hausa)!=null)
+            {
+                old.civs=old.civs.Where(civ=>civ.id!=World.Hausa).ToArray();
+                old.entities=old.entities.Where(entity=>entity.civilization!=World.Hausa).ToArray();
+                old.cards=old.cards.Where(card=>card.civilization!=World.Hausa).ToArray();
+                old.techs=old.techs.Where(tech=>tech.civilization!=World.Hausa).ToArray();
+                old.ageChoices=old.ageChoices.Where(choice=>choice.civilization!=World.Hausa).ToArray();
+                foreach(string id in new[]{"hussar","skirmisher","musketeer"})
+                {
+                    var definition=old.Entity(id);
+                    if(definition==null||definition.excludedCivilizations.LastOrDefault()!=World.Hausa)
+                        throw new InvalidDataException("Neutral migration: unexpected Hausa availability");
+                    Array.Resize(ref definition.excludedCivilizations,definition.excludedCivilizations.Length-1);
+                }
+            }
             if(old?.Civ(World.Russian)!=null)
             {
                 old.civs=old.civs.Where(civ=>civ.id!=World.Russian).ToArray();

@@ -151,6 +151,7 @@ namespace Frontier
                 if(fixedCount>1&&count!=1&&count!=fixedCount)return "Train in groups of "+fixedCount;
                 count=TrainingCountForRequest(player,d,count);
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
+                string influenceReason=HausaInfluenceReason(player,d.id,count);if(influenceReason!="")return influenceReason;
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
                 if(p.usedPopulation+p.reservedPopulation+d.population*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
             }
@@ -217,6 +218,11 @@ namespace Frontier
                     return CommandResult.Fail("Commissioned Consulate orders cannot be cancelled");
                 if(j.kind==ClanOfferingJob)return CommandResult.Fail("Clan Offerings muster automatically");
                 b.queue.RemoveAt(c.index);p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);Refund(c.player,j.paid,b.id,"Cancelled "+j.item);
+                if(j.paidInfluence>0)
+                {
+                    ChangeHausaInfluence(c.player,j.paidInfluence);
+                    Emit("HausaInfluenceRefunded",c.player,b.id,j.item,j.paidInfluence);
+                }
                 if(j.kind=="Revolution")Emit("RevolutionCancelled",c.player,b.id,j.item);
                 return CommandResult.Ok("Unfinished order refunded");
             }
@@ -229,7 +235,13 @@ namespace Frontier
                 else
                 {
                     var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
-                    Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,duration=TrainingDuration(c.player,d),count=count,population=pop});
+                    int influence=HausaInfluencePrice(d.id)*count;
+                    if(influence>0)
+                    {
+                        ChangeHausaInfluence(c.player,-influence);
+                        Emit("HausaInfluencePaid",c.player,b.id,d.id,influence);
+                    }
+                    Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop});
                     Emit("ProductionQueued",c.player,b.id,d.id+" ×"+count,count);
                 }
                 return CommandResult.Ok("Added to production queue");
@@ -310,6 +322,7 @@ namespace Frontier
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
                 if(e.def.id==SacredCow)TickSacredCow(e,dt);
+                if(e.def.id is HausaUniversity or HausaZebu)TickHausaSite(e,dt);
                 if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
                     TickChineseWonder(e,dt);
             }
@@ -433,7 +446,8 @@ namespace Frontier
             }
             var d=RevolutionOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
-            if(j.kind=="Train"&&TrainingBatchSize(b.owner,j.item)>1&&owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
+            if(j.kind=="Train"&&(TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0)&&
+                owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
             if(j.kind=="Gift"&&owner.usedPopulation+owner.reservedPopulation+d.population*j.count>Mathf.Min(owner.populationCap,Rules.populationLimit)){b.status="Reward waiting for housing";return;}
@@ -493,7 +507,7 @@ namespace Frontier
             {
                 if(!e.Alive||e.owner!=player||!e.Complete)continue;
                 if(e.def.id=="town")return e;
-                if(e.def.id=="tower"||e.def.id==Blockhouse)tower=e;
+                if(e.def.id=="tower"||e.def.id==Blockhouse||e.def.id==HausaPalace)tower=e;
                 if(e.def.id==ChineseVillage&&Players[player].civilization==Chinese)village=e;
             }
             return village??tower;

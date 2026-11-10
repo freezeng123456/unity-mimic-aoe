@@ -42,7 +42,7 @@ namespace Frontier
             TradeRoute=MapTradeRoute();InitializeNavigationTerrain();
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
             ReserveOpeningTradeSites();
-            InitializeEconomy();InitializeMap();InitializeLandmarks();openingTradeSites=null;
+            InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();openingTradeSites=null;
             InitializeNeutralAllies();InitializeJapanOrchards();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");
@@ -160,6 +160,8 @@ namespace Frontier
             if(c.kind==CommandKind.TempleTranscendence)return UseTempleTranscendence(c);
             if(c.kind==CommandKind.IndianInspiration)return UseInspiration(c);
             if(c.kind==CommandKind.IndianCeasefire)return UseCeasefire(c);
+            if(c.kind==CommandKind.HausaUniversityMode)return SetHausaUniversityMode(c);
+            if(c.kind==CommandKind.HausaSellCattle)return SellHausaCattle(c);
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
             if(c.kind==CommandKind.TradeMode)return SetTradeMode(c);

@@ -230,9 +230,9 @@ namespace Frontier
                 new Vector3(.084f,.081f,.046f),new Vector3(.068f,.082f,.103f));
         }
 
-        private static void IndiaQuadruped117(Transform root,UnitRig rig,Color team,bool camel)
+        private static void IndiaQuadruped117(Transform root,UnitRig rig,Color team,bool camel,Color? coat=null,bool longHorns=false)
         {
-            Color hide=camel?new Color(.64f,.43f,.26f):new Color(.84f,.80f,.69f);
+            Color hide=coat??(camel?new Color(.64f,.43f,.26f):new Color(.84f,.80f,.69f));
             Color shade=camel?new Color(.38f,.26f,.18f):new Color(.52f,.48f,.42f);
             float baseHeight=camel?1.13f:.83f;
             float stretch=camel?1f:.83f;
@@ -291,7 +291,8 @@ namespace Frontier
                 if(!camel)
                 {
                     var horn=Pivot(rig.HorseHead,"Horn",new Vector3(side*.104f,.15f,-.086f));
-                    horn.localRotation=Quaternion.Euler(-16,0,-side*33);
+                    horn.localRotation=Quaternion.Euler(-16,0,-side*(longHorns?57:33));
+                    if(longHorns)horn.localScale=new Vector3(1,1.75f,1);
                     ChinaShape113(horn,"Curved pale horn",IndiaLinen117,
                         Ring113(0,.051f,.055f),Ring113(.071f,.045f,.041f,-.014f),
                         Ring113(.151f,.03f,.028f,-.049f),Ring113(.209f,.007f,.008f,-.057f));

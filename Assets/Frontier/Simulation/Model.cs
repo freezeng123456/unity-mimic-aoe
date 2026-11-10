@@ -9,7 +9,7 @@ namespace Frontier
     public enum DamageKind { Melee, Ranged, Siege }
     [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192 }
     public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo }
-    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire }
+    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle }
     public enum PoliticalPhase { Empire, Revolutionary, CivilianRebuilt }
     [Serializable] public struct Cost
     {
@@ -121,7 +121,7 @@ namespace Frontier
     }
     [Serializable] public class ProductionJob
     {
-        public string item,kind; public int count=1,population; public Cost paid; public float elapsed,duration; public string choice="";
+        public string item,kind; public int count=1,population; public Cost paid; public float elapsed,duration,paidInfluence; public string choice="";
     }
     [Serializable] public class RewardJob { public Cost crates; public string unit=""; public int count; public string waiting=""; }
     [Serializable] public class ShipmentJob { public string card; public float elapsed; public string waiting=""; }
@@ -155,6 +155,8 @@ namespace Frontier
         public string factoryMode="food";
         public float factoryElapsed;
         public bool wagonFoundation;
+        public bool hausaUniversityXp;
+        public float hausaCattleAge;
         public readonly Queue<UnitOrder> orders=new Queue<UnitOrder>();
         public readonly List<Vector2> path=new List<Vector2>(); public bool pathAvoidsAllies;
         public int pathIndex;
@@ -196,6 +198,7 @@ namespace Frontier
         public float spyglassReadyAt;public Vector2 spyglassPoint;
         public int landShipmentDaimyo;
         public float export;
+        public float influence;
         public string consulateRelation="",consulatePendingRelation="";
         public float consulateRelationReadyAt;
         public float informersReadyAt;

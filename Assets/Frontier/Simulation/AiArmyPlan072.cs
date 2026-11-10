@@ -138,7 +138,7 @@ namespace Frontier
                 foreach(var asset in own)
                 {
                     if(!asset.Alive||asset.owner!=player||asset.garrisonedIn!=0||asset.def.waterborne||
-                        !asset.Worker&&asset.def.kind!=EntityKind.Building)continue;
+                        !asset.Worker&&asset.def.kind!=EntityKind.Building&&asset.def.id!=World.HausaZebu)continue;
                     float distance=(enemy.position-asset.position).sqrMagnitude;
                     float reach=asset.def.id=="town"?34:Mathf.Max(18,enemy.def.range+8);
                     // Static weapons and ships can pressure land only from
@@ -259,7 +259,8 @@ namespace Frontier
         {
             foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||
                 e.def.id==World.WarAcademy||e.def.id==World.ChineseCastle||e.def.id==World.SummerPalace||e.def.id==World.Blockhouse||
-                e.def.id==World.AgraFort||e.def.id==World.Caravanserai||e.def.id==World.CharminarGate||e.def.id=="factory"&&e.factoryMode=="artillery")&&
+                e.def.id==World.AgraFort||e.def.id==World.Caravanserai||e.def.id==World.CharminarGate||e.def.id==World.HausaPalace||
+                e.def.id=="factory"&&e.factoryMode=="artillery")&&
                 (e.rallyTarget!=0||(e.rally-stage).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=stage});
         }
         void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false)

@@ -441,7 +441,8 @@
         "japanese",
         "chinese",
         "indian",
-        "russia"
+        "russia",
+        "hausa"
       ],
       "meleeBonuses": [
         {
@@ -510,7 +511,8 @@
         "japanese",
         "chinese",
         "indian",
-        "russia"
+        "russia",
+        "hausa"
       ],
       "canReceiveHealing": true
     },
@@ -566,7 +568,8 @@
         "japanese",
         "chinese",
         "indian",
-        "russia"
+        "russia",
+        "hausa"
       ],
       "canReceiveHealing": true
     },
@@ -7075,6 +7078,366 @@
         }
       ],
       "canReceiveHealing": true
+    },
+    {
+      "id": "hausa_livestock_market",
+      "name": "Livestock Market",
+      "description": "Raise Zebu cattle. Keep the herd nearby to earn Influence, or sell individual animals for resources as they mature.",
+      "cost": {
+        "wood": 120
+      },
+      "hp": 1000,
+      "width": 4,
+      "depth": 4,
+      "vision": 16,
+      "time": 32,
+      "age": 1,
+      "buildXp": 16,
+      "killXp": 17,
+      "civilization": "hausa",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "radius": 0.4,
+      "speed": 0,
+      "population": 0,
+      "batch": 1
+    },
+    {
+      "id": "hausa_university",
+      "name": "University",
+      "description": "Generates Influence or experience. Nearby Town Centers, Trading Posts and Palaces on the same bank increase its output.",
+      "cost": {
+        "wood": 160
+      },
+      "hp": 1450,
+      "width": 4,
+      "depth": 4,
+      "vision": 18,
+      "time": 42,
+      "age": 2,
+      "buildXp": 24,
+      "killXp": 23,
+      "civilization": "hausa",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "radius": 0.4,
+      "speed": 0,
+      "population": 0,
+      "batch": 1
+    },
+    {
+      "id": "hausa_palace",
+      "name": "Palace",
+      "description": "A fortified residence that recruits Maigadi, alliance troops and imported artillery with Influence.",
+      "cost": {
+        "wood": 275,
+        "coin": 100
+      },
+      "hp": 2450,
+      "width": 6,
+      "depth": 6,
+      "vision": 23,
+      "time": 57,
+      "age": 3,
+      "buildXp": 45,
+      "killXp": 46,
+      "damage": 22,
+      "range": 19,
+      "period": 3,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "garrison": 8,
+      "capacity": 5,
+      "detectionRange": 7,
+      "civilization": "hausa",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "radius": 0.4,
+      "speed": 0,
+      "population": 0,
+      "batch": 1
+    },
+    {
+      "id": "hausa_zebu",
+      "name": "Zebu Cattle",
+      "description": "Civilian livestock. Mature cattle generate more Influence near a Livestock Market and earn more when sold.",
+      "producer": "hausa_livestock_market",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 0,
+      "cost": {
+        "coin": 85
+      },
+      "hp": 118,
+      "radius": 0.58,
+      "speed": 2.8,
+      "vision": 7,
+      "time": 27,
+      "age": 1,
+      "population": 0,
+      "batch": 1,
+      "civilian": true,
+      "trainingLimit": 8,
+      "killXp": 3
+    },
+    {
+      "id": "fulani_archer",
+      "name": "Fulani Archer",
+      "description": "Fast-firing light archer that punishes heavy infantry and ranged cavalry. Protect it from charging cavalry.",
+      "producer": "barracks",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "wood": 35
+      },
+      "hp": 123,
+      "radius": 0.4,
+      "speed": 4.4,
+      "vision": 19,
+      "time": 25,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "damage": 13,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 15,
+      "period": 2.15,
+      "windup": 0.32,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "rangedResist": 0.18,
+      "trainXp": 6,
+      "killXp": 10,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.75
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.35
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "hausa_raider",
+      "name": "Raider",
+      "description": "Fast light horseman that strikes exposed settlers and unprotected production buildings.",
+      "producer": "stable",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 75,
+        "coin": 55
+      },
+      "hp": 220,
+      "radius": 0.58,
+      "speed": 6.6,
+      "vision": 20,
+      "time": 30,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "damage": 25,
+      "meleeDamage": 25,
+      "siegeDamage": 31,
+      "range": 1.35,
+      "period": 2.2,
+      "projectileSpeed": 0,
+      "rangedResist": 0.12,
+      "trainXp": 8,
+      "killXp": 15,
+      "meleeBonuses": [
+        {
+          "tags": 128,
+          "multiplier": 1.6
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "lifidi_knight",
+      "name": "Lifidi Knight",
+      "description": "Armored cavalry with high health and both melee and ranged resistance. Use it to hold a flank or tie down ranged infantry.",
+      "producer": "stable",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 135,
+        "coin": 95
+      },
+      "hp": 480,
+      "radius": 0.7,
+      "speed": 5.7,
+      "vision": 19,
+      "time": 43,
+      "age": 3,
+      "population": 3,
+      "batch": 5,
+      "damage": 33,
+      "meleeDamage": 33,
+      "siegeDamage": 23,
+      "range": 1.4,
+      "period": 2.3,
+      "projectileSpeed": 0,
+      "meleeResist": 0.16,
+      "rangedResist": 0.22,
+      "trainXp": 13,
+      "killXp": 25,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "maigadi",
+      "name": "Maigadi",
+      "description": "Heavy royal guard with a powerful bayonet. Recruit from a Palace with 190 Influence.",
+      "producer": "hausa_palace",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 245,
+      "radius": 0.42,
+      "speed": 4.15,
+      "vision": 19,
+      "time": 34,
+      "age": 3,
+      "population": 2,
+      "batch": 1,
+      "damage": 28,
+      "meleeDamage": 25,
+      "siegeDamage": 17,
+      "range": 13,
+      "period": 2.8,
+      "projectileSpeed": 33,
+      "damageKind": 1,
+      "meleeResist": 0.1,
+      "rangedResist": 0.12,
+      "trainXp": 12,
+      "killXp": 23,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "hausa_akan_musketeer",
+      "name": "Akan Musketeer",
+      "description": "Alliance infantry with effective bayonets against cavalry. Requires the Akan Alliance and 125 Influence.",
+      "producer": "hausa_palace",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 190,
+      "radius": 0.4,
+      "speed": 4.2,
+      "vision": 18,
+      "time": 27,
+      "age": 3,
+      "population": 1,
+      "batch": 1,
+      "damage": 19,
+      "meleeDamage": 16,
+      "siegeDamage": 12,
+      "range": 12,
+      "period": 2.65,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "rangedResist": 0.1,
+      "trainXp": 8,
+      "killXp": 14,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.8
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "hausa_berber_camel",
+      "name": "Berber Camel Rider",
+      "description": "Mobile ranged cavalry that intercepts heavy horsemen. Requires the Berber Alliance and 145 Influence.",
+      "producer": "hausa_palace",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 40,
+      "cost": {},
+      "hp": 235,
+      "radius": 0.65,
+      "speed": 5.9,
+      "vision": 20,
+      "time": 32,
+      "age": 3,
+      "population": 2,
+      "batch": 1,
+      "damage": 23,
+      "meleeDamage": 12,
+      "siegeDamage": 10,
+      "range": 13,
+      "period": 2.5,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "rangedResist": 0.15,
+      "trainXp": 9,
+      "killXp": 17,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 2.2
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "hausa_imported_cannon",
+      "name": "Imported Cannon",
+      "description": "A long-range artillery piece for sieges and clustered troops. Recruit from a Palace with 320 Influence.",
+      "producer": "hausa_palace",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 64,
+      "cost": {},
+      "hp": 290,
+      "radius": 0.82,
+      "speed": 2.5,
+      "vision": 20,
+      "time": 50,
+      "age": 4,
+      "population": 4,
+      "batch": 1,
+      "damage": 80,
+      "siegeDamage": 150,
+      "range": 23,
+      "minRange": 4,
+      "period": 5,
+      "projectileSpeed": 24,
+      "windup": 0.42,
+      "splash": 2.8,
+      "damageKind": 2,
+      "deploy": true,
+      "rangedResist": 0.1,
+      "trainXp": 19,
+      "killXp": 33,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.65
+        }
+      ],
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -12786,6 +13149,243 @@
         "russian_musketeer"
       ],
       "trainSpeed": 0.2
+    },
+    {
+      "id": "hausa_akan_alliance",
+      "name": "Akan Alliance",
+      "description": "Unlocks Akan Musketeers at the Palace.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 3
+    },
+    {
+      "id": "hausa_berber_alliance",
+      "name": "Berber Alliance",
+      "description": "Unlocks Berber Camel Riders at the Palace.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 3
+    },
+    {
+      "id": "hausa_veteran_archers",
+      "name": "Veteran Archers",
+      "description": "Adds 20% base attack and health to the affected units.",
+      "building": "barracks",
+      "civilization": "hausa",
+      "age": 3,
+      "units": [
+        "fulani_archer"
+      ],
+      "cost": {
+        "food": 125,
+        "wood": 125
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "hausa_guard_archers",
+      "name": "Guard Archers",
+      "description": "Adds 25% base attack and health to the affected units.",
+      "building": "barracks",
+      "civilization": "hausa",
+      "age": 4,
+      "units": [
+        "fulani_archer"
+      ],
+      "cost": {
+        "food": 250,
+        "wood": 275
+      },
+      "time": 50,
+      "attack": 0.25,
+      "health": 0.25,
+      "requires": "hausa_veteran_archers"
+    },
+    {
+      "id": "hausa_imperial_archers",
+      "name": "Imperial Archers",
+      "description": "Adds 35% base attack and health to the affected units.",
+      "building": "barracks",
+      "civilization": "hausa",
+      "age": 5,
+      "units": [
+        "fulani_archer"
+      ],
+      "cost": {
+        "food": 500,
+        "wood": 550
+      },
+      "time": 62,
+      "attack": 0.35,
+      "health": 0.35,
+      "requires": "hausa_guard_archers"
+    },
+    {
+      "id": "hausa_veteran_cavalry",
+      "name": "Veteran Cavalry",
+      "description": "Adds 20% base attack and health to the affected units.",
+      "building": "stable",
+      "civilization": "hausa",
+      "age": 3,
+      "units": [
+        "hausa_raider",
+        "lifidi_knight"
+      ],
+      "cost": {
+        "food": 125,
+        "coin": 125
+      },
+      "time": 40,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "hausa_guard_cavalry",
+      "name": "Guard Cavalry",
+      "description": "Adds 25% base attack and health to the affected units.",
+      "building": "stable",
+      "civilization": "hausa",
+      "age": 4,
+      "units": [
+        "hausa_raider",
+        "lifidi_knight"
+      ],
+      "cost": {
+        "food": 250,
+        "coin": 275
+      },
+      "time": 50,
+      "attack": 0.25,
+      "health": 0.25,
+      "requires": "hausa_veteran_cavalry"
+    },
+    {
+      "id": "hausa_imperial_cavalry",
+      "name": "Imperial Cavalry",
+      "description": "Adds 35% base attack and health to the affected units.",
+      "building": "stable",
+      "civilization": "hausa",
+      "age": 5,
+      "units": [
+        "hausa_raider",
+        "lifidi_knight"
+      ],
+      "cost": {
+        "food": 500,
+        "coin": 550
+      },
+      "time": 62,
+      "attack": 0.35,
+      "health": 0.35,
+      "requires": "hausa_guard_cavalry"
+    },
+    {
+      "id": "hausa_palace_drill",
+      "name": "Palace Drill",
+      "description": "Maigadi and alliance units gain 20% base attack and health.",
+      "building": "hausa_palace",
+      "civilization": "hausa",
+      "age": 4,
+      "units": [
+        "maigadi",
+        "hausa_akan_musketeer",
+        "hausa_berber_camel"
+      ],
+      "cost": {
+        "food": 250,
+        "coin": 275
+      },
+      "time": 47,
+      "attack": 0.2,
+      "health": 0.2
+    },
+    {
+      "id": "hausa_royal_drill",
+      "name": "Royal Drill",
+      "description": "Palace infantry and alliance units gain a further 30% base attack and health.",
+      "building": "hausa_palace",
+      "civilization": "hausa",
+      "age": 5,
+      "units": [
+        "maigadi",
+        "hausa_akan_musketeer",
+        "hausa_berber_camel"
+      ],
+      "cost": {
+        "food": 500,
+        "coin": 550
+      },
+      "time": 58,
+      "requires": "hausa_palace_drill",
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "hausa_millet_stores",
+      "name": "Millet Stores",
+      "description": "Settlers gather food 12% faster.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2,
+      "units": [
+        "villager"
+      ],
+      "resource": 1,
+      "gather": 0.12
+    },
+    {
+      "id": "hausa_iron_tips",
+      "name": "Iron-Tipped Arrows",
+      "description": "Fulani Archers gain 15% base attack.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2,
+      "units": [
+        "fulani_archer"
+      ],
+      "attack": 0.15
+    },
+    {
+      "id": "hausa_guard_traditions",
+      "name": "Guard Traditions",
+      "description": "Maigadi gain 10% base attack and health.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 3,
+      "units": [
+        "maigadi"
+      ],
+      "attack": 0.1,
+      "health": 0.1
+    },
+    {
+      "id": "hausa_durbar_parade",
+      "name": "Durbar Parade",
+      "description": "Raiders and Lifidi Knights move 8% faster.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 4,
+      "units": [
+        "hausa_raider",
+        "lifidi_knight"
+      ],
+      "speed": 0.08
+    },
+    {
+      "id": "hausa_sahelian_coalition",
+      "name": "Sahelian Coalition",
+      "description": "Maigadi and alliance units gain 15% base health.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 5,
+      "units": [
+        "maigadi",
+        "hausa_akan_musketeer",
+        "hausa_berber_camel"
+      ],
+      "health": 0.15
     }
   ],
   "cards": [
@@ -16138,6 +16738,167 @@
         "wood": 900,
         "coin": 600
       }
+    },
+    {
+      "id": "hausa_kano_timber_1",
+      "name": "Kano Timber",
+      "description": "Receive 220 wood in crates.",
+      "civilization": "hausa",
+      "age": 1,
+      "travel": 35,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "hausa_herd_1",
+      "name": "Sahel Herd",
+      "description": "Receive two Zebu cattle to retain or sell at the Livestock Market.",
+      "civilization": "hausa",
+      "age": 1,
+      "travel": 38,
+      "unit": "hausa_zebu",
+      "count": 2
+    },
+    {
+      "id": "hausa_millet_1",
+      "name": "Millet Storeship",
+      "description": "Receive 220 food in crates.",
+      "civilization": "hausa",
+      "age": 1,
+      "travel": 36,
+      "crates": {
+        "food": 220
+      }
+    },
+    {
+      "id": "hausa_settlers_1",
+      "name": "Kano Settlers",
+      "description": "Receive three Settlers.",
+      "civilization": "hausa",
+      "age": 1,
+      "travel": 38,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "hausa_fulani_bows_2",
+      "name": "Fulani Bow Company",
+      "description": "Receive five Fulani Archers.",
+      "civilization": "hausa",
+      "age": 2,
+      "travel": 38,
+      "unit": "fulani_archer",
+      "count": 5
+    },
+    {
+      "id": "hausa_raider_patrol_2",
+      "name": "Frontier Patrol",
+      "description": "Receive three Raiders.",
+      "civilization": "hausa",
+      "age": 2,
+      "travel": 39,
+      "unit": "hausa_raider",
+      "count": 3
+    },
+    {
+      "id": "hausa_millet_stores_2",
+      "name": "Millet Stores",
+      "description": "Settlers gather food 12% faster.",
+      "civilization": "hausa",
+      "age": 2,
+      "travel": 42,
+      "tech": "hausa_millet_stores"
+    },
+    {
+      "id": "hausa_iron_tips_2",
+      "name": "Iron-Tipped Arrows",
+      "description": "Fulani Archers gain 15% base attack.",
+      "civilization": "hausa",
+      "age": 2,
+      "travel": 42,
+      "tech": "hausa_iron_tips"
+    },
+    {
+      "id": "hausa_lifidi_escort_3",
+      "name": "Lifidi Escort",
+      "description": "Receive three Lifidi Knights.",
+      "civilization": "hausa",
+      "age": 3,
+      "travel": 43,
+      "unit": "lifidi_knight",
+      "count": 3
+    },
+    {
+      "id": "hausa_maigadi_retinue_3",
+      "name": "Maigadi Retinue",
+      "description": "Receive four Maigadi.",
+      "civilization": "hausa",
+      "age": 3,
+      "travel": 44,
+      "unit": "maigadi",
+      "count": 4
+    },
+    {
+      "id": "hausa_guard_traditions_3",
+      "name": "Guard Traditions",
+      "description": "Maigadi gain 10% base attack and health.",
+      "civilization": "hausa",
+      "age": 3,
+      "travel": 43,
+      "tech": "hausa_guard_traditions"
+    },
+    {
+      "id": "hausa_caravan_proceeds_3",
+      "name": "Caravan Proceeds",
+      "description": "Receive 450 coin in crates.",
+      "civilization": "hausa",
+      "age": 3,
+      "travel": 42,
+      "crates": {
+        "coin": 450
+      }
+    },
+    {
+      "id": "hausa_imported_battery_4",
+      "name": "Imported Battery",
+      "description": "Receive two Imported Cannons.",
+      "civilization": "hausa",
+      "age": 4,
+      "travel": 48,
+      "unit": "hausa_imported_cannon",
+      "count": 2
+    },
+    {
+      "id": "hausa_durbar_parade_4",
+      "name": "Durbar Parade",
+      "description": "Raiders and Lifidi Knights move 8% faster.",
+      "civilization": "hausa",
+      "age": 4,
+      "travel": 47,
+      "tech": "hausa_durbar_parade"
+    },
+    {
+      "id": "hausa_royal_retinue_5",
+      "name": "Royal Retinue",
+      "description": "Receive six Maigadi.",
+      "civilization": "hausa",
+      "age": 5,
+      "travel": 48,
+      "unit": "maigadi",
+      "count": 6
+    },
+    {
+      "id": "hausa_royal_granaries_5",
+      "name": "Royal Granaries",
+      "description": "Receive 750 food and 650 wood in crates.",
+      "civilization": "hausa",
+      "age": 5,
+      "travel": 48,
+      "crates": {
+        "food": 750,
+        "wood": 650
+      }
     }
   ],
   "ages": [
@@ -16447,6 +17208,22 @@
       },
       "houseCost": {
         "wood": 120
+      }
+    },
+    {
+      "id": "hausa",
+      "name": "Hausa",
+      "description": "Raise Zebu cattle and build Universities to earn Influence. Choose a new alliance each age and use Influence at Palaces for guards, allies and imported cannon.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 320,
+        "wood": 310,
+        "coin": 110
+      },
+      "houseCost": {
+        "wood": 100
       }
     }
   ],
@@ -18473,6 +19250,107 @@
       "unit": "heavy_cannon",
       "count": 2,
       "crates": {}
+    },
+    {
+      "id": "hausa_songhai_alliance_2",
+      "name": "Songhai Alliance",
+      "description": "Receive 220 wood for civilian infrastructure.",
+      "civilization": "hausa",
+      "age": 2,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 220
+      }
+    },
+    {
+      "id": "hausa_fulani_alliance_2",
+      "name": "Fulani Alliance",
+      "description": "Receive four Fulani Archers to defend the frontier.",
+      "civilization": "hausa",
+      "age": 2,
+      "tech": "",
+      "unit": "fulani_archer",
+      "count": 4,
+      "crates": {}
+    },
+    {
+      "id": "hausa_akan_alliance_3",
+      "name": "Akan Alliance",
+      "description": "Unlock Akan Musketeers at the Palace and receive 110 coin.",
+      "civilization": "hausa",
+      "age": 3,
+      "tech": "hausa_akan_alliance",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "coin": 110
+      }
+    },
+    {
+      "id": "hausa_berber_alliance_3",
+      "name": "Berber Alliance",
+      "description": "Unlock Berber Camel Riders at the Palace and receive 120 wood.",
+      "civilization": "hausa",
+      "age": 3,
+      "tech": "hausa_berber_alliance",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 120
+      }
+    },
+    {
+      "id": "hausa_moroccan_alliance_4",
+      "name": "Moroccan Alliance",
+      "description": "Receive 300 wood and 400 coin.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 300,
+        "coin": 400
+      }
+    },
+    {
+      "id": "hausa_bornu_alliance_4",
+      "name": "Bornu Alliance",
+      "description": "Receive three Lifidi Knights.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "",
+      "unit": "lifidi_knight",
+      "count": 3,
+      "crates": {}
+    },
+    {
+      "id": "hausa_sahelian_coalition_5",
+      "name": "Sahelian Coalition",
+      "description": "Maigadi and alliance units gain 15% base health. Receive three Maigadi.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "hausa_sahelian_coalition",
+      "unit": "maigadi",
+      "count": 3,
+      "crates": {}
+    },
+    {
+      "id": "hausa_kano_caravans_5",
+      "name": "Kano Caravan League",
+      "description": "Receive 500 food, 550 wood and 650 coin.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "food": 500,
+        "wood": 550,
+        "coin": 650
+      }
     }
   ],
   "neutralAllies": [
