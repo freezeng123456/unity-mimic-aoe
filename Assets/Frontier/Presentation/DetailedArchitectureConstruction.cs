@@ -16,7 +16,7 @@ namespace Frontier
             {
                 constructionTimber ??= new ArchitecturalGeometry();
                 constructionShell ??= new ArchitecturalGeometry();
-                constructionWood ??= ArchitecturalMaterials.Get(S.Wood, new Color(.56f, .38f, .22f));
+                constructionWood ??= BuildingMaterial(S.Wood, new Color(.62f, .45f, .29f));
 
                 const float sill = .23f;
                 float eave = sill + wallHeight;

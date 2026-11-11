@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "scope": "France House and Town Center materials and terrain-fitted entrances",
+  "baselineRevision": "1b47606",
+  "baselinePlayModePassed": 1,
+  "candidatePlayModePassed": 10,
+  "openingMatchesBaseline": true,
+  "opening": {
+    "map": "frontier",
+    "civilization": "france",
+    "opponent": "ottoman",
+    "seed": 42,
+    "age": 1,
+    "townId": 1,
+    "houseId": 130,
+    "constructionSteps": 264,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "house": {
+      "x": 29.0,
+      "y": 34.0
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "woodPaid": 100.0
+  },
+  "captures": {
+    "house-close": {
+      "baselineSha256": "32313cf38b3859d6b95b8dfbebbceacf2e47a9193341b56b4e0d12a03b8c020f",
+      "candidateSha256": "2ceefb2bbb9557096cf1d2f7d3663ee62172e521e3fa97d95bac65342e2f990b",
+      "comparisonSha256": "c1e6159b8073f4c094e52e6289cfbac25395b436b3138284bd1ce448da3ae8ce",
+      "comparisonBytes": 170549
+    },
+    "house-under-construction": {
+      "baselineSha256": "3692b5f7f30febe96aa321e12d6419f27db4263095dd2b5fa1dc1fe19e4663e2",
+      "candidateSha256": "3457fbef9051a0bd3344c17d0dae3b8fb746d5099876bbba6dd9760f23a45253",
+      "comparisonSha256": "3b39f62ed0a6246cdff55c9684c22e6eadac552ed94babf85d5fa7825dffc64a",
+      "comparisonBytes": 175348
+    },
+    "town-close": {
+      "baselineSha256": "477d013b74118bbc86f123c552a8e0d76352d5ac8e382cf37fb9b9c864b6692f",
+      "candidateSha256": "a8678a24a955d952fb6565e556838bd84e679c77f992740e722d982727793a4f",
+      "comparisonSha256": "637cdc6e54d31ddbdfef285e1436d7543e98338ae2129c82439cd5bafd78b8e8",
+      "comparisonBytes": 197322
+    },
+    "settlement-game-zoom": {
+      "baselineSha256": "fbc5bd498de773fd018ca5750c22ab9573b359558a56adf9436008bae2d4ec2b",
+      "candidateSha256": "86129adb2ce838a3a9018c1d484e28982689d1fcab7936e3688ea7a98894a12e",
+      "comparisonSha256": "4b9bd3fdde0c84e46b8cf56b903614b5b17ad019021b4b5502d902ad6f0d8296",
+      "comparisonBytes": 221690
+    }
+  },
+  "textures": {
+    "license": "CC0",
+    "count": 12,
+    "bytes": 3817644,
+    "runtime": [
+      {
+        "file": "PlasterAlbedo.png",
+        "bytes": 346708,
+        "sha256": "c671e2dae7251cd758f0b8b4565065c8ac9c1e7654ab25bf0560f7160f9190c7"
+      },
+      {
+        "file": "PlasterNormal.png",
+        "bytes": 363485,
+        "sha256": "72298210df2dfe9104278c4141dfa854e457fc05dfdaa9aaa57dc66a1428b09e"
+      },
+      {
+        "file": "PlasterMask.png",
+        "bytes": 264490,
+        "sha256": "b628599ef4be6fed1880b769581f88ae3e38818ee679d0c6c641c3ae876afb8a"
+      },
+      {
+        "file": "SlateAlbedo.png",
+        "bytes": 450752,
+        "sha256": "034b48182adf15a7d60bd75266db3b4bd77a6aac252dec4748e4839f035ede84"
+      },
+      {
+        "file": "SlateNormal.png",
+        "bytes": 376597,
+        "sha256": "55798ebe4a748ceea1fb259c43af3bbee0203b11f24f331d7cd966b88cc87131"
+      },
+      {
+        "file": "SlateMask.png",
+        "bytes": 215431,
+        "sha256": "97b5d85892b5b455f66ab8fcece6607ecc5d93d93c87e70da1760c8dbe9424c4"
+      },
+      {
+        "file": "WoodAlbedo.png",
+        "bytes": 319357,
+        "sha256": "ed370c936e2e4acd5ab63ec96aef89c567439b3d36286eb5e0f5115fc0ace21a"
+      },
+      {
+        "file": "WoodNormal.png",
+        "bytes": 296233,
+        "sha256": "8df717fc09c0602f38927ad641e67e40d967a0015eeca8f1540254718f489e0c"
+      },
+      {
+        "file": "WoodMask.png",
+        "bytes": 252056,
+        "sha256": "720bd4d18153051c70b8db03f71fa48284ec1d5d461beb4ff31e5ee937810523"
+      },
+      {
+        "file": "StoneAlbedo.png",
+        "bytes": 422747,
+        "sha256": "3259a4b75d301838b1fe15eb369b4d11beef69dcd9b0249857b757d59136f2b9"
+      },
+      {
+        "file": "StoneNormal.png",
+        "bytes": 338833,
+        "sha256": "308f6f8ffb873a9d373cca110abf389f7c998b6f5fe0438a91a4c34c9320a266"
+      },
+      {
+        "file": "StoneMask.png",
+        "bytes": 170955,
+        "sha256": "17f5562e56b38aebac80ac77b175ddc741b0122adb824a5cd84fb2ab5beb491d"
+      }
+    ]
+  },
+  "ordinaryClient": {
+    "status": "PASS",
+    "buildGUID": "0bbc3b7dbd1e44b299d57444b564306f",
+    "gameTimeSeconds": 60.299652099609375,
+    "normalQuit": true,
+    "exitCode": 0,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "resolution": "1280x720",
+    "exceptionLines": [],
+    "visualReview": "Reviewed the actual macOS window: French town center, terrain, fog, HUD and a 00:59 match timer visible; no full-screen obstruction."
+  },
+  "package": {
+    "zip_path": "Builds/AssetResearch151/Frontier-Reckoning-151-macOS.zip",
+    "zip_bytes": 176458083,
+    "zip_sha256": "de901446677ee94c37e28da615d5371df8948cc585d611170d42b0d00dcf487d",
+    "crc_checked_file_members": 622,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  }
+}

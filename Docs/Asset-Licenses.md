@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 151 法国住宅与城镇中心
+
+灰泥、石板瓦、旧木和基石使用 Poly Haven 的四组 CC0 贴图。运行版为 512 × 512，源作者、裁切、色彩及粗糙度转换记录见[法国建筑材质来源](../SourceAssets/ArchitectureReview151/SOURCES.md)。
+
 ## 149 法国猎民（2026-11-11）
 
 衣帽鞋、斧镐锤篮和贴图由项目制作。头手眼及骨架沿用 Andy Woodhead 的 CC BY 4.0 素材。劳动动作来自 CMU Graphics Lab 和 Laguna，后者按 CC BY-SA 4.0 保留署名及修改记录。含 Kevin Iglesias 握持层的混合动作按原来源许可留在本地资产目录。[衣物来源](../SourceAssets/CharacterImportReview/149/clothing/README.md) · [动作来源和许可](../SourceAssets/CharacterImportReview/149/motion/README.md)

@@ -22,7 +22,7 @@ namespace Frontier
         {
             readonly Transform root;readonly EntityState entity;readonly string civ;readonly int age;readonly float w,d;
             readonly ArchitecturalGeometry ground=new ArchitecturalGeometry(),wall=new ArchitecturalGeometry(),roof=new ArchitecturalGeometry(),detail=new ArchitecturalGeometry();
-            readonly Material stone,facade,trim,wood,roofMat,iron,glass,dark,team,canvas,earth,brass,leaf;
+            readonly Material stone,facade,trim,wood,roofMat,iron,glass,dark,team,canvas,earth,brass,leaf,shutter;
             readonly bool dutch,french,ottoman,wayfarer,highland,portuguese,spanish,german,swedish;
             bool Japanese=>civ=="japanese";
             bool Chinese=>civ==World.Chinese;
@@ -33,19 +33,29 @@ namespace Frontier
             {
                 this.root=root;entity=e;civ=civilization;this.age=age;w=e.def.width*.46f;d=e.def.depth*.46f;
                 dutch=civ=="river";french=civ=="france";ottoman=civ=="ottoman";wayfarer=civ=="wayfarer";highland=civ=="highland";portuguese=civ=="portuguese";spanish=civ=="spanish";german=civ=="german";swedish=civ=="swedish";
-                Material M(S s,float r,float g,float b)=>ArchitecturalMaterials.Get(s,new Color(r,g,b));
+                Material M(S s,float r,float g,float b)=>BuildingMaterial(s,new Color(r,g,b));
                 stone=M(S.Stone,highland?.43f:.57f,highland?.45f:.54f,highland?.42f:.46f);
                 facade=dutch?M(S.Brick,.64f,.29f,.19f):french?M(S.Plaster,.83f,.78f,.65f):ottoman?M(S.Stone,.79f,.69f,.49f):wayfarer?M(S.Plaster,.69f,.52f,.33f):highland?M(S.Stone,.55f,.56f,.49f):portuguese?M(S.Plaster,.94f,.89f,.76f):spanish?M(S.Plaster,.91f,.77f,.53f):german?M(S.Plaster,.84f,.77f,.63f):swedish?M(S.Wood,.55f,.21f,.15f):M(S.Brick,.64f,.39f,.27f);
                 if(Russian)facade=RussianLog120;
                 if(Hausa)facade=HausaClay121;
                 if(Ethiopian)facade=GondarMasonry122;
+                if(PhasedFrenchConstruction)facade=M(S.Plaster,.90f,.85f,.73f);
                 trim=M(S.Stone,french?.92f:.83f,french?.88f:.78f,french?.75f:.64f);wood=M(S.Wood,.30f,.20f,.12f);
+                if(PhasedFrenchConstruction)
+                {
+                    trim=M(S.Stone,.86f,.82f,.71f);
+                    wood=M(S.Wood,.39f,.29f,.20f);
+                }
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
-                roofMat=ArchitecturalMaterials.Get(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
+                if(PhasedFrenchConstruction)roofColor=new Color(.30f,.39f,.47f);
+                roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
+                shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
                 canvas=M(S.Cloth,.80f,.73f,.54f);earth=M(S.Earth,.40f,.32f,.20f);leaf=M(S.Cloth,.39f,.47f,.22f);
             }
+            Material BuildingMaterial(S surface,Color tint)=>PhasedFrenchConstruction?
+                FrenchBuildingMaterials.Get(surface,tint):ArchitecturalMaterials.Get(surface,tint);
             public void Build()
             {
                 if(LakotaCamp)LakotaGround126();
@@ -207,6 +217,8 @@ namespace Frontier
                 if(highland){HighlandHouse();return;}
                 float h=1.83f+(age>=3?.25f:0);
                 Hall(new Vector3(0,0,d*.06f),w*.84f,d*.77f,h,age>=3);
+                if(PhasedFrenchConstruction)
+                    ReadableEaves085(new Vector3(0,h+.275f,d*.06f),w*.84f+.065f,d*.77f+.065f);
                 Steps(new Vector3(0,.22f,-d*.81f),.71f,.34f);
                 if(!ottoman&&!wayfarer)Chimney(new Vector3(-w*.55f,h+.46f,d*.34f),.27f,.78f);
                 if(ottoman)
@@ -655,11 +667,26 @@ namespace Frontier
             {
                 var geometry=surfaces??roof;
                 Vector3 P(float x,float y,float z)=>p+new Vector3(x,y,z);
-                geometry.Quad(P(-hw,0,-hd),P(-tw,h,-td),P(tw,h,-td),P(hw,0,-hd),material);
-                geometry.Quad(P(hw,0,hd),P(tw,h,td),P(-tw,h,td),P(-hw,0,hd),material);
-                geometry.Quad(P(-hw,0,hd),P(-tw,h,td),P(-tw,h,-td),P(-hw,0,-hd),material);
-                geometry.Quad(P(hw,0,-hd),P(tw,h,-td),P(tw,h,td),P(hw,0,hd),material);
+                Slope(P(-hw,0,-hd),P(-tw,h,-td),P(tw,h,-td),P(hw,0,-hd));
+                Slope(P(hw,0,hd),P(tw,h,td),P(-tw,h,td),P(-hw,0,hd));
+                Slope(P(-hw,0,hd),P(-tw,h,td),P(-tw,h,-td),P(-hw,0,-hd));
+                Slope(P(hw,0,-hd),P(tw,h,-td),P(tw,h,td),P(hw,0,hd));
                 geometry.Quad(P(-tw,h,-td),P(-tw,h,td),P(tw,h,td),P(tw,h,-td),material);
+
+                void Slope(Vector3 a,Vector3 b,Vector3 c,Vector3 e)
+                {
+                    if(!PhasedFrenchConstruction||material!=roofMat)
+                    {geometry.Quad(a,b,c,e,material);return;}
+                    // Centre tile rows between the actual eave and ridge. A
+                    // rectangular UV on a trapezoid stretches its upper tiles.
+                    Vector3 along=(e-a).normalized;
+                    Vector3 normal=Vector3.Cross(b-a,c-a).normalized;
+                    float run=Vector3.ProjectOnPlane((b+c-a-e)*.5f,along).magnitude;
+                    geometry.AddSurface(new[]{a,b,c,e},new[]{normal,normal,normal,normal},
+                        new[]{Vector2.zero,new Vector2(Vector3.Dot(b-a,along),run),
+                            new Vector2(Vector3.Dot(c-a,along),run),new Vector2(Vector3.Distance(a,e),0)},
+                        new[]{0,1,2,0,2,3},material);
+                }
             }
             void HipRoof(Vector3 p,float hw,float hd,float h,float ridge,Material material)
             {RoofFrustum(p,hw,hd,Mathf.Min(hw*.34f,ridge),hd*.46f,h,material);roof.Box(p+Vector3.up*(h+.025f),new Vector3(Mathf.Min(hw*.68f,ridge*2)+.04f,.065f,hd*.94f),material);}
@@ -676,7 +703,7 @@ namespace Frontier
                 {
                     foreach(int side in new[]{-1,1})
                     {
-                        B(side*(width*.73f+.07f),0,-.037f,width*.32f,height,.045f,team);
+                        B(side*(width*.73f+.07f),0,-.037f,width*.32f,height,.045f,shutter);
                         for(int n=-1;n<=1;n++)B(side*(width*.73f+.07f),n*height*.23f,-.064f,width*.29f,.022f,.02f,wood);
                     }
                 }
