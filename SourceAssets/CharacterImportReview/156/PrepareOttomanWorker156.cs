@@ -13,10 +13,6 @@ using Object = UnityEngine.Object;
 public static class PrepareOttomanWorker156
 {
     const string Root = "Assets/LocalArt/Ottoman/Review156";
-    const string Fbx = Root + "/Ottoman156.fbx";
-    const string Prefab = Root + "/OttomanWorker156.prefab";
-    const string Asset = Root + "/OttomanWorker156.asset";
-    const string MaterialPath = Root + "/OttomanCloth156.mat";
     const string CatalogResource = "UnitVisuals/SkinnedUnits";
 
     [Serializable] sealed class Dependency
@@ -26,29 +22,49 @@ public static class PrepareOttomanWorker156
 
     [Serializable] sealed class Receipt
     {
-        public string status, catalogPath, catalogBeforeSha256, catalogAfterSha256;
+        public string status, assetRoot, catalogPath, catalogBeforeSha256, catalogAfterSha256;
         public int triangles, bones, motions, tools;
         public float maximumBindDifference;
         public Dependency[] dependencies;
     }
 
-    public static void Prepare()
+    public static void Prepare() => PrepareWorker(Root, "Ottoman156", "OttomanWorker156",
+        "OttomanCloth156", "ottoman", "FRONTIER_OTTOMAN156_PREPARE_RECEIPT");
+
+    public static void PrepareDutchMerchant() => PrepareWorker("Assets/LocalArt/Dutch/Review160",
+        "Dutch160", "DutchMerchant160", "DutchCloth160", "river", "FRONTIER_DUTCH160_PREPARE_RECEIPT");
+
+    static void PrepareWorker(string root, string family, string assetName, string materialName,
+        string civilization, string receiptEnvironment)
     {
+        string fbxPath = root + "/" + family + ".fbx";
+        string prefabPath = root + "/" + assetName + ".prefab";
+        string assetPath = root + "/" + assetName + ".asset";
+        string materialPath = root + "/" + materialName + ".mat";
+        string clothing = family + "_Clothing";
         string project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
         Require(project.Contains("/Builds/") && !Directory.Exists(Path.Combine(project, ".git")), "Use the warm review project");
-        string receiptPath = Environment.GetEnvironmentVariable("FRONTIER_OTTOMAN156_PREPARE_RECEIPT");
+        string receiptPath = Environment.GetEnvironmentVariable(receiptEnvironment);
         Require(!string.IsNullOrEmpty(receiptPath) && Path.IsPathRooted(receiptPath), "Set absolute output for the receipt");
         var catalog = Resources.Load<SkinnedUnitCatalog>(CatalogResource);
         Require(catalog != null, "The ordinary client catalog must be present");
         var donor = catalog.Resolve("coureur", "france", 2);
         Require(donor != null && donor.motions.Length == 14 && donor.equipment.Length == 5, "The accepted French worker is required");
+        SkinnedUnitAsset civilianDonor = null;
+        if (civilization == "river")
+        {
+            civilianDonor = catalog.Resolve("villager", "ottoman", 1);
+            Require(civilianDonor != null && civilianDonor.name == "OttomanWorker156" &&
+                civilianDonor.motions.Length == 11 && civilianDonor.equipment.Length == 4,
+                "The accepted Ottoman civilian animations are required");
+        }
         string catalogPath = AssetDatabase.GetAssetPath(catalog);
         byte[] original = File.ReadAllBytes(catalogPath);
         var originalEntries = catalog.entries.ToArray();
-        Require(!originalEntries.Any(e => e.unitId == "villager" && e.civilization == "ottoman"),
-            "An Ottoman worker already exists");
+        Require(!originalEntries.Any(e => e.unitId == "villager" && e.civilization == civilization),
+            "A worker already exists for " + civilization);
 
-        var importer = (ModelImporter)AssetImporter.GetAtPath(Fbx);
+        var importer = (ModelImporter)AssetImporter.GetAtPath(fbxPath);
         var donorClothes = donor.prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true)
             .Single(x => x.name == "Coureur149_Clothing");
         var donorImporter = (ModelImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(donorClothes.sharedMesh));
@@ -61,15 +77,15 @@ public static class PrepareOttomanWorker156
         importer.importCameras = false;
         importer.importLights = false;
         importer.SaveAndReimport();
-        var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(Fbx);
+        var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
         var skins = fbx.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-        var imported = skins.SingleOrDefault(x => x.name == "Ottoman156_Clothing");
-        Require(imported != null, "Expected Ottoman156_Clothing skin; found: " +
+        var imported = skins.SingleOrDefault(x => x.name == clothing);
+        Require(imported != null, "Expected " + clothing + " skin; found: " +
             string.Join(", ", skins.Select(x => x.name + "/" + x.sharedMesh.name)));
         var instance = Object.Instantiate(donor.prefab);
         try
         {
-            instance.name = "OttomanWorker156";
+            instance.name = assetName;
             var clothes = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true)
                 .Single(x => x.name == "Coureur149_Clothing");
             var sourceRoot = instance.transform;
@@ -88,21 +104,26 @@ public static class PrepareOttomanWorker156
             var oldMaterial = clothes.sharedMaterial;
             var shader = Resources.Load<Shader>("SkinnedTeamLit");
             Require(shader != null && shader.isSupported, "The team tint shader is unavailable");
-            var clothMaterial = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            var clothMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (clothMaterial == null)
             {
-                clothMaterial = new Material(oldMaterial) { name = "OttomanCloth156" };
-                AssetDatabase.CreateAsset(clothMaterial, MaterialPath);
+                clothMaterial = new Material(oldMaterial) { name = materialName };
+                AssetDatabase.CreateAsset(clothMaterial, materialPath);
             }
             clothMaterial.shader = shader;
-            clothMaterial.SetTexture("_BaseMap", Texture("Albedo", true));
-            clothMaterial.SetTexture("_BumpMap", Texture("Normal", false, true));
-            clothMaterial.SetTexture("_MetallicGlossMap", Texture("MetalSmooth", false));
-            clothMaterial.SetTexture("_TeamMaskMap", Texture("TeamMask", false));
+            clothMaterial.SetTexture("_BaseMap", Texture(root, family, "Albedo", true));
+            clothMaterial.SetTexture("_BumpMap", Texture(root, family, "Normal", false, true));
+            clothMaterial.SetTexture("_MetallicGlossMap", Texture(root, family, "MetalSmooth", false));
+            clothMaterial.SetTexture("_TeamMaskMap", Texture(root, family, "TeamMask", false));
             clothMaterial.SetFloat("_TeamMaskEnabled", 2);
             clothMaterial.EnableKeyword("_NORMALMAP");
             clothMaterial.EnableKeyword("_METALLICSPECGLOSSMAP");
             EditorUtility.SetDirty(clothMaterial);
+            AssetDatabase.SaveAssetIfDirty(clothMaterial);
+            // Run the render pipeline's material import before hashing the review files.
+            AssetDatabase.ImportAsset(materialPath, ImportAssetOptions.ForceUpdate |
+                ImportAssetOptions.ForceSynchronousImport);
+            clothMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             clothes.sharedMesh = imported.sharedMesh;
             clothes.bones = bones;
             clothes.rootBone = transforms[imported.rootBone.name].Single();
@@ -110,30 +131,38 @@ public static class PrepareOttomanWorker156
             var oldBounds = clothes.localBounds;
             oldBounds.Expand(.20f);
             clothes.localBounds = oldBounds;
-            clothes.name = "Ottoman156_Clothing";
+            clothes.name = clothing;
 
             var firearm = donor.equipment.Single(e => e.tool == WorkerTool.None);
             var weapon = sourceRoot.Find(firearm.path);
             Require(weapon != null, "The donor firearm path is missing");
             Object.DestroyImmediate(weapon.gameObject);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, Prefab);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
             Require(prefab != null, "Prefab save failed");
-            var asset = AssetDatabase.LoadAssetAtPath<SkinnedUnitAsset>(Asset);
+            var asset = AssetDatabase.LoadAssetAtPath<SkinnedUnitAsset>(assetPath);
             if (asset == null)
             {
                 asset = ScriptableObject.CreateInstance<SkinnedUnitAsset>();
-                AssetDatabase.CreateAsset(asset, Asset);
+                AssetDatabase.CreateAsset(asset, assetPath);
             }
-            asset.name = "OttomanWorker156";
+            asset.name = assetName;
             asset.prefab = prefab;
             asset.localPosition = donor.localPosition;
             asset.localEuler = donor.localEuler;
             asset.scale = donor.scale;
             asset.blendSeconds = donor.blendSeconds;
             asset.muzzlePath = "";
-            asset.motions = donor.motions.Where(m => m.variant != SkinnedUnitAsset.Variant.Ranged)
-                .Select(m => CivilianMotion(m, transforms, sourceRoot)).ToArray();
-            asset.equipment = donor.equipment.Where(e => e.tool != WorkerTool.None).ToArray();
+            if (civilianDonor != null)
+            {
+                asset.motions = civilianDonor.motions.ToArray();
+                asset.equipment = civilianDonor.equipment.ToArray();
+            }
+            else
+            {
+                asset.motions = donor.motions.Where(m => m.variant != SkinnedUnitAsset.Variant.Ranged)
+                    .Select(m => CivilianMotion(m, transforms, sourceRoot)).ToArray();
+                asset.equipment = donor.equipment.Where(e => e.tool != WorkerTool.None).ToArray();
+            }
             Require(asset.IsUsable(out string reason), reason);
             Require(asset.motions.Length == 11 && asset.equipment.Length == 4, "Unexpected worker animation or tool contract");
             EditorUtility.SetDirty(asset);
@@ -141,11 +170,11 @@ public static class PrepareOttomanWorker156
 
             var receipt = new Receipt
             {
-                status = "PASS", catalogPath = catalogPath, catalogBeforeSha256 = Sha(original),
+                status = "PASS", assetRoot = root, catalogPath = catalogPath, catalogBeforeSha256 = Sha(original),
                 maximumBindDifference = bindDifference, bones = bones.Length,
                 motions = asset.motions.Length, tools = asset.equipment.Length,
                 triangles = (int)clothes.sharedMesh.GetIndexCount(0) / 3,
-                dependencies = AssetDatabase.GetDependencies(Asset, true).Where(File.Exists)
+                dependencies = AssetDatabase.GetDependencies(assetPath, true).Where(File.Exists)
                     .Where(p => p.StartsWith("Assets/", StringComparison.Ordinal)).Select(p => new Dependency
                     {
                         path = p, guid = AssetDatabase.AssetPathToGUID(p),
@@ -157,14 +186,16 @@ public static class PrepareOttomanWorker156
             {
                 catalog.entries = originalEntries.Append(new SkinnedUnitCatalog.Entry
                 {
-                    unitId = "villager", civilization = "ottoman", minAge = 1, maxAge = 5, asset = asset
+                    unitId = "villager", civilization = civilization, minAge = 1, maxAge = 5, asset = asset
                 }).ToArray();
                 catalog.Rebuild();
                 for (int age = 1; age <= 5; age++)
                 {
-                    Require(catalog.Resolve("villager", "ottoman", age) == asset, "Ottoman worker resolution failed");
+                    Require(catalog.Resolve("villager", civilization, age) == asset, "Worker resolution failed");
                     Require(catalog.Resolve("coureur", "france", age) == donor, "French worker resolution changed");
-                    Require(catalog.Resolve("villager", "coast", age) != asset, "Another civilization selected the Ottoman worker");
+                    Require(catalog.Resolve("villager", "coast", age) != asset, "Another civilization selected the reviewed worker");
+                    if (civilianDonor != null)
+                        Require(catalog.Resolve("villager", "ottoman", age) == civilianDonor, "Ottoman worker resolution changed");
                 }
                 EditorUtility.SetDirty(catalog);
                 AssetDatabase.SaveAssetIfDirty(catalog);
@@ -285,9 +316,9 @@ public static class PrepareOttomanWorker156
         }
     }
 
-    static Texture2D Texture(string label, bool srgb, bool normal = false)
+    static Texture2D Texture(string root, string family, string label, bool srgb, bool normal = false)
     {
-        string path = Root + "/Textures/Ottoman156_" + label + ".png";
+        string path = root + "/Textures/" + family + "_" + label + ".png";
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
         importer.sRGBTexture = srgb;

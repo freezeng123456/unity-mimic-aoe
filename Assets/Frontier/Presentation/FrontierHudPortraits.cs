@@ -29,8 +29,12 @@ namespace Frontier
         {
             if(!caption.Contains("\n"))return null;
             string name=caption.Split('\n')[0];
+            string civilization=game.World.Players[game.ObserverPlayer].civilization;
             foreach(var definition in game.Rules.entities)
-                if(name==definition.name||name.StartsWith(definition.name+" ×",System.StringComparison.Ordinal))return definition;
+            {
+                string displayName=UnitDisplayName(definition,civilization);
+                if(name==displayName||name.StartsWith(displayName+" ×",System.StringComparison.Ordinal))return definition;
+            }
             return null;
         }
     }

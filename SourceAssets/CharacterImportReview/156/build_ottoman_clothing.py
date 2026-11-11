@@ -1,4 +1,4 @@
-"""Author an Ottoman work outfit around the existing, fitted worker skeleton."""
+"""Author a civilian outfit around the existing, fitted worker skeleton."""
 import argparse
 import hashlib
 import json
@@ -15,6 +15,7 @@ from mathutils import Vector
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--style", choices=("ottoman", "dutch"), default="ottoman")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 source = args.source.resolve()
 output = args.output.resolve()
@@ -28,7 +29,7 @@ unchanged = {
     name: [tuple(v.co) for v in bpy.data.objects[name].data.vertices]
     for name in ("Head_1", "Hands_1", "Eyeball1_1")
 }
-prefix = "Ottoman156_"
+prefix = {"ottoman": "Ottoman156_", "dutch": "Dutch160_"}[args.style]
 garments = []
 
 
@@ -71,17 +72,6 @@ def fabric(name, base, accent=None, stripes=0, roughness=.80):
     return material
 
 
-tunic = fabric("StripedLinen", (.52, .42, .31), (.32, .124, .058), 15)
-vest = fabric("TealWool", (.057, .094, .091))
-trim = fabric("OcherSeam", (.44, .263, .112))
-trousers = fabric("Twill", (.213, .177, .124))
-wrappings = fabric("AnkleLinen", (.26, .218, .160))
-leather = fabric("Leather", (.095, .056, .031), roughness=.64)
-headcloth = fabric("HeadCloth", (.54, .49, .38))
-headfold = fabric("HeadClothShade", (.41, .373, .287))
-sash = fabric("WovenSash", (.35, .113, .063))
-
-
 def preserve(old, new, material, change=None):
     obj = bpy.data.objects["Coureur149_" + old]
     obj.name = prefix + new
@@ -93,28 +83,6 @@ def preserve(old, new, material, change=None):
             vertex.co = change(vertex.co.copy())
     garments.append(obj)
     return obj
-
-
-shirt = preserve("LinenShirt", "FittedTunicAndSleeves", tunic)
-preserve("ShortSleevelessVest", "WoolOuterVest", vest)
-preserve("ShirtNeckSeam", "NeckFacing", trim)
-for side in ("l", "r"):
-    sign = 1 if side == "l" else -1
-
-    def fuller_leg(p):
-        fullness = max(0, 1 - abs(p.z - .81) / .29)
-        p.x += (p.x - sign * .13) * .19 * fullness
-        p.y += (p.y - .035) * .09 * fullness
-        return p
-
-    preserve("LooseKneeTrousers_" + side, "GatheredTrousers_" + side, trousers, fuller_leg)
-    preserve("ClothLegging_" + side, "AnkleWrap_" + side, wrappings)
-    preserve("SoftLeatherShoe_" + side, "WorkShoe_" + side, leather)
-preserve("SmallLeatherPouch", "UtilityPouch", leather)
-preserve("PouchFlap", "UtilityPouchFlap", leather)
-for obj in list(bpy.data.objects):
-    if obj.type == "MESH" and obj.name.startswith("Coureur149_"):
-        bpy.data.objects.remove(obj, do_unlink=True)
 
 
 def mesh(name, vertices, faces, uvs, weights, material, thickness=0):
@@ -179,63 +147,214 @@ def constant_weight(bone):
     return lambda p, u, v: {bone: 1}
 
 
-def lower_panel(u, v):
-    slit = .095 + .15 * (1 - v)
-    a = slit + (math.tau - 2 * slit) * u
-    ripple = .009 * (1 - v) * math.sin(a * 7 + v * 5)
-    return ((.233 + .063 * (1 - v) + ripple) * math.sin(a),
-            .036 - (.177 + .052 * (1 - v) + ripple) * math.cos(a),
-            .863 + .252 * v + .038 * (1 - v) * max(0, math.cos(a)))
+def ottoman_outfit():
+    tunic = fabric("StripedLinen", (.52, .42, .31), (.32, .124, .058), 15)
+    vest = fabric("TealWool", (.057, .094, .091))
+    trim = fabric("OcherSeam", (.44, .263, .112))
+    trousers = fabric("Twill", (.213, .177, .124))
+    wrappings = fabric("AnkleLinen", (.26, .218, .160))
+    leather = fabric("Leather", (.095, .056, .031), roughness=.64)
+    headcloth = fabric("HeadCloth", (.54, .49, .38))
+    headfold = fabric("HeadClothShade", (.41, .373, .287))
+    sash = fabric("WovenSash", (.35, .113, .063))
+
+    shirt = preserve("LinenShirt", "FittedTunicAndSleeves", tunic)
+    preserve("ShortSleevelessVest", "WoolOuterVest", vest)
+    preserve("ShirtNeckSeam", "NeckFacing", trim)
+    for side in ("l", "r"):
+        sign = 1 if side == "l" else -1
+
+        def fuller_leg(p):
+            fullness = max(0, 1 - abs(p.z - .81) / .29)
+            p.x += (p.x - sign * .13) * .19 * fullness
+            p.y += (p.y - .035) * .09 * fullness
+            return p
+
+        preserve("LooseKneeTrousers_" + side, "GatheredTrousers_" + side, trousers, fuller_leg)
+        preserve("ClothLegging_" + side, "AnkleWrap_" + side, wrappings)
+        preserve("SoftLeatherShoe_" + side, "WorkShoe_" + side, leather)
+    preserve("SmallLeatherPouch", "UtilityPouch", leather)
+    preserve("PouchFlap", "UtilityPouchFlap", leather)
+
+    def lower_panel(u, v):
+        slit = .095 + .15 * (1 - v)
+        a = slit + (math.tau - 2 * slit) * u
+        ripple = .009 * (1 - v) * math.sin(a * 7 + v * 5)
+        return ((.233 + .063 * (1 - v) + ripple) * math.sin(a),
+                .036 - (.177 + .052 * (1 - v) + ripple) * math.cos(a),
+                .863 + .252 * v + .038 * (1 - v) * max(0, math.cos(a)))
 
 
-def panel_weights(p, u, v):
-    hips = .24 + .76 * v
-    right = min(1, max(0, (.055 - p[0]) / .11))
-    return {"pelvis": hips, "thigh_r": (1 - hips) * right, "thigh_l": (1 - hips) * (1 - right)}
+    def panel_weights(p, u, v):
+        hips = .24 + .76 * v
+        right = min(1, max(0, (.055 - p[0]) / .11))
+        return {"pelvis": hips, "thigh_r": (1 - hips) * right, "thigh_l": (1 - hips) * (1 - right)}
 
 
-strip("SplitTunicHem", 9, 56, lower_panel, panel_weights, tunic, thickness=.0025)
+    strip("SplitTunicHem", 9, 56, lower_panel, panel_weights, tunic, thickness=.0025)
 
 
-def sash_point(u, v):
-    a = math.tau * u
-    crease = .004 * math.sin(v * math.tau * 2 + a)
-    return ((.240 + crease) * math.sin(a),
-            .036 - (.196 + crease) * math.cos(a),
-            1.090 + .088 * v + .008 * math.sin(a - .7))
-
-
-strip("WovenWaistSash", 7, 44, sash_point, constant_weight("pelvis"), sash, loop=True, thickness=.002)
-
-head_points = [head.matrix_world @ v.co for v in head.data.vertices]
-top = max(v.z for v in head_points)
-scalp = [v for v in head_points if v.z >= top - .108]
-cx = (min(p.x for p in scalp) + max(p.x for p in scalp)) * .5
-cy = (min(p.y for p in scalp) + max(p.y for p in scalp)) * .5
-rx = max(abs(p.x - cx) for p in scalp) + .017
-ry = max(abs(p.y - cy) for p in scalp) + .018
-
-
-def wrap_core(u, v):
-    a = math.tau * u
-    radius = .98 + .075 * math.sin(math.pi * v) - .76 * v ** 3
-    return (cx + rx * radius * math.sin(a),
-            cy - ry * radius * math.cos(a),
-            top - .098 + .138 * v + .009 * math.sin(a - .38) * (1 - v))
-
-
-strip("HeadWrapCore", 11, 48, wrap_core, constant_weight("head"), headcloth, loop=True, cap=True)
-for band in range(3):
-    def wrap_fold(u, v):
+    def sash_point(u, v):
         a = math.tau * u
-        swell = .011 + .008 * math.sin(math.pi * v) + .003 * math.sin(5 * a + band)
-        width = 1.015 - band * .052
-        z = top - .098 + band * .028 + .037 * v + .014 * math.sin(a + band * .50)
-        return (cx + (rx * width + swell) * math.sin(a),
-                cy - (ry * width + swell) * math.cos(a), z)
+        crease = .004 * math.sin(v * math.tau * 2 + a)
+        return ((.240 + crease) * math.sin(a),
+                .036 - (.196 + crease) * math.cos(a),
+                1.090 + .088 * v + .008 * math.sin(a - .7))
 
-    strip(f"OverlappingHeadWrap{band + 1}", 5, 48, wrap_fold, constant_weight("head"),
-          headfold if band == 1 else headcloth, loop=True, thickness=.0017)
+
+    strip("WovenWaistSash", 7, 44, sash_point, constant_weight("pelvis"), sash, loop=True, thickness=.002)
+
+    head_points = [head.matrix_world @ v.co for v in head.data.vertices]
+    top = max(v.z for v in head_points)
+    scalp = [v for v in head_points if v.z >= top - .108]
+    cx = (min(p.x for p in scalp) + max(p.x for p in scalp)) * .5
+    cy = (min(p.y for p in scalp) + max(p.y for p in scalp)) * .5
+    rx = max(abs(p.x - cx) for p in scalp) + .017
+    ry = max(abs(p.y - cy) for p in scalp) + .018
+
+
+    def wrap_core(u, v):
+        a = math.tau * u
+        radius = .98 + .075 * math.sin(math.pi * v) - .76 * v ** 3
+        return (cx + rx * radius * math.sin(a),
+                cy - ry * radius * math.cos(a),
+                top - .098 + .138 * v + .009 * math.sin(a - .38) * (1 - v))
+
+
+    strip("HeadWrapCore", 11, 48, wrap_core, constant_weight("head"), headcloth, loop=True, cap=True)
+    for band in range(3):
+        def wrap_fold(u, v):
+            a = math.tau * u
+            swell = .011 + .008 * math.sin(math.pi * v) + .003 * math.sin(5 * a + band)
+            width = 1.015 - band * .052
+            z = top - .098 + band * .028 + .037 * v + .014 * math.sin(a + band * .50)
+            return (cx + (rx * width + swell) * math.sin(a),
+                    cy - (ry * width + swell) * math.cos(a), z)
+
+        strip(f"OverlappingHeadWrap{band + 1}", 5, 48, wrap_fold, constant_weight("head"),
+              headfold if band == 1 else headcloth, loop=True, thickness=.0017)
+
+    return shirt
+
+
+def dutch_outfit():
+    from mathutils.bvhtree import BVHTree
+    from mathutils.kdtree import KDTree
+
+    wool = fabric("DarkWool", (.045, .063, .086))
+    doublet = fabric("FittedDoublet", (.034, .048, .068))
+    yoke = fabric("Yoke", (.57, .33, .075))
+    linen = fabric("PleatedLinen", (.70, .66, .54))
+    felt = fabric("CharcoalFelt", (.031, .026, .021))
+    ribbon = fabric("HatRibbon", (.18, .098, .037))
+    buckle = fabric("AgedBrass", (.55, .31, .085), roughness=.54)
+    leather = fabric("BrownLeather", (.14, .080, .041), roughness=.64)
+    breeches = fabric("KneeBreeches", (.20, .097, .066))
+    stockings = fabric("Stockings", (.27, .242, .194))
+
+    shirt = preserve("LinenShirt", "FittedWoolSleeves", wool)
+    vest = preserve("ShortSleevelessVest", "TailoredDoublet", doublet)
+    vest.data.materials.append(yoke)
+    for face in vest.data.polygons:
+        if face.center.z > 1.473:
+            face.material_index = 1
+    shirt.data.materials.append(linen)
+    for face in shirt.data.polygons:
+        if abs(face.center.x) > .599:
+            face.material_index = 1
+    preserve("SmallHornButtons", "BrassButtons", buckle)
+    preserve("SmallLeatherPouch", "LedgerPouch", leather)
+    preserve("PouchFlap", "LedgerPouchFlap", leather)
+    for side in ("l", "r"):
+        preserve("LooseKneeTrousers_" + side, "Breeches_" + side, breeches)
+        preserve("ClothLegging_" + side, "Stocking_" + side, stockings)
+        preserve("SoftLeatherShoe_" + side, "LeatherShoe_" + side, leather)
+        for buckle_side in ("-1", "1"):
+            preserve("VampSeam_" + side + buckle_side, "ShoeWelt_" + side + buckle_side, felt)
+
+    body = vest.data
+    tree = BVHTree.FromPolygons([v.co for v in body.vertices], [tuple(p.vertices) for p in body.polygons])
+    vertex_index = KDTree(len(body.vertices))
+    for vertex in body.vertices:
+        vertex_index.insert(vertex.co, vertex.index)
+    vertex_index.balance()
+
+    def strap_point(u, v):
+        x = .141 - .330 * v + (u - .5) * .055
+        z = 1.53 - .414 * v
+        hit, _, _, _ = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
+        return (x, (hit.y if hit is not None else -.129) - .010, z)
+
+    def strap_weights(point, u, v):
+        totals = {}
+        for _, i, distance in vertex_index.find_n(Vector(point), 4):
+            for weight in body.vertices[i].groups:
+                name = vest.vertex_groups[weight.group].name
+                totals[name] = totals.get(name, 0) + weight.weight / max(.008, distance)
+        strongest = sorted(totals.items(), key=lambda item: -item[1])[:4]
+        total = sum(weight for _, weight in strongest)
+        return {name: weight / total for name, weight in strongest}
+
+    strip("LeatherLedgerStrap", 20, 6, strap_point, strap_weights, leather, thickness=.002)
+
+    def ruff_point(u, v):
+        angle = math.tau * u
+        pleat = math.cos(24 * angle)
+        radius = .075 + .084 * v + pleat * .010 * v
+        return (radius * math.sin(angle), .028 - radius * .86 * math.cos(angle),
+                1.64 - .016 * v * math.cos(angle) + (.008 + .019 * v) * pleat - .012 * v)
+
+    strip("FoldedLinenRuff", 8, 144, ruff_point,
+          lambda p, u, v: {"neck_01": 1 - .43 * v, "spine_03": .43 * v}, linen, loop=True, thickness=.0024)
+
+    head_points = [head.matrix_world @ v.co for v in head.data.vertices]
+    top = max(p.z for p in head_points)
+    scalp = [p for p in head_points if p.z > top - .107]
+    cx = (min(p.x for p in scalp) + max(p.x for p in scalp)) * .5
+    cy = (min(p.y for p in scalp) + max(p.y for p in scalp)) * .5
+    rx = max(abs(p.x - cx) for p in scalp) + .023
+    ry = max(abs(p.y - cy) for p in scalp) + .021
+    brim_height = top - .063
+
+    def brim(u, v):
+        angle = math.tau * u
+        radius = .99 + .81 * v
+        warp = .009 * math.sin(3 * angle + .5) * v
+        return (cx + (rx * radius + warp) * math.sin(angle),
+                cy - (ry * (radius + .03) + warp) * math.cos(angle),
+                brim_height - v * (.013 + .012 * math.cos(angle)) + .015 * v * v * abs(math.sin(angle)))
+
+    def crown(u, v):
+        angle = math.tau * u
+        radius = 1.03 - .13 * v - .64 * v ** 6
+        return (cx + rx * radius * math.sin(angle), cy - ry * radius * math.cos(angle) + .007 * v,
+                brim_height + .164 * v + .006 * math.sin(2 * angle) * v * (1 - v))
+
+    def hat_band(u, v):
+        angle = math.tau * u
+        radius = 1.045 - .03 * v
+        return (cx + rx * radius * math.sin(angle), cy - ry * radius * math.cos(angle),
+                brim_height + .010 + .026 * v)
+
+    strip("BroadFeltBrim", 7, 64, brim, constant_weight("head"), felt, loop=True, thickness=.0045)
+    strip("RoundedFeltCrown", 13, 64, crown, constant_weight("head"), felt, loop=True, cap=True)
+    strip("WovenHatRibbon", 5, 64, hat_band, constant_weight("head"), ribbon, loop=True, thickness=.002)
+
+    # A small brass loop follows the hat's front ribbon.
+    a, b, c, d = ((cx + x, cy - ry * 1.05 - .004, brim_height + z)
+                  for x, z in ((-.022, .012), (.022, .012), (.022, .036), (-.022, .036)))
+    inner = [(cx + x, cy - ry * 1.05 - .004, brim_height + z)
+             for x, z in ((-.014, .018), (.014, .018), (.014, .030), (-.014, .030))]
+    mesh("RibbonBuckle", [a, b, c, d, *inner],
+         [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)],
+         [(i % 2, i // 4) for i in range(8)], [{"head": 1}] * 8, buckle, thickness=.004)
+    return shirt
+
+
+shirt = ottoman_outfit() if args.style == "ottoman" else dutch_outfit()
+for obj in list(bpy.data.objects):
+    if obj.type == "MESH" and obj.name.startswith("Coureur149_"):
+        bpy.data.objects.remove(obj, do_unlink=True)
 
 # The common atlas packs only clothing. Head, hands and eye UVs remain untouched.
 bpy.ops.object.select_all(action="DESELECT")
@@ -266,4 +385,4 @@ receipt = {
     "clothingTriangles": sum(len(o.data.loop_triangles) for o in garments),
 }
 (output.parent / "clothing-report.json").write_text(json.dumps(receipt, indent=2) + "\n")
-print("OTTOMAN156_CLOTHING", json.dumps(receipt))
+print(prefix.upper() + "CLOTHING", json.dumps(receipt))

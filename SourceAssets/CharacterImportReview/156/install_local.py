@@ -1,4 +1,4 @@
-"""Install the reviewed Ottoman worker and the matching local catalog."""
+"""Install a reviewed worker and the matching local catalog."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[3]
-NEW_ASSETS = Path("Assets/LocalArt/Ottoman/Review156")
+OTTOMAN_ASSETS = Path("Assets/LocalArt/Ottoman/Review156")
 CATALOG = Path("Assets/LocalArt/British/Review137/Resources/UnitVisuals/SkinnedUnits.asset")
 
 
@@ -34,6 +34,9 @@ def install(warm, receipt_path):
             "Use a separate review project and close the main Unity Editor")
     review = json.loads(receipt_path.read_text())
     require(review["status"] == "PASS", "Review receipt did not pass")
+    new_assets = Path(review.get("assetRoot", str(OTTOMAN_ASSETS)))
+    require(new_assets.parts[:2] == ("Assets", "LocalArt") and len(new_assets.parts) == 4
+            and ".." not in new_assets.parts, f"Unexpected destination {new_assets}")
     source_catalog = warm / review["catalogPath"]
     catalog = PROJECT / CATALOG
     require(sha(source_catalog) == review["catalogAfterSha256"]
@@ -54,7 +57,7 @@ def install(warm, receipt_path):
         source = warm / relative
         require(sha(source) == item["sha256"] and sha(meta(source)) == item["metaSha256"],
                 f"Review asset changed {relative}")
-        if relative.is_relative_to(NEW_ASSETS):
+        if relative.is_relative_to(new_assets):
             require(item["guid"] not in index, f"GUID already in use {relative}")
             files.append((source, relative, item))
         else:
@@ -63,13 +66,13 @@ def install(warm, receipt_path):
                     and sha(meta(matches[0])) == item["metaSha256"], f"Shared dependency differs {relative}")
             reused += 1
 
-    install_root = PROJECT / NEW_ASSETS
+    install_root = PROJECT / new_assets
     require(files and not install_root.exists(), "Expected a fresh local destination")
     install_root.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=install_root.parent) as tmp:
-        staging = Path(tmp) / NEW_ASSETS.name
+        staging = Path(tmp) / new_assets.name
         for source, relative, item in files:
-            dest = staging / relative.relative_to(NEW_ASSETS)
+            dest = staging / relative.relative_to(new_assets)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
             shutil.copyfile(meta(source), meta(dest))

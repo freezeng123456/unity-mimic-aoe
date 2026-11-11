@@ -20,7 +20,7 @@
 
 159 补上荷兰 Fluyt。II 时代付费建造后，可驻锚训练步兵与骑兵，并运送陆军。真实输入对局验证了付费、登岸和同一名骠骑兵再次乘船。 [Fluyt 验收](../SourceAssets/NavalReview159/README.md)
 
-英国和荷兰村民的独立外观与劳动动作仍有差距。原版荷兰 Merchant 有专属外观和头像。 [原版更新说明](https://www.ageofempires.com/news/ageiii_de-update-13-27885/)
+160 为荷兰 Merchant 加入专属服装、模型头像与招募名称。同场景验证了 100 钱币招募、三类采集、施工、修理和自卫。英国村民仍使用通用外观。 [荷兰商人验收](../SourceAssets/CharacterImportReview/160/README.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

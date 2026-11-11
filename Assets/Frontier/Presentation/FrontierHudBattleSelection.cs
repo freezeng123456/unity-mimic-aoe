@@ -114,7 +114,7 @@ namespace Frontier
                 for(int i=0;i<Mathf.Min(2,selectionRosterGroups.Count);i++)
                 {
                     var group=selectionRosterGroups[i];
-                    details.text+=(i==0?"":" · ")+group.definition.name+" ×"+group.count;
+                    details.text+=(i==0?"":" · ")+ObjectName(world,world.Get(group.firstId))+" ×"+group.count;
                 }
                 if(selectionRosterGroups.Count>2)details.text+=" · +"+(selectionRosterGroups.Count-2)+" groups";
                 details.resizeTextForBestFit=true;details.resizeTextMinSize=11;details.resizeTextMaxSize=13;

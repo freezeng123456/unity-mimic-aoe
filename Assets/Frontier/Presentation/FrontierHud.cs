@@ -403,7 +403,7 @@ namespace Frontier
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
                     int influence=world.InfluenceCost(d.id)*count;
                     string cost=influence>0?$"{influence:0} INFLUENCE":ShortCost(world.UnitCost(player,d)*count);
-                    add(d.name+(count>1?" ×"+count:"")+"\n"+cost,()=>{
+                    add(UnitDisplayName(d,world.Players[player].civilization)+(count>1?" ×"+count:"")+"\n"+cost,()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
                     },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+world.TrainingDuration(player,d)+"s."+
@@ -563,7 +563,7 @@ namespace Frontier
                 var output=game.World.MeijiOutputDefinition(e.owner,game.Rules.Entity(job.item));
                 var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??output?.name??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
+                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
                 string caption=name;
                 if(job.kind=="Age"&&int.TryParse(job.item,out int age))
                 {
@@ -731,8 +731,19 @@ namespace Frontier
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }
-        private static string ObjectName(World world,EntityState entity)=>
-            world.IndependenceActive&&entity.def.id=="treasure_xp"?"Supply Cache":DetailedEnvironment.ResourceName(entity,world.MapId);
+        private static bool IsDutchMerchant(EntityDef definition,string civilization)=>
+            definition?.id=="villager"&&civilization=="river";
+
+        private static string UnitDisplayName(EntityDef definition,string civilization)=>
+            IsDutchMerchant(definition,civilization)?"Merchant":definition?.name;
+
+        private static string ObjectName(World world,EntityState entity)
+        {
+            if(world.IndependenceActive&&entity.def.id=="treasure_xp")return "Supply Cache";
+            if(entity.owner>=0&&IsDutchMerchant(entity.def,world.Players[entity.owner].civilization))
+                return UnitDisplayName(entity.def,world.Players[entity.owner].civilization);
+            return DetailedEnvironment.ResourceName(entity,world.MapId);
+        }
         private static string HomeCityName(PlayerState player)=>player.civilization switch
         {
             "spanish"=>"HOME CITY · SEVILLE",
