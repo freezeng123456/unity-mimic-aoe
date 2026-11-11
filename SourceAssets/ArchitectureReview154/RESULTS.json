@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "scope": "French streets between visible completed buildings, terrain fit and lifecycle",
+  "baselineRevision": "849d745",
+  "matchesBaselineSimulation": true,
+  "controlledMatch": {
+    "map": "frontier",
+    "civilization": "france",
+    "opponent": "ottoman",
+    "seed": 42,
+    "age": 3,
+    "townId": 1,
+    "marketId": 133,
+    "barracksId": 132,
+    "houseId": 134,
+    "stableId": 135,
+    "foundryId": 140,
+    "simulationSteps": 3481,
+    "cuirassierId": 143,
+    "cannonId": 144,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "market": {
+      "x": 29.0,
+      "y": 34.0
+    },
+    "barracks": {
+      "x": 18.0,
+      "y": 32.0
+    },
+    "house": {
+      "x": 26.0,
+      "y": 38.0
+    },
+    "stable": {
+      "x": 18.0,
+      "y": 24.0
+    },
+    "foundry": {
+      "x": 29.0,
+      "y": 23.0
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "stableWood": 200.0,
+    "foundryWood": 300.0,
+    "stableStage": 0.6222220659255981,
+    "foundryStage": 0.6218176484107971,
+    "mountedFood": 150.0,
+    "mountedCoin": 150.0,
+    "cannonWood": 100.0,
+    "cannonCoin": 250.0
+  },
+  "candidatePlayModePassed": 6,
+  "tests": [
+    "Frontier.Tests.ArchitectureInput060Tests.ExistingBuildingRefreshesAfterAgeChangeAndPoolDoesNotLeakPreviousCivilization",
+    "Frontier.Tests.ArchitectureInput060Tests.RightClickDetailedEnemyBuildingProducesFireAndDamageOnThatBuilding",
+    "Frontier.Tests.CaptureSettlement154.CaptureFrenchCavalryAndArtillery",
+    "Frontier.Tests.FrenchSettlementStreetsTests.OpponentLinkRequiresBothVisibleEndpoints",
+    "Frontier.Tests.FrenchSettlementStreetsTests.RoadFollowsSlopedBankWithoutConnectingAcrossNarrowChannel",
+    "Frontier.Tests.FrenchSettlementStreetsTests.StreetAppearsAfterCompletionRoutesAroundFoundationAndClearsAfterDemolition"
+  ],
+  "captures": {
+    "settlement": {
+      "baselineSha256": "b14db56386dee2c4589383e5c2e23a7294481587d4b83bacd06419be8473776d",
+      "candidateSha256": "6c51b82aa214a8de002ad8ddfea8d6e5933318cbfb82af0012c39957a4be7274",
+      "comparisonSha256": "659125b9aa0e50ecec143d127326fdf7e756f812529d9b8789f480996ead0d04",
+      "comparisonBytes": 162022
+    },
+    "foundry": {
+      "baselineSha256": "84a743e502dd0195caadb6a7d4b1db45a6adf938f4c96a06a5d3c79fcb837bb5",
+      "candidateSha256": "7387e824b850d7c62e99af5da596c1cc7eb35db50babe77a839a5f7009680ada",
+      "comparisonSha256": "db430e87ce62264ff9b61f17e1fe25022f4f55124e49177043b02006b7169e5d",
+      "comparisonBytes": 131299
+    }
+  },
+  "ordinaryClient": {
+    "status": "PASS",
+    "buildGUID": "e6594e80b30d499b9bd0a7654dd1e760",
+    "gameTimeSeconds": 61.099639892578125,
+    "normalQuit": true,
+    "exitCode": 0,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "resolution": "1280x720",
+    "exceptionLines": [],
+    "visualReview": "Ordinary app at Age I, with French town center, active units, terrain, HUD and a 01:00 timer."
+  },
+  "package": {
+    "zip_path": "Builds/AssetResearch154/Frontier-Reckoning-154-macOS.zip",
+    "zip_bytes": 176469171,
+    "zip_sha256": "3ee1c7c5e1dcd81303cc4093dee4912ae44e3817dde824e1195eb28377ef8bb2",
+    "crc_checked_file_members": 622,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  }
+}

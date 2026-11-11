@@ -17,6 +17,7 @@ namespace Frontier
         private CombatFeedback combatFeedback;
         private int animationEventCursor;
         private readonly Dictionary<int,EntityVisual> visuals=new Dictionary<int,EntityVisual>();
+        private readonly FrenchSettlementStreets settlementStreets=new FrenchSettlementStreets();
         private readonly Dictionary<string,Stack<EntityVisual>> pool=new Dictionary<string,Stack<EntityVisual>>();
         private readonly List<SimEvent> pendingMuzzleEvents=new List<SimEvent>();
         private readonly Dictionary<(int source,float time),MuzzleShot> muzzleShots=new Dictionary<(int,float),MuzzleShot>();
@@ -110,6 +111,7 @@ namespace Frontier
             }
             foreach(string key in oldBuildingKeys)pool.Remove(key);
             ClearRegionalSettlements();
+            settlementStreets.Reset();
             ClearOutcrops();
             if(riverTerrain!=null)Destroy(riverTerrain.gameObject);
             // Curved maps own a bank-height terrain mesh; the legacy maps keep
@@ -485,7 +487,14 @@ namespace Frontier
                     else LastOffscreenPoseSkips++;
                 }
             }
-            if(Time.unscaledTime>=nextFog){nextFog=Time.unscaledTime+.35f;long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();UpdateFog(world);LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);}
+            if(Time.unscaledTime>=nextFog)
+            {
+                nextFog=Time.unscaledTime+.35f;
+                long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();
+                UpdateFog(world);
+                LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);
+                settlementStreets.Refresh(world,game.ObserverPlayer,terrain);
+            }
             CaptureMuzzleOrigins(world);UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
             if(world.MapObjective?.mode==World.RegicideMode)UpdateRegentMarkers(world);
             if(caravan!=null)

@@ -22,15 +22,15 @@
 - **法国火枪兵**：II–III 时代已安装 148 的灰白长衣、三角帽与前装燧发枪，九个动作槽和 28 秒受控实战通过；IV–V 保留 143 历史人物与夏塞波步枪。[早期人物接入](SourceAssets/CharacterImportReview/148/README.md) · [晚期人物接入](SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)
 - **法国猎民**：I–V 时代使用新的衣帽和蒙皮模型，按任务换斧、镐、篮、锤与火枪。原生场景验证了实际采集、付费建造、修理和自卫。[猎民接入与录像](SourceAssets/CharacterImportReview/149/README.md)
 - **工位和施工**：村民会靠近树、矿、浆果及住宅工位，法国住宅与城镇中心有五个实际施工阶段。[站位对比与施工验收](SourceAssets/ConstructionReview150/README.md)
-- **法国聚落**：住宅、城镇中心、兵营、市场、马厩和铸炮厂共用灰泥、石板和木料。马厩有开敞马位和侧栏，铸炮厂有石拱装卸口和双砖烟囱。 [同场景对照](SourceAssets/ArchitectureReview153/README.md)
+- **法国聚落**：住宅、城镇中心、兵营、市场、马厩和铸炮厂共用灰泥、石板和木料。附近完工的建筑从门前接出街巷，沿地形绕开地基和河岸。 [同场景对照](SourceAssets/ArchitectureReview154/README.md)
 - **战场环境**：自然阔叶树与冷杉、扫描岩石、实拍地表和柔化迷雾已进入普通地图。[树林实景](SourceAssets/VegetationReview144/UNITY-REVIEW.md)
 - **奥斯曼近卫军 147**：II–V 时代已实装完整人物、长衣、高帽与前装火枪，复用九个完整动作槽；28 秒受控实战和普通客户端启动检查通过。[本轮接入与实景记录](SourceAssets/CharacterImportReview/147/README.md)
 
-153 已通过法国对奥斯曼普通开局与正常退出检查。400 人规模验收继续暂缓。
+154 已通过法国对奥斯曼普通开局与正常退出检查。400 人规模验收继续暂缓。
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 153，可用 152 回退。** 完整包为 `Builds/AssetResearch153/Frontier-Reckoning-153-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 154，可用 153 回退。** 完整包为 `Builds/AssetResearch154/Frontier-Reckoning-154-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

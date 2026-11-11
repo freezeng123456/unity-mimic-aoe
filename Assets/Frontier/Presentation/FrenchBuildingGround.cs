@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,7 +13,7 @@ namespace Frontier
         public static void Attach(World world, EntityState entity, Transform visualRoot, ArchitectureModel architecture)
         {
             if (architecture == null || architecture.Civilization != "france" ||
-                entity.def.id is not ("house" or "town" or "barracks" or "market" or "stable" or "foundry")) return;
+                !Supports(entity.def.id)) return;
 
             var patch = visualRoot.Find(ChildName);
             var mesh = BuildMesh(world.Layout, entity, visualRoot);
@@ -41,10 +40,14 @@ namespace Frontier
             patch.gameObject.SetActive(mesh != null);
         }
 
+        public static bool Supports(string id) => id is "house" or "town" or "barracks" or "market" or "stable" or "foundry";
+
+        public static Vector2 Entrance(EntityState entity) =>
+            entity.position - Vector2.up * (entity.def.depth * .46f + 1.14f);
+
         static Mesh BuildMesh(MapLayout layout, EntityState entity, Transform visualRoot)
         {
             var center = entity.position;
-            // The rendered stone plinth uses 46% of the full building width/depth.
             var plinth = new Vector2(entity.def.width, entity.def.depth) * .46f;
             var (pathLength, pathHalfWidth) = entity.def.id switch
             {
@@ -57,97 +60,9 @@ namespace Frontier
             };
             Vector2 min = center - plinth - new Vector2(1f, pathLength + .28f);
             Vector2 max = center + plinth + Vector2.one;
-
-            // Subdivide each existing terrain cell along its original diagonal.
-            // Sample its triangle planes, including on coarse sculpted slopes.
-            float cell = layout.Id == MapTopology.Winding && !layout.HasScenario ? .5f : 1f;
-            int subdivisions = cell < 1 ? 2 : 4;
-            int stride = subdivisions + 1;
-            int mapCells = Mathf.RoundToInt(128f / cell);
-            int left = Mathf.Max(0, Mathf.FloorToInt(min.x / cell));
-            int right = Mathf.Min(mapCells, Mathf.CeilToInt(max.x / cell));
-            int front = Mathf.Max(0, Mathf.FloorToInt(min.y / cell));
-            int back = Mathf.Min(mapCells, Mathf.CeilToInt(max.y / cell));
-            bool checkDiagonal = !layout.HasScenario && ConfluenceContent082.Applies(layout);
-            var vertices = new List<Vector3>();
-            var colors = new List<Color32>();
-            var indices = new List<int>();
-            var cellVertices = new Vector3[stride * stride];
-            var cellOpacity = new byte[stride * stride];
-            for (int z = front; z < back; z++)
-            for (int x = left; x < right; x++)
-            {
-                Vector2 origin = new Vector2(x, z) * cell;
-                float a = layout.BankHeight(origin);
-                float b = layout.BankHeight(origin + Vector2.up * cell);
-                float c = layout.BankHeight(origin + Vector2.one * cell);
-                float d = layout.BankHeight(origin + Vector2.right * cell);
-                bool reverse = false;
-                if (checkDiagonal)
-                {
-                    float middle = layout.BankHeight(origin + Vector2.one * (.5f * cell));
-                    reverse = Mathf.Abs((b + d) * .5f - middle) + .000001f < Mathf.Abs((a + c) * .5f - middle);
-                }
-
-                bool visible = false;
-                for (int row = 0; row <= subdivisions; row++)
-                for (int col = 0; col <= subdivisions; col++)
-                {
-                    var fraction = new Vector2(col, row) / subdivisions;
-                    Vector2 point = origin + fraction * cell;
-                    float opacity = WearOpacity(point - center, point, plinth, pathLength, pathHalfWidth);
-                    if (opacity > 0 && layout.HasWater)
-                    {
-                        opacity *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.20f, .65f, layout.SignedBankDistance(point)));
-                        if (opacity > 0 && (layout.IsBridgeApproach(point) || layout.IsBridgeSideBarrier(point))) opacity = 0;
-                    }
-                    int index = row * stride + col;
-                    cellOpacity[index] = (byte)Mathf.RoundToInt(255 * opacity);
-                    visible |= cellOpacity[index] > 0;
-                    float y = TriangleHeight(fraction.x, fraction.y, a, b, c, d, reverse) + GroundOffset;
-                    cellVertices[index] = new Vector3(point.x, y, point.y);
-                }
-
-                if (!visible) continue;
-                int first = vertices.Count;
-                for (int i = 0; i < cellVertices.Length; i++)
-                {
-                    vertices.Add(visualRoot.InverseTransformPoint(cellVertices[i]));
-                    colors.Add(new Color32(255, 255, 255, cellOpacity[i]));
-                }
-                for (int row = 0; row < subdivisions; row++)
-                for (int col = 0; col < subdivisions; col++)
-                {
-                    int v0 = row * stride + col, v1 = v0 + stride, v2 = v1 + 1, v3 = v0 + 1;
-                    if (reverse) { AddFace(v0, v1, v3); AddFace(v1, v2, v3); }
-                    else { AddFace(v0, v1, v2); AddFace(v0, v2, v3); }
-                }
-                void AddFace(int i, int j, int k)
-                {
-                    if (cellOpacity[i] == 0 && cellOpacity[j] == 0 && cellOpacity[k] == 0) return;
-                    indices.Add(first + i);
-                    indices.Add(first + j);
-                    indices.Add(first + k);
-                }
-            }
-
-            if (indices.Count == 0) return null;
-            var mesh = new Mesh { name = "Terrain fitted French entrance" };
-            mesh.SetVertices(vertices);
-            mesh.SetColors(colors);
-            mesh.SetTriangles(indices, 0);
-            mesh.RecalculateNormals();
-            mesh.UploadMeshData(true);
-            return mesh;
-        }
-
-        static float TriangleHeight(float x, float z, float a, float b, float c, float d, bool reverse)
-        {
-            if (reverse)
-                return x + z <= 1 ? a + (d - a) * x + (b - a) * z :
-                    c + (b - c) * (1 - x) + (d - c) * (1 - z);
-            return z >= x ? a + (b - a) * z + (c - b) * x :
-                a + (d - a) * x + (c - d) * z;
+            return TerrainOverlayMesh.Build(layout, TerrainOverlayMesh.Cells(layout, min, max),
+                (_, point) => WearOpacity(point - center, point, plinth, pathLength, pathHalfWidth),
+                "Terrain fitted French entrance", GroundOffset, visualRoot);
         }
 
         static float WearOpacity(Vector2 local, Vector2 point, Vector2 plinth, float pathLength, float pathHalfWidth)
