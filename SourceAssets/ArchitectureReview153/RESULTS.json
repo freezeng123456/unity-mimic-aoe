@@ -1,0 +1,116 @@
+{
+  "status": "PASS",
+  "scope": "French stable and foundry visuals, phased construction and paid training",
+  "baselineRevision": "9ac367e",
+  "baselinePlayModePassed": 1,
+  "candidatePlayModePassed": 16,
+  "matchesBaseline": true,
+  "controlledMatch": {
+    "map": "frontier",
+    "civilization": "france",
+    "opponent": "ottoman",
+    "seed": 42,
+    "age": 3,
+    "townId": 1,
+    "marketId": 133,
+    "barracksId": 132,
+    "houseId": 134,
+    "stableId": 135,
+    "foundryId": 140,
+    "simulationSteps": 3481,
+    "cuirassierId": 143,
+    "cannonId": 144,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "market": {
+      "x": 29.0,
+      "y": 34.0
+    },
+    "barracks": {
+      "x": 18.0,
+      "y": 32.0
+    },
+    "house": {
+      "x": 26.0,
+      "y": 38.0
+    },
+    "stable": {
+      "x": 18.0,
+      "y": 24.0
+    },
+    "foundry": {
+      "x": 29.0,
+      "y": 23.0
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "stableWood": 200.0,
+    "foundryWood": 300.0,
+    "stableStage": 0.6222220659255981,
+    "foundryStage": 0.6218176484107971,
+    "mountedFood": 150.0,
+    "mountedCoin": 150.0,
+    "cannonWood": 100.0,
+    "cannonCoin": 250.0
+  },
+  "captures": {
+    "settlement": {
+      "baselineSha256": "0d85c4e3c1bd6de728a5d539081cbdf6490ece9625547af48526917e74d7b514",
+      "candidateSha256": "b14db56386dee2c4589383e5c2e23a7294481587d4b83bacd06419be8473776d",
+      "comparisonSha256": "9d9c83e6cc59bb6428013c942d8120c675509e7896f394236eebf636e1b26b16",
+      "comparisonBytes": 163474
+    },
+    "stable": {
+      "baselineSha256": "c42221b3fee645d0495ae0a4ecb0013b167df8d7fb56f960478648a8bd3fd343",
+      "candidateSha256": "e1c29b74681cdd724befba8c2b085459a1c74c88e6da938652f0d5ca3d4efc48",
+      "comparisonSha256": "3072d3aa22f61fbf1454233c7f64a1bc07bfccb8e27a0409ab2f2957ce7ecd86",
+      "comparisonBytes": 178100
+    },
+    "foundry": {
+      "baselineSha256": "69ec98bea3cf9290df8a507f9b1707784fdde949a2b3135eae0ddb6091e19668",
+      "candidateSha256": "84a743e502dd0195caadb6a7d4b1db45a6adf938f4c96a06a5d3c79fcb837bb5",
+      "comparisonSha256": "7bc87715df6866b80c23d26689b298bafe0e8a07ecd7916cf381d0b6a54db16a",
+      "comparisonBytes": 145186
+    },
+    "stable-construction": {
+      "baselineSha256": "27cd379a8c34974b50e7a282961492e3b2f17884f8b2a75e945c9f1463184adf",
+      "candidateSha256": "2432e584f4b958fdb5ae28d4a679dfd4b2435225f5b4e827c4407c2fef189208",
+      "comparisonSha256": "f43f464e42f9bc7f5a4278a1bb2adb5f44e0c078cc30fa2840c6f7fec6fcd3a8",
+      "comparisonBytes": 177748
+    },
+    "foundry-construction": {
+      "baselineSha256": "c6d1a704e775279557aba085035c74261da166403fa036b89e1f52c2b3cf0069",
+      "candidateSha256": "b58f526592941eb85fac29667628eeb4a9541a3d10a0bca7c1b1a96234dc820c",
+      "comparisonSha256": "226277c62c10fac37a4397d0e451fb8585ff2f7f63db592ea4016c7b0e4127f0",
+      "comparisonBytes": 141139
+    }
+  },
+  "ordinaryClient": {
+    "status": "PASS",
+    "buildGUID": "982db65b23eb48468b452e368c6ff5a9",
+    "gameTimeSeconds": 61.399635314941406,
+    "normalQuit": true,
+    "exitCode": 0,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "resolution": "1280x720",
+    "exceptionLines": [],
+    "visualReview": "Ordinary app at Age I, with French town center, active units, terrain, HUD and a 01:00 timer."
+  },
+  "package": {
+    "zip_path": "Builds/AssetResearch153/Frontier-Reckoning-153-macOS.zip",
+    "zip_bytes": 176463594,
+    "zip_sha256": "2d835feeef2f941731071baf89d578ee6d45c3956bd6e20447002840cdbb6c7f",
+    "crc_checked_file_members": 622,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  }
+}

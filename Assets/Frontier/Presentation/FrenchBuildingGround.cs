@@ -14,7 +14,7 @@ namespace Frontier
         public static void Attach(World world, EntityState entity, Transform visualRoot, ArchitectureModel architecture)
         {
             if (architecture == null || architecture.Civilization != "france" ||
-                entity.def.id is not ("house" or "town" or "barracks" or "market")) return;
+                entity.def.id is not ("house" or "town" or "barracks" or "market" or "stable" or "foundry")) return;
 
             var patch = visualRoot.Find(ChildName);
             var mesh = BuildMesh(world.Layout, entity, visualRoot);
@@ -51,6 +51,8 @@ namespace Frontier
                 "town" => (2.35f, .86f),
                 "barracks" => (2.50f, 1.08f),
                 "market" => (2.05f, 1.23f),
+                "stable" => (2.65f, 1.11f),
+                "foundry" => (2.55f, .98f),
                 _ => (1.72f, .59f)
             };
             Vector2 min = center - plinth - new Vector2(1f, pathLength + .28f);

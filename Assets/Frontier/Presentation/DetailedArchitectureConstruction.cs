@@ -10,9 +10,10 @@ namespace Frontier
             ArchitecturalGeometry constructionTimber, constructionShell;
             Material constructionWood;
 
-            bool PhasedFrenchConstruction => french && entity.def.id is "house" or "town" or "barracks" or "market";
+            bool PhasedFrenchConstruction => FrenchProduction || french && entity.def.id is "house" or "town";
 
-            void AddFrenchHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight, float roofRise)
+            void AddFrenchHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight,
+                float roofRise, bool openFront = false, bool crosswiseRidge = false)
             {
                 constructionTimber ??= new ArchitecturalGeometry();
                 constructionShell ??= new ArchitecturalGeometry();
@@ -45,8 +46,26 @@ namespace Frontier
                 FrenchMasonryCourses(wallBase + Vector3.forward * halfDepth, halfWidth * 1.87f, wallHeight * .55f, true);
                 FrenchMasonryCourses(wallBase + Vector3.left * halfWidth, halfDepth * 1.83f, wallHeight * .49f, false);
                 FrenchMasonryCourses(wallBase + Vector3.right * halfWidth, halfDepth * 1.83f, wallHeight * .38f, false);
-                FrenchMasonryCourses(P(-halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .43f, true);
-                FrenchMasonryCourses(P(halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .31f, true);
+                if (!openFront)
+                {
+                    FrenchMasonryCourses(P(-halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .43f, true);
+                    FrenchMasonryCourses(P(halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .31f, true);
+                }
+
+                if (crosswiseRidge)
+                {
+                    foreach (float section in new[] { -.90f, 0f, .90f })
+                    {
+                        float x = halfWidth * section;
+                        var ridge = P(x, eave + roofRise, 0);
+                        constructionShell.Beam(P(x, eave, -halfDepth), P(x, eave, halfDepth), .13f, .13f, constructionWood);
+                        constructionShell.Beam(P(x, eave, -halfDepth), ridge, .12f, .12f, constructionWood);
+                        constructionShell.Beam(P(x, eave, halfDepth), ridge, .12f, .12f, constructionWood);
+                    }
+                    constructionShell.Beam(P(-halfWidth, eave + roofRise, 0), P(halfWidth, eave + roofRise, 0),
+                        .15f, .15f, constructionWood);
+                    return;
+                }
 
                 foreach (float section in new[] { -.91f, 0f, .91f })
                 {

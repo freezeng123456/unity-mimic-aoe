@@ -7,7 +7,7 @@ namespace Frontier
     {
         sealed partial class Builder
         {
-            bool FrenchProduction => french && entity.def.id is "barracks" or "market";
+            bool FrenchProduction => french && entity.def.id is "barracks" or "market" or "stable" or "foundry";
 
             void FrenchBarracks()
             {
