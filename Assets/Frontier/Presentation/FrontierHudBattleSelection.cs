@@ -122,6 +122,21 @@ namespace Frontier
                     "\nClick a group to keep it · Shift-click to remove it");
                 return;
             }
+            if(selected.def.id=="bank")
+            {
+                string income = selected.Complete ? "Produces coin automatically" : $"Construction {selected.construction:P0}";
+                if (selected.owner == game.ObserverPlayer)
+                {
+                    int slots = 0;
+                    foreach (var entity in world.Entities)
+                        if (entity.Alive && entity.owner == selected.owner && entity.def.id == "bank") slots++;
+                    if (selected.Complete) income = $"Coin +{world.CountingHouseRate(selected.owner):0.##}/s";
+                    income += $"\nBanks {slots} / {world.CountingHouseLimit(selected.owner)}";
+                }
+                details.text = income;
+                compactSelectionHover.SetMessage(selection.text + "\n" + compactSelectionHealth.text + "\n" + details.text);
+                return;
+            }
             if(selected.def.resource!=ResourceKind.None)
             {
                 string remaining=World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";

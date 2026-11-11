@@ -62,11 +62,23 @@ namespace Frontier
                     trim=M(S.Stone,.85f,.78f,.65f);
                     wood=M(S.Wood,.31f,.23f,.16f);
                 }
+                if(DutchSettlementBuilding)
+                {
+                    facade=e.def.id=="town"?M(S.Stone,.78f,.71f,.59f):M(S.Brick,.56f,.30f,.23f);
+                    trim=M(S.Stone,.89f,.80f,.67f);
+                    wood=M(S.Wood,.32f,.25f,.19f);
+                }
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
                 if(PhasedFrenchConstruction)roofColor=new Color(.30f,.39f,.47f);
                 if(OttomanSettlementBuilding)roofColor=new Color(.60f,.34f,.22f);
                 if(BritishSettlementBuilding)roofColor=new Color(.30f,.33f,.33f);
+                if(DutchSettlementBuilding)
+                {
+                    bool civic=e.def.id is "town" or "bank";
+                    roofSurface=civic?S.Slate:S.Tile;
+                    roofColor=civic?new Color(.30f,.35f,.37f):new Color(.62f,.34f,.22f);
+                }
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
                 shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
@@ -109,7 +121,7 @@ namespace Frontier
                     case "taj_mahal": TajMahal118();break;
                     case "stable": if(french)FrenchStable();else Stable();break;
                     case "foundry": if(french)FrenchFoundry();else Foundry();break;
-                    case "market": if(BritishSettlementBuilding)BritishMarket();else if(french)FrenchMarket();else if(Russian)RussianMarket120();else Market();break;
+                    case "market": if(DutchSettlementBuilding)DutchMarket();else if(BritishSettlementBuilding)BritishMarket();else if(french)FrenchMarket();else if(Russian)RussianMarket120();else Market();break;
                     case "blockhouse": RussianBlockhouse120();break;
                     case "hausa_livestock_market": HausaLivestockMarket121();break;
                     case "hausa_university": HausaUniversity121();break;
@@ -121,7 +133,7 @@ namespace Frontier
                     case "lakota_corral": LakotaCorral126();break;
                     case "lakota_tribal_marketplace": LakotaTribalMarketplace127();break;
                     case "lakota_community_plaza": LakotaCommunityPlaza127();break;
-                    case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
+                    case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": DutchBank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
                     default: House();break;
@@ -147,6 +159,7 @@ namespace Frontier
             void Town()
             {
                 if(BritishSettlementBuilding){BritishTown();return;}
+                if(DutchSettlementBuilding){DutchTown();return;}
                 if(ottoman){OttomanTown();return;}
                 if(wayfarer){Courtyard(false);return;}
                 if(highland){HighlandTown();return;}
@@ -225,6 +238,7 @@ namespace Frontier
             void House()
             {
                 if(BritishSettlementBuilding){BritishManor();return;}
+                if(DutchSettlementBuilding){DutchHouse();return;}
                 if(ottoman){OttomanHouse();return;}
                 if(Indian){IndiaHouse117();return;}
                 if(Russian){RussianHouse120();return;}
@@ -423,15 +437,6 @@ namespace Frontier
                 }
                 Fence(d*.95f,w*.93f);detail.Beam(new Vector3(-w*.89f,.24f,-d*.72f),new Vector3(-w*.84f,.91f,-d*.68f),.05f,.05f,wood);
                 Barrel(new Vector3(w*.80f,.25f,-d*.82f),.15f,.31f,canvas);
-            }
-            void Bank()
-            {
-                Hall(new Vector3(0,0,d*.12f),w*.83f,d*.77f,2.53f,true);
-                foreach(int s in new[]{-1,1})Column(new Vector3(s*.48f,.23f,-d*.75f),1.57f,.095f,trim);
-                Pediment(new Vector3(0,1.87f,-d*.81f),.69f,.33f,.15f);
-                Door(new Vector3(0,.24f,-d*.70f),.65f,1.38f,0,true);
-                var seal=new ArchitecturalGeometry();seal.Cylinder(new Vector3(0,2.31f,-d*.68f),.18f,.045f,brass,24,Quaternion.Euler(90,0,0));Feature(seal,"Bank gilded merchant seal",3);
-                Steps(new Vector3(0,.23f,-d*.85f),1.34f,.30f);
             }
             void Estate()
             {

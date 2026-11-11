@@ -16,7 +16,9 @@
 
 157 补齐英国庄园、城镇中心和市场的开局轮廓、五阶段施工及街巷。对照局验证了庄园完工招工和市场付费交易。 [英国开局建筑](../SourceAssets/ArchitectureReview157/README.md)
 
-与《帝国时代 III：决定版》相比，英国和荷兰村民的外观与劳动动作仍有差距。英国其他建筑和荷兰聚落也需要更清楚的轮廓及用途细节。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
+158 重做荷兰银行、住宅、城镇中心和市场的轮廓、施工与红砖街巷。选中银行可查看产币速率和占用名额，实际对局用银行收入训练了一名村民。 [荷兰开局验收](../SourceAssets/ArchitectureReview158/README.md)
+
+英国和荷兰的村民外观、劳动动作仍有差距。荷兰已有 Envoy 和 Ruyter，仍缺原版能在海上训练部队的 Fluyt。 [原版荷兰文明](https://www.forgottenempires.net/age-of-empires-iii-definitive-edition/civilizations/dutch)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

@@ -72,6 +72,10 @@ namespace Frontier.Tests
         [TestCase("coast", "house", 1)]
         [TestCase("coast", "town", 3)]
         [TestCase("coast", "market", 2)]
+        [TestCase("river", "house", 1)]
+        [TestCase("river", "town", 3)]
+        [TestCase("river", "market", 2)]
+        [TestCase("river", "bank", 2)]
         public void PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(string civilization, string id, int age)
         {
             rules = Catalog.Load();

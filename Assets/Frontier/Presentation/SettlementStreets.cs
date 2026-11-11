@@ -34,7 +34,7 @@ namespace Frontier
                 Entrance = SettlementBuildingGround.Entrance(entity);
                 Kind = entity.def.id;
             }
-            public bool Hub => Kind is "town" or "market" or "mosque";
+            public bool Hub => Kind is "town" or "market" or "mosque" or "bank";
             public bool Same(Site other) => Id == other.Id && Owner == other.Owner &&
                 Entrance.Equals(other.Entrance) && Kind == other.Kind;
         }
@@ -132,7 +132,7 @@ namespace Frontier
                 filter = layer.AddComponent<MeshFilter>();
                 lifetime = layer.AddComponent<ProceduralMeshLifetime>();
                 var renderer = layer.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = LandscapePresentation.RoadMaterial();
+                renderer.sharedMaterial = SettlementBuildingGround.SurfaceMaterial(civilization);
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 var tint = new MaterialPropertyBlock();
                 tint.SetColor("_BaseColor", soilTint);

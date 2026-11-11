@@ -7,7 +7,7 @@ namespace Frontier
     // This class never changes terrain heights, collision, fog or simulation state.
     public static class LandscapePresentation
     {
-        private static Material groundMaterial,roadMaterial;
+        private static Material groundMaterial,roadMaterial,dutchPavingMaterial;
 
         public static Material GroundMaterial()
         {
@@ -75,6 +75,15 @@ namespace Frontier
             roadMaterial.SetTexture("_BaseMap",earth.GetTexture("_BaseMap"));
             roadMaterial.SetColor("_BaseColor",earth.GetColor("_BaseColor"));
             return roadMaterial;
+        }
+
+        internal static Material DutchPavingMaterial()
+        {
+            if (dutchPavingMaterial != null) return dutchPavingMaterial;
+            var brick = ArchitecturalMaterials.Get(Surface.Brick, Color.white);
+            dutchPavingMaterial = new Material(RoadMaterial()) { name = "Dutch brick paving" };
+            dutchPavingMaterial.SetTexture("_BaseMap", brick.GetTexture("_BaseMap"));
+            return dutchPavingMaterial;
         }
 
         private static float Hash(int x, int y)

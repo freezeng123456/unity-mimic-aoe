@@ -1,0 +1,113 @@
+{
+  "version": 158,
+  "scope": "Dutch bank, house, town center and market, phased construction, brick streets and selection details",
+  "matchedScene": {
+    "map": "frontier",
+    "civilization": "river",
+    "opponent": "coast",
+    "seed": 42,
+    "age": 2,
+    "townId": 1,
+    "bankId": 133,
+    "houseId": 130,
+    "marketId": 131,
+    "trainedWorkerId": 134,
+    "simulationSteps": 2479,
+    "bankLimit": 4,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "bank": {
+      "x": 23.0,
+      "y": 22.0
+    },
+    "house": {
+      "x": 18.0,
+      "y": 29.0
+    },
+    "market": {
+      "x": 32.0,
+      "y": 29.0
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "bankFood": 350.0,
+    "bankWood": 350.0,
+    "houseWood": 100.0,
+    "marketWood": 100.0,
+    "bankIncome": 100.16964721679688,
+    "rate": 2.700000047683716,
+    "settlerCoin": 100.0,
+    "bankStages": [
+      0.0714285671710968,
+      0.2600003778934479,
+      0.6114273071289062,
+      0.8514227867126465,
+      1.0
+    ]
+  },
+  "playMode": {
+    "baseline": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "candidate": {
+      "total": 39,
+      "passed": 39,
+      "failed": 0
+    },
+    "sameSimulationEvidence": true,
+    "sceneSha256": "53ff451e21f9f8d3eede1f7e92e78d64883d607dce2ebd9630b8c70ee5cda16a",
+    "entrancesConnected": [
+      "bank",
+      "house",
+      "town",
+      "market"
+    ],
+    "streetColliders": false,
+    "bankHud": {
+      "underConstruction": [
+        "Construction 26 %",
+        "Banks 1 / 4"
+      ],
+      "operating": [
+        "Coin +2.7/s",
+        "Banks 1 / 4"
+      ]
+    },
+    "comparisonSha256": "70003e530bda4c5c6135f15f30c493ead276558a1720e7f8d7e25906b07b136c",
+    "constructionSheetSha256": "fcce77f4f82147b235c6baca48346b0a7756f6b5f5ac22eb19c3a3d5a6b7a240"
+  },
+  "normalMacClient": {
+    "status": "PASS",
+    "buildGUID": "ed78b883d04646809ac611e02506da6b",
+    "resolution": "1280x720",
+    "civilizations": [
+      "river",
+      "coast"
+    ],
+    "gameSeconds": 304.61,
+    "normalQuit": true,
+    "exitCode": 0,
+    "bankId": 152,
+    "bankPosition": {
+      "x": 29.0,
+      "y": 35.0
+    },
+    "bankCompletedAt": 277.91,
+    "bankIncomeEvents": 28,
+    "bankIncomeTotal": 72.09,
+    "eventsSha256": "c46cc050282cd3f43af8c8ab067a0d3ef061e10c06952816ef735103b26e7e23",
+    "screenshotSha256": "e864f3d79695a12a34c1f91c7b8ba65b4474020e60bc8801fc8afb4e3681fe6f",
+    "zipSha256": "a697fd4c2289d821960248d14cfebc415095bb9cf1a5811f0e165b3fff27ec08",
+    "zipBytes": 181670100,
+    "codesignVerified": true,
+    "crcCheckedMembers": 622
+  }
+}

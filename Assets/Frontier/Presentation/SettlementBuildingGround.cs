@@ -25,13 +25,14 @@ namespace Frontier
                 go.AddComponent<MeshFilter>();
                 go.AddComponent<ProceduralMeshLifetime>();
                 var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = LandscapePresentation.RoadMaterial();
+                renderer.sharedMaterial = SurfaceMaterial(architecture.Civilization);
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 var tint = new MaterialPropertyBlock();
                 tint.SetColor("_BaseColor", architecture.Civilization switch
                 {
                     "ottoman" => new Color(.70f, .59f, .43f),
                     "coast" => new Color(.60f, .53f, .41f),
+                    "river" => new Color(.66f, .47f, .36f),
                     _ => new Color(.56f, .465f, .33f)
                 });
                 renderer.SetPropertyBlock(tint);
@@ -49,8 +50,12 @@ namespace Frontier
             "france" => id is "house" or "town" or "barracks" or "market" or "stable" or "foundry",
             "ottoman" => id is "house" or "town" or "barracks" or "mosque",
             "coast" => id is "house" or "town" or "market",
+            "river" => id is "house" or "town" or "market" or "bank",
             _ => false
         };
+
+        public static Material SurfaceMaterial(string civilization) => civilization == "river"
+            ? LandscapePresentation.DutchPavingMaterial() : LandscapePresentation.RoadMaterial();
 
         public static Vector2 Entrance(EntityState entity) =>
             entity.position - Vector2.up * (entity.def.depth * .46f + 1.14f);
@@ -64,6 +69,7 @@ namespace Frontier
                 "town" => (2.35f, .86f),
                 "barracks" => (2.50f, 1.08f),
                 "market" => (2.05f, 1.23f),
+                "bank" => (2.15f, .84f),
                 "mosque" => (2.20f, .90f),
                 "stable" => (2.65f, 1.11f),
                 "foundry" => (2.55f, .98f),

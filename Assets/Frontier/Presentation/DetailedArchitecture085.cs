@@ -22,7 +22,7 @@ namespace Frontier
                 if(Japanese||Indian||Russian||LakotaCamp)return;
                 if(entity.def.id=="town")
                 {
-                    if(BritishSettlementBuilding||ottoman||wayfarer||highland||portuguese||spanish||german||swedish||Chinese||Hausa||Ethiopian)return;
+                    if(BritishSettlementBuilding||DutchSettlementBuilding||ottoman||wayfarer||highland||portuguese||spanish||german||swedish||Chinese||Hausa||Ethiopian)return;
                     float hallHeight=2.62f+age*.06f;
                     var centre=new Vector3(0,.23f+hallHeight+.045f,d*.12f);
                     ReadableEaves085(centre,w*.68f+.065f,d*.69f+.065f);
