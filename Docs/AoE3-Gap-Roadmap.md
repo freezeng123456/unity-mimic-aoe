@@ -18,7 +18,9 @@
 
 158 重做荷兰银行、住宅、城镇中心和市场的轮廓、施工与红砖街巷。选中银行可查看产币速率和占用名额，实际对局用银行收入训练了一名村民。 [荷兰开局验收](../SourceAssets/ArchitectureReview158/README.md)
 
-英国和荷兰的村民外观、劳动动作仍有差距。荷兰已有 Envoy 和 Ruyter，仍缺原版能在海上训练部队的 Fluyt。 [原版荷兰文明](https://www.forgottenempires.net/age-of-empires-iii-definitive-edition/civilizations/dutch)
+159 补上荷兰 Fluyt。II 时代付费建造后，可驻锚训练步兵与骑兵，并运送陆军。真实输入对局验证了付费、登岸和同一名骠骑兵再次乘船。 [Fluyt 验收](../SourceAssets/NavalReview159/README.md)
+
+英国和荷兰村民的独立外观与劳动动作仍有差距。原版荷兰 Merchant 有专属外观和头像。 [原版更新说明](https://www.ageofempires.com/news/ageiii_de-update-13-27885/)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

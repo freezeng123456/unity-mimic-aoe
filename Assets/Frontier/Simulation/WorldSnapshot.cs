@@ -598,7 +598,20 @@ namespace Frontier
                             "Settler Wagon training receipt");
                         if(!s.hasScenarioDocument)settlerWagons[e.owner]+=job.count;
                     }
-                    if(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog)
+                    if(definition.id==Fluyt||job.kind=="Train"&&job.item==Fluyt)
+                    {
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&job.kind=="Train","Fluyt production owner and job");
+                        var owner=s.players[e.owner];
+                        var recruit=rules.Entity(job.item);
+                        bool aboard=definition.id==Fluyt;
+                        Require(owner.state.civilization=="river"&&recruit!=null&&
+                            (aboard?FluytCanTrain(recruit)&&saved.orders.Length==0&&e.fireAt<0:definition.id=="dock")&&
+                            owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,recruit,definition.id,independence)&&
+                            job.count<=recruit.batch&&job.population==job.count*recruit.population&&
+                            job.paid.Equals(recruit.cost*job.count)&&job.duration==recruit.time&&job.elapsed<=job.duration,
+                            "Fluyt training receipt");
+                    }
+                    if(definition.id!=Fluyt&&(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog))
                     {
                         var recruit=rules.Entity(job.item);
                         bool japaneseMobileProducer=definition.id==Daimyo||definition.id==Atakebune;

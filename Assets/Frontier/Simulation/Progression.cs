@@ -72,6 +72,10 @@ namespace Frontier
                 return civilization==Japanese&&DaimyoCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(producer==Atakebune)
                 return civilization==Japanese&&AtakebuneCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
+            if(producer==Fluyt)
+                return civilization=="river"&&FluytCanTrain(unit)
+                    ?Math.Max(2,MinimumTrainingAge(rules,civilization,technologies,unit,unit.producer,independence))
+                    :int.MaxValue;
             if(producer==AgraFort)
                 return civilization==Indian&&unit.civilization==Indian&&(unit.producer is "barracks" or Caravanserai)&&!IsIndianWarElephant(unit.id)
                     ?Math.Max(2,UnitAge(rules,civilization,unit)):int.MaxValue;

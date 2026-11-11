@@ -94,7 +94,9 @@ namespace Frontier
             var box=Modal(producer.def.name.ToUpperInvariant()+" · FIELD RECRUITMENT",footer+85);
             mobileRecruitmentBox111=box;mobileRecruitmentProducer111=producer.id;mobileRecruitmentMeiji111=world.HasMeijiRestoration(player);
             mobileRecruitmentBushido112=world.Players[player].technologies.Contains(World.BushidoPrinciples);
-            string briefing=producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
+            string briefing=producer.def.id==World.Fluyt
+                ?"Stop beside a visible clear shore. Cancel recruitment to sail before the queue finishes."
+                :producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
                 :"Paid recruits appear in open ground beside the Daimyo.";
             Label(box,briefing,new Rect(25,78,820,43),20,muted);
             int row=0;

@@ -3213,6 +3213,56 @@
       "canReceiveHealing": false
     },
     {
+      "id": "fluyt",
+      "name": "Fluyt",
+      "description": "Dutch armed transport with room for 18 population. Stop near a visible clear shore to recruit infantry and cavalry. Anchored and unable to fire while training.",
+      "producer": "dock",
+      "civilization": "river",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "civilian": false,
+      "damageKind": 1,
+      "width": 1,
+      "depth": 1,
+      "batch": 1,
+      "canReceiveHealing": false,
+      "cost": {
+        "wood": 300,
+        "coin": 200
+      },
+      "repairCost": {
+        "wood": 300,
+        "coin": 200
+      },
+      "hp": 880,
+      "radius": 1.12,
+      "speed": 3.15,
+      "vision": 23,
+      "damage": 36,
+      "siegeDamage": 45,
+      "range": 12,
+      "period": 3.4,
+      "windup": 0.48,
+      "projectileSpeed": 24,
+      "splash": 0.7,
+      "time": 56,
+      "population": 4,
+      "age": 2,
+      "trainXp": 26,
+      "killXp": 50,
+      "rangedResist": 0.16,
+      "trainingLimit": 3,
+      "bonuses": [
+        {
+          "tags": 2048,
+          "multiplier": 1.3
+        }
+      ],
+      "transportShip": true,
+      "transportCapacity": 18
+    },
+    {
       "id": "frigate",
       "name": "Frigate",
       "description": "Heavy fleet fighter. Durable broadside batteries excel against naval vessels. Slower and more expensive than a gunboat. Project rules P.",

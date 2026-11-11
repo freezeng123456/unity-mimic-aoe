@@ -169,7 +169,7 @@ namespace Frontier
         public bool FindSpawnPositions(EntityState receiver,int count,EntityDef unit,out List<Vector2> positions)
         {
             if(!unit.waterborne)
-                return receiver?.def.id==Atakebune?FindAtakebuneRecruitPositions(receiver,count,unit,out positions):
+                return receiver?.def.id is Atakebune or Fluyt?FindShoreRecruitPositions(receiver,count,unit,out positions):
                     FindSpawnPositions(receiver,count,unit.radius,out positions);
             positions=new List<Vector2>();
             if(receiver==null||receiver.def.id!="dock"||!Layout.HasWater)return false;

@@ -201,6 +201,11 @@ namespace Frontier
             var actors=new List<EntityState>();
             foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}
             if(actors.Count==0)return CommandResult.Fail("Select mobile units");
+            if(c.order is not (OrderKind.Stop or OrderKind.Hold))
+            {
+                actors.RemoveAll(IsFluytRecruiting);
+                if(actors.Count==0)return CommandResult.Fail(FluytAnchored+"; cancel recruitment to sail");
+            }
             var target=Get(c.target);
             bool targeted=c.order==OrderKind.Attack||c.order==OrderKind.Gather||c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison||c.order==OrderKind.Claim||c.order==OrderKind.Manufacture;
             if(targeted&&(target==null||!IsVisible(c.player,target)))return CommandResult.Fail("Target is not currently visible");

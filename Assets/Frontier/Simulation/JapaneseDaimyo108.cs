@@ -28,7 +28,7 @@ namespace Frontier
 
         private static bool CanTrainFromMobileProducer(EntityDef producer,EntityDef recruit)=>
             CanTrainFromPathfinder(producer,recruit)||producer.id==Daimyo&&DaimyoCanTrain(recruit)||
-            producer.id==Atakebune&&AtakebuneCanTrain(recruit);
+            producer.id==Atakebune&&AtakebuneCanTrain(recruit)||producer.id==Fluyt&&FluytCanTrain(recruit);
 
         private static bool DaimyoRewardPending(PlayerState player)=>player.rewards.Exists(reward=>reward.unit==Daimyo);
     }

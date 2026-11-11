@@ -19,6 +19,7 @@ namespace Frontier
         {this.world=world;this.player=player;this.continuity=continuity??new AiResourceContinuity072(world,player);navalOperations=new AiNavalOperations(world,player,this.continuity);investment=new AiWaterInvestment084(world,player);}
         public void BindBridgeArmy(AiArmyPlan072 army,AiRevolution071 revolution,AiMedicalSupport076 medical)=>navalOperations.BindBridgeArmy(army,revolution,medical);
         public void ValidateBridgeState()=>navalOperations.ValidateBridgeState();
+        internal bool UsesTransportHull(int id)=>navalOperations.UsesTransportHull(id);
         public AiWaterEconomySnapshot CaptureState()=>new AiWaterEconomySnapshot{surveyor=surveyor,patrolAt=patrolAt,navalOperations=navalOperations.CaptureState()};
         public void RestoreState(AiWaterEconomySnapshot state)
         {
@@ -215,13 +216,26 @@ namespace Frontier
             if(world.Time<patrolAt)return;patrolAt=world.Time+5;
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.waterborne||!boat.Military||boat.def.transportShip)continue;
+                if(!boat.Alive||!boat.def.waterborne||!boat.Military)continue;
+                bool fluyt=boat.def.id==World.Fluyt;
+                if(boat.def.transportShip&&(!fluyt||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
+                    boat.orders.Count>0&&boat.orders.Peek().kind is OrderKind.TransportBerth or OrderKind.Disembark))continue;
+                if(World.IsFluytRecruiting(boat))
+                {
+                    var head=boat.queue[0];
+                    if(head.elapsed>=head.duration&&!world.FindSpawnPositions(boat,head.count,world.Rules.Entity(head.item),out _))
+                        Send(new GameCommand{kind=CommandKind.CancelQueue,actors=new[]{boat.id},index=0});
+                    continue;
+                }
                 if(boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.DockRepair)continue;
                 if(boat.hp<world.MaxHp(boat)*.45f&&AiResourceContinuity072.MayRepair(world,player,boat))
                 {
                     var repairDock=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="dock"&&!Threatened(e.position,enemies));
                     if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)continue;
                 }
+                if(fluyt&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
+                    world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=enemy.def.range+2)&&
+                    world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;
                 EntityState target=null;float best=float.MaxValue;
                 foreach(var enemy in enemies)
                 {

@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 159 荷兰 Fluyt
+
+船体、甲板、桅杆和帆由项目制作，复用现有木料、帆布和金属材质。荷兰海运史资料用于轮廓参考。 [船型来源](../SourceAssets/NavalReview159/README.md)
+
 ## 158 荷兰开局建筑
 
 银行、住宅、城镇中心和市场网格由项目制作，复用 151 扫描材质和现有程序材质。砖铺街巷使用项目的砖纹。 [建筑参考](../SourceAssets/ArchitectureReview158/README.md)

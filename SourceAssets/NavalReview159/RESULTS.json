@@ -1,0 +1,87 @@
+{
+  "version": 159,
+  "scope": "Dutch Commerce-Age Fluyt, dock production, armed transport, stationary shore recruitment and presentation",
+  "inputVoyage": {
+    "map": "river",
+    "seed": 314159,
+    "age": 2,
+    "dock": 135,
+    "ship": 136,
+    "pikeman": 137,
+    "hussar": 138,
+    "shipWood": 300.0,
+    "shipCoin": 200.0,
+    "infantryFood": 60.0,
+    "infantryWood": 40.0,
+    "cavalryFood": 120.0,
+    "cavalryCoin": 80.0,
+    "mooring": {
+      "x": 60.0,
+      "y": 18.0
+    },
+    "landing": {
+      "x": 73.0,
+      "y": 18.0
+    }
+  },
+  "voyageSha256": "1e2a739f9098381a04c0680bf469dba815b9616fd9436c08eb4b393e7880089b",
+  "editMode": {
+    "total": 59,
+    "passed": 57,
+    "failed": 2,
+    "failures": [
+      "Frontier.Tests.NavalTransport065Tests.UnboardedArmyAndExplorerUseReachableDestinationsOnTheirCurrentLandmass(314159)",
+      "Frontier.Tests.NavalTransport065Tests.UnboardedArmyAndExplorerUseReachableDestinationsOnTheirCurrentLandmass(271828)"
+    ]
+  },
+  "playMode": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "failures": []
+  },
+  "additionalWaterRegression": {
+    "total": 34,
+    "passed": 32,
+    "failed": 2,
+    "failures": [
+      "Frontier.Tests.WaterEconomy061Tests.ExhaustedFishDoNotPreventPaidGunboatReplacement",
+      "Frontier.Tests.WaterEconomy061Tests.NormalRiverAiEconomyPaysForCompletedDockAndFishingIncome"
+    ]
+  },
+  "sameFailuresOn158Baseline": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "failures": [
+      "Frontier.Tests.NavalTransport065Tests.UnboardedArmyAndExplorerUseReachableDestinationsOnTheirCurrentLandmass(314159)",
+      "Frontier.Tests.NavalTransport065Tests.UnboardedArmyAndExplorerUseReachableDestinationsOnTheirCurrentLandmass(271828)",
+      "Frontier.Tests.WaterEconomy061Tests.ExhaustedFishDoNotPreventPaidGunboatReplacement",
+      "Frontier.Tests.WaterEconomy061Tests.NormalRiverAiEconomyPaysForCompletedDockAndFishingIncome"
+    ]
+  },
+  "normalMacClient": {
+    "status": "PASS",
+    "buildGUID": "2e46ef658097497eb15e2510b92e69ff",
+    "resolution": "1280x720",
+    "civilizations": [
+      "river",
+      "coast"
+    ],
+    "map": "river",
+    "seed": 314159,
+    "ages": [
+      2,
+      2
+    ],
+    "gameSeconds": 296.31,
+    "exitCode": 0,
+    "normalQuit": true,
+    "fluytLaunchEvents": 0,
+    "screenshotSha256": "09e49f6acdec9c738d25136ddf4ee84abbb30df383c25ef8ccee0636fb0eb189",
+    "zipSha256": "683549c223b4affc9cd71d09f817294b0e2e8f0b0d5885a0a4f4c7ff8a3cc26d",
+    "zipBytes": 181676086,
+    "codesignVerified": true,
+    "crcCheckedMembers": 622
+  }
+}

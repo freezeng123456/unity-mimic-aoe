@@ -8,7 +8,7 @@ namespace Frontier
         internal static float AuthoredMuzzleHeight(string id,float fallback)=>id switch
         {
             "yabusame"=>2.2f, "flaming_arrow"=>1.08f, "morutaru"=>1.18f, "japanese_castle"=>2.2f,
-            "fune"=>.64f, "atakebune"=>1.04f, "tekkousen"=>1.28f,
+            "fune"=>.64f, World.Fluyt=>.49f, "atakebune"=>1.04f, "tekkousen"=>1.28f,
             "meiji_dragoon"=>2.08f, "meiji_grenadier"=>1.67f, "meiji_gatling"=>1.02f,
             "chu_ko_nu"=>1.26f, "keshik"=>2.20f, "hand_mortar"=>.86f, "flamethrower"=>.88f, "flying_crow"=>1.26f,
             "gascenya" or "ethiopian_somali_javelin" or "ally_somali_javelineer"=>1.55f,

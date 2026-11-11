@@ -390,6 +390,9 @@ namespace Frontier
             foreach(var producer in own)
             {
                 if(!producer.Complete||producer.queue.Count>0)continue;
+                if(producer.def.id==World.Fluyt&&(producer.occupants.Count>0||waterEconomy.UsesTransportHull(producer.id)||
+                    combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=enemy.def.range+2)))
+                    continue;
                 bool artillery=producer.def.id==artilleryBuilding;
                 if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack))
                     continue;

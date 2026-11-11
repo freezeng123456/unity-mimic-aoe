@@ -129,6 +129,7 @@ namespace Frontier
             {
                 var ship=Get(id);string reason=NavalTransportReason(command.player,ship);
                 if(reason!=""){result=CommandResult.Fail(reason);return true;}
+                if(IsFluytRecruiting(ship)){result=CommandResult.Fail(FluytAnchored);return true;}
                 if(!selected.Contains(ship))selected.Add(ship);
             }
             if(selected.Count==0){result=CommandResult.Fail("Select a transport ship");return true;}
@@ -148,6 +149,7 @@ namespace Frontier
         private CommandResult OrderEmbark(GameCommand command)
         {
             var ship=Get(command.target);string reason=NavalTransportReason(command.player,ship);if(reason!="")return CommandResult.Fail(reason);
+            if(IsFluytRecruiting(ship))return CommandResult.Fail(FluytAnchored);
             if(ship.orders.Count>0&&ship.orders.Peek().kind==OrderKind.Disembark)return CommandResult.Fail("Finish or stop the landing operation first");
             var passengers=new List<EntityState>();var selected=new HashSet<int>();int slots=0;float radius=.4f;
             if(command.actors!=null)foreach(int id in command.actors)
@@ -382,6 +384,7 @@ namespace Frontier
         public string NavalRepairReason(int player,EntityState ship,EntityState dock)
         {
             if(ship==null||!ship.Alive||ship.owner!=player||ship.def.kind!=EntityKind.Unit||!ship.def.waterborne||ship.garrisonedIn!=0)return "Select your ship";
+            if(IsFluytRecruiting(ship))return FluytAnchored;
             return dock==null||!dock.Alive||dock.owner!=player||dock.def.id!="dock"||!dock.Complete?"Choose your completed dock":"";
         }
         public float NavalRepairRate(EntityState ship)

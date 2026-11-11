@@ -85,7 +85,7 @@ namespace Frontier
         {
             EntityState best=null;foreach(var e in own)
             {
-                if(world.NavalTransportReason(player,e)!=""||!e.Complete||e.occupants.Count>0||e.orders.Count>0||e.hp<world.MaxHp(e)*.75f)continue;
+                if(world.NavalTransportReason(player,e)!=""||World.IsFluytRecruiting(e)||!e.Complete||e.occupants.Count>0||e.orders.Count>0||e.hp<world.MaxHp(e)*.75f)continue;
                 if(!world.TryGetTransportCargoSummary(player,e,out var load)||load.IncomingUnits!=0)continue;
                 if(best==null||e.id<best.id)best=e;
             }

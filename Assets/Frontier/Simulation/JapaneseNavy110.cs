@@ -15,7 +15,7 @@ namespace Frontier
         private static bool AtakebuneCanTrain(EntityDef unit)=>unit?.kind==EntityKind.Unit&&unit.civilization==Japanese&&
             !unit.waterborne&&unit.producer=="barracks"&&(unit.tags&Tags.Infantry)!=0;
 
-        private bool FindAtakebuneRecruitPositions(EntityState ship,int count,EntityDef unit,out List<Vector2> positions)
+        private bool FindShoreRecruitPositions(EntityState ship,int count,EntityDef unit,out List<Vector2> positions)
         {
             positions=new List<Vector2>();
             if(!IsWater(ship.position)||!WaterNavigation.IsWalkable(ship.position,ship.def.radius))return false;

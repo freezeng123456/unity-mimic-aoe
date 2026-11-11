@@ -68,7 +68,7 @@ namespace Frontier
             var ship=world.Get(shipId);
             if(world.NavalTransportReason(player,ship)!="")
             {
-                ship=own.Find(e=>e.Alive&&e.def.transportShip&&e.garrisonedIn==0);
+                ship=own.Find(e=>e.Alive&&e.def.transportShip&&e.garrisonedIn==0&&!World.IsFluytRecruiting(e));
                 shipId=ship?.id??0;phase=0;passengers.Clear();landingAttempts=0;
             }
             if(ship==null||world.Time<retryAt)return false;
