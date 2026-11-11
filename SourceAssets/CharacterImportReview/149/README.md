@@ -17,8 +17,7 @@
 
 ## 本地交付
 
-- `Builds/macOS/Frontier-Reckoning-149.app`
-- `Builds/AssetResearch149/Frontier-Reckoning-149-macOS.zip`
+- `Builds/AssetResearch149/Frontier-Reckoning-149-macOS.zip`（已解包验证，可恢复 149 的应用）
 - `Builds/AssetResearch149/Coureur-Work149.mp4`
 
 普通游戏镜头下能辨认不同任务。近景仍能看到背心和袖根的局部穿插。村民进入采集范围后会开始劳动，当前范围允许工具与树、矿和灌木之间留出空隙。后续应结合工位、资源外形和动作接触一起改善。400 人规模验收暂缓。

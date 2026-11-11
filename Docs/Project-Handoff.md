@@ -8,7 +8,9 @@
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
 3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 151，法国对奥斯曼冷启动与正常退出检查通过，可用 150 回退。[151 客户端与验收](../SourceAssets/ArchitectureReview151/README.md)
 
-148 本地成品：`Builds/AssetResearch148/Frontier-Reckoning-148-macOS.zip`（169,301,741 字节）和 `French-Ottoman-Battle148.mp4`（同目录）。ZIP 全成员 CRC 与 301 个应用文件 SHA 核对通过，ZIP SHA-256 为 `1db0d46e54fec104f028c05ee67cc0f27c776e7d505ca6858081d08125686890`。本轮旧应用清理与历史测试文件去重共回收约 1.70 GiB，逐帧图清理约 0.825 GiB；清理记录时项目占用约 13.05 GiB。
+2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
+
+后续保留当前版和上一版的已解压应用；更早的版本验证 ZIP 可恢复后，仅保留 ZIP。录像编码完成并核对帧数后，保留成片、关键帧和验收报告。
 
 ## 游戏素材在哪里
 
