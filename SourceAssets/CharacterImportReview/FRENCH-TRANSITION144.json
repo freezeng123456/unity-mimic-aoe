@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "asset": "Assets/Review143/Baked/FrenchComplete.asset",
+  "assetGuid": "194e0f7b6a41d41df92b1781b9f22bdd",
+  "conclusion": "The 0.206 m battle sample is reproduced at Move entry (elapsed 0, old reload weight 1), while the hand is still in the authored reload pose. The old ActionPhase remains frozen; its weight reaches zero after the configured blend. By 150 ms the skeleton equals pure Move; repeated paused calls preserve the pose. No runtime transition change is indicated.",
+  "evidence": "AssetResearch143/Battle/receipt.json frame 360, entity 132; events.jsonl AttackPrepared/Fire; current musketeer period/windup",
+  "scope": "Real FrenchComplete, fixed root, manually sampled simulation time; reconstructs the preceding full reload pose and its transition, not the whole battle",
+  "pauseScope": "30 repeated Apply calls at identical simulation time during the blend; no claim of rendered-frame timing",
+  "entityId": 132,
+  "referenceFrame": 360,
+  "pauseRepeatedCalls": 30,
+  "pausePoseApplications": 0,
+  "preparedAt": 10.200002670288086,
+  "firedAt": 10.600004196166992,
+  "lastReloadAt": 12.000009536743164,
+  "moveAt": 12.10000991821289,
+  "period": 3.0,
+  "windup": 0.3499999940395355,
+  "attackReadyAt": 13.200002670288086,
+  "reloadPhase": 0.5471723079681396,
+  "blendSeconds": 0.10000000149011612,
+  "referenceRightGripDistance": 0.20607897639274597,
+  "reproducedDistanceError": 4.917383193969727e-07,
+  "maximumRightGripDistance": 0.20607848465442657,
+  "firstSettledElapsed": 0.10000038146972656,
+  "referenceMatches": true,
+  "continuousAtSwitch": true,
+  "pauseStable": true,
+  "endpointMatchesPureMove": true,
+  "outgoingPhaseStayedFixed": true,
+  "blendWindowMatches": true,
+  "switchDelta": {
+    "maxPosition": 0.0,
+    "maxRotationDegrees": 0.0,
+    "maxScale": 0.0
+  },
+  "pauseDelta": {
+    "maxPosition": 0.0,
+    "maxRotationDegrees": 0.0,
+    "maxScale": 0.0
+  },
+  "fullReceiptSha256": "59c047348d1449d26f123c125e06ce70d4345a8e9c058254614aa9d89fff5277"
+}

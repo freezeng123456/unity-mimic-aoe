@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 144 免费冷杉（2026-11-11）
+
+普通地图针叶树采用 Rico Cilliers / Rob Tuytel、Poly Haven 的 [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium)，按 [CC0](https://polyhaven.com/license) 使用和再分发。选择作者 C_LOD1，保留原网格、分枝、法线和七张原图；原命名 UV 属性提升至 UV0，按作者材质映射尺度处理，适配共享 URP 材质。资源在 `Assets/Frontier/Resources/Environment144` 随源码保存，[来源与修改](../SourceAssets/VegetationReview144/REVIEW.md)及 [SHA 清单](../SourceAssets/VegetationReview144/PROVENANCE.json)记录原件和运行副本。
+
 ## 143 法国步兵正式接入（2026-11-11）
 
 本地普通客户端的工业/帝国时代法国火枪兵已使用 142 的免费 Andy Woodhead 人物与夏塞波步枪（CC BY 4.0），新增 ed3800、Croomfolk/YuriNikolai 的 Laguna 身体动作适配为准备、枪托打击与恢复（三个派生片段均为 CC BY-SA 4.0）。这些近战片段与 Kevin Iglesias 的六个共用/远射动作文件分开保存。模型和动作二进制仍在 Git 忽略的 `Assets/LocalArt`，署名、源清单和适配代码随源码保存；详见[143 接入与修改说明](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)。

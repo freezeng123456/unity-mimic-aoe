@@ -36,6 +36,7 @@ namespace Frontier
                 id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != "trade_socket" &&
                 id != "treasure_coin" && id != "treasure_wood" && id != "treasure_xp") return false;
             if (id == "tree" && AuthoredTrees142.TryBuild(root, entity.id, mapId)) return true;
+            if (id == "tree" && AuthoredConifers144.TryBuild(root, entity.id, mapId)) return true;
             var model = new Model(root, unchecked((uint)entity.id * 747796405u + 2891336453u));
             switch (id)
             {

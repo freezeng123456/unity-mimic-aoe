@@ -37,12 +37,29 @@ namespace Frontier.Tests
             Assert.IsEmpty(model.GetComponentsInChildren<UnitRig>());
             var filters = model.GetComponentsInChildren<MeshFilter>();
             Assert.That(filters.Length, Is.InRange(2, 6), "Static surface details share material batches instead of individual renderers.");
-            Assert.LessOrEqual(filters.Sum(f => f.sharedMesh.vertexCount), 7500, "One resource must stay inexpensive enough for a whole map.");
+            var conifer = id == "tree" ? Resources.LoadAll<Mesh>("Environment144/FirSapling144") : null;
+            if (conifer != null)
+            {
+                Assert.AreEqual(2, filters.Length); Assert.AreEqual(2, conifer.Length);
+                Assert.AreEqual(11074, filters.Sum(f => f.sharedMesh.triangles.Length / 3), "Keep the author's C_LOD1 geometry budget.");
+                Assert.LessOrEqual(filters.Sum(f => f.sharedMesh.vertexCount), 23000);
+            }
+            else Assert.LessOrEqual(filters.Sum(f => f.sharedMesh.vertexCount), 7500, "One procedural resource must stay inexpensive enough for a whole map.");
             foreach (var f in filters)
             {
                 var mesh = f.sharedMesh;
-                Assert.AreSame(mesh, f.GetComponent<ProceduralMeshLifetime>().OwnedMesh, "Native procedural meshes require disposal ownership.");
+                if (conifer != null)
+                {
+                    CollectionAssert.Contains(conifer, mesh, "Tree id 17 must use the shared imported conifer.");
+                    Assert.IsNull(f.GetComponent<ProceduralMeshLifetime>(), "Imported resources must not acquire procedural disposal ownership.");
+                }
+                else Assert.AreSame(mesh, f.GetComponent<ProceduralMeshLifetime>().OwnedMesh, "Native procedural meshes require disposal ownership.");
                 var vertices = mesh.vertices; var indices = mesh.triangles;
+                // FBX meshes may store coordinates behind unit-conversion
+                // transforms. Apply the same metre-scale area test used by
+                // procedural resources to the actual model-space geometry.
+                if (conifer != null)
+                    vertices = vertices.Select(v => model.InverseTransformPoint(f.transform.TransformPoint(v))).ToArray();
                 Assert.IsNotEmpty(vertices); Assert.IsNotEmpty(indices);
                 foreach (var p in vertices)
                     Assert.IsTrue(!float.IsNaN(p.x) && !float.IsNaN(p.y) && !float.IsNaN(p.z) && !float.IsInfinity(p.x) && !float.IsInfinity(p.y) && !float.IsInfinity(p.z));
@@ -61,14 +78,12 @@ namespace Frontier.Tests
                 var model = Build("tree", i); var bounds = GeometryBounds(model); meshes[i] = Vertices(model);
                 Assert.IsTrue(bounds.Contains(new Vector3(0, 4.1f, 0)), "Existing near/far tree-crown picking location must survive every form.");
                 Assert.LessOrEqual(bounds.max.y, 5.45f); Assert.Greater(bounds.max.y, 4.8f);
-                // Imported broadleaf trees preserve their natural crown proportions.
+                // Imported trees preserve their natural crown proportions.
                 // WorldView derives picking bounds from those renderers; navigation
                 // and resource quantities still use the unchanged simulation entity.
                 if (i == 2)
-                {
-                    Assert.LessOrEqual(Mathf.Max(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)), 1.86f);
-                    Assert.LessOrEqual(Mathf.Max(Mathf.Abs(bounds.min.z), Mathf.Abs(bounds.max.z)), 1.16f);
-                }
+                    Assert.LessOrEqual(meshes[i].Max(v => new Vector2(v.x, v.z).magnitude), 2.23f,
+                        "Author C_LOD1 fir radius 2.4513m at height 5.9391m scales to at most 2.211m.");
                 else
                     Assert.LessOrEqual(meshes[i].Max(v => new Vector2(v.x, v.z).magnitude), 3.5f,
                         "Source canopy radius 2.9452m scales to at most 3.448m at 5.1m height plus 5% variation.");
@@ -100,7 +115,6 @@ namespace Frontier.Tests
             Assert.IsTrue(model.GetComponentsInChildren<MeshFilter>().Any(f => f.name == "Ore silver quartz seams" && f.sharedMesh.triangles.Length > 0));
         }
 
-        [TestCase("tree", "Forest trunk and branching limbs")]
         [TestCase("crate_wood", "Crate individual weathered boards")]
         public void SolidBatchesHaveOutwardWindingInsteadOfInsideOutFaces(string id, string batch)
         {

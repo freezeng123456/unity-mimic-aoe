@@ -1,0 +1,157 @@
+{
+  "study": 144,
+  "status": "native-before-after-and46-unique-tests-passed",
+  "tests": [
+    {
+      "path": "Builds/AssetResearch144/conifers-editmode.xml",
+      "sha256": "b9bd924e374a77e60d99ddc113179c8cc0aa36720554c3909975175394853b83",
+      "result": "Passed",
+      "total": 13,
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "path": "Builds/AssetResearch144/conifers-playmode.xml",
+      "sha256": "36b772899839b5829b95888a1745f04ef49582ddf824124c8b44b7f9991ea904",
+      "result": "Failed(Child)",
+      "total": 31,
+      "passed": 30,
+      "failed": 1
+    },
+    {
+      "path": "Builds/AssetResearch144/conifers-picking-final.xml",
+      "sha256": "1e52d9102877aff2fe71f31fb5cafb40f5bb1d32479a391cb55e9520909157a6",
+      "result": "Passed",
+      "total": 13,
+      "passed": 13,
+      "failed": 0
+    }
+  ],
+  "latestUniqueResults": {
+    "Frontier.Tests.AuthoredConifers144Tests.AuthorLodRetainsRealUvNormalsAndItsSeparateNeedleCoverage": "Passed",
+    "Frontier.Tests.AuthoredConifers144Tests.InstanceDestructionKeepsSharedSourceAssetsAndDeterministicNaturalProportions": "Passed",
+    "Frontier.Tests.AuthoredConifers144Tests.RenderingPreservesTheEntityGatherPointSelectionMarkersAndBothRandomStates": "Passed",
+    "Frontier.Tests.AuthoredConifers144Tests.TheConiferBranchLeavesBroadleafAndSahelFormsWithTheirExistingBuilders": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.ImportedTreeHasRealCoverageSurfaceDataAndBoundSourceTextures": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.InstancesShareImportedAssetsAndReleasingThemLeavesTheCatalogAlive": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(0,\"frontier\",True)": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(1,\"frontier\",True)": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(2,\"frontier\",False)": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(5,\"frontier\",False)": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(0,\"sahel_caravan_plains\",False)": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(1,\"sahel_caravan_plains\",False)": "Passed",
+    "Frontier.Tests.AuthoredTrees142Tests.OrdinaryPineAndSahelBranchesPreserveResourceStateAndSelectionMarkers(2,\"sahel_caravan_plains\",False)": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ExpeditionCachesKeepTheirOldPickingEnvelopeAndExposeDistinctRewards(\"treasure_coin\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ExpeditionCachesKeepTheirOldPickingEnvelopeAndExposeDistinctRewards(\"treasure_wood\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ExpeditionCachesKeepTheirOldPickingEnvelopeAndExposeDistinctRewards(\"treasure_xp\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.MineRetainsVisibleEdgeSelectionAndOreRendersAboveActualStoneFaces": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"tree\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"mine\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"berry\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"deer\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"crate_food\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"crate_wood\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"crate_coin\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"trade_socket\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"treasure_coin\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"treasure_wood\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceMeshesHaveFiniteSurfaceGeometryAndAreBatchedWithoutPhysics(\"treasure_xp\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.ResourceVariationIsRepeatableWithoutChangingGameplayOrGlobalRandomState": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.SolidBatchesHaveOutwardWindingInsteadOfInsideOutFaces(\"crate_wood\",\"Crate individual weathered boards\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.TradingSiteRetainsOpenConstructionSpaceAndOriginalBoundaryCorners": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.TreeFormsRetainCrownPickingWithNaturalCanopiesAndRepeatableVariation": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.UnownedResourceAndGameplayTypesStayWithExistingBuilders(\"town\")": "Passed",
+    "Frontier.Tests.DetailedEnvironmentArtTests.UnownedResourceAndGameplayTypesStayWithExistingBuilders(\"villager\")": "Passed",
+    "Frontier.Tests.PickingGeometryTests.ConstructionBoundsGrowWithModel": "Passed",
+    "Frontier.Tests.PickingGeometryTests.DeadResourceAndReusedModelDoNotRetainOldLocation": "Passed",
+    "Frontier.Tests.PickingGeometryTests.FriendlyUnitUnderBuildingVolumeRemainsSelectable": "Passed",
+    "Frontier.Tests.PickingGeometryTests.HudPanelBlocksEntityProjectedDirectlyBeneathIt": "Passed",
+    "Frontier.Tests.PickingGeometryTests.MineEdgeIsSelectableAtBothZooms": "Passed",
+    "Frontier.Tests.PickingGeometryTests.PreviouslyVisibleResourceCannotLeakFromExploredFog": "Passed",
+    "Frontier.Tests.PickingGeometryTests.RealGarrisonEntryRemovesOldUnitPickTarget": "Passed",
+    "Frontier.Tests.PickingGeometryTests.RightClickCrownOrdersActualWorkerGather": "Passed",
+    "Frontier.Tests.PickingGeometryTests.RoofAndGroundSelectSameBuilding": "Passed",
+    "Frontier.Tests.PickingGeometryTests.TreeCrownIsSelectableAtNearAndFarZoom": "Passed",
+    "Frontier.Tests.ConiferPicking144Tests.ImportedConiferCrownIssuesGatherToTheRealResource": "Passed",
+    "Frontier.Tests.ConiferPicking144Tests.ImportedConiferCrownPicksAtBothZoomsAndRespectsExploredFog": "Passed"
+  },
+  "native": {
+    "toolSha256": "a6e4e7ec97d7e2d16a4cb8ebf206c9cd69ed4d7aa4723c47207bf0b8910b4d10",
+    "beforeBuildGuid": "09d672afe5524dff854a7394369a196a",
+    "afterBuildGuid": "03ceced5f1264e55a24eeae1b268d783",
+    "worldSha256": "692e8d084400faaab0bd319503de63a11b28a6751b8b22dea3663e36470e03a7",
+    "simulationSha256": "9cdfc77390790cbde2e3ecbe4d4dde96b7c1a8efd50c3671583fbcc684f8b8dc",
+    "rulesSha256": "9f9d045af15a76cb6c6748d036b30498138dbabca0629b847a1adbe637379b5a",
+    "entities": 129,
+    "resources": 105,
+    "sameWorldCameraLightFogAndRules": true,
+    "referenceMatched": true,
+    "views": [
+      {
+        "name": "01-forest-edge",
+        "visibleTrees": 12,
+        "trianglesBefore": 112287,
+        "trianglesAfter": 140619,
+        "image": "01-forest-edge.png",
+        "imageSha256": "bc837c463b641135e913cb765dddda6cac5541387537e8d9c303c0a951279bb1"
+      },
+      {
+        "name": "02-forest-rts",
+        "visibleTrees": 12,
+        "trianglesBefore": 112287,
+        "trianglesAfter": 140619,
+        "image": "02-forest-rts.png",
+        "imageSha256": "5ee7958fc05e5f56fd9ac6f50d10cee9678bba246f6e92fac8ace55e13b836f8"
+      }
+    ]
+  },
+  "testCorrection": "Imported FBX coordinates include unit-conversion transforms. The tree area check now evaluates model-space metres with the original >1e-17 threshold; no mesh edits or threshold relaxation.",
+  "driveFolder": "https://drive.google.com/drive/folders/1nRTEYcN1xpxCW4OYTH8MkxUwMLrmLh3b",
+  "ordinaryClient": {
+    "path": "Builds/macOS/Frontier-Reckoning-144.app",
+    "buildGuid": "d5bfb417fb9b49608f17b03e7e65b0c4",
+    "buildResult": "Success",
+    "strictAdHocSignature": "Passed",
+    "buildLog": "Builds/AssetResearch144/main-client-build.log",
+    "signatureLogSha256": "af1d90e64b8b22d1af170e44693d38de9626e7768f714aeef6d2f3455797615c",
+    "rollbackClient": "Builds/macOS/Frontier-Reckoning-143.app"
+  },
+  "driveDelivery": {
+    "readback": "Builds/AssetResearch144/drive-delivery-readback.json",
+    "readbackSha256": "6ddd3505ea57a90bbb6984eac719c836302494850470ced8db7dd49996335f91",
+    "count": 6,
+    "fileSizesAndPrivateParentMatched": true,
+    "files": [
+      {
+        "id": "1ATa93_QbV1bDz-Mhr1um51rcPK2KzJ3O",
+        "path": "Builds/AssetResearch144/Conifers/native-before/01-forest-edge.png",
+        "bytes": 657038
+      },
+      {
+        "id": "1kjlk_6-M38Yj-Z6te5xYuYOFMT4yWqPL",
+        "path": "Builds/AssetResearch144/Conifers/native-after/01-forest-edge.png",
+        "bytes": 702273
+      },
+      {
+        "id": "1flmUlivFepRI0KQlP00R6d2wWeFAoJ_Z",
+        "path": "Builds/AssetResearch144/Conifers/native-before/02-forest-rts.png",
+        "bytes": 386292
+      },
+      {
+        "id": "1x491NU-jLqTKjRdHogOcV5p5T0GdjTHh",
+        "path": "Builds/AssetResearch144/Conifers/native-after/02-forest-rts.png",
+        "bytes": 389798
+      },
+      {
+        "id": "1MQSnh6cKYSL0BanKXHQfp1g4rbED3VdO",
+        "path": "Builds/AssetResearch144/Barbarossa/Audit/front.png",
+        "bytes": 682600
+      },
+      {
+        "id": "1ezSwurQkfuTldMLOcdk1AgoFojDJKfu1",
+        "path": "Builds/AssetResearch144/README.txt",
+        "bytes": 1390
+      }
+    ]
+  }
+}
