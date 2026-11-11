@@ -105,6 +105,41 @@ namespace Frontier.Tests
             AssertPixelsEqual(original,Read(rendered),"A surface without material opt-in must keep its original yellow even for a configured owner");
         }
 
+        [UnityTest] public IEnumerator AuthoredMaskColoursOnlyItsPaintedRegionInThePortrait()
+        {
+            var skin = Skin(Color.red, new Color(1, 1, 0, 1), Color.white);
+            var albedo = skin.Material.GetTexture("_BaseMap");
+            var mask = Own(new Texture2D(3, 1, TextureFormat.RGBA32, false, true)
+                { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp });
+            mask.SetPixels(new[] { Color.white, Color.black, Color.black });
+            mask.Apply();
+            skin.Material.shader = Resources.Load<Shader>("SkinnedTeamLit");
+            skin.Material.SetTexture("_BaseMap", albedo);
+            skin.Material.SetTexture("_TeamMaskMap", mask);
+            skin.Material.SetFloat("_TeamMaskEnabled", 2);
+            var catalog = Catalog(skin.Asset);
+            var definition = CatalogDefinition("musketeer");
+
+            yield return Request(definition, "coast", catalog, -1);
+            var original = Read(rendered);
+            var sash = Enumerable.Range(0, original.Length)
+                .Where(i => original[i].r > 150 && original[i].g == 0 && original[i].b == 0).ToArray();
+            var otherCloth = Enumerable.Range(0, original.Length)
+                .Where(i => original[i].r > 150 && original[i].r == original[i].g).ToArray();
+            Assert.Greater(sash.Length, 80);
+            Assert.Greater(otherCloth.Length, 80);
+
+            yield return Request(definition, "coast", catalog, 0);
+            var blueOwner = Read(rendered);
+            yield return Request(definition, "coast", catalog, 1);
+            var redOwner = Read(rendered);
+            Assert.That(sash.Count(i => blueOwner[i].b > blueOwner[i].r * 1.5f), Is.GreaterThan(sash.Length * .95f));
+            Assert.That(sash.Count(i => redOwner[i].r > redOwner[i].g * 1.4f), Is.GreaterThan(sash.Length * .95f));
+            AssertPixelsEqual(otherCloth.Select(i => original[i]).ToArray(), otherCloth.Select(i => blueOwner[i]).ToArray());
+            AssertPixelsEqual(otherCloth.Select(i => original[i]).ToArray(), otherCloth.Select(i => redOwner[i]).ToArray());
+            Assert.AreSame(mask, skin.Material.GetTexture("_TeamMaskMap"));
+        }
+
         [UnityTest] public IEnumerator StableIdleSnapshotsLeaveSceneLightingAloneAndReleaseTheirTemporaryResources()
         {
             var skin=Skin(Color.red,Color.green);var catalog=Catalog(skin.Asset);var definition=CatalogDefinition("musketeer");

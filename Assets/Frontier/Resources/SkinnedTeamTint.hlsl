@@ -7,7 +7,7 @@
 // both inputs are linear RGB; the caller supplies teamTint without another tint
 // or texture multiplication. Gamma projects pass gamma RGB instead.
 half3 FrontierApplyTeamTint(half3 linearAlbedo, half4 teamTint,
-    half tintEnabled, half maskEnabled)
+    half tintEnabled, half maskEnabled, half authoredMask)
 {
     half enabled = saturate(tintEnabled) * saturate(maskEnabled);
     if (enabled <= 0.0h)
@@ -23,13 +23,17 @@ half3 FrontierApplyTeamTint(half3 linearAlbedo, half4 teamTint,
     half3 tintLinear = max(teamTint.rgb, 0.0h);
 #endif
 
-    // The original Jacket's cuffs/collar are yellow-green. Its red cloth,
-    // white braid and small tan neck patches remain outside this mask.
-    float3 hsv = RgbToHsv(float3(srgbAlbedo));
-    float hueDegrees = hsv.x * 360.0;
-    half mask = half(smoothstep(50.0, 55.0, hueDegrees)
-        * (1.0 - smoothstep(75.0, 80.0, hueDegrees))
-        * smoothstep(0.65, 0.75, hsv.y)) * enabled;
+    half mask = saturate(authoredMask);
+    if (maskEnabled < 1.5h)
+    {
+        // Older jackets select the original yellow-green cuff and collar cloth.
+        float3 hsv = RgbToHsv(float3(srgbAlbedo));
+        float hueDegrees = hsv.x * 360.0;
+        mask = half(smoothstep(50.0, 55.0, hueDegrees)
+            * (1.0 - smoothstep(75.0, 80.0, hueDegrees))
+            * smoothstep(0.65, 0.75, hsv.y));
+    }
+    mask *= enabled;
     if (mask <= 0.0h)
         return linearAlbedo;
 

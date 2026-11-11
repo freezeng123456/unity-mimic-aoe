@@ -6,7 +6,8 @@ Shader "Frontier/Entity Portrait"
         [MainColor] _BaseColor("Model tint", Color) = (1, 1, 1, 1)
         _TeamTint("Owner colour", Color) = (1, 1, 1, 1)
         _TeamTintEnabled("Enable owner colour", Float) = 0
-        _TeamMaskEnabled("Use yellow trim mask", Float) = 0
+        _TeamMaskEnabled("Team mask mode (0 off, 1 yellow, 2 texture)", Float) = 0
+        _TeamMaskMap("Authored team mask", 2D) = "black" {}
     }
     SubShader
     {
@@ -22,6 +23,8 @@ Shader "Frontier/Entity Portrait"
             #include "SkinnedTeamTint.hlsl"
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_TeamMaskMap);
+            SAMPLER(sampler_TeamMaskMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
@@ -57,7 +60,9 @@ Shader "Frontier/Entity Portrait"
                 half fill = saturate(dot(normal, normalize(half3(1, .35, -.25))));
                 half light = .46h + .58h * key + .16h * fill;
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
-                albedo = FrontierApplyTeamTint(albedo, _TeamTint, _TeamTintEnabled, _TeamMaskEnabled);
+                half authoredMask = _TeamMaskEnabled > 1.5h && _TeamTintEnabled > 0.0h
+                    ? SAMPLE_TEXTURE2D(_TeamMaskMap, sampler_TeamMaskMap, input.uv).r : 0.0h;
+                albedo = FrontierApplyTeamTint(albedo, _TeamTint, _TeamTintEnabled, _TeamMaskEnabled, authoredMask);
                 return half4(albedo * light, 1);
             }
             ENDHLSL

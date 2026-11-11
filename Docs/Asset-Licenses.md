@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 156 奥斯曼村民
+
+新衣帽、腰带和贴图由项目制作。沿用 149 的 Andy Woodhead 头手眼与骨架、项目制作的劳动工具，以及该版本记录的 CMU、Laguna 与握持动作。空手待机和步行使用 Kevin Iglesias 免费动作中原有的肩臂和手部运动。混合动作及组装资产随原许可留在本地。 [149 素材与许可](../SourceAssets/CharacterImportReview/149/motion/README.md) · [Kevin Iglesias 免费动作](https://kevdev.itch.io/human-soldier-animations-free)
+
 ## 151 法国住宅与城镇中心
 
 灰泥、石板瓦、旧木和基石使用 Poly Haven 的四组 CC0 贴图。运行版为 512 × 512，源作者、裁切、色彩及粗糙度转换记录见[法国建筑材质来源](../SourceAssets/ArchitectureReview151/SOURCES.md)。

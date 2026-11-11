@@ -12,7 +12,9 @@
 
 155 重做奥斯曼住宅、城镇中心、清真寺和兵营，增加分阶段施工与浅色街巷。清真寺保留穹顶与细塔，施工时能看到穹顶木肋。对照局验证了付费研究、自动招工和兵营出兵。 [155 奥斯曼聚落](../SourceAssets/ArchitectureReview155/README.md)
 
-与《帝国时代 III：决定版》相比，法国猎民之外的村民外观和劳动动作仍有差距，其他文明的施工与聚落细节也有待补齐。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
+156 给奥斯曼村民增加裹布头巾、条纹交襟衣、腰带队色和徒手步行，按工作切换采集工具与动作。 [村民对照与验收](../SourceAssets/CharacterImportReview/156/README.md)
+
+与《帝国时代 III：决定版》相比，法国和奥斯曼之外的村民外观、劳动动作以及聚落细节仍有差距。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

@@ -1,0 +1,91 @@
+{
+  "version": 156,
+  "scope": "Ottoman villager Ages I–V in the local client",
+  "clothing": {
+    "donorScene": "Builds/AssetResearch149/Clothing/CoureurClothed149-seams.blend",
+    "bones": 67,
+    "clothingTriangles": 15962,
+    "totalCharacterTriangles": 22260,
+    "maximumBindMatrixDifference": 0.0028379084542393684,
+    "motionSlots": 11,
+    "tools": 4,
+    "upperArmMotionDegreesFromFirstSample": {
+      "idle": [
+        7.609862,
+        6.112155
+      ],
+      "walk": [
+        31.88099,
+        32.28394
+      ]
+    },
+    "newLocalAssets": 10,
+    "sharedLocalAssets": 26
+  },
+  "matchedGameScene": {
+    "map": "frontier",
+    "civilization": "ottoman",
+    "opponent": "france",
+    "seed": 42,
+    "worker": 2,
+    "steps": 391,
+    "house": 130,
+    "enemy": 131,
+    "travel": 1.5999984741210938,
+    "wood": 0.39990234375,
+    "coin": 0.1199951171875,
+    "food": 0.26806640625,
+    "housePaid": 100.0,
+    "hpRestored": 5.39996337890625,
+    "damage": 19.0,
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442
+  },
+  "playMode": {
+    "baselinePassed": 1,
+    "candidatePassed": 26,
+    "candidateFailed": 0,
+    "cases": [
+      "idle",
+      "walk",
+      "axe",
+      "pick",
+      "basket",
+      "hammer",
+      "repair",
+      "melee"
+    ],
+    "fixtures": [
+      "Frontier.Tests.CaptureOttomanWorker156",
+      "Frontier.Tests.EntityPortrait139Tests",
+      "Frontier.Tests.SkinnedUnitAnimation134Tests",
+      "Frontier.Tests.SkinnedUnitTeam139Tests"
+    ],
+    "sameSimulationEvidence": true,
+    "evidenceSha256": "cb642981cbf4e2778ca512d5217385d2b6fb0f60446de8199c706db13deca888",
+    "comparisonSha256": "cc3beb8c1b216acfc7c44804065552517c80ba443a75295ae092633bc8b60b9e"
+  },
+  "normalMacClient": {
+    "status": "PASS",
+    "buildGUID": "e801412794094841bc6b96300d1ccde6",
+    "civilizations": [
+      "ottoman",
+      "france"
+    ],
+    "resolution": "1280x720",
+    "gameSeconds": 57.7,
+    "eventCount": 1225,
+    "normalQuit": true,
+    "exitCode": 0,
+    "windowShowsNewWorkerAndOttomanTown": true,
+    "screenshotSha256": "4891f6c54c8990a92bb5726892503dca582e151dc732f668cb2b7c946c846851",
+    "zipSha256": "5b98a87d09eac4c7a045111d25ee2c8fbd474869b0a8e781fd5592da0e139361",
+    "zipBytes": 181660732,
+    "crcCheckedMembers": 622,
+    "codesignVerified": true
+  }
+}

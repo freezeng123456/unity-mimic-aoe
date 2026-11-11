@@ -4,7 +4,8 @@ Shader "Frontier/SkinnedTeamLit"
     {
         _TeamTint("Team Tint", Color) = (1,1,1,1)
         _TeamTintEnabled("Team Tint Enabled", Float) = 0
-        _TeamMaskEnabled("Yellow Facing Mask Enabled", Float) = 0
+        _TeamMaskEnabled("Team mask mode (0 off, 1 yellow, 2 texture)", Float) = 0
+        _TeamMaskMap("Authored team mask", 2D) = "black" {}
 
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
@@ -149,12 +150,16 @@ Shader "Frontier/SkinnedTeamLit"
             half4 _TeamTint;
             half _TeamTintEnabled;
             half _TeamMaskEnabled;
+            TEXTURE2D(_TeamMaskMap);
+            SAMPLER(sampler_TeamMaskMap);
 
             void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData surfaceData)
             {
                 FrontierInitializeOriginalLitSurfaceData(uv, surfaceData);
+                half authoredMask = _TeamMaskEnabled > 1.5h && _TeamTintEnabled > 0.0h
+                    ? SAMPLE_TEXTURE2D(_TeamMaskMap, sampler_TeamMaskMap, uv).r : 0.0h;
                 surfaceData.albedo = FrontierApplyTeamTint(surfaceData.albedo,
-                    _TeamTint, _TeamTintEnabled, _TeamMaskEnabled);
+                    _TeamTint, _TeamTintEnabled, _TeamMaskEnabled, authoredMask);
             }
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"

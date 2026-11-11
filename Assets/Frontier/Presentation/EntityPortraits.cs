@@ -296,6 +296,7 @@ namespace Frontier
             if (source.HasProperty("_TeamTint")) material.SetColor("_TeamTint", source.GetColor("_TeamTint"));
             if (source.HasProperty("_TeamTintEnabled")) material.SetFloat("_TeamTintEnabled", source.GetFloat("_TeamTintEnabled"));
             if (source.HasProperty("_TeamMaskEnabled")) material.SetFloat("_TeamMaskEnabled", source.GetFloat("_TeamMaskEnabled"));
+            if (source.HasProperty("_TeamMaskMap")) material.SetTexture("_TeamMaskMap", source.GetTexture("_TeamMaskMap"));
             return material;
         }
 

@@ -1,0 +1,269 @@
+"""Author an Ottoman work outfit around the existing, fitted worker skeleton."""
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import sys
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--source", type=Path, required=True)
+parser.add_argument("--output", type=Path, required=True)
+args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+source = args.source.resolve()
+output = args.output.resolve()
+output.parent.mkdir(parents=True, exist_ok=True)
+source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+bpy.ops.wm.open_mainfile(filepath=str(source))
+bpy.context.preferences.filepaths.save_version = 0
+rig = next(obj for obj in bpy.data.objects if obj.type == "ARMATURE")
+head = bpy.data.objects["Head_1"]
+unchanged = {
+    name: [tuple(v.co) for v in bpy.data.objects[name].data.vertices]
+    for name in ("Head_1", "Hands_1", "Eyeball1_1")
+}
+prefix = "Ottoman156_"
+garments = []
+
+
+def fabric(name, base, accent=None, stripes=0, roughness=.80):
+    material = bpy.data.materials.new(prefix + name)
+    material.use_nodes = True
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes.get("Principled BSDF")
+    shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Base Color"].default_value = (*base, 1)
+    uv = nodes.new("ShaderNodeUVMap")
+    uv.uv_map = "GarmentUV"
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 145
+    noise.inputs["Detail"].default_value = 2
+    links.new(uv.outputs["UV"], noise.inputs["Vector"])
+    grain = nodes.new("ShaderNodeBump")
+    grain.inputs["Strength"].default_value = .18
+    grain.inputs["Distance"].default_value = .007
+    links.new(noise.outputs["Fac"], grain.inputs["Height"])
+    links.new(grain.outputs["Normal"], shader.inputs["Normal"])
+    if stripes:
+        separate = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(uv.outputs["UV"], separate.inputs["Vector"])
+        repeat = nodes.new("ShaderNodeMath")
+        repeat.operation = "MULTIPLY"
+        repeat.inputs[1].default_value = stripes
+        links.new(separate.outputs["X"], repeat.inputs[0])
+        fraction = nodes.new("ShaderNodeMath")
+        fraction.operation = "FRACT"
+        links.new(repeat.outputs[0], fraction.inputs[0])
+        color = nodes.new("ShaderNodeValToRGB")
+        ramp = color.color_ramp
+        ramp.elements.remove(ramp.elements[1])
+        ramp.elements[0].color = (*accent, 1)
+        for at, rgb in ((.12, accent), (.175, base), (.92, base), (.98, accent)):
+            ramp.elements.new(at).color = (*rgb, 1)
+        links.new(fraction.outputs[0], color.inputs[0])
+        links.new(color.outputs["Color"], shader.inputs["Base Color"])
+    return material
+
+
+tunic = fabric("StripedLinen", (.52, .42, .31), (.32, .124, .058), 15)
+vest = fabric("TealWool", (.057, .094, .091))
+trim = fabric("OcherSeam", (.44, .263, .112))
+trousers = fabric("Twill", (.213, .177, .124))
+wrappings = fabric("AnkleLinen", (.26, .218, .160))
+leather = fabric("Leather", (.095, .056, .031), roughness=.64)
+headcloth = fabric("HeadCloth", (.54, .49, .38))
+headfold = fabric("HeadClothShade", (.41, .373, .287))
+sash = fabric("WovenSash", (.35, .113, .063))
+
+
+def preserve(old, new, material, change=None):
+    obj = bpy.data.objects["Coureur149_" + old]
+    obj.name = prefix + new
+    obj.data.name = obj.name
+    obj.data.materials.clear()
+    obj.data.materials.append(material)
+    if change:
+        for vertex in obj.data.vertices:
+            vertex.co = change(vertex.co.copy())
+    garments.append(obj)
+    return obj
+
+
+shirt = preserve("LinenShirt", "FittedTunicAndSleeves", tunic)
+preserve("ShortSleevelessVest", "WoolOuterVest", vest)
+preserve("ShirtNeckSeam", "NeckFacing", trim)
+for side in ("l", "r"):
+    sign = 1 if side == "l" else -1
+
+    def fuller_leg(p):
+        fullness = max(0, 1 - abs(p.z - .81) / .29)
+        p.x += (p.x - sign * .13) * .19 * fullness
+        p.y += (p.y - .035) * .09 * fullness
+        return p
+
+    preserve("LooseKneeTrousers_" + side, "GatheredTrousers_" + side, trousers, fuller_leg)
+    preserve("ClothLegging_" + side, "AnkleWrap_" + side, wrappings)
+    preserve("SoftLeatherShoe_" + side, "WorkShoe_" + side, leather)
+preserve("SmallLeatherPouch", "UtilityPouch", leather)
+preserve("PouchFlap", "UtilityPouchFlap", leather)
+for obj in list(bpy.data.objects):
+    if obj.type == "MESH" and obj.name.startswith("Coureur149_"):
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def mesh(name, vertices, faces, uvs, weights, material, thickness=0):
+    data = bpy.data.meshes.new(prefix + name)
+    data.from_pydata(vertices, [], faces)
+    data.update()
+    obj = bpy.data.objects.new(data.name, data)
+    bpy.context.collection.objects.link(obj)
+    data.materials.append(material)
+    uv = data.uv_layers.new(name="GarmentUV")
+    for face in data.polygons:
+        face.use_smooth = True
+        for index in face.loop_indices:
+            uv.data[index].uv = uvs[data.loops[index].vertex_index]
+    editable = bmesh.new()
+    editable.from_mesh(data)
+    bmesh.ops.recalc_face_normals(editable, faces=editable.faces)
+    editable.to_mesh(data)
+    editable.free()
+    for index, weight in enumerate(weights):
+        for bone, value in weight.items():
+            if value <= 1e-6:
+                continue
+            group = obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)
+            group.add([index], value, "REPLACE")
+    if thickness:
+        skin = obj.modifiers.new("Cloth backing", "SOLIDIFY")
+        skin.thickness = thickness
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.modifier_apply(modifier=skin.name)
+        obj.select_set(False)
+    arm = obj.modifiers.new("Worker skeleton", "ARMATURE")
+    arm.object = rig
+    obj.parent = rig
+    obj.matrix_parent_inverse = rig.matrix_world.inverted()
+    garments.append(obj)
+    return obj
+
+
+def strip(name, rows, columns, point, weighting, material, *, loop=False, thickness=0, cap=False):
+    vertices, uvs, weights, faces = [], [], [], []
+    for j in range(rows):
+        v = j / (rows - 1)
+        for i in range(columns):
+            u = i / (columns if loop else columns - 1)
+            p = point(u, v)
+            vertices.append(p)
+            uvs.append((u, v))
+            weights.append(weighting(p, u, v))
+    for j in range(rows - 1):
+        for i in range(columns if loop else columns - 1):
+            a = j * columns + i
+            b = j * columns + (i + 1) % columns
+            faces.append((a, b, b + columns, a + columns))
+    if cap:
+        faces.append(tuple(range((rows - 1) * columns, rows * columns)))
+    return mesh(name, vertices, faces, uvs, weights, material, thickness)
+
+
+def constant_weight(bone):
+    return lambda p, u, v: {bone: 1}
+
+
+def lower_panel(u, v):
+    slit = .095 + .15 * (1 - v)
+    a = slit + (math.tau - 2 * slit) * u
+    ripple = .009 * (1 - v) * math.sin(a * 7 + v * 5)
+    return ((.233 + .063 * (1 - v) + ripple) * math.sin(a),
+            .036 - (.177 + .052 * (1 - v) + ripple) * math.cos(a),
+            .863 + .252 * v + .038 * (1 - v) * max(0, math.cos(a)))
+
+
+def panel_weights(p, u, v):
+    hips = .24 + .76 * v
+    right = min(1, max(0, (.055 - p[0]) / .11))
+    return {"pelvis": hips, "thigh_r": (1 - hips) * right, "thigh_l": (1 - hips) * (1 - right)}
+
+
+strip("SplitTunicHem", 9, 56, lower_panel, panel_weights, tunic, thickness=.0025)
+
+
+def sash_point(u, v):
+    a = math.tau * u
+    crease = .004 * math.sin(v * math.tau * 2 + a)
+    return ((.240 + crease) * math.sin(a),
+            .036 - (.196 + crease) * math.cos(a),
+            1.090 + .088 * v + .008 * math.sin(a - .7))
+
+
+strip("WovenWaistSash", 7, 44, sash_point, constant_weight("pelvis"), sash, loop=True, thickness=.002)
+
+head_points = [head.matrix_world @ v.co for v in head.data.vertices]
+top = max(v.z for v in head_points)
+scalp = [v for v in head_points if v.z >= top - .108]
+cx = (min(p.x for p in scalp) + max(p.x for p in scalp)) * .5
+cy = (min(p.y for p in scalp) + max(p.y for p in scalp)) * .5
+rx = max(abs(p.x - cx) for p in scalp) + .017
+ry = max(abs(p.y - cy) for p in scalp) + .018
+
+
+def wrap_core(u, v):
+    a = math.tau * u
+    radius = .98 + .075 * math.sin(math.pi * v) - .76 * v ** 3
+    return (cx + rx * radius * math.sin(a),
+            cy - ry * radius * math.cos(a),
+            top - .098 + .138 * v + .009 * math.sin(a - .38) * (1 - v))
+
+
+strip("HeadWrapCore", 11, 48, wrap_core, constant_weight("head"), headcloth, loop=True, cap=True)
+for band in range(3):
+    def wrap_fold(u, v):
+        a = math.tau * u
+        swell = .011 + .008 * math.sin(math.pi * v) + .003 * math.sin(5 * a + band)
+        width = 1.015 - band * .052
+        z = top - .098 + band * .028 + .037 * v + .014 * math.sin(a + band * .50)
+        return (cx + (rx * width + swell) * math.sin(a),
+                cy - (ry * width + swell) * math.cos(a), z)
+
+    strip(f"OverlappingHeadWrap{band + 1}", 5, 48, wrap_fold, constant_weight("head"),
+          headfold if band == 1 else headcloth, loop=True, thickness=.0017)
+
+# The common atlas packs only clothing. Head, hands and eye UVs remain untouched.
+bpy.ops.object.select_all(action="DESELECT")
+for obj in garments:
+    uv = obj.data.uv_layers.get("AtlasUV149") or obj.data.uv_layers.new(name="AtlasUV149")
+    obj.data.uv_layers.active = uv
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = shirt
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.0025)
+bpy.ops.uv.pack_islands(rotate=True, margin=.0025)
+bpy.ops.object.mode_set(mode="OBJECT")
+for name, original in unchanged.items():
+    assert [tuple(v.co) for v in bpy.data.objects[name].data.vertices] == original, name
+for obj in garments:
+    obj.data.calc_loop_triangles()
+    assert all(1 <= len(v.groups) <= 4 and abs(sum(g.weight for g in v.groups) - 1) < .0001
+               for v in obj.data.vertices), obj.name
+for img in bpy.data.images:
+    if img.source == "FILE" and img.filepath:
+        img.filepath = "//" + os.path.relpath(bpy.path.abspath(img.filepath), output.parent)
+assert hashlib.sha256(source.read_bytes()).hexdigest() == source_hash
+bpy.ops.wm.save_as_mainfile(filepath=str(output), compress=True, relative_remap=False)
+receipt = {
+    "sourceSha256": source_hash, "bones": len(rig.data.bones),
+    "garments": len(garments), "unchangedGeometry": list(unchanged),
+    "clothingTriangles": sum(len(o.data.loop_triangles) for o in garments),
+}
+(output.parent / "clothing-report.json").write_text(json.dumps(receipt, indent=2) + "\n")
+print("OTTOMAN156_CLOTHING", json.dumps(receipt))
