@@ -1,0 +1,252 @@
+{
+  "study": 145,
+  "reviewDate": "2026-11-11",
+  "chosenPeriod": "circa 1720, early 18th century",
+  "decision": "Use existing CC BY 4.0 French head/hands/eyes and 67-bone donor rig; make Ottoman robe, sleeves, sash, trousers and shoes as new meshes. Prepared hat is an accessory prototype only.",
+  "historicalReferences": [
+    {
+      "id": "rijks-SK-A-2027",
+      "institution": "Rijksmuseum",
+      "url": "https://www.rijksmuseum.nl/en/collection/object/A-Soldier-of-the-Janissaries--89564f3644da795142e0b5aa6c61e503",
+      "persistentUrl": "https://id.rijksmuseum.nl/200108033",
+      "title": "A Soldier of the Janissaries",
+      "date": "1700–1737",
+      "creator": "workshop of Jean Baptiste Vanmour",
+      "use": "Primary full-body silhouette and observed palette; circa 1720 is the game design period, not a precise date assigned to this painting.",
+      "visualObservation": "Red-brown long open-front robe, very dark blue-green voluminous breeches, white lower-leg coverings, red-brown low shoes, white high cap with hanging back cloth and narrow upright front ornament.",
+      "imageRights": "Public Domain Mark 1.0",
+      "image": {
+        "path": "Builds/AssetResearch145/HistoricalReferences/rijksmuseum-SK-A-2027-partner-preview.jpg",
+        "bytes": 71863,
+        "sha256": "8760c6e1c7097a569579910894ebd8b0b1f5a88a988b7f246e70cd3c804c93c0"
+      },
+      "imagePage": "https://artsandculture.google.com/asset/a-soldier-of-the-janissaries-vanmour-jean-baptiste/NAF1zUu5T9-g-A?hl=en",
+      "imageUrl": "https://lh3.googleusercontent.com/ci/AL18g_QUtkxEHvjWlduM2vPqlH-Jt19pYSlGmnsu1Utavw3EzLAHoEjJi_MehknEmz4uohNDZWhKkcA"
+    },
+    {
+      "id": "lacma-M2002-1-27",
+      "institution": "LACMA",
+      "url": "https://collections.lacma.org/object/114817",
+      "title": "Ornament from a Janissary’s Cap",
+      "date": "17th century",
+      "use": "Felt cap and separate forehead ornament construction; the museum says this elaborate silver-gilt example may have been for officers. Do not copy its full decoration onto an ordinary infantryman.",
+      "dimensionsCm": [
+        25.55,
+        9.52
+      ],
+      "imageRights": "Photo © Museum Associates/LACMA; local visual research only, not a game texture or redistributable art asset.",
+      "image": {
+        "path": "Builds/AssetResearch145/HistoricalReferences/lacma-M2002-1-27-reference.webp",
+        "bytes": 533802,
+        "sha256": "9eafee7de5bce89f0355899d213382c6f4f0c4554b0367059758f621d52f23b3"
+      },
+      "imageUrl": "https://collections-images.lacma.org/images/114817/114817-1-primary.webp"
+    },
+    {
+      "id": "pera-janissary-76",
+      "institution": "Pera Museum",
+      "url": "https://www.peramuseum.org/Images/pdf/digital-publications/potraits-from-the-empire.pdf",
+      "title": "Portraits from the Empire, Janissary, printed page 76",
+      "creator": "Jean-Baptiste Vanmour (?)",
+      "date": "1704 (?)",
+      "use": "Museum identifies the depicted outfit as ceremonial; supports the scope of costume portrait evidence, not a universal battlefield uniform."
+    },
+    {
+      "id": "met-36-25-2167",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/30608",
+      "title": "Miquelet Rifle",
+      "date": "18th century",
+      "culture": "Turkish",
+      "lengthCm": 149.9,
+      "use": "Century-compatible firearm class and approximate overall length; museum has no image for this object, so no detailed stock reconstruction is claimed."
+    },
+    {
+      "id": "met-36-25-2164",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/30605",
+      "title": "Miquelet Gun",
+      "date": "1784–85",
+      "use": "Curatorial account supports Ottoman adoption of miquelet flintlock in the late 17th century. This later decorated admiral’s gun is not the chosen circa-1720 equipment model."
+    }
+  ],
+  "humanBase": {
+    "author": "Andy Woodhead",
+    "geometryLicense": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "frenchModelUrl": "https://sketchfab.com/3d-models/french-infantry-franco-prussian-war-b935801d58874c72a27a3bd371286811",
+    "rigDonorUrl": "https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36",
+    "licenseCheck": "Public Sketchfab model API returned CC Attribution / by/4.0 for both models on reviewDate.",
+    "files": [
+      {
+        "path": "Builds/AssetResearch141/French/Bound/FrenchCandidate141.blend",
+        "bytes": 21792105,
+        "sha256": "49a97cb948675adbadf978a8ee2745c1bd3567d2dd369b691d473eea6bf2fb26"
+      },
+      {
+        "path": "Builds/AssetResearch141/French/Bound/FrenchCandidate141.fbx",
+        "bytes": 14999132,
+        "sha256": "92d408e59f9fb70abc0fec0c48e8d904ceb7106c58252dd9f521f8db88649b8e"
+      },
+      {
+        "path": "Builds/AssetResearch135/BritishLOD/British_A_LOD0_18k.fbx",
+        "bytes": 12392348,
+        "sha256": "fded9c65033114b04d219aa386d499954a5d96839650395583e6aa207ebe45ea"
+      }
+    ],
+    "rig": {
+      "objectName": "root",
+      "boneCount": 67,
+      "layout": "UE4-style; pelvis, spine_01/02/03, clavicle_l/r, upperarm_l/r, lowerarm_l/r, hand_l/r, fingers, head, thigh_l/r, calf_l/r, foot_l/r",
+      "bindEvidence": "Builds/AssetResearch141/French/Bound/binding-report.json",
+      "sourceSkeletonEvidence": "Builds/AssetResearch134/AndyWoodheadBritish/FBX-AUDIT.json",
+      "exportBakesAnimations": false
+    },
+    "reusableParts": [
+      {
+        "name": "Eyeball1_1",
+        "vertices": 154,
+        "triangles": 300,
+        "weightedVertices": 154,
+        "maxInfluences": 1,
+        "maxDonorDistanceM": 0,
+        "meanDonorDistanceM": 0.0,
+        "uvUnchanged": true
+      },
+      {
+        "name": "Hands_1",
+        "vertices": 1303,
+        "triangles": 2598,
+        "weightedVertices": 1303,
+        "maxInfluences": 4,
+        "maxDonorDistanceM": 0.043442562222480774,
+        "meanDonorDistanceM": 0.013913611426364393,
+        "uvUnchanged": true
+      },
+      {
+        "name": "Head_1",
+        "vertices": 1702,
+        "triangles": 3400,
+        "weightedVertices": 1702,
+        "maxInfluences": 4,
+        "maxDonorDistanceM": 0.046287935227155685,
+        "meanDonorDistanceM": 0.007976843328103023,
+        "uvUnchanged": true
+      }
+    ],
+    "originalTextureDirectory": "Builds/AssetResearch141/French/original/textures/",
+    "originalTextureNames": [
+      "Head_1_TXTR.jpeg",
+      "Head_1_NM.jpeg",
+      "Hands_1_TXTR.jpeg",
+      "Hands_1_NM.jpeg",
+      "Eyeball1_1_TXTR.jpeg"
+    ],
+    "uv": "DiffuseUV; binding report confirms UV unchanged",
+    "notNudeBase": true,
+    "clothingDisposition": "Keep French jacket/trousers only as temporary fitting/weight references; replace visible French uniform, epaulettes, cap, shoes and equipment.",
+    "animationBoundary": "Kevin-derived combat motion assets remain local under their existing restrictions; geometry/rig reuse does not relicense animations."
+  },
+  "hatAccessory": {
+    "author": "icould",
+    "license": "CC-BY-4.0",
+    "url": "https://sketchfab.com/3d-models/janissary-helmet-ec44541da0154e9ab3291e9810d40a96",
+    "original": {
+      "path": "Builds/AssetResearch145/JanissaryHat/original/source/turenian börk2.fbx",
+      "bytes": 1362636,
+      "sha256": "1bed23b8ab63e5e1374d5d07fbdb4d3926d48f8a168c3dade2e378cb28709211"
+    },
+    "preparedFbx": {
+      "path": "Builds/AssetResearch145/JanissaryHat/Prepared/JanissaryBork145.fbx",
+      "bytes": 211132,
+      "sha256": "80a79d0faebac77afc2dde3edd105f2c95cdc5ab5b14865cc29f45ebc0c0db5c"
+    },
+    "preparedBlend": {
+      "path": "Builds/AssetResearch145/JanissaryHat/Prepared/JanissaryBork145.blend",
+      "bytes": 259610,
+      "sha256": "46e3d922d1b378873a480f701d0daf8bbb00558e099328dff3fee6e1392b3a91"
+    },
+    "triangles": 4935,
+    "materials": [
+      "Ivory felt",
+      "Restrained brass ornament"
+    ],
+    "originalHadTextures": false,
+    "uvDegenerateTriangles": 0,
+    "texturePaths": [
+      "Builds/AssetResearch145/JanissaryHat/Prepared/Bork145Albedo.png",
+      "Builds/AssetResearch145/JanissaryHat/Prepared/Bork145Normal.png",
+      "Builds/AssetResearch145/JanissaryHat/Prepared/Bork145Roughness.png"
+    ],
+    "status": "Detached accessory prototype, not a complete Janissary unit."
+  },
+  "alternativeBase": {
+    "path": "Builds/AssetResearch134/Rocketbox/Assets/Avatars/Professions/Military_Male_01/Export/Military_Male_01.fbx",
+    "author": "Microsoft",
+    "license": "MIT",
+    "licenseFile": "SourceAssets/CharacterImportReview/Rocketbox-LICENSE.md",
+    "meshName": "sm002_hipoly_81_bones",
+    "rig": "Bip01",
+    "boneCount": 80,
+    "triangles": 15387,
+    "decision": "Complete modern dressed human with original UV/textures, not an audited nude body; no benefit over existing French base for this task."
+  },
+  "productionNextStep": [
+    "Start new Ottoman clothes from the extracted JanissaryBase145.blend; its head, hands, eyes and rig have passed saved-file readback with original UVs, textures and weights.",
+    "Create real robe/sleeve volume, waist sash, loose trousers and low shoes with new UVs; retain no French uniform silhouette.",
+    "Fit existing hat and test hem/sleeve deformation in walk/aim before fine decoration; keep firearm geometry/action appropriate to the chosen period."
+  ],
+  "extractedAuthoringBase": {
+    "path": "Builds/AssetResearch145/JanissaryBase/JanissaryBase145.blend",
+    "bytes": 417313,
+    "sha256": "79db819bfd3ae274461fcde3d4062a47931ef5651c92e49280536f84d06a4742",
+    "script": "SourceAssets/CharacterImportReview/145/extract_janissary_base145.py",
+    "audit": "Builds/AssetResearch145/JanissaryBase/extraction-audit.json",
+    "status": "PASS",
+    "objects": [
+      "Head_1",
+      "Hands_1",
+      "Eyeball1_1",
+      "root"
+    ],
+    "triangles": 6298,
+    "sourceObjectNames": {
+      "Head_1": "Head_1.001",
+      "Hands_1": "Hands_1",
+      "Eyeball1_1": "Eyeball1_1"
+    },
+    "textureCount": 5,
+    "packedImages": 0,
+    "readback": "Mesh geometry, UV, corner normals, weights, material slots, transforms and rig rest/pose hashes identical",
+    "sourceShaUnchanged": true,
+    "visibleGaps": "Head/neck and both complete hands are intentionally disconnected: no torso, limbs, clothes, weapon or hat is included",
+    "textureDependencies": [
+      {
+        "path": "Builds/AssetResearch141/French/LOD/textures/Eyeball1_1_TXTR.jpg",
+        "sha256": "009246254b46ea2aa2d3299463e3b6597a18eb61b063556bd182a74f2bd6f446",
+        "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Eyeball1_1_TXTR.jpg"
+      },
+      {
+        "path": "Builds/AssetResearch141/French/LOD/textures/Hands_1_TXTR.jpg",
+        "sha256": "da02e2fed8e00f938cc110c31230457a5e58a9a7b66ec73209a217683bf84a41",
+        "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Hands_1_TXTR.jpg"
+      },
+      {
+        "path": "Builds/AssetResearch141/French/LOD/textures/Head_1_TXTR.jpg",
+        "sha256": "021387665cdbf4471e2401e736219fcc57a734d17b9ce7641fd20b8084d47118",
+        "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Head_1_TXTR.jpg"
+      },
+      {
+        "path": "Builds/AssetResearch141/French/LOD/textures/Hands_1_NM.jpg",
+        "sha256": "6e4251401e28299a7ea93b191151c5733cdf1409550be129863625972dd9ad94",
+        "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Hands_1_NM.jpg"
+      },
+      {
+        "path": "Builds/AssetResearch141/French/LOD/textures/Head_1_NM.jpg",
+        "sha256": "648c21588c273c13e2d2e4a3ee113cf04463a5029070f6a1476edae6557ff043",
+        "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Head_1_NM.jpg"
+      }
+    ],
+    "textureFidelity": "Each external LOD image file is byte-identical to the source Blend packed image; no re-encoding or new texture copies."
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "study": 145,
+  "author": "icould",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/janissary-helmet-ec44541da0154e9ab3291e9810d40a96",
+  "sourceArchive": {
+    "path": "Builds/AssetResearch145/JanissaryHat/janissary-helmet-original.zip",
+    "bytes": 1362786,
+    "sha256": "48d16fbb16066973972304ee0fe9af9b45cc1aa73b648ab5ee9856d89aca4210"
+  },
+  "sourceFiles": [
+    {
+      "path": "Builds/AssetResearch145/JanissaryHat/original/source/turenian börk2.fbx",
+      "bytes": 1362636,
+      "sha256": "1bed23b8ab63e5e1374d5d07fbdb4d3926d48f8a168c3dade2e378cb28709211"
+    }
+  ],
+  "prepared": {
+    "sourceSha256": "1bed23b8ab63e5e1374d5d07fbdb4d3926d48f8a168c3dade2e378cb28709211",
+    "sourceTriangles": 30851,
+    "preparedTriangles": 4935,
+    "vertices": 2658,
+    "materials": [
+      "Ivory felt",
+      "Restrained brass ornament"
+    ],
+    "metalFaces": 35,
+    "heightMeters": 0.5459368377923965,
+    "sourceToLowMaxMeters": 0.0010650352342054248,
+    "sourceToLow95Meters": 0.00046842065057717264,
+    "lowToSourceMaxMeters": 0.0014646879862993956,
+    "degenerateUVTriangles": 0,
+    "maps": [
+      {
+        "path": "/Users/Apple_501/Documents/Codex/work/frontier-reckoning/project/Builds/AssetResearch145/JanissaryHat/Prepared/Bork145Albedo.png",
+        "size": 1024,
+        "colorSpace": "sRGB"
+      },
+      {
+        "path": "/Users/Apple_501/Documents/Codex/work/frontier-reckoning/project/Builds/AssetResearch145/JanissaryHat/Prepared/Bork145Normal.png",
+        "size": 1024,
+        "colorSpace": "Non-Color"
+      },
+      {
+        "path": "/Users/Apple_501/Documents/Codex/work/frontier-reckoning/project/Builds/AssetResearch145/JanissaryHat/Prepared/Bork145Roughness.png",
+        "size": 512,
+        "colorSpace": "Non-Color"
+      }
+    ],
+    "installedInProduction": false,
+    "scope": "Detached hat accessory with new authored materials; not a complete unit or animation acceptance."
+  },
+  "readback": {
+    "triangles": 4935,
+    "vertices": 2658,
+    "materials": [
+      "Ivory felt",
+      "Restrained brass ornament"
+    ],
+    "uvFinite": true,
+    "geometryFinite": true,
+    "bakedMapsDecodedAndBoundToFelt": true,
+    "brassMaterial": {
+      "baseColorLinear": [
+        0.42,
+        0.25,
+        0.07
+      ],
+      "metallic": 0.8,
+      "roughness": 0.38,
+      "usesClothAtlas": false
+    },
+    "render": "fbx-readback-front.png",
+    "files": [
+      {
+        "path": "JanissaryBork145.fbx",
+        "bytes": 211132,
+        "sha256": "80a79d0faebac77afc2dde3edd105f2c95cdc5ab5b14865cc29f45ebc0c0db5c"
+      },
+      {
+        "path": "JanissaryBork145.blend",
+        "bytes": 259610,
+        "sha256": "46e3d922d1b378873a480f701d0daf8bbb00558e099328dff3fee6e1392b3a91"
+      },
+      {
+        "path": "Bork145Albedo.png",
+        "bytes": 952856,
+        "sha256": "31c2d6036d0c7c83187f7a532199c937c7509431589220632bca67555d085114"
+      },
+      {
+        "path": "Bork145Normal.png",
+        "bytes": 419542,
+        "sha256": "3fbed79b008d20ecedf4dbfbf905976d428fda0a06777dc8c54ca85dfe5ca267"
+      },
+      {
+        "path": "Bork145Roughness.png",
+        "bytes": 49736,
+        "sha256": "219ce672fe3b84b2023cb2ec348740f8f34211053b05acf64c4f17a430411238"
+      },
+      {
+        "path": "fbx-readback-front.png",
+        "bytes": 433068,
+        "sha256": "cc2bfcafabb9d163cbfb05ee8f496059eac3e40cf6efc04361e5d74e186ff217"
+      }
+    ]
+  },
+  "visualReview": "Front and side reviewed; cloth atlas on felt, constant brass surface on ornament. Independent accessory only.",
+  "productionInstalled": false,
+  "delivery": {
+    "folder": "https://drive.google.com/drive/folders/1SZshVA75uqwc1v6YMwqKHEKsx8ezjTeU",
+    "files": 3,
+    "sizesAndPrivateParentVerified": true,
+    "readbackSha256": "142204b369c86e0c12ec718b69596a3cd15b5e6eca80e8166099f652fe4b2216"
+  }
+}

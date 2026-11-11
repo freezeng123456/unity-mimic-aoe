@@ -1,0 +1,267 @@
+{
+  "status": "PASS",
+  "scope": "Incomplete clothing-authoring base, not a finished unit",
+  "source": "Builds/AssetResearch141/French/Bound/FrenchCandidate141.blend",
+  "sourceSha256": "49a97cb948675adbadf978a8ee2745c1bd3567d2dd369b691d473eea6bf2fb26",
+  "output": "Builds/AssetResearch145/JanissaryBase/JanissaryBase145.blend",
+  "outputSha256": "79db819bfd3ae274461fcde3d4062a47931ef5651c92e49280536f84d06a4742",
+  "outputBytes": 417313,
+  "sourceObjectNames": {
+    "Head_1": "Head_1.001",
+    "Hands_1": "Hands_1",
+    "Eyeball1_1": "Eyeball1_1"
+  },
+  "parts": [
+    {
+      "name": "Head_1",
+      "vertices": 1702,
+      "triangles": 3400,
+      "geometrySha256": "eb2843c9219a2b847ba3adecf0b81b1b2562c0a480913d724e59dec6f220cbb4",
+      "uvSha256": "1013174b714a543b09268d040526e39f6cda29017e271308d5af104dc6d4b242",
+      "normalsSha256": "9295dc1a887eaa8ca3d3b145e37f848ae7cebc54b28fbe4c1215f32de855c181",
+      "hasCustomNormals": true,
+      "weightsSha256": "99211d456239e37ae7f9ee63878456f9e5184fa3a2a199cef9af490b2d0c9e41",
+      "weightedVertices": 1702,
+      "maxInfluences": 4,
+      "materials": [
+        "Head_10"
+      ],
+      "parent": "root",
+      "matrixWorld": [
+        [
+          0.009999999776482582,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.009999999776482582,
+          1.6292066584711051e-09,
+          0.0
+        ],
+        [
+          0.0,
+          -1.6292066584711051e-09,
+          0.009999999776482582,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "armatureModifiers": [
+        [
+          "French transferred humanoid skin",
+          "root"
+        ]
+      ]
+    },
+    {
+      "name": "Hands_1",
+      "vertices": 1303,
+      "triangles": 2598,
+      "geometrySha256": "abe091c7e0076f814f13175be35d16c9b3fee5d1341edff8916d7007e4a776d9",
+      "uvSha256": "e4dc055709fd1f608db95e3ff18b7d52b743dcf1853d3aac388a83c8df0821b2",
+      "normalsSha256": "e6f40ba53da57b479dc9bb9337435250a6a26f536119064da276f8c242d0609f",
+      "hasCustomNormals": true,
+      "weightsSha256": "635572041f3678148dfd98f43039d9ea8a85786e2c582fefcdac26b259dcc59b",
+      "weightedVertices": 1303,
+      "maxInfluences": 4,
+      "materials": [
+        "Hands_10"
+      ],
+      "parent": "root",
+      "matrixWorld": [
+        [
+          0.009999999776482582,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.009999999776482582,
+          1.6292066584711051e-09,
+          0.0
+        ],
+        [
+          0.0,
+          -1.6292066584711051e-09,
+          0.009999999776482582,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "armatureModifiers": [
+        [
+          "French transferred humanoid skin",
+          "root"
+        ]
+      ]
+    },
+    {
+      "name": "Eyeball1_1",
+      "vertices": 154,
+      "triangles": 300,
+      "geometrySha256": "c89fb806b4cbe65897ec4d7d61895593437e7b8e3e0242b6aa93dd895cd68419",
+      "uvSha256": "58bbfb3efb4d212477e6811bf3de0db51ebeec5175c8cba9d415bdf5017dd51c",
+      "normalsSha256": "321b2d620549ee1c6a6b6e3821c670f6d9a995219830076af59cba9e33281110",
+      "hasCustomNormals": true,
+      "weightsSha256": "24a76301629d0ea9bf6e3dde8fd5dfd8075d2a29933b7ba11855ffde49182e21",
+      "weightedVertices": 154,
+      "maxInfluences": 1,
+      "materials": [
+        "Eyeball1_10"
+      ],
+      "parent": "root",
+      "matrixWorld": [
+        [
+          0.009999999776482582,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.009999999776482582,
+          1.6292066584711051e-09,
+          0.0
+        ],
+        [
+          0.0,
+          -1.6292066584711051e-09,
+          0.009999999776482582,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "armatureModifiers": [
+        [
+          "French transferred humanoid skin",
+          "root"
+        ]
+      ]
+    }
+  ],
+  "rig": {
+    "name": "root",
+    "boneCount": 67,
+    "posePosition": "POSE",
+    "matrixWorld": [
+      [
+        0.009999999776482582,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.009999999776482582,
+        1.6292066584711051e-09,
+        0.0
+      ],
+      [
+        0.0,
+        -1.6292066584711051e-09,
+        0.009999999776482582,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "restSha256": "cd9113adeaf660c6a96a764ee474abe7934b26849ece0c4b90a3f78a835082ab",
+    "poseSha256": "1ab1126d7b4d600bd1248a8d17e43c3114d381d18106ca704d6920c23d3ff7a7"
+  },
+  "textures": [
+    {
+      "image": "Diffuse Texture.016",
+      "path": "Builds/AssetResearch141/French/Bound/../LOD/textures/Eyeball1_1_TXTR.jpg",
+      "sha256": "009246254b46ea2aa2d3299463e3b6597a18eb61b063556bd182a74f2bd6f446",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorSpace": "sRGB",
+      "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Eyeball1_1_TXTR.jpg"
+    },
+    {
+      "image": "Diffuse Texture.017",
+      "path": "Builds/AssetResearch141/French/Bound/../LOD/textures/Hands_1_TXTR.jpg",
+      "sha256": "da02e2fed8e00f938cc110c31230457a5e58a9a7b66ec73209a217683bf84a41",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorSpace": "sRGB",
+      "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Hands_1_TXTR.jpg"
+    },
+    {
+      "image": "Diffuse Texture.018",
+      "path": "Builds/AssetResearch141/French/Bound/../LOD/textures/Head_1_TXTR.jpg",
+      "sha256": "021387665cdbf4471e2401e736219fcc57a734d17b9ce7641fd20b8084d47118",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorSpace": "sRGB",
+      "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Head_1_TXTR.jpg"
+    },
+    {
+      "image": "Normal Map.015",
+      "path": "Builds/AssetResearch141/French/Bound/../LOD/textures/Hands_1_NM.jpg",
+      "sha256": "6e4251401e28299a7ea93b191151c5733cdf1409550be129863625972dd9ad94",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorSpace": "Non-Color",
+      "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Hands_1_NM.jpg"
+    },
+    {
+      "image": "Normal Map.016",
+      "path": "Builds/AssetResearch141/French/Bound/../LOD/textures/Head_1_NM.jpg",
+      "sha256": "648c21588c273c13e2d2e4a3ee113cf04463a5029070f6a1476edae6557ff043",
+      "size": [
+        2048,
+        2048
+      ],
+      "colorSpace": "Non-Color",
+      "blendRelativePath": "//../../AssetResearch141/French/LOD/textures/Head_1_NM.jpg"
+    }
+  ],
+  "packedImages": 0,
+  "removedObjects": [
+    "Belt_2",
+    "Blanket_2",
+    "Cap",
+    "Cross_strap_bag_2",
+    "Epps_04",
+    "Jacket.001",
+    "Knapsack_05_04",
+    "Pouches_05_01",
+    "Shoes1_2",
+    "Trousers_1"
+  ],
+  "animations": 0,
+  "readback": "Mesh geometry, UV, corner normals, weights, material slots, transforms and rig rest/pose hashes identical",
+  "danglingObjects": [],
+  "visibleGaps": "Head/neck and both complete hands are intentionally disconnected: no torso, limbs, clothes, weapon or hat is included"
+}

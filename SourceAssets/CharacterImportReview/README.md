@@ -2,9 +2,11 @@
 
 These isolated studies retain third-party skinning, texture coordinates and materials, then play authored motion through Unity. Study 134 uses a modern Rocketbox character; study 135 uses Andy Woodhead's historical British infantry and three reduced meshes. Neither study replaces the game's faction units. The rejected procedural French musketeer experiment has been removed from the default asset path.
 
-Current local state, study 138: the British musketeer now uses the imported model and nine ranged/melee motion slots in the main local project. The licensed pack lives in ignored `Assets/LocalArt`; the public repository retains the import tools, attribution and fallback art. See the latest section below for the native encounter, installation and normal-client build.
+Current local state: the British musketeer uses the imported model and nine ranged/melee motion slots; study 143 also installs the French character and period rifle from the Industrial Age onward. The licensed packs live in ignored `Assets/LocalArt`; the public repository retains the import tools, attribution and fallback art. See [French integration 143](FRENCH-INTEGRATION143.md) and the installation sections below.
 
-Study 141 adds a free [French 1870–71 candidate](FRENCH-REVIEW141.md): original textures, a 20,990-triangle LOD, 67-bone skin and native locomotion preview. It remains separate from the production catalog until period-appropriate weapons and combat are ready. All further character sourcing is free-only. The [Ottoman candidate audit](OTTOMAN-CANDIDATE141.md) rejects the downloaded GLB because its UV coordinates are all zero.
+Study 141 established the free [French 1870–71 character](FRENCH-REVIEW141.md): original textures, a 20,990-triangle LOD, 67-bone skin and native locomotion preview. Weapons and combat were completed for its local installation in 143. All further character sourcing is free-only. The [Ottoman candidate audit](OTTOMAN-CANDIDATE141.md) rejects the downloaded GLB because its UV coordinates are all zero.
+
+Study 145 prepares a free [Janissary börk accessory](145/HAT-ASSET145.md) and a [circa-1720 clothing brief](145/JANISSARY-ART-BRIEF145.md). A complete Janissary needs its own long coat, sash, trousers and shoes around the validated head, hands and skeleton. The Barbarossa captain's automatic contact-separation prototype failed its arm-pose visual check and is excluded from production.
 
 ## Source
 
