@@ -63,12 +63,12 @@ namespace Frontier
                 else if(entity.def.id!="mountain_monastery"&&!ChinaFoundation113())
                 {
                     ground.Box(new Vector3(0,.09f,0),new Vector3(w*2,.18f,d*2),stone);
-                    ground.Box(new Vector3(0,.195f,0),new Vector3(w*1.95f,.07f,d*1.95f),trim);
+                    ground.Box(new Vector3(0,.195f,0),new Vector3(w*1.95f,.07f,d*1.95f),FrenchProduction?stone:trim);
                 }
                 switch(entity.def.id)
                 {
                     case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;
-                    case "barracks": if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
+                    case "barracks": if(french)FrenchBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
                     case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
                     case "golden_pavilion": JapanesePavilion107();break;case "torii_gates": JapaneseTorii107();break;case "shogunate": JapaneseCastle107();break;
                     case World.GreatBuddha: JapaneseBuddha108();break;
@@ -89,7 +89,7 @@ namespace Frontier
                     case "charminar_gate": IndiaCharminar117();break;
                     case "tower_of_victory": IndiaTower117();break;
                     case "taj_mahal": TajMahal118();break;
-                    case "stable": Stable();break;case "foundry": Foundry();break;case "market": if(Russian)RussianMarket120();else Market();break;
+                    case "stable": Stable();break;case "foundry": Foundry();break;case "market": if(french)FrenchMarket();else if(Russian)RussianMarket120();else Market();break;
                     case "blockhouse": RussianBlockhouse120();break;
                     case "hausa_livestock_market": HausaLivestockMarket121();break;
                     case "hausa_university": HausaUniversity121();break;
@@ -546,6 +546,11 @@ namespace Frontier
                 if(!tiny)
                 {
                     float doorHeight=Mathf.Min(1.35f,height*.72f),doorWidth=Mathf.Min(.61f,halfWidth*.63f);
+                    if(french&&entity.def.id=="barracks")
+                    {
+                        doorWidth=Mathf.Min(1.04f,halfWidth*.83f);
+                        doorHeight=height*.70f;
+                    }
                     Door(p+new Vector3(0,bottom,-halfDepth-.012f),doorWidth,doorHeight,0,ottoman||wayfarer);
                     if(portuguese)PortugueseTileSkirting098(p,halfWidth,halfDepth,doorWidth);
                     if(spanish&&entity.def.id=="house")SpanishHouseGrille103(p,halfWidth,halfDepth,height);
@@ -573,6 +578,7 @@ namespace Frontier
                     }
                 }
                 float pitch=highland?.60f:ottoman?.45f:wayfarer?.12f:dutch?.95f:french?.94f:german?1.08f:.78f;
+                if(french&&entity.def.id=="barracks")pitch=.55f;
                 float rise=Mathf.Clamp(halfWidth*pitch,.24f,1.55f);
                 if(PhasedFrenchConstruction)AddFrenchHallConstruction(p,halfWidth,halfDepth,height,pitched?rise:0);
                 Roof(p+Vector3.up*(top+.045f),halfWidth+.065f,halfDepth+.065f,rise,!pitched?2:0);

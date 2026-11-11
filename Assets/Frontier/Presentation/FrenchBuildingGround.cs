@@ -14,7 +14,7 @@ namespace Frontier
         public static void Attach(World world, EntityState entity, Transform visualRoot, ArchitectureModel architecture)
         {
             if (architecture == null || architecture.Civilization != "france" ||
-                entity.def.id is not ("house" or "town")) return;
+                entity.def.id is not ("house" or "town" or "barracks" or "market")) return;
 
             var patch = visualRoot.Find(ChildName);
             var mesh = BuildMesh(world.Layout, entity, visualRoot);
@@ -46,9 +46,13 @@ namespace Frontier
             var center = entity.position;
             // The rendered stone plinth uses 46% of the full building width/depth.
             var plinth = new Vector2(entity.def.width, entity.def.depth) * .46f;
-            bool town = entity.def.id == "town";
-            float pathLength = town ? 2.35f : 1.72f;
-            float pathHalfWidth = town ? .86f : .59f;
+            var (pathLength, pathHalfWidth) = entity.def.id switch
+            {
+                "town" => (2.35f, .86f),
+                "barracks" => (2.50f, 1.08f),
+                "market" => (2.05f, 1.23f),
+                _ => (1.72f, .59f)
+            };
             Vector2 min = center - plinth - new Vector2(1f, pathLength + .28f);
             Vector2 max = center + plinth + Vector2.one;
 
@@ -152,7 +156,7 @@ namespace Frontier
             float shade = Mathf.Lerp(.26f, .49f, Mathf.InverseLerp(plinth.y, -plinth.y, local.y));
             float wallWear = shade * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.01f, .74f, distance + brokenEdge * .38f)));
 
-            // Both French doors face local -Z. The track widens slightly
+            // French entrances face local -Z. The track widens slightly
             // away from the threshold and fades into the surrounding turf.
             float along = -local.y - plinth.y;
             float curve = .17f * Mathf.Sin(along * 1.35f);

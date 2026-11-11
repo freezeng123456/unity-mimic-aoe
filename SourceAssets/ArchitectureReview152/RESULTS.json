@@ -1,0 +1,95 @@
+{
+  "status": "PASS",
+  "scope": "French barracks and market visuals, phased construction and normal production actions",
+  "baselineRevision": "66859a0",
+  "baselinePlayModePassed": 1,
+  "candidatePlayModePassed": 14,
+  "matchesBaseline": true,
+  "controlledMatch": {
+    "map": "frontier",
+    "civilization": "france",
+    "opponent": "ottoman",
+    "seed": 42,
+    "age": 2,
+    "townId": 1,
+    "marketId": 133,
+    "barracksId": 132,
+    "houseId": 134,
+    "simulationSteps": 1638,
+    "musketeerId": 136,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "market": {
+      "x": 29.0,
+      "y": 34.0
+    },
+    "barracks": {
+      "x": 18.0,
+      "y": 32.0
+    },
+    "house": {
+      "x": 26.0,
+      "y": 38.0
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "marketWood": 100.0,
+    "barracksWood": 200.0,
+    "woodBought": 100.0,
+    "coinPaid": 130.0
+  },
+  "captures": {
+    "settlement": {
+      "baselineSha256": "eb769c5d767d3ee00f71c8e57d7b14962936a67584706149d110a69455207820",
+      "candidateSha256": "13f3ad1196cf3b087e831d587591bdd7393c95b6475f26b3706410f787b42ee0",
+      "comparisonSha256": "0823fa39a1078a75db0c57ef924fbe0bc3a31c4ef71e4cac524f5901aefab0e0",
+      "comparisonBytes": 152408
+    },
+    "barracks": {
+      "baselineSha256": "33e155dd78f357ad53e531a84c7a05fa6e466ac9819072feb51f588d6a633d56",
+      "candidateSha256": "3538dd38093cae80bfbb9b7e993c89f3b74f76be582a41878a43c31595b5ca25",
+      "comparisonSha256": "945bad5aa40ec61cd2b5f69620c9383d92ee09a60b39edd485d58a9352aa4dda",
+      "comparisonBytes": 144901
+    },
+    "market": {
+      "baselineSha256": "28ced5ff676c050b086d2e469e10a509ee5358aacc84a9f544804f16cb9b6c01",
+      "candidateSha256": "4f33f8a4fbd1840639fcf2ebd2b1ac189c168cae4c9354b59aeefedccdb29ea5",
+      "comparisonSha256": "50396f1496b93afe8f9fde1649855d41e7ca1583d6da06f13b34cd5b839cacd6",
+      "comparisonBytes": 160408
+    },
+    "construction": {
+      "baselineSha256": "4b6c8de141fab0b4b83decaf65e23d1f032c5af5845621d3364c21e4c605da8e",
+      "candidateSha256": "c169d684da804f89ae1734808e71c8344178519bf8910259d7ed8c57c127e3c0",
+      "comparisonSha256": "c0c3c853674bd7ce10f8e48bb1caa9f2bcb6b39ea158f46d12c8b8c2d903605a",
+      "comparisonBytes": 153155
+    }
+  },
+  "ordinaryClient": {
+    "status": "PASS",
+    "buildGUID": "46a36a9974bc4600a6eaec374f4e2536",
+    "gameTimeSeconds": 51.59978485107422,
+    "normalQuit": true,
+    "exitCode": 0,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "resolution": "1280x720",
+    "exceptionLines": [],
+    "visualReview": "Reviewed the ordinary client window at Age I. French town center, terrain, units, HUD and a 00:51 timer were visible."
+  },
+  "package": {
+    "zip_path": "Builds/AssetResearch152/Frontier-Reckoning-152-macOS.zip",
+    "zip_bytes": 176460814,
+    "zip_sha256": "358e66237a607767d0f8844b7087166adecc6843aad52071ace2ecb9ff8646b4",
+    "crc_checked_file_members": 622,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  }
+}

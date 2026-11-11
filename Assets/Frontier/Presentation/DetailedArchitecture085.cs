@@ -27,7 +27,7 @@ namespace Frontier
                     var centre=new Vector3(0,.23f+hallHeight+.045f,d*(ottoman?.20f:.12f));
                     ReadableEaves085(centre,w*(ottoman?.67f:.68f)+.065f,d*(ottoman?.58f:.69f)+.065f);
                 }
-                else if(entity.def.id=="barracks")
+                else if(entity.def.id=="barracks"&&!french)
                 {
                     ReadableEaves085(new Vector3(0,2.265f,d*.35f),w*.88f+.065f,d*.56f+.065f);
                     BarracksGate085();

@@ -61,6 +61,8 @@ namespace Frontier.Tests
 
         [TestCase("house", 1)]
         [TestCase("town", 3)]
+        [TestCase("barracks", 2)]
+        [TestCase("market", 2)]
         public void FrenchConstructionShowsTheOpenStructureBeforeTheFinishedShell(string id, int age)
         {
             rules = Catalog.Load();

@@ -10,7 +10,7 @@ namespace Frontier
             ArchitecturalGeometry constructionTimber, constructionShell;
             Material constructionWood;
 
-            bool PhasedFrenchConstruction => french && (entity.def.id == "house" || entity.def.id == "town");
+            bool PhasedFrenchConstruction => french && entity.def.id is "house" or "town" or "barracks" or "market";
 
             void AddFrenchHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight, float roofRise)
             {
