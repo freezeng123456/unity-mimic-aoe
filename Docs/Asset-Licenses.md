@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 149 法国猎民（2026-11-11）
+
+衣帽鞋、斧镐锤篮和贴图由项目制作。头手眼及骨架沿用 Andy Woodhead 的 CC BY 4.0 素材。劳动动作来自 CMU Graphics Lab 和 Laguna，后者按 CC BY-SA 4.0 保留署名及修改记录。含 Kevin Iglesias 握持层的混合动作按原来源许可留在本地资产目录。[衣物来源](../SourceAssets/CharacterImportReview/149/clothing/README.md) · [动作来源和许可](../SourceAssets/CharacterImportReview/149/motion/README.md)
+
 ## 148 法国 II–III 时代步兵接入（2026-11-11）
 
 148 采用本项目新制的灰白长衣、三角帽与法式前装燧发枪，保留既有头、手、眼、67 骨架和前装动作。只使用免费来源，已随 148 普通客户端接入的资产位于 Git 忽略的 `Assets/LocalArt/FrenchEarly`；法国 IV–V 继续使用下文 143 组合。实装记录见 [148 接入说明](../SourceAssets/CharacterImportReview/148/README.md)。

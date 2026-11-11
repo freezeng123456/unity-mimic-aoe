@@ -31,6 +31,9 @@ namespace Frontier
         double loopOffset;
         int current=-1,entityId;
         UnitPoseState requestedState;
+        WorkerTool requestedTool,visibleTool=(WorkerTool)(-1);
+        Transform[] equipment=Array.Empty<Transform>();
+        WorkerTool[] equipmentTools=Array.Empty<WorkerTool>();
         bool initialized,hasApplied,needsEvaluation,requestedMelee;
         static readonly int TeamTint=Shader.PropertyToID("_TeamTint"),TeamTintEnabled=Shader.PropertyToID("_TeamTintEnabled"),TeamMaskEnabled=Shader.PropertyToID("_TeamMaskEnabled");
         readonly List<(Renderer renderer,int slot)> teamSurfaces=new List<(Renderer,int)>();
@@ -47,6 +50,10 @@ namespace Frontier
             animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
             animator.enabled=true;
             Muzzle=string.IsNullOrEmpty(asset.muzzlePath)?null:instance.transform.Find(asset.muzzlePath);
+            if(!asset.TryResolveEquipment(instance.transform,out equipment,out string equipmentError))
+                throw new InvalidOperationException(equipmentError);
+            equipmentTools=new WorkerTool[equipment.Length];
+            for(int i=0;i<equipment.Length;i++)equipmentTools[i]=asset.equipment[i].tool;
             foreach(var renderer in instance.GetComponentsInChildren<Renderer>(true))
             {
                 var materials=renderer.sharedMaterials;
@@ -130,12 +137,13 @@ namespace Frontier
                 sourceTransforms[i].localRotation=sourceRotations[i];
                 sourceTransforms[i].localScale=sourceScales[i];
             }
-            current=indices[(UnitPoseState.Idle,SkinnedUnitAsset.Variant.Common)];requestedState=UnitPoseState.Idle;requestedMelee=false;
+            current=indices[(UnitPoseState.Idle,SkinnedUnitAsset.Variant.Common)];requestedState=UnitPoseState.Idle;requestedMelee=false;requestedTool=WorkerTool.None;
             UsingFallbackIdle=false;lastTime=simulationTime;lastPhase=0;blendStarted=simulationTime;
             for(int i=0;i<motions.Length;i++)
             {weights[i]=blendFrom[i]=i==current?1:0;phases[i]=0;enteredAt[i]=simulationTime;}
             hasApplied=false;needsEvaluation=true;
             if(isActiveAndEnabled){graph.Play();Evaluate(simulationTime);}
+            visibleTool=(WorkerTool)(-1);ShowEquipment(WorkerTool.None);
         }
 
         public void Apply(AnimationPose pose,float simulationTime)
@@ -145,9 +153,9 @@ namespace Frontier
             if(simulationTime<lastTime)ResetPlayback(simulationTime,entityId);
             float phase=pose.state==UnitPoseState.Death?pose.death:pose.actionPhase;
             phase=SkinnedUnitAsset.Finite(phase)?Mathf.Clamp01(phase):0;
-            // Pauses freeze time, but events may supply a new state, phase or weapon mode.
-            if(hasApplied&&simulationTime==lastTime&&pose.state==requestedState&&phase==lastPhase&&pose.melee==requestedMelee&&!needsEvaluation)return;
-            bool found=TryGetMotion(pose.state,pose.melee,out int next);
+            // Pauses freeze time, but orders can switch work tools within Gather.
+            if(hasApplied&&simulationTime==lastTime&&pose.state==requestedState&&phase==lastPhase&&pose.melee==requestedMelee&&pose.tool==requestedTool&&!needsEvaluation)return;
+            bool found=TryGetMotion(pose,out int next);
             if(!found)next=indices[(UnitPoseState.Idle,SkinnedUnitAsset.Variant.Common)];
             UsingFallbackIdle=!found;
             UpdateWeights(simulationTime);
@@ -170,14 +178,28 @@ namespace Frontier
             phases[next]=phase;
             UpdateWeights(simulationTime);
             Evaluate(simulationTime);
-            requestedState=pose.state;requestedMelee=pose.melee;lastPhase=phase;lastTime=simulationTime;
+            ShowEquipment(pose.tool);
+            requestedState=pose.state;requestedMelee=pose.melee;requestedTool=pose.tool;lastPhase=phase;lastTime=simulationTime;
             hasApplied=true;needsEvaluation=false;PoseApplicationCount++;
         }
 
-        bool TryGetMotion(UnitPoseState state,bool melee,out int index)
+        bool TryGetMotion(AnimationPose pose,out int index)
         {
-            var variant=melee?SkinnedUnitAsset.Variant.Melee:SkinnedUnitAsset.Variant.Ranged;
-            return indices.TryGetValue((state,variant),out index)||indices.TryGetValue((state,SkinnedUnitAsset.Variant.Common),out index);
+            var variant=SkinnedUnitAsset.WorkVariant(pose.state,pose.tool);
+            if(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire||pose.state==UnitPoseState.Reloading)
+                variant=pose.melee?SkinnedUnitAsset.Variant.Melee:SkinnedUnitAsset.Variant.Ranged;
+            return indices.TryGetValue((pose.state,variant),out index)||indices.TryGetValue((pose.state,SkinnedUnitAsset.Variant.Common),out index);
+        }
+
+        void ShowEquipment(WorkerTool tool)
+        {
+            if(visibleTool==tool)return;
+            for(int i=0;i<equipment.Length;i++)if(equipment[i]!=null)
+            {
+                bool show=equipmentTools[i]==tool;
+                if(equipment[i].gameObject.activeSelf!=show)equipment[i].gameObject.SetActive(show);
+            }
+            visibleTool=tool;
         }
 
         void UpdateWeights(float simulationTime)
