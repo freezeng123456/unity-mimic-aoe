@@ -14,7 +14,9 @@
 
 156 给奥斯曼村民增加裹布头巾、条纹交襟衣、腰带队色和徒手步行，按工作切换采集工具与动作。 [村民对照与验收](../SourceAssets/CharacterImportReview/156/README.md)
 
-与《帝国时代 III：决定版》相比，法国和奥斯曼之外的村民外观、劳动动作以及聚落细节仍有差距。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
+157 补齐英国庄园、城镇中心和市场的开局轮廓、五阶段施工及街巷。对照局验证了庄园完工招工和市场付费交易。 [英国开局建筑](../SourceAssets/ArchitectureReview157/README.md)
+
+与《帝国时代 III：决定版》相比，英国和荷兰村民的外观与劳动动作仍有差距。英国其他建筑和荷兰聚落也需要更清楚的轮廓及用途细节。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

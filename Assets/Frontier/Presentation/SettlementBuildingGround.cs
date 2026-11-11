@@ -28,8 +28,12 @@ namespace Frontier
                 renderer.sharedMaterial = LandscapePresentation.RoadMaterial();
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 var tint = new MaterialPropertyBlock();
-                tint.SetColor("_BaseColor", architecture.Civilization == "ottoman" ?
-                    new Color(.70f, .59f, .43f) : new Color(.56f, .465f, .33f));
+                tint.SetColor("_BaseColor", architecture.Civilization switch
+                {
+                    "ottoman" => new Color(.70f, .59f, .43f),
+                    "coast" => new Color(.60f, .53f, .41f),
+                    _ => new Color(.56f, .465f, .33f)
+                });
                 renderer.SetPropertyBlock(tint);
             }
 
@@ -44,6 +48,7 @@ namespace Frontier
         {
             "france" => id is "house" or "town" or "barracks" or "market" or "stable" or "foundry",
             "ottoman" => id is "house" or "town" or "barracks" or "mosque",
+            "coast" => id is "house" or "town" or "market",
             _ => false
         };
 

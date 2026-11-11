@@ -20,7 +20,8 @@ namespace Frontier
         private readonly SettlementStreets[] settlementStreets =
         {
             new SettlementStreets("france", "French settlement streets", new Color(.57f, .475f, .34f)),
-            new SettlementStreets("ottoman", "Ottoman settlement streets", new Color(.70f, .60f, .44f))
+            new SettlementStreets("ottoman", "Ottoman settlement streets", new Color(.70f, .60f, .44f)),
+            new SettlementStreets("coast", "British settlement streets", new Color(.61f, .545f, .42f))
         };
         private readonly Dictionary<string,Stack<EntityVisual>> pool=new Dictionary<string,Stack<EntityVisual>>();
         private readonly List<SimEvent> pendingMuzzleEvents=new List<SimEvent>();

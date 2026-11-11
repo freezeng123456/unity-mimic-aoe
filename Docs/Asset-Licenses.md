@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 157 英国开局建筑
+
+庄园、城镇中心和市场由项目制作，使用 151 的扫描材质和现有程序材质。历史建筑图像用于造型参考。 [建筑资料](../SourceAssets/ArchitectureReview157/README.md)
+
 ## 156 奥斯曼村民
 
 新衣帽、腰带和贴图由项目制作。沿用 149 的 Andy Woodhead 头手眼与骨架、项目制作的劳动工具，以及该版本记录的 CMU、Laguna 与握持动作。空手待机和步行使用 Kevin Iglesias 免费动作中原有的肩臂和手部运动。混合动作及组装资产随原许可留在本地。 [149 素材与许可](../SourceAssets/CharacterImportReview/149/motion/README.md) · [Kevin Iglesias 免费动作](https://kevdev.itch.io/human-soldier-animations-free)

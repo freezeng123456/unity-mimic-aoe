@@ -11,14 +11,19 @@ namespace Frontier
             Material constructionWood;
 
             bool PhasedFrenchConstruction => FrenchProduction || french && entity.def.id is "house" or "town";
-            bool PhasedConstruction => PhasedFrenchConstruction || OttomanSettlementBuilding;
+            bool PhasedConstruction => PhasedFrenchConstruction || OttomanSettlementBuilding || BritishSettlementBuilding;
 
-            void AddHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight,
-                float roofRise, bool openFront = false, bool crosswiseRidge = false)
+            void EnsureConstructionGeometry()
             {
                 constructionTimber ??= new ArchitecturalGeometry();
                 constructionShell ??= new ArchitecturalGeometry();
                 constructionWood ??= BuildingMaterial(S.Wood, new Color(.62f, .45f, .29f));
+            }
+
+            void AddHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight,
+                float roofRise, bool openFront = false, bool crosswiseRidge = false)
+            {
+                EnsureConstructionGeometry();
 
                 const float sill = .23f;
                 float eave = sill + wallHeight;

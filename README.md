@@ -24,15 +24,16 @@
 - **奥斯曼村民**穿裹布头巾和条纹衣，空手步行，按任务换工具，腰带在战场和头像上显示队色。 [同场景对照与动作验收](SourceAssets/CharacterImportReview/156/README.md)
 - **工位和施工**：村民会靠近树、矿、浆果及住宅工位，法国住宅与城镇中心有五个实际施工阶段。[站位对比与施工验收](SourceAssets/ConstructionReview150/README.md)
 - **法国聚落**：住宅、城镇中心、兵营、市场、马厩和铸炮厂共用灰泥、石板和木料。附近完工的建筑从门前接出街巷，沿地形绕开地基和河岸。 [同场景对照](SourceAssets/ArchitectureReview154/README.md)
+- **英国开局建筑**包含半木构庄园、三拱门廊城镇中心和八角市场。三座建筑均有五阶段施工，完工后入口接入街巷。 [同场景对照](SourceAssets/ArchitectureReview157/README.md)
 - **奥斯曼聚落**：住宅、城镇中心、清真寺和兵营有各自的轮廓、五阶段施工与浅土色街巷。普通客户端已拍到 AI 建好清真寺后接通城镇中心的街巷。 [同场景对照](SourceAssets/ArchitectureReview155/README.md)
 - **战场环境**：自然阔叶树与冷杉、扫描岩石、实拍地表和柔化迷雾已进入普通地图。[树林实景](SourceAssets/VegetationReview144/UNITY-REVIEW.md)
 - **奥斯曼近卫军 147**：II–V 时代已实装完整人物、长衣、高帽与前装火枪，复用九个完整动作槽；28 秒受控实战和普通客户端启动检查通过。[本轮接入与实景记录](SourceAssets/CharacterImportReview/147/README.md)
 
-156 已通过奥斯曼对法国普通开局与正常退出检查。400 人规模验收继续暂缓。
+157 已通过英国对荷兰普通开局与正常退出检查。400 人规模验收继续暂缓。
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 156，可用 155 回退。** 完整包为 `Builds/AssetResearch156/Frontier-Reckoning-156-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 157，可用 156 回退。** 完整包为 `Builds/AssetResearch157/Frontier-Reckoning-157-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

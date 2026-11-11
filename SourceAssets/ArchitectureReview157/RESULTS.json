@@ -1,0 +1,88 @@
+{
+  "version": 157,
+  "scope": "British Manor, Town Center and market, with phased construction and terrain-fitted streets",
+  "matchedScene": {
+    "map": "frontier",
+    "civilization": "coast",
+    "opponent": "river",
+    "seed": 42,
+    "age": 1,
+    "townId": 1,
+    "manorId": 130,
+    "marketId": 132,
+    "simulationSteps": 580,
+    "newSettlerId": 131,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "manor": {
+      "x": 18.0,
+      "y": 29.0
+    },
+    "market": {
+      "x": 32.0,
+      "y": 29.0
+    },
+    "newSettler": {
+      "x": 18.0,
+      "y": 24.5
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "manorWood": 135.0,
+    "marketWood": 100.0,
+    "purchaseWood": 100.0,
+    "purchaseCoin": 130.0,
+    "manorStages": [
+      0.07200000435113907,
+      0.2639998197555542,
+      0.6120005249977112,
+      0.8520010113716125,
+      1.0
+    ]
+  },
+  "playMode": {
+    "baselineOpening": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "candidate": {
+      "total": 35,
+      "passed": 35,
+      "failed": 0
+    },
+    "sameSimulationEvidence": true,
+    "evidenceSha256": "590b46bd3ecd832ecbd9e59c94072ee4554f44ab553de3ac90d4c9f3b3af39d4",
+    "streetsMeetAllThreeEntrances": true,
+    "streetsHaveColliders": false,
+    "baselineTerrainMaterialAssertion": "Ground material _NORMALMAP expectation also fails in 156",
+    "baselineTerrainMaterialTestSha256": "222cade415a818310537c4d6626255ac4c395ac8773f689010d498fc4dac8032",
+    "comparisonSha256": "8cacfe219049ab1c6f4b4c98f34a65949b98f55e76d68d405b990e32d9c817da",
+    "constructionSheetSha256": "09180b14a56b3ae915ea7c47c34be69134535e19a9fc585ce4f6f60623793285"
+  },
+  "normalMacClient": {
+    "status": "PASS",
+    "buildGUID": "dee62cc4c1a141fc9ef0519ad3c2a5a4",
+    "resolution": "1280x720",
+    "civilizations": [
+      "coast",
+      "river"
+    ],
+    "gameSeconds": 104.5,
+    "eventCount": 2313,
+    "exitCode": 0,
+    "normalQuit": true,
+    "windowShowsBritishTownCenter": true,
+    "screenshotSha256": "1c3c6808421790a52fa752655bfb0bd83370a0b0ff1d35c5b6b5f94da2795e15",
+    "zipBytes": 181664554,
+    "zipSha256": "53bfafbd39a5967c01c5229f5833d638ff04a0baa942911fce3c3d096634c73b",
+    "codesignVerified": true,
+    "crcCheckedMembers": 622
+  }
+}
