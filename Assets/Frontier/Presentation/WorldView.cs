@@ -397,7 +397,7 @@ namespace Frontier
         {
             if(skinnedUnits==null||entity.def.kind!=EntityKind.Unit)return null;
             var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
-            return skinnedUnits.Resolve(entity.def.id,player?.civilization);
+            return skinnedUnits.Resolve(entity.def.id,player?.civilization,player?.age??1);
         }
         private string VisualKey(EntityState entity)
         {

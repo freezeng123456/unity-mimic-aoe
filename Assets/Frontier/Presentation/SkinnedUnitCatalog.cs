@@ -13,37 +13,61 @@ namespace Frontier
             public string unitId;
             [Tooltip("Empty matches any civilization. An exact civilization entry takes priority.")]
             public string civilization;
+            [Min(0),Tooltip("Inclusive first age; zero leaves the lower end unrestricted.")]
+            public int minAge;
+            [Min(0),Tooltip("Inclusive last age; zero leaves the upper end unrestricted.")]
+            public int maxAge;
             public SkinnedUnitAsset asset;
         }
 
         public Entry[] entries=Array.Empty<Entry>();
-        private Dictionary<string,SkinnedUnitAsset> resolved;
+        private Dictionary<(string,string,int),SkinnedUnitAsset> resolved;
+        private List<Entry> usableEntries;
 
-        public SkinnedUnitAsset Resolve(string unitId,string civilization)
+        // Callers without player context retain early-game/default-entry behavior.
+        public SkinnedUnitAsset Resolve(string unitId,string civilization)=>Resolve(unitId,civilization,1);
+
+        public SkinnedUnitAsset Resolve(string unitId,string civilization,int age)
         {
             if(resolved==null)Rebuild();
             if(string.IsNullOrEmpty(unitId))return null;
-            if(!string.IsNullOrEmpty(civilization)&&resolved.TryGetValue(Key(unitId,civilization),out var exact))return exact;
-            return resolved.TryGetValue(Key(unitId,""),out var common)?common:null;
+            civilization=civilization??"";age=Math.Max(1,age);
+            var key=(unitId,civilization,age);
+            if(resolved.TryGetValue(key,out var cached))return cached;
+            SkinnedUnitAsset best=null;int bestCivilization=-1,bestWidth=int.MaxValue;
+            foreach(var entry in usableEntries)
+            {
+                if(entry.unitId!=unitId)continue;
+                bool common=string.IsNullOrEmpty(entry.civilization);
+                if(!common&&entry.civilization!=civilization)continue;
+                int first=Math.Max(1,entry.minAge),last=entry.maxAge>0?entry.maxAge:int.MaxValue;
+                if(age<first||age>last)continue;
+                int civilizationRank=common?0:1,width=last-first;
+                if(civilizationRank<bestCivilization||civilizationRank==bestCivilization&&width>bestWidth)continue;
+                // Equal specificity deliberately keeps the former last-entry-wins rule.
+                best=entry.asset;bestCivilization=civilizationRank;bestWidth=width;
+            }
+            resolved[key]=best;return best;
         }
 
         public void Rebuild()
         {
-            resolved=new Dictionary<string,SkinnedUnitAsset>(StringComparer.Ordinal);
+            resolved=new Dictionary<(string,string,int),SkinnedUnitAsset>();
+            usableEntries=new List<Entry>();
             var checkedAssets=new Dictionary<SkinnedUnitAsset,bool>();
             foreach(var entry in entries??Array.Empty<Entry>())
             {
                 if(entry==null||string.IsNullOrWhiteSpace(entry.unitId)||entry.asset==null)continue;
+                if(entry.maxAge>0&&entry.maxAge<Math.Max(1,entry.minAge))continue;
                 if(!checkedAssets.TryGetValue(entry.asset,out bool usable))
                 {
                     usable=entry.asset.IsUsable(out string reason);checkedAssets.Add(entry.asset,usable);
                     if(!usable)Debug.LogWarning("Skinned unit asset '"+entry.asset.name+"' was skipped: "+reason,this);
                 }
-                if(usable)resolved[Key(entry.unitId,entry.civilization??"")]=entry.asset;
+                if(usable)usableEntries.Add(entry);
             }
         }
 
-        private static string Key(string unitId,string civilization)=>unitId+"\n"+civilization;
         private void OnEnable()=>resolved=null;
         private void OnValidate()=>resolved=null;
     }

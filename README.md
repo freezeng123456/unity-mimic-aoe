@@ -1,5 +1,7 @@
 # 烽岸纪元 · Frontier Reckoning
 
+**美术迭代 143**：法国火枪兵已在本地普通客户端的工业/帝国时代换用免费历史人物与夏塞波步枪，具备九个远射、近战和行走等动作槽；头像随所属玩家时代同步切换，44 项定向检查通过。[角色接入与录像](SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)
+
 **美术迭代 142**：免费原生树模已替换普通地图的球状阔叶树冠，完成同机位实景对照与 41 项定向检查；法国 1870–71 步兵另完成 24 秒持枪、射击与后膛装填动作审查，尚未替换正式法国单位。[树木实景与验收](SourceAssets/VegetationReview142/UNITY-REVIEW.md) · [法国角色录像与说明](SourceAssets/CharacterImportReview/FRENCH-COMBAT142.md)
 
 **美术迭代 140**：新增免费 CC0 扫描岩石与地表贴图，柔化迷雾边缘；四组原生同视角对照、14 项 EditMode 与 8 项 PlayMode 检查通过。[本轮画面与验收](SourceAssets/EnvironmentReview140/README.md)

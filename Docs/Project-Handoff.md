@@ -13,7 +13,7 @@
 - `Assets/Frontier/Resources/Meadow085.bytes` 是草地 PNG 原始字节，随 Git 保存；`SourceAssets/Characters/Infantry024/FrontierInfantry.blend` 和游戏使用的 FBX、字体、shader 也在仓库。
 - 140 的扫描岩石、地表贴图以及 142 的阔叶树网格、贴图和材质均随源码保存，来源为免费 CC0 资产。[树木接入与实景](../SourceAssets/VegetationReview142/UNITY-REVIEW.md)和[来源许可](Asset-Licenses.md)记录修改与验收。
 - 大部分人物、建筑、船只、材质与特效由仓库中的 C# 和 shader 在游戏内生成，不一定对应单独 PNG 或 Blender 文件。草地来源记录见[素材来源](Art-085-Asset-Provenance.json)，第三方材料见[素材许可](Asset-Licenses.md)。
-- 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)，选中头像读取同一模型，袖口与领口显示玩家队色；普通客户端为 `Builds/macOS/Frontier-Reckoning-142.app`。模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git，录像在原项目私有云盘；公开源码的干净克隆仍使用旧模型回退，需要授权素材的本地安装才能获得这套新外观。法国免费角色的[持枪动作审查](../SourceAssets/CharacterImportReview/FRENCH-COMBAT142.md)保留在本地，近战与按时代选择外观完成后再接入正式单位。
+- 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)；法国火枪兵从工业时代起使用[免费法国人物与夏塞波步枪及9个动作槽](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)，选中头像随所属玩家时代更新。普通客户端为 `Builds/macOS/Frontier-Reckoning-143.app`。模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git，录像在原项目私有云盘；公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
 - [Showcase](Showcase/) 保存一段法国对奥斯曼视频及两张原始画面。它们是演示资料，不是游戏运行所需资源；其余历史截图、录像、构建包和运行输出分布在仓库证据目录、本地输出或私有云盘，不应假设全部包含在 Git 中。
 
 ![蜿蜒河谷和港口](Showcase/winding-river.png)

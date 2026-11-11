@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 143 法国步兵正式接入（2026-11-11）
+
+本地普通客户端的工业/帝国时代法国火枪兵已使用 142 的免费 Andy Woodhead 人物与夏塞波步枪（CC BY 4.0），新增 ed3800、Croomfolk/YuriNikolai 的 Laguna 身体动作适配为准备、枪托打击与恢复（三个派生片段均为 CC BY-SA 4.0）。这些近战片段与 Kevin Iglesias 的六个共用/远射动作文件分开保存。模型和动作二进制仍在 Git 忽略的 `Assets/LocalArt`，署名、源清单和适配代码随源码保存；详见[143 接入与修改说明](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)。
+
 ## 142 免费树木与法国步兵（2026-11-11）
 
 普通地图的阔叶树使用 Rico Cilliers / Poly Haven 的 [Tree Small 02](https://polyhaven.com/a/tree_small_02)，按 [CC0](https://polyhaven.com/license) 分发。原分枝、树冠布局与木材贴图保留，叶簇烘焙为互补透明裁剪卡片，原树枝材质使用的第二 UV 通道提升到导出 UV0。运行所需网格、贴图和材质保存在 `Assets/Frontier/Resources/Environment142`，随源码保存；[处理记录](../SourceAssets/VegetationReview142/REVIEW.md)列出来源与修改。

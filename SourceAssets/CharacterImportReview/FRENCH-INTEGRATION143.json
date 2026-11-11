@@ -1,0 +1,332 @@
+{
+  "study": 143,
+  "status": "local-production-install-and-native-encounter-complete",
+  "character": "French infantry 1870-71 with Chassepot 1866",
+  "selection": {
+    "unit": "musketeer",
+    "civilization": "france",
+    "minAge": 4,
+    "maxAge": 0,
+    "earlyAge": "existing procedural model",
+    "ownerAgeUsedBy": [
+      "WorldView",
+      "EntityPortraits"
+    ]
+  },
+  "sources": {
+    "geometry": "FRENCH-COMBAT142.json",
+    "commonAndRangedMotions": "FRENCH-COMBAT142.json",
+    "meleeBody": "LAGUNA-MELEE138.json",
+    "attribution": "LAGUNA-ATTRIBUTION.md"
+  },
+  "adaptation": {
+    "motionSlots": 9,
+    "commonAndRangedSlots": 6,
+    "lagunaMeleeSlots": 3,
+    "meleeLicense": "CC BY-SA 4.0",
+    "meleeTechnique": "stock-first strike; no bayonet; source body through 92%, reverse-selected recovery, arm contact fitting and shoe-height correction",
+    "restrictedMotionBinaries": "local ignored Assets/LocalArt only"
+  },
+  "bakedMelee": {
+    "samples": 69,
+    "maxLeftErrorM": 3.936840471396863e-07,
+    "maxRightErrorM": 0.0,
+    "soleRangeM": [
+      0.0029997043311595917,
+      0.002999819815158844
+    ],
+    "receiptSha256": "5643203f8b7c1694529023f9565277a6216ae8138abf228df44a766dcfd9c87c"
+  },
+  "installation": {
+    "receipt": "Builds/AssetResearch143/installed-local-art.json",
+    "sha256": "9fcf44f75a6feb5767c21823e2ac686f15e9f1cca281baacdfba70a57300c53e",
+    "files": 130,
+    "bytes": 52437159,
+    "sha256Readback": "all matched",
+    "guidCollisions": 0
+  },
+  "tests": [
+    {
+      "path": "Builds/AssetResearch143/age-editmode.xml",
+      "sha256": "2032b389e4116e2b2ff43d95e47097e838cc3eb2d60d6b03b212ab60aeb8e4f2",
+      "result": "Passed",
+      "total": 31,
+      "passed": 31,
+      "failed": 0
+    },
+    {
+      "path": "Builds/AssetResearch143/age-playmode.xml",
+      "sha256": "b4bf66b27232707fd199791655efc1152ade26f0ee54d8cb28a8ea5ff592a193",
+      "result": "Passed",
+      "total": 13,
+      "passed": 13,
+      "failed": 0
+    }
+  ],
+  "mainClient": {
+    "path": "Builds/macOS/Frontier-Reckoning-143.app",
+    "buildGuid": "44a746133c0d4151af1ae03f1b6d339b",
+    "buildSucceeded": true,
+    "adHocCodeSignStrictVerify": true
+  },
+  "privateDriveFolder": "https://drive.google.com/drive/folders/1d_2Ke7qPg8gFM0R-F2JBlwS6a4S7M0Zb",
+  "battle": {
+    "scope": "Controlled spawned France versus Ottoman encounter in a normal Frontier World. Six French musketeers, four Ottoman janissaries and two Ottoman halberdiers; explicit age-4 fixture setup and scripted commands. Normal MatchSimulation ticks, AI and real damage; not human play, mouse input, an age-up playthrough or a crowd benchmark.",
+    "status": "PASS",
+    "buildGuid": "43e84a611e65458cab5b108c050da503",
+    "toolSha256": "81edcde2c503fb7116e016dab22e45edcd98907f516249fb881b2cb4dd6050e2",
+    "rulesSha256": "9f9d045af15a76cb6c6748d036b30498138dbabca0629b847a1adbe637379b5a",
+    "initialWorldSha256": "504343ac3328e02657819a5c35105aeb233c670a49a2fa4256be163bc8465540",
+    "finalWorldSha256": "b4ef7edbb064c4428d9b82f41b75c3112684a737937fb73c6fddbcef467b9dfb",
+    "frames": 900,
+    "fps": 30,
+    "width": 1280,
+    "height": 720,
+    "steps": 290,
+    "simulationSeconds": 29.00007438659668,
+    "acceptedMoves": 3,
+    "acceptedAttacks": 52,
+    "acceptedModeSwitches": 1,
+    "rejectedCommands": 0,
+    "rangedHits": 13,
+    "meleeHits": 14,
+    "frenchRangedDamage": 299.0,
+    "frenchMeleeDamage": 168.0,
+    "frenchDeaths": 4,
+    "ottomanDeaths": 2,
+    "damageHpMismatches": 0,
+    "actorSamples": 4284,
+    "fallbackSamples": 0,
+    "assetMismatchSamples": 0,
+    "missingMuzzleSamples": 0,
+    "closeFramingSamples": 690,
+    "closeFramingFailures": 0,
+    "pauseFrames": 30,
+    "pauseClockDelta": 0.0,
+    "pausePoseApplications": 0,
+    "observedStates": [
+      {
+        "stateVariant": "Death/Common",
+        "frames": 96
+      },
+      {
+        "stateVariant": "Fire/Melee",
+        "frames": 126
+      },
+      {
+        "stateVariant": "Fire/Ranged",
+        "frames": 126
+      },
+      {
+        "stateVariant": "Idle/Common",
+        "frames": 142
+      },
+      {
+        "stateVariant": "Move/Common",
+        "frames": 1841
+      },
+      {
+        "stateVariant": "PreparingAttack/Melee",
+        "frames": 210
+      },
+      {
+        "stateVariant": "PreparingAttack/Ranged",
+        "frames": 210
+      },
+      {
+        "stateVariant": "Reloading/Melee",
+        "frames": 879
+      },
+      {
+        "stateVariant": "Reloading/Ranged",
+        "frames": 654
+      }
+    ],
+    "contactScope": "Every 30 capture frames: world-space distance in metres from palm Lerp(hand, middle proximal, 0.7) to Chassepot/Grip or ForeEnd. State/variant summaries describe runtime blends; ranged reload releases the right grip and death may release left support, so distances are not generic grip PASS limits.",
+    "contactSummary": [
+      {
+        "stateVariant": "Death/Common",
+        "status": "VALID_SAMPLES",
+        "samples": 4,
+        "validSamples": 4,
+        "missingMarkers": 0,
+        "rightGripMin": 8.344650268554688e-07,
+        "rightGripMean": 2.3884736037871335e-06,
+        "rightGripMax": 3.939434009225806e-06,
+        "leftSupportMin": 2.384185791015625e-07,
+        "leftSupportMean": 0.94769287109375,
+        "leftSupportMax": 1.4417575597763062,
+        "rightGripExpected": true,
+        "leftSupportExpected": false
+      },
+      {
+        "stateVariant": "Fire/Melee",
+        "status": "VALID_SAMPLES",
+        "samples": 2,
+        "validSamples": 2,
+        "missingMarkers": 0,
+        "rightGripMin": 4.0337858990824316e-06,
+        "rightGripMean": 4.0337858990824316e-06,
+        "rightGripMax": 4.0337858990824316e-06,
+        "leftSupportMin": 3.5762786865234375e-07,
+        "leftSupportMean": 2.0945260530425003e-06,
+        "leftSupportMax": 3.831424237432657e-06,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "Fire/Ranged",
+        "status": "VALID_SAMPLES",
+        "samples": 3,
+        "validSamples": 3,
+        "missingMarkers": 0,
+        "rightGripMin": 1.0728836059570312e-06,
+        "rightGripMean": 2.439956551825162e-05,
+        "rightGripMax": 6.816311361035332e-05,
+        "leftSupportMin": 3.814697265625e-06,
+        "leftSupportMean": 2.4834043870214373e-05,
+        "leftSupportMax": 6.685600965283811e-05,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "Idle/Common",
+        "status": "VALID_SAMPLES",
+        "samples": 4,
+        "validSamples": 4,
+        "missingMarkers": 0,
+        "rightGripMin": 1.5497207641601562e-06,
+        "rightGripMean": 3.1448453228222206e-06,
+        "rightGripMax": 6.976544682402164e-06,
+        "leftSupportMin": 3.814697265625e-06,
+        "leftSupportMean": 4.599466137733543e-06,
+        "leftSupportMax": 5.653336302202661e-06,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "Move/Common",
+        "status": "VALID_SAMPLES",
+        "samples": 68,
+        "validSamples": 68,
+        "missingMarkers": 0,
+        "rightGripMin": 0.0,
+        "rightGripMean": 0.013384677469730377,
+        "rightGripMax": 0.20607897639274597,
+        "leftSupportMin": 2.384185791015625e-07,
+        "leftSupportMean": 0.00016037712339311838,
+        "leftSupportMax": 0.0014274746645241976,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "PreparingAttack/Melee",
+        "status": "VALID_SAMPLES",
+        "samples": 5,
+        "validSamples": 5,
+        "missingMarkers": 0,
+        "rightGripMin": 9.5367431640625e-07,
+        "rightGripMean": 2.204968495789217e-06,
+        "rightGripMax": 3.96270024793921e-06,
+        "leftSupportMin": 0.0,
+        "leftSupportMean": 8.348374649358448e-07,
+        "leftSupportMax": 3.81655945602688e-06,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "PreparingAttack/Ranged",
+        "status": "VALID_SAMPLES",
+        "samples": 8,
+        "validSamples": 8,
+        "missingMarkers": 0,
+        "rightGripMin": 1.1920928955078125e-06,
+        "rightGripMean": 1.0842107258213218e-05,
+        "rightGripMax": 5.708967728423886e-05,
+        "leftSupportMin": 0.0,
+        "leftSupportMean": 9.422011316928547e-06,
+        "leftSupportMax": 5.838675861014053e-05,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "Reloading/Melee",
+        "status": "VALID_SAMPLES",
+        "samples": 30,
+        "validSamples": 30,
+        "missingMarkers": 0,
+        "rightGripMin": 8.344650268554688e-07,
+        "rightGripMean": 1.933433168233023e-06,
+        "rightGripMax": 3.996623490820639e-06,
+        "leftSupportMin": 0.0,
+        "leftSupportMean": 1.245405655936338e-06,
+        "leftSupportMax": 5.4066372285888065e-06,
+        "rightGripExpected": true,
+        "leftSupportExpected": true
+      },
+      {
+        "stateVariant": "Reloading/Ranged",
+        "status": "VALID_SAMPLES",
+        "samples": 21,
+        "validSamples": 21,
+        "missingMarkers": 0,
+        "rightGripMin": 3.996623490820639e-06,
+        "rightGripMean": 0.1043689101934433,
+        "rightGripMax": 0.38209566473960876,
+        "leftSupportMin": 1.5497207641601562e-06,
+        "leftSupportMean": 0.00010177345393458381,
+        "leftSupportMax": 0.0007109556463547051,
+        "rightGripExpected": false,
+        "leftSupportExpected": true
+      }
+    ],
+    "failures": [],
+    "receiptPath": "Builds/AssetResearch143/Battle/receipt.json",
+    "receiptSha256": "bfffe7d22842dbbfd2ac3ca5081c9845e950f6e20d2e1954fb6e162dce83ed73",
+    "validContactSamples": 145,
+    "cameraOnlyRerunSameSimulation": true
+  },
+  "remainingVisualWork": [
+    "Ottoman units still use older procedural models; their silhouette and proportions differ from the imported French models.",
+    "Interrupting ranged reload with movement has a 0.206m maximum right-palm grip gap in sampled blend frames; retained for later transition refinement."
+  ],
+  "video": {
+    "path": "Builds/AssetResearch143/france-ottoman143.mp4",
+    "bytes": 23842897,
+    "sha256": "db4e4a39f700a5a60a2650f722d4d50168e7e929b91edbb65967f88841cce52f",
+    "durationSeconds": 30,
+    "fps": 30,
+    "frames": 900,
+    "resolution": [
+      1280,
+      720
+    ],
+    "fullDecode": "PASS",
+    "privateDriveFileId": "1AWsIAnFeDAkxKUKN1nCCnjr8lIDd7cqy"
+  },
+  "delivery": {
+    "readback": "metadata matched local bytes, intended parent and shared=false for4/4 files",
+    "files": [
+      {
+        "path": "Builds/AssetResearch143/france-ottoman143.mp4",
+        "id": "1AWsIAnFeDAkxKUKN1nCCnjr8lIDd7cqy",
+        "bytes": 23842897
+      },
+      {
+        "path": "Builds/AssetResearch143/Battle/preview-210.png",
+        "id": "1Uw4TVBT_yGSt0HDlw9JCESiUNvX0-Wm_",
+        "bytes": 1375041
+      },
+      {
+        "path": "Builds/AssetResearch143/Battle/preview-660.png",
+        "id": "1E-JGL5kPZP_vdcJjGRvLfrtLm25aOtvy",
+        "bytes": 1327453
+      },
+      {
+        "path": "Builds/AssetResearch143/README.txt",
+        "id": "1wHr_YBUgBsQiChCI_GX-QElhnN86iKTF",
+        "bytes": 2049
+      }
+    ]
+  }
+}

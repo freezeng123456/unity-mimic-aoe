@@ -46,7 +46,7 @@ namespace Frontier
                 activeCatalog = catalog;
             }
             if (definition == null || unavailable) return null;
-            var skinnedAsset = definition.kind == EntityKind.Unit ? catalog?.Resolve(definition.id, civilization) : null;
+            var skinnedAsset = definition.kind == EntityKind.Unit ? catalog?.Resolve(definition.id, civilization, age) : null;
             var key = (definition.id ?? string.Empty, civilization ?? string.Empty,
                 Mathf.Clamp(age, 1, 5), owner, mapId ?? string.Empty, skinnedAsset != null ? skinnedAsset.CacheKey : "legacy");
             if (entries.TryGetValue(key, out var entry))
