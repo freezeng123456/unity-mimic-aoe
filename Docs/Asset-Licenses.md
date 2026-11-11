@@ -1,5 +1,16 @@
 # 素材来源与许可
 
+## 147 奥斯曼近卫军正式接入（2026-11-11）
+
+本地普通客户端 II–V 时代近卫军已使用本轮免费人物组合，运行模型与动作保存在 Git 忽略的 `Assets/LocalArt`，公开仓库保存来源、署名与适配代码。来源沿用以下已记录内容：
+
+- 头、手、眼：Andy Woodhead 的法国步兵；67 骨架：同作者的英国步兵，均为 CC BY 4.0。原部件保持原 UV、贴图和蒙皮，新制服及权重适配见 [146 服装来源与修改](../SourceAssets/CharacterImportReview/146/clothing/README.md)和 [145 原部件清单](../SourceAssets/CharacterImportReview/145/JANISSARY-BASE145.json)
+- 高帽：icould 的免费 CC BY 4.0 `Janissary Helmet`，减面、重新展开 UV、毡布/黄铜材质和安装调整见 [145 高帽说明](../SourceAssets/CharacterImportReview/145/HAT-ASSET145.md)
+- 新制衣服与 1.50 m miquelet 火枪：沿用 [145 年代与馆藏参考](../SourceAssets/CharacterImportReview/145/JANISSARY-ART-BRIEF145.md)及 [146 火枪制作记录](../SourceAssets/CharacterImportReview/146/weapon/README.md)，馆藏照片不进入运行纹理
+- 动作：复用既有英国前装枪动作组合及 Kevin Iglesias、Laguna 各自来源通知；受限原始/派生二进制继续留在本地，Laguna 署名与修改见 [现有通知](../SourceAssets/CharacterImportReview/LAGUNA-ATTRIBUTION.md)
+
+147 的右肘局部几何/权重调整、实景验收和安装记录见 [147 接入说明](../SourceAssets/CharacterImportReview/147/README.md)。没有新增采购，既有来源通知和许可范围继续沿用。
+
 ## 144 免费冷杉（2026-11-11）
 
 普通地图针叶树采用 Rico Cilliers / Rob Tuytel、Poly Haven 的 [Fir Sapling Medium](https://polyhaven.com/a/fir_sapling_medium)，按 [CC0](https://polyhaven.com/license) 使用和再分发。选择作者 C_LOD1，保留原网格、分枝、法线和七张原图；原命名 UV 属性提升至 UV0，按作者材质映射尺度处理，适配共享 URP 材质。资源在 `Assets/Frontier/Resources/Environment144` 随源码保存，[来源与修改](../SourceAssets/VegetationReview144/REVIEW.md)及 [SHA 清单](../SourceAssets/VegetationReview144/PROVENANCE.json)记录原件和运行副本。
