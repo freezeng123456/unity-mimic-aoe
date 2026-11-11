@@ -300,9 +300,16 @@ namespace Frontier
                         }
                     }
                     if(!prospective.IsWalkable(worker.position,worker.def.radius))continue;
-                    // Movement already stops at this real edge distance. Do not
-                    // invent an approach trip for an eligible nearby builder.
-                    if(world.EdgeDistance(worker,target)<=1.35f){selected=worker;return true;}
+                    bool ContactSafe(Vector2 from) =>
+                        !world.TryPreferredWorkContact(worker,target,OrderKind.Build,from,out var contact) ||
+                        SegmentSafe(world,player,from,contact,visible);
+                    // An eligible nearby builder needs at most a short
+                    // adjustment toward the working face of the foundation.
+                    if(world.EdgeDistance(worker,target)<=1.35f)
+                    {
+                        if(!ContactSafe(worker.position))continue;
+                        selected=worker;return true;
+                    }
                     var delta=worker.position-point;if(delta.sqrMagnitude<.01f)delta=Vector2.right;
                     float actualReach=Mathf.Max(definition.width,definition.depth)*.5f+worker.def.radius+.85f;
                     var goal=prospective.NearestWalkable(point+delta.normalized*actualReach,worker.def.radius);
@@ -317,7 +324,7 @@ namespace Frontier
                         ordinarySafe=ordinary.Count>=2&&(ordinary[0]-worker.position).sqrMagnitude<.01f&&(ordinary[ordinary.Count-1]-goal).sqrMagnitude<.01f;
                         for(int i=1;i<ordinary.Count&&ordinarySafe;i++)ordinarySafe=SegmentSafe(world,player,ordinary[i-1],ordinary[i],visible);
                     }
-                    if(!ordinarySafe)continue;
+                    if(!ordinarySafe||!ContactSafe(goal))continue;
                 }
                 // Check approaches outside the future footprint. Path filters
                 // prevent a prospective foundation from severing its own builder.

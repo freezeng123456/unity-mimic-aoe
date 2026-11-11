@@ -104,15 +104,15 @@ namespace Frontier
                 foreach(var feature in wallFeatures)feature.SetParent(model.Walls,false);
                 foreach(var feature in roofFeatures)feature.SetParent(model.Roofs,false);
                 foreach(var feature in detailFeatures)feature.SetParent(model.Details,false);
-                // Optional named feature meshes remain real rendered geometry.
-                model.Scaffold=Scaffolding();
                 bool first=true;Bounds bounds=default;
                 foreach(var f in root.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    if(f.transform.IsChildOf(model.Scaffold))continue;
                     foreach(var p in f.sharedMesh.vertices){var point=root.InverseTransformPoint(f.transform.TransformPoint(p));if(first){bounds=new Bounds(point,Vector3.zero);first=false;}else bounds.Encapsulate(point);}
                 }
-                model.LocalBounds=bounds;model.SetConstruction(entity.construction);
+                model.LocalBounds=bounds;
+                if(PhasedFrenchConstruction)CreateFrenchConstructionStages(model);
+                else model.Scaffold=Scaffolding();
+                model.SetConstruction(entity.construction);
             }
             void Town()
             {
@@ -562,6 +562,7 @@ namespace Frontier
                 }
                 float pitch=highland?.60f:ottoman?.45f:wayfarer?.12f:dutch?.95f:french?.94f:german?1.08f:.78f;
                 float rise=Mathf.Clamp(halfWidth*pitch,.24f,1.55f);
+                if(PhasedFrenchConstruction)AddFrenchHallConstruction(p,halfWidth,halfDepth,height,pitched?rise:0);
                 Roof(p+Vector3.up*(top+.045f),halfWidth+.065f,halfDepth+.065f,rise,!pitched?2:0);
                 if(grand&&age>=3&&!wayfarer&&!ottoman&&!tiny)
                 {

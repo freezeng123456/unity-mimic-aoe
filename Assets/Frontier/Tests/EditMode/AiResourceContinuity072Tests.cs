@@ -333,7 +333,11 @@ namespace Frontier.Tests
             var start=builder.position;float wood=near.Players[0].spent.wood;
             Assert.IsTrue(near.Issue(new GameCommand{player=0,kind=CommandKind.Build,actors=new[]{builder.id},item="house",point=nearbyPoint}).accepted);
             var close=Own(near).Single(e=>e.def.id=="house");Assert.LessOrEqual(near.EdgeDistance(builder,close),1.35f);float progress=close.construction;
-            near.Tick(.1f);Assert.Greater(close.construction,progress);Assert.Less((builder.position-start).sqrMagnitude,.0001f);
+            for(int i=0;i<20&&close.construction==progress;i++)near.Tick(.1f);
+            Assert.Greater(close.construction,progress);
+            Assert.Less(near.EdgeDistance(builder,close),.25f);
+            Assert.Greater((builder.position-start).sqrMagnitude,.01f);
+            Assert.IsTrue(near.Navigation.IsWalkable(builder.position,builder.def.radius));
             Assert.AreEqual(near.EntityCost(0,close.def).wood,near.Players[0].spent.wood-wood,.001f,"Legal near-edge construction still pays normally and makes actual progress");
         }
 

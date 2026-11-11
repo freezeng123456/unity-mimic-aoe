@@ -59,6 +59,42 @@ namespace Frontier.Tests
         [TearDown] public void CleanStage()
         {if(stage!=null)UnityEngine.Object.DestroyImmediate(stage);stage=null;records.Clear();recordedModels.Clear();}
 
+        [TestCase("house", 1)]
+        [TestCase("town", 3)]
+        public void FrenchConstructionShowsTheOpenStructureBeforeTheFinishedShell(string id, int age)
+        {
+            rules = Catalog.Load();
+            stage = new GameObject("French construction stage test");
+            var building = CreateModel(stage.transform, id, Vector3.zero, 0, "france", age);
+            var model = building.GetComponent<ArchitectureModel>();
+            var supplies = model.Scaffold;
+            var frame = supplies.Find("Raised timber frame");
+            var shell = supplies.Find("Open masonry and roof trusses");
+            var platform = supplies.Find("Roof finishing scaffold and ladder");
+            var completedBounds = model.LocalBounds;
+
+            void Check(float progress, bool timber, bool masonry, bool closed, bool complete)
+            {
+                model.SetConstruction(progress);
+                Assert.That(supplies.gameObject.activeInHierarchy, Is.EqualTo(!complete), "Site materials");
+                Assert.That(frame.gameObject.activeInHierarchy, Is.EqualTo(timber), "Open timber frame");
+                Assert.That(shell.gameObject.activeInHierarchy, Is.EqualTo(masonry), "Low wall and roof trusses");
+                Assert.That(platform.gameObject.activeInHierarchy, Is.EqualTo(closed && !complete), "Roof finishing scaffold");
+                Assert.That(model.Walls.gameObject.activeInHierarchy, Is.EqualTo(closed), "Full walls");
+                Assert.That(model.Roofs.gameObject.activeInHierarchy, Is.EqualTo(closed), "Full roof");
+                Assert.That(model.Details.gameObject.activeInHierarchy, Is.EqualTo(complete), "Doors and windows");
+                Assert.That(model.LocalBounds, Is.EqualTo(completedBounds));
+                Assert.That(building.localScale, Is.EqualTo(Vector3.one));
+            }
+
+            Check(.10f, false, false, false, false);
+            Check(.30f, true, false, false, false);
+            Check(.65f, true, true, false, false);
+            Check(.85f, false, false, true, false);
+            Check(1f, false, false, true, true);
+            Check(.65f, true, true, false, false); // Replay can return to a prior phase.
+        }
+
         [TestCase("coast")][TestCase("river")][TestCase("france")]
         [TestCase("ottoman")][TestCase("wayfarer")][TestCase("highland")]
         public void EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(string civilization)

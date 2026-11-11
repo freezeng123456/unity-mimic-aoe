@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 149，法国对奥斯曼冷启动与正常退出检查通过，可用 148 回退。[149 客户端与验收](../SourceAssets/CharacterImportReview/149/README.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 150，法国对奥斯曼冷启动与正常退出检查通过，可用 149 回退。[150 客户端与验收](../SourceAssets/ConstructionReview150/README.md)
 
 148 本地成品：`Builds/AssetResearch148/Frontier-Reckoning-148-macOS.zip`（169,301,741 字节）和 `French-Ottoman-Battle148.mp4`（同目录）。ZIP 全成员 CRC 与 301 个应用文件 SHA 核对通过，ZIP SHA-256 为 `1db0d46e54fec104f028c05ee67cc0f27c776e7d505ca6858081d08125686890`。本轮旧应用清理与历史测试文件去重共回收约 1.70 GiB，逐帧图清理约 0.825 GiB；清理记录时项目占用约 13.05 GiB。
 
@@ -16,7 +16,7 @@
 - 140 的扫描岩石、地表贴图、142 阔叶树及 144 冷杉的网格、贴图和材质均随源码保存，来源为免费 CC0 资产。[最新树林实景](../SourceAssets/VegetationReview144/UNITY-REVIEW.md)和[来源许可](Asset-Licenses.md)记录修改与验收。
 - 大部分人物、建筑、船只、材质与特效由仓库中的 C# 和 shader 在游戏内生成，不一定对应单独 PNG 或 Blender 文件。草地来源记录见[素材来源](Art-085-Asset-Provenance.json)，第三方材料见[素材许可](Asset-Licenses.md)。
 - 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)；法国 II–III 时代使用 [148 灰白长衣、三角帽与前装枪](../SourceAssets/CharacterImportReview/148/README.md)，IV–V 保留 [143 法国人物与夏塞波步枪](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)。奥斯曼 II–V 时代使用 [147 完整近卫军](../SourceAssets/CharacterImportReview/147/README.md)。法国早期安装写入 `Assets/LocalArt/FrenchEarly`，64 条文件处理记录通过，保留英军、法国晚期和奥斯曼目录选择。
-- 人物只使用免费来源，模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git。法国猎民 I–V 使用 149 的模型、劳动工具及动作。当前普通客户端为 `Builds/macOS/Frontier-Reckoning-149.app`，可用 148 回退。公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
+- 人物只使用免费来源，模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git。法国猎民 I–V 使用 149 的模型、劳动工具及动作。当前普通客户端为 `Builds/macOS/Frontier-Reckoning-150.app`，可用 149 回退。公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
 - [Showcase](Showcase/) 保存一段法国对奥斯曼视频及两张原始画面。它们是演示资料，不是游戏运行所需资源；其余历史截图、录像、构建包和运行输出分布在仓库证据目录、本地输出或私有云盘，不应假设全部包含在 Git 中。
 
 ![蜿蜒河谷和港口](Showcase/winding-river.png)
@@ -24,6 +24,8 @@
 [法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
+
+150 的 54 秒原生场景验证村民靠近后实际采集、付费施工和修理。法国住宅在真实施工进度上捕获五个阶段，城镇中心的同类阶段通过 PlayMode 检查。普通客户端推进 63 秒并正常退出。[150 数据](../SourceAssets/ConstructionReview150/RESULTS.json)
 
 149 的 54 秒原生场景通过，包含 42 条有效命令、五类实际劳动、远近战及死亡。普通客户端以 1280×720、Autoplay ×4 推进 54.10 秒，正常退出。采集站位距资源过远及衣袖局部穿插仍影响近景观感。[149 验收数据](../SourceAssets/CharacterImportReview/149/RESULTS.json)
 

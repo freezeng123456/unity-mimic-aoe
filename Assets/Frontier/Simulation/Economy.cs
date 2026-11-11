@@ -323,7 +323,7 @@ namespace Frontier
                     else if(o.kind==OrderKind.Build&&(e.Worker||e.def.constructs!=null&&e.def.constructs.Length>0)||o.kind==OrderKind.Repair&&(e.Worker||e.def.repairArtillery))
                     {
                         if(target==null||!target.Alive||target.garrisonedIn!=0||target.owner!=e.owner){e.orders.Dequeue();e.status="Target lost";continue;}
-                        if(EdgeDistance(e,target)>1.5f)continue;
+                        if(EdgeDistance(e,target)>1.5f||RepositioningForWork(e,target,o.kind))continue;
                         if(o.kind==OrderKind.Build)
                         {if(target.Complete||!CanConstruct(e,target)){e.orders.Dequeue();e.status="Idle";continue;}builders.TryGetValue(target.id,out float n);builders[target.id]=n+1;e.status="Constructing";buildWorkers.Add(e.id);if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};}
                         else Repair(e,target,dt);
@@ -384,7 +384,7 @@ namespace Frontier
             if(!GatheringDomainAllowed(worker,r)){FlushGather(worker.id);worker.orders.Dequeue();worker.status="Resource unavailable";return;}
             if(!r.Complete){worker.status="Waiting for completion";return;}
             var workplace=MiningWorkplace(r,worker.owner);
-            if(EdgeDistance(worker,workplace)>1.5f)return;
+            if(EdgeDistance(worker,workplace)>1.5f||RepositioningForWork(worker,workplace,OrderKind.Gather))return;
             if(workplace.def.id==LakotaTribalMarketplace)
             {
                 if(!TribalMarketplaceHasRoom(workplace,worker,r.id))

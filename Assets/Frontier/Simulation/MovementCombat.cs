@@ -61,7 +61,12 @@ namespace Frontier
                         else {e.status="Garrison full";e.orders.Dequeue();}continue;
                     }
                     if(EdgeDistance(e,target)>1.35f)MoveTowardsTarget(e,WorkPoint(target,e),dt);
-                    else {e.path.Clear();e.facing=(target.position-e.position).normalized;}
+                    else if(!TryStepToWorkContact(e,target,order.kind,dt))
+                    {
+                        e.path.Clear();
+                        Vector2 aim=UsesWorkContact(e,target,order.kind)?WorkContactSurface(target,e.position):target.position;
+                        if((aim-e.position).sqrMagnitude>.0001f)e.facing=(aim-e.position).normalized;
+                    }
                     continue;
                 }
                 if(order!=null&&order.kind==OrderKind.Move)

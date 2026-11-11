@@ -1,0 +1,200 @@
+{
+  "status": "PASS",
+  "scope": "Civilian last approach for tree/mine/berry/house/town and five French construction stages",
+  "tests": {
+    "editMode": 43,
+    "playMode": 9
+  },
+  "native": {
+    "status": "PASS",
+    "buildGuid": "4987414509d04978afcdf49d378ef80b",
+    "frames": 1620,
+    "steps": 540,
+    "acceptedCommands": 42,
+    "rejectedCommands": 0,
+    "coureurDeaths": 1,
+    "fallbackSamples": 0,
+    "equipmentMismatchSamples": 0,
+    "seconds": 53.99974822998047,
+    "wood": 33.25,
+    "coin": 39.974998474121094,
+    "food": 44.63875198364258,
+    "repairHpRestored": 89.9993896484375,
+    "coureurRangedDamage": 96.0,
+    "coureurMeleeDamage": 80.0,
+    "foundationCost": {
+      "food": 0.0,
+      "wood": 100.0,
+      "coin": 0.0
+    },
+    "repairCost": {
+      "food": 0.0,
+      "wood": 5.00030517578125,
+      "coin": 0.0
+    },
+    "builtHouseComplete": true,
+    "failures": [],
+    "videoSha256": "51f06972e8593d92f7e39c7c499d26f972f9ce5a88a114173ffb9184dd7c357e",
+    "decodedFrames": 1620,
+    "reviewedSeconds": [
+      6,
+      12,
+      18,
+      24,
+      28,
+      33,
+      38,
+      51
+    ]
+  },
+  "workDistance": {
+    "woodcutter": {
+      "149": {
+        "samples": 12,
+        "medianMetres": 2.399993896484375,
+        "maxMetres": 2.399993896484375
+      },
+      "150": {
+        "samples": 12,
+        "medianMetres": 0.9599990844726562,
+        "maxMetres": 0.9599990844726562
+      },
+      "measurement": "worker center to target center"
+    },
+    "miner": {
+      "149": {
+        "samples": 12,
+        "medianMetres": 2.399993896484375,
+        "maxMetres": 2.399993896484375
+      },
+      "150": {
+        "samples": 12,
+        "medianMetres": 1.44000244140625,
+        "maxMetres": 1.44000244140625
+      },
+      "measurement": "worker center to target center"
+    },
+    "forager": {
+      "149": {
+        "samples": 12,
+        "medianMetres": 2.399993896484375,
+        "maxMetres": 2.399993896484375
+      },
+      "150": {
+        "samples": 12,
+        "medianMetres": 1.2399978637695312,
+        "maxMetres": 1.2399978637695312
+      },
+      "measurement": "worker center to target center"
+    },
+    "paid constructor": {
+      "149": {
+        "samples": 9,
+        "medianMetres": 1.6999969482421875,
+        "maxMetres": 1.6999969482421875
+      },
+      "150": {
+        "samples": 9,
+        "medianMetres": 0.55999755859375,
+        "maxMetres": 0.55999755859375
+      },
+      "measurement": "worker center to building footprint"
+    },
+    "repairer": {
+      "149": {
+        "samples": 7,
+        "medianMetres": 1.6999969482421875,
+        "maxMetres": 1.6999969482421875
+      },
+      "150": {
+        "samples": 7,
+        "medianMetres": 0.55999755859375,
+        "maxMetres": 0.55999755859375
+      },
+      "measurement": "worker center to building footprint"
+    }
+  },
+  "construction": [
+    {
+      "frame": 87,
+      "entity": 148,
+      "stage": 0,
+      "progress": 0.10000000894069672,
+      "time": 2.9999992847442627,
+      "walls": false,
+      "roof": false,
+      "details": false,
+      "image": "construction-0-foundation.png",
+      "sha256": "3ee3cea689f1e0cc87c9a084eec75ab4845245b42ab6a2c41c0519038602ec1b"
+    },
+    {
+      "frame": 240,
+      "entity": 148,
+      "stage": 1,
+      "progress": 0.3039999008178711,
+      "time": 8.099994659423828,
+      "walls": false,
+      "roof": false,
+      "details": false,
+      "image": "construction-1-timber.png",
+      "sha256": "7a0d129f602d264f45dae1d43d9fdc13ee2d6b9d5ccf0f237b037fb27e56f6b3"
+    },
+    {
+      "frame": 501,
+      "entity": 148,
+      "stage": 2,
+      "progress": 0.6520006060600281,
+      "time": 16.80002784729004,
+      "walls": false,
+      "roof": false,
+      "details": false,
+      "image": "construction-2-masonry.png",
+      "sha256": "81c8ab494be9b8997987391da05cfdcf181edc364b8da02c2981dc6e5c59e7c0"
+    },
+    {
+      "frame": 651,
+      "entity": 148,
+      "stage": 3,
+      "progress": 0.8520010113716125,
+      "time": 21.800046920776367,
+      "walls": true,
+      "roof": true,
+      "details": false,
+      "image": "construction-3-roof.png",
+      "sha256": "23d1417e13af17c9adb5221383bee9a62b2f824e8e1703005b30af528b267bbb"
+    },
+    {
+      "frame": 762,
+      "entity": 148,
+      "stage": 4,
+      "progress": 1.0,
+      "time": 25.50006103515625,
+      "walls": true,
+      "roof": true,
+      "details": true,
+      "image": "construction-4-complete.png",
+      "sha256": "a46122e8ab0f2f0f5ebb3b13a3369aa772cdfa18f528c58efc3011c91a5fc12c"
+    }
+  ],
+  "ordinaryClient": {
+    "status": "PASS",
+    "buildGUID": "cf11609f12e547ff89fe6b95418fa28b",
+    "gameTimeSeconds": 62.999610900878906,
+    "exitCode": 0,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ]
+  },
+  "archive": {
+    "zip_path": "Builds/AssetResearch150/Frontier-Reckoning-150-macOS.zip",
+    "zip_bytes": 173295443,
+    "zip_sha256": "5554e4773a376fedd2e2e9de3cff4e0872f1e46bae3a538c44352297478afd59",
+    "crc_checked_file_members": 622,
+    "archived_app_all_files_sha256_match": true
+  },
+  "limits": [
+    "The native comparison uses fixed fixtures.",
+    "Work placement is measured, not mesh contact or large-workforce capacity."
+  ]
+}

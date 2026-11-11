@@ -55,6 +55,7 @@ namespace Frontier
                 (workplace.def.id!=World.LakotaTribalMarketplace||PointSafe(workplace.position));
             // Movement stops at 1.35, while gathering itself admits 1.5. Use the
             // former so a nearby worker never bypasses a movement check.
+            Vector2 workStand=worker.position;
             if(safe&&world.EdgeDistance(worker,workplace)>1.35f)
             {
                 var goal=world.WorkPoint(workplace,worker);
@@ -63,6 +64,7 @@ namespace Frontier
                 // no live actor position or manual command behavior changes.
                 var arrival=new EntityState{def=worker.def,position=goal};
                 safe=world.EdgeDistance(arrival,workplace)<=1.5f&&OrdinaryPathSafe(worker,goal);
+                workStand=goal;
                 // A valid cached path may survive the movement retarget threshold
                 // or ally recovery. Check its remaining legs as well, rather than
                 // proving only a fresh route which the current order might not use.
@@ -75,6 +77,11 @@ namespace Frontier
                     if(safe&&worker.detourUntil>world.Time)safe=OrdinaryPathSafe(worker,worker.detour);
                 }
             }
+            // The final on-foot adjustment also has to stay within the
+            // admitted safe route. A blocked contact point may use a fraction
+            // of the same segment, so test the entire intended approach.
+            if(safe&&world.TryPreferredWorkContact(worker,workplace,OrderKind.Gather,workStand,out var contact))
+                safe=SegmentSafe(workStand,contact);
             gatherRoutes[key]=safe;return safe;
         }
         public bool OrdinaryPathSafe(EntityState worker,Vector2 goal)
