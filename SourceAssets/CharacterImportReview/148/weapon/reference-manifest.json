@@ -1,0 +1,21 @@
+{
+  "asset": "FrenchMusket148",
+  "authoring": "New geometry, UV and procedural PBR maps created for this repository",
+  "reference": [
+    {
+      "institution": "Musee de l Armee, Paris",
+      "object": "Fusil d infanterie modele 1717",
+      "inventory": "M 996.541",
+      "url": "https://www.musee-armee.fr/fileadmin/user_upload/Documents/Support-Visite-Fiches-Objets/Fiches-Louis-XIV-Napo-Bonaparte/MA_fusil-1717.pdf",
+      "localResearchImage": "Builds/AssetResearch148/References/musee-armee-1717-page1.png",
+      "sha256": "63b9ddac01a18f9145d1387bb43aa9b8c298a2b953b012054364ea38b6007d42",
+      "viewed": "2026-11-11; entire page displayed through view_image",
+      "usedFor": "1.59m overall length, long fore-end, dropped curved butt, side flintlock, trigger guard, under-barrel ramrod",
+      "museumNotes": "Museum specimen has a replacement 1728 cock and replica wooden ramrod; missing sling hardware is not treated as the original standard pattern.",
+      "distribution": "Local research reference only; no image pixels in game textures or mesh"
+    }
+  ],
+  "sourceUtilityReference": "SourceAssets/CharacterImportReview/146/weapon/build_miquelet146.py; shared mesh, UV, texture generation and export helpers only",
+  "independentDesign": "New French stock section table, barrel proportions, rounded side lock, swan-neck cock, pan/frizzen, guarded trigger and pins; no Ottoman miquelet or Chassepot geometry imported",
+  "excluded": "No new third-party model download, NoAI source, bayonet, sword or purchased asset"
+}

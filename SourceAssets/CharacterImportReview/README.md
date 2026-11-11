@@ -3,11 +3,11 @@
 ## Current local status, 2026-11-11
 
 - **British: fully installed.** The imported musketeer has all nine ranged/melee motion slots, team colors and matching selection portraits.
-- **French: installed for Ages IV–V.** Study 143 installs the French character and period rifle from the Industrial Age onward; see [French integration 143](FRENCH-INTEGRATION143.md).
+- **French: installed for Ages II–V with separate early and late appearances.** [Study 148](148/README.md) supplies the grey-white coat, tricorn and muzzle-loading musket for Ages II–III; [study 143](FRENCH-INTEGRATION143.md) retains the later character and Chassepot for Ages IV–V. Study 148 passed 45 pose samples, a 28-second encounter and an ordinary-client startup/normal-quit check with 52.60 seconds of world progression.
 - **Ottoman 147: installed for Ages II–V.** The complete Janissary character, clothing, headwear, weapon and nine motion slots passed the controlled in-game encounter and ordinary-client startup checks; see [147 integration](147/README.md).
 - **Character sourcing is free-only.** Paid assets below are historical research, were not purchased and are excluded from current candidates. No purchase is recommended.
 
-The licensed local packs live in ignored `Assets/LocalArt`; the public repository retains the import tools, attribution and fallback art. See the installation sections below.
+The licensed local packs live in ignored `Assets/LocalArt`; the public repository retains the import tools, attribution and fallback art. Study 148 installs 64 file-handling entries under `Assets/LocalArt/FrenchEarly` and shared dependencies. Its nine slots reuse the British muzzle-loading motion combination and retain the separate Kevin Iglesias and Laguna notices. The validated ordinary client is 148; 147 remains the accepted fallback. Older 143/144 application bundles and the 148 encounter-only app were removed after acceptance; recordings and evidence remain. Current local artifacts and the uploaded screenshot are listed in the [project handoff](../../Docs/Project-Handoff.md). See the installation sections below.
 
 The following sections preserve each study's state at the time. Studies 134–135 were isolated import experiments: 134 used a modern Rocketbox character, and 135 used Andy Woodhead's historical British infantry with three reduced meshes. Neither installed faction units at that stage; later studies below completed the British and French installations. The rejected procedural French musketeer experiment has been removed from the default asset path.
 

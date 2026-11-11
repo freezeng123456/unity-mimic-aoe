@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "object": "FrenchTricorn148",
+  "blend": "Builds/AssetResearch148/Hat/FrenchTricorn148.blend",
+  "fbx": "Builds/AssetResearch148/Hat/FrenchTricorn148.fbx",
+  "triangles": 3888,
+  "uv": "HatUV148",
+  "materials": [
+    "FrenchTricorn148_FeltAndBinding"
+  ],
+  "worldBounds": [
+    [
+      -0.1950075477361679,
+      -0.20834901928901672,
+      1.8487507104873657
+    ],
+    [
+      0.19415605068206787,
+      0.19456906616687775,
+      1.9479999542236328
+    ]
+  ],
+  "headBoneWorldMatrix": [
+    [
+      7.334166052253011e-10,
+      6.80447556078434e-07,
+      -0.009999998845160007,
+      7.338468321904656e-08
+    ],
+    [
+      1.7568273502632792e-09,
+      0.009999997913837433,
+      6.804476697652717e-07,
+      0.02080553211271763
+    ],
+    [
+      0.010000000707805157,
+      -2.5040309825641316e-09,
+      7.44947159514453e-10,
+      1.7149702310562134
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "sourceSha256": "79db819bfd3ae274461fcde3d4062a47931ef5651c92e49280536f84d06a4742",
+  "sourceUnchanged": true,
+  "fbxBoundsMaxErrorMetres": 3.129243850708008e-07,
+  "checks": {
+    "singleAssetMeshInBlend": true,
+    "assetLinkedToScene": true,
+    "singleMeshInFBX": true,
+    "triangleBudget2000to4000": true,
+    "triangleCountPreserved": true,
+    "worldBoundsPreserved1e_5m": true,
+    "uvNamePreserved": true,
+    "uvWithinUnitTile": true,
+    "uvFinite": true,
+    "closedShell": true,
+    "noZeroAreaTriangles": true,
+    "oneMaterialSlot": true,
+    "referencedTexturesExist": true,
+    "originalBaseUnchanged": true
+  },
+  "visualReview": "Front, side, back inspected on original head. Felt is charcoal black after material adjustment; earlier thin-edge shading artifacts corrected with split edge normals. Geometry frozen.",
+  "scope": "Own hat source and research directories only; no Unity or production edits; original145 base and147 untouched."
+}

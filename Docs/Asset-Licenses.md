@@ -1,5 +1,14 @@
 # 素材来源与许可
 
+## 148 法国 II–III 时代步兵接入（2026-11-11）
+
+148 采用本项目新制的灰白长衣、三角帽与法式前装燧发枪，保留既有头、手、眼、67 骨架和前装动作。只使用免费来源，已随 148 普通客户端接入的资产位于 Git 忽略的 `Assets/LocalArt/FrenchEarly`；法国 IV–V 继续使用下文 143 组合。实装记录见 [148 接入说明](../SourceAssets/CharacterImportReview/148/README.md)。
+
+- 衣服、帽子、火枪的几何、UV 和程序贴图由本项目脚本制作，分别见 [服装记录](../SourceAssets/CharacterImportReview/148/clothing/README.md)、[帽子记录](../SourceAssets/CharacterImportReview/148/hat/README.md)和[火枪记录](../SourceAssets/CharacterImportReview/148/weapon/README.md)。衣服从 146 读取数值蒙皮权重并作局部适配；没有将 1870 年法国外衣、近卫军帽或 miquelet 枪几何作为成品部件
+- 头、手、眼及骨架继续沿用 Andy Woodhead 的 CC BY 4.0 部件，保留原几何、UV、贴图和权重；原始出处见 [145 部件清单](../SourceAssets/CharacterImportReview/145/JANISSARY-BASE145.json)及 [146 来源说明](../SourceAssets/CharacterImportReview/146/clothing/README.md)
+- 九个动作复用英国 `BritishComplete138` 前装组合，Kevin Iglesias 原始/派生动作与 Laguna 的 CC BY-SA 4.0 装填、近战派生片段保留各自通知和本地二进制边界，见[角色动作记录](../SourceAssets/CharacterImportReview/README.md)和 [Laguna 署名](../SourceAssets/CharacterImportReview/LAGUNA-ATTRIBUTION.md)
+- NYPL 服饰图版及法国陆军博物馆图解只用于造型研究，不进入游戏纹理或成品包，来源见 [148 参考记录](../SourceAssets/CharacterImportReview/148/FRENCH-EARLY-BRIEF.md)。本轮没有新增采购或取用新的第三方衣帽枪模型
+
 ## 147 奥斯曼近卫军正式接入（2026-11-11）
 
 本地普通客户端 II–V 时代近卫军已使用本轮免费人物组合，运行模型与动作保存在 Git 忽略的 `Assets/LocalArt`，公开仓库保存来源、署名与适配代码。来源沿用以下已记录内容：
@@ -23,7 +32,7 @@
 
 普通地图的阔叶树使用 Rico Cilliers / Poly Haven 的 [Tree Small 02](https://polyhaven.com/a/tree_small_02)，按 [CC0](https://polyhaven.com/license) 分发。原分枝、树冠布局与木材贴图保留，叶簇烘焙为互补透明裁剪卡片，原树枝材质使用的第二 UV 通道提升到导出 UV0。运行所需网格、贴图和材质保存在 `Assets/Frontier/Resources/Environment142`，随源码保存；[处理记录](../SourceAssets/VegetationReview142/REVIEW.md)列出来源与修改。
 
-法国 1870–71 步兵与 Chassepot 1866 步枪均为 Andy Woodhead 的免费 CC BY 4.0 素材，采用原贴图并进行减面、蒙皮与动作适配。[动作审查与完整署名](../SourceAssets/CharacterImportReview/FRENCH-COMBAT142.md)记录两者来源、修改和结果。人物目前保留在本地审查目录；Kevin Iglesias 免费动作包及其派生二进制按单独许可留在本地，公开仓库保存适配代码和来源说明。
+法国 1870–71 步兵与 Chassepot 1866 步枪均为 Andy Woodhead 的免费 CC BY 4.0 素材，采用原贴图并进行减面、蒙皮与动作适配。[动作审查与完整署名](../SourceAssets/CharacterImportReview/FRENCH-COMBAT142.md)记录两者来源、修改和结果。在 142 研究阶段，人物保留在本地审查目录；143 随后完成本地安装。Kevin Iglesias 免费动作包及其派生二进制按单独许可留在本地，公开仓库保存适配代码和来源说明。
 
 ## 134 角色导入研究（2026-11-10）
 

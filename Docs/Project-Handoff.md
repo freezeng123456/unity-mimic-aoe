@@ -6,22 +6,27 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。已有[私有云盘客户端](https://drive.google.com/drive/folders/135YyVrETv164RbU0spprFQ0Rh-eogfnV)中的 Preview91 早于 085/087/089 改动，不能当作当前源码的发布包。当前源码曾另建本地开发构建，但尚未完成原生完整试玩与发布验证。
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 148，冷启动与正常退出检查通过，147 保留为已验收回退；143/144 旧应用和 148 受控审查应用已清理。[148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[私有目录](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)，录像传输在 300 秒时超时，录像和客户端包保存在本地。
+
+148 本地成品：`Builds/AssetResearch148/Frontier-Reckoning-148-macOS.zip`（169,301,741 字节）和 `French-Ottoman-Battle148.mp4`（同目录）。ZIP 全成员 CRC 与 301 个应用文件 SHA 核对通过，ZIP SHA-256 为 `1db0d46e54fec104f028c05ee67cc0f27c776e7d505ca6858081d08125686890`。本轮旧应用清理与历史测试文件去重共回收约 1.70 GiB，逐帧图清理约 0.825 GiB；清理记录时项目占用约 13.05 GiB。
 
 ## 游戏素材在哪里
 
 - `Assets/Frontier/Resources/Meadow085.bytes` 是草地 PNG 原始字节，随 Git 保存；`SourceAssets/Characters/Infantry024/FrontierInfantry.blend` 和游戏使用的 FBX、字体、shader 也在仓库。
 - 140 的扫描岩石、地表贴图、142 阔叶树及 144 冷杉的网格、贴图和材质均随源码保存，来源为免费 CC0 资产。[最新树林实景](../SourceAssets/VegetationReview144/UNITY-REVIEW.md)和[来源许可](Asset-Licenses.md)记录修改与验收。
 - 大部分人物、建筑、船只、材质与特效由仓库中的 C# 和 shader 在游戏内生成，不一定对应单独 PNG 或 Blender 文件。草地来源记录见[素材来源](Art-085-Asset-Provenance.json)，第三方材料见[素材许可](Asset-Licenses.md)。
-- 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)；法国火枪兵从工业时代起使用[免费法国人物与夏塞波步枪及9个动作槽](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)，选中头像随所属玩家时代更新。普通客户端为 `Builds/macOS/Frontier-Reckoning-144.app`，143 保留为回退包。模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git，录像在原项目私有云盘；公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
+- 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)；法国 II–III 时代使用 [148 灰白长衣、三角帽与前装枪](../SourceAssets/CharacterImportReview/148/README.md)，IV–V 保留 [143 法国人物与夏塞波步枪](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)。奥斯曼 II–V 时代使用 [147 完整近卫军](../SourceAssets/CharacterImportReview/147/README.md)。法国早期安装写入 `Assets/LocalArt/FrenchEarly`，64 条文件处理记录通过，保留英军、法国晚期和奥斯曼目录选择。
+- 人物只使用免费来源，模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git。当前普通客户端为 `Builds/macOS/Frontier-Reckoning-148.app`，已验收回退为 147；公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
 - [Showcase](Showcase/) 保存一段法国对奥斯曼视频及两张原始画面。它们是演示资料，不是游戏运行所需资源；其余历史截图、录像、构建包和运行输出分布在仓库证据目录、本地输出或私有云盘，不应假设全部包含在 Git 中。
 
 ![蜿蜒河谷和港口](Showcase/winding-river.png)
 
-[法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是受控生成兵力、脚本下达真实游戏命令的静音片段，不是鼠标实操或完整对局。[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)记录来源和内容。
+[法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
 
-085 兵种、建筑、船只和河流画面、087 道路与开火反馈，以及 089 中立盟友、AI、道路软肩和迷雾改动已进入开发分支。089 的 50 项 EditMode 和 10 项 PlayMode 是同一源码版本的定向检查，见[089 说明](Neutral-089.md)。此前 237 项检查和 Preview91 属于更早源码，不能用来证明后续改动的完整回归。
+148 的 45 个姿态样本和 28 秒受控实战通过：840 帧、72 条接受命令、0 拒绝、0 动作回退，移动、远射、装填、近战、死亡及真实伤害均已检查。普通客户端以 1280×720、Autoplay ×4 进入法国对奥斯曼开局，墙钟 21.108 秒、对局推进 52.60 秒、1117 个事件，正常 Quit、退出码 0；build GUID 为 `5c41b2c100bc4a63a0c2f2feab52cfbd`。147 保留此前 45 姿态、28 秒/840 帧/75 条命令/0 回退的实战，以及普通开局推进 42.50 秒并正常退出的结果。两轮记录各自保留构建身份。
 
-当前版的完整回归、正常开局到结束的原生试玩、长期性能与签名公证发布尚未验收；用户要求的 400 人验收已暂缓。普通旧存档的复制仅覆盖已验证的 0.25.0 规则；更早存档、旧场景、引导存档和录像需要各自原版本或构建。法国与奥斯曼录像展示命令被接受，不证明目标已被消灭或整局 AI、寻路均已验收。更多限制见[已知限制](Known-Issues.md)。
+历史 085 兵种、建筑、船只和河流画面、087 道路与开火反馈，以及 089 中立盟友、AI、道路软肩和迷雾改动已进入开发分支。089 的 50 项 EditMode 和 10 项 PlayMode 是同一源码版本的定向检查，见[089 说明](Neutral-089.md)。此前 237 项检查和 Preview91 属于更早源码，不能用来证明后续改动的完整回归。
+
+当前版的完整回归、正常开局到结束的原生试玩、长期性能与签名公证发布尚未验收；用户要求的 400 人验收已暂缓。普通旧存档的复制仅覆盖已验证的 0.25.0 规则；更早存档、旧场景、引导存档和录像需要各自原版本或构建。147/148 实景检查覆盖受控战斗，普通经济自然训练至完整终局另行验收。更多限制见[已知限制](Known-Issues.md)。

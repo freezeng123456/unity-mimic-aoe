@@ -19,15 +19,17 @@
 ## 最近的画面变化
 
 - **英国火枪兵**：本地普通客户端已启用完整人物、原始贴图与九个远射、近战和移动动作槽，覆盖其所有可用时代。
-- **法国火枪兵**：IV–V 时代已使用免费历史人物与夏塞波步枪，选中头像同步切换；II–III 时代仍用原外观。[法国接入与演示](SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)
+- **法国火枪兵**：II–III 时代已安装 148 的灰白长衣、三角帽与前装燧发枪，九个动作槽和 28 秒受控实战通过；IV–V 保留 143 历史人物与夏塞波步枪。[早期人物接入](SourceAssets/CharacterImportReview/148/README.md) · [晚期人物接入](SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)
 - **战场环境**：自然阔叶树与冷杉、扫描岩石、实拍地表和柔化迷雾已进入普通地图。[树林实景](SourceAssets/VegetationReview144/UNITY-REVIEW.md)
 - **奥斯曼近卫军 147**：II–V 时代已实装完整人物、长衣、高帽与前装火枪，复用九个完整动作槽；28 秒受控实战和普通客户端启动检查通过。[本轮接入与实景记录](SourceAssets/CharacterImportReview/147/README.md)
 
-下一项优先补法国 II–III 时代的完整步兵外观，参考约 1740–1750 年灰白长衣与三角帽；目前处于参考准备阶段。400 人规模验收继续暂缓。
+148 补齐了法国 II–III 时代外观，普通客户端已完成法国对奥斯曼开局与正常退出检查。400 人规模验收继续暂缓。
 
 ## 下载与运行
 
-**147 macOS 客户端已构建并完成普通开局检查。** 完整包保存在本地 `Builds/AssetResearch147/Frontier-Reckoning-147-macOS.zip`（约 164 MB）；[本轮私有 Google Drive](https://drive.google.com/drive/folders/1m2h3eHXd1QPwJ65PUvDfntvnmJGwggT3) 已有战斗录像、截图与说明。客户端大包上传超时，暂未到达云盘。Preview91 是历史包。
+**当前 macOS 客户端为 148，普通开局检查已通过；147 保留为已验收回退。** 本地完整包为 `Builds/AssetResearch148/Frontier-Reckoning-148-macOS.zip`（约 169 MB），完整校验通过。
+
+[148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 
 源码使用 **Unity 6000.6.3f1**。用 Unity Hub 打开仓库目录，加载 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 后运行；首次导入需获取 Unity 包依赖。
 

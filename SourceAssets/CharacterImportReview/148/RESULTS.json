@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "scope": "French early infantry local-client installation, finite poses, controlled combat and ordinary cold-start checks",
+  "ageRange": [
+    2,
+    3
+  ],
+  "triangles": {
+    "character": 21690,
+    "musket": 3040,
+    "total": 24730
+  },
+  "poses": {
+    "poseSamples": 45,
+    "failedPoseSamples": 0,
+    "characterSha256": "d2268b56be7e00bd66f2ff59d88e88bf010e2ab38dd778e27849e9fcf1124a9c",
+    "weaponSha256": "2c17536398e812a6dfaadebcf79f4df652fbdaacb52f32176cbf5352635906ca"
+  },
+  "battle": {
+    "status": "PASS",
+    "buildGuid": "6e711a57b2534a028404a2a19eff4b50",
+    "frames": 840,
+    "fps": 30,
+    "steps": 280,
+    "acceptedCommands": 72,
+    "rejectedCommands": 0,
+    "fallbackSamples": 0,
+    "hpReconciliationErrors": 0
+  },
+  "normalClient": {
+    "status": "PASS",
+    "buildGUID": "5c41b2c100bc4a63a0c2f2feab52cfbd",
+    "exitCode": 0,
+    "gameTimeSeconds": 52.599769592285156,
+    "eventCount": 1117,
+    "normalQuit": true
+  },
+  "package": {
+    "zip_bytes": 169301741,
+    "zip_sha256": "1db0d46e54fec104f028c05ee67cc0f27c776e7d505ca6858081d08125686890",
+    "member_count": 665,
+    "crc_checked_file_members": 622,
+    "archived_app_all_files_sha256_match": true,
+    "app_file_or_symlink_count": 301
+  },
+  "video": {
+    "videoSha256": "426a06de587531c1f16a1720bbd9cb9fc71451c06e34a72f5517ecc43a2a5828",
+    "videoBytes": 10700367,
+    "fullDecodeFrames": 840
+  },
+  "delivery": {
+    "screenshotDriveId": "1dEPaFsn-4yCm8nCjox0egVtyDIjcek84",
+    "screenshotPrivate": true,
+    "videoCloudStatus": "Connector upload timeout; verified local video retained",
+    "packageCloudStatus": "Local verified package; no cloud upload claimed"
+  }
+}
