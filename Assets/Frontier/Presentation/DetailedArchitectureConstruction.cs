@@ -11,8 +11,9 @@ namespace Frontier
             Material constructionWood;
 
             bool PhasedFrenchConstruction => FrenchProduction || french && entity.def.id is "house" or "town";
+            bool PhasedConstruction => PhasedFrenchConstruction || OttomanSettlementBuilding;
 
-            void AddFrenchHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight,
+            void AddHallConstruction(Vector3 origin, float halfWidth, float halfDepth, float wallHeight,
                 float roofRise, bool openFront = false, bool crosswiseRidge = false)
             {
                 constructionTimber ??= new ArchitecturalGeometry();
@@ -43,13 +44,13 @@ namespace Frontier
                 // Build the lower courses before closing the walls. The front
                 // retains an entry bay and a lower unfinished section.
                 Vector3 wallBase = origin + Vector3.up * sill;
-                FrenchMasonryCourses(wallBase + Vector3.forward * halfDepth, halfWidth * 1.87f, wallHeight * .55f, true);
-                FrenchMasonryCourses(wallBase + Vector3.left * halfWidth, halfDepth * 1.83f, wallHeight * .49f, false);
-                FrenchMasonryCourses(wallBase + Vector3.right * halfWidth, halfDepth * 1.83f, wallHeight * .38f, false);
+                MasonryCourses(wallBase + Vector3.forward * halfDepth, halfWidth * 1.87f, wallHeight * .55f, true);
+                MasonryCourses(wallBase + Vector3.left * halfWidth, halfDepth * 1.83f, wallHeight * .49f, false);
+                MasonryCourses(wallBase + Vector3.right * halfWidth, halfDepth * 1.83f, wallHeight * .38f, false);
                 if (!openFront)
                 {
-                    FrenchMasonryCourses(P(-halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .43f, true);
-                    FrenchMasonryCourses(P(halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .31f, true);
+                    MasonryCourses(P(-halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .43f, true);
+                    MasonryCourses(P(halfWidth * .64f, sill, -halfDepth), halfWidth * .65f, wallHeight * .31f, true);
                 }
 
                 if (crosswiseRidge)
@@ -74,20 +75,28 @@ namespace Frontier
                     if (roofRise <= 0) continue;
                     foreach (int side in new[] { -1, 1 })
                     {
+                        if (ottoman)
+                        {
+                            constructionShell.Beam(P(side * halfWidth, eave, z), P(0, eave + roofRise, z * .46f),
+                                .12f, .12f, constructionWood);
+                            continue;
+                        }
                         var knee = P(side * halfWidth * .65f, eave + roofRise * .73f, z * .68f);
                         constructionShell.Beam(P(side * halfWidth, eave, z), knee, .12f, .12f, constructionWood);
                         constructionShell.Beam(knee, P(0, eave + roofRise, z * .36f), .12f, .12f, constructionWood);
                     }
                 }
                 if (roofRise <= 0) return;
-                constructionShell.Beam(P(0, eave + roofRise, -halfDepth * .36f),
-                    P(0, eave + roofRise, halfDepth * .36f), .15f, .15f, constructionWood);
+                float ridgeHalfLength = halfDepth * (ottoman ? .46f : .36f);
+                constructionShell.Beam(P(0, eave + roofRise, -ridgeHalfLength),
+                    P(0, eave + roofRise, ridgeHalfLength), .15f, .15f, constructionWood);
+                if (ottoman) return;
                 foreach (int side in new[] { -1, 1 })
                     constructionShell.Beam(P(side * halfWidth * .65f, eave + roofRise * .73f, -halfDepth * .68f),
                         P(side * halfWidth * .65f, eave + roofRise * .73f, halfDepth * .68f), .11f, .11f, constructionWood);
             }
 
-            void FrenchMasonryCourses(Vector3 foot, float length, float height, bool alongX)
+            void MasonryCourses(Vector3 foot, float length, float height, bool alongX)
             {
                 const int courses = 3;
                 float courseHeight = height / courses;
@@ -103,7 +112,7 @@ namespace Frontier
                 }
             }
 
-            void CreateFrenchConstructionStages(ArchitectureModel model)
+            void CreateConstructionStages(ArchitectureModel model)
             {
                 // Shared ground dressing stays on the actual foundation.
                 // Timber and loose materials are removed when construction ends.
@@ -119,10 +128,10 @@ namespace Frontier
                 model.Scaffold = site.Create(root, "Construction materials");
                 model.TimberFrame = constructionTimber.Create(model.Scaffold, "Raised timber frame");
                 model.PartialShell = constructionShell.Create(model.Scaffold, "Open masonry and roof trusses");
-                model.FinishingScaffold = FrenchFinishingScaffold(model.Scaffold);
+                model.FinishingScaffold = FinishingScaffold(model.Scaffold);
             }
 
-            Transform FrenchFinishingScaffold(Transform parent)
+            Transform FinishingScaffold(Transform parent)
             {
                 var platform = new ArchitecturalGeometry();
                 float x = -w * 1.01f, near = -d * .79f, far = d * .10f;

@@ -59,23 +59,33 @@ namespace Frontier.Tests
         [TearDown] public void CleanStage()
         {if(stage!=null)UnityEngine.Object.DestroyImmediate(stage);stage=null;records.Clear();recordedModels.Clear();}
 
-        [TestCase("house", 1)]
-        [TestCase("town", 3)]
-        [TestCase("barracks", 2)]
-        [TestCase("market", 2)]
-        [TestCase("stable", 2)]
-        [TestCase("foundry", 3)]
-        public void FrenchConstructionShowsTheOpenStructureBeforeTheFinishedShell(string id, int age)
+        [TestCase("france", "house", 1)]
+        [TestCase("france", "town", 3)]
+        [TestCase("france", "barracks", 2)]
+        [TestCase("france", "market", 2)]
+        [TestCase("france", "stable", 2)]
+        [TestCase("france", "foundry", 3)]
+        [TestCase("ottoman", "house", 1)]
+        [TestCase("ottoman", "town", 2)]
+        [TestCase("ottoman", "mosque", 2)]
+        [TestCase("ottoman", "barracks", 2)]
+        public void PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(string civilization, string id, int age)
         {
             rules = Catalog.Load();
-            stage = new GameObject("French construction stage test");
-            var building = CreateModel(stage.transform, id, Vector3.zero, 0, "france", age);
+            stage = new GameObject("Phased construction stage test");
+            var building = CreateModel(stage.transform, id, Vector3.zero, 0, civilization, age);
             var model = building.GetComponent<ArchitectureModel>();
             var supplies = model.Scaffold;
             var frame = supplies.Find("Raised timber frame");
             var shell = supplies.Find("Open masonry and roof trusses");
             var platform = supplies.Find("Roof finishing scaffold and ladder");
             var completedBounds = model.LocalBounds;
+            if (id == "mosque")
+            {
+                Assert.That(shell.GetComponent<MeshFilter>().sharedMesh.bounds.max.y, Is.GreaterThan(3f),
+                    "The exposed roof frame must include the rising dome");
+                Assert.IsNotNull(model.Roofs.Find("Lead roof of the prayer hall"));
+            }
 
             void Check(float progress, bool timber, bool masonry, bool closed, bool complete)
             {

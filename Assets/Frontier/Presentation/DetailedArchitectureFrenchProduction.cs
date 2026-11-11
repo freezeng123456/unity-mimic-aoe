@@ -40,11 +40,11 @@ namespace Frontier
                 ground.Box(new Vector3(0, .244f, front - run * .5f),
                     new Vector3(gateway * 1.36f, .016f, run), trim);
                 foreach (int side in new[] { -1, 1 })
-                    FrenchDrillRack(side * w * .61f, -d * .58f);
+                    DrillRack(side * w * .61f, -d * .58f);
                 Flag(new Vector3(w * .75f, height + .62f, d * .48f));
             }
 
-            void FrenchDrillRack(float x, float z)
+            void DrillRack(float x, float z)
             {
                 float span = Mathf.Min(.74f, w * .40f);
                 const float rackHeight = 1.04f;

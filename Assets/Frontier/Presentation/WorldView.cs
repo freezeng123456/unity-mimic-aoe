@@ -17,7 +17,11 @@ namespace Frontier
         private CombatFeedback combatFeedback;
         private int animationEventCursor;
         private readonly Dictionary<int,EntityVisual> visuals=new Dictionary<int,EntityVisual>();
-        private readonly FrenchSettlementStreets settlementStreets=new FrenchSettlementStreets();
+        private readonly SettlementStreets[] settlementStreets =
+        {
+            new SettlementStreets("france", "French settlement streets", new Color(.57f, .475f, .34f)),
+            new SettlementStreets("ottoman", "Ottoman settlement streets", new Color(.70f, .60f, .44f))
+        };
         private readonly Dictionary<string,Stack<EntityVisual>> pool=new Dictionary<string,Stack<EntityVisual>>();
         private readonly List<SimEvent> pendingMuzzleEvents=new List<SimEvent>();
         private readonly Dictionary<(int source,float time),MuzzleShot> muzzleShots=new Dictionary<(int,float),MuzzleShot>();
@@ -111,7 +115,7 @@ namespace Frontier
             }
             foreach(string key in oldBuildingKeys)pool.Remove(key);
             ClearRegionalSettlements();
-            settlementStreets.Reset();
+            foreach(var streets in settlementStreets)streets.Reset();
             ClearOutcrops();
             if(riverTerrain!=null)Destroy(riverTerrain.gameObject);
             // Curved maps own a bank-height terrain mesh; the legacy maps keep
@@ -394,7 +398,7 @@ namespace Frontier
             v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
             if(v.roleMarker!=null)TintLine(v.roleMarker,game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color(.16f,.78f,.89f):new Color(.98f,.96f,.78f));
             v.model.rotation=v.facing;v.rig?.RestoreInitialPose();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
-            FrenchBuildingGround.Attach(game.World,entity,v.root,v.architecture);
+            SettlementBuildingGround.Attach(game.World,entity,v.root,v.architecture);
             return v;
         }
         private SkinnedUnitAsset ResolveSkinnedAsset(EntityState entity)
@@ -493,7 +497,7 @@ namespace Frontier
                 long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();
                 UpdateFog(world);
                 LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);
-                settlementStreets.Refresh(world,game.ObserverPlayer,terrain);
+                foreach(var streets in settlementStreets)streets.Refresh(world,game.ObserverPlayer,terrain);
             }
             CaptureMuzzleOrigins(world);UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
             if(world.MapObjective?.mode==World.RegicideMode)UpdateRegentMarkers(world);

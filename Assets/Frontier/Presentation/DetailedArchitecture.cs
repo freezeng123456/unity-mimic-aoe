@@ -40,22 +40,33 @@ namespace Frontier
                 if(Hausa)facade=HausaClay121;
                 if(Ethiopian)facade=GondarMasonry122;
                 if(PhasedFrenchConstruction)facade=M(S.Plaster,.90f,.85f,.73f);
+                if(OttomanSettlementBuilding)
+                {
+                    facade=e.def.id=="house"?M(S.Plaster,.88f,.81f,.68f):M(S.Stone,.87f,.77f,.60f);
+                    stone=M(S.Stone,.68f,.59f,.46f);
+                }
                 trim=M(S.Stone,french?.92f:.83f,french?.88f:.78f,french?.75f:.64f);wood=M(S.Wood,.30f,.20f,.12f);
                 if(PhasedFrenchConstruction)
                 {
                     trim=M(S.Stone,.86f,.82f,.71f);
                     wood=M(S.Wood,.39f,.29f,.20f);
                 }
+                if(OttomanSettlementBuilding)
+                {
+                    trim=M(S.Stone,.94f,.86f,.72f);
+                    wood=M(S.Wood,.38f,.27f,.19f);
+                }
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
                 if(PhasedFrenchConstruction)roofColor=new Color(.30f,.39f,.47f);
+                if(OttomanSettlementBuilding)roofColor=new Color(.60f,.34f,.22f);
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
                 shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
                 canvas=M(S.Cloth,.80f,.73f,.54f);earth=M(S.Earth,.40f,.32f,.20f);leaf=M(S.Cloth,.39f,.47f,.22f);
             }
-            Material BuildingMaterial(S surface,Color tint)=>PhasedFrenchConstruction?
-                FrenchBuildingMaterials.Get(surface,tint):ArchitecturalMaterials.Get(surface,tint);
+            Material BuildingMaterial(S surface,Color tint)=>PhasedConstruction?
+                ScannedBuildingMaterials.Get(surface,tint):ArchitecturalMaterials.Get(surface,tint);
             public void Build()
             {
                 if(LakotaCamp)LakotaGround126();
@@ -68,7 +79,7 @@ namespace Frontier
                 switch(entity.def.id)
                 {
                     case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;
-                    case "barracks": if(french)FrenchBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
+                    case "barracks": if(french)FrenchBarracks();else if(ottoman)OttomanBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
                     case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
                     case "golden_pavilion": JapanesePavilion107();break;case "torii_gates": JapaneseTorii107();break;case "shogunate": JapaneseCastle107();break;
                     case World.GreatBuddha: JapaneseBuddha108();break;
@@ -105,7 +116,7 @@ namespace Frontier
                     case "lakota_community_plaza": LakotaCommunityPlaza127();break;
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": Bank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
-                    case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": Mosque();break;case "church": Church076();break;case "factory": Factory();break;
+                    case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
                     default: House();break;
                 }
                 RefineArchitecture085();
@@ -122,20 +133,13 @@ namespace Frontier
                     foreach(var p in f.sharedMesh.vertices){var point=root.InverseTransformPoint(f.transform.TransformPoint(p));if(first){bounds=new Bounds(point,Vector3.zero);first=false;}else bounds.Encapsulate(point);}
                 }
                 model.LocalBounds=bounds;
-                if(PhasedFrenchConstruction)CreateFrenchConstructionStages(model);
+                if(PhasedConstruction)CreateConstructionStages(model);
                 else model.Scaffold=Scaffolding();
                 model.SetConstruction(entity.construction);
             }
             void Town()
             {
-                if(ottoman)
-                {
-                    Hall(new Vector3(0,0,d*.20f),w*.67f,d*.58f,2.55f,true,false);
-                    Dome(new Vector3(0,2.98f,d*.18f),w*.53f,.85f,"Council lead dome",ArchitecturalMaterials.Get(S.Metal,new Color(.31f,.43f,.44f)));
-                    Arcade(new Vector3(0,.22f,-d*.63f),w*1.40f,.62f,1.10f,4);
-                    foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.76f,0,d*.14f),w*.20f,d*.55f,1.85f,false);
-                    Flag(new Vector3(w*.68f,2.82f,-d*.43f));return;
-                }
+                if(ottoman){OttomanTown();return;}
                 if(wayfarer){Courtyard(false);return;}
                 if(highland){HighlandTown();return;}
                 if(portuguese){PortugueseTown098();return;}
@@ -212,6 +216,7 @@ namespace Frontier
             }
             void House()
             {
+                if(ottoman){OttomanHouse();return;}
                 if(Indian){IndiaHouse117();return;}
                 if(Russian){RussianHouse120();return;}
                 if(Hausa){HausaHouse121();return;}
@@ -223,12 +228,6 @@ namespace Frontier
                     ReadableEaves085(new Vector3(0,h+.275f,d*.06f),w*.84f+.065f,d*.77f+.065f);
                 Steps(new Vector3(0,.22f,-d*.81f),.71f,.34f);
                 if(!ottoman&&!wayfarer)Chimney(new Vector3(-w*.55f,h+.46f,d*.34f),.27f,.78f);
-                if(ottoman)
-                {
-                    detail.Box(new Vector3(0,1.43f,-d*.74f),new Vector3(1.24f,.85f,.22f),wood);
-                    for(int i=-1;i<=1;i++)Window(new Vector3(i*.37f,1.50f,-d*.88f),.27f,.51f,0,true);
-                    foreach(int s in new[]{-1,1})detail.Beam(new Vector3(s*.51f,.76f,-d*.70f),new Vector3(s*.51f,1.07f,-d*.85f),.065f,.065f,wood);
-                }
                 Barrel(new Vector3(w*.70f,.22f,-d*.80f),.15f,.41f);FlowerBox(new Vector3(-w*.65f,.35f,-d*.84f));
                 Flag(new Vector3(w*.62f,h+.66f,d*.12f));
             }
@@ -513,19 +512,6 @@ namespace Frontier
                 Feature(cross,"Church spire cross",3);
                 Flag(new Vector3(w*.56f,2.65f,-d*.45f));
             }
-            void Mosque()
-            {
-                Hall(new Vector3(-w*.15f,0,d*.20f),w*.67f,d*.62f,1.94f,false,false);
-                Dome(new Vector3(-w*.15f,2.28f,d*.20f),w*.68f,.81f,"Mosque central dome",ArchitecturalMaterials.Get(S.Metal,new Color(.31f,.44f,.45f)));
-                Arcade(new Vector3(-w*.12f,.24f,-d*.58f),w*1.35f,.44f,1.07f,3);
-                var minaret=new ArchitecturalGeometry();var p=new Vector3(w*.74f,.23f,d*.48f);
-                minaret.Box(p+Vector3.up*.36f,new Vector3(.40f,.72f,.40f),stone);
-                minaret.Lathe(p,new[]{new Vector2(.17f,.54f),new Vector2(.14f,2.68f),new Vector2(.27f,2.77f),new Vector2(.27f,2.85f),new Vector2(.13f,2.90f),new Vector2(.12f,3.52f)},trim,20);Feature(minaret,"Carved minaret and balcony",1);
-                var cap=new ArchitecturalGeometry();cap.Lathe(p,new[]{new Vector2(.16f,3.50f),new Vector2(.13f,3.59f),new Vector2(.0f,4.02f)},roofMat,20);Feature(cap,"Pointed minaret cap",2);
-                Finial(p+Vector3.up*4.04f);Finial(new Vector3(-w*.15f,3.16f,d*.20f));
-                Flag(new Vector3(-w*.74f,2.55f,d*.58f));
-            }
-
             Transform Feature(ArchitecturalGeometry geometry,string name,int phase)
             {
                 var result=geometry.Create(root,name);
@@ -582,7 +568,7 @@ namespace Frontier
                 float pitch=highland?.60f:ottoman?.45f:wayfarer?.12f:dutch?.95f:french?.94f:german?1.08f:.78f;
                 if(french&&entity.def.id=="barracks")pitch=.55f;
                 float rise=Mathf.Clamp(halfWidth*pitch,.24f,1.55f);
-                if(PhasedFrenchConstruction)AddFrenchHallConstruction(p,halfWidth,halfDepth,height,pitched?rise:0);
+                if(PhasedConstruction)AddHallConstruction(p,halfWidth,halfDepth,height,pitched?rise:0);
                 Roof(p+Vector3.up*(top+.045f),halfWidth+.065f,halfDepth+.065f,rise,!pitched?2:0);
                 if(grand&&age>=3&&!wayfarer&&!ottoman&&!tiny)
                 {
@@ -683,7 +669,7 @@ namespace Frontier
 
                 void Slope(Vector3 a,Vector3 b,Vector3 c,Vector3 e)
                 {
-                    if(!PhasedFrenchConstruction||material!=roofMat)
+                    if(!PhasedConstruction||material!=roofMat)
                     {geometry.Quad(a,b,c,e,material);return;}
                     // Centre tile rows between the actual eave and ridge. A
                     // rectangular UV on a trapezoid stretches its upper tiles.

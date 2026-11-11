@@ -5,15 +5,14 @@ namespace Frontier
 {
     // A world-facing layer under the building. It is parented beside the
     // selectable model so visibility and pooling follow the building.
-    internal static class FrenchBuildingGround
+    internal static class SettlementBuildingGround
     {
-        const string ChildName = "French foundation wear";
+        const string ChildName = "Settlement foundation wear";
         const float GroundOffset = .034f;
 
         public static void Attach(World world, EntityState entity, Transform visualRoot, ArchitectureModel architecture)
         {
-            if (architecture == null || architecture.Civilization != "france" ||
-                !Supports(entity.def.id)) return;
+            if (architecture == null || !Supports(architecture.Civilization, entity.def.id)) return;
 
             var patch = visualRoot.Find(ChildName);
             var mesh = BuildMesh(world.Layout, entity, visualRoot);
@@ -29,7 +28,8 @@ namespace Frontier
                 renderer.sharedMaterial = LandscapePresentation.RoadMaterial();
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 var tint = new MaterialPropertyBlock();
-                tint.SetColor("_BaseColor", new Color(.56f, .465f, .33f));
+                tint.SetColor("_BaseColor", architecture.Civilization == "ottoman" ?
+                    new Color(.70f, .59f, .43f) : new Color(.56f, .465f, .33f));
                 renderer.SetPropertyBlock(tint);
             }
 
@@ -40,7 +40,12 @@ namespace Frontier
             patch.gameObject.SetActive(mesh != null);
         }
 
-        public static bool Supports(string id) => id is "house" or "town" or "barracks" or "market" or "stable" or "foundry";
+        public static bool Supports(string civilization, string id) => civilization switch
+        {
+            "france" => id is "house" or "town" or "barracks" or "market" or "stable" or "foundry",
+            "ottoman" => id is "house" or "town" or "barracks" or "mosque",
+            _ => false
+        };
 
         public static Vector2 Entrance(EntityState entity) =>
             entity.position - Vector2.up * (entity.def.depth * .46f + 1.14f);
@@ -54,6 +59,7 @@ namespace Frontier
                 "town" => (2.35f, .86f),
                 "barracks" => (2.50f, 1.08f),
                 "market" => (2.05f, 1.23f),
+                "mosque" => (2.20f, .90f),
                 "stable" => (2.65f, 1.11f),
                 "foundry" => (2.55f, .98f),
                 _ => (1.72f, .59f)
@@ -62,7 +68,7 @@ namespace Frontier
             Vector2 max = center + plinth + Vector2.one;
             return TerrainOverlayMesh.Build(layout, TerrainOverlayMesh.Cells(layout, min, max),
                 (_, point) => WearOpacity(point - center, point, plinth, pathLength, pathHalfWidth),
-                "Terrain fitted French entrance", GroundOffset, visualRoot);
+                "Terrain fitted building entrance", GroundOffset, visualRoot);
         }
 
         static float WearOpacity(Vector2 local, Vector2 point, Vector2 plinth, float pathLength, float pathHalfWidth)
@@ -73,7 +79,7 @@ namespace Frontier
             float shade = Mathf.Lerp(.26f, .49f, Mathf.InverseLerp(plinth.y, -plinth.y, local.y));
             float wallWear = shade * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.01f, .74f, distance + brokenEdge * .38f)));
 
-            // French entrances face local -Z. The track widens slightly
+            // These entrances face local -Z. The track widens slightly
             // away from the threshold and fades into the surrounding turf.
             float along = -local.y - plinth.y;
             float curve = .17f * Mathf.Sin(along * 1.35f);

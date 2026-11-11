@@ -6,7 +6,7 @@ namespace Frontier
 {
     // Serialized bases keep the URP map variants available in player builds.
     // Variants share textures and preserve the tint chosen by the model builder.
-    internal static class FrenchBuildingMaterials
+    internal static class ScannedBuildingMaterials
     {
         private static readonly Dictionary<Surface, Material> Bases = new Dictionary<Surface, Material>();
         private static readonly Dictionary<(Surface, Color32), Material> Tinted =

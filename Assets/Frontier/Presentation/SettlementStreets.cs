@@ -5,9 +5,8 @@ using UnityEngine.Rendering;
 namespace Frontier
 {
     // Streets are a rendering layer derived from buildings the current viewer can see.
-    internal sealed class FrenchSettlementStreets
+    internal sealed class SettlementStreets
     {
-        internal const string LayerName = "French settlement streets";
         const float MaxLink = 13.5f;
         const float GridStep = .5f;
         const float ShoulderMargin = .12f;
@@ -17,6 +16,8 @@ namespace Frontier
         readonly List<(int Id, Rect Area)> obstacles = new List<(int, Rect)>();
         readonly List<Site> previousSites = new List<Site>();
         readonly List<(int Id, Rect Area)> previousObstacles = new List<(int, Rect)>();
+        readonly string civilization, layerName;
+        readonly Color soilTint;
         int previousObserver = -1;
         MeshFilter filter;
         ProceduralMeshLifetime lifetime;
@@ -30,10 +31,10 @@ namespace Frontier
             {
                 Id = entity.id;
                 Owner = entity.owner;
-                Entrance = FrenchBuildingGround.Entrance(entity);
+                Entrance = SettlementBuildingGround.Entrance(entity);
                 Kind = entity.def.id;
             }
-            public bool Hub => Kind is "town" or "market";
+            public bool Hub => Kind is "town" or "market" or "mosque";
             public bool Same(Site other) => Id == other.Id && Owner == other.Owner &&
                 Entrance.Equals(other.Entrance) && Kind == other.Kind;
         }
@@ -59,6 +60,13 @@ namespace Frontier
             }
         }
 
+        public SettlementStreets(string civilization, string layerName, Color soilTint)
+        {
+            this.civilization = civilization;
+            this.layerName = layerName;
+            this.soilTint = soilTint;
+        }
+
         public void Reset()
         {
             previousObserver = -1;
@@ -70,13 +78,13 @@ namespace Frontier
         public void Refresh(World world, int observer, Transform terrain)
         {
             sites.Clear();
-            if (System.Array.Exists(world.Players, player => player.civilization == "france"))
+            if (System.Array.Exists(world.Players, player => player.civilization == civilization))
                 foreach (var entity in world.Entities)
                 {
                     if (entity.def.kind != EntityKind.Building || !entity.Complete ||
                         entity.owner < 0 || entity.owner >= world.Players.Length ||
-                        world.Players[entity.owner].civilization != "france" ||
-                        !FrenchBuildingGround.Supports(entity.def.id) || !world.IsVisible(observer, entity)) continue;
+                        world.Players[entity.owner].civilization != civilization ||
+                        !SettlementBuildingGround.Supports(civilization, entity.def.id) || !world.IsVisible(observer, entity)) continue;
                     sites.Add(new Site(entity));
                 }
 
@@ -93,7 +101,8 @@ namespace Frontier
                 Vector2 half;
                 if (entity.def.kind == EntityKind.Building)
                     half = new Vector2(entity.def.width, entity.def.depth) * .50f;
-                else if (entity.def.resource is ResourceKind.Wood or ResourceKind.Coin)
+                else if (entity.def.resource is ResourceKind.Wood or ResourceKind.Coin &&
+                    !entity.def.id.StartsWith("crate_", System.StringComparison.Ordinal))
                     half = Vector2.one * Mathf.Max(.38f, entity.def.radius);
                 else
                     continue;
@@ -118,7 +127,7 @@ namespace Frontier
             var mesh = Build(world.Layout);
             if (mesh != null && filter == null)
             {
-                var layer = new GameObject(LayerName);
+                var layer = new GameObject(layerName);
                 layer.transform.SetParent(terrain, false);
                 filter = layer.AddComponent<MeshFilter>();
                 lifetime = layer.AddComponent<ProceduralMeshLifetime>();
@@ -126,7 +135,7 @@ namespace Frontier
                 renderer.sharedMaterial = LandscapePresentation.RoadMaterial();
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 var tint = new MaterialPropertyBlock();
-                tint.SetColor("_BaseColor", new Color(.57f, .475f, .34f));
+                tint.SetColor("_BaseColor", soilTint);
                 renderer.SetPropertyBlock(tint);
             }
             ReplaceMesh(mesh);
@@ -222,7 +231,7 @@ namespace Frontier
                 float irregularity = (Mathf.PerlinNoise(point.x * 1.48f, point.y * 1.48f) - .5f) * .16f;
                 foreach (var stamp in cells[cell]) coverage = Mathf.Max(coverage, stamp.Coverage(point, irregularity));
                 return coverage;
-            }, "French streets / terrain surface", .028f);
+            }, layerName + " / terrain surface", .028f);
 
             int Root(int index)
             {
@@ -267,7 +276,22 @@ namespace Frontier
                 return true;
             }
 
-            if (!Clear(start) || !Clear(end)) return null;
+            // Adjacent buildings can crowd the center of a doorway. Join the
+            // edge of its existing apron if a narrow approach is still clear.
+            bool TryAlign(ref Vector2 door, Vector2 toward)
+            {
+                if (Clear(door)) return true;
+                float direction = toward.x >= door.x ? 1f : -1f;
+                foreach (float offset in new[] { .42f, .72f })
+                {
+                    var shift = Vector2.right * (direction * offset);
+                    if (Clear(door + shift)) { door += shift; return true; }
+                    if (Clear(door - shift)) { door -= shift; return true; }
+                }
+                return false;
+            }
+
+            if (!TryAlign(ref start, end) || !TryAlign(ref end, start)) return null;
             if (ClearSegment(start, end))
             {
                 var delta = end - start;

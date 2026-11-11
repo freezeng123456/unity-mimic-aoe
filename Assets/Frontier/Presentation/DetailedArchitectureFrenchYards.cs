@@ -41,7 +41,7 @@ namespace Frontier
                 }
                 wall.Box(new Vector3(0, eave - .075f, front), new Vector3(halfWidth * 2.06f, .17f, .19f), wood);
                 FrenchYardRoof(new Vector3(0, eave + .04f, centerZ), halfWidth, halfDepth, rise, wood);
-                AddFrenchHallConstruction(basePoint, halfWidth, halfDepth, height, rise,
+                AddHallConstruction(basePoint, halfWidth, halfDepth, height, rise,
                     openFront: true, crosswiseRidge: true);
 
                 var yardStone = BuildingMaterial(S.Stone, new Color(.65f, .57f, .43f));
@@ -139,7 +139,7 @@ namespace Frontier
                     new Vector3(opening * .65f, .032f, .33f), hearth);
 
                 FrenchYardRoof(new Vector3(0, eave + .04f, centerZ), halfWidth, halfDepth, rise, brick);
-                AddFrenchHallConstruction(new Vector3(0, 0, centerZ), halfWidth, halfDepth, height, rise, crosswiseRidge: true);
+                AddHallConstruction(new Vector3(0, 0, centerZ), halfWidth, halfDepth, height, rise, crosswiseRidge: true);
                 foreach (int side in new[] { -1, 1 })
                 {
                     float shaftWidth = side < 0 ? .48f : .39f;

@@ -10,7 +10,9 @@
 
 154 把法国近邻完工建筑的门前土径连成街巷。线路随地基、拆除和视野刷新，在斜坡河岸保持贴地。 [154 聚落街巷](../SourceAssets/ArchitectureReview154/README.md)
 
-与《帝国时代 III：决定版》相比，其他文明的村民和施工表现仍有差距。工位工具的接触也会随树形、矿石和站位方向变化。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
+155 重做奥斯曼住宅、城镇中心、清真寺和兵营，增加分阶段施工与浅色街巷。清真寺保留穹顶与细塔，施工时能看到穹顶木肋。对照局验证了付费研究、自动招工和兵营出兵。 [155 奥斯曼聚落](../SourceAssets/ArchitectureReview155/README.md)
+
+与《帝国时代 III：决定版》相比，法国猎民之外的村民外观和劳动动作仍有差距，其他文明的施工与聚落细节也有待补齐。 [建筑参考](../SourceAssets/ArchitectureReview149/REFERENCE.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

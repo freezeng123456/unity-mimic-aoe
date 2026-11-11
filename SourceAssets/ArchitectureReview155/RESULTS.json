@@ -1,0 +1,136 @@
+{
+  "status": "PASS",
+  "scope": "Ottoman house, town center, mosque and barracks, staged construction and terrain-fitted streets",
+  "baselineRevision": "ab1d582",
+  "baselinePlayModePassed": 1,
+  "matchesBaselineSimulation": true,
+  "controlledMatch": {
+    "map": "frontier",
+    "civilization": "ottoman",
+    "opponent": "france",
+    "seed": 42,
+    "age": 2,
+    "townId": 1,
+    "mosqueId": 130,
+    "barracksId": 135,
+    "houseId": 131,
+    "simulationSteps": 2703,
+    "janissaryId": 137,
+    "newSettlerId": 133,
+    "town": {
+      "x": 24.0,
+      "y": 28.0
+    },
+    "mosque": {
+      "x": 29.0,
+      "y": 34.0
+    },
+    "barracks": {
+      "x": 22.0,
+      "y": 23.0
+    },
+    "house": {
+      "x": 18.0,
+      "y": 32.0
+    },
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "mosqueWood": 100.0,
+    "houseWood": 100.0,
+    "barracksWood": 200.0,
+    "mosqueStage": 0.620000958442688,
+    "milletWood": 75.0,
+    "recruitSecondsBefore": 55.0,
+    "recruitSecondsAfter": 50.0
+  },
+  "candidatePlayModePassed": 22,
+  "tests": [
+    "Frontier.Tests.ArchitectureInput060Tests.ExistingBuildingRefreshesAfterAgeChangeAndPoolDoesNotLeakPreviousCivilization",
+    "Frontier.Tests.ArchitectureInput060Tests.RightClickDetailedEnemyBuildingProducesFireAndDamageOnThatBuilding",
+    "Frontier.Tests.ArchitectureReview060Tests.EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(\"coast\")",
+    "Frontier.Tests.ArchitectureReview060Tests.EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(\"river\")",
+    "Frontier.Tests.ArchitectureReview060Tests.EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(\"france\")",
+    "Frontier.Tests.ArchitectureReview060Tests.EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(\"ottoman\")",
+    "Frontier.Tests.ArchitectureReview060Tests.EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(\"wayfarer\")",
+    "Frontier.Tests.ArchitectureReview060Tests.EveryBuildingAndAgeHasFiniteLitUvGeometryWithinItsSimulationFootprint(\"highland\")",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"france\",\"house\",1)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"france\",\"town\",3)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"france\",\"barracks\",2)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"france\",\"market\",2)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"france\",\"stable\",2)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"france\",\"foundry\",3)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"ottoman\",\"house\",1)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"ottoman\",\"town\",2)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"ottoman\",\"mosque\",2)",
+    "Frontier.Tests.ArchitectureReview060Tests.PhasedConstructionShowsTheOpenStructureBeforeTheFinishedShell(\"ottoman\",\"barracks\",2)",
+    "Frontier.Tests.CaptureSettlement155.CaptureOttomanOpening",
+    "Frontier.Tests.FrenchSettlementStreetsTests.OpponentLinkRequiresBothVisibleEndpoints",
+    "Frontier.Tests.FrenchSettlementStreetsTests.RoadFollowsSlopedBankWithoutConnectingAcrossNarrowChannel",
+    "Frontier.Tests.FrenchSettlementStreetsTests.StreetAppearsAfterCompletionRoutesAroundFoundationAndClearsAfterDemolition"
+  ],
+  "captures": {
+    "settlement": {
+      "baselineSha256": "a591bd7a8565fef15cb6269cbdb0e39322f0efb00c7573e102c6ee5ea28e3007",
+      "candidateSha256": "8ada1a2a36aafb5d45686129a03bff92d7f0a9da1c457d5bc5261992c99ef607",
+      "comparisonSha256": "7f2650fd44306217756756720984c448aa25d97856361634a633da8397ddc8b3",
+      "comparisonBytes": 160727
+    },
+    "mosque": {
+      "baselineSha256": "a4a40a4ccd40f3284bbab88e5763bdf1fe702fc5ab009d51052917d4e97161e6",
+      "candidateSha256": "0abf3fe6458920eabf9516d2bf827b7fc3d294dfab924c93d4280cf930b3123c",
+      "comparisonSha256": "1b7ac70b42d52e19a11f43bbc7056d69ec6c36ec654bec7cddc550541661f45d",
+      "comparisonBytes": 152968
+    },
+    "mosque-construction": {
+      "baselineSha256": "7c4b8fc247300410dbeb539d0db2f7838e7720ebfa3894d2badd0d3a06a6638e",
+      "candidateSha256": "ef1ae6ef4372ca2356bc6f278c161f411a82565d14450ace3808d24e4183052e",
+      "comparisonSha256": "396dccac754f696436a52a97b58b61857a03e0bb3bc11352892f0efb0b8fc92a",
+      "comparisonBytes": 152690
+    },
+    "town": {
+      "baselineSha256": "1592ffd593f79ec1eb8d730511f555cf72545eda31a9f04f07cabf2784c1d613",
+      "candidateSha256": "acb5691758e94c030c511889c6d13ca3ffd808900fa7566d0c70f6ce96a357df",
+      "comparisonSha256": "12a38e9e3df5b1788be8067089d06d6bfc2e2126ce3a3bea2f5e1122b42bf657",
+      "comparisonBytes": 163291
+    },
+    "house": {
+      "baselineSha256": "4eae2a3feedb06764a3b7af624fce545f8eaaf4e75392c17cfd7ceb6529bbf57",
+      "candidateSha256": "ce5bbb3d33c18ea3dddc4478debcc9eb4c1aed9d99261b513281e7c74621d475",
+      "comparisonSha256": "a56d243f73a45b7ff2a66b53f83a82bec3dc18d90460db8d0360ab412d8a69e9",
+      "comparisonBytes": 139200
+    },
+    "barracks": {
+      "baselineSha256": "f101ed82f37ad890ff86251164cf695c553eeca01668ee967b8ac7cf62ed1939",
+      "candidateSha256": "a386c2d2e0718b12a170057dce205b8312c8e54e745a03275510c8009937a144",
+      "comparisonSha256": "ac7c36b22405bd3b102d752421162761e3ce403bcc52a2ea57a1ce267774ba10",
+      "comparisonBytes": 223986
+    }
+  },
+  "ordinaryClient": {
+    "status": "PASS",
+    "buildGUID": "2df797f7224f4bde8ab82109b662b85b",
+    "gameTimeSeconds": 61.099639892578125,
+    "normalQuit": true,
+    "exitCode": 0,
+    "civilizations": [
+      "ottoman",
+      "france"
+    ],
+    "resolution": "1280x720",
+    "exceptionLines": [],
+    "visualReview": "Reviewed the normal application window at 01:00. The Ottoman town center and the completed AI-built mosque were visible, joined by a continuous light-earth street.",
+    "screenshotSha256": "43fb184eb2b12cf3f4fecd9fe552a1b7b7b6d29685e2c996c64157ae68eda450"
+  },
+  "package": {
+    "zip_path": "Builds/AssetResearch155/Frontier-Reckoning-155-macOS.zip",
+    "zip_bytes": 176472094,
+    "zip_sha256": "657f75bbb8b181de0a7cf64e981524e7772c601c42778a55934e8b5ff2dc7f1d",
+    "crc_checked_file_members": 622,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  }
+}
