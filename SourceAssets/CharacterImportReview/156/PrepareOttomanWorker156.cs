@@ -34,6 +34,9 @@ public static class PrepareOttomanWorker156
     public static void PrepareDutchMerchant() => PrepareWorker("Assets/LocalArt/Dutch/Review160",
         "Dutch160", "DutchMerchant160", "DutchCloth160", "river", "FRONTIER_DUTCH160_PREPARE_RECEIPT");
 
+    public static void PrepareBritishSettler() => PrepareWorker("Assets/LocalArt/British/Review161",
+        "British161", "BritishSettler161", "BritishCloth161", "coast", "FRONTIER_BRITISH161_PREPARE_RECEIPT");
+
     static void PrepareWorker(string root, string family, string assetName, string materialName,
         string civilization, string receiptEnvironment)
     {
@@ -51,7 +54,7 @@ public static class PrepareOttomanWorker156
         var donor = catalog.Resolve("coureur", "france", 2);
         Require(donor != null && donor.motions.Length == 14 && donor.equipment.Length == 5, "The accepted French worker is required");
         SkinnedUnitAsset civilianDonor = null;
-        if (civilization == "river")
+        if (civilization != "ottoman")
         {
             civilianDonor = catalog.Resolve("villager", "ottoman", 1);
             Require(civilianDonor != null && civilianDonor.name == "OttomanWorker156" &&
@@ -63,6 +66,9 @@ public static class PrepareOttomanWorker156
         var originalEntries = catalog.entries.ToArray();
         Require(!originalEntries.Any(e => e.unitId == "villager" && e.civilization == civilization),
             "A worker already exists for " + civilization);
+        var otherWorkers = new[] { "coast", "river", "ottoman" }.Where(id => id != civilization)
+            .Select(id => (id, assets: Enumerable.Range(1, 5)
+                .Select(age => catalog.Resolve("villager", id, age)).ToArray())).ToArray();
 
         var importer = (ModelImporter)AssetImporter.GetAtPath(fbxPath);
         var donorClothes = donor.prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true)
@@ -105,13 +111,27 @@ public static class PrepareOttomanWorker156
             var shader = Resources.Load<Shader>("SkinnedTeamLit");
             Require(shader != null && shader.isSupported, "The team tint shader is unavailable");
             var clothMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (clothMaterial == null && civilianDonor != null)
+            {
+                // Preserve the serialized render-pipeline version on the reviewed civilian material.
+                var template = civilianDonor.prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .Single(s => s.name == "Ottoman156_Clothing").sharedMaterial;
+                Require(AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(template), materialPath),
+                    "Could not copy the civilian cloth material");
+                clothMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            }
             if (clothMaterial == null)
             {
-                clothMaterial = new Material(oldMaterial) { name = materialName };
+                clothMaterial = new Material(oldMaterial);
                 AssetDatabase.CreateAsset(clothMaterial, materialPath);
             }
+            clothMaterial.name = materialName;
             clothMaterial.shader = shader;
-            clothMaterial.SetTexture("_BaseMap", Texture(root, family, "Albedo", true));
+            var albedo = Texture(root, family, "Albedo", true);
+            clothMaterial.SetTexture("_BaseMap", albedo);
+            // URP also serializes the legacy aliases when the material is opened.
+            clothMaterial.SetTexture("_MainTex", albedo);
+            clothMaterial.SetColor("_Color", clothMaterial.GetColor("_BaseColor"));
             clothMaterial.SetTexture("_BumpMap", Texture(root, family, "Normal", false, true));
             clothMaterial.SetTexture("_MetallicGlossMap", Texture(root, family, "MetalSmooth", false));
             clothMaterial.SetTexture("_TeamMaskMap", Texture(root, family, "TeamMask", false));
@@ -193,9 +213,9 @@ public static class PrepareOttomanWorker156
                 {
                     Require(catalog.Resolve("villager", civilization, age) == asset, "Worker resolution failed");
                     Require(catalog.Resolve("coureur", "france", age) == donor, "French worker resolution changed");
-                    Require(catalog.Resolve("villager", "coast", age) != asset, "Another civilization selected the reviewed worker");
-                    if (civilianDonor != null)
-                        Require(catalog.Resolve("villager", "ottoman", age) == civilianDonor, "Ottoman worker resolution changed");
+                    foreach (var other in otherWorkers)
+                        Require(catalog.Resolve("villager", other.id, age) == other.assets[age - 1],
+                            "Worker resolution changed for " + other.id);
                 }
                 EditorUtility.SetDirty(catalog);
                 AssetDatabase.SaveAssetIfDirty(catalog);

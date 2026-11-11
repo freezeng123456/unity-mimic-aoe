@@ -1,0 +1,94 @@
+{
+  "build": 161,
+  "baselineBuild": 160,
+  "asset": {
+    "assetRoot": "Assets/LocalArt/British/Review161",
+    "triangles": 14710,
+    "bones": 67,
+    "motions": 11,
+    "tools": 4,
+    "maximumBindDifference": 0.0028379084542393684,
+    "totalModelTriangles": 21008,
+    "newAssets": 8,
+    "sharedAssets": 28,
+    "catalogSha256": "dc2e7ddb7790ba15df2faec75e5e6af7b1e386dfc202a3fda19ce648d38a86a5"
+  },
+  "controlledMatch": {
+    "normalStartingResources": true,
+    "identicalBaselineAndCandidate": true,
+    "sceneSha256": "661074d496dbd0549d31f0b5383ce9b6647dd908c77f4c6769a1089dd51a0372",
+    "manorSha256": "133d1ca0ce4ecf9bb0ce544c5fc347ecb1f2ac62b6f495802405cf9ba910d35a",
+    "map": "frontier",
+    "civilization": "coast",
+    "opponent": "ottoman",
+    "seed": 42,
+    "worker": 130,
+    "steps": 648,
+    "house": 131,
+    "enemy": 134,
+    "travel": 1.6000006198883057,
+    "wood": 0.44989013671875,
+    "coin": 0.29998779296875,
+    "food": 0.5360107421875,
+    "housePaid": 135.0,
+    "hpRestored": 10.7999267578125,
+    "damage": 5.0,
+    "workerCoin": 0.0,
+    "lightEuler": {
+      "x": 44.000003814697266,
+      "y": 312.0,
+      "z": 0.0
+    },
+    "lightIntensity": 1.5800000429153442,
+    "manorBirth": {
+      "settler": 133,
+      "townRecruitmentFood": 100.0,
+      "foodGatheredByManorSettler": 0.0670013427734375
+    },
+    "verifiedHud": [
+      "recruitment label and portrait",
+      "recruitment queue label",
+      "selection label and portrait"
+    ],
+    "verifiedPoses": [
+      "idle",
+      "walk",
+      "axe",
+      "pick",
+      "basket",
+      "hammer",
+      "repair",
+      "melee",
+      "manor-settler"
+    ],
+    "fallbackIdleFramesAtSampledPoses": 0
+  },
+  "dutchRegression": {
+    "identicalSceneToBuild160": true
+  },
+  "playMode": {
+    "passed": 27,
+    "failed": 0
+  },
+  "ordinaryMacClient": {
+    "appBuildGUID": "06d8cf765a024cb497f7c87302026fcb",
+    "civilizations": [
+      "coast",
+      "ottoman"
+    ],
+    "gameTimeSeconds": 303.60931396484375,
+    "resolution": "1280x720",
+    "simulationSpeed": 8.0,
+    "normalQuit": true,
+    "exitCode": 0
+  },
+  "archive": {
+    "path": "Builds/AssetResearch161/Frontier-Reckoning-161-macOS.zip",
+    "bytes": 190982606,
+    "sha256": "aed0e73d3093fc683b0aa8796c3e804ecf9824902f37acecc8b372b2a38f0d3a",
+    "crcCheckedFiles": 622,
+    "matchingAppMembers": 301,
+    "strictSignaturePassed": true
+  },
+  "comparisonImage": "Builds/AssetResearch161/settler-comparison.jpg"
+}

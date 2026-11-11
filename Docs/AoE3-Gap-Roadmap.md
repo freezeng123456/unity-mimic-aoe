@@ -20,7 +20,9 @@
 
 159 补上荷兰 Fluyt。II 时代付费建造后，可驻锚训练步兵与骑兵，并运送陆军。真实输入对局验证了付费、登岸和同一名骠骑兵再次乘船。 [Fluyt 验收](../SourceAssets/NavalReview159/README.md)
 
-160 为荷兰 Merchant 加入专属服装、模型头像与招募名称。同场景验证了 100 钱币招募、三类采集、施工、修理和自卫。英国村民仍使用通用外观。 [荷兰商人验收](../SourceAssets/CharacterImportReview/160/README.md)
+160 为荷兰 Merchant 加入专属服装、模型头像与招募名称。同场景验证了 100 钱币招募、三类采集、施工、修理和自卫。[荷兰商人验收](../SourceAssets/CharacterImportReview/160/README.md)
+
+161 给英国定居者增加三角毡帽、亚麻衫和队色长马甲，并接入招募与选中头像。正常开局支付食物训练和支付木材建庄园都能获得使用新模型的定居者。四个优先文明已有可辨认的劳动者外观，仍各使用一套主要体型。英国的标志性长弓兵仍使用程序生成的人物与弓。 [英国定居者验收](../SourceAssets/CharacterImportReview/161/README.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

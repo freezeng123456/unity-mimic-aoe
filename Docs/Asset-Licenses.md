@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 161 英国定居者
+
+衣帽、鞋和贴图由项目制作，继续使用 Andy Woodhead 的 CC BY 4.0 骨架、头手眼与 156 奥斯曼村民的免费动作组合。Colonial Williamsburg 的工作服资料与三角毡帽藏品用于造型研究。组装资产与原始动作留在本地。 [参考资料和制作记录](../SourceAssets/CharacterImportReview/161/README.md)
+
 ## 160 荷兰商人
 
 衣帽、鞋和贴图由项目制作。继续使用 Andy Woodhead 的 CC BY 4.0 骨架、头手眼和 156 奥斯曼村民的免费动作组合。荷兰商人肖像及原版截图用于服装研究。组装资产与原始动作留在本地。 [服装参考与接入](../SourceAssets/CharacterImportReview/160/README.md)

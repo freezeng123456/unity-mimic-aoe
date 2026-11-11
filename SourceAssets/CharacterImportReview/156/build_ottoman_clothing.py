@@ -15,7 +15,7 @@ from mathutils import Vector
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
-parser.add_argument("--style", choices=("ottoman", "dutch"), default="ottoman")
+parser.add_argument("--style", choices=("ottoman", "dutch", "british"), default="ottoman")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 source = args.source.resolve()
 output = args.output.resolve()
@@ -29,7 +29,7 @@ unchanged = {
     name: [tuple(v.co) for v in bpy.data.objects[name].data.vertices]
     for name in ("Head_1", "Hands_1", "Eyeball1_1")
 }
-prefix = {"ottoman": "Ottoman156_", "dutch": "Dutch160_"}[args.style]
+prefix = {"ottoman": "Ottoman156_", "dutch": "Dutch160_", "british": "British161_"}[args.style]
 garments = []
 
 
@@ -351,7 +351,103 @@ def dutch_outfit():
     return shirt
 
 
-shirt = ottoman_outfit() if args.style == "ottoman" else dutch_outfit()
+def british_outfit():
+    linen = fabric("UnbleachedLinen", (.72, .59, .42))
+    cuff = fabric("LinenCuff", (.59, .49, .36))
+    team = fabric("WoolWaistcoat", (.49, .295, .123))
+    wool = fabric("WaistcoatBack", (.23, .123, .062))
+    horn = fabric("HornFasteners", (.092, .060, .033), roughness=.62)
+    neckerchief = fabric("Neckcloth", (.18, .071, .052))
+    breeches = fabric("OliveBreeches", (.205, .18, .112))
+    stockings = fabric("StoneStocking", (.34, .314, .258))
+    leather = fabric("WorkLeather", (.107, .064, .036), roughness=.70)
+    felt = fabric("BrownFelt", (.089, .058, .033))
+    binding = fabric("HatEdge", (.17, .107, .055))
+
+    def drop_hem(point):
+        amount = min(1, max(0, (1.235 - point.z) / .19))
+        if point.y < -.015:
+            opening = max(0, 1 - abs(point.x) / .09)
+            overlap = min(1, max(0, (1.54 - point.z) / .19))
+            point.x *= 1 - .47 * opening * overlap
+        point.z -= .085 * amount
+        point.x *= 1 + .08 * amount
+        point.y += (point.y - .036) * .11 * amount
+        return point
+
+    shirt = preserve("LinenShirt", "LinenWorkShirt", linen)
+    shirt.data.materials.append(cuff)
+    for face in shirt.data.polygons:
+        if abs(face.center.x) > .598:
+            face.material_index = 1
+
+    vest = preserve("ShortSleevelessVest", "LongWorkWaistcoat", team, drop_hem)
+    vest.data.materials.append(wool)
+    for face in vest.data.polygons:
+        if face.center.y > .075:
+            face.material_index = 1
+
+    preserve("SmallHornButtons", "WaistcoatHornButtons", horn, drop_hem)
+    preserve("SmallLeatherPouch", "ToolPouch", leather)
+    preserve("PouchFlap", "ToolPouchFlap", leather)
+    preserve("ShirtNeckSeam", "ShirtNeckFacing", linen)
+    for side in ("l", "r"):
+        preserve("LooseKneeTrousers_" + side, "WorkBreeches_" + side, breeches)
+        preserve("ClothLegging_" + side, "Stocking_" + side, stockings)
+        preserve("SoftLeatherShoe_" + side, "LeatherShoe_" + side, leather)
+        for edge in ("-1", "1"):
+            preserve("VampSeam_" + side + edge, "ShoeWelt_" + side + edge, horn)
+
+    # Two welted pockets follow the waistcoat across the hips.
+    for sign, side in ((-1, "Right"), (1, "Left")):
+        def pocket(u, v):
+            x = sign * (.071 + .093 * u)
+            z = 1.139 + .035 * v + .011 * u - .007 * math.sin(math.pi * u) * (1 - v)
+            y = .036 - .175 * math.sqrt(1 - (x / .220) ** 2)
+            return (x, y - .018, z)
+
+        strip(side + "PocketFlap", 4, 9, pocket,
+              lambda p, u, v: {"pelvis": .75, "spine_01": .25}, team, thickness=.0035)
+
+    def neckcloth(u, v):
+        x = (2 * u - 1) * (.025 + .030 * v)
+        y = -.102 + .043 * v + .030 * abs(x) + .004 * math.cos(math.tau * 2 * u) * (1 - v)
+        return (x, y, 1.554 + .069 * v - .012 * (1 - abs(2 * u - 1)))
+
+    strip("FoldedNeckcloth", 8, 14, neckcloth,
+          lambda p, u, v: {"spine_03": 1 - .54 * v, "neck_01": .54 * v}, neckerchief, thickness=.0028)
+
+    head_points = [head.matrix_world @ vertex.co for vertex in head.data.vertices]
+    top = max(p.z for p in head_points)
+    scalp = [p for p in head_points if p.z > top - .107]
+    cx = (min(p.x for p in scalp) + max(p.x for p in scalp)) * .5
+    cy = (min(p.y for p in scalp) + max(p.y for p in scalp)) * .5
+    rx = max(abs(p.x - cx) for p in scalp) + .020
+    ry = max(abs(p.y - cy) for p in scalp) + .018
+    base = top - .063
+
+    def cocked_brim(u, v):
+        angle = math.tau * u
+        corners = max(0, math.cos(3 * angle)) ** 2
+        radius = 1.01 + (.33 + .61 * corners) * v
+        height = v ** 2 * (.111 - .077 * corners + .015 * (1 - math.cos(angle)))
+        return (cx + rx * radius * math.sin(angle), cy - ry * radius * math.cos(angle),
+                base + height - .005 * math.sin(angle) * v)
+
+    def hat_crown(u, v):
+        angle = math.tau * u
+        radius = 1.05 - .10 * v - .66 * v ** 9
+        return (cx + rx * radius * math.sin(angle), cy - ry * radius * math.cos(angle) + .005 * v,
+                base + .131 * v + .003 * math.sin(angle * 2) * math.sin(math.pi * v))
+
+    strip("ThreeSidedCockedBrim", 9, 72, cocked_brim, constant_weight("head"), felt, loop=True, thickness=.004)
+    strip("LowFeltCrown", 11, 60, hat_crown, constant_weight("head"), felt, loop=True, cap=True)
+    strip("FoldedBrimBinding", 4, 72, lambda u, v: cocked_brim(u, .954 + .046 * v),
+          constant_weight("head"), binding, loop=True, thickness=.003)
+    return shirt
+
+
+shirt = {"ottoman": ottoman_outfit, "dutch": dutch_outfit, "british": british_outfit}[args.style]()
 for obj in list(bpy.data.objects):
     if obj.type == "MESH" and obj.name.startswith("Coureur149_"):
         bpy.data.objects.remove(obj, do_unlink=True)
