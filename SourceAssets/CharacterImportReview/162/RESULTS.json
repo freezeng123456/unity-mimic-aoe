@@ -1,0 +1,80 @@
+{
+  "build": 162,
+  "baselineBuild": 161,
+  "asset": {
+    "assetRoot": "Assets/LocalArt/British/Review162",
+    "triangles": 13406,
+    "bones": 67,
+    "motions": 6,
+    "maximumBindDifference": 0.0028379084542393684,
+    "totalModelTriangles": 19704,
+    "newAssets": 16,
+    "sharedAssets": 17,
+    "catalogSha256": "c5120c9b3ba40edace3090299bce2ac1e84d0a1888d569136f7672d7a9386ff9"
+  },
+  "motionSource": [
+    {
+      "file": "bow_notch.glb",
+      "author": "Quaternius",
+      "distribution": "KinemIQ",
+      "license": "CC0 1.0",
+      "sha256": "a54c539193d2187cadd46431f40f4a2641b4afffe09032656986cd11624b19ef"
+    },
+    {
+      "file": "bow_shoot.glb",
+      "author": "Quaternius",
+      "distribution": "KinemIQ",
+      "license": "CC0 1.0",
+      "sha256": "36e55a85276dff689bed3c9b3a8ee2b660dc0d2bae4367c448468ffbb81da8bf"
+    }
+  ],
+  "controlledMatch": {
+    "identicalBaselineAndCandidate": true,
+    "scenarioFundsProvided": true,
+    "sceneSha256": "ded52b0f5b54ce268d36663301a57262e45b32f6d83021402262592061ada590",
+    "map": "frontier",
+    "seed": 42,
+    "archer": 134,
+    "target": 136,
+    "shots": 2,
+    "move": 4.10003662109375,
+    "foodPaid": 60.0,
+    "woodPaid": 45.0,
+    "firstDamage": 30.0,
+    "rangeAtRelease": 18.0,
+    "verifiedPoses": [
+      "idle",
+      "move",
+      "draw",
+      "release",
+      "nock"
+    ],
+    "drawGripAtShoulderHeight": true,
+    "arrowOriginFollowsBowLaunchAnchor": true
+  },
+  "playMode": {
+    "passed": 26,
+    "failed": 0
+  },
+  "ordinaryMacClient": {
+    "appBuildGUID": "696fc5c19e7f4bb2aa61ac5ac365b27d",
+    "civilizations": [
+      "coast",
+      "ottoman"
+    ],
+    "gameTimeSeconds": 303.9093322753906,
+    "resolution": "1280x720",
+    "simulationSpeed": 8.0,
+    "normalQuit": true,
+    "exitCode": 0
+  },
+  "archive": {
+    "path": "Builds/AssetResearch162/Frontier-Reckoning-162-macOS.zip",
+    "bytes": 195895230,
+    "sha256": "41c78f0d1581f459d518d2ef669220de41b13a846eda676f102c46d81dccafac",
+    "crcCheckedFiles": 622,
+    "matchingAppMembers": 301,
+    "strictSignaturePassed": true
+  },
+  "comparisonImage": "Builds/AssetResearch162/longbow-comparison.jpg"
+}

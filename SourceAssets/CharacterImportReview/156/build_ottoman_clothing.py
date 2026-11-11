@@ -15,7 +15,7 @@ from mathutils import Vector
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
-parser.add_argument("--style", choices=("ottoman", "dutch", "british"), default="ottoman")
+parser.add_argument("--style", choices=("ottoman", "dutch", "british", "longbow"), default="ottoman")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 source = args.source.resolve()
 output = args.output.resolve()
@@ -29,7 +29,7 @@ unchanged = {
     name: [tuple(v.co) for v in bpy.data.objects[name].data.vertices]
     for name in ("Head_1", "Hands_1", "Eyeball1_1")
 }
-prefix = {"ottoman": "Ottoman156_", "dutch": "Dutch160_", "british": "British161_"}[args.style]
+prefix = {"ottoman": "Ottoman156_", "dutch": "Dutch160_", "british": "British161_", "longbow": "Longbow162_"}[args.style]
 garments = []
 
 
@@ -447,7 +447,76 @@ def british_outfit():
     return shirt
 
 
-shirt = {"ottoman": ottoman_outfit, "dutch": dutch_outfit, "british": british_outfit}[args.style]()
+def longbow_outfit():
+    sleeves = fabric("OcherSleeves", (.56, .322, .096))
+    mantle = fabric("ShoulderCloth", (.21, .334, .134))
+    steel = fabric("BrushedSteel", (.26, .299, .343), roughness=.42)
+    steel.node_tree.nodes.get("Principled BSDF").inputs["Metallic"].default_value = .66
+    edge = fabric("BoundEdge", (.37, .199, .069))
+    leather = fabric("DarkLeather", (.114, .070, .038), roughness=.64)
+    breeches = fabric("DarkBreeches", (.144, .129, .085))
+    hose = fabric("WoolHose", (.237, .217, .175))
+    shirt = preserve("LinenShirt", "PaddedArmingJacket", sleeves)
+    for material in (mantle, leather, steel):
+        shirt.data.materials.append(material)
+    for face in shirt.data.polygons:
+        pos = face.center
+        if pos.z > 1.463 and abs(pos.x) < .342:
+            face.material_index = 1
+        elif pos.x > .455 and pos.x < .592:
+            face.material_index = 3
+        elif abs(pos.x) > .536:
+            face.material_index = 2
+
+    breastplate = preserve("ShortSleevelessVest", "FittedBreastplate", steel)
+    breastplate.data.materials.append(edge)
+    breastplate.data.materials.append(mantle)
+    for face in breastplate.data.polygons:
+        pos = face.center
+        if pos.y > .056 or pos.z > 1.466:
+            face.material_index = 2
+        elif abs(pos.x) > .198 or pos.z < 1.090:
+            face.material_index = 1
+
+    for side in ("l", "r"):
+        preserve("LooseKneeTrousers_" + side, "KneeBreeches_" + side, breeches)
+        preserve("ClothLegging_" + side, "WoolHose_" + side, hose)
+        preserve("SoftLeatherShoe_" + side, "LeatherBoot_" + side, leather)
+    preserve("SmallLeatherPouch", "BeltPouch", leather)
+    preserve("PouchFlap", "BeltPouchFlap", edge)
+
+    def belt(u, v):
+        angle = math.tau * u
+        return (.232 * math.sin(angle), .036 - .189 * math.cos(angle), 1.080 + .045 * v)
+
+    strip("LeatherBelt", 5, 48, belt, constant_weight("pelvis"), leather, loop=True, thickness=.003)
+
+    points = [head.matrix_world @ vertex.co for vertex in head.data.vertices]
+    top = max(p.z for p in points)
+    scalp = [p for p in points if p.z > top - .152]
+    cx = (min(p.x for p in scalp) + max(p.x for p in scalp)) * .5
+    cy = (min(p.y for p in scalp) + max(p.y for p in scalp)) * .5
+    rx = max(abs(p.x - cx) for p in scalp) + .014
+    ry = max(abs(p.y - cy) for p in scalp) + .018
+
+    def helmet(u, v):
+        angle = math.tau * u
+        brow = max(0, math.cos(angle)) ** 4
+        lower_edge = top - .168 + .065 * brow
+        radius = (1.017 + .04 * math.sin(math.pi * v)) * (1 - .96 * v ** 3.5)
+        ridge = .020 * (abs(math.cos(angle)) ** 8) * math.sin(math.pi * v)
+        return (cx + rx * radius * math.sin(angle),
+                cy - (ry * radius + ridge) * math.cos(angle) + .023 * v * v,
+                lower_edge * (1 - v) + (top + .135) * v)
+
+    strip("PointedOpenBascinet", 18, 72, helmet, constant_weight("head"), steel, loop=True, cap=True)
+    strip("RolledBascinetEdge", 4, 72, lambda u, v: helmet(u, .047 * v),
+          constant_weight("head"), edge, loop=True, thickness=.003)
+    return shirt
+
+
+shirt = {"ottoman": ottoman_outfit, "dutch": dutch_outfit, "british": british_outfit,
+         "longbow": longbow_outfit}[args.style]()
 for obj in list(bpy.data.objects):
     if obj.type == "MESH" and obj.name.startswith("Coureur149_"):
         bpy.data.objects.remove(obj, do_unlink=True)

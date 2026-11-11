@@ -22,7 +22,9 @@
 
 160 为荷兰 Merchant 加入专属服装、模型头像与招募名称。同场景验证了 100 钱币招募、三类采集、施工、修理和自卫。[荷兰商人验收](../SourceAssets/CharacterImportReview/160/README.md)
 
-161 给英国定居者增加三角毡帽、亚麻衫和队色长马甲，并接入招募与选中头像。正常开局支付食物训练和支付木材建庄园都能获得使用新模型的定居者。四个优先文明已有可辨认的劳动者外观，仍各使用一套主要体型。英国的标志性长弓兵仍使用程序生成的人物与弓。 [英国定居者验收](../SourceAssets/CharacterImportReview/161/README.md)
+161 给英国定居者增加三角毡帽、亚麻衫和队色长马甲，并接入招募与选中头像。正常开局支付食物训练和支付木材建庄园都能获得使用新模型的定居者。四个优先文明已有可辨认的劳动者外观，仍各使用一套主要体型。[英国定居者验收](../SourceAssets/CharacterImportReview/161/README.md)
+
+162 重做英国长弓兵的盔甲、长弓、箭袋与三段射击动作。II 时代从兵营付费训练后，在 18 个游戏距离单位外向指定近卫军射击，首箭造成 30 点伤害。原版 Yeomen 可提高长弓兵射程，项目目前有攻击和生命的专属船运，射程船运仍是差距。 [长弓兵验收](../SourceAssets/CharacterImportReview/162/README.md) · [原版 Yeomen 更新说明](https://www.ageofempires.com/news/aoe3de-baseline-update/)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

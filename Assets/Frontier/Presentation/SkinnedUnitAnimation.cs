@@ -18,6 +18,7 @@ namespace Frontier
         public SkinnedUnitAsset.Variant CurrentVariant=>motions!=null&&current>=0?motions[current].variant:SkinnedUnitAsset.Variant.Common;
 
         Animator animator;
+        LongbowVisual longbow;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] clips;
@@ -44,6 +45,7 @@ namespace Frontier
         {
             if(initialized)throw new InvalidOperationException("Playback is already initialized.");
             animator=instance.GetComponent<Animator>();
+            longbow=instance.GetComponent<LongbowVisual>();
             animator.runtimeAnimatorController=null;
             animator.applyRootMotion=false;
             animator.fireEvents=false;
@@ -144,6 +146,7 @@ namespace Frontier
             hasApplied=false;needsEvaluation=true;
             if(isActiveAndEnabled){graph.Play();Evaluate(simulationTime);}
             visibleTool=(WorkerTool)(-1);ShowEquipment(WorkerTool.None);
+            longbow?.Apply(new AnimationPose{state=UnitPoseState.Idle},transform);
         }
 
         public void Apply(AnimationPose pose,float simulationTime)
@@ -179,6 +182,7 @@ namespace Frontier
             UpdateWeights(simulationTime);
             Evaluate(simulationTime);
             ShowEquipment(pose.tool);
+            longbow?.Apply(pose,transform);
             requestedState=pose.state;requestedMelee=pose.melee;requestedTool=pose.tool;lastPhase=phase;lastTime=simulationTime;
             hasApplied=true;needsEvaluation=false;PoseApplicationCount++;
         }

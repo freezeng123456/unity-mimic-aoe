@@ -37,8 +37,13 @@ public static class PrepareOttomanWorker156
     public static void PrepareBritishSettler() => PrepareWorker("Assets/LocalArt/British/Review161",
         "British161", "BritishSettler161", "BritishCloth161", "coast", "FRONTIER_BRITISH161_PREPARE_RECEIPT");
 
+    public static void PrepareBritishLongbow(Action<GameObject, SkinnedUnitAsset> equip) =>
+        PrepareWorker("Assets/LocalArt/British/Review162", "Longbow162", "BritishLongbow162",
+            "LongbowCloth162", "coast", "FRONTIER_LONGBOW162_PREPARE_RECEIPT", "longbow", equip);
+
     static void PrepareWorker(string root, string family, string assetName, string materialName,
-        string civilization, string receiptEnvironment)
+        string civilization, string receiptEnvironment, string unitId = "villager",
+        Action<GameObject, SkinnedUnitAsset> equip = null)
     {
         string fbxPath = root + "/" + family + ".fbx";
         string prefabPath = root + "/" + assetName + ".prefab";
@@ -64,9 +69,10 @@ public static class PrepareOttomanWorker156
         string catalogPath = AssetDatabase.GetAssetPath(catalog);
         byte[] original = File.ReadAllBytes(catalogPath);
         var originalEntries = catalog.entries.ToArray();
-        Require(!originalEntries.Any(e => e.unitId == "villager" && e.civilization == civilization),
-            "A worker already exists for " + civilization);
-        var otherWorkers = new[] { "coast", "river", "ottoman" }.Where(id => id != civilization)
+        Require(!originalEntries.Any(e => e.unitId == unitId && e.civilization == civilization),
+            "An asset already exists for " + civilization + " " + unitId);
+        var otherWorkers = new[] { "coast", "river", "ottoman" }
+            .Where(id => unitId != "villager" || id != civilization)
             .Select(id => (id, assets: Enumerable.Range(1, 5)
                 .Select(age => catalog.Resolve("villager", id, age)).ToArray())).ToArray();
 
@@ -157,8 +163,6 @@ public static class PrepareOttomanWorker156
             var weapon = sourceRoot.Find(firearm.path);
             Require(weapon != null, "The donor firearm path is missing");
             Object.DestroyImmediate(weapon.gameObject);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
-            Require(prefab != null, "Prefab save failed");
             var asset = AssetDatabase.LoadAssetAtPath<SkinnedUnitAsset>(assetPath);
             if (asset == null)
             {
@@ -166,7 +170,6 @@ public static class PrepareOttomanWorker156
                 AssetDatabase.CreateAsset(asset, assetPath);
             }
             asset.name = assetName;
-            asset.prefab = prefab;
             asset.localPosition = donor.localPosition;
             asset.localEuler = donor.localEuler;
             asset.scale = donor.scale;
@@ -183,8 +186,12 @@ public static class PrepareOttomanWorker156
                     .Select(m => CivilianMotion(m, transforms, sourceRoot)).ToArray();
                 asset.equipment = donor.equipment.Where(e => e.tool != WorkerTool.None).ToArray();
             }
+            if (equip != null) equip(instance, asset);
+            else Require(asset.motions.Length == 11 && asset.equipment.Length == 4,
+                "Unexpected worker animation or tool contract");
+            asset.prefab = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+            Require(asset.prefab != null, "Prefab save failed");
             Require(asset.IsUsable(out string reason), reason);
-            Require(asset.motions.Length == 11 && asset.equipment.Length == 4, "Unexpected worker animation or tool contract");
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
 
@@ -206,12 +213,14 @@ public static class PrepareOttomanWorker156
             {
                 catalog.entries = originalEntries.Append(new SkinnedUnitCatalog.Entry
                 {
-                    unitId = "villager", civilization = civilization, minAge = 1, maxAge = 5, asset = asset
+                    unitId = unitId, civilization = civilization, minAge = unitId == "longbow" ? 2 : 1,
+                    maxAge = 5, asset = asset
                 }).ToArray();
                 catalog.Rebuild();
                 for (int age = 1; age <= 5; age++)
                 {
-                    Require(catalog.Resolve("villager", civilization, age) == asset, "Worker resolution failed");
+                    Require((catalog.Resolve(unitId, civilization, age) == asset) == (unitId != "longbow" || age >= 2),
+                        "Reviewed asset resolution failed");
                     Require(catalog.Resolve("coureur", "france", age) == donor, "French worker resolution changed");
                     foreach (var other in otherWorkers)
                         Require(catalog.Resolve("villager", other.id, age) == other.assets[age - 1],

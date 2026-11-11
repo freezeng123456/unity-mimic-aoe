@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 162 英国长弓兵
+
+盔甲、弓、弦、箭袋和贴图由项目制作，沿用 Andy Woodhead 的 CC BY 4.0 骨架与头手眼。搭箭、拉弓和放箭由 KinemIQ 分发的 Quaternius CC0 1.0 动作剪裁并重定向。单位图标仅用于服装参考。 [来源与制作记录](../SourceAssets/CharacterImportReview/162/README.md)
+
 ## 161 英国定居者
 
 衣帽、鞋和贴图由项目制作，继续使用 Andy Woodhead 的 CC BY 4.0 骨架、头手眼与 156 奥斯曼村民的免费动作组合。Colonial Williamsburg 的工作服资料与三角毡帽藏品用于造型研究。组装资产与原始动作留在本地。 [参考资料和制作记录](../SourceAssets/CharacterImportReview/161/README.md)

@@ -21,6 +21,7 @@
 - **英国火枪兵**：本地普通客户端已启用完整人物、原始贴图与九个远射、近战和移动动作槽，覆盖其所有可用时代。
 - **法国火枪兵**：II–III 时代已安装 148 的灰白长衣、三角帽与前装燧发枪，九个动作槽和 28 秒受控实战通过；IV–V 保留 143 历史人物与夏塞波步枪。[早期人物接入](SourceAssets/CharacterImportReview/148/README.md) · [晚期人物接入](SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)
 - **法国猎民**：I–V 时代使用新的衣帽和蒙皮模型，按任务换斧、镐、篮、锤与火枪。原生场景验证了实际采集、付费建造、修理和自卫。[猎民接入与录像](SourceAssets/CharacterImportReview/149/README.md)
+- **英国长弓兵**使用尖顶盔、护胸和队色肩布，弓随手移动，拉弓、放箭和搭箭按实战阶段播放。 [同场景对照与动作验收](SourceAssets/CharacterImportReview/162/README.md)
 - **英国定居者**穿三角毡帽、浅色亚麻衫和队色长马甲。开局、城镇中心招募和庄园完工产生的定居者共用这套模型。 [同场景对照与动作验收](SourceAssets/CharacterImportReview/161/README.md)
 - **荷兰商人**穿宽檐帽、白褶领和带队色肩饰的深色上衣。招募与选中界面显示 Merchant，采集、施工与自卫时切换工具。 [同场景对照与动作验收](SourceAssets/CharacterImportReview/160/README.md)
 - **奥斯曼村民**穿裹布头巾和条纹衣，空手步行，按任务换工具，腰带在战场和头像上显示队色。 [同场景对照与动作验收](SourceAssets/CharacterImportReview/156/README.md)
@@ -32,11 +33,11 @@
 - **战场环境**：自然阔叶树与冷杉、扫描岩石、实拍地表和柔化迷雾已进入普通地图。[树林实景](SourceAssets/VegetationReview144/UNITY-REVIEW.md)
 - **奥斯曼近卫军 147**：II–V 时代已实装完整人物、长衣、高帽与前装火枪，复用九个完整动作槽；28 秒受控实战和普通客户端启动检查通过。[本轮接入与实景记录](SourceAssets/CharacterImportReview/147/README.md)
 
-161 已验证英国城镇中心付费招募、庄园完工招募、劳动与指定近战。400 人规模验收继续暂缓。
+162 已验证 II 时代付费训练长弓兵、行军、指定目标射击与真实箭矢命中。400 人规模验收继续暂缓。
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 161，可用 160 回退。** 完整包为 `Builds/AssetResearch161/Frontier-Reckoning-161-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 162，可用 161 回退。** 完整包为 `Builds/AssetResearch162/Frontier-Reckoning-162-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 
