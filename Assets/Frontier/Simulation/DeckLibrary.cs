@@ -85,13 +85,13 @@ namespace Frontier
                     id=="spanish_road_provisions_1"||id=="card_spanish_marvelous_year"||
                     id=="german_frontier_timbers_1"||id=="german_guild_settler_wagons_2"||
                     id=="card_swedish_blueberries"||id=="swedish_frontier_timber_1"||id=="japanese_fune_2";
-                case "military": return id=="coast_royal_rocket_5"||id=="card_river_stadswacht_charter"||
+                case "military": return id=="card_coast_yeomen"||id=="coast_royal_rocket_5"||id=="card_river_stadswacht_charter"||
                     id=="france_royal_watch_2"||id=="france_lancer_patrol_2"||id=="ottoman_imperial_foundry_4"||
                     id=="spanish_battery_3"||id=="card_spanish_caballeros"||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||
                     id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3"||id=="japanese_genbukan_dojo_3";
-                case "technology": return id=="card_coast_foundry_sawmills"||id=="card_river_stadswacht_charter"||
+                case "technology": return id=="card_coast_yeomen"||id=="card_coast_foundry_sawmills"||id=="card_river_stadswacht_charter"||
                     id=="card_france_remount_depots"||id=="ottoman_field_imams_4"||id=="card_ottoman_siege_establishment"||
                     id=="card_spanish_kennel_care"||id=="card_spanish_tercio_drill"||
                     id=="card_german_czapka_tactics"||id=="card_german_wagon_fittings"||

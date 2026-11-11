@@ -98,14 +98,14 @@ namespace Frontier
                 else if(!e.Healer||order!=null&&order.kind==OrderKind.AttackMove)
                 {
                     var remembered=Get(e.attackTarget);
-                    if(remembered!=null&&remembered.Alive&&IsHostileTarget(e.owner,remembered)&&Observes075(e,remembered)&&EdgeDistance(e,remembered)<e.def.vision&&CanStationaryAutoTarget(e,remembered))enemy=remembered;
+                    if(remembered!=null&&remembered.Alive&&IsHostileTarget(e.owner,remembered)&&Observes075(e,remembered)&&EdgeDistance(e,remembered)<MobileAttackScanRange(e)&&CanStationaryAutoTarget(e,remembered))enemy=remembered;
                     if(enemy==null&&Time>=e.scanAt&&HasFirepower(e))
                     {e.scanAt=Time+.55f+(e.id%5)*.025f;enemy=FindEnemy(e);e.attackTarget=enemy?.id??0;}
                 }
                 if(enemy!=null&&HasFirepower(e))
                 {
                     float distance=EdgeDistance(e,enemy);bool melee=UsesMelee(e,enemy,distance);
-                    float range=melee?1.4f:e.def.range;
+                    float range=melee?1.4f:RangedRange(e,enemy);
                     if(distance>=e.def.minRange&&distance<=range+.1f)
                     {
                         e.path.Clear();e.facing=(enemy.position-e.position).normalized;
@@ -126,7 +126,7 @@ namespace Frontier
                         else if(range>2)goal=enemy.position+(e.position-enemy.position).normalized*(range*.8f+enemy.def.radius);
                         // A moving melee target can otherwise stay just outside reach while
                         // the attacker repeatedly finishes a stale approach point.
-                        MoveTowardsTarget(e,goal,dt,(melee||e.def.range<=2)&&enemy.def.kind==EntityKind.Unit?.04f:4);continue;
+                        MoveTowardsTarget(e,goal,dt,(melee||range<=2)&&enemy.def.kind==EntityKind.Unit?.04f:4);continue;
                     }
                 }
                 if(order!=null&&order.kind==OrderKind.AttackMove)
@@ -173,6 +173,37 @@ namespace Frontier
             }
             return true;
         }
+        public float RangedRange(EntityState actor,EntityState target=null)
+        {
+            float range=actor.def.range;
+            if(actor.def.damageKind!=DamageKind.Ranged||
+                (target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0))return range;
+            var owner=P(actor.owner);
+            if(owner!=null)foreach(var technology in rangedCombatTechnologies)
+                if(technology.rangedRange!=0&&owner.technologies.Contains(technology.id)&&Applies(technology,actor))
+                    range+=technology.rangedRange;
+            return range;
+        }
+        public float WeaponRange(EntityState actor,EntityState target=null)=>actor.forceMelee?1.4f:RangedRange(actor,target);
+
+        public float RangedBonusAddition(EntityState actor,Tags targets)
+        {
+            float addition=0;
+            var owner=P(actor.owner);
+            if(owner!=null)foreach(var technology in rangedCombatTechnologies)
+                if((technology.rangedBonusTargets&targets)!=0&&owner.technologies.Contains(technology.id)&&Applies(technology,actor))
+                    addition+=technology.rangedBonusAddition;
+            return addition;
+        }
+
+        private float MobileAttackScanRange(EntityState actor)
+        {
+            float range=RangedRange(actor);
+            // Shared vision can supply a target beyond the unit's own sight.
+            // Only extend the existing scan when a technology extends the weapon.
+            return range>actor.def.range?Mathf.Max(actor.def.vision,range+actor.def.radius+1):actor.def.vision;
+        }
+
         private bool CanStationaryAutoTarget(EntityState actor,EntityState target)
         {
             if(actor.stealth)return false;
@@ -183,13 +214,13 @@ namespace Frontier
             if(actor.def.waterborne==target.def.waterborne&&!actor.hold&&actor.def.kind!=EntityKind.Building)return true;
             float distance=EdgeDistance(actor,target);
             bool melee=UsesMelee(actor,target,distance);
-            float range=melee?1.4f:actor.def.range;
+            float range=melee?1.4f:RangedRange(actor,target);
             return distance>=actor.def.minRange&&distance<=range+.1f;
         }
         private EntityState FindEnemy(EntityState e)
         {
             EntityState result=null;float best=float.MaxValue;
-            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?e.def.range+5:e.def.vision;
+            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?RangedRange(e)+5:MobileAttackScanRange(e);
             foreach(var target in Nearby(e.position,vision))
             {
                 if((target.owner<0&&!Guardian(target))||!IsHostileTarget(e.owner,target)||target.def.kind==EntityKind.Resource||!Observes075(e,target))continue;
@@ -332,7 +363,7 @@ namespace Frontier
         private void Fire(EntityState e)
         {
             var target=Get(e.attackTarget);if(target==null||!target.Alive||!Observes075(e,target)||target.garrisonedIn!=0||!HasFirepower(e)||!CanAttackTarget(e,target))return;
-            bool melee=e.shotMelee&&e.def.meleeDamage>0&&e.def.waterborne==target.def.waterborne;float range=melee?1.5f:e.def.range;
+            bool melee=e.shotMelee&&e.def.meleeDamage>0&&e.def.waterborne==target.def.waterborne;float range=melee?1.5f:RangedRange(e,target);
             float distance=EdgeDistance(e,target);
             // A target can cross the inner boundary while the weapon is preparing.
             // Abort only this pending shot; the already committed reload stays spent.
@@ -345,6 +376,7 @@ namespace Frontier
             if(target.def.kind==EntityKind.Building&&e.def.siegeDamage>0){damage=e.def.siegeDamage*(e.def.damage>0?Attack(e)/Mathf.Max(1,e.forceMelee?e.def.meleeDamage:e.def.damage):1);kind=DamageKind.Siege;}
             float multiplier=1;foreach(var bonus in e.def.bonuses)if((bonus.tags&target.def.tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
             if(kind==DamageKind.Melee)foreach(var bonus in e.def.meleeBonuses)if((bonus.tags&target.def.tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
+            if(kind==DamageKind.Ranged)multiplier+=RangedBonusAddition(e,target.def.tags);
             damage*=multiplier;
             if(melee||e.def.projectileSpeed<=0)
             {

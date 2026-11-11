@@ -134,7 +134,7 @@ namespace Frontier
             int workerBatch=world.TrainingBatchSize(player,workerDefinition.id);
             var workerCost=world.UnitCost(player,workerDefinition)*workerBatch;
             bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies);
-            bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&e.def.range>=16&&(e.position-home).sqrMagnitude<40*40);
+            bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&world.RangedRange(e)>=16&&(e.position-home).sqrMagnitude<40*40);
             // Fund the first company before another three settlers consume the opening food surplus.
             bool fundOpeningInfantry=russian&&p.age==2&&workers.Count>=12&&soldierCount<5&&trainArmy&&
                 Find(own,infantryBuilding)?.Complete==true&&world.UnitCountIncludingProduction(player,World.Strelet)+
@@ -391,7 +391,7 @@ namespace Frontier
             {
                 if(!producer.Complete||producer.queue.Count>0)continue;
                 if(producer.def.id==World.Fluyt&&(producer.occupants.Count>0||waterEconomy.UsesTransportHull(producer.id)||
-                    combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=enemy.def.range+2)))
+                    combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=world.RangedRange(enemy,producer)+2)))
                     continue;
                 bool artillery=producer.def.id==artilleryBuilding;
                 if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack))
@@ -1244,6 +1244,11 @@ namespace Frontier
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
                 case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;
                 case "card_coast_provincial_mints": return workers>=12&&supply.NeedsCoin?23:2;
+                case "card_coast_yeomen":
+                    int longbows=0;
+                    foreach(var unit in own)if(unit.Alive&&unit.def.id=="longbow")longbows++;
+                    if(longbows==0)return -24;
+                    return Mathf.Min(32,4*longbows)+(enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0)?10:0);
                 case "card_coast_foundry_sawmills": return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="wood")?35:-22;
                 case "river_port_flotilla_2": return underAttack?-20:12;
                 case "card_river_imperial_exchange": return own.FindAll(e=>e.Complete&&e.def.id=="bank").Count>=2?32:-20;

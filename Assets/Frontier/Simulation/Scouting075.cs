@@ -75,14 +75,14 @@ namespace Frontier
         readonly struct ScoutThreat075
         {
             public readonly Vector2 point;public readonly float reach;
-            public ScoutThreat075(EntityState entity){point=entity.position;reach=Mathf.Max(8,entity.def.range+4);}
+            public ScoutThreat075(EntityState entity,float range){point=entity.position;reach=Mathf.Max(8,range+4);}
         }
         List<ScoutThreat075> VisibleScoutThreats075(EntityState actor)
         {
             var threats=new List<ScoutThreat075>();
             foreach(var enemy in Entities)if(enemy.Alive&&enemy.Complete&&enemy.garrisonedIn==0&&(enemy.owner<0||IsPlayerActive(enemy.owner))&&
                 enemy.def.kind!=EntityKind.Resource&&IsHostileTarget(actor.owner,enemy)&&IsVisible(actor.owner,enemy)&&HasFirepower(enemy))
-                threats.Add(new ScoutThreat075(enemy));
+                threats.Add(new ScoutThreat075(enemy,RangedRange(enemy)));
             return threats;
         }
         static float ScoutClearance075(Vector2 point,List<ScoutThreat075> threats)

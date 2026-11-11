@@ -51,7 +51,7 @@ namespace Frontier
                 !SnapshotCodec.Finite(g.amount)||!SnapshotCodec.Finite(f.amount)||g.amount<=beyond||g.amount<0||!HumanFire084(s,proof,g,i))return false;
             var attacker=w.Get(g.entity);var target=w.Get(g.target);
             if(target==null||targetTags!=Tags.None&&(target.def.tags&targetTags)==0)return false;
-            float range=damage=="Melee"?1.5f:attacker.def.range;
+            float range=damage=="Melee"?1.5f:w.RangedRange(attacker,target);
             if(g.amount>range+1.001f)return false;
             // Direct/melee damage precedes Fire; a projectile impact follows.
             // The interval includes that projectile's physically possible flight.

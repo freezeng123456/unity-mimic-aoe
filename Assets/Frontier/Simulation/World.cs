@@ -22,6 +22,7 @@ namespace Frontier
         public float LastNavigationMs,LastCombatMs,LastEconomyMs;
         private readonly Dictionary<int,EntityState> byId=new Dictionary<int,EntityState>();
         private readonly Dictionary<int,List<EntityState>> spatial=new Dictionary<int,List<EntityState>>();
+        private readonly TechDef[] rangedCombatTechnologies;
         private int nextId=1;
         private float fogAt;
         public World(RuleCatalog rules,int seed=314159,string civ0="coast",string civ1="coast",int maxAge=3,string mapId="frontier")
@@ -31,6 +32,8 @@ namespace Frontier
         World(RuleCatalog rules,int seed,string[] civilizations,int[] teams,int maxAge,string mapId,ScenarioDocument scenario)
         {
             Rules=rules??throw new ArgumentNullException(nameof(rules));ValidateRoster(rules,civilizations,teams);
+            rangedCombatTechnologies=Array.FindAll(rules.techs??Array.Empty<TechDef>(),
+                technology=>technology!=null&&(technology.rangedRange!=0||technology.rangedBonusAddition!=0));
             Seed=seed;MaxAge=Mathf.Clamp(maxAge,1,rules.ages.Length);
             Players=new PlayerState[civilizations.Length];
             for(int i=0;i<Players.Length;i++)Players[i]=new PlayerState{id=i,team=teams[i],civilization=civilizations[i]};
@@ -155,7 +158,7 @@ namespace Frontier
             if(c.kind==CommandKind.SetShipmentReceiver)return SetDaimyoShipmentReceiver(c);
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
             if(c.kind==CommandKind.ToggleMode)
-            {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&e.def.range>2){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
+            {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
             if(c.kind==CommandKind.TempleTranscendence)return UseTempleTranscendence(c);
             if(c.kind==CommandKind.IndianInspiration)return UseInspiration(c);

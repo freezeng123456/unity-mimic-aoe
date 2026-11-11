@@ -234,7 +234,7 @@ namespace Frontier
             if(unit.def.shieldAbility)
             {
                 bool coveringGuns=ownArmy.Exists(e=>e.Alive&&(e.def.tags&Tags.Artillery)!=0&&(e.position-unit.position).sqrMagnitude<8*8);
-                float deployDistance=coveringGuns?10:Mathf.Max(3,unit.def.range+1);
+                float deployDistance=coveringGuns?10:Mathf.Max(3,world.RangedRange(unit)+1);
                 bool enemyNear=visible.Exists(e=>e.Alive&&(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&world.IsVisible(player,e)&&(unit.position-e.position).sqrMagnitude<deployDistance*deployDistance);
                 if(enemyNear)
                 {

@@ -108,7 +108,7 @@ namespace Frontier
             if(actor.def.waterborne==target.def.waterborne)return true;
             // Weapons cannot make a melee contact between the bridge/shore and
             // water channels. A musket close to a boat keeps its ranged shot.
-            return !actor.forceMelee&&actor.def.range>2&&actor.def.damageKind!=DamageKind.Melee;
+            return !actor.forceMelee&&RangedRange(actor,target)>2&&actor.def.damageKind!=DamageKind.Melee;
         }
         private bool UsesMelee(EntityState actor,EntityState target,float distance)=>actor.def.waterborne==target.def.waterborne&&(actor.forceMelee||distance<1.5f)&&actor.def.meleeDamage>0;
     }

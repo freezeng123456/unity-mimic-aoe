@@ -252,7 +252,7 @@ namespace Frontier
             for(int i=0;i<visible.Count;i++)
             {
                 var e=visible[i];if(!EconomicThreat(world,player,e))continue;
-                float reach=Mathf.Max(12,e.def.range+4);
+                float reach=Mathf.Max(12,world.RangedRange(e)+4);
                 if((e.position-point).sqrMagnitude<reach*reach)return false;
             }
             return true;
@@ -264,7 +264,7 @@ namespace Frontier
             {
                 var threat=visible[i];if(!EconomicThreat(world,player,threat))continue;
                 float t=length>0?Mathf.Clamp01(Vector2.Dot(threat.position-from,segment)/length):0;
-                float reach=Mathf.Max(12,threat.def.range+4);
+                float reach=Mathf.Max(12,world.RangedRange(threat)+4);
                 if((threat.position-(from+segment*t)).sqrMagnitude<reach*reach)return false;
             }
             return true;

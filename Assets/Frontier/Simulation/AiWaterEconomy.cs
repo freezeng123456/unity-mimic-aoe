@@ -183,8 +183,8 @@ namespace Frontier
         private bool Threatened(Vector2 point,List<EntityState> enemies)
         {
             foreach(var enemy in enemies)
-                if(world.IsVisible(player,enemy)&&enemy.Military&&enemy.def.damage>0&&(enemy.def.waterborne||!enemy.forceMelee&&enemy.def.range>2)&&
-                    (enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(8,enemy.def.range+4),2))return true;
+                if(world.IsVisible(player,enemy)&&enemy.Military&&enemy.def.damage>0&&(enemy.def.waterborne||!enemy.forceMelee&&world.RangedRange(enemy)>2)&&
+                    (enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(8,world.RangedRange(enemy)+4),2))return true;
             return false;
         }
 
@@ -234,7 +234,7 @@ namespace Frontier
                     if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)continue;
                 }
                 if(fluyt&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
-                    world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=enemy.def.range+2)&&
+                    world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=world.RangedRange(enemy)+2)&&
                     world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;
                 EntityState target=null;float best=float.MaxValue;
                 foreach(var enemy in enemies)
@@ -243,7 +243,7 @@ namespace Frontier
                     // Only bombard banks in reach of navigable water. Inland
                     // enemies remain the land army's responsibility.
                     Vector2 water=world.NavigationFor(boat).NearestWalkable(enemy.position,boat.def.radius);
-                    if(!world.IsWater(water)||Vector2.Distance(water,enemy.position)>boat.def.range+enemy.def.radius)continue;
+                    if(!world.IsWater(water)||Vector2.Distance(water,enemy.position)>world.RangedRange(boat)+enemy.def.radius)continue;
                     float distance=(enemy.position-boat.position).sqrMagnitude;
                     if(distance<best){best=distance;target=enemy;}
                 }

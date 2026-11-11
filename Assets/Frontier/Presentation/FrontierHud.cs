@@ -301,7 +301,7 @@ namespace Frontier
             {
                 string selectedName=ObjectName(w,selected);
                 selection.text=game.Controls.Selected.Count>1?game.Controls.Selected.Count+" SELECTED  ·  "+selectedName:selectedName.ToUpperInvariant();
-                details.text=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {(selected.forceMelee?1.4f:selected.def.range):0.#}     POP {selected.def.population}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
+                details.text=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {w.WeaponRange(selected):0.#}     POP {selected.def.population}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
                 if(selected.Healer&&selected.owner==game.ObserverPlayer)details.text+="\n"+HealingSummary076(selected);
                 if(selected.def.canStealth&&selected.owner==game.ObserverPlayer)details.text+="\nStealth: "+(selected.stealth?(selected.revealedUntil>w.Time?"REVEALED · "+(selected.revealedUntil-w.Time).ToString("0.0")+"s":"ACTIVE · detector proximity can reveal you"):"OFF")+" · Vision "+selected.def.vision;
                 if(selected.def.transportShip)
@@ -384,7 +384,7 @@ namespace Frontier
                 else if(e.Worker||(e.def.constructs?.Length??0)>0)add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuild("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
-                if(!e.Worker&&e.def.meleeDamage>0&&e.def.range>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
+                if(!e.Worker&&e.def.meleeDamage>0&&game.World.RangedRange(e)>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
             }
             if(e.def.kind==EntityKind.Building)
             {
@@ -484,7 +484,7 @@ namespace Frontier
                 (e.def.id!=World.RegentDefinition||game.Controls.HasOrdinaryLandUnitSelection());
             if(ordinaryLandSelection)add("GARRISON [G]",()=>game.Controls.BeginGarrison(),"Choose a completed friendly shelter, including a damaged one. Capacity is checked on arrival.",true);
             if(e.Worker||e.def.repairArtillery)add("REPAIR [R]",()=>game.Controls.BeginRepair(),e.Worker?"Choose a damaged friendly building. Use this to repair a workshop instead of manufacturing.":"Choose damaged friendly artillery to repair.",true);
-            if(e.Worker&&e.def.meleeDamage>0&&e.def.range>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()}),"Switch the selected worker's preferred combat mode.",true);
+            if(e.Worker&&e.def.meleeDamage>0&&game.World.RangedRange(e)>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()}),"Switch the selected worker's preferred combat mode.",true);
             if(e.def.transportShip){add("UNLOAD",()=>game.Controls.BeginDisembark(),"Choose a reachable open land shore. The ship sails to a water berth before passengers disembark.",e.occupants.Count>0&&!World.IsFluytRecruiting(e));add("PASSENGERS",()=>ShowTransportCargo(e),"Read passengers and population capacity.",true);}
             if(e.def.waterborne)add("HARBOR REPAIR",()=>game.Controls.BeginDockRepair(),"Choose your completed harbor. Ship approaches its berth; health is restored only after wood and coin payment.",e.hp<game.World.MaxHp(e)&&!World.IsFluytRecruiting(e));
             if(e.def.kind==EntityKind.Unit&&!e.def.waterborne)add("BOARD SHIP",()=>game.Controls.BeginEmbark(),"Choose your troop transport. Units and ship approach a reachable loading shore.",true);
@@ -685,6 +685,8 @@ namespace Frontier
             if(t==null)return "";var parts=new List<string>();
             if(t.id=="cargo_ledgers")parts.Add("choose resources; per visit +"+((game.Rules.landmarks.tradeUpgradeMultiplier-1)*100).ToString("0")+"%");
             if(t.attack!=0)parts.Add("attack +"+(t.attack*100).ToString("0")+"%");
+            if(t.rangedRange!=0)parts.Add("ranged reach "+t.rangedRange.ToString("+0.##;-0.##"));
+            if(t.rangedBonusAddition!=0)parts.Add(t.rangedBonusTargets+" "+t.rangedBonusAddition.ToString("+0.##;-0.##")+"×");
             if(t.health!=0)parts.Add("health +"+(t.health*100).ToString("0")+"%");
             if(t.gather!=0)parts.Add((t.resource==ResourceKind.None?"gather":t.resource+" gather")+" +"+(t.gather*100).ToString("0")+"%");
             if(t.bankLimit!=0)parts.Add("bank limit +"+t.bankLimit);
@@ -825,13 +827,14 @@ namespace Frontier
             if(HasChineseWonderControls113(d.id)&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=ChineseWonderSummary113(w,entity)+"\n";
             if(entity.owner==game.ObserverPlayer&&entity.Complete&&IndianSummary117(w,entity) is string indianDetails)text+=indianDetails+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
-            text+=$"Range {(entity.forceMelee?1.4f:d.range):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
+            text+=$"Range {w.WeaponRange(entity):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
             if(entity.Healer)text+="Healing: "+w.HealRate(entity).ToString("0.#")+" HP/s · range "+w.HealRange(entity).ToString("0.#")+" · one healer per patient, combat recovery required.\n";
             if(!w.IndependenceActive)
                 text+=$"Experience: build {d.buildXp:0.#} / paid training {d.trainXp:0.#} / enemy kill {d.killXp:0.#}\n";
             text+=$"Resistance: melee {d.meleeResist*100:0}% / ranged {d.rangedResist*100:0}% / siege {d.siegeResist*100:0}%\n\n";
-            text+="Target bonuses (highest matching bonus applies):\n";foreach(var bonus in d.bonuses)text+=bonus.tags+" ×"+bonus.multiplier.ToString("0.##")+"    ";
+            text+="Target bonuses (highest matching bonus applies):\n";foreach(var bonus in d.bonuses)text+=bonus.tags+" ×"+
+                (bonus.multiplier+(d.damageKind==DamageKind.Ranged?w.RangedBonusAddition(entity,bonus.tags):0)).ToString("0.##")+"    ";
             if(d.bonuses.Length==0)text+="None";
             if(d.meleeBonuses.Length>0){text+="\nMelee-only bonuses: ";foreach(var bonus in d.meleeBonuses)text+=bonus.tags+" ×"+bonus.multiplier.ToString("0.##")+"    ";}
             float area=w.MeleeAreaRadius(entity);

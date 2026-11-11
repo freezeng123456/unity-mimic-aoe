@@ -52,6 +52,8 @@ namespace Frontier
         public float caravanProfit,manufactureSpeed,buildSpeed,trainSpeed;
         public float factoryIncome,factoryArtillerySpeed,navalRepair;
         public float healing,healerTrainSpeed;
+        public float rangedRange,rangedBonusAddition;
+        public Tags rangedBonusTargets;
         public int villagerLimit; public float autoVillagerSpeed; public bool requiresRevolution;
     }
     [Serializable] public class CardDef

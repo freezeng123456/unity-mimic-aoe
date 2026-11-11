@@ -78,9 +78,9 @@ namespace Frontier
         bool DangerAt(EntityState enemy,Vector2 point)
         {
             if(world.TreatyActive)return false;
-            if(IsArmedBuilding(enemy))return world.BuildingFootprintDistance(enemy.def,enemy.position,point)<enemy.def.range+6;
-            if(enemy.def.waterborne)return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(enemy.def.range+2,2);
-            return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(18,enemy.def.range+8),2);
+            if(IsArmedBuilding(enemy))return world.BuildingFootprintDistance(enemy.def,enemy.position,point)<world.RangedRange(enemy)+6;
+            if(enemy.def.waterborne)return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(world.RangedRange(enemy)+2,2);
+            return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(18,world.RangedRange(enemy)+8),2);
         }
         public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies)
         {
@@ -93,11 +93,11 @@ namespace Frontier
         bool InWeaponRange(EntityState attacker,EntityState target)
         {
             float edge=world.EdgeDistance(attacker,target);
-            return edge>=attacker.def.minRange&&edge<=(attacker.forceMelee?1.4f:attacker.def.range)+.1f;
+            return edge>=attacker.def.minRange&&edge<=world.WeaponRange(attacker,target)+.1f;
         }
         internal static float RegentThreatReach(World world,EntityState regent,EntityState enemy)
         {
-            float weapon=(enemy.forceMelee?1.4f:enemy.def.range)+.1f;
+            float weapon=world.WeaponRange(enemy)+.1f;
             if(enemy.def.kind==EntityKind.Building)return weapon;
             float reach=Mathf.Max(14,weapon+6);
             float edge=world.EdgeDistance(regent,enemy);
@@ -140,7 +140,7 @@ namespace Frontier
                     if(!asset.Alive||asset.owner!=player||asset.garrisonedIn!=0||asset.def.waterborne||
                         !asset.Worker&&asset.def.kind!=EntityKind.Building&&asset.def.id!=World.HausaZebu)continue;
                     float distance=(enemy.position-asset.position).sqrMagnitude;
-                    float reach=asset.def.id=="town"?34:Mathf.Max(18,enemy.def.range+8);
+                    float reach=asset.def.id=="town"?34:Mathf.Max(18,world.RangedRange(enemy)+8);
                     // Static weapons and ships can pressure land only from
                     // their firing envelope. Terrain cannot connect two islands.
                     if(!world.CanAttackTarget(enemy,asset))continue;

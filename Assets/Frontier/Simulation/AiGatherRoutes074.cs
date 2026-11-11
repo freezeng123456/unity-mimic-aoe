@@ -14,15 +14,15 @@ namespace Frontier
         readonly struct Threat
         {
             public readonly Vector2 Position;public readonly float ReachSquared;
-            public Threat(EntityState entity)
-            {Position=entity.position;float reach=Mathf.Max(12,entity.def.range+4);ReachSquared=reach*reach;}
+            public Threat(EntityState entity,float range)
+            {Position=entity.position;float reach=Mathf.Max(12,range+4);ReachSquared=reach*reach;}
         }
         readonly Threat[] threats;
         readonly Dictionary<long,bool> gatherRoutes=new Dictionary<long,bool>();
         public AiGatherRoutes074(World world,int player,List<EntityState> visible)
         {
             this.world=world;this.player=player;var current=new List<Threat>();
-            foreach(var entity in visible)if(AiResourceContinuity072.EconomicThreat(world,player,entity))current.Add(new Threat(entity));
+            foreach(var entity in visible)if(AiResourceContinuity072.EconomicThreat(world,player,entity))current.Add(new Threat(entity,world.RangedRange(entity)));
             threats=current.ToArray();
         }
         public bool PointSafe(Vector2 point)

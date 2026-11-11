@@ -117,7 +117,7 @@ namespace Frontier
         {
             foreach(var e in enemies)if(world.IsVisible(player,e)&&AiResourceContinuity072.EconomicThreat(world,player,e)&&e.Complete&&
                 (e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0)&&
-                (e.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(10,e.def.range+6)+e.def.radius,2))return true;
+                (e.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(10,world.RangedRange(e)+6)+e.def.radius,2))return true;
             return false;
         }
         bool SameCandidate(EntityState boat,List<EntityState> group)

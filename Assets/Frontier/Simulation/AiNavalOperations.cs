@@ -164,7 +164,7 @@ namespace Frontier
         private bool Threatened(Vector2 point,List<EntityState> enemies)
         {
             foreach(var enemy in enemies)if(world.IsVisible(player,enemy)&&enemy.Military&&enemy.def.damage>0&&
-                (enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(10,enemy.def.range+6),2))return true;
+                (enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(10,world.RangedRange(enemy)+6),2))return true;
             return false;
         }
         private CommandResult Send(GameCommand command)

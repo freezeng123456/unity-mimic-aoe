@@ -76,6 +76,45 @@ namespace Frontier.Tests
             Assert.AreNotSame(oldWorld,game.World);Assert.AreEqual(-1,game.World.Winner);
             Assert.IsFalse(game.Hud.ResultVisible);Assert.IsFalse(game.InMenu);
         }
+        [UnityTest] public IEnumerator YeomenPointerShipmentUpdatesTheSelectedLongbowRangeOnArrival()
+        {
+            const string cardId="card_coast_yeomen";
+            var world=game.World;var player=world.Players[0];
+            player.deck.Clear();player.deck.AddRange(DeckLibrary.Preset(game.Rules,"coast","military"));
+            game.Hud.CloseModal();
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var archer=world.Spawn("longbow",0,town.position+new Vector2(0,8));
+            game.Controls.Select(archer);
+            yield return null;yield return null;
+            Assert.IsTrue(ShowsRange("21"));
+
+            game.Hud.ShowHomeCity();yield return null;Canvas.ForceUpdateCanvases();yield return null;
+            var card=Find("YEOMEN");
+            Assert.IsFalse(card.interactable);
+            Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(t=>t.enabled&&t.text.Contains("+4")&&t.text.Contains("+0.25")));
+            Click(Center(card));yield return null;yield return null;
+            Assert.AreEqual(0,Ships());
+
+            player.age=3;
+            yield return null;yield return null;
+            card=Find("YEOMEN");
+            Assert.IsTrue(card.interactable);
+            Click(Center(card));yield return null;yield return null;
+            Assert.AreEqual(1,Ships());
+            Assert.AreEqual(cardId,player.shipments.Single().card);
+            Assert.AreEqual(21,world.WeaponRange(archer));
+            Assert.IsTrue(Find("YEOMEN").GetComponentsInChildren<Text>().Any(t=>t.enabled&&t.text.Contains("TRANSIT")));
+
+            world.Tick(game.Rules.Card(cardId).travel+.1f);
+            game.Hud.CloseModal();
+            yield return null;yield return null;
+            Assert.IsTrue(ShowsRange("25"));
+            Assert.AreEqual(1,world.Events.Count(e=>e.kind=="ShipmentArrived"&&e.message=="Yeomen arrived"));
+
+            bool ShowsRange(string value)=>session.GetComponentsInChildren<Text>()
+                .Any(t=>t.enabled&&t.text.Contains("RNG "+value+" ·"));
+        }
+
         [UnityTest] public IEnumerator FullDeckShowsAllTwentyFiveCardsInsideModalWithoutPagination()
         {
             var cards=ShipmentButtons();Assert.AreEqual(25,cards.Length);

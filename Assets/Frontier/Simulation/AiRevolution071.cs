@@ -135,7 +135,7 @@ namespace Frontier
         }
         bool Safe(Vector2 point,List<EntityState> visibleEnemies)
             =>!visibleEnemies.Exists(e=>e.Alive&&e.Military&&(e.def.tags&Tags.Explorer)==0&&world.IsVisible(player,e)&&
-                (e.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(12,e.def.range+4),2));
+                (e.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(12,world.RangedRange(e)+4),2));
         public bool CollectingOwnCrate(EntityState unit,List<EntityState> visibleEnemies)
         {
             if(unit==null||!unit.Alive||unit.owner!=player||!unit.def.revolutionary||unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.Gather)return false;

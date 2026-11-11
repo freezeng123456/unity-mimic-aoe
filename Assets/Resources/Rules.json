@@ -10221,6 +10221,21 @@
       "attack": 0.1
     },
     {
+      "id": "coast_yeomen",
+      "name": "Yeomen",
+      "civilization": "coast",
+      "age": 3,
+      "description": "Longbowmen gain 4 ranged reach and +0.25× against Heavy Infantry.",
+      "building": "",
+      "cost": {},
+      "units": [
+        "longbow"
+      ],
+      "rangedRange": 4,
+      "rangedBonusTargets": 2,
+      "rangedBonusAddition": 0.25
+    },
+    {
       "id": "coast_coastal_mustering",
       "name": "Coastal Mustering",
       "civilization": "coast",
@@ -15302,6 +15317,16 @@
       "travel": 35,
       "repeatable": false,
       "tech": "coast_bow_strings"
+    },
+    {
+      "id": "card_coast_yeomen",
+      "name": "Yeomen",
+      "civilization": "coast",
+      "age": 3,
+      "description": "Longbowmen gain 4 ranged reach and +0.25× against Heavy Infantry.",
+      "travel": 35,
+      "repeatable": false,
+      "tech": "coast_yeomen"
     },
     {
       "id": "card_coast_coastal_mustering",

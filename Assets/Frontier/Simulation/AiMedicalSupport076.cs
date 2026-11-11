@@ -122,7 +122,7 @@ namespace Frontier
             foreach(var threat in visible)
             {
                 if(!AiResourceContinuity072.EconomicThreat(world,player,threat))continue;
-                float reach=Mathf.Max(12,threat.def.range+4);bool leaving=(unit.position-threat.position).sqrMagnitude<reach*reach;
+                float reach=Mathf.Max(12,world.RangedRange(threat)+4);bool leaving=(unit.position-threat.position).sqrMagnitude<reach*reach;
                 for(int i=1;i<path.Count;i++)
                 {
                     if(!Known(path[i]))return false;
