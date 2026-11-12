@@ -64,7 +64,7 @@ namespace Frontier
                 {
                     var source=world.Get(ev.entity);
                     if(ProceduralArt.FiresArrow(source?.def.id)||ProceduralArt.EthiopianJavelin122(source?.def.id)||
-                        source?.def.id=="meiji_grenadier")continue;
+                        source?.def.id=="meiji_grenadier"||source?.def.id==World.Humbaraci&&!world.HasGrenadeLaunchers(source))continue;
                     heavy=source!=null&&((source.def.tags&Tags.Artillery)!=0||source.def.waterborne);
                     duration=heavy?1.8f:1.15f;scale=Vector3.one*(heavy?1.15f:.75f);color=new Color(1,.72f,.22f);
                 }

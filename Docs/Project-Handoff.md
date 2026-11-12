@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 169，可用 168 回退。169 更新了规则目录，168 的对局存档用 168 客户端打开。 [169 客户端与验收](Content-169.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 170，可用 169 回退。170 更新了规则目录，169 的对局存档用 169 客户端打开。 [170 客户端与验收](Content-170.md)
 
 2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
 
@@ -32,6 +32,8 @@
 [法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
+
+170 验证奥斯曼母城学派的前线建造、训练加速、补员折扣、原价与折扣退款，以及手持臼炮定向攻城。55 项 EditMode 与 47 项 PlayMode 通过，普通 macOS 客户端推进 296.31 秒并正常退出。 [170 验收](Content-170.md)
 
 169 验证城镇付费征召、第二轮解锁、存档和人口预约，以及 Yörük 免费到达、清真寺提速和城镇施工。84 项 EditMode 与 49 项 PlayMode 定向测试通过，普通 macOS 客户端推进 300.91 秒并正常退出。 [169 验收](Content-169.md)
 

@@ -25,7 +25,7 @@ namespace Frontier
 
         public float SiegeRange(EntityState actor) => HasSiegeArchery(actor)
             ? FireArrowRange + RangedRange(actor) - actor.def.range
-            : actor.def.siegeRange > 0 ? actor.def.siegeRange : actor.def.range;
+            : (actor.def.siegeRange>0?actor.def.siegeRange:actor.def.range)+(HasGrenadeLaunchers(actor)?2:0);
 
         bool CanBurnBuilding(int owner, EntityState building) =>
             IsPlayerActive(owner) && building?.Alive == true &&

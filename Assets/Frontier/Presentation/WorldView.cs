@@ -599,6 +599,7 @@ namespace Frontier
         {
             var pose=UnitAnimation.Evaluate(entity,world.Time,visual.firedAt,visual.hurtAt,visual.deathAt,world.Get(entity.work.target),world.NizamAssaultActive(entity));
             if(pose.state==UnitPoseState.Fire)pose.melee=visual.firedMelee;
+            pose.grenadeLauncher=world.HasGrenadeLaunchers(entity);
             if(pose.state==UnitPoseState.Heal&&!CanShowMedicalActivity076(world,game.ObserverPlayer,entity))
             {pose.state=UnitPoseState.Idle;pose.actionPhase=0;}
             if(visual.skinned!=null)
@@ -741,7 +742,7 @@ namespace Frontier
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId);
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
-                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
+                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
                 Vector3 tail=pos-direction*(jet?1.45f:javelin?1.16f:arrow?.75f:p.splash>0?.65f:.4f);

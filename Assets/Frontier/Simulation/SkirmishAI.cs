@@ -1296,6 +1296,12 @@ namespace Frontier
                 case "card_river_stadswacht_charter":
                     return own.Exists(e=>e.def.id=="halberdier")&&enemies.Exists(e=>(e.def.tags&Tags.Cavalry)!=0)?32:-16;
                 case "coast_royal_rocket_5":
+                case "card_ottoman_matrakci_school":
+                    return own.Exists(e=>e.Complete&&e.def.id=="barracks")?28:-10;
+                case "card_ottoman_grenade_launchers":
+                    return world.UnitCountIncludingProduction(player,World.Humbaraci)>=3?38:-16;
+                case "card_ottoman_acemi_oglan":
+                    return own.Exists(e=>e.Complete&&(e.def.id=="barracks"||e.def.id=="foundry"))?25:-10;
                 case World.OttomanCityDefenseCard:
                 case World.TownMilitiaCard: return underAttack&&soldiers<6?72:0;
                 case "ottoman_imperial_foundry_4": return enemies.Exists(e=>e.def.kind==EntityKind.Building)?50:10;

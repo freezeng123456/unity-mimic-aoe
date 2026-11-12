@@ -216,6 +216,12 @@ namespace Frontier
                 Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
             }
             Equip(e,rig,horse);
+            if(!string.IsNullOrEmpty(e.def.constructionRequires))
+            {
+                rig.ConstructionToolGrip=Pivot(rig.RightHand,"Construction tool grip",Vector3.zero);
+                rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
+                rig.WorkerEquipment.InitializeConstructionOnly(rig);
+            }
             if(meiji)
             {
                 MeijiKit111(root,e.def.id,riderY,team);
@@ -671,7 +677,11 @@ namespace Frontier
             if(ChineseMelee113(e.def.id,rig,wood,iron))return;
             if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
             else if(e.def.id=="chu_ko_nu")ChineseCrossbow113(rig,wood,iron);
-            else if(e.def.id=="meiji_grenadier"||e.def.id=="humbaraci")GrenadeKit(rig);
+            else if(e.def.id=="meiji_grenadier"||e.def.id==World.Humbaraci)
+            {
+                GrenadeKit(rig);
+                if(e.def.id==World.Humbaraci)EquipHumbaraciMortar(rig);
+            }
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
             else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan")

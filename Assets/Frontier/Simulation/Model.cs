@@ -31,6 +31,7 @@ namespace Frontier
         public int trainingLimit;
         public float stealthSpeedMultiplier=.6f,detectionRange;
         public string[] constructs=Array.Empty<string>();
+        public string constructionRequires="";
         public int transportCapacity;
         public float gatherMultiplier=1,meleeSplash,healthDecay;
         public EntityKind kind; public Tags tags; public Cost cost,repairCost;
@@ -56,6 +57,7 @@ namespace Frontier
         public float healing,healerTrainSpeed;
         public float rangedRange,rangedBonusAddition;
         public Tags rangedBonusTargets;
+        public bool matchTagsOrUnits;
         public int villagerLimit,levyCount; public float autoVillagerSpeed,autoVillagerSecondsSaved; public bool requiresRevolution;
     }
     [Serializable] public class CardDef
@@ -247,7 +249,7 @@ namespace Frontier
     [Serializable] public class ProjectileState
     {
         public float baseDamage,siegeDamage; public DamageKind baseKind;
-        public bool incendiary;
+        public bool incendiary,launchedGrenade;
         public int source,target,owner; public Vector2 start,end; public float firedAt,hitAt,damage,splash; public DamageKind kind;
     }
 }

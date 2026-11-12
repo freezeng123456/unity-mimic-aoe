@@ -603,8 +603,16 @@ namespace Frontier
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
                             s.players[e.owner].state.civilization=="ottoman"&&s.players[e.owner].state.age>=recruit.age&&
                             Array.IndexOf(s.players[e.owner].technologies,NewOrderInfantryTechnology)>=0&&
-                            job.count<=recruit.batch&&job.population==job.count&&job.paid.Equals(recruit.cost*job.count),
+                            job.count<=recruit.batch&&job.population==job.count&&ValidOttomanTrainingPayment(recruit,job,s.players[e.owner].technologies),
                             "Nizam training receipt");
+                    }
+                    if(job.kind=="Train"&&job.item is "janissary" or "azap" or Humbaraci)
+                    {
+                        var recruit=rules.Entity(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==recruit.producer&&
+                            s.players[e.owner].state.civilization=="ottoman"&&s.players[e.owner].state.age>=recruit.age&&
+                            job.count<=recruit.batch&&job.population==job.count*recruit.population&&
+                            ValidOttomanTrainingPayment(recruit,job,s.players[e.owner].technologies),"Ottoman training receipt");
                     }
                     if(job.kind=="Train"&&job.item==BritishRanger)
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&

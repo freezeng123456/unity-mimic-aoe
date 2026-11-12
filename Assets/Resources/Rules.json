@@ -208,7 +208,13 @@
       "kind": 0,
       "age": 2,
       "batch": 5,
-      "canReceiveHealing": true
+      "canReceiveHealing": true,
+      "constructs": [
+        "barracks",
+        "stable",
+        "foundry"
+      ],
+      "constructionRequires": "ottoman_derbentler"
     },
     {
       "id": "deli",
@@ -2754,7 +2760,13 @@
           "multiplier": 2
         }
       ],
-      "canReceiveHealing": true
+      "canReceiveHealing": true,
+      "constructs": [
+        "barracks",
+        "stable",
+        "foundry"
+      ],
+      "constructionRequires": "ottoman_derbentler"
     },
     {
       "id": "nizam_fusilier",
@@ -8749,6 +8761,100 @@
   ],
   "techs": [
     {
+      "id": "ottoman_derbentler",
+      "name": "Derbentler",
+      "description": "Janissaries and Azaps may build Barracks, Stables and Foundries.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 2,
+      "units": [
+        "janissary",
+        "azap"
+      ]
+    },
+    {
+      "id": "ottoman_matrakci_school",
+      "name": "Matrakci School",
+      "description": "Infantry training time is reduced by 30%. Janissaries, Azaps, Abus Gunners, Humbaracıs and Nizam Fusiliers train in 60% of their base time.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 2,
+      "tags": 1
+    },
+    {
+      "id": "ottoman_enderun_school",
+      "name": "Enderun School",
+      "description": "Janissaries, Azaps and Nizam Fusiliers gain 20% base health and damage.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 3,
+      "units": [
+        "janissary",
+        "azap",
+        "nizam_fusilier"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "ottoman_topcular",
+      "name": "Topçular",
+      "description": "Land artillery, Abus Gunners and Humbaracıs gain 15% base health and damage.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 3,
+      "tags": 64,
+      "units": [
+        "abus",
+        "humbaraci"
+      ],
+      "matchTagsOrUnits": true,
+      "health": 0.15,
+      "attack": 0.15
+    },
+    {
+      "id": "ottoman_grenade_launchers",
+      "name": "Grenade Launchers",
+      "description": "Humbaracıs equip a hand mortar with 2 additional range and vision. Unlocks Incendiary Grenades at the Foundry.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 3,
+      "units": [
+        "humbaraci"
+      ]
+    },
+    {
+      "id": "ottoman_acemi_oglan",
+      "name": "Acemi Oglan School",
+      "description": "Janissaries and Azaps cost 20% less. Nizam Fusiliers and Humbaracıs cost 10% less.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 4,
+      "units": [
+        "janissary",
+        "azap",
+        "nizam_fusilier",
+        "humbaraci"
+      ]
+    },
+    {
+      "id": "ottoman_incendiary_grenades",
+      "name": "Incendiary Grenades",
+      "description": "Humbaracı projectiles gain 1 splash radius and deal 15% more siege damage to buildings.",
+      "building": "foundry",
+      "civilization": "ottoman",
+      "age": 3,
+      "cost": {
+        "wood": 400,
+        "coin": 300
+      },
+      "time": 30,
+      "requires": "ottoman_grenade_launchers",
+      "units": [
+        "humbaraci"
+      ]
+    },
+    {
       "id": "town_levy",
       "name": "Levy",
       "description": "Muster six militia at this Town Center. Available once per match.",
@@ -8907,9 +9013,9 @@
       "units": [
         "deli"
       ],
-      "health": 0.3,
-      "attack": 0.3,
-      "description": "Adds 30% of base health and damage to Deli."
+      "health": 0.4,
+      "attack": 0.4,
+      "description": "Adds 40% of base health and damage to Deli."
     },
     {
       "id": "imperial_deli",
@@ -8964,9 +9070,9 @@
       "units": [
         "humbaraci"
       ],
-      "health": 0.3,
-      "attack": 0.3,
-      "description": "Adds 30% of base health and damage to Humbaracı."
+      "health": 0.4,
+      "attack": 0.4,
+      "description": "Adds 40% of base health and damage to Humbaracı and reduces its training cost by 5 coin."
     },
     {
       "id": "imperial_humbaraci",
@@ -15566,6 +15672,71 @@
     }
   ],
   "cards": [
+    {
+      "id": "card_ottoman_derbentler",
+      "name": "Derbentler",
+      "description": "Janissaries and Azaps may build Barracks, Stables and Foundries.",
+      "tech": "ottoman_derbentler",
+      "civilization": "ottoman",
+      "age": 2,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_matrakci_school",
+      "name": "Matrakci School",
+      "description": "Infantry training time is reduced by 30%. Janissaries, Azaps, Abus Gunners, Humbaracıs and Nizam Fusiliers train in 60% of their base time.",
+      "tech": "ottoman_matrakci_school",
+      "civilization": "ottoman",
+      "age": 2,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_enderun_school",
+      "name": "Enderun School",
+      "description": "Janissaries, Azaps and Nizam Fusiliers gain 20% base health and damage.",
+      "tech": "ottoman_enderun_school",
+      "civilization": "ottoman",
+      "age": 3,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_topcular",
+      "name": "Topçular",
+      "description": "Land artillery, Abus Gunners and Humbaracıs gain 15% base health and damage.",
+      "tech": "ottoman_topcular",
+      "civilization": "ottoman",
+      "age": 3,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_grenade_launchers",
+      "name": "Grenade Launchers",
+      "description": "Humbaracıs equip a hand mortar with 2 additional range and vision. Unlocks Incendiary Grenades at the Foundry.",
+      "tech": "ottoman_grenade_launchers",
+      "civilization": "ottoman",
+      "age": 3,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_acemi_oglan",
+      "name": "Acemi Oglan School",
+      "description": "Janissaries and Azaps cost 20% less. Nizam Fusiliers and Humbaracıs cost 10% less.",
+      "tech": "ottoman_acemi_oglan",
+      "civilization": "ottoman",
+      "age": 4,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_humbaraci_4",
+      "name": "6 Humbaracıs",
+      "description": "Ships 6 Humbaracıs from the Home City. May be sent again.",
+      "civilization": "ottoman",
+      "age": 4,
+      "unit": "humbaraci",
+      "count": 6,
+      "travel": 35,
+      "repeatable": true
+    },
     {
       "id": "card_town_militia",
       "name": "Town Militia",

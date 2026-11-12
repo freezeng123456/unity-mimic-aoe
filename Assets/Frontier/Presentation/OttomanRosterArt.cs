@@ -46,6 +46,25 @@ namespace Frontier
             }
         }
 
+        private static void EquipHumbaraciMortar(UnitRig rig)
+        {
+            Color wood=new Color(.32f,.19f,.09f),bronze=new Color(.61f,.42f,.23f),iron=new Color(.19f,.21f,.20f);
+            var mortar=Pivot(rig.WeaponPivot,"Humbaracı hand mortar",Vector3.zero);
+            var stock=Section(mortar,"Hand mortar walnut stock",new Vector3(0,-.025f,-.09f),
+                new Vector2(.19f,.17f),new Vector2(.12f,.15f),.83f,wood);
+            stock.localRotation=Quaternion.Euler(90,0,0);
+            var chamber=Section(mortar,"Bronze chamber",new Vector3(0,.108f,.23f),
+                new Vector2(.19f,.19f),new Vector2(.31f,.31f),.36f,bronze);
+            chamber.localRotation=Quaternion.Euler(90,0,0);
+            var muzzle=Tube(mortar,"Hollow hand mortar muzzle",new Vector3(0,.108f,.47f),.31f,.24f,.048f,bronze);
+            muzzle.localRotation=Quaternion.Euler(90,0,0);
+            var bore=Section(mortar,"Recessed iron bore",new Vector3(0,.108f,.37f),new Vector2(.22f,.22f),new Vector2(.22f,.22f),.022f,iron);
+            bore.localRotation=Quaternion.Euler(90,0,0);
+            Part(mortar,"Hand mortar lockplate",PrimitiveType.Cube,new Vector3(.087f,.048f,-.04f),new Vector3(.029f,.09f,.22f),iron);
+            rig.GrenadeLauncher=mortar;
+            mortar.gameObject.SetActive(false);
+        }
+
         private static void EquipAzapHalberd(UnitRig rig,Color wood,Color iron)
         {
             var halberd=Pivot(rig.WeaponPivot,"Azap halberd",Vector3.zero);

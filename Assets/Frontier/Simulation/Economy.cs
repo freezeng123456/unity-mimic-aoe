@@ -29,11 +29,21 @@ namespace Frontier
         {
             var p=P(player);return p!=null&&IsPlayerActive(player)&&cost.food>=0&&cost.wood>=0&&cost.coin>=0&&p.resources.food+.001f>=cost.food&&p.resources.wood+.001f>=cost.wood&&p.resources.coin+.001f>=cost.coin;
         }
-        public Cost UnitCost(int player,EntityDef d)=>EntityCost(player,d);
+        public Cost UnitCost(int player,EntityDef d)
+        {
+            var cost=EntityCost(player,d);
+            if(P(player)?.civilization!="ottoman")return cost;
+            var technologies=Players[player].technologies;
+            return OttomanTrainingCost(d,cost,technologies.Contains(AcemiOglanTechnology),technologies.Contains("guard_humbaraci"));
+        }
         public string ValidateDeck(int player,IList<string> deck)
         {
             return DeckLibrary.Validate(Rules,Players[player].civilization,deck);
         }
+        public bool CanOpenConstruction(EntityState actor)=>
+            actor!=null&&(actor.Worker||actor.def.constructs?.Length>0&&
+                (string.IsNullOrEmpty(actor.def.constructionRequires)||
+                    P(actor.owner)?.technologies.Contains(actor.def.constructionRequires)==true));
         public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
@@ -48,7 +58,7 @@ namespace Frontier
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
                 building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
-                (actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0);
+                CanOpenConstruction(actor)&&(actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0);
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
 
@@ -143,7 +153,7 @@ namespace Frontier
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
-                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
+                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
                 {
@@ -493,9 +503,7 @@ namespace Frontier
             if(j.kind=="Train")
             {
                 var trained=Rules.Entity(j.item);
-                dt*=CivilizationFactor(b.owner,t=>trained!=null&&Applies(t,trained)?t.trainSpeed:0);
-                if(trained!=null&&trained.healer)dt*=HealerTrainingSpeed076(b.owner,trained);
-                dt*=LakotaHarvestTrainingFactor(b.owner,trained);
+                if(trained!=null)dt*=TrainingProgressRate(b.owner,trained);
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
             if(j.kind==ConsulateContingentJob){DeliverConsulateContingent(b,j);return;}
@@ -749,8 +757,20 @@ namespace Frontier
             if(p.civilization=="ottoman"&&IsPalaceResearch(id))CompleteOttomanPalaceReform(p,id);
         }
         private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
-        private bool Applies(TechDef t,EntityDef definition)=>TechTargetsUnit(t.units,definition)&&
-            (t.tags==Tags.None||(t.tags&definition.tags)!=0);
+        private bool Applies(TechDef t,EntityDef definition)
+        {
+            bool named=TechTargetsUnit(t.units,definition);
+            bool tagged=(t.tags&definition.tags)!=0;
+            return t.matchTagsOrUnits?tagged||t.units?.Length>0&&named:named&&(t.tags==Tags.None||tagged);
+        }
+        private float TrainingProgressRate(int player,EntityDef unit)
+        {
+            float speed=CivilizationFactor(player,t=>Applies(t,unit)?t.trainSpeed:0);
+            if(unit.healer)speed*=HealerTrainingSpeed076(player,unit);
+            return speed*LakotaHarvestTrainingFactor(player,unit)/MatrakciTimeFactor(player,unit);
+        }
+        public float TrainingSeconds(int player,EntityDef unit,float work)=>
+            work/TrainingProgressRate(player,unit);
         public bool UnitBenefitsFromTechnology(EntityState unit,TechDef technology)=>
             technology!=null&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");

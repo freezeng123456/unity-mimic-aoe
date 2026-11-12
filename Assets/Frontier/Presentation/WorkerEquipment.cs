@@ -13,7 +13,7 @@ namespace Frontier
         static readonly Color Wood=new Color(.32f,.19f,.09f),Steel=new Color(.43f,.48f,.49f),Wicker=new Color(.65f,.44f,.21f);
         public void InitializeConstructionOnly(UnitRig rig)
         {
-            var hammer=Root(rig.WeaponPivot,WorkerTool.Hammer);Handle(hammer,.52f);
+            var hammer=Root(rig.ConstructionToolGrip??rig.WeaponPivot,WorkerTool.Hammer);Handle(hammer,.52f);
             ProceduralArt.Part(hammer,"Hammer head",PrimitiveType.Cube,new Vector3(0,.31f,0),new Vector3(.38f,.19f,.17f),Steel);
             Show(WorkerTool.None);
         }

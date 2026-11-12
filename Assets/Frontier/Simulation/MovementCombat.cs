@@ -179,6 +179,7 @@ namespace Frontier
         {
             float range=actor.def.id==NizamFusilier&&actor.hold?18:actor.def.range;
             if(target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0)return SiegeRange(actor);
+            if(HasGrenadeLaunchers(actor))range+=2;
             if(actor.def.damageKind!=DamageKind.Ranged)return range;
             var owner=P(actor.owner);
             if(owner!=null)foreach(var technology in rangedCombatTechnologies)
@@ -203,7 +204,8 @@ namespace Frontier
             float range=Mathf.Max(RangedRange(actor),SiegeRange(actor));
             // Shared vision can supply a target beyond the unit's own sight.
             // Only extend the existing scan when a technology extends the weapon.
-            return range>actor.def.range?Mathf.Max(actor.def.vision,range+actor.def.radius+1):actor.def.vision;
+            float vision=VisionRange(actor);
+            return range>actor.def.range?Mathf.Max(vision,range+actor.def.radius+1):vision;
         }
 
         private bool CanStationaryAutoTarget(EntityState actor,EntityState target)
@@ -375,7 +377,8 @@ namespace Frontier
             DamageKind kind=melee?DamageKind.Melee:e.def.damageKind;
             float factor=AttackFactor(e);
             float damage=(melee?e.def.meleeDamage:e.def.damage)*factor;float baseDamage=damage;DamageKind baseKind=kind;
-            if(target.def.kind==EntityKind.Building&&e.def.siegeDamage>0){damage=e.def.siegeDamage*factor;kind=DamageKind.Siege;}
+            float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
+            if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
             float multiplier=TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
             if(kind==DamageKind.Ranged)
             {
@@ -401,8 +404,16 @@ namespace Frontier
                     if(victims.Count>0)Emit("MeleeAreaHit",e.owner,e.id,"Nearby enemies struck",victims.Count,target.id,impact);
                 }
             }
-            else Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/e.def.projectileSpeed),damage=damage,baseDamage=baseDamage,siegeDamage=e.def.siegeDamage*factor,baseKind=baseKind,splash=e.def.id=="humbaraci"&&target.def.kind==EntityKind.Building?0:e.def.splash,kind=kind,
-                incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&HasSiegeArchery(e)});
+            else
+            {
+                bool launched=HasGrenadeLaunchers(e);
+                float speed=e.def.projectileSpeed*(launched?1.6f:1);
+                float splash=e.def.id==Humbaraci&&target.def.kind==EntityKind.Building?0:ProjectileSplash(e);
+                Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,
+                    firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/speed),
+                    damage=damage,baseDamage=baseDamage,siegeDamage=siege,baseKind=baseKind,splash=splash,kind=kind,launchedGrenade=launched,
+                    incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&HasSiegeArchery(e)});
+            }
             ObserveTacticShot084(e,target,kind,distance);
             var fired=Emit("Fire",e.owner,e.id,kind.ToString(),damage,target.id);
             fired.hasFireMode=true;fired.fireMelee=baseKind==DamageKind.Melee;e.status="Reloading";

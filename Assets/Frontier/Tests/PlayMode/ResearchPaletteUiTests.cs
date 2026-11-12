@@ -104,6 +104,41 @@ namespace Frontier.Tests
             Assert.IsFalse(FindButton("FUSILIER STANCE").interactable);
         }
 
+        [UnityTest] public IEnumerator OttomanMilitaryCardsUnlockFieldConstructionAndFoundryResearch()
+        {
+            var world=game.World;
+            var player=world.Players[0];player.civilization="ottoman";player.age=3;
+            player.resources=new Cost(5000,5000,5000);player.shipmentTokens=2;
+            player.deck.Clear();player.deck.Add("card_"+World.DerbentlerTechnology);player.deck.Add("card_"+World.GrenadeLaunchersTechnology);
+            var azap=SpawnHere("azap",0);
+            var foundry=SpawnHere("foundry",0,site+Vector2.up*5);
+            game.Controls.Select(azap);yield return Ready();
+            Assert.IsFalse(Commands().Any(b=>b.name.StartsWith("BUILD [B]")));
+
+            game.Hud.ShowHomeCity();yield return Ready();
+            yield return Click(ButtonCenter(FindButton("DERBENTLER  ·  AGE 2")));
+            yield return Click(ButtonCenter(FindButton("GRENADE LAUNCHERS  ·  AGE 3")));
+            Assert.AreEqual(2,player.shipments.Count);
+            game.Hud.CloseModal();world.Tick(35.2f);yield return Ready();
+            if(player.shipments.Count>0){world.Tick(35.2f);yield return Ready();}
+
+            game.Controls.Select(azap);yield return Ready();
+            yield return Click(ButtonCenter(FindButton("BUILD [B]")));
+            Assert.IsTrue(game.Hud.IsConstructionPaletteOpen);
+            foreach(string building in new[]{"barracks","stable","foundry"})
+                Assert.IsTrue(Commands().Any(b=>b.name.StartsWith(world.Rules.Entity(building).name)));
+            Assert.IsFalse(Commands().Any(b=>b.name.StartsWith("Town Center")));
+            yield return Press(Key.Escape);
+
+            yield return Open(foundry);
+            var research=Research(World.IncendiaryGrenadesTechnology);
+            Assert.IsTrue(research.interactable);
+            yield return Click(ButtonCenter(research));
+            Assert.AreEqual(World.IncendiaryGrenadesTechnology,foundry.queue.Single().item);
+            Assert.AreEqual(400,foundry.queue.Single().paid.wood);
+            Assert.AreEqual(300,foundry.queue.Single().paid.coin);
+        }
+
         [UnityTest] public IEnumerator CompactResearchLeavesTheFieldVisibleAndEscapeReturnsToBuildingCommands()
         {
             var market=Market();yield return Open(market);

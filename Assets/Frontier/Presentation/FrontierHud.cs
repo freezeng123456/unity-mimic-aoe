@@ -381,7 +381,7 @@ namespace Frontier
                     "Choose a clear site in current vision. The wagon is consumed when the Town Center is founded, with no resource cost.",game.World.CanConstruct(e,"town"));
                 else if(e.def.id==World.DojoRickshaw)add("DEPLOY DOJO [B]",()=>game.Controls.BeginBuild(World.Dojo),
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
-                else if(e.Worker||(e.def.constructs?.Length??0)>0)add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
+                else if(game.World.CanOpenConstruction(e))add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuild("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
                 if(e.def.id!=World.NizamFusilier&&!e.Worker&&e.def.meleeDamage>0&&game.World.RangedRange(e)>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
@@ -406,7 +406,7 @@ namespace Frontier
                     add(UnitDisplayName(d,world.Players[player].civilization)+(count>1?" ×"+count:"")+"\n"+cost,()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
-                    },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+world.TrainingDuration(player,d)+"s."+
+                    },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+world.TrainingSeconds(player,d,world.TrainingDuration(player,d)).ToString("0.#")+"s."+
                         (world.IndependenceActive?"\n":"\n"+(count*d.trainXp).ToString("0.#")+" base XP on completed training. ")+reason,reason=="");
                 }
                 if(supportsBatch)add(batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",()=>{batchTraining=!batchTraining;InvalidateActions();},"Choose one unit or the allowed batch per click. Shift also requests a batch. Costs and population are paid for the whole batch.",true);
@@ -581,7 +581,9 @@ namespace Frontier
                     string choiceName=game.World.AgeChoiceName(e.owner,age,job.choice);
                     if(!string.IsNullOrEmpty(choiceName)){caption=choiceName;name+=" · "+choiceName;}
                 }
-                string remaining=Mathf.Max(0,job.duration-job.elapsed).ToString("0")+"s";
+                float remainingWork=Mathf.Max(0,job.duration-job.elapsed);
+                if(job.kind=="Train"&&original!=null)remainingWork=game.World.TrainingSeconds(e.owner,original,remainingWork);
+                string remaining=remainingWork.ToString("0")+"s";
                 var queueButton=Button(queuePanel,name+(job.count>1?" ×"+job.count:"")+"\n"+remaining,new Rect(i*50,0,45,31),()=>{
                     // Production can finish while this pointer gesture is held.
                     // Follow the clicked job if it moved forward in the queue;
@@ -848,7 +850,8 @@ namespace Frontier
             if(w.HasSiegeArchery(entity))text+=$"Fire arrows · Siege range {w.SiegeRange(entity):0.#}\n";
             else if(d.siegeRange>0)text+=$"Siege range {w.SiegeRange(entity):0.#}\n";
             if(d.kind==EntityKind.Building&&w.IsSiegeBurning(entity))text+="Burning\n";
-            text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {w.PopulationCost(entity.owner,d)}\n";
+            if(w.HasGrenadeLaunchers(entity))text+="Hand mortar · Blast radius "+w.ProjectileSplash(entity).ToString("0.#")+"\n";
+            text+=$"Speed {w.Speed(entity):0.#}    Vision {w.VisionRange(entity):0.#}    Population {w.PopulationCost(entity.owner,d)}\n";
             if(d.healthDecay>0)text+=$"Levy health decay {d.healthDecay*100:0.##}% per second to 1 HP\n";
             if(entity.Healer)text+="Healing: "+w.HealRate(entity).ToString("0.#")+" HP/s · range "+w.HealRange(entity).ToString("0.#")+" · one healer per patient, combat recovery required.\n";
             if(!w.IndependenceActive)

@@ -8,7 +8,7 @@ namespace Frontier
         public UnitPoseState state;
         public WorkerTool tool;
         public bool moving,melee,bow,polearm,deployed,reloading;
-        public bool shielded,loadedCargo,sweepingMelee,stealth;
+        public bool shielded,loadedCargo,sweepingMelee,stealth,grenadeLauncher;
         public float locomotionPhase,actionPhase,hurt,death;
     }
     // Read-only pose evaluation. Event times come from the incremental presentation
@@ -67,7 +67,13 @@ namespace Frontier
             SetActive(rig.WorkerFirearm,pose.tool==WorkerTool.None);
             SetActive(rig.SupplyCollectorWeapon,pose.state!=UnitPoseState.Gather);
             SetActive(rig.HealerBook,pose.state!=UnitPoseState.Gather);
-            if(rig.MeleeWeapon!=null){SetActive(rig.Weapon,!pose.melee);SetActive(rig.MeleeWeapon,pose.melee);}
+            if(rig.MeleeWeapon!=null)
+            {
+                bool combatEquipment=pose.tool==WorkerTool.None||rig.ConstructionToolGrip==null;
+                SetActive(rig.Weapon,combatEquipment&&!pose.melee&&!pose.grenadeLauncher);
+                SetActive(rig.MeleeWeapon,combatEquipment&&pose.melee);
+                SetActive(rig.GrenadeLauncher,combatEquipment&&!pose.melee&&pose.grenadeLauncher);
+            }
             SetActive(rig.Cargo,pose.loadedCargo);
             if(rig.Shield!=null&&rig.FoldingPavise)
             {rig.Shield.localPosition=pose.shielded?new Vector3(0,.68f,.51f):new Vector3(-.48f,.90f,.06f);rig.Shield.localRotation=Quaternion.Euler(0,pose.shielded?0:65,0);}
@@ -168,7 +174,7 @@ namespace Frontier
                     Arm(rig,false,Vector3.Lerp(new Vector3(.31f,1.64f,.032f),new Vector3(.29f,1.43f,.66f),release));
                     WeaponRotation(rig,Quaternion.Euler(Mathf.Lerp(58,109,release),0,-4));
                 }
-                else if(rig.GrenadeThrow)
+                else if(rig.GrenadeThrow&&!pose.grenadeLauncher)
                 {
                     float release=pose.state==UnitPoseState.Fire?pose.actionPhase:0;
                     Arm(rig,false,Vector3.Lerp(new Vector3(.31f,1.67f,-.13f),new Vector3(.25f,1.41f,.61f),release));
@@ -230,7 +236,7 @@ namespace Frontier
         }
         internal static bool SameRigPose(AnimationPose a,AnimationPose b)
         {
-            return a.state==b.state&&a.tool==b.tool&&a.moving==b.moving&&a.melee==b.melee&&a.bow==b.bow&&a.polearm==b.polearm&&a.deployed==b.deployed&&a.reloading==b.reloading&&a.shielded==b.shielded&&a.loadedCargo==b.loadedCargo&&a.sweepingMelee==b.sweepingMelee&&a.stealth==b.stealth
+            return a.state==b.state&&a.tool==b.tool&&a.moving==b.moving&&a.melee==b.melee&&a.bow==b.bow&&a.polearm==b.polearm&&a.deployed==b.deployed&&a.reloading==b.reloading&&a.shielded==b.shielded&&a.loadedCargo==b.loadedCargo&&a.sweepingMelee==b.sweepingMelee&&a.stealth==b.stealth&&a.grenadeLauncher==b.grenadeLauncher
                 &&(!a.moving||a.locomotionPhase==b.locomotionPhase)
                 &&((!a.reloading&&(a.state==UnitPoseState.Idle||a.state==UnitPoseState.Move||a.state==UnitPoseState.Death))||a.actionPhase==b.actionPhase);
         }
@@ -248,7 +254,8 @@ namespace Frontier
             else if(pose.tool==WorkerTool.Hammer)
             {
                 Arm(rig,false,new Vector3(.38f,1.05f+lift*.27f,.5f-lift*.08f));
-                WeaponRotation(rig,Quaternion.Euler(Mathf.Lerp(100,10,lift),0,-8));
+                var grip=rig.ConstructionToolGrip??rig.WeaponPivot;
+                if(grip!=null)grip.rotation=rig.transform.rotation*Quaternion.Euler(Mathf.Lerp(100,10,lift),0,-8);
                 Arm(rig,true,new Vector3(-.26f,1.02f,.57f));
             }
             else

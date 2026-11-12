@@ -38,7 +38,9 @@
 
 168 补上奥斯曼 II 时代常规阵容。Azap 用弓和长戟反骑，Deli 替换奥斯曼骠骑兵，Humbaracı 可反炮和攻城。三者有 III–V 时代升级和母城增援。 [兵种与验收](Content-168.md)
 
-169 补上奥斯曼 Bashibozuk 和欧洲 Militiaman 的城镇征召，以及 City Defense 和 Town Militia。Yörük 有独立单位身份、并行到达和清真寺升级。奥斯曼仍有 Acemi Oglan 等专属兵种卡牌与配套平衡差距。 [城镇征召与验收](Content-169.md)
+169 补上奥斯曼 Bashibozuk 和欧洲 Militiaman 的城镇征召，以及 City Defense 和 Town Militia。Yörük 有独立单位身份、并行到达和清真寺升级。[城镇征召与验收](Content-169.md)
+
+170 补上奥斯曼 Derbentler、Matrakci、Enderun、Topçular、Acemi Oglan 和 Grenade Launchers。步兵能在前线付费建造，Humbaracı 有臼炮和爆炸升级。奥斯曼骑射手及 Flight Archery、Akincis 的联动仍待补齐。 [军事学派与验收](Content-170.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

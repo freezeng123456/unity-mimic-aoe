@@ -10,8 +10,9 @@ namespace Frontier
         private readonly VisibilityState[,,] cells;
         private readonly int[] teams;
         private readonly System.Func<int,bool> activePlayer;
-        public Visibility(int width=128,int height=128,int players=2,int[] teams=null,System.Func<int,bool> activePlayer=null)
-        {this.width=width;this.height=height;cells=new VisibilityState[players,width,height];this.teams=teams==null?null:(int[])teams.Clone();this.activePlayer=activePlayer;if(teams!=null&&teams.Length!=players)throw new System.ArgumentException("Visibility roster mismatch");}
+        private readonly System.Func<EntityState,float> visionRange;
+        public Visibility(int width=128,int height=128,int players=2,int[] teams=null,System.Func<int,bool> activePlayer=null,System.Func<EntityState,float> visionRange=null)
+        {this.width=width;this.height=height;cells=new VisibilityState[players,width,height];this.teams=teams==null?null:(int[])teams.Clone();this.activePlayer=activePlayer;this.visionRange=visionRange;if(teams!=null&&teams.Length!=players)throw new System.ArgumentException("Visibility roster mismatch");}
         public int[] CaptureState()
         {
             var state=new int[cells.Length];int i=0;
@@ -29,7 +30,7 @@ namespace Frontier
             for(int p=0;p<cells.GetLength(0);p++)for(int x=0;x<width;x++)for(int y=0;y<height;y++)if(cells[p,x,y]==VisibilityState.Visible)cells[p,x,y]=VisibilityState.Explored;
             foreach(var e in entities)
                 if(e.owner>=0&&e.owner<cells.GetLength(0)&&(activePlayer==null||activePlayer(e.owner))&&ProvidesVision(e))
-                    Reveal(e.owner,e.position,Mathf.CeilToInt(e.def.vision));
+                    Reveal(e.owner,e.position,Mathf.CeilToInt(visionRange?.Invoke(e)??e.def.vision));
         }
         internal static bool ProvidesVision(EntityState entity)=>entity.Alive&&entity.garrisonedIn==0&&entity.def.vision>0&&
             (entity.def.id!="trade_post"||entity.Complete);

@@ -339,6 +339,55 @@ namespace Frontier.Tests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator OttomanHandMortarReplacesTheThrownGrenadeOnTheExistingRig()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_SCHOOLS170_IMAGES");
+            var go=new GameObject("Humbaracı weapon comparison");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="ottoman";game.OpponentCivilization="ottoman";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                var launcher=world.Spawn(World.Humbaraci,0,center+Vector2.right*1.1f);
+                var hand=world.Spawn(World.Humbaraci,1,center-Vector2.right*1.1f);
+                launcher.facing=hand.facing=new Vector2(.42f,-.91f);
+                launcher.fireAt=hand.fireAt=world.Time+.16f;
+                world.Fog.Tick(world.Entities);
+                var sun=new GameObject("Humbaracı comparison light").AddComponent<Light>();
+                sun.transform.SetParent(go.transform);sun.transform.rotation=Quaternion.Euler(44,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.55f;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.1f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=1.45f;
+                camera.transform.position=focus+new Vector3(0,1.7f,-8);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+
+                UnitRig Rig(EntityState unit)=>game.View.GetComponentsInChildren<Transform>()
+                    .Single(t=>t.name=="Entity "+unit.id).GetComponentInChildren<UnitRig>();
+                var rig=Rig(launcher);
+                Assert.IsTrue(rig.Weapon.gameObject.activeInHierarchy);
+                Assert.IsFalse(rig.GrenadeLauncher.gameObject.activeInHierarchy);
+                world.ApplyTechnology(0,World.GrenadeLaunchersTechnology);
+                for(int frame=0;frame<8;frame++)yield return null;
+                Assert.AreSame(rig,Rig(launcher));
+                Assert.IsTrue(rig.GrenadeLauncher.gameObject.activeInHierarchy);
+                Assert.IsFalse(rig.Weapon.gameObject.activeInHierarchy);
+                Assert.IsTrue(Rig(hand).Weapon.gameObject.activeInHierarchy);
+                if(!string.IsNullOrEmpty(output))
+                {
+                    Directory.CreateDirectory(output);
+                    CaptureCamera(camera,Path.Combine(output,"humbaraci-grenade-and-hand-mortar.png"));
+                }
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();
