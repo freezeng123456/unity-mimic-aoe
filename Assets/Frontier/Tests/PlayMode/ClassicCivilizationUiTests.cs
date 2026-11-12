@@ -115,15 +115,44 @@ namespace Frontier.Tests
         [UnityTest] public IEnumerator OttomanTogglePausesAndResumesActualFreeRecruitment()
         {
             yield return PrepareCivilization("ottoman");var town=Town();int initial=Workers();var resources=game.World.Players[0].resources;Tick(5);
-            yield return Ready();yield return HoverSelectionDetails();Assert.IsTrue(HasText("Free settlers:"));Assert.IsTrue(HasText("Workers "+initial+"/"+game.World.WorkerLimit(0)));
-            yield return Click(ButtonCenter(FindButton("AUTO SETTLERS: ON")));Assert.IsTrue(town.autoRecruitPaused);float elapsed=town.autoRecruitElapsed;
+            yield return Ready();yield return HoverSelectionDetails();Assert.IsTrue(HasText("Free Yörüks:"));Assert.IsTrue(HasText("Workers "+initial+"/"+game.World.WorkerLimit(0)));
+            yield return Click(ButtonCenter(FindButton("AUTO YÖRÜKS: ON")));Assert.IsTrue(town.autoRecruitPaused);float elapsed=town.autoRecruitElapsed;
             Tick(game.World.AutoRecruitSeconds(0)+1);yield return Ready();yield return HoverSelectionDetails();Assert.AreEqual(initial,Workers());Assert.AreEqual(elapsed,town.autoRecruitElapsed,.001f);Assert.IsTrue(HasText("Paused by player"));
-            yield return Click(ButtonCenter(FindButton("AUTO SETTLERS: OFF")));Assert.IsFalse(town.autoRecruitPaused);
+            yield return Click(ButtonCenter(FindButton("AUTO YÖRÜKS: OFF")));Assert.IsFalse(town.autoRecruitPaused);
             Tick(game.World.AutoRecruitSeconds(0)-elapsed+.2f);yield return Ready();Assert.AreEqual(initial+1,Workers());Assert.IsEmpty(town.queue);
             Assert.AreEqual(resources.food,game.World.Players[0].resources.food);Assert.AreEqual(resources.wood,game.World.Players[0].resources.wood);Assert.AreEqual(resources.coin,game.World.Players[0].resources.coin);
             Assert.AreEqual(1,game.World.Events.Count(e=>e.kind=="AutomaticWorkerProduced"&&e.player==0));
             Assert.IsFalse(Actions().Any(t=>t.StartsWith(game.World.WorkerDefinition(0).name+"\n")),"Automatic recruitment must not expose a misleading paid settler button");
         }
+        [UnityTest] public IEnumerator TownButtonsPayForLevyAndCityDefenseUnlocksTheSecondMuster()
+        {
+            yield return PrepareCivilization("ottoman");
+            var world=game.World;var town=Town();var player=world.Players[0];
+            player.resources=new Cost(2000,2000,2000);
+            SpawnHere("house",0,site+Vector2.left*3);
+            SpawnHere("house",0,site+Vector2.right*3);
+            player.shipmentTokens=1;player.deck.Clear();player.deck.Add(World.OttomanCityDefenseCard);
+            game.Hud.InvalidateActions();yield return Ready();
+            Assert.IsFalse(Actions().Any(name=>name.StartsWith("City Defense ×12")));
+            yield return Click(ButtonCenter(FindButton("Levy ×6")));
+            Assert.AreEqual(World.TownLevy,town.queue.Single().item);
+            Assert.AreEqual(1850,player.resources.food);
+            Assert.AreEqual(1850,player.resources.coin);
+            Tick(5.2f);yield return Ready();
+            Assert.AreEqual(6,world.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==World.Bashibozuk));
+
+            game.Hud.ShowHomeCity();yield return Ready();
+            yield return Click(ButtonCenter(FindButton("CITY DEFENSE  ·  AGE 1")));
+            Assert.AreEqual(World.OttomanCityDefenseCard,player.shipments.Single().card);
+            game.Hud.CloseModal();Tick(35.2f);yield return Ready();
+            yield return Click(ButtonCenter(FindButton("City Defense ×12")));
+            Assert.AreEqual(World.OttomanCityLevy,town.queue.Single().item);
+            Assert.AreEqual(1450,player.resources.food);
+            Assert.AreEqual(1450,player.resources.coin);
+            Tick(5.2f);yield return Ready();
+            Assert.AreEqual(18,world.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==World.Bashibozuk));
+        }
+
         [UnityTest] public IEnumerator CoureurMeleeControlDoesNotOverlapDetailsOrLoseBuildAndRepair()
         {
             yield return PrepareCivilization("france");var worker=game.World.Entities.First(e=>e.owner==0&&e.Worker);game.Controls.Select(worker);yield return Ready();
@@ -150,9 +179,9 @@ namespace Frontier.Tests
         [UnityTest] public IEnumerator MosqueResearchUpdatesDisplayedAutomaticCycle()
         {
             yield return PrepareCivilization("ottoman");game.World.Players[0].resources=new Cost(5000,5000,5000);var mosque=SpawnHere("mosque",0);
-            var technology=game.Rules.techs.First(t=>t.building=="mosque"&&t.autoVillagerSpeed>0&&string.IsNullOrEmpty(t.requires));
+            var technology=game.Rules.techs.First(t=>t.building=="mosque"&&t.autoVillagerSecondsSaved>0&&string.IsNullOrEmpty(t.requires));
             float before=game.World.AutoRecruitSeconds(0);game.Controls.Select(mosque);yield return Ready();yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
-            var button=FindButton(technology.name+"\nRESEARCH");StringAssert.Contains("automatic settlers",button.GetComponent<FrontierHover>().message);yield return Click(ButtonCenter(button));
+            var button=FindButton(technology.name+"\nRESEARCH");StringAssert.Contains("Yörük arrival −4s",button.GetComponent<FrontierHover>().message);yield return Click(ButtonCenter(button));
             Assert.AreEqual(technology.id,mosque.queue.Single().item);Tick(technology.time+.2f);Assert.IsTrue(game.World.Players[0].technologies.Contains(technology.id));
             yield return Press(Key.Escape);game.Controls.Select(Town());yield return Ready();yield return HoverSelectionDetails();var after=game.World.AutoRecruitSeconds(0);Assert.Less(after,before);Assert.IsTrue(HasText("/"+after.ToString("0.0")+"s"));
         }

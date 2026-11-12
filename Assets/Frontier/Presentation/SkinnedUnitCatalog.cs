@@ -37,7 +37,7 @@ namespace Frontier
             SkinnedUnitAsset best=null;int bestCivilization=-1,bestWidth=int.MaxValue;
             foreach(var entry in usableEntries)
             {
-                if(entry.unitId!=unitId)continue;
+                if(entry.unitId!=unitId&&!(unitId==World.Yoruk&&entry.unitId=="villager"&&entry.civilization=="ottoman"))continue;
                 bool common=string.IsNullOrEmpty(entry.civilization);
                 if(!common&&entry.civilization!=civilization)continue;
                 int first=Math.Max(1,entry.minAge),last=entry.maxAge>0?entry.maxAge:int.MaxValue;

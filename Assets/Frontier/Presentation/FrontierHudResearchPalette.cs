@@ -37,7 +37,7 @@ namespace Frontier
         {
             var world=game.World;var player=world.Players[game.LocalPlayerSlot];var choices=new List<TechDef>();
             foreach(var technology in game.Rules.techs)
-                if(world.ResearchBuilding(technology)==producer.def.id&&
+                if(technology.levyCount==0&&world.ResearchBuilding(technology)==producer.def.id&&
                     (!technology.requiresRevolution||player.politicalPhase!=PoliticalPhase.Empire)&&
                     (string.IsNullOrEmpty(technology.civilization)||technology.civilization==player.civilization))choices.Add(technology);
             choices.Sort((a,b)=>a.age!=b.age?a.age.CompareTo(b.age):string.CompareOrdinal(a.id,b.id));

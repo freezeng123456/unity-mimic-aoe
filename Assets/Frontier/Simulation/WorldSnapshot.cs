@@ -188,6 +188,7 @@ namespace Frontier
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
+            var pendingTownLevies=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
@@ -588,6 +589,10 @@ namespace Frontier
                             job.paid.Equals(reform.cost)&&job.duration==reform.time&&job.elapsed<job.duration&&
                             pendingBritishChurchResearch.Add((e.owner,reform.id)),"British church research receipt");
                     }
+                    if(job.kind=="Research"&&rules.Tech(job.item)?.levyCount>0)
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="town"&&
+                            ValidTownLevyReceipt(rules,s.players[e.owner],job)&&pendingTownLevies.Add((e.owner,job.item)),
+                            "Town levy receipt");
                     if(job.kind=="Research"&&IsPalaceResearch(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="mosque"&&
                             ValidPalaceResearchReceipt(rules,s.players[e.owner],job)&&pendingOttomanPalaceResearch.Add((e.owner,job.item)),

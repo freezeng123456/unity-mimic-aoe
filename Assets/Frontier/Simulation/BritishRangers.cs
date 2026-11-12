@@ -25,7 +25,8 @@ namespace Frontier
         public EntityDef ModernizedOutputDefinition(int player, EntityDef original) =>
             original?.id == "longbow" && HasBritishRangers(player)
                 ? Rules.Entity(BritishRanger)
-                : MeijiOutputDefinition(player, original);
+                : original?.id=="villager"&&P(player)?.civilization=="ottoman"
+                    ? WorkerDefinition(player) : MeijiOutputDefinition(player, original);
 
         public string ShipmentName(int player, CardDef card)
         {

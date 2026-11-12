@@ -38,6 +38,133 @@
   ],
   "entities": [
     {
+      "id": "yoruk",
+      "name": "Yörük",
+      "description": "Ottoman worker who arrives free at each Town Center. Builds Town Centers at half rate. Mosque research improves recruitment speed and raises the worker limit.",
+      "producer": "town",
+      "civilization": "ottoman",
+      "kind": 0,
+      "tags": 128,
+      "cost": {},
+      "hp": 150,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 5,
+      "meleeDamage": 5,
+      "siegeDamage": 5,
+      "range": 1,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 48,
+      "population": 1,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true
+    },
+    {
+      "kind": 0,
+      "tags": 1,
+      "radius": 0.4,
+      "damageKind": 1,
+      "range": 12,
+      "siegeRange": 6,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.35,
+      "projectileSpeed": 34,
+      "siegeDamage": 5,
+      "population": 1,
+      "age": 1,
+      "meleeResist": 0.2,
+      "killXp": 0,
+      "id": "militiaman",
+      "name": "Militiaman",
+      "description": "Emergency infantry raised at the Town Center. Loses 2% of maximum health every second down to 1 HP.",
+      "hp": 200,
+      "speed": 4,
+      "vision": 15,
+      "damage": 26,
+      "meleeDamage": 13,
+      "healthDecay": 0.02,
+      "bonuses": [
+        {
+          "tags": 16384,
+          "multiplier": 2
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.25
+        }
+      ]
+    },
+    {
+      "kind": 0,
+      "tags": 1,
+      "radius": 0.4,
+      "damageKind": 1,
+      "range": 12,
+      "siegeRange": 6,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.35,
+      "projectileSpeed": 34,
+      "siegeDamage": 5,
+      "population": 1,
+      "age": 1,
+      "meleeResist": 0.2,
+      "killXp": 0,
+      "id": "bashibozuk",
+      "name": "Bashibozuk",
+      "civilization": "ottoman",
+      "description": "Ottoman emergency infantry. Especially effective against heavy infantry and mercenaries. Loses 1.75% of maximum health each second down to 1 HP.",
+      "hp": 180,
+      "speed": 4.25,
+      "vision": 20,
+      "damage": 24,
+      "meleeDamage": 15,
+      "healthDecay": 0.0175,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.25
+        },
+        {
+          "tags": 49152,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.5
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 49154,
+          "multiplier": 1.25
+        }
+      ]
+    },
+    {
       "id": "azap",
       "name": "Azap",
       "description": "Heavy infantry with a bow against light cavalry. Switch to the halberd to stop cavalry at close range.",
@@ -120,7 +247,7 @@
       "name": "Humbaracı",
       "description": "Grenade infantry for artillery and buildings. Small explosions hit nearby units. Cavalry and light infantry counter it.",
       "producer": "foundry",
-      "tags": 3,
+      "tags": 16387,
       "hp": 225,
       "radius": 0.45,
       "speed": 4.25,
@@ -1786,7 +1913,7 @@
       "producer": "tavern",
       "civilization": "coast",
       "kind": 0,
-      "tags": 3,
+      "tags": 32771,
       "cost": {
         "coin": 200
       },
@@ -5841,7 +5968,7 @@
       "producer": "barracks",
       "civilization": "japanese",
       "kind": 0,
-      "tags": 3,
+      "tags": 16387,
       "cost": {
         "food": 100,
         "coin": 115
@@ -6425,7 +6552,7 @@
       "producer": "chinese_castle",
       "civilization": "chinese",
       "kind": 0,
-      "tags": 64,
+      "tags": 16448,
       "cost": {
         "wood": 90,
         "coin": 95
@@ -7081,7 +7208,7 @@
       "producer": "caravanserai",
       "civilization": "indian",
       "kind": 0,
-      "tags": 24,
+      "tags": 16408,
       "cost": {
         "food": 125,
         "wood": 110,
@@ -7204,7 +7331,7 @@
       "producer": "caravanserai",
       "civilization": "indian",
       "kind": 0,
-      "tags": 72,
+      "tags": 16456,
       "cost": {
         "wood": 210,
         "coin": 240
@@ -7406,7 +7533,7 @@
       "producer": "stable",
       "civilization": "russia",
       "kind": 0,
-      "tags": 24,
+      "tags": 16408,
       "cost": {
         "food": 85,
         "coin": 80
@@ -8621,6 +8748,71 @@
     }
   ],
   "techs": [
+    {
+      "id": "town_levy",
+      "name": "Levy",
+      "description": "Muster six militia at this Town Center. Available once per match.",
+      "building": "town",
+      "age": 1,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 5,
+      "levyCount": 6
+    },
+    {
+      "id": "town_conscription",
+      "name": "Conscription",
+      "description": "Muster fifteen Militiamen at this Town Center. Available once after the Town Militia shipment.",
+      "building": "town",
+      "age": 1,
+      "cost": {
+        "food": 400,
+        "coin": 400
+      },
+      "time": 5,
+      "requires": "town_militia",
+      "levyCount": 15
+    },
+    {
+      "id": "ottoman_city_levy",
+      "name": "City Defense",
+      "description": "Muster twelve Bashibozuks at this Town Center. Available once after the City Defense shipment.",
+      "building": "town",
+      "age": 1,
+      "civilization": "ottoman",
+      "cost": {
+        "food": 400,
+        "coin": 400
+      },
+      "time": 5,
+      "requires": "ottoman_city_defense",
+      "levyCount": 12
+    },
+    {
+      "id": "town_militia",
+      "name": "Town Militia",
+      "description": "Town Center firepower +50%. Unlocks a separate fifteen-unit Conscription at the Town Center.",
+      "building": "",
+      "age": 1,
+      "units": [
+        "town"
+      ],
+      "attack": 0.5
+    },
+    {
+      "id": "ottoman_city_defense",
+      "name": "City Defense",
+      "description": "Town Center firepower +50%. Unlocks a separate twelve-unit Bashibozuk muster.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 1,
+      "units": [
+        "town"
+      ],
+      "attack": 0.5
+    },
     {
       "id": "veteran_azap",
       "name": "Veteran Azap",
@@ -11522,12 +11714,12 @@
       "name": "Galata Tower District",
       "civilization": "ottoman",
       "age": 2,
-      "description": "Raises the Ottoman worker limit by 20. Recruitment still needs population and a clear Town Center exit.",
+      "description": "Raises the Yörük limit by 20. Recruitment still needs housing and a clear Town Center exit.",
       "building": "mosque",
       "cost": {
-        "wood": 100
+        "coin": 100
       },
-      "time": 40,
+      "time": 15,
       "requires": "",
       "villagerLimit": 20
     },
@@ -11536,12 +11728,13 @@
       "name": "Topkapi",
       "civilization": "ottoman",
       "age": 3,
-      "description": "Raises the Ottoman worker limit by 25. Recruitment still needs population and a clear Town Center exit.",
+      "description": "Raises the Yörük limit by 25. Recruitment still needs housing and a clear Town Center exit.",
       "building": "mosque",
       "cost": {
-        "wood": 200
+        "wood": 200,
+        "coin": 200
       },
-      "time": 40,
+      "time": 15,
       "requires": "mosque_galata",
       "villagerLimit": 25
     },
@@ -11549,13 +11742,15 @@
       "id": "mosque_tanzimat",
       "name": "Tanzimat",
       "civilization": "ottoman",
-      "age": 4,
-      "description": "Raises the Ottoman worker limit by 29. Recruitment still needs population and a clear Town Center exit.",
+      "age": 3,
+      "description": "Raises the Yörük limit by 29. Recruitment still needs housing and a clear Town Center exit.",
       "building": "mosque",
       "cost": {
-        "wood": 400
+        "food": 200,
+        "wood": 200,
+        "coin": 200
       },
-      "time": 40,
+      "time": 15,
       "requires": "mosque_topkapi",
       "villagerLimit": 29
     },
@@ -11564,42 +11759,45 @@
       "name": "Millet System",
       "civilization": "ottoman",
       "age": 1,
-      "description": "Adds 10% to automatic settler recruitment speed. Does not change the worker limit or military training.",
+      "description": "Yörüks arrive 4 seconds sooner at each Town Center.",
       "building": "mosque",
       "cost": {
         "wood": 75
       },
-      "time": 40,
+      "time": 15,
       "requires": "",
-      "autoVillagerSpeed": 0.1
+      "autoVillagerSpeed": 0,
+      "autoVillagerSecondsSaved": 4
     },
     {
       "id": "mosque_koprulu",
       "name": "Koprulu Viziers",
       "civilization": "ottoman",
       "age": 2,
-      "description": "Adds 15% to automatic settler recruitment speed. Does not change the worker limit or military training.",
+      "description": "Yörüks arrive 6 seconds sooner at each Town Center.",
       "building": "mosque",
       "cost": {
         "wood": 150
       },
-      "time": 40,
+      "time": 15,
       "requires": "mosque_millet",
-      "autoVillagerSpeed": 0.15
+      "autoVillagerSpeed": 0,
+      "autoVillagerSecondsSaved": 6
     },
     {
       "id": "mosque_bazaar",
       "name": "Grand Bazaar",
       "civilization": "ottoman",
       "age": 3,
-      "description": "Adds 20% to automatic settler recruitment speed. Does not change the worker limit or military training.",
+      "description": "Yörüks arrive 8 seconds sooner at each Town Center.",
       "building": "mosque",
       "cost": {
-        "wood": 250
+        "wood": 300
       },
-      "time": 40,
+      "time": 15,
       "requires": "mosque_koprulu",
-      "autoVillagerSpeed": 0.2
+      "autoVillagerSpeed": 0,
+      "autoVillagerSecondsSaved": 8
     },
     {
       "id": "ottoman_palace_intrigue",
@@ -15369,6 +15567,33 @@
   ],
   "cards": [
     {
+      "id": "card_town_militia",
+      "name": "Town Militia",
+      "description": "Town Center firepower +50%. Unlocks a separate fifteen-unit Conscription at the Town Center.",
+      "age": 1,
+      "tech": "town_militia",
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_city_defense",
+      "name": "City Defense",
+      "description": "Town Center firepower +50%. Unlocks a paid twelve-unit Bashibozuk muster.",
+      "civilization": "ottoman",
+      "age": 1,
+      "tech": "ottoman_city_defense",
+      "travel": 35
+    },
+    {
+      "id": "ottoman_yoruk_2",
+      "name": "5 Yörüks",
+      "description": "Ships 5 Yörüks from the Home City.",
+      "civilization": "ottoman",
+      "age": 2,
+      "unit": "yoruk",
+      "count": 5,
+      "travel": 35
+    },
+    {
       "id": "ottoman_azap_2",
       "name": "7 Azaps",
       "description": "Ships 7 Azaps from the Home City.",
@@ -16879,14 +17104,14 @@
     },
     {
       "id": "ottoman_settlers_1",
-      "name": "Settler Delegation",
+      "name": "3 Yörüks",
       "civilization": "ottoman",
       "age": 1,
-      "description": "2 Settler arrive; population, worker limits and delivery space apply.",
+      "description": "Ships 3 Yörüks from the Home City.",
       "travel": 35,
       "repeatable": false,
-      "unit": "villager",
-      "count": 2
+      "unit": "yoruk",
+      "count": 3
     },
     {
       "id": "ottoman_janissaries_2",
@@ -19499,10 +19724,10 @@
     {
       "id": "ottoman",
       "name": "Ottomans",
-      "description": "Town Centers recruit settlers automatically for free, but slowly. Mosque research raises the worker limit and recruitment speed. Janissaries shield Abus Gunners; Spahi arrive only as shipments.",
-      "workerUnit": "villager",
+      "description": "Town Centers recruit Yörüks for free, including during age advancement. Mosque research raises the worker limit and shortens recruitment time. Bashibozuks defend towns while the Ottoman army is away.",
+      "workerUnit": "yoruk",
       "startingWorkers": 6,
-      "autoVillagerSeconds": 55,
+      "autoVillagerSeconds": 48,
       "villagerLimit": 25,
       "startingResources": {
         "food": 300,

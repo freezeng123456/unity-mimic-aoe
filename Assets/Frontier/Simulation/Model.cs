@@ -7,7 +7,7 @@ namespace Frontier
     public enum EntityKind { Unit, Building, Resource }
     public enum ResourceKind { None, Food, Wood, Coin }
     public enum DamageKind { Melee, Ranged, Siege }
-    [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192 }
+    [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192, SiegeTrooper=16384, Mercenary=32768 }
     public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo }
     public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault }
     public enum PoliticalPhase { Empire, Revolutionary, CivilianRebuilt }
@@ -32,7 +32,7 @@ namespace Frontier
         public float stealthSpeedMultiplier=.6f,detectionRange;
         public string[] constructs=Array.Empty<string>();
         public int transportCapacity;
-        public float gatherMultiplier=1,meleeSplash;
+        public float gatherMultiplier=1,meleeSplash,healthDecay;
         public EntityKind kind; public Tags tags; public Cost cost,repairCost;
         public float hp=100, radius=.4f, width=1, depth=1, speed=4, vision=18;
         public float damage=0, meleeDamage=0, siegeDamage=0, range=1, siegeRange=0, minRange=0, period=2, windup=.35f, projectileSpeed=30, splash=0;
@@ -56,7 +56,7 @@ namespace Frontier
         public float healing,healerTrainSpeed;
         public float rangedRange,rangedBonusAddition;
         public Tags rangedBonusTargets;
-        public int villagerLimit; public float autoVillagerSpeed; public bool requiresRevolution;
+        public int villagerLimit,levyCount; public float autoVillagerSpeed,autoVillagerSecondsSaved; public bool requiresRevolution;
     }
     [Serializable] public class CardDef
     {

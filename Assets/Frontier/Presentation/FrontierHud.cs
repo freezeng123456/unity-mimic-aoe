@@ -452,12 +452,20 @@ namespace Frontier
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
                 if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":"Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
+                if(e.def.id=="town")foreach(var levy in world.TownLevyOptions(player))
+                {
+                    var unit=world.TownLevyUnit(player);
+                    string reason=world.ProductionReason(player,e,levy.id,research:true);
+                    add(levy.name+" ×"+levy.levyCount+"\n"+ShortCost(world.ResearchCost(levy,player)),()=>{
+                        SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{e.id},item=levy.id});InvalidateActions();
+                    },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="");
+                }
                 if(e.def.id=="town"&&!world.IndependenceActive&&world.RevolutionDefinition(player)!=null)
                     add(game.World.Players[game.LocalPlayerSlot].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":"CIVILIAN GOVERNMENT",()=>ShowRevolution071(e),"Review the paid age IV commitment and civilian rebuilding.",true);
                 if(e.def.id=="town"&&world.AutoRecruitInterval(player)>0)
                 {
                     bool volunteers=world.AutoRecruitUnit(player)?.id==World.BrazilVolunteer;
-                    string title=volunteers?"AUTO VOLUNTEERS":"AUTO SETTLERS";
+                    string title=volunteers?"AUTO VOLUNTEERS":world.AutoRecruitUnit(player)?.id==World.Yoruk?"AUTO YÖRÜKS":"AUTO SETTLERS";
                     string tip=volunteers?"Each completed town center must have population space and safe exits for its volunteers. Toggle to pause or resume muster."
                         :"Free recruitment at each town center. Toggle to pause or resume. Worker limit, housing, safe exits and mosque technologies still apply.";
                     add(title+(e.autoRecruitPaused?": OFF":": ON"),()=>{
@@ -465,7 +473,7 @@ namespace Frontier
                     },tip,true);
                 }
                 if(e.def.id=="workshop")add("MANUFACTURE",()=>ShowManufacture(e,0),"Assign settlers by right-clicking this workshop. Orders need artisans physically working here.",true);
-                if(Array.Exists(game.Rules.techs,t=>world.ResearchBuilding(t)==e.def.id&&(string.IsNullOrEmpty(t.civilization)||t.civilization==world.Players[player].civilization)))add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
+                if(ResearchChoices(e).Count>0)add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
                 if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release sheltered units at a safe exit.",e.occupants.Count>0);
                 if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
                 add("DEMOLISH",()=>{var box=Modal("DEMOLISH "+e.def.name.ToUpperInvariant(),300);Label(box,"Remove this building and release its footprint. No refund.",new Rect(25,85,800,60),20);Button(box,"DEMOLISH BUILDING",new Rect(25,175,397,70),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Demolish,actors=new[]{e.id}},box,r=>{if(r.accepted)CloseModal();});});Button(box,"KEEP BUILDING",new Rect(443,175,397,70),CloseModal);},"Destroy this completed building without refund.",true);
@@ -708,6 +716,7 @@ namespace Frontier
             if(t.trainSpeed!=0)parts.Add("training +"+(t.trainSpeed*100).ToString("0")+"%");
             if(t.villagerLimit!=0)parts.Add("settler limit +"+t.villagerLimit);
             if(t.autoVillagerSpeed!=0)parts.Add("automatic settlers +"+(t.autoVillagerSpeed*100).ToString("0")+"% speed");
+            if(t.autoVillagerSecondsSaved>0)parts.Add("Yörük arrival −"+t.autoVillagerSecondsSaved.ToString("0.#")+"s");
             return string.Join(", ",parts);
         }
         private string CardSummary(CardDef card)
@@ -840,6 +849,7 @@ namespace Frontier
             else if(d.siegeRange>0)text+=$"Siege range {w.SiegeRange(entity):0.#}\n";
             if(d.kind==EntityKind.Building&&w.IsSiegeBurning(entity))text+="Burning\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {w.PopulationCost(entity.owner,d)}\n";
+            if(d.healthDecay>0)text+=$"Levy health decay {d.healthDecay*100:0.##}% per second to 1 HP\n";
             if(entity.Healer)text+="Healing: "+w.HealRate(entity).ToString("0.#")+" HP/s · range "+w.HealRange(entity).ToString("0.#")+" · one healer per patient, combat recovery required.\n";
             if(!w.IndependenceActive)
                 text+=$"Experience: build {d.buildXp:0.#} / paid training {d.trainXp:0.#} / enemy kill {d.killXp:0.#}\n";
@@ -970,7 +980,7 @@ namespace Frontier
             string time=Mathf.Min(town.autoRecruitElapsed,seconds).ToString("0.0")+"/"+seconds.ToString("0.0")+"s";
             if(unit?.id==World.BrazilVolunteer)return "Volunteers ×"+w.AutoRecruitBatch(town.owner)+": "+time+"\n"+(reason==""?"Mustering automatically":reason);
             int workers=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==town.owner&&e.Worker)workers++;
-            return "Free settlers: "+time+" · Workers "+workers+"/"+w.WorkerLimit(town.owner)+"\n"+(reason==""?"Recruiting automatically":reason);
+            return (unit?.id==World.Yoruk?"Free Yörüks: ":"Free settlers: ")+time+" · Workers "+workers+"/"+w.WorkerLimit(town.owner)+"\n"+(reason==""?"Recruiting automatically":reason);
         }
         private void ShowCaravanRoutes(EntityState cart,int page)
         {

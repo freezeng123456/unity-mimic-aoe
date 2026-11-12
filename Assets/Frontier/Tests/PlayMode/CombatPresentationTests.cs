@@ -296,6 +296,49 @@ namespace Frontier.Tests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator OttomanYorukAndBashibozukUseTheInstalledWorkerAndLevyArt()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_LEVIES169_IMAGES");
+            if(string.IsNullOrEmpty(output))yield break;
+            var go=new GameObject("Town defense visual review");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="ottoman";game.OpponentCivilization="france";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                var worker=world.Spawn(World.Yoruk,0,center-Vector2.right*1.7f);
+                var levy=world.Spawn(World.Bashibozuk,0,center);
+                var militia=world.Spawn(World.Militiaman,0,center+Vector2.right*1.7f);
+                worker.facing=levy.facing=militia.facing=new Vector2(.38f,-.93f);
+                world.Fog.Tick(world.Entities);
+
+                var sun=new GameObject("Town defense comparison light").AddComponent<Light>();
+                sun.transform.SetParent(go.transform);sun.transform.rotation=Quaternion.Euler(44,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.55f;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.02f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=1.7f;
+                camera.transform.position=focus+new Vector3(0,1.7f,-9);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+
+                Transform Visual(EntityState unit)=>game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+unit.id);
+                Assert.IsNotEmpty(Visual(worker).GetComponentsInChildren<SkinnedMeshRenderer>());
+                var skins=Visual(levy).GetComponentsInChildren<SkinnedMeshRenderer>();
+                Assert.IsTrue(skins.Any(r=>r.sharedMesh.name=="LevyCap"));
+                Assert.IsTrue(skins.Any(r=>r.sharedMaterials.Any(m=>m!=null&&m.name=="LevyCloth")));
+                Assert.IsNotNull(Visual(militia).GetComponentInChildren<UnitRig>());
+                Directory.CreateDirectory(output);
+                CaptureCamera(camera,Path.Combine(output,"yoruk-bashibozuk-militiaman.png"));
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();

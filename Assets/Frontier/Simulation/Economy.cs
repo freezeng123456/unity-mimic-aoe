@@ -9,7 +9,7 @@ namespace Frontier
         private readonly Dictionary<int,float> gatherLog=new Dictionary<int,float>();
         private readonly Dictionary<int,int> gatherLogTarget=new Dictionary<int,int>();
         private readonly Dictionary<int,string> incomeKinds=new Dictionary<int,string>();
-        private readonly Dictionary<int,float> builders=new Dictionary<int,float>();
+        private readonly Dictionary<int,(int normal,int yoruk)> builders=new Dictionary<int,(int,int)>();
         private readonly List<int> buildWorkers=new List<int>();
         private PlayerState P(int id)=>id>=0&&id<Players.Length?Players[id]:null;
         private static Cost Sub(Cost a,Cost b)=>new Cost(a.food-b.food,a.wood-b.wood,a.coin-b.coin);
@@ -145,6 +145,10 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
                     return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
+                if(t.levyCount>0)
+                {
+                    string levyReason=TownLevyReason(player,t);if(levyReason!="")return levyReason;
+                }
                 var cost=ResearchCost(t,player);
                 if(!CanAfford(player,cost))return "Need "+cost;
             }
@@ -259,7 +263,10 @@ namespace Frontier
                     var t=Rules.Tech(c.item);var cost=ResearchCost(t,c.player);
                     float influence=PayInfluence(c.player,b.id,t.id);
                     Pay(c.player,cost,b.id,t.name);
-                    b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=t.time});
+                    int population=t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player))*t.levyCount:0;
+                    p.reservedPopulation+=population;
+                    b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=t.time,
+                        count=Mathf.Max(1,t.levyCount),population=population});
                 }
                 else
                 {
@@ -315,12 +322,21 @@ namespace Frontier
             if(card.coinCost>0&&!(p.resources.coin>=card.coinCost))return "Need "+card.coinCost+" coin for this shipment";
             return "";
         }
+        private void AddBuilder(EntityState building,bool yorukTownBuilder=false)
+        {
+            builders.TryGetValue(building.id,out var crew);
+            if(yorukTownBuilder)crew.yoruk++;
+            else crew.normal++;
+            builders[building.id]=crew;
+        }
         public void TickEconomy(float dt)
         {
             builders.Clear();buildWorkers.Clear();int originalCount=Entities.Count;
             for(int i=0;i<originalCount;i++)
             {
-                var e=Entities[i];if(!e.Alive||e.garrisonedIn!=0||e.owner>=0&&!IsPlayerActive(e.owner))continue;
+                var e=Entities[i];if(!e.Alive||e.owner>=0&&!IsPlayerActive(e.owner))continue;
+                if(e.def.healthDecay>0)TickLevyHealth(e,dt);
+                if(e.garrisonedIn!=0)continue;
                 if(e.def.id==BlackWatchHighlander)RegenerateBlackWatch(e,dt);
                 if((e.Worker||e.def.id==Abun||e.def.repairArtillery||e.def.fishingBoat||e.def.revolutionary||e.def.constructs!=null&&e.def.constructs.Length>0)&&e.orders.Count>0)
                 {
@@ -336,15 +352,11 @@ namespace Frontier
                         if(target==null||!target.Alive||target.garrisonedIn!=0||target.owner!=e.owner){e.orders.Dequeue();e.status="Target lost";continue;}
                         if(EdgeDistance(e,target)>1.5f||RepositioningForWork(e,target,o.kind))continue;
                         if(o.kind==OrderKind.Build)
-                        {if(target.Complete||!CanConstruct(e,target)){e.orders.Dequeue();e.status="Idle";continue;}builders.TryGetValue(target.id,out float n);builders[target.id]=n+1;e.status="Constructing";buildWorkers.Add(e.id);if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};}
+                        {if(target.Complete||!CanConstruct(e,target)){e.orders.Dequeue();e.status="Idle";continue;}AddBuilder(target,e.def.id==Yoruk&&target.def.id=="town");e.status="Constructing";buildWorkers.Add(e.id);if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};}
                         else Repair(e,target,dt);
                     }
                 }
-                if(e.wagonFoundation&&!e.Complete)
-                {
-                    builders.TryGetValue(e.id,out float crew);
-                    builders[e.id]=crew+1;
-                }
+                if(e.wagonFoundation&&!e.Complete)AddBuilder(e);
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
@@ -363,8 +375,12 @@ namespace Frontier
             foreach(var pair in builders)
             {
                 var b=Get(pair.Key);if(b==null||!b.Alive||b.Complete)continue;
-                float crew=IndependenceActive?pair.Value:Mathf.Min(8,pair.Value);
-                float speed=(1+.5f*(crew-1))*CivilizationFactor(b.owner,t=>t.buildSpeed),delta=dt*speed/Mathf.Max(1,b.def.time);
+                int normal=IndependenceActive?pair.Value.normal:Mathf.Min(8,pair.Value.normal);
+                int yoruks=IndependenceActive?pair.Value.yoruk:Mathf.Min(8-normal,pair.Value.yoruk);
+                float crewRate=normal+.5f*yoruks;
+                float leadRate=normal>0?1:.5f;
+                float speed=.5f*(crewRate+leadRate)*CivilizationFactor(b.owner,t=>t.buildSpeed);
+                float delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
                 if(b.Complete)
                 {
@@ -487,7 +503,14 @@ namespace Frontier
             if(j.kind==ClanOfferingJob){DeliverClanOffering(b);return;}
             if(j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob){CompleteMeijiResearch(b,j);return;}
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
-            if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,Rules.Tech(j.item)));return;}
+            if(j.kind=="Research")
+            {
+                var technology=Rules.Tech(j.item);
+                if(technology.levyCount>0&&!TryDeliverTownLevy(b,j,technology))return;
+                ApplyTechnology(b.owner,j.item);
+                if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
+                b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));return;
+            }
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind=="Age")

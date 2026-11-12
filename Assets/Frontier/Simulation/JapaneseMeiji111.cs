@@ -53,6 +53,7 @@ namespace Frontier
         private static bool TechTargetsUnit(string[] units,EntityDef definition)=>
             units==null||units.Length==0||Array.IndexOf(units,definition.id)>=0||
             definition.id==BritishRanger&&Array.IndexOf(units,"longbow")>=0||
+            definition.id==Yoruk&&Array.IndexOf(units,"villager")>=0||
             definition.civilization==Japanese&&MeijiPredecessors.TryGetValue(definition.id,out string old)&&Array.IndexOf(units,old)>=0;
 
         private bool MeijiResearchQueued(int player,string kind)=>

@@ -157,6 +157,10 @@ namespace Frontier
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
                 else if(revolution.TryCommit(town))
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
+                else if(underAttack&&raiders>=3&&raiders>soldierCount&&TryTownLevy(town,raiders,politicalReserve))
+                {
+                    soldierCount+=town.queue[town.queue.Count-1].count;
+                }
                 else if(p.age<world.MaxAge&&next!=null&&CanSpend(next.cost,new Cost())&&agePlan.Saving&&revolution.AllowsAgeAdvance)
                 {
                     string choice=agePlan.ChooseBranch(underAttack,rangedRaid,
@@ -1292,6 +1296,8 @@ namespace Frontier
                 case "card_river_stadswacht_charter":
                     return own.Exists(e=>e.def.id=="halberdier")&&enemies.Exists(e=>(e.def.tags&Tags.Cavalry)!=0)?32:-16;
                 case "coast_royal_rocket_5":
+                case World.OttomanCityDefenseCard:
+                case World.TownMilitiaCard: return underAttack&&soldiers<6?72:0;
                 case "ottoman_imperial_foundry_4": return enemies.Exists(e=>e.def.kind==EntityKind.Building)?50:10;
                 case "ottoman_field_imams_4":
                     if(own.Exists(e=>e.def.id=="imam"))return -30;
@@ -1386,6 +1392,18 @@ namespace Frontier
             }
             return score-world.UnitCountIncludingProduction(player,unit.id)*5;
         }
+        private bool TryTownLevy(EntityState town,int raiders,Cost reserve)
+        {
+            TechDef choice=null;
+            foreach(var levy in world.TownLevyOptions(player))
+            {
+                if(levy.levyCount>6&&raiders<7)continue;
+                if(world.ProductionReason(player,town,levy.id,research:true)==""&&
+                    CanSpend(world.ResearchCost(levy,player),reserve,urgentDefense:true))choice=levy;
+            }
+            return choice!=null&&Send(new GameCommand{kind=CommandKind.Research,actors=new[]{town.id},item=choice.id}).accepted;
+        }
+
         private static float PortugueseArtilleryScore(string unit,List<EntityState> visible)
         {
             int infantry=0,structures=0;

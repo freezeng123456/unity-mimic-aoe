@@ -4,7 +4,7 @@ namespace Frontier
 {
     public static partial class ProceduralArt
     {
-        internal static bool IsOttomanRosterUnit(string id)=>id is "azap" or "deli" or "humbaraci";
+        internal static bool IsOttomanRosterUnit(string id)=>id is "azap" or "deli" or "humbaraci" or World.Bashibozuk;
 
         private static void OttomanRosterKit(Transform root,string id,Color team,float riderY)
         {
@@ -31,13 +31,18 @@ namespace Frontier
                 MeshPart(root,"Deli swept feather crest",plume,new[]{0,1,2,0,2,5,2,3,4,2,4,5,2,1,0,5,2,0,4,3,2,5,4,2},cream);
                 Section(root,"Deli saddle cloth",new Vector3(0,.93f,-.36f),new Vector2(.97f,1.19f),new Vector2(.85f,1.08f),.13f,team);
             }
-            else
+            else if(id=="humbaraci")
             {
                 Section(root,"Humbaracı felt cap",new Vector3(0,1.87f,0),new Vector2(.55f,.49f),new Vector2(.31f,.32f),.37f,team);
                 Tube(root,"Humbaracı turban folds",new Vector3(0,1.73f,0),.58f,.16f,.085f,cream);
                 Section(root,"Leather grenade satchel",new Vector3(.38f,.81f,-.12f),new Vector2(.28f,.35f),new Vector2(.26f,.33f),.28f,leather);
                 for(int i=0;i<3;i++)
                     Part(root,"Bronze grenade in carrier",PrimitiveType.Sphere,new Vector3(-.23f+i*.19f,.8f,.25f),new Vector3(.15f,.16f,.14f),bronze);
+            }
+            else
+            {
+                Section(root,"Levy felt cap",new Vector3(0,1.79f,0),new Vector2(.49f,.46f),new Vector2(.30f,.31f),.19f,leather);
+                Tube(root,"Levy linen head wrap",new Vector3(0,1.73f,0),.51f,.11f,.06f,cream);
             }
         }
 

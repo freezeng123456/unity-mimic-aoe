@@ -13,6 +13,7 @@ namespace Frontier
         public static bool CardAllowed(RuleCatalog rules,string civilization,CardDef card)
         {
             if(card==null||card.revolutionOnly||(!string.IsNullOrEmpty(card.civilization)&&card.civilization!=civilization))return false;
+            if(card.id==World.TownMilitiaCard&&(!World.HasEuropeanTownLevy(civilization)||civilization=="ottoman"))return false;
             if(!string.IsNullOrEmpty(card.unit)&&!EntityAllowed(rules,civilization,card.unit))return false;
             if(!string.IsNullOrEmpty(card.tech))
             {
@@ -88,7 +89,7 @@ namespace Frontier
                 case "military": return id==World.GloriousRevolutionCard||id==World.BritishRangersCard||id==World.SiegeArcheryCard||id=="card_coast_yeomen"||id=="coast_royal_rocket_5"||id=="card_river_stadswacht_charter"||
                     id=="france_royal_watch_2"||id=="france_lancer_patrol_2"||id=="ottoman_imperial_foundry_4"||
                     id==World.PalaceIntrigueCard||id==World.MosqueConstructionCard||id=="ottoman_nizam_six_3"||
-                    id=="ottoman_azap_2"||id=="ottoman_deli_2"||id=="ottoman_humbaraci_2"||
+                    id=="ottoman_azap_2"||id=="ottoman_deli_2"||id=="ottoman_humbaraci_2"||id==World.OttomanCityDefenseCard||id==World.TownMilitiaCard||
                     id=="spanish_battery_3"||id=="card_spanish_caballeros"||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||

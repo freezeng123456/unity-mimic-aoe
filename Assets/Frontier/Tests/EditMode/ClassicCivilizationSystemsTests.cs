@@ -70,14 +70,14 @@ namespace Frontier.Tests
             Assert.AreEqual(0,world.Players[0].trained);Assert.IsFalse(world.Events.Any(e=>e.player==0&&e.kind=="Payment"));
             Assert.IsTrue(ev.hasPopulation);Assert.AreEqual(1,ev.population.used);
         }
-        [Test] public void AutoRecruitmentPausesWithTownQueuePlayerToggleAndWorldPause()
+        [Test] public void AutoRecruitmentPausesWhenToggledAndContinuesDuringAgeUp()
         {
             Setup("ottoman");Steps(8);float elapsed=town.autoRecruitElapsed;
             Assert.IsTrue(Toggle().accepted);Steps(60);Assert.AreEqual(elapsed,town.autoRecruitElapsed);Assert.AreEqual(0,AutomaticCount);
             Assert.IsTrue(Toggle().accepted);world.Paused=true;Steps(60);Assert.AreEqual(elapsed,town.autoRecruitElapsed);world.Paused=false;
             world.Players[0].resources=new Cost(10000,10000,10000);
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=world.AgeChoices(0,2)[0].id}).accepted);
-            Steps(5);Assert.AreEqual(elapsed,town.autoRecruitElapsed);Assert.AreEqual("Town center queue busy",world.AutoRecruitReason(town));
+            Steps(5);Assert.AreEqual(elapsed+5,town.autoRecruitElapsed,.01f);Assert.AreEqual("",world.AutoRecruitReason(town));
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.CancelQueue,actors=new[]{town.id},index=0}).accepted);
             Steps(world.AutoRecruitSeconds(0)-elapsed+1);Assert.AreEqual(1,AutomaticCount);
         }
@@ -118,10 +118,10 @@ namespace Frontier.Tests
             Setup("ottoman");world.Players[0].age=2;world.Players[0].resources=new Cost(10000,10000,10000);
             var mosque=world.Spawn("mosque",0,new Vector2(60,20));
             var cap=world.Rules.techs.First(t=>t.building=="mosque"&&t.villagerLimit>0&&t.age<=2&&string.IsNullOrEmpty(t.requires));
-            var speed=world.Rules.techs.First(t=>t.building=="mosque"&&t.autoVillagerSpeed>0&&t.age<=2&&string.IsNullOrEmpty(t.requires));
+            var speed=world.Rules.techs.First(t=>t.building=="mosque"&&t.autoVillagerSecondsSaved>0&&t.age<=2&&string.IsNullOrEmpty(t.requires));
             int initialLimit=world.WorkerLimit(0);float initialSeconds=world.AutoRecruitSeconds(0);var balance=world.Players[0].resources;
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Research,actors=new[]{mosque.id},item=cap.id}).accepted);
-            Assert.AreEqual(balance.wood-cap.cost.wood,world.Players[0].resources.wood,.01f);Steps(cap.time+1);
+            Assert.AreEqual(balance.coin-cap.cost.coin,world.Players[0].resources.coin,.01f);Steps(cap.time+1);
             Assert.AreEqual(initialLimit+cap.villagerLimit,world.WorkerLimit(0));
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Research,actors=new[]{mosque.id},item=speed.id}).accepted);Steps(speed.time+1);
             Assert.Less(world.AutoRecruitSeconds(0),initialSeconds);

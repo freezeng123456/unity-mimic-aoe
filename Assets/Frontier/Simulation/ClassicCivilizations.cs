@@ -35,7 +35,10 @@ namespace Frontier
         {
             if(P(player)==null)return 0;
             var seconds=Rules.Civ(Players[player].civilization).autoVillagerSeconds;
-            return seconds<=0?0:seconds/CivilizationFactor(player,t=>t.autoVillagerSpeed);
+            if(seconds<=0)return 0;
+            foreach(var technology in Players[player].technologies)
+                seconds-=Rules.Tech(technology)?.autoVillagerSecondsSaved??0;
+            return Mathf.Max(1,seconds/CivilizationFactor(player,t=>t.autoVillagerSpeed));
         }
 
         public EntityDef AutoRecruitUnit(int player)
@@ -54,7 +57,8 @@ namespace Frontier
             if(IsMatchEnded)return "Match has ended";
             if(!recruit.revolutionary&&!CivilianWorkersEnabled(town.owner))return "Revolution: rebuild civilian government to resume settlers";
             if(town.autoRecruitPaused)return "Paused by player";
-            if(town.queue.Count>0)return "Town center queue busy";
+            if(town.queue.Count>0&&!(recruit.id==Yoruk&&town.queue[0].kind=="Age"))
+                return "Town center queue busy";
             int count=AutoRecruitBatch(town.owner);
             string limit=UnitLimitReason(town.owner,recruit,count);if(limit!="")return limit;
             var p=Players[town.owner];
@@ -78,7 +82,7 @@ namespace Frontier
             foreach(var point in points)produced.Add(Spawn(recruit.id,town.owner,point));
             AssignProducerRally(town,produced);
             town.autoRecruitElapsed=0;
-            town.status=recruit.revolutionary?"Brazilian volunteers mustered":"Automatic settler recruited";
+            town.status=recruit.revolutionary?"Brazilian volunteers mustered":"Automatic "+recruit.name+" recruited";
             Emit(recruit.revolutionary?"BrazilVolunteersMustered":"AutomaticWorkerProduced",town.owner,town.id,recruit.id,count,produced[0].id);
         }
     }

@@ -75,7 +75,7 @@ namespace Frontier
         public Cost TechnologyReserve(List<EntityState> own,bool saving,bool underAttack,bool medicalPriority=false)
         {
             var next=NextMosqueTechnology(own);
-            return saving||underAttack||medicalPriority&&next!=null&&next.villagerLimit<=0?new Cost():next?.cost??new Cost();
+            return saving||underAttack||next==null||medicalPriority&&next.villagerLimit<=0?new Cost():world.ResearchCost(next,player);
         }
         TechDef NextMosqueTechnology(List<EntityState> own)
         {
@@ -92,13 +92,13 @@ namespace Frontier
                 bool pending=own.Exists(e=>e.queue.Exists(j=>j.kind=="Research"&&j.item==t.id))||p.shipments.Exists(s=>world.Rules.Card(s.card)?.tech==t.id);
                 if(pending)continue;
                 if(t.villagerLimit>0&&limit==null)limit=t;
-                if(t.autoVillagerSpeed>0&&speed==null)speed=t;
+                if((t.autoVillagerSpeed>0||t.autoVillagerSecondsSaved>0)&&speed==null)speed=t;
             }
             return needLimit&&limit!=null?limit:speed;
         }
         void ResearchMosque(List<EntityState> own,Cost reserve,bool medicalPriority)
         {
-            var upgrade=NextMosqueTechnology(own);if(upgrade==null||medicalPriority&&upgrade.villagerLimit<=0||!CanSpend(upgrade.cost,reserve))return;
+            var upgrade=NextMosqueTechnology(own);if(upgrade==null||medicalPriority&&upgrade.villagerLimit<=0||!CanSpend(world.ResearchCost(upgrade,player),reserve))return;
             var mosque=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="mosque"&&e.queue.Count==0);
             if(world.ProductionReason(player,mosque,upgrade.id,true)=="")Send(new GameCommand{kind=CommandKind.Research,actors=new[]{mosque.id},item=upgrade.id});
         }

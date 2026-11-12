@@ -41,7 +41,7 @@ namespace Frontier.Tests
             Assert.AreEqual(1,barracks.queue.Count);Assert.AreEqual("janissary",barracks.queue[0].item);
             Assert.AreEqual(cost.food,p.spent.food,.001f);Assert.AreEqual(cost.coin,p.spent.coin,.001f);
             Assert.IsEmpty(Own(w,"town").queue);
-            Assert.IsFalse(w.Events.Any(e=>e.player==0&&e.kind=="ProductionQueued"&&e.message.StartsWith("villager ×")));
+            Assert.IsFalse(w.Events.Any(e=>e.player==0&&e.kind=="ProductionQueued"&&e.message.StartsWith(World.Yoruk+" ×")));
         }
 
         [Test] public void OttomanAiBuildsPaidMosqueAndUpgradesActualAutomaticRecruitment()
@@ -57,8 +57,8 @@ namespace Frontier.Tests
             Assert.Less(w.AutoRecruitSeconds(0),initialSeconds);
             var automatic=w.Events.Where(e=>e.player==0&&e.kind=="AutomaticWorkerProduced").ToArray();
             Assert.GreaterOrEqual(automatic.Length,3);
-            Assert.IsTrue(automatic.All(e=>e.message=="villager"&&e.amount==1&&w.Get(e.target)?.Worker==true));
-            Assert.IsFalse(w.Events.Any(e=>e.player==0&&e.kind=="ProductionQueued"&&e.message.StartsWith("villager ×")));
+            Assert.IsTrue(automatic.All(e=>e.message==World.Yoruk&&e.amount==1&&w.Get(e.target)?.Worker==true));
+            Assert.IsFalse(w.Events.Any(e=>e.player==0&&e.kind=="ProductionQueued"&&e.message.StartsWith(World.Yoruk+" ×")));
         }
 
         [Test] public void OttomanAiPaysForWorkerCapBeforeAFullWorkforceCanStall()
@@ -74,7 +74,7 @@ namespace Frontier.Tests
             Assert.Less(w.AutoRecruitSeconds(0),initialSeconds);
             Assert.IsTrue(w.Events.Any(e=>e.player==0&&e.kind=="Payment"&&e.entity==mosque.id&&e.message.StartsWith(w.Rules.Tech("mosque_galata").name+": ")));
             Assert.IsTrue(w.Events.Any(e=>e.player==0&&e.kind=="AutomaticWorkerProduced"));
-            Assert.IsFalse(w.Events.Any(e=>e.player==0&&e.kind=="ProductionQueued"&&e.message.StartsWith("villager ×")));
+            Assert.IsFalse(w.Events.Any(e=>e.player==0&&e.kind=="ProductionQueued"&&e.message.StartsWith(World.Yoruk+" ×")));
         }
 
         [Test] public void OttomanAiUsesAgeTwoAbusAtItsEarlyFoundry()

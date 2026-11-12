@@ -152,6 +152,8 @@ namespace Frontier
                 Horse(root,rig,team);
             }
             Color coat=e.Worker?new Color(.69f,.57f,.36f):team;
+            if(e.def.id==World.Bashibozuk)coat=new Color(.43f,.21f,.13f);
+            if(e.def.id==World.Militiaman)coat=new Color(.37f,.34f,.27f);
             if(e.def.id=="azap")coat=new Color(.27f,.38f,.29f);
             if(e.def.id=="deli")coat=new Color(.30f,.23f,.39f);
             if(e.def.id=="humbaraci")coat=new Color(.30f,.22f,.15f);
@@ -410,7 +412,7 @@ namespace Frontier
         private static void Headwear(Transform root,EntityState e,float riderY,Color team)
         {
             if(NeutralAllyHeadwear089(root,e,riderY,team)||ClassicHeadwear(root,e,riderY,team))return;
-            bool broad=e.Worker||e.def.revolutionary||e.def.id=="explorer"||e.def.id=="skirmisher"||e.def.id=="longbow";
+            bool broad=e.Worker||e.def.revolutionary||e.def.id==World.Militiaman||e.def.id=="explorer"||e.def.id=="skirmisher"||e.def.id=="longbow";
             Color felt=e.Worker?new Color(.65f,.49f,.25f):new Color(.12f,.16f,.17f);
             Section(root,"Hat brim",new Vector3(0,1.73f+riderY,0),new Vector2(broad?.70f:.48f,broad?.58f:.44f),new Vector2(broad?.70f:.48f,broad?.58f:.44f),.055f,felt);
             float height=e.def.id=="hussar"||e.def.id=="carabineer"?.24f:e.Worker?.12f:.15f;

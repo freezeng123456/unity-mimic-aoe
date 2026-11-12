@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Frontier
+{
+    public partial class World
+    {
+        public const string Yoruk="yoruk";
+        public const string Bashibozuk="bashibozuk";
+        public const string Militiaman="militiaman";
+        public const string TownLevy="town_levy";
+        public const string TownConscription="town_conscription";
+        public const string OttomanCityLevy="ottoman_city_levy";
+        public const string OttomanCityDefenseCard="card_ottoman_city_defense";
+        public const string TownMilitiaCard="card_town_militia";
+
+        public static bool HasEuropeanTownLevy(string civilization)=>
+            civilization is "coast" or "river" or "france" or "ottoman" or Portuguese or Spanish or German or "swedish" or Russian;
+
+        private static bool TownLevyAvailable(string civilization,TechDef technology)=>
+            HasEuropeanTownLevy(civilization)&&
+            (technology.id!=TownConscription||civilization!="ottoman")&&
+            (technology.id!=OttomanCityLevy||civilization=="ottoman");
+
+        public EntityDef TownLevyUnit(int player)=>Rules.Entity(P(player)?.civilization=="ottoman"?Bashibozuk:Militiaman);
+
+        public IEnumerable<TechDef> TownLevyOptions(int player)
+        {
+            var owner=P(player);
+            if(owner==null||!HasEuropeanTownLevy(owner.civilization))yield break;
+            yield return Rules.Tech(TownLevy);
+            var second=Rules.Tech(owner.civilization=="ottoman"?OttomanCityLevy:TownConscription);
+            if(owner.technologies.Contains(second.requires))yield return second;
+        }
+
+        string TownLevyReason(int player,TechDef technology)
+        {
+            var owner=P(player);
+            if(!TownLevyAvailable(owner.civilization,technology))return "No levy available for this civilization";
+            var unit=TownLevyUnit(player);
+            if(owner.usedPopulation+owner.reservedPopulation+PopulationCost(player,unit)*technology.levyCount>
+                Mathf.Min(owner.populationCap,Rules.populationLimit))return "Need more housing for the levy";
+            return "";
+        }
+
+        bool TryDeliverTownLevy(EntityState town,ProductionJob job,TechDef technology)
+        {
+            var owner=P(town.owner);
+            var unit=TownLevyUnit(town.owner);
+            if(owner.usedPopulation+job.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
+            {
+                town.status="Levy waiting for housing";
+                return false;
+            }
+            if(!FindSpawnPositions(town,job.count,unit,out var positions))
+            {
+                town.status="Town Center exit blocked";
+                return false;
+            }
+            owner.reservedPopulation=Mathf.Max(0,owner.reservedPopulation-job.population);
+            var defenders=new List<EntityState>(job.count);
+            foreach(var position in positions)defenders.Add(Spawn(unit.id,town.owner,position));
+            AssignProducerRally(town,defenders);
+            town.status="Levy ready";
+            Emit("TownLevyMustered",town.owner,town.id,unit.id,technology.levyCount,defenders[0].id);
+            return true;
+        }
+
+        private static bool ValidTownLevyReceipt(RuleCatalog rules,PlayerSnapshot player,ProductionJob job)
+        {
+            var technology=rules.Tech(job.item);
+            var civilization=player.state.civilization;
+            var unit=rules.Entity(civilization=="ottoman"?Bashibozuk:Militiaman);
+            return TownLevyAvailable(civilization,technology)&&player.state.age>=technology.age&&
+                Array.IndexOf(player.technologies,technology.id)<0&&
+                (string.IsNullOrEmpty(technology.requires)||Array.IndexOf(player.technologies,technology.requires)>=0)&&
+                job.count==technology.levyCount&&job.population==unit.population*job.count&&
+                job.paid.Equals(technology.cost)&&job.duration==technology.time&&job.elapsed<=job.duration;
+        }
+
+        private void TickLevyHealth(EntityState unit,float dt)
+        {
+            if(unit.def.healthDecay<=0||unit.hp<=1||dt<=0)return;
+            if(unit.garrisonedIn!=0&&Get(unit.garrisonedIn)?.def.transportShip==true)return;
+            unit.hp=Mathf.Max(1,unit.hp-MaxHp(unit)*unit.def.healthDecay*dt);
+        }
+    }
+}

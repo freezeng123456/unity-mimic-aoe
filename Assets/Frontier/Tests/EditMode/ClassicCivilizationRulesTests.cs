@@ -44,10 +44,10 @@ namespace Frontier.Tests
             {
                 foreach(var tech in new[]{caps[i],speeds[i]})
                 {
-                    Assert.AreEqual("ottoman",tech.civilization);Assert.AreEqual("mosque",tech.building);Assert.Greater(tech.cost.wood,0);
+                    Assert.AreEqual("ottoman",tech.civilization);Assert.AreEqual("mosque",tech.building);Assert.Greater(tech.cost.wood+tech.cost.coin+tech.cost.food,0);
                     Assert.AreEqual(i==0?"":(tech.villagerLimit>0?caps[i-1]:speeds[i-1]).id,tech.requires);
                 }
-                Assert.AreEqual(0,caps[i].autoVillagerSpeed);Assert.Greater(speeds[i].autoVillagerSpeed,0);Assert.AreEqual(0,speeds[i].villagerLimit);
+                Assert.AreEqual(0,caps[i].autoVillagerSecondsSaved);Assert.Greater(speeds[i].autoVillagerSecondsSaved,0);Assert.AreEqual(0,speeds[i].villagerLimit);
             }
             Assert.AreEqual(2,r.Civ("ottoman").unitAges.Single(x=>x.unit=="foundry").age);
             Assert.AreEqual(2,r.Entity("abus").age);Assert.AreEqual(3,r.Entity("cannon").age);
@@ -73,7 +73,8 @@ namespace Frontier.Tests
                 Assert.IsFalse(r.ageChoices.Any(c=>c.civilization==item.Item1&&c.unit==item.Item2));
             }
             Assert.IsTrue(DeckLibrary.EntityAllowed(r,"river","halberdier"));
-            Assert.IsTrue(DeckLibrary.EntityAllowed(r,"ottoman","hussar"),"Classic Ottoman hussars remain; DE Deli is outside this baseline");
+            Assert.IsFalse(DeckLibrary.EntityAllowed(r,"ottoman","hussar"));
+            Assert.IsTrue(DeckLibrary.EntityAllowed(r,"ottoman","deli"));
         }
         [Test] public void NewMilitaryUpgradeChainsAreSequentialAndUnitSpecific()
         {
