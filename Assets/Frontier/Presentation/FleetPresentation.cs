@@ -5,7 +5,7 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        static void BuildFleetVessel(Transform root,Color team,string role)
+        static void BuildFleetVessel(Transform root,Color team,int owner,string role)
         {
             bool transport=role=="transport_ship",frigate=role=="frigate";
             var rig=root.gameObject.AddComponent<UnitRig>();var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
@@ -24,7 +24,7 @@ namespace Frontier
                 for(int i=0;i<6;i++)deck.Box(new Vector3(0,.51f,.18f+i*.13f),new Vector3(.7f,.045f,.045f),PaleWood);
                 foreach(float x in new[]{-.67f,.67f})deck.Box(new Vector3(x,.57f,-.08f),new Vector3(.18f,.12f,1.45f),PaleWood);
                 Barrel(deck,new Vector3(-.50f,.39f,1.22f),.17f,.39f);Barrel(deck,new Vector3(.48f,.39f,1.22f),.17f,.39f);
-                Crew(deck,new Vector3(-.32f,.40f,1.0f),team,true);Crew(deck,new Vector3(.27f,.40f,-.74f),team,true);
+                motion.AddCrew(deck,new Vector3(-.32f,.40f,1.0f),owner,true);motion.AddCrew(deck,new Vector3(.27f,.40f,-.74f),owner,true);
             }
             else if(frigate)
             {
@@ -37,7 +37,7 @@ namespace Frontier
                 }
                 // River masts are furled below bridge clearance, with two distinct rigging stations.
                 BuildFrigateRig085(deck,cloth);
-                Crew(deck,new Vector3(-.23f,.40f,-1.77f),team,true);Crew(deck,new Vector3(.25f,.70f,-.94f),team,true);
+                motion.AddCrew(deck,new Vector3(-.23f,.40f,-1.77f),owner,true);motion.AddCrew(deck,new Vector3(.25f,.70f,-.94f),owner,true);
                 var cannon=new GameObject("Frigate broadside recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(.65f,.64f,.2f);
                 var iron=new ArchitecturalGeometry();iron.Cylinder(Vector3.zero,.12f,.61f,Iron,14,Quaternion.Euler(0,0,90));iron.Create(cannon,"Frigate recoil battery");rig.Barrel=cannon;rig.ArtilleryRecoil=.10f;
             }
@@ -50,7 +50,7 @@ namespace Frontier
                 var cannon=new GameObject("Monitor siege cannon recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(0,.85f,1.04f);cannon.localRotation=Quaternion.Euler(76,0,0);
                 var tube=new ArchitecturalGeometry();tube.Lathe(Vector3.zero,new[]{new Vector2(.27f,-.58f),new Vector2(.30f,-.43f),new Vector2(.22f,.46f),new Vector2(.26f,.68f),new Vector2(.16f,.68f),new Vector2(.16f,.36f)},Iron,18);
                 tube.Create(cannon,"Monitor large open siege bore");rig.Barrel=cannon;rig.ArtilleryRecoil=.18f;
-                Barrel(deck,new Vector3(-.57f,.38f,-1.66f),.18f,.44f);Crew(deck,new Vector3(.35f,1.04f,-.87f),team,true);
+                Barrel(deck,new Vector3(-.57f,.38f,-1.66f),.18f,.44f);motion.AddCrew(deck,new Vector3(.35f,1.04f,-.87f),owner,true);
             }
             float stern=-length*.79f;
             deck.Cylinder(new Vector3(.25f,1.18f,stern),.025f,1.72f,DarkWood,8);

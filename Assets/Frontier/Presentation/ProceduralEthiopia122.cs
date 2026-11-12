@@ -13,7 +13,7 @@ namespace Frontier
 
         internal static bool EthiopianJavelin122(string id)=>id=="gascenya"||id=="ethiopian_somali_javelin"||id=="ally_somali_javelineer";
 
-        static bool TryEthiopianFigure122(Transform root,UnitRig rig,EntityState e,Color team,string civilization)
+        static bool TryEthiopianFigure122(Transform root,UnitRig rig,EntityState e,Color team,string civilization,bool skinned)
         {
             string id=e.def.id;
             if(id=="sebastopol_mortar"){Sebastopol122(root,rig,team);return true;}
@@ -41,16 +41,26 @@ namespace Frontier
                 Horse(root,rig,team,new Color(.46f,.28f,.17f));
                 EthiopiaSaddle122(root,team);
             }
-            var figure=Pivot(root,abun?"Abun robe pivot":"Highland field dress",Vector3.up*seat);
-            float hem=abun?.27f:shotel?.67f:.56f;
-            ChinaShape113(figure,abun?"Long layered vestment":"Wrapped cotton tunic",cloth,
-                Ring113(hem,.321f,.225f,-.022f),Ring113(hem+.094f,.330f,.217f),
-                Ring113(.845f,.276f,.191f),Ring113(.986f,.249f,.181f),
-                Ring113(1.172f,.300f,.205f),Ring113(1.288f,.287f,.171f),Ring113(1.373f,.137f,.11f));
-            ChinaShape113(figure,abun?"Ivory shoulder shawl":"Woven waist sash",abun?EthiopiaLinen122:team,
-                abun?Ring113(1.122f,.337f,.212f):Ring113(.819f,.281f,.194f),
-                abun?Ring113(1.250f,.335f,.198f):Ring113(.882f,.279f,.202f),
-                abun?Ring113(1.390f,.154f,.132f):Ring113(.916f,.263f,.193f));
+            var figure=Pivot(root,abun?"Abun robe pivot":"Highland field dress",Vector3.up*(skinned&&mounted?seat-.10f:seat));
+            if(skinned)
+            {
+                rig.TorsoKit=figure;
+                AddHumanoidJoints(root,rig,mounted,seat,null);
+            }
+            else
+            {
+                float hem=abun?.27f:shotel?.67f:.56f;
+                ChinaShape113(figure,abun?"Long layered vestment":"Wrapped cotton tunic",cloth,
+                    Ring113(hem,.321f,.225f,-.022f),Ring113(hem+.094f,.330f,.217f),
+                    Ring113(.845f,.276f,.191f),Ring113(.986f,.249f,.181f),
+                    Ring113(1.172f,.300f,.205f),Ring113(1.288f,.287f,.171f),Ring113(1.373f,.137f,.11f));
+                ChinaShape113(figure,abun?"Ivory shoulder shawl":"Woven waist sash",abun?EthiopiaLinen122:team,
+                    abun?Ring113(1.122f,.337f,.212f):Ring113(.819f,.281f,.194f),
+                    abun?Ring113(1.250f,.335f,.198f):Ring113(.882f,.279f,.202f),
+                    abun?Ring113(1.390f,.154f,.132f):Ring113(.916f,.263f,.193f));
+                EthiopiaHead122(figure,team,abun,portuguese,javelin,shotel);
+                for(int side=-1;side<=1;side+=2)EthiopiaLimbs122(root,rig,side,cloth,team);
+            }
             if(abun)
                 ChinaRibbon113(figure,"Team-coloured stole",team,.099f,
                     new Vector3(-.208f,1.321f,.153f),new Vector3(-.146f,1.109f,.229f),
@@ -63,8 +73,6 @@ namespace Frontier
                 Section(figure,"Leather cartridge box",new Vector3(-.241f,.828f,.156f),
                     new Vector2(.21f,.13f),new Vector2(.22f,.15f),.19f,EthiopiaLeather122);
             }
-            EthiopiaHead122(figure,team,abun,portuguese,javelin,shotel);
-            for(int side=-1;side<=1;side+=2)EthiopiaLimbs122(root,rig,side,cloth,team);
 
             if(localCommon)
             {
@@ -85,6 +93,7 @@ namespace Frontier
                 var second=Pivot(rig.LeftHand,"Left curved shotel",Vector3.zero);
                 second.localRotation=Quaternion.Euler(16,0,7);
                 Shotel122(second,-1);
+                if(skinned)rig.SecondaryWeapon=second;
                 return true;
             }
             if(javelin)
@@ -93,7 +102,9 @@ namespace Frontier
                 rig.SwordAndShield=true;
                 rig.Weapon=Pivot(rig.WeaponPivot,"Throwing javelin",Vector3.zero);
                 EthiopiaJavelin122(rig.Weapon,team,id=="gascenya"?1.31f:1.16f);
-                rig.Shield=Pivot(rig.LeftElbow,"Embossed hide shield",new Vector3(-.089f,-.224f,.129f));
+                rig.Shield=skinned
+                    ?Pivot(rig.LeftHand,"Embossed hide shield",new Vector3(-.04f,.09f,.11f))
+                    :Pivot(rig.LeftElbow,"Embossed hide shield",new Vector3(-.089f,-.224f,.129f));
                 EthiopiaShield122(rig.Shield,team,id=="gascenya"?.33f:.26f);
                 return true;
             }

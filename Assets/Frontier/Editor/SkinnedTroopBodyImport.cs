@@ -41,6 +41,7 @@ namespace Frontier.Editor
             PrepareCiviliansAndSupport(sources,settler,merchant,ottomanWorker,guard,bodies);
             PrepareEuropeanTroops(sources,settler,merchant,ottomanWorker,bodies);
             PrepareAsianTroops(sources,settler,merchant,ottomanWorker,bodies);
+            PrepareFrontierTroops(settler,merchant,ottomanWorker,bodies);
             var catalog=AssetDatabase.LoadAssetAtPath<SkinnedTroopBodies>(CatalogPath);
             if(catalog==null)
             {

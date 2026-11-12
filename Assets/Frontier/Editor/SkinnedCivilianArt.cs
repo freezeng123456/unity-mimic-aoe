@@ -8,7 +8,7 @@ namespace Frontier.Editor
 {
     public static partial class SkinnedTroopBodyImport
     {
-        enum HeadwearStyle { Source, WorkCap, FurCap, SunHat, StrawCone, WovenBrim, ClothWrap, TallWrap, Headband,
+        enum HeadwearStyle { Source, WorkCap, FurCap, SunHat, StrawCone, WovenBrim, ClothWrap, TallWrap, Headband, BraidedHeadband, WovenCone, QuiltedCap, Crown,
             Biretta, RidingHat, Explorer, RifleCap, Morion, CavalryHelmet, Czapka, CockedHat, GrenadierCap, Bonnet, SlashedBeret, Shako,
             Jingasa, Kabuto, BannerHelmet, BannerCap, FoldedTurban, PatrolCap }
         enum GarmentCut { Source, LongTunic, Apron, NarrowWaist, FieldRobe, ShortTunic }
@@ -210,8 +210,52 @@ namespace Frontier.Editor
             felt.SetFloat("_Smoothness",.14f);
             EditorUtility.SetDirty(felt);
             hat.AddComponent<MeshRenderer>().sharedMaterial=felt;
+            if(style==HeadwearStyle.BraidedHeadband)AddBraids(hat.transform,bounds.extents,key);
             if(style is HeadwearStyle.Kabuto or HeadwearStyle.BannerHelmet)
                 AddHelmetCrest(hat.transform,style,bounds.extents);
+        }
+
+
+        static void AddBraids(Transform parent,Vector3 skull,string key)
+        {
+            string materialPath=Root+"/plains-braids.mat";
+            var hair=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if(hair==null)
+            {
+                hair=new Material(Shader.Find("Universal Render Pipeline/Lit")){color=new Color(.088f,.063f,.047f)};
+                hair.SetFloat("_Smoothness",.23f);
+                AssetDatabase.CreateAsset(hair,materialPath);
+            }
+            var vertices=new List<Vector3>();
+            var triangles=new List<int>();
+            const int sides=12, segments=18;
+            foreach(float side in new[]{-1f,1f})
+            {
+                int start=vertices.Count;
+                for(int ring=0;ring<=segments;ring++)
+                {
+                    float t=ring/(float)segments;
+                    var center=new Vector3(side*skull.x*(.82f+.52f*Mathf.Sin(t*Mathf.PI*.72f)),
+                        .029f-.34f*t,-skull.z*(.37f+.45f*t)+.05f*t*t);
+                    float width=.030f*(1-.79f*t*t);
+                    for(int i=0;i<sides;i++)
+                    {
+                        float a=2*Mathf.PI*i/sides;
+                        float ridge=width*(.90f+.10f*Mathf.Cos(a*3-t*31f));
+                        vertices.Add(center+new Vector3(Mathf.Cos(a)*ridge,0,Mathf.Sin(a)*ridge));
+                        if(ring==0)continue;
+                        int next=start+(ring-1)*sides+(i+1)%sides;
+                        int upper=start+(ring-1)*sides+i;
+                        triangles.AddRange(new[]{upper,next,upper+sides,next,next+sides,upper+sides});
+                    }
+                }
+            }
+            var mesh=new Mesh{name="Plains braided hair",vertices=vertices.ToArray(),triangles=triangles.ToArray()};
+            mesh.RecalculateNormals();
+            var braids=new GameObject("Braided hair");
+            braids.transform.SetParent(parent,false);
+            braids.AddComponent<MeshFilter>().sharedMesh=SaveMesh(mesh,Root+"/"+key+"-braids.asset");
+            braids.AddComponent<MeshRenderer>().sharedMaterial=hair;
         }
 
         static Mesh SaveMesh(Mesh mesh,string path)
@@ -257,7 +301,10 @@ namespace Frontier.Editor
                 HeadwearStyle.WovenBrim=>new[]{(-.012f,.95f),(-.030f,1.76f),(-.011f,1.78f),(.037f,1.38f),(.082f,.75f),(.102f,0f)},
                 HeadwearStyle.ClothWrap=>new[]{(-.017f,.91f),(-.005f,1.14f),(.020f,1.16f),(.032f,1.09f),(.055f,1.15f),(.073f,1.05f),(.103f,.84f),(.122f,0f)},
                 HeadwearStyle.TallWrap=>new[]{(-.019f,.93f),(.009f,1.12f),(.052f,1.20f),(.087f,1.13f),(.123f,1.03f),(.164f,.79f),(.181f,0f)},
-                HeadwearStyle.Headband=>new[]{(-.055f,.95f),(-.050f,1.06f),(-.018f,1.06f),(-.013f,.95f)},
+                HeadwearStyle.Headband or HeadwearStyle.BraidedHeadband=>new[]{(-.055f,.95f),(-.050f,1.06f),(-.018f,1.06f),(-.013f,.95f)},
+                HeadwearStyle.WovenCone=>new[]{(-.018f,.95f),(-.023f,1.61f),(-.003f,1.66f),(.039f,1.35f),(.099f,.84f),(.156f,.36f),(.183f,0f)},
+                HeadwearStyle.QuiltedCap=>new[]{(-.029f,.93f),(-.024f,1.11f),(.005f,1.13f),(.024f,1.06f),(.042f,1.09f),(.074f,1.03f),(.119f,.88f),(.145f,.61f),(.151f,0f)},
+                HeadwearStyle.Crown=>new[]{(-.018f,1.03f),(-.015f,1.16f),(.008f,1.22f),(.053f,1.16f),(.081f,1.24f),(.095f,1.15f),(.092f,1.04f)},
                 HeadwearStyle.FurCap=>new[]{(-.015f,.94f),(-.013f,1.19f),(.031f,1.21f),(.043f,1.06f),(.114f,1.01f),(.148f,.72f),(.156f,0f)},
                 HeadwearStyle.Biretta=>new[]{(-.005f,.94f),(.010f,1.08f),(.080f,1.08f),(.094f,.88f),(.10f,.14f),(.135f,.13f),(.142f,0f)},
                 HeadwearStyle.RidingHat=>new[]{(-.015f,.94f),(-.009f,1.64f),(.011f,1.66f),(.024f,.99f),(.151f,.83f),(.168f,.70f),(.172f,0f)},
@@ -298,6 +345,7 @@ namespace Frontier.Editor
                     HeadwearStyle.SlashedBeret=>.012f*Mathf.Sin(angle*6)*radius,
                     HeadwearStyle.Kabuto when row<6=>.055f*Mathf.Max(0,Mathf.Cos(angle)),
                     HeadwearStyle.FoldedTurban=>.021f*Mathf.Sin(angle+row*.24f)*radius,
+                    HeadwearStyle.Crown when row>=4=>.10f*Mathf.Pow(.5f+.5f*Mathf.Cos(angle*6),4),
                     HeadwearStyle.PatrolCap when row<3=>-.036f*Mathf.Max(0,Mathf.Cos(angle)),
                     _=>0
                 };

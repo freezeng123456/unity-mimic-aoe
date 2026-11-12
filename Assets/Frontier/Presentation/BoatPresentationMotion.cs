@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Frontier
@@ -9,10 +10,22 @@ namespace Frontier
         public Transform SternOar,FishingGear,Rudder;
         public MeshRenderer Wake;
         public float HullLength=1.64f;
+        readonly List<UnitRig> crew=new List<UnitRig>();
         Quaternion oarRotation,gearRotation,rudderRotation;
         Vector3 gearPosition;
         MaterialPropertyBlock wakeProperties;
         static readonly int Phase=Shader.PropertyToID("_Phase");
+        internal void AddCrew(ArchitecturalGeometry fittings,Vector3 station,int owner,bool seated,string bodyId="deck_sailor")
+        {
+            var sailor=ProceduralArt.AddDeckCrew(transform,station,owner,seated,bodyId);
+            if(sailor==null)return;
+            crew.Add(sailor);
+            if(seated)
+                fittings.Box(station+new Vector3(0,.132f,-.04f),new Vector3(.31f,.264f,.30f),
+                    ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Wood,new Color(.30f,.20f,.12f)));
+
+        }
+
         public void Capture()
         {
             if(SternOar!=null)oarRotation=SternOar.localRotation;
@@ -30,6 +43,22 @@ namespace Frontier
                 float gather=pose.state==UnitPoseState.Gather?Mathf.Sin(pose.actionPhase*Mathf.PI*2):0;
                 FishingGear.localRotation=gearRotation*Quaternion.Euler(gather*16,0,gather*4);
                 FishingGear.localPosition=gearPosition+Vector3.up*gather*.09f;
+            }
+            for(int i=0;i<crew.Count;i++)
+            {
+                var sailor=crew[i];
+                var crewPose=pose;
+                if(!sailor.BeginPose(crewPose))continue;
+                crewPose.moving=false;
+                float reach=pose.state switch
+                {
+                    UnitPoseState.Gather=>Mathf.Sin(pose.actionPhase*2*Mathf.PI)*20,
+                    UnitPoseState.Fire=>Mathf.Sin(pose.actionPhase*Mathf.PI)*-11,
+                    _=>pose.moving?stroke*(i==0?7:-5):0
+                };
+                sailor.RightShoulder.localRotation*=Quaternion.Euler(reach,0,0);
+                sailor.LeftShoulder.localRotation*=Quaternion.Euler(reach*.64f,0,0);
+                sailor.TroopPose.Apply(crewPose);
             }
             if(Wake!=null)
             {

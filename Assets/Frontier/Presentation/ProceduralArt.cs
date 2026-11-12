@@ -80,9 +80,12 @@ namespace Frontier
                 return root;
             }
             bool skinnedExplorer=e.def.id=="explorer"&&troopBody!=null;
-            if(TryLakotaFigure126(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(!skinnedExplorer&&TryEthiopianFigure122(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(!skinnedExplorer&&TryHausaFieldFigure121(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(TryLakotaFigure126(root,rig,e,team,civilization,troopBody!=null))
+                return FinishSpecialist(root,rig,e,team,troopBody);
+            if(!skinnedExplorer&&TryEthiopianFigure122(root,rig,e,team,civilization,troopBody!=null))
+                return FinishSpecialist(root,rig,e,team,troopBody);
+            if(!skinnedExplorer&&TryHausaFieldFigure121(root,rig,e,team,civilization,troopBody!=null))
+                return FinishSpecialist(root,rig,e,team,troopBody);
             if(TryIndianElephant118(root,rig,e,team,troopBody))
                 return FinishSpecialist(root,rig,e,team,troopBody);
             if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
@@ -93,8 +96,8 @@ namespace Frontier
             }
             if(e.def.id=="settler_wagon"||e.def.id=="war_wagon")
             {
-                GermanWagon104(root,rig,team,e.def.id=="war_wagon");
-                DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
+                GermanWagon104(root,rig,team,e.def.id=="war_wagon",troopBody!=null);
+                return FinishSpecialist(root,rig,e,team,troopBody);
             }
             if(e.Healer){MedicalFigure076(root,rig,e,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id=="factory_wagon"||e.def.id=="covered_wagon")
@@ -142,7 +145,7 @@ namespace Frontier
                 Artillery(root,rig,e.def.id=="mortar",team,e.def.id=="culverin");
                 DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;
             }
-            if(e.def.id=="musketeer")
+            if(e.def.id=="musketeer"&&troopBody==null)
             {AuthoredInfantry.Attach(root,rig,team);Equip(e,rig,false);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
             if(e.def.id=="envoy"||e.def.id=="native_scout")
             {
@@ -232,6 +235,13 @@ namespace Frontier
                 if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
                 if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
                 PrepareSkinnedEuropeanKit(root,rig,e,team,riderY);
+                ExpansionEquipment(root,e,rig,team,riderY,true);
+                NeutralAllyEquipment089(root,e,team,riderY);
+                if(regent)
+                {
+                    rig.TorsoKit=Pivot(root,"Regent regalia",Vector3.zero);
+                    RegentMantle(rig.TorsoKit,team);
+                }
                 if(meiji)MeijiKit111(root,e.def.id,riderY,team);
                 if(e.def.id==World.Daimyo)JapaneseArmor107(root,rig,japaneseKit,riderY,team);
                 FinishSkinnedTroop(root,rig,e,team,troopBody,horse);
@@ -294,6 +304,34 @@ namespace Frontier
                     Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
                 }
             }
+        }
+
+        internal static UnitRig AddDeckCrew(Transform root,Vector3 station,int owner,bool seated,string bodyId)
+        {
+            var body=SkinnedTroopBodies.Resolve(bodyId);
+            if(body==null)return null;
+            var crew=Pivot(root,"Deck crew station",station);
+            crew.localScale=Vector3.one*.61f;
+            var rig=crew.gameObject.AddComponent<UnitRig>();
+            AddHumanoidJoints(crew,rig,seated,0,null);
+            rig.RiderSeatHeight=-.10f;
+            if(seated)
+            {
+                foreach(var leg in new[]{rig.LeftLeg,rig.RightLeg})
+                {
+                    leg.localPosition=new Vector3(Mathf.Sign(leg.localPosition.x)*.16f,.48f,-.02f);
+                    leg.localRotation=Quaternion.Euler(-59,0,0);
+                }
+                rig.LeftKnee.localRotation=rig.RightKnee.localRotation=Quaternion.Euler(57,0,0);
+            }
+            rig.LeftShoulder.localRotation=Quaternion.Euler(-18,0,7);
+            rig.RightShoulder.localRotation=Quaternion.Euler(-23,0,-7);
+            rig.LeftElbow.localRotation=rig.RightElbow.localRotation=Quaternion.Euler(-40,0,0);
+            rig.CaptureInitialPose();
+            rig.TroopPose=crew.gameObject.AddComponent<SkinnedTroopPose>();
+            rig.TroopPose.Initialize(rig,body,owner,seated);
+            rig.TroopPose.Apply(default);
+            return rig;
         }
 
         private static void FinishSkinnedTroop(Transform root,UnitRig rig,EntityState entity,Color team,
@@ -378,7 +416,7 @@ namespace Frontier
 
         private static void RegentRegalia(Transform root,Color team)
         {
-            Color brass=new Color(.89f,.65f,.25f),ivory=new Color(.94f,.86f,.69f);
+            Color brass=new Color(.89f,.65f,.25f);
             var crown=new Vector3(0,1.735f,.035f);
             Tube(root,"Regent crown circlet",crown,.49f,.115f,.075f,brass);
             for(int i=0;i<6;i++)
@@ -389,6 +427,12 @@ namespace Frontier
                 tooth.localRotation=Quaternion.Euler(0,i*60,0);
             }
             Part(root,"Regent crown enamel",PrimitiveType.Sphere,new Vector3(0,1.76f,.267f),new Vector3(.12f,.09f,.045f),team);
+            RegentMantle(root,team);
+        }
+
+        private static void RegentMantle(Transform root,Color team)
+        {
+            Color brass=new Color(.89f,.65f,.25f),ivory=new Color(.94f,.86f,.69f);
             var leftShoulder=new Vector3(-.37f,1.34f,-.17f);var rightShoulder=new Vector3(.37f,1.34f,-.17f);
             var leftHem=new Vector3(-.46f,.27f,-.43f);var rightHem=new Vector3(.42f,.37f,-.38f);
             MeshPart(root,"Regent team mantle",new[]{leftShoulder,rightShoulder,rightHem,leftHem,leftShoulder,rightShoulder,rightHem,leftHem},
@@ -954,7 +998,7 @@ namespace Frontier
             Beam(rig.Weapon,"Right bow limb",center,right,.056f,.055f,iron);
             Beam(rig.Weapon,"Tensioned crossbow string",left,right,.012f,.012f,new Color(.83f,.73f,.52f));
         }
-        private static void ExpansionEquipment(Transform root,EntityState e,UnitRig rig,Color team,float riderY)
+        private static void ExpansionEquipment(Transform root,EntityState e,UnitRig rig,Color team,float riderY,bool skinned=false)
         {
             Color copper=new Color(.64f,.43f,.24f),leather=new Color(.28f,.19f,.12f),steel=new Color(.39f,.43f,.41f);
             if(e.def.civilization=="wayfarer")
@@ -965,13 +1009,17 @@ namespace Frontier
                 if(e.def.id=="outrider")
                 {foreach(float x in new[]{-.49f,.49f})Part(root,"Road saddlebag",PrimitiveType.Cube,new Vector3(x,1.10f,-.35f),new Vector3(.32f,.39f,.45f),leather);Part(root,"Outrider pennant",PrimitiveType.Cube,new Vector3(-.19f,1.65f,-.31f),new Vector3(.34f,.24f,.045f),team);}
                 if(e.def.id=="escort")
-                {rig.Shield=Pivot(root,"Copper round escort shield",new Vector3(-.43f,1,.10f));var disc=Tube(rig.Shield,"Shield rim",Vector3.zero,.76f,.12f,.08f,copper);disc.localRotation=Quaternion.Euler(90,0,0);Part(rig.Shield,"Shield face",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.64f,.05f,.64f),team).transform.localRotation=Quaternion.Euler(90,0,0);}
+                {rig.Shield=skinned?Pivot(rig.LeftHand,"Copper round escort shield",new Vector3(-.06f,.065f,.11f)):
+                    Pivot(root,"Copper round escort shield",new Vector3(-.43f,1,.10f));
+                    rig.SwordAndShield=skinned;
+                    var disc=Tube(rig.Shield,"Shield rim",Vector3.zero,.76f,.12f,.08f,copper);disc.localRotation=Quaternion.Euler(90,0,0);Part(rig.Shield,"Shield face",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.64f,.05f,.64f),team).transform.localRotation=Quaternion.Euler(90,0,0);}
                 if(e.def.id=="convoy_gunner")
                 {for(int i=0;i<4;i++)Part(root,"Copper powder flask",PrimitiveType.Cylinder,new Vector3(-.20f+i*.13f,1.02f,.25f),new Vector3(.065f,.12f,.065f),copper);}
             }
             if(e.def.id=="field_engineer")
             {
-                var rack=Pivot(root,"Engineer tool frame",new Vector3(0,1.02f,-.33f));
+                var kit=skinned?(rig.TorsoKit=Pivot(root,"Engineer kit",Vector3.zero)):root;
+                var rack=Pivot(kit,"Engineer tool frame",new Vector3(0,1.02f,-.33f));
                 foreach(float x in new[]{-.24f,.24f})Beam(rack,"Backpack frame upright",new Vector3(x,-.33f,0),new Vector3(x,.56f,0),.055f,.07f,leather);
                 Part(rack,"Rolled engineering plans",PrimitiveType.Cylinder,new Vector3(0,-.20f,-.12f),new Vector3(.21f,.29f,.21f),new Color(.79f,.72f,.54f)).transform.localRotation=Quaternion.Euler(0,0,90);
                 Beam(rack,"Spanner shaft",new Vector3(-.13f,-.12f,0),new Vector3(-.13f,.64f,0),.065f,.07f,steel);
@@ -979,7 +1027,7 @@ namespace Frontier
                 Part(rack,"Spanner fork right",PrimitiveType.Cube,new Vector3(-.07f,.64f,0),new Vector3(.065f,.17f,.09f),steel);
                 Beam(rack,"Heavy mallet handle",new Vector3(.13f,-.12f,0),new Vector3(.13f,.43f,0),.065f,.07f,leather);
                 Part(rack,"Heavy mallet head",PrimitiveType.Cube,new Vector3(.13f,.45f,0),new Vector3(.33f,.17f,.19f),steel);
-                Part(root,"Guild leather apron",PrimitiveType.Cube,new Vector3(0,.93f,.25f),new Vector3(.42f,.65f,.06f),leather);
+                if(!skinned)Part(root,"Guild leather apron",PrimitiveType.Cube,new Vector3(0,.93f,.25f),new Vector3(.42f,.65f,.06f),leather);
             }
             if(e.def.shieldAbility)
             {

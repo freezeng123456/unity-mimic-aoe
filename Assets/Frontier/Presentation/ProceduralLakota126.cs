@@ -10,7 +10,7 @@ namespace Frontier
         static readonly Color LakotaWood126 = new Color(.40f, .257f, .139f);
         static readonly Color LakotaIron126 = new Color(.51f, .55f, .53f);
 
-        static bool TryLakotaFigure126(Transform root, UnitRig rig, EntityState entity, Color team, string civilization)
+        static bool TryLakotaFigure126(Transform root, UnitRig rig, EntityState entity, Color team, string civilization, bool skinned)
         {
             string id = entity.def.id;
             bool chief = id == "lakota_war_chief";
@@ -40,13 +40,24 @@ namespace Frontier
                     : new Color(.61f, .422f, .25f);
                 Horse(root, rig, team, horseCoat);
             }
-            var body = Pivot(root, "Plains hide clothing", Vector3.up * rig.RiderSeatHeight);
-            ChinaShape113(body, "Soft-cut leather tunic", leather,
-                Ring113(.54f, .253f, .169f, -.020f), Ring113(.68f, .278f, .191f),
-                Ring113(.83f, .250f, .174f), Ring113(1.01f, .261f, .19f),
-                Ring113(1.20f, .302f, .211f), Ring113(1.29f, .297f, .187f), Ring113(1.38f, .112f, .101f));
-            ChinaShape113(body, "Team cloth sash", team,
-                Ring113(.745f, .274f, .197f), Ring113(.805f, .271f, .193f), Ring113(.87f, .251f, .182f));
+            float seat = rig.RiderSeatHeight;
+            var body = Pivot(root, "Plains hide clothing", Vector3.up * (skinned && rider ? seat - .10f : seat));
+            if (skinned)
+            {
+                rig.TorsoKit = body;
+                AddHumanoidJoints(root, rig, rider, seat, null);
+            }
+            else
+            {
+                ChinaShape113(body, "Soft-cut leather tunic", leather,
+                    Ring113(.54f, .253f, .169f, -.020f), Ring113(.68f, .278f, .191f),
+                    Ring113(.83f, .250f, .174f), Ring113(1.01f, .261f, .19f),
+                    Ring113(1.20f, .302f, .211f), Ring113(1.29f, .297f, .187f), Ring113(1.38f, .112f, .101f));
+                ChinaShape113(body, "Team cloth sash", team,
+                    Ring113(.745f, .274f, .197f), Ring113(.805f, .271f, .193f), Ring113(.87f, .251f, .182f));
+                LakotaHead126(body, skin, team, chief);
+                for (int side = -1; side <= 1; side += 2) LakotaLimbs126(root, rig, side, skin, leather, team);
+            }
             if (chief || tokala)
             {
                 ChinaRibbon113(body, "Beaded sash across chest", team, .107f, new Vector3(-.223f, 1.296f, .109f),
@@ -60,8 +71,6 @@ namespace Frontier
                         .023f, .028f, LakotaLightHide126);
                 }
             }
-            LakotaHead126(body, skin, team, chief);
-            for (int side = -1; side <= 1; side += 2) LakotaLimbs126(root, rig, side, skin, leather, team);
 
             if (bowRider || bowman)
             {

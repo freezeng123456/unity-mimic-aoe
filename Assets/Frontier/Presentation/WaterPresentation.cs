@@ -128,11 +128,11 @@ namespace Frontier
             switch(entity.def.id)
             {
                 case "dock":BuildDock(root,team);return true;
-                case "fishing_boat":BuildBoat(root,team,false);return true;
-                case "gunboat":BuildBoat(root,team,true);return true;
-                case "transport_ship":case "frigate":case "monitor":BuildFleetVessel(root,team,entity.def.id);return true;
+                case "fishing_boat":BuildBoat(root,team,entity.owner,false);return true;
+                case "gunboat":BuildBoat(root,team,entity.owner,true);return true;
+                case "transport_ship":case "frigate":case "monitor":BuildFleetVessel(root,team,entity.owner,entity.def.id);return true;
                 case World.Fluyt:BuildFluyt(root,team);return true;
-                case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.def.id);return true;
+                case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.owner,entity.def.id);return true;
                 case "fish":BuildFish(root);return true;
                 default:return false;
             }
@@ -207,7 +207,7 @@ namespace Frontier
             architecture.SetConstruction(1);
         }
 
-        static void BuildBoat(Transform root,Color team,bool gunboat)
+        static void BuildBoat(Transform root,Color team,int owner,bool gunboat)
         {
             var rig=root.gameObject.AddComponent<UnitRig>();
             var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
@@ -228,8 +228,8 @@ namespace Frontier
                 barrel.Create(pivot,"Gunboat open bore iron cannon");rig.Barrel=pivot;rig.ArtilleryRecoil=.12f;rig.ArtilleryTravelTilt=0;
                 cargo.Box(new Vector3(-.38f,.66f,-.67f),new Vector3(.11f,.22f,.18f),Iron);
                 Barrel(cargo,new Vector3(.36f,.41f,-1.19f),.17f,.39f);
-                Crew(cargo,new Vector3(-.22f,.42f,-1.07f),team,true);
-                Crew(cargo,new Vector3(-.23f,.43f,.22f),team,true);
+                motion.AddCrew(cargo,new Vector3(-.22f,.42f,-1.07f),owner,true);
+                motion.AddCrew(cargo,new Vector3(-.23f,.43f,.22f),owner,true);
             }
             else
             {
@@ -243,8 +243,8 @@ namespace Frontier
                 // The stowed oars remain inside the collision-width envelope.
                 foreach(float side in new[]{-1f,1f})
                 {cargo.Beam(new Vector3(side*.56f,.58f,-1.01f),new Vector3(side*.56f,.58f,.81f),.035f,.035f,PaleWood);cargo.Box(new Vector3(side*.56f,.58f,-1.15f),new Vector3(.12f,.035f,.34f),Wood);}
-                Crew(cargo,new Vector3(-.18f,.40f,-.61f),team,true);
-                Crew(cargo,new Vector3(.16f,.35f,.63f),team,true);
+                motion.AddCrew(cargo,new Vector3(-.18f,.40f,-.61f),owner,true);
+                motion.AddCrew(cargo,new Vector3(.16f,.35f,.63f),owner,true);
                 var netPivot=new GameObject("Fisher lifting net basket").transform;netPivot.SetParent(root,false);netPivot.localPosition=new Vector3(.05f,.56f,.88f);
                 var net=new ArchitecturalGeometry();
                 net.Lathe(Vector3.zero,new[]{new Vector2(.15f,-.06f),new Vector2(.23f,.16f),new Vector2(.23f,.20f),new Vector2(.17f,.20f)},Rope,10);
@@ -268,24 +268,7 @@ namespace Frontier
             rig.CaptureInitialPose();
         }
 
-        static void Crew(ArchitecturalGeometry g,Vector3 seat,Color team,bool seated)
-        {
-            // Crew and pennant share a team-cloth batch; a separate near-identical
-            // shirt tint would add a ninth material slot on fishing launches.
-            var shirt=ArchitecturalMaterials.Get(Surface.Cloth,team);
-            var skin=ArchitecturalMaterials.Get(Surface.Cloth,new Color(.65f,.46f,.30f));
-            g.Lathe(seat,new[]{new Vector2(.11f,.18f),new Vector2(.15f,.36f),new Vector2(.13f,.52f),new Vector2(.08f,.57f)},shirt,8);
-            g.Lathe(seat+Vector3.up*.59f,new[]{new Vector2(.06f,0),new Vector2(.10f,.05f),new Vector2(.10f,.18f),new Vector2(.06f,.22f),new Vector2(0,.23f)},skin,8);
-            g.Cylinder(seat+Vector3.up*.82f,.13f,.07f,Canvas,10);
-            foreach(float side in new[]{-1f,1f})
-            {
-                Vector3 shoulder=seat+new Vector3(side*.12f,.50f,.015f),elbow=seat+new Vector3(side*.17f,.30f,.12f),hand=seat+new Vector3(side*.13f,.32f,.29f);
-                g.Beam(shoulder,elbow,.10f,.095f,shirt);g.Beam(elbow,hand,.065f,.065f,skin);
-                Vector3 hip=seat+new Vector3(side*.075f,.19f,0),knee=seat+new Vector3(side*.075f,.12f,.24f),foot=seat+new Vector3(side*.075f,0,.28f);
-                g.Beam(hip,knee,.105f,.095f,DarkWood);g.Beam(knee,foot,.085f,.085f,DarkWood);
-                g.Box(foot+new Vector3(0,0,.055f),new Vector3(.095f,.06f,.19f),DarkWood);
-            }
-        }
+
 
         static void BuildWake(Transform root,BoatPresentationMotion motion,float length)
         {

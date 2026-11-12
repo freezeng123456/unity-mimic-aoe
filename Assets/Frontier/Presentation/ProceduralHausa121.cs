@@ -11,7 +11,7 @@ namespace Frontier
         static readonly Color HausaBronze121=new Color(.73f,.51f,.27f);
         static readonly Color HausaIron121=new Color(.32f,.34f,.33f);
 
-        static bool TryHausaFieldFigure121(Transform root,UnitRig rig,EntityState entity,Color team,string civilization)
+        static bool TryHausaFieldFigure121(Transform root,UnitRig rig,EntityState entity,Color team,string civilization,bool skinned)
         {
             string id=entity.def.id;
             if(id=="hausa_zebu")
@@ -56,14 +56,24 @@ namespace Frontier
                 if(heavy)HausaHorseQuilt121(root,rig,team);
             }
 
-            var figure=Pivot(root,"Hausa field dress",Vector3.up*seat);
-            float hem=mounted?.55f:guard?.43f:.54f;
-            ChinaShape113(figure,"Folded cotton robe",cloth,
-                Ring113(hem,.324f,.22f,-.019f),Ring113(hem+.12f,.336f,.218f),
-                Ring113(.81f,.279f,.174f),Ring113(.95f,.261f,.18f),Ring113(1.11f,.309f,.211f),
-                Ring113(1.28f,.313f,.193f),Ring113(1.38f,.134f,.106f));
-            ChinaShape113(figure,"Team cloth at the waist",team,
-                Ring113(.77f,.297f,.194f),Ring113(.824f,.289f,.195f),Ring113(.95f,.269f,.193f));
+            var figure=Pivot(root,"Hausa field dress",Vector3.up*(skinned&&mounted?seat-.10f:seat));
+            if(skinned)
+            {
+                rig.TorsoKit=figure;
+                AddHumanoidJoints(root,rig,mounted,seat,null);
+            }
+            else
+            {
+                float hem=mounted?.55f:guard?.43f:.54f;
+                ChinaShape113(figure,"Folded cotton robe",cloth,
+                    Ring113(hem,.324f,.22f,-.019f),Ring113(hem+.12f,.336f,.218f),
+                    Ring113(.81f,.279f,.174f),Ring113(.95f,.261f,.18f),Ring113(1.11f,.309f,.211f),
+                    Ring113(1.28f,.313f,.193f),Ring113(1.38f,.134f,.106f));
+                ChinaShape113(figure,"Team cloth at the waist",team,
+                    Ring113(.77f,.297f,.194f),Ring113(.824f,.289f,.195f),Ring113(.95f,.269f,.193f));
+                HausaHead121(figure,team,guard||heavy,archer,camel);
+                for(int side=-1;side<=1;side+=2)HausaLimbs121(root,rig,side,cloth,team);
+            }
             if(guard||heavy)HausaQuiltedCoat121(figure,cloth,team,guard);
             else
             {
@@ -71,8 +81,6 @@ namespace Frontier
                     new Vector3(-.247f,1.317f,.109f),new Vector3(-.118f,1.227f,.205f),
                     new Vector3(.049f,1.103f,.231f),new Vector3(.185f,.915f,.152f));
             }
-            HausaHead121(figure,team,guard||heavy,archer,camel);
-            for(int side=-1;side<=1;side+=2)HausaLimbs121(root,rig,side,cloth,team);
 
             if(archer)
             {

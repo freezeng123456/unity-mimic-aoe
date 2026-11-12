@@ -26,7 +26,9 @@ namespace Frontier.Tests
         public void RiverEntitiesUseOwnedBatchedLitGeometryWithoutPhysics(string id,int rendererBudget,int vertexBudget)
         {
             var model=Model(id);Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true));
-            var filters=model.GetComponentsInChildren<MeshFilter>(true);Assert.That(filters.Length,Is.InRange(1,rendererBudget));
+            var filters=model.GetComponentsInChildren<MeshFilter>(true)
+                .Where(f=>f.GetComponentInParent<SkinnedTroopPose>()==null).ToArray();
+            Assert.That(filters.Length,Is.InRange(1,rendererBudget));
             Assert.LessOrEqual(filters.Sum(f=>f.sharedMesh.vertexCount),vertexBudget);
             foreach(var filter in filters)
             {
@@ -122,7 +124,8 @@ namespace Frontier.Tests
         [UnityTest] public IEnumerator HiddenDockStagesAndVesselMeshesReleaseWithTheirModelRoots()
         {
             var dock=Model("dock");dock.GetComponent<ArchitectureModel>().SetConstruction(.01f);var boat=Model("gunboat");
-            var meshes=dock.GetComponentsInChildren<MeshFilter>(true).Concat(boat.GetComponentsInChildren<MeshFilter>(true)).Select(f=>f.sharedMesh).ToArray();
+            var meshes=dock.GetComponentsInChildren<MeshFilter>(true).Concat(boat.GetComponentsInChildren<MeshFilter>(true))
+                .Where(f=>f.GetComponent<ProceduralMeshLifetime>()!=null).Select(f=>f.sharedMesh).ToArray();
             Object.Destroy(dock.gameObject);Object.Destroy(boat.gameObject);yield return null;yield return null;
             foreach(var mesh in meshes)Assert.IsTrue(mesh==null,"Native mesh lifetime must cover inactive construction sections and vessel cannon children");
             Assert.IsNotNull(stage,"Destroying water entities must not require disposing their whole world");

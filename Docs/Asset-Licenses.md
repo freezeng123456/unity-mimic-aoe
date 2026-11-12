@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 175 陆军人物与载具乘员
+
+陆军人物、战车乘员与船员沿用 156、160、161 已安装的免费人体部件、蒙皮和材质。头、手、眼和骨架保留 Andy Woodhead 的 CC BY 4.0 署名。新制作的发辫、帽形、座位与衣摆适配随项目代码生成，模型由现有对局状态驱动。成品和原始资产保存在本地。 [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)
+
 ## 174 亚洲部队与象兵乘员
 
 沿用 148、156、160、161 的已安装免费人体部件、蒙皮与材质。本项目制作衣摆改型、阵笠、兜、盔缨、布帽和头巾，调整人物与坐骑及装备的连接点。头、手、眼与骨架保留 Andy Woodhead 的 CC BY 4.0 署名。本轮模型由对局状态驱动，成品保存在本地。 [148](../SourceAssets/CharacterImportReview/148/README.md) · [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)

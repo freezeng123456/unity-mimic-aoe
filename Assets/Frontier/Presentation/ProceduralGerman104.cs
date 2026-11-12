@@ -87,7 +87,7 @@ namespace Frontier
             Section(weapon,"Double sword narrow steel point",new Vector3(0,1.57f,0),new Vector2(.111f,.048f),new Vector2(.010f,.012f),.25f,steel);
         }
 
-        private static void GermanWagon104(Transform root,UnitRig rig,Color team,bool armored)
+        private static void GermanWagon104(Transform root,UnitRig rig,Color team,bool armored,bool skinned)
         {
             rig.PickBody=true;
             Color oak=new Color(.36f,.232f,.128f),iron=new Color(.185f,.204f,.205f);
@@ -111,11 +111,11 @@ namespace Frontier
                 wheels.Add(wheel);
             }
             rig.CartWheels=wheels.ToArray();
-            if(armored)GermanWarWagon104(root,rig,team,oak,iron);
-            else GermanSettlerWagon104(root,rig,team,oak,iron);
+            if(armored)GermanWarWagon104(root,rig,team,oak,iron,skinned);
+            else GermanSettlerWagon104(root,rig,team,oak,iron,skinned);
         }
 
-        private static void GermanWarWagon104(Transform root,UnitRig rig,Color team,Color oak,Color iron)
+        private static void GermanWarWagon104(Transform root,UnitRig rig,Color team,Color oak,Color iron,bool skinned)
         {
             Color armor=new Color(.32f,.35f,.31f),bronze=new Color(.64f,.47f,.23f);
             foreach(int side in new[]{-1,1})
@@ -134,9 +134,20 @@ namespace Frontier
             }
             Part(root,"War wagon armored rear",PrimitiveType.Cube,new Vector3(0,.91f,-1.46f),new Vector3(1.16f,.60f,.13f),armor);
             Part(root,"War wagon forward gun rest",PrimitiveType.Cube,new Vector3(0,1.08f,.29f),new Vector3(1.08f,.47f,.17f),iron);
-            Section(root,"War wagon gunner body",new Vector3(0,1.19f,-.48f),new Vector2(.31f,.24f),new Vector2(.49f,.34f),.62f,team*.64f);
-            Section(root,"War wagon gunner head",new Vector3(0,1.64f,-.42f),new Vector2(.26f,.28f),new Vector2(.29f,.30f),.29f,new Color(.76f,.57f,.38f));
-            Section(root,"War wagon gunner iron cap",new Vector3(0,1.80f,-.42f),new Vector2(.39f,.37f),new Vector2(.24f,.26f),.19f,iron);
+            if(skinned)
+            {
+                WagonCrewJoints(root,rig,.31f,-.54f);
+                rig.LeftShoulder.localRotation=Quaternion.Euler(-43,0,9);
+                rig.RightShoulder.localRotation=Quaternion.Euler(-49,0,-9);
+                rig.LeftElbow.localRotation=Quaternion.Euler(-35,0,0);
+                rig.RightElbow.localRotation=Quaternion.Euler(-37,0,0);
+            }
+            else
+            {
+                Section(root,"War wagon gunner body",new Vector3(0,1.19f,-.48f),new Vector2(.31f,.24f),new Vector2(.49f,.34f),.62f,team*.64f);
+                Section(root,"War wagon gunner head",new Vector3(0,1.64f,-.42f),new Vector2(.26f,.28f),new Vector2(.29f,.30f),.29f,new Color(.76f,.57f,.38f));
+                Section(root,"War wagon gunner iron cap",new Vector3(0,1.80f,-.42f),new Vector2(.39f,.37f),new Vector2(.24f,.26f),.19f,iron);
+            }
             rig.Barrel=Pivot(root,"War wagon swivel gun",new Vector3(0,1.33f,.38f));
             rig.Barrel.localRotation=Quaternion.Euler(90,0,0);
             rig.ArtilleryTravelTilt=0;rig.ArtilleryRecoil=.13f;
@@ -145,7 +156,7 @@ namespace Frontier
             Part(rig.Barrel,"War wagon gunstock",PrimitiveType.Cube,new Vector3(0,-.43f,.02f),new Vector3(.17f,.46f,.18f),oak);
         }
 
-        private static void GermanSettlerWagon104(Transform root,UnitRig rig,Color team,Color oak,Color iron)
+        private static void GermanSettlerWagon104(Transform root,UnitRig rig,Color team,Color oak,Color iron,bool skinned)
         {
             Color canvas=new Color(.88f,.795f,.595f),coat=new Color(.52f,.43f,.29f),skin=new Color(.75f,.57f,.40f);
             foreach(int side in new[]{-1,1})
@@ -178,21 +189,25 @@ namespace Frontier
                 Beam(root,"Settler wagon bow frame",new Vector3(side*.56f,.72f,-1.44f),new Vector3(side*.56f,.96f,-1.44f),.075f,.075f,oak);
             }
             Part(root,"Settler wagon driver bench",PrimitiveType.Cube,new Vector3(0,.87f,-.12f),new Vector3(1.07f,.15f,.38f),oak);
-            rig.RiderSeatHeight=.24f;
-            Section(root,"Settler wagon driver coat",new Vector3(0,1.25f,-.12f),new Vector2(.36f,.26f),new Vector2(.57f,.37f),.47f,coat);
-            Section(root,"Settler wagon driver head",new Vector3(0,1.63f,-.095f),new Vector2(.28f,.29f),new Vector2(.33f,.33f),.30f,skin);
-            Section(root,"Settler wagon driver broad felt hat",new Vector3(0,1.78f,-.104f),new Vector2(.60f,.55f),new Vector2(.50f,.51f),.093f,oak*.59f);
-            Section(root,"Settler wagon driver cap",new Vector3(0,1.865f,-.113f),new Vector2(.37f,.37f),new Vector2(.32f,.32f),.14f,oak*.65f);
-            foreach(int side in new[]{-1,1})
+            if(skinned)WagonCrewJoints(root,rig,.36f,-.13f);
+            else
             {
-                var shoulder=Pivot(root,"Wagon driver shoulder",new Vector3(side*.27f,1.42f,-.095f));
-                var elbow=Pivot(shoulder,"Wagon driver elbow",Vector3.down*.36f);
-                var hand=Pivot(elbow,"Wagon driver hand",Vector3.down*.34f);
-                Section(shoulder,"Wagon driver sleeve",Vector3.down*.18f,new Vector2(.14f,.18f),new Vector2(.19f,.20f),.36f,coat);
-                Section(elbow,"Wagon driver cuff",Vector3.down*.16f,new Vector2(.14f,.15f),new Vector2(.15f,.17f),.34f,coat);
-                Section(hand,"Wagon driver fingers",Vector3.zero,new Vector2(.13f,.15f),new Vector2(.15f,.16f),.15f,skin);
-                if(side<0){rig.LeftShoulder=shoulder;rig.LeftElbow=elbow;rig.LeftHand=hand;}
-                else {rig.RightShoulder=shoulder;rig.RightElbow=elbow;rig.RightHand=hand;}
+                rig.RiderSeatHeight=.24f;
+                Section(root,"Settler wagon driver coat",new Vector3(0,1.25f,-.12f),new Vector2(.36f,.26f),new Vector2(.57f,.37f),.47f,coat);
+                Section(root,"Settler wagon driver head",new Vector3(0,1.63f,-.095f),new Vector2(.28f,.29f),new Vector2(.33f,.33f),.30f,skin);
+                Section(root,"Settler wagon driver broad felt hat",new Vector3(0,1.78f,-.104f),new Vector2(.60f,.55f),new Vector2(.50f,.51f),.093f,oak*.59f);
+                Section(root,"Settler wagon driver cap",new Vector3(0,1.865f,-.113f),new Vector2(.37f,.37f),new Vector2(.32f,.32f),.14f,oak*.65f);
+                foreach(int side in new[]{-1,1})
+                {
+                    var shoulder=Pivot(root,"Wagon driver shoulder",new Vector3(side*.27f,1.42f,-.095f));
+                    var elbow=Pivot(shoulder,"Wagon driver elbow",Vector3.down*.36f);
+                    var hand=Pivot(elbow,"Wagon driver hand",Vector3.down*.34f);
+                    Section(shoulder,"Wagon driver sleeve",Vector3.down*.18f,new Vector2(.14f,.18f),new Vector2(.19f,.20f),.36f,coat);
+                    Section(elbow,"Wagon driver cuff",Vector3.down*.16f,new Vector2(.14f,.15f),new Vector2(.15f,.17f),.34f,coat);
+                    Section(hand,"Wagon driver fingers",Vector3.zero,new Vector2(.13f,.15f),new Vector2(.15f,.16f),.15f,skin);
+                    if(side<0){rig.LeftShoulder=shoulder;rig.LeftElbow=elbow;rig.LeftHand=hand;}
+                    else {rig.RightShoulder=shoulder;rig.RightElbow=elbow;rig.RightHand=hand;}
+                }
             }
             rig.WeaponPivot=Pivot(rig.RightHand,"Wagon driver tool grip",Vector3.zero);
             rig.Weapon=Pivot(rig.WeaponPivot,"Settler wagon defensive carbine",Vector3.zero);
@@ -201,6 +216,20 @@ namespace Frontier
             rig.WorkerFirearm=rig.Weapon;
             rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
             rig.WorkerEquipment.Initialize(rig);
+        }
+
+        private static void WagonCrewJoints(Transform root,UnitRig rig,float seat,float z)
+        {
+            rig.RiderSeatHeight=seat;
+            AddHumanoidJoints(root,rig,true,seat,null);
+            foreach(var leg in new[]{rig.LeftLeg,rig.RightLeg})
+            {
+                leg.localPosition=new Vector3(Mathf.Sign(leg.localPosition.x)*.19f,.65f+seat,z-.02f);
+                leg.localRotation=Quaternion.Euler(-72,0,0);
+            }
+            rig.LeftKnee.localRotation=rig.RightKnee.localRotation=Quaternion.Euler(71,0,0);
+            rig.LeftShoulder.localPosition+=Vector3.forward*z;
+            rig.RightShoulder.localPosition+=Vector3.forward*z;
         }
     }
 }

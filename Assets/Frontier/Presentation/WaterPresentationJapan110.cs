@@ -5,7 +5,7 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        private static void BuildJapaneseVessel110(Transform root,Color team,string role)
+        private static void BuildJapaneseVessel110(Transform root,Color team,int owner,string role)
         {
             var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
             var rig=root.gameObject.AddComponent<UnitRig>();
@@ -39,7 +39,7 @@ namespace Frontier
                 deck.Box(new Vector3(0,.39f,.73f),new Vector3(.71f,.12f,.96f),PaleWood);
                 deck.Beam(new Vector3(-.36f,.47f,.28f),new Vector3(-.36f,.47f,1.12f),.075f,.07f,Wood);
                 deck.Beam(new Vector3(.36f,.47f,.28f),new Vector3(.36f,.47f,1.12f),.075f,.07f,Wood);
-                Crew(deck,new Vector3(-.22f,.44f,-.81f),team,true);
+                motion.AddCrew(deck,new Vector3(-.22f,.44f,-.81f),owner,true,"deck_japanese");
                 Barrel(deck,new Vector3(.38f,.35f,-.74f),.15f,.33f);
                 var net=new ArchitecturalGeometry();
                 var pivot=new GameObject("Fune net hoist").transform;pivot.SetParent(root,false);pivot.localPosition=new Vector3(.38f,.59f,.82f);
@@ -88,8 +88,8 @@ namespace Frontier
                     deck.Box(new Vector3(0,.46f,1.18f),new Vector3(.84f,.11f,1.11f),PaleWood);
                     for(int plank=0;plank<6;plank++)
                         deck.Box(new Vector3(0,.54f,.70f+plank*.20f),new Vector3(.78f,.045f,.041f),Wood);
-                    Crew(deck,new Vector3(-.40f,.51f,.81f),team,false);
-                    Crew(deck,new Vector3(.33f,.49f,.70f),team,true);
+                    motion.AddCrew(deck,new Vector3(-.40f,.51f,.81f),owner,false,"deck_japanese");
+                    motion.AddCrew(deck,new Vector3(.33f,.49f,.70f),owner,true,"deck_japanese");
                     deck.Cylinder(new Vector3(0,1.03f,.47f),.13f,.72f,Iron,14,Quaternion.Euler(83,0,0));
                 }
                 JapaneseSashimono110(deck,new Vector3(-.47f,.40f+wallHeight,-.93f),cloth,brass);
