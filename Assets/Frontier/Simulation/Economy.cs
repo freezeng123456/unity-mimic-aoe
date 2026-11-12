@@ -138,7 +138,7 @@ namespace Frontier
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)return "Requires completed revolution; civilian rebuilding is once-only";
                 if(p.age<t.age)return "Requires age "+t.age;
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
-                if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,MeijiOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
+                if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))return "Requires "+t.requires;
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
@@ -286,7 +286,8 @@ namespace Frontier
                 string reason=ShipmentReason(c.player,c.item);if(reason!="")return CommandResult.Fail(reason);
                 var card=Rules.Card(c.item);
                 if(card.coinCost>0)Pay(c.player,new Cost(0,0,card.coinCost),0,"Shipment "+card.name+" ("+card.id+")");
-                p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);p.shipments.Add(new ShipmentJob{card=card.id});Emit("ShipmentSent",c.player,0,card.name);return CommandResult.Ok("Shipment requested: "+card.name);
+                string shipmentName=ShipmentName(c.player,card);
+                p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);p.shipments.Add(new ShipmentJob{card=card.id});Emit("ShipmentSent",c.player,0,shipmentName);return CommandResult.Ok("Shipment requested: "+shipmentName);
             }
             return CommandResult.Fail("Unsupported command");
         }
@@ -482,7 +483,7 @@ namespace Frontier
             if(j.kind==ClanOfferingJob){DeliverClanOffering(b);return;}
             if(j.kind==MeijiRestorationJob||j.kind==MeijiImperialJob){CompleteMeijiResearch(b,j);return;}
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
-            if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,Rules.Tech(j.item).name);return;}
+            if(j.kind=="Research"){ApplyTechnology(b.owner,j.item);if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,Rules.Tech(j.item)));return;}
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind=="Age")
@@ -528,7 +529,7 @@ namespace Frontier
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
-            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,MeijiOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
+            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,ModernizedOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
                 (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
                 p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
             Emit("AgeRouteChosen",p.id,site.id,choice.id);
@@ -643,7 +644,7 @@ namespace Frontier
             }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
-            p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,card.name+" arrived");
+            p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived");
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
             EntityState mobileReceiver=null)
@@ -698,10 +699,14 @@ namespace Frontier
             var ratios=new Dictionary<int,float>();foreach(var e in Entities)if(e.Alive&&e.owner==player)ratios[e.id]=e.hp/MaxHp(e);
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
+            if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
         }
         private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
         private bool Applies(TechDef t,EntityDef definition)=>TechTargetsUnit(t.units,definition)&&
             (t.tags==Tags.None||(t.tags&definition.tags)!=0);
+        public bool UnitBenefitsFromTechnology(EntityState unit,TechDef technology)=>
+            technology!=null&&(Applies(technology,unit)||
+                technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
         public int GarrisonFirepowerCount(EntityState building)

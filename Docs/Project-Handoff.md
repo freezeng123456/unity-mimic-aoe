@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 164，可用 163 回退。164 更新了规则目录，163 的对局存档用 163 客户端打开。 [164 客户端与验收](Content-164.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 165，可用 164 回退。165 更新了规则目录，164 的对局存档用 164 客户端打开。 [165 客户端与验收](Content-165.md)
 
 2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
 
@@ -24,7 +24,7 @@
 - 140 的扫描岩石、地表贴图、142 阔叶树及 144 冷杉的网格、贴图和材质均随源码保存，来源为免费 CC0 资产。[最新树林实景](../SourceAssets/VegetationReview144/UNITY-REVIEW.md)和[来源许可](Asset-Licenses.md)记录修改与验收。
 - 大部分人物、建筑、船只、材质与特效由仓库中的 C# 和 shader 在游戏内生成，不一定对应单独 PNG 或 Blender 文件。草地来源记录见[素材来源](Art-085-Asset-Provenance.json)，第三方材料见[素材许可](Asset-Licenses.md)。
 - 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)；法国 II–III 时代使用 [148 灰白长衣、三角帽与前装枪](../SourceAssets/CharacterImportReview/148/README.md)，IV–V 保留 [143 法国人物与夏塞波步枪](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)。奥斯曼 II–V 时代使用 [147 完整近卫军](../SourceAssets/CharacterImportReview/147/README.md)。法国早期安装写入 `Assets/LocalArt/FrenchEarly`，64 条文件处理记录通过，保留英军、法国晚期和奥斯曼目录选择。
-- 人物只使用免费来源，模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git。法国猎民 I–V 使用 149 的模型、劳动工具及动作。奥斯曼村民 I–V 使用 156 的衣帽、腰带队色与劳动动作。荷兰商人 I–V 使用 160 的帽饰、褶领和肩部队色。英国定居者 I–V 使用 161 的三角帽、亚麻衫和队色马甲。英国长弓兵 II–V 使用 162 的护具、长弓和射击动作。当前普通客户端为 `Builds/macOS/Frontier-Reckoning-164.app`。公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
+- 人物只使用免费来源，模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git。法国猎民 I–V 使用 149 的模型、劳动工具及动作。奥斯曼村民 I–V 使用 156 的衣帽、腰带队色与劳动动作。荷兰商人 I–V 使用 160 的帽饰、褶领和肩部队色。英国定居者 I–V 使用 161 的三角帽、亚麻衫和队色马甲。英国长弓兵 II–V 使用 162 的护具、长弓和射击动作，165 的游骑兵使用本地英国火器兵的绿色军服变体。当前普通客户端为 `Builds/macOS/Frontier-Reckoning-165.app`。公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
 - [Showcase](Showcase/) 保存一段法国对奥斯曼视频及两张原始画面。它们是演示资料，不是游戏运行所需资源；其余历史截图、录像、构建包和运行输出分布在仓库证据目录、本地输出或私有云盘，不应假设全部包含在 Git 中。
 
 ![蜿蜒河谷和港口](Showcase/winding-river.png)
@@ -32,6 +32,8 @@
 [法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
+
+165 通过 Rangers 母城发送、原地换装、已付费训练与船运转换、指定重步兵射击、旧火箭冷恢复和局域网同步。46 项 EditMode 与 38 项 PlayMode 检查通过。 [165 验收](Content-165.md)
 
 164 通过 Siege Archery 母城发送、与 Yeomen 叠加的指定攻城、逐箭灼烧、磁盘恢复、局域网同步和火箭画面检查。35 项 EditMode 与 36 项 PlayMode 检查通过。 [164 验收](Content-164.md)
 

@@ -85,22 +85,83 @@ namespace Frontier.Tests
                     camera.transform.position=focus+new Vector3(5,5.7f,-8);
                     camera.transform.LookAt(focus);camera.orthographic=true;camera.orthographicSize=4.1f;camera.aspect=1280f/720;
                     feedback.Tick();
-                    var target=new RenderTexture(1280,720,24);
-                    var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);
-                    var previous=RenderTexture.active;
-                    try
-                    {
-                        var request=new UniversalRenderPipeline.SingleCameraRequest{destination=target};
-                        Assert.IsTrue(RenderPipeline.SupportsRenderRequest(camera,request));
-                        RenderPipeline.SubmitRenderRequest(camera,request);
-                        RenderTexture.active=target;pixels.ReadPixels(new Rect(0,0,1280,720),0,0);pixels.Apply(false);
-                        File.WriteAllBytes(Path.Combine(output,filename),pixels.EncodeToPNG());
-                    }
-                    finally{RenderTexture.active=previous;target.Release();Object.Destroy(target);Object.Destroy(pixels);}
+                    CaptureCamera(camera,Path.Combine(output,filename));
                 }
             }
             finally{Object.Destroy(go);}
             yield return null;
+        }
+
+        [UnityTest] public IEnumerator BritishRangerChangesTheVisibleModelOnShipmentArrival()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_RANGERS165_IMAGES");
+            var go=new GameObject("British Ranger battle review");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="coast";game.OpponentCivilization="ottoman";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;
+                var player=world.Players[0];player.age=4;player.shipmentTokens=1;
+                player.deck.Clear();player.deck.AddRange(DeckLibrary.Preset(game.Rules,"coast","military"));
+                var field=Enumerable.Range(0,24).Select(i=>new Vector2(42+i%4*3,40+i/4*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>25));
+                var archer=world.Spawn("longbow",0,field-Vector2.right);
+                var musketeer=world.Spawn("musketeer",0,field+Vector2.right);
+                archer.facing=new Vector2(0,-1);musketeer.facing=archer.facing;
+                world.Fog.Tick(world.Entities);
+                var lightObject=new GameObject("Rifle company afternoon light");lightObject.transform.SetParent(go.transform);
+                lightObject.transform.rotation=Quaternion.Euler(42,-36,0);
+                var sun=lightObject.AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.65f;
+                var camera=game.GameCamera;camera.aspect=1280f/720;
+                var focus=new Vector3(field.x,world.SurfaceHeight(field)+1.05f,field.y);
+                camera.transform.position=focus+new Vector3(0,2,-7);camera.transform.LookAt(focus);
+                camera.orthographicSize=1.75f;
+                for(int frame=0;frame<8;frame++)yield return null;
+                var oldModel=game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+archer.id);
+                if(!string.IsNullOrEmpty(output))
+                {
+                    Directory.CreateDirectory(output);CaptureCamera(camera,Path.Combine(output,"before-rangers.png"));
+                }
+                var sent=world.Issue(new GameCommand{player=0,kind=CommandKind.Ship,item=World.BritishRangersCard});
+                Assert.IsTrue(sent.accepted,sent.reason);
+                // Advance the actual shipment while keeping the comparison camera
+                // clear of unrelated units moving through the field.
+                world.TickEconomy(game.Rules.Card(World.BritishRangersCard).travel+.1f);
+                for(int frame=0;frame<8;frame++)yield return null;
+                var updated=game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+archer.id);
+                Assert.AreNotSame(oldModel,updated);
+                Assert.AreEqual(World.BritishRanger,archer.def.id);
+                if(!string.IsNullOrEmpty(output))
+                {
+                    var asset=game.View.SkinnedUnits.Resolve(World.BritishRanger,"coast",4);
+                    Assert.IsNotNull(asset,"Run the installed Ranger art preparation before native visual acceptance");
+                    Assert.IsTrue(updated.GetComponentsInChildren<Renderer>(true).Any(renderer=>
+                        renderer.sharedMaterials.Any(material=>material!=null&&material.HasProperty("_RifleGreen")&&
+                            material.GetFloat("_RifleGreen")>.5f)));
+                    CaptureCamera(camera,Path.Combine(output,"guard-ranger.png"));
+                }
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
+        static void CaptureCamera(Camera camera,string path)
+        {
+            var target=new RenderTexture(1280,720,24);
+            var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);
+            var previous=RenderTexture.active;
+            try
+            {
+                var request=new UniversalRenderPipeline.SingleCameraRequest{destination=target};
+                Assert.IsTrue(RenderPipeline.SupportsRenderRequest(camera,request));
+                RenderPipeline.SubmitRenderRequest(camera,request);
+                RenderTexture.active=target;pixels.ReadPixels(new Rect(0,0,1280,720),0,0);pixels.Apply(false);
+                File.WriteAllBytes(path,pixels.EncodeToPNG());
+            }
+            finally{RenderTexture.active=previous;target.Release();Object.Destroy(target);Object.Destroy(pixels);}
         }
 
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()

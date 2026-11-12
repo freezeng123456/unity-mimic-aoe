@@ -61,14 +61,16 @@ namespace Frontier
                 var technology=choices[first+i];
                 string reason=pendingResearch.Contains(ResearchPendingKey(technology.id))?"Awaiting host confirmation":world.ProductionReason(player,producer,technology.id,true);
                 string description=world.IndependenceActive&&technology.id=="ottoman_spahi_horses"?"Fort-trained Spahi gain 15% base health.":technology.description;
+                string name=world.ResearchName(player,technology);
+                if(name!=technology.name)description="Improves current, queued and future Rangers.";
                 int influence=world.InfluenceCost(technology.id);
                 string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology));
                 string summary=TechSummary(technology);
                 string tooltip=price+" · "+technology.time.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
-                if(!string.IsNullOrEmpty(technology.requires))tooltip+="\nRequires "+(game.Rules.Tech(technology.requires)?.name??technology.requires);
+                if(!string.IsNullOrEmpty(technology.requires))tooltip+="\nRequires "+(world.ResearchName(player,game.Rules.Tech(technology.requires))??technology.requires);
                 if(reason!="")tooltip+="\n"+reason;
-                AddCompactCommand(i,technology.name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="");
+                AddCompactCommand(i,name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="");
             }
             AddCompactCommand(pages==1?17:15,"BACK [Esc]",()=>CloseResearchPalette(),"Return to building commands.",true);
             if(pages>1)

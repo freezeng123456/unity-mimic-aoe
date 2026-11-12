@@ -13,6 +13,8 @@ namespace Frontier
             var p=P(player);return p!=null&&definition!=null&&(!definition.revolutionary||p.politicalPhase!=PoliticalPhase.Empire)&&
                 (definition.id!=IndependenceFort||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
+                (definition.id!=BritishRanger||HasBritishRangers(player))&&
+                (definition.id!="longbow"||!HasBritishRangers(player))&&
                 MeijiUnitAvailable(player,definition)&&
                 (definition.excludedCivilizations==null||Array.IndexOf(definition.excludedCivilizations,p.civilization)<0);
         }
@@ -36,7 +38,7 @@ namespace Frontier
             string civ=Players[player].civilization;
             if(civ=="wayfarer")return unit=="pike"?"escort":unit=="hussar"?"outrider":unit=="skirmisher"?"convoy_gunner":"";
             if(civ=="highland"&&unit=="pike")return "shield_guard";
-            if(civ=="coast"&&unit=="skirmisher")return "longbow";
+            if(civ=="coast"&&unit=="skirmisher")return HasBritishRangers(player)?BritishRanger:"longbow";
             if(civ=="river")return unit=="musketeer"?"skirmisher":unit=="dragoon"?"carabineer":"";
             if(civ=="ottoman")return unit=="pike"||unit=="musketeer"?"janissary":unit=="skirmisher"?"abus":"";
             if(civ==German&&unit=="hussar")return Uhlan;

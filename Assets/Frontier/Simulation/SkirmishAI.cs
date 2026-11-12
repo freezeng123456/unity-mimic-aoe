@@ -1244,12 +1244,19 @@ namespace Frontier
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
                 case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;
                 case "card_coast_provincial_mints": return workers>=12&&supply.NeedsCoin?23:2;
+                case World.BritishRangersCard:
+                    int bows=own.FindAll(e=>e.Alive&&e.def.id=="longbow").Count;
+                    if(bows==0)return -35;
+                    if(!enemies.Exists(e=>e.Alive&&(e.def.tags&Tags.HeavyInfantry)!=0))return -12;
+                    return Mathf.Min(36,3*bows)+(supply.NeedsWood?10:0);
                 case World.SiegeArcheryCard:
+                    if(world.HasBritishRangers(player))
+                        return Mathf.Min(30,6*own.FindAll(e=>e.Alive&&e.def.id==World.BritishRanger).Count)-8;
                     return own.Exists(e=>e.Alive&&e.def.id=="longbow")?
                         enemies.Exists(e=>e.Alive&&e.def.kind==EntityKind.Building)?29:5:-30;
                 case "card_coast_yeomen":
                     int longbows=0;
-                    foreach(var unit in own)if(unit.Alive&&unit.def.id=="longbow")longbows++;
+                    foreach(var unit in own)if(unit.Alive&&(unit.def.id=="longbow"||unit.def.id==World.BritishRanger))longbows++;
                     if(longbows==0)return -24;
                     return Mathf.Min(32,4*longbows)+(enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0)?10:0);
                 case "card_coast_foundry_sawmills": return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="wood")?35:-22;

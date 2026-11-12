@@ -1586,6 +1586,48 @@
       "canReceiveHealing": true
     },
     {
+      "id": "ranger",
+      "name": "Ranger",
+      "description": "British rifle infantry with ranged armor. Excels against heavy infantry and recruits for food and coin.",
+      "producer": "barracks",
+      "civilization": "coast",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "coin": 60
+      },
+      "hp": 120,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.2,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 7,
+      "siegeDamage": 10,
+      "range": 18,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.2,
+      "projectileSpeed": 42,
+      "damageKind": 1,
+      "rangedResist": 0.35,
+      "time": 30,
+      "population": 1,
+      "age": 4,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        }
+      ],
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true
+    },
+    {
       "id": "carabineer",
       "name": "Ruyter",
       "description": "Dutch one-population ranged cavalry. Counters heavy cavalry, but has low health and short firing range.",
@@ -10244,8 +10286,19 @@
       "building": "",
       "cost": {},
       "units": [
-        "longbow"
-      ]
+        "ranger"
+      ],
+      "attack": 0.15,
+      "health": 0.15
+    },
+    {
+      "id": "coast_rangers",
+      "name": "Rangers",
+      "civilization": "coast",
+      "age": 4,
+      "description": "Replaces Longbowmen with Guard Rangers in the field, Barracks and Home City. Yeomen becomes Baker Rifles. Siege Archery becomes Ranger Combat.",
+      "building": "",
+      "cost": {}
     },
     {
       "id": "coast_coastal_mustering",
@@ -15349,6 +15402,16 @@
       "travel": 35,
       "repeatable": false,
       "tech": "coast_siege_archery"
+    },
+    {
+      "id": "card_coast_rangers",
+      "name": "Rangers",
+      "civilization": "coast",
+      "age": 4,
+      "description": "Switch to Guard Rangers. Riflemen have shorter reach, ranged armor and a heavier shot against heavy infantry.",
+      "travel": 35,
+      "repeatable": false,
+      "tech": "coast_rangers"
     },
     {
       "id": "card_coast_coastal_mustering",

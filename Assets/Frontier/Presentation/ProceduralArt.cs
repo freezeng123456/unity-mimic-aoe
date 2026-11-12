@@ -166,6 +166,7 @@ namespace Frontier
             else if(e.def.id=="coureur")coat=new Color(.60f,.52f,.35f);
             else if(e.def.id=="cuirassier")coat=new Color(.20f,.30f,.46f);
             else if(e.def.id=="janissary")coat=new Color(.76f,.71f,.56f);
+            else if(e.def.id==World.BritishRanger)coat=new Color(.18f,.30f,.21f);
             else if(e.def.id=="abus")coat=new Color(.46f,.25f,.19f);
             else if(e.def.id=="spahi")coat=new Color(.45f,.22f,.19f);
             else if(e.def.id=="cassador")coat=new Color(.34f,.23f,.16f);
@@ -750,7 +751,8 @@ namespace Frontier
             else if(!e.Worker||e.def.id=="coureur")
             {
                 bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon"||e.def.id=="lakota_rifle_rider";
-                rig.Weapon=Pivot(rig.WeaponPivot,horse?(carbine?"Short carbine":"Dragoon musket"):"Musket",Vector3.zero);
+                string firearm=horse?(carbine?"Short carbine":"Dragoon musket"):e.def.id==World.BritishRanger?"Rifle":"Musket";
+                rig.Weapon=Pivot(rig.WeaponPivot,firearm,Vector3.zero);
                 float length=carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);
                 Part(rig.Weapon,"Gun barrel",PrimitiveType.Cylinder,new Vector3(0,.065f,length*.5f),new Vector3(.075f,length*.5f,.075f),iron).transform.localRotation=Quaternion.Euler(90,0,0);

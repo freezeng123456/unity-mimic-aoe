@@ -78,7 +78,7 @@ namespace Frontier
             // their count and reservation. Their arrival uses the current phase.
             if(original!=null&&(original.tags&Tags.Villager)!=0&&!original.waterborne&&P(player)?.politicalPhase==PoliticalPhase.Revolutionary)
                 return Rules.Entity(RevolutionDefinition(player).unit);
-            return MeijiOutputDefinition(player,original);
+            return ModernizedOutputDefinition(player,original);
         }
         private void CompleteRevolution(EntityState town,ProductionJob job)
         {

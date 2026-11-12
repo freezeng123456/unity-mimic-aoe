@@ -187,7 +187,7 @@ namespace Frontier
             var tribalMarketplaceClaims=new HashSet<int>();
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
-            var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];
+            var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
             for(int i=0;i<count;i++)
             {
@@ -223,6 +223,10 @@ namespace Frontier
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
                 restoredMeiji[i]=Array.IndexOf(p.technologies,MeijiRestorationTechnology)>=0;
                 imperialMeiji[i]=Array.IndexOf(p.technologies,MeijiImperialTechnology)>=0;
+                hasBritishRangers[i]=Array.IndexOf(p.technologies,BritishRangersTechnology)>=0;
+                if(hasBritishRangers[i])
+                    Require(diplomacy.civilization=="coast"&&diplomacy.age>=4&&Array.IndexOf(p.technologies,VeteranLongbow)>=0&&
+                        Array.IndexOf(p.technologies,GuardLongbow)>=0,"Guard Rangers unlock");
                 foreach(var order in ConsulateResearchOrders)if(Array.IndexOf(p.technologies,order.id)>=0)
                     Require(diplomacy.civilization==Japanese&&diplomacy.age>=order.age,"Consulate research recipient");
                 Require((!restoredMeiji[i]||diplomacy.civilization==Japanese&&diplomacy.age>=4&&!activeRelation&&!pendingRelation&&MeijiRosterValid(rules))&&
@@ -261,6 +265,10 @@ namespace Frontier
                     Require(e.owner>=0&&restoredMeiji[e.owner],"modern Japanese troop before restoration");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&restoredMeiji[e.owner]&&MeijiReplacements.ContainsKey(definition.id))
                     Require(false,"traditional Japanese troop after restoration");
+                if(!s.hasScenarioDocument&&e.Alive&&definition.id==BritishRanger)
+                    Require(e.owner>=0&&hasBritishRangers[e.owner],"Ranger before shipment");
+                if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&hasBritishRangers[e.owner])
+                    Require(definition.id!="longbow","Longbowman after Rangers shipment");
                 if(definition.id==Consulate&&e.Alive)
                 {
                     if(!s.hasScenarioDocument)
@@ -542,6 +550,10 @@ namespace Frontier
                     if(IsBannerProducer(definition.id))Require(job.kind!="Train","Use a Banner Army instead of individual training");
                     if(job.kind=="Research")Require(!IsMeijiResearch(job.item)&&GetConsulateResearchOrder(job.item)==null,
                         "Export research must be commissioned at a Consulate");
+                    if(job.kind=="Train"&&job.item==BritishRanger)
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&hasBritishRangers[e.owner]&&
+                            job.count<=rules.Entity(BritishRanger).batch&&job.population==job.count&&
+                            job.paid.Equals(rules.Entity(BritishRanger).cost*job.count),"Ranger training receipt");
                     if(job.kind!=ConsulateContingentJob&&(job.item==MeijiGatling||job.item?.StartsWith("consulate_",StringComparison.Ordinal)==true))
                         Require(GetConsulateOffer(job.item)==null,"uncommissioned Consulate contingent");
                     if(job.kind=="Train"&&IsModernMeijiUnit(job.item))

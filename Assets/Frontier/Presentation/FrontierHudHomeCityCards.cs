@@ -19,6 +19,7 @@ namespace Frontier
         }
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
+        private bool homeBritishRangers;
         private static readonly Color HomeReady131=new Color(.72f,.81f,.46f);
         private static readonly Color HomeTransit131=new Color(.47f,.75f,.84f);
 
@@ -27,7 +28,8 @@ namespace Frontier
             float height=Mathf.Min(86,(454-(rows-1)*6)/(float)rows);
             float y=145+(index/5)*(height+6);
             string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);
-            var button=Button(box,card.name.ToUpperInvariant()+"  ·  AGE "+card.age+"\n"+HomeCityCardSummary(card),
+            string name=game.World.ShipmentName(game.ObserverPlayer,card);
+            var button=Button(box,name.ToUpperInvariant()+"  ·  AGE "+card.age+"\n"+HomeCityCardSummary(card),
                 new Rect(25+(index%5)*166,y,157,height),
                 ()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(0)),
                 HomeCityCardTooltip131(card,reason),game.CanSubmitOrders&&reason=="");
@@ -39,12 +41,12 @@ namespace Frontier
             var age=Panel(button.transform,"Shipment age",new Rect(6,5,26,21),new Color(.34f,.29f,.17f));
             age.GetComponent<Image>().raycastTarget=false;
             var ageText=Label(age,HomeCityAge131(card.age),new Rect(0,0,26,21),13,gold);ageText.alignment=TextAnchor.MiddleCenter;
-            var title=Label(button.transform,card.name,new Rect(38,4,113,29),12,ink);
+            var title=Label(button.transform,name,new Rect(38,4,113,29),12,ink);
             title.alignment=TextAnchor.MiddleLeft;title.resizeTextForBestFit=true;title.resizeTextMinSize=10;title.resizeTextMaxSize=12;
             title.verticalOverflow=VerticalWrapMode.Truncate;
             float bodyHeight=height-48;
             var original=game.Rules.Entity(card.unit);
-            var unit=game.World.MeijiOutputDefinition(game.ObserverPlayer,original);
+            var unit=game.World.ModernizedOutputDefinition(game.ObserverPlayer,original);
             var visual=new HomeCityCardVisual131{button=button,border=border,unit=unit};
             if(unit!=null)
             {
@@ -72,7 +74,7 @@ namespace Frontier
             var tech=game.Rules.Tech(card.tech);
             if(tech!=null)
             {
-                string effect=TechSummary(tech);
+                string effect=TechSummary(tech,homeBritishRangers);
                 if(string.IsNullOrEmpty(effect))effect=tech.description;
                 return effect;
             }
@@ -99,9 +101,10 @@ namespace Frontier
         private string HomeCityCardTooltip131(CardDef card,string reason)
         {
             int uses=game.World.ShipmentUsesRemaining(game.ObserverPlayer,card);
-            string text=card.name+" · AGE "+HomeCityAge131(card.age)+"\n"+HomeCityCardSummary(card);
+            string text=game.World.ShipmentName(game.ObserverPlayer,card)+" · AGE "+HomeCityAge131(card.age)+"\n"+HomeCityCardSummary(card);
             var tech=game.Rules.Tech(card.tech);
-            if(tech!=null&&!string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))text+="\n"+tech.description;
+            if(tech!=null&&!(homeBritishRangers&&(card.id==World.SiegeArcheryCard||card.id=="card_coast_yeomen"))&&
+                !string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))text+="\n"+tech.description;
             text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+card.travel.ToString("0")+"s base transit";
             text+="\nCost: 1 shipment opportunity"+(card.coinCost>0?" + "+card.coinCost+" coin":"");
             foreach(var shipment in game.World.Players[game.ObserverPlayer].shipments)

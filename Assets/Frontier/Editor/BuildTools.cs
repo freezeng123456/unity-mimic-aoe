@@ -16,6 +16,7 @@ namespace Frontier.Editor
         [MenuItem("Frontier/Prepare Native Project")]
         public static void Prepare()
         {
+            BritishRangerArt.Prepare();
             Directory.CreateDirectory("Assets/Frontier/Scenes");Directory.CreateDirectory("Assets/Frontier/Settings");
             var renderer=AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Frontier/Settings/FrontierRenderer.asset");
             if(renderer==null){renderer=ScriptableObject.CreateInstance<UniversalRendererData>();AssetDatabase.CreateAsset(renderer,"Assets/Frontier/Settings/FrontierRenderer.asset");}

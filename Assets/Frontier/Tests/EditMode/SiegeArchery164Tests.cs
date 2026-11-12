@@ -9,6 +9,117 @@ namespace Frontier.Tests
     public sealed class SiegeArchery164Tests
     {
         [Test]
+        public void RangersShipmentConvertsTheRosterWithoutLosingOrdersOrInFlightArrows()
+        {
+            var rules = Catalog.Load();
+            var world = new World(rules, 42, "coast", "ottoman", 5);
+            var player = world.Players[0];
+            player.age = 3;
+            player.resources = new Cost(5000, 3000, 4000);
+            player.deck.Clear();
+            player.deck.AddRange(DeckLibrary.Preset(rules, "coast", "military"));
+            CollectionAssert.Contains(DeckLibrary.Preset(rules, "coast", "technology"), World.BritishRangersCard);
+            Assert.IsFalse(DeckLibrary.CardAllowed(rules, "ottoman", rules.Card(World.BritishRangersCard)));
+            if (!player.deck.Contains("reserve_longbow"))
+            {
+                player.deck.RemoveAt(player.deck.Count - 1);
+                player.deck.Add("reserve_longbow");
+            }
+            var town = world.Entities.Single(e => e.owner == 0 && e.def.id == "town");
+            var barracks = world.Spawn("barracks", 0, new Vector2(29, 34));
+            var secondBarracks = world.Spawn("barracks", 0, new Vector2(18, 32));
+            foreach (var point in new[] { new Vector2(20, 25), new Vector2(32, 25) })
+                world.Spawn("house", 0, point);
+            world.AwardXp(0, 1900, town.id, "Controlled shipment setup");
+            var transition = new GameCommand { player = 0, kind = CommandKind.Ship, item = World.BritishRangersCard };
+            StringAssert.Contains("requires age", world.Issue(transition).reason);
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Train, item = "longbow",
+                actors = new[] { barracks.id }, count = 1 });
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.AdvanceAge, actors = new[] { town.id },
+                choice = rules.ageChoices.First(a => a.age == 4 && a.civilization == "coast").id });
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Ship, item = World.SiegeArcheryCard });
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Ship, item = "card_coast_yeomen" });
+            Until(world, () => player.age == 4 && player.shipments.Count == 0, 140);
+            Assert.IsFalse(world.EntityAvailable(0, rules.Entity(World.BritishRanger)));
+            var archer = world.Get(world.Events.First(e => e.kind == "UnitTrained" && e.entity == barracks.id).target);
+            var scout = world.Entities.Single(e => e.owner == 0 && e.def.id == "explorer");
+            var staging = new Vector2(40, 31);
+            Order(world, scout, OrderKind.Move, new Vector2(52, 31));
+            Order(world, archer, OrderKind.Move, staging);
+            Until(world, () => Vector2.Distance(scout.position, new Vector2(52, 31)) < .25f &&
+                Vector2.Distance(archer.position, staging) < .25f, 40);
+            Assert.AreEqual(25, world.WeaponRange(archer));
+            float fraction = .6f;
+            archer.hp = world.MaxHp(archer) * fraction;
+
+            Accept(world, transition);
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Ship, item = "reserve_longbow" });
+            var ship = player.shipments.First();
+            Until(world, () => ship.elapsed >= 28, 30);
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Train, item = "longbow",
+                actors = new[] { barracks.id }, count = 2 });
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Research, item = "veteran_longbow",
+                actors = new[] { secondBarracks.id } });
+            var queued = barracks.queue.Single();
+            var preConversionTreasury = player.resources;
+            Until(world, () => ship.elapsed >= 34, 7);
+            Assert.AreEqual("longbow", archer.def.id);
+            var house = world.Spawn("house", 1, new Vector2(67, 31));
+            Assert.IsTrue(world.IsVisible(0, house));
+            Order(world, archer, OrderKind.Attack, house.position, house.id);
+            Until(world, () => world.Projectiles.Any(p => p.source == archer.id && p.incendiary), .8f);
+            var move = archer.position - Vector2.right * 12;
+            Order(world, archer, OrderKind.Move, move);
+            var tracker = new LanQueueTracker();
+            var before = LanProjection.Full(world, "british-rangers", "test", 1, 0, tracker.Capture(world));
+            long paidTrainingId = tracker.QueueId(world, barracks.id, 0);
+            var client = new LanReplica(rules);
+            client.Install(before);
+
+            Until(world, () => world.HasBritishRangers(0), 2);
+            Assert.AreEqual(World.BritishRanger, archer.def.id);
+            Assert.AreEqual(fraction, archer.hp / world.MaxHp(archer), .001f);
+            Assert.AreEqual(198, world.MaxHp(archer), .001f);
+            Assert.AreEqual(22, world.WeaponRange(archer));
+            Assert.AreEqual(18, world.WeaponRange(archer, house));
+            Assert.AreEqual(move, archer.orders.Peek().point);
+            Assert.IsTrue(player.technologies.Contains("guard_longbow"));
+            Assert.IsEmpty(secondBarracks.queue);
+            Assert.GreaterOrEqual(player.resources.coin - preConversionTreasury.coin, 100);
+            Assert.AreSame(queued, barracks.queue.Single());
+            Assert.AreEqual(2, player.reservedPopulation);
+            Assert.IsNotEmpty(world.ProductionReason(0, barracks, "longbow"));
+            Assert.AreEqual("", world.ProductionReason(0, barracks, World.BritishRanger));
+            Assert.AreEqual("Baker Rifles", world.ShipmentName(0, rules.Card("card_coast_yeomen")));
+            Assert.AreEqual("Ranger Combat", world.ShipmentName(0, rules.Card(World.SiegeArcheryCard)));
+            Assert.IsTrue(world.Projectiles.Any(p => p.source == archer.id && p.target == house.id && p.incendiary));
+            var after = LanProjection.Full(world, "british-rangers", "test", 2, 1, tracker.Capture(world));
+            Assert.AreEqual(paidTrainingId, tracker.QueueId(world, barracks.id, 0));
+            Assert.IsTrue(client.Apply(LanProjection.Delta(before, after, world.Events)), client.Error);
+            Assert.AreEqual(World.BritishRanger, client.World.Get(archer.id).def.id);
+
+            world = RestoreFromDisk(world);
+            player = world.Players[0];
+            archer = world.Get(archer.id);
+            barracks = world.Get(barracks.id);
+            Until(world, () => world.BurningArrows.Any(burn => burn.source == archer.id && burn.target == house.id), 3);
+            var newOrderTreasury = player.resources;
+            Accept(world, new GameCommand { player = 0, kind = CommandKind.Train, item = World.BritishRanger,
+                actors = new[] { barracks.id }, count = 1 });
+            Assert.AreEqual(60, newOrderTreasury.food - player.resources.food);
+            Assert.AreEqual(60, newOrderTreasury.coin - player.resources.coin);
+            Assert.AreEqual(newOrderTreasury.wood, player.resources.wood);
+            Until(world, () => barracks.queue.Count == 0 && player.shipments.Count == 0, 65);
+            Assert.IsFalse(world.Entities.Any(e => e.Alive && e.owner == 0 && e.def.id == "longbow"));
+            Assert.IsTrue(world.Events.Any(e => e.kind == "ShipmentArrived" && e.message == "6 Rangers arrived"));
+            var infantry = world.Spawn("janissary", 1, archer.position + Vector2.right * 14);
+            Order(world, archer, OrderKind.Attack, infantry.position, infantry.id);
+            Until(world, () => world.Events.Any(e => e.kind == "Damage" && e.entity == archer.id && e.target == infantry.id), 6);
+            var hit = world.Events.First(e => e.kind == "Damage" && e.entity == archer.id && e.target == infantry.id);
+            Assert.AreEqual(19 * 1.65f * 2.25f, hit.amount, .002f);
+        }
+
+        [Test]
         public void DeliveredFireArrowsStackAndResumeWithOneArrowInFlight()
         {
             var rules = Catalog.Load();

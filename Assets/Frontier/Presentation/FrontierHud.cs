@@ -560,10 +560,10 @@ namespace Frontier
                 bool exportOrder=job.kind==World.ConsulateContingentJob||job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob||
                     job.kind==World.ConsulateResearchJob;
                 bool automatic=e.def.id==World.Dojo||e.def.id==World.SummerPalace||job.kind==World.ClanOfferingJob;
-                var output=game.World.MeijiOutputDefinition(e.owner,game.Rules.Entity(job.item));
+                var output=game.World.ModernizedOutputDefinition(e.owner,game.Rules.Entity(job.item));
                 var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.Rules.Tech(job.item)?.name??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
+                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
                 string caption=name;
                 if(job.kind=="Age"&&int.TryParse(job.item,out int age))
                 {
@@ -649,7 +649,8 @@ namespace Frontier
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
-            cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(left.name,right.name);});
+            homeBritishRangers=game.World.HasBritishRangers(p.id);
+            cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(game.World.ShipmentName(p.id,left),game.World.ShipmentName(p.id,right));});
             homeCrateMultiplier112=game.World.ConsulateCrateMultiplier(p.id);
             var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();homeCardVisuals131.Clear();
             homeTitle.resizeTextForBestFit=true;homeTitle.resizeTextMinSize=19;homeTitle.resizeTextMaxSize=29;
@@ -680,10 +681,10 @@ namespace Frontier
             homeTransit.verticalOverflow=VerticalWrapMode.Truncate;
             UpdateHomeCity();
         }
-        private string TechSummary(TechDef t)
+        private string TechSummary(TechDef t,bool britishRangers=false)
         {
             if(t==null)return "";var parts=new List<string>();
-            if(t.id==World.SiegeArcheryTechnology)parts.Add("fire arrows · siege range 22");
+            if(t.id==World.SiegeArcheryTechnology&&!britishRangers)return "fire arrows · siege range 22";
             if(t.id=="cargo_ledgers")parts.Add("choose resources; per visit +"+((game.Rules.landmarks.tradeUpgradeMultiplier-1)*100).ToString("0")+"%");
             if(t.attack!=0)parts.Add("attack +"+(t.attack*100).ToString("0")+"%");
             if(t.rangedRange!=0)parts.Add("ranged reach "+t.rangedRange.ToString("+0.##;-0.##"));
@@ -714,7 +715,7 @@ namespace Frontier
             {
                 string effect=TechSummary(tech);
                 if(string.IsNullOrEmpty(effect))return tech.description+price;
-                string units=tech.units!=null&&tech.units.Length>0?
+                string units=tech.id==World.SiegeArcheryTechnology?"Longbowman: ":tech.units!=null&&tech.units.Length>0?
                     string.Join(", ",Array.ConvertAll(tech.units,id=>game.Rules.Entity(id)?.name??id))+": ":"";
                 return units+effect+price;
             }
@@ -725,7 +726,9 @@ namespace Frontier
             int escorts=game.World.ShipmentEscortCount(game.ObserverPlayer,card);
             string summary=CardSummary(card);
             var original=game.Rules.Entity(card.unit);
-            var output=game.World.MeijiOutputDefinition(game.ObserverPlayer,original);
+            var output=game.World.ModernizedOutputDefinition(game.ObserverPlayer,original);
+            if(homeBritishRangers&&card.id==World.SiegeArcheryCard)summary="Rangers gain 15% base attack and health.";
+            if(homeBritishRangers&&card.id=="card_coast_yeomen")summary="Rangers gain 4 range and +0.25× against Heavy Infantry.";
             if(output!=original&&output!=null)
                 summary=card.count+" × "+output.name+" · "+(card.count*output.population)+" population"+
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");
@@ -844,13 +847,26 @@ namespace Frontier
             if(area>0)text+="\nMelee area radius: "+area.ToString("0.##");
             else if(d.id==World.Brahmin)text+="\nStomp unlocks in Age II.";
             text+="\n\nCost: "+(entity.owner>=0?w.UnitCost(entity.owner,d).ToString():d.cost.ToString())+"    Time "+d.time+"s    Age "+(entity.owner>=0?w.UnitAge(entity.owner,d):d.age);
-            if(entity.owner==game.ObserverPlayer){text+="\nActive matching upgrades: ";foreach(var id in w.Players[entity.owner].technologies){var t=game.Rules.Tech(id);if((t.units==null||t.units.Length==0||Array.IndexOf(t.units,d.id)>=0)&&(t.tags==Tags.None||(t.tags&d.tags)!=0))text+=t.name+" ("+TechSummary(t)+")  ";}}
+            if(entity.owner==game.ObserverPlayer)
+            {
+                text+="\nActive matching upgrades: ";
+                foreach(var id in w.Players[entity.owner].technologies)
+                {
+                    var t=game.Rules.Tech(id);
+                    if(!w.UnitBenefitsFromTechnology(entity,t))continue;
+                    bool ranger=d.id==World.BritishRanger;
+                    string name=ranger&&id==World.SiegeArcheryTechnology?"Ranger Combat":
+                        ranger&&id=="coast_yeomen"?"Baker Rifles":w.ResearchName(entity.owner,t);
+                    text+=name+" ("+TechSummary(t,ranger)+")  ";
+                }
+            }
             Label(box,text,new Rect(25,90,815,485),18);
         }
         private void UpdateHomeCity()
         {
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
             if(homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
+                homeBritishRangers!=game.World.HasBritishRangers(p.id)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
             homeTitle.text=HomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
@@ -880,7 +896,7 @@ namespace Frontier
             {
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)
                     rewards.Add("Crates: "+ShortCost(choice.crates*ageChoicesCrateMultiplier112));
-                var troopReward=world.MeijiOutputDefinition(player,game.Rules.Entity(choice.unit));
+                var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.EntityAvailable(player,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
                 if(technology!=null)

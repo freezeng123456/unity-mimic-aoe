@@ -137,6 +137,44 @@ namespace Frontier.Tests
             Assert.IsTrue(player.technologies.Contains(World.SiegeArcheryTechnology));
         }
 
+        [UnityTest] public IEnumerator RangersShipmentRefreshesLiveCardsAndSelectedUnit()
+        {
+            var world = game.World;
+            var player = world.Players[0];
+            player.deck.Clear();
+            player.deck.AddRange(DeckLibrary.Preset(game.Rules, "coast", "military"));
+            player.age = 3;
+            var town = world.Entities.Single(e => e.owner == 0 && e.def.id == "town");
+            var archer = world.Spawn("longbow", 0, town.position + new Vector2(0, 8));
+            game.Controls.Select(archer);
+            game.Hud.ShowHomeCity();
+            yield return null; Canvas.ForceUpdateCanvases(); yield return null;
+            var card = Find("RANGERS  ·  AGE 4");
+            Assert.IsFalse(card.interactable);
+            player.age = 4;
+            yield return null; yield return null;
+            Assert.IsTrue(card.interactable);
+            Click(Center(card)); yield return null; yield return null;
+            Assert.AreEqual(World.BritishRangersCard, player.shipments.Single().card);
+            Assert.AreEqual("longbow", archer.def.id);
+            Assert.IsNotNull(Find("BOW PATROL"));
+
+            world.Tick(game.Rules.Card(World.BritishRangersCard).travel + .1f);
+            yield return null; Canvas.ForceUpdateCanvases(); yield return null;
+            Assert.AreEqual(World.BritishRanger, game.Controls.FirstSelected.def.id);
+            Assert.IsNotNull(Find("BAKER RIFLES"));
+            Assert.IsNotNull(Find("RANGER COMBAT"));
+            Assert.IsNotNull(Find("3 RANGERS  ·  AGE 2"));
+            var combat = Find("RANGER COMBAT");
+            Assert.IsTrue(combat.GetComponentsInChildren<Text>().Any(t => t.enabled && t.text.Contains("15%")));
+            Click(Center(combat)); yield return null; yield return null;
+            Assert.AreEqual(World.SiegeArcheryCard, player.shipments.Single().card);
+            Assert.AreEqual(180, world.MaxHp(archer), .001f);
+            world.Tick(game.Rules.Card(World.SiegeArcheryCard).travel + .1f);
+            Assert.AreEqual(198, world.MaxHp(archer), .001f);
+            Assert.IsTrue(world.Events.Any(e => e.kind == "ShipmentArrived" && e.message == "Ranger Combat arrived"));
+        }
+
         [UnityTest] public IEnumerator FullDeckShowsAllTwentyFiveCardsInsideModalWithoutPagination()
         {
             var cards=ShipmentButtons();Assert.AreEqual(25,cards.Length);

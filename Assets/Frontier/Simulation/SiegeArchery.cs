@@ -77,7 +77,9 @@ namespace Frontier
 
             bool ValidSource(int owner, int source) =>
                 owner >= 0 && owner < snapshot.players.Length &&
-                entities.TryGetValue(source, out var archer) && archer.definition == "longbow" &&
+                entities.TryGetValue(source, out var archer) &&
+                (archer.definition == "longbow" || archer.definition == BritishRanger &&
+                    Array.IndexOf(snapshot.players[owner].technologies, BritishRangersTechnology) >= 0) &&
                 Array.IndexOf(snapshot.players[owner].technologies, SiegeArcheryTechnology) >= 0;
 
             foreach (var projectile in snapshot.projectiles)
