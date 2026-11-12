@@ -24,25 +24,29 @@ namespace Frontier
         private Dictionary<(string,string,int),SkinnedUnitAsset> resolved;
         private List<Entry> usableEntries;
         static SkinnedUnitCatalog workers;
-        static bool loadedWorkers;
+        static SkinnedUnitCatalog regiments;
+        static bool loadedVariants;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetInstalledWorkers()
+        static void ResetInstalledVariants()
         {
             workers=null;
-            loadedWorkers=false;
+            regiments=null;
+            loadedVariants=false;
         }
 
         internal static SkinnedUnitAsset ResolveForPresentation(SkinnedUnitCatalog primary,string unitId,string civilization,int age)
         {
             var authored=primary?.Resolve(unitId,civilization,age);
-            if(authored!=null||unitId is not ("villager" or "indian_villager"))return authored;
-            if(!loadedWorkers)
+            if(authored!=null||unitId is not ("villager" or "indian_villager" or "musketeer"))return authored;
+            if(!loadedVariants)
             {
                 workers=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedWorkers");
-                loadedWorkers=true;
+                regiments=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedRegiments");
+                loadedVariants=true;
             }
-            return workers?.Resolve(unitId,civilization,age);
+            var fallback=unitId=="musketeer"?regiments:workers;
+            return fallback?.Resolve(unitId,civilization,age);
         }
 
         // Callers without player context retain early-game/default-entry behavior.

@@ -386,7 +386,8 @@ namespace Frontier
                 var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
                 var skinnedAsset=ResolveSkinnedAsset(entity);
                 var skinned=skinnedAsset!=null?skinnedAsset.Create(root,entity.owner):null;
-                var model=skinned!=null?skinned.ModelRoot:ProceduralArt.BuildEntity(entity,root,player?.civilization,player?.age??1,game.World.MapId);
+                var model=skinned!=null?skinned.ModelRoot:ProceduralArt.BuildEntity(entity,root,player?.civilization,
+                    player?.age??1,game.World.MapId,SkinnedTroopBodies.VariantFor(entity.def.id,player));
                 var architecture=model.GetComponent<ArchitectureModel>();
                 var circle=NewLine("Selection",.055f,root);circle.useWorldSpace=false;circle.loop=true;circle.positionCount=32;
                 float radius=entity.def.kind==EntityKind.Building?Mathf.Max(entity.def.width,entity.def.depth)*.7f:entity.def.radius+ .35f;
@@ -416,9 +417,8 @@ namespace Frontier
             if(skinnedAsset!=null)return key+"_skin_"+skinnedAsset.CacheKey;
             if(entity.def.kind==EntityKind.Unit)
             {
-                var civilization=entity.owner>=0&&entity.owner<game.World.Players.Length
-                    ?game.World.Players[entity.owner].civilization:null;
-                var body=SkinnedTroopBodies.Resolve(entity.def.id,civilization);
+                var owner=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
+                var body=SkinnedTroopBodies.Resolve(entity.def.id,owner?.civilization,SkinnedTroopBodies.VariantFor(entity.def.id,owner));
                 if(body!=null)return key+"_body_"+body.prefab.GetEntityId();
             }
             if(DetailedEnvironment.UsesSahelModel(entity,game.World.MapId))return key+"_sahel";

@@ -17,17 +17,22 @@ namespace Frontier
             Part(root,"Carolean team cockade",PrimitiveType.Sphere,new Vector3(.245f,1.785f,.044f),new Vector3(.11f,.096f,.055f),team);
         }
 
-        private static void CaroleanKit106(Transform root,UnitRig rig,Color team)
+        private static void CaroleanKit106(Transform root,UnitRig rig,Color team,Transform skinnedTorso=null)
         {
+            var torso=skinnedTorso??root;
             Color buff=new Color(.79f,.62f,.29f),leather=new Color(.23f,.15f,.092f),steel=new Color(.64f,.68f,.65f);
-            foreach(var wrist in new[]{rig.LeftElbow,rig.RightElbow})
-                Section(wrist,"Carolean buff cuff",new Vector3(0,-.273f,0),new Vector2(.183f,.192f),new Vector2(.165f,.178f),.116f,buff);
-            foreach(float side in new[]{-1f,1f})
-                Part(root,"Carolean yellow turnback",PrimitiveType.Cube,new Vector3(side*.17f,.76f,.179f),new Vector3(.13f,.34f,.042f),buff)
-                    .transform.localRotation=Quaternion.Euler(0,side*21,side*-9);
-            Beam(root,"Carolean cartridge crossbelt",new Vector3(-.26f,1.34f,.215f),new Vector3(.235f,.83f,.216f),.072f,.044f,buff);
-            Part(root,"Carolean cartridge box",PrimitiveType.Cube,new Vector3(.27f,.85f,.082f),new Vector3(.20f,.20f,.23f),leather);
-            Part(root,"Carolean team shoulder flash",PrimitiveType.Cube,new Vector3(.245f,1.30f,.199f),new Vector3(.12f,.11f,.06f),team);
+            if(skinnedTorso==null)
+            {
+                foreach(var wrist in new[]{rig.LeftElbow,rig.RightElbow})
+                    Section(wrist,"Carolean buff cuff",new Vector3(0,-.273f,0),new Vector2(.183f,.192f),new Vector2(.165f,.178f),.116f,buff);
+                foreach(float side in new[]{-1f,1f})
+                    Part(root,"Carolean yellow turnback",PrimitiveType.Cube,new Vector3(side*.17f,.76f,.179f),new Vector3(.13f,.34f,.042f),buff)
+                        .transform.localRotation=Quaternion.Euler(0,side*21,side*-9);
+            }
+            float depth=skinnedTorso!=null?.158f:.215f;
+            Beam(torso,"Carolean cartridge crossbelt",new Vector3(-.24f,1.34f,depth),new Vector3(.235f,.85f,depth+.001f),.072f,.044f,buff);
+            Part(torso,"Carolean cartridge box",PrimitiveType.Cube,new Vector3(.27f,.85f,.082f),new Vector3(.20f,.20f,.23f),leather);
+            Part(torso,"Carolean team shoulder flash",PrimitiveType.Cube,new Vector3(.245f,1.30f,depth-.016f),new Vector3(.12f,.11f,.06f),team);
             var bayonet=Section(rig.Weapon,"Carolean socket bayonet",new Vector3(.048f,.069f,1.12f),new Vector2(.055f,.046f),new Vector2(.008f,.008f),.34f,steel);
             bayonet.localRotation=Quaternion.Euler(90,0,0);
 

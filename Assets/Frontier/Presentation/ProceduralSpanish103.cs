@@ -28,13 +28,16 @@ namespace Frontier
             return false;
         }
 
-        private static void SpanishEquipment103(Transform root,string unit,UnitRig rig,Color team,float rider)
+        private static void SpanishEquipment103(Transform root,string unit,UnitRig rig,Color team,float rider,Transform skinnedTorso=null)
         {
+            var torso=skinnedTorso??root;
             Color steel=new Color(.58f,.60f,.57f),brass=new Color(.71f,.54f,.27f),oxblood=new Color(.50f,.20f,.15f);
             if(unit=="rodelero")
             {
-                Section(root,"Rodelero breastplate",new Vector3(0,1.09f,.235f),new Vector2(.34f,.13f),new Vector2(.57f,.17f),.46f,steel);
-                Beam(root,"Rodelero gilded breastplate seam",new Vector3(0,.895f,.325f),new Vector3(0,1.32f,.33f),.035f,.035f,brass);
+                float depth=skinnedTorso!=null?.15f:.235f;
+                var width=skinnedTorso!=null?new Vector2(.48f,.17f):new Vector2(.57f,.17f);
+                Section(torso,"Rodelero breastplate",new Vector3(0,1.09f,depth),new Vector2(.34f,.13f),width,.46f,steel);
+                Beam(torso,"Rodelero gilded breastplate seam",new Vector3(0,.895f,depth+.09f),new Vector3(0,1.32f,depth+.095f),.035f,.035f,brass);
                 rig.Shield=Pivot(rig.LeftHand,"Rodelero round buckler",new Vector3(0,.055f,.075f));
                 rig.SwordAndShield=true;
                 Part(rig.Shield,"Rodelero shield face",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.83f,.055f,.83f),team).transform.localRotation=Quaternion.Euler(90,0,0);
@@ -48,8 +51,10 @@ namespace Frontier
             }
             else if(unit=="lancer")
             {
-                Beam(root,"Lancer red shoulder sash",new Vector3(-.30f,1.32f+rider,.23f),new Vector3(.21f,.77f+rider,.27f),.15f,.075f,oxblood);
-                Beam(root,"Lancer sash gold edge",new Vector3(-.26f,1.34f+rider,.268f),new Vector3(.25f,.79f+rider,.305f),.036f,.027f,brass);
+                float rise=skinnedTorso!=null?rider-.10f:rider;
+                float depth=skinnedTorso!=null?.16f:.23f;
+                Beam(torso,"Lancer red shoulder sash",new Vector3(-.26f,1.32f+rise,depth),new Vector3(.21f,.84f+rise,depth+.03f),.12f,.063f,oxblood);
+                Beam(torso,"Lancer sash gold edge",new Vector3(-.23f,1.34f+rise,depth+.038f),new Vector3(.24f,.86f+rise,depth+.065f),.032f,.027f,brass);
                 foreach(int side in new[]{-1,1})
                 {
                     Part(root,"Lancer scalloped saddle skirt",PrimitiveType.Cube,new Vector3(side*.42f,1.075f,-.18f),new Vector3(.11f,.45f,.82f),team);

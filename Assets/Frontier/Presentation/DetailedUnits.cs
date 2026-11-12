@@ -20,14 +20,16 @@ namespace Frontier
         internal static void RefineMountedTroop(Transform root,UnitRig rig,EntityState e,Color team)
         {
             Mount(root,rig,team);
-            CavalryForms132(root,rig,e,team);
+            if(e.def.id=="cuirassier")HeavyRider085(root,rig,team,true);
+            if(e.def.id=="carabineer")LightRider085(root,rig,team,true);
+            CavalryForms132(root,rig,e,team,true);
             Bake(root,rig);
         }
 
         internal static void RefineFootTroop(Transform root,UnitRig rig,EntityState e)
         {
             if(e.def.id=="abus")InfantryFirearm132(rig,true);
-            if(e.def.id=="skirmisher")InfantryFirearm132(rig,false);
+            if(e.def.id is "skirmisher" or "carolean" or "black_watch_highlander")InfantryFirearm132(rig,false);
             Bake(root,rig);
         }
 
@@ -381,6 +383,7 @@ namespace Frontier
         static void Bake(Transform root,UnitRig rig)
         {
             var joints=new HashSet<Transform>{root,rig.HealerBody,rig.HealerBook,rig.ScoutBody,rig.LeftShoulder,rig.RightShoulder,rig.LeftElbow,rig.RightElbow,rig.LeftHand,rig.RightHand,rig.LeftLeg,rig.RightLeg,rig.LeftKnee,rig.RightKnee,rig.WeaponPivot,rig.Weapon,rig.MeleeWeapon,rig.Barrel,rig.Carriage,rig.LeftWheel,rig.RightWheel,rig.LeftHorseLeg,rig.RightHorseLeg,rig.RearLeftHorseLeg,rig.RearRightHorseLeg,rig.HorseHead,rig.HorseTail,rig.Shield,rig.Cargo,rig.RepairWeapon,rig.WorkerFirearm,rig.BowStringLower,rig.BowStringUpper};
+            if(rig.TorsoKit!=null)joints.Add(rig.TorsoKit);
             if(rig.DogJaw!=null)joints.Add(rig.DogJaw);
             foreach(var wheel in rig.CartWheels)joints.Add(wheel);
             foreach(var t in root.GetComponentsInChildren<Transform>(true))if(!t.gameObject.activeSelf||t.name=="Axe"||t.name=="Pick"||t.name=="Hammer"||t.name=="Basket")joints.Add(t);

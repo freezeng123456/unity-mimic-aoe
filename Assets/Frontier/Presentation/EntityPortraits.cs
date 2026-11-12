@@ -27,6 +27,7 @@ namespace Frontier
             public (string, string, int, int, string, string) key;
             public EntityDef definition;
             public SkinnedUnitAsset skinnedAsset;
+            public string artVariant;
             public RenderTexture texture;
             public LinkedListNode<Entry> recentNode, pendingNode;
             public bool failed;
@@ -38,7 +39,8 @@ namespace Frontier
         /// Returned textures belong to this service and may be evicted; keep polling
         /// while displayed, and do not destroy or modify them.
         /// </summary>
-        public Texture Request(EntityDef definition, string civilization, int age, int owner, string mapId, SkinnedUnitCatalog catalog = null)
+        public Texture Request(EntityDef definition, string civilization, int age, int owner, string mapId,
+            SkinnedUnitCatalog catalog = null, string artVariant = null)
         {
             if (activeCatalog != catalog)
             {
@@ -48,8 +50,11 @@ namespace Frontier
             if (definition == null || unavailable) return null;
             var skinnedAsset = definition.kind == EntityKind.Unit
                 ? SkinnedUnitCatalog.ResolveForPresentation(catalog, definition.id, civilization, age) : null;
+            var body = definition.kind == EntityKind.Unit
+                ? SkinnedTroopBodies.Resolve(definition.id, civilization, artVariant) : null;
             var key = (definition.id ?? string.Empty, civilization ?? string.Empty,
-                Mathf.Clamp(age, 1, 5), owner, mapId ?? string.Empty, skinnedAsset != null ? skinnedAsset.CacheKey : "legacy");
+                Mathf.Clamp(age, 1, 5), owner, mapId ?? string.Empty,
+                skinnedAsset != null ? skinnedAsset.CacheKey : body != null ? "body:" + body.prefab.GetEntityId() : "legacy");
             if (entries.TryGetValue(key, out var entry))
             {
                 recent.Remove(entry.recentNode);
@@ -64,7 +69,7 @@ namespace Frontier
                 return entry.texture;
             }
             if (entries.Count >= Capacity) Evict(recent.First.Value);
-            entry = new Entry { key = key, definition = definition, skinnedAsset = skinnedAsset };
+            entry = new Entry { key = key, definition = definition, skinnedAsset = skinnedAsset, artVariant = artVariant };
             entry.recentNode = recent.AddLast(entry);
             entry.pendingNode = pending.AddLast(entry);
             entries.Add(key, entry);
@@ -176,7 +181,7 @@ namespace Frontier
                 else
                 {
                     var model = ProceduralArt.BuildEntity(entity, holder.transform,
-                        entry.key.Item2, entry.key.Item3, entry.key.Item5);
+                        entry.key.Item2, entry.key.Item3, entry.key.Item5, entry.artVariant);
                     var rig = model.GetComponent<UnitRig>();
                     if (rig != null) UnitAnimation.Apply(rig, UnitAnimation.Evaluate(entity, 0));
                 }

@@ -18,6 +18,7 @@
 
 ## 最近的画面变化
 
+- **欧洲火枪兵与专属兵种**新增五套普通火枪兵制服和 15 个专属兵种的蒙皮人体。瑞典卡罗莱纳步兵完成近卫研究后自动换装。 [173 截图位置与验收](Docs/Content-173.md)
 - **劳动者、侦察和治疗单位**已扩至 17 个文明的常规村民，以及探险家、使节、斥候、散兵和四种治疗单位。 [172 截图位置和验收](Docs/Content-172.md)
 - **首批十种战斗人物**：Azap、Humbaracı、Abus、民兵、长矛兵、荷兰长戟兵及四种骑手已换成完整蒙皮身体。支持弓、长戟、手臼炮、施工锤及骑乘动作。 [171 截图位置和覆盖清单](Docs/Content-171.md)
 - **英国火枪兵**：本地普通客户端已启用完整人物、原始贴图与九个远射、近战和移动动作槽，覆盖其所有可用时代。
@@ -47,7 +48,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 172，可用 171 回退。** 完整包为 `Builds/Content172/Frontier-Reckoning-172-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 173，可用 172 回退。** 完整包为 `Builds/Content173/Frontier-Reckoning-173-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -10,30 +10,40 @@ namespace Frontier
         {
             public string unit;
             public string civilization;
+            public string variant;
             public GameObject prefab;
             public float scale=1;
         }
 
         public Entry[] entries=Array.Empty<Entry>();
-        static Dictionary<(string unit,string civilization),Entry> installed;
+        static Dictionary<(string unit,string civilization,string variant),Entry> installed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetCatalog()=>installed=null;
 
-        internal static Entry Resolve(string id,string civilization=null)
+        internal static string VariantFor(string unit,PlayerState player)
+            => unit=="carolean"&&player?.technologies.Contains("guard_carolean")==true?"guard":null;
+
+        internal static Entry Resolve(string id,string civilization=null,string variant=null)
         {
             if(installed==null)
             {
-                installed=new Dictionary<(string,string),Entry>();
+                installed=new Dictionary<(string,string,string),Entry>();
                 var catalog=Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies");
                 if(catalog!=null)foreach(var entry in catalog.entries)
                 {
                     if(entry==null||entry.prefab==null||string.IsNullOrEmpty(entry.unit))continue;
-                    installed[(entry.unit,entry.civilization??string.Empty)]=entry;
+                    installed[(entry.unit,entry.civilization??string.Empty,entry.variant??string.Empty)]=entry;
                 }
             }
-            if(!string.IsNullOrEmpty(civilization)&&installed.TryGetValue((id,civilization),out var matching))return matching;
-            return installed.TryGetValue((id,string.Empty),out var shared)?shared:null;
+            string civ=civilization??string.Empty;
+            if(!string.IsNullOrEmpty(variant))
+            {
+                if(installed.TryGetValue((id,civ,variant),out var exact))return exact;
+                if(installed.TryGetValue((id,string.Empty,variant),out var sharedVariant))return sharedVariant;
+            }
+            if(installed.TryGetValue((id,civ,string.Empty),out var matching))return matching;
+            return installed.TryGetValue((id,string.Empty,string.Empty),out var shared)?shared:null;
         }
     }
 
@@ -69,6 +79,13 @@ namespace Frontier
                 Vector3 start=upper.position;
                 Solve(start+(hand.position-shoulder.position)*.90f,
                     start+elbow.position-shoulder.position, facing.forward);
+            }
+
+            public void MatchGrip(Vector3 target,Vector3 elbowHint,Vector3 forward)
+            {
+                // The visible palm has an offset from the wrist. Refine the
+                // wrist target after each solve as that offset rotates.
+                for(int step=0;step<3;step++)Solve(end.position+target-Grip,elbowHint,forward);
             }
 
             public void AimLeg(Transform knee,Transform facing)
@@ -112,6 +129,9 @@ namespace Frontier
 
         public GameObject Body=>body.gameObject;
         public Vector3 RightGrip=>rightArm.Grip;
+        public Vector3 LeftGrip=>leftArm.Grip;
+
+        internal void AttachToTorso(Transform accessory)=>accessory.SetParent(spine,true);
 
         internal void Initialize(UnitRig rig,SkinnedTroopBodies.Entry entry,int owner,bool rider)
         {
@@ -154,8 +174,15 @@ namespace Frontier
             leftLeg.AimLeg(driver.LeftKnee,transform);rightLeg.AimLeg(driver.RightKnee,transform);
 
             MoveGrip(driver.WeaponPivot);
+            if(driver.TwoHandedBlade)
+            {
+                var lowerGrip=driver.WeaponPivot.TransformPoint(Vector3.down*.28f);
+                leftArm.MatchGrip(lowerGrip,driver.LeftElbow.position,transform.forward);
+            }
             MoveGrip(driver.ConstructionToolGrip);
             MoveGrip(driver.HealerBook);
+            if(driver.Shield!=null&&driver.Shield.parent==driver.LeftHand)
+                driver.Shield.position+=leftArm.Grip-driver.LeftHand.position;
         }
 
         void MoveGrip(Transform grip)

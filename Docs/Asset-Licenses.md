@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 173 欧洲军服和骑手
+
+普通火枪兵沿用 148 的蒙皮人体、持枪和装填动作以及本项目制作的火枪。专属步兵和骑手使用 148、156、160、161 的已有身体部件，头、手、眼和骨架保留 Andy Woodhead 的 CC BY 4.0 署名。本项目制作新帽形、黑卫队格纹和裙摆网格，并适配原有游戏装备。成品在本地资产目录。 [148](../SourceAssets/CharacterImportReview/148/README.md) · [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)
+
 ## 172 劳动者与侦察和治疗单位
 
 劳动者沿用英国、荷兰和奥斯曼村民的蒙皮身体、工具与劳动动作。侦察、治疗和散兵沿用 147、148、156、160 的身体部件，游戏按对局状态驱动动作。新帽形和衣摆由本项目制作。头、手、眼和骨架的 CC BY 4.0 部件沿用 Andy Woodhead 的作者署名。动作、贴图及派生资产延续对应来源的使用范围。 [147](../SourceAssets/CharacterImportReview/147/README.md) · [148](../SourceAssets/CharacterImportReview/148/README.md) · [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)

@@ -28,13 +28,16 @@ namespace Frontier
             return false;
         }
 
-        private static void GermanUniform104(Transform root,string unit,float rider,Color team)
+        private static void GermanUniform104(Transform root,string unit,float rider,Color team,Transform skinnedTorso=null)
         {
+            var torso=skinnedTorso??root;
             Color linen=new Color(.78f,.73f,.58f),steel=new Color(.46f,.49f,.46f),leather=new Color(.25f,.14f,.083f);
             if(unit=="uhlan")
             {
-                Beam(root,"Uhlan crossed saddle belt",new Vector3(-.27f,1.33f+rider,.21f),new Vector3(.20f,.83f+rider,.26f),.125f,.053f,linen);
-                Beam(root,"Uhlan opposite cavalry belt",new Vector3(.27f,1.30f+rider,.23f),new Vector3(-.14f,.89f+rider,.28f),.089f,.044f,linen);
+                float rise=skinnedTorso!=null?rider-.10f:rider;
+                float depth=skinnedTorso!=null?.15f:.21f;
+                Beam(torso,"Uhlan crossed saddle belt",new Vector3(-.27f,1.33f+rise,depth),new Vector3(.20f,.87f+rise,depth+.05f),.105f,.047f,linen);
+                Beam(torso,"Uhlan opposite cavalry belt",new Vector3(.27f,1.30f+rise,depth+.02f),new Vector3(-.14f,.90f+rise,depth+.06f),.081f,.044f,linen);
                 foreach(int side in new[]{-1,1})
                 {
                     Part(root,"Uhlan cavalry saddle pouch",PrimitiveType.Cube,new Vector3(side*.47f,1.15f,-.38f),new Vector3(.22f,.34f,.43f),leather);
@@ -43,9 +46,11 @@ namespace Frontier
             }
             else if(unit=="doppelsoldner")
             {
-                Section(root,"Doppelsoldner articulated cuirass",new Vector3(0,1.105f,.235f),new Vector2(.39f,.16f),new Vector2(.55f,.17f),.39f,steel);
+                float depth=skinnedTorso!=null?.15f:.235f;
+                Section(torso,"Doppelsoldner articulated cuirass",new Vector3(0,1.105f,depth),new Vector2(.39f,.16f),new Vector2(.51f,.17f),.39f,steel);
                 for(int n=0;n<3;n++)
-                    Part(root,"Doppelsoldner overlapping waist plate",PrimitiveType.Cube,new Vector3(0,.91f+n*.092f,.328f-n*.008f),new Vector3(.38f+n*.052f,.085f,.047f),steel*(.91f+n*.055f));
+                    Part(torso,"Doppelsoldner overlapping waist plate",PrimitiveType.Cube,new Vector3(0,.91f+n*.092f,depth+.093f-n*.008f),new Vector3(.36f+n*.048f,.085f,.045f),steel*(.91f+n*.055f));
+                if(skinnedTorso!=null)return;
                 foreach(int side in new[]{-1,1})
                 {
                     Section(root,"Doppelsoldner divided shoulder puff",new Vector3(side*.34f,1.29f,.043f),new Vector2(.24f,.27f),new Vector2(.26f,.28f),.22f,team);

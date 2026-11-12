@@ -7,6 +7,7 @@ namespace Frontier
         [NonSerialized] public Transform LeftShoulder,RightShoulder,LeftElbow,RightElbow,LeftHand,RightHand,LeftLeg,RightLeg,WeaponPivot,Weapon;
         public WorkerEquipment WorkerEquipment;
         internal SkinnedTroopPose TroopPose;
+        internal Transform TorsoKit;
         public Transform BowStringUpper,BowStringLower;
         public Vector3 BowUpperTip=new Vector3(0,.88f,-.24f),BowLowerTip=new Vector3(0,-.88f,-.24f);
         public Transform ScoutBody;

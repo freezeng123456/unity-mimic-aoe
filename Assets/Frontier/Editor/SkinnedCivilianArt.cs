@@ -8,7 +8,8 @@ namespace Frontier.Editor
 {
     public static partial class SkinnedTroopBodyImport
     {
-        enum HeadwearStyle { Source, WorkCap, FurCap, SunHat, StrawCone, WovenBrim, ClothWrap, TallWrap, Headband, Biretta, RidingHat, Explorer, RifleCap }
+        enum HeadwearStyle { Source, WorkCap, FurCap, SunHat, StrawCone, WovenBrim, ClothWrap, TallWrap, Headband,
+            Biretta, RidingHat, Explorer, RifleCap, Morion, CavalryHelmet, Czapka, CockedHat, GrenadierCap, Bonnet, SlashedBeret, Shako }
         enum GarmentCut { Source, LongTunic, Apron, NarrowWaist, FieldRobe, ShortTunic }
         static readonly Dictionary<(Mesh,GarmentCut),Mesh> hatlessMeshes=new Dictionary<(Mesh,GarmentCut),Mesh>();
 
@@ -32,7 +33,7 @@ namespace Frontier.Editor
                 workers.Add(new SkinnedUnitCatalog.Entry
                 {
                     unitId=unit,civilization=civilization,minAge=1,maxAge=5,
-                    asset=PrepareWorker("worker-"+civilization,source,cloth,tint,hat,hatColor,skin,cut)
+                    asset=PrepareAnimatedVariant("worker-"+civilization,source,cloth,tint,hat,hatColor,skin,cut)
                 });
             }
             Worker("wayfarer",merchant,dutch,new Color(.64f,.74f,.86f),HeadwearStyle.WorkCap,indigo);
@@ -49,16 +50,7 @@ namespace Frontier.Editor
             Worker("ethiopia",wrapped,ottoman,new Color(.90f,.85f,.71f),HeadwearStyle.ClothWrap,linen,darkSkin,GarmentCut.LongTunic);
             Worker("lakota",wrapped,ottoman,new Color(.84f,.68f,.49f),HeadwearStyle.Headband,umber,warmSkin,GarmentCut.ShortTunic);
 
-            const string workerPath=Root+"/Resources/UnitVisuals/SkinnedWorkers.asset";
-            var workerCatalog=AssetDatabase.LoadAssetAtPath<SkinnedUnitCatalog>(workerPath);
-            if(workerCatalog==null)
-            {
-                workerCatalog=ScriptableObject.CreateInstance<SkinnedUnitCatalog>();
-                AssetDatabase.CreateAsset(workerCatalog,workerPath);
-            }
-            workerCatalog.entries=workers.ToArray();
-            workerCatalog.Rebuild();
-            EditorUtility.SetDirty(workerCatalog);
+            WriteAnimatedCatalog("SkinnedWorkers",workers);
 
             void Support(string unit,SkinnedUnitAsset source,string cloth,Color tint,HeadwearStyle hat,Color hatColor,
                 string civilization=null,float scale=1,Color? skin=null)
@@ -81,8 +73,22 @@ namespace Frontier.Editor
             Debug.Log("FRONTIER_SKINNED_WORKERS "+string.Join(", ",workers.Select(entry=>entry.civilization)));
         }
 
-        static SkinnedUnitAsset PrepareWorker(string key,SkinnedUnitAsset source,string clothName,Color color,HeadwearStyle headwear,
-            Color hatColor,Color? skin,GarmentCut cut)
+        static void WriteAnimatedCatalog(string name,List<SkinnedUnitCatalog.Entry> entries)
+        {
+            string path=Root+"/Resources/UnitVisuals/"+name+".asset";
+            var catalog=AssetDatabase.LoadAssetAtPath<SkinnedUnitCatalog>(path);
+            if(catalog==null)
+            {
+                catalog=ScriptableObject.CreateInstance<SkinnedUnitCatalog>();
+                AssetDatabase.CreateAsset(catalog,path);
+            }
+            catalog.entries=entries.ToArray();
+            catalog.Rebuild();
+            EditorUtility.SetDirty(catalog);
+        }
+
+        static SkinnedUnitAsset PrepareAnimatedVariant(string key,SkinnedUnitAsset source,string clothName,Color color,
+            HeadwearStyle headwear,Color hatColor,Color? skin=null,GarmentCut cut=GarmentCut.Source)
         {
             var instance=(GameObject)PrefabUtility.InstantiatePrefab(source.prefab);
             try
@@ -254,6 +260,14 @@ namespace Frontier.Editor
                 HeadwearStyle.RidingHat=>new[]{(-.015f,.94f),(-.009f,1.64f),(.011f,1.66f),(.024f,.99f),(.151f,.83f),(.168f,.70f),(.172f,0f)},
                 HeadwearStyle.Explorer=>new[]{(-.013f,.94f),(-.018f,1.86f),(.007f,1.90f),(.025f,1.02f),(.091f,.86f),(.105f,.65f),(.115f,0f)},
                 HeadwearStyle.RifleCap=>new[]{(-.015f,.94f),(-.012f,1.36f),(.011f,1.38f),(.026f,.96f),(.109f,.94f),(.12f,.79f),(.126f,0f)},
+                HeadwearStyle.Morion=>new[]{(-.025f,.98f),(-.036f,1.60f),(-.014f,1.65f),(.011f,1.01f),(.095f,1.01f),(.142f,.75f),(.158f,.35f),(.162f,0f)},
+                HeadwearStyle.CavalryHelmet=>new[]{(-.045f,.91f),(-.036f,1.13f),(-.006f,1.12f),(.034f,.96f),(.112f,.92f),(.143f,.71f),(.158f,.38f),(.161f,0f)},
+                HeadwearStyle.Czapka=>new[]{(-.023f,.92f),(-.018f,1.1f),(.034f,1.04f),(.099f,.85f),(.162f,1.02f),(.182f,1.03f),(.185f,0f)},
+                HeadwearStyle.CockedHat=>new[]{(-.021f,.93f),(-.019f,1.78f),(.004f,1.85f),(.022f,1.07f),(.092f,.91f),(.115f,.72f),(.12f,0f)},
+                HeadwearStyle.GrenadierCap=>new[]{(-.015f,.92f),(.012f,1.09f),(.075f,1.01f),(.152f,.92f),(.225f,.71f),(.257f,.48f),(.261f,0f)},
+                HeadwearStyle.Bonnet=>new[]{(-.018f,.95f),(-.006f,1.02f),(.018f,1.14f),(.044f,1.37f),(.070f,1.36f),(.092f,1.09f),(.097f,0f)},
+                HeadwearStyle.SlashedBeret=>new[]{(-.014f,.92f),(-.002f,1.02f),(.025f,1.52f),(.061f,1.63f),(.096f,1.49f),(.134f,.90f),(.14f,0f)},
+                HeadwearStyle.Shako=>new[]{(-.030f,.91f),(-.019f,1.22f),(.002f,1.19f),(.02f,1.01f),(.176f,1.07f),(.193f,.93f),(.196f,0f)},
                 _=>new[]{(-.019f,.92f),(-.009f,1.04f),(.038f,1.18f),(.067f,1.15f),(.081f,.94f),(.093f,0f)}
             };
             const int sides=40;
@@ -265,8 +279,16 @@ namespace Frontier.Editor
             {
                 float angle=side*Mathf.PI*2/sides;
                 var (height,radius)=profile[row];
-                float squaring=style==HeadwearStyle.Biretta?1/Mathf.Max(Mathf.Abs(Mathf.Cos(angle)),Mathf.Abs(Mathf.Sin(angle))):1;
-                float wave=style==HeadwearStyle.Explorer?.043f*Mathf.Cos(angle*3)*Mathf.Max(0,radius-1):0;
+                bool squared=style==HeadwearStyle.Biretta||style==HeadwearStyle.Czapka&&row>=4;
+                float squaring=squared?1/Mathf.Max(Mathf.Abs(Mathf.Cos(angle)),Mathf.Abs(Mathf.Sin(angle))):1;
+                float wave=style switch
+                {
+                    HeadwearStyle.Explorer=>.043f*Mathf.Cos(angle*3)*Mathf.Max(0,radius-1),
+                    HeadwearStyle.CockedHat=>.13f*(.5f+.5f*Mathf.Cos(angle*3))*Mathf.Max(0,radius-1),
+                    HeadwearStyle.Morion=>.13f*Mathf.Pow(Mathf.Cos(angle),4)*Mathf.Max(0,radius-1),
+                    HeadwearStyle.SlashedBeret=>.012f*Mathf.Sin(angle*6)*radius,
+                    _=>0
+                };
                 float folds=style==HeadwearStyle.ClothWrap?.007f*Mathf.Sin(angle+row*.7f)*Mathf.Min(1,radius):0;
                 vertices.Add(new Vector3(Mathf.Sin(angle)*skull.x*radius*squaring,height+wave+folds,
                     Mathf.Cos(angle)*skull.z*radius*squaring));

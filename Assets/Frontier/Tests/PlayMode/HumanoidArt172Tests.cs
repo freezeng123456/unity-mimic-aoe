@@ -155,7 +155,7 @@ namespace Frontier.Tests
             yield return null;
         }
 
-        static Vector2 FreePoint(World world)
+        internal static Vector2 FreePoint(World world)
         {
             return Enumerable.Range(0,33*33).Select(i=>new Vector2(16+i%33*3,16+i/33*3))
                 .OrderBy(point=>Vector2.SqrMagnitude(point-new Vector2(48,52))).First(point=>
@@ -165,13 +165,13 @@ namespace Frontier.Tests
                     point+new Vector2(-8,offset),point+new Vector2(8,offset),.5f)));
         }
 
-        static void Place(Transform model,World world,Vector2 point)
+        internal static void Place(Transform model,World world,Vector2 point)
         {
             model.position=new Vector3(point.x,world.SurfaceHeight(point),point.y);
             model.rotation=Quaternion.Euler(0,151,0);
         }
 
-        static void SetCamera(GameController game,Vector2 center,float size,float height)
+        internal static void SetCamera(GameController game,Vector2 center,float size,float height)
         {
             var camera=game.GameCamera;
             camera.aspect=1280f/720;

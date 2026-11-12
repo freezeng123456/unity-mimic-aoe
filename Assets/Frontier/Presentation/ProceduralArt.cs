@@ -65,7 +65,7 @@ namespace Frontier
             }
             var part=MeshPart(parent,name,vertices.ToArray(),triangles.ToArray(),color).transform;part.localPosition=position;return part;
         }
-        public static Transform BuildEntity(EntityState e,Transform parent,string civilization=null,int age=1,string mapId=null)
+        public static Transform BuildEntity(EntityState e,Transform parent,string civilization=null,int age=1,string mapId=null,string artVariant=null)
         {
             var root=new GameObject(DetailedEnvironment.ResourceName(e,mapId)).transform;root.SetParent(parent,false);
             Color team=OwnerColor(e.owner);
@@ -73,7 +73,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Resource){Resource(root,e,mapId);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
-            var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization);
+            var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);
             if(troopBody!=null&&e.Healer)
             {
                 BuildSkinnedHealer(root,rig,e,team,troopBody);
@@ -157,8 +157,12 @@ namespace Frontier
             {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(TryIndianFieldFigure117(root,rig,e,team))
             {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(TryRussianFieldFigure120(root,rig,e,team))
-            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(TryRussianFieldFigure120(root,rig,e,team,troopBody!=null))
+            {
+                if(troopBody!=null)FinishSkinnedTroop(root,rig,e,team,troopBody,horse);
+                else {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();}
+                return root;
+            }
             rig.RiderSeatHeight=.95f;float riderY=horse?rig.RiderSeatHeight:0;
             if(horse)
             {
@@ -228,6 +232,7 @@ namespace Frontier
             {
                 if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
                 if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
+                PrepareSkinnedEuropeanKit(root,rig,e,team,riderY);
                 FinishSkinnedTroop(root,rig,e,team,troopBody,horse);
                 return root;
             }
@@ -298,6 +303,26 @@ namespace Frontier
             rig.CaptureInitialPose();
             rig.TroopPose=root.gameObject.AddComponent<SkinnedTroopPose>();
             rig.TroopPose.Initialize(rig,body,entity.owner,mounted);
+            if(rig.TorsoKit!=null)rig.TroopPose.AttachToTorso(rig.TorsoKit);
+        }
+
+        private static void PrepareSkinnedEuropeanKit(Transform root,UnitRig rig,EntityState entity,Color team,float seat)
+        {
+            string unit=entity.def.id;
+            if(entity.def.revolutionary)
+            {
+                rig.SupplyCollectorWeapon=rig.Weapon;
+                rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
+                rig.WorkerEquipment.Initialize(rig);
+            }
+            if(unit is not ("cuirassier" or "rodelero" or "lancer" or "doppelsoldner" or "uhlan" or "carolean" or "cassador" or World.BrazilVolunteer))
+                return;
+
+            rig.TorsoKit=Pivot(root,"Uniform equipment",Vector3.zero);
+            ClassicEquipment(root,entity,rig,team,seat,rig.TorsoKit);
+            SpanishEquipment103(root,unit,rig,team,seat,rig.TorsoKit);
+            GermanUniform104(root,unit,seat,team,rig.TorsoKit);
+            if(unit=="carolean")CaroleanKit106(root,rig,team,rig.TorsoKit);
         }
 
         private static void BuildSkinnedHealer(Transform root,UnitRig rig,EntityState entity,Color team,SkinnedTroopBodies.Entry body)
@@ -996,24 +1021,28 @@ namespace Frontier
             }
             return false;
         }
-        private static void ClassicEquipment(Transform root,EntityState e,UnitRig rig,Color team,float riderY)
+        private static void ClassicEquipment(Transform root,EntityState e,UnitRig rig,Color team,float riderY,Transform skinnedTorso=null)
         {
+            var torso=skinnedTorso??root;
             Color leather=new Color(.30f,.20f,.12f),steel=new Color(.52f,.56f,.55f),brass=new Color(.65f,.53f,.29f);
             if(e.def.id=="cassador")
             {
                 var facing=new Color(.25f,.36f,.25f);
-                Section(root,"Cassador dark green collar",new Vector3(0,1.34f,0),new Vector2(.38f,.33f),new Vector2(.34f,.32f),.12f,facing);
-                foreach(var elbow in new[]{rig.LeftElbow,rig.RightElbow})
-                    Section(elbow,"Cassador cuff",new Vector3(0,-.30f,0),new Vector2(.17f,.19f),new Vector2(.17f,.19f),.09f,facing);
-                Part(root,"Cassador cartridge box",PrimitiveType.Cube,new Vector3(.32f,.91f,-.18f),new Vector3(.25f,.20f,.16f),leather);
-                Part(root,"Cassador rolled field cloak",PrimitiveType.Cylinder,new Vector3(0,1.24f,-.29f),new Vector3(.19f,.29f,.19f),facing).transform.localRotation=Quaternion.Euler(0,0,90);
+                if(skinnedTorso==null)
+                {
+                    Section(torso,"Cassador dark green collar",new Vector3(0,1.34f,0),new Vector2(.38f,.33f),new Vector2(.34f,.32f),.12f,facing);
+                    foreach(var elbow in new[]{rig.LeftElbow,rig.RightElbow})
+                        Section(elbow,"Cassador cuff",new Vector3(0,-.30f,0),new Vector2(.17f,.19f),new Vector2(.17f,.19f),.09f,facing);
+                }
+                Part(torso,"Cassador cartridge box",PrimitiveType.Cube,new Vector3(.29f,.94f,-.14f),new Vector3(.22f,.19f,.14f),leather);
+                Part(torso,"Cassador rolled field cloak",PrimitiveType.Cylinder,new Vector3(0,1.29f,-.23f),new Vector3(.18f,.27f,.18f),facing).transform.localRotation=Quaternion.Euler(0,0,90);
             }
             if(e.def.id==World.BrazilVolunteer)
             {
                 var ochre=new Color(.70f,.59f,.31f);
-                Beam(root,"Volunteer crossbelt",new Vector3(-.24f,1.27f,.22f),new Vector3(.23f,.84f,.23f),.10f,.05f,ochre);
-                Section(root,"Volunteer leather cartridge pouch",new Vector3(.29f,.87f,-.16f),new Vector2(.22f,.16f),new Vector2(.20f,.15f),.22f,leather);
-                Part(root,"Volunteer rolled field cloth",PrimitiveType.Cylinder,new Vector3(0,1.04f,-.26f),new Vector3(.18f,.25f,.18f),new Color(.64f,.58f,.43f)).transform.localRotation=Quaternion.Euler(0,0,90);
+                Beam(torso,"Volunteer crossbelt",new Vector3(-.23f,1.27f,.16f),new Vector3(.22f,.89f,.16f),.10f,.04f,ochre);
+                Section(torso,"Volunteer leather cartridge pouch",new Vector3(.26f,.89f,-.15f),new Vector2(.21f,.16f),new Vector2(.20f,.15f),.20f,leather);
+                Part(torso,"Volunteer rolled field cloth",PrimitiveType.Cylinder,new Vector3(0,1.04f,-.23f),new Vector3(.18f,.25f,.18f),new Color(.64f,.58f,.43f)).transform.localRotation=Quaternion.Euler(0,0,90);
             }
             if(e.def.id=="coureur")
             {
@@ -1024,10 +1053,23 @@ namespace Frontier
             }
             if(e.def.id=="cuirassier")
             {
-                Section(root,"French steel breastplate",new Vector3(0,1.055f+riderY,.22f),new Vector2(.39f,.12f),new Vector2(.63f,.19f),.52f,steel);
-                Section(root,"French steel backplate",new Vector3(0,1.055f+riderY,-.22f),new Vector2(.39f,.12f),new Vector2(.62f,.15f),.52f,steel);
-                foreach(var shoulder in new[]{rig.LeftShoulder,rig.RightShoulder})Section(shoulder,"Brass cavalry epaulette",new Vector3(0,.04f,0),new Vector2(.29f,.25f),new Vector2(.24f,.23f),.12f,brass);
-                Part(root,"Cuirassier cartridge case",PrimitiveType.Cube,new Vector3(.42f,.93f+riderY,-.02f),new Vector3(.22f,.27f,.27f),leather);
+                if(skinnedTorso==null)
+                {
+                    Section(root,"French steel breastplate",new Vector3(0,1.055f+riderY,.22f),new Vector2(.39f,.12f),new Vector2(.63f,.19f),.52f,steel);
+                    Section(root,"French steel backplate",new Vector3(0,1.055f+riderY,-.22f),new Vector2(.39f,.12f),new Vector2(.62f,.15f),.52f,steel);
+                    foreach(var shoulder in new[]{rig.LeftShoulder,rig.RightShoulder})Section(shoulder,"Brass cavalry epaulette",new Vector3(0,.04f,0),new Vector2(.29f,.25f),new Vector2(.24f,.23f),.12f,brass);
+                    Part(root,"Cuirassier cartridge case",PrimitiveType.Cube,new Vector3(.42f,.93f+riderY,-.02f),new Vector3(.22f,.27f,.27f),leather);
+                }
+                else
+                {
+                    ChinaShape113(torso,"French steel breastplate",steel,
+                        Ring113(1.73f,.197f,.142f,.012f),Ring113(1.78f,.207f,.152f,.014f),
+                        Ring113(1.94f,.227f,.184f,.014f),Ring113(2.06f,.242f,.183f,.012f),
+                        Ring113(2.115f,.208f,.155f),Ring113(2.156f,.130f,.118f));
+                    Beam(torso,"Cuirass rolled collar edge",new Vector3(-.123f,2.146f,.115f),
+                        new Vector3(.123f,2.146f,.115f),.027f,.029f,brass);
+                    Part(torso,"Cuirassier cartridge case",PrimitiveType.Cube,new Vector3(.25f,1.76f,-.09f),new Vector3(.17f,.22f,.21f),leather);
+                }
                 foreach(float x in new[]{-.46f,.46f})Part(root,"Heavy cavalry saddle roll",PrimitiveType.Cylinder,new Vector3(x,1.14f,-.39f),new Vector3(.25f,.26f,.25f),new Color(.21f,.28f,.40f)).transform.localRotation=Quaternion.Euler(90,0,0);
             }
             if(e.def.id=="janissary")

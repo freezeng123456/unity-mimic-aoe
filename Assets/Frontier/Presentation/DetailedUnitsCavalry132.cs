@@ -7,10 +7,11 @@ namespace Frontier
     {
         // These mounted figures use the ordinary horse rig. Keep the authored
         // camel/elephant/cart rigs and all gameplay transforms outside this pass.
-        static void CavalryForms132(Transform root,UnitRig rig,EntityState e,Color team)
+        static void CavalryForms132(Transform root,UnitRig rig,EntityState e,Color team,bool skinnedRider=false)
         {
             string id=e.def.id;
-            if(id is not ("hussar" or "cuirassier" or "spahi" or "deli" or "dragoon"))return;
+            bool extended=skinnedRider&&id is ("carabineer" or "lancer" or "uhlan" or "cossack" or "oprichnik");
+            if(!extended&&id is not ("hussar" or "cuirassier" or "spahi" or "deli" or "dragoon"))return;
             var torso=root.Find("Horse torso");
             if(torso==null||rig.HorseHead==null||rig.HorseTail==null||
                rig.LeftHorseLeg==null||rig.RightHorseLeg==null||

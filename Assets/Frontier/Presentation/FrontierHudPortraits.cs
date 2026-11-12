@@ -63,7 +63,10 @@ namespace Frontier
         private void Refresh()
         {
             if(source==null||image==null)return;
-            var texture=source.Request(definition,civilization,age,owner,mapId,game?.View?.SkinnedUnits);
+            var players=game?.World?.Players;
+            var player=players!=null&&owner>=0&&owner<players.Length?players[owner]:null;
+            var variant=SkinnedTroopBodies.VariantFor(definition?.id,player);
+            var texture=source.Request(definition,civilization,age,owner,mapId,game?.View?.SkinnedUnits,variant);
             image.texture=texture;image.enabled=texture!=null;
             if(fallback!=null)fallback.enabled=texture==null;
         }

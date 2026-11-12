@@ -10,7 +10,7 @@ namespace Frontier
         static readonly Color RussianFelt120=new Color(.18f,.16f,.15f);
         static readonly Color RussianBrass120=new Color(.72f,.56f,.28f);
 
-        static bool TryRussianFieldFigure120(Transform root,UnitRig rig,EntityState entity,Color team)
+        static bool TryRussianFieldFigure120(Transform root,UnitRig rig,EntityState entity,Color team,bool skinned=false)
         {
             string unit=entity.def.id;
             if(unit is not ("strelet" or "russian_musketeer" or "cossack" or "oprichnik"))return false;
@@ -32,39 +32,51 @@ namespace Frontier
                 RussianSaddle120(root,oprichnik,team);
             }
 
-            var figure=Pivot(root,"Russian field uniform",Vector3.up*seat);
-            float hem=mounted?.57f:strelet?.42f:.50f;
-            ChinaShape113(figure,"Tailored field coat",coat,
-                Ring113(hem,mounted?.33f:.32f,.20f,-.035f),Ring113(hem+.095f,.334f,.215f,-.022f),
-                Ring113(.79f,.26f,.179f,-.006f),Ring113(.92f,.243f,.183f),Ring113(1.09f,.289f,.219f,.012f),
-                Ring113(1.24f,.304f,.188f,.008f),Ring113(1.33f,.199f,.132f),Ring113(1.395f,.112f,.102f));
-            ChinaShape113(figure,"Dyed team waist sash",team,
-                Ring113(.79f,.271f,.188f,-.005f),Ring113(.842f,.265f,.198f),Ring113(.952f,.259f,.203f));
-            ChinaShape113(figure,"Raised wool collar",oprichnik?RussianFelt120:RussianLinen120,
-                Ring113(1.30f,.193f,.134f,.016f),Ring113(1.365f,.143f,.124f,.012f),Ring113(1.42f,.108f,.100f));
-            if(oprichnik)RussianMantle120(figure,team);
-            else
+            if(skinned)
             {
-                ChinaRibbon113(figure,"Folded team coat facing",team,.076f,
-                    new Vector3(-.086f,1.34f,.126f),new Vector3(-.053f,1.237f,.197f),
-                    new Vector3(.024f,1.14f,.239f),new Vector3(.08f,.968f,.204f));
-                for(int row=0;row<4;row++)
+                AddHumanoidJoints(root,rig,mounted,seat,null);
+                if(oprichnik)
                 {
-                    float y=1.022f+row*.068f;
-                    Beam(figure,"Coat braid and button",new Vector3(-.084f,y,.211f+row*.005f),
-                        new Vector3(.079f,y+.012f,.228f),.022f,.027f,RussianBrass120);
+                    rig.TorsoKit=Pivot(root,"Rider's mantle",Vector3.up*(seat-.08f));
+                    RussianMantle120(rig.TorsoKit,team);
                 }
             }
-            if(!mounted)
+            else
             {
-                ChinaRibbon113(figure,"Ammunition belt",RussianLeather120,.061f,
-                    new Vector3(.18f,1.31f,.158f),new Vector3(.103f,1.23f,.221f),
-                    new Vector3(-.088f,1.04f,.216f),new Vector3(-.211f,.88f,.134f));
-                Section(figure,"Leather ammunition bag",new Vector3(-.265f,.801f,.136f),
-                    new Vector2(.224f,.139f),new Vector2(.21f,.162f),.20f,RussianLeather120);
+                var figure=Pivot(root,"Russian field uniform",Vector3.up*seat);
+                float hem=mounted?.57f:strelet?.42f:.50f;
+                ChinaShape113(figure,"Tailored field coat",coat,
+                    Ring113(hem,mounted?.33f:.32f,.20f,-.035f),Ring113(hem+.095f,.334f,.215f,-.022f),
+                    Ring113(.79f,.26f,.179f,-.006f),Ring113(.92f,.243f,.183f),Ring113(1.09f,.289f,.219f,.012f),
+                    Ring113(1.24f,.304f,.188f,.008f),Ring113(1.33f,.199f,.132f),Ring113(1.395f,.112f,.102f));
+                ChinaShape113(figure,"Dyed team waist sash",team,
+                    Ring113(.79f,.271f,.188f,-.005f),Ring113(.842f,.265f,.198f),Ring113(.952f,.259f,.203f));
+                ChinaShape113(figure,"Raised wool collar",oprichnik?RussianFelt120:RussianLinen120,
+                    Ring113(1.30f,.193f,.134f,.016f),Ring113(1.365f,.143f,.124f,.012f),Ring113(1.42f,.108f,.100f));
+                if(oprichnik)RussianMantle120(figure,team);
+                else
+                {
+                    ChinaRibbon113(figure,"Folded team coat facing",team,.076f,
+                        new Vector3(-.086f,1.34f,.126f),new Vector3(-.053f,1.237f,.197f),
+                        new Vector3(.024f,1.14f,.239f),new Vector3(.08f,.968f,.204f));
+                    for(int row=0;row<4;row++)
+                    {
+                        float y=1.022f+row*.068f;
+                        Beam(figure,"Coat braid and button",new Vector3(-.084f,y,.211f+row*.005f),
+                            new Vector3(.079f,y+.012f,.228f),.022f,.027f,RussianBrass120);
+                    }
+                }
+                if(!mounted)
+                {
+                    ChinaRibbon113(figure,"Ammunition belt",RussianLeather120,.061f,
+                        new Vector3(.18f,1.31f,.158f),new Vector3(.103f,1.23f,.221f),
+                        new Vector3(-.088f,1.04f,.216f),new Vector3(-.211f,.88f,.134f));
+                    Section(figure,"Leather ammunition bag",new Vector3(-.265f,.801f,.136f),
+                        new Vector2(.224f,.139f),new Vector2(.21f,.162f),.20f,RussianLeather120);
+                }
+                RussianHead120(figure,unit,team);
+                for(int side=-1;side<=1;side+=2)RussianLimbs120(root,rig,side,coat,team,mounted);
             }
-            RussianHead120(figure,unit,team);
-            for(int side=-1;side<=1;side+=2)RussianLimbs120(root,rig,side,coat,team,mounted);
 
             rig.WeaponPivot=Pivot(rig.RightHand,"Weapon pivot",Vector3.zero);
             rig.Weapon=Pivot(rig.WeaponPivot,mounted?"Rider's sabre":strelet?"Matchlock musket":"Long service musket",Vector3.zero);

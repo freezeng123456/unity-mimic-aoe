@@ -105,18 +105,21 @@ namespace Frontier
             var socket=new Surface();socket.Beam(new Vector3(0,1.97f,0),new Vector3(0,2.40f,0),.085f,.085f,Steel);socket.Finish(rig.WeaponPivot,"085 pike steel socket");
         }
 
-        static void LightRider085(Transform root,UnitRig rig,Color team)
+        static void LightRider085(Transform root,UnitRig rig,Color team,bool skinned=false)
         {
             float y=rig.RiderSeatHeight;
-            Tint085(root.Find("Tailored coat"),Buff085);Tint085(root.Find("Hat brim"),Leather);Tint085(root.Find("Hat crown"),Leather);
-            Replace(root.Find("Hat brim"),s=>s.Loft(new[]{-.022f,.022f},new[]{.365f,.365f},new[]{.30f,.30f},18,Color.white));
-            Replace(root.Find("Hat crown"),s=>s.Loft(new[]{-.075f,.075f},new[]{.19f,.16f},new[]{.18f,.15f},16,Color.white));
-            Sleeves085(rig,team);
-            var jerkin=new Surface();
-            jerkin.Loft(new[]{.91f+y,1.03f+y,1.22f+y,1.30f+y},new[]{.25f,.29f,.33f,.28f},new[]{.25f,.28f,.28f,.23f},16,Buff085);
-            jerkin.Band(new Vector3(0,.91f+y,0),.268f,.27f,.10f,team);
-            jerkin.Beam(new Vector3(-.20f,1.28f+y,-.292f),new Vector3(.20f,.97f+y,-.292f),.065f,.025f,Leather);
-            jerkin.Finish(root,"085 Ruyter buff jerkin and team sash");
+            if(!skinned)
+            {
+                Tint085(root.Find("Tailored coat"),Buff085);Tint085(root.Find("Hat brim"),Leather);Tint085(root.Find("Hat crown"),Leather);
+                Replace(root.Find("Hat brim"),s=>s.Loft(new[]{-.022f,.022f},new[]{.365f,.365f},new[]{.30f,.30f},18,Color.white));
+                Replace(root.Find("Hat crown"),s=>s.Loft(new[]{-.075f,.075f},new[]{.19f,.16f},new[]{.18f,.15f},16,Color.white));
+                Sleeves085(rig,team);
+                var jerkin=new Surface();
+                jerkin.Loft(new[]{.91f+y,1.03f+y,1.22f+y,1.30f+y},new[]{.25f,.29f,.33f,.28f},new[]{.25f,.28f,.28f,.23f},16,Buff085);
+                jerkin.Band(new Vector3(0,.91f+y,0),.268f,.27f,.10f,team);
+                jerkin.Beam(new Vector3(-.20f,1.28f+y,-.292f),new Vector3(.20f,.97f+y,-.292f),.065f,.025f,Leather);
+                jerkin.Finish(root,"085 Ruyter buff jerkin and team sash");
+            }
             SaddleCloth085(root,team,false);
             // A compact two-handed carbine: both hand/weapon pivots stay unchanged.
             var barrel=rig.Weapon.Find("Gun barrel");Tint085(barrel,Silver085);
@@ -130,19 +133,26 @@ namespace Frontier
             gun.Finish(rig.Weapon,"085 Ruyter carbine breech and flared butt");
         }
 
-        static void HeavyRider085(Transform root,UnitRig rig,Color team)
+        static void HeavyRider085(Transform root,UnitRig rig,Color team,bool skinned=false)
         {
-            float y=rig.RiderSeatHeight;Sleeves085(rig,team);
+            float y=rig.RiderSeatHeight;
+            if(!skinned)Sleeves085(rig,team);
+            var torso=rig.TorsoKit??root;
             foreach(string name in new[]{"French steel breastplate","French steel backplate"})
             {
-                Tint085(root.Find(name),Silver085);
-                Replace(root.Find(name),s=>s.Loft(new[]{-.26f,-.16f,.04f,.19f,.26f},new[]{.195f,.245f,.315f,.315f,.27f},new[]{.060f,.10f,.125f,.10f,.065f},16,Color.white));
+                var plate=torso.Find(name);
+                Tint085(plate,Silver085);
+                if(!skinned)
+                    Replace(plate,s=>s.Loft(new[]{-.26f,-.16f,.04f,.19f,.26f},new[]{.195f,.245f,.315f,.315f,.27f},new[]{.060f,.10f,.125f,.10f,.065f},16,Color.white));
             }
             Tint085(root.Find("Steel cavalry helmet"),Silver085);
             var harness=new Surface();
-            harness.Beam(new Vector3(-.29f,1.30f+y,-.27f),new Vector3(-.19f,.82f+y,-.29f),.055f,.025f,Brass);
-            harness.Beam(new Vector3(.29f,1.30f+y,-.27f),new Vector3(.19f,.82f+y,-.29f),.055f,.025f,Brass);
-            harness.Beam(new Vector3(0,2.14f+y,-.12f),new Vector3(0,1.78f+y,-.37f),.18f,.19f,Dark);
+            if(!skinned)
+            {
+                harness.Beam(new Vector3(-.29f,1.30f+y,-.27f),new Vector3(-.19f,.82f+y,-.29f),.055f,.025f,Brass);
+                harness.Beam(new Vector3(.29f,1.30f+y,-.27f),new Vector3(.19f,.82f+y,-.29f),.055f,.025f,Brass);
+                harness.Beam(new Vector3(0,2.14f+y,-.12f),new Vector3(0,1.78f+y,-.37f),.18f,.19f,Dark);
+            }
             harness.Beam(new Vector3(-.32f,1.11f,.55f),new Vector3(.32f,1.11f,.55f),.12f,.075f,Leather);
             harness.Ellipsoid(new Vector3(0,1.105f,.60f),new Vector3(.105f,.105f,.045f),Brass,10,5);
             harness.Finish(root,"085 cuirassier heavy harness and helmet crest");
