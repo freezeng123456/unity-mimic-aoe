@@ -384,6 +384,9 @@ namespace Frontier
         {
             var joints=new HashSet<Transform>{root,rig.HealerBody,rig.HealerBook,rig.ScoutBody,rig.LeftShoulder,rig.RightShoulder,rig.LeftElbow,rig.RightElbow,rig.LeftHand,rig.RightHand,rig.LeftLeg,rig.RightLeg,rig.LeftKnee,rig.RightKnee,rig.WeaponPivot,rig.Weapon,rig.MeleeWeapon,rig.Barrel,rig.Carriage,rig.LeftWheel,rig.RightWheel,rig.LeftHorseLeg,rig.RightHorseLeg,rig.RearLeftHorseLeg,rig.RearRightHorseLeg,rig.HorseHead,rig.HorseTail,rig.Shield,rig.Cargo,rig.RepairWeapon,rig.WorkerFirearm,rig.BowStringLower,rig.BowStringUpper};
             if(rig.TorsoKit!=null)joints.Add(rig.TorsoKit);
+            if(rig.LeftShoulderKit!=null)joints.Add(rig.LeftShoulderKit);
+            if(rig.RightShoulderKit!=null)joints.Add(rig.RightShoulderKit);
+            if(rig.SecondaryWeapon!=null)joints.Add(rig.SecondaryWeapon);
             if(rig.DogJaw!=null)joints.Add(rig.DogJaw);
             foreach(var wheel in rig.CartWheels)joints.Add(wheel);
             foreach(var t in root.GetComponentsInChildren<Transform>(true))if(!t.gameObject.activeSelf||t.name=="Axe"||t.name=="Pick"||t.name=="Hammer"||t.name=="Basket")joints.Add(t);

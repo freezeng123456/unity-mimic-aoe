@@ -97,6 +97,12 @@ namespace Frontier
             {
                 if(rig.Barrel!=null){rig.Barrel.localPosition-=(rig.Barrel.localRotation*Vector3.up)*recoil*rig.ArtilleryRecoil;rig.Barrel.localRotation*=Quaternion.Euler(pose.deployed?0:pose.state==UnitPoseState.Deploying?rig.ArtilleryTravelTilt*(1-pose.actionPhase):rig.ArtilleryTravelTilt,0,0);}
                 if(pose.moving){Rotate(rig.LeftWheel,0,pose.locomotionPhase*57,0);Rotate(rig.RightWheel,0,pose.locomotionPhase*57,0);}
+                if(rig.TroopPose!=null)
+                {
+                    Rotate(rig.LeftShoulder,-recoil*9,0,0);
+                    Rotate(rig.RightShoulder,-recoil*12,0,0);
+                    rig.TroopPose.Apply(pose);
+                }
                 return;
             }
             if(pose.stealth&&rig.ScoutBody!=null)
@@ -233,6 +239,12 @@ namespace Frontier
                 if(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire)nock=rig.Weapon.InverseTransformPoint(rig.TroopPose?.RightGrip??rig.RightHand.position);
                 StringSegment(rig.BowStringUpper,rig.BowUpperTip,nock);
                 StringSegment(rig.BowStringLower,rig.BowLowerTip,nock);
+            }
+            if(rig.RidingCrew!=null)
+            {
+                bool aiming=pose.state==UnitPoseState.PreparingAttack;
+                Apply(rig.RidingCrew,new AnimationPose{state=aiming?UnitPoseState.PreparingAttack:UnitPoseState.Idle,
+                    bow=true,actionPhase=pose.actionPhase});
             }
         }
         internal static bool SameRigPose(AnimationPose a,AnimationPose b)

@@ -8,39 +8,51 @@ namespace Frontier
         private static readonly Color JapanLeather114 = new Color(.31f, .19f, .12f);
         private static readonly Color JapanSkin114 = new Color(.75f, .53f, .36f);
 
-        private static bool TryJapaneseFieldFigure114(Transform root, UnitRig rig, EntityState entity, Color team)
+        private static bool TryJapaneseFieldFigure114(Transform root, UnitRig rig, EntityState entity, Color team, bool skinned = false)
         {
             string id = entity.def.id;
             bool matchlock = id == "ashigaru";
             bool mounted = id == "naginata" || id == "yabusame";
-            bool armored = id == "samurai" || id == "naginata";
+            bool armored = id == "samurai" || id == "naginata" || skinned && id == "consulate_hatamoto";
+            bool pike = skinned && id == "consulate_yamabushi";
             bool archer = id == "yumi" || id == "yabusame";
-            if (!matchlock && !armored && !archer) return false;
+            if (!matchlock && !armored && !archer && !pike) return false;
 
             rig.RiderSeatHeight = .95f;
             float seat = mounted ? rig.RiderSeatHeight : 0;
             if (mounted) ChinaFieldHorse113(root, rig, team, archer, false, false);
-            var body = Pivot(root, "Japanese field uniform", Vector3.up * seat);
+            var body = Pivot(root, "Japanese field uniform", Vector3.up * (skinned && mounted ? seat - .10f : seat));
             Color cloth = JapaneseCloth107(id);
             Color lacquer = armored ? Color.Lerp(JapanLacquer107, cloth, .62f) : JapanLacquer107;
-            ChinaShape113(body, "Folded kosode and tapered waist", cloth,
-                Ring113(.48f, .29f, .19f), Ring113(.56f, .33f, .216f), Ring113(.72f, .27f, .197f),
-                Ring113(.88f, .223f, .176f), Ring113(1.04f, .267f, .205f, .014f),
-                Ring113(1.22f, .307f, .177f), Ring113(1.32f, .248f, .147f), Ring113(1.37f, .113f, .103f));
-            ChinaShape113(body, "Wide woven team obi", team,
-                Ring113(.782f, .246f, .193f), Ring113(.805f, .246f, .198f),
-                Ring113(.891f, .236f, .188f), Ring113(.912f, .229f, .181f));
-            ChinaRibbon113(body, "Overlapping linen collar", JapanLinen114, .045f,
-                new Vector3(-.116f, 1.353f, .093f), new Vector3(-.074f, 1.28f, .156f),
-                new Vector3(.025f, 1.185f, .192f), new Vector3(.13f, 1.34f, .096f));
+            if (skinned)
+            {
+                rig.TorsoKit = body;
+                AddHumanoidJoints(root, rig, mounted, seat, null);
+                if (armored) AddSkinnedJapaneseShoulders(rig, team, lacquer);
+            }
+            else
+            {
+                ChinaShape113(body, "Folded kosode and tapered waist", cloth,
+                    Ring113(.48f, .29f, .19f), Ring113(.56f, .33f, .216f), Ring113(.72f, .27f, .197f),
+                    Ring113(.88f, .223f, .176f), Ring113(1.04f, .267f, .205f, .014f),
+                    Ring113(1.22f, .307f, .177f), Ring113(1.32f, .248f, .147f), Ring113(1.37f, .113f, .103f));
+                ChinaShape113(body, "Wide woven team obi", team,
+                    Ring113(.782f, .246f, .193f), Ring113(.805f, .246f, .198f),
+                    Ring113(.891f, .236f, .188f), Ring113(.912f, .229f, .181f));
+                ChinaRibbon113(body, "Overlapping linen collar", JapanLinen114, .045f,
+                    new Vector3(-.116f, 1.353f, .093f), new Vector3(-.074f, 1.28f, .156f),
+                    new Vector3(.025f, 1.185f, .192f), new Vector3(.13f, 1.34f, .096f));
+            }
             if (archer) JapaneseQuiver114(body, team);
             else JapaneseArmor114(body, team, lacquer, armored, mounted);
-            JapaneseFigureHead114(body, team, lacquer, armored, archer, mounted);
+            if (!skinned)
+            {
+                JapaneseFigureHead114(body, team, lacquer, armored, archer, mounted);
+                for (int side = -1; side <= 1; side += 2)
+                    JapaneseFigureLimbs114(root, rig, seat, side, cloth, lacquer, team, armored, mounted);
+            }
 
-            for (int side = -1; side <= 1; side += 2)
-                JapaneseFigureLimbs114(root, rig, seat, side, cloth, lacquer, team, armored, mounted);
-
-            if (archer) Equip(entity, rig, mounted);
+            if (archer || pike) Equip(entity, rig, mounted);
             else
             {
                 rig.WeaponPivot = Pivot(rig.RightHand, "Weapon pivot", Vector3.zero);
@@ -60,6 +72,24 @@ namespace Frontier
                 }
             }
             return true;
+        }
+
+        private static void AddSkinnedJapaneseShoulders(UnitRig rig,Color team,Color lacquer)
+        {
+            foreach(bool left in new[]{true,false})
+            {
+                var joint=left?rig.LeftShoulder:rig.RightShoulder;
+                var armor=Pivot(joint,"Laced shoulder guard",Vector3.zero);
+                if(left)rig.LeftShoulderKit=armor;
+                else rig.RightShoulderKit=armor;
+                for(int plate=0;plate<3;plate++)
+                {
+                    float y=.026f-plate*.065f;
+                    ChinaShape113(armor,"Curved lacquer shoulder plate",plate==1?team:lacquer,
+                        Ring113(y-.05f,.109f,.12f,.009f),Ring113(y-.034f,.129f,.133f,.007f),
+                        Ring113(y,.125f,.127f),Ring113(y+.018f,.106f,.108f));
+                }
+            }
         }
 
         private static void JapaneseFigureLimbs114(Transform root, UnitRig rig, float seat, int side,

@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 173，可用 172 回退。较早版本可从对应 ZIP 恢复。 [173 客户端与验收](Content-173.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 174，可用 173 回退。较早版本可从对应 ZIP 恢复。 [174 客户端与验收](Content-174.md)
 
 2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
 
@@ -34,6 +34,8 @@
 [法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
+
+174 接入 37 个亚洲兵种的蒙皮人物，实测骑射定向命中、象轿弓手备射、火炮象乘员后坐动作和明治换装。43 项 PlayMode 和 77 项 EditMode 检查通过，印度对日本在普通 macOS 客户端推进 315.91 秒后正常退出。 [174 验收与覆盖](Content-174.md)
 
 173 完成普通火枪兵的文明外观覆盖及 15 个欧洲和革命兵种的蒙皮替换。实测瑞典近卫研究换装、武器握持和定向射击。37 项 PlayMode 和 78 项 EditMode 检查通过，普通 macOS 客户端推进 299.81 秒并正常退出。 [173 验收与覆盖](Content-173.md)
 

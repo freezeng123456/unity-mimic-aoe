@@ -11,7 +11,7 @@ namespace Frontier
 
         internal static bool IsIndianElephant118(string id)=>id is "brahmin" or "mahout_lancer" or "howdah" or "flail_elephant" or "siege_elephant";
 
-        private static bool TryIndianElephant118(Transform root,UnitRig rig,EntityState entity,Color team)
+        private static bool TryIndianElephant118(Transform root,UnitRig rig,EntityState entity,Color team,SkinnedTroopBodies.Entry body)
         {
             string id=entity.def.id;
             if(!IsIndianElephant118(id))return false;
@@ -35,7 +35,8 @@ namespace Frontier
                 _=>new Color(.53f,.25f,.17f)
             };
             var rider=siege?Pivot(root,"Cannon elephant mahout station",new Vector3(-.26f,0,.17f)):root;
-            ElephantRider118(rider,rig,tunic,team,monk);
+            if(body==null)ElephantRider118(rider,rig,tunic,team,monk);
+            else AddHumanoidJoints(rider,rig,true,rig.RiderSeatHeight,null);
             if(siege)
             {
                 rig.LeftShoulder.localRotation=Quaternion.Euler(-42,0,-6);
@@ -45,12 +46,15 @@ namespace Frontier
             else if(bow)
             {
                 ElephantPlatform118(root,rig.RiderSeatHeight+.51f,team,false);
-                var crew=Pivot(root,"Second howdah archer",new Vector3(.29f,rig.RiderSeatHeight+.18f,-.51f));
-                crew.localScale=Vector3.one*.78f;
-                crew.localRotation=Quaternion.Euler(0,-19,0);
-                ChinaShape113(crew,"Archer's folded jacket",tunic,
-                    Ring113(.63f,.25f,.17f),Ring113(.83f,.24f,.17f),Ring113(1.23f,.28f,.15f),Ring113(1.35f,.11f,.10f));
-                IndiaHead117(crew,ElephantIvory118,team,false,false);
+                if(body==null)
+                {
+                    var crew=Pivot(root,"Second howdah archer",new Vector3(.29f,rig.RiderSeatHeight+.18f,-.51f));
+                    crew.localScale=Vector3.one*.78f;
+                    crew.localRotation=Quaternion.Euler(0,-19,0);
+                    ChinaShape113(crew,"Archer's folded jacket",tunic,
+                        Ring113(.63f,.25f,.17f),Ring113(.83f,.24f,.17f),Ring113(1.23f,.28f,.15f),Ring113(1.35f,.11f,.10f));
+                    IndiaHead117(crew,ElephantIvory118,team,false,false);
+                }
                 Equip(entity,rig,true);
             }
             else if(monk)
@@ -63,6 +67,20 @@ namespace Frontier
             else
                 ElephantMelee118(rig,team,flail);
             return true;
+        }
+
+        private static void AddSkinnedHowdahCrew(Transform root,UnitRig mount,EntityState entity,Color team,SkinnedTroopBodies.Entry body)
+        {
+            var station=Pivot(root,"Second howdah archer",new Vector3(.30f,mount.RiderSeatHeight+.12f,-.61f));
+            station.localScale=Vector3.one*.82f;
+            station.localRotation=Quaternion.Euler(0,-23,0);
+            var crew=station.gameObject.AddComponent<UnitRig>();
+            crew.RiderSeatHeight=0;
+            AddHumanoidJoints(station,crew,true,0,null);
+            Equip(entity,crew,true);
+            FinishSkinnedTroop(station,crew,entity,team,body,true);
+            mount.RidingCrew=crew;
+            UnitAnimation.Apply(crew,new AnimationPose{state=UnitPoseState.Idle,bow=true});
         }
 
         private static void ElephantBody118(Transform animal,UnitRig rig,Color hide,Color shade,Color team,bool monk)

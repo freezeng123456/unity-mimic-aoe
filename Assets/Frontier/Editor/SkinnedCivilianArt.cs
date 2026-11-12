@@ -9,7 +9,8 @@ namespace Frontier.Editor
     public static partial class SkinnedTroopBodyImport
     {
         enum HeadwearStyle { Source, WorkCap, FurCap, SunHat, StrawCone, WovenBrim, ClothWrap, TallWrap, Headband,
-            Biretta, RidingHat, Explorer, RifleCap, Morion, CavalryHelmet, Czapka, CockedHat, GrenadierCap, Bonnet, SlashedBeret, Shako }
+            Biretta, RidingHat, Explorer, RifleCap, Morion, CavalryHelmet, Czapka, CockedHat, GrenadierCap, Bonnet, SlashedBeret, Shako,
+            Jingasa, Kabuto, BannerHelmet, BannerCap, FoldedTurban, PatrolCap }
         enum GarmentCut { Source, LongTunic, Apron, NarrowWaist, FieldRobe, ShortTunic }
         static readonly Dictionary<(Mesh,GarmentCut),Mesh> hatlessMeshes=new Dictionary<(Mesh,GarmentCut),Mesh>();
 
@@ -209,6 +210,8 @@ namespace Frontier.Editor
             felt.SetFloat("_Smoothness",.14f);
             EditorUtility.SetDirty(felt);
             hat.AddComponent<MeshRenderer>().sharedMaterial=felt;
+            if(style is HeadwearStyle.Kabuto or HeadwearStyle.BannerHelmet)
+                AddHelmetCrest(hat.transform,style,bounds.extents);
         }
 
         static Mesh SaveMesh(Mesh mesh,string path)
@@ -268,6 +271,12 @@ namespace Frontier.Editor
                 HeadwearStyle.Bonnet=>new[]{(-.018f,.95f),(-.006f,1.02f),(.018f,1.14f),(.044f,1.37f),(.070f,1.36f),(.092f,1.09f),(.097f,0f)},
                 HeadwearStyle.SlashedBeret=>new[]{(-.014f,.92f),(-.002f,1.02f),(.025f,1.52f),(.061f,1.63f),(.096f,1.49f),(.134f,.90f),(.14f,0f)},
                 HeadwearStyle.Shako=>new[]{(-.030f,.91f),(-.019f,1.22f),(.002f,1.19f),(.02f,1.01f),(.176f,1.07f),(.193f,.93f),(.196f,0f)},
+                HeadwearStyle.Jingasa=>new[]{(-.023f,.94f),(-.036f,1.79f),(-.018f,1.82f),(.020f,1.43f),(.086f,.87f),(.106f,.41f),(.112f,0f)},
+                HeadwearStyle.Kabuto=>new[]{(-.078f,1.03f),(-.058f,1.40f),(-.040f,1.39f),(-.027f,1.20f),(-.01f,1.29f),(.005f,1.28f),(.028f,1.04f),(.077f,.97f),(.132f,.77f),(.165f,.44f),(.181f,0f)},
+                HeadwearStyle.BannerHelmet=>new[]{(-.042f,.92f),(-.028f,1.19f),(-.011f,1.14f),(.015f,1.04f),(.081f,.94f),(.144f,.74f),(.206f,.34f),(.216f,0f)},
+                HeadwearStyle.BannerCap=>new[]{(-.028f,.92f),(-.019f,1.26f),(.009f,1.28f),(.025f,1.13f),(.07f,1.02f),(.126f,.57f),(.141f,0f)},
+                HeadwearStyle.FoldedTurban=>new[]{(-.029f,.90f),(-.012f,1.22f),(.02f,1.29f),(.034f,1.18f),(.057f,1.25f),(.083f,1.15f),(.108f,1.17f),(.135f,.94f),(.166f,.66f),(.176f,0f)},
+                HeadwearStyle.PatrolCap=>new[]{(-.03f,.92f),(-.018f,1.10f),(.008f,1.1f),(.02f,1.04f),(.056f,1.15f),(.089f,1.07f),(.094f,0f)},
                 _=>new[]{(-.019f,.92f),(-.009f,1.04f),(.038f,1.18f),(.067f,1.15f),(.081f,.94f),(.093f,0f)}
             };
             const int sides=40;
@@ -287,6 +296,9 @@ namespace Frontier.Editor
                     HeadwearStyle.CockedHat=>.13f*(.5f+.5f*Mathf.Cos(angle*3))*Mathf.Max(0,radius-1),
                     HeadwearStyle.Morion=>.13f*Mathf.Pow(Mathf.Cos(angle),4)*Mathf.Max(0,radius-1),
                     HeadwearStyle.SlashedBeret=>.012f*Mathf.Sin(angle*6)*radius,
+                    HeadwearStyle.Kabuto when row<6=>.055f*Mathf.Max(0,Mathf.Cos(angle)),
+                    HeadwearStyle.FoldedTurban=>.021f*Mathf.Sin(angle+row*.24f)*radius,
+                    HeadwearStyle.PatrolCap when row<3=>-.036f*Mathf.Max(0,Mathf.Cos(angle)),
                     _=>0
                 };
                 float folds=style==HeadwearStyle.ClothWrap?.007f*Mathf.Sin(angle+row*.7f)*Mathf.Min(1,radius):0;
@@ -300,6 +312,43 @@ namespace Frontier.Editor
             var mesh=new Mesh{name=style+" headwear",vertices=vertices.ToArray(),uv=uv.ToArray(),triangles=faces.ToArray()};
             mesh.RecalculateNormals();
             return mesh;
+        }
+
+        static void AddHelmetCrest(Transform hat,HeadwearStyle style,Vector3 skull)
+        {
+            string name=style==HeadwearStyle.Kabuto?"Kabuto gilt crest":"Banner helmet finial";
+            var ornament=new GameObject(name);
+            ornament.transform.SetParent(hat,false);
+            ornament.transform.localPosition=new Vector3(0,style==HeadwearStyle.Kabuto?.086f:.19f,style==HeadwearStyle.Kabuto?skull.z*.99f:0);
+            string stem=Root+"/"+style+"-crest";
+            var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(stem+".asset");
+            if(mesh==null)
+            {
+                Vector3[] front=style==HeadwearStyle.Kabuto
+                    ? new[]{new Vector3(-.131f,.17f,-.017f),new Vector3(-.079f,.08f,0),new Vector3(0,.036f,.005f),new Vector3(.079f,.08f,0),
+                        new Vector3(.131f,.17f,-.017f),new Vector3(.105f,.031f,.006f),new Vector3(0,-.015f,.008f),new Vector3(-.105f,.031f,.006f)}
+                    : new[]{new Vector3(-.042f,-.011f,0),new Vector3(-.027f,.074f,0),new Vector3(0,.167f,-.011f),
+                        new Vector3(.024f,.07f,0),new Vector3(.042f,-.011f,0)};
+                int[] triangles=style==HeadwearStyle.Kabuto
+                    ? new[]{0,7,1,1,7,6,1,6,2,2,6,5,2,5,3,3,5,4}
+                    : new[]{0,4,1,1,4,3,1,3,2};
+                mesh=new Mesh{name=name,vertices=front,triangles=triangles};
+                mesh.RecalculateNormals();
+                AssetDatabase.CreateAsset(mesh,stem+".asset");
+            }
+            var material=AssetDatabase.LoadAssetAtPath<Material>(stem+".mat");
+            if(material==null)
+            {
+                material=new Material(Shader.Find("Universal Render Pipeline/Lit"))
+                {
+                    color=style==HeadwearStyle.Kabuto?new Color(.72f,.48f,.19f):new Color(.61f,.195f,.115f)
+                };
+                material.SetFloat("_Cull",0);
+                material.SetFloat("_Smoothness",.25f);
+                AssetDatabase.CreateAsset(material,stem+".mat");
+            }
+            ornament.AddComponent<MeshFilter>().sharedMesh=mesh;
+            ornament.AddComponent<MeshRenderer>().sharedMaterial=material;
         }
     }
 }

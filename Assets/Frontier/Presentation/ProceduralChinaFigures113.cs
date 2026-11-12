@@ -8,7 +8,7 @@ namespace Frontier
         private static readonly Color BannerLinen113 = new Color(.82f, .72f, .55f);
         private static readonly Color BannerSkin113 = new Color(.75f, .52f, .34f);
 
-        private static bool TryChinaFieldFigure113(Transform root, UnitRig rig, EntityState entity, Color team)
+        private static bool TryChinaFieldFigure113(Transform root, UnitRig rig, EntityState entity, Color team, bool skinned = false)
         {
             string id = entity.def.id;
             bool pike = id == "qiang_pikeman";
@@ -23,7 +23,7 @@ namespace Frontier
 
             rig.RiderSeatHeight = .95f;
             float seat = mounted ? rig.RiderSeatHeight : 0;
-            var figure = Pivot(root, "Banner field uniform", Vector3.up * seat);
+            var figure = Pivot(root, "Banner field uniform", Vector3.up * (skinned && mounted ? seat - .10f : seat));
             Color coat = id switch
             {
                 "qiang_pikeman" => new Color(.44f, .20f, .14f),
@@ -37,80 +37,91 @@ namespace Frontier
             };
             if (mounted) ChinaFieldHorse113(root, rig, team, archer, flail, meteor);
 
-            ChinaShape113(figure, "Single tailored coat", coat,
-                Ring113(.47f, .28f, .19f, .02f), Ring113(.53f, .33f, .22f, .02f),
-                Ring113(.76f, .24f, .18f), Ring113(.89f, .21f, .175f),
-                Ring113(1.07f, .26f, .20f, .015f), Ring113(1.23f, .31f, .185f, .01f),
-                Ring113(1.32f, .26f, .15f), Ring113(1.37f, .115f, .115f));
-            ChinaShape113(figure, "Shaped wrap belt", team,
-                Ring113(.78f, .248f, .187f), Ring113(.81f, .247f, .193f),
-                Ring113(.90f, .23f, .186f), Ring113(.92f, .227f, .182f));
-            ChinaShape113(figure, "Curved collar lining", BannerLinen113,
-                Ring113(1.31f, .142f, .13f, .045f), Ring113(1.35f, .13f, .12f, .025f),
-                Ring113(1.41f, .105f, .105f, .025f));
+            if (skinned)
+            {
+                rig.TorsoKit = figure;
+                AddHumanoidJoints(root, rig, mounted, seat, null);
+            }
+            else
+            {
+                ChinaShape113(figure, "Single tailored coat", coat,
+                    Ring113(.47f, .28f, .19f, .02f), Ring113(.53f, .33f, .22f, .02f),
+                    Ring113(.76f, .24f, .18f), Ring113(.89f, .21f, .175f),
+                    Ring113(1.07f, .26f, .20f, .015f), Ring113(1.23f, .31f, .185f, .01f),
+                    Ring113(1.32f, .26f, .15f), Ring113(1.37f, .115f, .115f));
+                ChinaShape113(figure, "Shaped wrap belt", team,
+                    Ring113(.78f, .248f, .187f), Ring113(.81f, .247f, .193f),
+                    Ring113(.90f, .23f, .186f), Ring113(.92f, .227f, .182f));
+                ChinaShape113(figure, "Curved collar lining", BannerLinen113,
+                    Ring113(1.31f, .142f, .13f, .045f), Ring113(1.35f, .13f, .12f, .025f),
+                    Ring113(1.41f, .105f, .105f, .025f));
+            }
             if (armored || matchlock) ChinaLaterUniform114(figure, coat, team, mounted, matchlock, meteor);
             else ChinaFigureArmor113(figure, pike, mounted, team);
-            ChinaFigureHead113(figure, pike, mounted, archer, team, armored, matchlock, meteor);
-
-            for (int side = -1; side <= 1; side += 2)
+            if (!skinned)
             {
-                var shoulder = Pivot(root, side < 0 ? "Left shoulder" : "Right shoulder", new Vector3(side * .30f, 1.25f + seat, .05f));
-                var elbow = Pivot(shoulder, "Elbow", Vector3.down * .36f);
-                var hand = Pivot(elbow, "Hand", Vector3.down * .34f);
-                var leg = Pivot(root, side < 0 ? "Left leg" : "Right leg", new Vector3(side * (mounted ? .40f : .17f), .65f + seat, mounted ? -.08f : 0));
-                var knee = Pivot(leg, "Knee", Vector3.down * .34f);
-                if (side < 0)
+                ChinaFigureHead113(figure, pike, mounted, archer, team, armored, matchlock, meteor);
+
+                for (int side = -1; side <= 1; side += 2)
                 {
-                    rig.LeftShoulder = shoulder;
-                    rig.LeftElbow = elbow;
-                    rig.LeftHand = hand;
-                    rig.LeftLeg = leg;
-                    rig.LeftKnee = knee;
-                }
-                else
-                {
-                    rig.RightShoulder = shoulder;
-                    rig.RightElbow = elbow;
-                    rig.RightHand = hand;
-                    rig.RightLeg = leg;
-                    rig.RightKnee = knee;
-                }
-                ChinaShape113(shoulder, "Continuous sleeve", coat,
-                    Ring113(-.38f, .081f, .088f), Ring113(-.30f, .094f, .10f, .015f),
-                    Ring113(-.14f, .12f, .117f), Ring113(-.04f, .142f, .126f),
-                    Ring113(.025f, .111f, .096f), Ring113(.052f, .049f, .05f));
-                if (pike)
-                    ChinaShape113(shoulder, "Domed shoulder guard", ChinaSteel113,
-                        Ring113(-.14f, .139f, .130f), Ring113(-.11f, .153f, .143f),
-                        Ring113(-.024f, .144f, .133f), Ring113(.035f, .103f, .092f),
-                        Ring113(.06f, .043f, .045f));
-                if (armored)
-                {
-                    ChinaShape113(shoulder, "Swept lamellar shoulder defense", meteor ? BannerLeather113 : ChinaSteel113,
-                        Ring113(-.245f, .128f, .12f, .006f), Ring113(-.21f, .147f, .137f, .01f),
-                        Ring113(-.128f, .171f, .149f), Ring113(-.058f, .16f, .146f),
-                        Ring113(.027f, .126f, .114f, -.012f), Ring113(.078f, .065f, .068f, -.024f));
-                    ChinaShape113(shoulder, "Leather shoulder edging", meteor ? ChinaBrass113 : BannerLeather113,
-                        Ring113(-.218f, .145f, .138f, .01f), Ring113(-.195f, .153f, .142f, .007f));
-                }
-                ChinaShape113(elbow, "Tapered forearm and rolled cuff", coat,
-                    Ring113(-.347f, .064f, .075f), Ring113(-.303f, .087f, .090f),
-                    Ring113(-.22f, .084f, .084f), Ring113(-.08f, .096f, .104f),
-                    Ring113(.035f, .078f, .088f));
-                ChinaShape113(hand, "Curled hand", BannerSkin113,
-                    Ring113(-.068f, .057f, .045f, .027f), Ring113(-.038f, .079f, .077f, .022f),
-                    Ring113(.023f, .071f, .07f), Ring113(.069f, .052f, .057f));
-                ChinaShape113(leg, "Folded riding trousers", mounted ? new Color(.51f, .43f, .30f) : new Color(.46f, .42f, .32f),
-                    Ring113(-.37f, .08f, .09f, .012f), Ring113(-.26f, .104f, .101f, .027f),
-                    Ring113(-.11f, .114f, .119f), Ring113(.035f, .111f, .109f));
-                ChinaShape113(knee, "Continuous leather boot and toe", BannerLeather113,
-                    Ring113(-.30f, .091f, .153f, .067f), Ring113(-.271f, .105f, .162f, .066f),
-                    Ring113(-.224f, .097f, .144f, .055f), Ring113(-.17f, .073f, .096f, .012f),
-                    Ring113(-.07f, .082f, .086f), Ring113(.037f, .102f, .105f));
-                if (mounted)
-                {
-                    leg.localRotation = Quaternion.Euler(-65, 0, side * 8);
-                    knee.localRotation = Quaternion.Euler(65, 0, 0);
+                    var shoulder = Pivot(root, side < 0 ? "Left shoulder" : "Right shoulder", new Vector3(side * .30f, 1.25f + seat, .05f));
+                    var elbow = Pivot(shoulder, "Elbow", Vector3.down * .36f);
+                    var hand = Pivot(elbow, "Hand", Vector3.down * .34f);
+                    var leg = Pivot(root, side < 0 ? "Left leg" : "Right leg", new Vector3(side * (mounted ? .40f : .17f), .65f + seat, mounted ? -.08f : 0));
+                    var knee = Pivot(leg, "Knee", Vector3.down * .34f);
+                    if (side < 0)
+                    {
+                        rig.LeftShoulder = shoulder;
+                        rig.LeftElbow = elbow;
+                        rig.LeftHand = hand;
+                        rig.LeftLeg = leg;
+                        rig.LeftKnee = knee;
+                    }
+                    else
+                    {
+                        rig.RightShoulder = shoulder;
+                        rig.RightElbow = elbow;
+                        rig.RightHand = hand;
+                        rig.RightLeg = leg;
+                        rig.RightKnee = knee;
+                    }
+                    ChinaShape113(shoulder, "Continuous sleeve", coat,
+                        Ring113(-.38f, .081f, .088f), Ring113(-.30f, .094f, .10f, .015f),
+                        Ring113(-.14f, .12f, .117f), Ring113(-.04f, .142f, .126f),
+                        Ring113(.025f, .111f, .096f), Ring113(.052f, .049f, .05f));
+                    if (pike)
+                        ChinaShape113(shoulder, "Domed shoulder guard", ChinaSteel113,
+                            Ring113(-.14f, .139f, .130f), Ring113(-.11f, .153f, .143f),
+                            Ring113(-.024f, .144f, .133f), Ring113(.035f, .103f, .092f),
+                            Ring113(.06f, .043f, .045f));
+                    if (armored)
+                    {
+                        ChinaShape113(shoulder, "Swept lamellar shoulder defense", meteor ? BannerLeather113 : ChinaSteel113,
+                            Ring113(-.245f, .128f, .12f, .006f), Ring113(-.21f, .147f, .137f, .01f),
+                            Ring113(-.128f, .171f, .149f), Ring113(-.058f, .16f, .146f),
+                            Ring113(.027f, .126f, .114f, -.012f), Ring113(.078f, .065f, .068f, -.024f));
+                        ChinaShape113(shoulder, "Leather shoulder edging", meteor ? ChinaBrass113 : BannerLeather113,
+                            Ring113(-.218f, .145f, .138f, .01f), Ring113(-.195f, .153f, .142f, .007f));
+                    }
+                    ChinaShape113(elbow, "Tapered forearm and rolled cuff", coat,
+                        Ring113(-.347f, .064f, .075f), Ring113(-.303f, .087f, .090f),
+                        Ring113(-.22f, .084f, .084f), Ring113(-.08f, .096f, .104f),
+                        Ring113(.035f, .078f, .088f));
+                    ChinaShape113(hand, "Curled hand", BannerSkin113,
+                        Ring113(-.068f, .057f, .045f, .027f), Ring113(-.038f, .079f, .077f, .022f),
+                        Ring113(.023f, .071f, .07f), Ring113(.069f, .052f, .057f));
+                    ChinaShape113(leg, "Folded riding trousers", mounted ? new Color(.51f, .43f, .30f) : new Color(.46f, .42f, .32f),
+                        Ring113(-.37f, .08f, .09f, .012f), Ring113(-.26f, .104f, .101f, .027f),
+                        Ring113(-.11f, .114f, .119f), Ring113(.035f, .111f, .109f));
+                    ChinaShape113(knee, "Continuous leather boot and toe", BannerLeather113,
+                        Ring113(-.30f, .091f, .153f, .067f), Ring113(-.271f, .105f, .162f, .066f),
+                        Ring113(-.224f, .097f, .144f, .055f), Ring113(-.17f, .073f, .096f, .012f),
+                        Ring113(-.07f, .082f, .086f), Ring113(.037f, .102f, .105f));
+                    if (mounted)
+                    {
+                        leg.localRotation = Quaternion.Euler(-65, 0, side * 8);
+                        knee.localRotation = Quaternion.Euler(65, 0, 0);
+                    }
                 }
             }
 

@@ -10,7 +10,7 @@ namespace Frontier
         private static readonly Color IndiaBrass117=new Color(.71f,.53f,.25f);
         private static readonly Color IndiaSteel117=new Color(.57f,.61f,.60f);
 
-        private static bool TryIndianFieldFigure117(Transform root,UnitRig rig,EntityState e,Color team)
+        private static bool TryIndianFieldFigure117(Transform root,UnitRig rig,EntityState e,Color team,bool skinned=false)
         {
             string id=e.def.id;
             if(id=="sacred_cow")
@@ -46,18 +46,26 @@ namespace Frontier
             rig.RiderSeatHeight=mounted?1.39f:0;
             float seat=rig.RiderSeatHeight;
             if(mounted)IndiaQuadruped117(root,rig,team,true);
-            var figure=Pivot(root,"Indian field uniform",Vector3.up*seat);
-            float hem=mounted?.57f:worker?.49f:.54f;
-            ChinaShape113(figure,"Continuous tailored tunic",cloth,
-                Ring113(hem,.30f,.19f,.01f),Ring113(hem+.10f,.326f,.205f),
-                Ring113(.80f,.251f,.173f),Ring113(.94f,.235f,.180f),
-                Ring113(1.12f,.293f,.20f,.014f),Ring113(1.27f,.299f,.169f,.014f),
-                Ring113(1.35f,.195f,.131f),Ring113(1.39f,.103f,.10f));
-            ChinaShape113(figure,"Dyed team sash",team,
-                Ring113(.80f,.257f,.188f),Ring113(.84f,.259f,.194f),Ring113(.94f,.242f,.189f));
-            ChinaRibbon113(figure,"Overlapping tunic binding",IndiaLinen117,.054f,
-                new Vector3(-.14f,1.33f,.114f),new Vector3(-.061f,1.262f,.182f),
-                new Vector3(.063f,1.18f,.22f),new Vector3(.131f,.95f,.173f));
+            var figure=Pivot(root,"Indian field uniform",Vector3.up*(skinned&&mounted?seat-.10f:seat));
+            if(skinned)
+            {
+                rig.TorsoKit=figure;
+                AddHumanoidJoints(root,rig,mounted,seat,null);
+            }
+            else
+            {
+                float hem=mounted?.57f:worker?.49f:.54f;
+                ChinaShape113(figure,"Continuous tailored tunic",cloth,
+                    Ring113(hem,.30f,.19f,.01f),Ring113(hem+.10f,.326f,.205f),
+                    Ring113(.80f,.251f,.173f),Ring113(.94f,.235f,.180f),
+                    Ring113(1.12f,.293f,.20f,.014f),Ring113(1.27f,.299f,.169f,.014f),
+                    Ring113(1.35f,.195f,.131f),Ring113(1.39f,.103f,.10f));
+                ChinaShape113(figure,"Dyed team sash",team,
+                    Ring113(.80f,.257f,.188f),Ring113(.84f,.259f,.194f),Ring113(.94f,.242f,.189f));
+                ChinaRibbon113(figure,"Overlapping tunic binding",IndiaLinen117,.054f,
+                    new Vector3(-.14f,1.33f,.114f),new Vector3(-.061f,1.262f,.182f),
+                    new Vector3(.063f,1.18f,.22f),new Vector3(.131f,.95f,.173f));
+            }
             if(guard||officer)
             {
                 ChinaShape113(figure,"Padded armored vest",guard?IndiaLeather117:cloth,
@@ -79,9 +87,12 @@ namespace Frontier
                     new Vector3(.053f,1.067f,.224f),new Vector3(.169f,.929f,.161f));
             }
 
-            IndiaHead117(figure,wrap,team,officer,id=="gurkha");
-            for(int side=-1;side<=1;side+=2)
-                IndiaFigureLimbs117(root,rig,side,seat,cloth,worker);
+            if(!skinned)
+            {
+                IndiaHead117(figure,wrap,team,officer,id=="gurkha");
+                for(int side=-1;side<=1;side+=2)
+                    IndiaFigureLimbs117(root,rig,side,seat,cloth,worker);
+            }
             if(worker)
             {
                 Equip(e,rig,false);
@@ -104,6 +115,11 @@ namespace Frontier
                     var other=Pivot(rig.LeftHand,"Second pata gauntlet",Vector3.zero);
                     other.localRotation=Quaternion.Euler(-12,6,10);
                     IndiaBlade117(other,.79f,false);
+                    if(skinned)
+                    {
+                        rig.DualBlades=true;
+                        rig.SecondaryWeapon=other;
+                    }
                 }
             }
             else

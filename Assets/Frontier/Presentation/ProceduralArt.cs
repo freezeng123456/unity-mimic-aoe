@@ -74,7 +74,7 @@ namespace Frontier
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);
-            if(troopBody!=null&&e.Healer)
+            if(troopBody!=null&&e.Healer&&!IsIndianElephant118(e.def.id))
             {
                 BuildSkinnedHealer(root,rig,e,team,troopBody);
                 return root;
@@ -83,7 +83,8 @@ namespace Frontier
             if(TryLakotaFigure126(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(!skinnedExplorer&&TryEthiopianFigure122(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(!skinnedExplorer&&TryHausaFieldFigure121(root,rig,e,team,civilization)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(TryIndianElephant118(root,rig,e,team)){DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(TryIndianElephant118(root,rig,e,team,troopBody))
+                return FinishSpecialist(root,rig,e,team,troopBody);
             if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id==World.DojoRickshaw)
             {
@@ -151,12 +152,10 @@ namespace Frontier
                 else {DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();}
                 return root;
             }
-            if(TryChinaFieldFigure113(root,rig,e,team))
-            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(TryJapaneseFieldFigure114(root,rig,e,team))
-            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(TryIndianFieldFigure117(root,rig,e,team))
-            {DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(TryChinaFieldFigure113(root,rig,e,team,troopBody!=null)||
+               TryJapaneseFieldFigure114(root,rig,e,team,troopBody!=null)||
+               TryIndianFieldFigure117(root,rig,e,team,troopBody!=null))
+                return FinishSpecialist(root,rig,e,team,troopBody);
             if(TryRussianFieldFigure120(root,rig,e,team,troopBody!=null))
             {
                 if(troopBody!=null)FinishSkinnedTroop(root,rig,e,team,troopBody,horse);
@@ -233,6 +232,8 @@ namespace Frontier
                 if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
                 if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
                 PrepareSkinnedEuropeanKit(root,rig,e,team,riderY);
+                if(meiji)MeijiKit111(root,e.def.id,riderY,team);
+                if(e.def.id==World.Daimyo)JapaneseArmor107(root,rig,japaneseKit,riderY,team);
                 FinishSkinnedTroop(root,rig,e,team,troopBody,horse);
                 return root;
             }
@@ -298,12 +299,29 @@ namespace Frontier
         private static void FinishSkinnedTroop(Transform root,UnitRig rig,EntityState entity,Color team,
             SkinnedTroopBodies.Entry body,bool mounted)
         {
-            if(mounted)DetailedUnits.RefineMountedTroop(root,rig,entity,team);
+            if(mounted&&root.Find("Horse torso")!=null)DetailedUnits.RefineMountedTroop(root,rig,entity,team);
             else DetailedUnits.RefineFootTroop(root,rig,entity);
             rig.CaptureInitialPose();
             rig.TroopPose=root.gameObject.AddComponent<SkinnedTroopPose>();
             rig.TroopPose.Initialize(rig,body,entity.owner,mounted);
             if(rig.TorsoKit!=null)rig.TroopPose.AttachToTorso(rig.TorsoKit);
+            if(rig.LeftShoulderKit!=null)rig.TroopPose.AttachToShoulder(rig.LeftShoulderKit,true);
+            if(rig.RightShoulderKit!=null)rig.TroopPose.AttachToShoulder(rig.RightShoulderKit,false);
+        }
+
+        private static Transform FinishSpecialist(Transform root,UnitRig rig,EntityState entity,Color team,SkinnedTroopBodies.Entry body)
+        {
+            if(body!=null)
+            {
+                FinishSkinnedTroop(root,rig,entity,team,body,rig.LeftHorseLeg!=null);
+                if(entity.def.id=="howdah")AddSkinnedHowdahCrew(root,rig,entity,team,body);
+            }
+            else
+            {
+                DetailedUnits.BakeAuthored(root,rig);
+                rig.CaptureInitialPose();
+            }
+            return root;
         }
 
         private static void PrepareSkinnedEuropeanKit(Transform root,UnitRig rig,EntityState entity,Color team,float seat)

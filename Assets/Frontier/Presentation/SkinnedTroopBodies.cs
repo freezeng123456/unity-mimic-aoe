@@ -68,6 +68,7 @@ namespace Frontier
             }
 
             public Vector3 Grip=>finger!=null?Vector3.Lerp(end.position,finger.position,.66f):end.position;
+            public Transform UpperBone=>upper;
 
             public void Reset()
             {
@@ -132,6 +133,8 @@ namespace Frontier
         public Vector3 LeftGrip=>leftArm.Grip;
 
         internal void AttachToTorso(Transform accessory)=>accessory.SetParent(spine,true);
+        internal void AttachToShoulder(Transform accessory,bool left)
+            => accessory.SetParent(left?leftArm.UpperBone:rightArm.UpperBone,true);
 
         internal void Initialize(UnitRig rig,SkinnedTroopBodies.Entry entry,int owner,bool rider)
         {
@@ -145,7 +148,13 @@ namespace Frontier
             pelvis=bones["pelvis"];spine=bones["spine_02"];spineRest=spine.localRotation;
             leftArm=new Limb(bones,"l",true,transform);rightArm=new Limb(bones,"r",true,transform);
             leftLeg=new Limb(bones,"l",false,transform);rightLeg=new Limb(bones,"r",false,transform);
-            if(mounted)body.position+=transform.TransformPoint(new Vector3(0,1.52f,-.06f))-pelvis.position;
+            if(mounted)
+            {
+                var hips=transform.InverseTransformPoint((rig.LeftLeg.position+rig.RightLeg.position)*.5f);
+                hips.y=rig.RiderSeatHeight+.57f;
+                hips.z+=.02f;
+                body.position+=transform.TransformPoint(hips)-pelvis.position;
+            }
             bodyRest=body.localPosition;
             var color=ProceduralArt.OwnerColor(owner);
             var block=new MaterialPropertyBlock();
@@ -181,6 +190,7 @@ namespace Frontier
             }
             MoveGrip(driver.ConstructionToolGrip);
             MoveGrip(driver.HealerBook);
+            MoveGrip(driver.SecondaryWeapon);
             if(driver.Shield!=null&&driver.Shield.parent==driver.LeftHand)
                 driver.Shield.position+=leftArm.Grip-driver.LeftHand.position;
         }

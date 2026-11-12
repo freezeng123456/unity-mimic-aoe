@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 174 亚洲部队与象兵乘员
+
+沿用 148、156、160、161 的已安装免费人体部件、蒙皮与材质。本项目制作衣摆改型、阵笠、兜、盔缨、布帽和头巾，调整人物与坐骑及装备的连接点。头、手、眼与骨架保留 Andy Woodhead 的 CC BY 4.0 署名。本轮模型由对局状态驱动，成品保存在本地。 [148](../SourceAssets/CharacterImportReview/148/README.md) · [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)
+
 ## 173 欧洲军服和骑手
 
 普通火枪兵沿用 148 的蒙皮人体、持枪和装填动作以及本项目制作的火枪。专属步兵和骑手使用 148、156、160、161 的已有身体部件，头、手、眼和骨架保留 Andy Woodhead 的 CC BY 4.0 署名。本项目制作新帽形、黑卫队格纹和裙摆网格，并适配原有游戏装备。成品在本地资产目录。 [148](../SourceAssets/CharacterImportReview/148/README.md) · [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)
