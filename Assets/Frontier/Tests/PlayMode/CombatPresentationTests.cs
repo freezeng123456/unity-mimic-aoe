@@ -1,8 +1,12 @@
 using System.Collections;
+using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Frontier.Tests
 {
@@ -26,6 +30,79 @@ namespace Frontier.Tests
             finally{Object.Destroy(go);}
             yield return null;
         }
+        [UnityTest] public IEnumerator IncendiaryArrowAndBuildingFireFollowCurrentVisibility()
+        {
+            var go=new GameObject("Incendiary siege review");
+            try
+            {
+                var cameraObject=new GameObject("Siege camera");cameraObject.transform.SetParent(go.transform);
+                cameraObject.tag="MainCamera";
+                var camera=cameraObject.AddComponent<Camera>();camera.GetUniversalAdditionalCameraData().renderShadows=true;
+                var sunObject=new GameObject("Siege sun");sunObject.transform.SetParent(go.transform);
+                sunObject.transform.rotation=Quaternion.Euler(44,-38,0);
+                var sun=sunObject.AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.60f;sun.shadows=LightShadows.Soft;
+                var game=go.AddComponent<GameController>();game.PlayerCivilization="coast";game.OpponentCivilization="ottoman";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;
+                var feedback=game.View.GetComponentInChildren<CombatFeedback>();
+                var archer=world.Spawn("longbow",0,new Vector2(40,34));
+                var building=world.Spawn("house",1,new Vector2(54,34));
+                world.Fog.Tick(world.Entities);world.ApplyTechnology(0,World.SiegeArcheryTechnology);
+                var order=world.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Attack,
+                    actors=new[]{archer.id},target=building.id,point=building.position});
+                Assert.IsTrue(order.accepted,order.reason);
+                for(int step=0;step<30&&!world.Projectiles.Any(p=>p.target==building.id);step++)
+                {world.Tick(.05f);yield return null;}
+                var arrow=world.Projectiles.Single(p=>p.target==building.id);
+                Assert.IsTrue(arrow.incendiary);
+                world.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Move,
+                    actors=new[]{archer.id},point=new Vector2(30,34)});
+                while(world.Time<Mathf.Lerp(arrow.firedAt,arrow.hitAt,.67f)){world.Tick(.05f);yield return null;}
+                var line=game.View.GetComponentsInChildren<LineRenderer>().Single(l=>l.name=="Projectile"&&l.gameObject.activeSelf);
+                Assert.AreEqual(5,line.positionCount);
+                Capture("fire-arrow.png");
+                for(int step=0;step<30&&world.BurningArrows.Count==0;step++){world.Tick(.05f);yield return null;}
+                Assert.AreEqual(1,feedback.BurningBuildingCount);
+                for(int step=0;step<4;step++){world.Tick(.10f);yield return null;}
+                Capture("burning-building.png");
+
+                world.Fog.Tick(new List<EntityState>());
+                yield return null;
+                Assert.AreEqual(0,feedback.BurningBuildingCount);
+                Assert.AreEqual(1,world.BurningArrows.Count,"Visibility changes presentation only");
+                world.Fog.Tick(world.Entities);yield return null;
+                Assert.AreEqual(1,feedback.BurningBuildingCount);
+                for(int step=0;step<115;step++)world.Tick(.1f);
+                yield return null;
+                Assert.IsEmpty(world.BurningArrows);Assert.AreEqual(0,feedback.BurningBuildingCount);
+
+                void Capture(string filename)
+                {
+                    string output=System.Environment.GetEnvironmentVariable("FRONTIER_SIEGE164_IMAGES");
+                    if(string.IsNullOrEmpty(output))return;
+                    Directory.CreateDirectory(output);
+                    var focus=new Vector3(51,world.SurfaceHeight(building.position)+1.3f,34);
+                    camera.transform.position=focus+new Vector3(5,5.7f,-8);
+                    camera.transform.LookAt(focus);camera.orthographic=true;camera.orthographicSize=4.1f;camera.aspect=1280f/720;
+                    feedback.Tick();
+                    var target=new RenderTexture(1280,720,24);
+                    var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);
+                    var previous=RenderTexture.active;
+                    try
+                    {
+                        var request=new UniversalRenderPipeline.SingleCameraRequest{destination=target};
+                        Assert.IsTrue(RenderPipeline.SupportsRenderRequest(camera,request));
+                        RenderPipeline.SubmitRenderRequest(camera,request);
+                        RenderTexture.active=target;pixels.ReadPixels(new Rect(0,0,1280,720),0,0);pixels.Apply(false);
+                        File.WriteAllBytes(Path.Combine(output,filename),pixels.EncodeToPNG());
+                    }
+                    finally{RenderTexture.active=previous;target.Release();Object.Destroy(target);Object.Destroy(pixels);}
+                }
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();

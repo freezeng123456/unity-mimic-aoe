@@ -1244,6 +1244,9 @@ namespace Frontier
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
                 case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;
                 case "card_coast_provincial_mints": return workers>=12&&supply.NeedsCoin?23:2;
+                case World.SiegeArcheryCard:
+                    return own.Exists(e=>e.Alive&&e.def.id=="longbow")?
+                        enemies.Exists(e=>e.Alive&&e.def.kind==EntityKind.Building)?29:5:-30;
                 case "card_coast_yeomen":
                     int longbows=0;
                     foreach(var unit in own)if(unit.Alive&&unit.def.id=="longbow")longbows++;

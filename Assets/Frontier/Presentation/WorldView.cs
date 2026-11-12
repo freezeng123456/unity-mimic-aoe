@@ -738,10 +738,10 @@ namespace Frontier
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
-                bool incendiary=sourceId=="flaming_arrow"||sourceId=="flying_crow";
+                bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId);
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
-                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
+                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
                 Vector3 tail=pos-direction*(jet?1.45f:javelin?1.16f:arrow?.75f:p.splash>0?.65f:.4f);

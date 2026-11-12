@@ -50,6 +50,7 @@ namespace Frontier
             ceasefireCaster = taj.owner;
             ceasefireUntil = CeasefireExpiry(taj.nextEconomyLog);
             Projectiles.RemoveAll(projectile => IsRivalCeasefirePair(projectile.owner, Get(projectile.target)));
+            burningArrows.RemoveAll(fire => IsRivalCeasefirePair(fire.owner, Get(fire.target)));
             foreach (var actor in Entities)
             {
                 if (!actor.Alive || !IsRivalCeasefirePair(actor.owner, Get(actor.attackTarget))) continue;

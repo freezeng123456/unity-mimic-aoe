@@ -156,10 +156,12 @@ namespace Frontier
                             ApplyDamage(other,raw*bonus*.5f,splashKind,p.owner,p.source);
                         }
                     }
-                    Emit("Impact",p.owner,p.source,"Projectile impact",p.damage,p.target,impact);
+                    if(p.incendiary)IgniteBuilding(p,target);
+                    Emit("Impact",p.owner,p.source,p.incendiary?"Incendiary arrow impact":"Projectile impact",p.damage,p.target,impact);
                 }
                 Projectiles.RemoveAt(i);
             }
+            TickBurningArrows();
         }
         // A soft moving neighbor must not become an overlapping hard obstacle.
         // Keep the order active until both bodies can be stationary separately.
@@ -176,8 +178,8 @@ namespace Frontier
         public float RangedRange(EntityState actor,EntityState target=null)
         {
             float range=actor.def.range;
-            if(actor.def.damageKind!=DamageKind.Ranged||
-                (target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0))return range;
+            if(target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0)return SiegeRange(actor);
+            if(actor.def.damageKind!=DamageKind.Ranged)return range;
             var owner=P(actor.owner);
             if(owner!=null)foreach(var technology in rangedCombatTechnologies)
                 if(technology.rangedRange!=0&&owner.technologies.Contains(technology.id)&&Applies(technology,actor))
@@ -198,7 +200,7 @@ namespace Frontier
 
         private float MobileAttackScanRange(EntityState actor)
         {
-            float range=RangedRange(actor);
+            float range=Mathf.Max(RangedRange(actor),SiegeRange(actor));
             // Shared vision can supply a target beyond the unit's own sight.
             // Only extend the existing scan when a technology extends the weapon.
             return range>actor.def.range?Mathf.Max(actor.def.vision,range+actor.def.radius+1):actor.def.vision;
@@ -220,7 +222,7 @@ namespace Frontier
         private EntityState FindEnemy(EntityState e)
         {
             EntityState result=null;float best=float.MaxValue;
-            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?RangedRange(e)+5:MobileAttackScanRange(e);
+            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?Mathf.Max(RangedRange(e),SiegeRange(e))+5:MobileAttackScanRange(e);
             foreach(var target in Nearby(e.position,vision))
             {
                 if((target.owner<0&&!Guardian(target))||!IsHostileTarget(e.owner,target)||target.def.kind==EntityKind.Resource||!Observes075(e,target))continue;
@@ -397,7 +399,8 @@ namespace Frontier
                     if(victims.Count>0)Emit("MeleeAreaHit",e.owner,e.id,"Nearby enemies struck",victims.Count,target.id,impact);
                 }
             }
-            else Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/e.def.projectileSpeed),damage=damage,baseDamage=baseDamage,siegeDamage=e.def.siegeDamage*factor,baseKind=baseKind,splash=e.def.splash,kind=kind});
+            else Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/e.def.projectileSpeed),damage=damage,baseDamage=baseDamage,siegeDamage=e.def.siegeDamage*factor,baseKind=baseKind,splash=e.def.splash,kind=kind,
+                incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&HasSiegeArchery(e)});
             ObserveTacticShot084(e,target,kind,distance);
             var fired=Emit("Fire",e.owner,e.id,kind.ToString(),damage,target.id);
             fired.hasFireMode=true;fired.fireMelee=baseKind==DamageKind.Melee;e.status="Reloading";

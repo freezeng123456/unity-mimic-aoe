@@ -115,6 +115,28 @@ namespace Frontier.Tests
                 .Any(t=>t.enabled&&t.text.Contains("RNG "+value+" ·"));
         }
 
+        [UnityTest] public IEnumerator SiegeArcheryCanBeSentFromTheFortressAgeWithTheMouse()
+        {
+            var world=game.World;var player=world.Players[0];
+            player.deck.Clear();player.deck.AddRange(DeckLibrary.Preset(game.Rules,"coast","military"));
+            game.Hud.ShowHomeCity();yield return null;Canvas.ForceUpdateCanvases();yield return null;
+            var card=Find("SIEGE ARCHERY");
+            Assert.IsFalse(card.interactable);
+            Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(t=>t.enabled&&t.text.Contains("fire arrows")));
+            Click(Center(card));yield return null;yield return null;
+            Assert.AreEqual(0,Ships());
+
+            player.age=3;
+            yield return null;yield return null;
+            card=Find("SIEGE ARCHERY");Assert.IsTrue(card.interactable);
+            Click(Center(card));yield return null;yield return null;
+            Assert.AreEqual(1,Ships());
+            Assert.AreEqual(World.SiegeArcheryCard,player.shipments.Single().card);
+            Assert.IsFalse(player.technologies.Contains(World.SiegeArcheryTechnology));
+            world.Tick(game.Rules.Card(World.SiegeArcheryCard).travel+.1f);
+            Assert.IsTrue(player.technologies.Contains(World.SiegeArcheryTechnology));
+        }
+
         [UnityTest] public IEnumerator FullDeckShowsAllTwentyFiveCardsInsideModalWithoutPagination()
         {
             var cards=ShipmentButtons();Assert.AreEqual(25,cards.Length);

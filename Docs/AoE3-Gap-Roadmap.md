@@ -26,7 +26,9 @@
 
 162 重做英国长弓兵的盔甲、长弓、箭袋与三段射击动作。II 时代从兵营付费训练后，在 18 个游戏距离单位外向指定近卫军射击，首箭造成 30 点伤害。[长弓兵验收](../SourceAssets/CharacterImportReview/162/README.md)
 
-163 补上英国 III 时代 Yeomen。母城送达后，长弓兵射程由 21 增至 25，重步兵倍率增加 0.25。已验证在途冷恢复、坚守射击、指定攻击和母城鼠标操作。英国 IV 时代的 Siege Archery 和 Rangers 仍是差距。 [Yeomen 验收](Content-163.md) · [原版英国更新说明](https://www.ageofempires.com/news/age_of_empires_iii_de_update_13_690/)
+163 补上英国 III 时代 Yeomen。母城送达后，长弓兵射程由 21 增至 25，重步兵倍率增加 0.25。已验证在途冷恢复、坚守射击、指定攻击和母城鼠标操作。 [Yeomen 验收](Content-163.md) · [原版英国更新说明](https://www.ageofempires.com/news/age_of_empires_iii_de_update_13_690/)
+
+164 补上英国 III 时代 Siege Archery。对建筑的火箭射程为 22，与 Yeomen 叠加后为 26。每箭命中后独立灼烧 10 秒，战场显示火光和烟雾。已验证指定攻城、存档恢复和局域网同步。英国 IV 时代仍缺 Rangers。 [Siege Archery 验收](Content-164.md) · [原版发行公告](https://steamcommunity.com/games/933110/announcements/detail/3135073898850331868)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

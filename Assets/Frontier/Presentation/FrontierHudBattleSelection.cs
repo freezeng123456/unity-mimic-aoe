@@ -147,6 +147,7 @@ namespace Frontier
                 string stats=selected.Healer?$"Heal {selected.def.healRate:0.#}/s · Range {selected.def.healRange:0.#}":
                     $"ATK {world.Attack(selected):0} · RNG {world.WeaponRange(selected):0.#} · POP {selected.def.population}";
                 string status=selected.Complete?MovementStatus084(selected):$"Construction {selected.construction:P0}";
+                if(selected.def.kind==EntityKind.Building&&world.IsSiegeBurning(selected))status+=" · Burning";
                 details.text=stats+"\n"+status;
             }
         }

@@ -243,6 +243,7 @@ namespace Frontier
     [Serializable] public class ProjectileState
     {
         public float baseDamage,siegeDamage; public DamageKind baseKind;
+        public bool incendiary;
         public int source,target,owner; public Vector2 start,end; public float firedAt,hitAt,damage,splash; public DamageKind kind;
     }
 }

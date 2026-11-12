@@ -10236,6 +10236,18 @@
       "rangedBonusAddition": 0.25
     },
     {
+      "id": "coast_siege_archery",
+      "name": "Siege Archery",
+      "civilization": "coast",
+      "age": 3,
+      "description": "Longbowmen use fire arrows against buildings. Siege range 22 plus other range upgrades. Each hit burns for 1 damage per second for 10 seconds.",
+      "building": "",
+      "cost": {},
+      "units": [
+        "longbow"
+      ]
+    },
+    {
       "id": "coast_coastal_mustering",
       "name": "Coastal Mustering",
       "civilization": "coast",
@@ -15327,6 +15339,16 @@
       "travel": 35,
       "repeatable": false,
       "tech": "coast_yeomen"
+    },
+    {
+      "id": "card_coast_siege_archery",
+      "name": "Siege Archery",
+      "civilization": "coast",
+      "age": 3,
+      "description": "Longbowmen use fire arrows against buildings. Siege range 22 plus other range upgrades. Each hit burns for 1 damage per second for 10 seconds.",
+      "travel": 35,
+      "repeatable": false,
+      "tech": "coast_siege_archery"
     },
     {
       "id": "card_coast_coastal_mustering",

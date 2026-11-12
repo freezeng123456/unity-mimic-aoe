@@ -683,6 +683,7 @@ namespace Frontier
         private string TechSummary(TechDef t)
         {
             if(t==null)return "";var parts=new List<string>();
+            if(t.id==World.SiegeArcheryTechnology)parts.Add("fire arrows · siege range 22");
             if(t.id=="cargo_ledgers")parts.Add("choose resources; per visit +"+((game.Rules.landmarks.tradeUpgradeMultiplier-1)*100).ToString("0")+"%");
             if(t.attack!=0)parts.Add("attack +"+(t.attack*100).ToString("0")+"%");
             if(t.rangedRange!=0)parts.Add("ranged reach "+t.rangedRange.ToString("+0.##;-0.##"));
@@ -828,6 +829,8 @@ namespace Frontier
             if(entity.owner==game.ObserverPlayer&&entity.Complete&&IndianSummary117(w,entity) is string indianDetails)text+=indianDetails+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {w.WeaponRange(entity):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
+            if(w.HasSiegeArchery(entity))text+=$"Fire arrows · Siege range {w.SiegeRange(entity):0.#}\n";
+            if(d.kind==EntityKind.Building&&w.IsSiegeBurning(entity))text+="Burning\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
             if(entity.Healer)text+="Healing: "+w.HealRate(entity).ToString("0.#")+" HP/s · range "+w.HealRange(entity).ToString("0.#")+" · one healer per patient, combat recovery required.\n";
             if(!w.IndependenceActive)

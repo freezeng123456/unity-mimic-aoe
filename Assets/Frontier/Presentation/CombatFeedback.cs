@@ -18,10 +18,14 @@ namespace Frontier
         private readonly List<Effect> active=new List<Effect>();
         private readonly Stack<Effect> pool=new Stack<Effect>();
         private readonly Dictionary<int,float> healingShownAt=new Dictionary<int,float>();
+        private readonly Dictionary<int,Effect> buildingFires=new Dictionary<int,Effect>();
+        private readonly HashSet<int> visibleFires=new HashSet<int>();
+        private readonly List<int> extinguishedFires=new List<int>();
         private Material material,smokeMaterial;private Texture2D smokeTexture,flashTexture;
         public const int Capacity=48;
         public int ActiveCount=>active.Count;
         public int PooledCount=>pool.Count;
+        public int BurningBuildingCount=>buildingFires.Count;
         public void Bind(World value,int player,Transform effectParent,System.Func<int,float,Vector3?> fireOrigin=null)
         {
             Dispose();world=value;observer=player;parent=effectParent!=null?effectParent:transform;
@@ -51,6 +55,7 @@ namespace Frontier
                 float t=Mathf.Clamp01(elapsed/effect.duration);
                 Animate(effect,t);
             }
+            UpdateBuildingFires();
             if(world.Paused)return;
             for(;eventCursor<world.Events.Count;eventCursor++)
             {
@@ -74,8 +79,8 @@ namespace Frontier
                     duration=.36f;scale=new Vector3(.32f,.12f,.32f);color=new Color(.77f,.88f,.72f);
                 }
                 else continue;
-                if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||active.Count>=Capacity)continue;
-                var effect=pool.Count>0?pool.Pop():Create();effect.start=ev.time;effect.duration=duration;effect.scale=scale;
+                if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||active.Count+buildingFires.Count>=Capacity)continue;
+                var effect=pool.Count>0?pool.Pop():Create();effect.go.name="Pooled combat feedback";effect.start=ev.time;effect.duration=duration;effect.scale=scale;
                 effect.fire=ev.kind=="Fire";effect.dust=ev.kind=="Impact"||ev.kind=="Death";effect.heavy=heavy;effect.color=color;
                 effect.variation=Mathf.Repeat(ev.entity*.618034f+ev.position.x*.17f+ev.position.y*.23f,1);
                 effect.healer=ev.kind=="Heal"?ev.entity:0;effect.patient=ev.kind=="Heal"?ev.target:0;
@@ -141,6 +146,60 @@ namespace Frontier
             }
         }
 
+        private void UpdateBuildingFires()
+        {
+            visibleFires.Clear();
+            foreach(var fire in world.BurningArrows)
+            {
+                var target=world.Get(fire.target);
+                if(target?.Alive==true&&world.IsVisible(observer,target))visibleFires.Add(fire.target);
+            }
+            extinguishedFires.Clear();
+            foreach(var id in buildingFires.Keys)if(!visibleFires.Contains(id))extinguishedFires.Add(id);
+            foreach(var id in extinguishedFires)
+            {
+                Recycle(buildingFires[id]);buildingFires.Remove(id);
+            }
+            if(visibleFires.Count==0)return;
+
+            var camera=Camera.main;
+            var billboard=camera!=null?Quaternion.LookRotation(camera.transform.forward,camera.transform.up):Quaternion.identity;
+            foreach(var id in visibleFires)
+            {
+                var target=world.Get(id);
+                if(!buildingFires.TryGetValue(id,out var effect))
+                {
+                    if(active.Count+buildingFires.Count>=Capacity)continue;
+                    effect=pool.Count>0?pool.Pop():Create();
+                    effect.go.name="Burning building";
+                    effect.go.transform.SetParent(parent,false);
+                    effect.go.SetActive(true);
+                    buildingFires.Add(id,effect);
+                }
+                float ground=world.SurfaceHeight(target.position);
+                float spread=Mathf.Clamp(target.def.width*.24f,.55f,1.8f);
+                float flicker=.87f+.13f*Mathf.Sin(world.Time*19+id);
+                effect.go.transform.SetPositionAndRotation(new Vector3(target.position.x+spread*.68f,
+                    ground+Mathf.Clamp(Mathf.Max(target.def.width,target.def.depth)*.84f,2.35f,5f),
+                    target.position.y-spread*.48f),Quaternion.identity);
+                effect.go.transform.localScale=Vector3.one;
+                effect.renderer.enabled=true;effect.renderer.transform.rotation=billboard;
+                effect.renderer.transform.localScale=new Vector3(spread,spread*1.45f*flicker,1);
+                effect.tint.SetColor("_BaseColor",new Color(1,.43f,.075f,.84f*flicker));
+                effect.renderer.SetPropertyBlock(effect.tint);
+                for(int i=0;i<effect.smoke.Length;i++)
+                {
+                    float age=Mathf.Repeat(world.Time*.47f+i*.31f+id*.11f,1);
+                    var puff=effect.smoke[i];puff.gameObject.SetActive(true);
+                    puff.localPosition=new Vector3((i-1)*spread*.19f+age*.52f,.25f+age*2.3f,age*.22f);
+                    puff.rotation=billboard*Quaternion.AngleAxis(i*60+age*80,Vector3.forward);
+                    puff.localScale=Vector3.one*(spread*(.50f+age*.94f));
+                    effect.tint.SetColor("_BaseColor",new Color(.22f,.18f,.16f,Mathf.Sin(age*Mathf.PI)*.73f));
+                    effect.smokeRenderers[i].SetPropertyBlock(effect.tint);
+                }
+            }
+        }
+
         private static Material TransparentMaterial(string name,Texture2D texture)
         {
             // Explicit alpha blending is included in the player through Resources.
@@ -197,6 +256,8 @@ namespace Frontier
         {
             muzzleOrigin=null;
             foreach(var effect in active)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}active.Clear();
+            foreach(var effect in buildingFires.Values)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}
+            buildingFires.Clear();visibleFires.Clear();extinguishedFires.Clear();
             while(pool.Count>0){var effect=pool.Pop();if(effect.go!=null)Destroy(effect.go);}
             if(material!=null)Destroy(material);if(smokeMaterial!=null)Destroy(smokeMaterial);if(smokeTexture!=null)Destroy(smokeTexture);if(flashTexture!=null)Destroy(flashTexture);material=null;smokeMaterial=null;smokeTexture=null;flashTexture=null;world=null;eventCursor=0;healingShownAt.Clear();
         }

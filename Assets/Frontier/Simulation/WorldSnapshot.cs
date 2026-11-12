@@ -33,6 +33,7 @@ namespace Frontier
         public string rulesHash,mapId;public float time,fogAt,nextEvacuation;public bool paused;
         public PlayerSnapshot[] players;public EntitySnapshot[] entities;
         public SimEvent[] events;public ProjectileState[] projectiles;public Vector3[] terrainObstacles;
+        public BurningArrowState[] burningArrows=Array.Empty<BurningArrowState>();
         public NavigationSnapshot landNavigation,waterNavigation;public int[] visibility;
         public SocketSnapshot[] sockets;public TreasureSnapshot[] treasures;
         public Vector2 caravanPosition;public int[] discoveries0,discoveries1,pendingEvacuations,fineRecoveryQueue;
@@ -71,6 +72,7 @@ namespace Frontier
                 projectiles=Projectiles.ToArray(),terrainObstacles=TerrainObstacles.ToArray(),landNavigation=Navigation.CaptureState(),
                 waterNavigation=WaterNavigation.CaptureState(),visibility=Fog.CaptureState(),caravanPosition=CaravanPosition,
                 caravanWaypoint=caravanWaypoint,caravanDirection=caravanDirection,tradeRouteTier=TradeRouteTier,neutralAllies=CaptureNeutralAllies(),mapObjective=CaptureMapObjective()};
+            if(burningArrows.Count>0)snapshot.burningArrows=burningArrows.FindAll(fire=>CanBurnBuilding(fire.owner,Get(fire.target))).ToArray();
             for(int i=0;i<Players.Length;i++)
             {
                 var p=Players[i];snapshot.players[i]=new PlayerSnapshot{state=p,technologies=new List<string>(p.technologies).ToArray(),sentCards=new List<string>(p.sentCards).ToArray(),
@@ -137,6 +139,7 @@ namespace Frontier
             world.Navigation.RestoreState(s.landNavigation);world.WaterNavigation.RestoreState(s.waterNavigation);world.Fog.RestoreState(s.visibility);
             world.Time=s.time;world.Paused=s.paused;world.Winner=s.winner;world.nextId=s.nextId;world.fogAt=s.fogAt;
             world.Events.AddRange(s.events);world.Projectiles.AddRange(s.projectiles);
+            world.burningArrows.AddRange(s.burningArrows??Array.Empty<BurningArrowState>());
             foreach(var item in s.sockets)world.TradeSockets.Add(new TradeSocketState{entity=item.entity,waypoint=item.waypoint});
             foreach(var item in s.treasures)
             {var treasure=new TreasureState{entity=item.entity,definition=rules.landmarks.treasures[item.definition]};treasure.guards.AddRange(item.guards);world.Treasures.Add(treasure);}
@@ -153,7 +156,7 @@ namespace Frontier
         }
         public static void ValidateSnapshot(RuleCatalog rules,WorldSnapshot s)
         {
-            void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
+            static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
             Require(s.rulesHash==SnapshotCodec.RulesHash(rules),"rules changed; this save needs its original game version");
             Require((s.hasScenarioDocument?s.schema>=5&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
@@ -776,6 +779,7 @@ namespace Frontier
             }
             foreach(int value in s.visibility)Require(value>=0&&value<=2,"visibility cell");
             foreach(var projectile in s.projectiles)Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&ids.Contains(projectile.target)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
+            ValidateSiegeArcherySnapshot(rules,s,teams,Require);
             if(activeCeasefire)
             {
                 var owners=new Dictionary<int,int>();
@@ -783,6 +787,8 @@ namespace Frontier
                 bool IsRival(int player,int id)=>player>=0&&owners.TryGetValue(id,out int other)&&other>=0&&teams[player]!=teams[other];
                 foreach(var projectile in s.projectiles)
                     Require(!IsRival(projectile.owner,projectile.target),"rival projectile during ceasefire");
+                foreach(var fire in s.burningArrows??Array.Empty<BurningArrowState>())
+                    Require(!IsRival(fire.owner,fire.target),"rival burning arrow during ceasefire");
                 foreach(var saved in s.entities)
                     Require(!saved.state.Alive||saved.state.fireAt<0||!IsRival(saved.state.owner,saved.state.attackTarget),"rival windup during ceasefire");
             }
