@@ -204,16 +204,32 @@ namespace Frontier.Tests
         {
             var actor=Entity(id);var rig=ProceduralArt.BuildEntity(actor,stage.transform).GetComponent<UnitRig>();
             Assert.IsTrue(rig.Unarmed);Assert.IsNotNull(rig.HealerBody);Assert.IsNotNull(rig.HealerBook);Assert.IsNull(rig.WorkerEquipment);Assert.IsNull(rig.Weapon);
-            Assert.IsNotNull(Named(rig.transform,robe));Assert.IsNotNull(Named(rig.transform,cap));Assert.IsNotNull(rig.HealerBody.Find("Batched rig surface"));Assert.IsNotNull(rig.HealerBook.Find("Batched rig surface"));
+            var body=rig.GetComponent<SkinnedTroopPose>();
+            if(body==null)
+            {
+                Assert.IsNotNull(Named(rig.transform,robe));Assert.IsNotNull(Named(rig.transform,cap));
+                Assert.IsNotNull(rig.HealerBody.Find("Batched rig surface"));
+            }
+            else
+            {
+                Assert.IsNotNull(Named(body.Body.transform,id=="imam"?"ClothWrap":"Biretta"));
+                Assert.IsNull(Named(rig.transform,robe));
+            }
+            Assert.IsNotNull(rig.HealerBook.Find("Batched rig surface"));
             Assert.IsTrue(rig.HealerBook.IsChildOf(rig.LeftHand));foreach(string name in new[]{"Musket","Hammer","Axe","Pick","Basket","Tailored coat"})Assert.IsNull(Named(rig.transform,name));
-            var renderers=rig.GetComponentsInChildren<MeshRenderer>(true).Where(r=>r.enabled&&r.gameObject.activeInHierarchy).ToArray();Assert.IsNotEmpty(renderers);Assert.LessOrEqual(renderers.Length,16);
+            var renderers=rig.GetComponentsInChildren<MeshRenderer>(true)
+                .Where(r=>r.enabled&&r.gameObject.activeInHierarchy&&(body==null||!r.transform.IsChildOf(body.Body.transform))).ToArray();
+            Assert.IsNotEmpty(renderers);Assert.LessOrEqual(renderers.Length,16);
             foreach(var renderer in renderers){Assert.AreEqual("Batched rig surface",renderer.name);var mesh=renderer.GetComponent<MeshFilter>().sharedMesh;Assert.AreEqual(mesh.vertexCount,mesh.uv.Length);Assert.IsTrue(mesh.vertices.All(v=>!float.IsNaN(v.sqrMagnitude)&&!float.IsInfinity(v.sqrMagnitude)));}
         }
 
         [Test] public void OnlyActualHealingWorkUsesOpenHandPoseAndPoolingRestoresBookAndTorsoWithoutStateWrites()
         {
             var actor=Entity("imam");var patient=Entity("janissary");patient.id=43;actor.healingTarget=patient.id;
-            var rig=ProceduralArt.BuildEntity(actor,stage.transform).GetComponent<UnitRig>();var bodyPosition=rig.HealerBody.localPosition;var bookPosition=rig.HealerBook.localPosition;var bookScale=rig.HealerBook.localScale;
+            var rig=ProceduralArt.BuildEntity(actor,stage.transform).GetComponent<UnitRig>();
+            var unposedBook=rig.HealerBook.localPosition;
+            UnitAnimation.Apply(rig,new AnimationPose{state=UnitPoseState.Idle});
+            var bodyPosition=rig.HealerBody.localPosition;var bookPosition=rig.HealerBook.localPosition;var bookScale=rig.HealerBook.localScale;
             actor.orders.Enqueue(new UnitOrder(OrderKind.Heal,new Vector2(4,0),patient.id));Assert.AreEqual(UnitPoseState.Idle,UnitAnimation.Evaluate(actor,2).state,"An order without positive work is not the treatment pose");
             actor.work=new WorkActivity{kind=WorkKind.Heal,target=patient.id,time=2};string before=JsonUtility.ToJson(actor);var pose=UnitAnimation.Evaluate(actor,2,workTarget:patient);
             Assert.AreEqual(UnitPoseState.Heal,pose.state);Assert.AreEqual(WorkerTool.None,pose.tool);UnitAnimation.Apply(rig,pose);var hand=rig.RightHand.position;
@@ -223,7 +239,8 @@ namespace Frontier.Tests
             Assert.Greater(cycle.Max(p=>p.y)-cycle.Min(p=>p.y),.12f,"Actual medical gesture needs a readable raised-palm height change");
             Assert.Greater(cycle.Max(p=>p.z)-cycle.Min(p=>p.z),.18f,"Actual medical gesture needs a readable forward reach, not just sub-pixel breathing");
             UnitAnimation.Apply(rig,new AnimationPose{state=UnitPoseState.Idle});Assert.AreEqual(bodyPosition,rig.HealerBody.localPosition);Assert.AreEqual(bookPosition,rig.HealerBook.localPosition);Assert.AreEqual(bookScale,rig.HealerBook.localScale);
-            rig.RestoreInitialPose();Assert.AreEqual(Quaternion.identity,rig.HealerBook.localRotation);Assert.AreEqual(before,JsonUtility.ToJson(actor));
+            rig.RestoreInitialPose();Assert.AreEqual(unposedBook,rig.HealerBook.localPosition);
+            Assert.AreEqual(Quaternion.identity,rig.HealerBook.localRotation);Assert.AreEqual(before,JsonUtility.ToJson(actor));
             Assert.AreEqual(UnitPoseState.Idle,UnitAnimation.Evaluate(actor,2.1f).state,"Stale work does not loop the heal gesture");
         }
 

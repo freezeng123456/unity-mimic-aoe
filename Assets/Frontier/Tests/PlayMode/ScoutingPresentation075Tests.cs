@@ -37,7 +37,9 @@ namespace Frontier.Tests
             foreach(string id in new[]{"envoy","native_scout"})
             {
                 var rig=Build(Entity(id));yield return null;
-                var surfaces=Visible(rig.transform);Assert.IsNotEmpty(surfaces,id);
+                var body=rig.GetComponent<SkinnedTroopPose>();
+                var surfaces=Visible(rig.transform).Where(r=>body==null||!r.transform.IsChildOf(body.Body.transform)).ToArray();
+                Assert.IsNotEmpty(surfaces,id);
                 Assert.LessOrEqual(surfaces.Length,24,id+" must not restore one draw per accessory");
                 Assert.IsNotNull(rig.ScoutBody.Find("Batched rig surface"));
                 foreach(var renderer in surfaces)
@@ -49,6 +51,7 @@ namespace Frontier.Tests
                 }
                 foreach(var joint in new[]{rig.LeftShoulder,rig.RightShoulder,rig.LeftElbow,rig.RightElbow,rig.LeftHand,rig.RightHand,rig.LeftLeg,rig.RightLeg,rig.LeftKnee,rig.RightKnee})
                 {
+                    if(body!=null)continue;
                     Assert.IsNotNull(joint.Find("Batched rig surface"),id+" moving surface must follow its own joint");
                     Assert.AreEqual(Vector3.zero,joint.Find("Batched rig surface").localPosition);
                 }
@@ -60,13 +63,18 @@ namespace Frontier.Tests
             var e=Entity("envoy");var rig=Build(e);
             Assert.IsTrue(rig.Unarmed);Assert.IsNull(rig.Weapon);Assert.AreEqual("Construction tool grip",rig.WeaponPivot.name);
             Assert.IsNotNull(rig.WorkerEquipment);Assert.AreEqual(WorkerTool.None,rig.WorkerEquipment.CurrentTool);
-            foreach(string name in new[]{"Envoy narrow hat brim","Envoy tall hat crown","Left split coat tail","Right split coat tail","Envoy pale document satchel","Visible paper folio"})
+            foreach(string name in new[]{"Envoy pale document satchel","Visible paper folio"})
                 AssertBaked(Named(rig.transform,name),rig.ScoutBody);
-            var hat=Named(rig.transform,"Envoy tall hat crown");Assert.Greater(hat.GetComponent<MeshFilter>().sharedMesh.bounds.size.y,.30f);
-            var left=Named(rig.transform,"Left split coat tail");var right=Named(rig.transform,"Right split coat tail");
-            Assert.Less(left.GetComponent<Renderer>().bounds.max.x,right.GetComponent<Renderer>().bounds.min.x,"The coat tails have a real open split");
+            var body=rig.GetComponent<SkinnedTroopPose>();
+            if(body!=null)Assert.IsNotNull(Named(body.Body.transform,"RidingHat"));
+            else
+            {
+                var hat=Named(rig.transform,"Envoy tall hat crown");Assert.Greater(hat.GetComponent<MeshFilter>().sharedMesh.bounds.size.y,.30f);
+                var left=Named(rig.transform,"Left split coat tail");var right=Named(rig.transform,"Right split coat tail");
+                Assert.Less(left.GetComponent<Renderer>().bounds.max.x,right.GetComponent<Renderer>().bounds.min.x,"The coat tails have a real open split");
+                AssertBaked(rig.RightHand.Find("Empty hand"),rig.RightHand);
+            }
             foreach(string name in new[]{"Musket","Gun barrel","Coureur fur cap","Scout rear quiver"})Assert.IsNull(Named(rig.transform,name));
-            AssertBaked(rig.RightHand.Find("Empty hand"),rig.RightHand);
             e.fireAt=2.2f;var preparation=UnitAnimation.Evaluate(e,2);Assert.IsTrue(preparation.melee);
             UnitAnimation.Apply(rig,preparation);var guard=rig.RightHand.position;
             e.fireAt=-1;var fired=UnitAnimation.Evaluate(e,2.11f,2);UnitAnimation.Apply(rig,fired);
@@ -82,14 +90,16 @@ namespace Frontier.Tests
         [Test] public void NativeScoutRendersLowWrapAsymmetricMantleAndQuiverWithoutCoureurOrMusketEquipment()
         {
             var rig=Build(Entity("native_scout"));Assert.IsFalse(rig.Unarmed);
-            foreach(string name in new[]{"Scout low cloth headwrap","Scout asymmetric short mantle","Scout diagonal quiver strap","Scout quiver leather case"})
+            foreach(string name in new[]{"Scout asymmetric short mantle","Scout diagonal quiver strap","Scout quiver leather case"})
                 AssertBaked(Named(rig.transform,name),rig.ScoutBody);
             Assert.IsNull(Named(rig.transform,"Coureur fur cap"));Assert.IsNull(Named(rig.transform,"Musket"));Assert.IsNull(Named(rig.transform,"Gun barrel"));
-            var wrap=Named(rig.transform,"Scout low cloth headwrap");Assert.Less(wrap.GetComponent<MeshFilter>().sharedMesh.bounds.size.y,.15f);
+            var body=rig.GetComponent<SkinnedTroopPose>();
+            var wrap=Named(rig.transform,body!=null?"Headband":"Scout low cloth headwrap");
+            Assert.Less(wrap.GetComponent<MeshFilter>().sharedMesh.bounds.size.y,.15f);
             var mantle=Named(rig.transform,"Scout asymmetric short mantle").GetComponent<MeshFilter>().sharedMesh.vertices;
             Assert.Less(mantle.Where(v=>v.x<0).Min(v=>v.y),mantle.Where(v=>v.x>0).Min(v=>v.y)-.10f);
             var envoy=Build(Entity("envoy"));
-            Assert.Greater(Visible(envoy.transform).Max(r=>r.bounds.max.y),Visible(rig.transform).Max(r=>r.bounds.max.y)+.20f,"Tall hat and low wrap remain distinct in rendered geometry");
+            if(body==null)Assert.Greater(Visible(envoy.transform).Max(r=>r.bounds.max.y),Visible(rig.transform).Max(r=>r.bounds.max.y)+.20f,"Tall hat and low wrap remain distinct in rendered geometry");
         }
 
         [Test] public void CompactBowDrawConnectsBothActualTipsToTheDrawingHandAndRestoresWithoutDrift()
@@ -101,10 +111,12 @@ namespace Frontier.Tests
             var initialStringScale=rig.BowStringUpper.localScale;
             e.fireAt=2.2f;var pose=UnitAnimation.Evaluate(e,2);Assert.IsTrue(pose.bow);Assert.IsFalse(pose.melee);
             pose.actionPhase=.75f;UnitAnimation.Apply(rig,pose);
+            var body=rig.GetComponent<SkinnedTroopPose>();
+            Vector3 grip=body!=null?body.RightGrip:rig.RightHand.position;
             foreach(var segment in new[]{rig.BowStringUpper,rig.BowStringLower})
             {
                 AssertBaked(segment,segment);
-                Assert.Less(Vector3.Distance(segment.TransformPoint(Vector3.down*.5f),rig.RightHand.position),.001f);
+                Assert.Less(Vector3.Distance(segment.TransformPoint(Vector3.down*.5f),grip),.001f);
                 var tip=segment==rig.BowStringUpper?rig.BowUpperTip:rig.BowLowerTip;
                 Assert.Less(Vector3.Distance(segment.TransformPoint(Vector3.up*.5f),rig.Weapon.TransformPoint(tip)),.001f);
             }

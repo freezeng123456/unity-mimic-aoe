@@ -14,7 +14,7 @@ namespace Frontier.Tests
         static Vector3[] InParent(Transform part)=>part.GetComponent<MeshFilter>().sharedMesh.vertices
             .Select(p=>part.parent.InverseTransformPoint(part.TransformPoint(p))).ToArray();
 
-        [TestCase("skirmisher")][TestCase("janissary")]
+        [TestCase("janissary")]
         public void OneCoatSurfaceIncludesWaistShouldersAndNonFlatHem(string id)
         {
             var rig=Build(id);var source=rig.transform.Find("Tailored coat");
@@ -30,7 +30,7 @@ namespace Frontier.Tests
             Assert.IsNotNull(rig.transform.Find("Coat skirts"),"Keep named authoring nodes available for inspection");
         }
 
-        [TestCase("skirmisher")][TestCase("janissary")]
+        [TestCase("janissary")]
         public void OneBootSurfaceBridgesAnkleAndToeWithoutMovingKneeOrHandJoints(string id)
         {
             var rig=Build(id);
@@ -48,7 +48,7 @@ namespace Frontier.Tests
             Assert.IsNotNull(rig.RightKnee.Find("Batched rig surface"));
         }
 
-        [TestCase("skirmisher")][TestCase("janissary")]
+        [TestCase("janissary")]
         public void ChangedMeshesKeepFiniteUnitNormalsAndSharedRigBatches(string id)
         {
             var rig=Build(id);

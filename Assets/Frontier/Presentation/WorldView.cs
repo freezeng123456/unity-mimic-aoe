@@ -405,15 +405,22 @@ namespace Frontier
         }
         private SkinnedUnitAsset ResolveSkinnedAsset(EntityState entity)
         {
-            if(skinnedUnits==null||entity.def.kind!=EntityKind.Unit)return null;
+            if(entity.def.kind!=EntityKind.Unit)return null;
             var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
-            return skinnedUnits.Resolve(entity.def.id,player?.civilization,player?.age??1);
+            return SkinnedUnitCatalog.ResolveForPresentation(skinnedUnits,entity.def.id,player?.civilization,player?.age??1);
         }
         private string VisualKey(EntityState entity)
         {
             string key=entity.def.id+"_"+entity.owner;
             var skinnedAsset=ResolveSkinnedAsset(entity);
             if(skinnedAsset!=null)return key+"_skin_"+skinnedAsset.CacheKey;
+            if(entity.def.kind==EntityKind.Unit)
+            {
+                var civilization=entity.owner>=0&&entity.owner<game.World.Players.Length
+                    ?game.World.Players[entity.owner].civilization:null;
+                var body=SkinnedTroopBodies.Resolve(entity.def.id,civilization);
+                if(body!=null)return key+"_body_"+body.prefab.GetEntityId();
+            }
             if(DetailedEnvironment.UsesSahelModel(entity,game.World.MapId))return key+"_sahel";
             if(entity.Worker&&entity.owner>=0&&game.World.Players[entity.owner].civilization=="lakota")return key+"_lakota";
             if(entity.def.kind!=EntityKind.Building||entity.def.id=="dock")return key;

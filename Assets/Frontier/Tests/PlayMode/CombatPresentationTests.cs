@@ -148,7 +148,7 @@ namespace Frontier.Tests
             yield return null;
         }
 
-        static void CaptureCamera(Camera camera,string path)
+        internal static void CaptureCamera(Camera camera,string path)
         {
             var target=new RenderTexture(1280,720,24);
             var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);

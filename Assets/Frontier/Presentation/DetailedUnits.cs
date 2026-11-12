@@ -27,6 +27,7 @@ namespace Frontier
         internal static void RefineFootTroop(Transform root,UnitRig rig,EntityState e)
         {
             if(e.def.id=="abus")InfantryFirearm132(rig,true);
+            if(e.def.id=="skirmisher")InfantryFirearm132(rig,false);
             Bake(root,rig);
         }
 

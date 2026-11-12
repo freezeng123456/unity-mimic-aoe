@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace Frontier.Editor
+{
+    public static partial class SkinnedTroopBodyImport
+    {
+        enum HeadwearStyle { Source, WorkCap, FurCap, SunHat, StrawCone, WovenBrim, ClothWrap, TallWrap, Headband, Biretta, RidingHat, Explorer, RifleCap }
+        enum GarmentCut { Source, LongTunic, Apron, NarrowWaist, FieldRobe, ShortTunic }
+        static readonly Dictionary<(Mesh,GarmentCut),Mesh> hatlessMeshes=new Dictionary<(Mesh,GarmentCut),Mesh>();
+
+        static void PrepareCiviliansAndSupport(SkinnedUnitCatalog sources,SkinnedUnitAsset settler,
+            SkinnedUnitAsset merchant,SkinnedUnitAsset wrapped,SkinnedUnitAsset guard,List<SkinnedTroopBodies.Entry> bodies)
+        {
+            const string british="BritishCloth161",dutch="DutchCloth160",ottoman="OttomanCloth156",robe="Clothing146";
+            hatlessMeshes.Clear();
+            var french=sources.Resolve("musketeer","france",2);
+            string travelCoat=french!=null?"Clothing148":dutch;
+            french??=merchant;
+            var workers=new List<SkinnedUnitCatalog.Entry>();
+            Color flax=new Color(.72f,.53f,.29f), umber=new Color(.23f,.18f,.13f);
+            Color indigo=new Color(.16f,.25f,.34f), linen=new Color(.79f,.73f,.60f);
+            Color warmSkin=new Color(.83f,.70f,.61f), darkSkin=new Color(.63f,.47f,.39f);
+
+            void Worker(string civilization,SkinnedUnitAsset source,string cloth,Color tint,HeadwearStyle hat,
+                Color hatColor,Color? skin=null,GarmentCut cut=GarmentCut.Source)
+            {
+                string unit=civilization=="indian"?"indian_villager":"villager";
+                workers.Add(new SkinnedUnitCatalog.Entry
+                {
+                    unitId=unit,civilization=civilization,minAge=1,maxAge=5,
+                    asset=PrepareWorker("worker-"+civilization,source,cloth,tint,hat,hatColor,skin,cut)
+                });
+            }
+            Worker("wayfarer",merchant,dutch,new Color(.64f,.74f,.86f),HeadwearStyle.WorkCap,indigo);
+            Worker("highland",settler,british,new Color(.78f,.78f,.73f),HeadwearStyle.FurCap,umber);
+            Worker("portuguese",settler,british,new Color(.81f,.69f,.56f),HeadwearStyle.SunHat,flax);
+            Worker("spanish",merchant,dutch,new Color(.90f,.62f,.45f),HeadwearStyle.SunHat,umber);
+            Worker("german",settler,british,new Color(.73f,.68f,.52f),HeadwearStyle.WorkCap,new Color(.28f,.32f,.22f));
+            Worker("swedish",settler,british,new Color(.72f,.80f,.95f),HeadwearStyle.WorkCap,indigo);
+            Worker("russia",wrapped,ottoman,new Color(.82f,.62f,.49f),HeadwearStyle.FurCap,umber);
+            Worker("japanese",wrapped,ottoman,new Color(.59f,.73f,.86f),HeadwearStyle.WovenBrim,flax,cut:GarmentCut.NarrowWaist);
+            Worker("chinese",wrapped,ottoman,new Color(.72f,.79f,.59f),HeadwearStyle.StrawCone,flax,cut:GarmentCut.Apron);
+            Worker("indian",wrapped,ottoman,new Color(.91f,.72f,.53f),HeadwearStyle.ClothWrap,new Color(.80f,.63f,.44f),warmSkin,GarmentCut.LongTunic);
+            Worker("hausa",wrapped,ottoman,new Color(.62f,.73f,.91f),HeadwearStyle.ClothWrap,indigo,darkSkin,GarmentCut.FieldRobe);
+            Worker("ethiopia",wrapped,ottoman,new Color(.90f,.85f,.71f),HeadwearStyle.ClothWrap,linen,darkSkin,GarmentCut.LongTunic);
+            Worker("lakota",wrapped,ottoman,new Color(.84f,.68f,.49f),HeadwearStyle.Headband,umber,warmSkin,GarmentCut.ShortTunic);
+
+            const string workerPath=Root+"/Resources/UnitVisuals/SkinnedWorkers.asset";
+            var workerCatalog=AssetDatabase.LoadAssetAtPath<SkinnedUnitCatalog>(workerPath);
+            if(workerCatalog==null)
+            {
+                workerCatalog=ScriptableObject.CreateInstance<SkinnedUnitCatalog>();
+                AssetDatabase.CreateAsset(workerCatalog,workerPath);
+            }
+            workerCatalog.entries=workers.ToArray();
+            workerCatalog.Rebuild();
+            EditorUtility.SetDirty(workerCatalog);
+
+            void Support(string unit,SkinnedUnitAsset source,string cloth,Color tint,HeadwearStyle hat,Color hatColor,
+                string civilization=null,float scale=1,Color? skin=null)
+                =>bodies.Add(PrepareBody(unit,source,cloth,tint,scale,capColor:hatColor,civilization:civilization,headwear:hat,skinTint:skin));
+
+            Support("explorer",french,travelCoat,new Color(.81f,.62f,.40f),HeadwearStyle.Explorer,umber);
+            Support("explorer",wrapped,ottoman,new Color(.75f,.69f,.56f),HeadwearStyle.ClothWrap,linen,"ottoman");
+            Support("explorer",wrapped,ottoman,new Color(.59f,.72f,.82f),HeadwearStyle.WovenBrim,umber,"japanese");
+            Support("explorer",wrapped,ottoman,new Color(.77f,.64f,.44f),HeadwearStyle.WorkCap,umber,"chinese");
+            Support("explorer",wrapped,ottoman,new Color(.58f,.66f,.86f),HeadwearStyle.ClothWrap,indigo,"hausa",skin:darkSkin);
+            Support("explorer",wrapped,ottoman,new Color(.89f,.81f,.66f),HeadwearStyle.ClothWrap,linen,"ethiopia",skin:darkSkin);
+            Support("envoy",french,travelCoat,new Color(.47f,.64f,.65f),HeadwearStyle.RidingHat,indigo);
+            Support("native_scout",wrapped,ottoman,new Color(.68f,.72f,.45f),HeadwearStyle.Headband,umber,scale:.96f,skin:warmSkin);
+            Support("imam",guard,robe,new Color(.79f,.74f,.62f),HeadwearStyle.ClothWrap,linen);
+            Support("priest",guard,robe,new Color(.34f,.35f,.39f),HeadwearStyle.Biretta,new Color(.09f,.08f,.085f));
+            Support("missionary",merchant,dutch,new Color(.70f,.53f,.40f),HeadwearStyle.SunHat,umber);
+            Support(World.Abun,guard,robe,new Color(.62f,.48f,.62f),HeadwearStyle.TallWrap,linen,skin:darkSkin);
+            Support("skirmisher",french,travelCoat,new Color(.39f,.56f,.57f),HeadwearStyle.RifleCap,umber);
+            Support("skirmisher",french,travelCoat,new Color(.52f,.65f,.77f),HeadwearStyle.WorkCap,indigo,"river");
+            Debug.Log("FRONTIER_SKINNED_WORKERS "+string.Join(", ",workers.Select(entry=>entry.civilization)));
+        }
+
+        static SkinnedUnitAsset PrepareWorker(string key,SkinnedUnitAsset source,string clothName,Color color,HeadwearStyle headwear,
+            Color hatColor,Color? skin,GarmentCut cut)
+        {
+            var instance=(GameObject)PrefabUtility.InstantiatePrefab(source.prefab);
+            try
+            {
+                PrefabUtility.UnpackPrefabInstance(instance,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+                var garment=instance.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .Single(renderer=>renderer.sharedMaterials.Any(material=>material!=null&&material.name==clothName));
+                garment.sharedMaterials=garment.sharedMaterials.Select(material=>material!=null&&material.name==clothName
+                    ? TintMaterial(material,Root+"/"+key+"-cloth.mat",color):material).ToArray();
+                ApplyHeadwear(instance.transform,key,headwear,hatColor,skin,garment,cut);
+                var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
+                if(prefab==null)throw new InvalidOperationException("Unable to save "+key);
+
+                string path=Root+"/"+key+".asset";
+                var asset=AssetDatabase.LoadAssetAtPath<SkinnedUnitAsset>(path);
+                if(asset==null)
+                {
+                    asset=ScriptableObject.CreateInstance<SkinnedUnitAsset>();
+                    AssetDatabase.CreateAsset(asset,path);
+                }
+                EditorUtility.CopySerialized(source,asset);
+                asset.name=key;
+                asset.prefab=prefab;
+                if(!asset.IsUsable(out string reason))throw new InvalidOperationException(key+": "+reason);
+                EditorUtility.SetDirty(asset);
+                return asset;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(instance); }
+        }
+
+        static void ApplyHeadwear(Transform root,string key,HeadwearStyle style,Color? color,Color? skinTint,
+            SkinnedMeshRenderer garment=null,GarmentCut cut=GarmentCut.Source)
+        {
+            if(style==HeadwearStyle.Source)return;
+            var skins=root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var face=skins.Single(renderer=>renderer.name.StartsWith("Head_",StringComparison.Ordinal));
+            var head=face.bones.First(bone=>bone!=null&&bone.name=="head");
+            if(skinTint.HasValue)
+            {
+                foreach(var skin in skins.Where(renderer=>renderer==face||renderer.name.StartsWith("Hands_",StringComparison.Ordinal)))
+                    skin.sharedMaterials=skin.sharedMaterials.Select((material,slot)=>TintMaterial(material,
+                        Root+"/"+key+"-"+skin.name+"-"+slot+".mat",skinTint.Value)).ToArray();
+            }
+
+            // The source clothes include headwear in their atlas. Remove only
+            // triangles fully weighted to the head, preserving the original UVs,
+            // rest pose and skin weights for the remaining clothing.
+            foreach(var skin in skins)
+            {
+                if(skin==face||skin.name.StartsWith("Eyeball",StringComparison.Ordinal)||skin.name.StartsWith("Hands_",StringComparison.Ordinal))continue;
+                int headIndex=Array.IndexOf(skin.bones,head);
+                if(headIndex<0)continue;
+                var source=skin.sharedMesh;
+                var appliedCut=skin==garment?cut:GarmentCut.Source;
+                if(hatlessMeshes.TryGetValue((source,appliedCut),out var shared))
+                {
+                    if(shared==null)UnityEngine.Object.DestroyImmediate(skin.gameObject);
+                    else skin.sharedMesh=shared;
+                    continue;
+                }
+                var weights=source.boneWeights;
+                if(weights.Length!=source.vertexCount)continue;
+                var headVertices=weights.Select(weight=>
+                    (weight.boneIndex0==headIndex?weight.weight0:0)+(weight.boneIndex1==headIndex?weight.weight1:0)+
+                    (weight.boneIndex2==headIndex?weight.weight2:0)+(weight.boneIndex3==headIndex?weight.weight3:0)>.75f).ToArray();
+                var mesh=UnityEngine.Object.Instantiate(source);
+                bool edited=false,remaining=false;
+                for(int slot=0;slot<source.subMeshCount;slot++)
+                {
+                    var triangles=source.GetTriangles(slot);
+                    var kept=new List<int>(triangles.Length);
+                    for(int i=0;i<triangles.Length;i+=3)
+                    {
+                        int a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+                        if(headVertices[a]&&headVertices[b]&&headVertices[c]){edited=true;continue;}
+                        kept.Add(a);
+                        kept.Add(b);
+                        kept.Add(c);
+                    }
+                    remaining|=kept.Count>0;
+                    mesh.SetTriangles(kept,slot,false);
+                }
+                bool tailored=appliedCut!=GarmentCut.Source;
+                if((!edited&&!tailored)||!remaining)
+                {
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                    if(edited)UnityEngine.Object.DestroyImmediate(skin.gameObject);
+                    hatlessMeshes[(source,appliedCut)]=edited?null:source;
+                    continue;
+                }
+                if(tailored)TailorWorkerClothing(mesh,root.worldToLocalMatrix*skin.transform.localToWorldMatrix,appliedCut);
+                mesh.RecalculateBounds();
+                string meshKey=key+"-"+skin.name;
+                if(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source,out string guid,out long fileId))
+                    meshKey=guid+"-"+fileId;
+                skin.sharedMesh=SaveMesh(mesh,Root+"/cloth-"+meshKey+"-"+appliedCut+".asset");
+                hatlessMeshes[(source,appliedCut)]=skin.sharedMesh;
+            }
+
+            var points=face.sharedMesh.vertices.Select(vertex=>root.InverseTransformPoint(face.transform.TransformPoint(vertex))).ToArray();
+            var bounds=new Bounds(points[0],Vector3.zero);
+            foreach(var point in points)bounds.Encapsulate(point);
+            Vector3 brim=new Vector3(bounds.center.x,bounds.max.y-bounds.size.y*.23f,bounds.center.z-.01f);
+            var hat=new GameObject(style.ToString());
+            hat.transform.SetParent(root,false);
+            hat.transform.localPosition=brim;
+            hat.transform.SetParent(head,true);
+            var meshPath=Root+"/"+key+"-headwear.asset";
+            hat.AddComponent<MeshFilter>().sharedMesh=SaveMesh(BuildHeadwear(style,bounds.extents),meshPath);
+            var materialPath=Root+"/"+key+"-headwear.mat";
+            var felt=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if(felt==null)
+            {
+                felt=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(felt,materialPath);
+            }
+            felt.color=color??Color.gray;
+            felt.SetFloat("_Smoothness",.14f);
+            EditorUtility.SetDirty(felt);
+            hat.AddComponent<MeshRenderer>().sharedMaterial=felt;
+        }
+
+        static Mesh SaveMesh(Mesh mesh,string path)
+        {
+            var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if(existing==null){AssetDatabase.CreateAsset(mesh,path);return mesh;}
+            EditorUtility.CopySerialized(mesh,existing);
+            EditorUtility.SetDirty(existing);
+            UnityEngine.Object.DestroyImmediate(mesh);
+            return existing;
+        }
+
+        static void TailorWorkerClothing(Mesh mesh,Matrix4x4 toRoot,GarmentCut cut)
+        {
+            var vertices=mesh.vertices;
+            var fromRoot=toRoot.inverse;
+            for(int i=0;i<vertices.Length;i++)
+            {
+                Vector3 point=toRoot.MultiplyPoint3x4(vertices[i]);
+                float hem=Mathf.Max(0,1-Mathf.Abs(point.y-.84f)/.22f);
+                float waist=Mathf.Max(0,1-Mathf.Abs(point.y-1.03f)/.23f);
+                if(Mathf.Abs(point.x)>.34f)continue;
+                switch(cut)
+                {
+                    case GarmentCut.LongTunic: point.y-=hem*.16f; break;
+                    case GarmentCut.Apron: point.y-=point.z>.08f?hem*.20f:hem*.04f;point.x*=1-waist*.11f;break;
+                    case GarmentCut.NarrowWaist: point.x*=1-waist*.14f;point.y+=hem*.04f;break;
+                    case GarmentCut.FieldRobe: point.y-=hem*.18f;point.x*=1+hem*.21f;point.z*=1+hem*.14f;break;
+                    case GarmentCut.ShortTunic: point.y+=hem*.12f;point.x*=1-waist*.12f;break;
+                }
+                vertices[i]=fromRoot.MultiplyPoint3x4(point);
+            }
+            mesh.vertices=vertices;
+        }
+
+        static Mesh BuildHeadwear(HeadwearStyle style,Vector3 skull)
+        {
+            // Rings in metres above the brim, with width relative to the face.
+            var profile=style switch
+            {
+                HeadwearStyle.SunHat=>new[]{(-.009f,.94f),(-.012f,1.97f),(.008f,1.99f),(.022f,1.02f),(.081f,.91f),(.095f,.70f),(.101f,0f)},
+                HeadwearStyle.StrawCone=>new[]{(-.018f,.95f),(-.022f,1.93f),(-.003f,1.98f),(.050f,1.45f),(.115f,.68f),(.17f,0f)},
+                HeadwearStyle.WovenBrim=>new[]{(-.012f,.95f),(-.030f,1.76f),(-.011f,1.78f),(.037f,1.38f),(.082f,.75f),(.102f,0f)},
+                HeadwearStyle.ClothWrap=>new[]{(-.017f,.91f),(-.005f,1.14f),(.020f,1.16f),(.032f,1.09f),(.055f,1.15f),(.073f,1.05f),(.103f,.84f),(.122f,0f)},
+                HeadwearStyle.TallWrap=>new[]{(-.019f,.93f),(.009f,1.12f),(.052f,1.20f),(.087f,1.13f),(.123f,1.03f),(.164f,.79f),(.181f,0f)},
+                HeadwearStyle.Headband=>new[]{(-.055f,.95f),(-.050f,1.06f),(-.018f,1.06f),(-.013f,.95f)},
+                HeadwearStyle.FurCap=>new[]{(-.015f,.94f),(-.013f,1.19f),(.031f,1.21f),(.043f,1.06f),(.114f,1.01f),(.148f,.72f),(.156f,0f)},
+                HeadwearStyle.Biretta=>new[]{(-.005f,.94f),(.010f,1.08f),(.080f,1.08f),(.094f,.88f),(.10f,.14f),(.135f,.13f),(.142f,0f)},
+                HeadwearStyle.RidingHat=>new[]{(-.015f,.94f),(-.009f,1.64f),(.011f,1.66f),(.024f,.99f),(.151f,.83f),(.168f,.70f),(.172f,0f)},
+                HeadwearStyle.Explorer=>new[]{(-.013f,.94f),(-.018f,1.86f),(.007f,1.90f),(.025f,1.02f),(.091f,.86f),(.105f,.65f),(.115f,0f)},
+                HeadwearStyle.RifleCap=>new[]{(-.015f,.94f),(-.012f,1.36f),(.011f,1.38f),(.026f,.96f),(.109f,.94f),(.12f,.79f),(.126f,0f)},
+                _=>new[]{(-.019f,.92f),(-.009f,1.04f),(.038f,1.18f),(.067f,1.15f),(.081f,.94f),(.093f,0f)}
+            };
+            const int sides=40;
+            var vertices=new List<Vector3>();
+            var uv=new List<Vector2>();
+            var faces=new List<int>();
+            for(int row=0;row<profile.Length;row++)
+            for(int side=0;side<sides;side++)
+            {
+                float angle=side*Mathf.PI*2/sides;
+                var (height,radius)=profile[row];
+                float squaring=style==HeadwearStyle.Biretta?1/Mathf.Max(Mathf.Abs(Mathf.Cos(angle)),Mathf.Abs(Mathf.Sin(angle))):1;
+                float wave=style==HeadwearStyle.Explorer?.043f*Mathf.Cos(angle*3)*Mathf.Max(0,radius-1):0;
+                float folds=style==HeadwearStyle.ClothWrap?.007f*Mathf.Sin(angle+row*.7f)*Mathf.Min(1,radius):0;
+                vertices.Add(new Vector3(Mathf.Sin(angle)*skull.x*radius*squaring,height+wave+folds,
+                    Mathf.Cos(angle)*skull.z*radius*squaring));
+                uv.Add(new Vector2(side/(float)sides,row/(float)(profile.Length-1)));
+                if(row==0)continue;
+                int lower=(row-1)*sides+side, next=(row-1)*sides+(side+1)%sides;
+                faces.AddRange(new[]{lower,next,lower+sides,next,next+sides,lower+sides});
+            }
+            var mesh=new Mesh{name=style+" headwear",vertices=vertices.ToArray(),uv=uv.ToArray(),triangles=faces.ToArray()};
+            mesh.RecalculateNormals();
+            return mesh;
+        }
+    }
+}

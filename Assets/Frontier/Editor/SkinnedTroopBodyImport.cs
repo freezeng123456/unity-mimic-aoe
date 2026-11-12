@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Frontier.Editor
 {
-    public static class SkinnedTroopBodyImport
+    public static partial class SkinnedTroopBodyImport
     {
         const string Root="Assets/LocalArt/SkinnedTroops";
         const string CatalogPath=Root+"/Resources/UnitVisuals/SkinnedTroopBodies.asset";
@@ -38,6 +38,7 @@ namespace Frontier.Editor
                 PrepareBody("hussar",settler,"BritishCloth161",new Color(.73f,.53f,.46f),1),
                 PrepareBody("dragoon",merchant,"DutchCloth160",new Color(.67f,.69f,.53f),.99f)
             };
+            PrepareCiviliansAndSupport(sources,settler,merchant,ottomanWorker,guard,bodies);
             var catalog=AssetDatabase.LoadAssetAtPath<SkinnedTroopBodies>(CatalogPath);
             if(catalog==null)
             {
@@ -50,8 +51,11 @@ namespace Frontier.Editor
             Debug.Log("FRONTIER_SKINNED_TROOP_BODIES "+string.Join(", ",bodies.Select(b=>b.unit)));
         }
 
-        static SkinnedTroopBodies.Entry PrepareBody(string id,SkinnedUnitAsset source,string clothName,Color tint,float scale,float capHeight=1,Color? capColor=null)
+        static SkinnedTroopBodies.Entry PrepareBody(string id,SkinnedUnitAsset source,string clothName,Color tint,float scale,
+            float capHeight=1,Color? capColor=null,string civilization=null,HeadwearStyle headwear=HeadwearStyle.Source,
+            Color? skinTint=null)
         {
+            string key=string.IsNullOrEmpty(civilization)?id:id+"-"+civilization;
             var instance=(GameObject)PrefabUtility.InstantiatePrefab(source.prefab);
             try
             {
@@ -72,7 +76,7 @@ namespace Frontier.Editor
                     for(int i=0;i<slots.Length;i++)
                         if(slots[i]!=null&&slots[i].name==clothName)
                         {
-                            string path=Root+"/"+id+"-cloth.mat";
+                            string path=Root+"/"+key+"-cloth.mat";
                             slots[i]=TintMaterial(slots[i],path,tint);recolored=true;
                         }
                     skin.sharedMaterials=slots;
@@ -96,9 +100,10 @@ namespace Frontier.Editor
                     if(!instance.GetComponentsInChildren<Transform>(true).Any(bone=>bone.name==required))
                         throw new InvalidOperationException(id+" skeleton is missing "+required);
                 if(id=="deli")AddDeliPlume(instance.transform);
-                var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+id+".prefab");
+                ApplyHeadwear(instance.transform,key,headwear,capColor,skinTint);
+                var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
                 if(prefab==null)throw new InvalidOperationException("Unable to save "+id+" body");
-                return new SkinnedTroopBodies.Entry{unit=id,prefab=prefab,scale=scale};
+                return new SkinnedTroopBodies.Entry{unit=id,civilization=civilization,prefab=prefab,scale=scale};
             }
             finally{UnityEngine.Object.DestroyImmediate(instance);}
         }

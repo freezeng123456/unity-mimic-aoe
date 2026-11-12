@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 172 劳动者与侦察和治疗单位
+
+劳动者沿用英国、荷兰和奥斯曼村民的蒙皮身体、工具与劳动动作。侦察、治疗和散兵沿用 147、148、156、160 的身体部件，游戏按对局状态驱动动作。新帽形和衣摆由本项目制作。头、手、眼和骨架的 CC BY 4.0 部件沿用 Andy Woodhead 的作者署名。动作、贴图及派生资产延续对应来源的使用范围。 [147](../SourceAssets/CharacterImportReview/147/README.md) · [148](../SourceAssets/CharacterImportReview/148/README.md) · [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)
+
 ## 171 步兵与骑手蒙皮模型
 
 十个派生人物沿用 147、156、160、161 的已安装免费部件。Andy Woodhead 的 [英国步兵骨架](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)和法国步兵头手眼、icould 的 [Janissary Helmet](https://sketchfab.com/3d-models/janissary-helmet-ec44541da0154e9ab3291e9810d40a96)均按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。法国部件的原始来源在 [145 部件清单](../SourceAssets/CharacterImportReview/145/JANISSARY-BASE145.json)。本项目制作衣服、修改服色和帽形，调整骑乘与武器握持；这十套模型由游戏状态驱动蒙皮，不附带新的第三方动作。生成物保留在本地，见 [171 实装说明](Content-171.md)。

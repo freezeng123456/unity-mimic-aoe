@@ -23,6 +23,27 @@ namespace Frontier
         public Entry[] entries=Array.Empty<Entry>();
         private Dictionary<(string,string,int),SkinnedUnitAsset> resolved;
         private List<Entry> usableEntries;
+        static SkinnedUnitCatalog workers;
+        static bool loadedWorkers;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetInstalledWorkers()
+        {
+            workers=null;
+            loadedWorkers=false;
+        }
+
+        internal static SkinnedUnitAsset ResolveForPresentation(SkinnedUnitCatalog primary,string unitId,string civilization,int age)
+        {
+            var authored=primary?.Resolve(unitId,civilization,age);
+            if(authored!=null||unitId is not ("villager" or "indian_villager"))return authored;
+            if(!loadedWorkers)
+            {
+                workers=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedWorkers");
+                loadedWorkers=true;
+            }
+            return workers?.Resolve(unitId,civilization,age);
+        }
 
         // Callers without player context retain early-game/default-entry behavior.
         public SkinnedUnitAsset Resolve(string unitId,string civilization)=>Resolve(unitId,civilization,1);

@@ -9,21 +9,31 @@ namespace Frontier
         [Serializable] public sealed class Entry
         {
             public string unit;
+            public string civilization;
             public GameObject prefab;
             public float scale=1;
         }
 
         public Entry[] entries=Array.Empty<Entry>();
-        static SkinnedTroopBodies catalog;
-        static bool loaded;
+        static Dictionary<(string unit,string civilization),Entry> installed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCatalog(){catalog=null;loaded=false;}
+        static void ResetCatalog()=>installed=null;
 
-        internal static Entry Resolve(string id)
+        internal static Entry Resolve(string id,string civilization=null)
         {
-            if(!loaded){catalog=Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies");loaded=true;}
-            return catalog==null?null:Array.Find(catalog.entries,e=>e.unit==id&&e.prefab!=null);
+            if(installed==null)
+            {
+                installed=new Dictionary<(string,string),Entry>();
+                var catalog=Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies");
+                if(catalog!=null)foreach(var entry in catalog.entries)
+                {
+                    if(entry==null||entry.prefab==null||string.IsNullOrEmpty(entry.unit))continue;
+                    installed[(entry.unit,entry.civilization??string.Empty)]=entry;
+                }
+            }
+            if(!string.IsNullOrEmpty(civilization)&&installed.TryGetValue((id,civilization),out var matching))return matching;
+            return installed.TryGetValue((id,string.Empty),out var shared)?shared:null;
         }
     }
 
@@ -134,8 +144,9 @@ namespace Frontier
         {
             float stride=pose.moving?Mathf.Sin(pose.locomotionPhase):0;
             float bob=pose.moving?(mounted?.05f:.024f)*Mathf.Abs(stride):0;
-            body.localPosition=bodyRest+Vector3.up*bob;
-            float lean=pose.state is UnitPoseState.Build or UnitPoseState.Repair?10:pose.moving?3:0;
+            float crouch=driver.ScoutBody!=null?driver.ScoutBody.localPosition.y:0;
+            body.localPosition=bodyRest+Vector3.up*(bob+crouch);
+            float lean=pose.stealth?16:pose.state is UnitPoseState.Build or UnitPoseState.Repair?10:pose.moving?3:0;
             spine.localRotation=spineRest*Quaternion.Euler(lean,0,stride*3);
             leftArm.Reset();rightArm.Reset();leftLeg.Reset();rightLeg.Reset();
             leftArm.AimArm(driver.LeftShoulder,driver.LeftElbow,driver.LeftHand,transform);
@@ -144,6 +155,7 @@ namespace Frontier
 
             MoveGrip(driver.WeaponPivot);
             MoveGrip(driver.ConstructionToolGrip);
+            MoveGrip(driver.HealerBook);
         }
 
         void MoveGrip(Transform grip)
