@@ -73,8 +73,9 @@ namespace Frontier
         public bool NizamAssaultActive(EntityState unit) => unit.def.id == NizamFusilier && NizamAssaultRemaining(unit.owner) > 0;
         public bool IsMeleeMode(EntityState unit) => unit.forceMelee || NizamAssaultActive(unit);
 
-        public float WeaponPeriod(EntityState unit, bool melee) =>
-            unit.def.id == NizamFusilier && melee ? 1.5f : unit.def.period;
+        public float WeaponPeriod(EntityState unit, bool melee) => AttackInterval(unit.def, melee);
+        public static float AttackInterval(EntityDef weapon, bool melee) =>
+            melee && weapon.meleePeriod > 0 ? weapon.meleePeriod : weapon.period;
 
         static float NizamAgeBonus(int age) => age >= 5 ? 1 : age == 4 ? .50f : age == 3 ? .20f : 0;
 

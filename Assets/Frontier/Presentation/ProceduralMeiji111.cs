@@ -66,9 +66,9 @@ namespace Frontier
                 Part(root,"Mounted blanket",PrimitiveType.Cube,new Vector3(0,.98f,-.46f),new Vector3(.68f,.15f,.52f),team);
         }
 
-        private static void MeijiGrenade111(UnitRig rig)
+        private static void GrenadeKit(UnitRig rig)
         {
-            rig.Weapon=Pivot(rig.WeaponPivot,"Meiji hand grenade",Vector3.zero);
+            rig.Weapon=Pivot(rig.WeaponPivot,"Hand grenade",Vector3.zero);
             Part(rig.Weapon,"Cast iron grenade",PrimitiveType.Sphere,new Vector3(0,.05f,.11f),
                 new Vector3(.24f,.24f,.24f),MeijiIron);
             Beam(rig.Weapon,"Grenade fuse",new Vector3(0,.15f,.11f),new Vector3(.085f,.24f,.12f),.04f,.04f,MeijiBuff);

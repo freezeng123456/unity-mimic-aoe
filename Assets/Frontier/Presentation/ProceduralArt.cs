@@ -152,6 +152,9 @@ namespace Frontier
                 Horse(root,rig,team);
             }
             Color coat=e.Worker?new Color(.69f,.57f,.36f):team;
+            if(e.def.id=="azap")coat=new Color(.27f,.38f,.29f);
+            if(e.def.id=="deli")coat=new Color(.30f,.23f,.39f);
+            if(e.def.id=="humbaraci")coat=new Color(.30f,.22f,.15f);
             if(e.def.id=="carolean")coat=new Color(.10f,.22f,.43f);
             if(e.def.id=="consulate_tercio"||e.def.id=="consulate_garrochista")coat=new Color(.64f,.25f,.17f);
             if(e.def.id=="consulate_blue_guard"||e.def.id=="consulate_ruyter")coat=new Color(.16f,.27f,.47f);
@@ -191,6 +194,7 @@ namespace Frontier
             else if(meiji)MeijiHeadwear111(root,e.def.id,riderY,team);
             else if(chinese)ChineseHeadwear113(root,e.def.id,riderY,team);
             else if(e.def.id=="carolean")CaroleanHat106(root,team);
+            else if(IsOttomanRosterUnit(e.def.id))OttomanRosterKit(root,e.def.id,team,riderY);
             else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
             Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
             rig.LeftShoulder=Pivot(root,"Left shoulder",new Vector3(-.3f,1.25f+riderY,.05f));rig.RightShoulder=Pivot(root,"Right shoulder",new Vector3(.3f,1.25f+riderY,.05f));
@@ -665,7 +669,7 @@ namespace Frontier
             if(ChineseMelee113(e.def.id,rig,wood,iron))return;
             if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
             else if(e.def.id=="chu_ko_nu")ChineseCrossbow113(rig,wood,iron);
-            else if(e.def.id=="meiji_grenadier")MeijiGrenade111(rig);
+            else if(e.def.id=="meiji_grenadier"||e.def.id=="humbaraci")GrenadeKit(rig);
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
             else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan")
@@ -691,7 +695,7 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
+                bool compact=e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);
@@ -723,6 +727,7 @@ namespace Frontier
                     JapaneseBlade107(rig.MeleeWeapon,.49f);
                     rig.MeleeWeapon.gameObject.SetActive(false);
                 }
+                if(e.def.id=="azap")EquipAzapHalberd(rig,wood,iron);
             }
             else if(e.def.id=="cuirassier"||e.def.id==World.RegentDefinition||e.def.id=="rodelero")
             {
@@ -731,7 +736,7 @@ namespace Frontier
                 Part(rig.Weapon,"Basket sword guard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.31f,.13f,.19f),new Color(.62f,.53f,.31f));
                 Part(rig.Weapon,"Leather sword grip",PrimitiveType.Cylinder,new Vector3(0,-.13f,0),new Vector3(.07f,.15f,.07f),wood);
             }
-            else if(e.def.id=="hussar"||e.def.id=="outrider"||e.def.id=="spahi")
+            else if(e.def.id=="hussar"||e.def.id=="outrider"||e.def.id=="spahi"||e.def.id=="deli")
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Hussar sabre",Vector3.zero);
                 var outline=new[]{new Vector2(-.055f,.08f),new Vector2(.065f,.08f),new Vector2(.07f,.75f),new Vector2(.20f,1.15f),new Vector2(.07f,1.05f),new Vector2(-.055f,.77f)};

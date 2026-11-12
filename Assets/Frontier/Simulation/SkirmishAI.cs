@@ -1328,6 +1328,10 @@ namespace Frontier
             if(unit.id=="escort"||unit.id=="shield_guard"||unit.id=="janissary")score=38;
             if(unit.id=="cuirassier")score=38;
             if(unit.id=="abus")score=36;
+            if(unit.id=="azap")score=24+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*10;
+            if(unit.id=="deli")score=25;
+            if(unit.id=="humbaraci")score=16+Math.Min(4,visible.FindAll(enemy=>enemy.def.kind==EntityKind.Building||
+                (enemy.def.tags&Tags.Artillery)!=0).Count)*9;
             if(unit.id=="cassador")score=30;
             if(unit.id=="rodelero"||unit.id=="lancer")score=30;
             if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
@@ -1374,10 +1378,11 @@ namespace Frontier
             else foreach(var enemy in visible)
             {
                 if(!enemy.Military||(enemy.def.tags&Tags.Explorer)!=0)continue;
-                if((unit.id=="hussar"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan"||unit.id=="cossack")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
+                if((unit.id=="hussar"||unit.id=="deli"||unit.id=="cuirassier"||unit.id==World.Uhlan||unit.id=="naginata"||unit.id=="meiji_uhlan"||unit.id=="cossack")&&(enemy.def.tags&Tags.LightInfantry)!=0)score+=18;
                 var bonuses=unit.id is World.LakotaAxeRider or World.LakotaTokala or World.LakotaClubWarrior||unit.id=="rodelero"||unit.id=="lancer"||unit.id=="doppelsoldner"||unit.id==World.Uhlan||unit.id=="ashigaru"||unit.id=="samurai"||unit.id=="naginata"||unit.id=="meiji_musketeer"||unit.id=="meiji_uhlan"||unit.id==World.MahoutLancer||unit.id==World.RussianMusketeer||unit.id=="cossack"||unit.id=="oprichnik"||unit.id=="hausa_raider"||unit.id=="lifidi_knight"||unit.id=="hausa_akan_musketeer"||unit.id==World.Gascenya||unit.id==World.EthiopianPortugueseMusketeer?
                     unit.meleeBonuses:unit.bonuses;
                 foreach(var bonus in bonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
+                foreach(var bonus in unit.rangedBonuses)if((bonus.tags&enemy.def.tags)!=0)score+=8*(bonus.multiplier-1);
             }
             return score-world.UnitCountIncludingProduction(player,unit.id)*5;
         }

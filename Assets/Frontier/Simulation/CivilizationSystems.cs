@@ -42,7 +42,10 @@ namespace Frontier
             if(civ=="highland"&&unit=="pike")return "shield_guard";
             if(civ=="coast"&&unit=="skirmisher")return HasBritishRangers(player)?BritishRanger:"longbow";
             if(civ=="river")return unit=="musketeer"?"skirmisher":unit=="dragoon"?"carabineer":"";
-            if(civ=="ottoman")return unit=="pike"||unit=="musketeer"?"janissary":unit=="skirmisher"?"abus":"";
+            if(civ=="ottoman")return unit switch
+            {
+                "pike"=>"azap", "hussar"=>"deli", "musketeer"=>"janissary", "skirmisher"=>"abus", _=>""
+            };
             if(civ==German&&unit=="hussar")return Uhlan;
             if(civ==Swedish&&unit=="musketeer")return "carolean";
             if(civ==Russian)return unit switch

@@ -847,7 +847,8 @@ namespace Frontier
             if(d.id==World.NizamFusilier)text+=NizamStanceDescription(w,entity)+"\n";
             text+="Target bonuses (highest matching bonus applies):\n";foreach(var bonus in d.bonuses)text+=bonus.tags+" ×"+
                 (bonus.multiplier+(d.damageKind==DamageKind.Ranged?w.RangedBonusAddition(entity,bonus.tags):0)).ToString("0.##")+"    ";
-            if(d.bonuses.Length==0)text+="None";
+            if(d.bonuses.Length==0&&d.rangedBonuses.Length==0&&d.meleeBonuses.Length==0)text+="None";
+            if(d.rangedBonuses.Length>0){text+="\nRanged-only bonuses: ";foreach(var bonus in d.rangedBonuses)text+=bonus.tags+" ×"+bonus.multiplier.ToString("0.##")+"    ";}
             if(d.meleeBonuses.Length>0){text+="\nMelee-only bonuses: ";foreach(var bonus in d.meleeBonuses)text+=bonus.tags+" ×"+bonus.multiplier.ToString("0.##")+"    ";}
             float area=w.MeleeAreaRadius(entity);
             if(area>0)text+="\nMelee area radius: "+area.ToString("0.##");

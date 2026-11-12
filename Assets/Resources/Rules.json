@@ -38,6 +38,157 @@
   ],
   "entities": [
     {
+      "id": "azap",
+      "name": "Azap",
+      "description": "Heavy infantry with a bow against light cavalry. Switch to the halberd to stop cavalry at close range.",
+      "producer": "barracks",
+      "tags": 3,
+      "hp": 120,
+      "radius": 0.4,
+      "speed": 4.5,
+      "vision": 20,
+      "damage": 8,
+      "meleeDamage": 10,
+      "siegeDamage": 20,
+      "range": 14,
+      "siegeRange": 6,
+      "period": 1.75,
+      "meleePeriod": 1.5,
+      "projectileSpeed": 22,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "cost": {
+        "food": 60,
+        "wood": 40
+      },
+      "time": 29,
+      "population": 1,
+      "trainXp": 6,
+      "killXp": 11,
+      "rangedBonuses": [
+        {
+          "tags": 32,
+          "multiplier": 3.5
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 4
+        }
+      ],
+      "civilization": "ottoman",
+      "kind": 0,
+      "age": 2,
+      "batch": 5,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "deli",
+      "name": "Deli",
+      "description": "Fast Ottoman sabre cavalry. It moves and attacks faster than a Hussar and has less health per rider.",
+      "producer": "stable",
+      "tags": 24,
+      "hp": 315,
+      "radius": 0.65,
+      "speed": 6.8,
+      "vision": 15,
+      "damage": 25,
+      "meleeDamage": 25,
+      "siegeDamage": 15,
+      "range": 1,
+      "period": 1.2,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.2,
+      "cost": {
+        "food": 110,
+        "coin": 90
+      },
+      "time": 40,
+      "population": 2,
+      "trainXp": 10,
+      "killXp": 20,
+      "civilization": "ottoman",
+      "kind": 0,
+      "age": 2,
+      "batch": 5,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "humbaraci",
+      "name": "Humbaracı",
+      "description": "Grenade infantry for artillery and buildings. Small explosions hit nearby units. Cavalry and light infantry counter it.",
+      "producer": "foundry",
+      "tags": 3,
+      "hp": 225,
+      "radius": 0.45,
+      "speed": 4.25,
+      "vision": 17,
+      "damage": 18,
+      "meleeDamage": 28,
+      "siegeDamage": 50,
+      "range": 14,
+      "siegeRange": 14,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.5,
+      "projectileSpeed": 16,
+      "damageKind": 2,
+      "splash": 2,
+      "rangedResist": 0.25,
+      "siegeResist": 0.2,
+      "cost": {
+        "food": 110,
+        "coin": 80
+      },
+      "time": 40,
+      "population": 2,
+      "trainXp": 9,
+      "killXp": 18,
+      "rangedBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 2
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.25
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.4
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.5
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.75
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.25
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.15
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.5
+        }
+      ],
+      "civilization": "ottoman",
+      "kind": 0,
+      "age": 2,
+      "batch": 5,
+      "canReceiveHealing": true
+    },
+    {
       "id": "villager",
       "name": "Settler",
       "description": "Worker who gathers resources and builds.",
@@ -569,6 +720,7 @@
       "trainXp": 10,
       "killXp": 20,
       "excludedCivilizations": [
+        "ottoman",
         "wayfarer",
         "german",
         "japanese",
@@ -2499,6 +2651,7 @@
       "range": 12,
       "siegeRange": 6,
       "period": 3,
+      "meleePeriod": 1.5,
       "windup": 0.35,
       "projectileSpeed": 36,
       "damageKind": 1,
@@ -8468,6 +8621,192 @@
     }
   ],
   "techs": [
+    {
+      "id": "veteran_azap",
+      "name": "Veteran Azap",
+      "building": "barracks",
+      "civilization": "ottoman",
+      "age": 3,
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "requires": "",
+      "units": [
+        "azap"
+      ],
+      "health": 0.2,
+      "attack": 0.2,
+      "rangedRange": 1,
+      "description": "Adds 20% of base health and damage to Azap and adds 1 bow range."
+    },
+    {
+      "id": "guard_azap",
+      "name": "Guard Azap",
+      "building": "barracks",
+      "civilization": "ottoman",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 60,
+      "requires": "veteran_azap",
+      "units": [
+        "azap"
+      ],
+      "health": 0.3,
+      "attack": 0.3,
+      "rangedRange": 1,
+      "description": "Adds 30% of base health and damage to Azap and adds 1 bow range."
+    },
+    {
+      "id": "imperial_azap",
+      "name": "Imperial Azap",
+      "building": "barracks",
+      "civilization": "ottoman",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "requires": "guard_azap",
+      "units": [
+        "azap"
+      ],
+      "health": 0.5,
+      "attack": 0.5,
+      "rangedRange": 2,
+      "description": "Adds 50% of base health and damage to Azap and adds 2 bow range."
+    },
+    {
+      "id": "veteran_deli",
+      "name": "Veteran Deli",
+      "building": "stable",
+      "civilization": "ottoman",
+      "age": 3,
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "requires": "",
+      "units": [
+        "deli"
+      ],
+      "health": 0.2,
+      "attack": 0.2,
+      "description": "Adds 20% of base health and damage to Deli."
+    },
+    {
+      "id": "guard_deli",
+      "name": "Rumeliots",
+      "building": "stable",
+      "civilization": "ottoman",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 60,
+      "requires": "veteran_deli",
+      "units": [
+        "deli"
+      ],
+      "health": 0.3,
+      "attack": 0.3,
+      "description": "Adds 30% of base health and damage to Deli."
+    },
+    {
+      "id": "imperial_deli",
+      "name": "Imperial Deli",
+      "building": "stable",
+      "civilization": "ottoman",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "requires": "guard_deli",
+      "units": [
+        "deli"
+      ],
+      "health": 0.5,
+      "attack": 0.5,
+      "description": "Adds 50% of base health and damage to Deli."
+    },
+    {
+      "id": "veteran_humbaraci",
+      "name": "Veteran Humbaracı",
+      "building": "foundry",
+      "civilization": "ottoman",
+      "age": 3,
+      "cost": {
+        "food": 100,
+        "coin": 100
+      },
+      "time": 40,
+      "requires": "",
+      "units": [
+        "humbaraci"
+      ],
+      "health": 0.2,
+      "attack": 0.2,
+      "description": "Adds 20% of base health and damage to Humbaracı."
+    },
+    {
+      "id": "guard_humbaraci",
+      "name": "Ulufelis",
+      "building": "foundry",
+      "civilization": "ottoman",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 60,
+      "requires": "veteran_humbaraci",
+      "units": [
+        "humbaraci"
+      ],
+      "health": 0.3,
+      "attack": 0.3,
+      "description": "Adds 30% of base health and damage to Humbaracı."
+    },
+    {
+      "id": "imperial_humbaraci",
+      "name": "Imperial Humbaracı",
+      "building": "foundry",
+      "civilization": "ottoman",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "requires": "guard_humbaraci",
+      "units": [
+        "humbaraci"
+      ],
+      "health": 0.5,
+      "attack": 0.5,
+      "description": "Adds 50% of base health and damage to Humbaracı."
+    },
+    {
+      "id": "ottoman_cebeci",
+      "name": "Cebeci",
+      "description": "Adds 20% of base health to Abus Gunners and Humbaracıs.",
+      "civilization": "ottoman",
+      "age": 2,
+      "units": [
+        "abus",
+        "humbaraci"
+      ],
+      "health": 0.2
+    },
     {
       "id": "survival",
       "name": "Foraging Tools",
@@ -15029,6 +15368,85 @@
     }
   ],
   "cards": [
+    {
+      "id": "ottoman_azap_2",
+      "name": "7 Azaps",
+      "description": "Ships 7 Azaps from the Home City.",
+      "civilization": "ottoman",
+      "age": 2,
+      "unit": "azap",
+      "count": 7,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_azap_3",
+      "name": "11 Azaps",
+      "description": "Ships 11 Azaps from the Home City.",
+      "civilization": "ottoman",
+      "age": 3,
+      "unit": "azap",
+      "count": 11,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_azap_4",
+      "name": "22 Azaps",
+      "description": "Ships 22 Azaps from the Home City.",
+      "civilization": "ottoman",
+      "age": 4,
+      "unit": "azap",
+      "count": 22,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_deli_2",
+      "name": "3 Delis",
+      "description": "Ships 3 Delis from the Home City.",
+      "civilization": "ottoman",
+      "age": 2,
+      "unit": "deli",
+      "count": 3,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_deli_3",
+      "name": "5 Delis",
+      "description": "Ships 5 Delis from the Home City.",
+      "civilization": "ottoman",
+      "age": 3,
+      "unit": "deli",
+      "count": 5,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_humbaraci_2",
+      "name": "4 Humbaracıs",
+      "description": "Ships 4 Humbaracıs from the Home City.",
+      "civilization": "ottoman",
+      "age": 2,
+      "unit": "humbaraci",
+      "count": 4,
+      "travel": 35
+    },
+    {
+      "id": "ottoman_humbaraci_3",
+      "name": "5 Humbaracıs",
+      "description": "Ships 5 Humbaracıs from the Home City.",
+      "civilization": "ottoman",
+      "age": 3,
+      "unit": "humbaraci",
+      "count": 5,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_cebeci",
+      "name": "Cebeci",
+      "description": "Adds 20% of base health to Abus Gunners and Humbaracıs.",
+      "civilization": "ottoman",
+      "age": 2,
+      "tech": "ottoman_cebeci",
+      "travel": 35
+    },
     {
       "id": "food_crates",
       "name": "Field Rations",

@@ -244,6 +244,58 @@ namespace Frontier.Tests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator OttomanRosterShowsBowHalberdSabreAndGrenade()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_ROSTER168_IMAGES");
+            var go=new GameObject("Ottoman roster visual review");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="ottoman";game.OpponentCivilization="france";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;world.Players[0].age=2;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                var bow=world.Spawn("azap",0,center-Vector2.right*3.1f);
+                var halberd=world.Spawn("azap",0,center-Vector2.right*1.1f);
+                var deli=world.Spawn("deli",0,center+Vector2.right*1.1f);
+                var humbaraci=world.Spawn("humbaraci",0,center+Vector2.right*3.3f);
+                foreach(var entity in new[]{bow,halberd,deli,humbaraci})entity.facing=new Vector2(.48f,-.87f);
+                Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.ToggleMode,actors=new[]{halberd.id}}).accepted);
+                bow.fireAt=world.Time+.12f;
+                humbaraci.fireAt=world.Time+.16f;
+                world.Fog.Tick(world.Entities);
+
+                var sun=new GameObject("Ottoman roster comparison light").AddComponent<Light>();
+                sun.transform.SetParent(go.transform);sun.transform.rotation=Quaternion.Euler(44,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.5f;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.4f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=2.65f;
+                camera.transform.position=focus+new Vector3(0,2.15f,-11);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+
+                UnitRig Rig(EntityState unit)=>game.View.GetComponentsInChildren<Transform>()
+                    .Single(t=>t.name=="Entity "+unit.id).GetComponentInChildren<UnitRig>();
+                var archer=Rig(bow);var pike=Rig(halberd);
+                Assert.IsTrue(archer.Weapon.gameObject.activeInHierarchy);
+                Assert.IsFalse(archer.MeleeWeapon.gameObject.activeInHierarchy);
+                Assert.IsTrue(pike.MeleeWeapon.gameObject.activeInHierarchy);
+                Assert.IsFalse(pike.Weapon.gameObject.activeInHierarchy);
+                Assert.IsNotNull(Rig(deli).LeftHorseLeg);
+                Assert.IsTrue(Rig(humbaraci).GrenadeThrow);
+                if(!string.IsNullOrEmpty(output))
+                {
+                    Directory.CreateDirectory(output);
+                    CaptureCamera(camera,Path.Combine(output,"ottoman-commerce-roster.png"));
+                }
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();

@@ -152,7 +152,7 @@ namespace Frontier
                         {
                             var shooter=Get(p.source);DamageKind splashKind=p.baseKind;
                             float raw=p.baseDamage;if(other.def.kind==EntityKind.Building&&p.siegeDamage>0){raw=p.siegeDamage;splashKind=DamageKind.Siege;}
-                            float bonus=1;if(shooter!=null)foreach(var b in shooter.def.bonuses)if((b.tags&other.def.tags)!=0)bonus=Mathf.Max(bonus,b.multiplier);
+                            float bonus=shooter==null?1:TargetMultiplier(shooter.def,other.def,false);
                             ApplyDamage(other,raw*bonus*.5f,splashKind,p.owner,p.source);
                         }
                     }
@@ -376,8 +376,7 @@ namespace Frontier
             float factor=AttackFactor(e);
             float damage=(melee?e.def.meleeDamage:e.def.damage)*factor;float baseDamage=damage;DamageKind baseKind=kind;
             if(target.def.kind==EntityKind.Building&&e.def.siegeDamage>0){damage=e.def.siegeDamage*factor;kind=DamageKind.Siege;}
-            float multiplier=1;foreach(var bonus in e.def.bonuses)if((bonus.tags&target.def.tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
-            if(kind==DamageKind.Melee)foreach(var bonus in e.def.meleeBonuses)if((bonus.tags&target.def.tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
+            float multiplier=TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
             if(kind==DamageKind.Ranged)
             {
                 if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);
@@ -396,19 +395,35 @@ namespace Frontier
                         if(other.id!=target.id&&other.garrisonedIn==0&&(other.owner>=0||Guardian(other))&&IsHostileTarget(e.owner,other)&&other.def.kind==EntityKind.Unit&&other.def.waterborne==e.def.waterborne)victims.Add(other);
                     foreach(var other in victims)
                     {
-                        float bonus=1;foreach(var b in e.def.bonuses)if((b.tags&other.def.tags)!=0)bonus=Mathf.Max(bonus,b.multiplier);
-                        foreach(var b in e.def.meleeBonuses)if((b.tags&other.def.tags)!=0)bonus=Mathf.Max(bonus,b.multiplier);
+                        float bonus=TargetMultiplier(e.def,other.def,true);
                         ApplyDamage(other,baseDamage*bonus*.5f,DamageKind.Melee,e.owner,e.id);
                     }
                     if(victims.Count>0)Emit("MeleeAreaHit",e.owner,e.id,"Nearby enemies struck",victims.Count,target.id,impact);
                 }
             }
-            else Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/e.def.projectileSpeed),damage=damage,baseDamage=baseDamage,siegeDamage=e.def.siegeDamage*factor,baseKind=baseKind,splash=e.def.splash,kind=kind,
+            else Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/e.def.projectileSpeed),damage=damage,baseDamage=baseDamage,siegeDamage=e.def.siegeDamage*factor,baseKind=baseKind,splash=e.def.id=="humbaraci"&&target.def.kind==EntityKind.Building?0:e.def.splash,kind=kind,
                 incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&HasSiegeArchery(e)});
             ObserveTacticShot084(e,target,kind,distance);
             var fired=Emit("Fire",e.owner,e.id,kind.ToString(),damage,target.id);
             fired.hasFireMode=true;fired.fireMelee=baseKind==DamageKind.Melee;e.status="Reloading";
         }
+        private static float TargetMultiplier(EntityDef weapon,EntityDef target,bool melee)
+        {
+            float multiplier=MatchingMultiplier(weapon.bonuses,target.tags);
+            if(melee)
+                multiplier=Mathf.Max(multiplier,MatchingMultiplier(weapon.meleeBonuses,target.tags));
+            else if(target.kind!=EntityKind.Building)
+                multiplier=Mathf.Max(multiplier,MatchingMultiplier(weapon.rangedBonuses,target.tags));
+            return float.IsNegativeInfinity(multiplier)?1:multiplier;
+        }
+        private static float MatchingMultiplier(TargetBonus[] bonuses,Tags tags)
+        {
+            float multiplier=float.NegativeInfinity;
+            foreach(var bonus in bonuses)
+                if((bonus.tags&tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
+            return multiplier;
+        }
+
         public void ApplyDamage(EntityState target,float raw,DamageKind kind,int owner,int source=0)
         {
             if(target==null||!target.Alive||target.garrisonedIn!=0||owner>=0&&(!IsPlayerActive(owner)||!IsHostileTarget(owner,target)))return;

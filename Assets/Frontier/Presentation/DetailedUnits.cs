@@ -76,7 +76,8 @@ namespace Frontier
         static void Figure(Transform root,UnitRig rig,EntityState e,Color team)
         {
             bool mounted=rig.LeftHorseLeg!=null,imported=e.def.id=="musketeer";
-            bool kaftan=e.def.id=="janissary"||e.def.id=="abus"||e.def.id=="spahi";
+            bool roster=ProceduralArt.IsOttomanRosterUnit(e.def.id);
+            bool kaftan=roster||e.def.id=="janissary"||e.def.id=="abus"||e.def.id=="spahi";
             float y=mounted?rig.RiderSeatHeight:0;
             var body=new Surface();
             if(!imported)
@@ -90,6 +91,7 @@ namespace Frontier
                 Replace(root.Find("Steel cavalry helmet"),s=>s.Loft(new[]{-.14f,-.07f,.05f,.13f,.16f},new[]{.23f,.225f,.20f,.145f,.07f},new[]{.215f,.219f,.192f,.145f,.085f},18,Color.white));
                 Replace(root.Find("Janissary tall felt cap"),s=>s.Loft(new[]{-.235f,-.12f,.12f,.235f},new[]{.195f,.20f,.18f,.17f},new[]{.18f,.19f,.16f,.14f},16,Color.white));
                 Replace(root.Find("Ottoman wrapped turban"),s=>s.Ellipsoid(Vector3.zero,new Vector3(.30f,.143f,.27f),Color.white,18,10));
+                if(roster)RefineOttomanHeadwear(root,e.def.id);
                 body.Ellipsoid(new Vector3(0,1.47f+y,.207f),new Vector3(.045f,.072f,.065f),Skin,10,6);
                 body.Ellipsoid(new Vector3(0,1.40f+y,.143f),new Vector3(.072f,.035f,.035f),Skin*.88f,10,5);
                 foreach(float side in new[]{-1f,1f})
@@ -122,7 +124,7 @@ namespace Frontier
                 body.Box(new Vector3(0,.879f+y,.25f),new Vector3(.080f,.052f,.014f),Leather);
             }
             // Crossbelt wraps over the shoulder, not a flat badge floating on the chest.
-            if(!e.Worker&&e.def.id!="spahi"&&e.def.id!="cuirassier")
+            if(!roster&&!e.Worker&&e.def.id!="spahi"&&e.def.id!="cuirassier")
             {
                 body.Beam(new Vector3(-.24f,1.28f+y,.224f),new Vector3(.22f,.91f+y,.225f),.058f,.026f,Linen);
                 body.Beam(new Vector3(-.24f,1.28f+y,-.212f),new Vector3(.22f,.91f+y,-.217f),.058f,.026f,Linen);
@@ -178,6 +180,26 @@ namespace Frontier
             }
             if(mounted)Mount(root,rig,team);
             Weapons(rig,e.def.id);
+        }
+
+        static void RefineOttomanHeadwear(Transform root,string id)
+        {
+            switch(id)
+            {
+                case "azap":
+                    Replace(root.Find("Azap quilted cap"),s=>s.Loft(new[]{-.145f,-.115f,.018f,.105f,.145f},
+                        new[]{.207f,.239f,.217f,.164f,.070f},new[]{.198f,.228f,.211f,.154f,.064f},20,Color.white));
+                    break;
+                case "deli":
+                    Replace(root.Find("Deli tall fur cap"),s=>s.Loft(new[]{-.24f,-.165f,.035f,.19f,.24f},
+                        new[]{.217f,.253f,.225f,.203f,.138f},new[]{.196f,.224f,.215f,.176f,.121f},20,Color.white));
+                    break;
+                case "humbaraci":
+                    Replace(root.Find("Humbaracı felt cap"),s=>s.Loft(new[]{-.185f,-.095f,.018f,.128f,.185f},
+                        new[]{.227f,.249f,.204f,.140f,.061f},new[]{.216f,.223f,.178f,.139f,.058f},20,Color.white));
+                    Replace(root.Find("Humbaracı turban folds"),s=>s.Ellipsoid(Vector3.zero,new Vector3(.297f,.091f,.273f),Color.white,20,9));
+                    break;
+            }
         }
 
         static void Mount(Transform root,UnitRig rig,Color team)

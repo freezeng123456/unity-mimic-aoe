@@ -5,12 +5,12 @@ namespace Frontier
 {
     public static partial class DetailedUnits
     {
-        // These three mounted figures use the ordinary horse rig. Keep the authored
+        // These mounted figures use the ordinary horse rig. Keep the authored
         // camel/elephant/cart rigs and all gameplay transforms outside this pass.
         static void CavalryForms132(Transform root,UnitRig rig,EntityState e,Color team)
         {
             string id=e.def.id;
-            if(id!="hussar"&&id!="cuirassier"&&id!="spahi")return;
+            if(id is not ("hussar" or "cuirassier" or "spahi" or "deli"))return;
             var torso=root.Find("Horse torso");
             if(torso==null||rig.HorseHead==null||rig.HorseTail==null||
                rig.LeftHorseLeg==null||rig.RightHorseLeg==null||
@@ -18,7 +18,7 @@ namespace Frontier
 
             // A single ring surface joins the round croup, barrel, chest and rising
             // neck. There are no overlapping shoulder balls or a separate neck beam.
-            float breadth=id=="cuirassier"?1.04f:id=="spahi"?.97f:1f;
+            float breadth=id=="cuirassier"?1.04f:id=="spahi"||id=="deli"?.97f:1f;
             HorseSweep132(torso,root,new[]
             {
                 H132(.985f,-.69f,.025f,.045f),H132(1.00f,-.60f,.23f,.21f),

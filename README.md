@@ -14,7 +14,7 @@
 
 十五个经典文明为英国、荷兰、法国、奥斯曼、葡萄牙、西班牙、德国、瑞典、日本、中国、印度、俄罗斯、豪萨、埃塞俄比亚、拉科塔；另有原创的远驿盟市与山岭工联。
 
-当前规则目录包含 **212 种实体（单位、建筑和资源等）、409 项科技、370 张卡牌定义、178 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+当前规则目录包含 **215 种实体（单位、建筑和资源等）、419 项科技、378 张卡牌定义、178 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
 
 ## 最近的画面变化
 
@@ -35,11 +35,13 @@
 
 167 接入奥斯曼 II 时代 Palace Intrigue。清真寺开放步兵、骑兵和重炮三项改革。新军步兵可以切换射击姿态，IV 时代可在兵营招募。 [玩法与验收](Docs/Content-167.md)
 
+168 补上奥斯曼 II 时代的 Azap、Deli 和 Humbaracı，三种兵分别承担反骑、突袭和反炮攻城，均有付费招募、晋阶和母城增援。 [兵种与验收](Docs/Content-168.md)
+
 400 人规模验收继续暂缓。
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 167，可用 166 回退。** 完整包为 `Builds/Content167/Frontier-Reckoning-167-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 168，可用 167 回退。** 完整包为 `Builds/Content168/Frontier-Reckoning-168-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

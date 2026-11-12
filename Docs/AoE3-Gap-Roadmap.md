@@ -34,7 +34,9 @@
 
 166 补上英国 II 时代 The Glorious Revolution 和教堂四项改革。Roger’s Rangers 可在 II 时代转换现有长弓兵，Queen’s Rangers 在 IV 时代开放游骑兵招募，教堂路线始终可从母城发送长弓增援。Black Watch 引入英国酒馆和高地兵。原版酒馆的通用及地区佣兵池仍有差距。 [教堂路线与验收](Content-166.md) · [原版教堂变更](https://www.ageofempires.com/news/ageiii_de-update-13-27885/) · [原版酒馆变更](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-14-43676/)
 
-167 补上奥斯曼 Palace Intrigue 清真寺路线。新军改革改变普通近卫军船运，IV 时代开放额外兵营招募。骑兵改革为 Spahi 增加近战抗性，重炮改革将巨型射石炮占用降至 6 人口。Mosque Construction 对普通与改革研究分别减价 50% 和 30%。奥斯曼的 Azap、Deli 和 Humbaraci 兵种路线仍有差距。 [清真寺路线与验收](Content-167.md) · [原版奥斯曼兵种改革](https://www.ageofempires.com/news/ageiii_de-update-13-27885/) · [原版清真寺折扣](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/)
+167 补上奥斯曼 Palace Intrigue 清真寺路线。新军改革改变普通近卫军船运，IV 时代开放额外兵营招募。骑兵改革为 Spahi 增加近战抗性，重炮改革将巨型射石炮占用降至 6 人口。Mosque Construction 对普通与改革研究分别减价 50% 和 30%。 [清真寺路线与验收](Content-167.md) · [原版奥斯曼兵种改革](https://www.ageofempires.com/news/ageiii_de-update-13-27885/) · [原版清真寺折扣](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/)
+
+168 补上奥斯曼 II 时代常规阵容。Azap 用弓和长戟反骑，Deli 替换奥斯曼骠骑兵，Humbaracı 可反炮和攻城。三者有 III–V 时代升级和母城增援。后续差距包括 Humbaracı 的专属训练卡、Bashibozuk 民兵和 Yörük 的剩余文明差异。 [兵种与验收](Content-168.md)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

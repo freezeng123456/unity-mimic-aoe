@@ -41,6 +41,8 @@ namespace Frontier
         // Capacity and firepower are separate: non-contributing occupants can still take shelter.
         public int garrisonAttackLimit=0; public Tags garrisonAttackTags=Tags.Villager;
         public bool deploy=false; public TargetBonus[] bonuses=Array.Empty<TargetBonus>();
+        public float meleePeriod;
+        public TargetBonus[] rangedBonuses=Array.Empty<TargetBonus>();
         public TargetBonus[] meleeBonuses=Array.Empty<TargetBonus>();
         public ResourceKind resource; public float amount=0, gatherRate=0;
     }
