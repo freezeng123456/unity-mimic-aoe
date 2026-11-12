@@ -136,6 +136,7 @@ namespace Frontier
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": DutchBank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
+                    case World.BritishTavern: BritishTavern();break;
                     default: House();break;
                 }
                 RefineArchitecture085();
@@ -499,6 +500,29 @@ namespace Frontier
                 crane.Lathe(p+new Vector3(-.68f,.74f,0),new[]{new Vector2(.09f,0),new Vector2(.09f,.10f)},iron,12);Feature(crane,"Workshop loading crane",1);
                 for(int n=0;n<4;n++)detail.Box(new Vector3(w*.56f,.28f+n*.13f,-d*.63f),new Vector3(.78f,.105f,.30f),wood);
                 Wheel(new Vector3(-w*.58f,.60f,-d*.62f),.32f);Flag(new Vector3(-w*.74f,2.66f,d*.48f));
+            }
+            void BritishTavern()
+            {
+                float front=-d*.54f;
+                Hall(new Vector3(0,0,d*.19f),w*.83f,d*.73f,2.20f,true);
+                Cornice(new Vector3(0,1.53f,d*.19f),w*.85f,d*.75f,.10f,wood);
+                Chimney(new Vector3(-w*.51f,2.19f,d*.42f),.32f,1.03f);
+                for(int i=-1;i<=1;i+=2)
+                {
+                    float x=i*w*.73f;
+                    detail.Beam(new Vector3(x,1.55f,front-.028f),new Vector3(x*.63f,2.19f,front-.028f),.09f,.065f,wood);
+                    detail.Box(new Vector3(x*.49f,.29f,front-.39f),new Vector3(.53f,.12f,.27f),wood);
+                }
+                var sign=new ArchitecturalGeometry();
+                var hanger=new Vector3(w*.82f,2.11f,front-.05f);
+                sign.Beam(hanger,hanger+new Vector3(.46f,0,0),.060f,.065f,iron);
+                var board=hanger+new Vector3(.35f,-.36f,0);
+                sign.Beam(hanger+new Vector3(.35f,0,0),board,.032f,.03f,iron);
+                sign.Box(board,new Vector3(.45f,.33f,.07f),wood);
+                sign.Box(board+new Vector3(0,0,-.049f),new Vector3(.35f,.24f,.03f),team);
+                sign.Box(board+new Vector3(-.027f,0,-.072f),new Vector3(.11f,.14f,.022f),brass);
+                sign.Box(board+new Vector3(.052f,.012f,-.07f),new Vector3(.055f,.07f,.022f),brass);
+                Feature(sign,"Tavern hanging tankard sign",3);
             }
             void Church076()
             {

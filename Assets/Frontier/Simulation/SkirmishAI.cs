@@ -204,6 +204,10 @@ namespace Frontier
             if(japanese&&own.Exists(e=>e.Complete&&e.def.id==World.Dojo))housingMargin=Math.Max(housingMargin,8);
             if(chinese&&p.age>=2)housingMargin=Math.Max(housingMargin,12);
             if(russian&&p.age>=2)housingMargin=Math.Max(housingMargin,8);
+            if(p.civilization=="coast"&&world.HasBritishChurchCharter(player))
+                foreach(var reward in p.rewards)
+                    if(reward.unit==World.BritishRanger||reward.unit==World.BlackWatchHighlander)
+                        housingMargin=Math.Max(housingMargin,reward.count*world.Rules.Entity(reward.unit).population);
             var recovery=continuity.Evaluate();
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
@@ -260,6 +264,15 @@ namespace Frontier
             }
             if(japanese&&p.age>=2)
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
+            if(p.civilization=="coast"&&world.HasBritishChurchCharter(player)&&!underAttack&&!saveForAge&&workers.Count>=12)
+            {
+                if(Find(own,"church")==null&&CanSpend(world.EntityCost(player,world.Rules.Entity("church")),workerReserve+progressReserve))
+                    Build(own,workers,"church");
+                var tavern=world.Rules.Entity(World.BritishTavern);
+                if(world.EntityAvailable(player,tavern)&&Find(own,tavern.id)==null&&
+                    CanSpend(world.EntityCost(player,tavern),workerReserve+progressReserve))
+                    Build(own,workers,tavern.id);
+            }
             if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
             if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack);
             if(hausa)DevelopHausaLivestock(own,economicThreats,workerReserve+progressReserve+hausaReserve,hausaReserve,saveForAge,underAttack);
@@ -441,7 +454,12 @@ namespace Frontier
                     if(t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
-                    if(t.units!=null&&t.units.Length>0&&world.UnitCountIncludingProduction(player,t.units[0])<4)continue;
+                    if(t.units!=null&&t.units.Length>0)
+                    {
+                        int units=world.UnitCountIncludingProduction(player,t.units[0]);
+                        if(t.units[0]=="longbow")units+=world.UnitCountIncludingProduction(player,World.BritishRanger);
+                        if(units<4)continue;
+                    }
                     var techReserve=defenseReserve+independenceReserve;
                     if(t.id=="cargo_ledgers"&&continuity.Evaluate().LedgerBootstrap)techReserve=new Cost();
                     if(!CanSpend(world.ResearchCost(t),techReserve,t.id))continue;
@@ -1244,13 +1262,16 @@ namespace Frontier
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
                 case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;
                 case "card_coast_provincial_mints": return workers>=12&&supply.NeedsCoin?23:2;
+                case World.GloriousRevolutionCard:
+                    return underAttack?-25:own.Exists(e=>e.Complete&&e.def.id=="church")?27:workers>=15&&soldiers>=6?13:-10;
                 case World.BritishRangersCard:
                     int bows=own.FindAll(e=>e.Alive&&e.def.id=="longbow").Count;
+                    if(world.CanTrainBritishRangers(player))bows+=own.FindAll(e=>e.Alive&&e.def.id==World.BritishRanger).Count;
                     if(bows==0)return -35;
                     if(!enemies.Exists(e=>e.Alive&&(e.def.tags&Tags.HeavyInfantry)!=0))return -12;
                     return Mathf.Min(36,3*bows)+(supply.NeedsWood?10:0);
                 case World.SiegeArcheryCard:
-                    if(world.HasBritishRangers(player))
+                    if(world.CanTrainBritishRangers(player))
                         return Mathf.Min(30,6*own.FindAll(e=>e.Alive&&e.def.id==World.BritishRanger).Count)-8;
                     return own.Exists(e=>e.Alive&&e.def.id=="longbow")?
                         enemies.Exists(e=>e.Alive&&e.def.kind==EntityKind.Building)?29:5:-30;

@@ -35,7 +35,7 @@ namespace Frontier
         public float gatherMultiplier=1,meleeSplash;
         public EntityKind kind; public Tags tags; public Cost cost,repairCost;
         public float hp=100, radius=.4f, width=1, depth=1, speed=4, vision=18;
-        public float damage=0, meleeDamage=0, siegeDamage=0, range=1, minRange=0, period=2, windup=.35f, projectileSpeed=30, splash=0;
+        public float damage=0, meleeDamage=0, siegeDamage=0, range=1, siegeRange=0, minRange=0, period=2, windup=.35f, projectileSpeed=30, splash=0;
         public DamageKind damageKind; public float meleeResist=0, rangedResist=0, siegeResist=0;
         public float time=20, buildXp=0, trainXp=0, killXp=0; public int population=1, capacity=0, age=1, batch=1, garrison=0;
         // Capacity and firepower are separate: non-contributing occupants can still take shelter.

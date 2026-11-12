@@ -560,7 +560,9 @@ namespace Frontier
                 bool exportOrder=job.kind==World.ConsulateContingentJob||job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob||
                     job.kind==World.ConsulateResearchJob;
                 bool automatic=e.def.id==World.Dojo||e.def.id==World.SummerPalace||job.kind==World.ClanOfferingJob;
-                var output=game.World.ModernizedOutputDefinition(e.owner,game.Rules.Entity(job.item));
+                var original=game.Rules.Entity(job.item);
+                var output=job.kind=="Train"&&original?.id=="longbow"?
+                    game.World.TrainingOutputDefinition(e.owner,original):game.World.ModernizedOutputDefinition(e.owner,original);
                 var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
                     job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
@@ -693,7 +695,7 @@ namespace Frontier
             if(t.gather!=0)parts.Add((t.resource==ResourceKind.None?"gather":t.resource+" gather")+" +"+(t.gather*100).ToString("0")+"%");
             if(t.bankLimit!=0)parts.Add("bank limit +"+t.bankLimit);
             if(t.bankIncome!=0)parts.Add("bank income +"+(t.bankIncome*100).ToString("0")+"%");
-            if(t.speed!=0)parts.Add("speed +"+(t.speed*100).ToString("0")+"%");
+            if(t.speed!=0)parts.Add("speed "+(t.speed*100).ToString("+0;-0")+"%");
             if(t.caravanProfit!=0)parts.Add("caravan profit +"+(t.caravanProfit*100).ToString("0")+"%");
             if(t.manufactureSpeed!=0)parts.Add("manufacture +"+(t.manufactureSpeed*100).ToString("0")+"%");
             if(t.factoryIncome!=0)parts.Add("factory "+(t.resource==ResourceKind.None?"income":t.resource.ToString().ToLowerInvariant())+" +"+(t.factoryIncome*100).ToString("0")+"%");
@@ -833,6 +835,7 @@ namespace Frontier
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
             text+=$"Range {w.WeaponRange(entity):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
             if(w.HasSiegeArchery(entity))text+=$"Fire arrows · Siege range {w.SiegeRange(entity):0.#}\n";
+            else if(d.siegeRange>0)text+=$"Siege range {w.SiegeRange(entity):0.#}\n";
             if(d.kind==EntityKind.Building&&w.IsSiegeBurning(entity))text+="Burning\n";
             text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
             if(entity.Healer)text+="Healing: "+w.HealRate(entity).ToString("0.#")+" HP/s · range "+w.HealRange(entity).ToString("0.#")+" · one healer per patient, combat recovery required.\n";
@@ -878,7 +881,7 @@ namespace Frontier
                 RefreshHomeCityCard131(i,c,reason);
             }
             string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"  ";
-            foreach(var reward in p.rewards)queue+="Governor: "+reward.waiting+"  ";
+            foreach(var reward in p.rewards)queue+=game.World.RewardSourceName(reward)+": "+reward.waiting+"  ";
             homeTransit.text=queue==""?"No shipments in transit.":"IN TRANSIT  "+queue;
         }
         public void ShowAgeChoices()

@@ -14,6 +14,14 @@ namespace Frontier
             P(player) is PlayerState state && state.civilization == "coast" &&
             state.technologies.Contains(BritishRangersTechnology);
 
+        public bool CanTrainBritishRangers(int player) =>
+            HasBritishRangers(player) || P(player)?.technologies.Contains(QueensRangersTechnology) == true;
+
+        public EntityDef TrainingOutputDefinition(int player, EntityDef original) =>
+            original?.id == "longbow" && CanTrainBritishRangers(player)
+                ? Rules.Entity(BritishRanger)
+                : RevolutionOutputDefinition(player, original);
+
         public EntityDef ModernizedOutputDefinition(int player, EntityDef original) =>
             original?.id == "longbow" && HasBritishRangers(player)
                 ? Rules.Entity(BritishRanger)
@@ -31,7 +39,7 @@ namespace Frontier
         public string ResearchName(int player, TechDef technology)
         {
             if (technology == null) return null;
-            if (!HasBritishRangers(player)) return technology.name;
+            if (!CanTrainBritishRangers(player)) return technology.name;
             return technology.id switch
             {
                 VeteranLongbow => "Veteran Rangers",
@@ -45,31 +53,40 @@ namespace Frontier
         {
             ApplyTechnology(player.id, VeteranLongbow);
             ApplyTechnology(player.id, GuardLongbow);
+            ConvertBritishLongbowmen(player, "Longbowmen converted to Guard Rangers");
+            RefundSupersededBritishResearch(player, VeteranLongbow, GuardLongbow);
+        }
+
+        void ConvertBritishLongbowmen(PlayerState player, string message)
+        {
             var rifleman = Rules.Entity(BritishRanger);
             int converted = 0;
             foreach (var entity in Entities)
             {
+                if (!entity.Alive || entity.owner != player.id || entity.def.id != "longbow") continue;
+                float healthFraction = Mathf.Clamp01(entity.hp / MaxHp(entity));
+                entity.def = rifleman;
+                entity.hp = MaxHp(entity) * healthFraction;
+                entity.fireAt = -1;
+                entity.shotMelee = false;
+                converted++;
+            }
+            Emit("BritishRangersConverted", player.id, 0, message, converted);
+        }
+
+        void RefundSupersededBritishResearch(PlayerState player, string first, string second = null)
+        {
+            foreach (var entity in Entities)
+            {
                 if (!entity.Alive || entity.owner != player.id) continue;
-                if (entity.def.id == "longbow")
-                {
-                    float healthFraction = Mathf.Clamp01(entity.hp / MaxHp(entity));
-                    entity.def = rifleman;
-                    entity.hp = MaxHp(entity) * healthFraction;
-                    entity.fireAt = -1;
-                    entity.shotMelee = false;
-                    converted++;
-                }
-                // Guard and Veteran are supplied by the card. Cancel paid work
-                // for those same technologies, leaving every other order intact.
                 for (int i = entity.queue.Count - 1; i >= 0; i--)
                 {
                     var order = entity.queue[i];
-                    if (order.kind != "Research" || order.item != VeteranLongbow && order.item != GuardLongbow) continue;
+                    if (order.kind != "Research" || order.item != first && order.item != second) continue;
                     entity.queue.RemoveAt(i);
-                    Refund(player.id, order.paid, entity.id, "Rangers shipment completed " + ResearchName(player.id, Rules.Tech(order.item)));
+                    Refund(player.id, order.paid, entity.id, "Ranger reform granted " + ResearchName(player.id, Rules.Tech(order.item)));
                 }
             }
-            Emit("BritishRangersConverted", player.id, 0, "Longbowmen converted to Guard Rangers", converted);
         }
     }
 }

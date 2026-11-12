@@ -69,7 +69,7 @@ namespace Frontier.Editor
                 if (!asset.IsUsable(out reason)) throw new InvalidOperationException(reason);
                 var entries = new List<SkinnedUnitCatalog.Entry>(catalog.entries);
                 entries.RemoveAll(entry => entry.unitId == World.BritishRanger && entry.civilization == "coast");
-                entries.Add(new SkinnedUnitCatalog.Entry { unitId = World.BritishRanger, civilization = "coast", minAge = 4, asset = asset });
+                entries.Add(new SkinnedUnitCatalog.Entry { unitId = World.BritishRanger, civilization = "coast", minAge = 2, asset = asset });
                 catalog.entries = entries.ToArray();
                 catalog.Rebuild();
                 EditorUtility.SetDirty(asset);

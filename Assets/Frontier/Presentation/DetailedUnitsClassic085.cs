@@ -14,12 +14,46 @@ namespace Frontier
             switch(id)
             {
                 case "longbow":Archer085(root,rig,team);break;
+                case World.BlackWatchHighlander:BlackWatchUniform(root,rig,team);break;
                 case "pike":Pikeman085(root,rig,team);break;
                 case "carabineer":LightRider085(root,rig,team);break;
                 case "cuirassier":HeavyRider085(root,rig,team);break;
                 case "janissary":OttomanInfantry085(root,rig,team,true);break;
                 case "abus":OttomanInfantry085(root,rig,team,false);break;
             }
+        }
+
+        static void BlackWatchUniform(Transform root,UnitRig rig,Color team)
+        {
+            Hide085(root.Find("Hat brim"));
+            Hide085(root.Find("Hat crown"));
+            Hide085(root.Find("Hat team ribbon"));
+            Hide085(root.Find("Coat skirts"));
+            var darkWool=new Color(.088f,.12f,.16f);
+            var greenWool=new Color(.20f,.29f,.23f);
+            var wool=new Surface();
+            wool.Ellipsoid(new Vector3(.018f,1.765f,.004f),new Vector3(.262f,.087f,.208f),darkWool,20,8);
+            wool.Band(new Vector3(0,1.712f,0),.205f,.174f,.055f,team);
+            wool.Ellipsoid(new Vector3(.075f,1.846f,.029f),new Vector3(.054f,.047f,.055f),new Color(.47f,.12f,.10f),10,6);
+            wool.Loft(new[]{.365f,.53f,.83f},new[]{.337f,.31f,.235f},new[]{.233f,.219f,.170f},24,greenWool);
+            foreach(float y in new[]{.415f,.48f,.585f,.665f,.76f})
+            {
+                float width=Mathf.Lerp(.337f,.235f,(y-.365f)/.465f);
+                float depth=Mathf.Lerp(.233f,.170f,(y-.365f)/.465f);
+                wool.Band(new Vector3(0,y,0),width+.008f,depth+.008f,.022f,darkWool);
+            }
+            for(int i=0;i<12;i++)
+            {
+                float angle=i*Mathf.PI/6;
+                var direction=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                wool.Beam(new Vector3(direction.x*.341f,.372f,direction.y*.238f),
+                    new Vector3(direction.x*.239f,.82f,direction.y*.175f),.029f,.018f,darkWool);
+            }
+            wool.Ellipsoid(new Vector3(0,.63f,.228f),new Vector3(.092f,.132f,.036f),Leather,12,8);
+            wool.Beam(new Vector3(-.17f,.823f,.179f),new Vector3(.17f,.823f,.179f),.035f,.035f,Leather);
+            wool.Finish(root,"Black Watch bonnet, tartan and sporran");
+            Tint085(rig.LeftLeg.Find("Breeches"),Skin);
+            Tint085(rig.RightLeg.Find("Breeches"),Skin);
         }
 
         static void Archer085(Transform root,UnitRig rig,Color team)

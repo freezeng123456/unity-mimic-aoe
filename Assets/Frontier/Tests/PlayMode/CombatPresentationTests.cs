@@ -164,6 +164,49 @@ namespace Frontier.Tests
             finally{RenderTexture.active=previous;target.Release();Object.Destroy(target);Object.Destroy(pixels);}
         }
 
+        [UnityTest] public IEnumerator BlackWatchAndTavernUseTheirOwnBattlefieldModels()
+        {
+            var session=new GameObject("British tavern visual review");
+            try
+            {
+                var game=session.AddComponent<GameController>();
+                game.PlayerCivilization="coast";game.OpponentCivilization="ottoman";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;
+                world.Players[0].age=3;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                var tavern=world.Spawn(World.BritishTavern,0,center+new Vector2(1.2f,1));
+                var soldier=world.Spawn(World.BlackWatchHighlander,0,center+new Vector2(-1.6f,-1));
+                soldier.facing=new Vector2(0,-1);
+                world.Fog.Tick(world.Entities);
+                var sun=new GameObject("Tavern sunlight").AddComponent<Light>();
+                sun.transform.SetParent(session.transform);
+                sun.transform.rotation=Quaternion.Euler(46,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.5f;sun.shadows=LightShadows.Soft;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.5f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=3.6f;
+                camera.transform.position=focus+new Vector3(-.7f,4.5f,-8);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+                var tavernView=game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+tavern.id);
+                Assert.IsTrue(tavernView.GetComponentsInChildren<Transform>().Any(t=>t.name.Contains("Tavern hanging tankard")));
+                var soldierView=game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+soldier.id);
+                Assert.IsNotNull(soldierView.GetComponentInChildren<UnitRig>());
+                string output=System.Environment.GetEnvironmentVariable("FRONTIER_CHURCH166_IMAGES");
+                if(!string.IsNullOrEmpty(output))
+                {
+                    Assert.IsNotNull(game.View.SkinnedUnits.Resolve(World.BritishRanger,"coast",2));
+                    Directory.CreateDirectory(output);
+                    CaptureCamera(camera,Path.Combine(output,"black-watch-tavern.png"));
+                }
+            }
+            finally{Object.Destroy(session);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();

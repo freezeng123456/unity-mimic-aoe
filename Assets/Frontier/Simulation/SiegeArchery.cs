@@ -25,7 +25,7 @@ namespace Frontier
 
         public float SiegeRange(EntityState actor) => HasSiegeArchery(actor)
             ? FireArrowRange + RangedRange(actor) - actor.def.range
-            : actor.def.range;
+            : actor.def.siegeRange > 0 ? actor.def.siegeRange : actor.def.range;
 
         bool CanBurnBuilding(int owner, EntityState building) =>
             IsPlayerActive(owner) && building?.Alive == true &&
@@ -79,7 +79,7 @@ namespace Frontier
                 owner >= 0 && owner < snapshot.players.Length &&
                 entities.TryGetValue(source, out var archer) &&
                 (archer.definition == "longbow" || archer.definition == BritishRanger &&
-                    Array.IndexOf(snapshot.players[owner].technologies, BritishRangersTechnology) >= 0) &&
+                    CanHaveBritishRangers(snapshot.players[owner].technologies)) &&
                 Array.IndexOf(snapshot.players[owner].technologies, SiegeArcheryTechnology) >= 0;
 
             foreach (var projectile in snapshot.projectiles)

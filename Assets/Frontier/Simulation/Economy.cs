@@ -62,6 +62,8 @@ namespace Frontier
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
             if(id==LakotaCommunityPlaza&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==LakotaCommunityPlaza))
                 return "Community Plaza limit reached";
+            if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
+                return "Tavern limit reached";
             if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
             if(TreatyActive&&id!="dock"&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
@@ -140,7 +142,8 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
-                if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))return "Requires "+t.requires;
+                if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
+                    return "Requires "+(IsBritishChurchResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 var cost=ResearchCost(t);
                 if(!CanAfford(player,cost))return "Need "+cost;
@@ -318,6 +321,7 @@ namespace Frontier
             for(int i=0;i<originalCount;i++)
             {
                 var e=Entities[i];if(!e.Alive||e.garrisonedIn!=0||e.owner>=0&&!IsPlayerActive(e.owner))continue;
+                if(e.def.id==BlackWatchHighlander)RegenerateBlackWatch(e,dt);
                 if((e.Worker||e.def.id==Abun||e.def.repairArtillery||e.def.fishingBoat||e.def.revolutionary||e.def.constructs!=null&&e.def.constructs.Length>0)&&e.orders.Count>0)
                 {
                     var o=e.orders.Peek();var target=Get(o.target);
@@ -491,7 +495,7 @@ namespace Frontier
                 int age=int.Parse(j.item);b.queue.RemoveAt(0);
                 CompleteAgeAdvancement(b,age,ResolveAgeChoice(b.owner,age,j.choice));return;
             }
-            var d=RevolutionOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
+            var d=TrainingOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
             if(j.kind=="Train"&&(TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||b.def.id==Fluyt)&&
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
@@ -585,7 +589,10 @@ namespace Frontier
                 foreach(var point in positions)Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
             }
             else if(!SpawnCrates(p.id,receiver.position,reward.crates*ConsulateCrateMultiplier(p.id))){reward.waiting="Age reward crate landing blocked";return;}
-            p.rewards.Remove(reward);Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
+            p.rewards.Remove(reward);
+            string churchReform=ChurchRewardTechnology(reward);
+            if(churchReform!=null)Emit("BritishChurchReinforcementsArrived",p.id,receiver.id,Rules.Tech(churchReform).name,reward.count);
+            else Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
                 UsesWonderAges(p.id)?"Wonder reward arrived":"Governor reward arrived");
         }
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
@@ -700,6 +707,7 @@ namespace Frontier
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
+            if(p.civilization=="coast"&&IsBritishChurchResearch(id))CompleteBritishChurchReform(p,id);
         }
         private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
         private bool Applies(TechDef t,EntityDef definition)=>TechTargetsUnit(t.units,definition)&&

@@ -186,6 +186,7 @@ namespace Frontier
             var monasteryClaims=new HashSet<int>();
             var tribalMarketplaceClaims=new HashSet<int>();
             var pendingConsulateResearch=new HashSet<(int,string)>();
+            var pendingBritishChurchResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
@@ -227,6 +228,16 @@ namespace Frontier
                 if(hasBritishRangers[i])
                     Require(diplomacy.civilization=="coast"&&diplomacy.age>=4&&Array.IndexOf(p.technologies,VeteranLongbow)>=0&&
                         Array.IndexOf(p.technologies,GuardLongbow)>=0,"Guard Rangers unlock");
+                if(Array.IndexOf(p.technologies,GloriousRevolutionTechnology)>=0)
+                    Require(!independence&&diplomacy.civilization=="coast"&&diplomacy.age>=2,"British church charter");
+                foreach(var id in p.technologies)
+                    if(IsBritishChurchResearch(id))
+                    {
+                        var reform=rules.Tech(id);
+                        Require(reform!=null&&diplomacy.civilization=="coast"&&diplomacy.age>=reform.age&&
+                            Array.IndexOf(p.technologies,reform.requires)>=0,"British church reform prerequisites");
+                        if(id==QueensRangersTechnology)Require(Array.IndexOf(p.technologies,VeteranLongbow)>=0,"Veteran Rangers unlock");
+                    }
                 foreach(var order in ConsulateResearchOrders)if(Array.IndexOf(p.technologies,order.id)>=0)
                     Require(diplomacy.civilization==Japanese&&diplomacy.age>=order.age,"Consulate research recipient");
                 Require((!restoredMeiji[i]||diplomacy.civilization==Japanese&&diplomacy.age>=4&&!activeRelation&&!pendingRelation&&MeijiRosterValid(rules))&&
@@ -236,8 +247,16 @@ namespace Frontier
                     "Independence has no Home City or revolution activity");
                 foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
                 foreach(var shipment in p.shipments)Require(shipment!=null&&rules.Card(shipment.card)!=null&&SnapshotCodec.Finite(shipment.elapsed),"shipment");
+                var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
                 {
+                    if(reward?.unit==BritishRanger||reward?.unit==BlackWatchHighlander)
+                    {
+                        string reform=ChurchRewardTechnology(reward);
+                        Require(reform!=null&&Array.IndexOf(p.technologies,reform)>=0&&
+                            (reward.unit!=BlackWatchHighlander||reward.count==BlackWatchCount)&&
+                            reward.crates.Equals(new Cost())&&churchRewards.Add(reform),"British church reinforcement reward");
+                    }
                     if(reward?.unit!=Daimyo)continue;
                     Require(p.state.civilization==Japanese&&p.state.age>=3&&Array.IndexOf(p.technologies,"japanese_shogunate_blessing")>=0&&
                         reward.count==1&&reward.crates.Equals(new Cost())&&daimyos[i]==0,"Daimyo wonder reward");
@@ -266,7 +285,10 @@ namespace Frontier
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&restoredMeiji[e.owner]&&MeijiReplacements.ContainsKey(definition.id))
                     Require(false,"traditional Japanese troop after restoration");
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==BritishRanger)
-                    Require(e.owner>=0&&hasBritishRangers[e.owner],"Ranger before shipment");
+                    Require(e.owner>=0&&CanHaveBritishRangers(s.players[e.owner].technologies),"Ranger before reform");
+                if(!s.hasScenarioDocument&&e.Alive&&definition.id is BlackWatchHighlander or BritishTavern)
+                    Require(e.owner>=0&&Array.IndexOf(s.players[e.owner].technologies,BlackWatchTechnology)>=0,
+                        "Black Watch before reform");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&hasBritishRangers[e.owner])
                     Require(definition.id!="longbow","Longbowman after Rangers shipment");
                 if(definition.id==Consulate&&e.Alive)
@@ -550,8 +572,19 @@ namespace Frontier
                     if(IsBannerProducer(definition.id))Require(job.kind!="Train","Use a Banner Army instead of individual training");
                     if(job.kind=="Research")Require(!IsMeijiResearch(job.item)&&GetConsulateResearchOrder(job.item)==null,
                         "Export research must be commissioned at a Consulate");
+                    if(job.kind=="Research"&&IsBritishChurchResearch(job.item))
+                    {
+                        var reform=rules.Tech(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="church"&&
+                            s.players[e.owner].state.civilization=="coast"&&s.players[e.owner].state.age>=reform.age&&
+                            Array.IndexOf(s.players[e.owner].technologies,reform.requires)>=0&&
+                            Array.IndexOf(s.players[e.owner].technologies,reform.id)<0&&job.count==1&&job.population==0&&
+                            job.paid.Equals(reform.cost)&&job.duration==reform.time&&job.elapsed<job.duration&&
+                            pendingBritishChurchResearch.Add((e.owner,reform.id)),"British church research receipt");
+                    }
                     if(job.kind=="Train"&&job.item==BritishRanger)
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&hasBritishRangers[e.owner]&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
+                            (hasBritishRangers[e.owner]||Array.IndexOf(s.players[e.owner].technologies,QueensRangersTechnology)>=0)&&
                             job.count<=rules.Entity(BritishRanger).batch&&job.population==job.count&&
                             job.paid.Equals(rules.Entity(BritishRanger).cost*job.count),"Ranger training receipt");
                     if(job.kind!=ConsulateContingentJob&&(job.item==MeijiGatling||job.item?.StartsWith("consulate_",StringComparison.Ordinal)==true))

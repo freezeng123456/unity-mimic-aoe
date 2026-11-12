@@ -33,6 +33,38 @@ namespace Frontier.Tests
             Assert.AreEqual(expected.coin,actual.coin,.001f,"coin");
         }
 
+        [UnityTest] public IEnumerator ChurchReformsUnlockOnlyAfterTheGloriousRevolutionArrives()
+        {
+            var world=game.World;
+            var player=world.Players[0];player.age=2;player.resources=new Cost(2500,1000,2000);player.shipmentTokens=1;
+            player.deck.Clear();player.deck.AddRange(DeckLibrary.Preset(world.Rules,"coast","technology"));
+            var church=SpawnHere("church",0);
+            var bow=SpawnHere("longbow",0,site+Vector2.up*4);
+            yield return Open(church);
+            Assert.IsFalse(Research(World.RogersRangersTechnology).interactable);
+            StringAssert.Contains("Glorious Revolution",Tooltip(Research(World.RogersRangersTechnology)));
+            Assert.IsTrue(game.Hud.CloseResearchPalette());
+            game.Hud.ShowHomeCity();yield return Ready();
+            yield return Click(ButtonCenter(FindButton("THE GLORIOUS REVOLUTION  ·  AGE 2")));
+            Assert.AreEqual(World.GloriousRevolutionCard,player.shipments.Single().card);
+            game.Hud.CloseModal();
+            yield return Open(church);
+            Assert.IsFalse(Research(World.RogersRangersTechnology).interactable);
+            world.Tick(game.Rules.Card(World.GloriousRevolutionCard).travel+.1f);
+            game.Hud.InvalidateActions();yield return Ready();
+            Assert.IsTrue(Research(World.RogersRangersTechnology).interactable);
+            Assert.IsFalse(Research(World.QueensRangersTechnology).interactable);
+            float food=player.resources.food;
+            yield return Click(ButtonCenter(Research(World.RogersRangersTechnology)));
+            Assert.AreEqual(World.RogersRangersTechnology,church.queue.Single().item);
+            Assert.AreEqual(800,food-player.resources.food);
+            world.Tick(world.Rules.Tech(World.RogersRangersTechnology).time+.1f);
+            yield return Ready();
+            Assert.AreEqual(World.BritishRanger,bow.def.id);
+            Assert.IsFalse(world.CanTrainBritishRangers(0));
+            Assert.AreEqual("Bow Patrol",world.ShipmentName(0,world.Rules.Card("coast_bow_patrol")));
+        }
+
         [UnityTest] public IEnumerator CompactResearchLeavesTheFieldVisibleAndEscapeReturnsToBuildingCommands()
         {
             var market=Market();yield return Open(market);

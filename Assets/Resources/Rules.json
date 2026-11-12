@@ -1628,6 +1628,45 @@
       "canReceiveHealing": true
     },
     {
+      "id": "black_watch_highlander",
+      "name": "Black Watch Highlander",
+      "description": "Scottish heavy infantry with short-range siege and strong melee resistance. While idle outside combat, recovers 0.15% maximum health each second.",
+      "producer": "tavern",
+      "civilization": "coast",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "coin": 200
+      },
+      "hp": 400,
+      "radius": 0.42,
+      "speed": 4,
+      "vision": 19,
+      "damage": 63,
+      "meleeDamage": 32,
+      "siegeDamage": 40,
+      "range": 13,
+      "siegeRange": 6,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "meleeResist": 0.4,
+      "time": 40,
+      "age": 3,
+      "population": 2,
+      "batch": 5,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2
+        }
+      ]
+    },
+    {
       "id": "carabineer",
       "name": "Ruyter",
       "description": "Dutch one-population ranged cavalry. Counters heavy cavalry, but has low health and short firing range.",
@@ -2688,6 +2727,26 @@
         "highland",
         "ottoman"
       ]
+    },
+    {
+      "id": "tavern",
+      "name": "Tavern",
+      "description": "Recruit Black Watch Highlanders for coin after researching The Black Watch. One Tavern per player.",
+      "civilization": "coast",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 200
+      },
+      "hp": 2500,
+      "width": 4,
+      "depth": 3.5,
+      "vision": 12,
+      "time": 30,
+      "age": 2,
+      "population": 0,
+      "buildXp": 40,
+      "killXp": 40
     },
     {
       "id": "dock",
@@ -10301,6 +10360,70 @@
       "cost": {}
     },
     {
+      "id": "coast_glorious_revolution",
+      "name": "The Glorious Revolution",
+      "description": "Unlocks Thin Red Line, Roger’s Rangers, The Black Watch and Queen’s Rangers at the Church.",
+      "civilization": "coast",
+      "building": "",
+      "age": 2,
+      "cost": {}
+    },
+    {
+      "id": "coast_thin_red_line",
+      "name": "Thin Red Line",
+      "description": "British Musketeers gain 20% base health and march 10% slower.",
+      "building": "church",
+      "civilization": "coast",
+      "age": 2,
+      "cost": {},
+      "time": 15,
+      "requires": "coast_glorious_revolution",
+      "units": [
+        "musketeer"
+      ],
+      "health": 0.2,
+      "speed": -0.1
+    },
+    {
+      "id": "coast_rogers_rangers",
+      "name": "Roger's Rangers",
+      "description": "Converts the Longbowmen on the field and sends five Rangers. The Barracks and Home City keep their Longbowmen.",
+      "building": "church",
+      "civilization": "coast",
+      "age": 2,
+      "cost": {
+        "food": 800
+      },
+      "time": 15,
+      "requires": "coast_glorious_revolution"
+    },
+    {
+      "id": "coast_black_watch",
+      "name": "The Black Watch",
+      "description": "Sends eight Black Watch Highlanders and unlocks Tavern recruitment. These Highlanders have 19 vision, 13 ranged reach and idle regeneration.",
+      "building": "church",
+      "civilization": "coast",
+      "age": 3,
+      "cost": {
+        "food": 1000
+      },
+      "time": 15,
+      "requires": "coast_glorious_revolution"
+    },
+    {
+      "id": "coast_queens_rangers",
+      "name": "Queen's Rangers",
+      "description": "Sends 30 Veteran Rangers and replaces Longbowman recruitment with Rangers. Longbowman shipments remain available.",
+      "building": "church",
+      "civilization": "coast",
+      "age": 4,
+      "cost": {
+        "coin": 2000
+      },
+      "time": 15,
+      "requires": "coast_rogers_rangers"
+    },
+    {
       "id": "coast_coastal_mustering",
       "name": "Coastal Mustering",
       "civilization": "coast",
@@ -15412,6 +15535,16 @@
       "travel": 35,
       "repeatable": false,
       "tech": "coast_rangers"
+    },
+    {
+      "id": "card_coast_glorious_revolution",
+      "name": "The Glorious Revolution",
+      "description": "Grants the British Church its four unique military reforms.",
+      "civilization": "coast",
+      "age": 2,
+      "travel": 35,
+      "repeatable": false,
+      "tech": "coast_glorious_revolution"
     },
     {
       "id": "card_coast_coastal_mustering",

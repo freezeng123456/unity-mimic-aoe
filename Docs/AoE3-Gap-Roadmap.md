@@ -30,7 +30,9 @@
 
 164 补上英国 III 时代 Siege Archery。对建筑的火箭射程为 22，与 Yeomen 叠加后为 26。每箭命中后独立灼烧 10 秒，战场显示火光和烟雾。已验证指定攻城、存档恢复和局域网同步。 [Siege Archery 验收](Content-164.md) · [原版发行公告](https://steamcommunity.com/games/933110/announcements/detail/3135073898850331868)
 
-165 补上英国 IV 时代 Rangers 船运，转换在场长弓兵、兵营招募和相关母城增援，同时授予近卫升级。留用长弓兵适合依靠 25 射程和 26 火箭攻城距离作战。转换后，游骑兵可用钱币取代木材招募，并依靠远程抗性和更高的单发伤害对抗重步兵。英国仍缺 Glorious Revolution 对应的教堂解锁路线。 [Rangers 验收](Content-165.md) · [原版转换规则](https://www.ageofempires.com/news/age_of_empires_iii_de_update_13_690/) · [原版近卫升级](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-data-patch-for-build-15-59076/)
+165 补上英国 IV 时代 Rangers 船运，转换在场长弓兵、兵营招募和相关母城增援，同时授予近卫升级。留用长弓兵适合依靠 25 射程和 26 火箭攻城距离作战。转换后，游骑兵可用钱币取代木材招募，并依靠远程抗性和更高的单发伤害对抗重步兵。 [Rangers 验收](Content-165.md) · [原版转换规则](https://www.ageofempires.com/news/age_of_empires_iii_de_update_13_690/) · [原版近卫升级](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-data-patch-for-build-15-59076/)
+
+166 补上英国 II 时代 The Glorious Revolution 和教堂四项改革。Roger’s Rangers 可在 II 时代转换现有长弓兵，Queen’s Rangers 在 IV 时代开放游骑兵招募，教堂路线始终可从母城发送长弓增援。Black Watch 引入英国酒馆和高地兵。原版酒馆的通用及地区佣兵池仍有差距。 [教堂路线与验收](Content-166.md) · [原版教堂变更](https://www.ageofempires.com/news/ageiii_de-update-13-27885/) · [原版酒馆变更](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-14-43676/)
 
 2026-10-22，当前0.25.0 Candidate2继续补足可玩内容与表现，原版本成果保留对应的原生与性能范围
 

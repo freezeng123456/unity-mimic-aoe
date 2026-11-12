@@ -13,8 +13,9 @@ namespace Frontier
             var p=P(player);return p!=null&&definition!=null&&(!definition.revolutionary||p.politicalPhase!=PoliticalPhase.Empire)&&
                 (definition.id!=IndependenceFort||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
-                (definition.id!=BritishRanger||HasBritishRangers(player))&&
+                (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&
                 (definition.id!="longbow"||!HasBritishRangers(player))&&
+                (definition.id!=BritishTavern&&definition.id!=BlackWatchHighlander||HasBlackWatch(player))&&
                 MeijiUnitAvailable(player,definition)&&
                 (definition.excludedCivilizations==null||Array.IndexOf(definition.excludedCivilizations,p.civilization)<0);
         }
