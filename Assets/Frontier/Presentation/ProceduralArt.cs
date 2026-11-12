@@ -186,34 +186,44 @@ namespace Frontier
             else if(e.def.id=="ally_coastal_guard"||e.def.id=="ally_coastal_marine")coat=new Color(.22f,.30f,.42f);
             if((e.def.tags&Tags.Explorer)!=0)coat=new Color(.33f,.39f,.25f);
             if(chinese)coat=ChineseCoat113(e.def.id,e.Worker);
-            Section(root,"Tailored coat",new Vector3(0,1.025f+riderY,0),new Vector2(.40f,.30f),new Vector2(.65f,.42f),.55f,coat);
-            Section(root,"Coat skirts",new Vector3(0,.72f+riderY,0),new Vector2(.62f,.40f),new Vector2(.40f,.30f),.32f,coat);
-            Section(root,"Waist sash",new Vector3(0,.88f+riderY,0),new Vector2(.61f,.42f),new Vector2(.59f,.42f),.16f,team);
-            Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
-            Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
-            if(regent)RegentRegalia(root,team);
-            else if(japanese)JapaneseHeadwear107(root,japaneseKit,riderY,team);
-            else if(meiji)MeijiHeadwear111(root,e.def.id,riderY,team);
-            else if(chinese)ChineseHeadwear113(root,e.def.id,riderY,team);
-            else if(e.def.id=="carolean")CaroleanHat106(root,team);
-            else if(IsOttomanRosterUnit(e.def.id))OttomanRosterKit(root,e.def.id,team,riderY);
-            else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
-            Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
+            var troopBody=SkinnedTroopBodies.Resolve(e.def.id);
+            if(troopBody==null)
+            {
+                Section(root,"Tailored coat",new Vector3(0,1.025f+riderY,0),new Vector2(.40f,.30f),new Vector2(.65f,.42f),.55f,coat);
+                Section(root,"Coat skirts",new Vector3(0,.72f+riderY,0),new Vector2(.62f,.40f),new Vector2(.40f,.30f),.32f,coat);
+                Section(root,"Waist sash",new Vector3(0,.88f+riderY,0),new Vector2(.61f,.42f),new Vector2(.59f,.42f),.16f,team);
+                Section(root,"Head",new Vector3(0,1.52f+riderY,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,new Color(.77f,.59f,.4f));
+                Section(root,"Hair at nape",new Vector3(0,1.58f+riderY,-.13f),new Vector2(.29f,.10f),new Vector2(.31f,.10f),.20f,wood);
+                if(regent)RegentRegalia(root,team);
+                else if(japanese)JapaneseHeadwear107(root,japaneseKit,riderY,team);
+                else if(meiji)MeijiHeadwear111(root,e.def.id,riderY,team);
+                else if(chinese)ChineseHeadwear113(root,e.def.id,riderY,team);
+                else if(e.def.id=="carolean")CaroleanHat106(root,team);
+                else if(IsOttomanRosterUnit(e.def.id))OttomanRosterKit(root,e.def.id,team,riderY);
+                else if(!SpanishHeadwear103(root,e.def.id,riderY,team)&&!GermanHeadwear104(root,e.def.id,riderY,team))Headwear(root,e,riderY,team);
+                Part(root,"Coat front facing",PrimitiveType.Cube,new Vector3(0,1.10f+riderY,.218f),new Vector3(.13f,.38f,.035f),new Color(.83f,.76f,.57f));
+            }
             rig.LeftShoulder=Pivot(root,"Left shoulder",new Vector3(-.3f,1.25f+riderY,.05f));rig.RightShoulder=Pivot(root,"Right shoulder",new Vector3(.3f,1.25f+riderY,.05f));
             rig.LeftElbow=Pivot(rig.LeftShoulder,"Left elbow",new Vector3(0,-.36f,0));rig.RightElbow=Pivot(rig.RightShoulder,"Right elbow",new Vector3(0,-.36f,0));
             rig.LeftHand=Pivot(rig.LeftElbow,"Left hand",new Vector3(0,-.34f,0));rig.RightHand=Pivot(rig.RightElbow,"Right hand",new Vector3(0,-.34f,0));
             foreach(float x in new[]{-.17f,.17f})
             {
                 var leg=Pivot(root,x<0?"Left leg":"Right leg",new Vector3(horse?Mathf.Sign(x)*.40f:x,.65f+riderY,horse?-.08f:0));if(x<0)rig.LeftLeg=leg;else rig.RightLeg=leg;
-                Section(leg,"Breeches",new Vector3(0,-.17f,0),new Vector2(.20f,.22f),new Vector2(.24f,.24f),.34f,new Color(.64f,.61f,.48f));
+                if(troopBody==null)Section(leg,"Breeches",new Vector3(0,-.17f,0),new Vector2(.20f,.22f),new Vector2(.24f,.24f),.34f,new Color(.64f,.61f,.48f));
                 var knee=Pivot(leg,"Knee",new Vector3(0,-.34f,0));if(x<0)rig.LeftKnee=knee;else rig.RightKnee=knee;
-                Section(knee,"Boot shaft",new Vector3(0,-.14f,0),new Vector2(.19f,.21f),new Vector2(.22f,.22f),.30f,wood);
-                Section(knee,"Boot toe",new Vector3(0,-.27f,.07f),new Vector2(.24f,.35f),new Vector2(.21f,.32f),.14f,wood);
+                if(troopBody==null)
+                {
+                    Section(knee,"Boot shaft",new Vector3(0,-.14f,0),new Vector2(.19f,.21f),new Vector2(.22f,.22f),.30f,wood);
+                    Section(knee,"Boot toe",new Vector3(0,-.27f,.07f),new Vector2(.24f,.35f),new Vector2(.21f,.32f),.14f,wood);
+                }
                 if(horse){leg.localRotation=Quaternion.Euler(-65,0,x<0?-8:8);knee.localRotation=Quaternion.Euler(65,0,0);}
-                var shoulder=x<0?rig.LeftShoulder:rig.RightShoulder;
-                Section(shoulder,"Coat sleeve",new Vector3(0,-.18f,0),new Vector2(.16f,.18f),new Vector2(.22f,.21f),.36f,coat);
-                Section(x<0?rig.LeftElbow:rig.RightElbow,"Forearm",new Vector3(0,-.17f,0),new Vector2(.14f,.16f),new Vector2(.17f,.18f),.34f,coat);
-                Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
+                if(troopBody==null)
+                {
+                    var shoulder=x<0?rig.LeftShoulder:rig.RightShoulder;
+                    Section(shoulder,"Coat sleeve",new Vector3(0,-.18f,0),new Vector2(.16f,.18f),new Vector2(.22f,.21f),.36f,coat);
+                    Section(x<0?rig.LeftElbow:rig.RightElbow,"Forearm",new Vector3(0,-.17f,0),new Vector2(.14f,.16f),new Vector2(.17f,.18f),.34f,coat);
+                    Section(x<0?rig.LeftHand:rig.RightHand,"Hand",Vector3.zero,new Vector2(.17f,.18f),new Vector2(.16f,.17f),.18f,new Color(.77f,.59f,.4f));
+                }
             }
             Equip(e,rig,horse);
             if(!string.IsNullOrEmpty(e.def.constructionRequires))
@@ -221,6 +231,17 @@ namespace Frontier
                 rig.ConstructionToolGrip=Pivot(rig.RightHand,"Construction tool grip",Vector3.zero);
                 rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
                 rig.WorkerEquipment.InitializeConstructionOnly(rig);
+            }
+            if(troopBody!=null)
+            {
+                if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
+                if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
+                if(horse)DetailedUnits.RefineMountedTroop(root,rig,e,team);
+                else DetailedUnits.RefineFootTroop(root,rig,e);
+                rig.CaptureInitialPose();
+                rig.TroopPose=root.gameObject.AddComponent<SkinnedTroopPose>();
+                rig.TroopPose.Initialize(rig,troopBody,e.owner,horse);
+                return root;
             }
             if(meiji)
             {
@@ -950,13 +971,23 @@ namespace Frontier
                 Part(root,"Abus powder satchel",PrimitiveType.Cube,new Vector3(-.37f,.94f,-.08f),new Vector3(.28f,.42f,.28f),leather);
                 for(int i=0;i<3;i++)Part(root,"Hand cannon ammunition flask",PrimitiveType.Cylinder,new Vector3(-.18f+i*.18f,1.12f,.25f),new Vector3(.11f,.18f,.11f),brass);
             }
-            if(e.def.id=="spahi")
+            if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY);
+        }
+        private static void SpahiGear(Transform root,UnitRig rig,Color team,float riderY,bool skinned=false)
+        {
+            Color steel=new Color(.52f,.56f,.55f),brass=new Color(.65f,.53f,.29f);
+            for(int row=0;row<4;row++)for(int column=0;column<4;column++)
             {
-                for(int row=0;row<4;row++)for(int column=0;column<4;column++)Part(root,"Spahi lamellar plate",PrimitiveType.Cube,new Vector3((column-1.5f)*.135f,.91f+riderY+row*.12f,.26f),new Vector3(.12f,.10f,.05f),row%2==0?steel:brass);
-                rig.Shield=Pivot(root,"Spahi round shield",new Vector3(-.48f,1.04f+riderY,.05f));Part(rig.Shield,"Spahi shield face",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.73f,.065f,.73f),team).transform.localRotation=Quaternion.Euler(90,0,0);
-                Tube(rig.Shield,"Spahi shield brass rim",Vector3.zero,.80f,.14f,.065f,brass).localRotation=Quaternion.Euler(90,0,0);
-                foreach(float x in new[]{-.48f,.48f})Part(root,"Spahi embroidered saddle cloth",PrimitiveType.Cube,new Vector3(x,1.08f,-.20f),new Vector3(.09f,.54f,.86f),new Color(.50f,.23f,.20f));
+                float x=(column-1.5f)*(skinned?.101f:.135f);
+                Part(root,"Spahi lamellar plate",PrimitiveType.Cube,
+                    new Vector3(x,(skinned?.80f:.91f)+riderY+row*(skinned?.088f:.12f),skinned?.16f-Mathf.Abs(x)*.28f:.26f),
+                    skinned?new Vector3(.099f,.085f,.028f):new Vector3(.12f,.10f,.05f),row%2==0?steel:brass);
             }
+            rig.Shield=Pivot(root,"Spahi round shield",skinned?new Vector3(-.49f,.80f+riderY,-.09f):new Vector3(-.48f,1.04f+riderY,.05f));
+            if(skinned)rig.Shield.localRotation=Quaternion.Euler(12,-35,0);
+            Part(rig.Shield,"Spahi shield face",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.73f,.065f,.73f),team).transform.localRotation=Quaternion.Euler(90,0,0);
+            Tube(rig.Shield,"Spahi shield brass rim",Vector3.zero,.80f,.14f,.065f,brass).localRotation=Quaternion.Euler(90,0,0);
+            foreach(float x in new[]{-.48f,.48f})Part(root,"Spahi embroidered saddle cloth",PrimitiveType.Cube,new Vector3(x,1.08f,-.20f),new Vector3(.09f,.54f,.86f),new Color(.50f,.23f,.20f));
         }
         private static void CargoCaravan(Transform root,UnitRig rig,Color team)
         {

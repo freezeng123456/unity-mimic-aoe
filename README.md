@@ -18,6 +18,7 @@
 
 ## 最近的画面变化
 
+- **首批十种战斗人物**：Azap、Humbaracı、Abus、民兵、长矛兵、荷兰长戟兵及四种骑手已换成完整蒙皮身体。支持弓、长戟、手臼炮、施工锤及骑乘动作。 [171 截图位置和覆盖清单](Docs/Content-171.md)
 - **英国火枪兵**：本地普通客户端已启用完整人物、原始贴图与九个远射、近战和移动动作槽，覆盖其所有可用时代。
 - **法国火枪兵**：II–III 时代已安装 148 的灰白长衣、三角帽与前装燧发枪，九个动作槽和 28 秒受控实战通过；IV–V 保留 143 历史人物与夏塞波步枪。[早期人物接入](SourceAssets/CharacterImportReview/148/README.md) · [晚期人物接入](SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)
 - **法国猎民**：I–V 时代使用新的衣帽和蒙皮模型，按任务换斧、镐、篮、锤与火枪。原生场景验证了实际采集、付费建造、修理和自卫。[猎民接入与录像](SourceAssets/CharacterImportReview/149/README.md)
@@ -45,7 +46,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 170，可用 169 回退。** 完整包为 `Builds/Content170/Frontier-Reckoning-170-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 171，可用 170 回退。** 完整包为 `Builds/Content171/Frontier-Reckoning-171-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

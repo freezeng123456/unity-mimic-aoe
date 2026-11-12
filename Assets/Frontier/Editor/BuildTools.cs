@@ -18,6 +18,7 @@ namespace Frontier.Editor
         {
             BritishRangerArt.Prepare();
             OttomanFusilierArt.Prepare();
+            SkinnedTroopBodyImport.Prepare();
             Directory.CreateDirectory("Assets/Frontier/Scenes");Directory.CreateDirectory("Assets/Frontier/Settings");
             var renderer=AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Frontier/Settings/FrontierRenderer.asset");
             if(renderer==null){renderer=ScriptableObject.CreateInstance<UniversalRendererData>();AssetDatabase.CreateAsset(renderer,"Assets/Frontier/Settings/FrontierRenderer.asset");}

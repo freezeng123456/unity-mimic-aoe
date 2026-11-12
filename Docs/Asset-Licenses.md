@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 171 步兵与骑手蒙皮模型
+
+十个派生人物沿用 147、156、160、161 的已安装免费部件。Andy Woodhead 的 [英国步兵骨架](https://sketchfab.com/3d-models/infantry-rigged-for-ue45-free-download-771050587ce248498178aee2c2f88f36)和法国步兵头手眼、icould 的 [Janissary Helmet](https://sketchfab.com/3d-models/janissary-helmet-ec44541da0154e9ab3291e9810d40a96)均按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。法国部件的原始来源在 [145 部件清单](../SourceAssets/CharacterImportReview/145/JANISSARY-BASE145.json)。本项目制作衣服、修改服色和帽形，调整骑乘与武器握持；这十套模型由游戏状态驱动蒙皮，不附带新的第三方动作。生成物保留在本地，见 [171 实装说明](Content-171.md)。
+
 ## 162 英国长弓兵
 
 盔甲、弓、弦、箭袋和贴图由项目制作，沿用 Andy Woodhead 的 CC BY 4.0 骨架与头手眼。搭箭、拉弓和放箭由 KinemIQ 分发的 Quaternius CC0 1.0 动作剪裁并重定向。单位图标仅用于服装参考。 [来源与制作记录](../SourceAssets/CharacterImportReview/162/README.md)

@@ -17,6 +17,19 @@ namespace Frontier
         // cannon silhouette to rocket rails or the larger bronze bombard.
         public static void BakeAuthored(Transform root,UnitRig rig)=>Bake(root,rig);
 
+        internal static void RefineMountedTroop(Transform root,UnitRig rig,EntityState e,Color team)
+        {
+            Mount(root,rig,team);
+            CavalryForms132(root,rig,e,team);
+            Bake(root,rig);
+        }
+
+        internal static void RefineFootTroop(Transform root,UnitRig rig,EntityState e)
+        {
+            if(e.def.id=="abus")InfantryFirearm132(rig,true);
+            Bake(root,rig);
+        }
+
         public static void Refine(Transform root,UnitRig rig,EntityState e,Color team)
         {
             if(e.def.id=="envoy"||e.def.id=="native_scout")ScoutingFigure(root,rig,e,team);

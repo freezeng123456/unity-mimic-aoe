@@ -226,10 +226,11 @@ namespace Frontier
                 var lowerGrip=rig.WeaponPivot.TransformPoint(Vector3.down*.28f);
                 Arm(rig,true,rig.transform.InverseTransformPoint(lowerGrip));
             }
+            rig.TroopPose?.Apply(pose);
             if(rig.BowStringUpper!=null)
             {
                 Vector3 nock=new Vector3(0,0,rig.BowUpperTip.z);
-                if(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire)nock=rig.Weapon.InverseTransformPoint(rig.RightHand.position);
+                if(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire)nock=rig.Weapon.InverseTransformPoint(rig.TroopPose?.RightGrip??rig.RightHand.position);
                 StringSegment(rig.BowStringUpper,rig.BowUpperTip,nock);
                 StringSegment(rig.BowStringLower,rig.BowLowerTip,nock);
             }

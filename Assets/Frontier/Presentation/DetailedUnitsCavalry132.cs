@@ -10,7 +10,7 @@ namespace Frontier
         static void CavalryForms132(Transform root,UnitRig rig,EntityState e,Color team)
         {
             string id=e.def.id;
-            if(id is not ("hussar" or "cuirassier" or "spahi" or "deli"))return;
+            if(id is not ("hussar" or "cuirassier" or "spahi" or "deli" or "dragoon"))return;
             var torso=root.Find("Horse torso");
             if(torso==null||rig.HorseHead==null||rig.HorseTail==null||
                rig.LeftHorseLeg==null||rig.RightHorseLeg==null||

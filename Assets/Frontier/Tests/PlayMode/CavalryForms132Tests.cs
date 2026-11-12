@@ -56,11 +56,25 @@ namespace Frontier.Tests
             Assert.Greater(Vector3.Distance(idle,stride),.15f,"Hoof geometry must follow the animated horse leg");
             for(int i=0;i<30;i++)UnitAnimation.Apply(rig,pose);
             Assert.Less(Vector3.Distance(stride,legSurface.TransformPoint(hoofPoint)),.00001f);
-            Assert.Less(Vector3.Distance(rig.RightHand.position,rig.WeaponPivot.position),.001f);
+            var body=rig.GetComponent<SkinnedTroopPose>();
+            var grip=body!=null?body.RightGrip:rig.RightHand.position;
+            Assert.Less(Vector3.Distance(grip,rig.WeaponPivot.position),.001f);
             Assert.LessOrEqual(rig.GetComponentsInChildren<MeshRenderer>().Count(r=>r.enabled),22,"Refinement must keep joint-level batching");
         }
 
-        [TestCase("dragoon")][TestCase("caravan")][TestCase("mahout_lancer")]
+        [Test] public void InstalledDragoonSharesTheContinuousHorseSurface()
+        {
+            var rig=Build("dragoon");
+            var mesh=rig.transform.Find("Horse torso").GetComponent<MeshFilter>().sharedMesh;
+            if(rig.GetComponent<SkinnedTroopPose>()==null)Assert.IsFalse(mesh.name.Contains("connected cavalry form 132"));
+            else
+            {
+                StringAssert.Contains("connected cavalry form 132",mesh.name);
+                ClosedConnected(mesh);
+            }
+        }
+
+        [TestCase("caravan")][TestCase("mahout_lancer")]
         public void OtherMountAndVehicleSurfacesStayOutsideThisPass(string id)
         {
             var rig=Build(id);

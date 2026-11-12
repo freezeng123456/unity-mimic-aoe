@@ -388,6 +388,155 @@ namespace Frontier.Tests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator InstalledTroopsAnimateVisibleSkinnedBodiesWithTheirOwnEquipment()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_SKINNED171_IMAGES");
+            if(string.IsNullOrEmpty(output)&&Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies")==null)Assert.Ignore("Local skinned troop art is not installed");
+            var go=new GameObject("Skinned troops review");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="ottoman";game.OpponentCivilization="france";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;world.Players[0].age=3;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                var bow=world.Spawn("azap",0,center-Vector2.right*3.2f);
+                var grenade=world.Spawn(World.Humbaraci,0,center-Vector2.right*1.05f);
+                var deli=world.Spawn("deli",0,center+Vector2.right*1.15f);
+                var militia=world.Spawn(World.Militiaman,0,center+Vector2.right*3.3f);
+                foreach(var soldier in new[]{bow,grenade,deli,militia})soldier.facing=new Vector2(.53f,-.85f);
+                world.Fog.Tick(world.Entities);
+
+                var sun=new GameObject("Skinned troops comparison light").AddComponent<Light>();
+                sun.transform.SetParent(go.transform);sun.transform.rotation=Quaternion.Euler(44,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.55f;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.31f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=2.43f;
+                camera.transform.position=focus+new Vector3(0,1.9f,-11);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+
+                Transform Model(EntityState unit)=>game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+unit.id);
+                Transform Body(EntityState unit)=>Model(unit).GetComponentInChildren<SkinnedTroopPose>().Body.transform;
+                foreach(var soldier in new[]{bow,grenade,deli,militia})
+                {
+                    var visual=Model(soldier);
+                    var skin=Body(soldier).GetComponentsInChildren<SkinnedMeshRenderer>();
+                    Assert.IsTrue(skin.Any(r=>r.bones.Length>=40),soldier.def.id);
+                    Assert.IsFalse(visual.GetComponentsInChildren<Transform>().Any(t=>t.name=="Tailored coat"||t.name=="Breeches"));
+                }
+                var rightArm=Body(grenade).GetComponentsInChildren<Transform>().Single(t=>t.name=="upperarm_r");
+                var rest=rightArm.localRotation;
+                bow.fireAt=grenade.fireAt=militia.fireAt=world.Time+.13f;
+                for(int frame=0;frame<8;frame++)yield return null;
+                Assert.Greater(Quaternion.Angle(rest,rightArm.localRotation),15);
+                var rider=Model(deli).GetComponentInChildren<UnitRig>();
+                Assert.IsNotNull(rider.LeftHorseLeg);
+                Assert.IsTrue(Model(grenade).GetComponentInChildren<UnitRig>().Weapon.gameObject.activeInHierarchy);
+                if(!string.IsNullOrEmpty(output))
+                {
+                    Directory.CreateDirectory(output);
+                    CaptureCamera(camera,Path.Combine(output,"skinned-field-troops.png"));
+                }
+
+                world.ApplyTechnology(0,World.GrenadeLaunchersTechnology);
+                Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.ToggleMode,actors=new[]{bow.id}}).accepted);
+                bow.fireAt=-1;
+                for(int frame=0;frame<8;frame++)yield return null;
+                Assert.IsTrue(Model(bow).GetComponentInChildren<UnitRig>().MeleeWeapon.gameObject.activeInHierarchy);
+                Assert.IsTrue(Model(grenade).GetComponentInChildren<UnitRig>().GrenadeLauncher.gameObject.activeInHierarchy);
+                if(!string.IsNullOrEmpty(output))CaptureCamera(camera,Path.Combine(output,"skinned-field-troops-weapon-switch.png"));
+
+                var worldOrder=new GameCommand{kind=CommandKind.Order,order=OrderKind.Move,actors=new[]{deli.id},point=center+Vector2.up*6};
+                Assert.IsTrue(world.Issue(worldOrder).accepted);
+                worldOrder=new GameCommand{kind=CommandKind.Order,order=OrderKind.Move,actors=new[]{militia.id},point=militia.position+Vector2.up*5};
+                Assert.IsTrue(world.Issue(worldOrder).accepted);
+                Quaternion idleHorse=rider.LeftHorseLeg.localRotation;
+                var thigh=Body(militia).GetComponentsInChildren<Transform>().Single(t=>t.name=="thigh_l");
+                Quaternion idleThigh=thigh.localRotation;
+                bool horseMoved=false,walked=false;
+                for(int i=0;i<12;i++)
+                {
+                    world.Tick();yield return null;
+                    horseMoved|=Quaternion.Angle(idleHorse,rider.LeftHorseLeg.localRotation)>6;
+                    walked|=Quaternion.Angle(idleThigh,thigh.localRotation)>6;
+                }
+                Assert.IsTrue(horseMoved);
+                Assert.IsTrue(walked,"The visible foot soldier's leg follows the move command");
+                Assert.AreSame(rider,Model(deli).GetComponentInChildren<UnitRig>());
+
+                world.ApplyTechnology(0,World.DerbentlerTechnology);
+                world.Players[0].resources=new Cost(5000,5000,5000);
+                var site=Enumerable.Range(0,81).Select(i=>bow.position+new Vector2(i%9-4,i/9-4))
+                    .First(point=>world.CanBuild(0,"barracks",point)=="");
+                var builder=Model(bow).GetComponentInChildren<UnitRig>();
+                var builderArm=Body(bow).GetComponentsInChildren<Transform>().Single(t=>t.name=="upperarm_r");
+                var builderRest=builderArm.localRotation;
+                var build=world.Issue(new GameCommand{kind=CommandKind.Build,actors=new[]{bow.id},item="barracks",point=site});
+                Assert.IsTrue(build.accepted);
+                for(int i=0;i<100&&!bow.IsWorkingAt(world.Time);i++){world.Tick();yield return null;}
+                Assert.IsTrue(bow.IsWorkingAt(world.Time));
+                Assert.AreEqual(WorkKind.Build,bow.work.kind);
+                Assert.AreEqual(WorkerTool.Hammer,builder.WorkerEquipment.CurrentTool);
+                Assert.IsFalse(builder.MeleeWeapon.gameObject.activeInHierarchy);
+                Assert.Greater(Quaternion.Angle(builderRest,builderArm.localRotation),10,"The visible arm raises the hammer");
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator SkinnedMountedAndPolearmTroopsKeepTheirDistinctEquipment()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_SKINNED171_IMAGES");
+            if(string.IsNullOrEmpty(output)&&Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies")==null)Assert.Ignore("Local skinned troop art is not installed");
+            var go=new GameObject("Skinned cavalry and polearms review");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="ottoman";game.OpponentCivilization="river";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                string[] ids={"abus","pike","halberdier","spahi","hussar","dragoon"};
+                var troops=ids.Select((id,i)=>world.Spawn(id,i==2?1:0,center+Vector2.right*((i-2.5f)*1.95f))).ToArray();
+                foreach(var unit in troops)unit.facing=new Vector2(.61f,-.79f);
+                world.Fog.Tick(world.Entities);
+                var sun=new GameObject("Cavalry comparison light").AddComponent<Light>();
+                sun.transform.SetParent(go.transform);sun.transform.rotation=Quaternion.Euler(44,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.55f;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.46f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=3.28f;
+                camera.transform.position=focus+new Vector3(0,1.72f,-11);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+
+                UnitRig Rig(EntityState unit)=>game.View.GetComponentsInChildren<Transform>()
+                    .Single(t=>t.name=="Entity "+unit.id).GetComponentInChildren<UnitRig>();
+                foreach(var unit in troops)
+                {
+                    var rig=Rig(unit);
+                    Assert.IsNotNull(rig.GetComponent<SkinnedTroopPose>(),unit.def.id);
+                    Assert.IsNotNull(rig.Weapon,unit.def.id);
+                    Assert.AreEqual((unit.def.tags&Tags.Cavalry)!=0,rig.LeftHorseLeg!=null,unit.def.id);
+                }
+                Assert.IsNotNull(Rig(troops[3]).Shield);
+                Assert.IsNotNull(Rig(troops[2]).WeaponPivot.Find("Dutch halberd axe blade"));
+                if(!string.IsNullOrEmpty(output))
+                {
+                    Directory.CreateDirectory(output);
+                    CaptureCamera(camera,Path.Combine(output,"skinned-polearms-and-cavalry.png"));
+                }
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();

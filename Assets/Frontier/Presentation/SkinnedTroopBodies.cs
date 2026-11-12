@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Frontier
+{
+    public sealed class SkinnedTroopBodies : ScriptableObject
+    {
+        [Serializable] public sealed class Entry
+        {
+            public string unit;
+            public GameObject prefab;
+            public float scale=1;
+        }
+
+        public Entry[] entries=Array.Empty<Entry>();
+        static SkinnedTroopBodies catalog;
+        static bool loaded;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCatalog(){catalog=null;loaded=false;}
+
+        internal static Entry Resolve(string id)
+        {
+            if(!loaded){catalog=Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies");loaded=true;}
+            return catalog==null?null:Array.Find(catalog.entries,e=>e.unit==id&&e.prefab!=null);
+        }
+    }
+
+    public sealed class SkinnedTroopPose : MonoBehaviour
+    {
+        sealed class Limb
+        {
+            readonly Transform upper,lower,end,finger;
+            readonly Quaternion upperRest,lowerRest,endRest,footFacing;
+            readonly float upperLength,lowerLength;
+
+            public Limb(Dictionary<string,Transform> bones,string side,bool arm,Transform facing)
+            {
+                upper=bones[(arm?"upperarm_":"thigh_")+side];
+                lower=bones[(arm?"lowerarm_":"calf_")+side];
+                end=bones[(arm?"hand_":"foot_")+side];
+                if(arm)finger=bones["middle_01_"+side];
+                upperRest=upper.localRotation;lowerRest=lower.localRotation;endRest=end.localRotation;
+                footFacing=Quaternion.Inverse(facing.rotation)*end.rotation;
+                upperLength=Vector3.Distance(upper.position,lower.position);
+                lowerLength=Vector3.Distance(lower.position,end.position);
+            }
+
+            public Vector3 Grip=>finger!=null?Vector3.Lerp(end.position,finger.position,.66f):end.position;
+
+            public void Reset()
+            {
+                upper.localRotation=upperRest;lower.localRotation=lowerRest;end.localRotation=endRest;
+            }
+
+            public void AimArm(Transform shoulder,Transform elbow,Transform hand,Transform facing)
+            {
+                Vector3 start=upper.position;
+                Solve(start+(hand.position-shoulder.position)*.90f,
+                    start+elbow.position-shoulder.position, facing.forward);
+            }
+
+            public void AimLeg(Transform knee,Transform facing)
+            {
+                Vector3 ankle=knee.TransformPoint(new Vector3(0,-.24f,.015f));
+                Solve(ankle,knee.position,facing.forward);
+                end.rotation=facing.rotation*footFacing;
+            }
+
+            void Solve(Vector3 target,Vector3 kneeHint,Vector3 fallback)
+            {
+                // Hold both original segment lengths while matching the weapon or
+                // ground contact. The hint controls which side the joint bends.
+                Vector3 origin=upper.position,axis=target-origin;
+                if(axis.sqrMagnitude<.000001f)return;
+                float distance=Mathf.Clamp(axis.magnitude,Mathf.Abs(upperLength-lowerLength)+.0001f,upperLength+lowerLength-.0001f);
+                axis.Normalize();
+                Vector3 bend=Vector3.ProjectOnPlane(kneeHint-origin,axis);
+                if(bend.sqrMagnitude<.000001f)bend=Vector3.ProjectOnPlane(fallback,axis);
+                if(bend.sqrMagnitude<.000001f)bend=Vector3.Cross(axis,Vector3.right);
+                float along=(upperLength*upperLength-lowerLength*lowerLength+distance*distance)/(2*distance);
+                float rise=Mathf.Sqrt(Mathf.Max(0,upperLength*upperLength-along*along));
+                Vector3 joint=origin+axis*along+bend.normalized*rise;
+                RotateTowards(upper,lower.position-upper.position,joint-origin);
+                RotateTowards(lower,end.position-lower.position,origin+axis*distance-lower.position);
+            }
+
+            static void RotateTowards(Transform bone,Vector3 current,Vector3 wanted)
+            {
+                if(current.sqrMagnitude>.000001f&&wanted.sqrMagnitude>.000001f)
+                    bone.rotation=Quaternion.FromToRotation(current,wanted)*bone.rotation;
+            }
+        }
+
+        UnitRig driver;
+        Transform body,pelvis,spine;
+        Quaternion spineRest;
+        Vector3 bodyRest;
+        Limb leftArm,rightArm,leftLeg,rightLeg;
+        bool mounted;
+
+        public GameObject Body=>body.gameObject;
+        public Vector3 RightGrip=>rightArm.Grip;
+
+        internal void Initialize(UnitRig rig,SkinnedTroopBodies.Entry entry,int owner,bool rider)
+        {
+            driver=rig;mounted=rider;
+            body=Instantiate(entry.prefab,transform,false).transform;
+            body.name="Skinned troop body";
+            body.localScale=Vector3.one*entry.scale;
+            var bones=new Dictionary<string,Transform>(StringComparer.Ordinal);
+            foreach(var node in body.GetComponentsInChildren<Transform>(true))
+                if(!bones.ContainsKey(node.name))bones.Add(node.name,node);
+            pelvis=bones["pelvis"];spine=bones["spine_02"];spineRest=spine.localRotation;
+            leftArm=new Limb(bones,"l",true,transform);rightArm=new Limb(bones,"r",true,transform);
+            leftLeg=new Limb(bones,"l",false,transform);rightLeg=new Limb(bones,"r",false,transform);
+            if(mounted)body.position+=transform.TransformPoint(new Vector3(0,1.52f,-.06f))-pelvis.position;
+            bodyRest=body.localPosition;
+            var color=ProceduralArt.OwnerColor(owner);
+            var block=new MaterialPropertyBlock();
+            foreach(var renderer in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                for(int slot=0;slot<renderer.sharedMaterials.Length;slot++)
+                {
+                    var material=renderer.sharedMaterials[slot];
+                    if(material==null||!material.HasProperty("_TeamMaskEnabled")||material.GetFloat("_TeamMaskEnabled")<.5f)continue;
+                    block.Clear();renderer.GetPropertyBlock(block,slot);
+                    block.SetColor("_TeamTint",color);block.SetFloat("_TeamTintEnabled",1);
+                    renderer.SetPropertyBlock(block,slot);
+                }
+        }
+
+        internal void Apply(AnimationPose pose)
+        {
+            float stride=pose.moving?Mathf.Sin(pose.locomotionPhase):0;
+            float bob=pose.moving?(mounted?.05f:.024f)*Mathf.Abs(stride):0;
+            body.localPosition=bodyRest+Vector3.up*bob;
+            float lean=pose.state is UnitPoseState.Build or UnitPoseState.Repair?10:pose.moving?3:0;
+            spine.localRotation=spineRest*Quaternion.Euler(lean,0,stride*3);
+            leftArm.Reset();rightArm.Reset();leftLeg.Reset();rightLeg.Reset();
+            leftArm.AimArm(driver.LeftShoulder,driver.LeftElbow,driver.LeftHand,transform);
+            rightArm.AimArm(driver.RightShoulder,driver.RightElbow,driver.RightHand,transform);
+            leftLeg.AimLeg(driver.LeftKnee,transform);rightLeg.AimLeg(driver.RightKnee,transform);
+
+            MoveGrip(driver.WeaponPivot);
+            MoveGrip(driver.ConstructionToolGrip);
+        }
+
+        void MoveGrip(Transform grip)
+        {
+            if(grip==null)return;
+            if(grip.parent==driver.LeftHand)grip.position=leftArm.Grip;
+            else if(grip.parent==driver.RightHand)grip.position=rightArm.Grip;
+        }
+    }
+}
