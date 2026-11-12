@@ -302,7 +302,7 @@ namespace Frontier
                 var owner=Players[factory.owner];
                 string limit=UnitLimitReason(factory.owner,artillery,1);
                 if(limit!=""){factory.status=limit;continue;}
-                if(owner.usedPopulation+owner.reservedPopulation+artillery.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
+                if(owner.usedPopulation+owner.reservedPopulation+PopulationCost(factory.owner,artillery)>Mathf.Min(owner.populationCap,Rules.populationLimit))
                 {factory.status="Factory artillery waiting for housing";continue;}
                 if(!FindSpawnPositions(factory,1,artillery.radius,out var positions))
                 {factory.status="Factory artillery exit blocked";continue;}

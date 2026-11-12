@@ -183,7 +183,7 @@ namespace Frontier
         private bool Threatened(Vector2 point,List<EntityState> enemies)
         {
             foreach(var enemy in enemies)
-                if(world.IsVisible(player,enemy)&&enemy.Military&&enemy.def.damage>0&&(enemy.def.waterborne||!enemy.forceMelee&&world.RangedRange(enemy)>2)&&
+                if(world.IsVisible(player,enemy)&&enemy.Military&&enemy.def.damage>0&&(enemy.def.waterborne||!world.IsMeleeMode(enemy)&&world.RangedRange(enemy)>2)&&
                     (enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(8,world.RangedRange(enemy)+4),2))return true;
             return false;
         }

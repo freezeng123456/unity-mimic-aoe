@@ -207,6 +207,43 @@ namespace Frontier.Tests
             yield return null;
         }
 
+        [UnityTest] public IEnumerator InstalledOttomanFusilierUsesDistinctCoatAndHeadwear()
+        {
+            string output=System.Environment.GetEnvironmentVariable("FRONTIER_PALACE167_IMAGES");
+            if(string.IsNullOrEmpty(output))yield break;
+            var go=new GameObject("Ottoman new order visual review");
+            try
+            {
+                var game=go.AddComponent<GameController>();
+                game.PlayerCivilization="ottoman";game.OpponentCivilization="coast";
+                game.SelectedMap=MapTopology.Frontier;game.MatchSeed=42;
+                game.StartMatch();game.enabled=false;game.Controls.enabled=false;
+                var world=game.World;world.Players[0].age=3;
+                var center=Enumerable.Range(0,60).Select(i=>new Vector2(42+i%5*3,44+i/5*3)).First(point=>
+                    world.Layout.LandRegion(point)!=0&&world.Entities.All(entity=>
+                        !entity.Alive||Vector2.SqrMagnitude(entity.position-point)>64));
+                var janissary=world.Spawn("janissary",0,center-Vector2.right);
+                var fusilier=world.Spawn(World.NizamFusilier,0,center+Vector2.right);
+                fusilier.facing=janissary.facing=new Vector2(0,-1);
+                world.Fog.Tick(world.Entities);
+                var sun=new GameObject("Ottoman infantry comparison light").AddComponent<Light>();
+                sun.transform.SetParent(go.transform);sun.transform.rotation=Quaternion.Euler(44,-32,0);
+                sun.type=LightType.Directional;sun.intensity=1.55f;
+                var camera=game.GameCamera;
+                var focus=new Vector3(center.x,world.SurfaceHeight(center)+1.06f,center.y);
+                camera.aspect=1280f/720;camera.orthographicSize=1.5f;
+                camera.transform.position=focus+new Vector3(0,1.7f,-8);camera.transform.LookAt(focus);
+                for(int frame=0;frame<8;frame++)yield return null;
+                var visual=game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+fusilier.id);
+                Assert.IsTrue(visual.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.sharedMesh.name=="NizamCap"));
+                Assert.IsTrue(visual.GetComponentsInChildren<Renderer>().Any(r=>r.sharedMaterials.Any(m=>m!=null&&m.name=="NizamCloth")));
+                Directory.CreateDirectory(output);
+                CaptureCamera(camera,Path.Combine(output,"janissary-and-nizam.png"));
+            }
+            finally{Object.Destroy(go);}
+            yield return null;
+        }
+
         [UnityTest] public IEnumerator EventTimeVisibilityPauseAndPoolSurviveMatchReset()
         {
             var go=new GameObject("Feedback test");var feedback=go.AddComponent<CombatFeedback>();

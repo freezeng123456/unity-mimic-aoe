@@ -166,6 +166,7 @@ namespace Frontier
             else if(e.def.id=="coureur")coat=new Color(.60f,.52f,.35f);
             else if(e.def.id=="cuirassier")coat=new Color(.20f,.30f,.46f);
             else if(e.def.id=="janissary")coat=new Color(.76f,.71f,.56f);
+            else if(e.def.id==World.NizamFusilier)coat=new Color(.20f,.30f,.43f);
             else if(e.def.id==World.BritishRanger)coat=new Color(.18f,.30f,.21f);
             else if(e.def.id==World.BlackWatchHighlander)coat=new Color(.42f,.11f,.10f);
             else if(e.def.id=="abus")coat=new Color(.46f,.25f,.19f);

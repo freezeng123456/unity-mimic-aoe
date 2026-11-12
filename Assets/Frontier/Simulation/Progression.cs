@@ -29,8 +29,9 @@ namespace Frontier
             };
         public string ResearchBuilding(TechDef technology)
             =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.building:technology.building;
-        public Cost ResearchCost(TechDef technology)
-            =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.cost:technology.cost;
+        public Cost ResearchCost(TechDef technology,int player=-1)
+            =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.cost:
+                MosqueResearchCost(technology,P(player)?.technologies.Contains(MosqueConstructionTechnology)==true);
         public int CountingHouseLimit(int player)
         {
             int limit=Rules.Civ(Players[player].civilization).bankLimit;

@@ -64,7 +64,7 @@ namespace Frontier
                 string name=world.ResearchName(player,technology);
                 if(name!=technology.name)description="Improves current, queued and future Rangers.";
                 int influence=world.InfluenceCost(technology.id);
-                string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology));
+                string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology,player));
                 string summary=TechSummary(technology);
                 string tooltip=price+" · "+technology.time.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;

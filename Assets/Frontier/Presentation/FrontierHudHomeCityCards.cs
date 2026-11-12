@@ -19,7 +19,7 @@ namespace Frontier
         }
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
-        private bool homeBritishRangers;
+        private bool homeBritishRangers,homeNizam,homeTopcu;
         private static readonly Color HomeReady131=new Color(.72f,.81f,.46f);
         private static readonly Color HomeTransit131=new Color(.47f,.75f,.84f);
 
@@ -45,8 +45,7 @@ namespace Frontier
             title.alignment=TextAnchor.MiddleLeft;title.resizeTextForBestFit=true;title.resizeTextMinSize=10;title.resizeTextMaxSize=12;
             title.verticalOverflow=VerticalWrapMode.Truncate;
             float bodyHeight=height-48;
-            var original=game.Rules.Entity(card.unit);
-            var unit=game.World.ModernizedOutputDefinition(game.ObserverPlayer,original);
+            var unit=game.World.ShipmentUnit(game.ObserverPlayer,card);
             var visual=new HomeCityCardVisual131{button=button,border=border,unit=unit};
             if(unit!=null)
             {

@@ -187,6 +187,7 @@ namespace Frontier
             var tribalMarketplaceClaims=new HashSet<int>();
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
+            var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
@@ -247,6 +248,7 @@ namespace Frontier
                     "Independence has no Home City or revolution activity");
                 foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
                 foreach(var shipment in p.shipments)Require(shipment!=null&&rules.Card(shipment.card)!=null&&SnapshotCodec.Finite(shipment.elapsed),"shipment");
+                ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
                 {
@@ -273,6 +275,10 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                Require(e.nizamStance==NizamStance.Volley||definition.id==NizamFusilier&&
+                    e.nizamStance is NizamStance.Stagger or NizamStance.Defend,"Nizam stance");
+                if(!s.hasScenarioDocument&&e.Alive&&definition.id==NizamFusilier)
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization=="ottoman"&&s.players[e.owner].state.age>=3,"Nizam recipient");
                 int chineseWonder=ChineseWonderBit(definition.id);
                 int indianWonder=IndianWonderBit(definition.id);
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==Brahmin)
@@ -581,6 +587,19 @@ namespace Frontier
                             Array.IndexOf(s.players[e.owner].technologies,reform.id)<0&&job.count==1&&job.population==0&&
                             job.paid.Equals(reform.cost)&&job.duration==reform.time&&job.elapsed<job.duration&&
                             pendingBritishChurchResearch.Add((e.owner,reform.id)),"British church research receipt");
+                    }
+                    if(job.kind=="Research"&&IsPalaceResearch(job.item))
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="mosque"&&
+                            ValidPalaceResearchReceipt(rules,s.players[e.owner],job)&&pendingOttomanPalaceResearch.Add((e.owner,job.item)),
+                            "Ottoman palace research receipt");
+                    if(job.kind=="Train"&&job.item==NizamFusilier)
+                    {
+                        var recruit=rules.Entity(NizamFusilier);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
+                            s.players[e.owner].state.civilization=="ottoman"&&s.players[e.owner].state.age>=recruit.age&&
+                            Array.IndexOf(s.players[e.owner].technologies,NewOrderInfantryTechnology)>=0&&
+                            job.count<=recruit.batch&&job.population==job.count&&job.paid.Equals(recruit.cost*job.count),
+                            "Nizam training receipt");
                     }
                     if(job.kind=="Train"&&job.item==BritishRanger)
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&

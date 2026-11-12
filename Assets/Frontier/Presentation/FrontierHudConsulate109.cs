@@ -21,7 +21,7 @@ namespace Frontier
         {
             var card=world.Rules.Card(shipment.card);
             var original=world.Rules.Entity(card.unit);
-            var output=world.ModernizedOutputDefinition(player,original);
+            var output=world.ShipmentUnit(player,card);
             string name=output!=original&&output!=null?output.name+" ×"+card.count:world.ShipmentName(player,card);
             float remaining=Mathf.Max(0,card.travel-shipment.elapsed)/world.ConsulateShipmentRate(player);
             return name+" "+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");

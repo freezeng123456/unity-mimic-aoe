@@ -14,6 +14,7 @@ namespace Frontier
                 (definition.id!=IndependenceFort||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&
+                (definition.id!=NizamFusilier||HasNewOrderInfantry(player))&&
                 (definition.id!="longbow"||!HasBritishRangers(player))&&
                 (definition.id!=BritishTavern&&definition.id!=BlackWatchHighlander||HasBlackWatch(player))&&
                 MeijiUnitAvailable(player,definition)&&

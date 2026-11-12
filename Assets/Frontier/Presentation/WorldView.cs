@@ -597,7 +597,7 @@ namespace Frontier
         private static int PoseCount(EntityVisual visual)=>visual.skinned?.PoseApplicationCount??visual.rig?.PoseApplicationCount??0;
         private void ApplyPose(EntityVisual visual,EntityState entity,World world)
         {
-            var pose=UnitAnimation.Evaluate(entity,world.Time,visual.firedAt,visual.hurtAt,visual.deathAt,world.Get(entity.work.target));
+            var pose=UnitAnimation.Evaluate(entity,world.Time,visual.firedAt,visual.hurtAt,visual.deathAt,world.Get(entity.work.target),world.NizamAssaultActive(entity));
             if(pose.state==UnitPoseState.Fire)pose.melee=visual.firedMelee;
             if(pose.state==UnitPoseState.Heal&&!CanShowMedicalActivity076(world,game.ObserverPlayer,entity))
             {pose.state=UnitPoseState.Idle;pose.actionPhase=0;}

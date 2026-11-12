@@ -29,6 +29,8 @@ namespace Frontier
 
         public string ShipmentName(int player, CardDef card)
         {
+            if (card.unit == "janissary" && !card.revolutionOnly && HasNewOrderInfantry(player))
+                return card.count + " Nizam Fusiliers";
             if (!HasBritishRangers(player)) return card.name;
             if (card.id == "card_coast_yeomen") return "Baker Rifles";
             if (card.id == SiegeArcheryCard) return "Ranger Combat";

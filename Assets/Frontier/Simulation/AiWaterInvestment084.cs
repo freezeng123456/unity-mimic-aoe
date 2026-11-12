@@ -172,7 +172,7 @@ namespace Frontier
             result.Sort((a,b)=>a.id.CompareTo(b.id));return result;
         }
         bool Armed(EntityState e)=>e!=null&&e.Alive&&e.Complete&&(e.def.damage>0||e.def.siegeDamage>0)&&
-            (e.def.waterborne||!e.forceMelee&&world.RangedRange(e)>2);
+            (e.def.waterborne||!world.IsMeleeMode(e)&&world.RangedRange(e)>2);
         public bool PointSafe(Vector2 point,List<EntityState> dangers)=>SegmentSafe(point,point,dangers);
         bool SegmentSafe(Vector2 from,Vector2 to,List<EntityState> dangers)
         {

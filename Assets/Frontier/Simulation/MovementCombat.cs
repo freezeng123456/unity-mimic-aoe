@@ -177,7 +177,7 @@ namespace Frontier
         }
         public float RangedRange(EntityState actor,EntityState target=null)
         {
-            float range=actor.def.range;
+            float range=actor.def.id==NizamFusilier&&actor.hold?18:actor.def.range;
             if(target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0)return SiegeRange(actor);
             if(actor.def.damageKind!=DamageKind.Ranged)return range;
             var owner=P(actor.owner);
@@ -186,7 +186,7 @@ namespace Frontier
                     range+=technology.rangedRange;
             return range;
         }
-        public float WeaponRange(EntityState actor,EntityState target=null)=>actor.forceMelee?1.4f:RangedRange(actor,target);
+        public float WeaponRange(EntityState actor,EntityState target=null)=>IsMeleeMode(actor)?1.4f:RangedRange(actor,target);
 
         public float RangedBonusAddition(EntityState actor,Tags targets)
         {
@@ -359,7 +359,7 @@ namespace Frontier
             BreakStealth075(e);
             BlockHealing076(e);
             e.shotMelee=melee;e.attackTarget=target.id;e.fireAt=Time+Mathf.Max(.1f,e.def.windup);
-            e.attackReadyAt=Time+Mathf.Max(e.def.period,e.def.windup+.1f);e.status="Preparing attack";
+            e.attackReadyAt=Time+Mathf.Max(WeaponPeriod(e,melee),e.def.windup+.1f);e.status="Preparing attack";
             Emit("AttackPrepared",e.owner,e.id,"Attack prepared",0,target.id);
         }
         private void Fire(EntityState e)
@@ -373,12 +373,16 @@ namespace Frontier
             if(distance>range+1)return;
             BlockHealing076(e);
             DamageKind kind=melee?DamageKind.Melee:e.def.damageKind;
-            float factor=Attack(e)/Mathf.Max(1,e.forceMelee?e.def.meleeDamage:e.def.damage);
+            float factor=AttackFactor(e);
             float damage=(melee?e.def.meleeDamage:e.def.damage)*factor;float baseDamage=damage;DamageKind baseKind=kind;
-            if(target.def.kind==EntityKind.Building&&e.def.siegeDamage>0){damage=e.def.siegeDamage*(e.def.damage>0?Attack(e)/Mathf.Max(1,e.forceMelee?e.def.meleeDamage:e.def.damage):1);kind=DamageKind.Siege;}
+            if(target.def.kind==EntityKind.Building&&e.def.siegeDamage>0){damage=e.def.siegeDamage*factor;kind=DamageKind.Siege;}
             float multiplier=1;foreach(var bonus in e.def.bonuses)if((bonus.tags&target.def.tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
             if(kind==DamageKind.Melee)foreach(var bonus in e.def.meleeBonuses)if((bonus.tags&target.def.tags)!=0)multiplier=Mathf.Max(multiplier,bonus.multiplier);
-            if(kind==DamageKind.Ranged)multiplier+=RangedBonusAddition(e,target.def.tags);
+            if(kind==DamageKind.Ranged)
+            {
+                if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);
+                multiplier+=RangedBonusAddition(e,target.def.tags);
+            }
             damage*=multiplier;
             if(melee||e.def.projectileSpeed<=0)
             {
@@ -408,7 +412,7 @@ namespace Frontier
         public void ApplyDamage(EntityState target,float raw,DamageKind kind,int owner,int source=0)
         {
             if(target==null||!target.Alive||target.garrisonedIn!=0||owner>=0&&(!IsPlayerActive(owner)||!IsHostileTarget(owner,target)))return;
-            float resistance=kind==DamageKind.Melee?target.def.meleeResist:kind==DamageKind.Ranged?target.def.rangedResist:target.def.siegeResist;
+            float resistance=kind==DamageKind.Melee?MeleeResistance(target):kind==DamageKind.Ranged?target.def.rangedResist:target.def.siegeResist;
             if(kind==DamageKind.Ranged&&target.shielded&&Time>=target.shieldReadyAt)resistance+=.35f;
             float damage=Mathf.Max(0,raw)*(1-Mathf.Clamp01(resistance));
             if(damage>0)BlockHealing076(target);

@@ -143,9 +143,9 @@ namespace Frontier
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
-                    return "Requires "+(IsBritishChurchResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
+                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
-                var cost=ResearchCost(t);
+                var cost=ResearchCost(t,player);
                 if(!CanAfford(player,cost))return "Need "+cost;
             }
             else
@@ -166,7 +166,7 @@ namespace Frontier
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
                 string influenceReason=InfluenceOrderReason(player,b,d.id,false,count);if(influenceReason!="")return influenceReason;
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
-                if(p.usedPopulation+p.reservedPopulation+d.population*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
+                if(p.usedPopulation+p.reservedPopulation+PopulationCost(player,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
                 if(b.def.id==Fluyt)return FluytRecruitmentReason(b,d,count);
             }
             return "";
@@ -256,14 +256,14 @@ namespace Frontier
                 bool research=c.kind==CommandKind.Research;string reason=ProductionReason(c.player,b,c.item,research,c.count);if(reason!="")return CommandResult.Fail(reason);
                 if(research)
                 {
-                    var t=Rules.Tech(c.item);var cost=ResearchCost(t);
+                    var t=Rules.Tech(c.item);var cost=ResearchCost(t,c.player);
                     float influence=PayInfluence(c.player,b.id,t.id);
                     Pay(c.player,cost,b.id,t.name);
                     b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=t.time});
                 }
                 else
                 {
-                    var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=d.population*count;
+                    var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=PopulationCost(c.player,d)*count;
                     float influence=PayInfluence(c.player,b.id,d.id);
                     Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop});
                     if(b.def.id==Fluyt)
@@ -501,7 +501,7 @@ namespace Frontier
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
-            if(j.kind=="Gift"&&owner.usedPopulation+owner.reservedPopulation+d.population*j.count>Mathf.Min(owner.populationCap,Rules.populationLimit)){b.status="Reward waiting for housing";return;}
+            if(j.kind=="Gift"&&owner.usedPopulation+owner.reservedPopulation+PopulationCost(b.owner,d)*j.count>Mathf.Min(owner.populationCap,Rules.populationLimit)){b.status="Reward waiting for housing";return;}
             if(!FindSpawnPositions(b,j.count,d,out var points))
             {
                 b.status=b.def.id switch
@@ -525,7 +525,8 @@ namespace Frontier
         }
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)
         {
-            var p=Players[site.owner];p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");
+            var p=Players[site.owner];int previousAge=p.age;p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");
+            PreserveNizamHealthOnAgeUp(p,previousAge);
             GrantToshoguExport(site,age);
             AwardXp(p.id,100,site.id,"Age advancement");Emit("AgeAdvanced",p.id,site.id,"Reached age "+age);
             if(p.civilization==Portuguese&&Rules.Entity(CoveredWagon)!=null)
@@ -576,19 +577,33 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
+            int count=reward.count;
+            bool palace=IsPalaceResearch(reward.technology);
             var receiver=d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
             if(receiver==null){reward.waiting=d?.waterborne==true?"Naval reward needs a completed harbor":"Age reward needs a town center or watchtower";return;}
             if(d?.id==BrazilVolunteer&&reward.unit==BrazilVolunteer&&HasBrazilRevolution(p.id))
             {DeliverBrazilReinforcements(p,reward,receiver,d);return;}
             if(d!=null)
             {
-                if(UnitLimitReason(p.id,d,reward.count)!=""){reward.waiting=UnitLimitReason(p.id,d,reward.count);return;}
-                if(d.id!=CoveredWagon&&p.usedPopulation+p.reservedPopulation+d.population*reward.count>Mathf.Min(p.populationCap,Rules.populationLimit)){reward.waiting="Age reward needs housing";return;}
+                if(reward.technology==NewOrderInfantryTechnology)
+                    count=Mathf.Min(count,UnitLimit(p.id,d)-UnitCountIncludingProduction(p.id,d.id));
+                string limit=UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
+                if(limit!=""){reward.waiting=limit;return;}
+                if(d.id!=CoveredWagon&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
+                {reward.waiting=palace?"Mosque reinforcements need housing":"Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
-                if(!FindSpawnPositions(receiver,reward.count,d,out var positions)){reward.waiting="Age reward arrival blocked";return;}
+                if(!FindSpawnPositions(receiver,count,d,out var positions)){reward.waiting=palace?"Mosque reinforcements landing blocked":"Age reward arrival blocked";return;}
                 foreach(var point in positions)Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
             }
             else if(!SpawnCrates(p.id,receiver.position,reward.crates*ConsulateCrateMultiplier(p.id))){reward.waiting="Age reward crate landing blocked";return;}
+            if(palace)
+            {
+                reward.count-=count;
+                if(reward.count==0)p.rewards.Remove(reward);
+                else reward.waiting=UnitLimitReason(p.id,d,1);
+                Emit("OttomanPalaceReinforcementsArrived",p.id,receiver.id,Rules.Tech(reward.technology).name,count);
+                return;
+            }
             p.rewards.Remove(reward);
             string churchReform=ChurchRewardTechnology(reward);
             if(churchReform!=null)Emit("BritishChurchReinforcementsArrived",p.id,receiver.id,Rules.Tech(churchReform).name,reward.count);
@@ -598,7 +613,7 @@ namespace Frontier
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
-            var d=string.IsNullOrEmpty(card.unit)?null:RevolutionOutputDefinition(p.id,Rules.Entity(card.unit));
+            var d=ShipmentUnit(p.id,card);
             EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):LandShipmentDaimyo(p.id)??FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
@@ -687,7 +702,7 @@ namespace Frontier
             state.populationCap=Mathf.Min(Rules.populationLimit,cap);
         }
         public void OnEntitySpawned(EntityState e)
-        {var p=P(e.owner);if(p==null)return;if(e.def.kind==EntityKind.Unit)p.usedPopulation+=e.def.population;if(e.Complete)RecomputePopulationCap(e.owner);}
+        {var p=P(e.owner);if(p==null)return;if(e.def.kind==EntityKind.Unit)p.usedPopulation+=PopulationCost(e.owner,e.def);if(e.Complete)RecomputePopulationCap(e.owner);}
         public void OnEntityRemoved(EntityState e)
         {
             CancelCaravan(e,"Caravan destroyed");FlushGather(e.id);var p=P(e.owner);if(p==null)return;
@@ -695,7 +710,7 @@ namespace Frontier
             if(e.garrisonedIn!=0&&Get(e.garrisonedIn) is EntityState plaza&&plaza.def.id==LakotaCommunityPlaza)
             {plaza.occupants.Remove(e.id);e.garrisonedIn=0;}
             if(e.def.id==Consulate)EndConsulateRelations(e);
-            if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-e.def.population);
+            if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-PopulationCost(e.owner,e.def));
             foreach(var j in e.queue)
             {p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);if(j.kind=="Revolution")Emit("RevolutionLost",e.owner,e.id,j.item+"; paid commitment lost with the town center");}
             e.queue.Clear();RecomputePopulationCap(e.owner);
@@ -708,6 +723,7 @@ namespace Frontier
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
             if(p.civilization=="coast"&&IsBritishChurchResearch(id))CompleteBritishChurchReform(p,id);
+            if(p.civilization=="ottoman"&&IsPalaceResearch(id))CompleteOttomanPalaceReform(p,id);
         }
         private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
         private bool Applies(TechDef t,EntityDef definition)=>TechTargetsUnit(t.units,definition)&&
@@ -716,7 +732,7 @@ namespace Frontier
             technology!=null&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
-        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
+        {float factor=1+NizamAgeBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
         public int GarrisonFirepowerCount(EntityState building)
         {
             int count=0;
@@ -729,9 +745,11 @@ namespace Frontier
             return count;
         }
         public float Attack(EntityState e)
-        {float factor=1+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return (e.forceMelee&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
+            =>(IsMeleeMode(e)&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*AttackFactor(e);
+        float AttackFactor(EntityState e)
+        {float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)
-        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return e.def.speed*factor*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e);}
+        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return (e.def.speed*factor+(NizamAssaultActive(e)?1:0))*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e);}
         public float GatherRate(EntityState worker,EntityState resource)
         {
             var player=Players[worker.owner];float factor=1;

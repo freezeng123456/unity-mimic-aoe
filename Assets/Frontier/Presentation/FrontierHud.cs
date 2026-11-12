@@ -301,7 +301,7 @@ namespace Frontier
             {
                 string selectedName=ObjectName(w,selected);
                 selection.text=game.Controls.Selected.Count>1?game.Controls.Selected.Count+" SELECTED  ·  "+selectedName:selectedName.ToUpperInvariant();
-                details.text=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {w.WeaponRange(selected):0.#}     POP {selected.def.population}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
+                details.text=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {w.WeaponRange(selected):0.#}     POP {w.PopulationCost(selected.owner,selected.def)}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
                 if(selected.Healer&&selected.owner==game.ObserverPlayer)details.text+="\n"+HealingSummary076(selected);
                 if(selected.def.canStealth&&selected.owner==game.ObserverPlayer)details.text+="\nStealth: "+(selected.stealth?(selected.revealedUntil>w.Time?"REVEALED · "+(selected.revealedUntil-w.Time).ToString("0.0")+"s":"ACTIVE · detector proximity can reveal you"):"OFF")+" · Vision "+selected.def.vision;
                 if(selected.def.transportShip)
@@ -384,7 +384,7 @@ namespace Frontier
                 else if(e.Worker||(e.def.constructs?.Length??0)>0)add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuild("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
-                if(!e.Worker&&e.def.meleeDamage>0&&game.World.RangedRange(e)>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
+                if(e.def.id!=World.NizamFusilier&&!e.Worker&&e.def.meleeDamage>0&&game.World.RangedRange(e)>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
             }
             if(e.def.kind==EntityKind.Building)
             {
@@ -492,6 +492,7 @@ namespace Frontier
             if(e.def.shieldAbility)add(e.shielded?"FOLD SHIELD":"BRACE SHIELD",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleShield,actors=game.Controls.Selected.ToArray()});InvalidateActions();},"Changing stance takes 2 seconds. Bracing protects against ranged fire and prevents movement; moving or pursuing an attack folds the shield first.",game.World.Time>=e.shieldReadyAt);
             if(ordinaryLandSelection)add("DISBAND",ShowDisband071,
                 game.World.IndependenceActive?"Dismiss selected land units to release population. No refund.":"Dismiss selected land units to release population. No refund or combat XP.",e.garrisonedIn==0);
+            if(e.def.id==World.NizamFusilier)AddNizamActions(e,add);
             AddScoutingActions075(e,add);
             AddHealingActions076(e,add);
         }
@@ -652,6 +653,7 @@ namespace Frontier
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
             homeBritishRangers=game.World.HasBritishRangers(p.id);
+            homeNizam=game.World.HasNewOrderInfantry(p.id);homeTopcu=p.technologies.Contains(World.TopcuCorpsTechnology);
             cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(game.World.ShipmentName(p.id,left),game.World.ShipmentName(p.id,right));});
             homeCrateMultiplier112=game.World.ConsulateCrateMultiplier(p.id);
             var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();homeCardVisuals131.Clear();
@@ -728,11 +730,11 @@ namespace Frontier
             int escorts=game.World.ShipmentEscortCount(game.ObserverPlayer,card);
             string summary=CardSummary(card);
             var original=game.Rules.Entity(card.unit);
-            var output=game.World.ModernizedOutputDefinition(game.ObserverPlayer,original);
+            var output=game.World.ShipmentUnit(game.ObserverPlayer,card);
             if(homeBritishRangers&&card.id==World.SiegeArcheryCard)summary="Rangers gain 15% base attack and health.";
             if(homeBritishRangers&&card.id=="card_coast_yeomen")summary="Rangers gain 4 range and +0.25× against Heavy Infantry.";
-            if(output!=original&&output!=null)
-                summary=card.count+" × "+output.name+" · "+(card.count*output.population)+" population"+
+            if(output!=null&&(output!=original||game.World.PopulationCost(game.ObserverPlayer,output)!=output.population))
+                summary=card.count+" × "+output.name+" · "+(card.count*game.World.PopulationCost(game.ObserverPlayer,output))+" population"+
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+
@@ -833,15 +835,16 @@ namespace Frontier
             if(HasChineseWonderControls113(d.id)&&entity.owner==game.ObserverPlayer&&entity.Complete)text+=ChineseWonderSummary113(w,entity)+"\n";
             if(entity.owner==game.ObserverPlayer&&entity.Complete&&IndianSummary117(w,entity) is string indianDetails)text+=indianDetails+"\n";
             text+=$"Health {entity.hp:0}/{w.MaxHp(entity):0}    Preferred attack {w.Attack(entity):0.#}    Base siege {d.siegeDamage:0.#}\n";
-            text+=$"Range {w.WeaponRange(entity):0.#}    Minimum {d.minRange:0.#}    Attack interval {d.period:0.#}s    Preparation {d.windup:0.##}s\n";
+            text+=$"Range {w.WeaponRange(entity):0.#}    Minimum {d.minRange:0.#}    Attack interval {w.WeaponPeriod(entity,w.IsMeleeMode(entity)):0.#}s    Preparation {d.windup:0.##}s\n";
             if(w.HasSiegeArchery(entity))text+=$"Fire arrows · Siege range {w.SiegeRange(entity):0.#}\n";
             else if(d.siegeRange>0)text+=$"Siege range {w.SiegeRange(entity):0.#}\n";
             if(d.kind==EntityKind.Building&&w.IsSiegeBurning(entity))text+="Burning\n";
-            text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {d.population}\n";
+            text+=$"Speed {w.Speed(entity):0.#}    Vision {d.vision:0.#}    Population {w.PopulationCost(entity.owner,d)}\n";
             if(entity.Healer)text+="Healing: "+w.HealRate(entity).ToString("0.#")+" HP/s · range "+w.HealRange(entity).ToString("0.#")+" · one healer per patient, combat recovery required.\n";
             if(!w.IndependenceActive)
                 text+=$"Experience: build {d.buildXp:0.#} / paid training {d.trainXp:0.#} / enemy kill {d.killXp:0.#}\n";
-            text+=$"Resistance: melee {d.meleeResist*100:0}% / ranged {d.rangedResist*100:0}% / siege {d.siegeResist*100:0}%\n\n";
+            text+=$"Resistance: melee {w.MeleeResistance(entity)*100:0}% / ranged {d.rangedResist*100:0}% / siege {d.siegeResist*100:0}%\n\n";
+            if(d.id==World.NizamFusilier)text+=NizamStanceDescription(w,entity)+"\n";
             text+="Target bonuses (highest matching bonus applies):\n";foreach(var bonus in d.bonuses)text+=bonus.tags+" ×"+
                 (bonus.multiplier+(d.damageKind==DamageKind.Ranged?w.RangedBonusAddition(entity,bonus.tags):0)).ToString("0.##")+"    ";
             if(d.bonuses.Length==0)text+="None";
@@ -870,6 +873,7 @@ namespace Frontier
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
             if(homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||
+                homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
             homeTitle.text=HomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);

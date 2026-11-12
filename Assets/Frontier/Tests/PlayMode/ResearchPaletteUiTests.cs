@@ -65,6 +65,45 @@ namespace Frontier.Tests
             Assert.AreEqual("Bow Patrol",world.ShipmentName(0,world.Rules.Card("coast_bow_patrol")));
         }
 
+        [UnityTest] public IEnumerator PalaceIntrigueUpdatesTheMosqueHomeCityAndFusilierCommands()
+        {
+            var world=game.World;
+            var player=world.Players[0];player.civilization="ottoman";player.age=3;
+            player.resources=new Cost(4500,4500,4500);player.shipmentTokens=2;
+            player.deck.Clear();player.deck.AddRange(DeckLibrary.Preset(world.Rules,"ottoman","military"));
+            var mosque=SpawnHere("mosque",0);
+            yield return Open(mosque);
+            Assert.IsFalse(Research(World.NewOrderInfantryTechnology).interactable);
+            StringAssert.Contains("Palace Intrigue",Tooltip(Research(World.NewOrderInfantryTechnology)));
+            game.Hud.CloseResearchPalette();
+            game.Hud.ShowHomeCity();yield return Ready();
+            yield return Click(ButtonCenter(FindButton("PALACE INTRIGUE  ·  AGE 2")));
+            world.Tick(world.Rules.Card(World.PalaceIntrigueCard).travel+.1f);
+            yield return Ready();
+            Assert.IsTrue(world.HasPalaceIntrigue(0));
+            Assert.IsNotNull(FindButton("4 JANISSARIES  ·  AGE 2"));
+            game.Hud.CloseModal();
+            yield return Open(mosque);
+            yield return Click(ButtonCenter(Research(World.NewOrderInfantryTechnology)));
+            Assert.AreEqual(2200,mosque.queue.Single().paid.wood);
+            game.Hud.CloseResearchPalette();
+            game.Hud.ShowHomeCity();yield return Ready();
+            world.Tick(world.Rules.Tech(World.NewOrderInfantryTechnology).time+.1f);
+            yield return Ready();
+            Assert.IsNotNull(FindButton("4 NIZAM FUSILIERS  ·  AGE 2"));
+            game.Hud.CloseModal();
+            var fusilier=SpawnHere(World.NizamFusilier,0,site+Vector2.up*8);
+            game.Controls.Select(fusilier);yield return Ready();
+            yield return Click(ButtonCenter(FindButton("FUSILIER STANCE · Volley")));
+            Assert.AreEqual(NizamStance.Stagger,fusilier.nizamStance);
+            yield return Click(ButtonCenter(FindButton("FUSILIER STANCE · Stagger")));
+            Assert.AreEqual(NizamStance.Defend,fusilier.nizamStance);
+            yield return Click(ButtonCenter(FindButton("SÜRAT ASSAULT")));
+            Assert.IsTrue(world.NizamAssaultActive(fusilier));
+            Assert.IsFalse(FindButton("SÜRAT ASSAULT").interactable);
+            Assert.IsFalse(FindButton("FUSILIER STANCE").interactable);
+        }
+
         [UnityTest] public IEnumerator CompactResearchLeavesTheFieldVisibleAndEscapeReturnsToBuildingCommands()
         {
             var market=Market();yield return Open(market);

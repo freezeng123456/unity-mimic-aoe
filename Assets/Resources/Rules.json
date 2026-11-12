@@ -2478,6 +2478,47 @@
       "canReceiveHealing": true
     },
     {
+      "id": "nizam_fusilier",
+      "name": "Nizam Fusilier",
+      "description": "Ottoman infantry with a choice of firing profiles, a bayonet assault and a 20-unit limit.",
+      "producer": "barracks",
+      "civilization": "ottoman",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 60,
+        "coin": 70
+      },
+      "hp": 215,
+      "radius": 0.4,
+      "speed": 4.25,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 15,
+      "siegeDamage": 25,
+      "range": 12,
+      "siegeRange": 6,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 36,
+      "damageKind": 1,
+      "siegeResist": 0.2,
+      "time": 50,
+      "age": 4,
+      "population": 1,
+      "batch": 5,
+      "trainingLimit": 20,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
       "id": "abus",
       "name": "Abus Gunner",
       "description": "Ottoman ranged infantry trained at the Age II Foundry. Strong against heavy infantry, costly and vulnerable to cavalry. Uses infantry upgrades, not artillery upgrades.",
@@ -11222,6 +11263,69 @@
       "autoVillagerSpeed": 0.2
     },
     {
+      "id": "ottoman_palace_intrigue",
+      "name": "Palace Intrigue",
+      "description": "Unlocks New Order Infantry, Kapikulu Corps and Topçu Corps at the Mosque.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 2,
+      "cost": {}
+    },
+    {
+      "id": "ottoman_mosque_construction",
+      "name": "Mosque Construction",
+      "description": "Standard Mosque research costs 50% less. Palace Intrigue research costs 30% less.",
+      "building": "",
+      "civilization": "ottoman",
+      "age": 3,
+      "cost": {}
+    },
+    {
+      "id": "ottoman_new_order_infantry",
+      "name": "New Order Infantry",
+      "description": "Musters 20 Nizam Fusiliers, switches ordinary Janissary shipments to Fusiliers and enables Barracks training at Age IV.",
+      "building": "mosque",
+      "civilization": "ottoman",
+      "age": 3,
+      "cost": {
+        "wood": 2200
+      },
+      "time": 15,
+      "requires": "ottoman_palace_intrigue"
+    },
+    {
+      "id": "ottoman_kapikulu_corps",
+      "name": "Kapikulu Corps",
+      "description": "Musters five Spahi. All current and future Spahi gain 10 percentage points of melee resistance.",
+      "building": "mosque",
+      "civilization": "ottoman",
+      "age": 4,
+      "cost": {
+        "food": 2500
+      },
+      "time": 15,
+      "requires": "ottoman_palace_intrigue",
+      "units": [
+        "spahi"
+      ]
+    },
+    {
+      "id": "ottoman_topcu_corps",
+      "name": "Topçu Corps",
+      "description": "Musters three Great Bombards and reduces the population of all Great Bombards from seven to six.",
+      "building": "mosque",
+      "civilization": "ottoman",
+      "age": 4,
+      "cost": {
+        "coin": 2000
+      },
+      "time": 15,
+      "requires": "ottoman_palace_intrigue",
+      "units": [
+        "great_bombard"
+      ]
+    },
+    {
       "id": "france_hunting_parties",
       "name": "Hunting Parties",
       "civilization": "france",
@@ -17034,6 +17138,37 @@
       "count": 1,
       "coinCost": 400,
       "travel": 55
+    },
+    {
+      "id": "card_ottoman_palace_intrigue",
+      "name": "Palace Intrigue",
+      "description": "Unlock three paid military reforms at the Mosque.",
+      "civilization": "ottoman",
+      "age": 2,
+      "travel": 35,
+      "repeatable": false,
+      "tech": "ottoman_palace_intrigue"
+    },
+    {
+      "id": "card_ottoman_mosque_construction",
+      "name": "Mosque Construction",
+      "description": "Discounts ordinary Mosque research by 50% and palace reforms by 30%.",
+      "civilization": "ottoman",
+      "age": 3,
+      "travel": 35,
+      "repeatable": false,
+      "tech": "ottoman_mosque_construction"
+    },
+    {
+      "id": "ottoman_nizam_six_3",
+      "name": "6 Nizam Fusiliers",
+      "description": "Six Nizam Fusiliers arrive, subject to population and the unit limit.",
+      "civilization": "ottoman",
+      "age": 3,
+      "travel": 35,
+      "repeatable": false,
+      "unit": "nizam_fusilier",
+      "count": 6
     },
     {
       "id": "ottoman_field_imams_4",

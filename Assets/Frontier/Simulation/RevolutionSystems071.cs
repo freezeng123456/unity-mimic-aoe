@@ -154,6 +154,8 @@ namespace Frontier
         private void TickPoliticalRewards(PlayerState player)
         {
             var head=player.rewards[0];DeliverReward(player,head);
+            if(head.technology==NewOrderInfantryTechnology&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
+            {DeliverReward(player,player.rewards[1]);return;}
             if(player.politicalPhase==PoliticalPhase.Empire||!player.rewards.Contains(head)||string.IsNullOrEmpty(head.unit)||string.IsNullOrEmpty(head.waiting))return;
             RewardJob supply=null;
             for(int i=1;i<player.rewards.Count;i++)if(string.IsNullOrEmpty(player.rewards[i].unit)&&
@@ -215,7 +217,7 @@ namespace Frontier
                             entity.state.autoRecruitElapsed<=BrazilVolunteerSeconds,"Brazilian muster clock");
                     if(entity.state.Alive)
                     {
-                        if(def.kind==EntityKind.Unit)used+=def.population;
+                        if(def.kind==EntityKind.Unit)used+=PopulationCost(def,saved.technologies);
                         Require(!def.revolutionary||completed&&(def.id!=BrazilVolunteer||brazil),"soldier without completed revolution");
                         if(def.revolutionary)foreach(var order in entity.orders)
                             Require(order.kind!=OrderKind.Build&&order.kind!=OrderKind.Repair&&order.kind!=OrderKind.Manufacture,"infantry cannot perform civilian work");

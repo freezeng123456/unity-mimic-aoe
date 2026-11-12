@@ -63,8 +63,8 @@ namespace Frontier
             if(text.Contains("SHIP")||text.Contains("BOARD")||text.Contains("UNLOAD")||text.Contains("PASSENGER"))return BattleCommandIcon.Glyph.Ship;
             if(text.Contains("GROUP")||text.Contains("BATCH"))return BattleCommandIcon.Glyph.Group;
             if(text.StartsWith("DETAILS"))return BattleCommandIcon.Glyph.Info;
-            if(text.Contains("MELEE"))return BattleCommandIcon.Glyph.Sword;
-            if(text.Contains("RANGED"))return BattleCommandIcon.Glyph.Rifle;
+            if(text.Contains("MELEE")||text.StartsWith("SÜRAT ASSAULT"))return BattleCommandIcon.Glyph.Sword;
+            if(text.Contains("RANGED")||text.StartsWith("FUSILIER STANCE"))return BattleCommandIcon.Glyph.Rifle;
             if(text.Contains("HEAL"))return BattleCommandIcon.Glyph.Heal;
             if(text.Contains("AGE")||text.Contains("REVOLUTION"))return BattleCommandIcon.Glyph.Age;
             if(text.Contains("TECH")||text.Contains("RESEARCH"))return BattleCommandIcon.Glyph.Book;

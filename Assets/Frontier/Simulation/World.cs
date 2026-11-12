@@ -157,8 +157,10 @@ namespace Frontier
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
             if(c.kind==CommandKind.SetShipmentReceiver)return SetDaimyoShipmentReceiver(c);
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
+            if(c.kind==CommandKind.NizamStance)return SetNizamStance(c);
+            if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);
             if(c.kind==CommandKind.ToggleMode)
-            {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
+            {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2&&!NizamAssaultActive(e)){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
             if(c.kind==CommandKind.TempleTranscendence)return UseTempleTranscendence(c);
             if(c.kind==CommandKind.IndianInspiration)return UseInspiration(c);

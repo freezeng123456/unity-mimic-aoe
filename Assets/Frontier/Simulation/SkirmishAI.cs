@@ -208,6 +208,10 @@ namespace Frontier
                 foreach(var reward in p.rewards)
                     if(reward.unit==World.BritishRanger||reward.unit==World.BlackWatchHighlander)
                         housingMargin=Math.Max(housingMargin,reward.count*world.Rules.Entity(reward.unit).population);
+            if(p.civilization=="ottoman"&&world.HasPalaceIntrigue(player))
+                foreach(var reward in p.rewards)
+                    if(World.IsPalaceResearch(reward.technology))
+                        housingMargin=Math.Max(housingMargin,reward.count*world.PopulationCost(player,world.Rules.Entity(reward.unit)));
             var recovery=continuity.Evaluate();
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
@@ -338,8 +342,8 @@ namespace Frontier
                     if(card.coinCost>0)
                     {
                         if(!CanSpend(new Cost(0,0,card.coinCost),workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
-                        var unit=world.Rules.Entity(card.unit);
-                        if(unit!=null&&unit.population*card.count>p.populationCap-p.usedPopulation-p.reservedPopulation)continue;
+                        var unit=world.ShipmentUnit(player,card);
+                        if(unit!=null&&world.PopulationCost(player,unit)*card.count>p.populationCap-p.usedPopulation-p.reservedPopulation)continue;
                         if(card.id=="river_port_flotilla_2")
                         {
                             var fishing=new AiWaterInvestment084(world,player);
@@ -454,7 +458,7 @@ namespace Frontier
                     if(t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
-                    if(t.units!=null&&t.units.Length>0)
+                    if(t.units!=null&&t.units.Length>0&&!World.IsPalaceResearch(t.id))
                     {
                         int units=world.UnitCountIncludingProduction(player,t.units[0]);
                         if(t.units[0]=="longbow")units+=world.UnitCountIncludingProduction(player,World.BritishRanger);
@@ -462,7 +466,7 @@ namespace Frontier
                     }
                     var techReserve=defenseReserve+independenceReserve;
                     if(t.id=="cargo_ledgers"&&continuity.Evaluate().LedgerBootstrap)techReserve=new Cost();
-                    if(!CanSpend(world.ResearchCost(t),techReserve,t.id))continue;
+                    if(!CanSpend(world.ResearchCost(t,player),techReserve,t.id))continue;
                     Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=t.id});break;
                 }
             }
@@ -693,7 +697,7 @@ namespace Frontier
             if(target.coin-resources.coin>deficit)resource="coin";
             // Housing must not wait behind food or the next age's savings while a ready gun holds its progress.
             if(continuity.Evaluate().NeedsWood)resource="wood";
-            if(p.populationCap-p.usedPopulation-p.reservedPopulation<artillery.population&&p.populationCap<world.Rules.populationLimit&&
+            if(p.populationCap-p.usedPopulation-p.reservedPopulation<world.PopulationCost(player,artillery)&&p.populationCap<world.Rules.populationLimit&&
                 resources.wood<world.EntityCost(player,world.HousingDefinition(player)).wood)resource="wood";
             int guards=army.FindAll(e=>e.Complete&&e.garrisonedIn==0&&!e.def.civilian&&(e.def.tags&(Tags.Explorer|Tags.Artillery))==0).Count;
             int guns=own.FindAll(e=>e.def.id==artillery.id).Count;
@@ -794,7 +798,7 @@ namespace Frontier
             if(!unlocked)
             {
                 var technology=world.Rules.Tech(farmers);
-                if(world.ProductionReason(player,farm,farmers,true)==""&&CanSpend(world.ResearchCost(technology),reserve))
+                if(world.ProductionReason(player,farm,farmers,true)==""&&CanSpend(world.ResearchCost(technology,player),reserve))
                     Send(new GameCommand{kind=CommandKind.Research,actors=new[]{farm.id},item=farmers});
             }
             else if(world.ProductionReason(player,farm,wagon.id)==""&&CanSpend(world.UnitCost(player,wagon),reserve))
@@ -997,7 +1001,7 @@ namespace Frontier
             {
                 if(technology.building!=World.Blockhouse||technology.units==null||technology.units.Length==0||
                     (technology.units[0]!=World.Blockhouse&&infantry<8)||world.ProductionReason(player,blockhouse,technology.id,true)!=""||
-                    !CanSpend(world.ResearchCost(technology),reserve,technology.id))continue;
+                    !CanSpend(world.ResearchCost(technology,player),reserve,technology.id))continue;
                 if(Send(new GameCommand{kind=CommandKind.Research,actors=new[]{blockhouse.id},item=technology.id}).accepted)return true;
             }
             return false;
@@ -1262,6 +1266,8 @@ namespace Frontier
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
                 case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;
                 case "card_coast_provincial_mints": return workers>=12&&supply.NeedsCoin?23:2;
+                case World.PalaceIntrigueCard: return !underAttack&&own.Exists(e=>e.Complete&&e.def.id=="mosque")?25:-17;
+                case World.MosqueConstructionCard: return !underAttack&&world.HasPalaceIntrigue(player)?34:-10;
                 case World.GloriousRevolutionCard:
                     return underAttack?-25:own.Exists(e=>e.Complete&&e.def.id=="church")?27:workers>=15&&soldiers>=6?13:-10;
                 case World.BritishRangersCard:
