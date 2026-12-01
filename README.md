@@ -14,7 +14,9 @@
 
 十五个经典文明为英国、荷兰、法国、奥斯曼、葡萄牙、西班牙、德国、瑞典、日本、中国、印度、俄罗斯、豪萨、埃塞俄比亚、拉科塔；另有原创的远驿盟市与山岭工联。
 
-当前规则目录包含 **218 种实体（单位、建筑和资源等）、431 项科技、388 张卡牌定义、178 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+当前规则目录包含 **219 种实体（单位、建筑和资源等）、435 项科技、394 张卡牌定义、178 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+
+奥斯曼与俄国在第三时代新增骑射手，可从马厩训练或从母城接收增援。奥斯曼的 Akincis 加快招募并加强袭扰，Flight Archery 改善弓兵输出。 [177 骑射与卡牌](Docs/Content-177.md)
 
 ## 最近的画面变化
 
@@ -52,7 +54,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 176，可用 175 回退。** 完整包为 `Builds/Content176/Frontier-Reckoning-176-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 177，可用 176 回退。** 完整包为 `Builds/Content177/Frontier-Reckoning-177-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

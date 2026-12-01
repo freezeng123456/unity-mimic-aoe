@@ -15,9 +15,10 @@ namespace Frontier
     // event cursor, while cooldown/assembly timers remain simulation-owned.
     public static class UnitAnimation
     {
-        public static AnimationPose Evaluate(EntityState entity,float time,float firedAt=-1000,float hurtAt=-1000,float deathAt=-1000,EntityState workTarget=null,bool assault=false)
+        public static AnimationPose Evaluate(EntityState entity,float time,float firedAt=-1000,float hurtAt=-1000,float deathAt=-1000,EntityState workTarget=null,bool assault=false,float attackWindup=-1,float attackPeriod=-1)
         {
             var pose=new AnimationPose{state=UnitPoseState.Idle};if(entity==null)return pose;
+            float windup=attackWindup>=0?attackWindup:entity.def.windup;
             // ToggleMode changes the next attack's preference, while the simulation keeps
             // shotMelee locked for the prepared strike and its committed recovery period.
             bool committedAttack=entity.fireAt>=0||time<entity.attackReadyAt||time-firedAt>=0&&time-firedAt<.22f;
@@ -38,7 +39,7 @@ namespace Frontier
             if(time-firedAt>=0&&time-firedAt<.22f)
             {pose.state=UnitPoseState.Fire;pose.actionPhase=(time-firedAt)/.22f;}
             else if(entity.fireAt>=time&&entity.fireAt>=0)
-            {pose.state=UnitPoseState.PreparingAttack;pose.actionPhase=1-Mathf.Clamp01((entity.fireAt-time)/Mathf.Max(.1f,entity.def.windup));}
+            {pose.state=UnitPoseState.PreparingAttack;pose.actionPhase=1-Mathf.Clamp01((entity.fireAt-time)/Mathf.Max(.1f,windup));}
             else if(entity.deployUntil>time&&!entity.isDeployed)
             {pose.state=UnitPoseState.Deploying;pose.actionPhase=1-Mathf.Clamp01((entity.deployUntil-time)/2);}
             else if(moving)pose.state=UnitPoseState.Move;
@@ -54,7 +55,8 @@ namespace Frontier
             else if(pose.reloading)pose.state=UnitPoseState.Reloading;
             if(pose.reloading&&pose.state!=UnitPoseState.Fire&&pose.state!=UnitPoseState.PreparingAttack&&pose.tool==WorkerTool.None)
             {
-                float began=entity.attackReadyAt-Mathf.Max(World.AttackInterval(entity.def,pose.melee),entity.def.windup+.1f)+entity.def.windup;
+                float period=attackPeriod>=0?attackPeriod:World.AttackInterval(entity.def,pose.melee);
+                float began=entity.attackReadyAt-Mathf.Max(period,windup+.1f)+windup;
                 pose.actionPhase=Mathf.InverseLerp(began,entity.attackReadyAt,time);
             }
             if(entity.Worker&&(entity.def.id!="coureur"||pose.melee)&&(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire||pose.state==UnitPoseState.Reloading))pose.tool=WorkerTool.Axe;

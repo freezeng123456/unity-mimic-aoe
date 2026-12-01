@@ -93,6 +93,7 @@ namespace Frontier.Editor
             {
                 string unit when unit.StartsWith("lakota_",StringComparison.Ordinal)=>MilitaryCut.Hide,
                 "native_scout" or "guardian"=>MilitaryCut.Hide,
+                World.CavalryArcher=>MilitaryCut.Wrapped,
                 "maigadi" or "lifidi_knight"=>MilitaryCut.Quilted,
                 _ when civ is "japanese" or "chinese"||id=="deck_japanese"=>MilitaryCut.Overlap,
                 _ when civ is "indian" or "ottoman" or "hausa" or "ethiopia" or "russia"

@@ -1295,6 +1295,11 @@ namespace Frontier
                 case "card_river_imperial_exchange": return own.FindAll(e=>e.Complete&&e.def.id=="bank").Count>=2?32:-20;
                 case "card_river_stadswacht_charter":
                     return own.Exists(e=>e.def.id=="halberdier")&&enemies.Exists(e=>(e.def.tags&Tags.Cavalry)!=0)?32:-16;
+                case "card_ottoman_flight_archery":
+                    return Mathf.Min(42,world.UnitCountIncludingProduction(player,"azap")*3+
+                        world.UnitCountIncludingProduction(player,World.CavalryArcher)*6);
+                case "card_ottoman_akincis":
+                    return world.UnitCountIncludingProduction(player,World.CavalryArcher)>=3?34:-12;
                 case "coast_royal_rocket_5":
                 case "card_ottoman_matrakci_school":
                     return own.Exists(e=>e.Complete&&e.def.id=="barracks")?28:-10;
@@ -1349,7 +1354,7 @@ namespace Frontier
             if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
             if(unit.id=="ashigaru")score=35;
             if(unit.id=="yumi"||unit.id=="samurai"||unit.id=="naginata")score=30;
-            if(unit.id==World.Yabusame)score=28;
+            if(unit.id==World.Yabusame||unit.id==World.CavalryArcher)score=28;
             if(unit.id=="meiji_musketeer")score=35;
             if(unit.id=="meiji_rifleman"||unit.id=="meiji_grenadier"||unit.id=="meiji_uhlan"||unit.id=="meiji_dragoon")score=30;
             if(unit.id==World.FlamingArrow)score=37;

@@ -10,7 +10,7 @@ namespace Frontier
         static void CavalryForms132(Transform root,UnitRig rig,EntityState e,Color team,bool skinnedRider=false)
         {
             string id=e.def.id;
-            bool extended=skinnedRider&&id is ("carabineer" or "lancer" or "uhlan" or "cossack" or "oprichnik"
+            bool extended=skinnedRider&&id is (World.CavalryArcher or "carabineer" or "lancer" or "uhlan" or "cossack" or "oprichnik"
                 or "hausa_raider" or "lifidi_knight" or "oromo_warrior" or "outrider"
                 or "lakota_war_chief" or "lakota_bow_rider" or "lakota_axe_rider" or "lakota_rifle_rider" or "lakota_tokala");
             if(!extended&&id is not ("hussar" or "cuirassier" or "spahi" or "deli" or "dragoon"))return;

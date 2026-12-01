@@ -44,7 +44,7 @@ namespace Frontier
             if(civ=="river")return unit=="musketeer"?"skirmisher":unit=="dragoon"?"carabineer":"";
             if(civ=="ottoman")return unit switch
             {
-                "pike"=>"azap", "hussar"=>"deli", "musketeer"=>"janissary", "skirmisher"=>"abus", _=>""
+                "pike"=>"azap", "hussar"=>"deli", "musketeer"=>"janissary", "skirmisher"=>"abus", "dragoon"=>CavalryArcher, _=>""
             };
             if(civ==German&&unit=="hussar")return Uhlan;
             if(civ==Swedish&&unit=="musketeer")return "carolean";
@@ -53,6 +53,7 @@ namespace Frontier
                 "pike" or "musketeer"=>RussianMusketeer,
                 "skirmisher"=>Strelet,
                 "hussar"=>"cossack",
+                "dragoon"=>CavalryArcher,
                 _=>""
             };
             return "";

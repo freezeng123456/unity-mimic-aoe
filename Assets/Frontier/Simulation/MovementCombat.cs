@@ -360,8 +360,9 @@ namespace Frontier
             if(Time<e.attackReadyAt){e.status="Reloading";return;}
             BreakStealth075(e);
             BlockHealing076(e);
-            e.shotMelee=melee;e.attackTarget=target.id;e.fireAt=Time+Mathf.Max(.1f,e.def.windup);
-            e.attackReadyAt=Time+Mathf.Max(WeaponPeriod(e,melee),e.def.windup+.1f);e.status="Preparing attack";
+            float windup=WeaponWindup(e,melee);
+            e.shotMelee=melee;e.attackTarget=target.id;e.fireAt=Time+Mathf.Max(.1f,windup);
+            e.attackReadyAt=Time+Mathf.Max(WeaponPeriod(e,melee,target),windup+.1f);e.status="Preparing attack";
             Emit("AttackPrepared",e.owner,e.id,"Attack prepared",0,target.id);
         }
         private void Fire(EntityState e)

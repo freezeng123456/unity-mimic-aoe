@@ -184,6 +184,7 @@ namespace Frontier
             leftLeg.AimLeg(driver.LeftKnee,transform);rightLeg.AimLeg(driver.RightKnee,transform);
 
             MoveGrip(driver.WeaponPivot);
+            MoveGrip(driver.MeleeWeapon);
             if(driver.TwoHandedBlade)
             {
                 var lowerGrip=driver.WeaponPivot.TransformPoint(Vector3.down*.28f);

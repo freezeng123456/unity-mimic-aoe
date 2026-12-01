@@ -922,9 +922,101 @@
         "japanese",
         "chinese",
         "indian",
-        "lakota"
+        "lakota",
+        "russia"
       ],
       "canReceiveHealing": true
+    },
+    {
+      "id": "cavalry_archer",
+      "name": "Cavalry Archer",
+      "description": "Mounted archer that counters heavy cavalry and artillery. Short range and a deliberate bow draw reward careful repositioning.",
+      "producer": "stable",
+      "civilization": "",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 100,
+        "wood": 0,
+        "coin": 60
+      },
+      "hp": 265,
+      "radius": 0.65,
+      "width": 1,
+      "depth": 1,
+      "speed": 7,
+      "vision": 14,
+      "damage": 13,
+      "meleeDamage": 6.5,
+      "siegeDamage": 8,
+      "range": 12,
+      "minRange": 0,
+      "period": 1.5,
+      "windup": 0.9,
+      "projectileSpeed": 28,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0.3,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 36,
+      "population": 2,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 16,
+      "killXp": 16,
+      "excludedCivilizations": [
+        "coast",
+        "river",
+        "france",
+        "wayfarer",
+        "highland",
+        "portuguese",
+        "spanish",
+        "german",
+        "swedish",
+        "japanese",
+        "chinese",
+        "indian",
+        "hausa",
+        "ethiopia",
+        "lakota"
+      ],
+      "canReceiveHealing": true,
+      "siegeRange": 6,
+      "meleePeriod": 1.5,
+      "rangedBonuses": [
+        {
+          "tags": 16,
+          "multiplier": 3
+        },
+        {
+          "tags": 64,
+          "multiplier": 2
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.5
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 16,
+          "multiplier": 4.5
+        },
+        {
+          "tags": 64,
+          "multiplier": 2
+        }
+      ]
     },
     {
       "id": "cannon",
@@ -15669,6 +15761,70 @@
       ],
       "speed": 0.05,
       "health": 0.12
+    },
+    {
+      "id": "guard_cavalry_archer",
+      "name": "Guard Cavalry Archers",
+      "description": "Improves current, queued and future Cavalry Archers.",
+      "building": "stable",
+      "civilization": "",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 55,
+      "requires": "",
+      "units": [
+        "cavalry_archer"
+      ],
+      "attack": 0.3,
+      "health": 0.3,
+      "tags": 0
+    },
+    {
+      "id": "imperial_cavalry_archer",
+      "name": "Imperial Cavalry Archers",
+      "description": "Improves current, queued and future Cavalry Archers.",
+      "building": "stable",
+      "civilization": "",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 70,
+      "requires": "guard_cavalry_archer",
+      "units": [
+        "cavalry_archer"
+      ],
+      "attack": 0.5,
+      "health": 0.5,
+      "tags": 0
+    },
+    {
+      "id": "ottoman_flight_archery",
+      "name": "Flight Archery",
+      "civilization": "ottoman",
+      "age": 4,
+      "building": "",
+      "units": [
+        "azap",
+        "cavalry_archer"
+      ],
+      "attack": 0.15,
+      "description": "Azaps and Cavalry Archers gain 15% base damage and release arrows sooner. Azap ranged attack interval falls from 1.75 to 1.5 seconds."
+    },
+    {
+      "id": "ottoman_akincis",
+      "name": "Akincis",
+      "civilization": "ottoman",
+      "age": 3,
+      "building": "",
+      "tags": 32,
+      "rangedBonusTargets": 128,
+      "rangedBonusAddition": 1,
+      "description": "Light cavalry gains +1.0 to its ranged multiplier against villagers. Cavalry Archers train in 85% of their normal time."
     }
   ],
   "cards": [
@@ -19768,6 +19924,64 @@
         "wood": 450,
         "coin": 500
       }
+    },
+    {
+      "id": "ottoman_cavalry_archers_3",
+      "name": "5 Cavalry Archers",
+      "description": "Ships five mounted archers for counter-cavalry patrols.",
+      "civilization": "ottoman",
+      "age": 3,
+      "unit": "cavalry_archer",
+      "count": 5,
+      "travel": 40
+    },
+    {
+      "id": "ottoman_cavalry_archers_4",
+      "name": "8 Cavalry Archers",
+      "description": "Ships eight mounted archers.",
+      "civilization": "ottoman",
+      "age": 4,
+      "unit": "cavalry_archer",
+      "count": 8,
+      "travel": 40
+    },
+    {
+      "id": "russia_cavalry_archers_3",
+      "name": "5 Cavalry Archers",
+      "description": "Ships five mounted archers for counter-cavalry patrols.",
+      "civilization": "russia",
+      "age": 3,
+      "unit": "cavalry_archer",
+      "count": 5,
+      "travel": 40
+    },
+    {
+      "id": "russia_cavalry_archers_4",
+      "name": "8 Cavalry Archers",
+      "description": "Ships eight mounted archers.",
+      "civilization": "russia",
+      "age": 4,
+      "unit": "cavalry_archer",
+      "count": 8,
+      "travel": 40
+    },
+    {
+      "id": "card_ottoman_flight_archery",
+      "name": "Flight Archery",
+      "description": "Azaps and Cavalry Archers gain 15% base damage and release arrows sooner. Azap ranged attack interval falls from 1.75 to 1.5 seconds.",
+      "tech": "ottoman_flight_archery",
+      "civilization": "ottoman",
+      "age": 4,
+      "travel": 35
+    },
+    {
+      "id": "card_ottoman_akincis",
+      "name": "Akincis",
+      "description": "Light cavalry gains +1.0 to its ranged multiplier against villagers. Cavalry Archers train in 85% of their normal time.",
+      "tech": "ottoman_akincis",
+      "civilization": "ottoman",
+      "age": 3,
+      "travel": 35
     }
   ],
   "ages": [

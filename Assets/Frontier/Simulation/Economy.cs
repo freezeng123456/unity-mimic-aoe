@@ -767,7 +767,7 @@ namespace Frontier
         {
             float speed=CivilizationFactor(player,t=>Applies(t,unit)?t.trainSpeed:0);
             if(unit.healer)speed*=HealerTrainingSpeed076(player,unit);
-            return speed*LakotaHarvestTrainingFactor(player,unit)/MatrakciTimeFactor(player,unit);
+            return speed*LakotaHarvestTrainingFactor(player,unit)/OttomanTrainingTimeFactor(player,unit);
         }
         public float TrainingSeconds(int player,EntityDef unit,float work)=>
             work/TrainingProgressRate(player,unit);

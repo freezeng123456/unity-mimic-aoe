@@ -32,6 +32,11 @@ namespace Frontier.Editor
                     capColor:cap,headwear:headwear,skinTint:skin,cut:cut));
             }
 
+            bodies.Add(PrepareBody(World.CavalryArcher,wrapped,cotton,new Color(.61f,.66f,.77f),.99f,
+                capColor:umber,headwear:HeadwearStyle.FurCap,cut:GarmentCut.ShortTunic));
+            bodies.Add(PrepareBody(World.CavalryArcher,wrapped,cotton,new Color(.67f,.59f,.43f),.99f,
+                capColor:indigo,civilization:"ottoman",headwear:HeadwearStyle.FoldedTurban,cut:GarmentCut.ShortTunic));
+
             Cotton("fulani_archer",new Color(.79f,.55f,.35f),HeadwearStyle.WovenCone,hide,GarmentCut.ShortTunic,.96f);
             Cotton("hausa_raider",new Color(.48f,.69f,.63f),HeadwearStyle.ClothWrap,indigo,GarmentCut.ShortTunic);
             Cotton("lifidi_knight",new Color(.65f,.51f,.36f),HeadwearStyle.QuiltedCap,iron,GarmentCut.ShortTunic,1.025f);

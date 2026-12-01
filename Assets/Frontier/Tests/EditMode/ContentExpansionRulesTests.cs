@@ -38,7 +38,12 @@ namespace Frontier.Tests
                 bool reward=card.crates.food+card.crates.wood+card.crates.coin>0;
                 if(!string.IsNullOrEmpty(card.unit))
                 {
-                    var u=r.Entity(card.unit);Assert.NotNull(u,card.id);Assert.LessOrEqual(RequiredAge(r,card.civilization,u),card.age,card.id);Assert.Greater(card.count,0,card.id);reward=true;
+                    var u=r.Entity(card.unit);Assert.NotNull(u,card.id);
+                    // This existing Age III muster precedes Age IV barracks recruitment.
+                    if(card.id=="ottoman_nizam_six_3")
+                    {Assert.AreEqual(World.NizamFusilier,u.id);Assert.AreEqual(3,card.age);}
+                    else Assert.LessOrEqual(RequiredAge(r,card.civilization,u),card.age,card.id);
+                    Assert.Greater(card.count,0,card.id);reward=true;
                     if(!string.IsNullOrEmpty(card.civilization))Assert.IsTrue(DeckLibrary.EntityAllowed(r,card.civilization,u.id),card.id);
                 }
                 if(!string.IsNullOrEmpty(card.tech))

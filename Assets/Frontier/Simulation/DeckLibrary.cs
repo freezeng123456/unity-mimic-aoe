@@ -91,6 +91,8 @@ namespace Frontier
                     id==World.PalaceIntrigueCard||id==World.MosqueConstructionCard||id=="ottoman_nizam_six_3"||
                     id=="ottoman_azap_2"||id=="ottoman_deli_2"||id=="ottoman_humbaraci_2"||id==World.OttomanCityDefenseCard||id==World.TownMilitiaCard||
                     id=="card_ottoman_enderun_school"||id=="card_ottoman_grenade_launchers"||
+                    id=="ottoman_cavalry_archers_3"||id=="russia_cavalry_archers_3"||
+                    id=="card_ottoman_flight_archery"||id=="card_ottoman_akincis"||
                     id=="spanish_battery_3"||id=="card_spanish_caballeros"||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||
@@ -100,6 +102,7 @@ namespace Frontier
                     id==World.PalaceIntrigueCard||id==World.MosqueConstructionCard||
                     id=="card_ottoman_cebeci"||id=="card_ottoman_acemi_oglan"||id=="card_ottoman_matrakci_school"||
                     id=="card_ottoman_derbentler"||id=="card_ottoman_topcular"||
+                    id=="card_ottoman_flight_archery"||id=="card_ottoman_akincis"||
                     id=="card_spanish_kennel_care"||id=="card_spanish_tercio_drill"||
                     id=="card_german_czapka_tactics"||id=="card_german_wagon_fittings"||
                     id=="card_swedish_northern_forests"||id=="card_swedish_light_gun_carriages";

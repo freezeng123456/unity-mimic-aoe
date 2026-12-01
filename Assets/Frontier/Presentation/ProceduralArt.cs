@@ -235,6 +235,11 @@ namespace Frontier
                 if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
                 if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
                 PrepareSkinnedEuropeanKit(root,rig,e,team,riderY);
+                if(e.def.id==World.CavalryArcher)
+                {
+                    rig.TorsoKit=Pivot(root,"Mounted archer field kit",Vector3.up*(riderY-.10f));
+                    HausaQuiver121(rig.TorsoKit);
+                }
                 ExpansionEquipment(root,e,rig,team,riderY,true);
                 NeutralAllyEquipment089(root,e,team,riderY);
                 if(regent)
@@ -891,7 +896,7 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
+                bool compact=e.def.id==World.CavalryArcher||e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);
@@ -921,6 +926,12 @@ namespace Frontier
                 {
                     rig.MeleeWeapon=Pivot(rig.RightHand,"Yumi sidearm",Vector3.zero);
                     JapaneseBlade107(rig.MeleeWeapon,.49f);
+                    rig.MeleeWeapon.gameObject.SetActive(false);
+                }
+                if(e.def.id==World.CavalryArcher)
+                {
+                    rig.MeleeWeapon=Pivot(rig.RightHand,"Cavalry archer sabre",Vector3.zero);
+                    IndiaBlade117(rig.MeleeWeapon,.66f,true);
                     rig.MeleeWeapon.gameObject.SetActive(false);
                 }
                 if(e.def.id=="azap")EquipAzapHalberd(rig,wood,iron);

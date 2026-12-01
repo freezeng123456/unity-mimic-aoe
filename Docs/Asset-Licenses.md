@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 177 骑射手
+
+骑射手沿用 156 的免费骨架、头手眼与下肢，保留 Andy Woodhead 的 CC BY 4.0 署名。服装使用 176 的项目自制军服、袖口与面料，头巾、毛皮帽、弓、箭袋和弯刀复用现有项目模型。组装资产位于本地 `Assets/LocalArt/SkinnedTroops/`。 [156 来源](../SourceAssets/CharacterImportReview/156/README.md) · [176 军服](Content-176.md)
+
 ## 176 军服与面料
 
 本项目重新制作军服、长袍、交襟衣、皮衣、绗缝衣的上半身网格，以及毛料、亚麻、皮革、金属、队色与菱格绗缝的共享贴图。沿用 156、160、161 的免费下肢、头手眼和骨架，保留 Andy Woodhead 的 CC BY 4.0 署名。制作代码随源码保存，组装后的本地资产在 `Assets/LocalArt/SkinnedTroops/Wardrobe/`。 [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)

@@ -39,8 +39,9 @@ namespace Frontier
                 acemi&&ulufeli&&job.paid.Equals(OttomanTrainingCost(unit,unit.cost,true,true)*job.count);
         }
 
-        float MatrakciTimeFactor(int player,EntityDef unit)
+        float OttomanTrainingTimeFactor(int player,EntityDef unit)
         {
+            if(unit.id==CavalryArcher&&Players[player].technologies.Contains(AkincisTechnology))return .85f;
             if((unit.tags&Tags.Infantry)==0||!Players[player].technologies.Contains(MatrakciSchoolTechnology))return 1;
             return unit.id is "janissary" or "azap" or "abus" or Humbaraci or NizamFusilier?.60f:.70f;
         }
