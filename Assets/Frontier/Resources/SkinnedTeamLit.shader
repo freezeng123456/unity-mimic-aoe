@@ -7,6 +7,8 @@ Shader "Frontier/SkinnedTeamLit"
         _TeamMaskEnabled("Team mask mode (0 off, 1 yellow, 2 texture)", Float) = 0
         _TeamMaskMap("Authored team mask", 2D) = "black" {}
         _RifleGreen("Rifle green coat", Float) = 0
+        _WardrobeDye("Military cloth dye", Color) = (1,1,1,1)
+        _WardrobeDyeEnabled("Military cloth dye enabled", Float) = 0
 
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
@@ -152,6 +154,8 @@ Shader "Frontier/SkinnedTeamLit"
             half _TeamTintEnabled;
             half _TeamMaskEnabled;
             half _RifleGreen;
+            half4 _WardrobeDye;
+            half _WardrobeDyeEnabled;
             TEXTURE2D(_TeamMaskMap);
             SAMPLER(sampler_TeamMaskMap);
 
@@ -167,6 +171,11 @@ Shader "Frontier/SkinnedTeamLit"
                     scarlet *= smoothstep(0.025h, 0.10h, cloth.r);
                     half3 green = cloth.r * half3(0.15h, 0.39h, 0.23h);
                     surfaceData.albedo = lerp(cloth, green, scarlet * _RifleGreen);
+                }
+                if (_WardrobeDyeEnabled > 0.0h)
+                {
+                    half dyeMask = SAMPLE_TEXTURE2D(_TeamMaskMap, sampler_TeamMaskMap, uv).g;
+                    surfaceData.albedo *= lerp(half3(1,1,1), _WardrobeDye.rgb, dyeMask);
                 }
                 half authoredMask = _TeamMaskEnabled > 1.5h && _TeamTintEnabled > 0.0h
                     ? SAMPLE_TEXTURE2D(_TeamMaskMap, sampler_TeamMaskMap, uv).r : 0.0h;

@@ -84,7 +84,7 @@ namespace Frontier
                 return FinishSpecialist(root,rig,e,team,troopBody);
             if(!skinnedExplorer&&TryEthiopianFigure122(root,rig,e,team,civilization,troopBody!=null))
                 return FinishSpecialist(root,rig,e,team,troopBody);
-            if(!skinnedExplorer&&TryHausaFieldFigure121(root,rig,e,team,civilization,troopBody!=null))
+            if(!skinnedExplorer&&TryHausaFieldFigure121(root,rig,e,team,civilization,troopBody!=null,troopBody?.tailoredUniform==true))
                 return FinishSpecialist(root,rig,e,team,troopBody);
             if(TryIndianElephant118(root,rig,e,team,troopBody))
                 return FinishSpecialist(root,rig,e,team,troopBody);

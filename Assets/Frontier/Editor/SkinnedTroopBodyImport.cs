@@ -25,18 +25,19 @@ namespace Frontier.Editor
             Directory.CreateDirectory(Root+"/Resources/UnitVisuals");
             AssetDatabase.Refresh();
 
+            PrepareMilitaryTextures();
             var bodies=new List<SkinnedTroopBodies.Entry>
             {
-                PrepareBody("azap",ottomanWorker,"OttomanCloth156",new Color(.66f,.79f,.48f),.94f),
+                PrepareBody("azap",ottomanWorker,"OttomanCloth156",new Color(.66f,.79f,.48f),.94f,headwear:HeadwearStyle.ClothWrap),
                 PrepareBody(World.Humbaraci,guard,"Clothing146",new Color(.83f,.65f,.42f),.96f,.43f,new Color(.56f,.54f,.40f)),
-                PrepareBody("deli",ottomanWorker,"OttomanCloth156",new Color(.62f,.46f,.75f),.98f),
-                PrepareBody("spahi",ottomanWorker,"OttomanCloth156",new Color(.92f,.48f,.35f),1.01f),
+                PrepareBody("deli",ottomanWorker,"OttomanCloth156",new Color(.62f,.46f,.75f),.98f,headwear:HeadwearStyle.TallWrap),
+                PrepareBody("spahi",ottomanWorker,"OttomanCloth156",new Color(.92f,.48f,.35f),1.01f,headwear:HeadwearStyle.FoldedTurban),
                 PrepareBody("abus",guard,"Clothing146",new Color(.85f,.52f,.35f),1,.46f,new Color(.55f,.49f,.39f)),
-                PrepareBody(World.Militiaman,settler,"BritishCloth161",new Color(.76f,.71f,.55f),.96f),
-                PrepareBody("halberdier",merchant,"DutchCloth160",new Color(.65f,.74f,.88f),1.01f),
-                PrepareBody("pike",settler,"BritishCloth161",new Color(.63f,.73f,.61f),.99f),
-                PrepareBody("hussar",settler,"BritishCloth161",new Color(.73f,.53f,.46f),1),
-                PrepareBody("dragoon",merchant,"DutchCloth160",new Color(.67f,.69f,.53f),.99f)
+                PrepareBody(World.Militiaman,settler,"BritishCloth161",new Color(.76f,.71f,.55f),.96f,headwear:HeadwearStyle.WorkCap),
+                PrepareBody("halberdier",merchant,"DutchCloth160",new Color(.65f,.74f,.88f),1.01f,headwear:HeadwearStyle.Morion,capColor:new Color(.29f,.33f,.35f)),
+                PrepareBody("pike",settler,"BritishCloth161",new Color(.63f,.73f,.61f),.99f,headwear:HeadwearStyle.Morion,capColor:new Color(.32f,.36f,.36f)),
+                PrepareBody("hussar",settler,"BritishCloth161",new Color(.73f,.53f,.46f),1,headwear:HeadwearStyle.CavalryHelmet,capColor:new Color(.26f,.29f,.32f)),
+                PrepareBody("dragoon",merchant,"DutchCloth160",new Color(.67f,.69f,.53f),.99f,headwear:HeadwearStyle.CockedHat,capColor:new Color(.13f,.14f,.15f))
             };
             PrepareCiviliansAndSupport(sources,settler,merchant,ottomanWorker,guard,bodies);
             PrepareEuropeanTroops(sources,settler,merchant,ottomanWorker,bodies);
@@ -106,10 +107,11 @@ namespace Frontier.Editor
                         throw new InvalidOperationException(id+" skeleton is missing "+required);
                 if(id=="deli")AddDeliPlume(instance.transform);
                 ApplyHeadwear(instance.transform,key,headwear,capColor,skinTint,clothing,cut);
+                bool tailored=TailorMilitaryBody(instance.transform,key,id,clothName,clothing,tint,civilization,cut);
                 if(id==World.BlackWatchHighlander)AddHighlandKilt(instance.transform);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
                 if(prefab==null)throw new InvalidOperationException("Unable to save "+id+" body");
-                return new SkinnedTroopBodies.Entry{unit=id,civilization=civilization,variant=variant,prefab=prefab,scale=scale};
+                return new SkinnedTroopBodies.Entry{unit=id,civilization=civilization,variant=variant,prefab=prefab,scale=scale,tailoredUniform=tailored};
             }
             finally{UnityEngine.Object.DestroyImmediate(instance);}
         }

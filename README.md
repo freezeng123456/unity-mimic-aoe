@@ -18,6 +18,8 @@
 
 ## 最近的画面变化
 
+- **军服剪裁**94 个单位定义和两套甲板船员身体采用新军服网格，按兵种区分外套、长袍、交襟衣、皮衣和绗缝衣，并补齐部分盔帽。 [176 同镜头对照](Docs/Content-176.md)
+
 - **陆军人物与载具乘员**完成豪萨、埃塞俄比亚、拉科塔及中立和原创阵营的 34 个陆军模型，替换马车车夫、炮手与 12 个甲板席位。 [175 实景与验收](Docs/Content-175.md)
 - **日本、中国与印度专属人物**新增 37 种蒙皮人体，包括明治新军、领事馆步骑兵、骆驼骑兵和象兵乘员。 [174 实景与验收](Docs/Content-174.md)
 - **欧洲火枪兵与专属兵种**新增五套普通火枪兵制服和 15 个专属兵种的蒙皮人体。瑞典卡罗莱纳步兵完成近卫研究后自动换装。 [173 截图位置与验收](Docs/Content-173.md)
@@ -50,7 +52,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 175，可用 174 回退。** 完整包为 `Builds/Content175/Frontier-Reckoning-175-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 176，可用 175 回退。** 完整包为 `Builds/Content176/Frontier-Reckoning-176-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

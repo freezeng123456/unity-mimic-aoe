@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 175，可用 174 回退。较早版本可从对应 ZIP 恢复。 [175 客户端与验收](Content-175.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 176，可用 175 回退。较早版本可从对应 ZIP 恢复。 [176 客户端与验收](Content-176.md)
 
 2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
 
@@ -34,6 +34,8 @@
 [法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
+
+176 为 94 个单位定义和两套船员身体重做军服、袖子和面料，并补齐部分盔帽。41 项 PlayMode 与 81 项 EditMode 定向检查通过，普通客户端推进 296.91 秒并正常退出。基础脸型和多数下肢继续共用。 [176 军服与验收](Content-176.md)
 
 175 接入其余 34 个陆军人体、两种战车乘员与 12 个船员席位。全名册检查覆盖 123 个带可见人物的单位定义。 [175 验收与覆盖](Content-175.md)
 

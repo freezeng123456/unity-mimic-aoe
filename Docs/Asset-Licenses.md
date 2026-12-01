@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 176 军服与面料
+
+本项目重新制作军服、长袍、交襟衣、皮衣、绗缝衣的上半身网格，以及毛料、亚麻、皮革、金属、队色与菱格绗缝的共享贴图。沿用 156、160、161 的免费下肢、头手眼和骨架，保留 Andy Woodhead 的 CC BY 4.0 署名。制作代码随源码保存，组装后的本地资产在 `Assets/LocalArt/SkinnedTroops/Wardrobe/`。 [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)
+
 ## 175 陆军人物与载具乘员
 
 陆军人物、战车乘员与船员沿用 156、160、161 已安装的免费人体部件、蒙皮和材质。头、手、眼和骨架保留 Andy Woodhead 的 CC BY 4.0 署名。新制作的发辫、帽形、座位与衣摆适配随项目代码生成，模型由现有对局状态驱动。成品和原始资产保存在本地。 [156](../SourceAssets/CharacterImportReview/156/README.md) · [160](../SourceAssets/CharacterImportReview/160/README.md) · [161](../SourceAssets/CharacterImportReview/161/README.md)

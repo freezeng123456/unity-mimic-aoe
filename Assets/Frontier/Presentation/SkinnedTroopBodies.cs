@@ -13,6 +13,7 @@ namespace Frontier
             public string variant;
             public GameObject prefab;
             public float scale=1;
+            public bool tailoredUniform;
         }
 
         public Entry[] entries=Array.Empty<Entry>();

@@ -11,7 +11,7 @@ namespace Frontier
         static readonly Color HausaBronze121=new Color(.73f,.51f,.27f);
         static readonly Color HausaIron121=new Color(.32f,.34f,.33f);
 
-        static bool TryHausaFieldFigure121(Transform root,UnitRig rig,EntityState entity,Color team,string civilization,bool skinned)
+        static bool TryHausaFieldFigure121(Transform root,UnitRig rig,EntityState entity,Color team,string civilization,bool skinned,bool tailored=false)
         {
             string id=entity.def.id;
             if(id=="hausa_zebu")
@@ -74,8 +74,8 @@ namespace Frontier
                 HausaHead121(figure,team,guard||heavy,archer,camel);
                 for(int side=-1;side<=1;side+=2)HausaLimbs121(root,rig,side,cloth,team);
             }
-            if(guard||heavy)HausaQuiltedCoat121(figure,cloth,team,guard);
-            else
+            if((guard||heavy)&&!tailored)HausaQuiltedCoat121(figure,cloth,team,guard);
+            else if(!guard&&!heavy)
             {
                 ChinaRibbon113(figure,"Cross-body woven wrap",archer?HausaLinen121:HausaIndigo121,.092f,
                     new Vector3(-.247f,1.317f,.109f),new Vector3(-.118f,1.227f,.205f),
