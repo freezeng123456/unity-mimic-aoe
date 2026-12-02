@@ -27,6 +27,7 @@ namespace Frontier.Editor
 
             PrepareMilitaryTextures();
             CharacterComplexion179.BeginPrepare();
+            Legwear181.BeginPrepare(sources);
             var bodies=new List<SkinnedTroopBodies.Entry>
             {
                 PrepareBody("azap",ottomanWorker,"OttomanCloth156",new Color(.66f,.79f,.48f),.94f,headwear:HeadwearStyle.ClothWrap),
@@ -111,6 +112,7 @@ namespace Frontier.Editor
                 ApplyHeadwear(instance.transform,key,headwear,capColor,skinTint,clothing,cut);
                 bool tailored=TailorMilitaryBody(instance.transform,key,id,clothName,clothing,tint,civilization,cut);
                 if(id==World.BlackWatchHighlander)AddHighlandKilt(instance.transform);
+                Legwear181.Apply(instance.transform,id,civilization);
                 CharacterComplexion179.Apply(instance.transform,id,civilization);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
                 if(prefab==null)throw new InvalidOperationException("Unable to save "+id+" body");

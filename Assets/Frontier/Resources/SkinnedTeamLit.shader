@@ -9,6 +9,9 @@ Shader "Frontier/SkinnedTeamLit"
         _RifleGreen("Rifle green coat", Float) = 0
         _WardrobeDye("Military cloth dye", Color) = (1,1,1,1)
         _WardrobeDyeEnabled("Military cloth dye enabled", Float) = 0
+        _LegwearDye("Legwear cloth or leather color", Color) = (1,1,1,1)
+        _LegwearDyeEnabled("Legwear color enabled", Float) = 0
+        _LegwearReference("Original legwear luminance", Float) = 0.35
 
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
@@ -156,6 +159,9 @@ Shader "Frontier/SkinnedTeamLit"
             half _RifleGreen;
             half4 _WardrobeDye;
             half _WardrobeDyeEnabled;
+            half4 _LegwearDye;
+            half _LegwearDyeEnabled;
+            half _LegwearReference;
             TEXTURE2D(_TeamMaskMap);
             SAMPLER(sampler_TeamMaskMap);
 
@@ -176,6 +182,14 @@ Shader "Frontier/SkinnedTeamLit"
                 {
                     half dyeMask = SAMPLE_TEXTURE2D(_TeamMaskMap, sampler_TeamMaskMap, uv).g;
                     surfaceData.albedo *= lerp(half3(1,1,1), _WardrobeDye.rgb, dyeMask);
+                }
+                if (_LegwearDyeEnabled > 0.0h)
+                {
+                    // Preserve the original fabric shading without carrying a
+                    // donor uniform's red or blue into every civilization.
+                    half shade = dot(surfaceData.albedo, half3(0.2126h, 0.7152h, 0.0722h));
+                    shade = clamp(shade / max(_LegwearReference, 0.01h), 0.25h, 1.5h);
+                    surfaceData.albedo = _LegwearDye.rgb * shade;
                 }
                 half authoredMask = _TeamMaskEnabled > 1.5h && _TeamTintEnabled > 0.0h
                     ? SAMPLE_TEXTURE2D(_TeamMaskMap, sampler_TeamMaskMap, uv).r : 0.0h;

@@ -287,6 +287,7 @@ namespace Frontier.Editor
                 {
                     PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                     Apply(instance.transform, source.unitId, source.civilization);
+                    Legwear181.Apply(instance.transform,source.unitId,source.civilization);
                     string path = folder + "/" + key;
                     var prefab = PrefabUtility.SaveAsPrefabAsset(instance, path + ".prefab");
                     var asset = AssetDatabase.LoadAssetAtPath<SkinnedUnitAsset>(path + ".asset");

@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 181 裤装与鞋靴
+
+沿用 Andy Woodhead 的免费英国步兵与法国普法战争步兵，使用其已安装减面模型中的裤装、鞋靴、UV 与贴图，继续按 CC BY 4.0 署名。项目适配骨骼、裤腿轮廓、骑乘靴筒及服色；原动作许可继续沿用各自来源。原文件和完整派生角色留在本地，客户端随包附带署名文件。 [来源与摘要](../SourceAssets/Characters/Legwear181/README.md) · [署名](../SourceAssets/Characters/Legwear181/ATTRIBUTION.txt)
+
 ## 179 人物头部和皮肤
 
 新头部与配套眼球基于 MakeHuman Community 的 CC0 基础网格及目标数据，皮肤与眼睛贴图来自同一 CC0 系统资产包。保留原 UV、贴图与平滑表面，头颈蒙皮及衣帽适配由本项目实现。仅使用资产数据，没有复制 MakeHuman 应用代码。新头部数据和贴图纳入源码，完整人物与派生资源位于本地 `Assets/LocalArt/SkinnedTroops/Faces179/`。人物身体及动作仍沿用此前各来源的许可和署名。 [来源与派生流程](../SourceAssets/Characters/HumanHeads179/README.md) · [官方资产许可](https://www.makehumancommunity.org/about/license.html)

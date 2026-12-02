@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **裤装与鞋靴**127 套生成外观、27 套动画外观换用带原始褶皱和鞋面细节的成品部件，分开适配裤装、绑腿和骑乘靴筒。 [181 同镜头对照与验收](Docs/Content-181.md)
+
 - **人物脸部**127 套生成外观和 30 套动画外观换用三套免费 CC0 头型、皮肤与眼球，适配原有军帽和颈部蒙皮。行走、劳动、开火和装填同时复核。 [179 近景与验收](Docs/Content-179.md)
 
 - **骑兵坐骑**32 个骑乘单位改用带贴图和蒙皮的战马，骑手随鞍移动，保留专属马甲、额部护具和鞍布。新增待机、步行和慢跑动作。 [178 实景与验收](Docs/Content-178.md)
@@ -60,7 +62,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 180，可用 179 回退。** 完整包为 `Builds/Content180/Frontier-Reckoning-180-macOS.zip`，已核对应用签名和归档内容。180 尚未上传。
+**当前本地 macOS 客户端为 181，可用 180 回退。** 完整包为 `Builds/Content181/Frontier-Reckoning-181-macOS.zip`，已核对应用签名、归档内容和随附人物素材署名。181 尚未上传。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 
