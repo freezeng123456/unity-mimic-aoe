@@ -62,7 +62,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 181，可用 180 回退。** 完整包为 `Builds/Content181/Frontier-Reckoning-181-macOS.zip`，已核对应用签名、归档内容和随附人物素材署名。181 尚未上传。
+**当前本地 macOS 客户端为 182，可用 181 回退。** 完整包为 `Builds/Content182/Frontier-Reckoning-182-macOS.zip`，已核对应用签名、归档内容和随附人物素材署名。182 尚未上传。 [182 AI 经济恢复与验收](Docs/Content-182.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

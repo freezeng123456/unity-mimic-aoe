@@ -169,6 +169,53 @@ namespace Frontier.Tests
             Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,new Cost(800,0,0)));Assert.AreEqual(before,State());
             P.resources.food=2000;world.Remove(market);Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,new Cost()));
         }
+        [Test] public void AiCanFundAgeCoinFromWoodWithoutSellingAgeFoodOrCoreConstructionFunds()
+        {
+            var ageCost=world.Rules.Age(3).cost;
+            P.resources=new Cost(ageCost.food,2500,ageCost.coin-250);
+            var own=world.Entities.Where(e=>e.Alive&&e.owner==0).ToList();
+            var plan=new AiResourceContinuity072.Plan{NeedsCoin=true,CoinDemand=ageCost.coin,Reserve=new Cost(0,500,0)};
+            var before=P.resources;
+            Assert.IsTrue(AiMarket073.TryRelieve(world,0,own,plan,ageCost));
+            Assert.AreEqual(before.food,P.resources.food);
+            Assert.GreaterOrEqual(P.resources.wood,500);
+            Assert.GreaterOrEqual(P.resources.coin,ageCost.coin);
+            Assert.AreEqual(before.wood-P.resources.wood,P.marketSold.wood);
+            Assert.AreEqual(P.resources.coin-before.coin,P.marketIncome.coin);
+            Assert.AreEqual(0,P.marketSold.food);
+            Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,ageCost));
+        }
+        [Test] public void AiCannotSellWoodNeededByRecoveryEvenWhenCoinIsMissing()
+        {
+            P.resources=new Cost(800,600,11);
+            var own=world.Entities.Where(e=>e.Alive&&e.owner==0).ToList();
+            var plan=new AiResourceContinuity072.Plan{NeedsCoin=true,CoinDemand=1000,Reserve=new Cost(0,500,150)};
+            string before=State();
+            Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,new Cost(800,100,0)));
+            Assert.AreEqual(before,State());
+        }
+        [Test] public void IntegratedAgePlanTradesExcessWoodAndPaysForAdvanceThroughNormalCommands()
+        {
+            foreach(var e in world.Entities.Where(e=>e.def.resource==ResourceKind.Coin))e.remaining=0;
+            for(int i=0;i<14;i++)world.Spawn("yoruk",0,new Vector2(22+i%4,22+i/4));
+            for(int i=0;i<8;i++)world.Spawn("janissary",0,new Vector2(30+i,30));
+            var ageCost=world.Rules.Age(3).cost;
+            P.resources=new Cost(ageCost.food,2500,ageCost.coin-250);P.populationCap=200;
+            var sim=new MatchSimulation(world,0);
+            Assert.IsTrue(sim.Step());
+            Assert.Greater(P.marketSold.wood,0,"A normal review must bridge blocked coin with actual excess wood");
+            Assert.AreEqual(0,P.marketSold.food,"Food committed to the age must be preserved");
+            Assert.IsTrue(world.Events.Any(e=>e.player==0&&e.kind=="AIStrategy"&&e.message=="Saving for age 3"),
+                "The controlled fixture must start a real age plan; workers="+world.Entities.Count(e=>e.Alive&&e.owner==0&&e.Worker));
+            var restoredWorld=World.Restore(world.Rules,JsonUtility.FromJson<WorldSnapshot>(State()));
+            var restored=MatchSimulation.Restore(restoredWorld,SnapshotCodec.Clone(sim.CaptureState()));
+            for(int i=0;i<25;i++){Assert.IsTrue(sim.Step());Assert.IsTrue(restored.Step());}
+            Assert.IsTrue(world.Entities.Any(e=>e.owner==0&&e.queue.Any(j=>j.kind=="Age")),
+                "The existing age plan must actually pay for its advance after the sale; funds="+P.resources+
+                " events="+string.Join("; ",world.Events.Where(e=>e.player==0&&(e.kind=="AIStrategy"||e.kind=="MarketTrade"||e.kind=="Payment")).Select(e=>e.message)));
+            Assert.AreEqual(State(),JsonUtility.ToJson(restoredWorld.CaptureState()));
+            Assert.AreEqual(JsonUtility.ToJson(sim.CaptureState()),JsonUtility.ToJson(restored.CaptureState()));
+        }
         [Test] public void IntegratedAiIssuesPaidMarketCommandAndColdContinuationIsIdentical()
         {
             foreach(var e in world.Entities.Where(e=>e.def.resource==ResourceKind.Coin))e.remaining=0;
