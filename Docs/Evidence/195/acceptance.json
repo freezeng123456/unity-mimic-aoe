@@ -1,0 +1,154 @@
+{
+  "status": "REGULAR_AND_HIGH_CONTRAST_MINIMAPS_PRESERVE_EXPLORED_TERRAIN",
+  "verification": {
+    "scope": "Native InputSystem minimap right-click and actual simulation moves a player 0 worker from (76,25) to (108,25) and back. Check the authoritative WorldView texture in both color modes and the enemy unit (109,28) visibility.",
+    "regressionXml": "Builds/Minimap195/before.xml",
+    "regressionSha256": "e16d9be53520020c880e8fed917917c19c8e8e43189f93f9e0ae322b423d2770",
+    "verifiedXml": "Builds/Minimap195/verified.xml",
+    "verifiedSha256": "4f700f531ac376d80590c5b193b69ba5ad2fe925b662b5dabdbdf27886b6b4d5",
+    "total": 48,
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "sampleWorldPoint": [
+      108,
+      22
+    ],
+    "sampleRgb": {
+      "Before": {
+        "standard": {
+          "unexplored": [
+            12,
+            23,
+            30,
+            255
+          ],
+          "visible": [
+            100,
+            116,
+            81,
+            255
+          ],
+          "explored": [
+            57,
+            71,
+            56,
+            255
+          ]
+        },
+        "contrast": {
+          "unexplored": [
+            12,
+            23,
+            30,
+            255
+          ],
+          "visible": [
+            31,
+            40,
+            28,
+            255
+          ],
+          "explored": [
+            31,
+            40,
+            28,
+            255
+          ]
+        }
+      },
+      "After": {
+        "standard": {
+          "unexplored": [
+            12,
+            23,
+            30,
+            255
+          ],
+          "visible": [
+            100,
+            116,
+            81,
+            255
+          ],
+          "explored": [
+            57,
+            71,
+            56,
+            255
+          ]
+        },
+        "contrast": {
+          "unexplored": [
+            12,
+            23,
+            30,
+            255
+          ],
+          "visible": [
+            83,
+            105,
+            65,
+            255
+          ],
+          "explored": [
+            47,
+            60,
+            38,
+            255
+          ]
+        }
+      }
+    },
+    "pngSha256": {
+      "standard-unexplored": "fe536513953ae74f8fe5a5d36a9c9f10b961079bfc6d3f347664bfad966cbd3a",
+      "standard-visible": "45dc24cd208e2e42c53f692dabb4e40d8dc629f8c885eed4b8654ba8b4b49a01",
+      "standard-explored": "933bb8162325afeb9305b3a8587b20b901f333a89352d04d8f237261c4e9bf7d",
+      "contrast-unexplored": "9aa39b919aa45448d8df7b1f816d6dad086298093a37e4f5730c4e2937200367",
+      "contrast-visible": "c06c178c9e462b85b81bccc0f3761a77b9620fc35e501e0cdec490b071b5e58f",
+      "contrast-explored": "c0b9ac2a0ca8465cfca059ee9508f1590928704aacda56975e96e3ed1eb90070"
+    },
+    "testedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/WorldViewMinimap.cs",
+        "sha256": "74c4497dfd69a04f8e2dd687e4b4996f26f141e05ffbd8b56f8ee00a21be1fb8"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/UnexploredMovementInputTests.cs",
+        "sha256": "866533659bd5d951ae4277f5e833b0eea55ffcfc6549afc2b071ac74aa1d1532"
+      }
+    ]
+  },
+  "preexistingEnvoyFailures": {
+    "tests": {
+      "Frontier.Tests.ScoutingInput075Tests.EnvoyBuildMenuAndRightClickFoundationAllowOnlyItsTradePostCapability": "Expected: True\n  But was:  False",
+      "Frontier.Tests.ScoutingInput075Tests.EnvoyRallyWorldAndMinimapPointerChangeOnlyTheFlagNotExplorerTravel": "Selected Dutch producer must describe the actual Envoy rally\n  Expected: True\n  But was:  False"
+    },
+    "beforeResult": "Builds/Minimap195/envoy-before.xml",
+    "beforeSha256": "9827582a746b074bc7f862258ba31c892653965f53f85f07d4574d70276eadd1",
+    "broaderAfterResult": "Builds/Minimap195/broad-check.xml",
+    "broaderAfterSha256": "87d7216f41111642ca3b1d02fcc0c191b094874433f82be6aeb71faee62ef63c"
+  },
+  "preview": {
+    "path": "Docs/Showcase/minimap195-exploration.jpg",
+    "sha256": "e4f3757a2815c855302082214439b52e6b03e731d05ba801def715726a0c111d"
+  },
+  "nativeStartup": {
+    "appBuildGUID": "375feb8ebed0466a8084e649bc365146",
+    "gameTimeSeconds": 25.400060653686523,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "smokePath": "Builds/Minimap195/Native/smoke.json"
+  },
+  "package": {
+    "zip_path": "Builds/Minimap195/Frontier-Reckoning-195-macOS.zip",
+    "zip_bytes": 195426042,
+    "zip_sha256": "00efcc700fbdde7e781c874cf33fd94b076c081bc5e0e8c2664a9657358fa157",
+    "app_file_or_symlink_count": 187,
+    "signatureVerified": true
+  }
+}

@@ -10,8 +10,10 @@ namespace Frontier
         private readonly Color32[] exploredMapTerrain=new Color32[MapResolution*MapResolution];
         private readonly bool[] mapWater=new bool[MapResolution*MapResolution];
         private Color32[] mapTerrain;
-        private static readonly Color32 ContrastWater=new Color32(11,41,63,255);
-        private static readonly Color32 ContrastLand=new Color32(31,40,28,255);
+        private static readonly Color32 ContrastVisibleWater=new Color32(30,91,122,255);
+        private static readonly Color32 ContrastVisibleLand=new Color32(83,105,65,255);
+        private static readonly Color32 ContrastExploredWater=new Color32(19,51,77,255);
+        private static readonly Color32 ContrastExploredLand=new Color32(47,60,38,255);
         private static readonly Color32 CameraOutline=new Color32(225,225,192,255);
 
         private void ResetMinimap(World world)
@@ -46,11 +48,14 @@ namespace Frontier
                     mapPixels[index]=mapPixels[index+1]=mapPixels[index+MapResolution]=mapPixels[index+MapResolution+1]=Hidden;
                     continue;
                 }
-                var terrain=opacity==0?mapTerrain:exploredMapTerrain;
-                mapPixels[index]=TerrainPixel(terrain,index,contrast);
-                mapPixels[index+1]=TerrainPixel(terrain,index+1,contrast);
-                mapPixels[index+MapResolution]=TerrainPixel(terrain,index+MapResolution,contrast);
-                mapPixels[index+MapResolution+1]=TerrainPixel(terrain,index+MapResolution+1,contrast);
+                bool visible=opacity==0;
+                var terrain=visible?mapTerrain:exploredMapTerrain;
+                var land=visible?ContrastVisibleLand:ContrastExploredLand;
+                var water=visible?ContrastVisibleWater:ContrastExploredWater;
+                mapPixels[index]=TerrainPixel(terrain,index,contrast,land,water);
+                mapPixels[index+1]=TerrainPixel(terrain,index+1,contrast,land,water);
+                mapPixels[index+MapResolution]=TerrainPixel(terrain,index+MapResolution,contrast,land,water);
+                mapPixels[index+MapResolution+1]=TerrainPixel(terrain,index+MapResolution+1,contrast,land,water);
             }
 
             if(world.TreatyActive)DrawTreatyBorder(world,observer);
@@ -78,8 +83,8 @@ namespace Frontier
             Minimap.Apply(false);
         }
 
-        private Color32 TerrainPixel(Color32[] terrain,int index,bool contrast)
-            =>contrast?(mapWater[index]?ContrastWater:ContrastLand):terrain[index];
+        private Color32 TerrainPixel(Color32[] terrain,int index,bool contrast,Color32 land,Color32 water)
+            =>contrast?(mapWater[index]?water:land):terrain[index];
 
         private void DrawMapResource(EntityState entity)
         {

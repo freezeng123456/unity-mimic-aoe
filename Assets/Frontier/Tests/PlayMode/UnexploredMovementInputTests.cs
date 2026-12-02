@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -42,6 +43,84 @@ namespace Frontier.Tests
             Assert.That(game.Controls.CameraFocus.x,Is.InRange(55,73));Assert.That(game.Controls.CameraFocus.y,Is.InRange(55,73));
             var unit=Worker();unit.position=new Vector2(76,25);game.World.Fog.Tick(game.World.Entities);game.Controls.Select(unit);var destination=Unexplored(108,25);AssertUnexplored(destination);var local=minimap.rect;var q=RectTransformUtility.WorldToScreenPoint(null,minimap.TransformPoint(new Vector2(Mathf.Lerp(local.xMin,local.xMax,destination.x/128f),Mathf.Lerp(local.yMin,local.yMax,destination.y/128f))));
             yield return Click(q,MouseButton.Right);Assert.IsTrue(unit.orders.Any(o=>o.kind==OrderKind.Move));
+        }
+
+        [UnityTest] public IEnumerator ScoutRouteStaysChartedWithoutKeepingEnemyUnitsVisible()
+        {
+            var world=game.World;
+            var scout=Worker();
+            Vector2 start=new Vector2(76,25),destination=new Vector2(108,25);
+            Vector2 enemyPosition=new Vector2(109,28),terrainPoint=new Vector2(108,22);
+            scout.position=start;
+            var enemy=world.Spawn("pike",1,enemyPosition,true);
+            enemy.hold=true;
+            world.Fog.Tick(world.Entities);
+            game.Controls.Select(scout);
+            var minimap=session.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Interactive minimap");
+            var map=game.View.Minimap;
+            var unknown=new Color32(12,23,30,255);
+            var settings=game.Settings.Current;
+            var visibleTerrain=new Color32[2];
+            var visibleEnemy=new Color32[2];
+            string evidence=System.Environment.GetEnvironmentVariable("FRONTIER_MINIMAP_REVIEW");
+
+            AssertUnexplored(terrainPoint);
+            yield return CaptureStyles("unexplored");
+            yield return Click(MinimapPoint(destination),MouseButton.Right);
+            Assert.IsTrue(scout.orders.Any(o=>o.kind==OrderKind.Move));
+            for(int i=0;i<120&&Vector2.Distance(scout.position,destination)>1;i++)world.Tick(.1f);
+            Assert.Less(Vector2.Distance(scout.position,destination),1.1f);
+            Assert.AreEqual(VisibilityState.Visible,world.Fog.At(0,terrainPoint));
+            Assert.IsTrue(world.IsVisible(0,enemy));
+            yield return CaptureStyles("visible");
+
+            yield return Click(MinimapPoint(start),MouseButton.Right);
+            Assert.IsTrue(scout.orders.Any(o=>o.kind==OrderKind.Move));
+            for(int i=0;i<120&&Vector2.Distance(scout.position,start)>1;i++)world.Tick(.1f);
+            Assert.Less(Vector2.Distance(scout.position,start),1.1f);
+            Assert.AreEqual(VisibilityState.Explored,world.Fog.At(0,terrainPoint));
+            Assert.IsFalse(world.IsVisible(0,enemy));
+            yield return CaptureStyles("explored");
+
+            Vector2 MinimapPoint(Vector2 point)
+            {
+                var rect=minimap.rect;
+                var location=new Vector2(Mathf.Lerp(rect.xMin,rect.xMax,point.x/128),
+                    Mathf.Lerp(rect.yMin,rect.yMax,point.y/128));
+                return RectTransformUtility.WorldToScreenPoint(null,minimap.TransformPoint(location));
+            }
+            Color32 MapPixel(Vector2 position)
+                =>map.GetPixel(Mathf.RoundToInt(position.x*map.width/128),Mathf.RoundToInt(position.y*map.height/128));
+            int Brightness(Color32 color)=>color.r+color.g+color.b;
+            IEnumerator CaptureStyles(string phase)
+            {
+                foreach(bool contrast in new[]{false,true})
+                {
+                    int styleIndex=contrast?1:0;
+                    var style=contrast?"contrast":"standard";
+                    settings.highContrastMinimap=contrast;
+                    Assert.IsTrue(game.Settings.TryUpdate(settings,out var error),error);
+                    yield return new WaitForSecondsRealtime(.4f);
+                    if(!string.IsNullOrWhiteSpace(evidence))
+                    {
+                        Directory.CreateDirectory(evidence);
+                        File.WriteAllBytes(Path.Combine(evidence,style+"-"+phase+".png"),map.EncodeToPNG());
+                    }
+                    var terrain=MapPixel(terrainPoint);
+                    if(phase=="unexplored")Assert.AreEqual(unknown,terrain,style);
+                    else if(phase=="visible")
+                    {
+                        visibleTerrain[styleIndex]=terrain;
+                        visibleEnemy[styleIndex]=MapPixel(enemyPosition);
+                    }
+                    else
+                    {
+                        Assert.Greater(Brightness(terrain),Brightness(unknown),style);
+                        Assert.Less(Brightness(terrain),Brightness(visibleTerrain[styleIndex]),style);
+                        Assert.AreNotEqual(visibleEnemy[styleIndex],MapPixel(enemyPosition),style);
+                    }
+                }
+            }
         }
     }
 }
