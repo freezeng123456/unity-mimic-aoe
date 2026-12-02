@@ -71,7 +71,7 @@ namespace Frontier
             Color team=OwnerColor(e.owner);
             if(WaterPresentation.TryBuildEntity(root,e,team,civilization))return root;
             if(e.def.kind==EntityKind.Resource){Resource(root,e,mapId);return root;}
-            if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age);return root;}
+            if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age,artVariant=="irrigated");return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);
             if(troopBody!=null&&e.Healer&&!IsIndianElephant118(e.def.id))
@@ -373,6 +373,8 @@ namespace Frontier
         private static void PrepareSkinnedEuropeanKit(Transform root,UnitRig rig,EntityState entity,Color team,float seat)
         {
             string unit=entity.def.id;
+            if(unit is World.AztecLakeGuide or World.AztecLakeBowman or World.AztecCausewayGuard or World.AztecSapper)
+                AddAztecFieldKit(root,rig,unit,team);
             if(unit==World.ItalianBillman)
             {
                 rig.TorsoKit=Pivot(root,"Guild billman's leather kit",Vector3.zero);
@@ -431,6 +433,32 @@ namespace Frontier
                     new Vector3(-.07f,1.03f,-.23f),.095f,.095f,new Color(.86f,.79f,.62f));
             }
             FinishSkinnedTroop(root,rig,entity,team,body,mounted);
+        }
+
+        private static void AddAztecFieldKit(Transform root,UnitRig rig,string unit,Color team)
+        {
+            var kit=Pivot(root,"Woven lake company equipment",Vector3.zero);
+            rig.TorsoKit=kit;
+            Color cotton=new Color(.75f,.62f,.44f), bronze=new Color(.54f,.36f,.22f);
+            Beam(kit,"Woven shoulder sash",new Vector3(.21f,1.29f,.18f),
+                new Vector3(-.22f,.89f,.20f),.14f,.045f,cotton);
+            if(unit==World.AztecCausewayGuard)
+            {
+                var shield=Pivot(kit,"Braided round shield",new Vector3(.04f,1.10f,-.27f));
+                shield.localRotation=Quaternion.Euler(9,0,15);
+                Part(shield,"Wicker shield body",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.59f,.036f,.59f),bronze)
+                    .transform.localRotation=Quaternion.Euler(90,0,0);
+                Part(shield,"Woven shield face",PrimitiveType.Cylinder,Vector3.back*.045f,
+                    new Vector3(.51f,.012f,.51f),team).transform.localRotation=Quaternion.Euler(90,0,0);
+                Beam(shield,"Diagonal shield braid",new Vector3(-.16f,-.13f,-.064f),
+                    new Vector3(.16f,.13f,-.064f),.045f,.025f,cotton);
+            }
+            else if(unit==World.AztecSapper)
+                Section(kit,"Cord and tool pouch",new Vector3(-.21f,.89f,-.17f),new Vector2(.22f,.17f),
+                    new Vector2(.25f,.19f),.26f,bronze);
+            else
+                Beam(kit,"Reed arrow case",new Vector3(.22f,.96f,-.18f),
+                    new Vector3(-.16f,1.51f,-.22f),.14f,.12f,bronze);
         }
 
         private static void EquipExplorerStaff(UnitRig rig)
@@ -902,6 +930,13 @@ namespace Frontier
                 if(e.def.id==World.Humbaraci)EquipHumbaraciMortar(rig);
             }
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
+            else if(e.def.id==World.AztecSapper)
+            {
+                rig.Weapon=Pivot(rig.WeaponPivot,"Stonework lever",Vector3.zero);
+                Beam(rig.Weapon,"Hardwood lever",new Vector3(0,-.44f,0),new Vector3(0,1.50f,0),.105f,.092f,wood);
+                Section(rig.Weapon,"Bound stone head",new Vector3(.075f,1.48f,0),new Vector2(.40f,.17f),
+                    new Vector2(.34f,.16f),.26f,new Color(.30f,.33f,.30f));
+            }
             else if(e.def.id==World.ItalianBillman)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Guild bill",Vector3.zero);
@@ -926,7 +961,7 @@ namespace Frontier
                 var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
                 MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
             }
-            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman")
+            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id==World.AztecCausewayGuard)
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
@@ -940,7 +975,9 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id==World.CavalryArcher||e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow";float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
+                bool compact=e.def.id==World.CavalryArcher||e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow"||
+                    e.def.id is World.AztecLakeGuide or World.AztecLakeBowman;
+                float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);
                 rig.BowUpperTip=new Vector3(0,height,tipBack);rig.BowLowerTip=new Vector3(0,-height,tipBack);

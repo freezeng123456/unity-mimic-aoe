@@ -804,6 +804,7 @@ namespace Frontier
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
             if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
+            if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }
     }

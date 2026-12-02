@@ -13,6 +13,7 @@ namespace Frontier
             {
                 Indian=>Brahmin,
                 Lakota=>LakotaWarChief,
+                Aztec=>AztecLakeGuide,
                 _=>"explorer"
             };
 

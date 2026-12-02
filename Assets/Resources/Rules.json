@@ -604,6 +604,7 @@
       "bonuses": [],
       "meleeBonuses": [],
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "highland",
         "ottoman",
@@ -663,6 +664,7 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "highland",
         "ottoman",
@@ -721,6 +723,7 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
+        "aztec",
         "river",
         "ottoman",
         "swedish",
@@ -792,6 +795,7 @@
       "trainXp": 6,
       "killXp": 12,
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "coast",
         "ottoman",
@@ -853,6 +857,7 @@
       "trainXp": 10,
       "killXp": 20,
       "excludedCivilizations": [
+        "aztec",
         "ottoman",
         "wayfarer",
         "german",
@@ -917,6 +922,7 @@
       "trainXp": 9,
       "killXp": 18,
       "excludedCivilizations": [
+        "aztec",
         "river",
         "ottoman",
         "japanese",
@@ -974,6 +980,7 @@
       "trainXp": 16,
       "killXp": 16,
       "excludedCivilizations": [
+        "aztec",
         "coast",
         "river",
         "france",
@@ -1025,6 +1032,7 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
+        "aztec",
         "japanese",
         "chinese"
       ],
@@ -1086,6 +1094,7 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
+        "aztec",
         "japanese",
         "chinese",
         "ethiopia"
@@ -1279,6 +1288,7 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "aztec",
         "chinese",
         "russia",
         "lakota"
@@ -1330,6 +1340,7 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "aztec",
         "chinese",
         "indian",
         "lakota"
@@ -1342,6 +1353,7 @@
       "producer": "",
       "civilization": "",
       "excludedCivilizations": [
+        "aztec",
         "japanese",
         "chinese"
       ],
@@ -1525,7 +1537,10 @@
       "buildXp": 45,
       "trainXp": 0,
       "killXp": 45,
-      "canReceiveHealing": false
+      "canReceiveHealing": false,
+      "excludedCivilizations": [
+        "aztec"
+      ]
     },
     {
       "id": "bank",
@@ -3148,6 +3163,7 @@
       "killXp": 15,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "highland",
         "ottoman"
@@ -3435,6 +3451,7 @@
       "killXp": 80,
       "garrisonAttackLimit": 0,
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "highland",
         "japanese",
@@ -3492,6 +3509,7 @@
       "trainXp": 0,
       "killXp": 30,
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "highland",
         "japanese",
@@ -3552,6 +3570,7 @@
       "trainXp": 30,
       "killXp": 60,
       "excludedCivilizations": [
+        "aztec",
         "coast",
         "ottoman",
         "wayfarer",
@@ -4575,6 +4594,7 @@
       "buildXp": 55,
       "killXp": 65,
       "excludedCivilizations": [
+        "aztec",
         "wayfarer",
         "highland",
         "chinese"
@@ -7525,6 +7545,225 @@
       "buildXp": 32,
       "killXp": 35,
       "detectionRange": 7
+    },
+    {
+      "id": "aztec_chinampa",
+      "name": "Chinampa",
+      "description": "Sustainable raised crop plot. Dry plots yield 0.50 food/s per villager. Irrigated plots within 7 metres of a natural bank yield 0.65 food/s.",
+      "civilization": "aztec",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 245
+      },
+      "hp": 1100,
+      "width": 4,
+      "depth": 3,
+      "vision": 13,
+      "time": 42,
+      "age": 2,
+      "resource": 1,
+      "amount": -1,
+      "gatherRate": 0.5,
+      "buildXp": 36,
+      "killXp": 36
+    },
+    {
+      "id": "aztec_causeway_lodge",
+      "name": "Causeway Lodge",
+      "description": "Trains Causeway Guards and Lake Bowmen. A low masonry platform protects the entrance.",
+      "civilization": "aztec",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 175
+      },
+      "hp": 1650,
+      "width": 4,
+      "depth": 3.6,
+      "vision": 18,
+      "time": 39,
+      "age": 2,
+      "buildXp": 25,
+      "killXp": 25
+    },
+    {
+      "id": "aztec_siege_house",
+      "name": "Engineering Court",
+      "description": "Trains Embankment Sappers, who damage structures in melee.",
+      "civilization": "aztec",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 190,
+        "coin": 50
+      },
+      "hp": 1550,
+      "width": 4,
+      "depth": 3.6,
+      "vision": 17,
+      "time": 43,
+      "age": 3,
+      "buildXp": 28,
+      "killXp": 30
+    },
+    {
+      "id": "aztec_lake_guide",
+      "name": "Lake Guide",
+      "description": "Starting bow scout who reveals terrain and claims treasures.",
+      "civilization": "aztec",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "",
+      "tags": 512,
+      "scout": true,
+      "cost": {},
+      "hp": 320,
+      "radius": 0.4,
+      "speed": 4.65,
+      "vision": 26,
+      "damage": 11,
+      "meleeDamage": 7,
+      "siegeDamage": 9,
+      "range": 12,
+      "period": 2.4,
+      "windup": 0.4,
+      "projectileSpeed": 25,
+      "damageKind": 1,
+      "detectionRange": 8,
+      "time": 20,
+      "age": 1,
+      "population": 0,
+      "killXp": 18
+    },
+    {
+      "id": "aztec_causeway_guard",
+      "name": "Causeway Guard",
+      "description": "Armored spear infantry with ranged protection. Guards shore crossings and counters cavalry.",
+      "civilization": "aztec",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "aztec_causeway_lodge",
+      "tags": 3,
+      "cost": {
+        "food": 65,
+        "wood": 40
+      },
+      "hp": 180,
+      "radius": 0.42,
+      "speed": 3.85,
+      "vision": 18,
+      "damage": 17,
+      "meleeDamage": 17,
+      "siegeDamage": 13,
+      "range": 1.4,
+      "period": 2.1,
+      "windup": 0.35,
+      "damageKind": 0,
+      "rangedResist": 0.16,
+      "time": 24,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.7
+        }
+      ],
+      "trainXp": 5,
+      "killXp": 10
+    },
+    {
+      "id": "aztec_lake_bowman",
+      "name": "Lake Bowman",
+      "description": "Light archer for pressuring heavy infantry from behind a spear screen.",
+      "civilization": "aztec",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "aztec_causeway_lodge",
+      "tags": 5,
+      "cost": {
+        "food": 55,
+        "wood": 45
+      },
+      "hp": 122,
+      "radius": 0.38,
+      "speed": 4.35,
+      "vision": 19,
+      "damage": 15,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 16,
+      "period": 2.45,
+      "windup": 0.4,
+      "projectileSpeed": 26,
+      "damageKind": 1,
+      "time": 23,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.65
+        }
+      ],
+      "trainXp": 5,
+      "killXp": 10
+    },
+    {
+      "id": "aztec_embankment_sapper",
+      "name": "Embankment Sapper",
+      "description": "Heavy infantry trained to tear down enemy structures. Escort it into melee range.",
+      "civilization": "aztec",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "aztec_siege_house",
+      "tags": 16387,
+      "cost": {
+        "food": 110,
+        "wood": 75,
+        "coin": 50
+      },
+      "hp": 255,
+      "radius": 0.46,
+      "speed": 3.45,
+      "vision": 18,
+      "damage": 17,
+      "meleeDamage": 17,
+      "siegeDamage": 52,
+      "range": 1.55,
+      "period": 2.35,
+      "windup": 0.5,
+      "damageKind": 0,
+      "meleeResist": 0.12,
+      "time": 32,
+      "population": 2,
+      "age": 3,
+      "batch": 3,
+      "trainXp": 8,
+      "killXp": 14
     },
     {
       "id": "italian_loggia",
@@ -16026,6 +16265,113 @@
       "tags": 0
     },
     {
+      "id": "aztec_raised_bed_rotation",
+      "name": "Raised Bed Rotation",
+      "description": "Improves food gathering by 12% for villager work on food sources.",
+      "civilization": "aztec",
+      "building": "aztec_chinampa",
+      "age": 3,
+      "cost": {
+        "wood": 125,
+        "coin": 110
+      },
+      "time": 35,
+      "tags": 128,
+      "resource": 1,
+      "gather": 0.12
+    },
+    {
+      "id": "aztec_woven_shields",
+      "name": "Woven Shields",
+      "description": "Causeway Guards and Lake Bowmen gain 12% health.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 2,
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_lake_bowman"
+      ],
+      "health": 0.12
+    },
+    {
+      "id": "aztec_stonework_drill",
+      "name": "Stonework Drill",
+      "description": "Embankment Sappers gain 15% attack and 15% health.",
+      "civilization": "aztec",
+      "building": "aztec_siege_house",
+      "age": 4,
+      "cost": {
+        "food": 220,
+        "coin": 200
+      },
+      "time": 43,
+      "units": [
+        "aztec_embankment_sapper"
+      ],
+      "attack": 0.15,
+      "health": 0.15
+    },
+    {
+      "id": "veteran_aztec_lake_company",
+      "name": "Veteran Lake Companies",
+      "description": "Improves Causeway Guard and Lake Bowman health and attack by 20%.",
+      "civilization": "aztec",
+      "building": "aztec_causeway_lodge",
+      "age": 3,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 35,
+      "requires": "",
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_lake_bowman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "guard_aztec_lake_company",
+      "name": "Guard Lake Companies",
+      "description": "Improves Causeway Guard and Lake Bowman health and attack by 20%.",
+      "civilization": "aztec",
+      "building": "aztec_causeway_lodge",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 48,
+      "requires": "veteran_aztec_lake_company",
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_lake_bowman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "imperial_aztec_lake_company",
+      "name": "Imperial Lake Companies",
+      "description": "Improves Causeway Guard and Lake Bowman health and attack by 20%.",
+      "civilization": "aztec",
+      "building": "aztec_causeway_lodge",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 60,
+      "requires": "guard_aztec_lake_company",
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_lake_bowman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
       "id": "italian_street_watches",
       "name": "Street Watches",
       "description": "Mercantile Loggias and Trading Posts gain 20% health.",
@@ -19744,6 +20090,91 @@
       "count": 2
     },
     {
+      "id": "aztec_lake_timber_1",
+      "name": "Willow Timber",
+      "description": "Ships 235 wood for the opening settlement.",
+      "civilization": "aztec",
+      "age": 1,
+      "crates": {
+        "wood": 235
+      },
+      "travel": 36
+    },
+    {
+      "id": "aztec_gardeners_1",
+      "name": "Lake Gardeners",
+      "description": "Ships three Settlers.",
+      "civilization": "aztec",
+      "age": 1,
+      "unit": "villager",
+      "count": 3,
+      "travel": 38
+    },
+    {
+      "id": "aztec_lodge_guard_2",
+      "name": "Causeway Watch",
+      "description": "Ships five Causeway Guards.",
+      "civilization": "aztec",
+      "age": 2,
+      "unit": "aztec_causeway_guard",
+      "count": 5,
+      "travel": 39
+    },
+    {
+      "id": "aztec_shieldwork_2",
+      "name": "Woven Shields",
+      "description": "Causeway Guards and Lake Bowmen gain 12% health.",
+      "civilization": "aztec",
+      "age": 2,
+      "tech": "aztec_woven_shields",
+      "travel": 37
+    },
+    {
+      "id": "aztec_shore_bows_2",
+      "name": "Shore Archers",
+      "description": "Ships five Lake Bowmen.",
+      "civilization": "aztec",
+      "age": 2,
+      "unit": "aztec_lake_bowman",
+      "count": 5,
+      "travel": 39
+    },
+    {
+      "id": "aztec_sappers_3",
+      "name": "Embankment Detail",
+      "description": "Ships three Embankment Sappers.",
+      "civilization": "aztec",
+      "age": 3,
+      "unit": "aztec_embankment_sapper",
+      "count": 3,
+      "travel": 43
+    },
+    {
+      "id": "aztec_market_stores_4",
+      "name": "Market Stores",
+      "description": "Ships 400 wood and 450 coin.",
+      "civilization": "aztec",
+      "age": 4,
+      "crates": {
+        "wood": 400,
+        "coin": 450
+      },
+      "travel": 45
+    },
+    {
+      "id": "aztec_lake_reserve_5",
+      "name": "Lake Reserve",
+      "description": "Ships eight Causeway Guards and 380 coin.",
+      "civilization": "aztec",
+      "age": 5,
+      "unit": "aztec_causeway_guard",
+      "count": 8,
+      "crates": {
+        "coin": 380
+      },
+      "travel": 47
+    },
+    {
       "id": "italian_genoa_timbers_1",
       "name": "Ligurian Timber",
       "description": "Ships 240 wood to prepare your settlement.",
@@ -20991,6 +21422,22 @@
         "food": 320,
         "wood": 300,
         "coin": 110
+      },
+      "houseCost": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "aztec",
+      "name": "Aztecs",
+      "description": "Place Chinampas beside natural water to speed up villager farming. Defend crossings with Causeway Guards and Lake Bowmen, then knock down buildings with Embankment Sappers.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 315,
+        "wood": 235,
+        "coin": 105
       },
       "houseCost": {
         "wood": 100
@@ -22966,6 +23413,85 @@
       "crates": {
         "wood": 1100
       }
+    },
+    {
+      "id": "aztec_canal_steward_2",
+      "name": "Canal Steward",
+      "description": "Receive 245 wood to lay your first Chinampa.",
+      "civilization": "aztec",
+      "age": 2,
+      "crates": {
+        "wood": 245
+      }
+    },
+    {
+      "id": "aztec_shore_captain_2",
+      "name": "Shore Captain",
+      "description": "Receive three Causeway Guards.",
+      "civilization": "aztec",
+      "age": 2,
+      "unit": "aztec_causeway_guard",
+      "count": 3
+    },
+    {
+      "id": "aztec_market_steward_3",
+      "name": "Market Steward",
+      "description": "Receive 240 wood and 230 coin.",
+      "civilization": "aztec",
+      "age": 3,
+      "crates": {
+        "wood": 240,
+        "coin": 230
+      }
+    },
+    {
+      "id": "aztec_shore_commander_3",
+      "name": "Shore Commander",
+      "description": "Receive four Lake Bowmen.",
+      "civilization": "aztec",
+      "age": 3,
+      "unit": "aztec_lake_bowman",
+      "count": 4
+    },
+    {
+      "id": "aztec_tribute_keeper_4",
+      "name": "Tribute Keeper",
+      "description": "Receive 500 coin and 230 wood.",
+      "civilization": "aztec",
+      "age": 4,
+      "crates": {
+        "coin": 500,
+        "wood": 230
+      }
+    },
+    {
+      "id": "aztec_works_captain_4",
+      "name": "Works Captain",
+      "description": "Receive four Embankment Sappers.",
+      "civilization": "aztec",
+      "age": 4,
+      "unit": "aztec_embankment_sapper",
+      "count": 4
+    },
+    {
+      "id": "aztec_district_steward_5",
+      "name": "District Steward",
+      "description": "Receive 400 wood and 670 coin.",
+      "civilization": "aztec",
+      "age": 5,
+      "crates": {
+        "wood": 400,
+        "coin": 670
+      }
+    },
+    {
+      "id": "aztec_guard_marshal_5",
+      "name": "Guard Marshal",
+      "description": "Receive eight Causeway Guards.",
+      "civilization": "aztec",
+      "age": 5,
+      "unit": "aztec_causeway_guard",
+      "count": 8
     },
     {
       "id": "italian_consortium_2",

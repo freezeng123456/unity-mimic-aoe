@@ -33,6 +33,9 @@ namespace Frontier
                 "malta_warden"=>"musketeer",
                 "malta_surgeon"=>"priest",
                 World.ItalianBillman=>"pike",
+                World.AztecLakeGuide=>"native_scout",
+                World.AztecLakeBowman=>"lakota_cetan_bow",
+                World.AztecCausewayGuard or World.AztecSapper=>"lakota_club_warrior",
                 _=>id
             };
             if(installed==null)

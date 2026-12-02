@@ -325,6 +325,8 @@ namespace Frontier
                     details.text+="\n"+TradeSiteSummary(w,selected);
                 else if(selected.def.id=="workshop")details.text+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
+                else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
+                    details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.PendingAgeWonder(game.ObserverPlayer) is EntityState wonder)
                     details.text+=$"\n{wonder.def.name} · Age {wonder.ageWonderAge} at completion\nConstruction {wonder.construction:P0}";
                 else if(selected.owner==game.ObserverPlayer&&selected.ageWonderAge>0&&!selected.Complete)
@@ -807,6 +809,7 @@ namespace Frontier
             World.Lakota=>"HOME CITY · GREAT COUNCIL",
             "malta"=>"HOME CITY · VALLETTA",
             World.Italian=>"HOME CITY · GENOA",
+            World.Aztec=>"HOME CITY · TENOCHTITLAN",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

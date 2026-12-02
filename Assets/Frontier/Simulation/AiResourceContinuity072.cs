@@ -105,7 +105,8 @@ namespace Frontier
             // Even after the core is funded, a modest real house/infrastructure
             // horizon keeps an already-paid wood channel useful without locking it.
             float infrastructure=p.civilization==World.Lakota?0:world.EntityCost(player,world.HousingDefinition(player)).wood;
-            if(p.age>=2&&!own.Exists(e=>e.Alive&&e.def.id=="farm"))infrastructure+=world.EntityCost(player,world.Rules.Entity("farm")).wood;
+            var foodField=world.FoodFieldDefinition(player);
+            if(p.age>=2&&!own.Exists(e=>e.Alive&&e.def.id==foodField.id))infrastructure+=world.EntityCost(player,foodField).wood;
             float woodHorizon=Mathf.Max(result.Reserve.wood,committed.wood+infrastructure);
             result.NearWoodDepletion=wood&&woodAmount<=woodHorizon+.001f;
             result.NeedsWood=(!wood||result.NearWoodDepletion)&&p.resources.wood+.001f<woodHorizon;

@@ -1,0 +1,578 @@
+{
+  "status": "AZTEC_SHORE_FARMING_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 20,
+    "aztec": {
+      "entities": 7,
+      "techs": 6,
+      "cards": 8,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "playMode": "Skirmish roster and Lake Guide scouting, paid age advance, surveyed shore placement, irrigation preview, paid construction, mouse-directed gathering and paid archer production. Fixture adds starting resources.",
+    "editMode": "Ten seconds of income after restoration on two river maps and a dry map, and a paid sapper attacking a hostile building.",
+    "macOS": "Normal Mac binary, Winding skirmish from Age I with autoplay. This run has no player mouse inputs."
+  },
+  "editMode": {
+    "path": "Builds/AztecLake201/edit.xml",
+    "sha256": "cdc29ff2cb71b642089182a9fc57572ee6bbb21380c5f2b0918de876973d66ab",
+    "passed": 29,
+    "newCasesVerified": [
+      "RaisedBedsYieldTheExpectedFoodInActualWorkAndAfterRestore(\"winding\",True)",
+      "RaisedBedsYieldTheExpectedFoodInActualWorkAndAfterRestore(\"tributaries\",True)",
+      "RaisedBedsYieldTheExpectedFoodInActualWorkAndAfterRestore(\"frontier\",False)",
+      "SiegeCourtPaysForAnInfantrySapperThatDamagesAnEnemyBuilding"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AztecLake201/play-final.xml",
+    "sha256": "aa70d99536f7d52e43ea3f44aac79d0faa680c7252fa11a8c809db83e902f357",
+    "passed": 18,
+    "newCasesVerified": [
+      "SkirmishTrainsLakeCompaniesAndGathersFromAnIrrigatedChinampa"
+    ]
+  },
+  "visualReview": {
+    "path": "Builds/AztecLake201/review.xml",
+    "sha256": "1ab7c63ac7f40dcaa5c6d02796c0ac38b2f06a004c68fa7419e5090f0aa12d9a",
+    "passed": 1,
+    "newCasesVerified": [
+      "SkirmishTrainsLakeCompaniesAndGathersFromAnIrrigatedChinampa"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/BuildPlacementPreview079.cs",
+      "sha256": "7af9bd82858007cb76fbfc1e8515da1de34d31b6a733c60422bc79457808f7e7"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "ea5ec48abf978fcfab06cb5ed4b50fde518814dbbaf191a76b27869742f73f82"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "382f262f30894a8f7fb81a750af11d8880e5a5e7dc8b43a886607f0f4f954194"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "c9971ecb8584d30b1db1652d27e95eaa5759a3d4a8539605a9b1b2747d334bc1"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "6235776fd77d150637e5c07ff1f8ab46d0cb2a63f24ee5d17b23285d72c9fffe"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralJapanese107.cs",
+      "sha256": "089fe03c714ee67ba2f85b7d62094c381f3b719d08a52210e4bce4a444e24779"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "d03ed6868321ac8907710764eada157ab01327d5861abbc31fbad346fe961448"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "d73f35a258dc428cfc283c9c8f8ee7b850d85a8b2cfeb3668feb9e8f52623644"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "854ab898d4af8808a7f654fe3f5963bd48e010104c7ac39b97d667841b481f8d"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewBuildingSightings.cs",
+      "sha256": "d1ecaf707b166458a35786a2580ada22cd0aeb08c63aa3c7aa722875a020206d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiMarket073.cs",
+      "sha256": "e5704e69f4bb5363b0714e8cb993a186156df488da39c8d0532b565a6a5cd229"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiResourceContinuity072.cs",
+      "sha256": "92c00b1c077649c788e1806bc5e72f1348b47ec4d3673b15d7f11131a0be3952"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AztecLakeEconomy.cs",
+      "sha256": "9c86ed26c3d1980fcd42bd6cdc2871d9d134f31c4862c08e557c70d35c94e498"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AztecLakeEconomy.cs.meta",
+      "sha256": "fc0ee601786501e143dbe4b0b0be85bae80b34a69e3bd7af9227ba39b3d5f81d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "93544cefc604d86480bc5ff50bb88ef76e9a466774e12e8608635446c374872e"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "19204cd0cf87cbe826d93b668ce3a824092164119a47955e355803cf995a4465"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "1c775dd2ed7ddc20cd942fb4660d62d7c3cbe60e7b735607a0cf780c0cc42680"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "90cb77527fe5bd915f7f9e55c8121d5ac2ed898a73e9f4e1b64184ea45a2f53d"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/AztecEconomyTests.cs",
+      "sha256": "bb8c3eacb903edbe435b12053de7326cb356b01508b9f902d407dd69322500a7"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/AztecEconomyTests.cs.meta",
+      "sha256": "60d9e29cb77973281465fb90e14ab07414e12eca2ec8973c1445dab8e313619d"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AztecSkirmishTests.cs",
+      "sha256": "4dffe4e454545a3ee6a38deb6251a51b21516f12361140cdf7bbafe719ad56b2"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AztecSkirmishTests.cs.meta",
+      "sha256": "0e719473820e864800009248a903ea9fb146869d521c90bc3c6c45eb41a50282"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "7012f9574f7f10881b2cf32834741f8442da8b680fc8c19ba1d1e437d0b35ee4"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/aztec201-chinampa.jpg",
+    "sha256": "c596aa99b54e65ee60118e3dc57d46feb4446bd191aa907a467556fa12851faf"
+  },
+  "native": {
+    "receipt": "Builds/AztecLake201/Native/smoke.json",
+    "receiptSha256": "0dbaf2c6be9855aa1b405116083a8afa0b350e871ffe2308efe9b88a8159ca43",
+    "eventLog": "Builds/AztecLake201/Native/Data/Reports/20261202-182557-685-ba5833a8efd7447f97de6bb2157ad70f-quit-events.jsonl",
+    "eventLogSha256": "77daf060cb7ddac76e8f135b30b9139a7dd765dd420fcc5ce37c5e4c60e7ce21",
+    "appBuildGUID": "bfebd0cf815e448189d3a7e33c6ef60b",
+    "civilizations": [
+      "aztec",
+      "italian"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 956.5134887695312,
+    "normalQuit": true,
+    "matchFinished": false,
+    "aztecMilestones": [
+      {
+        "time": 294.1087341308594,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "position": {
+          "x": 24.0,
+          "y": 28.0
+        }
+      },
+      {
+        "time": 294.1087341308594,
+        "kind": "AgeRouteChosen",
+        "message": "aztec_shore_captain_2",
+        "position": {
+          "x": 24.0,
+          "y": 28.0
+        }
+      },
+      {
+        "time": 360.01275634765625,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 384.01422119140625,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 392.41473388671875,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 415.4161376953125,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 416.41619873046875,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 439.4176025390625,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 440.41766357421875,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 463.4190673828125,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 464.41912841796875,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 488.42059326171875,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 488.42059326171875,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 512.4219360351562,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 623.9946899414062,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 646.9890747070312,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 647.9888305664062,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 662.3853149414062,
+        "kind": "Payment",
+        "message": "Foundation Chinampa: 0 F / 245 W / 0 C",
+        "position": {
+          "x": 27.935447692871094,
+          "y": 20.61708641052246
+        }
+      },
+      {
+        "time": 662.3853149414062,
+        "kind": "Spawn",
+        "message": "Chinampa",
+        "position": {
+          "x": 39.0,
+          "y": 17.0
+        }
+      },
+      {
+        "time": 670.9832153320312,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 692.3779907226562,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 706.1746215820312,
+        "kind": "BuildingComplete",
+        "message": "Chinampa ready",
+        "position": {
+          "x": 39.0,
+          "y": 17.0
+        }
+      },
+      {
+        "time": 716.3721313476562,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 719.9712524414062,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 726.8695678710938,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "position": {
+          "x": 24.0,
+          "y": 28.0
+        }
+      },
+      {
+        "time": 726.8695678710938,
+        "kind": "AgeRouteChosen",
+        "message": "aztec_market_steward_3",
+        "position": {
+          "x": 24.0,
+          "y": 28.0
+        }
+      },
+      {
+        "time": 743.9653930664062,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 766.7598266601562,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 782.3560180664062,
+        "kind": "ProductionQueued",
+        "message": "aztec_embankment_sapper \u00d72",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      },
+      {
+        "time": 789.7542114257812,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 790.7539672851562,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 814.3482055664062,
+        "kind": "UnitTrained",
+        "message": "aztec_embankment_sapper",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      },
+      {
+        "time": 814.3482055664062,
+        "kind": "UnitTrained",
+        "message": "aztec_embankment_sapper",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      },
+      {
+        "time": 814.7481079101562,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 814.7481079101562,
+        "kind": "ProductionQueued",
+        "message": "aztec_lake_bowman \u00d72",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 814.7481079101562,
+        "kind": "ProductionQueued",
+        "message": "aztec_embankment_sapper \u00d71",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      },
+      {
+        "time": 837.7424926757812,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 837.7424926757812,
+        "kind": "UnitTrained",
+        "message": "aztec_lake_bowman",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 838.7422485351562,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 846.7402954101562,
+        "kind": "UnitTrained",
+        "message": "aztec_embankment_sapper",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      },
+      {
+        "time": 847.1401977539062,
+        "kind": "ProductionQueued",
+        "message": "aztec_embankment_sapper \u00d71",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      },
+      {
+        "time": 862.7363891601562,
+        "kind": "UnitTrained",
+        "message": "aztec_causeway_guard",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 862.7363891601562,
+        "kind": "ProductionQueued",
+        "message": "aztec_causeway_guard \u00d71",
+        "position": {
+          "x": 29.0,
+          "y": 35.0
+        }
+      },
+      {
+        "time": 873.7337036132812,
+        "kind": "Technology",
+        "message": "aztec_raised_bed_rotation applied once to matching current and future entities",
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      {
+        "time": 879.1323852539062,
+        "kind": "UnitTrained",
+        "message": "aztec_embankment_sapper",
+        "position": {
+          "x": 27.0,
+          "y": 19.0
+        }
+      }
+    ],
+    "chinampasBuilt": 1,
+    "gatherEventsFromChinampas": 585,
+    "foodFromChinampas": 481.86,
+    "reviewReceipt": "Builds/AztecLake201/Native/smoke-review.json",
+    "reviewReceiptSha256": "76a7dfd2f597eae3538b8dfd6d937922afaf3555aa6d6454948f2a970d2d6098",
+    "platformWarnings": [
+      "2026-12-03 02:24:35.897 Frontier Reckoning[89233:10012390] error messaging the mach port for IMKCFRunLoopWakeUpReliable"
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/AztecLake201/Frontier-Reckoning-201-macOS.zip",
+    "zip_bytes": 195442849,
+    "zip_sha256": "c5576d6b8e074469552d7a9edb5b2b1c6cc4374611c0e8055ae050332877866e",
+    "archived_app_all_files_sha256_match": true
+  }
+}

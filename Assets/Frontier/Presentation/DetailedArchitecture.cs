@@ -16,11 +16,12 @@ namespace Frontier
             if(string.IsNullOrEmpty(requested))requested=string.IsNullOrEmpty(e.def.civilization)?"coast":e.def.civilization;
             return requested;
         }
-        public static void Build(Transform root,EntityState entity,Color team,string civilization,int age)
-        {new Builder(root,entity,team,CivilizationFor(entity,civilization),Mathf.Clamp(age,1,5)).Build();}
+        public static void Build(Transform root,EntityState entity,Color team,string civilization,int age,bool irrigated=false)
+        {new Builder(root,entity,team,CivilizationFor(entity,civilization),Mathf.Clamp(age,1,5),irrigated).Build();}
         sealed partial class Builder
         {
             readonly Transform root;readonly EntityState entity;readonly string civ;readonly int age;readonly float w,d;
+            readonly bool irrigated;
             readonly ArchitecturalGeometry ground=new ArchitecturalGeometry(),wall=new ArchitecturalGeometry(),roof=new ArchitecturalGeometry(),detail=new ArchitecturalGeometry();
             readonly Material stone,facade,trim,wood,roofMat,iron,glass,dark,team,canvas,earth,brass,leaf,shutter;
             readonly bool dutch,french,ottoman,wayfarer,highland,portuguese,spanish,german,swedish;
@@ -28,12 +29,14 @@ namespace Frontier
             bool Chinese=>civ==World.Chinese;
             bool MaltaSettlementBuilding=>civ=="malta"&&entity.def.id is "town" or "house" or "malta_relief_hall";
             bool ItalianSettlementBuilding=>civ==World.Italian&&entity.def.id is "town" or "house" or World.ItalianLoggia;
+            bool AztecSettlementBuilding=>civ==World.Aztec&&entity.def.id is "town" or "house" or World.AztecCausewayLodge or World.AztecSiegeHouse;
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
-            public Builder(Transform root,EntityState e,Color teamColor,string civilization,int age)
+            public Builder(Transform root,EntityState e,Color teamColor,string civilization,int age,bool irrigated)
             {
                 this.root=root;entity=e;civ=civilization;this.age=age;w=e.def.width*.46f;d=e.def.depth*.46f;
+                this.irrigated=irrigated;
                 dutch=civ=="river";french=civ=="france";ottoman=civ=="ottoman";wayfarer=civ=="wayfarer";highland=civ=="highland";portuguese=civ=="portuguese";spanish=civ=="spanish";german=civ=="german";swedish=civ=="swedish";
                 Material M(S s,float r,float g,float b)=>BuildingMaterial(s,new Color(r,g,b));
                 stone=M(S.Stone,highland?.43f:.57f,highland?.45f:.54f,highland?.42f:.46f);
@@ -82,6 +85,12 @@ namespace Frontier
                     trim=M(S.Stone,.78f,.74f,.63f);
                     stone=M(S.Stone,.58f,.54f,.48f);
                 }
+                if(AztecSettlementBuilding)
+                {
+                    facade=M(S.Plaster,.76f,.66f,.51f);
+                    trim=M(S.Stone,.68f,.58f,.44f);
+                    stone=M(S.Stone,.48f,.43f,.34f);
+                }
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
                 if(PhasedFrenchConstruction)roofColor=new Color(.30f,.39f,.47f);
@@ -97,6 +106,11 @@ namespace Frontier
                 {
                     roofSurface=S.Tile;
                     roofColor=new Color(.62f,.28f,.17f);
+                }
+                if(AztecSettlementBuilding)
+                {
+                    roofSurface=S.Wood;
+                    roofColor=new Color(.55f,.41f,.26f);
                 }
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
@@ -116,8 +130,8 @@ namespace Frontier
                 }
                 switch(entity.def.id)
                 {
-                    case "town": if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
-                    case "house": if(MaltaSettlementBuilding)MalteseStoneCourt(false);else House();break;
+                    case "town": if(AztecSettlementBuilding)AztecMasonryCourt(2.16f,true);else if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
+                    case "house": if(AztecSettlementBuilding)AztecMasonryCourt(1.50f,false);else if(MaltaSettlementBuilding)MalteseStoneCourt(false);else House();break;
                     case "torp": SwedishTorp106();break;
                     case "barracks": if(french)FrenchBarracks();else if(ottoman)OttomanBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
                     case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
@@ -160,6 +174,9 @@ namespace Frontier
                     case World.BritishTavern: BritishTavern();break;
                     case "malta_relief_hall": MalteseReliefHall();break;
                     case World.ItalianLoggia: ItalianMerchantLoggia();break;
+                    case World.AztecChinampa: AztecRaisedBeds();break;
+                    case World.AztecCausewayLodge: AztecMasonryCourt(2.03f,true);break;
+                    case World.AztecSiegeHouse: AztecMasonryCourt(2.34f,true);break;
                     default: House();break;
                 }
                 RefineArchitecture085();
@@ -254,6 +271,56 @@ namespace Frontier
                     detail.Cylinder(new Vector3(halfWidth*.58f,.48f,front+.25f+i*.20f),.145f,.48f,wood,10);
                 Flag(new Vector3(halfWidth*.73f,2.70f,halfDepth*.55f));
             }
+            void AztecMasonryCourt(float height,bool civic)
+            {
+                float width=w*.80f,depth=d*.62f;
+                var hall=new Vector3(0,0,d*.16f);
+                Hall(hall,width,depth,height,false,false);
+                for(int step=0;step<3;step++)
+                    ground.Box(new Vector3(0,.22f+step*.043f,-d*.77f+step*.13f),
+                        new Vector3(width*(1.44f-step*.19f),.08f+step*.09f,.34f),stone);
+                float front=hall.z-depth-.07f;
+                var cornice=new ArchitecturalGeometry();
+                cornice.Box(new Vector3(0,height+.10f,front),new Vector3(width*1.96f,.16f,.085f),stone);
+                if(civic)
+                {
+                    for(int motif=-3;motif<=3;motif++)
+                    {
+                        float x=motif*width*.24f;
+                        cornice.Box(new Vector3(x,height+.10f,front-.056f),new Vector3(.18f,.085f,.05f),team);
+                    }
+                    Flag(new Vector3(width*.66f,height+.48f,d*.41f));
+                }
+                Feature(cornice,"Painted masonry frieze",2);
+            }
+
+            void AztecRaisedBeds()
+            {
+                var channel=ArchitecturalMaterials.Get(S.Stone,irrigated?new Color(.25f,.41f,.38f):new Color(.34f,.27f,.19f));
+                ground.Box(new Vector3(0,.239f,0),new Vector3(w*1.9f,.045f,d*1.85f),channel);
+                var bedWalls=new ArchitecturalGeometry();
+                for(int row=-1;row<=1;row++)
+                {
+                    float z=row*d*.58f;
+                    bedWalls.Box(new Vector3(0,.36f,z),new Vector3(w*1.82f,.23f,d*.43f),earth);
+                    foreach(int side in new[]{-1,1})
+                        bedWalls.Beam(new Vector3(-w*.90f,.45f,z+side*d*.21f),new Vector3(w*.90f,.45f,z+side*d*.21f),.07f,.10f,wood);
+                    for(int stalk=-6;stalk<=6;stalk++)
+                    {
+                        float x=stalk*w*.14f,height=.51f+.046f*((stalk*stalk+row*row)%4);
+                        var start=new Vector3(x,.49f,z);
+                        detail.Beam(start,start+new Vector3(.04f,height,0),.033f,.028f,leaf);
+                        for(int side=-1;side<=1;side+=2)
+                            detail.Beam(start+Vector3.up*(height*.44f),
+                                start+new Vector3(side*.12f,height*.68f,side*.06f),.065f,.023f,leaf);
+                    }
+                }
+                Feature(bedWalls,irrigated?"Irrigated raised beds":"Dry raised beds",1);
+                for(int stake=-5;stake<=5;stake++)
+                    detail.Beam(new Vector3(stake*w*.16f,.25f,-d*.91f),
+                        new Vector3(stake*w*.16f,.56f,-d*.91f-.036f),.048f,.048f,wood);
+            }
+
             void MalteseReliefHall()
             {
                 float halfWidth=w*.89f,halfDepth=d*.79f;
@@ -719,7 +786,7 @@ namespace Frontier
                         Window(point+new Vector3(0,.17f,-.21f),dormerWidth*1.18f,.23f,0,false);
                     }
                 }
-                if(age>=2&&!tiny&&!ottoman&&!wayfarer&&entity.def.id!="foundry"&&entity.def.id!="workshop")
+                if(age>=2&&!tiny&&!ottoman&&!wayfarer&&!AztecSettlementBuilding&&entity.def.id!="foundry"&&entity.def.id!="workshop")
                     Chimney(p+new Vector3(halfWidth*.56f,top+rise*.42f,halfDepth*.45f),.20f,age>=4?.88f:.58f);
                 if(age>=4&&wayfarer)
                 {

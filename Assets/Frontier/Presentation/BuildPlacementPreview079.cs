@@ -8,11 +8,12 @@ namespace Frontier
     {
         public readonly bool Active;
         public readonly string BuildingId,Name,Reason;
+        private readonly string ready;
         public readonly Vector2 Point;
         public bool Valid=>Active&&Reason=="";
-        public string Label=>!Active?"":"PLACING  "+Name+"\n"+(Valid?"READY · valid footprint":Reason);
-        private BuildPlacementPreview079(string id,string name,Vector2 point,string reason)
-        {Active=true;BuildingId=id;Name=name;Point=point;Reason=reason;}
+        public string Label=>!Active?"":"PLACING  "+Name+"\n"+(Valid?ready:Reason);
+        private BuildPlacementPreview079(string id,string name,Vector2 point,string reason,string ready="READY · valid footprint")
+        {Active=true;BuildingId=id;Name=name;Point=point;Reason=reason;this.ready=ready;}
         public static BuildPlacementPreview079 Evaluate(World world,int player,string id,Vector2 hover,int wagonId=0)
         {
             if(world==null||string.IsNullOrEmpty(id)||!SnapshotCodec.Finite(hover))return default;
@@ -25,6 +26,9 @@ namespace Frontier
                 World.Dojo when wagonId>0=>world.DojoRickshawDeploymentReason(player,point,wagonId),
                 _=>world.CanBuild(player,id,point)
             };
+            if(id==World.AztecChinampa&&reason=="")
+                return new BuildPlacementPreview079(id,definition.name,point,reason,
+                    world.ChinampaIrrigated(point)?"READY · irrigated +30%":"READY · dry raised beds");
             return new BuildPlacementPreview079(id,definition.name,point,reason);
         }
         public static BuildPlacementPreview079 EvaluateWonder(World world,int player,string id,int town,string choice,Vector2 hover)

@@ -65,7 +65,8 @@ namespace Frontier
                 id=sighting.id,owner=sighting.owner,def=world.Rules.Entity(sighting.definition),
                 position=sighting.position,facing=sighting.facing,construction=sighting.construction
             };
-            var model=ProceduralArt.BuildEntity(entity,root,sighting.civilization,sighting.age,world.MapId);
+            bool irrigated=entity.def.id==World.AztecChinampa&&world.ChinampaIrrigated(entity.position);
+            var model=ProceduralArt.BuildEntity(entity,root,sighting.civilization,sighting.age,world.MapId,irrigated?"irrigated":null);
             var architecture=model.GetComponent<ArchitectureModel>();
             architecture?.SetConstruction(sighting.construction);
             TintRememberedGeometry(model);

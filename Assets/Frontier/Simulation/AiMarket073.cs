@@ -20,7 +20,7 @@ namespace Frontier
             // wood. Core recovery and age obligations may require a larger sum.
             reserve.wood=Mathf.Max(reserve.wood,
                 world.EntityCost(player,world.HousingDefinition(player)).wood+
-                world.EntityCost(player,world.Rules.Entity("farm")).wood);
+                world.EntityCost(player,world.FoodFieldDefinition(player)).wood);
             float goal=Mathf.Max(plan.CoinDemand,reserve.coin);
             // A funded age can still leave an unpaid trade dependency short.
             // CoinChannelNeeded keeps that source gap eligible until both fit.

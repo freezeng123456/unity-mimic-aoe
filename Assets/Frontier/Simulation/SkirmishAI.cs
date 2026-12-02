@@ -314,14 +314,15 @@ namespace Frontier
             var independenceReserve=independenceBuilding==null?new Cost():world.EntityCost(player,independenceBuilding);
             // Protect the first siege purchase so repeated infantry or camel
             // orders cannot spend its budget while the economy is gathering it.
-            string siegeUnit=indian?World.SiegeElephant:japanese?World.FlamingArrow:portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
+            string siegeUnit=p.civilization==World.Aztec?World.AztecSapper:
+                indian?World.SiegeElephant:japanese?World.FlamingArrow:portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
             int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
             bool planSiege=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<(indian?1:2)&&
                 (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
                 continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+
-                (indian||russian?siegeReserve:new Cost())+(hausa?HausaHerdForecast(own,saveForAge):new Cost());
+                (indian||russian||p.civilization==World.Aztec?siegeReserve:new Cost())+(hausa?HausaHerdForecast(own,saveForAge):new Cost());
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
             if(ethiopian)AssignEthiopianAbun(own,workingMine,ethiopianRoutes);
@@ -439,7 +440,11 @@ namespace Frontier
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&
                         world.InfluenceCost(d.id)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
                 if(artillery&&indian&&planSiege)choices.Sort((a,b)=>(a.id==siegeUnit?0:1).CompareTo(b.id==siegeUnit?0:1));
-                else if(artillery&&!indian&&!portuguese&&!japanese)choices.Sort((a,b)=>(a.id=="cannon"?0:1).CompareTo(b.id=="cannon"?0:1));
+                else if(artillery&&!indian&&!portuguese&&!japanese)
+                {
+                    string preferred=p.civilization==World.Aztec?World.AztecSapper:"cannon";
+                    choices.Sort((a,b)=>(a.id==preferred?0:1).CompareTo(b.id==preferred?0:1));
+                }
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
                 if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
@@ -1018,8 +1023,10 @@ namespace Frontier
         private void EnsureSustainableEconomy(List<EntityState> ownEconomy,List<EntityState> workers,PlayerState p)
         {
             bool foodAvailable=workforce.HasSafeSource(ResourceKind.Food);
-            int farmCount=ownEconomy.FindAll(e=>e.def.id=="farm").Count;
-            if(p.age>=2&&(!foodAvailable||p.age>=3&&farmCount<Math.Max(1,workers.Count/16)))Build(ownEconomy,workers,"farm");
+            string foodField=world.FoodFieldDefinition(player).id;
+            int farmCount=ownEconomy.FindAll(e=>e.def.id==foodField).Count;
+            if(p.age>=2&&(!foodAvailable||p.age>=3&&farmCount<Math.Max(1,workers.Count/16)))
+                Build(ownEconomy,workers,foodField);
             bool coinAvailable=workforce.HasSafeSource(ResourceKind.Coin);
             if(p.age>=3&&!coinAvailable&&world.CanAfford(player,world.EntityCost(player,world.Rules.Entity("estate")))&&
                 continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
@@ -1216,7 +1223,8 @@ namespace Frontier
             if(!CanSpend(cost,reserve,id))return false;
             var visible=new List<EntityState>();foreach(var enemy in world.Entities)
                 if(AiResourceContinuity072.EconomicThreat(world,player,enemy))visible.Add(enemy);
-            var resourceSites=id==World.Torp||id==World.Shrine?new List<(Vector2 point,float value)>():null;
+            var resourceSites=id==World.Torp||id==World.Shrine||id==World.AztecChinampa&&world.Layout.HasWater
+                ?new List<(Vector2 point,float value)>():null;
             for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
             {
                 float angle=(n+buildSerial)*Mathf.PI*2/20;Vector2 point=home+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+ring*5);point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
@@ -1225,7 +1233,8 @@ namespace Frontier
                 if(world.CanBuild(player,id,point)!="")continue;
                 if(resourceSites!=null)
                 {
-                    float value=id==World.Torp?world.TorpSiteValue(player,point):world.ShrineSiteValue(player,point);
+                    float value=id==World.Torp?world.TorpSiteValue(player,point):
+                        id==World.Shrine?world.ShrineSiteValue(player,point):world.ChinampaTerrainFactor(point);
                     if(value>=minimumSiteValue)resourceSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
                 }
                 else if(TryPlace(point))return true;
@@ -1251,16 +1260,19 @@ namespace Frontier
             World.Chinese=>World.WarAcademy,
             World.Russian=>World.Blockhouse,
             World.Lakota=>World.LakotaWarHut,
+            World.Aztec=>World.AztecCausewayLodge,
             _=>"barracks"
         };
         private static string CavalryBuilding(PlayerState p)=>p.civilization switch
         {
             World.Indian=>World.Caravanserai,
             World.Lakota=>World.LakotaCorral,
+            World.Aztec=>World.AztecCausewayLodge,
             _=>"stable"
         };
         private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:
-            p.civilization==World.Chinese?World.ChineseCastle:p.civilization==World.Indian?World.Caravanserai:"foundry";
+            p.civilization==World.Chinese?World.ChineseCastle:p.civilization==World.Indian?World.Caravanserai:
+            p.civilization==World.Aztec?World.AztecSiegeHouse:"foundry";
         private bool NeedsArtillery(PlayerState p,string building)=>(p.civilization!=World.Indian||p.age>=3)&&
             p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
@@ -1386,6 +1398,10 @@ namespace Frontier
                 score=34+Math.Min(5,visible.FindAll(enemy=>enemy.def.damageKind==DamageKind.Ranged).Count)*3;
             if(unit.id==World.ItalianBillman)
                 score=28+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&(Tags.Cavalry|Tags.HeavyInfantry))!=0).Count)*6;
+            if(unit.id==World.AztecCausewayGuard)
+                score=33+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*7;
+            if(unit.id==World.AztecLakeBowman)
+                score=35+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.HeavyInfantry)!=0).Count)*5;
             if(unit.id==World.RussianPoleGuard)
                 score=27+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*9;
             if(unit.id=="fulani_archer")score=37;
