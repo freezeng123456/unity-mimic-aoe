@@ -54,6 +54,8 @@ namespace Frontier
                 World.DanishScout=>"explorer",
                 World.DanishStraitGuard=>"musketeer",
                 World.DanishFjordRanger=>"skirmisher",
+                World.PolishHetman or World.PolishBorderHorse or World.PolishLancer=>"hussar",
+                World.PolishMarksman=>"skirmisher",
                 _=>id
             };
             if(installed==null)

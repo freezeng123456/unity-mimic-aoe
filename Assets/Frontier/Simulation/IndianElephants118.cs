@@ -19,6 +19,7 @@ namespace Frontier
                 UnitedStates=>AmericanSurveyor,
                 Mexico=>MexicanSurveyor,
                 Denmark=>DanishScout,
+                Poland=>PolishHetman,
                 _=>"explorer"
             };
 

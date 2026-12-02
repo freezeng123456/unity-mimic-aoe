@@ -85,6 +85,7 @@ namespace Frontier
             if(id==LakotaTribalMarketplace&&VisibleTribalMarketplaceMine(player,d,point)==null)
                 return "Place beside a visible coin mine without a Tribal Marketplace";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
+            if(id==PolishSejm&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==PolishSejm))return "Sejm limit reached";
             if(id==DanishCustomsHouse&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==DanishCustomsHouse))return "Customs House limit reached";
             if(id==MexicanHacienda&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==MexicanHacienda))return "Hacienda limit reached";
             if(id==IncaTambo)
@@ -174,6 +175,7 @@ namespace Frontier
             else
             {
                 var d=Rules.Entity(item);if(d==null||d.kind!=EntityKind.Unit)return "Unknown unit";
+                if(d.id==PolishBorderHorse&&b.folwarkCharter!=FolwarkCharter.Remount)return "Requires Remount charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
@@ -216,6 +218,7 @@ namespace Frontier
             if(c.kind==CommandKind.Revolution)return StartRevolution(c,b);
             if(c.kind==CommandKind.RegionalRevolt)return StartRegionalRevolt(c,b);
             if(c.kind==CommandKind.DanishRequisition)return QueueDanishRequisition(c,b);
+            if(c.kind==CommandKind.FolwarkCharter)return SetFolwarkCharter(c,b);
             if(c.kind==CommandKind.ToggleRecruitment)
             {
                 var recruit=AutoRecruitUnit(c.player);
@@ -391,6 +394,11 @@ namespace Frontier
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 if(e.Complete&&e.def.id==MexicanHacienda)
                     Credit(e.owner,ResourceKind.Food,MexicanHaciendaFoodRate(e.owner)*dt,e.id,e.id,"HaciendaIncome");
+                if(e.Complete&&e.def.id==PolishSejm)
+                {
+                    float income=SejmPolicyRate(e.owner)*dt;
+                    if(income>0)Credit(e.owner,SejmResource(e),income,e.id,e.id,"SejmPolicyIncome");
+                }
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
@@ -483,7 +491,17 @@ namespace Frontier
         {
             if(!gatherLog.TryGetValue(source,out float amount)||amount<=0)return;
             var e=Get(source);gatherLogTarget.TryGetValue(source,out int target);
-            Emit(incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather",e?.owner??-1,source,incomeKind is "BankIncome" or "CustomsDuty"?"Coin":incomeKind=="HaciendaIncome"?"Food":incomeKind=="FactoryIncome"?e?.factoryMode??"Unknown":Get(target)?.def.resource.ToString()??"Coin",amount,target);gatherLog[source]=0;
+            string kind=incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather";
+            string resource=kind switch
+            {
+                "BankIncome" or "CustomsDuty"=>"Coin",
+                "HaciendaIncome"=>"Food",
+                "FactoryIncome"=>e?.factoryMode??"Unknown",
+                "SejmPolicyIncome"=>SejmResource(e).ToString(),
+                _=>Get(target)?.def.resource.ToString()??"Coin"
+            };
+            Emit(kind,e?.owner??-1,source,resource,amount,target);
+            gatherLog[source]=0;
         }
         public void FlushEconomyLog()
         {
@@ -837,6 +855,8 @@ namespace Frontier
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
             if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
             if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
+            if(resource.def.id==PolishFolwark)
+                terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,_=>1f };
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }
     }

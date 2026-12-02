@@ -434,6 +434,7 @@ namespace Frontier
                 if(e.work.kind==WorkKind.Heal)
                     Require(definition.healer&&e.work.target>0&&SnapshotCodec.Finite(e.work.time)&&e.work.time>=0&&
                         (Mathf.Abs(e.work.time-s.time)>.0001f||e.healingTarget==e.work.target),"healing work activity");
+                ValidatePolishSite(s,e,definition.id,Require);
                 Require(SnapshotCodec.Finite(e.factoryElapsed)&&e.factoryElapsed>=0,"factory progress");
                 if(saved.definition=="factory")Require(e.factoryMode=="food"||e.factoryMode=="wood"||e.factoryMode=="coin"||e.factoryMode=="artillery","factory mode");
                 // Clearing a completed/working path deliberately retains its old
@@ -667,6 +668,8 @@ namespace Frontier
                                 "Independence research queue");
                         }
                     }
+                    if(job.kind=="Train"&&job.item==PolishBorderHorse)
+                        Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
                     if(job.kind==DanishRequisitionJob)ValidateDanishRequisition(s,saved,job,Require);
                     if(job.kind=="Age")

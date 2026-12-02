@@ -339,6 +339,7 @@ namespace Frontier
         {
             int before=Mathf.FloorToInt(unit.position.x/8)+Mathf.FloorToInt(unit.position.y/8)*32;
             int after=Mathf.FloorToInt(point.x/8)+Mathf.FloorToInt(point.y/8)*32;
+            if(unit.def.id==PolishLancer)RecordLancerStride(unit,point);
             unit.position=point;
             if(before==after)return;
             // Tick movement is sequential. Later actors must query the current
@@ -391,7 +392,10 @@ namespace Frontier
             if(melee||e.def.projectileSpeed<=0)
             {
                 var impact=target.position;
+                bool charge=PolishLanceReady(e,target,kind);
+                if(charge)damage*=1.4f;
                 ApplyDamage(target,damage,kind,e.owner,e.id);
+                if(charge)ResolvePolishLance(e,target,impact,damage);
                 float area=kind==DamageKind.Melee?MeleeAreaRadius(e):0;
                 if(area>0)
                 {

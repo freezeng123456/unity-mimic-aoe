@@ -16,7 +16,7 @@ namespace Frontier
         public const float ChinampaIrrigationBonus=.30f;
 
         public EntityDef FoodFieldDefinition(int player) =>
-            Rules.Entity(Players[player].civilization==Aztec?AztecChinampa:"farm");
+            Rules.Entity(Players[player].civilization switch { Aztec=>AztecChinampa,Poland=>PolishFolwark,_=>"farm" });
 
         public bool ChinampaIrrigated(Vector2 point)
         {

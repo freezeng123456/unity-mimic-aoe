@@ -267,6 +267,9 @@ namespace Frontier
                 }
                 else if(firstSpecial){if(CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);}
                 else if(firstBank){if(CanSpend(bankReserve,workerReserve))Build(own,workers,"bank");}
+                else if(p.civilization==World.Poland&&p.age>=2&&!saveForAge&&!underAttack&&
+                    Find(own,World.PolishFolwark)==null&&CanSpend(world.EntityCost(player,world.Rules.Entity(World.PolishFolwark)),workerReserve))
+                    Build(own,workers,World.PolishFolwark);
                 else if(!fundOpeningInfantry&&Find(own,"market")==null)Build(own,workers,"market");
                 else if(!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
@@ -1411,6 +1414,8 @@ namespace Frontier
             float score=unit.id=="musketeer"?35:unit.id=="hussar"?25:20;
             if(unit.id=="escort"||unit.id=="shield_guard"||unit.id=="janissary")score=38;
             if(unit.id=="cuirassier")score=38;
+            if(unit.id==World.PolishLancer)score=36;
+            if(unit.id==World.PolishMarksman)score=36;
             if(unit.id=="abus")score=36;
             if(unit.id=="azap")score=24+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*10;
             if(unit.id=="deli")score=25;

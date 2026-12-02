@@ -744,7 +744,8 @@
         "lakota",
         "usa",
         "mexico",
-        "denmark"
+        "denmark",
+        "poland"
       ],
       "meleeBonuses": [
         {
@@ -822,7 +823,8 @@
         "lakota",
         "usa",
         "mexico",
-        "denmark"
+        "denmark",
+        "poland"
       ],
       "canReceiveHealing": true
     },
@@ -885,7 +887,8 @@
         "russia",
         "hausa",
         "lakota",
-        "mexico"
+        "mexico",
+        "poland"
       ],
       "canReceiveHealing": true
     },
@@ -1575,7 +1578,8 @@
       "killXp": 45,
       "canReceiveHealing": false,
       "excludedCivilizations": [
-        "aztec"
+        "aztec",
+        "poland"
       ]
     },
     {
@@ -10609,6 +10613,196 @@
           "multiplier": 1.3
         }
       ]
+    },
+    {
+      "id": "pl_folwark",
+      "name": "Folwark",
+      "description": "Farming and housing. In Age II, permanently charter this holding for grain or remounts until paid to recharter.",
+      "civilization": "poland",
+      "kind": 1,
+      "tags": 256,
+      "width": 6.2,
+      "depth": 5.2,
+      "hp": 1320,
+      "vision": 13,
+      "age": 1,
+      "cost": {
+        "wood": 190
+      },
+      "time": 37,
+      "capacity": 8,
+      "population": 0,
+      "buildXp": 22,
+      "killXp": 23,
+      "resource": 1,
+      "gatherRate": 0.51
+    },
+    {
+      "id": "pl_sejm",
+      "name": "Sejm Hall",
+      "description": "One assembly per player. Choose food, wood or coin. Revenue grows with your living settlers.",
+      "civilization": "poland",
+      "kind": 1,
+      "tags": 256,
+      "width": 5.0,
+      "depth": 4.5,
+      "hp": 1550,
+      "vision": 19,
+      "age": 2,
+      "cost": {
+        "wood": 210,
+        "coin": 50
+      },
+      "time": 44,
+      "population": 0,
+      "buildXp": 25,
+      "killXp": 28
+    },
+    {
+      "id": "pl_hetman",
+      "name": "Field Hetman",
+      "description": "Mounted explorer and treasure claimant. Can construct a Trade Post or Sejm Hall.",
+      "civilization": "poland",
+      "kind": 0,
+      "tags": 520,
+      "hp": 405,
+      "radius": 0.61,
+      "speed": 5.8,
+      "vision": 25,
+      "age": 1,
+      "population": 0,
+      "scout": true,
+      "damage": 19,
+      "meleeDamage": 19,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "period": 1.8,
+      "windup": 0.32,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "killXp": 8,
+      "constructs": [
+        "trade_post",
+        "pl_sejm"
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "pl_winged_lancer",
+      "name": "Winged Lancer",
+      "description": "Heavy cavalry. A running approach empowers the next successful strike and can hit an enemy directly behind the target.",
+      "civilization": "poland",
+      "kind": 0,
+      "tags": 24,
+      "producer": "stable",
+      "hp": 345,
+      "radius": 0.67,
+      "speed": 6.54,
+      "vision": 19,
+      "damage": 31,
+      "meleeDamage": 31,
+      "siegeDamage": 20,
+      "range": 1.35,
+      "period": 1.75,
+      "windup": 0.32,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.2,
+      "cost": {
+        "food": 155,
+        "coin": 110
+      },
+      "time": 40,
+      "age": 2,
+      "population": 3,
+      "batch": 5,
+      "trainXp": 12,
+      "killXp": 18,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.35
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "pl_border_horse",
+      "name": "Border Horse",
+      "description": "Light cavalry trained at a Remount Folwark. Skirmishes against heavy cavalry.",
+      "civilization": "poland",
+      "kind": 0,
+      "tags": 40,
+      "producer": "pl_folwark",
+      "hp": 193,
+      "radius": 0.62,
+      "speed": 6.65,
+      "vision": 19,
+      "damage": 19,
+      "meleeDamage": 19,
+      "siegeDamage": 13,
+      "range": 1.3,
+      "period": 1.55,
+      "windup": 0.28,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.1,
+      "cost": {
+        "food": 85,
+        "coin": 65
+      },
+      "time": 29,
+      "age": 2,
+      "population": 2,
+      "batch": 5,
+      "trainXp": 9,
+      "killXp": 13,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 1.7
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "pl_foot_rifle",
+      "name": "County Rifleman",
+      "description": "Short-range supporting infantry. Counters infantry and needs cavalry cover.",
+      "civilization": "poland",
+      "kind": 0,
+      "tags": 5,
+      "producer": "barracks",
+      "hp": 124,
+      "radius": 0.4,
+      "speed": 4.18,
+      "vision": 18,
+      "damage": 17,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 13,
+      "period": 2.55,
+      "windup": 0.32,
+      "projectileSpeed": 36,
+      "damageKind": 1,
+      "rangedResist": 0.17,
+      "cost": {
+        "food": 65,
+        "coin": 50
+      },
+      "time": 29,
+      "age": 2,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 8,
+      "killXp": 13,
+      "rangedBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.7
+        }
+      ],
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -18570,6 +18764,90 @@
       "tags": 128,
       "resource": 2,
       "gather": 0.1
+    },
+    {
+      "id": "pl_commons_levy",
+      "name": "Commons Tally",
+      "description": "Sejm revenue rises by 25%.",
+      "civilization": "poland",
+      "building": "pl_sejm",
+      "age": 3,
+      "cost": {
+        "wood": 110,
+        "coin": 130
+      },
+      "time": 33
+    },
+    {
+      "id": "pl_crop_rotation",
+      "name": "County Granaries",
+      "description": "Settlers gather food 10% faster.",
+      "civilization": "poland",
+      "building": "pl_folwark",
+      "age": 2,
+      "cost": {
+        "wood": 90,
+        "coin": 70
+      },
+      "time": 30,
+      "tags": 128,
+      "gather": 0.1,
+      "resource": 1
+    },
+    {
+      "id": "pl_remount_network",
+      "name": "Remount Stations",
+      "description": "Border Horse and Winged Lancer train 20% faster.",
+      "civilization": "poland",
+      "building": "stable",
+      "age": 3,
+      "cost": {
+        "food": 90,
+        "coin": 90
+      },
+      "time": 30,
+      "units": [
+        "pl_border_horse",
+        "pl_winged_lancer"
+      ],
+      "trainSpeed": 0.2
+    },
+    {
+      "id": "pl_lancers_veteran",
+      "name": "Veteran Winged Lancers",
+      "description": "Winged Lancer hit points and attack rise 20%.",
+      "civilization": "poland",
+      "building": "stable",
+      "age": 3,
+      "cost": {
+        "wood": 135,
+        "coin": 135
+      },
+      "time": 40,
+      "units": [
+        "pl_winged_lancer"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "pl_lancers_guard",
+      "name": "Crown Winged Lancers",
+      "description": "Winged Lancer hit points and attack rise a further 25%.",
+      "civilization": "poland",
+      "building": "stable",
+      "age": 4,
+      "requires": "pl_lancers_veteran",
+      "cost": {
+        "wood": 210,
+        "coin": 210
+      },
+      "time": 52,
+      "units": [
+        "pl_winged_lancer"
+      ],
+      "health": 0.25,
+      "attack": 0.25
     }
   ],
   "cards": [
@@ -24022,6 +24300,98 @@
       "count": 7,
       "repeatable": true,
       "coinCost": 320
+    },
+    {
+      "id": "pl_sown_fields",
+      "name": "Sown Fields",
+      "description": "250 food in crates.",
+      "civilization": "poland",
+      "age": 1,
+      "crates": {
+        "food": 250
+      },
+      "travel": 36
+    },
+    {
+      "id": "pl_border_levy",
+      "name": "County Watch",
+      "description": "Receive four County Riflemen.",
+      "civilization": "poland",
+      "age": 2,
+      "unit": "pl_foot_rifle",
+      "count": 4,
+      "travel": 34
+    },
+    {
+      "id": "pl_winged_banner",
+      "name": "Winged Banner",
+      "description": "Receive two Winged Lancers.",
+      "civilization": "poland",
+      "age": 2,
+      "unit": "pl_winged_lancer",
+      "count": 2,
+      "travel": 42
+    },
+    {
+      "id": "pl_remount_supply",
+      "name": "County Remounts",
+      "description": "Receive three Border Horse cavalry.",
+      "civilization": "poland",
+      "age": 2,
+      "unit": "pl_border_horse",
+      "count": 3,
+      "travel": 38
+    },
+    {
+      "id": "pl_commons_tally",
+      "name": "Custom of the Commons",
+      "description": "Research Commons Tally for stronger Sejm revenue.",
+      "civilization": "poland",
+      "age": 3,
+      "tech": "pl_commons_levy",
+      "travel": 40
+    },
+    {
+      "id": "pl_remount_edicts",
+      "name": "Roadside Stables",
+      "description": "Research Remount Stations.",
+      "civilization": "poland",
+      "age": 3,
+      "tech": "pl_remount_network",
+      "travel": 37
+    },
+    {
+      "id": "pl_grain_exports",
+      "name": "Vistula Grain Barges",
+      "description": "450 coin in crates.",
+      "civilization": "poland",
+      "age": 3,
+      "crates": {
+        "coin": 450
+      },
+      "travel": 43
+    },
+    {
+      "id": "pl_crown_watch",
+      "name": "Crown Watch",
+      "description": "Receive eight County Riflemen.",
+      "civilization": "poland",
+      "age": 4,
+      "unit": "pl_foot_rifle",
+      "count": 8,
+      "travel": 43
+    },
+    {
+      "id": "pl_land_grants",
+      "name": "Land Grants",
+      "description": "650 wood and 250 food in crates.",
+      "civilization": "poland",
+      "age": 4,
+      "crates": {
+        "food": 250,
+        "wood": 650
+      },
+      "travel": 47
     }
   ],
   "ages": [
@@ -24490,6 +24860,20 @@
       "id": "denmark",
       "name": "Denmark–Norway",
       "description": "Collect duties from rival Home City deliveries. Order grain or timber from the Customs House, advance at lower costs and defend waterways with cutters.",
+      "startingWorkers": 6,
+      "startingResources": {
+        "food": 300,
+        "wood": 300,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 135
+      }
+    },
+    {
+      "id": "poland",
+      "name": "Poland–Lithuania",
+      "description": "Balance field and remount charters. A Sejm turns settler growth into chosen supplies. Winged Lancers strike with a running approach.",
       "startingWorkers": 6,
       "startingResources": {
         "food": 300,
@@ -27482,6 +27866,85 @@
       "description": "Receive seven Strait Guards.",
       "unit": "dk_strait_guard",
       "count": 7
+    },
+    {
+      "id": "pl_river_factor_2",
+      "name": "Vistula Factor",
+      "description": "Receive 300 wood.",
+      "civilization": "poland",
+      "age": 2,
+      "crates": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "pl_field_marshal_2",
+      "name": "Field Marshal",
+      "description": "Receive three County Riflemen.",
+      "civilization": "poland",
+      "age": 2,
+      "unit": "pl_foot_rifle",
+      "count": 3
+    },
+    {
+      "id": "pl_granary_3",
+      "name": "Granary Commissioner",
+      "description": "Receive 360 food and 220 coin.",
+      "civilization": "poland",
+      "age": 3,
+      "crates": {
+        "food": 360,
+        "coin": 220
+      }
+    },
+    {
+      "id": "pl_cavalry_3",
+      "name": "Cavalry Tribune",
+      "description": "Receive three Winged Lancers.",
+      "civilization": "poland",
+      "age": 3,
+      "unit": "pl_winged_lancer",
+      "count": 3
+    },
+    {
+      "id": "pl_treasurer_4",
+      "name": "Commonwealth Treasurer",
+      "description": "Receive 450 wood and 550 coin.",
+      "civilization": "poland",
+      "age": 4,
+      "crates": {
+        "wood": 450,
+        "coin": 550
+      }
+    },
+    {
+      "id": "pl_border_4",
+      "name": "Frontier Commander",
+      "description": "Receive five Border Horse cavalry.",
+      "civilization": "poland",
+      "age": 4,
+      "unit": "pl_border_horse",
+      "count": 5
+    },
+    {
+      "id": "pl_law_5",
+      "name": "Chancellor",
+      "description": "Receive 800 wood and 700 coin.",
+      "civilization": "poland",
+      "age": 5,
+      "crates": {
+        "wood": 800,
+        "coin": 700
+      }
+    },
+    {
+      "id": "pl_crown_5",
+      "name": "Crown Grand Marshal",
+      "description": "Receive five Winged Lancers.",
+      "civilization": "poland",
+      "age": 5,
+      "unit": "pl_winged_lancer",
+      "count": 5
     }
   ],
   "neutralAllies": [

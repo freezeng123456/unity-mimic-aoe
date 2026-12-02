@@ -1,0 +1,484 @@
+{
+  "status": "POLISH_COMMONWEALTH_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 26,
+    "poland": {
+      "entities": 6,
+      "techs": 5,
+      "cards": 9,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "editMode": "Paid independent estate specializations, remount production, real Sejm allocation, and running lance impact with collateral targeting. Includes checkpoints and a LAN full state.",
+    "playMode": "Normal skirmish entry, paid Age II, clicked specialization and Sejm policy, paid cavalry recruitment, Warsaw and rendered feathers. Fixture supplied resources.",
+    "macOS": "Standard Winding Valley skirmish from Age I with autoplay, normal Quit, and no exception outside the individually identified platform warning."
+  },
+  "editMode": {
+    "path": "Builds/PolishCommonwealth207/edit-final.xml",
+    "sha256": "05eb693a1214b7b78b99dac95034bf49f65666a50bf3ef051e8892b18b73e7a6",
+    "passed": 34,
+    "cases": [
+      "PaidChartersAreLocalAndUnlockOnlyTheRemountQueue",
+      "SejmSwitchesRealIncomeWithSettlerPopulationAndStopsIfDemolished",
+      "PaidWingedLancerChargesAfterMovementAndOnlyHitsTheLineBehind"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/PolishCommonwealth207/play-final.xml",
+    "sha256": "2cebeb7f0f73be08ed4acc1b82055f2de8ea59cd84ceea0db163c1fc49993a3b",
+    "passed": 21,
+    "cases": [
+      "NormalSkirmishGivesPaidCharterPolicyAndWingedLancer"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "5ff77bd157a8ecd452b9a354156c5e0f9bf23edaced2dcb5020d8006d544d0ab"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecturePolish.cs",
+      "sha256": "40760e122fb275698fbe80273abb26b11a1f93cffaba098d5f9b4adc3cbfad50"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecturePolish.cs.meta",
+      "sha256": "9d36701315aabcee1278fccf5ba39f6a4894179bce04098d0eeaf5e62edb50ed"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "d0426d487c9424c7fe8d8e496b3694a886c17f8894b877ebb8d5f5b88b042022"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "42f27935071cd97e8fb615d672d5a7b18ed9fd0d21a91c36f1c4819db28b5f2d"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArtPolish.cs",
+      "sha256": "e2802bdc8bdadfe9c43e7390cabf4d569c0bbaaff05c2ebe3089f98d90070e45"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArtPolish.cs.meta",
+      "sha256": "a9a660ec78d728a205caba04991377a64f8529e81d29ac4ec55c515ac5b6f450"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "fce71c8ed6dc62442386930bf5fb543e7a352a2fa9fb966e18eaaca91b966300"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "67d17731f9d911412b0206a8a149e02def50522c7b4f4ad970ef7e6e60d218e1"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AztecLakeEconomy.cs",
+      "sha256": "e75afef9dc2d0d5122ad21fbbe64479e5bda0aee78239f14a2bd78d22f7c289a"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "bc4e7315c5c88c8ba82ffbbd85a9fb845c04a40b174963bc3e355fdf5ec41257"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "650d9a8a5332982c08dc6039505e466a9136dcb6f8457ae0e44aa9a92a8a1ea9"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "22fb0e72a7a47f8fcb4918cb61c1b14c3dccade4e9c876165466c204e7c8b3d8"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Landmarks.cs",
+      "sha256": "375e36bf47b535f40644f83e7d525a389adce447d9be99f540372d342decf624"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "574ccdd6af46e43057cc6413a2c5602ab9240255017800f6cee8df8e4b41c780"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/MovementCombat.cs",
+      "sha256": "e95249fd3dbf6e3a4be2ed4a8bd7912a0d4d2a3d227d3eee08b3a98b35a207ff"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishCommonwealth.cs",
+      "sha256": "02798a71c38aa65555be5e4dd94d4ff42b19600a074b351df2845cb92b61ff98"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishCommonwealth.cs.meta",
+      "sha256": "3f2cf16a2a2635261045b408a880c9f931d47e9c6911180eda71dce61860c351"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "28ac57539a5c926c205a780b6a6788b00454381998c7e1a1600632fbac59c8ac"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "34c08813d88dbcc289ef85d07e66dbe2a1f00072e1c01faafe3f069f3599417f"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishCommonwealthTests.cs",
+      "sha256": "3a737b730e2c43d746a0c013df34a79946719b2af74688ce07dbfc94589fafa9"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishCommonwealthTests.cs.meta",
+      "sha256": "b55369dbd1d4627de07d18d533cd3045ce0b01f2595577fb04de93cf9fd57f18"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishCommonwealthUiTests.cs",
+      "sha256": "e303df599c9c736c73eef3e1218f6f000f22bf9e76c0fe188fe3b414b331d926"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishCommonwealthUiTests.cs.meta",
+      "sha256": "7de7231abbb382c0889947215df9207f222ca26cbcce9db841010bf5a1471d6a"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "f00fffd83a248e16411ffbaed3e654877b2793505afe959d30d5f8127ba25b6d"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/pl207-sejm.jpg",
+    "sha256": "60979101e27a0b25ed28ccd916a67c3025fe183631a34c21748e326c0dfb5b51"
+  },
+  "native": {
+    "receipt": "Builds/PolishCommonwealth207/Native/smoke.json",
+    "receiptSha256": "66bbba63b189b993fc37e88ac7718ec198ab6582cb0a6aacd7fc8143f2a6bafb",
+    "eventLog": "Builds/PolishCommonwealth207/Native/Data/Reports/20261202-202536-661-448053df2a39444b889b144c1704c5b2-quit-events.jsonl",
+    "eventLogSha256": "fb7d069852d8dd634f1f313376a7c2c4869258c69a8652db0b150238031428c0",
+    "appBuildGUID": "2f32447c3f944de7b71765df2b8ecdd2",
+    "civilizations": [
+      "poland",
+      "denmark"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 1085.0821533203125,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [
+      "2026-12-03 04:23:37.271 Frontier Reckoning[97707:10526446] error messaging the mach port for IMKCFRunLoopWakeUpReliable"
+    ],
+    "screenshotSha256": "af012c8e28a54b3d4bac18ea117c03a0c909f4f9c471b62505282549024201bf",
+    "sejmIncome": {
+      "Food": 23.03,
+      "Wood": 362.096,
+      "Coin": 708.655
+    },
+    "paidLancerOrders": 5,
+    "trainedLancers": 5.0,
+    "runningImpacts": 13,
+    "milestones": [
+      {
+        "time": 300.1091003417969,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 300.1091003417969,
+        "kind": "AgeRouteChosen",
+        "message": "pl_field_marshal_2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 356.612548828125,
+        "kind": "BuildingComplete",
+        "message": "Sejm Hall ready",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 357.61260986328125,
+        "kind": "SejmPolicyChanged",
+        "message": "Coin",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 541.0149536132812,
+        "kind": "BuildingComplete",
+        "message": "Folwark ready",
+        "entity": 207,
+        "amount": 0.0
+      },
+      {
+        "time": 601.2002563476562,
+        "kind": "SejmPolicyChanged",
+        "message": "Wood",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 601.2002563476562,
+        "kind": "Payment",
+        "message": "Winged Lancer \u00d71: 155 F / 0 W / 110 C",
+        "entity": 194,
+        "amount": 0.0
+      },
+      {
+        "time": 641.2904663085938,
+        "kind": "UnitTrained",
+        "message": "pl_winged_lancer",
+        "entity": 194,
+        "amount": 1.0
+      },
+      {
+        "time": 641.9902954101562,
+        "kind": "Payment",
+        "message": "Winged Lancer \u00d71: 155 F / 0 W / 110 C",
+        "entity": 194,
+        "amount": 0.0
+      },
+      {
+        "time": 643.1900024414062,
+        "kind": "SejmPolicyChanged",
+        "message": "Food",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 643.1900024414062,
+        "kind": "FolwarkChartered",
+        "message": "Grain",
+        "entity": 207,
+        "amount": 0.0
+      },
+      {
+        "time": 658.7861938476562,
+        "kind": "SejmPolicyChanged",
+        "message": "Wood",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 661.1856079101562,
+        "kind": "SejmPolicyChanged",
+        "message": "Coin",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 682.0805053710938,
+        "kind": "UnitTrained",
+        "message": "pl_winged_lancer",
+        "entity": 194,
+        "amount": 1.0
+      },
+      {
+        "time": 687.0792846679688,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 247,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 692.6779174804688,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 243,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 694.0775756835938,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 242,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 697.7766723632812,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 232,
+        "amount": 58.590003967285156
+      },
+      {
+        "time": 718.0717163085938,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 242,
+        "amount": 58.590003967285156
+      },
+      {
+        "time": 718.6715698242188,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 232,
+        "amount": 58.590003967285156
+      },
+      {
+        "time": 803.2509155273438,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 242,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 809.8493041992188,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 232,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 820.4467163085938,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 247,
+        "amount": 58.590003967285156
+      },
+      {
+        "time": 830.3442993164062,
+        "kind": "Payment",
+        "message": "Winged Lancer \u00d71: 155 F / 0 W / 110 C",
+        "entity": 194,
+        "amount": 0.0
+      },
+      {
+        "time": 870.4345092773438,
+        "kind": "UnitTrained",
+        "message": "pl_winged_lancer",
+        "entity": 194,
+        "amount": 1.0
+      },
+      {
+        "time": 874.2335815429688,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 271,
+        "amount": 58.590003967285156
+      },
+      {
+        "time": 879.2323608398438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 879.2323608398438,
+        "kind": "AgeRouteChosen",
+        "message": "pl_granary_3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 915.5234985351562,
+        "kind": "SejmPolicyChanged",
+        "message": "Wood",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 926.3208618164062,
+        "kind": "Payment",
+        "message": "Winged Lancer \u00d71: 155 F / 0 W / 110 C",
+        "entity": 194,
+        "amount": 0.0
+      },
+      {
+        "time": 929.9199829101562,
+        "kind": "BuildingComplete",
+        "message": "Folwark ready",
+        "entity": 275,
+        "amount": 0.0
+      },
+      {
+        "time": 932.3193969726562,
+        "kind": "SejmPolicyChanged",
+        "message": "Coin",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 934.7188110351562,
+        "kind": "FolwarkChartered",
+        "message": "Grain",
+        "entity": 275,
+        "amount": 0.0
+      },
+      {
+        "time": 947.9155883789062,
+        "kind": "SejmPolicyChanged",
+        "message": "Wood",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 966.4110717773438,
+        "kind": "UnitTrained",
+        "message": "pl_winged_lancer",
+        "entity": 194,
+        "amount": 1.0
+      },
+      {
+        "time": 969.5103149414062,
+        "kind": "SejmPolicyChanged",
+        "message": "Coin",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 971.9097290039062,
+        "kind": "SejmPolicyChanged",
+        "message": "Wood",
+        "entity": 177,
+        "amount": 0.0
+      },
+      {
+        "time": 979.1079711914062,
+        "kind": "Payment",
+        "message": "Winged Lancer \u00d71: 155 F / 0 W / 110 C",
+        "entity": 194,
+        "amount": 0.0
+      },
+      {
+        "time": 1019.1981811523438,
+        "kind": "UnitTrained",
+        "message": "pl_winged_lancer",
+        "entity": 194,
+        "amount": 1.0
+      },
+      {
+        "time": 1034.39453125,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 298,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 1038.193603515625,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 285,
+        "amount": 43.39999771118164
+      },
+      {
+        "time": 1039.0933837890625,
+        "kind": "BuildingComplete",
+        "message": "Folwark ready",
+        "entity": 293,
+        "amount": 0.0
+      },
+      {
+        "time": 1049.8907470703125,
+        "kind": "FolwarkChartered",
+        "message": "Grain",
+        "entity": 293,
+        "amount": 0.0
+      },
+      {
+        "time": 1079.9833984375,
+        "kind": "WingedLanceImpact",
+        "message": "Lance charge",
+        "entity": 285,
+        "amount": 43.39999771118164
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/PolishCommonwealth207/Frontier-Reckoning-207-macOS.zip",
+    "zip_bytes": 195479642,
+    "zip_sha256": "dfcc094bafa9705e4dd1c4490b43d2fa786d1ccbf06a185fa2def9d5fbc80fe1",
+    "archived_app_all_files_sha256_match": true
+  }
+}

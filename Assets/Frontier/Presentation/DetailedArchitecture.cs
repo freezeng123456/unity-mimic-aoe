@@ -227,6 +227,8 @@ namespace Frontier
                     case World.DanishCustomsHouse: DanishCustomsHall();break;
                     case World.DanishRoundChurch: DanishFortifiedRoundChurch();break;
                     case World.MexicanHacienda: MexicanHacienda();break;
+                    case World.PolishFolwark: PolishManor();break;
+                    case World.PolishSejm: PolishAssemblyHall();break;
                     case World.IncaHouse:
                     case World.IncaTambo:
                     case World.IncaLodge:

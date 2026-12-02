@@ -116,6 +116,8 @@ namespace Frontier
             key=unchecked((((key*397+(selected?.occupants.Count??0))*31+(selected?.shielded==true?1:0))*31+(selected?.autoRecruitPaused==true?1:0))*31+(selected?.factoryMode?.GetHashCode()??0));
             key=unchecked((key*31+(int)p.politicalPhase)*31+(selected?.def.id?.GetHashCode()??0));
             if(p.civilization==World.Mexico)key=unchecked(key*31+(p.regionalRevolt?.GetHashCode()??0));
+            if(selected?.def.id==World.PolishFolwark)key=unchecked(key*31+(int)selected.folwarkCharter);
+            if(selected?.def.id==World.PolishSejm)key=unchecked(key*31+(int)selected.tradeMode);
             if(selected?.def.id=="trade_post")
             {
                 var world=game.World;
@@ -330,6 +332,10 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                else if(selected.def.id==World.PolishFolwark&&selected.owner==game.ObserverPlayer)
+                    details.text+="\n"+selected.folwarkCharter+" charter";
+                else if(selected.def.id==World.PolishSejm&&selected.owner==game.ObserverPlayer&&selected.Complete)
+                    details.text+=$"\n{World.SejmResource(selected)} · {w.SejmPolicyRate(selected.owner):0.##} / second";
                 else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
                     details.text+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
@@ -524,6 +530,30 @@ namespace Frontier
                         InvalidateActions();
                     },"Arriving land shipments use this relay while its Longhouse link stands. "+reason,selected||reason=="");
                 }
+                if(e.def.id==World.PolishFolwark)
+                    foreach(var charter in new[]{FolwarkCharter.Grain,FolwarkCharter.Remount})
+                    {
+                        string reason=world.FolwarkCharterReason(player,e,charter);
+                        string label=charter==FolwarkCharter.Grain?"GRAIN CHARTER":"REMOUNT CHARTER";
+                        string effect=charter==FolwarkCharter.Grain?"Workers gather 35% faster here.":
+                            "Trains Border Horse cavalry. Workers gather 25% slower here.";
+                        add(label+"\n"+ShortCost(World.FolwarkCharterCost),()=>
+                        {
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.FolwarkCharter,
+                                actors=new[]{e.id},index=(int)charter});
+                            InvalidateActions();
+                        },effect+" "+reason,reason=="");
+                    }
+                if(e.def.id==World.PolishSejm)
+                    foreach(var policy in new[]{ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin})
+                    {
+                        bool active=World.SejmResource(e)==policy;
+                        add((active?"[ACTIVE] ":"")+policy.ToString().ToUpperInvariant(),()=>
+                        {
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.TradeMode,actors=new[]{e.id},index=(int)policy});
+                            InvalidateActions();
+                        },"Direct assembly income to this resource.",!active);
+                    }
                 if(e.def.id==World.DanishCustomsHouse)
                     foreach(string order in new[]{World.DanishTimberOrder,World.DanishGrainOrder})
                     {
@@ -871,6 +901,7 @@ namespace Frontier
             World.UnitedStates=>"HOME CITY · PHILADELPHIA",
             World.Mexico=>"HOME CITY · MEXICO CITY",
             World.Denmark=>"HOME CITY · COPENHAGEN",
+            World.Poland=>"HOME CITY · WARSAW",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

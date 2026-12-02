@@ -239,6 +239,7 @@ namespace Frontier
             {
                 if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
                 if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
+                if(e.def.id==World.PolishLancer)WingedLancerHarness(root,rig,riderY);
                 PrepareSkinnedEuropeanKit(root,rig,e,team,riderY);
                 if(e.def.id==World.CavalryArcher)
                 {
@@ -278,6 +279,7 @@ namespace Frontier
                 rig.CaptureInitialPose();
                 return root;
             }
+            if(e.def.id==World.PolishLancer)WingedLancerHarness(root,rig,riderY);
             if(e.def.revolutionary)rig.SupplyCollectorWeapon=rig.Weapon;
             ExpansionEquipment(root,e,rig,team,riderY);
             ClassicEquipment(root,e,rig,team,riderY);
@@ -996,7 +998,7 @@ namespace Frontier
                     new Color(.47f,.52f,.53f));
             }
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id==World.MexicanVaquero)
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);

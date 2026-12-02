@@ -28,6 +28,7 @@ namespace Frontier
             World.UnitedStates=>World.AmericanArmory,
             World.Mexico=>World.MexicanHacienda,
             World.Denmark=>World.DanishCustomsHouse,
+            World.Poland=>World.PolishSejm,
             World.Haudenosaunee when world.Entities.Exists(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id==World.HaudLonghouse)
                 =>World.HaudRelay,
             World.Indian when world.Players[player].age>=2=>World.SacredField,_=>""
@@ -42,8 +43,29 @@ namespace Frontier
             if(Building==World.SacredField&&!saving&&!underAttack)DevelopSacredHerd(own,visible,reserve);
             if(Building==World.ItalianLoggia&&!saving&&!underAttack)TradeAtLoggia(own,reserve);
             if(Building==World.DanishCustomsHouse&&!saving&&!underAttack)RequisitionDanishSupplies(own,reserve);
+            if(Building==World.PolishSejm)ManagePolishEconomy(own,reserve,saving||underAttack);
             if(world.Players[player].civilization==World.Haudenosaunee)ReviewRelay(own,visible,underAttack);
         }
+        void ManagePolishEconomy(List<EntityState> own,Cost reserve,bool conserve)
+        {
+            var sejm=own.Find(e=>e.def.id==World.PolishSejm&&e.Complete&&e.Alive);
+            var stock=world.Players[player].resources;
+            if(sejm!=null)
+            {
+                var resource=World.SejmResource(sejm);
+                var wanted=stock.coin<reserve.coin+300?ResourceKind.Coin:
+                    stock.wood<reserve.wood+210?ResourceKind.Wood:
+                    stock.food<reserve.food+260?ResourceKind.Food:resource;
+                if(resource!=wanted)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{sejm.id},index=(int)wanted});
+            }
+            if(conserve||world.Players[player].age<2||!CanSpend(World.FolwarkCharterCost,reserve))return;
+            var estate=own.Find(e=>e.def.id==World.PolishFolwark&&e.Complete&&e.Alive&&e.folwarkCharter==FolwarkCharter.Mixed);
+            if(estate==null)return;
+            var charter=own.Exists(e=>e.def.id==World.PolishFolwark&&e.Alive&&e.folwarkCharter==FolwarkCharter.Grain)
+                ?FolwarkCharter.Remount:FolwarkCharter.Grain;
+            Send(new GameCommand{kind=CommandKind.FolwarkCharter,actors=new[]{estate.id},index=(int)charter});
+        }
+
         void RequisitionDanishSupplies(List<EntityState> own,Cost reserve)
         {
             var site=own.Find(e=>e.def.id==World.DanishCustomsHouse&&e.Complete&&e.queue.Count==0);
