@@ -30,7 +30,7 @@ namespace Frontier
         {
             if(UsesWonderAges(player)&&PendingAgeWonder(player)!=null)return true;
             foreach(var e in Entities)if(e.Alive&&e.owner==player)foreach(var job in e.queue)
-                if(job.kind=="Age"||job.kind=="Revolution")return true;
+                if(job.kind is "Age" or "Revolution" or RegionalRevoltJob)return true;
             return false;
         }
         public bool WorkerSourcesClosed(int player)
@@ -45,6 +45,7 @@ namespace Frontier
         {
             var p=P(player);if(p==null||IndependenceActive)return new List<string>();
             if(p.politicalPhase!=PoliticalPhase.Empire)return new List<string>(RevolutionDefinition(player)?.cards??Array.Empty<string>());
+            var regional=MexicanRevolt(player);if(regional!=null)return new List<string>(regional.cards);
             var cards=new List<string>(p.deck);
             AppendFederalCards(p,cards);
             return cards;
@@ -182,6 +183,7 @@ namespace Frontier
                     Array.IndexOf(saved.technologies,CivilianRebuildingTechnology)<0&&p.civilianRebuiltAt==0,"civilian rebuilding receipt");
                 Require(DeckLibrary.Validate(rules,p.civilization,saved.deck)=="","opening deck");
                 ValidateFederalStatehood(rules,saved,Require);
+                ValidateMexicanRevoltSnapshot(rules,snapshot,saved,Require);
                 var sent=new HashSet<string>();foreach(string id in saved.sentCards)
                 {
                     if(id!=null&&id.EndsWith(SecondShipmentSuffix,StringComparison.Ordinal))
@@ -193,7 +195,7 @@ namespace Frontier
                     var card=rules.Card(id);
                     Require(card!=null&&sent.Add(id)&&(card.revolutionOnly
                         ?completed&&Array.IndexOf(rule.cards,id)>=0
-                        :Array.IndexOf(saved.deck,id)>=0||FederalCardUnlocked(p,card,saved.technologies)),"card history");
+                        :Array.IndexOf(saved.deck,id)>=0||FederalCardUnlocked(p,card,saved.technologies)||PriorRegionalCard(rules,saved,card)),"card history");
                 }
                 var japanPending=new Dictionary<string,int>();
                 foreach(var shipment in saved.shipments)
@@ -235,7 +237,7 @@ namespace Frontier
                         reserved+=job.population;
                         if(job.kind=="Train"||job.kind=="Gift")
                             Require(rules.Entity(job.item)?.revolutionary!=true,"direct revolutionary production");
-                        if(job.kind=="Age"||job.kind=="Revolution")commitments++;
+                        if(job.kind is "Age" or "Revolution" or RegionalRevoltJob)commitments++;
                         if(job.kind=="Age")Require(!completed,"age after revolution");
                         if(job.kind=="Revolution")Require(entity.state.Alive&&entity.state.Complete&&entity.definition=="town"&&!completed&&snapshot.maxAge==5&&p.age==4&&rule!=null&&job.item==rule.id&&
                             job.duration==rule.time&&job.count==1&&job.population==0&&job.paid.food==rule.cost.food&&job.paid.wood==rule.cost.wood&&job.paid.coin==rule.cost.coin&&job.elapsed<=job.duration,"queued commitment");

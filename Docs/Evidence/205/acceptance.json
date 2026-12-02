@@ -1,0 +1,283 @@
+{
+  "status": "MEXICAN_REUNIFICATION_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 24,
+    "mexico": {
+      "entities": 5,
+      "techs": 17,
+      "cards": 42,
+      "ageChoices": 8,
+      "federalCards": 16,
+      "regionalCards": 18,
+      "regionalRevolts": 6
+    }
+  },
+  "scope": {
+    "editMode": "Six paid revolts, all three return ages, two order queues, cancelled-refund and early cavalry, timed Hacienda food, LAN delta, and in-transit regional cards continuing after return.",
+    "playMode": "Normal skirmish entry, paid Age II, mouse-built Hacienda, Sierra Council, actual regional cargo landing, and Tabasco reunification. Fixture added funds and XP.",
+    "macOS": "Normal Mac binary, standard Winding Valley skirmish from Age I with autoplay."
+  },
+  "editMode": {
+    "path": "Builds/MexicanRevolts205/edit-final.xml",
+    "sha256": "46b52737f5709bc1b94f1c4c1a22bad8fead63b7e58c64355762c444c44f7309",
+    "passed": 96,
+    "cases": [
+      "AllThreeAgesSupportARealRevoltAndPaidReunification(False)",
+      "AllThreeAgesSupportARealRevoltAndPaidReunification(True)",
+      "CancelledRevoltRefundsOnceAndBajaVaquerosAreActuallyAffordableAtAgeTwo",
+      "HaciendaIncomeIncreasesOnlyWhileAnAgrarianRevoltIsActive"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/MexicanRevolts205/play.xml",
+    "sha256": "74776324ef3e68f53d2e32f9552025069d04fff212367c9777828fc8a5038b24",
+    "passed": 21,
+    "cases": [
+      "PaidSierraRevoltSwapsTheDeckAndReunificationRestoresMexicoCity"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "4967910b4ac624ad45b06b71da91ad8360ec289b4baa1d2c66f66be693f6a5bc"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "92db7f733f244fceba934cafa5eb189c28236b567eb5dee30919eded976ff2fe"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureMexico.cs",
+      "sha256": "86e2cf999315a97014d8d2cc49271dc71cd1dce95841a31835fc73f30ea8d373"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureMexico.cs.meta",
+      "sha256": "25556df57353bfaa88809637d87640ae5b178ab23548acb11b8b08ef1d0657e8"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "6b46c5c0d2685e3827042b046efb4e1be994508488425b390d91a9e36f2d9941"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs",
+      "sha256": "c309431a47f0757845dc3efc179be41df9fa413b2c50747a708e5a2b2f9a9c82"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudMexicanRevolts.cs",
+      "sha256": "d4cafe1772dcbce778a81866ea99889286dd8b328e8b846e4c5881fe068da2ae"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudMexicanRevolts.cs.meta",
+      "sha256": "65f3acca1e1199ae474455898f5874bf27e93752a93f731a23f29b99953b3b73"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "630e3fb8726d0be0a50e9cd95fd824a6c93b3d53e9e2f10c32734916b2039501"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "e1a0d52d2fbff7ebdd494b5399a5a7a9c0d9e9698214e99534e36c0efbecc1aa"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "9df620f52f5f94ec7fc7766784d8b61576a22c0e23f133a53dc808aa87f734d4"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiAgePlan.cs",
+      "sha256": "ea5096c05bb279aa45a4eb6bd4f43850e856e134276f7a60122f8d0824e4d519"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "379b3078e3dd3608a18e8aba2e476f1c2c608413ef2c9a62c0fbb4aa15b3340d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AmericanStatehood.cs",
+      "sha256": "ee620885ea901b03810759ab5de0f9e008bdbb46ed23f0173750829706efaf3b"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Catalog.cs",
+      "sha256": "40c3ee9f7d0cffbd1c7380cf09d95a9a40d43597bc3ed4847352c5a833c36da8"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/CivilizationSystems.cs",
+      "sha256": "a980feef93f49ff3bd6d1060902812ad1d7848e92049def9331ae682e4e80328"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "9a29cc8f50b4004d67d6e5741514848423eb23de0df5c4f3224df05068dbe92b"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "9a57f0626c789ccb6c314490c08bb90117478abf66e19da6729196ef1cdaa0b6"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "a9d2cd92b85b80cfbf6d3a9320fb98bf3d30a28543f7c911a9a299bc60f4b836"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/MexicanRevolts.cs",
+      "sha256": "c807b349923140aeadb963c8b9ed0e6338d53f9faddc0bf4cecb6a46513902e9"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/MexicanRevolts.cs.meta",
+      "sha256": "da544ddcd423beb51c9856f4a0794642ab36924a19e52fe31b4acc70d3fd9818"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "4b9ffb89f5735a33defde985766ba8cfba4a5b2e3d6806e2690aa9809462ad0f"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Progression.cs",
+      "sha256": "d782051548c7a580cae533450e6b159a01b1320a2b0106a97a65afd44a9d519d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RevolutionSystems071.cs",
+      "sha256": "d6f0f567adb201b988268e4b34b5864b2bd246a07d5a83ef0235ceaf477c36fc"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "8f7800dc0210153080168f79b605c1ae9627e4596ce8f5a449546e0d4909107c"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "3732f5571e987b629e6d8dbafc2b852da938b20ed7b59cdf699d52a296b7d9f1"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/MexicanRevoltsTests.cs",
+      "sha256": "f1c01c3a14a737240dc810a2db36c55e803e7126a725f3f34981df40d3f18f86"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/MexicanRevoltsTests.cs.meta",
+      "sha256": "acc2de7b17aba627ec61ca6f5cbe26f46ae33ef32c8ca544a6b62d0c69ffdcbd"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/MexicanRevoltsUiTests.cs",
+      "sha256": "44f5d1ffe3751ef6ab00f7150309106e477b925060c20f3054ce8736513b58d2"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/MexicanRevoltsUiTests.cs.meta",
+      "sha256": "0314583cfc5f621573cb48c0b5ac32ccf2f8f2bfcce6423356b068b4b5a8afaf"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "9eb27fb5ecabcc0125a56fac58bcb832101b1aec274eab6e31e4133529e4711a"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/mx205-hacienda.jpg",
+    "sha256": "de646988540d8552df796a92300ac2516ee366f6fd6eeadf2b75d383c5c0e295"
+  },
+  "native": {
+    "receipt": "Builds/MexicanRevolts205/Native/smoke.json",
+    "receiptSha256": "27f9980ec2334dcbc37bbf47a6abf320f546b34fb79fcf05656da362f4b44c5a",
+    "eventLog": "Builds/MexicanRevolts205/Native/Data/Reports/20261202-193739-441-30a109c4f2804f2d80d21795c1e39d66-quit-events.jsonl",
+    "eventLogSha256": "724a7ece6448d5d58ee6fa3bb3ad03ce6eccd32cd89940d748be95b30721d239",
+    "appBuildGUID": "fc982547084e4dba8a55e4763baf288a",
+    "civilizations": [
+      "mexico",
+      "usa"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 1113.97509765625,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [],
+    "milestones": [
+      {
+        "time": 204.10325622558594,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1
+      },
+      {
+        "time": 204.10325622558594,
+        "kind": "AgeRouteChosen",
+        "message": "mx_tlaxcala_2",
+        "entity": 1
+      },
+      {
+        "time": 250.50608825683594,
+        "kind": "BuildingComplete",
+        "message": "Hacienda ready",
+        "entity": 157
+      },
+      {
+        "time": 357.61260986328125,
+        "kind": "RegionalRevoltQueued",
+        "message": "mx_sierra_council",
+        "entity": 1
+      },
+      {
+        "time": 388.614501953125,
+        "kind": "RegionalRevoltCompleted",
+        "message": "mx_sierra_council",
+        "entity": 1
+      },
+      {
+        "time": 442.81781005859375,
+        "kind": "ShipmentSent",
+        "message": "Sierra Field Hands",
+        "entity": 0
+      },
+      {
+        "time": 477.8199462890625,
+        "kind": "ShipmentArrived",
+        "message": "Sierra Field Hands arrived",
+        "entity": 1
+      },
+      {
+        "time": 582.0049438476562,
+        "kind": "ShipmentSent",
+        "message": "Sierra Grain and Silver",
+        "entity": 0
+      },
+      {
+        "time": 616.9963989257812,
+        "kind": "ShipmentArrived",
+        "message": "Sierra Grain and Silver arrived",
+        "entity": 1
+      },
+      {
+        "time": 699.5762329101562,
+        "kind": "ShipmentSent",
+        "message": "Sierra Timber Reserve",
+        "entity": 0
+      },
+      {
+        "time": 734.5676879882812,
+        "kind": "ShipmentArrived",
+        "message": "Sierra Timber Reserve arrived",
+        "entity": 1
+      },
+      {
+        "time": 1113.17529296875,
+        "kind": "MexicoReunified",
+        "message": "mx_sierra_council",
+        "entity": 1
+      },
+      {
+        "time": 1113.17529296875,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1
+      },
+      {
+        "time": 1113.17529296875,
+        "kind": "AgeRouteChosen",
+        "message": "mx_tabasco_3",
+        "entity": 1
+      },
+      {
+        "time": 1113.4752197265625,
+        "kind": "RegionalRevoltQueued",
+        "message": "mx_northern_defense",
+        "entity": 1
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/MexicanRevolts205/Frontier-Reckoning-205-macOS.zip",
+    "zip_bytes": 195467047,
+    "zip_sha256": "b207e96ecbf470f524dab08ab3336c0f0e060aabb48861924d5c8a0c4578548a",
+    "archived_app_all_files_sha256_match": true
+  }
+}

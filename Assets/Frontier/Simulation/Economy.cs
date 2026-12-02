@@ -85,6 +85,7 @@ namespace Frontier
             if(id==LakotaTribalMarketplace&&VisibleTribalMarketplaceMine(player,d,point)==null)
                 return "Place beside a visible coin mine without a Tribal Marketplace";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
+            if(id==MexicanHacienda&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==MexicanHacienda))return "Hacienda limit reached";
             if(id==IncaTambo)
             {
                 var roadReason=IncaTamboPlacementReason(player,point);
@@ -212,6 +213,7 @@ namespace Frontier
                 }
             var b=c.actors!=null&&c.actors.Length>0?Get(c.actors[0]):null;
             if(c.kind==CommandKind.Revolution)return StartRevolution(c,b);
+            if(c.kind==CommandKind.RegionalRevolt)return StartRegionalRevolt(c,b);
             if(c.kind==CommandKind.ToggleRecruitment)
             {
                 var recruit=AutoRecruitUnit(c.player);
@@ -305,8 +307,11 @@ namespace Frontier
                 string ageReason=AgeReason(c.player,b);if(ageReason!="")return CommandResult.Fail(ageReason);
                 var choice=ResolveAgeChoice(c.player,p.age+1,c.choice);
                 if(choice==null)return CommandResult.Fail("Choose a valid civilization age route");
-                var a=Rules.Age(p.age+1);if(a==null)return CommandResult.Fail("Age undefined");if(!CanAfford(c.player,a.cost))return CommandResult.Fail("Need "+a.cost);
-                Pay(c.player,a.cost,b.id,"Advance to age "+a.age);b.queue.Add(new ProductionJob{item=a.age.ToString(),kind="Age",paid=a.cost,duration=AgeAdvanceSeconds(a,choice),choice=c.choice});return CommandResult.Ok("Age advancement queued");
+                var a=Rules.Age(p.age+1);
+                var paid=AgeCommitmentCost(c.player,a.age);
+                Pay(c.player,paid,b.id,(MexicanRevolt(c.player)!=null?"Reunify at age ":"Advance to age ")+a.age);
+                b.queue.Add(new ProductionJob{item=a.age.ToString(),kind="Age",paid=paid,duration=AgeAdvanceSeconds(a,choice),choice=c.choice});
+                return CommandResult.Ok("Age advancement queued");
             }
             if(c.kind==CommandKind.Ship)
             {
@@ -323,8 +328,9 @@ namespace Frontier
             var p=P(player);if(p==null)return "Invalid player";
             if(IndependenceActive)return "Home City shipments are disabled in Independence";
                 var card=Rules.Card(id);
+                var regional=MexicanRevolt(player);
                 bool active=p.politicalPhase==PoliticalPhase.Empire
-                    ?p.deck.Contains(id)||FederalCardUnlocked(p,card,p.technologies)
+                    ?(regional==null?p.deck.Contains(id)||FederalCardUnlocked(p,card,p.technologies):Array.IndexOf(regional.cards,id)>=0)
                     :Array.IndexOf(RevolutionDefinition(player)?.cards??Array.Empty<string>(),id)>=0;
                 if(card==null||!active)return "Card not in this active deck";
                 if(ValidateDeck(player,p.deck)!="")return ("Invalid deck");
@@ -381,6 +387,8 @@ namespace Frontier
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
+                if(e.Complete&&e.def.id==MexicanHacienda)
+                    Credit(e.owner,ResourceKind.Food,MexicanHaciendaFoodRate(e.owner)*dt,e.id,e.id,"HaciendaIncome");
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
@@ -473,7 +481,7 @@ namespace Frontier
         {
             if(!gatherLog.TryGetValue(source,out float amount)||amount<=0)return;
             var e=Get(source);gatherLogTarget.TryGetValue(source,out int target);
-            Emit(incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather",e?.owner??-1,source,incomeKind=="BankIncome"?"Coin":incomeKind=="FactoryIncome"?e?.factoryMode??"Unknown":Get(target)?.def.resource.ToString()??"Coin",amount,target);gatherLog[source]=0;
+            Emit(incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather",e?.owner??-1,source,incomeKind=="BankIncome"?"Coin":incomeKind=="HaciendaIncome"?"Food":incomeKind=="FactoryIncome"?e?.factoryMode??"Unknown":Get(target)?.def.resource.ToString()??"Coin",amount,target);gatherLog[source]=0;
         }
         public void FlushEconomyLog()
         {
@@ -534,6 +542,7 @@ namespace Frontier
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
             if(j.kind==ItalianContractJob){SettleItalianContract(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
+            if(j.kind==RegionalRevoltJob){CompleteRegionalRevolt(b,j);return;}
             if(j.kind=="Age")
             {
                 int age=int.Parse(j.item);b.queue.RemoveAt(0);
@@ -569,6 +578,7 @@ namespace Frontier
         }
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)
         {
+            ReunifyMexico(site);
             var p=Players[site.owner];int previousAge=p.age;p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");
             PreserveNizamHealthOnAgeUp(p,previousAge);
             GrantToshoguExport(site,age);
@@ -784,7 +794,7 @@ namespace Frontier
         }
         private float TrainingProgressRate(int player,EntityDef unit)
         {
-            float speed=CivilizationFactor(player,t=>Applies(t,unit)?t.trainSpeed:0);
+            float speed=CivilizationFactor(player,t=>Applies(t,unit)?t.trainSpeed:0)*RegionalTrainingRate(player,unit);
             if(unit.healer)speed*=HealerTrainingSpeed076(player,unit);
             return speed*LakotaHarvestTrainingFactor(player,unit)/OttomanTrainingTimeFactor(player,unit);
         }

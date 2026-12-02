@@ -47,6 +47,10 @@ namespace Frontier
                 World.AmericanRegular=>"musketeer",
                 World.AmericanRifleman=>"skirmisher",
                 World.AmericanDragoon=>"dragoon",
+                World.MexicanSurveyor=>"explorer",
+                World.MexicanGuard=>"musketeer",
+                World.MexicanRifleman=>"skirmisher",
+                World.MexicanVaquero=>"hussar",
                 _=>id
             };
             if(installed==null)

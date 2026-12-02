@@ -410,6 +410,15 @@ namespace Frontier
                 Section(rig.TorsoKit,"Cartridge box",new Vector3(.22f,.95f,-.21f),
                     new Vector2(.21f,.16f),new Vector2(.23f,.19f),.22f,new Color(.22f,.18f,.14f));
             }
+            if(unit is World.MexicanGuard or World.MexicanRifleman or World.MexicanVaquero)
+            {
+                rig.TorsoKit=Pivot(root,"District field equipment",Vector3.zero);
+                var leather=new Color(.50f,.30f,.15f);
+                Beam(rig.TorsoKit,"Field shoulder strap",new Vector3(.21f,1.27f+seat,.20f),
+                    new Vector3(-.23f,.89f+seat,.20f),.093f,.035f,leather);
+                Section(rig.TorsoKit,"Campaign pouch",new Vector3(-.22f,.93f+seat,-.15f),
+                    new Vector2(.19f,.14f),new Vector2(.23f,.17f),.21f,leather);
+            }
             if(unit==World.ItalianBillman)
             {
                 rig.TorsoKit=Pivot(root,"Guild billman's leather kit",Vector3.zero);
@@ -987,7 +996,7 @@ namespace Frontier
                     new Color(.47f,.52f,.53f));
             }
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan")
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id==World.MexicanVaquero)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);

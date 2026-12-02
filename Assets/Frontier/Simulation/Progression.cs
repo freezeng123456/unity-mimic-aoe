@@ -167,7 +167,8 @@ namespace Frontier
             if(!wonder&&town.queue.Count>=6)return "Production queue full";
             if(PoliticalCommitmentQueued(player))return wonder?"Finish or cancel your current age wonder":"Age advancement or revolution already queued";
             var next=Rules.Age(p.age+1);if(next==null)return "Age undefined";
-            return CanAfford(player,next.cost)?"":"Need "+next.cost;
+            var cost=AgeCommitmentCost(player,next.age);
+            return CanAfford(player,cost)?"":"Need "+cost;
         }
     }
 }

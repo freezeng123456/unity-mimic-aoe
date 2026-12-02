@@ -122,7 +122,7 @@ namespace Frontier
             string cavalryBuilding=CavalryBuilding(p);
             string artilleryBuilding=ArtilleryBuilding(p);
             if(wonderAges)advancing=world.PendingAgeWonder(player)!=null;
-            foreach(var e in own)foreach(var j in e.queue)if(j.kind=="Age"||j.kind=="Revolution")advancing=true;
+            foreach(var e in own)foreach(var j in e.queue)if(j.kind is "Age" or "Revolution" or World.RegionalRevoltJob)advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
             bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
             if(town==null&&workers.Count>0&&!deployingTown)Build(own,workers,"town");
@@ -161,7 +161,11 @@ namespace Frontier
                 {
                     soldierCount+=town.queue[town.queue.Count-1].count;
                 }
-                else if(p.age<world.MaxAge&&next!=null&&CanSpend(next.cost,new Cost())&&agePlan.Saving&&revolution.AllowsAgeAdvance)
+                else if(TryMexicanRevolt(town,workers.Count,underAttack,soldierCount))
+                {
+                    saveForAge=false;
+                }
+                else if(p.age<world.MaxAge&&next!=null&&CanSpend(world.AgeCommitmentCost(player,next.age),new Cost())&&agePlan.Saving&&revolution.AllowsAgeAdvance)
                 {
                     string choice=agePlan.ChooseBranch(underAttack,rangedRaid,
                         enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0&&(e.position-home).sqrMagnitude<34*34));
@@ -1192,6 +1196,21 @@ namespace Frontier
             else if(!reinforce&&state.landShipmentDaimyo!=0)
                 Send(new GameCommand{kind=CommandKind.SetShipmentReceiver,index=0});
         }
+        private bool TryMexicanRevolt(EntityState town,int workers,bool underAttack,int soldiers)
+        {
+            var state=world.Players[player];
+            if(state.civilization!=World.Mexico||workers<14||state.age<2||world.MexicanRevolt(player)!=null||
+                world.CanAfford(player,world.AgeCommitmentCost(player,state.age+1)))return false;
+            bool military=underAttack&&soldiers<9;
+            if(underAttack&&!military)return false;
+            foreach(var route in world.Rules.regionalRevolts)
+            {
+                if(route.age!=state.age||(!string.IsNullOrEmpty(route.earlyRecruit))!=military||
+                    world.RegionalRevoltReason(player,town,route)!="")continue;
+                if(Send(new GameCommand{kind=CommandKind.RegionalRevolt,actors=new[]{town.id},choice=route.id}).accepted)return true;
+            }
+            return false;
+        }
         private bool StartWonder(EntityState town,string choice,List<EntityState> workers,List<EntityState> threats)
         {
             var route=world.AgeChoices(player,world.Players[player].age+1).Find(candidate=>candidate.id==choice);
@@ -1294,7 +1313,7 @@ namespace Frontier
         private float ShipmentStrategyBonus(CardDef card,List<EntityState> own,List<EntityState> enemies,
             AiResourceContinuity072.Plan supply,bool underAttack,bool rangedRaid,int soldiers,int workers)
         {
-            if(!string.IsNullOrEmpty(card.statehood))
+            if(!string.IsNullOrEmpty(card.statehood)||!string.IsNullOrEmpty(card.regionalRevolt))
             {
                 var stock=world.Players[player].resources;
                 if(!string.IsNullOrEmpty(card.unit))return underAttack?26:soldiers<9?16:4;

@@ -677,7 +677,8 @@
         "indian",
         "russia",
         "lakota",
-        "usa"
+        "usa",
+        "mexico"
       ],
       "canReceiveHealing": true
     },
@@ -741,7 +742,8 @@
         "hausa",
         "ethiopia",
         "lakota",
-        "usa"
+        "usa",
+        "mexico"
       ],
       "meleeBonuses": [
         {
@@ -817,7 +819,8 @@
         "hausa",
         "ethiopia",
         "lakota",
-        "usa"
+        "usa",
+        "mexico"
       ],
       "canReceiveHealing": true
     },
@@ -879,7 +882,8 @@
         "indian",
         "russia",
         "hausa",
-        "lakota"
+        "lakota",
+        "mexico"
       ],
       "canReceiveHealing": true
     },
@@ -10110,6 +10114,232 @@
           "multiplier": 2.75
         }
       ]
+    },
+    {
+      "id": "mx_hacienda",
+      "name": "Hacienda",
+      "description": "One estate per player. Produces 0.55 food per second. Agrarian revolts increase its income.",
+      "civilization": "mexico",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 205,
+        "coin": 70
+      },
+      "hp": 1590,
+      "radius": 0.4,
+      "width": 5.15,
+      "depth": 4.65,
+      "vision": 17,
+      "age": 2,
+      "time": 44,
+      "buildXp": 24,
+      "killXp": 30
+    },
+    {
+      "id": "mx_surveyor",
+      "name": "District Scout",
+      "description": "Reconnaissance, treasure claiming and close-range defense.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 512,
+      "cost": {
+        "food": 0,
+        "wood": 0,
+        "coin": 0
+      },
+      "hp": 400,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.8,
+      "vision": 25,
+      "damage": 14,
+      "meleeDamage": 14,
+      "siegeDamage": 12,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 20,
+      "population": 0,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 0,
+      "killXp": 20,
+      "detectionRange": 8,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "mx_guard",
+      "name": "District Guard",
+      "description": "Reliable line infantry with a bayonet effective against cavalry.",
+      "producer": "barracks",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 72,
+        "coin": 32
+      },
+      "hp": 187,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 21,
+      "meleeDamage": 15,
+      "siegeDamage": 10,
+      "range": 13.2,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.15,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.85
+        }
+      ]
+    },
+    {
+      "id": "mx_rifle",
+      "name": "Hill Rifleman",
+      "description": "Screens the line and picks off heavy infantry from cover.",
+      "producer": "barracks",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 58,
+        "coin": 65
+      },
+      "hp": 127,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.55,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 18.5,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.25,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 1,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        }
+      ]
+    },
+    {
+      "id": "mx_vaquero",
+      "name": "Vaquero",
+      "description": "Fast mounted lancer that raids and drives off light infantry.",
+      "producer": "stable",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 105,
+        "coin": 85
+      },
+      "hp": 255,
+      "radius": 0.65,
+      "width": 1,
+      "depth": 1,
+      "speed": 7.1,
+      "vision": 18,
+      "damage": 25,
+      "meleeDamage": 25,
+      "siegeDamage": 16,
+      "range": 1,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 35,
+      "population": 2,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.4
+        }
+      ]
     }
   ],
   "techs": [
@@ -17824,6 +18054,171 @@
       "building": "",
       "age": 5,
       "description": "Adds two New Jersey shipments to the active Home City deck."
+    },
+    {
+      "id": "mx_ranch_stock",
+      "name": "Stock Accounting",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Villagers gather food 11% faster.",
+      "building": "mx_hacienda",
+      "units": [
+        "villager"
+      ],
+      "resource": 1,
+      "gather": 0.11,
+      "cost": {
+        "wood": 100,
+        "coin": 95
+      },
+      "time": 31
+    },
+    {
+      "id": "mx_courtyard_stores",
+      "name": "Courtyard Stores",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Haciendas gain 25% hit points.",
+      "building": "mx_hacienda",
+      "units": [
+        "mx_hacienda"
+      ],
+      "health": 0.25,
+      "cost": {
+        "wood": 115,
+        "coin": 90
+      },
+      "time": 32
+    },
+    {
+      "id": "mx_riding_lessons",
+      "name": "Ranch Horsemanship",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Vaqueros move 8% faster and gain 12% hit points.",
+      "building": "stable",
+      "units": [
+        "mx_vaquero"
+      ],
+      "speed": 0.08,
+      "health": 0.12,
+      "cost": {
+        "food": 200,
+        "coin": 160
+      },
+      "time": 38
+    },
+    {
+      "id": "mx_state_durango",
+      "name": "Durango Statehood",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Unlocks two Durango shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_tlaxcala",
+      "name": "Tlaxcala Statehood",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Unlocks two Tlaxcala shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_sonora",
+      "name": "Sonora Statehood",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Unlocks two Sonora shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_tabasco",
+      "name": "Tabasco Statehood",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Unlocks two Tabasco shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_tamaulipas",
+      "name": "Tamaulipas Statehood",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Unlocks two Tamaulipas shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_chihuahua",
+      "name": "Chihuahua Statehood",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Unlocks two Chihuahua shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_veracruz",
+      "name": "Veracruz Statehood",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Unlocks two Veracruz shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_state_puebla",
+      "name": "Puebla Statehood",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Unlocks two Puebla shipments.",
+      "building": ""
+    },
+    {
+      "id": "mx_sierra_council",
+      "name": "Sierra Council",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Records the completed regional revolt.",
+      "building": ""
+    },
+    {
+      "id": "mx_baja_assembly",
+      "name": "Baja Assembly",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Records the completed regional revolt.",
+      "building": ""
+    },
+    {
+      "id": "mx_peninsula_league",
+      "name": "Peninsula League",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Records the completed regional revolt.",
+      "building": ""
+    },
+    {
+      "id": "mx_northern_defense",
+      "name": "Northern Defense",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Records the completed regional revolt.",
+      "building": ""
+    },
+    {
+      "id": "mx_pacific_council",
+      "name": "Pacific Council",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Records the completed regional revolt.",
+      "building": ""
+    },
+    {
+      "id": "mx_highland_guard",
+      "name": "Highland Guard",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Records the completed regional revolt.",
+      "building": ""
     }
   ],
   "cards": [
@@ -22694,6 +23089,495 @@
       "statehood": "usa_state_new_jersey",
       "unit": "usa_volunteer_dragoon",
       "count": 5
+    },
+    {
+      "id": "mx_ranch_timbers_1",
+      "name": "Ranch Timbers",
+      "civilization": "mexico",
+      "age": 1,
+      "description": "Receive 235 wood.",
+      "travel": 35,
+      "crates": {
+        "wood": 235
+      }
+    },
+    {
+      "id": "mx_valley_settlers_1",
+      "name": "Valley Settlers",
+      "civilization": "mexico",
+      "age": 1,
+      "description": "Receive three villagers.",
+      "travel": 35,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "mx_garrison_2",
+      "name": "District Garrison",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive four District Guards.",
+      "travel": 35,
+      "unit": "mx_guard",
+      "count": 4
+    },
+    {
+      "id": "mx_silver_funds_2",
+      "name": "Silver Transport",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 360 coin.",
+      "travel": 35,
+      "crates": {
+        "coin": 360
+      }
+    },
+    {
+      "id": "mx_rifle_company_3",
+      "name": "Hill Company",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive six Hill Riflemen.",
+      "travel": 35,
+      "unit": "mx_rifle",
+      "count": 6
+    },
+    {
+      "id": "mx_vaquero_party_3",
+      "name": "Ranch Riders",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive three Vaqueros.",
+      "travel": 35,
+      "unit": "mx_vaquero",
+      "count": 3
+    },
+    {
+      "id": "mx_road_funds_4",
+      "name": "Post Road Funds",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 700 wood and 430 coin.",
+      "travel": 35,
+      "crates": {
+        "wood": 700,
+        "coin": 430
+      }
+    },
+    {
+      "id": "mx_rifle_reserve_5",
+      "name": "District Reserve",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Receive seven Hill Riflemen for 320 coin.",
+      "travel": 35,
+      "unit": "mx_rifle",
+      "count": 7,
+      "coinCost": 320,
+      "repeatable": true
+    },
+    {
+      "id": "mx_durango_supply_2",
+      "name": "Durango Timber Haul",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 430 wood.",
+      "travel": 35,
+      "statehood": "mx_state_durango",
+      "crates": {
+        "wood": 430
+      }
+    },
+    {
+      "id": "mx_durango_crew_2",
+      "name": "Durango Road Crew",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 3 × Settler.",
+      "travel": 35,
+      "statehood": "mx_state_durango",
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "mx_tlaxcala_watch_2",
+      "name": "Tlaxcala Town Watch",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 5 × District Guard.",
+      "travel": 35,
+      "statehood": "mx_state_tlaxcala",
+      "unit": "mx_guard",
+      "count": 5
+    },
+    {
+      "id": "mx_tlaxcala_supply_2",
+      "name": "Tlaxcala Granaries",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 500 food.",
+      "travel": 35,
+      "statehood": "mx_state_tlaxcala",
+      "crates": {
+        "food": 500
+      }
+    },
+    {
+      "id": "mx_sonora_escort_3",
+      "name": "Sonora Ranch Escort",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 4 × Vaquero.",
+      "travel": 35,
+      "statehood": "mx_state_sonora",
+      "unit": "mx_vaquero",
+      "count": 4
+    },
+    {
+      "id": "mx_sonora_feed_3",
+      "name": "Sonora Feed Markets",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 620 food, 160 coin.",
+      "travel": 35,
+      "statehood": "mx_state_sonora",
+      "crates": {
+        "food": 620,
+        "coin": 160
+      }
+    },
+    {
+      "id": "mx_tabasco_cargo_3",
+      "name": "Tabasco River Cargo",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 660 wood.",
+      "travel": 35,
+      "statehood": "mx_state_tabasco",
+      "crates": {
+        "wood": 660
+      }
+    },
+    {
+      "id": "mx_tabasco_troops_3",
+      "name": "Tabasco Hill Scouts",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 4 × Hill Rifleman.",
+      "travel": 35,
+      "statehood": "mx_state_tabasco",
+      "unit": "mx_rifle",
+      "count": 4
+    },
+    {
+      "id": "mx_tamaulipas_dock_4",
+      "name": "Tampico Dock Timber",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 950 wood.",
+      "travel": 35,
+      "statehood": "mx_state_tamaulipas",
+      "crates": {
+        "wood": 950
+      }
+    },
+    {
+      "id": "mx_tamaulipas_watch_4",
+      "name": "Tampico Harbor Watch",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 6 × District Guard.",
+      "travel": 35,
+      "statehood": "mx_state_tamaulipas",
+      "unit": "mx_guard",
+      "count": 6
+    },
+    {
+      "id": "mx_chihuahua_horses_4",
+      "name": "Chihuahua Mounted Cadre",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 5 × Vaquero.",
+      "travel": 35,
+      "statehood": "mx_state_chihuahua",
+      "unit": "mx_vaquero",
+      "count": 5
+    },
+    {
+      "id": "mx_chihuahua_silver_4",
+      "name": "Chihuahua Mine Provisions",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 600 food, 430 coin.",
+      "travel": 35,
+      "statehood": "mx_state_chihuahua",
+      "crates": {
+        "food": 600,
+        "coin": 430
+      }
+    },
+    {
+      "id": "mx_veracruz_escort_5",
+      "name": "Veracruz Convoy Escort",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Receive 2 × Frigate.",
+      "travel": 35,
+      "statehood": "mx_state_veracruz",
+      "unit": "frigate",
+      "count": 2
+    },
+    {
+      "id": "mx_veracruz_reserve_5",
+      "name": "Veracruz Supply Reserve",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Receive 500 food, 680 wood, 420 coin.",
+      "travel": 35,
+      "statehood": "mx_state_veracruz",
+      "crates": {
+        "food": 500,
+        "wood": 680,
+        "coin": 420
+      }
+    },
+    {
+      "id": "mx_puebla_company_5",
+      "name": "Puebla Pioneer Company",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Receive 9 × Hill Rifleman.",
+      "travel": 35,
+      "statehood": "mx_state_puebla",
+      "unit": "mx_rifle",
+      "count": 9
+    },
+    {
+      "id": "mx_puebla_stores_5",
+      "name": "Puebla Foundry Stores",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Receive 650 wood, 650 coin.",
+      "travel": 35,
+      "statehood": "mx_state_puebla",
+      "crates": {
+        "wood": 650,
+        "coin": 650
+      }
+    },
+    {
+      "id": "mx_sierra_council_shipment_1",
+      "name": "Sierra Timber Reserve",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 480 wood.",
+      "travel": 35,
+      "regionalRevolt": "mx_sierra_council",
+      "crates": {
+        "wood": 480
+      }
+    },
+    {
+      "id": "mx_sierra_council_shipment_2",
+      "name": "Sierra Grain and Silver",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 460 food, 210 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_sierra_council",
+      "crates": {
+        "food": 460,
+        "coin": 210
+      }
+    },
+    {
+      "id": "mx_sierra_council_shipment_3",
+      "name": "Sierra Field Hands",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 4 × Settler.",
+      "travel": 35,
+      "regionalRevolt": "mx_sierra_council",
+      "unit": "villager",
+      "count": 4
+    },
+    {
+      "id": "mx_baja_assembly_shipment_1",
+      "name": "Baja Mounted Patrol",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 4 × Vaquero.",
+      "travel": 35,
+      "regionalRevolt": "mx_baja_assembly",
+      "unit": "mx_vaquero",
+      "count": 4
+    },
+    {
+      "id": "mx_baja_assembly_shipment_2",
+      "name": "Baja Frontier Stores",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 300 food, 260 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_baja_assembly",
+      "crates": {
+        "food": 300,
+        "coin": 260
+      }
+    },
+    {
+      "id": "mx_baja_assembly_shipment_3",
+      "name": "Baja District Watch",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Receive 4 × District Guard.",
+      "travel": 35,
+      "regionalRevolt": "mx_baja_assembly",
+      "unit": "mx_guard",
+      "count": 4
+    },
+    {
+      "id": "mx_peninsula_league_shipment_1",
+      "name": "Peninsula Trade Stores",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 610 wood, 320 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_peninsula_league",
+      "crates": {
+        "wood": 610,
+        "coin": 320
+      }
+    },
+    {
+      "id": "mx_peninsula_league_shipment_2",
+      "name": "Peninsula Farm Families",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 6 × Settler.",
+      "travel": 35,
+      "regionalRevolt": "mx_peninsula_league",
+      "unit": "villager",
+      "count": 6
+    },
+    {
+      "id": "mx_peninsula_league_shipment_3",
+      "name": "Peninsula Guard",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 6 × District Guard.",
+      "travel": 35,
+      "regionalRevolt": "mx_peninsula_league",
+      "unit": "mx_guard",
+      "count": 6
+    },
+    {
+      "id": "mx_northern_defense_shipment_1",
+      "name": "Northern Rifle Reserve",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 7 × Hill Rifleman.",
+      "travel": 35,
+      "regionalRevolt": "mx_northern_defense",
+      "unit": "mx_rifle",
+      "count": 7
+    },
+    {
+      "id": "mx_northern_defense_shipment_2",
+      "name": "Northern Relay Stores",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 380 food, 430 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_northern_defense",
+      "crates": {
+        "food": 380,
+        "coin": 430
+      }
+    },
+    {
+      "id": "mx_northern_defense_shipment_3",
+      "name": "Northern Riders",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive 4 × Vaquero.",
+      "travel": 35,
+      "regionalRevolt": "mx_northern_defense",
+      "unit": "mx_vaquero",
+      "count": 4
+    },
+    {
+      "id": "mx_pacific_council_shipment_1",
+      "name": "Pacific Port Stores",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 870 wood, 400 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_pacific_council",
+      "crates": {
+        "wood": 870,
+        "coin": 400
+      }
+    },
+    {
+      "id": "mx_pacific_council_shipment_2",
+      "name": "Pacific Escort Squadron",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 2 × Frigate.",
+      "travel": 35,
+      "regionalRevolt": "mx_pacific_council",
+      "unit": "frigate",
+      "count": 2
+    },
+    {
+      "id": "mx_pacific_council_shipment_3",
+      "name": "Pacific Grain Reserve",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 1000 food, 280 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_pacific_council",
+      "crates": {
+        "food": 1000,
+        "coin": 280
+      }
+    },
+    {
+      "id": "mx_highland_guard_shipment_1",
+      "name": "Highland Guard Company",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 10 × District Guard.",
+      "travel": 35,
+      "regionalRevolt": "mx_highland_guard",
+      "unit": "mx_guard",
+      "count": 10
+    },
+    {
+      "id": "mx_highland_guard_shipment_2",
+      "name": "Highland Mounted Reserve",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 5 × Vaquero.",
+      "travel": 35,
+      "regionalRevolt": "mx_highland_guard",
+      "unit": "mx_vaquero",
+      "count": 5
+    },
+    {
+      "id": "mx_highland_guard_shipment_3",
+      "name": "Highland Powder Stores",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 380 food, 420 wood, 550 coin.",
+      "travel": 35,
+      "regionalRevolt": "mx_highland_guard",
+      "crates": {
+        "food": 380,
+        "wood": 420,
+        "coin": 550
+      }
     }
   ],
   "ages": [
@@ -23134,6 +24018,20 @@
       "id": "usa",
       "name": "United States",
       "description": "Admit federal states as you advance and add their shipments to Philadelphia. Regulars hold the line while long rifles and volunteer dragoons support them.",
+      "startingWorkers": 6,
+      "startingResources": {
+        "food": 300,
+        "wood": 300,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 135
+      }
+    },
+    {
+      "id": "mexico",
+      "name": "Mexico",
+      "description": "Build a Hacienda, admit new states and temporarily switch to a regional revolt deck. Pay to reunify in the next age.",
       "startingWorkers": 6,
       "startingResources": {
         "food": 300,
@@ -25959,6 +26857,93 @@
       "tech": "usa_state_new_jersey",
       "unit": "usa_regular",
       "count": 7
+    },
+    {
+      "id": "mx_durango_2",
+      "name": "Durango",
+      "civilization": "mexico",
+      "age": 2,
+      "tech": "mx_state_durango",
+      "description": "Durango Timber Haul and Durango Road Crew unlock in Mexico City.",
+      "crates": {
+        "wood": 200
+      }
+    },
+    {
+      "id": "mx_tlaxcala_2",
+      "name": "Tlaxcala",
+      "civilization": "mexico",
+      "age": 2,
+      "tech": "mx_state_tlaxcala",
+      "description": "Tlaxcala Town Watch and Tlaxcala Granaries unlock in Mexico City.",
+      "unit": "mx_guard",
+      "count": 3
+    },
+    {
+      "id": "mx_sonora_3",
+      "name": "Sonora",
+      "civilization": "mexico",
+      "age": 3,
+      "tech": "mx_state_sonora",
+      "description": "Sonora Ranch Escort and Sonora Feed Markets unlock in Mexico City.",
+      "unit": "mx_vaquero",
+      "count": 3
+    },
+    {
+      "id": "mx_tabasco_3",
+      "name": "Tabasco",
+      "civilization": "mexico",
+      "age": 3,
+      "tech": "mx_state_tabasco",
+      "description": "Tabasco River Cargo and Tabasco Hill Scouts unlock in Mexico City.",
+      "crates": {
+        "wood": 260,
+        "coin": 180
+      }
+    },
+    {
+      "id": "mx_tamaulipas_4",
+      "name": "Tamaulipas",
+      "civilization": "mexico",
+      "age": 4,
+      "tech": "mx_state_tamaulipas",
+      "description": "Tampico Dock Timber and Tampico Harbor Watch unlock in Mexico City.",
+      "crates": {
+        "wood": 450,
+        "coin": 200
+      }
+    },
+    {
+      "id": "mx_chihuahua_4",
+      "name": "Chihuahua",
+      "civilization": "mexico",
+      "age": 4,
+      "tech": "mx_state_chihuahua",
+      "description": "Chihuahua Mounted Cadre and Chihuahua Mine Provisions unlock in Mexico City.",
+      "unit": "mx_vaquero",
+      "count": 4
+    },
+    {
+      "id": "mx_veracruz_5",
+      "name": "Veracruz",
+      "civilization": "mexico",
+      "age": 5,
+      "tech": "mx_state_veracruz",
+      "description": "Veracruz Convoy Escort and Veracruz Supply Reserve unlock in Mexico City.",
+      "crates": {
+        "wood": 520,
+        "coin": 520
+      }
+    },
+    {
+      "id": "mx_puebla_5",
+      "name": "Puebla",
+      "civilization": "mexico",
+      "age": 5,
+      "tech": "mx_state_puebla",
+      "description": "Puebla Pioneer Company and Puebla Foundry Stores unlock in Mexico City.",
+      "unit": "mx_rifle",
+      "count": 7
     }
   ],
   "neutralAllies": [
@@ -26194,6 +27179,154 @@
       "time": 90
     }
   ],
+  "regionalRevolts": [
+    {
+      "id": "mx_sierra_council",
+      "name": "Sierra Council",
+      "age": 2,
+      "seconds": 31,
+      "cost": {
+        "food": 300,
+        "coin": 180
+      },
+      "returnCost": {
+        "food": 950,
+        "coin": 850
+      },
+      "haciendaFoodBonus": 0.55,
+      "crates": {
+        "wood": 220
+      },
+      "description": "Hacienda food +55%. Receive 220 wood. Open three regional shipments.",
+      "cards": [
+        "mx_sierra_council_shipment_1",
+        "mx_sierra_council_shipment_2",
+        "mx_sierra_council_shipment_3"
+      ]
+    },
+    {
+      "id": "mx_baja_assembly",
+      "name": "Baja Assembly",
+      "age": 2,
+      "seconds": 35,
+      "cost": {
+        "food": 300,
+        "wood": 110,
+        "coin": 140
+      },
+      "returnCost": {
+        "food": 920,
+        "coin": 900
+      },
+      "earlyRecruit": "mx_vaquero",
+      "recruitmentBonus": 0.15,
+      "unit": "mx_guard",
+      "count": 3,
+      "description": "Train Vaqueros in Age II and 15% faster while active. Receive three guards.",
+      "cards": [
+        "mx_baja_assembly_shipment_1",
+        "mx_baja_assembly_shipment_2",
+        "mx_baja_assembly_shipment_3"
+      ]
+    },
+    {
+      "id": "mx_peninsula_league",
+      "name": "Peninsula League",
+      "age": 3,
+      "seconds": 40,
+      "cost": {
+        "food": 520,
+        "coin": 220
+      },
+      "returnCost": {
+        "food": 1550,
+        "coin": 1010
+      },
+      "haciendaFoodBonus": 0.85,
+      "unit": "villager",
+      "count": 4,
+      "description": "Hacienda food +85%. Receive four villagers and a regional supply deck.",
+      "cards": [
+        "mx_peninsula_league_shipment_1",
+        "mx_peninsula_league_shipment_2",
+        "mx_peninsula_league_shipment_3"
+      ]
+    },
+    {
+      "id": "mx_northern_defense",
+      "name": "Northern Defense",
+      "age": 3,
+      "seconds": 43,
+      "cost": {
+        "food": 480,
+        "wood": 155,
+        "coin": 260
+      },
+      "returnCost": {
+        "food": 1570,
+        "coin": 970
+      },
+      "earlyRecruit": "mx_rifle",
+      "recruitmentBonus": 0.28,
+      "unit": "mx_rifle",
+      "count": 4,
+      "description": "Train Hill Riflemen 28% faster. Receive four rifles and regional reinforcements.",
+      "cards": [
+        "mx_northern_defense_shipment_1",
+        "mx_northern_defense_shipment_2",
+        "mx_northern_defense_shipment_3"
+      ]
+    },
+    {
+      "id": "mx_pacific_council",
+      "name": "Pacific Council",
+      "age": 4,
+      "seconds": 50,
+      "cost": {
+        "food": 1000,
+        "coin": 650
+      },
+      "returnCost": {
+        "food": 3100,
+        "coin": 3450
+      },
+      "haciendaFoodBonus": 1.05,
+      "crates": {
+        "wood": 630
+      },
+      "description": "Hacienda food +105%. Receive 630 wood. Regional deck includes a naval option.",
+      "cards": [
+        "mx_pacific_council_shipment_1",
+        "mx_pacific_council_shipment_2",
+        "mx_pacific_council_shipment_3"
+      ]
+    },
+    {
+      "id": "mx_highland_guard",
+      "name": "Highland Guard",
+      "age": 4,
+      "seconds": 52,
+      "cost": {
+        "food": 950,
+        "wood": 235,
+        "coin": 700
+      },
+      "returnCost": {
+        "food": 3180,
+        "coin": 3400
+      },
+      "earlyRecruit": "mx_guard",
+      "recruitmentBonus": 0.4,
+      "unit": "mx_guard",
+      "count": 6,
+      "description": "Train District Guards 40% faster. Receive six guards and regional reinforcements.",
+      "cards": [
+        "mx_highland_guard_shipment_1",
+        "mx_highland_guard_shipment_2",
+        "mx_highland_guard_shipment_3"
+      ]
+    }
+  ],
   "productionCharters": [
     {
       "technology": "charter_coast_bowguard_2",
@@ -26236,6 +27369,12 @@
       "unit": "settler_wagon",
       "producer": "farm",
       "age": 3
+    },
+    {
+      "technology": "mx_baja_assembly",
+      "unit": "mx_vaquero",
+      "producer": "stable",
+      "age": 2
     }
   ]
 }

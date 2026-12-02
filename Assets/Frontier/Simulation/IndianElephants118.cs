@@ -17,6 +17,7 @@ namespace Frontier
                 Haudenosaunee=>HaudGuide,
                 Inca=>IncaRunner,
                 UnitedStates=>AmericanSurveyor,
+                Mexico=>MexicanSurveyor,
                 _=>"explorer"
             };
 

@@ -22,7 +22,7 @@ namespace Frontier
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
         private bool homeBritishRangers,homeNizam,homeTopcu;
-        private int homeUnitedStatesAge;
+        private int homeFederalAge;
         private RectTransform homeCardDetails;
         private Text homeCardDetailsTitle,homeCardDetailsBody;
         private string displayedHomeCardDetails;

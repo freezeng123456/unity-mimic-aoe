@@ -485,6 +485,7 @@ namespace Frontier
                     else if(job.kind=="Research")known=rules.Tech(job.item)!=null;
                     else if(job.kind=="Manufacture")known=Array.Exists(rules.manufactureRecipes,r=>r.id==job.item);
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
+                    else if(job.kind==RegionalRevoltJob)known=RegionalRevolt(rules,job.item)!=null;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
                     else if(job.kind==ConsulateContingentJob)
                     {
@@ -665,6 +666,7 @@ namespace Frontier
                                 "Independence research queue");
                         }
                     }
+                    if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
                     if(job.kind=="Age")
                     {
                         int targetAge=int.Parse(job.item);
@@ -673,15 +675,16 @@ namespace Frontier
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
-                        bool requiresConfiguredRoute=UsesInfluence(civilization)||civilization==UnitedStates;
+                        bool requiresConfiguredRoute=UsesInfluence(civilization)||civilization is UnitedStates or Mexico;
                         if(timingSensitive||requiresConfiguredRoute)
                         {
                             var ageDefinition=rules.Age(targetAge);
                             var choice=FindConfiguredAgeChoice(rules,civilization,targetAge,job.choice);
                             Require(e.owner>=0&&definition.id=="town"&&targetAge==s.players[e.owner].state.age+1&&
                                 (choice!=null||!requiresConfiguredRoute&&(job.choice=="economic"||job.choice=="military")),"age route identity");
+                            var expected=AgeCommitmentCost(rules,s.players[e.owner].state,targetAge);
                             Require(job.duration==AgeAdvanceSeconds(ageDefinition,choice)&&job.elapsed<=job.duration&&
-                                job.paid.food==ageDefinition.cost.food&&job.paid.wood==ageDefinition.cost.wood&&job.paid.coin==ageDefinition.cost.coin,
+                                job.paid.Equals(expected),
                                 "age route payment or duration");
                         }
                     }

@@ -9,7 +9,7 @@ namespace Frontier
     public enum DamageKind { Melee, Ranged, Siege }
     [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192, SiegeTrooper=16384, Mercenary=32768 }
     public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo, SurveyResource }
-    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract }
+    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract, RegionalRevolt }
     public enum PoliticalPhase { Empire, Revolutionary, CivilianRebuilt }
     [Serializable] public struct Cost
     {
@@ -64,7 +64,7 @@ namespace Frontier
     {
         public string id,name,description,civilization="",unit="",tech=""; public int age=1,count=0; public bool repeatable=false,revolutionOnly; public Cost crates; public float travel=35;
         public int coinCost;
-        public string statehood;
+        public string statehood,regionalRevolt;
     }
     [Serializable] public class AgeDef { public int age; public string name; public Cost cost; public float time; public Cost economicReward; public string militaryUnit; public int militaryCount; }
     [Serializable] public class UnitAgeOverride { public string unit; public int age; }
@@ -108,6 +108,7 @@ namespace Frontier
         public AiDifficultyDef[] aiDifficulties=Array.Empty<AiDifficultyDef>();
         public AiDifficultyDef Difficulty(string id) => Array.Find(aiDifficulties??Array.Empty<AiDifficultyDef>(),x=>x!=null&&x.id==id);
         public int deckCapacity=8,populationLimit=200; public float initialXp=150,xpIncrease=75,constructionRefund=.75f;
+        public RegionalRevoltDef[] regionalRevolts=Array.Empty<RegionalRevoltDef>();
         public ProductionCharterDef[] productionCharters=Array.Empty<ProductionCharterDef>();
         public EntityDef Entity(string id) => Array.Find(entities,x=>x.id==id);
         public TechDef Tech(string id) => Array.Find(techs,x=>x.id==id);
@@ -195,6 +196,7 @@ namespace Frontier
     }
     [Serializable] public class PlayerState
     {
+        public string regionalRevolt="";
         public float nizamAssaultReadyAt;
         public int id,team,age=1,usedPopulation,reservedPopulation,populationCap,shipmentTokens,xpLevels;
         public int prefabCharges;

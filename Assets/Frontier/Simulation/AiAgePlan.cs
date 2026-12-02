@@ -11,7 +11,7 @@ namespace Frontier
         private bool saving;
         public int TargetAge { get; private set; }
         public bool Saving=>TargetAge>0&&saving;
-        public Cost Reserve=>Saving?world.Rules.Age(TargetAge).cost:new Cost();
+        public Cost Reserve=>Saving?world.AgeCommitmentCost(player,TargetAge):new Cost();
         public AiAgePlan(World world,int player){this.world=world;this.player=player;}
         public AiAgePlanSnapshot CaptureState()=>new AiAgePlanSnapshot{targetAge=TargetAge,saving=saving,retryAt=retryAt,resumeAt=resumeAt,progressAt=progressAt,bestCoverage=bestCoverage};
         public void RestoreState(AiAgePlanSnapshot state)
@@ -203,7 +203,7 @@ namespace Frontier
         }
         private float Coverage()
         {
-            var cost=world.Rules.Age(TargetAge).cost;var r=world.Players[player].resources;
+            var cost=world.AgeCommitmentCost(player,TargetAge);var r=world.Players[player].resources;
             float fraction(float amount,float required)=>required>0?Math.Min(1,amount/required):1;
             return fraction(r.food,cost.food)+fraction(r.wood,cost.wood)+fraction(r.coin,cost.coin);
         }

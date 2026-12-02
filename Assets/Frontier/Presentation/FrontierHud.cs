@@ -115,6 +115,7 @@ namespace Frontier
             // The existing pointer-capture guard still defers same-context rebuilds.
             key=unchecked((((key*397+(selected?.occupants.Count??0))*31+(selected?.shielded==true?1:0))*31+(selected?.autoRecruitPaused==true?1:0))*31+(selected?.factoryMode?.GetHashCode()??0));
             key=unchecked((key*31+(int)p.politicalPhase)*31+(selected?.def.id?.GetHashCode()??0));
+            if(p.civilization==World.Mexico)key=unchecked(key*31+(p.regionalRevolt?.GetHashCode()??0));
             if(selected?.def.id=="trade_post")
             {
                 var world=game.World;
@@ -329,6 +330,8 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
+                    details.text+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
                 else if(selected.def.id==World.IncaTambo&&selected.owner==game.ObserverPlayer)
                     details.text+=$"\nRoad links {w.IncaRoadLinkCount(selected.id)} · Allied foot movement +25% on linked roads";
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
@@ -475,9 +478,18 @@ namespace Frontier
                 }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
-                if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":
-                    world.Players[player].civilization==World.UnitedStates?"Admit a state and unlock its two shipments. ":
-                    "Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
+                if(e.def.id=="town")
+                {
+                    bool regional=world.MexicanRevolt(player)!=null;
+                    string hint=regional?"Restore the Mexico City deck and enter the next age. ":
+                        world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":
+                        world.Players[player].civilization is World.UnitedStates or World.Mexico
+                            ?"Admit a state and unlock its two shipments. ":"Queue the next age with a governor reward. ";
+                    var reason=world.AgeReason(player,e);
+                    add(regional?"REUNIFY":"ADVANCE AGE",ShowAgeChoices,hint+reason,reason=="");
+                    if(MexicanRevoltMenuAvailable(world,player))
+                        add("REGIONAL REVOLT",()=>ShowMexicanRevolts(e),"Choose a regional deck while staying in this age.",game.CanSubmitOrders);
+                }
                 if(e.def.id=="town")foreach(var levy in world.TownLevyOptions(player))
                 {
                     var unit=world.TownLevyUnit(player);
@@ -714,7 +726,8 @@ namespace Frontier
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
-            homeUnitedStatesAge=p.civilization==World.UnitedStates?p.age:0;
+            homeFederalAge=p.civilization is World.UnitedStates or World.Mexico?p.age:0;
+            homeRegionalRevolt=p.regionalRevolt;
             homeBritishRangers=game.World.HasBritishRangers(p.id);
             homeNizam=game.World.HasNewOrderInfantry(p.id);homeTopcu=p.technologies.Contains(World.TopcuCorpsTechnology);
             cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(game.World.ShipmentName(p.id,left),game.World.ShipmentName(p.id,right));});
@@ -736,6 +749,7 @@ namespace Frontier
                 World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
                 World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
                 World.UnitedStates=>"Admitting a state adds two shipments to this deck.",
+                World.Mexico=>game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
                 _=>"Earn XP to request shipments."
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
@@ -839,6 +853,7 @@ namespace Frontier
             World.Haudenosaunee=>"HOME CITY · ONONDAGA",
             World.Inca=>"HOME CITY · CUSCO",
             World.UnitedStates=>"HOME CITY · PHILADELPHIA",
+            World.Mexico=>"HOME CITY · MEXICO CITY",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch
@@ -947,12 +962,14 @@ namespace Frontier
         private void UpdateHomeCity()
         {
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
-            if(homeUnitedStatesAge!=(p.civilization==World.UnitedStates?p.age:0)||
+            if(homeFederalAge!=(p.civilization is World.UnitedStates or World.Mexico?p.age:0)||homeRegionalRevolt!=p.regionalRevolt||
                 homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
-            homeTitle.text=HomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
+            var revolt=game.World.MexicanRevolt(p.id);
+            string city=revolt!=null?revolt.name.ToUpperInvariant():HomeCityName(p);
+            homeTitle.text=city+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
             for(int i=0;i<homeButtons.Count;i++)
             {
@@ -970,11 +987,12 @@ namespace Frontier
             var e=game.Controls.FirstSelected;if(e==null||e.def.id!="town")return;
             var world=game.World;int player=game.LocalPlayerSlot;
             var p=world.Players[player];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=world.MaxAge)return;
-            var choices=world.AgeChoices(player,a.age);var box=Modal("ADVANCE TO AGE "+a.age,Mathf.Max(430,195+choices.Count*139));
+            var choices=world.AgeChoices(player,a.age);
+            var box=Modal((world.MexicanRevolt(player)!=null?"REUNIFY AT AGE ":"ADVANCE TO AGE ")+a.age,Mathf.Max(430,195+choices.Count*139));
             ageChoicesBox111=box;ageChoicesMeiji111=world.HasMeijiRestoration(player);
             ageChoicesCrateMultiplier112=world.ConsulateCrateMultiplier(player);
             bool wonder=world.UsesWonderAges(player);
-            Label(box,a.cost+(wonder?"  ·  Paid when the wonder is placed":"  ·  Paid when queued at the town center"),new Rect(25,83,800,40),22);
+            Label(box,world.AgeCommitmentCost(player,a.age)+(wonder?"  ·  Paid when the wonder is placed":"  ·  Paid when queued at the town center"),new Rect(25,83,800,40),22);
             string unavailable=world.AgeReason(player,e);
             for(int i=0;i<choices.Count;i++)
             {
@@ -983,7 +1001,7 @@ namespace Frontier
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.EntityAvailable(player,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
-                if(technology!=null&&world.Players[player].civilization!=World.UnitedStates)
+                if(technology!=null&&p.civilization is not (World.UnitedStates or World.Mexico))
                 {
                     string effect=TechSummary(technology);
                     if(string.IsNullOrEmpty(effect))effect=technology.description;

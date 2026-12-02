@@ -14,13 +14,13 @@ namespace Frontier
 
         internal static bool FederalCardUnlocked(PlayerState player,CardDef card,ICollection<string> technologies)
         {
-            return player.civilization==UnitedStates&&card?.civilization==UnitedStates&&
+            return (player.civilization is UnitedStates or Mexico)&&card?.civilization==player.civilization&&
                 !string.IsNullOrEmpty(card.statehood)&&card.age<=player.age&&technologies.Contains(card.statehood);
         }
 
         private void AppendFederalCards(PlayerState player,List<string> cards)
         {
-            if(player.civilization!=UnitedStates)return;
+            if(player.civilization is not (UnitedStates or Mexico))return;
             foreach(var card in Rules.cards)
                 if(FederalCardUnlocked(player,card,player.technologies))cards.Add(card.id);
         }
@@ -30,9 +30,9 @@ namespace Frontier
             int admittedAges=0;
             foreach(var choice in rules.ageChoices)
             {
-                if(choice.civilization!=UnitedStates||Array.IndexOf(saved.technologies,choice.tech)<0)continue;
+                if(choice.civilization is not (UnitedStates or Mexico)||string.IsNullOrEmpty(choice.tech)||Array.IndexOf(saved.technologies,choice.tech)<0)continue;
                 int ageMask=1<<choice.age;
-                require(saved.state.civilization==UnitedStates&&choice.age<=saved.state.age&&(admittedAges&ageMask)==0,
+                require(saved.state.civilization==choice.civilization&&choice.age<=saved.state.age&&(admittedAges&ageMask)==0,
                     "invalid or competing federal states");
                 admittedAges|=ageMask;
             }
