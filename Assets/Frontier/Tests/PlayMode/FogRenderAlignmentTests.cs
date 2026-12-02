@@ -51,8 +51,9 @@ namespace Frontier.Tests
                 var dark=Sample(UnitViewport(removed));var stillClear=Sample(UnitViewport(army[1]));
                 File.WriteAllText(Path.Combine(output,"fog-alignment.json"),JsonUtility.ToJson(new Evidence{resolution=512,armyA=first,armyB=second,villager=villagerClear,villagerVision=villagerVision,villagerOutside=villagerOutside,unexplored=unexplored,removedLocation=dark,remainingArmy=stillClear,armyAState=game.World.Fog.At(0,removed.position).ToString(),armyBState=game.World.Fog.At(0,army[1].position).ToString(),villagerState=game.World.Fog.At(0,villager.position).ToString()},true));
                 Assert.Greater(first,0.82f,"Army foot must be clear through the production fog surface");Assert.Greater(second,0.82f,"Asymmetric second army foot must be clear through the production fog surface");Assert.Greater(villagerClear,.82f,"Villager foot must be clear through the production fog surface");Assert.Greater(villagerVision,.82f,"Villager vision area must be clear");
-                Assert.That(villagerOutside,Is.EqualTo(ExpectedFogBrightness(252)).Within(.025f),"Outside villager vision must have the unexplored fog opacity");
-                Assert.That(unexplored,Is.EqualTo(ExpectedFogBrightness(252)).Within(.025f),"Unexplored corner must have the unexplored fog opacity");
+                float opaqueFog=ExpectedFogBrightness(byte.MaxValue);
+                Assert.That(villagerOutside,Is.EqualTo(opaqueFog).Within(.025f),"Outside villager vision must have opaque unexplored fog");
+                Assert.That(unexplored,Is.EqualTo(opaqueFog).Within(.025f),"Unexplored corner must have opaque unexplored fog");
                 Assert.That(dark,Is.EqualTo(ExpectedFogBrightness(170)).Within(.025f),"Removed army location must have explored fog opacity");Assert.Greater(stillClear,.82f,"Remaining army foot must stay clear");
             }
             finally
