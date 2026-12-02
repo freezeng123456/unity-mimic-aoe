@@ -13,110 +13,122 @@ namespace Frontier
         private static readonly Color MenuSoftText=new Color(.72f,.68f,.59f);
         private static readonly Color MenuStroke=new Color(.54f,.45f,.30f,.32f);
         private static Texture2D menuLandscape;
-        private static Texture2D menuShade;
+        private bool skirmishSetupOpen;
         private Font menuTitleFont;
+
+        public void ShowMainMenu()
+        {
+            skirmishSetupOpen=false;
+            ShowMenu();
+        }
+
+        public void ShowSkirmishSetup()
+        {
+            skirmishSetupOpen=true;
+            ShowMenu();
+        }
 
         private void BuildMainMenu(Transform parent)
         {
             var landscape=Rect(parent,"Painted frontier map",new Rect());
             Fill(landscape);
             var backdrop=landscape.gameObject.AddComponent<RawImage>();
-            backdrop.texture=MainMenuLandscape();
-            backdrop.raycastTarget=false;
-            var shade=Rect(parent,"Landscape shade",new Rect());Fill(shade);
-            var shadeImage=shade.gameObject.AddComponent<RawImage>();shadeImage.raycastTarget=false;
-            if(menuShade==null)
-            {
-                menuShade=new Texture2D(64,1,TextureFormat.RGBA32,false){name="Menu readability gradient",hideFlags=HideFlags.DontSave,wrapMode=TextureWrapMode.Clamp};
-                for(int x=0;x<64;x++)
-                    menuShade.SetPixel(x,0,new Color(.025f,.018f,.012f,Mathf.Lerp(.91f,.12f,Mathf.SmoothStep(0,1,x/63f))));
-                menuShade.Apply(false,true);
-            }
-            shadeImage.texture=menuShade;
+            backdrop.texture=MainMenuLandscape();backdrop.raycastTarget=false;
             menuTitleFont=Resources.Load<Font>("Interface183/Cinzel-Regular")??font;
-
             var composition=Rect(parent,"Main menu composition",new Rect(0,0,MenuDesignWidth,MenuDesignHeight));
             composition.anchorMin=composition.anchorMax=composition.pivot=new Vector2(.5f,.5f);
             composition.anchoredPosition=Vector2.zero;
+            if(skirmishSetupOpen){BuildSkirmishSetup(composition);return;}
 
-            MenuTitle(composition,"FRONTIER",new Rect(51,74,780,83),64,MenuText);
-            MenuTitle(composition,"RECKONING",new Rect(47,144,800,108),86,MenuBrass);
-            MenuLine(composition,new Rect(57,274,610,1),MenuStroke);
-
-            MenuButton(composition,"RIVER CAMPAIGN",new Rect(55,322,338,50),()=>ShowGuidedLibrary(GuidedPlayKind.Campaign));
-            MenuButton(composition,"HISTORICAL BATTLES",new Rect(55,384,338,50),()=>ShowGuidedLibrary(GuidedPlayKind.HistoricalBattle),
-                "Play original retreat and siege scenarios based on historical battles.");
-            MenuButton(composition,"GUIDED LESSONS",new Rect(55,446,338,50),()=>ShowGuidedLibrary(GuidedPlayKind.Lesson));
-            MenuButton(composition,"CLASSIC CIVILIZATIONS",new Rect(55,508,338,50),ShowClassicCivilizations,
-                "Practice economy and military control with four classic civilizations.");
-            MenuButton(composition,"LAN CO-OP",new Rect(419,322,338,50),ShowLanOptions);
-            MenuButton(composition,"RECORDING LIBRARY",new Rect(419,384,338,50),ShowReplayLibrary);
-            MenuButton(composition,"SCENARIO WORKSHOP",new Rect(419,446,338,50),()=>game.OpenScenarioEditor(),
-                "Paint terrain, shape rivers, place armies and build original missions.");
-            MenuButton(composition,"MAP, SEED & OBJECTIVES",new Rect(419,508,338,50),ShowMapOptions,
-                "Preview terrain, enter a seed and choose a map objective.");
-            MenuLine(composition,new Rect(57,597,700,1),MenuStroke);
-            MenuButton(composition,"LOAD SAVED MATCH",new Rect(55,623,338,50),()=>ShowSaveSlots(false),
-                "Continue a local match, including AI and production progress.");
-            MenuButton(composition,"SETTINGS",new Rect(419,623,338,50),ShowSettings);
-            BuildSkirmishCard(composition);
+            var rail=Panel(composition,"Main menu rail",new Rect(0,0,250,800),new Color(.07f,.05f,.03f,.99f));
+            rail.GetComponent<Image>().raycastTarget=false;
+            MenuTitle(rail,"FRONTIER",new Rect(24,33,206,49),35,MenuText);
+            MenuTitle(rail,"RECKONING",new Rect(24,78,206,43),27,MenuBrass);
+            MenuLine(rail,new Rect(28,142,194,1),MenuStroke);
+            int row=0;
+            void Entry(string key,string caption,Action action)
+            {
+                var button=MenuButton(rail,key,new Rect(24,166+row*44,202,36),action);
+                button.GetComponentInChildren<Text>().text=caption;
+                row++;
+            }
+            Entry("SKIRMISH","Skirmish",ShowSkirmishSetup);
+            Entry("RIVER CAMPAIGN","Campaign",()=>ShowGuidedLibrary(GuidedPlayKind.Campaign));
+            Entry("HISTORICAL BATTLES","Historical battles",()=>ShowGuidedLibrary(GuidedPlayKind.HistoricalBattle));
+            Entry("GUIDED LESSONS","Learn to play",()=>ShowGuidedLibrary(GuidedPlayKind.Lesson));
+            Entry("CLASSIC CIVILIZATIONS","Civilization practice",ShowClassicCivilizations);
+            Entry("LOAD SAVED MATCH","Load game",()=>ShowSaveSlots(false));
+            Entry("RECORDING LIBRARY","Recordings",ShowReplayLibrary);
+            Entry("LAN CO-OP","Multiplayer",ShowLanOptions);
+            Entry("SCENARIO WORKSHOP","Scenario workshop",()=>game.OpenScenarioEditor());
+            Entry("MAP, SEED & OBJECTIVES","Maps and objectives",ShowMapOptions);
+            Entry("SETTINGS","Options",ShowSettings);
+            MenuButton(rail,"QUIT",new Rect(24,737,202,36),()=>Application.Quit());
         }
 
-        private void BuildSkirmishCard(Transform parent)
+        private void BuildSkirmishSetup(Transform parent)
         {
-            var setup=Panel(parent,"Skirmish configuration",new Rect(895,16,510,766),new Color(.055f,.043f,.029f,.93f));
+            var setup=Panel(parent,"Skirmish configuration",new Rect(18,16,1404,766),new Color(.07f,.05f,.03f,.99f));
             setup.GetComponent<Image>().raycastTarget=false;
-            MenuLine(setup,new Rect(0,0,510,2),MenuBrass);
-            MenuLine(setup,new Rect(0,2,1,764),MenuStroke);
-            MenuLine(setup,new Rect(509,2,1,764),MenuStroke);
-            MenuLine(setup,new Rect(0,765,510,1),MenuStroke);
+            MenuTitle(setup,"Skirmish",new Rect(42,29,860,52),38,MenuText);
+            MenuButton(setup,game.SkirmishModeLabel+" / ROSTER",new Rect(45,99,640,44),ShowRoster,selector:true);
+            MenuButton(setup,$"ERA LIMIT: {game.AgeLimit} / {game.Rules.ages.Length}",new Rect(705,99,230,44),
+                ()=>{game.AgeLimit=game.AgeLimit==3?game.Rules.ages.Length:3;ShowMenu();},selector:true);
 
-            MenuTitle(setup,"Skirmish",new Rect(26,35,458,49),35,MenuText);
-            MenuButton(setup,"YOU: "+game.Rules.Civ(game.PlayerCivilization).name,new Rect(27,100,222,50),
-                ()=>ShowCivilizations(false,0),"Choose an economy, military roster and age progression.");
-            MenuButton(setup,"AI: "+game.Rules.Civ(game.OpponentCivilization).name,new Rect(261,100,222,50),
-                ()=>ShowCivilizations(true,0));
-            var difficulty=game.Rules.Difficulty(game.OpponentDifficulty);
-            string description=difficulty?.description??game.DifficultyReason;
-            MenuButton(setup,"AI DIFFICULTY: "+(difficulty?.name?.ToUpperInvariant()??"INVALID"),new Rect(27,160,276,48),
-                ()=>{game.CycleDifficulty();ShowMenu();},description);
-            MenuButton(setup,$"ERA LIMIT: {game.AgeLimit} / {game.Rules.ages.Length}",new Rect(315,160,168,48),
-                ()=>{game.AgeLimit=game.AgeLimit==3?game.Rules.ages.Length:3;ShowMenu();});
-            var difficultyNote=Label(setup,description,new Rect(28,218,453,40),15,MenuSoftText);
-            difficultyNote.resizeTextForBestFit=true;difficultyNote.resizeTextMinSize=13;difficultyNote.resizeTextMaxSize=15;
-            difficultyNote.verticalOverflow=VerticalWrapMode.Truncate;
-            MenuButton(setup,game.SkirmishModeLabel+" / ROSTER",new Rect(27,264,456,44),ShowRoster);
-
-            MenuLine(setup,new Rect(27,324,456,1),MenuStroke);
-            MenuButton(setup,"MAP: "+game.MapName,new Rect(27,342,456,48),()=>{game.CycleMap();ShowMenu();},
-                "Cycle authored and seeded maps. MAP, SEED & OBJECTIVES has terrain and mission rules.");
-            var summary=Label(setup,"SEED "+game.MatchSeed+" · "+game.Rules.Civ(game.PlayerCivilization).description,
-                new Rect(28,401,452,96),17,MenuSoftText);
+            AddSetupPortrait(setup,new Rect(48,174,128,128),game.PlayerCivilization,0);
+            MenuCaption(setup,"PLAYER",new Rect(194,169,400,24));
+            MenuButton(setup,"YOU: "+game.Rules.Civ(game.PlayerCivilization).name,new Rect(190,204,440,48),
+                ()=>ShowCivilizations(false,0),selector:true);
+            var summary=Label(setup,game.Rules.Civ(game.PlayerCivilization).description,new Rect(194,267,470,77),16,MenuSoftText);
             summary.gameObject.name="Civilization summary";
-            summary.resizeTextForBestFit=true;summary.resizeTextMinSize=14;summary.resizeTextMaxSize=17;
+            summary.resizeTextForBestFit=true;summary.resizeTextMinSize=13;summary.resizeTextMaxSize=16;
             summary.horizontalOverflow=HorizontalWrapMode.Wrap;summary.verticalOverflow=VerticalWrapMode.Truncate;
 
-            MenuCaption(setup,"HOME CITY DECK",new Rect(27,505,456,24));
-            MenuButton(setup,"PRESET: "+game.DeckPreset.ToUpperInvariant(),new Rect(27,536,158,46),()=>
+            AddSetupPortrait(setup,new Rect(48,372,128,128),game.OpponentCivilization,1);
+            MenuCaption(setup,"OPPONENT",new Rect(194,367,400,24));
+            MenuButton(setup,"AI: "+game.Rules.Civ(game.OpponentCivilization).name,new Rect(190,402,440,48),
+                ()=>ShowCivilizations(true,0),selector:true);
+            var difficulty=game.Rules.Difficulty(game.OpponentDifficulty);
+            MenuButton(setup,"AI DIFFICULTY: "+(difficulty?.name?.ToUpperInvariant()??"INVALID"),new Rect(190,462,440,44),
+                ()=>{game.CycleDifficulty();ShowMenu();},difficulty?.description??game.DifficultyReason,selector:true);
+
+            var authored=game.SelectedScenario;
+            var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):
+                new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
+            var map=Rect(setup,"Setup terrain preview",new Rect(980,166,360,360)).gameObject.AddComponent<RawImage>();
+            map.texture=RenderMapPreview(preview,game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode,
+                !preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective));map.raycastTarget=false;
+            MenuButton(setup,"MAP: "+game.MapName,new Rect(970,539,380,44),()=>{game.CycleMap();ShowMenu();},selector:true);
+            Label(setup,"Seed "+game.MatchSeed,new Rect(980,593,360,24),14,MenuSoftText);
+            MenuButton(setup,"MAP, SEED & OBJECTIVES",new Rect(970,627,380,44),ShowMapOptions);
+
+            MenuLine(setup,new Rect(48,555,780,1),MenuStroke);
+            MenuCaption(setup,"HOME CITY DECK",new Rect(50,573,740,24));
+            MenuButton(setup,"PRESET: "+game.DeckPreset.ToUpperInvariant(),new Rect(45,611,206,46),()=>
             {
                 string[] presets={"economy","military","technology"};
                 game.DeckPreset=presets[(Array.IndexOf(presets,game.DeckPreset)+1)%presets.Length];
                 game.ResetDeckPreset();ShowMenu();
-            },"Economy, military and technology plans use different cards. Edit any preset before play.");
-            MenuButton(setup,"EDIT DECK "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,new Rect(194,536,146,46),
-                ()=>ShowDeckEditor(0));
-            MenuButton(setup,"SAVED DECKS",new Rect(349,536,134,46),()=>ShowSavedDecks(0,true),
-                "Save and choose named shipment decks for this civilization.");
-            if(game.SelectedObjective==World.IndependenceMode)
-                DeckPlanLabel(setup,"Independence · Deck reserved for shipment modes",new Rect(27,591,456,18),12,MenuSoftText);
-            else if(!string.IsNullOrEmpty(game.SelectedSavedDeckName))
-                DeckPlanLabel(setup,"Next match: "+game.SelectedSavedDeckName,new Rect(27,591,456,18),12,MenuSoftText);
+            },selector:true);
+            MenuButton(setup,"EDIT DECK "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,new Rect(265,611,230,46),()=>ShowDeckEditor(0));
+            MenuButton(setup,"SAVED DECKS",new Rect(510,611,220,46),()=>ShowSavedDecks(0,true));
+            if(!string.IsNullOrEmpty(game.SelectedSavedDeckName))
+                DeckPlanLabel(setup,"Next match: "+game.SelectedSavedDeckName,new Rect(50,671,700,20),13,MenuSoftText);
             string reason=DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck);
             if(reason=="")reason=game.DifficultyReason;
             if(reason=="")reason=game.RosterReason;
-            MenuButton(setup,"BEGIN SKIRMISH",new Rect(27,619,456,67),()=>{game.Autoplay=false;game.StartMatch();},
-                reason,reason=="",true);
-            MenuButton(setup,"QUIT",new Rect(27,706,456,36),()=>Application.Quit());
+            MenuButton(setup,"BEGIN SKIRMISH",new Rect(970,695,380,54),()=>{game.Autoplay=false;game.StartMatch();},reason,reason=="",true);
+            MenuButton(setup,"MAIN MENU",new Rect(45,695,220,54),ShowMainMenu);
+        }
+
+        private void AddSetupPortrait(Transform parent,Rect bounds,string civilization,int player)
+        {
+            var frame=Panel(parent,"Civilization model frame",bounds,new Color(.09f,.07f,.04f));
+            frame.GetComponent<Image>().raycastTarget=false;
+            var fallback=Label(frame,"",new Rect(10,10,bounds.width-20,bounds.height-20),18,MenuText);
+            var portrait=AddEntityPortrait(frame,new Rect(12,12,bounds.width-24,bounds.height-24),fallback);
+            portrait.Bind(game.Rules.Entity(game.Rules.Civ(civilization).workerUnit),civilization,1,player,game.SelectedMap,true);
+            portrait.GetComponent<RawImage>().uvRect=new Rect(.2f,.34f,.6f,.6f);
         }
 
         private void MenuCaption(Transform parent,string text,Rect bounds)
@@ -137,13 +149,14 @@ namespace Frontier
             Panel(parent,"Decorative rule",bounds,color).GetComponent<Image>().raycastTarget=false;
         }
 
-        private void MenuButton(Transform parent,string title,Rect bounds,Action action,string hint="",bool enabled=true,bool primary=false)
+        private Button MenuButton(Transform parent,string title,Rect bounds,Action action,string hint="",bool enabled=true,bool primary=false,bool selector=false)
         {
             var button=Button(parent,title,bounds,action,hint,enabled);
             var surface=button.GetComponent<Image>();
             button.targetGraphic=surface;
-            bool navigation=parent.name=="Main menu composition";
-            surface.color=primary?new Color(.38f,.28f,.13f,.96f):new Color(.10f,.075f,.046f,navigation?.38f:.76f);
+            bool navigation=parent.name=="Main menu rail";
+            surface.color=surface.sprite!=null?(primary?new Color(1f,.94f,.76f):Color.white):
+                primary?new Color(.38f,.28f,.13f,.96f):new Color(.10f,.075f,.046f,.96f);
             var colors=button.colors;
             colors.normalColor=Color.white;colors.highlightedColor=new Color(1.22f,1.16f,1.05f);
             colors.selectedColor=new Color(1.12f,1.1f,1.02f);colors.pressedColor=new Color(.78f,.8f,.8f);
@@ -158,9 +171,15 @@ namespace Frontier
             if(title=="LAN CO-OP")label.text="LAN co-op";
             label.fontStyle=primary?FontStyle.Bold:FontStyle.Normal;
             if(navigation)label.font=menuTitleFont??font;
-            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?21:16;
-            MenuLine(button.transform,new Rect(0,bounds.height-1,bounds.width,1),
-                primary?new Color(.77f,.64f,.39f,.9f):MenuStroke);
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?16:17;
+            if(selector)
+            {
+                label.rectTransform.sizeDelta-=new Vector2(20,0);
+                var arrow=Label(button.transform,"›",new Rect(bounds.width-27,4,17,bounds.height-8),20,MenuBrass);
+                arrow.alignment=TextAnchor.MiddleCenter;
+            }
+            if(surface.sprite==null)MenuLine(button.transform,new Rect(0,bounds.height-1,bounds.width,1),MenuStroke);
+            return button;
         }
 
         private static Texture2D MainMenuLandscape()

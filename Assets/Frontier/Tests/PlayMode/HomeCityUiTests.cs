@@ -67,7 +67,7 @@ namespace Frontier.Tests
             yield return FinishAutoplayFixture();
             var point=Center(Find("MAIN MENU"));Click(point);yield return null;yield return null;
             Assert.IsTrue(game.InMenu);Assert.IsFalse(game.Hud.ResultVisible);
-            Assert.IsNotNull(Find("BEGIN SKIRMISH"));
+            Assert.IsNotNull(Find("SKIRMISH"));
         }
         [UnityTest] public IEnumerator AutoplayEliminationResultAcceptsPlayAgainPointer()
         {

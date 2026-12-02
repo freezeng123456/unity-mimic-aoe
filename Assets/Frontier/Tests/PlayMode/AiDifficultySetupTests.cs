@@ -12,7 +12,7 @@ namespace Frontier.Tests
 {
     public sealed class AiDifficultySetupTests : NativeInputFixture
     {
-        private IEnumerator ReturnMenu(){game.ReturnToMenu();yield return Ready();Assert.IsTrue(game.InMenu);}
+        private IEnumerator ReturnMenu(){game.ReturnToMenu();yield return Ready();Assert.IsTrue(game.InMenu);yield return OpenSkirmishSetup();}
         private IEnumerator CycleTo(string expected)
         {
             var button=FindButton("AI DIFFICULTY:");
@@ -20,27 +20,42 @@ namespace Frontier.Tests
             Assert.AreEqual(expected,game.OpponentDifficulty);
         }
 
+        [UnityTest] public IEnumerator MainMenuOpensSetupAndBackPreservesTheChosenDifficulty()
+        {
+            game.ReturnToMenu();yield return Ready();
+            Assert.IsNull(game.World);
+            Assert.IsFalse(session.GetComponentsInChildren<RectTransform>().Any(t=>t.name=="Skirmish configuration"));
+            yield return OpenSkirmishSetup();
+            Assert.IsNull(game.World,"Opening setup must not start a match");
+            yield return CycleTo("hard");
+            yield return Click(ButtonCenter(FindButton("MAIN MENU")));
+            Assert.IsFalse(session.GetComponentsInChildren<RectTransform>().Any(t=>t.name=="Skirmish configuration"));
+            Assert.AreEqual("hard",game.OpponentDifficulty);
+            yield return BeginSkirmishFromMenu();
+            Assert.AreEqual("hard",game.Simulation.Difficulty.Id);
+        }
+
         [UnityTest] public IEnumerator DifficultyButtonUsesNativeInputAndStartsMatchingSnapshot()
         {
             yield return ReturnMenu();yield return CycleTo("hard");
-            yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+            yield return BeginSkirmishFromMenu();yield return Ready();
             Assert.IsFalse(game.InMenu);Assert.IsNotNull(game.World);Assert.AreEqual("hard",game.OpponentDifficulty);
             Assert.AreEqual("hard",game.Simulation.Difficulty.Id);Assert.IsEmpty(game.DifficultyReason);
         }
 
         [UnityTest] public IEnumerator MenuSelectionSurvivesReturnAndRestart()
         {
-            yield return ReturnMenu();yield return CycleTo("easy");yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+            yield return ReturnMenu();yield return CycleTo("easy");yield return BeginSkirmishFromMenu();yield return Ready();
             Assert.AreEqual("easy",game.Simulation.Difficulty.Id);
             var oldWorld=game.World;var oldProfile=game.Simulation.Difficulty;Assert.IsNotNull(oldWorld);
             game.StartMatch();yield return Ready();Assert.AreNotSame(oldWorld,game.World);Assert.AreNotSame(oldProfile,game.Simulation.Difficulty);Assert.AreEqual("easy",game.Simulation.Difficulty.Id);
             yield return ReturnMenu();Assert.AreEqual("easy",game.OpponentDifficulty);
-            yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();Assert.AreEqual("easy",game.Simulation.Difficulty.Id);
+            yield return BeginSkirmishFromMenu();yield return Ready();Assert.AreEqual("easy",game.Simulation.Difficulty.Id);
         }
 
         [UnityTest] public IEnumerator SimulationDifficultySnapshotDoesNotChangeAfterMenuDefinitionMutation()
         {
-            yield return ReturnMenu();yield return CycleTo("standard");yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+            yield return ReturnMenu();yield return CycleTo("standard");yield return BeginSkirmishFromMenu();yield return Ready();
             var id=game.Simulation.Difficulty.Id;var decision=game.Simulation.Difficulty.DecisionSeconds;var army=game.Simulation.Difficulty.ArmySeconds;
             var definition=game.Rules.Difficulty("standard");
             try

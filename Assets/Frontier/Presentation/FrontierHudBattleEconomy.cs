@@ -17,7 +17,7 @@ namespace Frontier
         private static readonly Color EconomyGold=new Color(.90f,.75f,.45f);
         private static readonly Color EconomySilver=new Color(.72f,.79f,.80f);
         private static readonly Color EconomyDanger=new Color(1,.59f,.42f);
-        private RectTransform battleEconomyRail,battleStatusRail;
+        private RectTransform battleEconomyRail,battleStatusRail,battleStatusBackdrop;
         private EconomyChip battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleAge,battleExperience,battleClock,battleIdle;
         private Button battleHomeButton,battlePauseButton;
         private Text battleHomeLabel,battleShipCount;
@@ -27,10 +27,8 @@ namespace Frontier
 
         private void BuildBattleEconomy()
         {
-            var top=Panel(gamePanel,"Resource and age bar",new Rect(0,0,1600,44),new Color(.105f,.075f,.045f,.97f));
-            var rule=PassiveEconomyPanel(top,"Economy lower rule",new Rect(0,43,1600,1),new Color(.53f,.42f,.25f,.64f));
-            rule.anchorMax=new Vector2(1,1);
-            rule.sizeDelta=new Vector2(0,1);
+            var top=Panel(gamePanel,"Match status",new Rect(0,0,1600,44),Color.clear);
+            top.GetComponent<Image>().raycastTarget=false;
 
             battleEconomyRail=Rect(top,"Economy readouts",new Rect(14,4,751,36));
             battleFood=CreateEconomyChip(battleEconomyRail,"FOOD",96,BattleEconomyIcon.Glyph.Food,new Color(.89f,.70f,.38f));
@@ -45,6 +43,8 @@ namespace Frontier
             battleExperience.root.gameObject.SetActive(!game.World.IndependenceActive);
 
             battleStatusRail=Rect(top,"Match readouts and controls",new Rect(1224,4,362,36));
+            battleStatusBackdrop=PassiveEconomyPanel(battleStatusRail,"Status strip",new Rect(-8,-2,460,40),new Color(.08f,.065f,.043f,.96f));
+            battleAge.root.SetParent(battleStatusRail,false);
             battleClock=CreateEconomyChip(battleStatusRail,"MATCH TIME",100,BattleEconomyIcon.Glyph.None,EconomySilver);
             clockLabel=battleClock.value;
             battleIdle=CreateEconomyChip(battleStatusRail,"IDLE",52,BattleEconomyIcon.Glyph.None,EconomySilver);
@@ -119,39 +119,44 @@ namespace Frontier
             return panel;
         }
 
+        private void DockBattleEconomy(Transform tactical)
+        {
+            battleEconomyRail.SetParent(tactical,false);
+        }
+
         private void LayoutBattleEconomy(float width)
         {
-            const float left=14,margin=14,gap=10;
-            var top=(RectTransform)battleEconomyRail.parent;
-            top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);
-            top.anchoredPosition=Vector2.zero;top.sizeDelta=new Vector2(0,44);
-            float economyWidth=0;
-            foreach(var chip in new[]{battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleAge,battleExperience})
+            if(battleEconomyRail==null)return;
+            float row=0;
+            foreach(var chip in new[]{battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleExperience})
             {
                 if(!chip.root.gameObject.activeSelf)continue;
-                Position(chip.root,economyWidth,0,chip.width,36);
-                economyWidth+=chip.width+gap;
+                Position(chip.root,0,row,166,24);
+                Position(chip.icon.rectTransform,1,2,18,18);
+                Position(chip.value.rectTransform,26,0,138,22);
+                chip.value.fontSize=16;chip.value.resizeTextMaxSize=16;
+                if(chip.track!=null)Position(chip.track,26,22,138,2);
+                row+=26;
             }
-            economyWidth-=gap;
-
-            Position(battleClock.root,0,0,battleClock.width,36);
-            float statusWidth=battleClock.width+gap;
-            Position(battleIdle.root,statusWidth,0,battleIdle.width,36);
-            statusWidth+=battleIdle.width+gap;
+            battleEconomyRail.localScale=Vector3.one;
+            Position(battleEconomyRail,208,12,166,row);
+            float x=0;
+            foreach(var chip in new[]{battleAge,battleClock,battleIdle})
+            {
+                Position(chip.root,x,0,chip.width,36);
+                x+=chip.width+10;
+            }
             if(battleHomeButton!=null)
             {
                 battleHomeLabel.text="HOME CITY ["+game.Settings.BindingLabel(PlayerAction.HomeCity)+"]";
-                Position((RectTransform)battleHomeButton.transform,statusWidth,1,148,34);
-                statusWidth+=148+gap;
+                Position((RectTransform)battleHomeButton.transform,x,1,148,34);x+=158;
             }
-            Position((RectTransform)battlePauseButton.transform,statusWidth,1,32,34);
-            statusWidth+=32;
-
-            float fit=Mathf.Min(1,Mathf.Max(.01f,(width-left-margin-gap)/(economyWidth+statusWidth)));
-            float y=(44-36*fit)*.5f;
-            battleEconomyRail.localScale=battleStatusRail.localScale=Vector3.one*fit;
-            Position(battleEconomyRail,left,y,economyWidth,36);
-            Position(battleStatusRail,width-margin-statusWidth*fit,y,statusWidth,36);
+            Position((RectTransform)battlePauseButton.transform,x,1,32,34);x+=32;
+            float fit=Mathf.Min(1,(width-28)/(x+16));
+            battleStatusRail.localScale=Vector3.one*fit;
+            Position(battleStatusRail,width-14-x*fit,4,x,36);
+            Position(battleStatusBackdrop,-8,-2,x+16,40);
+            lastResourceRail=null;
         }
 
         private void RefreshBattleEconomy(ResourceDisplay display,bool independence)
@@ -208,8 +213,8 @@ namespace Frontier
 
         private void RefreshBattleClock(int seconds,int idle,int ceasefire)
         {
+            battleClock.title.text=ceasefire>0?"Ceasefire":game.Autoplay?"Spectating":game.IsWatching?"Replay":"Time";
             if(lastClockLabel==clockLabel&&lastClockSeconds==seconds&&lastIdle==idle&&lastCeasefireSeconds==ceasefire)return;
-            battleClock.title.text=ceasefire>0?"CEASEFIRE":"MATCH TIME";
             battleClock.hover.SetMessage(battleClock.title.text);
             battleClock.title.color=ceasefire>0?EconomyGold:EconomySilver;
             clockLabel.text=ceasefire>0?$"{ceasefire}s":$"{seconds/60:00}:{seconds%60:00}";

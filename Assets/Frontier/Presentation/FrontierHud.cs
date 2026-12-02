@@ -59,7 +59,8 @@ namespace Frontier
         public bool ModalVisible=>modal!=null&&modal.gameObject.activeSelf;
         public bool ResultVisible {get;private set;}
         public string Help="";
-        private RectTransform captionRail;
+        private RectTransform captionRail,tacticalConsole,battleSelectionConsole;
+        private bool contextLineVisible;
         private readonly Color background=new Color(.055f,.045f,.032f,.98f),panelColor=new Color(.12f,.10f,.073f,.97f),gold=new Color(.79f,.68f,.45f),ink=new Color(.91f,.88f,.79f),muted=new Color(.66f,.63f,.55f);
         public void Initialize(GameController controller)
         {
@@ -214,25 +215,30 @@ namespace Frontier
             BuildBattleEconomy();
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),Color.clear,true);
             bottom.GetComponent<Image>().raycastTarget=false;
-            var mapRim=Panel(bottom,"Tactical map rim",new Rect(8,9,189,189),new Color(.45f,.39f,.26f));
+            tacticalConsole=Panel(bottom,"Tactical console",new Rect(0,8,384,200),new Color(.055f,.052f,.038f,.97f));
+            DockBattleEconomy(tacticalConsole);
+            var mapRim=Panel(tacticalConsole,"Tactical map rim",new Rect(8,9,189,189),new Color(.45f,.39f,.26f));
             mapRim.GetComponent<Image>().raycastTarget=false;
-            var mapInset=Panel(bottom,"Tactical map inset",new Rect(10,11,185,185),new Color(.035f,.065f,.08f));
+            var mapInset=Panel(tacticalConsole,"Tactical map inset",new Rect(10,11,185,185),new Color(.035f,.065f,.08f));
             mapInset.GetComponent<Image>().raycastTarget=false;
-            var mini=Rect(bottom,"Interactive minimap",new Rect(12,13,181,181));
+            var mini=Rect(tacticalConsole,"Interactive minimap",new Rect(12,13,181,181));
             var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
-            Label(bottom,"N",new Rect(199,11,13,18),12,gold);
+            Label(tacticalConsole,"N",new Rect(180,4,13,18),12,gold);
             AddRaidAlertHud090();
-            BuildCompactSelection(bottom);
-            CreateActionViewport(bottom);
-            orders=Label(gamePanel,"",new Rect(22,82,610,32),17,gold);
+            battleSelectionConsole=Panel(bottom,"Selection and commands",new Rect(922,8,658,200),new Color(.055f,.052f,.038f,.97f));
+            BuildCompactSelection(battleSelectionConsole);
+            CreateActionViewport(battleSelectionConsole);
+            orders=Label(battleSelectionConsole,"",new Rect(12,166,634,32),13,ink);
+            orders.verticalOverflow=VerticalWrapMode.Truncate;
             if(game.World.MapObjective?.mode==World.RegicideMode||game.World.IndependenceActive)
                 Panel(gamePanel,"Objective status background",new Rect(14,115,525,55),panelColor).GetComponent<Image>().raycastTarget=false;
             objectiveLabel=Label(gamePanel,"",new Rect(22,122,770,74),17,gold);objectiveLabel.raycastTarget=false;
             if(game.World.HasScenario)objectiveLabel.font=cjkFont??font;
             AddTradeMonopolyHud();
             var cameraHelp=Label(gamePanel,"",new Rect(840,80,735,54),15,muted);cameraHelp.gameObject.name="Camera help";
-            var messagePanel=Panel(gamePanel,"Events",new Rect(222,226,600,44),new Color(.075f,.067f,.048f,.86f),true);messagePanel.GetComponent<Image>().raycastTarget=false;
-            notice=Label(messagePanel,"",new Rect(12,8,576,32),14,gold);
+            notice=Label(battleSelectionConsole,"",new Rect(12,166,634,32),13,gold);
+            notice.gameObject.name="Command feedback";
+            notice.verticalOverflow=VerticalWrapMode.Truncate;
             BuildBattleTooltip();
             var mapHover=mini.gameObject.AddComponent<FrontierHover>();mapHover.hud=this;mapHover.message="MINIMAP\nLeft-click to view · Right-click to move\nIn Attack Move mode, click to choose the destination.";
             AddGuidedHud();AddReplayHud();AddLanHud();actionEntity=-1;actionSelection.Clear();InvalidateActions();ApplyPreferences();
@@ -951,27 +957,17 @@ namespace Frontier
         // updates, so edge-pan cannot leave the displayed reason a frame behind.
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
-            if(orders==null)return;orders.fontSize=14;
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.RepairMode?"REPAIR [R] · Choose target":game.Controls.GarrisonMode?"GARRISON [G] · Choose shelter":game.Controls.AttackMode?"ATTACK MOVE · Click destination":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
-            if(placement.Active&&placement.BuildingId==World.Torp)
-                orders.text+="\nWithin the ring, the Torp gathers from reachable berries, trees and mines.";
-            if(placement.Active&&placement.BuildingId==World.Shrine)
-                orders.text+="\nLiving animals within the ring increase shrine income.";
-            if(placement.Active&&placement.BuildingId==World.Dojo)
-                orders.text+="\nThe rickshaw becomes the Dojo foundation.";
-            if(placement.Active&&game.Controls.WonderPlacement)
-                orders.text+="\nSettlers build the wonder to advance. Right click / Esc cancels placement.";
-            if(game.Controls.TrySpyglassAimPoint(out _,out string spyglassReason)&&spyglassReason!="")
-                orders.text+="\n"+spyglassReason;
+            if(orders==null)return;
             bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
-            orders.resizeTextForBestFit=false;orders.horizontalOverflow=HorizontalWrapMode.Wrap;orders.verticalOverflow=VerticalWrapMode.Overflow;
-            if(!placement.Active&&!choosingTarget&&TryMovementFeedback084(game.Controls.FirstSelected,out string movement,out _))
-            {
-                orders.text=movement;orders.fontSize=14;orders.resizeTextForBestFit=true;orders.resizeTextMinSize=11;orders.resizeTextMaxSize=14;orders.verticalOverflow=VerticalWrapMode.Truncate;
-            }
-            orders.enabled=placement.Active||choosingTarget||TryMovementFeedback084(game.Controls.FirstSelected,out _,out _)||game.IsWatching||game.Autoplay;
-            if(game.IsWatching||game.Autoplay)orders.text=game.Autoplay?"Spectating":"Replay";
+            contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":"");
+            if(!contextLineVisible)orders.text="";
+            if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")orders.text+="\n"+reason;
+            orders.fontSize=13;orders.resizeTextForBestFit=false;
+            orders.verticalOverflow=VerticalWrapMode.Truncate;
+            orders.enabled=contextLineVisible;
         }
+
         private string CaravanSummary(EntityState cart)
         {
             if(cart.routeLeg==0)return "No trade route · choose TRADE ROUTE to begin";

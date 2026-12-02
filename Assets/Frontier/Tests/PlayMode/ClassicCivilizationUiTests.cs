@@ -43,7 +43,7 @@ namespace Frontier.Tests
 
         [UnityTest] public IEnumerator EveryCivilizationSummaryFitsFullyAboveDeckButtons()
         {
-            game.ReturnToMenu();yield return Ready();
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             foreach(string map in new[]{MapTopology.Frontier,MapTopology.River})foreach(var civilization in game.Rules.civs)
             {
                 game.SelectedMap=map;
@@ -89,7 +89,7 @@ namespace Frontier.Tests
         }
         [UnityTest] public IEnumerator ClassicCivilizationsOccupyFirstPageAndOriginalCivsRemainReachable()
         {
-            game.ReturnToMenu();yield return Ready();yield return Click(ButtonCenter(FindButton("YOU:")));
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();yield return Click(ButtonCenter(FindButton("YOU:")));
             CollectionAssert.AreEqual(new[]{"coast","river","france","ottoman"},game.Rules.civs.Take(4).Select(c=>c.id));
             int pages=Mathf.CeilToInt(game.Rules.civs.Length/4f);bool wayfarer=false,highland=false;
             for(int page=0;page<pages;page++)

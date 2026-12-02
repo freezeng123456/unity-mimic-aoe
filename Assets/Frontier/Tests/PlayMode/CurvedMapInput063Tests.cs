@@ -11,15 +11,15 @@ namespace Frontier.Tests
     {
         [UnityTest] public IEnumerator MenuStartsEveryAuthoredMapThroughRealButtons()
         {
-            game.ReturnToMenu();yield return Ready();
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             for(int i=1;i<=MapTopology.All.Length;i++)
             {
                 yield return Click(ButtonCenter(FindButton("MAP:")));
                 string id=MapTopology.All[i%MapTopology.All.Length];Assert.AreEqual(id,game.SelectedMap);
-                yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+                yield return BeginSkirmishFromMenu();yield return Ready();
                 Assert.AreEqual(id,game.World.MapId);Assert.AreEqual(id,game.World.Layout.Id);
                 Assert.AreEqual(id==MapTopology.Frontier||id==MapTopology.River,session.transform.Find("Authored Frontier Terrain/Ground").GetComponent<MeshRenderer>().enabled);
-                game.ReturnToMenu();yield return Ready();
+                game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             }
         }
 

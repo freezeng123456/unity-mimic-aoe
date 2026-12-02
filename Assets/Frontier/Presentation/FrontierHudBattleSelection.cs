@@ -14,12 +14,13 @@ namespace Frontier
 
         private void BuildCompactSelection(Transform bottom)
         {
-            compactSelection=Panel(bottom,"Selected object",new Rect(922,30,330,164),new Color(.40f,.34f,.23f,.98f));
+            compactSelection=Panel(bottom,"Selected object",new Rect(0,0,330,164),Color.clear);
+
             compactSelection.GetComponent<Image>().raycastTarget=false;
-            Panel(compactSelection,"Selection inset",new Rect(1,1,328,162),new Color(.085f,.079f,.061f,.98f)).GetComponent<Image>().raycastTarget=false;
+            Panel(compactSelection,"Selection inset",new Rect(1,1,328,162),Color.clear).GetComponent<Image>().raycastTarget=false;
 
             // The hover target is confined to the information above the queue.
-            var hoverArea=Panel(compactSelection,"Selection details hover",new Rect(0,0,330,118),Color.clear);
+            var hoverArea=Panel(compactSelection,"Selection details hover",new Rect(12,12,64,64),Color.clear);
             compactSelectionHover=hoverArea.gameObject.AddComponent<FrontierHover>();
             compactSelectionHover.hud=this;
             compactSelectionHover.message="";
@@ -63,7 +64,7 @@ namespace Frontier
         private void LayoutCompactSelection(float canvasWidth)
         {
             if(compactSelection==null)return;
-            Position(compactSelection,canvasWidth-20-300-12-330-16,30,330,164);
+            Position(compactSelection,0,0,330,164);
             Position((RectTransform)queuePanel,12,125,306,31);
             queuePanel.localScale=Vector3.one;
         }

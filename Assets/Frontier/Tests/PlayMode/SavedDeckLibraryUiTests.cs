@@ -32,7 +32,7 @@ namespace Frontier.Tests
                 game.SelectedDeck.Clear();
                 game.SelectedDeck.AddRange(cards.Select(c=>c.id));
                 game.Hud.ShowMenu();
-                yield return Ready();
+                yield return Ready();yield return OpenSkirmishSetup();
 
                 yield return Click(ButtonCenter(FindButton("EDIT DECK")));
                 yield return Click(ButtonCenter(FindButton("[IN DECK] "+cards[0].name+" · AGE ")));
@@ -76,7 +76,7 @@ namespace Frontier.Tests
                 yield return Press(Key.Escape);
                 yield return Press(Key.Escape);
                 Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(label=>label.text=="Next match: Trade opening"));
-                yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));
+                yield return BeginSkirmishFromMenu();
                 Assert.IsFalse(game.InMenu);
                 CollectionAssert.AreEqual(new[]{cards[1].id},game.World.Players[0].deck);
                 CollectionAssert.AreEqual(DeckLibrary.Preset(game.Rules,game.OpponentCivilization,"military"),

@@ -16,7 +16,7 @@ namespace Frontier.Tests
             var pause=ButtonCenter(FindButton("II"));Assert.IsTrue(game.Hud.BlocksCameraEdgePan(pause));
             var mini=session.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Interactive minimap");
             var point=RectTransformUtility.WorldToScreenPoint(null,mini.TransformPoint(mini.rect.center));Assert.IsTrue(game.Hud.BlocksCameraEdgePan(point));
-            var bar=session.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Resource and age bar");
+            var bar=session.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Economy readouts");
             point=RectTransformUtility.WorldToScreenPoint(null,bar.TransformPoint(bar.rect.center));
             Assert.IsTrue(game.Hud.BlocksWorldInput(point));Assert.IsFalse(game.Hud.BlocksCameraEdgePan(point));
         }

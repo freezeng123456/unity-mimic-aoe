@@ -136,7 +136,7 @@ namespace Frontier.Tests
         }
         IEnumerator SelectMenuMap(string map)
         {
-            game.ReturnToMenu();yield return Ready();
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             for(int i=0;i<MapTopology.All.Length&&game.SelectedMap!=map;i++)yield return Click(ButtonCenter(FindButton("MAP:")));
             Assert.AreEqual(map,game.SelectedMap);yield return Click(ButtonCenter(FindButton("MAP, SEED & OBJECTIVES")));
             Assert.IsTrue(game.Hud.ModalVisible);
@@ -154,7 +154,7 @@ namespace Frontier.Tests
             var after=((Texture2D)session.GetComponentsInChildren<RawImage>().Single(x=>x.name=="Terrain preview").texture).GetPixels32();
             Assert.IsFalse(before.SequenceEqual(after),"A different generated seed must change actual preview terrain pixels");
             var mission=FindButton("Defend the Bridge");Assert.IsTrue(mission.interactable);yield return Click(ButtonCenter(mission));
-            yield return Click(ButtonCenter(FindButton("DONE")));yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+            yield return Click(ButtonCenter(FindButton("DONE")));yield return BeginSkirmishFromMenu();yield return Ready();
             Assert.AreEqual(MapTopology.GeneratedRiver,game.World.MapId);Assert.AreEqual(81473,game.World.Seed);Assert.AreEqual(81473,game.World.Layout.Seed);
             Assert.AreEqual("defend_bridge",game.World.MapObjective.mode);Assert.AreEqual("active",game.World.MapObjective.status);
             Assert.IsTrue(game.World.Layout.Bridges.Any(b=>(b.Center-game.World.MapObjective.center).sqrMagnitude<.001f));
@@ -167,7 +167,7 @@ namespace Frontier.Tests
             Assert.IsFalse(bridge.interactable);Assert.IsFalse(escort.interactable);
             yield return Click(ButtonCenter(bridge));Assert.AreEqual(selected,game.SelectedObjective);
             yield return Click(ButtonCenter(escort));Assert.AreEqual(selected,game.SelectedObjective);
-            yield return Click(ButtonCenter(FindButton("DONE")));yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+            yield return Click(ButtonCenter(FindButton("DONE")));yield return BeginSkirmishFromMenu();yield return Ready();
             Assert.IsTrue(game.World.Layout.RequiresTransport);Assert.IsEmpty(game.World.Layout.Bridges);Assert.AreEqual("elimination",game.World.MapObjective.mode);
             Assert.IsFalse(game.World.Entities.Any(e=>e.Alive&&e.def.id=="objective_cart"));
         }

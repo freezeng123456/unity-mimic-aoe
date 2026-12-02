@@ -17,18 +17,20 @@ namespace Frontier.Tests
             var mission=game.Rules.mapObjectives.Single(definition=>definition.id==World.TradeMonopolyMode);
             var option=FindButton(mission.name);Assert.IsTrue(option.interactable);
             Color32[] PreviewPixels()=>((Texture2D)session.GetComponentsInChildren<RawImage>().Single(image=>image.name=="Terrain preview").texture).GetPixels32();
-            var orange=new Color32(238,117,45,255);
+            var orange=new Color32(238,144,69,255);
             Assert.IsFalse(PreviewPixels().Any(pixel=>pixel.Equals(orange)));
             yield return Click(ButtonCenter(option));
             var preview=PreviewPixels();
+            int previewWidth=Mathf.RoundToInt(Mathf.Sqrt(preview.Length));
+            float previewScale=previewWidth/128f;
             Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(label=>label.text.Contains("Orange: trade route sites")));
             yield return Click(ButtonCenter(FindButton("DONE")));
-            yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));
+            yield return BeginSkirmishFromMenu();
             var world=game.World;Assert.AreEqual(World.TradeMonopolyMode,world.MapObjective.mode);
             foreach(var socket in world.TradeSockets)
             {
                 var position=world.Get(socket.entity).position;
-                Assert.AreEqual(orange,preview[Mathf.RoundToInt(position.x)+128*Mathf.RoundToInt(position.y)]);
+                Assert.AreEqual(orange,preview[Mathf.RoundToInt(position.x*previewScale)+previewWidth*Mathf.RoundToInt(position.y*previewScale)]);
             }
 
             string Summary()=>session.GetComponentsInChildren<Text>().Single(label=>label.text.StartsWith("TRADE MONOPOLY · Team posts")).text;

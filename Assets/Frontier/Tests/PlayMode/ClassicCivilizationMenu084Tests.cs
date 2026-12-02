@@ -105,14 +105,15 @@ namespace Frontier.Tests
         {
             Assert.IsTrue(game.InMenu);Assert.IsFalse(game.Hud.ModalVisible);
             var buttons=Buttons();var entry=Named("CLASSIC CIVILIZATIONS");
-            var configuration=session.GetComponentsInChildren<RectTransform>().Single(t=>t.gameObject.activeInHierarchy&&t.name=="Skirmish configuration");
+            var configuration=session.GetComponentsInChildren<RectTransform>().Single(t=>t.gameObject.activeInHierarchy&&t.name=="Main menu rail");
             string diagnostics=MenuDiagnostics(buttons,configuration);TestContext.WriteLine(diagnostics);
             Clickable(entry);CompleteText(entry.GetComponentInChildren<Text>());
             var entryBounds=ScreenBounds((RectTransform)entry.transform);
             foreach(var other in buttons.Where(b=>b!=entry))Assert.IsFalse(entryBounds.Overlaps(ScreenBounds((RectTransform)other.transform)),"New entry overlaps actual menu button "+other.name+"\n"+diagnostics);
             foreach(string title in new[]{"SCENARIO WORKSHOP","MAP, SEED & OBJECTIVES","LOAD SAVED MATCH","GUIDED LESSONS","RIVER CAMPAIGN"})Assert.IsNotNull(Named(title));
             foreach(string title in new[]{"LOAD SAVED MATCH","SCENARIO WORKSHOP"}){Clickable(Named(title));CompleteText(Named(title).GetComponentInChildren<Text>());}
-            Assert.IsFalse(entryBounds.Overlaps(ScreenBounds(configuration)),"New entry must not cover the existing skirmish panel\n"+diagnostics);
+            Assert.Less(ScreenBounds(configuration).width,Screen.width*.3f,"Navigation must leave the scene visible");
+            Assert.IsFalse(session.GetComponentsInChildren<RectTransform>().Any(t=>t.name=="Skirmish configuration"),"Match setup belongs to the next screen");
             return entry;
         }
         void FourReadableCards()

@@ -17,15 +17,15 @@ namespace Frontier.Tests
         }
         [UnityTest] public IEnumerator MapButtonCreatesRiverAndReturningToLandRemovesRiverArt()
         {
-            game.ReturnToMenu();yield return Ready();
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             yield return Click(ButtonCenter(FindButton("MAP:")));
             Assert.AreEqual(MapTopology.River,game.SelectedMap);
-            yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));
+            yield return BeginSkirmishFromMenu();
             Assert.AreEqual(MapTopology.River,game.World.MapId);yield return Ready();
             Assert.IsTrue(session.GetComponentsInChildren<Transform>().Any(t=>t.name=="Continuous navigable river"));
-            game.ReturnToMenu();yield return Ready();
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             for(int i=1;i<MapTopology.All.Length;i++)yield return Click(ButtonCenter(FindButton("MAP:")));
-            yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));yield return Ready();
+            yield return BeginSkirmishFromMenu();yield return Ready();
             Assert.AreEqual(MapTopology.Frontier,game.World.MapId);
             Assert.IsFalse(session.GetComponentsInChildren<Transform>().Any(t=>t.name=="Continuous navigable river"));
         }

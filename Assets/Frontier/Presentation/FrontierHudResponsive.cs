@@ -33,8 +33,8 @@ namespace Frontier
         }
         void CreateActionViewport(Transform bottom)
         {
-            commandFrame=Panel(bottom,"Command tray",new Rect(1264,30,316,164),new Color(.105f,.09f,.06f,.95f));
-            var rim=commandFrame.gameObject.AddComponent<Outline>();rim.effectColor=new Color(.50f,.41f,.25f,.75f);rim.effectDistance=new Vector2(1,-1);
+            commandFrame=Panel(bottom,"Command tray",new Rect(342,0,316,164),Color.clear);
+
             actionViewport=Rect(commandFrame,"Context action viewport",new Rect(10,10,295,145));
             commandOverflow=Label(commandFrame,"▾",new Rect(300,141,14,18),12,gold);commandOverflow.gameObject.SetActive(false);
             actionViewport.gameObject.AddComponent<RectMask2D>();
@@ -56,7 +56,7 @@ namespace Frontier
             LayoutBattleEconomy(width);
             var bottom=(RectTransform)gamePanel.Find("Orders and economy");bottom.anchorMin=Vector2.zero;bottom.anchorMax=new Vector2(1,0);bottom.pivot=Vector2.zero;bottom.anchoredPosition=new Vector2(10,10);bottom.sizeDelta=new Vector2(-20,208);
             LayoutCompactSelection(width);
-            Position(commandFrame,width-336,30,316,164);Position(actionViewport,10,10,295,145);ResizeActionContent(actionPanel.GetComponentsInChildren<Button>().Length);
+            Position(commandFrame,342,0,316,164);Position(actionViewport,10,10,295,145);ResizeActionContent(actionPanel.GetComponentsInChildren<Button>().Length);
             LayoutCaptionRail(width);
             var cameraHelp=gamePanel.Find("Camera help").GetComponent<Text>();
             cameraHelp.gameObject.SetActive(false);
@@ -66,13 +66,24 @@ namespace Frontier
             {
                 float guideWidth=Mathf.Min(710,width*.57f);((RectTransform)guideLabel.transform.parent).sizeDelta=new Vector2(guideWidth,116);guideLabel.rectTransform.sizeDelta=new Vector2(guideWidth-25,96);
             }
-            if(orders!=null)orders.rectTransform.sizeDelta=new Vector2(Mathf.Min(610,width-40),32);
-            var eventPanel=notice.transform.parent as RectTransform;
-            float eventWidth=Mathf.Clamp(width-960,300,420);
-            if(eventPanel!=null){eventPanel.anchoredPosition=new Vector2(222,264);eventPanel.sizeDelta=new Vector2(eventWidth,44);}
-            notice.rectTransform.sizeDelta=new Vector2(eventWidth-24,32);
+            LayoutBattleConsole(width);
 
         }
+        void LayoutBattleConsole(float width)
+        {
+            if(battleSelectionConsole==null)return;
+            bool selected=game.Controls.FirstSelected!=null;
+            float fit=Mathf.Min(1,Mathf.Max(320,width-420)/658);
+            float height=selected?200:32;
+            battleSelectionConsole.localScale=Vector3.one*fit;
+            Position(battleSelectionConsole,width-20-658*fit,208-height*fit,658,height);
+            commandFrame.gameObject.SetActive(selected);
+            Position(orders.rectTransform,12,selected?166:2,634,32);
+            Position(notice.rectTransform,12,selected?166:2,634,32);
+            bool feedback=!string.IsNullOrEmpty(notice.text)&&!game.QuietNotice;
+            battleSelectionConsole.gameObject.SetActive(selected||contextLineVisible||feedback);
+        }
+
         void LayoutMenu()
         {
             if(game.ScenarioEditorOpen&&menuPanel.name=="Scenario workshop"){LayoutScenarioEditor069();return;}

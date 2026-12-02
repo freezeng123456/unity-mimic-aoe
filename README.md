@@ -22,7 +22,7 @@
 
 ## 最近的画面变化
 
-- **菜单与提示**河港插画、标题字体和暖色菜单；缩短操作提示，收起成功移动的重复通知。声音字幕默认关闭，打开后显示在底部专用栏；普通构建去掉开发水印。 [183 实机与验收](Docs/Content-183.md)
+- **菜单与战斗 HUD**主菜单改为窄侧栏，遭遇战使用独立配置页；资源与小地图集中左下，选中单位与命令集中右下。取消独立通知框及常驻坐标提示。 [185 画面与验证](Docs/Content-185.md)
 
 - **裤装与鞋靴**127 套生成外观、27 套动画外观换用带原始褶皱和鞋面细节的成品部件，分开适配裤装、绑腿和骑乘靴筒。 [181 同镜头对照与验收](Docs/Content-181.md)
 
@@ -64,7 +64,7 @@
 
 ## 下载与运行
 
-**当前本地界面候选为 183，可用 182 回退，界面正在重做。** 候选包为 `Builds/Content183/Frontier-Reckoning-183-macOS.zip`，应用签名、归档和功能检查通过，整体视觉尚未完成。183 尚未上传。 [183 候选记录](Docs/Content-183.md)
+**当前本地客户端为 185，可用 183 回退，整体美术仍在完善。** 本地包为 `Builds/Content185/Frontier-Reckoning-185-macOS.zip`，功能、普通启动、应用签名和归档检查通过。185 尚未上传。 [185 画面与验证](Docs/Content-185.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

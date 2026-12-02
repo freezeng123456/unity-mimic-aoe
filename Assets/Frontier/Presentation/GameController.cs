@@ -221,7 +221,7 @@ namespace Frontier
             MatchId=Guid.NewGuid().ToString("N");
             for(int player=0;player<World.Players.Length;player++)SetDeck(player,player==0?DeckPreset:"military");
             Simulation=new MatchSimulation(World,AutomatedSlots(World.Players.Length),OpponentDifficulty);
-            InMenu=false;QuietNotice=Autoplay;Notice=Autoplay?"Spectating":
+            InMenu=false;QuietNotice=true;Notice=Autoplay?"Spectating":
                 World.IndependenceActive?"Gather, build and claim trade sites to finance your army.":"Explore, gather, build. Earn XP and choose a shipment with H.";noticeUntil=12;
             View.ResetWorld();Controls.ResetSelection();Controls.Focus(World.OpeningTownPosition(0));
             Hud.ShowGame();
@@ -292,7 +292,7 @@ namespace Frontier
             Guided?.Dispose();Guided=null;ReleasePlayback();Recorder?.Dispose();Recorder=null;Settings.Captions.Clear();ClearBenchmark();Audio.ResetMatch();World=null;Simulation=null;InMenu=true;Autoplay=false;SimulationSpeed=1;LastSimulationFrameMs=0;
             MatchId="";
             CloseLanNetwork();
-            PausedForFocusLoss=false;Controls.ResetSelection();View.ResetWorld();if(reopenEditor)Hud.ShowScenarioEditor();else Hud.ShowMenu();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            PausedForFocusLoss=false;Controls.ResetSelection();View.ResetWorld();if(reopenEditor)Hud.ShowScenarioEditor();else Hud.ShowMainMenu();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
         private void ClearBenchmark()
         {

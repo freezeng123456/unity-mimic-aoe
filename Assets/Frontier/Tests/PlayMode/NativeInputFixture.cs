@@ -38,6 +38,19 @@ namespace Frontier.Tests
             InputSystem.settings.backgroundBehavior=background;
             InputSystem.settings.editorInputBehaviorInPlayMode=editorInput;
         }
+        protected IEnumerator OpenSkirmishSetup()
+        {
+            Assert.IsTrue(game.InMenu);
+            var entry=session.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.isActiveAndEnabled&&b.name=="SKIRMISH");
+            if(entry!=null)yield return Click(ButtonCenter(entry));
+            Assert.IsTrue(session.GetComponentsInChildren<RectTransform>().Any(t=>t.name=="Skirmish configuration"));
+        }
+        protected IEnumerator BeginSkirmishFromMenu()
+        {
+            yield return OpenSkirmishSetup();
+            yield return Click(ButtonCenter(FindButton("BEGIN SKIRMISH")));
+            Assert.IsFalse(game.InMenu);
+        }
         protected IEnumerator Ready(){yield return null;Canvas.ForceUpdateCanvases();yield return null;}
         protected Vector2 ScreenPoint(Vector2 p,float height=0)=>game.GameCamera.WorldToScreenPoint(new Vector3(p.x,height,p.y));
         protected EntityState SpawnHere(string id,int owner=-1,Vector2? position=null,bool complete=true)

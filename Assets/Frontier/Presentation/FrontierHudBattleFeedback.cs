@@ -23,8 +23,6 @@ namespace Frontier
         {
             battleTooltip=Panel(gamePanel,"Tooltips",new Rect(1130,220,450,85),new Color(.075f,.067f,.048f,.97f),true);
             battleTooltip.GetComponent<Image>().raycastTarget=false;
-            var outline=battleTooltip.gameObject.AddComponent<Outline>();
-            outline.effectColor=new Color(.52f,.43f,.25f,.8f);outline.effectDistance=new Vector2(1,-1);
             help=Label(battleTooltip,"",new Rect(14,11,422,63),15,ink);
             help.font=cjkFont??font;
             help.verticalOverflow=VerticalWrapMode.Truncate;
@@ -46,13 +44,15 @@ namespace Frontier
         {
             RefreshModalTooltip();
             if(notice!=null)
-                notice.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(notice.text)&&!game.QuietNotice);
+                notice.enabled=!string.IsNullOrEmpty(notice.text)&&!game.QuietNotice;
+            if(orders!=null)orders.enabled=contextLineVisible&&!notice.enabled;
+            LayoutBattleConsole(CanvasSize.x);
             if(captionRail!=null)captionRail.gameObject.SetActive(!string.IsNullOrEmpty(captionLabel.text)&&!ModalVisible);
             if(battleTooltip==null)return;
             if(displayedBattleHelp!=Help)
             {
                 displayedBattleHelp=Help;
-                help.text=Help;
+                help.text=EmphasizeTooltipTitle(Help);
                 LayoutBattleTooltip(CanvasSize.x);
             }
             battleTooltip.gameObject.SetActive(!string.IsNullOrEmpty(Help)&&!ModalVisible);
@@ -82,14 +82,12 @@ namespace Frontier
                 bool layoutWasDirty=uiLayoutDirty;int layoutFrame=uiLayoutFrame;
                 modalTooltip=Panel(modal,"Card tooltip",new Rect(0,0,420,100),new Color(.075f,.067f,.048f,.98f),true);
                 modalTooltip.GetComponent<Image>().raycastTarget=false;
-                var border=modalTooltip.gameObject.AddComponent<Outline>();
-                border.effectColor=new Color(.52f,.43f,.25f,.9f);border.effectDistance=new Vector2(1,-1);
                 modalTooltipText=Label(modalTooltip,"",new Rect(14,11,392,78),15,ink);
                 modalTooltipText.font=cjkFont??font;modalTooltipText.raycastTarget=false;
                 modalTooltipText.verticalOverflow=VerticalWrapMode.Truncate;
                 uiLayoutDirty=layoutWasDirty;uiLayoutFrame=layoutFrame;
             }
-            modalTooltipText.text=Help;
+            modalTooltipText.text=EmphasizeTooltipTitle(Help);
             var size=CanvasSize;float width=Mathf.Min(420,size.x-24);
             modalTooltipText.rectTransform.sizeDelta=new Vector2(width-28,300);
             float height=Mathf.Clamp(modalTooltipText.preferredHeight+24,60,Mathf.Min(360,size.y-24));
@@ -103,6 +101,13 @@ namespace Frontier
             modalTooltip.sizeDelta=new Vector2(width,height);
             Position(modalTooltipText.rectTransform,14,11,width-28,height-22);
             modalTooltip.gameObject.SetActive(true);modalTooltip.SetAsLastSibling();
+        }
+
+        private static string EmphasizeTooltipTitle(string text)
+        {
+            int newline=text.IndexOf('\n');
+            if(newline<=0||newline>80)return text;
+            return "<b><color=#D7BC82>"+text.Substring(0,newline)+"</color></b>"+text.Substring(newline);
         }
     }
 }

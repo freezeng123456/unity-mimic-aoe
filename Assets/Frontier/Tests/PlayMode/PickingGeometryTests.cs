@@ -85,7 +85,7 @@ namespace Frontier.Tests
         {
             game.Controls.Focus(new Vector2(76,60));yield return Ready();
             // Use a real visible panel: empty lower HUD space permits world input.
-            var bar=session.GetComponentsInChildren<Image>().Single(i=>i.name=="Resource and age bar"&&i.isActiveAndEnabled&&i.raycastTarget);
+            var bar=session.GetComponentsInChildren<Image>().Single(i=>i.name=="FOOD readout"&&i.isActiveAndEnabled&&i.raycastTarget);
             var rect=bar.rectTransform;
             var point=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
             var ray=game.GameCamera.ScreenPointToRay(point);var plane=new Plane(Vector3.up,new Vector3(0,4.1f,0));

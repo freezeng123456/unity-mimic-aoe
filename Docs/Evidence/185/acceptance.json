@@ -1,0 +1,208 @@
+{
+  "status": "FUNCTIONAL_LAYOUT_VALIDATED_ART_REFINEMENT_PENDING",
+  "version": 185,
+  "references": {
+    "officialClassicHud": "https://www.ageofempires.com/news/aoe3de-hud-and-ui/",
+    "mainMenuGameScreenshot": "https://forums.ageofempires.com/t/the-main-menu-is-gorgeous-the-matchmaking-screens-are-bleak/260597/2"
+  },
+  "tests": {
+    "status": "PASS",
+    "uniqueTests": 146,
+    "runs": [
+      {
+        "file": "play.xml",
+        "total": 125,
+        "passed": 125,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "context.xml",
+        "total": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "initialFocusedFailure": "Test fixture read HUD before next frame; yielded Ready before assertion. Initial 5/6 and focused rerun 6/6 retained.",
+    "researchCaptureScope": "Native UGUI rendered through a temporary ScreenSpaceCamera and URP target in PlayMode. Spawned command fixture, accepted attack with real Fire and accepted movement; not ordinary-client screenshots.",
+    "researchCaptures": [
+      {
+        "file": "setup-small.jpg",
+        "bytes": 19606,
+        "sha256": "2b874fcff1e66f6afc5838187561c187f998b87c150666e25904e1c6f346ef55",
+        "maxDimension": 640
+      },
+      {
+        "file": "attack-and-caption-small.jpg",
+        "bytes": 16614,
+        "sha256": "dbab51fc438000ab4d5ccb4ea8a644c391377c07b8afa7ed77cfbbc0f505fd33",
+        "maxDimension": 640
+      },
+      {
+        "file": "move-confirmation-small.jpg",
+        "bytes": 16454,
+        "sha256": "4189849a074fa3c1ab2e953df6a2c8732ac35502c99d50930698815dd3b4b74e",
+        "maxDimension": 640
+      },
+      {
+        "file": "resource-error-small.jpg",
+        "bytes": 16427,
+        "sha256": "276938f7d0cce6f6de1fa0595e889c21cd49494f453cdc520de00d04cd855348",
+        "maxDimension": 640
+      },
+      {
+        "file": "menu-small.jpg",
+        "bytes": 34768,
+        "sha256": "719f190384f79377019a99f1debe183fc89ddf1d57659741da08372d94ccd6f2",
+        "maxDimension": 640
+      },
+      {
+        "file": "tooltip-small.jpg",
+        "bytes": 17079,
+        "sha256": "265af105905dead602d57045b0d66074c54847b3b847002c094eca11452fe134",
+        "maxDimension": 640
+      }
+    ]
+  },
+  "normalClient": {
+    "status": "PASS",
+    "appBuildGUID": "82d281bc6e134aea8523742c48d4f4f2",
+    "gameTimeSeconds": 454.7185363769531,
+    "exitCode": 0,
+    "normalQuit": true,
+    "checks": {
+      "aliveAtEnd": true,
+      "normalQuitAndExit0": true,
+      "actualWindowScreenshot": true,
+      "matchingBuildGUID": true,
+      "resolution1280x720": true,
+      "autoplay8": true,
+      "ottomanVersusFrench": true,
+      "windingMap": true,
+      "worldProgressed": true,
+      "noExceptions": true,
+      "normalClient": true,
+      "appUnchanged": true
+    },
+    "matchFinished": false
+  },
+  "mainMenu": {
+    "normalExit0": true,
+    "menuWindowCaptured": true,
+    "noExceptions": true,
+    "appUnchanged": true,
+    "normalQuitRequested": true
+  },
+  "package": {
+    "zip_bytes": 195280191,
+    "zip_sha256": "8ee33d222f4b39c868a3c45ce85bedab4b8463593dd99e9644d14af90641c1ba",
+    "app_file_or_symlink_count": 187,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  },
+  "boundaries": [
+    "No model, unit-rule or AI changes",
+    "400-unit acceptance deferred",
+    "Controlled selected-unit HUD renders are separate from ordinary native-client captures",
+    "No GitHub push",
+    "Remaining mother-city, card, popup, icon and scene art gaps"
+  ],
+  "testedChangedFiles": [
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "99a23a8d685af4625f1325b47b32d21e421aa66d50f20698bbcd3fa1e3785010"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudBattleEconomy.cs",
+      "sha256": "f6e3964b3efb9fda0bc4cffba7c2ec1be6f0eb5b980d13b91e9dfa8c90260b7d"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudBattleFeedback.cs",
+      "sha256": "24c3a5879677b49f88138a01a838d703e04c98e059c78ca33983fb6c06265de3"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudBattleSelection.cs",
+      "sha256": "706f013c46195e389fe9528c61077a9d67af88521d277fd6d83468d8b317c272"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudMainMenu.cs",
+      "sha256": "00e17a4b20ca6a61764e76dd39006b520f9dc9436d50e2c29f3a85bc47ad0f96"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudMovement084.cs",
+      "sha256": "1544c93e308449d766692fb6ea85795e438ec9186ba39a73df56775b7518f106"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudResponsive.cs",
+      "sha256": "0deb4835df2f3609c81fdec6c2ed3ca6a3e02f879e20b64fb1edec12e252ace8"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/GameController.cs",
+      "sha256": "658a9abda0dd06d757557e70a5454517ccf6b9786c8f8aec3581516a4e66bc93"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AiDifficultySetupTests.cs",
+      "sha256": "f7c95b0dfd7d3f92ed6d6fed03f36fbc84042eda6b906342a68acf17337566ab"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/CameraControlInputTests.cs",
+      "sha256": "a4f7a49f496404999cc57bc948067ba66d2bfccbdcd7f65d85ed2ef02a760479"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/ClassicCivilizationMenu084Tests.cs",
+      "sha256": "844c4742af2967529f1350493739b3ee97ad8c6fbae770bdd92e47f5ad3f3b23"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/ClassicCivilizationUiTests.cs",
+      "sha256": "c0e73858edfae5e3415b9c1eff5ce33441c0d6b09e520e4f1e747f10bd29f19c"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/CurvedMapInput063Tests.cs",
+      "sha256": "ac6e70661c8709da6288862455ad804d64b0449c888b6d024c54bc38dde84a74"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/HomeCityUiTests.cs",
+      "sha256": "8fba9d89271abdd1653dc29728e506f129c3712afaa1d969ac90292029aa8614"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/MovementFeedback084PlayModeTests.cs",
+      "sha256": "532939f62340fa6f5f77e612cfbd665a15c6d5d667e21867896fb2acfceeaed1"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/NativeInputFixture.cs",
+      "sha256": "a03f07e2821b8f71fcbdb4ab7c0fd063ca7b1193f5ead814e2fa726f55141e11"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/NavalMissionInputTests.cs",
+      "sha256": "119e3c671f4d9f02005e8bd891a93d7e23c84a5c23052cb37916ab69da23a2ba"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PickingGeometryTests.cs",
+      "sha256": "eb2c88627baee023be0b0eb8e53c6cd3a22fc0e1aa51a2ae9c40f9ddfc18be5b"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/SavedDeckLibraryUiTests.cs",
+      "sha256": "2315e13761bd05f616e6d0ec2903dc07d1c9b9b266104a3b91f3ce7dc6b2381a"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/TradeMonopoly094UiTests.cs",
+      "sha256": "74e78a1ca1eb4544de2763da26626b503872469eae361cfcdd863f6a7430f975"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/WaterInput061Tests.cs",
+      "sha256": "623d4045a0c0f45618e2da1d1fe09148bfa7c4f2a3816ffc54930f77dd5a0b25"
+    }
+  ],
+  "cleanup": {
+    "retiredExpandedVersion": 182,
+    "retainedExpandedVersions": [
+      183,
+      185
+    ],
+    "archivePreserved": true,
+    "matchedRestoredMembers": 301,
+    "localAndRestoredSignaturesVerified": true,
+    "freedAllocatedKiB": 605860
+  }
+}

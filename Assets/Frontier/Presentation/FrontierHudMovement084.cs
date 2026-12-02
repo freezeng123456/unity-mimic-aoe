@@ -5,6 +5,9 @@ namespace Frontier
 {
     public sealed partial class FrontierHud
     {
+        // Kept for route acceptance logs, never displayed as a battle overlay.
+        public string MovementDiagnostics=>TryMovementFeedback084(game.Controls.FirstSelected,out string summary,out _)?summary:"";
+
         // Presentation reads only the first owned selected unit's current
         // command and saved route. It never plans a route, prepares bridge
         // traffic, reads an enemy's orders, changes fog or records new Sim state.
@@ -105,6 +108,23 @@ namespace Frontier
                 Clip(a.y,delta.y,-span.HalfWidth+edge,span.HalfWidth-edge);entry=from;return hit&&to-from>edge;
         }
         private string MovementStatus084(EntityState selected)
-        {return TryMovementFeedback084(selected,out _,out string activity)?activity:selected.status;}
+        {
+            if(!TryMovementFeedback084(selected,out _,out string activity))return selected.status;
+            return activity switch
+            {
+                "MOVING"=>"Moving",
+                "ENGAGING"=>"Engaging",
+                "PAUSED"=>"Paused",
+                "DEPLOYING"=>"Deploying",
+                "CHANGING STANCE"=>"Changing stance",
+                "TRANSPORT REQUIRED"=>"Needs transport",
+                "WAITING: DESTINATION"=>"Destination occupied",
+                "WAITING: ROUTE BLOCKED"=>"Path blocked",
+                "WAITING: OBSTRUCTION"=>"Path obstructed",
+                "YIELDING: FRIENDLY TRAFFIC"=>"Waiting for friendly units",
+                "WAITING: PASSAGE"=>"Waiting for passage",
+                _=>"Waiting for a path"
+            };
+        }
     }
 }

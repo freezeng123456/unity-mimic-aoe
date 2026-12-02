@@ -60,7 +60,7 @@ namespace Frontier.Tests
 
         [UnityTest] public IEnumerator ActualGoalChangesRespectBridgeKnowledgeTargetModesAndOwnerPrivacy()
         {
-            var receipt=new Receipt{sourceFingerprint=Environment.GetEnvironmentVariable("FRONTIER_SOURCE_FINGERPRINT"),scope="Actual right-click ramp goal, cross-river replacement, A+left-click replacement, unexplored/explored bridge knowledge and foreign selection; read-only HUD"};
+            var receipt=new Receipt{sourceFingerprint=Environment.GetEnvironmentVariable("FRONTIER_SOURCE_FINGERPRINT"),scope="Actual right-click ramp goal, cross-river replacement, A+left-click replacement, unexplored/explored bridge knowledge and foreign selection; read-only route diagnostics and compact HUD"};
             try
             {
                 yield return River();var world=game.World;var span=world.Layout.Bridges[0];
@@ -73,8 +73,9 @@ namespace Frontier.Tests
                 Vector2 rampGoal=span.Point(-span.HalfLength-span.RampLength+2,-2);
                 yield return GroundClick(rampGoal,MouseButton.Right);Assert.AreEqual(OrderKind.Move,actor.orders.Peek().kind);
                 Assert.Less(Vector2.Distance(rampGoal,actor.orders.Peek().point),.15f);world.Tick(.1f);yield return Ready();
-                StringAssert.Contains("MOVE TO "+Point(actor.orders.Peek().point),game.Hud.OrderSummary);
-                receipt.rampOnlyHidden=!game.Hud.OrderSummary.Contains(" AHEAD");Assert.IsTrue(receipt.rampOnlyHidden,"A route ending on an incoming ramp never enters the bridge deck");
+                StringAssert.Contains("MOVE TO "+Point(actor.orders.Peek().point),game.Hud.MovementDiagnostics);
+                Assert.IsEmpty(game.Hud.OrderSummary,"Ordinary movement must not create a coordinate overlay");
+                receipt.rampOnlyHidden=!game.Hud.MovementDiagnostics.Contains(" AHEAD");Assert.IsTrue(receipt.rampOnlyHidden,"A route ending on an incoming ramp never enters the bridge deck");
 
                 world.Fog.RestoreState(new int[world.Fog.CaptureState().Length]);world.Fog.Tick(world.Entities);
                 Assert.AreEqual(VisibilityState.Unexplored,world.Fog.At(0,span.Center));
@@ -83,10 +84,10 @@ namespace Frontier.Tests
                 Assert.AreEqual(0,actor.path.Count,"Changing the public destination invalidates the previous route");
                 world.Tick(.1f);yield return Ready();Assert.IsNotEmpty(actor.path);Assert.IsFalse(span.Approach(actor.position));
                 Assert.AreEqual(VisibilityState.Unexplored,world.Fog.At(0,span.Center));
-                receipt.unknownBridgeHidden=!game.Hud.OrderSummary.Contains("BRIDGE");Assert.IsTrue(receipt.unknownBridgeHidden,"Owned intent must not disclose an unexplored bridge");
+                receipt.unknownBridgeHidden=!game.Hud.MovementDiagnostics.Contains("BRIDGE");Assert.IsTrue(receipt.unknownBridgeHidden,"Owned intent must not disclose an unexplored bridge");
                 world.Fog.Reveal(0,span.Center,1);world.Fog.Tick(world.Entities);
                 Assert.AreEqual(VisibilityState.Explored,world.Fog.At(0,span.Center),"The future crossing is explored rather than currently visible");
-                yield return Ready();receipt.initialSummary=game.Hud.OrderSummary;
+                yield return Ready();receipt.initialSummary=game.Hud.MovementDiagnostics;
                 StringAssert.Contains("MOVE TO "+Point(actor.orders.Peek().point),receipt.initialSummary);StringAssert.Contains("BRIDGE 1 AHEAD",receipt.initialSummary);
                 AssertReadOnly(receipt);
 
@@ -94,22 +95,22 @@ namespace Frontier.Tests
                 Vector2 replacement=new Vector2(40,58);yield return GroundClick(replacement,MouseButton.Left);
                 Assert.IsFalse(game.Controls.AttackMode);Assert.AreEqual(1,actor.orders.Count);Assert.AreEqual(OrderKind.AttackMove,actor.orders.Peek().kind);
                 Assert.Less(Vector2.Distance(replacement,actor.orders.Peek().point),.15f);world.Tick(.1f);yield return Ready();
-                receipt.changedSummary=game.Hud.OrderSummary;StringAssert.Contains("ATTACK MOVE TO "+Point(actor.orders.Peek().point),receipt.changedSummary);
+                receipt.changedSummary=game.Hud.MovementDiagnostics;StringAssert.Contains("ATTACK MOVE TO "+Point(actor.orders.Peek().point),receipt.changedSummary);
                 StringAssert.DoesNotContain(Point(crossingGoal),receipt.changedSummary);StringAssert.DoesNotContain("BRIDGE 1 AHEAD",receipt.changedSummary);
                 game.Controls.BeginBuild("house");yield return Ready();
                 Assert.AreEqual(game.Controls.CaptureBuildPlacementPreview079().Label,game.Hud.OrderSummary,"Placement feedback keeps priority over movement feedback");
-                game.Controls.CancelTargetMode();game.Autoplay=true;yield return Ready();StringAssert.Contains("Spectating",game.Hud.OrderSummary);game.Autoplay=false;
+                game.Controls.CancelTargetMode();game.Autoplay=true;yield return Ready();Assert.IsEmpty(game.Hud.OrderSummary);Assert.IsTrue(session.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t=>t.text=="Spectating"));game.Autoplay=false;
 
                 // World.Spawn deliberately does not reveal enemies to the local
                 // observer, unlike this fixture's convenience SpawnHere helper.
                 var hidden=world.Spawn("hussar",1,new Vector2(108,108));
                 Assert.IsFalse(world.IsVisible(0,hidden));game.Controls.Select(hidden);yield return Ready();Assert.IsNull(game.Controls.FirstSelected);
-                StringAssert.DoesNotContain(" TO ",game.Hud.OrderSummary);
+                StringAssert.DoesNotContain(" TO ",game.Hud.MovementDiagnostics);
                 var visible=world.Spawn("hussar",1,actor.position+new Vector2(0,10));
                 Assert.IsTrue(world.IsVisible(0,visible));
                 Assert.IsTrue(world.Issue(new GameCommand{player=1,kind=CommandKind.Order,order=OrderKind.Move,actors=new[]{visible.id},point=new Vector2(111,111)}).accepted);
                 game.Controls.Select(visible);yield return Ready();Assert.AreEqual(visible.id,game.Controls.FirstSelected?.id);
-                StringAssert.DoesNotContain(" TO ",game.Hud.OrderSummary);StringAssert.DoesNotContain("111",game.Hud.OrderSummary);
+                StringAssert.DoesNotContain(" TO ",game.Hud.MovementDiagnostics);StringAssert.DoesNotContain("111",game.Hud.MovementDiagnostics);
                 receipt.ownerPrivacy=true;AssertReadOnly(receipt);receipt.status="passed";
             }
             finally{game.Autoplay=false;Save("movement-feedback084-goals-privacy",receipt);}
@@ -134,7 +135,7 @@ namespace Frontier.Tests
                 receipt.coldEqual=State(world)==State(cold);Assert.IsTrue(receipt.coldEqual);Assert.AreEqual(1,follower.orders.Count);
                 Assert.GreaterOrEqual(Vector2.Distance(follower.position,leaderBefore),radii-.00001f);
                 Assert.IsTrue(world.Navigation.ClearLine(leaderBefore,leader.position,leader.def.radius));
-                yield return Ready();receipt.waitingSummary=game.Hud.OrderSummary;
+                yield return Ready();receipt.waitingSummary=game.Hud.MovementDiagnostics;
                 StringAssert.Contains("MOVE TO "+Point(follower.orders.Peek().point),receipt.waitingSummary);StringAssert.Contains("BRIDGE 1",receipt.waitingSummary);
                 StringAssert.Contains("YIELDING: FRIENDLY TRAFFIC",receipt.waitingSummary);StringAssert.DoesNotContain("MOVING",receipt.waitingSummary);AssertReadOnly(receipt);
 
@@ -146,7 +147,7 @@ namespace Frontier.Tests
                 Assert.LessOrEqual(Vector2.Distance(follower.position,before),world.Speed(follower)*.01f+.0001f);
                 Assert.IsTrue(world.Navigation.ClearLine(before,follower.position,follower.def.radius));
                 Assert.GreaterOrEqual(SegmentDistance(before,follower.position,leaderBefore),radii-.00001f);
-                receipt.coldEqual&=State(world)==State(cold);Assert.IsTrue(receipt.coldEqual);yield return Ready();receipt.movingSummary=game.Hud.OrderSummary;
+                receipt.coldEqual&=State(world)==State(cold);Assert.IsTrue(receipt.coldEqual);yield return Ready();receipt.movingSummary=game.Hud.MovementDiagnostics;
                 StringAssert.Contains("MOVING",receipt.movingSummary);StringAssert.DoesNotContain("YIELDING",receipt.movingSummary);AssertReadOnly(receipt);receipt.status="passed";
             }
             finally{Save("movement-feedback084-physical-wait-cold",receipt);}
