@@ -7747,7 +7747,7 @@
     {
       "id": "inca_terrace_house",
       "name": "Terrace House",
-      "description": "Stone footings and timber roofing. Provides 12 population.",
+      "description": "Provides 14 population and supplies 0.42 food per second once completed. Limit 12.",
       "civilization": "inca",
       "producer": "",
       "kind": 1,
@@ -7764,7 +7764,7 @@
       "vision": 16,
       "time": 33,
       "age": 1,
-      "capacity": 12,
+      "capacity": 14,
       "buildXp": 16,
       "killXp": 17
     },
@@ -18174,6 +18174,32 @@
       "tags": 0
     },
     {
+      "id": "inca_terrace_festival",
+      "name": "Terrace Festival",
+      "description": "Welcome four Settlers at this completed house. Reserves housing. One festival per player.",
+      "civilization": "inca",
+      "building": "inca_terrace_house",
+      "age": 2,
+      "cost": { "food": 240, "wood": 180, "coin": 160 },
+      "time": 44
+    },
+    {
+      "id": "inca_mountain_granaries",
+      "name": "Mountain Granaries",
+      "description": "Terrace Houses supply 60% more food.",
+      "civilization": "inca",
+      "building": "",
+      "age": 2
+    },
+    {
+      "id": "inca_timber_workshops",
+      "name": "Timber Workshops",
+      "description": "Let each Terrace House switch from food to supplying 0.5 wood per second.",
+      "civilization": "inca",
+      "building": "",
+      "age": 4
+    },
+    {
       "id": "inca_reed_weave",
       "name": "Double-Lashed Reeds",
       "description": "Strengthens Reed Guard Rafts by giving +15% health, +1.5 range and room for three additional rafts.",
@@ -22771,6 +22797,24 @@
       "unit": "villager",
       "count": 3,
       "travel": 39
+    },
+    {
+      "id": "inca_mountain_granaries_2",
+      "name": "Mountain Granaries",
+      "description": "Terrace Houses produce 60% more food.",
+      "civilization": "inca",
+      "age": 2,
+      "tech": "inca_mountain_granaries",
+      "travel": 37
+    },
+    {
+      "id": "inca_timber_workshops_4",
+      "name": "Timber Workshops",
+      "description": "Each Terrace House can switch to 0.5 wood per second in place of food.",
+      "civilization": "inca",
+      "age": 4,
+      "tech": "inca_timber_workshops",
+      "travel": 42
     },
     {
       "id": "inca_terrace_herd_2",

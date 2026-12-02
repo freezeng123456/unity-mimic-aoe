@@ -93,7 +93,31 @@ namespace Frontier
                     Crate(new Vector3(-w*.51f,.33f,-d*.55f),.42f,.32f,.36f);
                     Barrel(new Vector3(w*.52f,.31f,-d*.46f),.17f,.53f);
                 }
-                if(!house)
+                if(house)
+                {
+                    var stores=new ArchitecturalGeometry();
+                    var clay=ProceduralArt.Mat(new Color(.58f,.29f,.18f));
+                    var clayProfile=new[]{new Vector2(.13f,0),new Vector2(.22f,.095f),new Vector2(.23f,.29f),
+                        new Vector2(.145f,.42f),new Vector2(.151f,.46f),new Vector2(.122f,.46f),new Vector2(.116f,.40f)};
+                    Vector3 leftJar=new Vector3(-w*.56f,.245f,front-.47f);
+                    stores.Lathe(leftJar,clayProfile,clay,14);
+                    stores.Lathe(leftJar+new Vector3(.44f,0,-.21f),clayProfile,ProceduralArt.Mat(new Color(.69f,.40f,.23f)),14);
+                    var rack=new Vector3(w*.54f,.28f,front-.46f);
+                    foreach(int side in new[]{-1,1})
+                    {
+                        var foot=rack+new Vector3(side*.28f,0,0);
+                        stores.Beam(foot,foot+Vector3.up*.69f,.075f,.07f,wood);
+                    }
+                    stores.Box(rack+Vector3.up*.63f,new Vector3(.64f,.072f,.24f),wood);
+                    var grain=ProceduralArt.Mat(new Color(.84f,.62f,.25f));
+                    for(int i=0;i<5;i++)
+                    {
+                        var cob=rack+new Vector3((i-2)*.095f,.60f,-.14f);
+                        stores.Beam(cob,cob+new Vector3(.025f,-.24f,-.027f),.066f,.058f,grain);
+                    }
+                    Feature(stores,"Terrace jars and hanging maize",2);
+                }
+                else
                 {
                     float x=w*.61f,z=-d*.63f;
                     var post=new Vector3(x,.25f,z);

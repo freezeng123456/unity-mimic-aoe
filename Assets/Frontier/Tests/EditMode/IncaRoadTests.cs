@@ -8,6 +8,124 @@ namespace Frontier.Tests
     public sealed class IncaRoadTests
     {
         [Test]
+        public void TerraceHousesProduceOnlyWhenCompleteAndSwitchIndividuallyAfterShipments()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            owner.age=2;
+            owner.shipmentTokens=2;
+            owner.deck.Clear();
+            owner.deck.AddRange(new[]{World.IncaGranariesCard,World.IncaTimberWorkshopsCard});
+            int capacity=owner.populationCap;
+            var first=world.Spawn(World.IncaHouse,0,new Vector2(29,39));
+            var second=world.Spawn(World.IncaHouse,0,new Vector2(35,39));
+            var foundation=world.Spawn(World.IncaHouse,0,new Vector2(41,39),false);
+            Assert.AreEqual(capacity+28,owner.populationCap);
+            Assert.AreEqual(0,world.IncaHouseRate(foundation));
+            Assert.IsFalse(world.Issue(Supply(ResourceKind.Wood)).accepted);
+            var stock=owner.resources;
+            for(int i=0;i<100;i++)world.Tick();
+            Assert.That(owner.resources.food-stock.food,Is.EqualTo(8.4f).Within(.02f));
+            Assert.AreEqual(stock.wood,owner.resources.wood);
+
+            Assert.IsTrue(world.Issue(Ship(World.IncaGranariesCard)).accepted);
+            Assert.IsFalse(world.Issue(Ship(World.IncaTimberWorkshopsCard)).accepted);
+            Until(world,()=>owner.technologies.Contains(World.IncaGranaries),500);
+            Assert.AreEqual(.672f,world.IncaHouseRate(first));
+            owner.age=4;
+            Assert.IsTrue(world.Issue(Ship(World.IncaTimberWorkshopsCard)).accepted);
+            Assert.IsFalse(world.Issue(Supply(ResourceKind.Wood)).accepted);
+            Until(world,()=>owner.technologies.Contains(World.IncaTimberWorkshops),500);
+            Assert.IsTrue(world.Issue(Supply(ResourceKind.Wood)).accepted);
+            Assert.AreEqual(ResourceKind.Wood,World.IncaHouseResource(first));
+            Assert.AreEqual(ResourceKind.Food,World.IncaHouseResource(second));
+
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            stock=restored.Players[0].resources;
+            for(int i=0;i<100;i++)restored.Tick();
+            Assert.That(restored.Players[0].resources.food-stock.food,Is.EqualTo(6.72f).Within(.03f));
+            Assert.That(restored.Players[0].resources.wood-stock.wood,Is.EqualTo(5).Within(.03f));
+            restored.Remove(restored.Get(first.id),1);
+            stock=restored.Players[0].resources;
+            for(int i=0;i<100;i++)restored.Tick();
+            Assert.AreEqual(stock.wood,restored.Players[0].resources.wood);
+            Assert.IsTrue(restored.Events.Any(e=>e.kind=="TerraceFoodIncome"&&e.entity==first.id&&e.message=="Food"));
+            Assert.IsTrue(restored.Events.Any(e=>e.kind=="TerraceWoodIncome"&&e.entity==first.id&&e.message=="Wood"));
+
+            GameCommand Supply(ResourceKind resource)=>new GameCommand{kind=CommandKind.TradeMode,actors=new[]{first.id},index=(int)resource};
+            GameCommand Ship(string card)=>new GameCommand{kind=CommandKind.Ship,item=card};
+        }
+
+        [Test]
+        public void TerraceFestivalReservesFourWorkersAndWaitsForHousingAcrossRestore()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            owner.resources=new Cost(600,600,400);
+            var first=world.Spawn(World.IncaHouse,0,new Vector2(29,39));
+            var second=world.Spawn(World.IncaHouse,0,new Vector2(35,39));
+            StringAssert.Contains("age 2",world.Issue(Festival(first)).reason);
+            owner.age=2;
+            int occupied=owner.populationCap-second.def.capacity-3;
+            while(owner.usedPopulation<occupied)
+            {
+                int index=owner.usedPopulation;
+                world.Spawn(world.WorkerDefinition(0).id,0,new Vector2(9+index%7,12+index/7));
+            }
+            int settlers=world.WorkerCountIncludingProduction(0);
+            var stock=owner.resources;
+            Assert.IsTrue(world.Issue(Festival(first)).accepted);
+            Assert.AreEqual(4,owner.reservedPopulation);
+            Assert.AreEqual(settlers+4,world.WorkerCountIncludingProduction(0));
+            Assert.AreEqual(new Cost(360,420,240),owner.resources);
+            Assert.IsFalse(world.Issue(Festival(second)).accepted);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.CancelQueue,actors=new[]{first.id}}).accepted);
+            Assert.AreEqual(stock,owner.resources);
+            Assert.AreEqual(0,owner.reservedPopulation);
+            Assert.IsTrue(world.Issue(Festival(first)).accepted);
+            for(int i=0;i<150;i++)world.Tick();
+            world.Remove(second,1);
+
+            var corrupt=SnapshotCodec.Clone(world.CaptureState());
+            corrupt.entities.Single(e=>e.state.id==first.id).queue.Single().population=0;
+            StringAssert.Contains("Terrace Festival receipt",
+                Assert.Throws<ArgumentException>(()=>World.Restore(world.Rules,corrupt)).Message);
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            var producing=restored.Get(first.id);
+            Until(restored,()=>producing.status=="Festival waiting for housing",400);
+            Assert.AreEqual(settlers,restored.Entities.Count(e=>e.Alive&&e.owner==0&&e.Worker));
+            Assert.AreEqual(4,restored.Players[0].reservedPopulation);
+            var replacement=restored.Spawn(World.IncaHouse,0,new Vector2(36,40));
+            Until(restored,()=>producing.queue.Count==0,100);
+            Assert.AreEqual(settlers+4,restored.Entities.Count(e=>e.Alive&&e.owner==0&&e.Worker));
+            Assert.AreEqual(0,restored.Players[0].reservedPopulation);
+            Assert.AreEqual(4,restored.Events.Single(e=>e.kind=="IncaFestivalSettled").amount);
+            Assert.IsFalse(restored.Issue(Festival(replacement)).accepted);
+
+            GameCommand Festival(EntityState house)=>new GameCommand{kind=CommandKind.Research,actors=new[]{house.id},item=World.IncaTerraceFestival};
+        }
+
+        [Test]
+        public void TerraceHouseLimitCountsFoundationsAndFreesARuinedSlot()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            owner.resources=new Cost(175,400,0);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var point=Enumerable.Range(7,5).Select(offset=>town.position+new Vector2(offset,6))
+                .First(site=>world.CanBuild(0,World.IncaHouse,site)=="");
+            for(int i=0;i<World.IncaHouseLimit;i++)
+                world.Spawn(World.IncaHouse,0,new Vector2(8+i%4*5,52+i/4*5),i!=0);
+            StringAssert.Contains("limit",world.CanBuild(0,World.IncaHouse,point));
+            var excess=world.Spawn(World.IncaHouse,0,new Vector2(55,35));
+            StringAssert.Contains("Terrace House ownership or limit",
+                Assert.Throws<ArgumentException>(()=>World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()))).Message);
+            world.Remove(excess,1);
+            world.Remove(world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaHouse&&!e.Complete),1);
+            Assert.AreEqual("",world.CanBuild(0,World.IncaHouse,point));
+        }
+
+        [Test]
         public void LlamaAndSettlerStaffTheCourtAndCarryWorkAcrossRestore()
         {
             var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);

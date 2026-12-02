@@ -495,6 +495,7 @@ namespace Frontier
                 foreach(var t in world.Rules.techs)
                 {
                     if(t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
+                    if(t.id==World.IncaTerraceFestival&&(workers.Count<12||underAttack))continue;
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
                     if(t.units!=null&&t.units.Length>0&&!World.IsPalaceResearch(t.id))
@@ -513,7 +514,10 @@ namespace Frontier
             // the same economic, political and siege commitments.
             var supportReserve=defenseReserve+independenceReserve;
             if(p.civilization==World.Inca)
+            {
                 ReviewIncaAssembly(own,workers,economicThreats,supportReserve,!saveForAge&&!underAttack,soldierCount);
+                ReviewIncaTerraces(own,workers,supportReserve,!saveForAge&&!underAttack&&!advancing&&soldierCount>=6);
+            }
             if(p.civilization==World.Lakota)
                 ReviewLakotaPlaza(own,workers,economicThreats,supportReserve,p.age>=2&&!saveForAge&&!underAttack&&!advancing);
             if(german&&!saveForAge&&!underAttack&&p.age>=3)
@@ -1434,6 +1438,27 @@ namespace Frontier
 
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
         private static bool Unfinished(List<EntityState> list,string id)=>list.Exists(e=>e.Alive&&e.def.id==id&&!e.Complete);
+        private void ReviewIncaTerraces(List<EntityState> own,List<EntityState> workers,Cost reserve,bool invest)
+        {
+            var owner=world.Players[player];
+            var houses=own.FindAll(e=>e.def.id==World.IncaHouse);
+            if(invest&&owner.age>=2&&workers.Count>=12&&houses.Count<2&&
+                CanSpend(world.EntityCost(player,world.HousingDefinition(player)),reserve))
+                Build(own,workers,World.IncaHouse);
+            if(!owner.technologies.Contains(World.IncaTimberWorkshops))return;
+            houses.RemoveAll(e=>!e.Complete);
+            var wood=houses.FindAll(e=>World.IncaHouseResource(e)==ResourceKind.Wood);
+            var stock=owner.resources;
+            var next=wood.Count>0&&(stock.food<400||stock.wood>380)?wood[wood.Count-1]:null;
+            var resource=ResourceKind.Food;
+            if(next==null&&houses.Count>=3&&wood.Count<houses.Count/3&&stock.wood<180&&stock.food>600)
+            {
+                next=houses.Find(e=>World.IncaHouseResource(e)==ResourceKind.Food);
+                resource=ResourceKind.Wood;
+            }
+            if(next!=null)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{next.id},index=(int)resource});
+        }
+
         private float ShipmentStrategyBonus(CardDef card,List<EntityState> own,List<EntityState> enemies,
             AiResourceContinuity072.Plan supply,bool underAttack,bool rangedRaid,int soldiers,int workers)
         {
@@ -1449,6 +1474,11 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.IncaGranariesCard:
+                    int terraces=own.FindAll(e=>e.def.id==World.IncaHouse&&e.Complete).Count;
+                    return underAttack||terraces==0?-25:Math.Min(56,20*terraces);
+                case World.IncaTimberWorkshopsCard:
+                    return !underAttack&&supply.NeedsWood&&own.FindAll(e=>e.def.id==World.IncaHouse&&e.Complete).Count>=3?48:-30;
                 case World.IncaReedPatrol:
                     if(underAttack&&!enemies.Exists(e=>e.def.waterborne))return -12;
                     return own.Exists(e=>e.def.id==World.IncaRaft)?16:68;

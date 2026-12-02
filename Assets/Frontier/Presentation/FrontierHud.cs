@@ -117,7 +117,7 @@ namespace Frontier
             key=unchecked((key*31+(int)p.politicalPhase)*31+(selected?.def.id?.GetHashCode()??0));
             if(p.civilization==World.Mexico)key=unchecked(key*31+(p.regionalRevolt?.GetHashCode()??0));
             if(selected?.def.id==World.PolishFolwark)key=unchecked(key*31+(int)selected.folwarkCharter);
-            if(selected?.def.id==World.PolishSejm)key=unchecked(key*31+(int)selected.tradeMode);
+            if(selected?.def.id is World.PolishSejm or World.IncaHouse)key=unchecked(key*31+(int)selected.tradeMode);
             if(selected?.def.id=="trade_post")
             {
                 var world=game.World;
@@ -610,6 +610,23 @@ namespace Frontier
                             InvalidateActions();
                         },"Direct assembly income to this resource.",!active);
                     }
+                if(e.def.id==World.IncaHouse)
+                {
+                    var owner=world.Players[player];
+                    if(!owner.technologies.Contains(World.IncaTerraceFestival))
+                    {
+                        var festival=world.Rules.Tech(World.IncaTerraceFestival);
+                        string reason=world.ProductionReason(player,e,festival.id,true);
+                        add("TERRACE FESTIVAL\n"+ShortCost(world.ResearchCost(festival,player)),()=>
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{e.id},item=festival.id}),
+                            festival.description+(reason==""?"":"\n"+reason),reason=="");
+                    }
+                    if(owner.technologies.Contains(World.IncaTimberWorkshops))
+                        foreach(var resource in new[]{ResourceKind.Food,ResourceKind.Wood})
+                            add("SUPPLY "+resource.ToString().ToUpperInvariant(),()=>
+                                SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.TradeMode,actors=new[]{e.id},index=(int)resource}),
+                                "Set the resource supplied by this house.",World.IncaHouseResource(e)!=resource);
+                }
                 if(e.def.id==World.DanishCustomsHouse)
                     foreach(string order in new[]{World.DanishTimberOrder,World.DanishGrainOrder})
                     {

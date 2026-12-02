@@ -14,6 +14,107 @@ namespace Frontier.Tests
     public sealed class IncaSkirmishTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator TerraceHouseBuildsHostsAFestivalAndSwitchesToTimberThroughTheHud()
+        {
+            game.PlayerCivilization=World.Inca;
+            game.OpponentCivilization="france";
+            game.SelectedMap=MapTopology.Frontier;
+            game.SelectedDeck.Clear();
+            game.SelectedDeck.Add(World.IncaTimberWorkshopsCard);
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var owner=world.Players[0];
+            owner.age=2;
+            owner.resources=new Cost(600,650,380);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var site=Enumerable.Range(7,8).SelectMany(x=>Enumerable.Range(4,7)
+                .Select(z=>town.position+new Vector2(x,z)))
+                .First(point=>world.CanBuild(0,World.IncaHouse,point)=="");
+            var settler=world.Entities.Where(e=>e.owner==0&&e.Worker)
+                .OrderBy(e=>(e.position-site).sqrMagnitude).First();
+            game.Controls.Focus(site);
+            game.Controls.Select(settler);
+            yield return Ready();
+            yield return Press(Key.B);
+            yield return Click(ButtonCenter(FindButton("Terrace House")));
+            var ground=ScreenPoint(site,world.SurfaceHeight(site));
+            AssertWorldPoint(ground);
+            yield return Click(ground);
+            var house=world.Entities.Single(e=>e.owner==0&&e.def.id==World.IncaHouse);
+            Assert.AreEqual(530,owner.resources.wood);
+            for(int i=0;i<870&&!house.Complete;i++)world.Tick();
+            Assert.IsTrue(house.Complete);
+            float food=owner.resources.food;
+            for(int i=0;i<50;i++)world.Tick();
+            Assert.That(owner.resources.food-food,Is.EqualTo(2.1f).Within(.02f));
+
+            game.Controls.Select(house);
+            yield return Ready();
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(text=>text.text.Contains("+0.42 food/s")));
+            Assert.IsTrue(game.View.GetComponentsInChildren<Transform>()
+                .Any(part=>part.name=="Terrace jars and hanging maize"&&part.gameObject.activeInHierarchy));
+            int workers=world.WorkerCountIncludingProduction(0);
+            var festival=FindButton("TERRACE FESTIVAL");
+            Assert.IsTrue(festival.interactable);
+            yield return Click(ButtonCenter(festival));
+            Assert.AreEqual(World.IncaTerraceFestival,house.queue.Single().item);
+            Assert.AreEqual(4,owner.reservedPopulation);
+            for(int i=0;i<500&&house.queue.Count>0;i++)world.Tick();
+            Assert.AreEqual(0,owner.reservedPopulation);
+            Assert.AreEqual(workers+4,world.Entities.Count(e=>e.Alive&&e.owner==0&&e.Worker));
+            Assert.AreEqual(4,world.Events.Single(e=>e.kind=="IncaFestivalSettled").amount);
+
+            string output=Environment.GetEnvironmentVariable("FRONTIER_TERRACE_REVIEW");
+            if(!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                var light=new GameObject("Terrace review daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(47,-31,0);
+                light.type=LightType.Directional;
+                light.color=new Color(1,.96f,.87f);
+                light.intensity=1.35f;
+                game.Controls.Select(null);
+                yield return Ready();
+                game.Controls.enabled=false;
+                var camera=game.GameCamera;
+                var focus=new Vector3(house.position.x,.56f,house.position.y);
+                var originalPosition=camera.transform.position;
+                var originalRotation=camera.transform.rotation;
+                var originalSize=camera.orthographicSize;
+                camera.transform.position=focus+new Vector3(5,6,-8.5f);
+                camera.transform.LookAt(focus);
+                camera.orthographicSize=3.9f;
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"terrace-house.png"));
+                camera.transform.SetPositionAndRotation(originalPosition,originalRotation);
+                camera.orthographicSize=originalSize;
+                game.Controls.enabled=true;
+                game.Controls.Select(house);
+                yield return Ready();
+            }
+
+            owner.age=4;
+            world.AwardXp(0,world.ShipmentXpThreshold(0),0,"Review timber workshops");
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("TIMBER WORKSHOPS")));
+            game.Hud.CloseModal();
+            for(int i=0;i<500&&owner.shipments.Count>0;i++)world.Tick();
+            Assert.IsTrue(owner.technologies.Contains(World.IncaTimberWorkshops));
+            yield return new WaitForSecondsRealtime(.26f);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("SUPPLY WOOD")));
+            Assert.AreEqual(ResourceKind.Wood,World.IncaHouseResource(house));
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(text=>text.text.Contains("+0.5 wood/s")));
+            float timber=owner.resources.wood;
+            for(int i=0;i<50;i++)world.Tick();
+            Assert.That(owner.resources.wood-timber,Is.EqualTo(2.5f).Within(.02f));
+        }
+
+        [UnityTest]
         public IEnumerator RaftWorksItsNetAndFiresThreeVisibleArrowsAfterRetargeting()
         {
             game.PlayerCivilization=World.Inca;

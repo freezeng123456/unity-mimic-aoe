@@ -74,6 +74,8 @@ namespace Frontier
                 return "Community Plaza limit reached";
             if(id==IncaPlaza&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==IncaPlaza))
                 return "Assembly Court limit reached";
+            if(id==IncaHouse&&UnitCountIncludingProduction(player,IncaHouse)>=IncaHouseLimit)
+                return "Terrace House limit reached ("+IncaHouseLimit+")";
             if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
                 return "Tavern limit reached";
             if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -172,6 +174,10 @@ namespace Frontier
                 if(t.levyCount>0)
                 {
                     string levyReason=TownLevyReason(player,t);if(levyReason!="")return levyReason;
+                }
+                if(t.id==IncaTerraceFestival)
+                {
+                    string festivalReason=IncaFestivalReason(player);if(festivalReason!="")return festivalReason;
                 }
                 var cost=ResearchCost(t,player);
                 if(!CanAfford(player,cost))return "Need "+cost;
@@ -300,10 +306,14 @@ namespace Frontier
                     var t=Rules.Tech(c.item);var cost=ResearchCost(t,c.player);
                     float influence=PayInfluence(c.player,b.id,t.id);
                     Pay(c.player,cost,b.id,t.name);
-                    int population=t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player))*t.levyCount:0;
+                    bool festival=t.id==IncaTerraceFestival;
+                    int count=festival?IncaFestivalSettlers:Mathf.Max(1,t.levyCount);
+                    int population=festival?PopulationCost(c.player,WorkerDefinition(c.player))*count:
+                        t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player))*count:0;
                     p.reservedPopulation+=population;
                     b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=t.time,
-                        count=Mathf.Max(1,t.levyCount),population=population});
+                        count=count,population=population});
+                    if(festival)Emit("IncaFestivalQueued",c.player,b.id,t.name,count);
                 }
                 else
                 {
@@ -416,6 +426,7 @@ namespace Frontier
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 if(e.Complete&&e.def.id==MexicanHacienda)
                     Credit(e.owner,ResourceKind.Food,MexicanHaciendaFoodRate(e.owner)*dt,e.id,e.id,"HaciendaIncome");
+                if(e.Complete&&e.def.id==IncaHouse)TickIncaHouse(e,dt);
                 if(e.Complete&&e.def.id==PolishSejm)
                 {
                     float income=SejmPolicyRate(e.owner)*dt;
@@ -521,8 +532,8 @@ namespace Frontier
             string resource=kind switch
             {
                 "BankIncome" or "CustomsDuty"=>"Coin",
-                "HaciendaIncome"=>"Food",
-                "IncaTimberIncome"=>"Wood",
+                "HaciendaIncome" or "TerraceFoodIncome"=>"Food",
+                "IncaTimberIncome" or "TerraceWoodIncome"=>"Wood",
                 "FactoryIncome"=>e?.factoryMode??"Unknown",
                 "SejmPolicyIncome"=>SejmResource(e).ToString(),
                 _=>Get(target)?.def.resource.ToString()??"Coin"
@@ -582,6 +593,7 @@ namespace Frontier
             {
                 var technology=Rules.Tech(j.item);
                 if(technology.levyCount>0&&!TryDeliverTownLevy(b,j,technology))return;
+                if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
                 ApplyTechnology(b.owner,j.item);
                 if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
                 b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));return;

@@ -138,6 +138,17 @@ namespace Frontier
                 compactSelectionHover.SetMessage(selection.text + "\n" + compactSelectionHealth.text + "\n" + details.text);
                 return;
             }
+            if(selected.def.id==World.IncaHouse&&selected.owner==game.ObserverPlayer)
+            {
+                details.text=selected.Complete
+                    ?$"+{world.IncaHouseRate(selected):0.###} {World.IncaHouseResource(selected).ToString().ToLowerInvariant()}/s · {selected.def.capacity} housing"
+                    :$"Construction {selected.construction:P0}";
+                if(selected.queue.Count>0&&selected.queue[0].item==World.IncaTerraceFestival&&
+                    selected.queue[0].elapsed>=selected.queue[0].duration)
+                    details.text+="\n"+selected.status;
+                compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
+                return;
+            }
             if(selected.def.resource!=ResourceKind.None)
             {
                 string remaining=World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";

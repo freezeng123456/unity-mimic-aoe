@@ -191,6 +191,7 @@ namespace Frontier
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
+            var incaHouses=new int[count];var incaFestivals=new bool[count];
             var bannerPopulation=new int[count];
             var russianBatchPopulation=new int[count];
             var influencePaidPopulation=new int[count];
@@ -348,6 +349,16 @@ namespace Frontier
                         Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=2&&
                             ++consulates[e.owner]<=1,"Consulate ownership or limit");
                     if(e.owner>=0&&e.Complete)completedConsulates[e.owner]=true;
+                }
+                if(definition.id==IncaHouse)
+                {
+                    if(e.Alive&&!s.hasScenarioDocument)
+                        Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&++incaHouses[e.owner]<=IncaHouseLimit,
+                            "Terrace House ownership or limit");
+                    Require(e.tradeMode==ResourceKind.None||
+                        e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Inca&&
+                        (e.tradeMode==ResourceKind.Food||e.tradeMode==ResourceKind.Wood&&
+                            Array.IndexOf(s.players[e.owner].technologies,IncaTimberWorkshops)>=0),"Terrace House supply");
                 }
                 if(e.ageWonderAge!=0||!string.IsNullOrEmpty(e.ageWonderChoice))
                 {
@@ -523,6 +534,19 @@ namespace Frontier
                 foreach(var job in saved.queue)
                 {
                     Require(job!=null&&SnapshotCodec.Finite(job.elapsed)&&job.elapsed>=0&&SnapshotCodec.Finite(job.duration)&&job.duration>=0&&SnapshotCodec.Finite(job.paid)&&job.count>0,"production");
+                    if(job.item==IncaTerraceFestival)
+                    {
+                        var festival=rules.Tech(IncaTerraceFestival);
+                        Require(job.kind=="Research"&&festival!=null&&e.Alive&&e.Complete&&e.owner>=0&&definition.id==IncaHouse&&
+                            !incaFestivals[e.owner],"Terrace Festival producer");
+                        var festivalOwner=s.players[e.owner];
+                        var worker=rules.Entity(rules.Civ(Inca).workerUnit);
+                        Require(festivalOwner.state.civilization==Inca&&festivalOwner.state.age>=festival.age&&
+                            Array.IndexOf(festivalOwner.technologies,IncaTerraceFestival)<0&&job.count==IncaFestivalSettlers&&
+                            job.population==worker.population*IncaFestivalSettlers&&job.population<=festivalOwner.state.reservedPopulation&&
+                            job.paid.Equals(festival.cost)&&job.duration==festival.time&&job.elapsed<=job.duration,"Terrace Festival receipt");
+                        incaFestivals[e.owner]=true;
+                    }
                     var quote=InfluenceQuote(job.item);
                     if(quote.Cost==0)Require(job.paidInfluence==0,"Unexpected Influence receipt");
                     else

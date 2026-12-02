@@ -1,0 +1,119 @@
+{
+  "candidate": 219,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaTerraces219/edit-release.xml",
+    "passed": 92,
+    "failed": 1,
+    "sha256": "000cb35f0609a1ebcf2097e9f0d41e2b2fea4ceaf0adca5722d9c91d5b4fe5c7",
+    "knownBaselineFailure": "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder",
+    "baselineReport": "Builds/IncaTerraces219/edit-baseline218.xml",
+    "baselineSha256": "2d11098d1189beedd23efbea454a66f816a84738b745aab04d532a7010d16754"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaTerraces219/play-release.xml",
+    "passed": 35,
+    "failed": 0,
+    "sha256": "10e0f58a1b228bd8a5dc8b8549b4dc5f7070cd58ca450d04fa8884da6c52b18c"
+  },
+  "directCoverage": [
+    "A completed Terrace House adds housing and earns passive food.",
+    "Both Home City cards arrive through the shared shipment route; timber supply is assigned per house.",
+    "A once-per-player festival reserves four slots, refunds cancellation, waits after housing loss, and resumes after cold restore.",
+    "The normal palette builds a house with its visible jar and maize detail, and real input orders the festival and timber supply."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1714,
+    "byteIdentical": 1710,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "different": [],
+    "sourceFingerprint": "3612a502cfb13192319dc28c9ad3645e76196b1af2480457177c607a5a728fe4"
+  },
+  "rulesHash": "77dcf20e79d9ecbb4cfaa58ae86c7809cbeab22c13acbaace36cd066ee757857",
+  "priorCandidateRulesHash": "6070a3d6c7805452d527af955c0bca33598f9986a875156a1c1179cd73aed0d1",
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-219.app",
+    "zip_path": "Builds/IncaTerraces219/Frontier-Reckoning-219-macOS.zip",
+    "zip_bytes": 195509912,
+    "zip_sha256": "5f0076ab25f5b8e6b57d3582592de8facd1dea746be4f0ca9bcfc858c3a2a774",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "55c3d0fca39a4f1dbdade1b9ad496535",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 844.6408081054688,
+    "runtimeErrorLines": []
+  },
+  "nativeTerraceEvents": [
+    {
+      "time": 256.80645751953125,
+      "kind": "BuildingComplete",
+      "message": "Terrace House ready",
+      "player": 0,
+      "entity": 161,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 359.21270751953125,
+      "kind": "BuildingComplete",
+      "message": "Terrace House ready",
+      "player": 0,
+      "entity": 185,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 610.7979125976562,
+      "kind": "IncaFestivalQueued",
+      "message": "Terrace Festival",
+      "player": 0,
+      "entity": 185,
+      "target": 0,
+      "amount": 4.0
+    },
+    {
+      "time": 654.8871459960938,
+      "kind": "IncaFestivalSettled",
+      "message": "Terrace Festival welcomed four settlers",
+      "player": 0,
+      "entity": 185,
+      "target": 0,
+      "amount": 4.0
+    },
+    {
+      "time": 840.1419067382812,
+      "kind": "Death",
+      "message": "Terrace House lost",
+      "player": 0,
+      "entity": 161,
+      "target": 1,
+      "amount": 0.0
+    }
+  ],
+  "nativeTerraceIncome": {
+    "TerraceFoodIncome": {
+      "receipts": 1012,
+      "income": 448.896
+    }
+  },
+  "reviewImage": {
+    "path": "Docs/Showcase/inca-terrace219.jpg",
+    "sha256": "8e181d4f37a24a3dacd54fa93fcca1399530a837bd18157294499dd2c4852643",
+    "bytes": 46212,
+    "source": "IncaSkirmishTests player-built Terrace House and its festival arrivals in Unity Play Mode."
+  }
+}

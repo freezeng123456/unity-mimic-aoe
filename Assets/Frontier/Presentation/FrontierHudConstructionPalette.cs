@@ -61,7 +61,7 @@ namespace Frontier
                 world.EntityAvailable(player,definition)&&(definition.id!="dock"||world.Layout.HasWater)&&
                 (definition.id=="factory"&&factoryWagon||CanBuildWithSelection(definition.id)));
             int featuredCount=0;
-            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaPlaza,World.Sheepfold})
+            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.Sheepfold})
             {
                 int index=Array.FindIndex(buildings,definition=>definition.id==id);if(index<0)continue;
                 var featured=buildings[index];

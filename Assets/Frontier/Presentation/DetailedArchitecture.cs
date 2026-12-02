@@ -231,8 +231,8 @@ namespace Frontier
                     case World.PolishFolwark: PolishManor();break;
                     case World.PolishSejm: PolishAssemblyHall();break;
                     case World.PolishCharterBastion: PolishCharterBastion();break;
-                    case World.IncaHouse:
                     case World.IncaPlaza: IncaAssemblyCourt();break;
+                    case World.IncaHouse:
                     case World.IncaTambo:
                     case World.IncaLodge:
                     case World.IncaYard: IncaTerraceCourt();break;

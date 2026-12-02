@@ -129,7 +129,9 @@ namespace Frontier
             {
                 if(!entity.Alive||entity.owner!=player)continue;
                 if(entity.Worker)count++;
-                foreach(var job in entity.queue)if(job.kind=="Train"&&(Rules.Entity(job.item).tags&Tags.Villager)!=0)count+=job.count;
+                foreach(var job in entity.queue)
+                    if(job.kind=="Train"&&(Rules.Entity(job.item).tags&Tags.Villager)!=0||
+                        job.kind=="Research"&&job.item==IncaTerraceFestival)count+=job.count;
             }
             return count;
         }
