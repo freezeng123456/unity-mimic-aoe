@@ -689,16 +689,17 @@ namespace Frontier
                 World.Hausa=>"Send livestock and reinforcements from Kano. Save Influence for Palace recruits.",
                 World.Ethiopian=>"Send supplies and reinforcements from Gondar. Mines fund alliances and Palace recruits.",
                 World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
-                _=>"XP comes from real match events."
+                _=>"Earn XP to request shipments."
             };
-            var deckHelp=Label(box,cards.Count+"-card "+(p.politicalPhase==PoliticalPhase.Empire?"opening":"revolution")+" deck · "+xpTip+"\n"+(p.politicalPhase==PoliticalPhase.Empire?"Shipments travel in sequence.":"Blocked troops wait; supply crates can continue their transit.")+" Collect crates. Hover a card for details.",new Rect(25,70,825,42),14,muted);
+            var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
             deckHelp.verticalOverflow=VerticalWrapMode.Truncate;
             if(p.civilization==World.Japanese)
                 homeDestination108=Label(box,LandShipmentDestination108(game.World,p.id),new Rect(25,115,825,25),17,gold);
             int rows=Mathf.Max(1,Mathf.CeilToInt(cards.Count/5f));
+            BuildHomeCityCardDetails(box);
             for(int i=0;i<cards.Count;i++)AddHomeCityCard131(box,game.Rules.Card(cards[i]),i,rows);
             string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"    ";
-            homeTransit=Label(box,p.shipments.Count==0?"No shipments in transit.":"IN TRANSIT  "+queue,new Rect(25,612,820,58),14,gold);
+            homeTransit=Label(box,p.shipments.Count==0?"":"IN TRANSIT  "+queue,new Rect(515,540,330,130),14,gold);
             homeTransit.resizeTextForBestFit=true;homeTransit.resizeTextMinSize=11;homeTransit.resizeTextMaxSize=14;
             homeTransit.verticalOverflow=VerticalWrapMode.Truncate;
             UpdateHomeCity();
@@ -908,7 +909,7 @@ namespace Frontier
             }
             string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"  ";
             foreach(var reward in p.rewards)queue+=game.World.RewardSourceName(reward)+": "+reward.waiting+"  ";
-            homeTransit.text=queue==""?"No shipments in transit.":"IN TRANSIT  "+queue;
+            homeTransit.text=queue==""?"":"IN TRANSIT  "+queue;
         }
         public void ShowAgeChoices()
         {

@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "scope": "Unmodified release 186: native pointer opened Skirmish configuration; portraits visible in ordinary client. Both with and without input trace. No injected game state.",
+  "build": "Builds/macOS/Frontier-Reckoning-186.app",
+  "runs": {
+    "withTrace": "Builds/Content187/NativeTrace/receipt.json",
+    "withoutTrace": "Builds/Content187/NativeNoTrace/receipt.json"
+  },
+  "actionTrace": "FRONTIER_UI action=SKIRMISH; subsequent raycast hits rebuilt Main menu root",
+  "visualReview": "Both 640 px screenshots show Skirmish configuration, British and Dutch bust portraits with correct head/clothing proportions",
+  "checks": {
+    "nativePointerNavigation": true,
+    "portraitsVisible": true,
+    "traceNotRequired": true,
+    "noExceptions": true,
+    "normalExit0": true,
+    "appUnchanged": true
+  },
+  "imageSha256": "4979347f3c3afa0817cf0be42a4988ba458c60c186d183d3f1480a8d6c8c73ef"
+}

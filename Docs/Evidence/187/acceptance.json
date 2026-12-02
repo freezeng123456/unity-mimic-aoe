@@ -1,0 +1,184 @@
+{
+  "version": 187,
+  "status": "CARD_UI_AND_NATIVE_RENDER_VERIFIED_ART_REFINEMENT_CONTINUES",
+  "tests": {
+    "status": "PASS",
+    "uniquePassedChecks": 34,
+    "persistentUiRegressionChecks": 33,
+    "controlledRenderChecks": 1,
+    "runs": [
+      {
+        "file": "final-square-play.xml",
+        "sha256": "ccfbbd57a775783f72bf47df805e7198d0d4888f2269333ec16a01bc68ecad81",
+        "total": 34,
+        "passed": 33,
+        "failed": 1,
+        "skipped": 0
+      },
+      {
+        "file": "verified-render.xml",
+        "sha256": "69e358bf8a67ff98e5ee672d9ba2e42c402ea311f2627fb256df807c939a8b44",
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "testedSource": [
+      {
+        "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+        "sha256": "39b2ece7fd6d5de8e3ff370f128a579c8e324f2cf4efa75db31ba60f5e7c08ec"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/FrontierHudBattleFeedback.cs",
+        "sha256": "463190093974f3fad298d149db9db2b29104a040cb087dc41672f5b6ce746e47"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs",
+        "sha256": "38eb773b1164c7b08071d2e83347e986c2d935a514400233b0a2e58f6b7c92b3"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/HomeCityUiTests.cs",
+        "sha256": "f4632b62fcf3e9d14994e14aaa3301619bee3187a6d83f6e95444c4266ce542b"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187.meta",
+        "sha256": "a89751e78fdcf609b7b38b3303d80f521dcb4ce92b056a297c0c95aef03a34f6"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/food.jpg.meta",
+        "sha256": "99b1730207bb53b5ee43973fa51f4f94f49d2a2daa5c5cc133a24d19abe909d7"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/mixed.jpg.meta",
+        "sha256": "d30eb8c4804ec3571a90671596b89753367ee8629e5a0d733e3362d244463461"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/coin.jpg.meta",
+        "sha256": "58046a9a75ac542c0f00bba727377e85e6a76fc7f4ff893a1589f388c1206928"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/wood.jpg",
+        "sha256": "9b76cae40f201092ac2e9658719e96c45e23cf2ca621af57fa7c6b3401169725"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/mixed.jpg",
+        "sha256": "2fd7df42eb51d7f1f967a7bfa84b6b5fc9ee929c8701005e0a8d34489d9b38aa"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/food.jpg",
+        "sha256": "ca64be4169a2b3a8f0d3a7150b1b48b57cd791efd8ab5043fe16fb9a1810bf76"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/wood.jpg.meta",
+        "sha256": "499e0df54eff883505961728158c6bc81bf812cb2d2335f6bde961774a15d376"
+      },
+      {
+        "path": "Assets/Frontier/Resources/ShipmentArt187/coin.jpg",
+        "sha256": "5f6f394fee4d30818d5015a8533639dcec74de6b2e91596d31e2353e5a74413a"
+      }
+    ],
+    "artwork": [
+      {
+        "id": "food",
+        "projectAsset": "Assets/Frontier/Resources/ShipmentArt187/food.jpg",
+        "assetDimensions": [
+          256,
+          256
+        ],
+        "assetSha256": "ca64be4169a2b3a8f0d3a7150b1b48b57cd791efd8ab5043fe16fb9a1810bf76",
+        "sourceSha256": "83a2333174d06f4973ba3f755df1f754cb0566dcff837476bd1eaa8e5f6ae87e"
+      },
+      {
+        "id": "wood",
+        "projectAsset": "Assets/Frontier/Resources/ShipmentArt187/wood.jpg",
+        "assetDimensions": [
+          256,
+          256
+        ],
+        "assetSha256": "9b76cae40f201092ac2e9658719e96c45e23cf2ca621af57fa7c6b3401169725",
+        "sourceSha256": "09d46cbbde9ac8295cb6e9d4d9dea882db92bc662b641c3dd6278567b57fc69a"
+      },
+      {
+        "id": "coin",
+        "projectAsset": "Assets/Frontier/Resources/ShipmentArt187/coin.jpg",
+        "assetDimensions": [
+          256,
+          256
+        ],
+        "assetSha256": "5f6f394fee4d30818d5015a8533639dcec74de6b2e91596d31e2353e5a74413a",
+        "sourceSha256": "7b03071fb531379063effdfa170df72735668478b5c7a2bb6436ea3164bc8d36"
+      },
+      {
+        "id": "mixed",
+        "projectAsset": "Assets/Frontier/Resources/ShipmentArt187/mixed.jpg",
+        "assetDimensions": [
+          256,
+          256
+        ],
+        "assetSha256": "2fd7df42eb51d7f1f967a7bfa84b6b5fc9ee929c8701005e0a8d34489d9b38aa",
+        "sourceSha256": "21ba223698f8774ab650c7cbdde910227b19470b4394efd7ade942b7cae8c2d2"
+      }
+    ],
+    "controlledScope": "Spawned UI fixture and fixed world; actual synthetic pointer hover is asserted before capture. UI input module is disabled only while rerendering the camera snapshot. Not natural-game evidence.",
+    "failuresPreserved": "Initial stale fixture image reference and old card-face text assertions remain in their XML. Pointer assertions moved to the fixed details column; original shipment commands and arrival checks remain."
+  },
+  "nativeClient": {
+    "status": "PASS",
+    "appBuildGUID": "83842a915c1c477197d4354fc11b836a",
+    "gameTimeSeconds": 450.41827392578125,
+    "exitCode": 0,
+    "normalQuit": true,
+    "checks": {
+      "aliveAtEnd": true,
+      "normalQuitAndExit0": true,
+      "actualWindowScreenshot": true,
+      "matchingBuildGUID": true,
+      "resolution1280x720": true,
+      "autoplay8": true,
+      "ottomanVersusFrench": true,
+      "windingMap": true,
+      "worldProgressed": true,
+      "noExceptions": true,
+      "normalClient": true,
+      "appUnchanged": true
+    },
+    "matchFinished": false,
+    "homeCityClick": {
+      "returnCode": 0,
+      "stdout": "{\"clickPosted\":true,\"x\":960.0,\"y\":344.336}"
+    },
+    "visualReview": "Reviewed one 640 px JPEG: native Home City modal is open over the ordinary autoplay match; square cards show food, wood and coin illustrations, unit quantities and era corners. This is a read-only autoplay view; controlled UI checks cover paid shipment and hover details."
+  },
+  "nativeArtFamilies": [
+    "food",
+    "wood",
+    "coin"
+  ],
+  "mixedArtScope": "Controlled UI check uses the actual rev_france_engineering definition; not claimed as a naturally sent shipment.",
+  "package": {
+    "zip_bytes": 195412342,
+    "zip_sha256": "83b5278d97132bd55487464480de2425426328c19318d41bcc90df8932bb8b07",
+    "app_file_or_symlink_count": 187,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  },
+  "cleanup": {
+    "retiredExpandedVersion": 185,
+    "retainedExpandedVersions": [
+      186,
+      187
+    ],
+    "archivePreserved": true,
+    "matchedRestoredMembers": 187,
+    "localAndRestoredSignaturesVerified": true,
+    "removedAllocatedKiB": 515244
+  },
+  "boundaries": [
+    "No game-rule, card-content, shipment-price, transit, AI or battlefield-model changes",
+    "Readonly autoplay native view; paid shipment and hover behavior are verified by the existing input regressions",
+    "400-unit acceptance deferred",
+    "No GitHub push",
+    "Overall art and civilization-content gaps remain"
+  ]
+}

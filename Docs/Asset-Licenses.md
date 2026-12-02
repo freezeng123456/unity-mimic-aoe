@@ -282,3 +282,8 @@ WaterPresentation.cs 的河面程序波纹/法线、河岸、木桥、码头、�
 ## 0.9.0 / 066 Chinese guided-play font
 
 `Assets/Resources/Fonts/NotoSansCJKsc-Regular.otf` is the official Noto Sans CJK SC Regular font, pinned to the notofonts/noto-cjk commit `f8d157532fbfaeda587e826d4cd5b21a49186f7c`. The 16,437,364-byte asset has SHA-256 `2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b`. [Pinned provenance](Licenses/Noto-CJK-provenance.json) records both upstream URLs and hashes; the complete [SIL Open Font License 1.1](Licenses/Noto-CJK-OFL.txt) is included in source and client license packages. It supplies Chinese glyphs for the project's original guided-play text; no commercial game font or campaign assets are imported.
+
+
+## 187 母城补给插画
+
+`Assets/Frontier/Resources/ShipmentArt187/` 的四张 256 像素 JPEG 为本项目通过内置 `image_gen` 生成的原创补给插画。没有导入《帝国时代》的卡图或边框，也没有采购第三方付费资产。完整提示词、生成路径和原图／成品哈希见 [来源记录](../SourceAssets/Shipments187/sources.json)。参考图仅保存在本地研究目录。

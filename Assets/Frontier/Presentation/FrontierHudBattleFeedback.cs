@@ -73,6 +73,8 @@ namespace Frontier
 
         private void RefreshModalTooltip()
         {
+            if(RefreshHomeCityCardDetails())
+            {if(modalTooltip!=null)modalTooltip.gameObject.SetActive(false);return;}
             bool visible=ModalVisible&&!string.IsNullOrEmpty(Help);
             if(!visible){if(modalTooltip!=null)modalTooltip.gameObject.SetActive(false);return;}
             if(modalTooltip==null||modalTooltip.parent!=modal)

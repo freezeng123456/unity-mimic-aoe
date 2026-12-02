@@ -13,6 +13,8 @@ namespace Frontier
             public Image stateBand;
             public Outline border;
             public EntityPortraitBinding portrait;
+            public RawImage artwork;
+            public Text quantity;
             public EntityDef unit;
             public int portraitAge=-1;
             public bool portraitAvailable;
@@ -20,6 +22,9 @@ namespace Frontier
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
         private bool homeBritishRangers,homeNizam,homeTopcu;
+        private RectTransform homeCardDetails;
+        private Text homeCardDetailsTitle,homeCardDetailsBody;
+        private string displayedHomeCardDetails;
         private static readonly Color HomeReady131=new Color(.72f,.81f,.46f);
         private static readonly Color HomeTransit131=new Color(.47f,.75f,.84f);
 
@@ -30,7 +35,7 @@ namespace Frontier
             string reason=game.World.ShipmentReason(game.ObserverPlayer,card.id);
             string name=game.World.ShipmentName(game.ObserverPlayer,card);
             var button=Button(box,name.ToUpperInvariant()+"  ·  AGE "+card.age+"\n"+HomeCityCardSummary(card),
-                new Rect(25+(index%5)*166,y,157,height),
+                new Rect(25+(index%5)*(height+6),y,height,height),
                 ()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ship,item=card.id},box,r=>ShowHomeCityPage(0)),
                 HomeCityCardTooltip131(card,reason),game.CanSubmitOrders&&reason=="");
             // Keep the semantic button name for automation; the face uses concise labels.
@@ -38,28 +43,43 @@ namespace Frontier
             button.image.color=new Color(.18f,.20f,.17f);
             var border=button.gameObject.AddComponent<Outline>();border.effectDistance=new Vector2(1,-1);
             border.useGraphicAlpha=false;
-            var age=Panel(button.transform,"Shipment age",new Rect(6,5,26,21),new Color(.34f,.29f,.17f));
+            float artSize=Mathf.Max(16,height-6);
+            var artBounds=new Rect(3,3,artSize,artSize);
+            var age=Panel(button.transform,"Shipment age",new Rect(6,5,20,17),new Color(.055f,.045f,.025f,.9f));
             age.GetComponent<Image>().raycastTarget=false;
-            var ageText=Label(age,HomeCityAge131(card.age),new Rect(0,0,26,21),13,gold);ageText.alignment=TextAnchor.MiddleCenter;
-            var title=Label(button.transform,name,new Rect(38,4,113,29),12,ink);
-            title.alignment=TextAnchor.MiddleLeft;title.resizeTextForBestFit=true;title.resizeTextMinSize=10;title.resizeTextMaxSize=12;
-            title.verticalOverflow=VerticalWrapMode.Truncate;
-            float bodyHeight=height-48;
+            var ageText=Label(age,HomeCityAge131(card.age),new Rect(0,0,20,17),11,gold);ageText.alignment=TextAnchor.MiddleCenter;
             var unit=game.World.ShipmentUnit(game.ObserverPlayer,card);
             var visual=new HomeCityCardVisual131{button=button,border=border,unit=unit};
             if(unit!=null)
             {
-                var fallback=Rect(button.transform,"Shipment unit",new Rect(13,34,31,31)).gameObject.AddComponent<BattleCommandIcon>();
+                var fallback=Rect(button.transform,"Shipment unit",artBounds).gameObject.AddComponent<BattleCommandIcon>();
                 fallback.Symbol=CommandSymbol(unit.name+"\n");fallback.color=gold;fallback.raycastTarget=false;
-                visual.portrait=AddEntityPortrait(button.transform,new Rect(3,27,55,Mathf.Max(31,bodyHeight+6)),fallback);
+                visual.portrait=AddEntityPortrait(button.transform,artBounds,fallback);
             }
-            else AddHomeCityCardSymbol131(button.transform,card);
-            var effect=Label(button.transform,HomeCityCardEffect131(card,unit),new Rect(60,33,91,Mathf.Max(22,bodyHeight)),12,gold);
-            effect.alignment=TextAnchor.MiddleLeft;effect.resizeTextForBestFit=true;effect.resizeTextMinSize=10;effect.resizeTextMaxSize=12;
-            effect.verticalOverflow=VerticalWrapMode.Truncate;
-            var band=Panel(button.transform,"Shipment state",new Rect(1,height-16,155,15),new Color(.11f,.14f,.12f));
+            else visual.artwork=AddHomeCityCardSymbol131(button.transform,card,artBounds);
+            age.SetAsLastSibling();
+            bool resource=unit==null&&game.Rules.Tech(card.tech)==null&&
+                (card.crates.food>0||card.crates.wood>0||card.crates.coin>0);
+            if(unit!=null||resource)
+            {
+                string amount=unit!=null?"×"+card.count:ShortCost(card.crates*homeCrateMultiplier112);
+                visual.quantity=Label(button.transform,amount,new Rect(4,height-22,height-8,18),15,ink);
+                visual.quantity.fontStyle=FontStyle.Bold;visual.quantity.alignment=TextAnchor.LowerRight;
+                visual.quantity.resizeTextForBestFit=true;visual.quantity.resizeTextMinSize=9;visual.quantity.resizeTextMaxSize=15;
+                var shadow=visual.quantity.gameObject.AddComponent<Shadow>();shadow.effectColor=Color.black;shadow.effectDistance=new Vector2(1,-1);
+            }
+            else
+            {
+                // Shared technology pictograms still need a name until each has
+                // distinct artwork. Unit and supply images use quantity corners.
+                var title=Label(button.transform,name,new Rect(4,height-39,height-8,22),10,ink);
+                title.alignment=TextAnchor.MiddleCenter;title.resizeTextForBestFit=true;title.resizeTextMinSize=8;title.resizeTextMaxSize=10;
+                title.verticalOverflow=VerticalWrapMode.Truncate;
+            }
+            var band=Panel(button.transform,"Shipment state",new Rect(1,height-16,height-2,15),new Color(.11f,.14f,.12f));
             visual.stateBand=band.GetComponent<Image>();visual.stateBand.raycastTarget=false;
-            visual.state=Label(band,"",new Rect(4,0,147,15),10,muted);visual.state.alignment=TextAnchor.MiddleCenter;
+            visual.state=Label(band,"",new Rect(2,0,height-6,15),9,muted);visual.state.alignment=TextAnchor.MiddleCenter;
+            visual.state.resizeTextForBestFit=true;visual.state.resizeTextMinSize=7;visual.state.resizeTextMaxSize=9;
             visual.state.verticalOverflow=VerticalWrapMode.Truncate;
             homeButtons.Add(button);homeCards.Add(card);homeReasons.Add(reason);homeCardVisuals131.Add(visual);
             RefreshHomeCityCard131(index,card,reason);
@@ -67,34 +87,34 @@ namespace Frontier
 
         private static string HomeCityAge131(int age)=>age switch{1=>"I",2=>"II",3=>"III",4=>"IV",5=>"V",_=>age.ToString()};
 
-        private string HomeCityCardEffect131(CardDef card,EntityDef unit)
+        private RawImage AddHomeCityCardSymbol131(Transform parent,CardDef card,Rect bounds)
         {
-            if(unit!=null)return "×"+card.count+" "+unit.name;
-            var tech=game.Rules.Tech(card.tech);
-            if(tech!=null)
-            {
-                string effect=TechSummary(tech,homeBritishRangers);
-                if(string.IsNullOrEmpty(effect))effect=tech.description;
-                return effect;
-            }
-            return ShortCost(card.crates*homeCrateMultiplier112);
-        }
-
-        private void AddHomeCityCardSymbol131(Transform parent,CardDef card)
-        {
+            float glyphSize=Mathf.Min(40,bounds.width);
+            var glyphBounds=new Rect(bounds.center.x-glyphSize*.5f,bounds.center.y-glyphSize*.5f,glyphSize,glyphSize);
             var tech=game.Rules.Tech(card.tech);
             if(tech==null)
             {
                 var crates=card.crates;
-                var symbol=Rect(parent,"Shipment resource",new Rect(13,34,31,31)).gameObject.AddComponent<BattleEconomyIcon>();
+                int kinds=(crates.food>0?1:0)+(crates.wood>0?1:0)+(crates.coin>0?1:0);
+                string resource=kinds>1?"mixed":crates.food>0?"food":crates.wood>0?"wood":"coin";
+                var texture=kinds>0?Resources.Load<Texture2D>("ShipmentArt187/"+resource):null;
+                if(texture!=null)
+                {
+                    var image=Rect(parent,"Shipment resource artwork",bounds).gameObject.AddComponent<RawImage>();
+                    image.texture=texture;image.raycastTarget=false;
+                    return image;
+                }
+                var symbol=Rect(parent,"Shipment resource",glyphBounds).gameObject.AddComponent<BattleEconomyIcon>();
                 symbol.raycastTarget=false;
                 symbol.SetGlyph(crates.food>=crates.wood&&crates.food>=crates.coin?BattleEconomyIcon.Glyph.Food:
                     crates.wood>=crates.coin?BattleEconomyIcon.Glyph.Wood:BattleEconomyIcon.Glyph.Coin,gold);
-                return;
+                return null;
             }
             var glyph=ResearchSymbol(tech);
-            var icon=Rect(parent,"Shipment upgrade",new Rect(13,34,31,31)).gameObject.AddComponent<BattleCommandIcon>();
+            glyphBounds.y=bounds.y+5;
+            var icon=Rect(parent,"Shipment upgrade",glyphBounds).gameObject.AddComponent<BattleCommandIcon>();
             icon.Symbol=glyph;icon.color=gold;icon.raycastTarget=false;
+            return null;
         }
 
         private string HomeCityCardTooltip131(CardDef card,string reason)
@@ -123,10 +143,21 @@ namespace Frontier
             if(available&&card.coinCost>0&&!transit)state+=" · "+card.coinCost+" C";
             if(available&&uses==int.MaxValue&&!transit)state+=" · REPEATABLE";
             visual.state.text=state;
+            // The header already shows the shared shipment opportunity count.
+            // Individual cards still explain age locks, costs and transit.
+            bool sharedXpLock=!transit&&uses>0&&card.age<=player.age&&player.shipmentTokens<=0;
+            bool ordinaryReady=available&&!transit&&card.coinCost<=0&&uses!=int.MaxValue;
+            visual.stateBand.gameObject.SetActive(!sharedXpLock&&!ordinaryReady);
+            if(visual.quantity!=null)
+            {
+                float size=((RectTransform)visual.button.transform).sizeDelta.y;
+                Position(visual.quantity.rectTransform,4,size-(visual.stateBand.gameObject.activeSelf?36:22),size-8,18);
+            }
             var tint=transit?HomeTransit131:available?HomeReady131:uses==0?muted:gold;
             visual.state.color=tint;visual.border.effectColor=new Color(tint.r,tint.g,tint.b,(available||transit) ? .8f : .35f);
             visual.stateBand.color=available?new Color(.16f,.22f,.12f):new Color(.10f,.13f,.13f);
             bool portraitAvailable=available||transit;
+            if(visual.artwork!=null)visual.artwork.color=portraitAvailable?Color.white:new Color(.46f,.44f,.40f,1);
             if(visual.portrait!=null&&(visual.portraitAge!=player.age||visual.portraitAvailable!=portraitAvailable))
             {
                 BindEntityPortrait(visual.portrait,visual.unit,player.id,available||transit);
@@ -134,6 +165,28 @@ namespace Frontier
             }
             string tooltip=HomeCityCardTooltip131(card,reason);
             var hover=visual.button.GetComponent<FrontierHover>();if(hover.message!=tooltip)hover.SetMessage(tooltip);
+        }
+
+        private void BuildHomeCityCardDetails(Transform box)
+        {
+            homeCardDetails=Rect(box,"Home city card details",new Rect(515,145,330,370));
+            displayedHomeCardDetails=null;
+            homeCardDetailsTitle=Label(homeCardDetails,"",new Rect(0,0,330,58),22,gold);
+            homeCardDetailsTitle.resizeTextForBestFit=true;homeCardDetailsTitle.resizeTextMinSize=16;homeCardDetailsTitle.resizeTextMaxSize=22;
+            homeCardDetailsTitle.verticalOverflow=VerticalWrapMode.Truncate;
+            homeCardDetailsBody=Label(homeCardDetails,"",new Rect(0,66,330,304),14,ink);
+            homeCardDetailsBody.verticalOverflow=VerticalWrapMode.Truncate;
+        }
+
+        private bool RefreshHomeCityCardDetails()
+        {
+            if(homeCardDetails==null||!homeCardDetails.gameObject.activeInHierarchy)return false;
+            if(displayedHomeCardDetails==Help)return true;
+            displayedHomeCardDetails=Help;
+            int newline=Help.IndexOf('\n');
+            homeCardDetailsTitle.text=newline<0?Help:Help.Substring(0,newline);
+            homeCardDetailsBody.text=newline<0?"":Help.Substring(newline+1);
+            return true;
         }
     }
 }

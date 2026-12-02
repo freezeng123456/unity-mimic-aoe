@@ -35,11 +35,15 @@ namespace Frontier.Tests
         private Vector2 Center(Button b)=>RectTransformUtility.WorldToScreenPoint(null,((RectTransform)b.transform).TransformPoint(((RectTransform)b.transform).rect.center));
         private void Click(Vector2 point)
         {InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(MouseButton.Left));InputSystem.QueueStateEvent(mouse,new MouseState{position=point});}
+        private IEnumerator Hover(Button card)
+        {InputSystem.QueueStateEvent(mouse,new MouseState{position=Center(card)});yield return null;Canvas.ForceUpdateCanvases();yield return null;}
+        private bool DetailsContain(params string[] words)=>session.GetComponentsInChildren<Text>()
+            .Any(text=>text.enabled&&text.transform.parent.name=="Home city card details"&&words.All(text.text.Contains));
         private int Ships()=>game.World.Events.Count(e=>e.kind=="ShipmentSent"&&e.player==0);
         private Button[] ShipmentButtons()=>session.GetComponentsInChildren<Button>()
             .Where(b=>b.transform.parent.name.StartsWith("HOME CITY")&&b.name.Contains("  ·  AGE ")).ToArray();
         private Vector2 HomeCityBackgroundPoint()=>RectTransformUtility.WorldToScreenPoint(null,
-            ShipmentButtons()[0].transform.parent.TransformPoint(new Vector3(30,-125,0)));
+            ShipmentButtons()[0].transform.parent.TransformPoint(new Vector3(600,-125,0)));
         private IEnumerator PrepareShipmentCards()
         {
             // Keep two real, distinct Age II shipments in a legal full deck.
@@ -91,7 +95,8 @@ namespace Frontier.Tests
             game.Hud.ShowHomeCity();yield return null;Canvas.ForceUpdateCanvases();yield return null;
             var card=Find("YEOMEN");
             Assert.IsFalse(card.interactable);
-            Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(t=>t.enabled&&t.text.Contains("+4")&&t.text.Contains("+0.25")));
+            yield return Hover(card);
+            Assert.IsTrue(DetailsContain("+4","+0.25"));
             Click(Center(card));yield return null;yield return null;
             Assert.AreEqual(0,Ships());
 
@@ -122,7 +127,8 @@ namespace Frontier.Tests
             game.Hud.ShowHomeCity();yield return null;Canvas.ForceUpdateCanvases();yield return null;
             var card=Find("SIEGE ARCHERY");
             Assert.IsFalse(card.interactable);
-            Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(t=>t.enabled&&t.text.Contains("fire arrows")));
+            yield return Hover(card);
+            Assert.IsTrue(DetailsContain("fire arrows"));
             Click(Center(card));yield return null;yield return null;
             Assert.AreEqual(0,Ships());
 
@@ -166,7 +172,8 @@ namespace Frontier.Tests
             Assert.IsNotNull(Find("RANGER COMBAT"));
             Assert.IsNotNull(Find("3 RANGERS  ·  AGE 2"));
             var combat = Find("RANGER COMBAT");
-            Assert.IsTrue(combat.GetComponentsInChildren<Text>().Any(t => t.enabled && t.text.Contains("15%")));
+            yield return Hover(combat);
+            Assert.IsTrue(DetailsContain("15%"));
             Click(Center(combat)); yield return null; yield return null;
             Assert.AreEqual(World.SiegeArcheryCard, player.shipments.Single().card);
             Assert.AreEqual(180, world.MaxHp(archer), .001f);
