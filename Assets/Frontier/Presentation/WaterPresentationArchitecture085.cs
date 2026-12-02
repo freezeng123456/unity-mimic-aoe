@@ -5,34 +5,44 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        static Material DockRoof085=>ArchitecturalMaterials.Get(Surface.Slate,new Color(.30f,.39f,.37f));
+        static Material DockRoof085=>ArchitecturalMaterials.Get(Surface.Slate,new Color(.39f,.46f,.48f));
         static Material DockInfill085=>ArchitecturalMaterials.Get(Surface.Plaster,new Color(.69f,.65f,.50f));
         static Material DockGlass085=>ArchitecturalMaterials.Get(Surface.Glass,new Color(.14f,.22f,.22f));
 
         static void BuildDockRoof085(ArchitecturalGeometry roof)
         {
-            // Same eave rectangle as the original roof. The higher ridge still
-            // sits below the unchanged hoist and keeps its working silhouette.
-            const float left=-1.86f,right=-.045f,ridge=-.95f,eave=1.78f,top=2.54f,depth=1.46f;
-            var covering=DockRoof085;var infill=DockInfill085;
-            roof.Quad(new Vector3(left,eave,-depth),new Vector3(left,eave,depth),new Vector3(ridge,top,depth),new Vector3(ridge,top,-depth),covering);
-            roof.Quad(new Vector3(ridge,top,-depth),new Vector3(ridge,top,depth),new Vector3(right,eave,depth),new Vector3(right,eave,-depth),covering);
-            roof.Triangle(new Vector3(left,eave,-depth),new Vector3(ridge,top,-depth),new Vector3(right,eave,-depth),infill);
-            roof.Triangle(new Vector3(right,eave,depth),new Vector3(ridge,top,depth),new Vector3(left,eave,depth),infill);
-            foreach(float x in new[]{left+.055f,right-.055f})
-            {
-                roof.Box(new Vector3(x,eave-.015f,0),new Vector3(.11f,.18f,depth*2),DarkWood);
-                roof.Box(new Vector3(x,eave+.075f,0),new Vector3(.12f,.055f,depth*2),covering);
-            }
-            roof.Box(new Vector3(ridge,top+.025f,0),new Vector3(.145f,.10f,depth*2),DarkWood);
+            // Present the gable and loft door to the loading quay.
+            const float land=-1.89f,front=-.04f,eave=1.80f,top=2.87f,halfWidth=1.47f;
+            var covering=DockRoof085;
+            var peakLand=new Vector3(land,top,0);
+            var peakFront=new Vector3(front,top,0);
+            roof.Quad(new Vector3(land,eave,-halfWidth),peakLand,peakFront,new Vector3(front,eave,-halfWidth),covering);
+            roof.Quad(peakLand,new Vector3(land,eave,halfWidth),new Vector3(front,eave,halfWidth),peakFront,covering);
+            roof.Triangle(new Vector3(front,eave,-halfWidth),peakFront,new Vector3(front,eave,halfWidth),DockInfill085);
+            roof.Triangle(new Vector3(land,eave,halfWidth),peakLand,new Vector3(land,eave,-halfWidth),DockInfill085);
+            roof.Beam(peakLand,peakFront,.12f,.13f,DarkWood);
             foreach(float side in new[]{-1f,1f})
             {
-                float z=side*(depth-.035f);
-                roof.Beam(new Vector3(left+.035f,eave+.02f,z),new Vector3(ridge,top+.015f,z),.095f,.075f,DarkWood);
-                roof.Beam(new Vector3(ridge,top+.015f,z),new Vector3(right-.035f,eave+.02f,z),.095f,.075f,DarkWood);
-                roof.Box(new Vector3(ridge,eave+.32f,z),new Vector3(.10f,.64f,.075f),DarkWood);
-                roof.Box(new Vector3(ridge,eave+.015f,z),new Vector3(right-left-.035f,.12f,.075f),DarkWood);
+                float z=side*(halfWidth-.025f);
+                roof.Beam(new Vector3(land,eave-.03f,z),new Vector3(front,eave-.03f,z),.12f,.13f,DarkWood);
+                roof.Beam(new Vector3(land,eave,z),peakLand,.105f,.13f,DarkWood);
+                roof.Beam(new Vector3(front,eave,z),peakFront,.105f,.13f,DarkWood);
             }
+            roof.Box(new Vector3(front+.03f,2.13f,0),new Vector3(.085f,.59f,.63f),DarkWood);
+            foreach(float side in new[]{-1f,1f})
+                roof.Box(new Vector3(front+.081f,2.14f,.138f*side),new Vector3(.045f,.50f,.269f),Wood);
+            roof.Box(new Vector3(front+.10f,1.87f,0),new Vector3(.15f,.085f,.74f),PaleWood);
+
+            // A short catslide canopy marks the recessed cargo door below.
+            const float canopyHalfWidth=.73f;
+            var nearLeft=new Vector3(-.09f,1.84f,-canopyHalfWidth);
+            var nearRight=new Vector3(-.09f,1.84f,canopyHalfWidth);
+            var farLeft=new Vector3(.46f,1.60f,-canopyHalfWidth);
+            var farRight=new Vector3(.46f,1.60f,canopyHalfWidth);
+            roof.Quad(nearLeft,nearRight,farRight,farLeft,covering);
+            roof.Beam(farLeft,farRight,.09f,.08f,DarkWood);
+            roof.Beam(nearLeft,farLeft,.085f,.085f,DarkWood);
+            roof.Beam(nearRight,farRight,.085f,.085f,DarkWood);
         }
 
         static void RefineDockArchitecture085(ArchitecturalGeometry foundation,ArchitecturalGeometry walls)

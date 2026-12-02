@@ -1,0 +1,76 @@
+{
+  "version": 189,
+  "status": "HARBOR_AND_CROSSING_PRESENTATION_VERIFIED",
+  "tests": {
+    "total": 38,
+    "passed": 38,
+    "failed": 0,
+    "skipped": 0,
+    "xmlSHA256": "a43cad6a264f4d4aeecbafdc66c49f4cff0ceb4441d1a7a48e9c3487bbeb37c1",
+    "localEvidence": "Builds/Content189/final-play.xml",
+    "scope": "Actual WorldView/URP with seed 314159 and placed dock. Geometry and pick/navigation regressions plus three matched views and one quay angle. Actual attack with target replacement and fishing tested by input fixtures.",
+    "initialFailure": "The legacy bridge fingerprint encoded the meshes being replaced. Final checks retain the prior ground, navigation and water assertions and verify both bridge transforms.",
+    "changedFiles": [
+      {
+        "path": "Assets/Frontier/Presentation/RiverLandscapePresentation.cs",
+        "sha256": "a58c36be7cf0113d62fefe5350da68816fca0d297ca59b51e8cd5d7fe63b5fd7"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentation.cs",
+        "sha256": "784050e948c99b0187679b19a3edf387fc2475a17d46a6e6907476231d69806d"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationArchitecture085.cs",
+        "sha256": "2a9dedf435a863b2b743311bcddbe137aca4080474047b8e93edce2e57365048"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/RiverShoreMesh078Tests.cs",
+        "sha256": "9bdbbef3c71e23449a1d2561f7886edb69f73c08c0e7d880d93db04da3355cc3"
+      }
+    ]
+  },
+  "normalClient": {
+    "appBuildGUID": "4fcbfa2e32cf4347b8584bc7517738a1",
+    "scope": "Ordinary client cold start and world progression; Ottoman versus French on Winding, Autoplay x8.",
+    "exitCode": 0,
+    "normalQuit": true,
+    "gameTimeSeconds": 421.8165283203125,
+    "matchFinished": false,
+    "exceptionLines": [],
+    "localEvidence": "Builds/Content189/NormalSmoke/smoke.json",
+    "visualReview": "Timber truss and opposite crossing bank in ordinary client. Completed dock warehouse and loading crane verified in the controlled scene."
+  },
+  "package": {
+    "zip_path": "Builds/Content189/Frontier-Reckoning-189-macOS.zip",
+    "zip_bytes": 195416199,
+    "zip_sha256": "b93a9ac787ee95b095156ff7db6256ff6a93e04f351d338b4d4d23e597c29e01",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "codesignExitCode": 0
+  },
+  "storage": {
+    "expandedBuildsRetained": [
+      188,
+      189
+    ],
+    "retiredExpandedBuild": 187,
+    "restorableFrom": "Builds/Content187/Frontier-Reckoning-187-macOS.zip",
+    "recoveredApplicationMembersVerified": 187,
+    "allocatedKiBRemoved": 515420,
+    "localEvidence": "Builds/StorageCleanup189/app-187-removal-report.json"
+  },
+  "previews": [
+    {
+      "path": "Docs/Showcase/harbor189-native.jpg",
+      "sha256": "15e68bb89057fc1732a38710ca8c8d364ee849a37c5f399d5cdfe55936109c2a"
+    },
+    {
+      "path": "Docs/Showcase/harbor189-bridge-comparison.jpg",
+      "sha256": "ad7e9c3395913951b6b4c555a50cbd08fabf1895b4d73cd114d4afe4e5841b5e"
+    },
+    {
+      "path": "Docs/Showcase/harbor189-quay.jpg",
+      "sha256": "bd84789e73ccd82957df6c7f487de35c1097e83fe4ffa8f0827368633e8e6210"
+    }
+  ]
+}

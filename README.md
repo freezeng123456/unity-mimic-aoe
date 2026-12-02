@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **桥梁与码头**蜿蜒河谷的两座桥采用开敞木桁架和低栏杆两种轮廓，码头仓库增加朝水装卸口与吊机。 [189 画面对比与验证](Docs/Content-189.md)
+
 - **河谷战场**水面波纹分成疏密不同的区域，沙岸和草地增加颜色过渡，修复了斜视镜头下的地图底部亮边。 [188 对比与验证](Docs/Content-188.md)
 
 - **母城卡牌**方形图像卡面、时代与数量角标、固定悬停详情；四张原创补给插画供 58 个资源牌定义复用。 [187 实机与验证](Docs/Content-187.md)
@@ -70,7 +72,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 188，可用 187 回退，整体美术仍在完善。** 本地包为 `Builds/Content188/Frontier-Reckoning-188-macOS.zip`。原生开局、退出、签名及归档已验证。 [188 画面与验证](Docs/Content-188.md)
+**当前本地开发候选为 189，可用 188 回退，整体美术仍在完善。** 本地包为 `Builds/Content189/Frontier-Reckoning-189-macOS.zip`。原生开局、退出、签名及归档已验证。 [189 画面与验证](Docs/Content-189.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -328,44 +328,81 @@ namespace Frontier
             var bridge=new GameObject("Raised crossing "+index+" on sculpted banks").transform;bridge.SetParent(root,false);
             bridge.localPosition=new Vector3(span.Center.x,0,span.Center.y);
             bridge.localRotation=Quaternion.Euler(0,-Mathf.Atan2(span.Direction.y,span.Direction.x)*Mathf.Rad2Deg,0);
-            var g=new ArchitecturalGeometry();float deck=span.HalfLength,end=deck+span.RampLength,rail=span.HalfWidth-.2f;
+            var g=new ArchitecturalGeometry();
+            float deck=span.HalfLength,end=deck+span.RampLength,rail=span.HalfWidth-.23f;
             float Height(float x)=>span.GroundHeight(span.Point(x,0));
-            foreach(float x in new[]{-deck-.35f,deck+.35f})foreach(int side in new[]{-1,1})
+            var greyPlanks=ArchitecturalMaterials.Get(Surface.Wood,new Color(.51f,.45f,.34f));
+            var timberIron=ArchitecturalMaterials.Get(Surface.Metal,new Color(.24f,.25f,.23f));
+            var capstone=ArchitecturalMaterials.Get(Surface.Stone,new Color(.59f,.57f,.50f));
+            var deckFinishes=new[]{Wood,greyPlanks,PaleWood};
+
+            // The masonry stops behind the ends of the navigable span.
+            foreach(int bank in new[]{-1,1})
             {
-                float footing=x<0?span.WestHeight:span.EastHeight;
-                bool elevated=span.WestHeight!=0||span.EastHeight!=0;
-                g.Box(new Vector3(x,elevated?(span.Height+footing)*.5f:span.Height*.45f,side*rail),new Vector3(.80f,elevated?Mathf.Max(.1f,span.Height-footing):span.Height*.9f,.65f),Stone);
-                g.Box(new Vector3(x,span.Height-.28f,side*rail),new Vector3(1.15f,.2f,.85f),Stone);
+                float abutmentDepth=Mathf.Min(1.22f,span.RampLength);
+                float x=bank*(deck+abutmentDepth*.5f);
+                float top=Height(x+bank*abutmentDepth*.43f)-.10f;
+                float bottom=(bank<0?span.WestHeight:span.EastHeight)-.45f;
+                float footingHeight=Mathf.Max(.12f,top-bottom);
+                g.Box(new Vector3(x,top-footingHeight*.5f,0),new Vector3(abutmentDepth*.72f,footingHeight,rail*2),Stone);
+                g.Box(new Vector3(x,top-.09f,0),new Vector3(abutmentDepth*.85f,.18f,rail*2+.19f),capstone);
+                foreach(int side in new[]{-1,1})
+                {
+                    float z=side*rail;
+                    g.Box(new Vector3(x,top-footingHeight*.38f,z),new Vector3(abutmentDepth*.94f,footingHeight*.76f,.36f),Stone);
+                    g.Box(new Vector3(x,top+.11f,z),new Vector3(abutmentDepth*.94f,.24f,.40f),capstone);
+                }
             }
+
+            // Stagger the seam across each deck board with varied finishes.
+            // Both pieces still follow the authoritative deck or ramp plane.
+            float deckWidth=span.HalfWidth*2-.22f;
             int planks=Mathf.CeilToInt(end*4);
             for(int i=0;i<planks;i++)
             {
                 float x=Mathf.Lerp(-end,end,(i+.5f)/planks),w=end*2/planks;
                 float slope=x < -deck?(span.Height-span.WestHeight)/span.RampLength:x>deck?(span.EastHeight-span.Height)/span.RampLength:0;
                 var rotation=Quaternion.Euler(0,0,Mathf.Atan(slope)*Mathf.Rad2Deg);
-                g.Box(new Vector3(x,Height(x),0)-rotation*Vector3.up*.105f,new Vector3((w-.02f)*Mathf.Sqrt(1+slope*slope),.21f,span.HalfWidth*2-.22f),i%5==0?PaleWood:Wood,rotation);
+                float first=deckWidth*(.35f+.075f*((i*13+index*3)%5));
+                float chord=(w-.014f)*Mathf.Sqrt(1+slope*slope);
+                var surface=new Vector3(x,Height(x),0)-rotation*Vector3.up*.105f;
+                g.Box(surface+Vector3.forward*((first-deckWidth)*.5f),new Vector3(chord,.21f,first-.018f),deckFinishes[(i*7+i/5)%3],rotation);
+                g.Box(surface+Vector3.forward*(first*.5f),new Vector3(chord,.21f,deckWidth-first-.018f),deckFinishes[(i*5+i/8+1)%3],rotation);
             }
+
+            bool trussed=index%2==0;
             foreach(int side in new[]{-1,1})
             {
-                float z=side*rail;var start=new Vector3(-end,span.WestHeight-.2f,z);var a=new Vector3(-deck,span.Height-.2f,z);
-                var b=new Vector3(deck,span.Height-.2f,z);var finish=new Vector3(end,span.EastHeight-.2f,z);
-                g.Beam(start,a,.22f,.24f,DarkWood);g.Beam(a,b,.22f,.24f,DarkWood);g.Beam(b,finish,.22f,.24f,DarkWood);
-                int posts=Mathf.CeilToInt(end);
-                for(int i=0;i<=posts;i++)
-                {
-                    float x=Mathf.Lerp(-end,end,i/(float)posts),y=Height(x);
-                    g.Box(new Vector3(x,y+.43f,z),new Vector3(.13f,.86f,.13f),DarkWood);
-                    if(i==posts)continue;
-                    float nx=Mathf.Lerp(-end,end,(i+1)/(float)posts),ny=Height(nx);
-                    g.Beam(new Vector3(x,y+.8f,z),new Vector3(nx,ny+.8f,z),.095f,.105f,PaleWood);
-                    // One crossing has crossed side rails; the other remains
-                    // open timber. Both keep an identical clear deck envelope.
-                    if(index%2==1)
-                    {g.Beam(new Vector3(x,y+.21f,z),new Vector3(nx,ny+.72f,z),.055f,.055f,Wood);g.Beam(new Vector3(x,y+.72f,z),new Vector3(nx,ny+.21f,z),.055f,.055f,Wood);}
-                    else g.Beam(new Vector3(x,y+.35f,z),new Vector3(nx,ny+.35f,z),.07f,.08f,Wood);
-                }
+                float z=side*rail;
+                AddBridgeRailing(g,span,-end,-deck,z,false,timberIron);
+                AddBridgeRailing(g,span,-deck,deck,z,trussed,timberIron);
+                AddBridgeRailing(g,span,deck,end,z,false,timberIron);
             }
             g.Create(bridge,"Batched valley crossing with clear water channel");
+        }
+
+        static void AddBridgeRailing(ArchitecturalGeometry geometry,BridgeSpan span,float start,float end,float z,bool trussed,Material iron)
+        {
+            Vector3 Point(float x,float lift)=>new Vector3(x,span.GroundHeight(span.Point(x,0))+lift,z);
+            float top=trussed?1.68f:.84f;
+            geometry.Beam(Point(start,-.15f),Point(end,-.15f),.20f,.24f,DarkWood);
+            geometry.Beam(Point(start,top),Point(end,top),trussed?.22f:.12f,trussed?.23f:.16f,PaleWood);
+            int bays=Mathf.Max(1,Mathf.CeilToInt((end-start)/(trussed?3.15f:2f)));
+            for(int bay=0;bay<bays;bay++)
+            {
+                float left=Mathf.Lerp(start,end,bay/(float)bays),right=Mathf.Lerp(start,end,(bay+1)/(float)bays);
+                float postWidth=trussed?.21f:.16f;
+                geometry.Beam(Point(left,-.10f),Point(left,top+.104f),postWidth,postWidth,DarkWood);
+                if(bay==bays-1)geometry.Beam(Point(right,-.10f),Point(right,top+.104f),postWidth,postWidth,DarkWood);
+                if(trussed)
+                {
+                    bool ascending=bay<bays*.5f;
+                    float low=ascending?left:right,high=ascending?right:left;
+                    geometry.Beam(Point(low,.12f),Point(high,top-.09f),.18f,.18f,Wood);
+                    geometry.Box(Point(left,top-.13f),new Vector3(.16f,.10f,.23f),iron);
+                }
+                else geometry.Beam(Point(left,.36f),Point(right,.36f),.08f,.085f,Wood);
+            }
         }
     }
 }

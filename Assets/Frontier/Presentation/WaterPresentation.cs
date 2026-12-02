@@ -165,11 +165,17 @@ namespace Frontier
             detail.Box(new Vector3(-.11f,1.55f,.02f),new Vector3(.06f,.21f,1.17f),banner);
             // One clear diagonal hoist reaches over the occupied quay; it adds
             // no navigable berth or separate renderers beyond the detail batch.
-            detail.Cylinder(new Vector3(.65f,1.55f,-1.05f),.14f,2.64f,DarkWood,12);
-            detail.Beam(new Vector3(.65f,2.72f,-1.05f),new Vector3(3.35f,2.48f,-1.05f),.20f,.22f,Wood);
-            detail.Beam(new Vector3(.65f,1.52f,-1.05f),new Vector3(2.95f,2.52f,-1.05f),.10f,.12f,PaleWood);
-            detail.Beam(new Vector3(3.28f,2.49f,-1.05f),new Vector3(3.28f,.92f,-1.05f),.03f,.03f,Rope);
-            detail.Cylinder(new Vector3(3.28f,.83f,-1.05f),.09f,.18f,Iron,10);
+            const float craneSide=-1.05f;
+            var mastTop=new Vector3(.66f,3.27f,craneSide);
+            var boomEnd=new Vector3(3.33f,2.82f,craneSide);
+            detail.Beam(new Vector3(.66f,.23f,craneSide),mastTop,.23f,.24f,DarkWood);
+            detail.Beam(new Vector3(.18f,3.12f,craneSide),boomEnd,.21f,.22f,Wood);
+            detail.Beam(new Vector3(.66f,1.48f,craneSide),new Vector3(2.93f,2.84f,craneSide),.14f,.16f,PaleWood);
+            detail.Box(new Vector3(.66f,2.96f,craneSide),new Vector3(.29f,.13f,.30f),Iron);
+            detail.Cylinder(new Vector3(.86f,1.17f,craneSide),.17f,.38f,DarkWood,12,Quaternion.Euler(90,0,0));
+            detail.Cylinder(new Vector3(3.29f,2.78f,craneSide),.14f,.14f,Iron,12,Quaternion.Euler(90,0,0));
+            detail.Beam(new Vector3(3.34f,2.72f,craneSide),new Vector3(3.34f,1.10f,craneSide),.036f,.036f,Rope);
+            detail.Cylinder(new Vector3(3.34f,1.04f,craneSide),.087f,.15f,Iron,10);
             Barrel(detail,new Vector3(.37f,.25f,.97f),.23f,.60f);Barrel(detail,new Vector3(.90f,.25f,1.02f),.22f,.52f);
             detail.Box(new Vector3(.61f,.43f,.45f),new Vector3(.55f,.36f,.44f),Wood);
             for(int i=0;i<5;i++)detail.Beam(new Vector3(.20f,.62f,.17f+i*.1f),new Vector3(1.12f,.31f,.17f+i*.1f),.02f,.02f,Rope);
