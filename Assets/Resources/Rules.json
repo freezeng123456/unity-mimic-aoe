@@ -7527,6 +7527,44 @@
       "detectionRange": 7
     },
     {
+      "id": "russian_pole_guard",
+      "name": "Frontier Pole Guard",
+      "description": "Russian blockhouse infantry. Recruited in threes to protect rifle formations from cavalry.",
+      "producer": "blockhouse",
+      "civilization": "russia",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "coin": 35
+      },
+      "hp": 185,
+      "radius": 0.42,
+      "speed": 3.95,
+      "vision": 18,
+      "damage": 23,
+      "meleeDamage": 23,
+      "siegeDamage": 12,
+      "range": 1.35,
+      "period": 1.9,
+      "windup": 0.45,
+      "damageKind": 0,
+      "meleeResist": 0.1,
+      "time": 37,
+      "population": 1,
+      "age": 3,
+      "batch": 3,
+      "trainXp": 6,
+      "killXp": 10,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.35
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
       "id": "strelet",
       "name": "Strelet",
       "description": "Affordable rifle infantry trained in companies of five. Strong in volleys against heavy infantry and vulnerable to cavalry.",
@@ -15803,6 +15841,68 @@
       "tags": 0
     },
     {
+      "id": "russia_sovnya_drill",
+      "name": "Sovnya Drill",
+      "civilization": "russia",
+      "age": 3,
+      "building": "",
+      "units": [
+        "cavalry_archer",
+        "strelet",
+        "russian_pole_guard"
+      ],
+      "description": "Close-combat drills add 4 base damage and a short sweep to Cavalry Archers. Strelets and Pole Guards gain 3 base melee damage."
+    },
+    {
+      "id": "russia_service_retinues",
+      "name": "Dvoryane Retinues",
+      "civilization": "russia",
+      "age": 4,
+      "building": "",
+      "units": [
+        "cavalry_archer"
+      ],
+      "description": "Cavalry Archers gain 25% bow damage and 7 percentage points of melee resistance."
+    },
+    {
+      "id": "guard_russian_pole_guard",
+      "name": "Frontier Guard Drill",
+      "civilization": "russia",
+      "age": 4,
+      "building": "blockhouse",
+      "cost": {
+        "food": 270,
+        "coin": 260
+      },
+      "time": 54,
+      "requires": "",
+      "units": [
+        "russian_pole_guard"
+      ],
+      "attack": 0.25,
+      "health": 0.25,
+      "description": "Adds 25% base health and damage to Frontier Pole Guards."
+    },
+    {
+      "id": "imperial_russian_pole_guard",
+      "name": "Imperial Guard Muster",
+      "civilization": "russia",
+      "age": 5,
+      "building": "blockhouse",
+      "cost": {
+        "food": 550,
+        "coin": 510
+      },
+      "time": 67,
+      "requires": "guard_russian_pole_guard",
+      "units": [
+        "russian_pole_guard"
+      ],
+      "attack": 0.35,
+      "health": 0.35,
+      "description": "Adds 35% base health and damage to Frontier Pole Guards."
+    },
+    {
       "id": "ottoman_flight_archery",
       "name": "Flight Archery",
       "civilization": "ottoman",
@@ -19964,6 +20064,24 @@
       "unit": "cavalry_archer",
       "count": 8,
       "travel": 40
+    },
+    {
+      "id": "card_russia_sovnya_drill",
+      "name": "Sovnya Drill",
+      "description": "Close-combat drills add 4 base damage and a short sweep to Cavalry Archers. Strelets and Pole Guards gain 3 base melee damage.",
+      "tech": "russia_sovnya_drill",
+      "civilization": "russia",
+      "age": 3,
+      "travel": 38
+    },
+    {
+      "id": "card_russia_service_retinues",
+      "name": "Dvoryane Retinues",
+      "description": "Cavalry Archers gain 25% bow damage and 7 percentage points of melee resistance.",
+      "tech": "russia_service_retinues",
+      "civilization": "russia",
+      "age": 4,
+      "travel": 42
     },
     {
       "id": "card_ottoman_flight_archery",

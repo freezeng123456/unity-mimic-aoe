@@ -8,7 +8,7 @@ namespace Frontier
         public UnitPoseState state;
         public WorkerTool tool;
         public bool moving,melee,bow,polearm,deployed,reloading;
-        public bool shielded,loadedCargo,sweepingMelee,stealth,grenadeLauncher;
+        public bool shielded,loadedCargo,sweepingMelee,stealth,grenadeLauncher,sovnya;
         public float locomotionPhase,actionPhase,hurt,death;
     }
     // Read-only pose evaluation. Event times come from the incremental presentation
@@ -26,6 +26,7 @@ namespace Frontier
             pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan"||entity.def.id=="qiang_pikeman"||entity.def.id=="mahout_lancer"||entity.def.id=="lakota_tokala"||entity.def.id=="lakota_war_chief";pose.deployed=entity.isDeployed;
             pose.polearm|=entity.def.id=="lifidi_knight"||entity.def.id=="azap"&&pose.melee;
             pose.polearm|=pose.melee&&ProceduralArt.EthiopianJavelin122(entity.def.id);
+            pose.polearm|=entity.def.id==World.RussianPoleGuard;
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;
@@ -79,6 +80,8 @@ namespace Frontier
                 SetActive(rig.Weapon,combatEquipment&&!pose.melee&&!pose.grenadeLauncher);
                 SetActive(rig.MeleeWeapon,combatEquipment&&pose.melee);
                 SetActive(rig.GrenadeLauncher,combatEquipment&&!pose.melee&&pose.grenadeLauncher);
+                SetActive(rig.StandardSidearm,!pose.sovnya);
+                SetActive(rig.SovnyaSidearm,pose.sovnya);
             }
             SetActive(rig.Cargo,pose.loadedCargo);
             if(rig.Shield!=null&&rig.FoldingPavise)
@@ -166,7 +169,10 @@ namespace Frontier
                     else
                     {
                         Arm(rig,false,new Vector3(.24f+(pose.sweepingMelee?.3f*Mathf.Sin(swing*Mathf.PI):0),1.48f-.5f*swing,.3f));
-                        WeaponRotation(rig,Quaternion.Euler(Mathf.Lerp(20,125,swing),pose.sweepingMelee?Mathf.Lerp(-40,40,swing):0,-20));
+                        var swingRotation=Quaternion.Euler(Mathf.Lerp(20,125,swing),pose.sweepingMelee?Mathf.Lerp(-40,40,swing):0,-20);
+                        WeaponRotation(rig,swingRotation);
+                        if(pose.sovnya&&rig.SovnyaSidearm!=null)
+                            rig.MeleeWeapon.rotation=rig.transform.rotation*swingRotation;
                         if(rig.DualBlades)
                             Arm(rig,true,Vector3.Lerp(new Vector3(-.38f,1.09f,.21f),new Vector3(-.27f,1.47f,.61f),Mathf.Sin(swing*Mathf.PI)));
                     }
@@ -256,7 +262,7 @@ namespace Frontier
         }
         internal static bool SameRigPose(AnimationPose a,AnimationPose b)
         {
-            return a.state==b.state&&a.tool==b.tool&&a.moving==b.moving&&a.melee==b.melee&&a.bow==b.bow&&a.polearm==b.polearm&&a.deployed==b.deployed&&a.reloading==b.reloading&&a.shielded==b.shielded&&a.loadedCargo==b.loadedCargo&&a.sweepingMelee==b.sweepingMelee&&a.stealth==b.stealth&&a.grenadeLauncher==b.grenadeLauncher
+            return a.state==b.state&&a.tool==b.tool&&a.moving==b.moving&&a.melee==b.melee&&a.bow==b.bow&&a.polearm==b.polearm&&a.deployed==b.deployed&&a.reloading==b.reloading&&a.shielded==b.shielded&&a.loadedCargo==b.loadedCargo&&a.sweepingMelee==b.sweepingMelee&&a.stealth==b.stealth&&a.grenadeLauncher==b.grenadeLauncher&&a.sovnya==b.sovnya
                 &&(!a.moving||a.locomotionPhase==b.locomotionPhase)
                 &&((!a.reloading&&(a.state==UnitPoseState.Idle||a.state==UnitPoseState.Move||a.state==UnitPoseState.Death))||a.actionPhase==b.actionPhase);
         }

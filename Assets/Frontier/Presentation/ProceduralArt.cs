@@ -224,6 +224,8 @@ namespace Frontier
             AddHumanoidJoints(root,rig,horse,riderY,troopBody==null?coat:null);
             if(skinnedExplorer)EquipExplorerStaff(rig);
             else Equip(e,rig,horse);
+            if(e.def.id==World.CavalryArcher&&civilization==World.Russian)
+                AddSovnyaSidearm(rig,true);
             if(!string.IsNullOrEmpty(e.def.constructionRequires))
             {
                 rig.ConstructionToolGrip=Pivot(rig.RightHand,"Construction tool grip",Vector3.zero);

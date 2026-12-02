@@ -27,6 +27,7 @@ namespace Frontier
         public Transform WorkerFirearm;
         public Transform SupplyCollectorWeapon;
         public Transform MeleeWeapon,GrenadeLauncher,ConstructionToolGrip;
+        public Transform StandardSidearm,SovnyaSidearm;
         public Transform SecondaryWeapon;
         public Transform[] CartWheels=Array.Empty<Transform>();
         public float RiderSeatHeight=1.15f,ArtilleryTravelTilt=12,ArtilleryRecoil=.32f;

@@ -72,6 +72,93 @@ namespace Frontier.Tests
             Assert.AreEqual(.2f,replica.World.WeaponWindup(rider,false),.001f);
         }
 
+        [Test]
+        public void RussianDrillsArriveByShipmentAndSeparateMeleeFromBowDamage()
+        {
+            var world=Match(World.Russian);
+            var player=world.Players[0];
+            foreach(string id in new[]{World.SovnyaCard,World.ServiceRetinuesCard})
+            {
+                CollectionAssert.Contains(DeckLibrary.Preset(world.Rules,World.Russian,"military"),id);
+                Assert.IsFalse(DeckLibrary.CardAllowed(world.Rules,"ottoman",world.Rules.Card(id)));
+            }
+            player.deck.Clear();player.deck.AddRange(new[]{World.SovnyaCard,World.ServiceRetinuesCard});
+            world.AwardXp(0,10000,0,"Russian shipment review");
+            var rider=world.Spawn(World.CavalryArcher,0,new Vector2(40,40));
+            var strelet=world.Spawn(World.Strelet,0,new Vector2(34,40));
+            var guard=world.Spawn(World.RussianPoleGuard,0,new Vector2(36,40));
+            var foreign=world.Spawn(World.CavalryArcher,1,new Vector2(95,96));
+            Assert.IsFalse(world.Issue(new GameCommand{kind=CommandKind.Ship,item=World.ServiceRetinuesCard}).accepted);
+            Ship(world,World.SovnyaCard);
+            Assert.IsFalse(world.UsesSovnyaSidearm(rider));
+            Assert.AreEqual(13,world.Attack(rider));
+            world=Restore(world);
+            player=world.Players[0];rider=world.Get(rider.id);strelet=world.Get(strelet.id);
+            guard=world.Get(guard.id);foreign=world.Get(foreign.id);
+            Until(world,()=>player.technologies.Contains(World.SovnyaDrill),40);
+            Assert.IsTrue(world.UsesSovnyaSidearm(rider));
+            Assert.IsTrue(world.UsesSovnyaSidearm(strelet));
+            Assert.IsFalse(world.UsesSovnyaSidearm(foreign));
+            Assert.AreEqual(13,world.Attack(rider));
+            Assert.AreEqual(26,world.Attack(guard));
+            Accept(world,new GameCommand{kind=CommandKind.ToggleMode,actors=new[]{strelet.id}});
+            Assert.AreEqual(9,world.Attack(strelet));
+            Accept(world,new GameCommand{kind=CommandKind.ToggleMode,actors=new[]{rider.id}});
+            Assert.AreEqual(10.5f,world.Attack(rider));
+
+            var primary=world.Spawn("hussar",1,new Vector2(41.9f,40));
+            var collateral=world.Spawn("pike",1,primary.position+Vector2.up);
+            var outOfReach=world.Spawn("pike",1,primary.position+Vector2.up*3);
+            primary.hold=collateral.hold=outOfReach.hold=true;
+            world.Fog.Tick(world.Entities);
+            Attack(world,rider,primary);
+            Until(world,()=>world.Events.Any(e=>e.kind=="MeleeAreaHit"&&e.entity==rider.id),8);
+            Assert.AreEqual(47.25f,world.Events.First(e=>e.kind=="Fire"&&e.entity==rider.id&&e.target==primary.id).amount,.01f);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Damage"&&e.entity==rider.id&&e.target==collateral.id));
+            Assert.IsFalse(world.Events.Any(e=>e.kind=="Damage"&&e.entity==rider.id&&e.target==outOfReach.id));
+            world.Remove(primary);world.Remove(collateral);world.Remove(outOfReach);
+            Accept(world,new GameCommand{kind=CommandKind.Order,order=OrderKind.Stop,actors=new[]{rider.id}});
+            player.age=4;
+            Ship(world,World.ServiceRetinuesCard);
+            Assert.AreEqual(.30f,world.MeleeResistance(rider),.001f);
+            Until(world,()=>player.technologies.Contains(World.ServiceRetinues),44);
+            Assert.AreEqual(.37f,world.MeleeResistance(rider),.001f);
+            Assert.AreEqual(10.5f,world.Attack(rider));
+            Accept(world,new GameCommand{kind=CommandKind.ToggleMode,actors=new[]{rider.id}});
+            Assert.AreEqual(16.25f,world.Attack(rider));
+            Assert.AreEqual(.30f,world.MeleeResistance(foreign),.001f);
+            var rangedTarget=world.Spawn("hussar",1,rider.position+Vector2.right*8);
+            rangedTarget.hold=true;world.Fog.Tick(world.Entities);
+            Attack(world,rider,rangedTarget);
+            Until(world,()=>world.Events.Any(e=>e.kind=="Fire"&&e.entity==rider.id&&e.target==rangedTarget.id),8);
+            Assert.AreEqual(48.75f,world.Events.First(e=>e.kind=="Fire"&&e.entity==rider.id&&e.target==rangedTarget.id).amount,.01f);
+        }
+
+        [Test]
+        public void RussianBlockhousePaysForThreePoleGuardsAndCanPromoteThem()
+        {
+            var world=Match(World.Russian);
+            var player=world.Players[0];
+            var blockhouse=world.Spawn(World.Blockhouse,0,new Vector2(31,29));
+            player.age=2;
+            Assert.That(world.ProductionReason(0,blockhouse,World.RussianPoleGuard),Does.Contain("Requires age 3"));
+            Assert.IsFalse(world.EntityAvailable(1,world.Rules.Entity(World.RussianPoleGuard)));
+            player.age=3;
+            var resources=player.resources;
+            Accept(world,new GameCommand{kind=CommandKind.Train,actors=new[]{blockhouse.id},item=World.RussianPoleGuard,count=1});
+            Assert.AreEqual(new Cost(210,0,105),blockhouse.queue.Single().paid);
+            Assert.AreEqual(3,player.reservedPopulation);
+            Assert.AreEqual(resources.food-210,player.resources.food,.001f);
+            Assert.AreEqual(resources.coin-105,player.resources.coin,.001f);
+            Until(world,()=>blockhouse.queue.Count==0,39);
+            var guards=world.Entities.Where(e=>e.Alive&&e.owner==0&&e.def.id==World.RussianPoleGuard).ToArray();
+            Assert.AreEqual(3,guards.Length);
+            player.age=4;
+            Accept(world,new GameCommand{kind=CommandKind.Research,actors=new[]{blockhouse.id},item="guard_russian_pole_guard"});
+            Until(world,()=>player.technologies.Contains("guard_russian_pole_guard"),56);
+            Assert.AreEqual(231.25f,world.MaxHp(guards[0]),.001f);
+        }
+
         [TestCase("hussar",false,false,39f)]
         [TestCase("cannon",false,false,26f)]
         [TestCase("villager",false,false,6.5f)]

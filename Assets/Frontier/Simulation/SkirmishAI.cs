@@ -1305,6 +1305,14 @@ namespace Frontier
                         world.UnitCountIncludingProduction(player,World.CavalryArcher)*6);
                 case "card_ottoman_akincis":
                     return world.UnitCountIncludingProduction(player,World.CavalryArcher)>=3?34:-12;
+                case World.ServiceRetinuesCard:
+                    int riders=world.UnitCountIncludingProduction(player,World.CavalryArcher);
+                    return riders>=2?Mathf.Min(42,10*riders):-28;
+                case World.SovnyaCard:
+                    int meleeLine=world.UnitCountIncludingProduction(player,World.CavalryArcher)*4+
+                        world.UnitCountIncludingProduction(player,World.RussianPoleGuard)*3+
+                        world.UnitCountIncludingProduction(player,World.Strelet);
+                    return meleeLine>=9?Mathf.Min(36,meleeLine)+(underAttack?9:0):-22;
                 case "coast_royal_rocket_5":
                 case "card_ottoman_matrakci_school":
                     return own.Exists(e=>e.Complete&&e.def.id=="barracks")?28:-10;
@@ -1374,6 +1382,8 @@ namespace Frontier
                 score+=Math.Min(3,visible.FindAll(enemy=>enemy.def.waterborne||(enemy.def.tags&Tags.Artillery)!=0).Count)*9;
             if(unit.id==World.Strelet)score=39;
             if(unit.id==World.RussianMusketeer)score=33;
+            if(unit.id==World.RussianPoleGuard)
+                score=27+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*9;
             if(unit.id=="fulani_archer")score=37;
             if(unit.id=="hausa_raider")score=33;
             if(unit.id=="lifidi_knight")score=36;

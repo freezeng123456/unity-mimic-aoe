@@ -1,0 +1,310 @@
+{
+  "status": "RUSSIAN_GUARD_BATCH_AND_TWO_TACTICAL_SHIPMENTS_VERIFIED",
+  "editMode": {
+    "total": 55,
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/RussianDrills198/edit.xml",
+    "sha256": "2c3a82e1a4cc4322724c0d3801c40468b1dd87a59cc0b13702d5b615034febe2"
+  },
+  "playMode": {
+    "total": 49,
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/RussianDrills198/play.xml",
+    "sha256": "0a92d396b2fc3d19218a7053fde842ac6be74037d3779c967143cc365e387e5a"
+  },
+  "visualInputCheck": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/RussianDrills198/ui-retry.xml",
+    "sha256": "c4899363d9cbf4f56d1bffeb9fb58071134565a88542bf4a3ac3dc6bafbff044"
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralSovnya.cs",
+      "sha256": "53a5c6eb1abbed8a1aca1216657771efddefcde9f2680c9d50bd2ba88841c05d"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralSovnya.cs.meta",
+      "sha256": "9ca1801dc5f0075ce0d12aafb939c0e31631ce4eed07dee53180b3a162f03ce3"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RussianBattleDrills.cs",
+      "sha256": "e6382cb0e8faa1818f9405e094d274bd21b98353c336d6418a30baa81c716ed8"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RussianBattleDrills.cs.meta",
+      "sha256": "af4134e4912e9f0f4cb047c3872d2c614b4bb1a92c412314dfff672f028f5449"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudBattleCommands.cs",
+      "sha256": "78388a28e650c16a617d021e202e6c628826762ccbfcffe390f47417ff692bad"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "3aab2602dfe9f719485a79b450aadb331795b3737fb7702113cdfff2a7f8d627"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralRussia120.cs",
+      "sha256": "83f0b6f8683c4fc49191f5edccebb1ad4f20805f3509d90bbd8adaa64d06bc8a"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "003b1a02a5eefc79f715627aba667bd3e7ccf1cb6fed4c7b47b7f9fc173e4b11"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "8178079e89d6c3bdafaa99eec0bd2460fe2f66ec1845b613288108902d7a1fc1"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitRig.cs",
+      "sha256": "29782bce26501e12bf929e3e9946a069d892985f09810c856494bbcbbc3e1558"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "31d3a4313bb670889c0222a84f1d4c1137a60383d5efee7520828b27ea157707"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "83bebe098a877210886cc4705e8ee9d546354ca09e4d4a420d13e122ea7218ed"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "b58e6ceb1049ebc91a8626b164d93e585500026fce29996509d0afd31c8c8438"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "d54aaa7ce01f02c0be3d78cba88d1d9f453d75d1abb04aaebc0570ea292eec3d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/MovementCombat.cs",
+      "sha256": "29d845bbfcff12af80ecd2203aaae4913619a84469211573bd34c7c3c3b85ca0"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/OttomanPalace.cs",
+      "sha256": "f726758468cc97432a527f61078eb5a6feed7c512dc5a99d63f29c63147f6809"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RussianBatches120.cs",
+      "sha256": "f8e7333c37b7ce0abe54c480e7f8781beca5665914b8be5ceee2e5a9175ad73c"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "3def6d5aa1c7b666ce5ba12ca6cee919a56be7a45904cde255b42c3b1fd8bc87"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/CavalryArchers177Tests.cs",
+      "sha256": "0fd36146cfef2f7be059aa4c3c7dbdb450d70ef247e713c0bf52d64aa3e0daf6"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/CavalryArcher177PlayTests.cs",
+      "sha256": "b026b65b7991d7c48ee36d6e286d6a9657edca6a1735b0e3eae40081273cd9cf"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "ef249d928f7476859ee2a68a10e119af91c0db8f1ea73a73304db07489952511"
+    }
+  ],
+  "inputWitness": "Actual Blockhouse and Stable button purchases. Mouse shipment requests from the Russian Home City. Mounted and infantry grips retain the equipment attach during melee; a nearby hostile takes real area damage.",
+  "rulesWitness": "Russian cards require ages III/IV. Sovnya buffs eligible melee and short mounted sweep. Dvoryane buffs Russian bow attack and melee resistance. Check shipment transit, disk restore, both melee and ranged hits, paid three-unit batch and its guarded promotion.",
+  "native": {
+    "appBuildGUID": "10189076cda24c4a9b240dd4d50bf319",
+    "gameTimeSeconds": 28.200071334838867,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "russia",
+      "france"
+    ],
+    "authoredScenarioSha256": "53748aa0203e473081249023539cc0768d9fe574354466fe78c66fef5a5ff801",
+    "scriptedLaunch": [
+      {
+        "schemaVersion": 2,
+        "hasEconomy": false,
+        "hasPopulation": false,
+        "hasHealing": false,
+        "healing": {
+          "source": 0,
+          "target": 0,
+          "hpBefore": 0.0,
+          "hpAfter": 0.0,
+          "maxHp": 0.0,
+          "actual": 0.0,
+          "rate": 0.0
+        },
+        "economy": {
+          "requestedDelta": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          },
+          "actualDelta": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          },
+          "balanceBefore": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          },
+          "balanceAfter": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          },
+          "hasRepair": false,
+          "healthTarget": 0,
+          "hpBefore": 0.0,
+          "hpAfter": 0.0
+        },
+        "population": {
+          "used": 0,
+          "reserved": 0,
+          "capacity": 0
+        },
+        "time": 0.10000000149011612,
+        "kind": "ScenarioTriggerFired",
+        "message": "guard-intercept \u00b7 execution 1",
+        "player": 0,
+        "entity": 0,
+        "target": 0,
+        "visibilityMask": 3,
+        "amount": 0.0,
+        "position": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "facing": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "hasFireMode": false,
+        "fireMelee": false
+      }
+    ],
+    "targetedFire": [
+      {
+        "time": 2.499999761581421,
+        "entity": 7,
+        "target": 9,
+        "amount": 54.04999923706055,
+        "message": "Melee"
+      },
+      {
+        "time": 2.5999996662139893,
+        "entity": 8,
+        "target": 9,
+        "amount": 39.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.199998378753662,
+        "entity": 8,
+        "target": 9,
+        "amount": 39.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.499998092651367,
+        "entity": 7,
+        "target": 9,
+        "amount": 54.04999923706055,
+        "message": "Melee"
+      },
+      {
+        "time": 5.799996852874756,
+        "entity": 8,
+        "target": 9,
+        "amount": 39.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 6.499996185302734,
+        "entity": 7,
+        "target": 9,
+        "amount": 54.04999923706055,
+        "message": "Melee"
+      }
+    ],
+    "targetedDamage": [
+      {
+        "time": 2.499999761581421,
+        "entity": 7,
+        "target": 9,
+        "amount": 54.04999923706055,
+        "message": "Melee"
+      },
+      {
+        "time": 2.8999993801116943,
+        "entity": 8,
+        "target": 9,
+        "amount": 39.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.499998092651367,
+        "entity": 7,
+        "target": 9,
+        "amount": 54.04999923706055,
+        "message": "Melee"
+      },
+      {
+        "time": 4.499998092651367,
+        "entity": 8,
+        "target": 9,
+        "amount": 39.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 6.099996566772461,
+        "entity": 8,
+        "target": 9,
+        "amount": 39.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 6.499996185302734,
+        "entity": 7,
+        "target": 9,
+        "amount": 54.04999923706055,
+        "message": "Melee"
+      }
+    ],
+    "renderScope": "Normal macOS client opens an authored guard-vs-French-cavalry exercise and exits with code 0.",
+    "evidence": "Builds/RussianDrills198/NativeRetry/smoke.json",
+    "firstAttempt": {
+      "receipt": "Builds/RussianDrills198/Native/smoke.json",
+      "failures": [
+        "scenarioOrdersFired",
+        "targetedFireAndDamage"
+      ]
+    }
+  },
+  "package": {
+    "zip_path": "Builds/RussianDrills198/Frontier-Reckoning-198-macOS.zip",
+    "zip_bytes": 195432793,
+    "zip_sha256": "3a8083f0872d5bbe16d1618c21ebe5f9f0257e506bc98e7c6f7e55ee12adab76",
+    "app_file_or_symlink_count": 187,
+    "signatureVerified": true
+  },
+  "preview": {
+    "path": "Docs/Showcase/russia198-sovnya.jpg",
+    "sha256": "2bededb7a99489f4cc0cbbd1244dd44a799b5e6e6984a738dec20d27df3e2c67",
+    "raw": [
+      {
+        "path": "Builds/RussianDrills198/ReviewRetry/russian-bow.png",
+        "sha256": "5d5523e362f1d24855cc97188c0a68eadc2add4314effa4f57be6408ed05b84c"
+      },
+      {
+        "path": "Builds/RussianDrills198/ReviewRetry/russian-sovnya.png",
+        "sha256": "43d19238ead1e2dde654ca02cf30d77e3ab146226104eeeaf1c99e461297fe9b"
+      }
+    ]
+  }
+}

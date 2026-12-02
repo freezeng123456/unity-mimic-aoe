@@ -650,6 +650,8 @@ namespace Frontier
                 world.WeaponPeriod(entity,melee,world.Get(entity.attackTarget)));
             if(pose.state==UnitPoseState.Fire)pose.melee=visual.firedMelee;
             pose.grenadeLauncher=world.HasGrenadeLaunchers(entity);
+            pose.sovnya=pose.melee&&world.UsesSovnyaSidearm(entity);
+            pose.sweepingMelee=world.MeleeAreaRadius(entity)>0;
             if(pose.state==UnitPoseState.Heal&&!CanShowMedicalActivity076(world,game.ObserverPlayer,entity))
             {pose.state=UnitPoseState.Idle;pose.actionPhase=0;}
             if(visual.skinned!=null)

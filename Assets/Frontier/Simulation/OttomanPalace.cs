@@ -55,7 +55,8 @@ namespace Frontier
                 (definition.id == GreatBombard && technologies?.Contains(TopcuCorpsTechnology) == true ? 1 : 0);
 
         public float MeleeResistance(EntityState unit) => unit.def.meleeResist +
-            (unit.def.id == "spahi" && P(unit.owner)?.technologies.Contains(KapikuluCorpsTechnology) == true ? .10f : 0);
+            (unit.def.id == "spahi" && P(unit.owner)?.technologies.Contains(KapikuluCorpsTechnology) == true ? .10f : 0)+
+            (HasServiceRetinues(unit)?.07f:0);
 
         void CompleteOttomanPalaceReform(PlayerState player, string technology)
         {

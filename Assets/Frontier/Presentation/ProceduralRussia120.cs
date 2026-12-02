@@ -13,14 +13,16 @@ namespace Frontier
         static bool TryRussianFieldFigure120(Transform root,UnitRig rig,EntityState entity,Color team,bool skinned=false)
         {
             string unit=entity.def.id;
-            if(unit is not ("strelet" or "russian_musketeer" or "cossack" or "oprichnik"))return false;
+            if(unit is not ("strelet" or "russian_musketeer" or "cossack" or "oprichnik" or World.RussianPoleGuard))return false;
             bool mounted=unit is "cossack" or "oprichnik";
             bool strelet=unit=="strelet",oprichnik=unit=="oprichnik";
+            bool poleGuard=unit==World.RussianPoleGuard;
             Color coat=unit switch
             {
                 "strelet"=>new Color(.59f,.235f,.18f),
                 "russian_musketeer"=>new Color(.26f,.37f,.26f),
                 "cossack"=>new Color(.24f,.37f,.42f),
+                World.RussianPoleGuard=>new Color(.28f,.33f,.24f),
                 _=>new Color(.235f,.205f,.22f)
             };
             float seat=mounted?.88f:0;
@@ -39,6 +41,13 @@ namespace Frontier
                 {
                     rig.TorsoKit=Pivot(root,"Rider's mantle",Vector3.up*(seat-.08f));
                     RussianMantle120(rig.TorsoKit,team);
+                }
+                if(poleGuard)
+                {
+                    rig.TorsoKit=Pivot(root,"Pole guard field kit",Vector3.zero);
+                    ChinaRibbon113(rig.TorsoKit,"Olive leather crossbelt",coat,.13f,
+                        new Vector3(-.22f,1.29f,.11f),new Vector3(-.10f,1.20f,.207f),
+                        new Vector3(.09f,1.02f,.211f),new Vector3(.23f,.81f,.147f));
                 }
             }
             else
@@ -79,6 +88,12 @@ namespace Frontier
             }
 
             rig.WeaponPivot=Pivot(rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(poleGuard)
+            {
+                rig.Weapon=BuildSovnya(rig.WeaponPivot,false);
+                rig.TwoHandedBlade=true;
+                return true;
+            }
             rig.Weapon=Pivot(rig.WeaponPivot,mounted?"Rider's sabre":strelet?"Matchlock musket":"Long service musket",Vector3.zero);
             if(mounted)IndiaBlade117(rig.Weapon,oprichnik?1.04f:.91f,true);
             else
@@ -87,6 +102,7 @@ namespace Frontier
                 rig.MeleeWeapon=Pivot(rig.WeaponPivot,strelet?"Bardiche":"Infantry hanger",Vector3.zero);
                 if(strelet)RussianBardiche120(rig.MeleeWeapon);
                 else IndiaBlade117(rig.MeleeWeapon,.63f,false);
+                if(strelet)AddSovnyaSidearm(rig,false);
                 rig.MeleeWeapon.gameObject.SetActive(false);
             }
             return true;

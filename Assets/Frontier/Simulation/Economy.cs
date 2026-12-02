@@ -788,7 +788,7 @@ namespace Frontier
             return count;
         }
         public float Attack(EntityState e)
-            =>(IsMeleeMode(e)&&e.def.meleeDamage>0?e.def.meleeDamage:e.def.damage)*AttackFactor(e);
+            =>WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
         float AttackFactor(EntityState e)
         {float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)

@@ -17,6 +17,7 @@ namespace Frontier
             };
 
         public float MeleeAreaRadius(EntityState unit) =>
-            unit.def.id == Brahmin && (P(unit.owner)?.age ?? 0) < 2 ? 0 : unit.def.meleeSplash;
+            unit.def.id == Brahmin && (P(unit.owner)?.age ?? 0) < 2 ? 0 :
+            unit.def.meleeSplash+(unit.def.id==CavalryArcher&&UsesSovnyaSidearm(unit)?1.25f:0);
     }
 }

@@ -378,7 +378,7 @@ namespace Frontier
             BlockHealing076(e);
             DamageKind kind=melee?DamageKind.Melee:e.def.damageKind;
             float factor=AttackFactor(e);
-            float damage=(melee?e.def.meleeDamage:e.def.damage)*factor;float baseDamage=damage;DamageKind baseKind=kind;
+            float damage=WeaponBaseDamage(e,melee)*factor;float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
             float multiplier=TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);

@@ -20,6 +20,7 @@ namespace Frontier
         {
             if(civilization!=Russian)return 1;
             if(unit=="villager")return 3;
+            if(unit==RussianPoleGuard)return 3;
             return IsRussianInfantry(unit)?5:1;
         }
 
