@@ -229,6 +229,7 @@ namespace Frontier
                     case World.MexicanHacienda: MexicanHacienda();break;
                     case World.PolishFolwark: PolishManor();break;
                     case World.PolishSejm: PolishAssemblyHall();break;
+                    case World.PolishCharterBastion: PolishCharterBastion();break;
                     case World.IncaHouse:
                     case World.IncaTambo:
                     case World.IncaLodge:

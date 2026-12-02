@@ -31,7 +31,7 @@ namespace Frontier
         public int trainingLimit;
         public float stealthSpeedMultiplier=.6f,detectionRange;
         public string[] constructs=Array.Empty<string>();
-        public string constructionRequires="";
+        public string constructionRequires="",requiredRevolution="";
         public int transportCapacity;
         public float gatherMultiplier=1,meleeSplash,healthDecay;
         public EntityKind kind; public Tags tags; public Cost cost,repairCost;
@@ -82,7 +82,14 @@ namespace Frontier
     [Serializable] public class AgeChoiceDef { public string id,civilization,name,description,tech,unit; public int age,count; public Cost crates; public int queueSeconds; public string wonder; }
     [Serializable] public class ProductionCharterDef { public string technology,unit,producer; public int age; }
     [Serializable] public class RevolutionDef
-    { public string id,civilization,name,description,unit; public string[] cards=Array.Empty<string>(); public Cost cost; public float time; }
+    {
+        public string id,civilization,name,description,unit;
+        public string[] cards=Array.Empty<string>();
+        public Cost cost;
+        public float time;
+        public int age,initialCount;
+        public bool retainSettlers;
+    }
     [Serializable] public class ManufactureRecipeDef { public string id,name,description,requires; public Cost cost; public float time=40; public int prefabs=1; }
     [Serializable] public class AiDifficultyDef
     { public string id,name,description; public float decisionSeconds,armySeconds; }

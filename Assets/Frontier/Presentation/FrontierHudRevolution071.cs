@@ -20,10 +20,49 @@ namespace Frontier
             Button(box,"DISBAND "+actors.Count+" UNITS",new Rect(25,235,397,60),()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Disband,actors=actors.ToArray()},box,r=>{if(r.accepted){CloseModal();InvalidateActions();}}),"",game.CanSubmitOrders);
             Button(box,"KEEP UNITS",new Rect(443,235,397,60),CloseModal);
         }
+        private void ShowPolishRevolutions(EntityState town)
+        {
+            var world=game.World;
+            var player=world.Players[game.LocalPlayerSlot];
+            if(player.politicalPhase!=PoliticalPhase.Empire)
+            {
+                var route=world.RevolutionDefinition(player.id);
+                var chosen=Modal(route.name.ToUpperInvariant(),325);
+                Label(chosen,route.description+"\n\nAge III · Warsaw now offers this route's shipments.",
+                    new Rect(25,85,815,140),18);
+                Button(chosen,"CLOSE",new Rect(443,245,397,55),CloseModal);
+                return;
+            }
+            var box=Modal("CHOOSE A REVOLUTION",530);
+            Label(box,"Remain in Age III and keep your settlers. Your choice changes which shipments Warsaw offers.",
+                new Rect(25,74,815,57),18);
+            var ids=new[]{World.PolishFrontierHost,World.PolishLivonianLeague};
+            for(int index=0;index<ids.Length;index++)
+            {
+                var route=world.RevolutionDefinition(player.id,ids[index]);
+                var reason=world.RevolutionReason(player.id,town,route);
+                float y=145+index*142;
+                Label(box,route.name,new Rect(25,y,810,34),23,gold);
+                Label(box,route.description+"\n"+route.cost+" · "+route.time+"s · "+route.initialCount+
+                    " × "+world.Rules.Entity(route.unit).name+(reason==""?"":" · "+reason),
+                    new Rect(25,y+37,560,91),16);
+                Button(box,"JOIN "+route.name.ToUpperInvariant(),new Rect(606,y+36,230,62),()=>
+                    SubmitModalCommand(new GameCommand{player=player.id,kind=CommandKind.Revolution,actors=new[]{town.id},
+                        choice=route.id},box,result=>{if(result.accepted){CloseModal();InvalidateActions();}}),
+                    reason,game.CanSubmitOrders&&reason=="");
+            }
+            Button(box,"KEEP PLAYING",new Rect(443,451,397,55),CloseModal);
+        }
+
         private void ShowRevolution071(EntityState town)
         {
             if(game.World==null||town==null)return;
             var w=game.World;var p=w.Players[game.LocalPlayerSlot];var rule=w.RevolutionDefinition(p.id);if(rule==null)return;
+            if(rule.retainSettlers)
+            {
+                ShowPolishRevolutions(town);
+                return;
+            }
             bool brazil=rule.id==World.BrazilRevolution;
             var box=Modal(rule.name.ToUpperInvariant(),620);
             if(p.politicalPhase==PoliticalPhase.Empire)

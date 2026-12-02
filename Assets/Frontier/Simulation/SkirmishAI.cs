@@ -290,6 +290,13 @@ namespace Frontier
             }
             if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
             if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack);
+            if(world.HasPolishLivonianLeague(player)&&!underAttack&&Find(own,World.PolishCharterBastion)==null&&
+                CanSpend(world.EntityCost(player,world.Rules.Entity(World.PolishCharterBastion)),workerReserve))
+            {
+                var post=own.Find(e=>e.def.id=="trade_post"&&e.Alive&&e.Complete);
+                Build(own,workers,World.PolishCharterBastion,eligibleSite:post==null?null:
+                    point=>world.PolishBastionProtects(player,point,post));
+            }
             if(hausa)DevelopHausaLivestock(own,economicThreats,workerReserve+progressReserve+hausaReserve,hausaReserve,saveForAge,underAttack);
             if(indian&&!hostilitiesPaused&&underAttack&&raiders>=3&&raiders>soldierCount)
             {
@@ -1415,6 +1422,7 @@ namespace Frontier
             float score=unit.id=="musketeer"?35:unit.id=="hussar"?25:20;
             if(unit.id=="escort"||unit.id=="shield_guard"||unit.id=="janissary")score=38;
             if(unit.id=="cuirassier")score=38;
+            if(unit.id is World.PolishFrontierArcher or World.PolishOrderFootman)score=42;
             if(unit.id==World.PolishLancer)score=36;
             if(unit.id==World.PolishMarksman)score=36;
             if(unit.id=="abus")score=36;

@@ -15,8 +15,15 @@ namespace Frontier
         public AiRevolution071(World world,int player,AiDifficultyProfile difficulty)
         {this.world=world;this.player=player;this.difficulty=difficulty;}
         public bool PrefersRevolution=>!world.IndependenceActive&&((world.Seed^player^(difficulty.Id=="hard"?1:0))&1)==0;
+        private RevolutionDef PreferredRoute()
+        {
+            if(world.Players[player].civilization!=World.Poland)return world.RevolutionDefinition(player);
+            bool hasPost=world.Entities.Exists(e=>e.owner==player&&e.Alive&&e.Complete&&e.def.id=="trade_post");
+            return world.RevolutionDefinition(player,hasPost?World.PolishLivonianLeague:World.PolishFrontierHost);
+        }
+
         public bool AllowsAgeAdvance=>world.Players[player].politicalPhase==PoliticalPhase.Empire&&!world.WorkerSourcesClosed(player)&&
-            !(world.Players[player].age==4&&world.MaxAge==5&&world.RevolutionDefinition(player)!=null&&PrefersRevolution);
+            !(PrefersRevolution&&world.RevolutionAgeAllowed(player,PreferredRoute()));
         public Cost StarterWorkerCost
         {
             get
@@ -58,14 +65,16 @@ namespace Frontier
             {
                 var p=world.Players[player];
                 if(p.politicalPhase==PoliticalPhase.CivilianRebuilt)return FirstWorkerReserve;
+                if(p.politicalPhase==PoliticalPhase.Revolutionary&&world.RevolutionRetainsSettlers(player))return new Cost();
                 if(p.politicalPhase==PoliticalPhase.Revolutionary||world.WorkerSourcesClosed(player))
                 {
                     foreach(var e in world.Entities)if(e.Alive&&e.owner==player)
                         foreach(var job in e.queue)if(job.kind=="Research"&&job.item==World.CivilianRebuildingTechnology)return FirstWorkerReserve;
                     return (world.Rules.Tech(World.CivilianRebuildingTechnology)?.cost??new Cost())+FirstWorkerReserve;
                 }
-                if(!PrefersRevolution||p.politicalPhase!=PoliticalPhase.Empire||p.age!=4||world.MaxAge!=5||world.WorkerSourcesClosed(player))return new Cost();
-                var rule=world.RevolutionDefinition(player);if(rule==null)return new Cost();
+                if(!PrefersRevolution||p.politicalPhase!=PoliticalPhase.Empire)return new Cost();
+                var rule=PreferredRoute();
+                if(!world.RevolutionAgeAllowed(player,rule))return new Cost();
                 int workers=0,soldiers=0,raiders=0;EntityState town=null;
                 Vector2 home=world.OpeningTownPosition(player);
                 foreach(var e in world.Entities)
@@ -83,13 +92,16 @@ namespace Frontier
                 // Keep enough ordinary economy and a field army before giving up
                 // all civilian extraction. Visible pressure releases the reserve
                 // for defense rather than forcing a ninety-second commitment.
-                if(town==null||workers<Math.Min(30,world.WorkerLimit(player))||soldiers<8||raiders>0&&soldiers<raiders*2+6)return new Cost();
+                int workforce=rule.retainSettlers?16:30,army=rule.retainSettlers?5:8;
+                if(town==null||workers<Math.Min(workforce,world.WorkerLimit(player))||soldiers<army||
+                    raiders>0&&soldiers<raiders*2+6)return new Cost();
                 foreach(var e in world.Entities)if(e.Alive&&e.owner==player)
                     foreach(var job in e.queue)if(job.kind=="Age"||job.kind=="Revolution")return new Cost();
                 // Pay the revolution only after its civilian recovery is funded.
                 // This avoids depending on future shipment tokens or converting
                 // the last extractors with no usable coin source afterwards.
-                return rule.cost+(world.Rules.Tech(World.CivilianRebuildingTechnology)?.cost??new Cost())+StarterWorkerCost;
+                return rule.retainSettlers?rule.cost:
+                    rule.cost+(world.Rules.Tech(World.CivilianRebuildingTechnology)?.cost??new Cost())+StarterWorkerCost;
             }
         }
         public bool TryCommit(EntityState town)
@@ -105,10 +117,11 @@ namespace Frontier
             }
             else
             {
-                if(world.RevolutionReason(player,town)!="")return false;
-                if(!world.Issue(new GameCommand{player=player,kind=CommandKind.Revolution,actors=new[]{town.id}}).accepted)return false;
+                var rule=PreferredRoute();
+                if(world.RevolutionReason(player,town,rule)!="")return false;
+                if(!world.Issue(new GameCommand{player=player,kind=CommandKind.Revolution,actors=new[]{town.id},choice=rule.id}).accepted)return false;
             }
-            world.Emit("AIStrategy",player,town.id,rebuilding?"Paid civilian rebuilding; retain revolutionary soldiers":"Paid revolution instead of age V");
+            world.Emit("AIStrategy",player,town.id,rebuilding?"Paid civilian rebuilding; retain revolutionary soldiers":"Paid revolution instead of advancing");
             return true;
         }
         public bool TryFreeCivilianSeat(EntityState town,List<EntityState> visibleEnemies)

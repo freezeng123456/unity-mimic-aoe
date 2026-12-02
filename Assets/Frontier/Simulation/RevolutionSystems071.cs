@@ -22,10 +22,18 @@ namespace Frontier
             }
             return count>0?CommandResult.Ok("Disbanded "+count+" land units; population released"):CommandResult.Fail("Select your living land units outside a shelter or transport");
         }
-        public RevolutionDef RevolutionDefinition(int player)
+        public RevolutionDef RevolutionDefinition(int player,string choice=null)
         {
-            var p=P(player);return p==null?null:Array.Find(Rules.revolutions??Array.Empty<RevolutionDef>(),r=>r!=null&&r.civilization==p.civilization);
+            var p=P(player);
+            return p==null?null:FindRevolution(Rules,p.civilization,choice??p.revolutionId);
         }
+        static RevolutionDef FindRevolution(RuleCatalog rules,string civilization,string id)=>
+            Array.Find(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r!=null&&r.civilization==civilization&&
+                (string.IsNullOrEmpty(id)||r.id==id));
+        public static int RevolutionAge(RevolutionDef rule)=>rule?.age>0?rule.age:4;
+        public bool RevolutionAgeAllowed(int player,RevolutionDef rule)=>
+            rule!=null&&P(player)?.age==RevolutionAge(rule)&&MaxAge>RevolutionAge(rule);
+        public bool RevolutionRetainsSettlers(int player)=>RevolutionDefinition(player)?.retainSettlers==true;
         private bool PoliticalCommitmentQueued(int player)
         {
             if(UsesWonderAges(player)&&PendingAgeWonder(player)!=null)return true;
@@ -36,11 +44,13 @@ namespace Frontier
         public bool WorkerSourcesClosed(int player)
         {
             if(P(player)==null)return true;
+            if(RevolutionRetainsSettlers(player))return false;
             if(P(player).politicalPhase==PoliticalPhase.Revolutionary)return true;
             foreach(var e in Entities)if(e.Alive&&e.owner==player)foreach(var job in e.queue)if(job.kind=="Revolution")return true;
             return false;
         }
-        public bool CivilianWorkersEnabled(int player)=>P(player)!=null&&P(player).politicalPhase!=PoliticalPhase.Revolutionary;
+        public bool CivilianWorkersEnabled(int player)=>P(player)!=null&&
+            (P(player).politicalPhase!=PoliticalPhase.Revolutionary||RevolutionRetainsSettlers(player));
         public List<string> ActiveShipmentCards(int player)
         {
             var p=P(player);if(p==null||IndependenceActive)return new List<string>();
@@ -50,48 +60,57 @@ namespace Frontier
             AppendFederalCards(p,cards);
             return cards;
         }
-        public string RevolutionReason(int player,EntityState town)
+        public string RevolutionReason(int player,EntityState town,RevolutionDef requested=null)
         {
             var p=P(player);if(p==null||!IsPlayerActive(player))return "Player is inactive";
             if(IndependenceActive)return "Independence uses the regular five ages without revolutions";
             if(IsMatchEnded)return "Match has ended";if(Paused)return "Resume before issuing orders";
             if(town==null||!town.Alive||town.owner!=player||town.def.id!="town"||!town.Complete)return "Select a completed town center";
-            var rule=RevolutionDefinition(player);if(rule==null)return "This civilization follows its existing age routes";
+            var rule=requested??RevolutionDefinition(player);
+            if(rule==null||rule.civilization!=p.civilization)return "This civilization follows its existing age routes";
             if(p.politicalPhase!=PoliticalPhase.Empire)return "Revolution is a once-only commitment";
-            if(p.age!=4||MaxAge!=5)return "Revolution requires age IV in a five-age match";
+            if(!RevolutionAgeAllowed(player,rule))
+                return rule.retainSettlers?"Revolution requires age III and an open age IV":"Revolution requires age IV in a five-age match";
             var soldier=Rules.Entity(rule.unit);
-            if(soldier==null||!soldier.revolutionary||soldier.waterborne||soldier.kind!=EntityKind.Unit)return "Revolution infantry is undefined";
-            foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne&&
-                (e.def.population!=soldier.population||e.def.radius!=soldier.radius))return "Revolution must preserve settler population and physical clearance";
+            if(soldier==null||soldier.waterborne||soldier.kind!=EntityKind.Unit||
+                (rule.retainSettlers?soldier.requiredRevolution!=rule.id:!soldier.revolutionary))return "Revolution force is undefined";
+            if(!rule.retainSettlers)
+                foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne&&
+                    (e.def.population!=soldier.population||e.def.radius!=soldier.radius))return "Revolution must preserve settler population and physical clearance";
             if(town.queue.Count>=6)return "Production queue full";
             if(PoliticalCommitmentQueued(player))return "Age advancement or revolution already queued";
             return CanAfford(player,rule.cost)?"":"Need "+rule.cost;
         }
         private CommandResult StartRevolution(GameCommand command,EntityState town)
         {
-            string reason=RevolutionReason(command.player,town);if(reason!="")return CommandResult.Fail(reason);
-            var rule=RevolutionDefinition(command.player);
+            if(P(command.player)?.civilization==Poland&&string.IsNullOrEmpty(command.choice))
+                return CommandResult.Fail("Choose the Frontier Host or the Livonian League");
+            var rule=RevolutionDefinition(command.player,command.choice);
+            if(rule==null)return CommandResult.Fail("Unknown revolution choice");
+            string reason=RevolutionReason(command.player,town,rule);if(reason!="")return CommandResult.Fail(reason);
             Pay(command.player,rule.cost,town.id,rule.name);
             town.queue.Add(new ProductionJob{kind="Revolution",item=rule.id,paid=rule.cost,duration=rule.time});
             Emit("RevolutionQueued",command.player,town.id,rule.id);
-            return CommandResult.Ok("Revolution queued; new settler training is closed until cancellation or civilian rebuilding");
+            return CommandResult.Ok(rule.retainSettlers?rule.name+" queued":
+                "Revolution queued; new settler training is closed until cancellation or civilian rebuilding");
         }
         public EntityDef RevolutionOutputDefinition(int player,EntityDef original)
         {
             // Already paid training, age rewards, manor gifts and shipments retain
             // their count and reservation. Their arrival uses the current phase.
-            if(original!=null&&(original.tags&Tags.Villager)!=0&&!original.waterborne&&P(player)?.politicalPhase==PoliticalPhase.Revolutionary)
+            if(original!=null&&(original.tags&Tags.Villager)!=0&&!original.waterborne&&P(player)?.politicalPhase==PoliticalPhase.Revolutionary&&
+                !RevolutionRetainsSettlers(player))
                 return Rules.Entity(RevolutionDefinition(player).unit);
             return ModernizedOutputDefinition(player,original);
         }
         private void CompleteRevolution(EntityState town,ProductionJob job)
         {
-            var p=P(town.owner);var rule=RevolutionDefinition(town.owner);
-            if(p.politicalPhase!=PoliticalPhase.Empire||p.age!=4||rule==null||rule.id!=job.item)
+            var p=P(town.owner);var rule=RevolutionDefinition(town.owner,job.item);
+            if(p.politicalPhase!=PoliticalPhase.Empire||!RevolutionAgeAllowed(town.owner,rule))
                 throw new InvalidOperationException("Invalid revolution completion");
             var soldier=Rules.Entity(rule.unit);p.politicalPhase=PoliticalPhase.Revolutionary;p.revolutionId=rule.id;p.revolutionAt=Time;
             int converted=0;
-            foreach(var unit in Entities)
+            if(!rule.retainSettlers)foreach(var unit in Entities)
             {
                 if(!unit.Alive||unit.owner!=p.id||!unit.Worker||unit.def.waterborne)continue;
                 float ratio=Mathf.Clamp01(unit.hp/MaxHp(unit));
@@ -102,9 +121,10 @@ namespace Frontier
                 unit.def=soldier;unit.hp=MaxHp(unit)*ratio;unit.status="Revolutionary";converted++;
                 Emit("WorkerConverted",p.id,unit.id,rule.unit,1);
             }
-            if(rule.id==BrazilRevolution&&converted>0)
-                p.rewards.Add(new RewardJob{unit=rule.unit,count=converted});
-            town.queue.RemoveAt(0);p.ageHistory.Add(rule.name+" @ "+Time.ToString("0.0")+"s (age IV)");
+            int reinforcements=rule.id==BrazilRevolution?converted:rule.initialCount;
+            if(reinforcements>0)p.rewards.Add(new RewardJob{unit=rule.unit,count=reinforcements});
+            town.queue.RemoveAt(0);
+            p.ageHistory.Add(rule.name+" @ "+Time.ToString("0.0")+"s (age "+(p.age==3?"III":"IV")+")");
             Emit("RevolutionCompleted",p.id,town.id,rule.id,converted);
         }
         private void CompleteCivilianRebuilding(int player,int town)
@@ -173,13 +193,14 @@ namespace Frontier
             for(int player=0;player<snapshot.players.Length;player++)
             {
                 var saved=snapshot.players[player];var p=saved.state;
-                var rule=Array.Find(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r!=null&&r.civilization==p.civilization);
+                var rule=FindRevolution(rules,p.civilization,p.revolutionId);
                 Require(Enum.IsDefined(typeof(PoliticalPhase),p.politicalPhase)&&SnapshotCodec.Finite(p.revolutionAt)&&SnapshotCodec.Finite(p.civilianRebuiltAt),"phase or clock");
                 bool completed=p.politicalPhase!=PoliticalPhase.Empire;
-                Require(completed?rule!=null&&snapshot.maxAge==5&&p.age==4&&p.revolutionId==rule.id&&p.revolutionAt>=0&&p.revolutionAt<=snapshot.time:
+                Require(completed?rule!=null&&snapshot.maxAge>RevolutionAge(rule)&&p.age==RevolutionAge(rule)&&
+                    p.revolutionId==rule.id&&p.revolutionAt>=0&&p.revolutionAt<=snapshot.time:
                     string.IsNullOrEmpty(p.revolutionId)&&p.revolutionAt==0&&p.civilianRebuiltAt==0,"identity or age");
                 bool rebuilt=p.politicalPhase==PoliticalPhase.CivilianRebuilt;
-                Require(rebuilt?Array.IndexOf(saved.technologies,CivilianRebuildingTechnology)>=0&&p.civilianRebuiltAt>=p.revolutionAt&&p.civilianRebuiltAt<=snapshot.time:
+                Require(rebuilt?rule?.retainSettlers!=true&&Array.IndexOf(saved.technologies,CivilianRebuildingTechnology)>=0&&p.civilianRebuiltAt>=p.revolutionAt&&p.civilianRebuiltAt<=snapshot.time:
                     Array.IndexOf(saved.technologies,CivilianRebuildingTechnology)<0&&p.civilianRebuiltAt==0,"civilian rebuilding receipt");
                 Require(DeckLibrary.Validate(rules,p.civilization,saved.deck)=="","opening deck");
                 ValidateFederalStatehood(rules,saved,Require);
@@ -213,7 +234,10 @@ namespace Frontier
                 foreach(var reward in saved.rewards)
                 {
                     Require(reward!=null,"missing reward");
-                    if(rules.Entity(reward.unit)?.revolutionary!=true)continue;
+                    var unit=rules.Entity(reward.unit);
+                    Require(string.IsNullOrEmpty(unit?.requiredRevolution)||completed&&unit.requiredRevolution==rule.id,
+                        "reinforcement belongs to selected route");
+                    if(unit?.revolutionary!=true)continue;
                     Require(brazil&&!pendingBrazilReinforcement&&reward.unit==rule.unit&&reward.count>0&&
                         reward.count<=rules.populationLimit&&reward.crates.Equals(new Cost()),"direct revolutionary age reward");
                     pendingBrazilReinforcement=true;
@@ -229,24 +253,38 @@ namespace Frontier
                     {
                         if(def.kind==EntityKind.Unit)used+=PopulationCost(def,saved.technologies);
                         Require(!def.revolutionary||completed&&(def.id!=BrazilVolunteer||brazil),"soldier without completed revolution");
+                        Require(string.IsNullOrEmpty(def.requiredRevolution)||completed&&def.requiredRevolution==rule.id,
+                            "entity belongs to selected route");
                         if(def.revolutionary)foreach(var order in entity.orders)
                             Require(order.kind!=OrderKind.Build&&order.kind!=OrderKind.Repair&&order.kind!=OrderKind.Manufacture,"infantry cannot perform civilian work");
-                        Require(p.politicalPhase!=PoliticalPhase.Revolutionary||(def.tags&Tags.Villager)==0||def.waterborne,"civilian in military phase");
+                        Require(p.politicalPhase!=PoliticalPhase.Revolutionary||rule.retainSettlers||
+                            (def.tags&Tags.Villager)==0||def.waterborne,"civilian in military phase");
                     }
                     foreach(var job in entity.queue)
                     {
                         reserved+=job.population;
                         if(job.kind==DanishRequisitionJob)danishOrders++;
                         if(job.kind=="Train"||job.kind=="Gift")
-                            Require(rules.Entity(job.item)?.revolutionary!=true,"direct revolutionary production");
+                        {
+                            var output=rules.Entity(job.item);
+                            Require(output?.revolutionary!=true,"direct revolutionary production");
+                            Require(string.IsNullOrEmpty(output?.requiredRevolution)||completed&&output.requiredRevolution==rule.id,
+                                "production belongs to selected route");
+                        }
                         if(job.kind is "Age" or "Revolution" or RegionalRevoltJob)commitments++;
                         if(job.kind=="Age")Require(!completed,"age after revolution");
-                        if(job.kind=="Revolution")Require(entity.state.Alive&&entity.state.Complete&&entity.definition=="town"&&!completed&&snapshot.maxAge==5&&p.age==4&&rule!=null&&job.item==rule.id&&
-                            job.duration==rule.time&&job.count==1&&job.population==0&&job.paid.food==rule.cost.food&&job.paid.wood==rule.cost.wood&&job.paid.coin==rule.cost.coin&&job.elapsed<=job.duration,"queued commitment");
+                        if(job.kind=="Revolution")
+                        {
+                            var queued=FindRevolution(rules,p.civilization,job.item);
+                            Require(entity.state.Alive&&entity.state.Complete&&entity.definition=="town"&&!completed&&
+                                queued!=null&&p.age==RevolutionAge(queued)&&snapshot.maxAge>p.age&&
+                                job.duration==queued.time&&job.count==1&&job.population==0&&job.paid.Equals(queued.cost)&&
+                                job.elapsed<=job.duration,"queued commitment");
+                        }
                         if(job.kind=="Research"&&job.item==CivilianRebuildingTechnology)
                         {
                             rebuilds++;var tech=rules.Tech(CivilianRebuildingTechnology);
-                            Require(entity.state.Alive&&entity.state.Complete&&entity.definition==tech.building&&p.politicalPhase==PoliticalPhase.Revolutionary&&
+                            Require(entity.state.Alive&&entity.state.Complete&&entity.definition==tech.building&&p.politicalPhase==PoliticalPhase.Revolutionary&&!rule.retainSettlers&&
                                 job.duration==tech.time&&job.count==1&&job.population==0&&job.paid.food==tech.cost.food&&job.paid.wood==tech.cost.wood&&job.paid.coin==tech.cost.coin&&job.elapsed<=job.duration,"rebuilding queue");
                         }
                     }

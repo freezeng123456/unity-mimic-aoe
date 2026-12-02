@@ -71,9 +71,13 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{pasture.id},item=World.PolishPig});
             }
             if(!CanSpend(World.FolwarkCharterCost,reserve))return;
+            bool frontier=world.HasPolishFrontierHost(player)&&
+                !own.Exists(e=>e.def.id==World.PolishFolwark&&e.Alive&&e.folwarkCharter==FolwarkCharter.Remount);
             var estate=own.Find(e=>e.def.id==World.PolishFolwark&&e.Complete&&e.Alive&&e.folwarkCharter==FolwarkCharter.Mixed);
+            if(frontier&&estate==null)
+                estate=own.Find(e=>e.def.id==World.PolishFolwark&&e.Complete&&e.Alive&&e.folwarkCharter==FolwarkCharter.Grain);
             if(estate==null)return;
-            var charter=pasture==null?FolwarkCharter.Pasture:
+            var charter=frontier?FolwarkCharter.Remount:pasture==null?FolwarkCharter.Pasture:
                 !own.Exists(e=>e.def.id==World.PolishFolwark&&e.Alive&&e.folwarkCharter==FolwarkCharter.Grain)
                     ?FolwarkCharter.Grain:FolwarkCharter.Remount;
             Send(new GameCommand{kind=CommandKind.FolwarkCharter,actors=new[]{estate.id},index=(int)charter});

@@ -327,7 +327,11 @@ namespace Frontier
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitInterval(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
                 else if(selected.def.id=="caravan")details.text+="\n"+CaravanSummary(selected);
                 else if((selected.def.id=="trade_post"||selected.def.id=="trade_socket")&&w.SocketAt(selected.position)!=null)
+                {
                     details.text+="\n"+TradeSiteSummary(w,selected);
+                    if(selected.owner==game.ObserverPlayer&&selected.def.id=="trade_post"&&w.PolishCharteredTrade(selected))
+                        details.text+=" · Bastion +30%";
+                }
                 else if(selected.def.id=="workshop")details.text+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
@@ -509,7 +513,10 @@ namespace Frontier
                     },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="");
                 }
                 if(e.def.id=="town"&&!world.IndependenceActive&&world.RevolutionDefinition(player)!=null)
-                    add(game.World.Players[game.LocalPlayerSlot].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":"CIVILIAN GOVERNMENT",()=>ShowRevolution071(e),"Review the paid age IV commitment and civilian rebuilding.",true);
+                    add(world.Players[player].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":
+                        world.RevolutionRetainsSettlers(player)?"REVOLUTION DETAILS":"CIVILIAN GOVERNMENT",
+                        ()=>ShowRevolution071(e),world.RevolutionRetainsSettlers(player)?"Review the Age III routes.":
+                            "Review the paid age IV commitment and civilian rebuilding.",true);
                 if(e.def.id=="town"&&world.AutoRecruitInterval(player)>0)
                 {
                     bool volunteers=world.AutoRecruitUnit(player)?.id==World.BrazilVolunteer;
@@ -690,7 +697,7 @@ namespace Frontier
                     game.World.TrainingOutputDefinition(e.owner,original):game.World.ModernizedOutputDefinition(e.owner,original);
                 var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:
+                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner,job.item)?.name??job.item:
                     job.kind==World.DanishRequisitionJob?(job.item==World.DanishTimberOrder?"Timber order":"Grain order"):
                     job.kind==World.ItalianContractJob?World.GetItalianContract(job.item)?.Name??job.item:
                     banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
@@ -787,7 +794,7 @@ namespace Frontier
             homeNizam=game.World.HasNewOrderInfantry(p.id);homeTopcu=p.technologies.Contains(World.TopcuCorpsTechnology);
             cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(game.World.ShipmentName(p.id,left),game.World.ShipmentName(p.id,right));});
             homeCrateMultiplier112=game.World.ConsulateCrateMultiplier(p.id);
-            var box=Modal(HomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();homeCardVisuals131.Clear();
+            var box=Modal(ActiveHomeCityName(p),690);homeTitle=box.GetComponentInChildren<Text>();homeCardVisuals131.Clear();
             homeTitle.resizeTextForBestFit=true;homeTitle.resizeTextMinSize=19;homeTitle.resizeTextMaxSize=29;
             homeTitle.verticalOverflow=VerticalWrapMode.Truncate;
             string xpTip=p.civilization switch
@@ -908,6 +915,14 @@ namespace Frontier
                 return UnitDisplayName(entity.def,world.Players[entity.owner].civilization);
             return DetailedEnvironment.ResourceName(entity,world.MapId);
         }
+        private string ActiveHomeCityName(PlayerState player)
+        {
+            if(game.World.MexicanRevolt(player.id) is RegionalRevoltDef regional)return regional.name.ToUpperInvariant();
+            if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&route.retainSettlers)
+                return "WARSAW · "+route.name.ToUpperInvariant();
+            return HomeCityName(player);
+        }
+
         private static string HomeCityName(PlayerState player)=>player.civilization switch
         {
             "spanish"=>"HOME CITY · SEVILLE",
@@ -1042,9 +1057,7 @@ namespace Frontier
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
-            var revolt=game.World.MexicanRevolt(p.id);
-            string city=revolt!=null?revolt.name.ToUpperInvariant():HomeCityName(p);
-            homeTitle.text=city+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
+            homeTitle.text=ActiveHomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
             for(int i=0;i<homeButtons.Count;i++)
             {

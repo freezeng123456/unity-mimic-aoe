@@ -157,7 +157,9 @@ namespace Frontier
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
                 string building=ResearchBuilding(t);
                 if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
-                if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)return "Requires completed revolution; civilian rebuilding is once-only";
+                if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)
+                    return "Requires completed revolution; civilian rebuilding is once-only";
+                if(t.requiresRevolution&&RevolutionRetainsSettlers(player))return "Settler sources are already open";
                 if(p.age<t.age)return "Requires age "+t.age;
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
@@ -175,7 +177,7 @@ namespace Frontier
             else
             {
                 var d=Rules.Entity(item);if(d==null||d.kind!=EntityKind.Unit)return "Unknown unit";
-                if(d.id==PolishBorderHorse&&b.folwarkCharter!=FolwarkCharter.Remount)return "Requires Remount charter";
+                if((d.id is PolishBorderHorse or PolishFrontierArcher)&&b.folwarkCharter!=FolwarkCharter.Remount)return "Requires Remount charter";
                 if(d.id==PolishPig&&b.folwarkCharter!=FolwarkCharter.Pasture)return "Requires Pasture charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
@@ -870,7 +872,7 @@ namespace Frontier
             if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
             if(resource.def.id==PolishFolwark)
                 terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,FolwarkCharter.Pasture=>.85f,_=>1f };
-            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
+            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*PolishFrontierHarvest(worker.owner,resource);
         }
     }
 }

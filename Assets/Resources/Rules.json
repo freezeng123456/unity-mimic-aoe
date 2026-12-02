@@ -10826,6 +10826,114 @@
       },
       "batch": 1,
       "killXp": 4
+    },
+    {
+      "id": "pl_frontier_archer",
+      "name": "Frontier Mounted Archer",
+      "description": "Mobile bow cavalry recruited from a Remount Folwark after the Frontier Host revolution.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_frontier",
+      "kind": 0,
+      "tags": 40,
+      "producer": "pl_folwark",
+      "age": 3,
+      "hp": 207,
+      "radius": 0.62,
+      "speed": 6.9,
+      "vision": 21,
+      "damage": 15,
+      "meleeDamage": 10,
+      "siegeDamage": 11,
+      "range": 13,
+      "period": 1.65,
+      "windup": 0.25,
+      "projectileSpeed": 21,
+      "damageKind": 1,
+      "cost": {
+        "food": 95,
+        "coin": 80
+      },
+      "population": 2,
+      "batch": 5,
+      "time": 32,
+      "trainXp": 10,
+      "killXp": 16,
+      "rangedBonuses": [
+        {
+          "tags": 16,
+          "multiplier": 1.65
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "pl_order_footman",
+      "name": "Order Footman",
+      "description": "Armored polearm infantry of the Livonian League. Counters cavalry and can hold the road against ranged troops.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_livonia",
+      "kind": 0,
+      "tags": 3,
+      "producer": "pl_charter_bastion",
+      "age": 3,
+      "hp": 259,
+      "radius": 0.44,
+      "speed": 3.45,
+      "vision": 17,
+      "damage": 25,
+      "meleeDamage": 25,
+      "siegeDamage": 31,
+      "range": 1.35,
+      "period": 2.15,
+      "windup": 0.36,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.28,
+      "cost": {
+        "food": 105,
+        "coin": 90
+      },
+      "population": 2,
+      "batch": 5,
+      "time": 34,
+      "trainXp": 11,
+      "killXp": 17,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.9
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "pl_charter_bastion",
+      "name": "Charter Bastion",
+      "description": "Livonian garrison and producer. Finished friendly Trade Posts within 17 m on the same bank receive 30% larger deliveries.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_livonia",
+      "kind": 1,
+      "tags": 256,
+      "age": 3,
+      "hp": 2150,
+      "width": 5,
+      "depth": 4.7,
+      "vision": 19,
+      "damage": 14,
+      "damageKind": 1,
+      "range": 16,
+      "period": 2.8,
+      "windup": 0.35,
+      "projectileSpeed": 31,
+      "garrison": 8,
+      "garrisonAttackLimit": 4,
+      "time": 52,
+      "cost": {
+        "wood": 215,
+        "coin": 105
+      },
+      "buildXp": 27,
+      "killXp": 32
     }
   ],
   "techs": [
@@ -24450,6 +24558,78 @@
       "folwarkBonusCap": 3,
       "coinCost": 130,
       "travel": 42
+    },
+    {
+      "id": "pl_frontier_bows",
+      "name": "Border Bows",
+      "description": "Receive four Frontier Mounted Archers.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 3,
+      "unit": "pl_frontier_archer",
+      "count": 4,
+      "travel": 39
+    },
+    {
+      "id": "pl_host_supplies",
+      "name": "River Granaries",
+      "description": "Receive 450 food and 150 wood.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 3,
+      "crates": {
+        "food": 450,
+        "wood": 150
+      },
+      "travel": 39,
+      "repeatable": true
+    },
+    {
+      "id": "pl_host_patrol",
+      "name": "Steppe Patrol",
+      "description": "Receive four Border Horse cavalry.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 3,
+      "unit": "pl_border_horse",
+      "count": 4,
+      "travel": 41
+    },
+    {
+      "id": "pl_league_order",
+      "name": "Order Reinforcements",
+      "description": "Receive four Order Footmen.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 3,
+      "unit": "pl_order_footman",
+      "count": 4,
+      "travel": 39
+    },
+    {
+      "id": "pl_league_stores",
+      "name": "Baltic Stores",
+      "description": "Receive 300 wood and 280 coin.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 3,
+      "crates": {
+        "wood": 300,
+        "coin": 280
+      },
+      "travel": 40,
+      "repeatable": true
+    },
+    {
+      "id": "pl_league_lancers",
+      "name": "League Escort",
+      "description": "Receive two Winged Lancers.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 3,
+      "unit": "pl_winged_lancer",
+      "count": 2,
+      "travel": 40
     }
   ],
   "ages": [
@@ -28236,6 +28416,48 @@
         "coin": 800
       },
       "time": 90
+    },
+    {
+      "id": "rev_polish_frontier",
+      "civilization": "poland",
+      "name": "Frontier Host",
+      "description": "Keep your settlers. They gather 20% faster at every Folwark. Remount Folwarks train Frontier Mounted Archers.",
+      "unit": "pl_frontier_archer",
+      "cards": [
+        "pl_frontier_bows",
+        "pl_host_supplies",
+        "pl_host_patrol"
+      ],
+      "cost": {
+        "food": 450,
+        "wood": 180,
+        "coin": 250
+      },
+      "time": 42,
+      "age": 3,
+      "initialCount": 3,
+      "retainSettlers": true
+    },
+    {
+      "id": "rev_polish_livonia",
+      "civilization": "poland",
+      "name": "Livonian League",
+      "description": "Keep your settlers. Build Charter Bastions to train Order Footmen and raise nearby Trade Post deliveries by 30%.",
+      "unit": "pl_order_footman",
+      "cards": [
+        "pl_league_order",
+        "pl_league_stores",
+        "pl_league_lancers"
+      ],
+      "cost": {
+        "food": 400,
+        "wood": 230,
+        "coin": 300
+      },
+      "time": 48,
+      "age": 3,
+      "initialCount": 3,
+      "retainSettlers": true
     }
   ],
   "regionalRevolts": [

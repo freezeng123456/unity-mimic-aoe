@@ -1,0 +1,286 @@
+{
+  "status": "AGE_THREE_POLISH_REVOLUTIONS_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 26,
+    "poland": {
+      "entities": 10,
+      "techs": 5,
+      "cards": 18,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "editMode": "Paid Age III route exclusivity, cancellation and exact refund, checkpoint and LAN route identity, retained workers and in-transit settlers, paid units from two producers, and actual trade credit restored after demolition.",
+    "playMode": "Age III and funds set for the fixture. Pointer input confirmed Livonia and requested its reinforcement shipment from Warsaw. Workers built the bastion and extra housing, then the production button paid for an Order Footman.",
+    "macOS": "Standard Winding Valley skirmish from Age I with autoplay, normal Quit, and no exception outside the individually identified platform warning."
+  },
+  "editMode": {
+    "path": "Builds/PolishRevolutions209/edit.xml",
+    "sha256": "043a2a91382fc32eb34daef2942ba52b7cfc0e1b1d1def6c373b6da9892d9526",
+    "passed": 85,
+    "cases": [
+      "EarlyRoutesRequireAgeThreeAndCancelBeforeAnotherChoice",
+      "FrontierKeepsExistingVillagersAndPaidSettlerCargoWhileAddingFarmAndCavalryProduction",
+      "LivonianBastionProducesFootmenAndRaisesOnlyItsProtectedPostsDelivery"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/PolishRevolutions209/play.xml",
+    "sha256": "7c39d5671178c5210ca4ac6c4011183de3b08223faa0518c328a274dc75c9390",
+    "passed": 3,
+    "cases": [
+      "LivonianChoiceSwitchesWarsawAndFinishesABastionWithCivilianBuilders"
+    ]
+  },
+  "legacyPlayMode": {
+    "baseline": "Builds/PolishRevolutions209/baseline-208-play.xml",
+    "baselineSha256": "a743b644570428bb4b8ab5596690557aee8e68b3cc021654a730528ef9ca268d",
+    "candidate": "Builds/PolishRevolutions209/play-initial.xml",
+    "candidateSha256": "8bc8cbfc52c40e1999aa6c74161f253c6b83de70a974f8490af43baae2e87fce",
+    "reproducedCases": [
+      "ActualPaidRevolutionCountdownGeneratesContainedGlyphsAndUpdatesBeforeRealCancellation",
+      "ConvertedInfantryActualContextClickCollectsOwnCrateAndCannotGatherNaturalTree",
+      "OpenHomeCityRefreshesOnTheCompletionFrameAndSelectedStableIdGetsAnArmedViewAndReplay"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "8eb7a55e6a63be1866e7830c02b7b2efd691db9b027ad0cd9ed62593e403e64f"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecturePolish.cs",
+      "sha256": "447fe8442cc65998da032fdd472b35845d5b5726126e0e7450007cfc91b21f1d"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "992bc3bb6738858a4c2a02e3010052cd2b642f27fc40c1ea0c0e488c31a5f590"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudResearchPalette.cs",
+      "sha256": "cd79626333f0c7ee58e15eff4b0ad85733d3343114ed4187826368fe8250108a"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudRevolution071.cs",
+      "sha256": "ee06a6109822ab5f39d28a7cd248d0f51c8e398d0ed5917da36b95328e807946"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "03d05b4a47dfd9f3300f1a8dcd06bb97bbca95982a5a519241a6ce9ce2d41af6"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralJapanese107.cs",
+      "sha256": "23171ab325aac47cc16c430ce7644348c6ec87f41256da0a4e226f2d1ee3f81e"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "04c167f59d79a1bf0304959bfeabd187520fc8a4f83b21e042a09298fe967519"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "5548b61115529ea7e8f6f631b4ef88e494de51d56e6083255e97d344a997a0f6"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "f62aa63c0003ec5673d938c899584e3df5297ab29c3a811847120cdfc56f2986"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiRevolution071.cs",
+      "sha256": "bb1e35e7c57dbbde97bff6e10200442ef5ac2da326c9f78757da7905ce0510e3"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/CivilizationSystems.cs",
+      "sha256": "86c130daa3ceebb00597c074a1405c257d25aa9fca37d7df6fb5ad9f7efbec3f"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "96d5cfad1a1f2dba17e6b3a0270cd542e758d4bb60b517ffd3da2db37a155ccf"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Landmarks.cs",
+      "sha256": "f423fc87a87e68f1c57e4bc8f555918612fe65b8a54a0965c5ca615fcea23ba6"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "9424353637733f0051cd63f7466b2389acf039f4a4842236e4f9aaa5c89a2977"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishRevolutions.cs",
+      "sha256": "73df807b1d35a9573f9f21843219a169eb4d0f182423685f8eacb4e259b71afc"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishRevolutions.cs.meta",
+      "sha256": "f8f2939712b61e0f4b9ee68b4d6422cf440d5b664370220eab5940d11e4aeaeb"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Progression.cs",
+      "sha256": "6890819723168ac0ef1c707165a4325fa0d97d554a23cebeaf83108d52af0f93"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RevolutionSystems071.cs",
+      "sha256": "bfc98b5400744fa36dbd619cc70cbb04b286bf483b6c1c7a06cc7d05e405e580"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "5a562af96c6a9f6ed695fd1727116ddda9cd43ebdf9694322d9ccbe3f30c91de"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "9d729a0be235d794cb9de7eee98649e9d6fd0c26638fe07e09795213a4fb5f18"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishRevolutionsTests.cs",
+      "sha256": "663e5374b3f363917f36b460dcab462f2fe06fe850c46810b1898a9e1f1e0c08"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishRevolutionsTests.cs.meta",
+      "sha256": "8c5a482c33d7bfd2c49ec96a6c3af588d49a58329188ae7e1f258c06ed1e1d82"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishRevolutionsUiTests.cs",
+      "sha256": "23920e54e316ee22984fe2a2c11713de91111cad9f871fae5816e94438ce3ed8"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishRevolutionsUiTests.cs.meta",
+      "sha256": "1314513621053297578af988667420a1d42c00056aacb61481bf0d0ebc3b8c5f"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "ab517a46f9c14ef1127cb11ef580cfa0d6ca4c480da0633c25f6b4350f69484b"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/pl209-bastion.jpg",
+    "sha256": "3fbc3fc4f9cdfac1057ccecd8d7ded775f0c8380d96252c3e0c1d4ce1ab884e2"
+  },
+  "native": {
+    "receipt": "Builds/PolishRevolutions209/Native/smoke.json",
+    "receiptSha256": "0071682b6f607906a18b6522b671f85aa41d62e3e8462a44d0f66936ff175894",
+    "eventLog": "Builds/PolishRevolutions209/Native/Data/Reports/20261202-210843-376-a42b61a266b1492888c10076c286b482-quit-events.jsonl",
+    "eventLogSha256": "a09df0606c297a00bdb8fbb607bcb06fb91c6916dea15f0ee0b43aea28ab719a",
+    "appBuildGUID": "466b6357b69a4f14ac74ea5edf4cff02",
+    "civilizations": [
+      "poland",
+      "denmark"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 1304.728515625,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [],
+    "windowEvidence": {
+      "captured": true,
+      "imageSha256": "df7d2e84296e85851189137c3b43abfbcb2756909f6d65dbcf83d014e672b25f"
+    },
+    "completedRevolutions": [
+      "rev_polish_frontier"
+    ],
+    "convertedSettlers": 0,
+    "milestones": [
+      {
+        "time": 300.1091003417969,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 884.0311889648438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 928.7202758789062,
+        "kind": "Payment",
+        "message": "Frontier Host: 450 F / 180 W / 250 C",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 928.7202758789062,
+        "kind": "RevolutionQueued",
+        "message": "rev_polish_frontier",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 970.8099975585938,
+        "kind": "RevolutionCompleted",
+        "message": "rev_polish_frontier",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 970.8099975585938,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 302,
+        "amount": 0.0
+      },
+      {
+        "time": 970.8099975585938,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 303,
+        "amount": 0.0
+      },
+      {
+        "time": 970.8099975585938,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 304,
+        "amount": 0.0
+      },
+      {
+        "time": 1149.4664306640625,
+        "kind": "ShipmentSent",
+        "message": "Border Bows",
+        "entity": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 1188.556884765625,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 361,
+        "amount": 0.0
+      },
+      {
+        "time": 1188.556884765625,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 362,
+        "amount": 0.0
+      },
+      {
+        "time": 1188.556884765625,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 363,
+        "amount": 0.0
+      },
+      {
+        "time": 1188.556884765625,
+        "kind": "Spawn",
+        "message": "Frontier Mounted Archer",
+        "entity": 364,
+        "amount": 0.0
+      },
+      {
+        "time": 1188.556884765625,
+        "kind": "ShipmentArrived",
+        "message": "Border Bows arrived",
+        "entity": 1,
+        "amount": 0.0
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/PolishRevolutions209/Frontier-Reckoning-209-macOS.zip",
+    "zip_bytes": 195486785,
+    "zip_sha256": "1fcdd33ffb6d4ab4bde34b6bb9d0c3ee880502f05f37ab0b7b86aef215d1d01c",
+    "archived_app_all_files_sha256_match": true
+  }
+}

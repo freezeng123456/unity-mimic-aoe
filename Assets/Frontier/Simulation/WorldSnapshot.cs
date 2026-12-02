@@ -674,7 +674,7 @@ namespace Frontier
                     }
                     if(job.kind=="Train"&&job.item==PolishPig)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
-                    if(job.kind=="Train"&&job.item==PolishBorderHorse)
+                    if(job.kind=="Train"&&job.item is PolishBorderHorse or PolishFrontierArcher)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
                     if(job.kind==DanishRequisitionJob)ValidateDanishRequisition(s,saved,job,Require);
