@@ -93,6 +93,7 @@ Shader "Frontier/River Flow"
                 // Broken patches of ripples in world metres keep the bends
                 // from stretching the arc-length ripples into parallel stripes.
                 float2 waterPoint=i.positionWS.xz;
+                half tidalMouth=estuary*smoothstep(79,109,waterPoint.y);
                 float phaseOffset=BankNoise(waterPoint*.23)*7.2;
                 float patch=BankNoise(waterPoint*.73);
                 float distortion=phaseOffset+sin(dot(waterPoint,float2(.62,.37)))*1.4;
@@ -100,7 +101,7 @@ Shader "Frontier/River Flow"
                 half first=sin(dot(waterPoint,float2(2.13,5.7))+distortion-roll);
                 half second=sin(dot(waterPoint,float2(-4.38,3.21))-distortion-roll*1.36);
                 half third=sin(dot(waterPoint,float2(6.84,.87))+phaseOffset*.6-roll*1.72);
-                half roughness=smoothstep(.16,.82,patch);
+                half roughness=smoothstep(.16,.82,patch)*lerp(1,.59,tidalMouth);
                 half shortWave=(first*.45+second*.36+third*.19)*roughness;
                 half3 n=normalize(half3(first*.088*roughness+third*.039,1,second*.093*roughness-first*.024));
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.positionWS));
@@ -116,8 +117,10 @@ Shader "Frontier/River Flow"
                     depth=sqrt(saturate(1-abs(i.uv.x/_StraightUvWidth*2-1)));
                 half3 shallow=lerp(half3(.19,.32,.25),half3(.29,.50,.38),tropical);
                 shallow=lerp(shallow,half3(.31,.39,.32),estuary);
+                shallow=lerp(shallow,half3(.26,.38,.30),tidalMouth);
                 half3 deep=lerp(half3(.040,.145,.175),half3(.035,.23,.26),tropical);
                 deep=lerp(deep,half3(.047,.135,.18),estuary);
+                deep=lerp(deep,half3(.052,.162,.157),tidalMouth);
                 half3 col=lerp(shallow,deep,smoothstep(.06,.84,depth))*lit;
                 col*=1+current.x*.018+current.y*.012+shortWave*.059+(patch-.5)*.10;
                 // A sky-coloured sheen and moving sun glints are evaluated on
@@ -125,7 +128,7 @@ Shader "Frontier/River Flow"
                 half3 sky=lerp(half3(.25,.38,.43),half3(.29,.42,.52),estuary);
                 sky*=.91+shortWave*.09+current.z*.025;
                 col=lerp(col,sky,fresnel*(.55+.45*sun.shadowAttenuation));
-                col+=sun.color*glint+(fine-.08)*.038;
+                col+=sun.color*glint*lerp(1,.77,tidalMouth)+(fine-.08)*.038;
                 col+=half3(.13,.22,.22)*current.w*roughness*(.065+.045*tropical);
                 // Short crests break into individual flashes rather than
                 // stretching the larger curved UV bands across the channel.

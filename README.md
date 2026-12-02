@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **三张河流地图**热带河湾、支流与河口各有岸边植被、材质和登陆口处理，完工码头可以接入附近聚落。 [191 同机位对照](Docs/Content-191.md)
+
 - **河湾聚落**蜿蜒河谷的完工码头可沿陆侧土路接入聚落，灌丛和芦苇聚成片，桥头留出开口。 [190 同机位对照与验证](Docs/Content-190.md)
 
 - **桥梁与码头**蜿蜒河谷的两座桥采用开敞木桁架和低栏杆两种轮廓，码头仓库增加朝水装卸口与吊机。 [189 画面对比与验证](Docs/Content-189.md)
@@ -74,7 +76,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 190，可用 189 回退，整体美术仍在完善。** 本地包为 `Builds/Content190/Frontier-Reckoning-190-macOS.zip`。原生开局、退出、签名及归档已验证。 [190 画面与验证](Docs/Content-190.md)
+**当前本地开发候选为 191，可用 190 回退，整体美术仍在完善。** 本地包为 `Builds/Content191/Frontier-Reckoning-191-macOS.zip`。三张地图的原生开局、退出、签名及归档已验证。 [191 画面与验证](Docs/Content-191.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

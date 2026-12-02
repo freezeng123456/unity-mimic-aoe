@@ -18,10 +18,8 @@ namespace Frontier
         static Material GroundMaterial(string map)
         {
             bool tropical=map==MapTopology.Tropical,winding=map==MapTopology.Winding;
-            // Winding owns its sediment palette; never tint other temperate
-            // rivers through the shared material cache. Protected pads retain
-            // their old height/layer profiles, not their former sand tint.
-            string key=tropical?"tropical":winding?"winding":"temperate";
+            bool tributaries=map==MapTopology.Tributaries,estuary=map==MapTopology.Estuary;
+            string key=tropical||winding||tributaries||estuary?map:"temperate";
             if(groundMaterials.TryGetValue(key,out var cached)&&cached!=null)return cached;
             var shader=Resources.Load<Shader>("RiverGround");if(shader==null)return LandscapePresentation.GroundMaterial();
             cached=new Material(shader){name="Frontier / continuous "+key+" riverbank layers"};
@@ -29,11 +27,12 @@ namespace Frontier
             cached.SetTexture("_GrassMap",meadow.GetTexture("_BaseMap"));cached.SetTexture("_GrassNormals",meadow.GetTexture("_BumpMap"));
             cached.SetTexture("_SoilMap",soil.GetTexture("_BaseMap"));cached.SetTexture("_SoilNormals",soil.GetTexture("_BumpMap"));
             cached.SetColor("_TurfTint",tropical?new Color(.80f,1.05f,.74f):new Color(.86f,.96f,.82f));
-            cached.SetColor("_MudColor",tropical?new Color(.43f,.335f,.22f):new Color(.39f,.352f,.265f));
-            cached.SetColor("_SandColor",tropical?new Color(.72f,.60f,.39f):winding?new Color(.75f,.665f,.46f):new Color(.68f,.62f,.45f));
+            cached.SetColor("_MudColor",tropical?new Color(.43f,.335f,.22f):tributaries?new Color(.37f,.355f,.28f):new Color(.39f,.352f,.265f));
+            cached.SetColor("_SandColor",tropical?new Color(.79f,.69f,.46f):winding?new Color(.75f,.665f,.46f):
+                tributaries?new Color(.63f,.60f,.49f):new Color(.68f,.62f,.45f));
             LandscapeArt085.ApplyRiver(cached);
             cached.SetFloat("_RiparianDetail",1);
-            cached.SetFloat("_BrokenShore",winding?1:0);
+            cached.SetFloat("_BrokenShore",winding?1:tropical?.84f:tributaries?.64f:estuary?.75f:0);
             groundMaterials[key]=cached;return cached;
         }
 
@@ -48,6 +47,7 @@ namespace Frontier
             if(world.MapId==MapTopology.Tropical)BuildTropicalPalms(root,world);
             BuildConfluenceLandmark082(root,world);
             if(world.Layout.HasWater)BuildBankDetail084(root,world);
+            RiverLandingPresentation.Build(root,world.Layout);
             index=0;foreach(var bridge in world.Layout.Bridges)BuildBridge(root,bridge,index++);
             return root;
         }
@@ -150,38 +150,45 @@ namespace Frontier
 
         static void BuildBanks(Transform root,World world)
         {
-            var g=new ArchitecturalGeometry();var reed=ArchitecturalMaterials.Get(Surface.Cloth,new Color(.37f,.41f,.205f));
-            var stalk=ArchitecturalMaterials.Get(Surface.Wood,new Color(.47f,.40f,.22f));
-            var pebble=ArchitecturalMaterials.Get(Surface.Stone,new Color(.55f,.535f,.43f));
             bool winding=world.MapId==MapTopology.Winding&&!world.Layout.HasScenario;
+            bool regional=RiverLandingPresentation.HasRegionalBanks(world.Layout);
+            bool tropical=regional&&world.MapId==MapTopology.Tropical,estuary=regional&&world.MapId==MapTopology.Estuary;
+            bool grouped=winding||regional;
+            var g=new ArchitecturalGeometry();var reed=ArchitecturalMaterials.Get(Surface.Cloth,
+                tropical?new Color(.34f,.50f,.19f):estuary?new Color(.42f,.475f,.34f):new Color(.37f,.41f,.205f));
+            var stalk=ArchitecturalMaterials.Get(Surface.Wood,new Color(.47f,.40f,.22f));
+            var pebble=ArchitecturalMaterials.Get(Surface.Stone,regional&&!tropical?
+                new Color(.50f,.51f,.46f):new Color(.55f,.535f,.43f));
             float phase=LandscapeUnit084(LandscapeSeed084(world.MapId,world.Seed))*24;
+            int step=estuary?3:grouped?4:7;
             int sample=0;
             foreach(var channel in world.Layout.Channels)
             {
-                for(int i=3;i<channel.Centers.Length-3;i+=winding?4:7)
+                for(int i=3;i<channel.Centers.Length-3;i+=step)
                 {
                     var c=channel.Centers[i];var tangent=(channel.Centers[i+1]-channel.Centers[i-1]).normalized;var normal=new Vector2(tangent.y,-tangent.x);
                     foreach(int side in new[]{-1,1})
                     {
                         // Group sizes vary deterministically. No Unity Random
                         // state is touched, and future docks remain game-owned.
-                        float growth=winding?Mathf.PerlinNoise(i*.039f,phase+side*.79f):.5f;
-                        if(winding&&growth<.43f)continue;
-                        float verge=winding?Mathf.Lerp(.88f,1.85f,growth):1.25f;
+                        float marsh=estuary?world.Layout.EstuaryMouthWeight083(c):0;
+                        float growth=grouped?Mathf.PerlinNoise(i*.039f,phase+side*.79f):.5f;
+                        if(grouped&&growth<.43f-marsh*.18f)continue;
+                        float verge=grouped?Mathf.Lerp(.88f,1.85f+marsh*1.7f,growth):1.25f;
                         var p=c+normal*side*(channel.HalfWidths[i]+verge);
                         if(p.x<2||p.x>126||p.y<2||p.y>126||world.Layout.IsBridgeApproach(p)||NearEntity(world,p,3.5f)||NearHarbor(world.Layout,p,5.5f))continue;
-                        if(winding&&NearBridgeMouth(world.Layout,p,2f))continue;
-                        int clump=winding?Mathf.RoundToInt(4+7*growth):3+(sample%4);
+                        if(grouped&&NearBridgeMouth(world.Layout,p,2f)||
+                            regional&&RiverLandingPresentation.NearApproach(world.Layout,p,1.3f))continue;
+                        int clump=grouped?Mathf.RoundToInt(4+7*growth):3+(sample%4);
                         sample++;
                         for(int n=0;n<clump;n++)
                         {
                             float angle=n*2.39996f+sample*.71f;
-                            var spread=winding?tangent*Mathf.Cos(angle)+normal*(Mathf.Sin(angle)*.56f):new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                            var spread=grouped?tangent*Mathf.Cos(angle)+normal*(Mathf.Sin(angle)*.56f):new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
                             var q=p+spread*(.15f+n*.10f);
-                            if(winding&&world.Layout.SignedBankDistance(q)<.25f)continue;
+                            if(grouped&&world.Layout.SignedBankDistance(q)<.25f)continue;
                             float y=world.Layout.BankHeight(q),h=.35f+(n%3)*.13f;
-                            if(winding)h*=Mathf.Lerp(.95f,1.62f,growth);
-                            if(world.MapId==MapTopology.Estuary&&q.y>82)h*=.58f;
+                            if(grouped)h*=Mathf.Lerp(.95f,tropical?1.82f:1.62f,growth)*(1-.38f*marsh);
                             var foot=new Vector3(q.x,y,q.y);
                             g.Beam(foot,foot+new Vector3(.04f,h,.025f),.023f,.023f,stalk);
                             for(int leaf=0;leaf<2;leaf++)
@@ -192,10 +199,12 @@ namespace Frontier
                                 g.Triangle(middle-Vector3.right*.027f,tip,middle+Vector3.right*.027f,reed);
                             }
                         }
-                        if(sample%3!=0)continue;
+                        int shingleFrequency=regional&&!tropical&&!estuary?2:3;
+                        if(sample%shingleFrequency!=0||marsh>.6f)continue;
                         var stonePoint=c+normal*side*(channel.HalfWidths[i]+3.2f);
                         if(world.Layout.IsBridgeApproach(stonePoint)||NearEntity(world,stonePoint,3.5f)||NearHarbor(world.Layout,stonePoint,5.5f))continue;
-                        if(winding&&NearBridgeMouth(world.Layout,stonePoint,2f))continue;
+                        if(grouped&&NearBridgeMouth(world.Layout,stonePoint,2f)||
+                            regional&&RiverLandingPresentation.NearApproach(world.Layout,stonePoint,1.3f))continue;
                         for(int n=0;n<3;n++)
                         {
                             var q=stonePoint+new Vector2(n*.35f,(n%2)*.32f);
@@ -259,7 +268,8 @@ namespace Frontier
                 foreach(int side in new[]{-1,1})
                 {
                     Vector2 p=c+normal*side*(channel.HalfWidths[i]+6);
-                    if(count>=8||p.x<5||p.x>123||p.y<5||p.y>123||world.Layout.IsBridgeApproach(p)||world.Layout.IsBridgeSideBarrier(p)||NearHarbor(world.Layout,p,7)||NearEntity(world,p,6)||NearTradeRoute(world.Layout,p,4))continue;
+                    if(count>=8||p.x<5||p.x>123||p.y<5||p.y>123||world.Layout.IsBridgeApproach(p)||world.Layout.IsBridgeSideBarrier(p)||NearHarbor(world.Layout,p,7)||NearEntity(world,p,6)||NearTradeRoute(world.Layout,p,4)||
+                        RiverLandingPresentation.NearApproach(world.Layout,p,1.7f))continue;
                     var g=new ArchitecturalGeometry();
                     Palm(g,Vector3.zero,2.75f,.2f,count*.73f,bark,leaves,sunLeaves);
                     Palm(g,new Vector3(.94f,-.02f,.64f),2.1f,-.18f,count*.73f+2,bark,leaves,sunLeaves);

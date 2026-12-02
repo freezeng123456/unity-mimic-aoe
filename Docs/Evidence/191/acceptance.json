@@ -1,0 +1,145 @@
+{
+  "version": 191,
+  "status": "REGIONAL_RIVER_LANDINGS_AND_QUAYS_VERIFIED",
+  "tests": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0,
+    "resultXml": "Builds/Content191/final-play.xml",
+    "resultSha256": "467c66645e0a1ba078397c5e684d8862bf6fc38736d2fa172d2f3fbe17afb551",
+    "beforeCaptureXmlSha256": "cacab33d6991741e85c1898a99c6d0b22bd38e561b2f91a312788e16856a298a",
+    "firstPassXmlSha256": "f10d48a5dda489cc4355b69544fc60f660ab1b84557c23da3a6f662b2a940662",
+    "baselineFindings": "Two previous historical bridge mesh fingerprints already disagreed with the 190 version. New bridge assertions verify the exact 190 control fingerprints.",
+    "firstPassFinding": "One tributary group reached 950 vertices against a 900 vertex budget. Reduced grass stem count while preserving its four shingle stones.",
+    "scope": "Painted ground mesh for existing public landings and completed docks, same-bank placement, construction/demolition, bank mesh and budget, historical water meshes and navigation, curved map input and dock visuals.",
+    "testedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/LandscapeDetail084.cs",
+        "sha256": "940aea97fff48a657671a6e6e1e6685a594d8dc646a8b59749ac729a330621b9"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/RiverLandingPresentation.cs",
+        "sha256": "99543534b18408e12820a9db8d8ff9158dc619e7d284609d9b1ecb5bdf169a29"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/RiverLandingPresentation.cs.meta",
+        "sha256": "b39d24413f5a4193e51577d4552841b3e65a5bd899be7087b5fa8b2966c43875"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/RiverLandscapePresentation.cs",
+        "sha256": "f901ed465f4ae9318d6b2b3e22bfd4fa6e9a1e09db38ccd5e01cff317552d35d"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/SettlementStreets.cs",
+        "sha256": "db147916ad541a0a390de5301bfd0e9b88dd5d1aba5fabb051a31bc9d7e506b2"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/TropicalBayScenery081.cs",
+        "sha256": "ab3f1737e9befaa916f9ddb7cc7b9d5437801b9f6b843a3d749385945d6b8f4d"
+      },
+      {
+        "path": "Assets/Frontier/Resources/RiverFlow.shader",
+        "sha256": "d6a0e2ea65eca75cdcf37e0b417a039a78925438a5a8f19ed17ac52b004cceac"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/ConfluenceEnvironment082Tests.cs",
+        "sha256": "9daabc1d7c91d9f0e105139b28aeac71d2b435773e10449c10cc662d74c51ad8"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/FrenchSettlementStreetsTests.cs",
+        "sha256": "fd4ddd095ed853a16465f6aaa96627e9f23ac9a15f25b997aa75b23b03bc4b6a"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/TropicalEnvironment081Tests.cs",
+        "sha256": "a523639cf66b5410af640d7ef620ea141fa05c582b224a7be19d1af5bdd06808"
+      }
+    ]
+  },
+  "controlledComparison": {
+    "seed": 314159,
+    "map": {
+      "tropical": {
+        "Before": "Town (24.00, 28.00); dock (41.00, 25.00); landward (-0.99, -0.15); distance 17.26; street vertices 0; landing layers 0; landing vertices 0",
+        "Final": "Town (24.00, 28.00); dock (41.00, 25.00); landward (-0.99, -0.15); distance 17.26; street vertices 1200; landing layers 1; landing vertices 3875"
+      },
+      "tributaries": {
+        "Before": "Town (24.00, 28.00); dock (41.00, 25.00); landward (-1.00, 0.00); distance 17.26; street vertices 0; landing layers 0; landing vertices 0",
+        "Final": "Town (24.00, 28.00); dock (41.00, 25.00); landward (-1.00, 0.00); distance 17.26; street vertices 1125; landing layers 1; landing vertices 1675"
+      },
+      "estuary": {
+        "Before": "Town (24.00, 28.00); dock (44.00, 25.00); landward (-0.95, 0.32); distance 20.22; street vertices 0; landing layers 0; landing vertices 0",
+        "Final": "Town (24.00, 28.00); dock (44.00, 25.00); landward (-0.95, 0.32); distance 20.22; street vertices 1200; landing layers 1; landing vertices 2100"
+      }
+    },
+    "note": "Same seed, camera, and opening scene with a completed dock and a fishing boat placed in each sample; rendering asserts the world state is stable."
+  },
+  "nativeSmoke": {
+    "tropical": {
+      "scope": "Ordinary client cold start and world progression; Ottoman versus French on Tropical, Autoplay x8.",
+      "appBuildGUID": "a5e6c56f00a44890b9399de2c9fc5878",
+      "gameTimeSeconds": 209.80360412597656,
+      "exitCode": 0,
+      "normalQuit": true,
+      "matchFinished": false,
+      "exceptionLines": [],
+      "localEvidence": "Builds/Content191/NativeTropical/smoke.json",
+      "windowCaptureSha256": "1ebeb65d234841808e1f9a228eaf3f0b32cd37f8be3d53e9a4a8724a94285e80"
+    },
+    "tributaries": {
+      "scope": "Ordinary client cold start and world progression; Ottoman versus French on Tributaries, Autoplay x8.",
+      "appBuildGUID": "a5e6c56f00a44890b9399de2c9fc5878",
+      "gameTimeSeconds": 196.10276794433594,
+      "exitCode": 0,
+      "normalQuit": true,
+      "matchFinished": false,
+      "exceptionLines": [],
+      "localEvidence": "Builds/Content191/NativeTributaries/smoke.json",
+      "windowCaptureSha256": "744ba0a19d28fcfa1def5aacc1fd815614ff88c5188ef723fd9058b58bdefd6b"
+    },
+    "estuary": {
+      "scope": "Ordinary client cold start and world progression; Ottoman versus French on Estuary, Autoplay x8.",
+      "appBuildGUID": "a5e6c56f00a44890b9399de2c9fc5878",
+      "gameTimeSeconds": 263.0068359375,
+      "exitCode": 0,
+      "normalQuit": true,
+      "matchFinished": false,
+      "exceptionLines": [],
+      "localEvidence": "Builds/Content191/NativeEstuary/smoke.json",
+      "windowCaptureSha256": "9b8a308e39938692d349547acffabed798bb73bcb836a6b1fa458c690d3f795a"
+    }
+  },
+  "package": {
+    "zip_path": "Builds/Content191/Frontier-Reckoning-191-macOS.zip",
+    "zip_bytes": 195419627,
+    "zip_sha256": "76662baf3ebed5743b66dfacb8105755aea9039e2eed14a8491054a04607f6f4",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "codesignExitCode": 0
+  },
+  "storage": {
+    "expandedBuildsRetained": [
+      190,
+      191
+    ],
+    "retiredExpandedBuild": 189,
+    "restoreArchive": "Builds/Content189/Frontier-Reckoning-189-macOS.zip",
+    "verifiedRestoredApplicationMembers": 187,
+    "allocatedKiBRemoved": 515424,
+    "localEvidence": "Builds/StorageCleanup191/app-189-removal-report.json"
+  },
+  "previews": [
+    {
+      "path": "Docs/Showcase/river191-banks.jpg",
+      "sha256": "7f3190e84095ab90a445ce4b551e41bc18267bff2d3c5e590f882cea39185dc7"
+    },
+    {
+      "path": "Docs/Showcase/river191-quays.jpg",
+      "sha256": "25e50def4f12b65c0dbb8c7ec013a057106b6b50d656190bc4b9a92a32645b33"
+    },
+    {
+      "path": "Docs/Showcase/river191-native.jpg",
+      "sha256": "60409cc0cde2d1216f62e2eeee8780da41fb6961611b76767bd172add2efb214"
+    }
+  ]
+}

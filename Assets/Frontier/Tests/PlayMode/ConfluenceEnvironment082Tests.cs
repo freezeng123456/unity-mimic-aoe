@@ -16,7 +16,8 @@ namespace Frontier.Tests
         // Original indexed union probe5ffa69763185... failed2mm at one shared endpoint;
         // these water/bridge/nav/history oracles predate candidate morphology.
         const string OriginalWater="fc1b4d9400d02671b044fe4d50aaf27accd562d6bc32c737f3ca892c451a126d";
-        const string OriginalBridges="4cd7bb8e03316b530df87702935cd14debc41aa2a03acaf6066f2512a88722c9";
+        // Exact mesh baseline from 190, after the intentional timber bridge remodel.
+        const string Baseline190Bridges="3a0ad0e4e1115892a4b07fac5372ec4d1045eabd09de55a8160ffaa5a192d9b2";
         const string OriginalMasks="1a8590c4d214cb5c61f1cecf2db1289654a2a704d2c78501df23adb4a3785df4";
         const string OriginalQuery="d3ae1a2cf774f4902bd7c56447c310bec323f7a727bee05351ac447e4e3f7aea";
         GameObject stage;World world;Transform terrain;Mesh ground,water;
@@ -32,13 +33,13 @@ namespace Frontier.Tests
         {
             string before=JsonUtility.ToJson(world.CaptureState());Assert.AreEqual("0.25.0",Application.version);Assert.IsTrue(ConfluenceContent082.Applies(world.Layout));
             ValidateGrid();Assert.AreEqual(14368,water.vertexCount);Assert.AreEqual(26451,water.triangles.Length/3);
-            Assert.AreEqual(OriginalWater,Hash(MeshBytes(water)));Assert.AreEqual(OriginalBridges,BridgeHash(terrain));Assert.AreEqual(OriginalMasks,GridHash(false,false));
+            Assert.AreEqual(OriginalWater,Hash(MeshBytes(water)));Assert.AreEqual(Baseline190Bridges,BridgeHash(terrain));Assert.AreEqual(OriginalMasks,GridHash(false,false));
             Assert.AreEqual(OriginalQuery,GridHash(true,true),"Independent historical formulas still reproduce the frozen actual pre-candidate query grid");
             Assert.AreNotEqual(OriginalQuery,GridHash(true,false),"Actual physical height/layer increment, not a rename or palette-only change");
             var v=ground.vertices;var colors=ground.colors;var uv=ground.uv;Assert.AreEqual(v.Length,colors.Length);Assert.AreEqual(v.Length,uv.Length);
             for(int z=0;z<129;z++)for(int x=0;x<129;x++)
             {int i=x+z*129;var p=new Vector2(x,z);Assert.AreEqual(new Vector3(x,world.Layout.BankHeight(p),z),v[i]);EqualColor(world.Layout.BankLayers(p),colors[i]);Assert.AreEqual(p/128,uv[i]);}
-            Assert.AreEqual(before,JsonUtility.ToJson(world.CaptureState()));TestContext.WriteLine("Actual confluence retains1m/129grid,16641vertices/32768triangles; unionwater14368/26451 and bridges/navigation exact old hashes; world read-only");
+            Assert.AreEqual(before,JsonUtility.ToJson(world.CaptureState()));TestContext.WriteLine("Actual confluence retains 1m grid and original water/navigation hashes; bridge mesh hash matches 190; world read-only");
         }
         [Test] public void AllActualUnionIndexedBoundaryPlanesMeetOriginalTwoMillimeters()
         {

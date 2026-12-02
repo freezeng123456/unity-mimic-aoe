@@ -94,6 +94,47 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator RegionalRiverMapsKeepPublicLandingsClearAndConnectCompletedDocks()
+        {
+            game.PlayerCivilization = "france";
+            game.OpponentCivilization = "ottoman";
+            game.MatchSeed = 314159;
+            foreach (string map in new[] { MapTopology.Tropical, MapTopology.Tributaries, MapTopology.Estuary })
+            {
+                game.SelectedMap = map;
+                game.StartMatch();
+                var world = game.World;
+                Transform terrain = game.View.transform.Find("Authored Frontier Terrain/Sculpted " + map + " terrain");
+                var layer = terrain.Find("Worn public landing approaches");
+                Assert.IsNotNull(layer, map);
+                var mesh = layer.GetComponent<MeshFilter>().sharedMesh;
+                var painted = PaintedVertices(mesh);
+                Assert.IsEmpty(layer.GetComponentsInChildren<Collider>());
+                Assert.That(mesh.vertexCount, Is.InRange(1, 6400));
+                Assert.IsTrue(painted.All(v =>
+                {
+                    var p = new Vector2(v.x, v.z);
+                    return !world.IsWater(p) && !world.IsBridgeApproach(p) && !world.Layout.IsBridgeSideBarrier(p);
+                }), map);
+                foreach (var anchor in world.Layout.LandingSites.SelectMany(bank => bank).Distinct())
+                    Assert.IsTrue(painted.Any(v => (new Vector2(v.x, v.z) - anchor).sqrMagnitude <= 1.2f * 1.2f),
+                        map + " landing " + anchor);
+
+                var town = world.Entities.First(e => e.owner == 0 && e.def.id == "town");
+                Vector2 site = world.Layout.DockSites[0].Where(p => world.ScenarioPlacementReason("dock", p) == "")
+                    .OrderBy(p => (p - town.position).sqrMagnitude).First();
+                var dock = SpawnHere("dock", 0, site);
+                int landVersion = world.Navigation.Version, waterVersion = world.WaterNavigation.Version;
+                yield return new WaitForSecondsRealtime(.48f);
+                Assert.IsNotNull(StreetMesh, map);
+                Vector2 rear = dock.position - world.DockWaterDirection(dock.position) * dock.def.width * .5f;
+                Assert.IsTrue(PaintedVertices(StreetMesh).Any(v => Vector2.Distance(new Vector2(v.x, v.z), rear) <= .5f), map);
+                Assert.AreEqual(landVersion, world.Navigation.Version);
+                Assert.AreEqual(waterVersion, world.WaterNavigation.Version);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator OpponentLinkRequiresBothVisibleEndpoints()
         {
             game.PlayerCivilization = "coast";

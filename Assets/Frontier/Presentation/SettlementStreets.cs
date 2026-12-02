@@ -83,7 +83,8 @@ namespace Frontier
         public void Refresh(World world, int observer, Transform terrain)
         {
             sites.Clear();
-            bool dockStreets = world.MapId == MapTopology.Winding && !world.Layout.HasScenario;
+            bool dockStreets = !world.Layout.HasScenario && (world.MapId == MapTopology.Winding ||
+                RiverLandingPresentation.HasRegionalBanks(world.Layout));
             if (System.Array.Exists(world.Players, player => player.civilization == civilization))
                 foreach (var entity in world.Entities)
                 {
