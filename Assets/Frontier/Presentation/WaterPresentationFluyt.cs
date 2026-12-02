@@ -131,6 +131,7 @@ namespace Frontier
             sails.Create(root, "Fluyt / three masts and canvas rigging");
             var motion = root.gameObject.AddComponent<BoatPresentationMotion>();
             motion.HullLength = length;
+            motion.SetMuzzle(new Vector3(.817f + .26f * .5f, .49f, .04f), true);
             BuildWake(root, motion, length);
             motion.Capture();
         }

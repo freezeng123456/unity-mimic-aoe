@@ -10,7 +10,7 @@ namespace Frontier
         {
             public GameObject go;public Renderer renderer;public readonly MaterialPropertyBlock tint=new MaterialPropertyBlock();
             public float start,duration;public Vector3 origin,scale;
-            public int healer,patient;public bool fire,dust,heavy;public float variation;public Color color;
+            public int healer,patient;public bool fire,dust,heavy,navalFire,waterImpact;public float variation;public Color color;
             public readonly Transform[] smoke=new Transform[3];public readonly Renderer[] smokeRenderers=new Renderer[3];
         }
         private World world;private Transform parent;private int observer,eventCursor;
@@ -21,7 +21,8 @@ namespace Frontier
         private readonly Dictionary<int,Effect> buildingFires=new Dictionary<int,Effect>();
         private readonly HashSet<int> visibleFires=new HashSet<int>();
         private readonly List<int> extinguishedFires=new List<int>();
-        private Material material,smokeMaterial;private Texture2D smokeTexture,flashTexture;
+        private Material material,smokeMaterial,foamMaterial,sprayMaterial;
+        private Texture2D smokeTexture,flashTexture,foamTexture,sprayTexture;
         public const int Capacity=48;
         public int ActiveCount=>active.Count;
         public int PooledCount=>pool.Count;
@@ -59,17 +60,26 @@ namespace Frontier
             if(world.Paused)return;
             for(;eventCursor<world.Events.Count;eventCursor++)
             {
-                var ev=world.Events[eventCursor];float duration;Vector3 scale;Color color;bool heavy=false;
+                var ev=world.Events[eventCursor];float duration;Vector3 scale;Color color;
+                bool heavy=false,navalFire=false,waterImpact=false;
                 if(ev.kind=="Fire"&&!IsMeleeFire(ev))
                 {
                     var source=world.Get(ev.entity);
                     if(ProceduralArt.FiresArrow(source?.def.id)||ProceduralArt.EthiopianJavelin122(source?.def.id)||
                         source?.def.id=="meiji_grenadier"||source?.def.id==World.Humbaraci&&!world.HasGrenadeLaunchers(source))continue;
-                    heavy=source!=null&&((source.def.tags&Tags.Artillery)!=0||source.def.waterborne);
+                    navalFire=source?.def.waterborne==true;
+                    heavy=navalFire||source!=null&&(source.def.tags&Tags.Artillery)!=0;
                     duration=heavy?1.8f:1.15f;scale=Vector3.one*(heavy?1.15f:.75f);color=new Color(1,.72f,.22f);
                 }
                 else if(ev.kind=="Impact")
-                {duration=.75f;scale=Vector3.one*.65f;color=new Color(.58f,.48f,.34f);}
+                {
+                    var target=world.Get(ev.target);
+                    waterImpact=world.IsWater(ev.position)&&
+                        (target?.def.waterborne==true||target==null&&!world.Layout.IsBridge(ev.position));
+                    duration=waterImpact?1.05f:.75f;
+                    scale=Vector3.one*(waterImpact?1:.65f);
+                    color=new Color(.58f,.48f,.34f);
+                }
                 else if(ev.kind=="Death")
                 {duration=.85f;scale=Vector3.one*.72f;color=new Color(.48f,.42f,.32f);}
                 else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)
@@ -82,6 +92,8 @@ namespace Frontier
                 if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||active.Count+buildingFires.Count>=Capacity)continue;
                 var effect=pool.Count>0?pool.Pop():Create();effect.go.name="Pooled combat feedback";effect.start=ev.time;effect.duration=duration;effect.scale=scale;
                 effect.fire=ev.kind=="Fire";effect.dust=ev.kind=="Impact"||ev.kind=="Death";effect.heavy=heavy;effect.color=color;
+                effect.navalFire=navalFire;effect.waterImpact=waterImpact;
+                SetEffectMaterials(effect);
                 effect.variation=Mathf.Repeat(ev.entity*.618034f+ev.position.x*.17f+ev.position.y*.23f,1);
                 effect.healer=ev.kind=="Heal"?ev.entity:0;effect.patient=ev.kind=="Heal"?ev.target:0;
                 if(effect.patient!=0)healingShownAt[effect.patient]=ev.time;
@@ -90,6 +102,7 @@ namespace Frontier
                 string entityId=entity?.def.id;
                 float muzzleHeight=ProceduralArt.AuthoredMuzzleHeight(entityId,entityId=="gunboat"?.83f:1.2f);
                 effect.origin=new Vector3(ev.position.x,height+(effect.fire?muzzleHeight:effect.dust?.16f:.6f),ev.position.y);
+                if(waterImpact)effect.origin.y=world.Layout.WaterHeight+.065f;
                 // The event stores the facing at fire time; never consult a hidden target.
                 Vector3 facing=new Vector3(ev.facing.x,0,ev.facing.y);
                 if(effect.fire&&facing.sqrMagnitude>.0001f)
@@ -116,13 +129,20 @@ namespace Frontier
             var camera=Camera.main;
             var billboard=camera!=null?Quaternion.LookRotation(camera.transform.forward,camera.transform.up):Quaternion.identity;
             effect.go.transform.position=effect.origin;effect.go.transform.localScale=effect.scale;
+            if(effect.waterImpact)
+            {
+                AnimateWaterImpact(effect,t,billboard);
+                return;
+            }
             float seconds=t*effect.duration;
-            effect.renderer.enabled=!effect.dust&&(!effect.fire||seconds<.055f);
+            float flashLength=effect.navalFire?.17f:.055f;
+            float flash=1-Mathf.Clamp01(seconds/flashLength);
+            effect.renderer.enabled=!effect.dust&&(!effect.fire||flash>0);
             effect.renderer.transform.rotation=billboard;
-            float coreSize=effect.fire?.85f*(1-Mathf.Clamp01(seconds/.055f)):1+t*.7f;
+            float coreSize=effect.fire?effect.navalFire?1.45f*Mathf.Lerp(.47f,1,flash):.85f*flash:1+t*.7f;
             effect.renderer.transform.localScale=new Vector3(coreSize,coreSize,coreSize);
             effect.tint.SetColor("_BaseColor",new Color(effect.color.r,effect.color.g,effect.color.b,
-                effect.fire?1-Mathf.Clamp01(seconds/.055f):(1-t)*.7f));
+                effect.fire?flash:(1-t)*.7f));
             effect.renderer.SetPropertyBlock(effect.tint);
             for(int i=0;i<effect.smoke.Length;i++)
             {
@@ -144,6 +164,38 @@ namespace Frontier
                     new Color(effect.color.r,effect.color.g,effect.color.b,alpha);
                 effect.tint.SetColor("_BaseColor",tint);effect.smokeRenderers[i].SetPropertyBlock(effect.tint);
             }
+        }
+
+        private static void AnimateWaterImpact(Effect effect,float t,Quaternion billboard)
+        {
+            effect.renderer.enabled=true;
+            effect.renderer.transform.rotation=Quaternion.Euler(90,effect.variation*360,0);
+            effect.renderer.transform.localScale=Vector3.one*Mathf.Lerp(2.8f,6.2f,Mathf.Sqrt(t));
+            effect.tint.SetColor("_BaseColor",new Color(.82f,.94f,.96f,.9f*(1-t)));
+            effect.renderer.SetPropertyBlock(effect.tint);
+            for(int i=0;i<effect.smoke.Length;i++)
+            {
+                var spray=effect.smoke[i];
+                float age=Mathf.Clamp01((t-i*.055f)/.57f);
+                bool visible=t>=i*.055f&&age<1;
+                spray.gameObject.SetActive(visible);
+                if(!visible)continue;
+                float side=i-1;
+                float lift=Mathf.Sin(age*Mathf.PI);
+                spray.localPosition=new Vector3(side*(1.16f+age*.68f),.37f+lift*1.10f,i*.29f-.26f);
+                spray.rotation=billboard*Quaternion.AngleAxis(side*(14+age*19),Vector3.forward);
+                spray.localScale=new Vector3(.65f+age*.61f,.76f+lift*1.29f,1);
+                var tint=new Color(.82f,.96f,1,(1-age)*.87f);
+                effect.tint.SetColor("_BaseColor",tint);
+                effect.smokeRenderers[i].SetPropertyBlock(effect.tint);
+            }
+        }
+
+        private void SetEffectMaterials(Effect effect)
+        {
+            effect.renderer.sharedMaterial=effect.waterImpact?foamMaterial:material;
+            var cloudMaterial=effect.waterImpact?sprayMaterial:smokeMaterial;
+            foreach(var renderer in effect.smokeRenderers)renderer.sharedMaterial=cloudMaterial;
         }
 
         private void UpdateBuildingFires()
@@ -172,6 +224,8 @@ namespace Frontier
                     if(active.Count+buildingFires.Count>=Capacity)continue;
                     effect=pool.Count>0?pool.Pop():Create();
                     effect.go.name="Burning building";
+                    effect.waterImpact=false;
+                    SetEffectMaterials(effect);
                     effect.go.transform.SetParent(parent,false);
                     effect.go.SetActive(true);
                     buildingFires.Add(id,effect);
@@ -233,6 +287,7 @@ namespace Frontier
                 flashTexture.SetPixels32(flash);flashTexture.Apply(false,true);
                 smokeMaterial=TransparentMaterial("Frontier drifting powder smoke",smokeTexture);
                 material=TransparentMaterial("Frontier soft combat flash",flashTexture);
+                CreateWaterMaterials();
             }
             var go=new GameObject("Pooled combat feedback");
             var core=GameObject.CreatePrimitive(PrimitiveType.Quad);core.name="Flash or impact core";core.transform.SetParent(go.transform,false);
@@ -251,6 +306,38 @@ namespace Frontier
             }
             return effect;
         }
+
+        private void CreateWaterMaterials()
+        {
+            const int size=64;
+            foamTexture=new Texture2D(size,size,TextureFormat.RGBA32,false)
+                {name="Broken impact ripples",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+            sprayTexture=new Texture2D(size,size,TextureFormat.RGBA32,false)
+                {name="Water spray",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+            var foam=new Color32[size*size];
+            var spray=new Color32[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+            {
+                float dx=(x-31.5f)/31.5f,dy=(y-31.5f)/31.5f;
+                float angle=Mathf.Atan2(dy,dx);
+                float radius=Mathf.Sqrt(dx*dx+dy*dy)+Mathf.Sin(angle*7)*.022f;
+                float crest=Mathf.Clamp01(1-Mathf.Abs(radius-.82f)/.091f);
+                float inside=.40f*Mathf.Clamp01(1-Mathf.Abs(radius-.61f)/.093f);
+                float gaps=Mathf.SmoothStep(.24f,1,Mathf.PerlinNoise(dx*4.3f+3,dy*4.3f+6));
+                foam[y*size+x]=new Color(1,1,1,Mathf.Max(crest,inside)*gaps);
+
+                float height=y/(size-1f);
+                float width=Mathf.Lerp(.85f,.20f,height);
+                float fan=Mathf.Clamp01(1-Mathf.Abs(dx)/width)*Mathf.Sin(height*Mathf.PI);
+                float strands=Mathf.Pow(.5f+.5f*Mathf.Sin(44*dx/(width+.12f)+height*4),2);
+                float flecks=Mathf.SmoothStep(.21f,.96f,Mathf.PerlinNoise(x*.37f+8,y*.24f+2));
+                spray[y*size+x]=new Color(1,1,1,Mathf.Clamp01(fan*(.44f+strands+flecks)*1.4f));
+            }
+            foamTexture.SetPixels32(foam);foamTexture.Apply(false,true);
+            sprayTexture.SetPixels32(spray);sprayTexture.Apply(false,true);
+            foamMaterial=TransparentMaterial("Frontier impact foam ring",foamTexture);
+            sprayMaterial=TransparentMaterial("Frontier impact spray",sprayTexture);
+        }
         private void Recycle(Effect effect){effect.go.SetActive(false);pool.Push(effect);}
         public void Dispose()
         {
@@ -259,6 +346,9 @@ namespace Frontier
             foreach(var effect in buildingFires.Values)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}
             buildingFires.Clear();visibleFires.Clear();extinguishedFires.Clear();
             while(pool.Count>0){var effect=pool.Pop();if(effect.go!=null)Destroy(effect.go);}
+            if(foamMaterial!=null)Destroy(foamMaterial);if(sprayMaterial!=null)Destroy(sprayMaterial);
+            if(foamTexture!=null)Destroy(foamTexture);if(sprayTexture!=null)Destroy(sprayTexture);
+            foamMaterial=null;sprayMaterial=null;foamTexture=null;sprayTexture=null;
             if(material!=null)Destroy(material);if(smokeMaterial!=null)Destroy(smokeMaterial);if(smokeTexture!=null)Destroy(smokeTexture);if(flashTexture!=null)Destroy(flashTexture);material=null;smokeMaterial=null;smokeTexture=null;flashTexture=null;world=null;eventCursor=0;healingShownAt.Clear();
         }
         private void OnDestroy(){Dispose();}

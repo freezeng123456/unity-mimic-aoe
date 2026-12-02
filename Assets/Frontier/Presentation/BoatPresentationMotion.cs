@@ -10,6 +10,37 @@ namespace Frontier
         public Transform SternOar,FishingGear,Rudder;
         public MeshRenderer Wake;
         public float HullLength=1.64f;
+        private Vector3 muzzle;
+        internal bool HasMuzzle { get; private set; }
+        internal bool FiresBroadside { get; private set; }
+
+        internal void SetMuzzle(Vector3 localMuzzle, bool broadside = false)
+        {
+            muzzle=localMuzzle;
+            FiresBroadside=broadside;
+            HasMuzzle=true;
+        }
+
+        internal void SetMuzzle(Transform barrel, float boreLength)
+        {
+            SetMuzzle(transform.InverseTransformPoint(barrel.TransformPoint(Vector3.up*boreLength)));
+        }
+
+        internal Quaternion GunneryHeading(Quaternion bearing, Quaternion previousHeading)
+        {
+            if(!FiresBroadside)return bearing;
+            var starboard=bearing*Quaternion.Euler(0,-90,0);
+            var port=bearing*Quaternion.Euler(0,90,0);
+            return Quaternion.Angle(previousHeading,starboard)<=Quaternion.Angle(previousHeading,port)?starboard:port;
+        }
+
+        internal Vector3 ShotOffset(Quaternion heading, Quaternion bearing)
+        {
+            var localMuzzle=muzzle;
+            if(FiresBroadside&&Vector3.Dot(heading*Vector3.right,bearing*Vector3.forward)<0)
+                localMuzzle.x=-localMuzzle.x;
+            return heading*localMuzzle;
+        }
         readonly List<UnitRig> crew=new List<UnitRig>();
         Quaternion oarRotation,gearRotation,rudderRotation;
         Vector3 gearPosition;

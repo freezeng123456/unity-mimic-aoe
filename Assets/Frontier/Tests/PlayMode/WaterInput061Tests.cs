@@ -67,5 +67,45 @@ namespace Frontier.Tests
             var boat=SpawnHere("fishing_boat",0,new Vector2(62,43));game.Controls.Selected.Clear();game.Controls.Selected.Add(boat.id);
             var under=new Vector2(63,40);Assert.Less(Vector2.Distance(under,game.Controls.GroundPoint(ScreenPoint(under))),.02f,"Boat commands stay in the water channel beneath the bridge");
         }
+        [UnityTest] public IEnumerator GunboatShotLeavesTheBarrelAndTheHitDisturbsTheWaterline()
+        {
+            yield return River(new Vector2(64,25));
+            var world=game.World;
+            var boat=SpawnHere("gunboat",0,new Vector2(62,24));
+            var target=SpawnHere("fishing_boat",1,new Vector2(66,33));
+            world.Fog.Tick(world.Entities);yield return Ready();
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{boat.id},
+                order=OrderKind.Attack,target=target.id,point=target.position}).accepted);
+
+            ProjectileState shot=null;
+            for(int i=0;i<20&&shot==null;i++)
+            {
+                world.Tick(.1f);yield return null;
+                shot=world.Projectiles.SingleOrDefault(p=>p.source==boat.id&&p.target==target.id);
+            }
+            Assert.IsNotNull(shot);
+            var feedback=game.View.GetComponentInChildren<CombatFeedback>();
+            var flash=feedback.GetComponentsInChildren<Renderer>().Single(r=>r.name=="Flash or impact core"&&r.enabled);
+            var origin=flash.transform.parent.position;
+            var barrel=session.GetComponentsInChildren<Transform>().Single(t=>t.name=="Gunboat deck cannon recoil");
+            Assert.Less(Vector3.Distance(origin,barrel.TransformPoint(Vector3.up*.55f)),.13f);
+            var tracer=game.View.GetComponentsInChildren<LineRenderer>().Single(r=>r.name=="Projectile");
+            Assert.Less(Vector3.Distance(origin,tracer.GetPosition(0)),.001f);
+            Assert.Less(Vector3.Distance(origin,tracer.GetPosition(1)),.001f);
+
+            int deadline=12;
+            while(world.Projectiles.Contains(shot)&&deadline-->0)
+            {world.Tick(.1f);yield return null;}
+            Assert.IsFalse(world.Projectiles.Contains(shot));
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Impact"&&e.entity==boat.id&&e.target==target.id));
+            var foam=feedback.GetComponentsInChildren<Renderer>().Single(r=>r.sharedMaterial.name=="Frontier impact foam ring");
+            Assert.IsTrue(foam.enabled);
+            Assert.That(foam.transform.position.y,Is.EqualTo(world.Layout.WaterHeight+.065f).Within(.001f));
+            Assert.Less(Vector2.Distance(target.position,new Vector2(foam.transform.position.x,foam.transform.position.z)),.001f);
+            Assert.That(Mathf.Abs(Vector3.Dot(foam.transform.forward,Vector3.up)),Is.GreaterThan(.99f));
+            world.Fog.RestoreState(new int[world.Fog.CaptureState().Length]);
+            feedback.Tick();
+            Assert.IsFalse(foam.gameObject.activeInHierarchy);
+        }
     }
 }

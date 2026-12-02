@@ -213,6 +213,7 @@ namespace Frontier
                 barrel.Lathe(Vector3.zero,new[]{new Vector2(.17f,-.48f),new Vector2(.19f,-.34f),new Vector2(.145f,.40f),new Vector2(.18f,.46f),new Vector2(.18f,.55f),new Vector2(.115f,.55f),new Vector2(.105f,.36f),new Vector2(.10f,-.25f)},Iron,18);
                 var pivot=new GameObject("Gunboat deck cannon recoil").transform;pivot.SetParent(root,false);pivot.localPosition=new Vector3(0,.83f,.94f);pivot.localRotation=Quaternion.Euler(90,0,0);
                 barrel.Create(pivot,"Gunboat open bore iron cannon");rig.Barrel=pivot;rig.ArtilleryRecoil=.12f;rig.ArtilleryTravelTilt=0;
+                motion.SetMuzzle(pivot,.55f);
                 cargo.Box(new Vector3(-.38f,.66f,-.67f),new Vector3(.11f,.22f,.18f),Iron);
                 Barrel(cargo,new Vector3(.36f,.41f,-1.19f),.17f,.39f);
                 motion.AddCrew(cargo,new Vector3(-.22f,.42f,-1.07f),owner,true);

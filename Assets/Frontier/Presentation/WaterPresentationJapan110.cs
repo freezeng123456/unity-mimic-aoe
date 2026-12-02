@@ -47,7 +47,10 @@ namespace Frontier
                 net.Beam(new Vector3(.0f,.33f,0),new Vector3(-.19f,0,0),.022f,.022f,Rope);
                 net.Beam(new Vector3(.0f,.33f,0),new Vector3(.19f,0,0),.022f,.022f,Rope);
                 net.Create(pivot,"Fune open net basket");motion.FishingGear=pivot;
-                deck.Cylinder(new Vector3(-.12f,.59f,1.12f),.085f,.52f,Iron,12,Quaternion.Euler(83,0,0));
+                var gunAngle=Quaternion.Euler(83,0,0);
+                var gunCenter=new Vector3(-.12f,.59f,1.12f);
+                deck.Cylinder(gunCenter,.085f,.52f,Iron,12,gunAngle);
+                motion.SetMuzzle(gunCenter+gunAngle*(Vector3.up*.26f));
             }
             else
             {
@@ -80,7 +83,8 @@ namespace Frontier
                     var bore=new ArchitecturalGeometry();
                     bore.Lathe(Vector3.zero,new[]{new Vector2(.23f,-.48f),new Vector2(.25f,-.34f),
                         new Vector2(.20f,.55f),new Vector2(.25f,.65f),new Vector2(.15f,.65f),new Vector2(.14f,.38f)},Iron,16);
-                    bore.Create(gun,"Tekkousen open heavy bore");rig.Barrel=gun;rig.ArtilleryRecoil=.16f;
+                    bore.Create(gun,"Tekkousen open heavy bore");rig.Barrel=gun;rig.ArtilleryRecoil=.16f;rig.ArtilleryTravelTilt=0;
+                    motion.SetMuzzle(gun,.65f);
                     deck.Box(new Vector3(0,1.31f,-.64f),new Vector3(.74f,.16f,.68f),PaleWood);
                 }
                 else
@@ -90,7 +94,10 @@ namespace Frontier
                         deck.Box(new Vector3(0,.54f,.70f+plank*.20f),new Vector3(.78f,.045f,.041f),Wood);
                     motion.AddCrew(deck,new Vector3(-.40f,.51f,.81f),owner,false,"deck_japanese");
                     motion.AddCrew(deck,new Vector3(.33f,.49f,.70f),owner,true,"deck_japanese");
-                    deck.Cylinder(new Vector3(0,1.03f,.47f),.13f,.72f,Iron,14,Quaternion.Euler(83,0,0));
+                    var gunCenter=new Vector3(0,1.03f,.47f);
+                    var gunAngle=Quaternion.Euler(83,0,0);
+                    deck.Cylinder(gunCenter,.13f,.72f,Iron,14,gunAngle);
+                    motion.SetMuzzle(gunCenter+gunAngle*(Vector3.up*.36f));
                 }
                 JapaneseSashimono110(deck,new Vector3(-.47f,.40f+wallHeight,-.93f),cloth,brass);
                 if(armored)JapaneseSashimono110(deck,new Vector3(.49f,.40f+wallHeight,-.79f),cloth,brass);

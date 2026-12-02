@@ -35,6 +35,7 @@ namespace Frontier
                     deck.Cylinder(new Vector3(side*.9f,.65f,z),.12f,.62f,Iron,12,Quaternion.Euler(0,0,90));
                     deck.Box(new Vector3(side*.83f,.38f,z),new Vector3(.13f,.10f,.40f),DarkWood);
                 }
+                motion.SetMuzzle(new Vector3(.90f+.62f*.5f,.65f,-.36f+.65f),true);
                 BuildFrigateRig(deck,cloth);
                 motion.AddCrew(deck,new Vector3(-.23f,.40f,-1.77f),owner,true);motion.AddCrew(deck,new Vector3(.25f,.70f,-.94f),owner,true);
                 var cannon=new GameObject("Frigate broadside recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(.65f,.64f,.2f);
@@ -46,7 +47,8 @@ namespace Frontier
                 deck.Box(new Vector3(0,.56f,.72f),new Vector3(1.05f,.28f,.92f),Wood);
                 var cannon=new GameObject("Monitor siege cannon recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(0,.85f,1.04f);cannon.localRotation=Quaternion.Euler(76,0,0);
                 var tube=new ArchitecturalGeometry();tube.Lathe(Vector3.zero,new[]{new Vector2(.27f,-.58f),new Vector2(.30f,-.43f),new Vector2(.22f,.46f),new Vector2(.26f,.68f),new Vector2(.16f,.68f),new Vector2(.16f,.36f)},Iron,18);
-                tube.Create(cannon,"Monitor large open siege bore");rig.Barrel=cannon;rig.ArtilleryRecoil=.18f;
+                tube.Create(cannon,"Monitor large open siege bore");rig.Barrel=cannon;rig.ArtilleryRecoil=.18f;rig.ArtilleryTravelTilt=0;
+                motion.SetMuzzle(cannon,.68f);
                 Barrel(deck,new Vector3(-.57f,.38f,-1.66f),.18f,.44f);motion.AddCrew(deck,new Vector3(.35f,1.02f,-.87f),owner,true);
             }
             float stern=-length*.79f;

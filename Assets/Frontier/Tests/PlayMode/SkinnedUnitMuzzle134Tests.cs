@@ -102,6 +102,8 @@ namespace Frontier.Tests
         IEnumerator CheckActualSiege(bool melee)
         {
             game.enabled=false;game.Controls.enabled=false;world.Paused=false;
+            var settings=game.Settings.Current;settings.subtitles=true;
+            Assert.IsTrue(game.Settings.TryUpdate(settings,out var settingsError),settingsError);
             var simulation=new MatchSimulation(world);
             foreach(var guardian in world.Entities.Where(World.Guardian).ToArray())world.Remove(guardian);
             skin.AddMotion(UnitPoseState.Fire,SkinnedUnitAsset.Variant.Ranged,8);

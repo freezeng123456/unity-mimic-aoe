@@ -474,7 +474,14 @@ namespace Frontier
                 SetActive(visual.root.gameObject,true);var targetPosition=EntityPosition(entity);
                 if(!game.IsPaused&&!visual.root.position.Equals(targetPosition))visual.root.position=Vector3.Lerp(visual.root.position,targetPosition,.55f);
                 if((visual.root.position-targetPosition).sqrMagnitude>16)visual.root.position=targetPosition;
-                if(!game.IsPaused&&world.Time-visual.firedAt>=.22f&&entity.def.kind==EntityKind.Unit&&CanShowMedicalActivity076(world,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.01f)visual.facing=Quaternion.Slerp(visual.facing,Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)),.35f);
+                if(!game.IsPaused&&world.Time-visual.firedAt>=.22f&&entity.def.kind==EntityKind.Unit&&CanShowMedicalActivity076(world,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.01f)
+                {
+                    var heading=Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y));
+                    if(visual.boatMotion?.FiresBroadside==true&&
+                        (entity.fireAt>=world.Time||entity.status=="Reloading"&&entity.attackTarget!=0))
+                        heading=visual.boatMotion.GunneryHeading(heading,visual.facing);
+                    visual.facing=Quaternion.Slerp(visual.facing,heading,.35f);
+                }
                 if(visual.architecture!=null&&visual.constructionStage!=visual.architecture.ConstructionStage(entity.construction))
                 {visual.architecture.SetConstruction(entity.construction);visual.constructionStage=visual.architecture.ConstructionStage(entity.construction);visual.pickReady=false;}
                 // Units use their projected selection radius. Only static building/resource
@@ -557,7 +564,21 @@ namespace Frontier
                 }
                 if(ev.kind=="Fire")
                 {
-                    visual.firedAt=ev.time;visual.firedMelee=CombatFeedback.IsMeleeFire(ev);if(ev.facing.sqrMagnitude>.001f)visual.facing=Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y));
+                    visual.firedAt=ev.time;
+                    visual.firedMelee=CombatFeedback.IsMeleeFire(ev);
+                    var bearing=ev.facing.sqrMagnitude>.001f?
+                        Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y)):visual.facing;
+                    if(!visual.firedMelee&&visual.boatMotion?.HasMuzzle==true)
+                    {
+                        visual.facing=visual.boatMotion.GunneryHeading(bearing,visual.facing);
+                        if(CombatFeedback.CanDisplay(world,game.ObserverPlayer,ev))
+                        {
+                            var waterline=new Vector3(ev.position.x,world.Layout.WaterHeight,ev.position.y);
+                            var origin=waterline+visual.boatMotion.ShotOffset(visual.facing,bearing);
+                            StoreMuzzleOrigin(world,ev,origin);
+                        }
+                    }
+                    else visual.facing=bearing;
                     if(!visual.firedMelee&&visual.skinned?.Muzzle!=null)pendingMuzzleEvents.Add(ev);
                 }
                 else if(ev.kind=="Damage")visual.hurtAt=ev.time;
@@ -581,14 +602,18 @@ namespace Frontier
                 var facing=ev.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y)):visual.facing;
                 var offset=Quaternion.Inverse(visual.model.rotation)*(visual.skinned.Muzzle.position-visual.root.position);
                 var origin=new Vector3(ev.position.x,world.SurfaceHeight(ev.position,entity.def.waterborne),ev.position.y)+facing*offset;
-                if(!SkinnedUnitAsset.Finite(origin.x)||!SkinnedUnitAsset.Finite(origin.y)||!SkinnedUnitAsset.Finite(origin.z)||
-                    world.Fog.At(game.ObserverPlayer,new Vector2(origin.x,origin.z))!=VisibilityState.Visible)continue;
-                float expiresAt=ev.time+2;
-                foreach(var projectile in world.Projectiles)
-                    if(projectile.source==ev.entity&&projectile.firedAt==ev.time)expiresAt=Mathf.Max(expiresAt,projectile.hitAt+.1f);
-                muzzleShots.Add(key,new MuzzleShot{origin=origin,expiresAt=expiresAt});
+                StoreMuzzleOrigin(world,ev,origin);
             }
             pendingMuzzleEvents.Clear();
+        }
+        private void StoreMuzzleOrigin(World world,SimEvent ev,Vector3 origin)
+        {
+            if(!SkinnedUnitAsset.Finite(origin.x)||!SkinnedUnitAsset.Finite(origin.y)||!SkinnedUnitAsset.Finite(origin.z)||
+                world.Fog.At(game.ObserverPlayer,new Vector2(origin.x,origin.z))!=VisibilityState.Visible)return;
+            float expiresAt=ev.time+2;
+            foreach(var projectile in world.Projectiles)
+                if(projectile.source==ev.entity&&projectile.firedAt==ev.time)expiresAt=Mathf.Max(expiresAt,projectile.hitAt+.1f);
+            muzzleShots[(ev.entity,ev.time)]=new MuzzleShot{origin=origin,expiresAt=expiresAt};
         }
         private Vector3? ResolveMuzzleOrigin(int source,float time)=>muzzleShots.TryGetValue((source,time),out var shot)?shot.origin:(Vector3?)null;
         private void UpdateRallyFlags(World world)
@@ -754,7 +779,7 @@ namespace Frontier
             {
                 float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);Vector2 end=target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
                 var source=world.Get(p.source);
-                string sourceId=source?.def.id;
+                string sourceId=source?.def.id;bool naval=source?.def.waterborne==true;
                 float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId=="gunboat"?.83f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
@@ -765,9 +790,12 @@ namespace Frontier
                 float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
-                Vector3 tail=pos-direction*(jet?1.45f:javelin?1.16f:arrow?.75f:p.splash>0?.65f:.4f);
+                float trail=jet?1.45f:javelin?1.16f:arrow?.75f:naval?1.15f:p.splash>0?.65f:.4f;
+                if(naval)trail=Mathf.Clamp(Vector3.Dot(pos-start,direction),0,trail);
+                Vector3 tail=pos-direction*trail;
                 if(world.Fog.At(game.ObserverPlayer,new Vector2(pos.x,pos.z))!=VisibilityState.Visible||world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
                 while(projectiles.Count<=used)projectiles.Add(NewLine("Projectile",.055f));var line=projectiles[used++];line.gameObject.SetActive(true);line.positionCount=arrow?5:2;
+                line.widthMultiplier=naval?.095f:.055f;
                 line.SetPosition(0,tail);line.SetPosition(1,pos);
                 if(arrow)
                 {

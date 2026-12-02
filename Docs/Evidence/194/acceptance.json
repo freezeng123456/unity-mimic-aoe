@@ -1,0 +1,274 @@
+{
+  "version": 194,
+  "status": "NAVAL_MUZZLES_AND_WATER_HITS_VERIFIED",
+  "playMode": {
+    "total": 54,
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0,
+    "resultXml": "Builds/Content194/verified.xml",
+    "resultSha256": "52f78f311d4e9fd0ca8e6d2bcd352cb9b8be178ea13b556d9c0464cd3769774c",
+    "scope": "Existing fleet replay through original simulation anchors, targeted gunboat muzzle/projectile/water impact and fog removal, land muzzle and caption behavior, powder, water movement and pick geometry, curved maps, Dutch Fluyt, naval mission and harbor regressions.",
+    "testedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/BoatPresentationMotion.cs",
+        "sha256": "a065c715ce393c1b5a3accddb94e80d5baf535b08d76730ee1756bbf705cabe3"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/CombatFeedback.cs",
+        "sha256": "058a041b27e004a2bf5550423f1c0a96cfef9dea95bbd34a0645e54b452e6054"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/FleetPresentation.cs",
+        "sha256": "3e0ec7df9ca0d0d118fe48bd95f70502be40a4f07f16536cce09e22295fabf73"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentation.cs",
+        "sha256": "46507f9ddec625874dc965c725a17a40250fbed16abcea2dfa50fc5ffa0d795e"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationFluyt.cs",
+        "sha256": "9ad6983a33336a31dcf1f5a4b71c344797a69d4944dfdb31b2b62e41d04977a7"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationJapan110.cs",
+        "sha256": "df26be39bb14602ae85c370bfdcf1f69c9707e2c75f5fa3868c6c74f6c07c0c4"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WorldView.cs",
+        "sha256": "094ea88e49f4c1a6aac6c9e362979e34e1fcd08797cfc1dbeb77029a0df87110"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/SkinnedUnitMuzzle134Tests.cs",
+        "sha256": "7f88b550ff180609039eec9b60231ab72983b8dec1bf7ce85fe9f1c80217251c"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/WaterInput061Tests.cs",
+        "sha256": "d41825c28d9f909f3eb1b7c37c4a141de3259b75b730cb75421fbbbb780233ab"
+      }
+    ]
+  },
+  "replayComparison": {
+    "replayPath": "Builds/Content192/NativeFleet/Data/Replays/replay-03e68e894cf74618a25e177f18701853.replay.json",
+    "replaySha256": "320f0ee02eb2c20ca7913cb5ea4f10e00c3c86cc8690de1319684d78146cd7ef",
+    "fixture": "Builds/Content194/Naval194Review.cs",
+    "verification": "Editor review re-simulates the original recording with its original identity and checks anchors; ordinary replay loading remains bound to its original build.",
+    "finalWorldStateSha256": "9a1b625ed83311cf698ec40b0bd70942cc7bc305d05c5e230bac1da8c94b4d6d",
+    "exactFinalWorldStateMatch": true,
+    "captureSteps": {
+      "broadside": 7,
+      "monitor": 11,
+      "water-hit": 14,
+      "gunboat": 34,
+      "shot-in-flight": 36
+    },
+    "captures": {
+      "Before": {
+        "broadside.png": "fc5ee5f79db060583cd4a51e5f8e5107f58a3c6a43dada07824f3b4dacb9436a",
+        "gunboat.png": "b5997c9bf131bc91807a2aeff295e8cb524a158b4a8818db175ad1cafc31a4cd",
+        "monitor.png": "246c086a2a01e03638f557ec0fadef9520355517212583a490cf1b3ef0c484b6",
+        "shot-in-flight.png": "5bcf1e7705e393a67d4ec40910b63cce1263829e67803a4d6d03f138207857f7",
+        "water-hit.png": "ba6945d7ff051776735958abf85ae04dce1c3466a1fd7551039860be4143ded0"
+      },
+      "Verified": {
+        "broadside.png": "402ff2d16f834febfde6e40fa10c9fc0a4ea96ff491e6c6bd77408fa2cf67cb9",
+        "gunboat.png": "280d023fbcd7cb977d1c305ecdd6c8b35b8f5286a850159d2a49d2b93f1c5cae",
+        "monitor.png": "fad2d158dd497f68db12da76f49b245cfdcbc6468825648765ee20bfe2599a69",
+        "shot-in-flight.png": "7e6a8c889886c35f946053d984d1de9b10e8c554590f8a343669b365b3e133d3",
+        "water-hit.png": "19035abfab96128a40760e08feae191ca0aa41447927692557ca546bb93a9110"
+      }
+    }
+  },
+  "macOS": {
+    "appBuildGUID": "f194fc8cd3934d619dbf59a0f07df00f",
+    "gameTimeSeconds": 24.400056838989258,
+    "exitCode": 0,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "authoredScenarioSha256": "6e300b531945d27b9b74405c12b67c948c7ce04237de8fe32a3fde276f2c97ed",
+    "targetedNavalFire": [
+      {
+        "time": 0.7000000476837158,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 1.1000001430511475,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.499998092651367,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.199995040893555,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.199995040893555,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 11.700008392333984,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.200021743774414,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.30002212524414,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 18.900035858154297,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 22.200048446655273,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 22.500049591064453,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      }
+    ],
+    "targetedNavalDamage": [
+      {
+        "time": 1.2000001668930054,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 1.8000003099441528,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.999997615814209,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.699996948242188,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.89999771118164,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 12.200010299682617,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.800024032592773,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.9000244140625,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 19.40003776550293,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 22.90005111694336,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 23.000051498413086,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      }
+    ],
+    "localEvidence": "Builds/Content194/NativeFleet/smoke.json",
+    "rawScreenshotSha256": "ef3a1118c5cce77b6106f7967af2828e15197e5949bbc6f81de8bb2c340a5188",
+    "recordingPath": "Builds/Content194/NativeFleet/Data/Replays/replay-5eb63cf9a98449be9072d4bb803fb54a.replay.json",
+    "recordingSha256": "9c038dd3dfb7dcb472dfbef4daea0bcf66cccc1dd987e6c14d286cccaae67a0e"
+  },
+  "package": {
+    "zip_bytes": 195426018,
+    "zip_sha256": "da2fb2b2786bee1365ef5bbb129f23e24995055ece0fa39177a1548f3dd69238",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "localPath": "Builds/Content194/Frontier-Reckoning-194-macOS.zip",
+    "signatureVerified": true
+  },
+  "publishedPreviews": [
+    {
+      "path": "Docs/Showcase/naval194-comparison.jpg",
+      "sha256": "e9a9dcef754206a8a9d195840375f1444d12b20e591695a5c9d2c5b97e1f41bb"
+    },
+    {
+      "path": "Docs/Showcase/naval194-native.jpg",
+      "sha256": "36f5cc85b515a4426fbe280a34a814a662de47da3f25b5e5413a69dc488b0ae9"
+    }
+  ]
+}
