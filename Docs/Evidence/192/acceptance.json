@@ -1,0 +1,264 @@
+{
+  "version": 192,
+  "status": "FIVE_VESSEL_PRESENTATION_AND_AUTHORED_NAVAL_ENGAGEMENT_VERIFIED",
+  "tests": {
+    "total": 40,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0,
+    "resultXml": "Builds/Content192/verified.xml",
+    "resultSha256": "a74314bb9ba8437cf2d495351114ae463d654df373c84df90396ddd8159bf43d",
+    "initialXmlSha256": "544f76c8dbd6d4ef5cd825bea1a06a6b132cb0af4a9edf22201b4db04fa6c9cf",
+    "scope": "Controlled real model, five ship pose and clearance contracts, scene capture, water input, target damage, naval embarking and disembarking, Dutch shipment.",
+    "geometryChecks": "1,100 owned-hull pose and heading samples across five roles; at most eight shared material slots per mesh.",
+    "testedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/FleetPresentation.cs",
+        "sha256": "a0d9626390f4ab65794ce5551ee6f5ecfacf0acb6f70d62a0a91a1a4dbf01353"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/RiverVesselHull.cs",
+        "sha256": "f1ac220466e6d5242bc87c0346aa3027efe0fe89c20608d865bb2adfa2309ec4"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/RiverVesselHull.cs.meta",
+        "sha256": "e1052493ac88fd79d8fd09b5f21b296a8b93d526e104f5bd0a98cfcb39dbb5c1"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentation.cs",
+        "sha256": "3e9586360e12d445dd803c3d6f58ec7a22a31c6f84105fbc07dbfbe13afb0d7d"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationFleet085.cs",
+        "sha256": "96c2b920a42b24560ac09180fc89e04a25f9618ba4dfc80a7481269bd79e57e1"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationJapan110.cs",
+        "sha256": "f3e87c9099486fcdcb176a6cb581f1457ffc1d9683264676baee030ad23c4088"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/HarborSilhouette080Tests.cs",
+        "sha256": "6e5686b9663206d361ef715ac89722d4f37e1e0f4819ed02d562c87bb4e318be"
+      }
+    ]
+  },
+  "comparison": {
+    "seed": 314159,
+    "map": "estuary",
+    "worldStateSha256": "b59d883d222394448f9d27c56de4cb0b49a841f1d832ddc311a7d98f565026d7",
+    "geometry": {
+      "Before": [
+        "fishing_boat: 10 batches, 3688 vertices, 1,1,1,6,8,2,2,1,1,1 material slots",
+        "gunboat: 10 batches, 3384 vertices, 1,1,1,5,6,2,2,1,1,1 material slots",
+        "transport_ship: 7 batches, 3950 vertices, 1,1,5,7,1,1,1 material slots",
+        "frigate: 8 batches, 4080 vertices, 1,1,1,7,8,1,1,1 material slots",
+        "monitor: 7 batches, 2544 vertices, 1,1,5,6,1,1,1 material slots"
+      ],
+      "Verified": [
+        "fishing_boat: 10 batches, 3548 vertices, 1,1,1,5,8,2,2,1,1,1 material slots",
+        "gunboat: 10 batches, 3284 vertices, 1,1,1,4,6,2,2,1,1,1 material slots",
+        "transport_ship: 7 batches, 4090 vertices, 1,1,4,8,1,1,1 material slots",
+        "frigate: 8 batches, 4776 vertices, 1,1,1,4,8,1,1,1 material slots",
+        "monitor: 7 batches, 3156 vertices, 1,1,3,7,1,1,1 material slots"
+      ]
+    },
+    "scope": "Same camera and world snapshot, five same-team vessels placed in legal water."
+  },
+  "nativeFleet": {
+    "scope": "Unmodified macOS binary loading a validated authored fleet drill; French versus Ottoman, autoplay x1.",
+    "appBuildGUID": "af902e647a6c42eaa0b6a553dd2f695c",
+    "gameTimeSeconds": 22.60004997253418,
+    "exitCode": 0,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "authoredScenarioSha256": "6e300b531945d27b9b74405c12b67c948c7ce04237de8fe32a3fde276f2c97ed",
+    "targetedNavalFire": [
+      {
+        "time": 0.7000000476837158,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 1.1000001430511475,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.499998092651367,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.199995040893555,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.199995040893555,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 11.700008392333984,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.200021743774414,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.30002212524414,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 18.900035858154297,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 22.200048446655273,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 22.500049591064453,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      }
+    ],
+    "targetedNavalDamage": [
+      {
+        "time": 1.2000001668930054,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 1.8000003099441528,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 4.999997615814209,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.699996948242188,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 8.89999771118164,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 12.200010299682617,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.800024032592773,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      },
+      {
+        "time": 15.9000244140625,
+        "entity": 11,
+        "target": 12,
+        "amount": 28.0,
+        "message": "Ranged"
+      },
+      {
+        "time": 19.40003776550293,
+        "entity": 10,
+        "target": 12,
+        "amount": 83.20000457763672,
+        "message": "Ranged"
+      }
+    ],
+    "triggerAtGameSeconds": 12.000009536743164,
+    "trigger": "fleet-departure \u00b7 execution 1",
+    "scopeNote": "Signed native client with authored battle scene and timed orders. Both player frigate and monitor hit the specified enemy after the trigger.",
+    "localEvidence": "Builds/Content192/NativeFleet/smoke.json",
+    "rawScreenshotSha256": "16460589d448524cf75e9959036b068695cd68fff4dffb8d064ce8fd8fdfade8",
+    "replayPath": "Builds/Content192/NativeFleet/Data/Replays/replay-03e68e894cf74618a25e177f18701853.replay.json",
+    "replayFileSha256": "320f0ee02eb2c20ca7913cb5ea4f10e00c3c86cc8690de1319684d78146cd7ef"
+  },
+  "package": {
+    "zip_path": "Builds/Content192/Frontier-Reckoning-192-macOS.zip",
+    "zip_bytes": 195421692,
+    "zip_sha256": "e200904146431517eefc37ce15b7be298648368e0c6c161663772a4d2e5058cb",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "codesignExitCode": 0
+  },
+  "storage": {
+    "expandedBuildsRetained": [
+      191,
+      192
+    ],
+    "retiredExpandedBuild": 190,
+    "restoreArchive": "Builds/Content190/Frontier-Reckoning-190-macOS.zip",
+    "verifiedRestoredApplicationMembers": 187,
+    "allocatedKiBRemoved": 515428,
+    "localEvidence": "Builds/StorageCleanup192/app-190-removal-report.json"
+  },
+  "previews": [
+    {
+      "path": "Docs/Showcase/fleet192-comparison.jpg",
+      "sha256": "4eca4bd57480e4d7630d39dbc01ccefed25c099872e9d0ebd2bd41ff2dec05ec"
+    },
+    {
+      "path": "Docs/Showcase/fleet192-frigate.jpg",
+      "sha256": "762552e9b611b5dfbe520c9249b5f1d9fdb3fe66d30ef48760386833a198be3c"
+    },
+    {
+      "path": "Docs/Showcase/fleet192-native.jpg",
+      "sha256": "5216d0c6897d47b7e530c6f1b50d4d1ecabd6b722688a7ca9f45a2e892e0062b"
+    }
+  ]
+}

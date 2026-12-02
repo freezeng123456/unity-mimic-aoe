@@ -7,19 +7,7 @@ namespace Frontier
     // All fixed fittings join the original batches; motion and gun pivots remain owned by their existing rigs.
     public static partial class WaterPresentation
     {
-        static Material HullShadow085=>ArchitecturalMaterials.Get(Surface.Wood,new Color(.19f,.14f,.095f));
-        static Material NavalWale085=>ArchitecturalMaterials.Get(Surface.Wood,new Color(.17f,.24f,.23f));
-        static Material WorkingHull085=>ArchitecturalMaterials.Get(Surface.Wood,new Color(.56f,.48f,.32f));
         static Material WorkingCanvas085=>ArchitecturalMaterials.Get(Surface.Cloth,new Color(.72f,.66f,.49f));
-
-        static Material HullStrake085(string role,int ring,Material paint)
-        {
-            if(ring==3)return paint;
-            if(role=="frigate")return ring==0?HullShadow085:ring==1?Wood:NavalWale085;
-            if(role=="transport_ship")return ring==0?DarkWood:ring==1?Wood:PaleWood;
-            if(role=="fishing_boat")return ring==0?DarkWood:ring==1?Wood:WorkingHull085;
-            return ring%2==0?Wood:DarkWood;
-        }
 
         static void BuildFishingCanopy085(ArchitecturalGeometry cargo)
         {
@@ -28,10 +16,8 @@ namespace Frontier
             var leftA=new Vector3(-.52f,1.43f,-.90f);var leftB=new Vector3(-.52f,1.43f,.29f);
             var rightA=new Vector3(.52f,1.49f,-.90f);var rightB=new Vector3(.52f,1.49f,.29f);
             var ridgeA=new Vector3(-.04f,1.61f,-.90f);var ridgeB=new Vector3(-.04f,1.61f,.29f);
-            cargo.Quad(leftA,leftB,ridgeB,ridgeA,Canvas);
-            cargo.Quad(ridgeA,ridgeB,rightB,rightA,Canvas);
-            cargo.Quad(ridgeA,ridgeB,leftB,leftA,Canvas);
-            cargo.Quad(rightA,rightB,ridgeB,ridgeA,Canvas);
+            ClothPanel(cargo,leftA,leftB,ridgeB,ridgeA,Canvas);
+            ClothPanel(cargo,ridgeA,ridgeB,rightB,rightA,Canvas);
             cargo.Beam(ridgeA,ridgeB,.045f,.045f,DarkWood);
             cargo.Beam(leftA,leftB,.045f,.055f,PaleWood);
             cargo.Beam(rightA,rightB,.045f,.055f,PaleWood);
@@ -39,45 +25,133 @@ namespace Frontier
 
         static void BuildTransportCanopy085(ArchitecturalGeometry deck,Material cloth)
         {
-            // The existing open troop/cargo bays stay hollow. A warm awning is
-            // distinct from both the frigate's two square rigs and the fishing tent.
+            const float rear=-1.38f, front=.19f;
+            Vector3 Roof(float side,float z)
+            {
+                float between=Mathf.InverseLerp(rear,front,z);
+                float sag=.048f*Mathf.Sin(between*Mathf.PI);
+                return new Vector3(side*.70f,1.76f-.28f*side*side-sag,z);
+            }
+            const int panels=8;
+            for(int panel=0;panel<panels;panel++)
+            {
+                float left=-1+2f*panel/panels,right=left+2f/panels;
+                for(int length=0;length<4;length++)
+                {
+                    float a=Mathf.Lerp(rear,front,length*.25f),b=Mathf.Lerp(rear,front,(length+1)*.25f);
+                    ClothPanel(deck,Roof(left,a),Roof(left,b),Roof(right,b),Roof(right,a),
+                        panel==0||panel==panels-1?WorkingCanvas085:Canvas);
+                }
+                foreach(float z in new[]{rear,front})
+                    deck.Beam(Roof(left,z),Roof(right,z),.040f,.04f,DarkWood);
+            }
             foreach(float side in new[]{-1f,1f})
             {
-                foreach(float z in new[]{-1.25f,.05f})deck.Cylinder(new Vector3(side*.55f,.90f,z),.042f,1.10f,DarkWood,8);
-                var aft=new Vector3(side*.61f,1.45f,-1.37f);var fore=new Vector3(side*.61f,1.45f,.17f);
-                var aftRidge=new Vector3(0,1.72f,-1.37f);var foreRidge=new Vector3(0,1.72f,.17f);
-                deck.Quad(aft,fore,foreRidge,aftRidge,WorkingCanvas085);deck.Quad(aftRidge,foreRidge,fore,aft,WorkingCanvas085);
-                var drop=Vector3.down*.14f;
-                deck.Quad(aft+drop,aft,fore,fore+drop,cloth);deck.Quad(fore+drop,fore,aft,aft+drop,cloth);
-                deck.Beam(aft,fore,.065f,.065f,DarkWood);
+                foreach(float z in new[]{-1.25f,.05f})
+                    deck.Beam(new Vector3(side*.56f,.37f,z),Roof(side,z),.072f,.072f,DarkWood);
+                var aft=Roof(side,rear);
+                var fore=Roof(side,front);
+                var mid=Roof(side,(rear+front)*.5f);
+                var drop=Vector3.down*.12f;
+                ClothPanel(deck,aft,aft+drop,mid+drop,mid,cloth);
+                ClothPanel(deck,mid,mid+drop,fore+drop,fore,cloth);
             }
-            deck.Beam(new Vector3(0,1.72f,-1.37f),new Vector3(0,1.72f,.17f),.065f,.065f,DarkWood);
         }
 
-        static void BuildFrigateRig085(ArchitecturalGeometry deck,Material cloth)
+        static void BuildFrigateRig(ArchitecturalGeometry deck,Material cloth)
         {
-            foreach(float z in new[]{-.9f,.84f})
+            const float main=-.43f,fore=.95f,mizzen=-1.65f;
+            Mast(main,2.26f,.91f);
+            Mast(fore,2.01f,.76f);
+            SquareSail(main,1.05f,1.69f,.87f,.32f);
+            SquareSail(main,1.72f,2.14f,.52f,.21f);
+            SquareSail(fore,1.08f,1.90f,.67f,.29f);
+            var mizzenTop=new Vector3(0,1.93f,mizzen);
+            var tack=new Vector3(-.08f,1.00f,mizzen+.30f);
+            var clew=new Vector3(.35f,1.08f,mizzen-.50f);
+            var belly=Vector3.Lerp(tack,clew,.55f)+new Vector3(.095f,.10f,0);
+            deck.Beam(new Vector3(0,.51f,mizzen),mizzenTop,.064f,.064f,DarkWood);
+            deck.Beam(mizzenTop,clew+Vector3.down*.035f,.046f,.046f,DarkWood);
+            deck.Triangle(mizzenTop,tack,belly,Canvas);
+            deck.Triangle(mizzenTop,belly,tack,Canvas);
+            deck.Triangle(mizzenTop,belly,clew,Canvas);
+            deck.Triangle(mizzenTop,clew,belly,Canvas);
+            var sprit=new Vector3(0,.80f,2.48f);
+            deck.Beam(new Vector3(0,.46f,1.69f),sprit,.082f,.082f,DarkWood);
+            deck.Beam(sprit,new Vector3(0,1.94f,fore),.021f,.022f,Rope);
+            deck.Beam(new Vector3(0,2.24f,main),new Vector3(0,1.21f,fore-.13f),.020f,.021f,Rope);
+            var flag=new Vector3(0,2.23f,main);
+            ClothPanel(deck,flag,flag-Vector3.up*.14f,flag+new Vector3(.43f,-.13f,-.10f),
+                flag+new Vector3(.44f,-.025f,-.075f),cloth);
+
+            void Mast(float z,float top,float chainplate)
             {
-                // Original mast stations and height; broad shallow canvas folds
-                // curve forward, rather than reading as two rigid cream boxes.
-                deck.Cylinder(new Vector3(0,1.11f,z),.055f,1.55f,DarkWood,10);
-                var top=new[]{new Vector3(-.64f,1.84f,z-.04f),new Vector3(0,1.84f,z+.015f),new Vector3(.64f,1.84f,z-.04f)};
-                var foot=new[]{new Vector3(-.48f,1.38f,z+.26f),new Vector3(0,1.43f,z+.38f),new Vector3(.48f,1.38f,z+.26f)};
-                var fold=Vector3.forward*.08f;
-                for(int i=0;i<2;i++)
+                deck.Beam(new Vector3(0,.35f,z),new Vector3(0,top,z-.055f),.085f,.083f,DarkWood);
+                foreach(float side in new[]{-1f,1f})
                 {
-                    var a=top[i];var b=top[i+1];var c=foot[i+1];var d=foot[i];
-                    var lowerA=Vector3.Lerp(d,a,.22f);var lowerB=Vector3.Lerp(c,b,.22f);
-                    deck.Quad(a,b,lowerB,lowerA,Canvas);deck.Quad(lowerA,lowerB,c,d,cloth);
-                    deck.Quad(d+fold,c+fold,b+fold,a+fold,Canvas);
-                    deck.Quad(a+fold,b+fold,b,a,Canvas);deck.Quad(d,c,c+fold,d+fold,Canvas);
+                    var a=new Vector3(side*chainplate,.51f,z-.30f);
+                    var b=a-Vector3.forward*.33f;
+                    deck.Beam(a,new Vector3(0,top-.25f,z-.045f),.024f,.024f,Rope);
+                    deck.Beam(b,new Vector3(0,top-.27f,z-.045f),.021f,.021f,Rope);
                 }
-                deck.Quad(top[0]+fold,top[0],foot[0],foot[0]+fold,Canvas);
-                deck.Quad(top[2],top[2]+fold,foot[2]+fold,foot[2],Canvas);
-                deck.Beam(new Vector3(-.64f,1.85f,z-.04f),new Vector3(.64f,1.85f,z-.04f),.055f,.055f,DarkWood);
-                deck.Beam(new Vector3(-.56f,1.61f,z+.10f),new Vector3(.56f,1.61f,z+.10f),.035f,.035f,Rope);
-                foreach(float side in new[]{-1f,1f})deck.Beam(new Vector3(0,1.88f,z),new Vector3(side*.86f,.47f,z+.45f),.022f,.022f,Rope);
             }
+
+            void SquareSail(float z,float foot,float head,float width,float fullness)
+            {
+                Vector3 Panel(float side,float height)
+                {
+                    float curve=Mathf.Sin(height*Mathf.PI*.88f)*fullness*(1-.41f*side*side);
+                    float x=side*width*(1-.18f*height);
+                    return new Vector3(x,Mathf.Lerp(head,foot,height)+height*(1-side*side)*.09f,
+                        z+curve+x*.22f);
+                }
+                const int columns=8, rows=4;
+                for(int column=0;column<columns;column++)
+                for(int row=0;row<rows;row++)
+                {
+                    float a=column*2f/columns-1,b=(column+1)*2f/columns-1;
+                    float t=row/(float)rows,u=(row+1)/(float)rows;
+                    ClothPanel(deck,Panel(a,t),Panel(a,u),Panel(b,u),Panel(b,t),
+                        z == main && head < 1.70f && row == rows - 1 ? cloth : Canvas);
+                }
+                deck.Beam(Panel(-1.09f,0)+Vector3.up*.028f,Panel(1.09f,0)+Vector3.up*.028f,.049f,.049f,DarkWood);
+                foreach(float side in new[]{-1f,1f})
+                    deck.Beam(Panel(side,1),new Vector3(side*width*.84f,.50f,z-.38f),.021f,.021f,Rope);
+            }
+        }
+
+        static void ClothPanel(ArchitecturalGeometry geometry,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Material material)
+        {
+            geometry.Quad(a,b,c,d,material);
+            geometry.Quad(a,d,c,b,material);
+        }
+
+        static void BuildMonitorCasemate(ArchitecturalGeometry deck)
+        {
+            var armor=ArchitecturalMaterials.Get(Surface.Metal,new Color(.33f,.37f,.35f));
+            var outline=new[]
+            {
+                new Vector2(.42f,.73f),new Vector2(.72f,.41f),new Vector2(.72f,-.57f),new Vector2(.46f,-.83f),
+                new Vector2(-.46f,-.83f),new Vector2(-.72f,-.57f),new Vector2(-.72f,.41f),new Vector2(-.42f,.73f)
+            };
+            Vector3 Plate(int index,float height,float scale)
+            {
+                Vector2 point=outline[index]*scale;
+                return new Vector3(point.x,height,point.y-.62f);
+            }
+            for(int i=0;i<outline.Length;i++)
+            {
+                int j=(i+1)%outline.Length;
+                deck.Quad(Plate(j,.36f,1),Plate(j,.91f,.76f),Plate(i,.91f,.76f),Plate(i,.36f,1),i%2==0?Iron:armor);
+                deck.Beam(Plate(i,.39f,.99f),Plate(j,.39f,.99f),.043f,.044f,DarkWood);
+                deck.Beam(Plate(i,.92f,.77f),Plate(j,.92f,.77f),.054f,.052f,armor);
+                deck.Triangle(new Vector3(0,.92f,-.62f),Plate(i,.92f,.77f),Plate(j,.92f,.77f),Iron);
+            }
+            deck.Cylinder(new Vector3(-.25f,.995f,-.75f),.19f,.15f,armor,12);
+            deck.Cylinder(new Vector3(-.25f,1.085f,-.75f),.145f,.043f,DarkWood,12);
+            deck.Box(new Vector3(0,.49f,.70f),new Vector3(1.17f,.16f,.97f),armor);
+            foreach(float side in new[]{-1f,1f})
+                deck.Beam(new Vector3(side*.58f,.57f,.20f),new Vector3(side*.47f,.55f,1.21f),.066f,.064f,DarkWood);
         }
 
         static void RefineFleetRole085(ArchitecturalGeometry deck,string role,Material cloth)

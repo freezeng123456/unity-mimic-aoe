@@ -14,7 +14,7 @@ namespace Frontier
             bool fune=role=="fune", armored=role=="tekkousen";
             float width=fune?.76f:armored?1.22f:1.05f;
             float length=fune?1.90f:armored?2.75f:2.30f;
-            Hull(hull,width,length,team,role);
+            Hull(hull,width,length,team);
             var lacquer=ArchitecturalMaterials.Get(S.Wood,new Color(.52f,.23f,.15f));
             var brass=ArchitecturalMaterials.Get(S.Metal,new Color(.67f,.49f,.25f));
             var cloth=ArchitecturalMaterials.Get(S.Cloth,team);

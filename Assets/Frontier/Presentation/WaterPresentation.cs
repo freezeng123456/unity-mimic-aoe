@@ -221,12 +221,20 @@ namespace Frontier
             var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
             var hull=new ArchitecturalGeometry();var cargo=new ArchitecturalGeometry();
             float width=gunboat?.76f:.63f,length=gunboat?1.92f:1.64f;
-            Hull(hull,width,length,team,gunboat?"gunboat":"fishing_boat");
+            BuildRiverHull(hull,width,length,team,gunboat?"gunboat":"fishing_boat");
             var cloth=ArchitecturalMaterials.Get(Surface.Cloth,team);
             if(gunboat)
             {
-                cargo.Box(new Vector3(0,.55f,-.62f),new Vector3(.96f,.34f,.84f),Wood);
-                cargo.Box(new Vector3(0,.74f,-.62f),new Vector3(1.04f,.07f,.95f),PaleWood);
+                // A recessed working cockpit behind the visible bow fitting.
+                cargo.Box(new Vector3(0,.39f,-.62f),new Vector3(.96f,.14f,.84f),DarkWood);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    var back=new Vector3(side*.51f,.67f,-1.14f);
+                    var front=new Vector3(side*.51f,.75f,-.16f);
+                    cargo.Quad(back-Vector3.up*.24f,back,front,front-Vector3.up*.24f,Wood);
+                    cargo.Quad(front-Vector3.up*.24f,front,back,back-Vector3.up*.24f,Wood);
+                    cargo.Beam(back,front,.070f,.060f,PaleWood);
+                }
                 cargo.Box(new Vector3(0,.57f,.75f),new Vector3(.72f,.25f,.57f),DarkWood);
                 foreach(float x in new[]{-.39f,.39f})cargo.Cylinder(new Vector3(x,.58f,.71f),.13f,.08f,Iron,12,Quaternion.Euler(0,0,90));
                 var barrel=new ArchitecturalGeometry();
@@ -299,7 +307,7 @@ namespace Frontier
             mesh.RecalculateTangents();motion.Wake=t.GetComponent<MeshRenderer>();motion.Wake.shadowCastingMode=ShadowCastingMode.Off;motion.Wake.enabled=false;
         }
 
-        static void Hull(ArchitecturalGeometry g,float width,float length,Color team,string role=null)
+        static void Hull(ArchitecturalGeometry g,float width,float length,Color team)
         {
             const int segments=16;Vector3 P(int i,float y,float scale)
             {
@@ -311,7 +319,8 @@ namespace Frontier
             for(int ring=0;ring<4;ring++)for(int i=0;i<segments;i++)
             {
                 float lower=-.12f+ring*.125f,upper=lower+.119f,lo=.58f+ring*.105f,hi=lo+.105f;
-                g.Quad(P(i+1,lower,lo),P(i+1,upper,hi),P(i,upper,hi),P(i,lower,lo),HullStrake085(role,ring,paint));
+                var material=ring==3?paint:ring%2==0?Wood:DarkWood;
+                g.Quad(P(i+1,lower,lo),P(i+1,upper,hi),P(i,upper,hi),P(i,lower,lo),material);
             }
             for(int i=0;i<segments;i++)
             {

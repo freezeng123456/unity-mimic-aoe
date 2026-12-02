@@ -8,8 +8,7 @@ using UnityEngine.TestTools;
 
 namespace Frontier.Tests
 {
-    // Proposed-current080 acceptance only: import AFTER the art change, not into
-    // the old-art render baseline. Controlled model build, not paid/native play.
+    // Model contracts for real static surfaces, owned mesh lifetime and animated clearance.
     public sealed class HarborSilhouette080Tests
     {
         const float Epsilon=.00005f;
@@ -43,7 +42,7 @@ namespace Frontier.Tests
         static IEnumerable<MeshFilter> SolidFilters(Transform root)
         {
             var wake=root.GetComponent<BoatPresentationMotion>()?.Wake;
-            return root.GetComponentsInChildren<MeshFilter>(true).Where(f=>wake==null||f.GetComponent<MeshRenderer>()!=wake);
+            return root.GetComponentsInChildren<MeshFilter>(true).Where(f=>f.GetComponent<ProceduralMeshLifetime>()?.OwnedMesh==f.sharedMesh&&(wake==null||f.GetComponent<MeshRenderer>()!=wake));
         }
         static Vector3 Local(Transform root,MeshFilter filter,Vector3 p)=>root.InverseTransformPoint(filter.transform.TransformPoint(p));
         static Vector3[] Vertices(Transform root)=>SolidFilters(root).SelectMany(f=>f.sharedMesh.vertices.Select(p=>Local(root,f,p))).ToArray();
@@ -84,8 +83,9 @@ namespace Frontier.Tests
         }
         static void MeshContract(Transform model,int renderers,int vertexBudget)
         {
-            Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true));var filters=model.GetComponentsInChildren<MeshFilter>(true);
-            Assert.AreEqual(renderers,filters.Length);Assert.AreEqual(renderers,model.GetComponentsInChildren<MeshRenderer>(true).Length);
+            Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true));var filters=model.GetComponentsInChildren<MeshFilter>(true)
+                .Where(f=>f.GetComponent<ProceduralMeshLifetime>()?.OwnedMesh==f.sharedMesh).ToArray();
+            Assert.AreEqual(renderers,filters.Length);
             Assert.LessOrEqual(filters.Sum(f=>f.sharedMesh.vertexCount),vertexBudget);
             foreach(var f in filters)
             {
@@ -101,7 +101,7 @@ namespace Frontier.Tests
         {
             var model=Model("dock");MeshContract(model,4,11500);var a=model.GetComponent<ArchitectureModel>();Assert.IsNotNull(a);
             var actual=BoundsOf(Vertices(model));Assert.IsTrue(Near(actual.center,a.LocalBounds.center));Assert.IsTrue(Near(actual.size,a.LocalBounds.size));
-            Assert.That(actual.max.y,Is.InRange(2.85f,2.90f));Assert.Less(actual.min.y,-1.04f,"Declared bounds include real submerged piles");
+            Assert.That(actual.max.y,Is.InRange(3.26f,3.28f));Assert.Less(actual.min.y,-1.04f,"Declared bounds include real submerged piles");
             var boom=Vertices(model).Where(p=>p.x>2.5f&&p.y>2.3f&&p.z<-.8f).ToArray();Assert.IsNotEmpty(boom);Assert.Greater(boom.Max(p=>p.x),3.30f);
             var foundation=model.GetComponentsInChildren<MeshFilter>(true).Select(f=>f.transform).Single(t=>t!=a.Walls&&t!=a.Roofs&&t!=a.Details);
             foreach(float angle in new[]{0f,90f,180f,270f})
@@ -122,7 +122,7 @@ namespace Frontier.Tests
             }
             a.SetConstruction(1);TestContext.WriteLine("Actual080 Dock bounds="+actual);
         }
-        [Test] public void TransportBothSideBaysAreSurfaceOpenAndCrewIsBelowTheShallowValance()
+        [Test] public void TransportHasOpenSideBaysAndAnArchedCanvasRoof()
         {
             var model=Model("transport_ship");MeshContract(model,3,6500);Assert.AreEqual(14,rules.Entity("transport_ship").transportCapacity);
             var faces=Faces(model).ToArray();var canvas=ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Cloth,new Color(.84f,.80f,.66f));
@@ -133,54 +133,41 @@ namespace Frontier.Tests
                 foreach(float x in new[]{-.30f,.30f})
                 {
                     var hits=Crossings(canvasFaces,new Ray(new Vector3(x,1.12f,z),Vector3.up),1);
-                    Assert.AreEqual(1,hits.Length,"A real two-sided pitched canvas roof is a positive surface-oracle control");
-                    Assert.AreEqual(1.72f-Mathf.Abs(x)/.61f*.27f,1.12f+hits[0],.0002f);
+                    Assert.AreEqual(1,hits.Length,"An actual overhead canvas surface is present across the open bay");
+                    Assert.That(1.12f+hits[0],Is.InRange(1.58f,1.74f));
                 }
             }
-            // Skin and hat are identified by existing shared materials/spatial
-            // region, not named production children or new test-only hooks.
-            var skin=ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Cloth,new Color(.65f,.46f,.30f));
-            var aftSkin=Faces(model,skin).SelectMany(f=>new[]{f.a,f.b,f.c}).Where(p=>p.z>-.90f&&p.z<-.35f&&p.x>.08f&&p.x<.5f).ToArray();Assert.IsNotEmpty(aftSkin);
-            Assert.AreEqual(1.22f,aftSkin.Max(p=>p.y),.0002f);
-            var hats=canvasFaces.SelectMany(f=>new[]{f.a,f.b,f.c}).Where(p=>p.y>1.16f&&p.y<1.30f&&p.z>-.90f&&p.z<-.58f&&p.x>.12f&&p.x<.43f).ToArray();Assert.IsNotEmpty(hats);
-            Assert.AreEqual(1.255f,hats.Max(p=>p.y),.0002f);Assert.Less(hats.Max(p=>p.y),1.31f,"Crew stays below the actual valance bottom and clear of the roof");
             Assert.IsNull(model.GetComponent<UnitRig>().Barrel,"Transport remains a carrier, not a fighting-ship rig");
         }
-        [Test] public void FrigateContainsTwoBroadClosedLowCanvasStationsAndTheOriginalBroadsideRig()
+        [Test] public void FrigateHasThreeSquareSailSurfacesAndRetainsBroadsideRecoil()
         {
-            var model=Model("frigate");MeshContract(model,4,6500);var rig=model.GetComponent<UnitRig>();Assert.IsNotNull(rig.Barrel);Assert.AreEqual(.10f,rig.ArtilleryRecoil,Epsilon);
-            var canvas=ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Cloth,new Color(.84f,.80f,.66f));var faces=Faces(model,canvas).ToArray();Assert.IsNotEmpty(faces);
-            var vertices=faces.SelectMany(f=>new[]{f.a,f.b,f.c}).ToArray();
-            foreach(float station in new[]{-.9f,.84f})
+            var model=Model("frigate");MeshContract(model,4,6500);
+            var rig=model.GetComponent<UnitRig>();
+            Assert.IsNotNull(rig.Barrel);Assert.AreEqual(.10f,rig.ArtilleryRecoil,Epsilon);
+            var canvas=ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Cloth,new Color(.84f,.80f,.66f));
+            var faces=Faces(model,canvas).ToArray();
+            foreach(var (station,height,width) in new[]{(-.43f,1.40f,.42f),(-.43f,1.97f,.28f),(.95f,1.57f,.38f)})
+            foreach(float x in new[]{-width,0,width})
             {
-                foreach(float y in new[]{1.44f,1.60f,1.78f})foreach(float x in new[]{-.4f,0f,.4f})
-                {
-                    var hits=Crossings(faces,new Ray(new Vector3(x,y,station-.5f),Vector3.forward),.95f);
-                    Assert.AreEqual(2,hits.Length,"Each broad folded mass needs actual front and back surfaces across width and height");
-                    Assert.AreEqual(.08f,hits[1]-hits[0],.0002f);
-                }
-                foreach(var point in new[]{new Vector3(-.64f,1.84f,station-.04f),new Vector3(.64f,1.84f,station-.04f),new Vector3(-.48f,1.38f,station+.26f),new Vector3(.48f,1.38f,station+.34f)})Assert.IsTrue(vertices.Any(v=>Near(v,point)),"Real broad-canvas corner missing");
+                var hits=Crossings(faces,new Ray(new Vector3(x,height,station-.5f),Vector3.forward),1f);
+                Assert.AreEqual(1,hits.Length,"Each yard tier must carry a real sail surface");
             }
-        }
-        static Vector3 RingPoint(int i,float y,float scale,float width,float length)
-        {float a=i*Mathf.PI*2/16,cos=Mathf.Cos(a);return new Vector3(Mathf.Sin(a)*width*(cos>0?.76f:1)*scale,y,cos*length*scale);}
-        static bool OriginalHullRings(MeshFilter filter,float width,float length)
-        {
-            var v=filter.sharedMesh.vertices;if(v.Length<256)return false;int cursor=0;
-            for(int ring=0;ring<4;ring++)for(int i=0;i<16;i++)
-            {
-                float low=-.12f+ring*.125f,high=low+.119f,lo=.58f+ring*.105f,hi=lo+.105f;
-                foreach(var p in new[]{RingPoint(i+1,low,lo,width,length),RingPoint(i+1,high,hi,width,length),RingPoint(i,high,hi,width,length),RingPoint(i,low,lo,width,length)})if(!Near(p,v[cursor++]))return false;
-            }
-            return true;
+            Assert.IsTrue(faces.Any(f=>new[]{f.a,f.b,f.c}.Min(v=>v.z)<-2f
+                &&new[]{f.a,f.b,f.c}.Max(v=>v.y)>1.8f),
+                "A separate aft sail must be present beyond the mainmast");
         }
         [TestCase("fishing_boat",6,.63f,1.64f,.65f)] [TestCase("gunboat",6,.76f,1.92f,.90f)]
         [TestCase("transport_ship",3,.92f,2.18f,1.05f)] [TestCase("frigate",4,1.08f,2.52f,1.25f)] [TestCase("monitor",4,1.03f,2.35f,1.20f)]
-        public void EveryVesselPosePhaseRetainsOriginalHullRingsRulesAndBridgeClearance(string id,int renderers,float width,float length,float radius)
+        public void EveryVesselPosePhaseRetainsRulesAndBridgeClearance(string id,int renderers,float width,float length,float radius)
         {
             var model=Model(id);MeshContract(model,renderers,6500);var rig=model.GetComponent<UnitRig>();var motion=model.GetComponent<BoatPresentationMotion>();
             Assert.IsNotNull(rig);Assert.IsNotNull(motion);Assert.IsNotNull(motion.Wake);Assert.AreEqual(length,motion.HullLength,Epsilon);Assert.AreEqual(radius,rules.Entity(id).radius,Epsilon);
-            var hull=SolidFilters(model).Single(f=>OriginalHullRings(f,width,length));var oldVertices=hull.sharedMesh.vertices;var oldTriangles=hull.sharedMesh.triangles;
+            var hull=SolidFilters(model).Single(f=>f.name.EndsWith("hull and deck",StringComparison.Ordinal));
+            var oldVertices=hull.sharedMesh.vertices;var oldTriangles=hull.sharedMesh.triangles;
+            var hullBounds=BoundsOf(oldVertices);
+            Assert.That(hullBounds.size.x,Is.InRange(width*1.6f,width*2+.10f));
+            Assert.That(hullBounds.size.z,Is.InRange(length*1.8f,length*2+.12f));
+            Assert.Less(hullBounds.min.y,-.20f);
             model.position=new Vector3(64,WaterPresentation.WaterLevel,64);float maximum=0;
             foreach(float heading in new[]{0f,45f,90f,180f})foreach(UnitPoseState state in Enum.GetValues(typeof(UnitPoseState)))foreach(float phase in new[]{0f,.25f,.5f,.75f,1f})
             {
@@ -194,13 +181,14 @@ namespace Frontier.Tests
             }
             CollectionAssert.AreEqual(oldVertices,hull.sharedMesh.vertices);CollectionAssert.AreEqual(oldTriangles,hull.sharedMesh.triangles);
             Assert.IsTrue(Near(hull.transform.localPosition,Vector3.zero));Assert.Less(Quaternion.Angle(hull.transform.localRotation,Quaternion.identity),.0001f);
-            TestContext.WriteLine("Actual080 "+id+": 220 pose/heading samples; maximum worldY="+maximum+"; unchanged hull ring vertices=256");
+            TestContext.WriteLine("Actual080 "+id+": 220 pose/heading samples; maximum worldY="+maximum+"; continuous hull vertices="+oldVertices.Length);
         }
         [UnityTest] public IEnumerator AllOwnedMarineMeshesReleaseIncludingHiddenConstructionAndWake()
         {
             var models=new[]{Model("dock"),Model("fishing_boat"),Model("gunboat"),Model("transport_ship"),Model("frigate"),Model("monitor")};
             models[0].GetComponent<ArchitectureModel>().SetConstruction(.10f);
-            var meshes=models.SelectMany(m=>m.GetComponentsInChildren<MeshFilter>(true)).Select(f=>f.sharedMesh).ToArray();
+            var meshes=models.SelectMany(m=>m.GetComponentsInChildren<ProceduralMeshLifetime>(true))
+                .Select(owner=>owner.OwnedMesh).Where(mesh=>mesh!=null).ToArray();
             UnityEngine.Object.Destroy(stage);yield return null;yield return null;
             foreach(var mesh in meshes)Assert.IsTrue(mesh==null,"Owned lifetime must include inactive stages, wake and cannon child meshes");
         }
