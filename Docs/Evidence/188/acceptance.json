@@ -1,0 +1,146 @@
+{
+  "version": 188,
+  "status": "RIVER_SCENE_PRESENTATION_VERIFIED",
+  "tests": {
+    "status": "CONTROLLED_SCENE_AND_DIFFERENTIAL_TESTS_VERIFIED",
+    "results": {
+      "after-rerun": {
+        "total": 37,
+        "passed": 34,
+        "failed": 3,
+        "skipped": 0,
+        "xmlSha256": "44ca8ca1b59e87d83294f25fafe5a327de5a6275b073f7c6206bf0a4303898c5"
+      },
+      "edit": {
+        "total": 18,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "xmlSha256": "90393751182b2ee95497d812f2d36835f70fe9c1ec8264a1722cc8a06567230a"
+      },
+      "baseline-failures": {
+        "total": 3,
+        "passed": 0,
+        "failed": 3,
+        "skipped": 0,
+        "xmlSha256": "d67def536c0d888502d32c1e654f11f5b423f30c97b05f4ba2151c7ede2aef3c"
+      }
+    },
+    "matchingBaselineFailures": {
+      "Frontier.Tests.CurvedRiverPresentation063Tests.GroundCrossingsAndAnimatedBoatMeshesReleaseWhenRemoved": "  Deleting/replacing a map must also release ground, current, reeds, deck and gear native meshes\n  Expected: True\n  But was:  False\n",
+      "Frontier.Tests.CurvedRiverPresentation063Tests.TropicalBanksHaveBoundedPalmBatchesThatRespectFogAndNewConstruction": "  Expected: less than or equal to 1000\n  But was:  1474\n",
+      "Frontier.Tests.FogRenderAlignmentTests.WorldFogSurfaceAlignsWithArmyCoordinates": "  Outside villager vision must have the unexplored fog opacity\n  Expected: 0.143874124f +/- 0.0250000004f\n  But was:  0.0735882372f\n"
+    },
+    "views": [
+      {
+        "view": "opening",
+        "originalSha256": "3aaa7551d0554c968f3e31441ed93cd21b910ebf44d52e6b41e359c2b085d36d",
+        "candidateSha256": "50d3537c34e9e67d0d04662f9d50d6a7666e39a2a5648863f78150180f4eb89b",
+        "pixelsChangingAnyChannelAbove3": 208512
+      },
+      {
+        "view": "winding",
+        "originalSha256": "426174ca4ef75b24f83d70b613cae135496c91313cbaa3cae5929d43a82b71d6",
+        "candidateSha256": "98512a38f6c6b397cb408d8d04760d794bb4dd7274c9c6b55ecbd3bd2a4850cb",
+        "pixelsChangingAnyChannelAbove3": 612556
+      },
+      {
+        "view": "tropical",
+        "originalSha256": "d229ca1fddab159bcfdddc1088ac6c180e7ceb0306be7d86477c8392437d8ef7",
+        "candidateSha256": "4dd85cd10a520313fc166c522d1e1fa21862810f001c36bccc288196d5ef56eb",
+        "pixelsChangingAnyChannelAbove3": 639594
+      },
+      {
+        "view": "estuary",
+        "originalSha256": "b4784ebcc45166189fdee61158e8f48c90a3be9823f8a5406ac3e84a94ea9f94",
+        "candidateSha256": "32786fe62e1e381f19ba66f5feedfe6a28410d5c7c22747f0d6bb647c59b84d6",
+        "pixelsChangingAnyChannelAbove3": 640797
+      },
+      {
+        "view": "winding-later",
+        "originalSha256": "1d8947ee7db9d44f73d95b36df546fe685d981061980b3213cfa0dfe5c1aa2b7",
+        "candidateSha256": "ddc92c3e7cea706798e7afe13f8d8e3ed6da455593f378e973476a9b7a301448",
+        "pixelsChangingAnyChannelAbove3": 630053
+      }
+    ],
+    "reviewScope": "Fixed seed 314159, matched camera, normal opening fog and controlled revealed bank shots from actual WorldView and URP. No changes to simulation state during the paired water-time render.",
+    "borderStrip": {
+      "topLeftPixelRectangle": [
+        0,
+        632,
+        1280,
+        684
+      ],
+      "beforeNonBackgroundPixels": 2143,
+      "afterNonBackgroundPixels": 0,
+      "anyRgbChannelThreshold": 3
+    },
+    "waterAnimation": {
+      "phaseStepSeconds": 1.35,
+      "pixelsChangingAnyChannelAbove3": 58259
+    },
+    "changedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/RiverLandscapePresentation.cs",
+        "sha256": "426b4fc862d2058fc79da06178fda273d80cc6fcb1a40e5f1c0928056d2f124b"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WorldView.cs",
+        "sha256": "cea1238def633664f102a305bca7f5efca0c5f3e9a61f290582595a04bfea753"
+      },
+      {
+        "path": "Assets/Frontier/Resources/RiverFlow.shader",
+        "sha256": "4f53b6d6823fded8bd365b051ab3c1807cc83f6641e61c9bc80b10b9fc26398b"
+      },
+      {
+        "path": "Assets/Frontier/Resources/RiverGround.shader",
+        "sha256": "d94075a2476f3814911a80e4f8f2a288ebde172c04a552b7135fb35a27b2e994"
+      },
+      {
+        "path": "Assets/Frontier/Shaders/Fog.shader",
+        "sha256": "a973a23ea17eab793ecacb7d3eefb7bcedfd6f171787e597283df87db8154e60"
+      }
+    ]
+  },
+  "nativeClient": {
+    "status": "PASS",
+    "appBuildGUID": "c7854eb8d6a4489695553a5f95245ef6",
+    "gameTimeSeconds": 180.7018280029297,
+    "exitCode": 0,
+    "normalQuit": true,
+    "checks": {
+      "aliveAtEnd": true,
+      "normalQuitAndExit0": true,
+      "actualWindowScreenshot": true,
+      "matchingBuildGUID": true,
+      "resolution1280x720": true,
+      "autoplay8": true,
+      "ottomanVersusFrench": true,
+      "windingMap": true,
+      "worldProgressed": true,
+      "noExceptions": true,
+      "normalClient": true,
+      "appUnchanged": true
+    },
+    "matchFinished": false,
+    "visualReview": "Reviewed native opening window at 640px. Short water ripples visible on the near bend. The previously exposed horizontal map-edge sliver is absent. This was an autoplay smoke rather than a completed match."
+  },
+  "package": {
+    "zip_bytes": 195415283,
+    "zip_sha256": "a8cef74179325f4d8d725267f490a5e4e1c9bc54ced282ef20813f902d263733",
+    "app_file_or_symlink_count": 187,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  },
+  "cleanup": {
+    "retiredExpandedVersion": 186,
+    "retainedExpandedVersions": [
+      187,
+      188
+    ],
+    "archivePreserved": true,
+    "matchedRestoredMembers": 187,
+    "restoredSignatureVerified": true,
+    "removedAllocatedKiB": 515244
+  }
+}

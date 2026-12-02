@@ -1,5 +1,5 @@
 Shader "Frontier/Fog" {
- Properties { _MainTex ("Visibility", 2D) = "black" {} _WorldSpace ("World-space sampling", Float) = 0 _SoftEdge ("Conservative fog edge", Range(0,1)) = 1 }
+ Properties { _MainTex ("Visibility", 2D) = "black" {} _WorldSpace ("World-space sampling", Float) = 0 _SoftEdge ("Conservative fog edge", Range(0,1)) = 1 _MapEdgeFade ("Map boundary fade in metres", Float) = 0 }
  SubShader { Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
  Pass { Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Off Offset -1, -1
  HLSLPROGRAM
@@ -9,7 +9,7 @@ Shader "Frontier/Fog" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  struct Attributes { float4 positionOS:POSITION; float2 uv:TEXCOORD0; };
  struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; float3 positionWS:TEXCOORD1; };
- float _WorldSpace, _SoftEdge;
+ float _WorldSpace, _SoftEdge, _MapEdgeFade;
  float4 _MainTex_TexelSize;
  TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
  Varyings vert(Attributes i){Varyings o;o.positionCS=TransformObjectToHClip(i.positionOS.xyz);o.uv=i.uv;o.positionWS=TransformObjectToWorld(i.positionOS.xyz);return o;}
@@ -25,6 +25,11 @@ Shader "Frontier/Fog" {
  // The CPU's opaque apron protects unknown cells under bilinear sampling;
  // this optional cross filter may only add opacity, never reduce it.
  fog.a=max(fog.a,lerp(fog.a,edge,saturate(_SoftEdge)));
+ if(_MapEdgeFade>0)
+ {
+     float2 distanceToBorder=min(i.positionWS.xz,128-i.positionWS.xz);
+     fog.a=max(fog.a,1-smoothstep(0,_MapEdgeFade,min(distanceToBorder.x,distanceToBorder.y)));
+ }
  return fog;
  }
  ENDHLSL

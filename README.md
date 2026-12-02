@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **河谷战场**水面波纹分成疏密不同的区域，沙岸和草地增加颜色过渡，修复了斜视镜头下的地图底部亮边。 [188 对比与验证](Docs/Content-188.md)
+
 - **母城卡牌**方形图像卡面、时代与数量角标、固定悬停详情；四张原创补给插画供 58 个资源牌定义复用。 [187 实机与验证](Docs/Content-187.md)
 
 - **人物头像**修复导入衣服与头部、武器的比例，步兵改用头肩取景，招募与选中信息更易辨认。 [186 前后对照](Docs/Content-186.md)
@@ -68,7 +70,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 187，可用 186 回退，整体美术仍在完善。** 本地包为 `Builds/Content187/Frontier-Reckoning-187-macOS.zip`，卡牌操作、原生显示、签名和归档检查通过。187 尚未上传。 [187 画面与验证](Docs/Content-187.md)
+**当前本地开发候选为 188，可用 187 回退，整体美术仍在完善。** 本地包为 `Builds/Content188/Frontier-Reckoning-188-macOS.zip`。原生开局、退出、签名及归档已验证。 [188 画面与验证](Docs/Content-188.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

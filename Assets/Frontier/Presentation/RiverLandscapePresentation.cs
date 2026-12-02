@@ -32,6 +32,7 @@ namespace Frontier
             cached.SetColor("_MudColor",tropical?new Color(.43f,.335f,.22f):new Color(.39f,.352f,.265f));
             cached.SetColor("_SandColor",tropical?new Color(.72f,.60f,.39f):winding?new Color(.75f,.665f,.46f):new Color(.68f,.62f,.45f));
             LandscapeArt085.ApplyRiver(cached);
+            cached.SetFloat("_RiparianDetail",1);
             groundMaterials[key]=cached;return cached;
         }
 

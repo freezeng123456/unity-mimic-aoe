@@ -90,15 +90,19 @@ Shader "Frontier/River Flow"
                 }
                 half tropical=saturate(1-abs(_RiverTheme-.45)/.45);
                 half estuary=saturate((_RiverTheme-.45)/.55);
-                // Measure short surface waves in world metres. Arc UVs bunch
-                // up on the inside of sharp bends and would stretch the glints.
+                // Broken patches of ripples in world metres keep the bends
+                // from stretching the arc-length ripples into parallel stripes.
                 float2 waterPoint=i.positionWS.xz;
-                float distortion=sin(dot(waterPoint,float2(.58,.34)))*.83+sin(dot(waterPoint,float2(-1.21,.78)))*.41;
-                float roll=_FlowTime*.61;
-                half first=sin(dot(waterPoint,float2(1.20,8.12))+distortion-roll);
-                half second=sin(dot(waterPoint,float2(-4.15,6.4))-distortion*.8-roll*1.42);
-                half shortWave=first*.61+second*.39;
-                half3 n=normalize(half3(current.x*.075+first*.055,1,current.y*.065+second*.073));
+                float phaseOffset=BankNoise(waterPoint*.23)*7.2;
+                float patch=BankNoise(waterPoint*.73);
+                float distortion=phaseOffset+sin(dot(waterPoint,float2(.62,.37)))*1.4;
+                float roll=_FlowTime*.92;
+                half first=sin(dot(waterPoint,float2(2.13,5.7))+distortion-roll);
+                half second=sin(dot(waterPoint,float2(-4.38,3.21))-distortion-roll*1.36);
+                half third=sin(dot(waterPoint,float2(6.84,.87))+phaseOffset*.6-roll*1.72);
+                half roughness=smoothstep(.16,.82,patch);
+                half shortWave=(first*.45+second*.36+third*.19)*roughness;
+                half3 n=normalize(half3(first*.088*roughness+third*.039,1,second*.093*roughness-first*.024));
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half lit=.58+.42*saturate(dot(n,sun.direction))*sun.shadowAttenuation;
                 half3 view=normalize(GetWorldSpaceViewDir(i.positionWS));
@@ -110,30 +114,29 @@ Shader "Frontier/River Flow"
                 half depth=saturate(i.color.r);
                 if(_StraightUvWidth>0)
                     depth=sqrt(saturate(1-abs(i.uv.x/_StraightUvWidth*2-1)));
-                half3 shallow=lerp(half3(.24,.39,.31),half3(.31,.56,.45),tropical);
+                half3 shallow=lerp(half3(.19,.32,.25),half3(.29,.50,.38),tropical);
                 shallow=lerp(shallow,half3(.31,.39,.32),estuary);
                 half3 deep=lerp(half3(.040,.145,.175),half3(.035,.23,.26),tropical);
                 deep=lerp(deep,half3(.047,.135,.18),estuary);
-                half3 col=lerp(shallow,deep,smoothstep(.03,.89,depth))*lit;
-                col*=1+current.x*.050+current.y*.037+shortWave*.032;
+                half3 col=lerp(shallow,deep,smoothstep(.06,.84,depth))*lit;
+                col*=1+current.x*.018+current.y*.012+shortWave*.059+(patch-.5)*.10;
                 // A sky-coloured sheen and moving sun glints are evaluated on
                 // the ripple normal, without a second reflection render.
                 half3 sky=lerp(half3(.25,.38,.43),half3(.29,.42,.52),estuary);
                 sky*=.91+shortWave*.09+current.z*.025;
                 col=lerp(col,sky,fresnel*(.55+.45*sun.shadowAttenuation));
-                col+=sun.color*glint+(fine-.08)*.10;
-                col+=half3(.13,.22,.22)*current.w*(.12+.08*tropical);
+                col+=sun.color*glint+(fine-.08)*.038;
+                col+=half3(.13,.22,.22)*current.w*roughness*(.065+.045*tropical);
                 // Short crests break into individual flashes rather than
                 // stretching the larger curved UV bands across the channel.
-                half crest=smoothstep(.48,.90,shortWave);
-                col+=half3(.10,.18,.19)*crest*(.26+.08*tropical)*sun.shadowAttenuation;
+                half crest=smoothstep(.21,.61,shortWave);
+                col+=half3(.10,.18,.19)*crest*(.24+.09*tropical)*sun.shadowAttenuation;
 
                 if(depth<.42)
                 {
                     // Fragmented foam remains within the real shallow zone,
                     // including where two tributaries share a single boundary.
-                    half patch=BankNoise(waterPoint*.84);
-                    half fleck=BankNoise(waterPoint*4.4);
+                    half fleck=BankNoise(waterPoint*3.8);
                     half silt=(1-smoothstep(.06,.42,depth))*(patch-.48);
                     col*=1+silt*.34;
                     half foamCenter=.095+patch*.087+shortWave*.009;

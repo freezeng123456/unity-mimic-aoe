@@ -157,10 +157,18 @@ namespace Frontier
         {
             var fog=terrain.Find("Three-state visibility surface");
             if(fogMeshOwner.OwnedMesh!=null)Destroy(fogMeshOwner.OwnedMesh);fogMeshOwner.OwnedMesh=null;
-            if(game.World?.Layout is not MapLayout layout||!layout.HasScenario&&!layout.HasLandRelief)
+            var layout=game.World?.Layout;
+            bool coverWaterEdge=layout!=null&&layout.HasWater&&!layout.HasScenario&&!layout.HasLandRelief;
+            fogMaterial.SetFloat("_WorldSpace",coverWaterEdge?1:0);
+            fogMaterial.SetFloat("_MapEdgeFade",coverWaterEdge?2.5f:0);
+            if(layout==null||!layout.HasScenario&&!layout.HasLandRelief)
             {
+                // The fog plane sits above the water and submerged bed. From
+                // an oblique camera their borders project beyond a 128m quad.
+                // Extend the veil over that gap while keeping its world UVs.
+                float veilWidth=coverWaterEdge?136:128;
                 fog.GetComponent<MeshFilter>().sharedMesh=flatFogMesh;
-                fog.localPosition=new Vector3(64,.08f,64);fog.localRotation=Quaternion.Euler(90,0,0);fog.localScale=new Vector3(128,128,1);return;
+                fog.localPosition=new Vector3(64,.08f,64);fog.localRotation=Quaternion.Euler(90,0,0);fog.localScale=new Vector3(veilWidth,veilWidth,1);return;
             }
             const int size=129;var vertices=new Vector3[size*size];var uv=new Vector2[vertices.Length];var triangles=new int[128*128*6];
             for(int z=0;z<size;z++)for(int x=0;x<size;x++)
@@ -193,6 +201,7 @@ namespace Frontier
             {
                 bridgeFogMaterial=new Material(fogMaterial){name="World-space bridge visibility"};
                 bridgeFogMaterial.SetFloat("_WorldSpace",1);
+                bridgeFogMaterial.SetFloat("_MapEdgeFade",0);
             }
             foreach(Transform crossing in riverTerrain)
             {

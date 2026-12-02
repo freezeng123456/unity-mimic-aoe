@@ -7,6 +7,7 @@ Shader "Frontier/River Ground"
         _MeadowDetail("Original painted meadow",2D)="white"{}
         _PaintedStrength("Painted surface blend",Range(0,1))=0
         _MeadowOnly("Use legacy meadow surface",Float)=0
+        _RiparianDetail("River valley colour variation",Range(0,1))=0
         _SoilMap("Soil and sand texture",2D)="white"{}
         _SoilNormals("Soil normals",2D)="bump"{}
         _SurfaceGrass("Photographed grass and stones",2D)="white"{}
@@ -50,7 +51,7 @@ Shader "Frontier/River Ground"
             CBUFFER_START(UnityPerMaterial)
             half4 _TurfTint,_MudColor,_SandColor,_SurfaceGrassTint;
             float4 _DetailOrigin;
-            half _PaintedStrength,_MeadowOnly;
+            half _PaintedStrength,_MeadowOnly,_RiparianDetail;
             float _SurfaceGrassMetres,_SurfaceSoilMetres;
             half _SurfaceStrength,_SurfaceNormalStrength,_SurfaceSoilDetail;
             CBUFFER_END
@@ -134,13 +135,21 @@ Shader "Frontier/River Ground"
                         SAMPLE_TEXTURE2D(_SurfaceGrass,sampler_SurfaceGrass,grassTurn).rgb,.26);
                     half grassValue=dot(grass,half3(.2126,.7152,.0722));
                     grass=lerp(grassValue.xxx,grass,.65);
-                    grass*=_SurfaceGrassTint.rgb*_TurfTint.rgb*lerp(.96,1.04,broad);
+                    grass*=_SurfaceGrassTint.rgb*_TurfTint.rgb;
+                    // Growth and dry ground form patches large enough to read
+                    // from the strategy camera, using the same scanned turf.
+                    half growth=smoothstep(.18,.81,broad*.77+patch*.23);
+                    half3 riparian=lerp(half3(.97,.84,.64),half3(.79,1.04,.79),growth);
+                    grass*=lerp(lerp(.96,1.04,broad).xxx,riparian,_RiparianDetail);
                     half3 soil=lerp(SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilUV).rgb,
                         SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilTurn).rgb,.24);
                     // The bank keeps its wet/dry pigment. Photographed grains
                     // add restrained contrast without multiplying two albedos.
                     half3 soilDetail=lerp(half3(1,1,1),soil*2,saturate(_SurfaceSoilDetail));
-                    half damp=smoothstep(.38,.80,1-patch)*.28;
+                    // Wet sand nearest the water meets broken patches of high
+                    // sediment rather than a single bright strip of sand.
+                    half damp=lerp(smoothstep(.38,.80,1-patch)*.28,
+                        saturate(weights.r*.57+smoothstep(.32,.77,1-patch)*.27),_RiparianDetail);
                     half3 sand=lerp(_SandColor.rgb,_MudColor.rgb,damp)*soilDetail;
                     half3 mud=_MudColor.rgb*soilDetail;
                     half3 photographed=grass*weights.b+sand*weights.g+mud*weights.r;
