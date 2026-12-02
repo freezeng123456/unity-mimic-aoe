@@ -240,6 +240,65 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator CattlePlantTheirHoovesOnABridgeRampAndKeepSteppingWhenTheyTurn()
+        {
+            game.SelectedMap=MapTopology.River;
+            game.StartMatch();
+            game.enabled=false;
+            var world=game.World;
+            var start=new Vector2(51,MapTopology.BridgeSouth);
+            var cow=SpawnHere(World.BeefCattle,0,start);
+            world.Fog.Reveal(0,start,24);
+            game.Controls.Focus(start);
+            yield return Ready();
+
+            var gait=session.GetComponentsInChildren<QuadrupedWalk>().Single(g=>g.transform.parent.name=="Entity "+cow.id);
+            var hooves=gait.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" hoof")).ToArray();
+            var hoofOffsets=hooves.Select(hoof=>hoof.position.y-world.SurfaceHeight(start)).ToArray();
+            var lastFeet=hooves.Select(hoof=>hoof.position).ToArray();
+            int plantedFrames=0,raisedFrames=0,turnFrames=0;
+            bool turned=false;
+            Move(start+Vector2.right*15);
+            for(int tick=0;tick<105;tick++)
+            {
+                if(!turned&&cow.position.x>55)
+                {
+                    Move(start);
+                    turned=true;
+                }
+                world.Tick();
+                yield return new WaitForSecondsRealtime(.025f);
+                if(cow.position.x<52||cow.position.x>56)continue;
+
+                bool planted=false,raised=false;
+                for(int leg=0;leg<hooves.Length;leg++)
+                {
+                    var foot=hooves[leg].position;
+                    float clearance=foot.y-world.SurfaceHeight(new Vector2(foot.x,foot.z))-hoofOffsets[leg];
+                    planted|=Mathf.Abs(clearance)<.035f&&(foot-lastFeet[leg]).sqrMagnitude<.025f*.025f;
+                    raised|=clearance>.075f;
+                    lastFeet[leg]=foot;
+                }
+                if(planted)plantedFrames++;
+                if(raised)raisedFrames++;
+                if(planted&&raised&&turned&&gait.transform.forward.x<.4f&&gait.transform.forward.x>-.9f)turnFrames++;
+            }
+            Assert.IsTrue(turned);
+            Assert.Greater(plantedFrames,10,"A supporting hoof should stay at the same point on the ramp while the body moves");
+            Assert.Greater(raisedFrames,8,"Some hooves should clear the uphill surface as they swing");
+            Assert.Greater(turnFrames,0,"Supporting and swinging feet should both be visible during the turn");
+            Assert.Less(Vector2.Distance(start,cow.position),1);
+            Assert.That(gait.transform.localPosition,Is.EqualTo(Vector3.zero));
+
+            void Move(Vector2 destination)
+            {
+                var order=world.Issue(new GameCommand
+                    {player=0,kind=CommandKind.Order,actors=new[]{cow.id},order=OrderKind.Move,point=destination});
+                Assert.IsTrue(order.accepted,order.reason);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator DeerSheepAndCattleArticulateThroughRealMovementAndSettleAtRest()
         {
             game.PlayerCivilization=World.Hausa;
@@ -281,6 +340,9 @@ namespace Frontier.Tests
             var first=animals.Select(a=>a.position).ToArray();
             var steps=new int[animals.Length];
             var capturedAt=new Vector3[animals.Length];
+            var cameraFocus=new Vector3[animals.Length];
+            var cameraOffset=new Vector3[animals.Length];
+            const int reviewFrames=12;
             for(int index=0;index<animals.Length;index++)sawKneeMotion[index]=new bool[4];
             string output=Environment.GetEnvironmentVariable("FRONTIER_ANIMAL_REVIEW");
             bool capture=!string.IsNullOrEmpty(output);
@@ -308,21 +370,27 @@ namespace Frontier.Tests
                         sawLift[index]|=gait.transform.InverseTransformPoint(hooves[index][leg].position).y>hoofHeight[index][leg]+.045f;
                     }
                     bool moving=(animals[index].position-animals[index].previousPosition).sqrMagnitude>.002f;
-                    if(!capture||!moving||steps[index]>=5||
+                    if(!capture||!moving||steps[index]>=reviewFrames||
                         index==1&&(animals[index].position-first[index]).sqrMagnitude<3*3||
-                        steps[index]>0&&(gait.transform.position-capturedAt[index]).sqrMagnitude<.16f*.16f)continue;
+                        steps[index]>0&&(gait.transform.position-capturedAt[index]).sqrMagnitude<.085f*.085f)continue;
                     var camera=game.GameCamera;
-                    var focus=gait.transform.position+Vector3.up*.62f;
+                    if(steps[index]==0)
+                    {
+                        cameraFocus[index]=gait.transform.position+gait.transform.forward*.46f+Vector3.up*.65f;
+                        cameraOffset[index]=gait.transform.TransformDirection(new Vector3(4.6f,2.7f,-2.2f));
+                    }
                     camera.aspect=16f/9;
-                    camera.orthographicSize=1.50f;
-                    camera.transform.position=focus+gait.transform.TransformDirection(new Vector3(4.6f,3.4f,-2.4f));
-                    camera.transform.LookAt(focus);
+                    camera.orthographicSize=1.62f;
+                    camera.transform.position=cameraFocus[index]+cameraOffset[index];
+                    camera.transform.LookAt(cameraFocus[index]);
                     CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,$"{animals[index].def.id}-{steps[index]:00}.png"));
                     capturedAt[index]=gait.transform.position;
                     steps[index]++;
                 }
-                bool tested=sawKneeMotion.All(legs=>legs.All(x=>x))&&sawLift.All(x=>x);
-                if(tested&&(!capture||steps.All(count=>count==5)))break;
+                bool traveled=Enumerable.Range(0,animals.Length)
+                    .All(index=>(animals[index].position-first[index]).sqrMagnitude>.2f*.2f);
+                bool tested=traveled&&sawKneeMotion.All(legs=>legs.All(x=>x))&&sawLift.All(x=>x);
+                if(tested&&(!capture||steps.All(count=>count==reviewFrames)))break;
             }
             for(int index=0;index<animals.Length;index++)
             {
@@ -330,7 +398,7 @@ namespace Frontier.Tests
                 Assert.Greater(Vector2.Distance(first[index],animals[index].position),.2f,name);
                 Assert.IsTrue(sawKneeMotion[index].All(x=>x),name+" must flex all four knee joints");
                 Assert.IsTrue(sawLift[index],name+" must lift a hoof through its swing");
-                if(capture)Assert.AreEqual(5,steps[index],name);
+                if(capture)Assert.AreEqual(reviewFrames,steps[index],name);
             }
 
             var stop=world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{cow.id},order=OrderKind.Stop});

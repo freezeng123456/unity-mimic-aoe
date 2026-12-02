@@ -44,7 +44,7 @@
 
 - **AI 守城与重建**在攻势间隙付费修城，濒毁时留出重建木材，失守后可到幸存村民附近重建。 [211 同种子对局](Docs/Content-211.md)
 
-- **鹿、牛与绵羊**四条腿分别弯曲、抬蹄和落地。普通遭遇战的野生动物会在草地上走动。 [212 步态演示](Docs/Content-212.md)
+- **鹿、牛与绵羊**各有四条可弯曲的腿，转向和上坡时交替抬蹄，着地的蹄跟随实地高度。 [218 实机步态](Docs/Content-218.md)
 
 - **绵羊与羊圈**侦察单位靠近可认领野羊，带回羊圈可加快育肥，村民可以决定何时开始采集。 [213 放牧与育肥](Docs/Content-213.md)
 
@@ -122,7 +122,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 217，可用 216 回退。** 本地包为 `Builds/IncaRaft217/Frontier-Reckoning-217-macOS.zip`。 [217 印加水军验收](Docs/Content-217.md)
+**当前本地开发候选为 218，可用 217 回退。** 本地包为 `Builds/AnimalFooting218/Frontier-Reckoning-218-macOS.zip`。 [218 四足步态验收](Docs/Content-218.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

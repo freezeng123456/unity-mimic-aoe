@@ -1,0 +1,73 @@
+{
+  "candidate": 218,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/AnimalFooting218/edit-release.xml",
+    "passed": 31,
+    "failed": 0,
+    "sha256": "c18d4bed0eb2b4d131afe98d3a2fd66920af050cff77d9c736ce44ef6526bb99"
+  },
+  "playModeTests": {
+    "report": "Builds/AnimalFooting218/play-release.xml",
+    "passed": 8,
+    "failed": 0,
+    "sha256": "52b2d0186e9099ab577998606042325d7ccc27cbd3fc64463f85a89ff533ec54"
+  },
+  "directCoverage": [
+    "Deer, Hausa zebu and sheep flex all four knees and lift hooves in the simulated match.",
+    "A mouse-ordered zebu returns to its standing pose after a Stop command.",
+    "A beef cow keeps supporting and swinging feet on a rendered bridge ramp during a reversal.",
+    "Delivered beef cattle, sheep husbandry and the Inca llama assembly route pass regular play mode checks."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1712,
+    "byteIdentical": 1708,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "different": [],
+    "sourceFingerprint": "41d78fd8320af95c2f33edbd3dca218b558c72d7f44bf29aaa933def5f88e1e9"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-218.app",
+    "zip_path": "Builds/AnimalFooting218/Frontier-Reckoning-218-macOS.zip",
+    "zip_bytes": 195507181,
+    "zip_sha256": "907691056f0be4185568512fb927d235d0629482f91fc2b45d1d5127baef29da",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "e5c92a083f0447b4b7c25fb8bca215dd",
+    "mapId": "winding",
+    "civilizations": [
+      "hausa",
+      "indian"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 451.3183288574219,
+    "runtimeErrorLines": []
+  },
+  "walkClip": {
+    "path": "Docs/Showcase/animal218-walk.gif",
+    "sha256": "57c0bb6439d992f1f4005641c87df91155d47fc76ba84eef6f1c2d10a637fbf3",
+    "bytes": 140488,
+    "dimensions": [
+      604,
+      120
+    ],
+    "frames": 12,
+    "leftToRight": [
+      "deer",
+      "hausa_zebu",
+      "sheep"
+    ],
+    "source": "Real gameplay frames captured by AnimalWalkingTests in Unity Play Mode."
+  },
+  "rulesHash": "6070a3d6c7805452d527af955c0bca33598f9986a875156a1c1179cd73aed0d1",
+  "rulesHashMatches217": true
+}

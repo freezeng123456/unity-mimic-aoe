@@ -492,7 +492,9 @@ namespace Frontier
                     if(visual.boatMotion?.FiresBroadside==true&&
                         (entity.fireAt>=world.Time||entity.status=="Reloading"&&entity.attackTarget!=0))
                         heading=visual.boatMotion.GunneryHeading(heading,visual.facing);
-                    visual.facing=Quaternion.Slerp(visual.facing,heading,.35f);
+                    visual.facing=visual.animalWalk!=null
+                        ?Quaternion.RotateTowards(visual.facing,heading,Time.deltaTime*560)
+                        :Quaternion.Slerp(visual.facing,heading,.35f);
                 }
                 if(visual.architecture!=null&&visual.constructionStage!=visual.architecture.ConstructionStage(entity.construction))
                 {visual.architecture.SetConstruction(entity.construction);visual.constructionStage=visual.architecture.ConstructionStage(entity.construction);visual.pickReady=false;}
@@ -524,13 +526,13 @@ namespace Frontier
                         if(entity.livestockHarvesting)
                         {
                             visual.model.rotation=visual.facing*Quaternion.Euler(0,0,84);
-                            visual.model.localPosition=new Vector3(0,entity.def.id==World.BeefCattle?.40f:.31f,0);
                             visual.animalWalk.ResetMotion(visual.root.position,entity.id);
+                            visual.model.localPosition=new Vector3(0,entity.def.id==World.BeefCattle?.40f:.31f,0);
                         }
                         else
                         {
                             visual.model.rotation=visual.facing;
-                            visual.animalWalk.Observe(visual.root.position,Time.deltaTime);
+                            visual.animalWalk.Observe(visual.root.position,Time.deltaTime,world.Layout);
                         }
                     }
                 }
