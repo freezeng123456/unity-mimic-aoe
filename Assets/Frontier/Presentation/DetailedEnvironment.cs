@@ -32,7 +32,7 @@ namespace Frontier
         {
             if (root == null || entity == null || entity.def == null || entity.def.kind != EntityKind.Resource) return false;
             var id = entity.def.id;
-            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && id != "lakota_bison" &&
+            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && id != World.Sheep && id != "lakota_bison" &&
                 id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != "trade_socket" &&
                 id != "treasure_coin" && id != "treasure_wood" && id != "treasure_xp") return false;
             if (id == "tree" && AuthoredTrees142.TryBuild(root, entity.id, mapId)) return true;
@@ -48,6 +48,7 @@ namespace Frontier
                 case "deer":
                     if(UsesSahelModel(entity,mapId))Gazelle(model,entity.id);else Deer(model,entity.id);
                     break;
+                case World.Sheep: SheepModel(model); break;
                 case "lakota_bison": Bison126(model); break;
                 case "trade_socket": TradeSite(model); break;
                 case "treasure_coin": case "treasure_wood": case "treasure_xp": Treasure(model, id); break;
@@ -212,6 +213,7 @@ namespace Frontier
             var antler = m.Layer("Deer branching antlers", new Color(.60f, .50f, .34f));
             m.Mark("Deer body", new Vector3(0, .86f, 0));
             m.Mark("Deer head", new Vector3(0, 1.39f, .66f));
+            var gait=AnimalGait(m.Root,.93f,.14f);
             // Tapered rump, barrel, withers and raised neck form a continuous
             // anatomical silhouette. The animal faces the same +Z as before.
             coat.LoftZ(new[] {
@@ -236,14 +238,11 @@ namespace Frontier
                 {
                     bool hind = end == -1;
                     float z = hind ? -.37f : .29f;
-                    var hip = new Vector3(side * .135f, hind ? .85f : .90f, z);
-                    var joint = new Vector3(side * .16f, .43f, z + (hind ? -.115f : .035f));
-                    var foot = new Vector3(side * .17f, .055f, z + (side == 1 ? .055f : -.025f));
-                    m.Mark("Deer leg " + side + " " + end, joint);
-                    coat.Tube(hip, joint, hind ? .080f : .063f, .030f, 7);
-                    coat.Tube(joint, foot + Vector3.up * .04f, .030f, .023f, 6);
-                    for (int toe = -1; toe <= 1; toe += 2)
-                        dark.Box(foot + new Vector3(toe * .019f, 0, .015f), new Vector3(.027f, .080f, .093f));
+                    float x=side*.155f;
+                    var hip = new Vector3(x, hind ? .85f : .90f, z);
+                    var joint = new Vector3(x, .43f, z + (hind ? -.115f : .064f));
+                    var foot = new Vector3(x, .048f, z + (side == 1 ? .038f : -.024f));
+                    AddAnimalLeg(gait,side,hind,hip,joint,foot,hind?.080f:.063f,.031f,.064f,coat.color,dark.color);
                 }
                 if ((uint)id % 3 != 1)
                 {
@@ -547,6 +546,7 @@ namespace Frontier
             private readonly List<Batch> batches = new List<Batch>();
             private uint state;
             public Model(Transform root, uint seed) { this.root = root; state = seed; }
+            public Transform Root=>root;
             public float Range(float min, float max)
             {
                 state = unchecked(state * 1664525u + 1013904223u);

@@ -13,6 +13,7 @@ namespace Frontier
 
             model.Mark("Bison hump", new Vector3(0, 1.61f, .35f));
             model.Mark("Bison head", new Vector3(0, 1.01f, .90f));
+            var gait=AnimalGait(model.Root,1.03f,.105f);
             coat.LoftZ(new[]
             {
                 new Section(new Vector3(0,.95f,-.91f),.06f,.125f),
@@ -58,16 +59,13 @@ namespace Frontier
                 var ear = new Vector3(side * .228f, 1.167f, .785f);
                 LeafBlade(mane, dark, ear, ear + new Vector3(side * .16f, .034f, -.115f), .055f);
 
-                var hindFoot = new Vector3(side * .238f, .081f, -.68f - side * .032f);
-                WoodySweep(coat, 9, 0, (new Vector3(side * .243f,.842f,-.54f), .150f),
-                    (new Vector3(side * .246f,.495f,-.48f), .105f),
-                    (new Vector3(side * .244f,.317f,-.66f), .070f), (hindFoot + Vector3.up * .047f, .054f));
-                var foreFoot = new Vector3(side * .252f, .088f, .451f + side * .061f);
-                WoodySweep(mane, 9, 0, (new Vector3(side * .249f,.895f,.416f), .191f),
-                    (new Vector3(side * .257f,.508f,.405f), .104f),
-                    (new Vector3(side * .255f,.298f,.434f), .066f), (foreFoot + Vector3.up * .045f, .060f));
-                foreach (var foot in new[] { foreFoot, hindFoot })
-                    dark.Ovoid(foot, new Vector3(.077f,.084f,.102f), 10, 5);
+                float rear=side*.244f,front=side*.252f;
+                AddAnimalLeg(gait,side,true,new Vector3(rear,.842f,-.54f),
+                    new Vector3(rear,.44f,-.44f),new Vector3(rear,.071f,-.68f-side*.032f),
+                    .143f,.070f,.148f,coat.color,dark.color);
+                AddAnimalLeg(gait,side,false,new Vector3(front,.895f,.416f),
+                    new Vector3(front,.48f,.30f),new Vector3(front,.077f,.46f+side*.045f),
+                    .178f,.072f,.156f,mane.color,dark.color);
 
                 // Short uneven locks cut into the shoulder silhouette near the knees.
                 for (int tuft = 0; tuft < 4; tuft++)

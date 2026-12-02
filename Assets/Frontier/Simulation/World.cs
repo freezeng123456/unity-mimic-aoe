@@ -64,7 +64,8 @@ namespace Frontier
                 for(int i=0;i<Rules.Civ(Players[p].civilization).startingWorkers;i++)Place(worker,p,b+new Vector2(5+i%3*1.3f,-3+i/3*1.4f)*s);
                 Place(OpeningScoutDefinition(p),p,b+new Vector2(7,4)*s);
                 Place("berry",-1,b+new Vector2(8,-7)*s);Place("berry",-1,b+new Vector2(11,-7)*s);
-                for(int i=0;i<5;i++)Place("deer",-1,b+new Vector2(-8+i*1.8f,9+i%2*1.8f)*s);
+                bool sheepPasture=MapId is MapTopology.Frontier or MapTopology.Winding;
+                for(int i=0;i<5;i++)Place(sheepPasture&&i>=3?Sheep:"deer",-1,b+new Vector2(-8+i*1.8f,9+i%2*1.8f)*s);
                 Place("mine",-1,b+new Vector2(-10,-5)*s);
                 for(int i=0;i<18;i++)Place("tree",-1,b+new Vector2(-14+i%6*2.2f,-12-i/6*2.2f)*s);
                 Place("crate_food",p,b+new Vector2(5,1)*s);Place("crate_wood",p,b+new Vector2(5,3)*s);
@@ -323,6 +324,7 @@ namespace Frontier
             {
                 float previousTime=Time;
                 Time+=dt;TickTreaty();ExpireCeasefire(previousTime);ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+                TickWildlife(dt);
                 RebuildSpatial();
                 MaintainStealth075();
                 var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);

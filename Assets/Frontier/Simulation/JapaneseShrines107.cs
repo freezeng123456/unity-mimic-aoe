@@ -16,7 +16,7 @@ namespace Frontier
         };
 
         internal static bool IsShrine(string definition)=>definition==Shrine||definition==Toshogu;
-        private static bool IsHunt(EntityState resource)=>resource.def.id is "deer" or LakotaBison;
+        private static bool IsHunt(EntityState resource)=>resource.def.id is "deer" or Sheep or LakotaBison;
 
         private void InitializeJapanOrchards()
         {

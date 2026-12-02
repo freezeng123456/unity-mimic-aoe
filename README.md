@@ -14,7 +14,7 @@
 
 二十四个历史文明为英国、荷兰、法国、奥斯曼、葡萄牙、西班牙、德国、瑞典、日本、中国、印度、俄罗斯、豪萨、埃塞俄比亚、拉科塔、马耳他、意大利、阿兹特克、豪德诺索尼、印加、美国、墨西哥、丹麦—挪威、波兰—立陶宛；另有原创的远驿盟市与山岭工联。
 
-当前规则目录包含 **277 种实体（单位、建筑和资源等）、510 项科技、534 张卡牌定义、250 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+当前规则目录包含 **278 种实体（单位、建筑和资源等）、510 项科技、534 张卡牌定义、250 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
 
 奥斯曼与俄国在第三时代新增骑射手，可从马厩训练或从母城接收增援。奥斯曼的 Akincis 加快招募并加强袭扰，Flight Archery 改善弓兵输出。 [177 骑射与卡牌](Docs/Content-177.md)
 
@@ -43,6 +43,8 @@
 - **华沙督政府**波兰—立陶宛在第四时代可选择工业路线，用两辆工厂马车发展工业，以军团步兵和长管火炮推进。 [210 工厂与开炮验收](Docs/Content-210.md)
 
 - **AI 守城与重建**在攻势间隙付费修城，濒毁时留出重建木材，失守后可到幸存村民附近重建。 [211 同种子对局](Docs/Content-211.md)
+
+- **鹿、牛与绵羊**四条腿分别弯曲、抬蹄和落地。普通遭遇战的野生动物会在草地上走动。 [212 步态演示](Docs/Content-212.md)
 
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
@@ -110,7 +112,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 211，可用 210 回退。** 本地包为 `Builds/TownDefense211/Frontier-Reckoning-211-macOS.zip`。 [211 守城与重建验收](Docs/Content-211.md)
+**当前本地开发候选为 212，可用 211 回退。** 本地包为 `Builds/AnimalWalk212/Frontier-Reckoning-212-macOS.zip`。 [212 动物步态与验收](Docs/Content-212.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

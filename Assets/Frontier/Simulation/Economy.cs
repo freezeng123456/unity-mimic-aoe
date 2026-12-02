@@ -864,7 +864,7 @@ namespace Frontier
             var player=Players[worker.owner];float factor=1;
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
             float terrainBonus=resource.def.id=="mine"?Rules.Civ(player.civilization).mineGatherMultiplier:1;
-            if(player.civilization==Portuguese&&(resource.def.id=="deer"||resource.def.id=="berry"))terrainBonus=1.05f;
+            if(player.civilization==Portuguese&&(resource.def.id is "deer" or Sheep or "berry"))terrainBonus=1.05f;
             if(worker.Worker&&!worker.def.waterborne&&resource.def.resource==ResourceKind.Coin&&player.consulateRelation==DutchConsulate)terrainBonus*=1.1f;
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);

@@ -57,6 +57,7 @@ namespace Frontier
             var dark = model.Layer("Gazelle dark flanks and hooves", new Color(.22f, .155f, .105f));
             model.Mark("Gazelle body", new Vector3(0, .89f, 0));
             model.Mark("Gazelle head", new Vector3(0, 1.45f, .59f));
+            var gait=AnimalGait(model.Root,.88f,.15f);
             var sections = new[]
             {
                 new Section(new Vector3(0,.93f,-.53f),.075f,.11f),
@@ -85,11 +86,11 @@ namespace Frontier
                 for (int end = -1; end <= 1; end += 2)
                 {
                     float z = end < 0 ? -.36f : .245f;
-                    var foot = new Vector3(side * .133f, .054f, z + side * .035f);
-                    var joint = new Vector3(side * .121f, .43f, z + (end < 0 ? -.12f : .026f));
-                    WoodySweep(tan, 7, 0, (new Vector3(side * .115f, .85f, z), end < 0 ? .069f : .053f),
-                        (joint, .023f), (foot + Vector3.up * .035f, .017f));
-                    dark.Box(foot, new Vector3(.056f, .076f, .085f));
+                    bool hind=end<0;
+                    float x=side*.125f;
+                    var foot = new Vector3(x, .048f, z + side * .027f);
+                    var joint = new Vector3(x, .43f, z + (hind ? -.12f : .048f));
+                    AddAnimalLeg(gait,side,hind,new Vector3(x,.85f,z),joint,foot,hind?.069f:.053f,.024f,.056f,tan.color,dark.color);
                 }
                 float hornLength = (uint)id % 3 == 1 ? .26f : .47f;
                 var horn = new Vector3(side * .051f, 1.525f, .502f);

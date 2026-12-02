@@ -1,0 +1,148 @@
+{
+  "scope": "Ordinary Winding Valley match with two opening sheep per player, real mouse movement for a Zebu, joint articulation and rest checked in PlayMode. Native app startup and opening spawns confirmed.",
+  "editMode": {
+    "path": "Builds/AnimalWalk212/edit.xml",
+    "sha256": "aabf791a06cc6163026ca57304d91206121564a4f7c24c2f544fe279f8f46164",
+    "passed": 46,
+    "failed": 1
+  },
+  "baseline211": {
+    "path": "Builds/AnimalWalk212/baseline-211.xml",
+    "sha256": "2b995f86603335bf678e816be113095ae1c0653318b0daf95688404a1376dc55",
+    "passed": 0,
+    "failed": 1,
+    "reproduced": "ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder"
+  },
+  "playMode": {
+    "path": "Builds/AnimalWalk212/play.xml",
+    "sha256": "648c84f4c2e0dd85c0e6aa1cd402e9fef523f1928341db723898db3479b66b4a",
+    "passed": 11,
+    "failed": 0,
+    "verifiedCase": "DeerSheepAndCattleArticulateThroughRealMovementAndSettleAtRest"
+  },
+  "closeUpRerun": {
+    "path": "Builds/AnimalWalk212/play-close.xml",
+    "sha256": "a8132922dfc5e4b9d9ee38e86f6e9daf9fbf2135095c83323d03a8a5003b504b",
+    "passed": 1,
+    "failed": 0
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedAnimalGaits.cs",
+      "sha256": "64b87bf5b1d54e285f4c1045040d02f73e898f4fa162f3b84563fca41637573a"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedAnimalGaits.cs.meta",
+      "sha256": "0088002aca0cf643aebdbd77842815b1305fb9afa0c67485365a3bcfdc2651c6"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/QuadrupedWalk.cs",
+      "sha256": "b0bbbae94baf1106225aa4c009f2b77af876f782323e129f29e4abf2236b392e"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/QuadrupedWalk.cs.meta",
+      "sha256": "dc2fe7f1c3d7f9ac8db60e45dd179e787493df18e03428bf2d8e97f5f5a6e9ab"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Wildlife.cs",
+      "sha256": "1e140eec957db56edd64705a1f98165a0a1788e89aa6da68269093394e4d9402"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Wildlife.cs.meta",
+      "sha256": "85f6d4b770231ca4cc5e3efe086f7692c5ee2be912587df24acd77323c0ada37"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/WildlifeTests.cs",
+      "sha256": "131f3035d385d2f945fa556548d8edf9fed644a2d04aa9c4e08223b3f0f73fcb"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/WildlifeTests.cs.meta",
+      "sha256": "2372a9ac99d634f46304c947c7eb6aa879fb31cb5926395fe13b03c03fe382df"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AnimalWalkingTests.cs",
+      "sha256": "271c0d39e3ea9c568e3df671a092c15b46928b1097acbae9990a698346a477e4"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AnimalWalkingTests.cs.meta",
+      "sha256": "3129cf04ec7f87652a8148f88427bcfc3da646885250d79499b66babd3771a53"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedBison126.cs",
+      "sha256": "11a0aa51c8be6fcfa0a5de197ff24176baa154bf3f0e6d80e0650b27a32a3a3b"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedEnvironment.cs",
+      "sha256": "20b8ba896deef49c4f407b0f936748f69e07563643278ffa9026877bba6df76e"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedSahelWildlife.cs",
+      "sha256": "8e2a37c4f36c9478cbb6717f51c1a7b7d0e62686736436a1dfcd929f34f5ffa7"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralIndianFigures117.cs",
+      "sha256": "ac3008e70a604de2df22cf966faafa56ff7b61355e5b70bb93b4b5f1e4f42512"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "ef2e3b02c24bcfacf8618792b67fac3d82ee60a7cdaf1828a3b79f56c26978db"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "821ae2f4b65eaa14c177b8cc8976ee82ecb6e7a18a649f74662c147fa11fa050"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/JapaneseShrines107.cs",
+      "sha256": "56a207332c394e54830d709bfeca0252bc6ecf8c308f55f1783112f89243dd55"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/LakotaAuras.cs",
+      "sha256": "8279b887fd55425835af27bf74fff1e80f5109be9dda8e4b4f107988ac6483ad"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "0d990e91ea71d28697fb3c013bead7b5fd4af5ab267e3150792b78092a5a90bd"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "26edf20e9fc12494aee73c1cdfa7e0f09cbf56f998e1fa9a56e03e26dfd19e45"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/animal212-walk.gif",
+    "sha256": "fc0c71f84c5dee407242d1e1a8459721d63a33fb34912c1629a20e942fd78baf",
+    "size": [
+      716,
+      133
+    ],
+    "frames": 5,
+    "bytes": 309769,
+    "leftToRight": [
+      "deer",
+      "hausa_zebu",
+      "sheep"
+    ]
+  },
+  "native": {
+    "path": "Builds/AnimalWalk212/Native/smoke.json",
+    "sha256": "f07e71b2b509d4ef5ef45fe44322b22945b08f0be0911564834aaf9e1a707a80",
+    "events": {
+      "path": "Builds/AnimalWalk212/Native/Data/Reports/20261202-215958-359-97ef285a37004eff961fb13d2372ffff-quit-events.jsonl",
+      "sha256": "8513dd393d7aa1245af16508ee9a202a1242c76c32ad5b26451dc88347cabfe2"
+    },
+    "normalQuit": true,
+    "gameTimeSeconds": 442.9178161621094,
+    "appBuildGUID": "082be0cb88b04f7b95d295a66518c7ff",
+    "openingAnimals": {
+      "Deer Herd": 16,
+      "Pasture Sheep": 4,
+      "Zebu Cattle": 1
+    }
+  },
+  "package": {
+    "zip_path": "Builds/AnimalWalk212/Frontier-Reckoning-212-macOS.zip",
+    "zip_sha256": "52b5634f50d2df4d83c80d6c27fce967d215d11c1fa95a281cdebfab7a7a9765",
+    "zip_bytes": 195492115,
+    "archived_app_all_files_sha256_match": true
+  }
+}

@@ -294,6 +294,7 @@ namespace Frontier
             ChinaShape113(head,camel?"Leather noseband":"Warm gray nose",camel?IndiaLeather117:shade,
                 Ring113(.259f,.11f,.102f,.022f),Ring113(.300f,.12f,.099f,.026f),
                 Ring113(.365f,.090f,.060f,.025f));
+            var gait=camel?null:DetailedEnvironment.AnimalGait(root,.90f,.11f);
             for(int side=-1;side<=1;side+=2)
             {
                 var eye=Pivot(head,"Eye",new Vector3(side*.131f,.091f,-.041f));
@@ -313,8 +314,18 @@ namespace Frontier
                         Ring113(0,.051f,.055f),Ring113(.071f,.045f,.041f,-.014f),
                         Ring113(.151f,.03f,.028f,-.049f),Ring113(.209f,.007f,.008f,-.057f));
                 }
-                var fore=Pivot(root,"Front leg joint",new Vector3(side*.235f,baseHeight-.17f,.54f*stretch));
-                var rear=Pivot(root,"Rear leg joint",new Vector3(side*.249f,baseHeight-.17f,-.59f*stretch));
+                var foreHip=new Vector3(side*.235f,baseHeight-.17f,.54f*stretch);
+                var rearHip=new Vector3(side*.249f,baseHeight-.17f,-.59f*stretch);
+                if(gait!=null)
+                {
+                    DetailedEnvironment.AddAnimalLeg(gait,side,false,foreHip,foreHip+new Vector3(0,-.30f,.072f),
+                        new Vector3(foreHip.x,.062f,foreHip.z+.030f),.108f,.054f,.127f,hide,shade);
+                    DetailedEnvironment.AddAnimalLeg(gait,side,true,rearHip,rearHip+new Vector3(0,-.30f,-.088f),
+                        new Vector3(rearHip.x,.062f,rearHip.z-.026f),.120f,.052f,.124f,hide,shade);
+                    continue;
+                }
+                var fore=Pivot(root,"Front leg joint",foreHip);
+                var rear=Pivot(root,"Rear leg joint",rearHip);
                 IndiaQuadrupedLeg117(fore,hide,shade,baseHeight-.17f,false);
                 IndiaQuadrupedLeg117(rear,hide,shade,baseHeight-.17f,true);
                 if(side<0){rig.LeftHorseLeg=fore;rig.RearLeftHorseLeg=rear;}

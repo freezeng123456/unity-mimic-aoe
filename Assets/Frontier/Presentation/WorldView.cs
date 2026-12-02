@@ -410,12 +410,12 @@ namespace Frontier
                 var health=new GameObject("Health").transform;health.SetParent(root,false);health.localPosition=new Vector3(0,architecture!=null?architecture.LocalBounds.max.y+.35f:2.8f,0);
                 ProceduralArt.Part(health,"Health backing",PrimitiveType.Cube,Vector3.zero,new Vector3(1.65f,.16f,.035f),new Color(.12f,.15f,.12f));
                 var bar=ProceduralArt.Part(health,"Health remaining",PrimitiveType.Cube,new Vector3(0,0,-.04f),new Vector3(1.55f,.11f,.045f),new Color(.3f,.74f,.34f)).transform;
-                v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,rig=model.GetComponent<UnitRig>(),skinned=skinned,boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
+                v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,rig=model.GetComponent<UnitRig>(),skinned=skinned,animalWalk=model.GetComponent<QuadrupedWalk>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
             }
             v.root.gameObject.SetActive(true);v.root.name="Entity "+entity.id;v.root.position=EntityPosition(entity);v.model.localScale=Vector3.one;v.model.localPosition=Vector3.zero;
             v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
             if(v.roleMarker!=null)TintLine(v.roleMarker,game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color(.16f,.78f,.89f):new Color(.98f,.96f,.78f));
-            v.model.rotation=v.facing;v.rig?.RestoreInitialPose();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
+            v.model.rotation=v.facing;v.animalWalk?.ResetMotion(v.root.position,entity.id);v.rig?.RestoreInitialPose();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
             SettlementBuildingGround.Attach(game.World,entity,v.root,v.architecture);
             return v;
         }
@@ -477,10 +477,16 @@ namespace Frontier
                 // visible models refresh, preserving the normal fog boundary.
                 if(visual.key!=VisualKey(entity)||entity.def.kind==EntityKind.Building&&!MatchesBuildingVariant(visual,entity))
                 {visual.root.gameObject.SetActive(false);Destroy(visual.root.gameObject);visual=Acquire(entity);visuals[entity.id]=visual;}
+                bool fromFog=!visual.root.gameObject.activeSelf;
                 SetActive(visual.root.gameObject,true);var targetPosition=EntityPosition(entity);
+                if(fromFog&&visual.animalWalk!=null)
+                {
+                    visual.root.position=targetPosition;
+                    visual.animalWalk.ResetMotion(targetPosition,entity.id);
+                }
                 if(!game.IsPaused&&!visual.root.position.Equals(targetPosition))visual.root.position=Vector3.Lerp(visual.root.position,targetPosition,.55f);
                 if((visual.root.position-targetPosition).sqrMagnitude>16)visual.root.position=targetPosition;
-                if(!game.IsPaused&&world.Time-visual.firedAt>=.22f&&entity.def.kind==EntityKind.Unit&&CanShowMedicalActivity076(world,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.01f)
+                if(!game.IsPaused&&world.Time-visual.firedAt>=.22f&&(entity.def.kind==EntityKind.Unit||visual.animalWalk!=null)&&CanShowMedicalActivity076(world,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.01f)
                 {
                     var heading=Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y));
                     if(visual.boatMotion?.FiresBroadside==true&&
@@ -492,7 +498,7 @@ namespace Frontier
                 {visual.architecture.SetConstruction(entity.construction);visual.constructionStage=visual.architecture.ConstructionStage(entity.construction);visual.pickReady=false;}
                 // Units use their projected selection radius. Only static building/resource
                 // models need this envelope; do not enumerate animated unit renderers.
-                if(entity.def.kind!=EntityKind.Unit)
+                if(entity.def.kind!=EntityKind.Unit&&visual.animalWalk==null)
                 {
                     var scale=visual.model.lossyScale;
                     if((scale-visual.pickScale).sqrMagnitude>.0001f||!visual.pickReady)
@@ -511,7 +517,15 @@ namespace Frontier
                     float health=Mathf.Clamp01(entity.hp/maxHp);
                     if(health!=visual.healthFraction){visual.bar.localScale=new Vector3(1.55f*health,.11f,.045f);visual.bar.localPosition=new Vector3((health-1)*.775f,0,-.04f);visual.healthFraction=health;}
                 }
-                if(entity.def.kind==EntityKind.Unit)
+                if(visual.animalWalk!=null)
+                {
+                    if(!game.IsPaused)
+                    {
+                        visual.model.rotation=visual.facing;
+                        visual.animalWalk.Observe(visual.root.position,Time.deltaTime);
+                    }
+                }
+                else if(entity.def.kind==EntityKind.Unit)
                 {
                     // Fog eligibility remains simulation-owned. Only the rate of
                     // bones outside a generous camera border is reduced; roots,
@@ -899,12 +913,12 @@ namespace Frontier
             {
                 // Long bodies turn and extend beyond the centre-screen radius.
                 // Measure them only on a click. Boat wakes are excluded.
-                if(v.boatMotion!=null||v.rig?.PickBody==true){bounds=EntityPickGeometry.WorldBounds(v.model);return true;}
+                if(v.boatMotion!=null||v.animalWalk!=null||v.rig?.PickBody==true){bounds=EntityPickGeometry.WorldBounds(v.model);return true;}
                 if(v.pickReady){bounds=v.pickBounds;return true;}
             }
             bounds=default;return false;
         }
-        private class EntityVisual {public string key;public Transform root,model,health,bar;public UnitRig rig;public SkinnedUnitAnimation skinned;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee;public int ringTintOwner;}
+        private class EntityVisual {public string key;public Transform root,model,health,bar;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee;public int ringTintOwner;}
         private sealed class MuzzleShot {public Vector3 origin;public float expiresAt;}
         private class PulseVisual {public LineRenderer line;public Vector2 point;public float time;public bool waterborne;}
     }

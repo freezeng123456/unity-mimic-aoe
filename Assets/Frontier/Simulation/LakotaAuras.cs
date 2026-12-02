@@ -27,7 +27,7 @@ namespace Frontier
         private float LakotaTeepeeGatherFactor(EntityState hunter,EntityState herd)
         {
             if(!hunter.Worker||hunter.def.waterborne||!hunter.Alive||hunter.garrisonedIn!=0||
-                (herd.def.id!="deer"&&herd.def.id!=LakotaBison))return 1;
+                (herd.def.id is not ("deer" or Sheep or LakotaBison)))return 1;
 
             IEnumerable<EntityState> candidates=resolvingTick?Nearby(hunter.position,LakotaTeepeeAuraRadius):Entities;
             const float radiusSquared=LakotaTeepeeAuraRadius*LakotaTeepeeAuraRadius;
