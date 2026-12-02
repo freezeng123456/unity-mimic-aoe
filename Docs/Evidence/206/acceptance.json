@@ -1,0 +1,335 @@
+{
+  "status": "DANISH_CUSTOMS_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 25,
+    "denmark": {
+      "entities": 6,
+      "techs": 5,
+      "cards": 9,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "editMode": "Cold restore, rival arrival-only credit, no charge on blocked/own/allied shipments, no duty after demolition, cancelled and retained quote, LAN delta, and paid cutter damaging its assigned enemy ship.",
+    "playMode": "Normal skirmish entry, paid Customs supply, physical crates, paid Age II and Round Church built by selected villagers. Fixture supplied funds and XP.",
+    "macOS": "Standard Winding Valley skirmish from Age I with autoplay, normal Quit, and no exception outside the individually identified platform warning."
+  },
+  "editMode": {
+    "path": "Builds/DanishCustoms206/edit.xml",
+    "sha256": "070ed6dc8bc0facbaca56f9493e25ae41854b640f71b268cb2d09293ce1ae724",
+    "passed": 100,
+    "cases": [
+      "RivalCargoPaysOnceOnArrivalAcrossColdRestoreAndNeverAfterTheOfficeFalls",
+      "OwnAndAlliedShipmentsPayNoDutyEvenOnAFourPlayerWaterMap",
+      "PaidSupplyRemembersItsQuoteAcrossAgeUpAndCanBeCancelledWithoutLosingTheSlot",
+      "PaidCutterCanFireOnASpecifiedShipAndVillagersFireFromRoundChurch"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/DanishCustoms206/play.xml",
+    "sha256": "4b3b9a3c5bfcc0f82f57ce5d7aba0190afc85838eaf17032f471e6894a03935d",
+    "passed": 21,
+    "cases": [
+      "StartingCustomsHouseOrdersRealCargoAndShowsCopenhagen"
+    ]
+  },
+  "fogRegression": {
+    "path": "Builds/DanishCustoms206/FogReview/play.xml",
+    "sha256": "9573f8431864af3dbd8af8f1e152c75ddba64b583514f6c7432f2217055f0415",
+    "passed": 7,
+    "cases": [
+      "ScoutRouteStaysChartedWithoutKeepingEnemyUnitsVisible",
+      "LastSeenFoundationStaysFrozenUntilThePlayerRevisits",
+      "RightClickOnChartedMineRechecksBeforeGatheringOrClearingIt"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/CombatFeedback.cs",
+      "sha256": "38bf576da4c6b3db60eb0f56c93a9a35315347824c365a5d3263cf5acba4b626"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "1b5ce711e37ffbb0c7364bd6caf1b60d4553b0868a59261eaa352c933f5339eb"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "0965525822d7c9ed3694e4f845cb2e20c1e5b8b32bc69581dae82eab033c55ce"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureDanish.cs",
+      "sha256": "7a57cb42bff46401653757bdfd3c9d821b8b727d38de1cb6a44f84257152bc48"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureDanish.cs.meta",
+      "sha256": "48d51adfeb67ab678882eceee626b00f9ee7adf09bd17e89697cdef5069bcd3e"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "8496163ca22455d8f1464168e59b45ca1605cf71476deb9105060ef70ce87a28"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "c75fe416b12604537accc78f90210e3d2fd8952d0a4513aeb0bcc0938294ddd6"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WaterPresentation.cs",
+      "sha256": "6be7897e0afedc17fa93ba4d25915622bfd2763bcc29b11208db7e0bd70cf0e0"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "70a899c56b72dc1f7a8a9f2a8a2bb602d2e685d672cc5d08fa9e9fa7ce014a70"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "cfcc5f38ded00e43fab3b13c1e8cf2f9adb514bfbc01e1b0e0fdd685e92f6d7b"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/CivilizationSystems.cs",
+      "sha256": "d40b68e74aa04c9850cb088fd5d30526645a096fb160290f5312c4e48a518749"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DanishCustoms.cs",
+      "sha256": "606b4c66fc4a5ffff3315cfd32382d22efce0f7d9a601632942f3f50fd42ee7b"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DanishCustoms.cs.meta",
+      "sha256": "20342e9f02b1ff5c52aed106014ace9f2ab6d2234450ecdf3d34ad146bb69a77"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "baf40cf4d0568579f5f621ee5e628a67b938894e9efe4e9645451db616dc6302"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "928e2b66828cb6102296500a3bca711f83ee97d21498c205a00a1297f41fc1e9"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "23ceab28419427f31736550f31cbfeafb36f47246437a9c2ac7792d1f79aadd5"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/JapaneseNavy110.cs",
+      "sha256": "0655a49132322106e4517bf5c9a22ebcb319364bd66adc00c5b9c881ef6e5e4d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/MexicanRevolts.cs",
+      "sha256": "edbc7a15e51a4c229dfd863fc0628ccb8102b4b9bd77190c929a0980f3fec5ee"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "ea026dde35bc76d18f4b9eeda2c7e862e64ae965945487aa7c207671bdbec01a"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Progression.cs",
+      "sha256": "ff288f8d6065a890c11aab609f212a79587dd799cacc7f8257d55b0c3c46a4fd"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RevolutionSystems071.cs",
+      "sha256": "470de94f7a48e5377fb6f2525220c417c488455fc4b2a118b2852f181c8e97c0"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "5e1ce2f6a8cf6d78f3cea83e0c2976d08da0b5950f2a3aa14412f30b8d6ba2fc"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "214f607de1e91d689772948cbf23d93c4bbbe0c5905004d2b47abc6cf99e27aa"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "c8ac434f8b7daff4e2930ad2fb5d2cbc36599617989e026e66a576e4c129e09b"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/DanishCustomsTests.cs",
+      "sha256": "089d1a877c30d9e19d59f622533bea1588a6d9e916b570ad2ad5fe6e1246314e"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/DanishCustomsTests.cs.meta",
+      "sha256": "2287ce2f206924803e12070037a1b5eda791d865ef8f971f7addf66ec045f8df"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/DanishCustomsUiTests.cs",
+      "sha256": "ab1df14cdf28e5f0bc332ad4a5bd3329649ff4131865426ec1da697c569ef864"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/DanishCustomsUiTests.cs.meta",
+      "sha256": "c598292b4a47138bb101af3ef5d9d6a9c14eabf082d98794864233f0a2517cdc"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "e56c84648fa3893e700e8cd80a474ed45ee9f906e700ffc5631242d5365fb287"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/dk206-customs.jpg",
+    "sha256": "1ca253dda558deae8c64b8a5d4a95a29eedffcbd46e1f41c012803670f695995"
+  },
+  "native": {
+    "receipt": "Builds/DanishCustoms206/Native/smoke.json",
+    "receiptSha256": "dd63f80c33ffc721b8eaf7e0f188e7544101671933ce40b5cf7677f54226bc20",
+    "eventLog": "Builds/DanishCustoms206/Native/Data/Reports/20261202-200510-860-d06cccaa84984f18ac3598abf999f029-quit-events.jsonl",
+    "eventLogSha256": "3d65847d84983cf387b002a3e2d379b8149f1a5301c126d90e09ab1a23135512",
+    "appBuildGUID": "cdb5fbed3da449f0b9c7ff970ddc2913",
+    "civilizations": [
+      "denmark",
+      "mexico"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 950.3150024414062,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [],
+    "screenshotSha256": "800e712dd0343197507e8b4f0f98e7d9c8e877c4c8ea625e096d47462ce5ed93",
+    "dutyPayments": 7,
+    "totalDutyCoin": 300.0,
+    "milestones": [
+      {
+        "time": 0.0,
+        "kind": "Spawn",
+        "message": "Strait Scout",
+        "entity": 8,
+        "amount": 0.0
+      },
+      {
+        "time": 0.0,
+        "kind": "Spawn",
+        "message": "Customs House",
+        "entity": 134,
+        "amount": 0.0
+      },
+      {
+        "time": 72.19947052001953,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 36.0
+      },
+      {
+        "time": 195.70274353027344,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 195.70274353027344,
+        "kind": "AgeRouteChosen",
+        "message": "dk_watch_2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 205.2033233642578,
+        "kind": "DanishSupplyQueued",
+        "message": "customs_timber",
+        "entity": 134,
+        "amount": 0.0
+      },
+      {
+        "time": 231.2049102783203,
+        "kind": "DanishSupplyArrived",
+        "message": "customs_timber",
+        "entity": 134,
+        "amount": 0.0
+      },
+      {
+        "time": 235.40516662597656,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 42.0
+      },
+      {
+        "time": 323.010498046875,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 42.0
+      },
+      {
+        "time": 456.2186279296875,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 42.0
+      },
+      {
+        "time": 567.8084106445312,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 42.0
+      },
+      {
+        "time": 662.3853149414062,
+        "kind": "Payment",
+        "message": "Patrol Cutter \u00d71: 0 F / 125 W / 100 C",
+        "entity": 236,
+        "amount": 0.0
+      },
+      {
+        "time": 682.4804077148438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 682.4804077148438,
+        "kind": "AgeRouteChosen",
+        "message": "dk_quay_3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 690.3784790039062,
+        "kind": "Spawn",
+        "message": "Patrol Cutter",
+        "entity": 247,
+        "amount": 0.0
+      },
+      {
+        "time": 690.3784790039062,
+        "kind": "UnitTrained",
+        "message": "dk_patrol_cutter",
+        "entity": 236,
+        "amount": 1.0
+      },
+      {
+        "time": 704.3750610351562,
+        "kind": "DanishSupplyQueued",
+        "message": "customs_timber",
+        "entity": 134,
+        "amount": 0.0
+      },
+      {
+        "time": 714.1726684570312,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 48.0
+      },
+      {
+        "time": 730.3687133789062,
+        "kind": "DanishSupplyArrived",
+        "message": "customs_timber",
+        "entity": 134,
+        "amount": 0.0
+      },
+      {
+        "time": 836.5427856445312,
+        "kind": "CustomsDuty",
+        "message": "Coin",
+        "entity": 134,
+        "amount": 48.0
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/DanishCustoms206/Frontier-Reckoning-206-macOS.zip",
+    "zip_bytes": 195472108,
+    "zip_sha256": "3e9b2bca27ec4d2ae618ac85b277c53d4bc4263807274628ebc2d92db0f5226b",
+    "archived_app_all_files_sha256_match": true
+  }
+}

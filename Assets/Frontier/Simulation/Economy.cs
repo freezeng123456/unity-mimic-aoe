@@ -85,6 +85,7 @@ namespace Frontier
             if(id==LakotaTribalMarketplace&&VisibleTribalMarketplaceMine(player,d,point)==null)
                 return "Place beside a visible coin mine without a Tribal Marketplace";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
+            if(id==DanishCustomsHouse&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==DanishCustomsHouse))return "Customs House limit reached";
             if(id==MexicanHacienda&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==MexicanHacienda))return "Hacienda limit reached";
             if(id==IncaTambo)
             {
@@ -214,6 +215,7 @@ namespace Frontier
             var b=c.actors!=null&&c.actors.Length>0?Get(c.actors[0]):null;
             if(c.kind==CommandKind.Revolution)return StartRevolution(c,b);
             if(c.kind==CommandKind.RegionalRevolt)return StartRegionalRevolt(c,b);
+            if(c.kind==CommandKind.DanishRequisition)return QueueDanishRequisition(c,b);
             if(c.kind==CommandKind.ToggleRecruitment)
             {
                 var recruit=AutoRecruitUnit(c.player);
@@ -481,7 +483,7 @@ namespace Frontier
         {
             if(!gatherLog.TryGetValue(source,out float amount)||amount<=0)return;
             var e=Get(source);gatherLogTarget.TryGetValue(source,out int target);
-            Emit(incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather",e?.owner??-1,source,incomeKind=="BankIncome"?"Coin":incomeKind=="HaciendaIncome"?"Food":incomeKind=="FactoryIncome"?e?.factoryMode??"Unknown":Get(target)?.def.resource.ToString()??"Coin",amount,target);gatherLog[source]=0;
+            Emit(incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather",e?.owner??-1,source,incomeKind is "BankIncome" or "CustomsDuty"?"Coin":incomeKind=="HaciendaIncome"?"Food":incomeKind=="FactoryIncome"?e?.factoryMode??"Unknown":Get(target)?.def.resource.ToString()??"Coin",amount,target);gatherLog[source]=0;
         }
         public void FlushEconomyLog()
         {
@@ -543,6 +545,7 @@ namespace Frontier
             if(j.kind==ItalianContractJob){SettleItalianContract(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind==RegionalRevoltJob){CompleteRegionalRevolt(b,j);return;}
+            if(j.kind==DanishRequisitionJob){DeliverDanishRequisition(b,j);return;}
             if(j.kind=="Age")
             {
                 int age=int.Parse(j.item);b.queue.RemoveAt(0);
@@ -726,6 +729,7 @@ namespace Frontier
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived");
+            CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
             EntityState deliveryReceiver=null)

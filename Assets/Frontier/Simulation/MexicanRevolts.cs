@@ -29,11 +29,6 @@ namespace Frontier
         static RegionalRevoltDef RegionalRevolt(RuleCatalog rules,string id)=>string.IsNullOrEmpty(id)?null:
             Array.Find(rules.regionalRevolts,route=>route.id==id);
 
-        public Cost AgeCommitmentCost(int player,int age)=>AgeCommitmentCost(Rules,P(player),age);
-        static Cost AgeCommitmentCost(RuleCatalog rules,PlayerState player,int age)=>
-            RegionalRevolt(rules,player?.regionalRevolt) is RegionalRevoltDef route&&age==route.age+1
-                ?route.returnCost:rules.Age(age)?.cost??new Cost();
-
         public string RegionalRevoltReason(int player,EntityState town,RegionalRevoltDef route)
         {
             var state=P(player);

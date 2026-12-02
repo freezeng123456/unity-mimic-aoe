@@ -791,7 +791,7 @@ namespace Frontier
                 float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);Vector2 end=target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
                 var source=world.Get(p.source);
                 string sourceId=source?.def.id;bool naval=source?.def.waterborne==true;
-                float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId=="gunboat"?.83f:1.25f);
+                float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId is "gunboat" or World.DanishCutter?.83f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);

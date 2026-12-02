@@ -486,6 +486,7 @@ namespace Frontier
                     else if(job.kind=="Manufacture")known=Array.Exists(rules.manufactureRecipes,r=>r.id==job.item);
                     else if(job.kind=="Age")known=int.TryParse(job.item,out int age)&&age>=2&&age<=s.maxAge&&rules.Age(age)!=null;
                     else if(job.kind==RegionalRevoltJob)known=RegionalRevolt(rules,job.item)!=null;
+                    else if(job.kind==DanishRequisitionJob)known=job.item is DanishTimberOrder or DanishGrainOrder;
                     else if(job.kind=="Revolution")known=Array.Exists(rules.revolutions??Array.Empty<RevolutionDef>(),r=>r.id==job.item);
                     else if(job.kind==ConsulateContingentJob)
                     {
@@ -667,6 +668,7 @@ namespace Frontier
                         }
                     }
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
+                    if(job.kind==DanishRequisitionJob)ValidateDanishRequisition(s,saved,job,Require);
                     if(job.kind=="Age")
                     {
                         int targetAge=int.Parse(job.item);
@@ -675,7 +677,7 @@ namespace Frontier
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
-                        bool requiresConfiguredRoute=UsesInfluence(civilization)||civilization is UnitedStates or Mexico;
+                        bool requiresConfiguredRoute=UsesInfluence(civilization)||civilization is UnitedStates or Mexico or Denmark;
                         if(timingSensitive||requiresConfiguredRoute)
                         {
                             var ageDefinition=rules.Age(targetAge);

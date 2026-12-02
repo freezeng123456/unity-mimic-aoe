@@ -330,6 +330,8 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
+                    details.text+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
                     details.text+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
                 else if(selected.def.id==World.IncaTambo&&selected.owner==game.ObserverPlayer)
@@ -522,6 +524,18 @@ namespace Frontier
                         InvalidateActions();
                     },"Arriving land shipments use this relay while its Longhouse link stands. "+reason,selected||reason=="");
                 }
+                if(e.def.id==World.DanishCustomsHouse)
+                    foreach(string order in new[]{World.DanishTimberOrder,World.DanishGrainOrder})
+                    {
+                        string name=order==World.DanishTimberOrder?"ORDER TIMBER":"ORDER GRAIN";
+                        int age=world.Players[player].age;
+                        string reason=world.DanishRequisitionReason(player,e,order);
+                        add(name+"\n"+ShortCost(World.DanishRequisitionCost(age)),()=>
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.DanishRequisition,
+                                actors=new[]{e.id},item=order}),
+                            ShortCost(World.DanishRequisitionCrates(order,age))+" arrives after "+World.DanishSupplySeconds+"s. "+reason,
+                            game.CanSubmitOrders&&reason=="");
+                    }
                 if(e.def.id==World.ItalianLoggia)
                     foreach(var contract in World.ItalianContracts)
                     {
@@ -637,6 +651,7 @@ namespace Frontier
                 var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
                     job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:
+                    job.kind==World.DanishRequisitionJob?(job.item==World.DanishTimberOrder?"Timber order":"Grain order"):
                     job.kind==World.ItalianContractJob?World.GetItalianContract(job.item)?.Name??job.item:
                     banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
                 string caption=name;
@@ -749,6 +764,7 @@ namespace Frontier
                 World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
                 World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
                 World.UnitedStates=>"Admitting a state adds two shipments to this deck.",
+                World.Denmark=>"A completed Customs House collects coin when a rival shipment arrives.",
                 World.Mexico=>game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
                 _=>"Earn XP to request shipments."
             };
@@ -854,6 +870,7 @@ namespace Frontier
             World.Inca=>"HOME CITY · CUSCO",
             World.UnitedStates=>"HOME CITY · PHILADELPHIA",
             World.Mexico=>"HOME CITY · MEXICO CITY",
+            World.Denmark=>"HOME CITY · COPENHAGEN",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

@@ -147,6 +147,7 @@ namespace Frontier
                     "aztec_shore_bows_2" or "aztec_shieldwork_2" or "aztec_sappers_3";
                 case World.Haudenosaunee:return id is "haud_elm_timbers_1" or "haud_trade_goods_2" or
                     "haud_stockade_guard_2" or "haud_forest_bows_2" or "haud_woodland_drill_3";
+                case World.Denmark:return id is "dk_coastal_timber_1" or "dk_strait_watch_2" or "dk_fjord_patrol_2" or "dk_market_ledgers_3";
                 case World.Mexico:return id is "mx_ranch_timbers_1" or "mx_valley_settlers_1" or "mx_garrison_2" or "mx_rifle_company_3";
                 case World.UnitedStates:return id is "usa_river_lumber_1" or "usa_farm_families_1" or
                     "usa_federal_regulars_2" or "usa_border_patrol_3";

@@ -975,7 +975,7 @@ namespace Frontier
             var settler=world.WorkerDefinition(player);
             if(recruit&&world.AutoRecruitSeconds(player)<=0)target+=ProductionForecast(settler);
             if(agePlan.Saving)target+=agePlan.Reserve;
-            else if(p.age==1&&revolution.AllowsAgeAdvance&&p.age<world.MaxAge)target+=world.Rules.Age(p.age+1).cost;
+            else if(p.age==1&&revolution.AllowsAgeAdvance&&p.age<world.MaxAge)target+=world.AgeCommitmentCost(player,p.age+1);
             target+=politicalReserve;
             int free=p.populationCap-p.usedPopulation-p.reservedPopulation;
             if(free<12&&p.populationCap<world.Rules.populationLimit)target+=world.EntityCost(player,world.HousingDefinition(player));

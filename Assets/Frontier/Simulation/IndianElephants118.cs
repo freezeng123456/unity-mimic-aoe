@@ -18,6 +18,7 @@ namespace Frontier
                 Inca=>IncaRunner,
                 UnitedStates=>AmericanSurveyor,
                 Mexico=>MexicanSurveyor,
+                Denmark=>DanishScout,
                 _=>"explorer"
             };
 

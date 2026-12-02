@@ -31,6 +31,7 @@ namespace Frontier
             bool ItalianSettlementBuilding=>civ==World.Italian&&entity.def.id is "town" or "house" or World.ItalianLoggia;
             bool AztecSettlementBuilding=>civ==World.Aztec&&entity.def.id is "town" or "house" or World.AztecCausewayLodge or World.AztecSiegeHouse;
             bool HaudSettlementBuilding=>civ==World.Haudenosaunee&&entity.def.id is "town" or World.HaudLonghouse or World.HaudRelay or World.HaudLodge or World.HaudYard;
+            bool DanishCoastalBuilding=>entity.def.id is World.DanishCustomsHouse or World.DanishRoundChurch;
             bool MexicanHaciendaBuilding=>entity.def.id==World.MexicanHacienda;
             bool AmericanArmoryBuilding=>entity.def.id==World.AmericanArmory;
             bool IncaSettlementBuilding=>civ==World.Inca&&entity.def.id is "town" or World.IncaTambo or World.IncaHouse or World.IncaLodge or World.IncaYard;
@@ -95,6 +96,13 @@ namespace Frontier
                     trim=M(S.Stone,.68f,.58f,.44f);
                     stone=M(S.Stone,.48f,.43f,.34f);
                 }
+                if(DanishCoastalBuilding)
+                {
+                    bool church=e.def.id==World.DanishRoundChurch;
+                    facade=church?M(S.Stone,.77f,.76f,.66f):M(S.Brick,.59f,.29f,.19f);
+                    trim=M(S.Stone,.76f,.71f,.59f);
+                    stone=M(S.Stone,.49f,.48f,.43f);
+                }
                 if(MexicanHaciendaBuilding)
                 {
                     facade=M(S.Plaster,.87f,.77f,.57f);
@@ -144,6 +152,7 @@ namespace Frontier
                     roofSurface=S.Tile;
                     roofColor=new Color(.58f,.27f,.16f);
                 }
+                if(DanishCoastalBuilding)roofColor=new Color(.27f,.32f,.35f);
                 if(AmericanArmoryBuilding)roofColor=new Color(.27f,.30f,.33f);
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
@@ -215,6 +224,8 @@ namespace Frontier
                     case World.HaudLodge:
                     case World.HaudYard: HaudBarkHall();break;
                     case World.AmericanArmory: FederalArmory();break;
+                    case World.DanishCustomsHouse: DanishCustomsHall();break;
+                    case World.DanishRoundChurch: DanishFortifiedRoundChurch();break;
                     case World.MexicanHacienda: MexicanHacienda();break;
                     case World.IncaHouse:
                     case World.IncaTambo:
@@ -829,7 +840,7 @@ namespace Frontier
                         Window(point+new Vector3(0,.17f,-.21f),dormerWidth*1.18f,.23f,0,false);
                     }
                 }
-                if(age>=2&&!tiny&&!ottoman&&!wayfarer&&!AztecSettlementBuilding&&!MexicanHaciendaBuilding&&entity.def.id!="foundry"&&entity.def.id!="workshop")
+                if(age>=2&&!tiny&&!ottoman&&!wayfarer&&!AztecSettlementBuilding&&!MexicanHaciendaBuilding&&!DanishCoastalBuilding&&entity.def.id!="foundry"&&entity.def.id!="workshop")
                     Chimney(p+new Vector3(halfWidth*.56f,top+rise*.42f,halfDepth*.45f),.20f,age>=4?.88f:.58f);
                 if(age>=4&&wayfarer)
                 {

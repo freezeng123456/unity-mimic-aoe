@@ -100,7 +100,7 @@ namespace Frontier
                 var entity=world.Get(ev.kind=="Impact"||ev.kind=="Heal"?ev.target:ev.entity);
                 float height=world.SurfaceHeight(ev.position,entity?.def.waterborne??false);
                 string entityId=entity?.def.id;
-                float muzzleHeight=ProceduralArt.AuthoredMuzzleHeight(entityId,entityId=="gunboat"?.83f:1.2f);
+                float muzzleHeight=ProceduralArt.AuthoredMuzzleHeight(entityId,entityId is "gunboat" or World.DanishCutter?.83f:1.2f);
                 effect.origin=new Vector3(ev.position.x,height+(effect.fire?muzzleHeight:effect.dust?.16f:.6f),ev.position.y);
                 if(waterImpact)effect.origin.y=world.Layout.WaterHeight+.065f;
                 // The event stores the facing at fire time; never consult a hidden target.

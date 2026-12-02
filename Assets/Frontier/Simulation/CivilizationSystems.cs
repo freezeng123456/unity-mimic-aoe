@@ -62,7 +62,7 @@ namespace Frontier
         {
             var configured=FindConfiguredAgeChoice(Rules,Players[player].civilization,age,id);
             if(configured!=null)return configured;
-            if(UsesInfluence(Players[player].civilization)||Players[player].civilization is UnitedStates or Mexico)return null;
+            if(UsesInfluence(Players[player].civilization)||Players[player].civilization is UnitedStates or Mexico or Denmark)return null;
             // Keep old recorded commands and existing save-free fixtures valid.
             var a=Rules.Age(age);if(a==null)return null;
             if(id=="economic")return new AgeChoiceDef{id=id,age=age,crates=a.economicReward};

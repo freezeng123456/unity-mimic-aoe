@@ -27,6 +27,7 @@ namespace Frontier
             World.Inca=>World.IncaTambo,
             World.UnitedStates=>World.AmericanArmory,
             World.Mexico=>World.MexicanHacienda,
+            World.Denmark=>World.DanishCustomsHouse,
             World.Haudenosaunee when world.Entities.Exists(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id==World.HaudLonghouse)
                 =>World.HaudRelay,
             World.Indian when world.Players[player].age>=2=>World.SacredField,_=>""
@@ -40,7 +41,18 @@ namespace Frontier
             if(Building=="mosque"&&!saving&&!underAttack)ResearchMosque(own,reserve,medicalPriority);
             if(Building==World.SacredField&&!saving&&!underAttack)DevelopSacredHerd(own,visible,reserve);
             if(Building==World.ItalianLoggia&&!saving&&!underAttack)TradeAtLoggia(own,reserve);
+            if(Building==World.DanishCustomsHouse&&!saving&&!underAttack)RequisitionDanishSupplies(own,reserve);
             if(world.Players[player].civilization==World.Haudenosaunee)ReviewRelay(own,visible,underAttack);
+        }
+        void RequisitionDanishSupplies(List<EntityState> own,Cost reserve)
+        {
+            var site=own.Find(e=>e.def.id==World.DanishCustomsHouse&&e.Complete&&e.queue.Count==0);
+            if(site==null)return;
+            var p=world.Players[player];
+            if(p.age<2||p.resources.wood>=300&&p.resources.food>=390)return;
+            string order=p.resources.wood<300?World.DanishTimberOrder:World.DanishGrainOrder;
+            if(world.DanishRequisitionReason(player,site,order)==""&&CanSpend(World.DanishRequisitionCost(p.age),reserve))
+                Send(new GameCommand{kind=CommandKind.DanishRequisition,actors=new[]{site.id},item=order});
         }
         void ReviewRelay(List<EntityState> own,List<EntityState> visible,bool underAttack)
         {

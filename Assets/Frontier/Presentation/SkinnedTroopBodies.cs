@@ -51,6 +51,9 @@ namespace Frontier
                 World.MexicanGuard=>"musketeer",
                 World.MexicanRifleman=>"skirmisher",
                 World.MexicanVaquero=>"hussar",
+                World.DanishScout=>"explorer",
+                World.DanishStraitGuard=>"musketeer",
+                World.DanishFjordRanger=>"skirmisher",
                 _=>id
             };
             if(installed==null)

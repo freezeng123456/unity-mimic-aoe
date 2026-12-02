@@ -743,7 +743,8 @@
         "ethiopia",
         "lakota",
         "usa",
-        "mexico"
+        "mexico",
+        "denmark"
       ],
       "meleeBonuses": [
         {
@@ -820,7 +821,8 @@
         "ethiopia",
         "lakota",
         "usa",
-        "mexico"
+        "mexico",
+        "denmark"
       ],
       "canReceiveHealing": true
     },
@@ -3336,7 +3338,8 @@
       "producer": "dock",
       "civilization": "",
       "excludedCivilizations": [
-        "japanese"
+        "japanese",
+        "denmark"
       ],
       "kind": 0,
       "tags": 2048,
@@ -10338,6 +10341,272 @@
         {
           "tags": 4,
           "multiplier": 1.4
+        }
+      ]
+    },
+    {
+      "id": "dk_customs_house",
+      "name": "Customs House",
+      "description": "Collects coin when a rival's Home City shipment arrives. Orders one delivery of grain or timber per age.",
+      "civilization": "denmark",
+      "kind": 1,
+      "tags": 256,
+      "producer": "",
+      "hp": 1460,
+      "width": 3.9,
+      "depth": 3.55,
+      "radius": 0.4,
+      "vision": 18,
+      "age": 1,
+      "cost": {
+        "wood": 180,
+        "coin": 45
+      },
+      "time": 39,
+      "buildXp": 21,
+      "killXp": 28
+    },
+    {
+      "id": "dk_round_church",
+      "name": "Round Church",
+      "description": "Shelters eight units and returns fire while occupied.",
+      "civilization": "denmark",
+      "kind": 1,
+      "tags": 256,
+      "producer": "",
+      "width": 4.2,
+      "depth": 4.2,
+      "radius": 0.4,
+      "hp": 1800,
+      "vision": 20,
+      "damage": 12,
+      "damageKind": 1,
+      "range": 16,
+      "period": 2.95,
+      "windup": 0.39,
+      "projectileSpeed": 26,
+      "garrison": 8,
+      "garrisonAttackLimit": 5,
+      "age": 2,
+      "time": 49,
+      "cost": {
+        "wood": 205,
+        "coin": 65
+      },
+      "buildXp": 25,
+      "killXp": 30
+    },
+    {
+      "id": "dk_strait_scout",
+      "name": "Strait Scout",
+      "description": "Fast scout that charts approaches and collects treasures.",
+      "producer": "",
+      "civilization": "denmark",
+      "kind": 0,
+      "tags": 512,
+      "cost": {
+        "food": 0,
+        "wood": 0,
+        "coin": 0
+      },
+      "hp": 405,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.85,
+      "vision": 25,
+      "damage": 14,
+      "meleeDamage": 14,
+      "siegeDamage": 12,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 20,
+      "population": 0,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 0,
+      "killXp": 20,
+      "detectionRange": 8,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "dk_strait_guard",
+      "name": "Strait Guard",
+      "description": "Steady infantry with a strong close-range defense against cavalry.",
+      "producer": "barracks",
+      "civilization": "denmark",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 76,
+        "coin": 33
+      },
+      "hp": 218,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.85,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 16,
+      "siegeDamage": 10,
+      "range": 12.5,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.13,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.9
+        }
+      ]
+    },
+    {
+      "id": "dk_fjord_ranger",
+      "name": "Fjord Ranger",
+      "description": "Light marksman. Excels at picking off artillery crews and heavy infantry.",
+      "producer": "barracks",
+      "civilization": "denmark",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "coin": 59
+      },
+      "hp": 113,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.65,
+      "vision": 18,
+      "damage": 17,
+      "meleeDamage": 7,
+      "siegeDamage": 10,
+      "range": 15.7,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.23,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.65
+        },
+        {
+          "tags": 2,
+          "multiplier": 1.35
+        }
+      ]
+    },
+    {
+      "id": "dk_patrol_cutter",
+      "name": "Patrol Cutter",
+      "description": "Fast, shallow-draft patrol vessel with a single deck gun. Strong against vessels.",
+      "producer": "dock",
+      "civilization": "denmark",
+      "kind": 0,
+      "tags": 2048,
+      "cost": {
+        "wood": 125,
+        "coin": 100
+      },
+      "hp": 370,
+      "radius": 0.7,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.65,
+      "vision": 20,
+      "damage": 19,
+      "meleeDamage": 0,
+      "siegeDamage": 40,
+      "range": 12,
+      "minRange": 0,
+      "period": 2.55,
+      "windup": 0.35,
+      "projectileSpeed": 37,
+      "splash": 1,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 2,
+      "capacity": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 18,
+      "killXp": 35,
+      "waterborne": true,
+      "civilian": false,
+      "repairCost": {
+        "wood": 150,
+        "coin": 100
+      },
+      "canReceiveHealing": false,
+      "rangedBonuses": [
+        {
+          "tags": 2048,
+          "multiplier": 1.3
         }
       ]
     }
@@ -18219,6 +18488,88 @@
       "age": 4,
       "description": "Records the completed regional revolt.",
       "building": ""
+    },
+    {
+      "id": "dk_audited_manifests",
+      "name": "Audited Manifests",
+      "civilization": "denmark",
+      "building": "dk_customs_house",
+      "age": 3,
+      "description": "Adds 12 coin to each Customs House duty.",
+      "time": 33,
+      "cost": {
+        "wood": 110,
+        "coin": 145
+      }
+    },
+    {
+      "id": "dk_round_church_stone",
+      "name": "Vaulted Shelters",
+      "civilization": "denmark",
+      "building": "dk_round_church",
+      "age": 3,
+      "description": "Round Churches gain 22% hit points.",
+      "time": 32,
+      "units": [
+        "dk_round_church"
+      ],
+      "health": 0.22,
+      "cost": {
+        "wood": 120,
+        "coin": 100
+      }
+    },
+    {
+      "id": "dk_patrol_rigging",
+      "name": "Strait Rigging",
+      "civilization": "denmark",
+      "building": "dock",
+      "age": 3,
+      "description": "Patrol Cutters move 12% faster.",
+      "time": 34,
+      "units": [
+        "dk_patrol_cutter"
+      ],
+      "speed": 0.12,
+      "cost": {
+        "wood": 100,
+        "coin": 125
+      }
+    },
+    {
+      "id": "dk_royal_service",
+      "name": "Royal Service",
+      "civilization": "denmark",
+      "building": "barracks",
+      "age": 4,
+      "description": "Your regular land troops gain 15% attack and health.",
+      "time": 49,
+      "attack": 0.15,
+      "health": 0.15,
+      "units": [
+        "dk_strait_guard",
+        "dk_fjord_ranger",
+        "pike",
+        "hussar",
+        "dragoon",
+        "cannon",
+        "mortar"
+      ],
+      "cost": {
+        "food": 510,
+        "coin": 400
+      }
+    },
+    {
+      "id": "dk_dry_stores",
+      "name": "Dry Stores",
+      "civilization": "denmark",
+      "building": "",
+      "age": 2,
+      "description": "Villagers gather wood 10% faster.",
+      "tags": 128,
+      "resource": 2,
+      "gather": 0.1
     }
   ],
   "cards": [
@@ -23578,6 +23929,99 @@
         "wood": 420,
         "coin": 550
       }
+    },
+    {
+      "id": "dk_coastal_timber_1",
+      "name": "Coastal Timber",
+      "civilization": "denmark",
+      "age": 1,
+      "description": "Receive 250 wood.",
+      "travel": 35,
+      "crates": {
+        "wood": 250
+      }
+    },
+    {
+      "id": "dk_quay_families_1",
+      "name": "Quay Families",
+      "civilization": "denmark",
+      "age": 1,
+      "description": "Receive three villagers.",
+      "travel": 35,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "dk_strait_watch_2",
+      "name": "Strait Watch",
+      "civilization": "denmark",
+      "age": 2,
+      "description": "Receive four Strait Guards.",
+      "travel": 35,
+      "unit": "dk_strait_guard",
+      "count": 4
+    },
+    {
+      "id": "dk_fjord_patrol_2",
+      "name": "Fjord Rangers",
+      "civilization": "denmark",
+      "age": 2,
+      "description": "Receive four Fjord Rangers.",
+      "travel": 35,
+      "unit": "dk_fjord_ranger",
+      "count": 4
+    },
+    {
+      "id": "dk_dry_stores_2",
+      "name": "Dry Stores",
+      "civilization": "denmark",
+      "age": 2,
+      "description": "Villagers gather wood 10% faster.",
+      "travel": 35,
+      "tech": "dk_dry_stores"
+    },
+    {
+      "id": "dk_cutter_pair_3",
+      "name": "Inshore Cutter Patrol",
+      "civilization": "denmark",
+      "age": 3,
+      "description": "Receive two Patrol Cutters at a completed dock.",
+      "travel": 35,
+      "unit": "dk_patrol_cutter",
+      "count": 2
+    },
+    {
+      "id": "dk_market_ledgers_3",
+      "name": "Harbor Accounts",
+      "civilization": "denmark",
+      "age": 3,
+      "description": "Adds 12 coin to each rival delivery duty. The Customs House can also research this.",
+      "travel": 35,
+      "tech": "dk_audited_manifests"
+    },
+    {
+      "id": "dk_north_sea_funds_4",
+      "name": "North Sea Reserve",
+      "civilization": "denmark",
+      "age": 4,
+      "description": "Receive 700 wood and 460 coin.",
+      "travel": 35,
+      "crates": {
+        "wood": 700,
+        "coin": 460
+      }
+    },
+    {
+      "id": "dk_royal_detachment_5",
+      "name": "Royal Muster",
+      "civilization": "denmark",
+      "age": 5,
+      "description": "Receive seven Strait Guards for 320 coin.",
+      "travel": 35,
+      "unit": "dk_strait_guard",
+      "count": 7,
+      "repeatable": true,
+      "coinCost": 320
     }
   ],
   "ages": [
@@ -24032,6 +24476,20 @@
       "id": "mexico",
       "name": "Mexico",
       "description": "Build a Hacienda, admit new states and temporarily switch to a regional revolt deck. Pay to reunify in the next age.",
+      "startingWorkers": 6,
+      "startingResources": {
+        "food": 300,
+        "wood": 300,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 135
+      }
+    },
+    {
+      "id": "denmark",
+      "name": "Denmark–Norway",
+      "description": "Collect duties from rival Home City deliveries. Order grain or timber from the Customs House, advance at lower costs and defend waterways with cutters.",
       "startingWorkers": 6,
       "startingResources": {
         "food": 300,
@@ -26943,6 +27401,86 @@
       "tech": "mx_state_puebla",
       "description": "Puebla Pioneer Company and Puebla Foundry Stores unlock in Mexico City.",
       "unit": "mx_rifle",
+      "count": 7
+    },
+    {
+      "id": "dk_gate_2",
+      "name": "Harbor Comptroller",
+      "civilization": "denmark",
+      "age": 2,
+      "description": "Receive 195 wood and 70 coin.",
+      "crates": {
+        "wood": 195,
+        "coin": 70
+      }
+    },
+    {
+      "id": "dk_watch_2",
+      "name": "Strait Captain",
+      "civilization": "denmark",
+      "age": 2,
+      "description": "Receive three Strait Guards.",
+      "unit": "dk_strait_guard",
+      "count": 3
+    },
+    {
+      "id": "dk_quay_3",
+      "name": "North Sea Factor",
+      "civilization": "denmark",
+      "age": 3,
+      "description": "Receive 245 wood and 190 coin.",
+      "crates": {
+        "wood": 245,
+        "coin": 190
+      }
+    },
+    {
+      "id": "dk_patrol_3",
+      "name": "Fjord Commander",
+      "civilization": "denmark",
+      "age": 3,
+      "description": "Receive four Fjord Rangers.",
+      "unit": "dk_fjord_ranger",
+      "count": 4
+    },
+    {
+      "id": "dk_council_4",
+      "name": "Baltic Council",
+      "civilization": "denmark",
+      "age": 4,
+      "description": "Receive 510 wood and 310 coin.",
+      "crates": {
+        "wood": 510,
+        "coin": 310
+      }
+    },
+    {
+      "id": "dk_bastion_4",
+      "name": "Coastal Marshal",
+      "civilization": "denmark",
+      "age": 4,
+      "description": "Receive two field cannons.",
+      "unit": "cannon",
+      "count": 2
+    },
+    {
+      "id": "dk_audit_5",
+      "name": "Crown Treasurer",
+      "civilization": "denmark",
+      "age": 5,
+      "description": "Receive 690 wood and 570 coin.",
+      "crates": {
+        "wood": 690,
+        "coin": 570
+      }
+    },
+    {
+      "id": "dk_martial_5",
+      "name": "Royal Inspector",
+      "civilization": "denmark",
+      "age": 5,
+      "description": "Receive seven Strait Guards.",
+      "unit": "dk_strait_guard",
       "count": 7
     }
   ],

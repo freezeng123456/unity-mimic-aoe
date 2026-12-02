@@ -184,6 +184,7 @@ namespace Frontier
                 Require(DeckLibrary.Validate(rules,p.civilization,saved.deck)=="","opening deck");
                 ValidateFederalStatehood(rules,saved,Require);
                 ValidateMexicanRevoltSnapshot(rules,snapshot,saved,Require);
+                ValidateDanishPlayer(saved,Require);
                 var sent=new HashSet<string>();foreach(string id in saved.sentCards)
                 {
                     if(id!=null&&id.EndsWith(SecondShipmentSuffix,StringComparison.Ordinal))
@@ -217,7 +218,7 @@ namespace Frontier
                         reward.count<=rules.populationLimit&&reward.crates.Equals(new Cost()),"direct revolutionary age reward");
                     pendingBrazilReinforcement=true;
                 }
-                int commitments=0,used=0,reserved=0,rebuilds=0;
+                int commitments=0,used=0,reserved=0,rebuilds=0,danishOrders=0;
                 foreach(var entity in snapshot.entities)if(entity.state.owner==player)
                 {
                     var def=rules.Entity(entity.definition);
@@ -235,6 +236,7 @@ namespace Frontier
                     foreach(var job in entity.queue)
                     {
                         reserved+=job.population;
+                        if(job.kind==DanishRequisitionJob)danishOrders++;
                         if(job.kind=="Train"||job.kind=="Gift")
                             Require(rules.Entity(job.item)?.revolutionary!=true,"direct revolutionary production");
                         if(job.kind is "Age" or "Revolution" or RegionalRevoltJob)commitments++;
@@ -251,6 +253,7 @@ namespace Frontier
                 }
                 Require(commitments<=1,"duplicate commitment");
                 Require(rebuilds<=1,"duplicate civilian rebuilding");
+                Require(danishOrders<=1,"duplicate Danish supplies");
                 if(completed)
                 {
                     Require(p.usedPopulation>=0&&p.reservedPopulation>=0,"negative population");

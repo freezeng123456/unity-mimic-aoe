@@ -158,6 +158,16 @@ namespace Frontier
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;
+        public Cost AgeCommitmentCost(int player,int age)=>AgeCommitmentCost(Rules,P(player),age);
+
+        static Cost AgeCommitmentCost(RuleCatalog rules,PlayerState player,int age)
+        {
+            if(RegionalRevolt(rules,player?.regionalRevolt) is RegionalRevoltDef route&&age==route.age+1)
+                return route.returnCost;
+            var cost=rules.Age(age)?.cost??new Cost();
+            return player?.civilization==Denmark?cost*.90f:cost;
+        }
+
         public string AgeReason(int player,EntityState town)
         {
             if(town==null||!town.Alive||town.owner!=player||town.def.id!="town"||!town.Complete)return "Select a completed town center";

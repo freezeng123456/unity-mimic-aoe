@@ -130,6 +130,7 @@ namespace Frontier
                 case "dock":BuildDock(root,team,DockStyleFor(civilization));return true;
                 case "fishing_boat":BuildBoat(root,team,entity.owner,false);return true;
                 case "gunboat":BuildBoat(root,team,entity.owner,true);return true;
+                case World.DanishCutter:BuildBoat(root,team,entity.owner,true,cutter:true);return true;
                 case "transport_ship":case "frigate":case "monitor":BuildFleetVessel(root,team,entity.owner,entity.def.id);return true;
                 case World.Fluyt:BuildFluyt(root,team);return true;
                 case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.owner,entity.def.id);return true;
@@ -186,12 +187,12 @@ namespace Frontier
             architecture.SetConstruction(1);
         }
 
-        static void BuildBoat(Transform root,Color team,int owner,bool gunboat)
+        static void BuildBoat(Transform root,Color team,int owner,bool gunboat,bool cutter=false)
         {
             var rig=root.gameObject.AddComponent<UnitRig>();
             var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
             var hull=new ArchitecturalGeometry();var cargo=new ArchitecturalGeometry();
-            float width=gunboat?.76f:.63f,length=gunboat?1.92f:1.64f;
+            float width=cutter?.67f:gunboat?.76f:.63f,length=cutter?2.11f:gunboat?1.92f:1.64f;
             BuildRiverHull(hull,width,length,team,gunboat?"gunboat":"fishing_boat");
             var cloth=ArchitecturalMaterials.Get(Surface.Cloth,team);
             if(gunboat)
@@ -218,6 +219,16 @@ namespace Frontier
                 Barrel(cargo,new Vector3(.36f,.41f,-1.19f),.17f,.39f);
                 motion.AddCrew(cargo,new Vector3(-.22f,.42f,-1.07f),owner,true);
                 motion.AddCrew(cargo,new Vector3(-.23f,.43f,.22f),owner,true);
+                if(cutter)
+                {
+                    var rail=ArchitecturalMaterials.Get(Surface.Wood,new Color(.62f,.33f,.24f));
+                    foreach(float side in new[]{-1f,1f})
+                    {
+                        cargo.Beam(new Vector3(side*.61f,.49f,-1.38f),new Vector3(side*.63f,.54f,.86f),.077f,.041f,rail);
+                        cargo.Beam(new Vector3(side*.63f,.54f,.86f),new Vector3(side*.24f,.55f,1.97f),.068f,.038f,rail);
+                    }
+                    cargo.Box(new Vector3(0,.64f,-1.53f),new Vector3(.83f,.10f,.33f),PaleWood);
+                }
             }
             else
             {
@@ -243,7 +254,7 @@ namespace Frontier
             cargo.Cylinder(new Vector3(.23f,1.14f,-1.11f),.025f,1.58f,DarkWood,10);
             cargo.Quad(new Vector3(.23f,1.94f,-1.11f),new Vector3(.23f,1.64f,-1.11f),new Vector3(.65f,1.67f,-1.11f),new Vector3(.72f,1.89f,-1.11f),cloth);
             cargo.Quad(new Vector3(.72f,1.89f,-1.11f),new Vector3(.65f,1.67f,-1.11f),new Vector3(.23f,1.64f,-1.11f),new Vector3(.23f,1.94f,-1.11f),cloth);
-            hull.Create(root,gunboat?"Gunboat planked hull and deck":"Fishing launch planked hull and deck");cargo.Create(root,gunboat?"Gunboat carriage lockers flag and ammunition":"Fishing launch canopy net barrels and oars");
+            hull.Create(root,cutter?"Patrol cutter shallow hull and deck":gunboat?"Gunboat planked hull and deck":"Fishing launch planked hull and deck");cargo.Create(root,gunboat?"Gunboat carriage lockers flag and ammunition":"Fishing launch canopy net barrels and oars");
             var sternOar=new GameObject("Stern sculling oar pivot").transform;sternOar.SetParent(root,false);sternOar.localPosition=new Vector3(0,.58f,-length*.68f);
             var propulsion=new ArchitecturalGeometry();
             propulsion.Beam(new Vector3(0,.33f,.24f),new Vector3(0,-.42f,-.26f),.034f,.034f,PaleWood);
