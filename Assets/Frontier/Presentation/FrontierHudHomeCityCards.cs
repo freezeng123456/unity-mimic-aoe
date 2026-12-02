@@ -63,7 +63,7 @@ namespace Frontier
                 (card.crates.food>0||card.crates.wood>0||card.crates.coin>0);
             if(unit!=null||resource)
             {
-                string amount=unit!=null?"×"+card.count:ShortCost(card.crates*homeCrateMultiplier112);
+                string amount=unit!=null?"×"+HomeCityCargoCount(card):ShortCost(card.crates*homeCrateMultiplier112);
                 visual.quantity=Label(button.transform,amount,new Rect(4,height-22,height-8,18),15,ink);
                 visual.quantity.fontStyle=FontStyle.Bold;visual.quantity.alignment=TextAnchor.LowerRight;
                 visual.quantity.resizeTextForBestFit=true;visual.quantity.resizeTextMinSize=9;visual.quantity.resizeTextMaxSize=15;
@@ -122,6 +122,8 @@ namespace Frontier
         {
             int uses=game.World.ShipmentUsesRemaining(game.ObserverPlayer,card);
             string text=game.World.ShipmentName(game.ObserverPlayer,card)+" · AGE "+HomeCityAge131(card.age)+"\n"+HomeCityCardSummary(card);
+            if(card.folwarkBonusCap>0)
+                text+="\n+1 per completed Folwark, up to "+card.folwarkBonusCap+". Cargo is fixed at dispatch.";
             var state=game.Rules.Tech(card.statehood);
             if(state!=null)text+="\nUnlocked by "+state.name;
             var tech=game.Rules.Tech(card.tech);
@@ -153,6 +155,7 @@ namespace Frontier
             visual.stateBand.gameObject.SetActive(!sharedXpLock&&!ordinaryReady);
             if(visual.quantity!=null)
             {
+                if(card.folwarkBonusCap>0)visual.quantity.text="×"+HomeCityCargoCount(card);
                 float size=((RectTransform)visual.button.transform).sizeDelta.y;
                 Position(visual.quantity.rectTransform,4,size-(visual.stateBand.gameObject.activeSelf?36:22),size-8,18);
             }

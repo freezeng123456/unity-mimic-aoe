@@ -23,11 +23,11 @@ namespace Frontier
             if(IndependenceActive||P(player)?.civilization!=German||card==null||card.age<2)return 0;
             return Mathf.Min(4,card.age);
         }
-        public int ShipmentPopulation(int player,CardDef card)
+        public int ShipmentPopulation(int player,CardDef card,ShipmentJob shipment=null)
         {
             if(card==null)return 0;
             var cargo=ShipmentUnit(player,card);
-            return PopulationCost(player,cargo)*card.count+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card)+
+            return PopulationCost(player,cargo)*ShipmentCargoCount(player,card,shipment)+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card)+
                 (DelhiShipmentSettler(player,card)?.population??0);
         }
         private EntityDef OpeningWorkerDefinition(int player)=>Players[player].civilization==German?Rules.Entity(SettlerWagon):WorkerDefinition(player);

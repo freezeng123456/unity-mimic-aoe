@@ -257,7 +257,11 @@ namespace Frontier
                     p.sentCards.Length==0&&p.shipments.Length==0&&p.state.politicalPhase==PoliticalPhase.Empire,
                     "Independence has no Home City or revolution activity");
                 foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
-                foreach(var shipment in p.shipments)Require(shipment!=null&&rules.Card(shipment.card)!=null&&SnapshotCodec.Finite(shipment.elapsed),"shipment");
+                foreach(var shipment in p.shipments)
+                {
+                    var card=rules.Card(shipment?.card);
+                    Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
+                }
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
@@ -668,6 +672,8 @@ namespace Frontier
                                 "Independence research queue");
                         }
                     }
+                    if(job.kind=="Train"&&job.item==PolishPig)
+                        Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
                     if(job.kind=="Train"&&job.item==PolishBorderHorse)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);

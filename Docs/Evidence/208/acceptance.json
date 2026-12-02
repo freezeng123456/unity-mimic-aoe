@@ -1,0 +1,415 @@
+{
+  "status": "POLISH_PASTURE_AND_SCALED_CARGO_VERIFIED",
+  "rules": {
+    "civilizations": 26,
+    "poland": {
+      "entities": 7,
+      "techs": 5,
+      "cards": 12,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "editMode": "Paid pasture training, walking outside pasture, restored growth, mature crate collection, exact shipment price, pre-dispatch complete-estate count, population block, and frozen count through a checkpoint and LAN full state.",
+    "playMode": "Skirmish with fixture resources and placement. Pointer input bought pasture, trained and processed a pig, and dispatched the four-rifleman cargo from Warsaw. In-transit card retained the four-rifleman count after the manor was destroyed.",
+    "macOS": "Standard Winding Valley skirmish from Age I with autoplay, normal Quit, and no exception outside the individually identified platform warning."
+  },
+  "editMode": {
+    "path": "Builds/PolishEstates208/edit.xml",
+    "sha256": "6838703a90b04a2f7b0038ef2cb4328e515db86f80e3b42c09acc185165c9f54",
+    "passed": 36,
+    "cases": [
+      "PaidManorPigGrowsOnlyInPastureAndProcessesToOneCollectibleCrateAfterRestore",
+      "FolwarkCargoQuoteSurvivesLostHousingAndCannotGrowWhileInTransit"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/PolishEstates208/play.xml",
+    "sha256": "be411c9539574220d66a05212f0c4defe79c467bc1230cbe11bba76447c22503",
+    "passed": 22,
+    "cases": [
+      "PastureButtonsTrainAndProcessLivestockAndWarsawKeepsItsQuotedCargo"
+    ]
+  },
+  "initialPlayMode": {
+    "path": "Builds/PolishEstates208/play-initial.xml",
+    "sha256": "37e6788e94afc1ff71c43653d280dd0fd9422066116d124a2f22bf7d7c6abfeb",
+    "failedCases": [
+      "ClickCoincidingWithPeriodicActionRebuildIsNotDropped"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "66c57bcfeb5cae1e60168e1d70f6a445c72b59b5f4bae3a54a071b608d82f161"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudConsulate109.cs",
+      "sha256": "99d925280d0b3de1116aacbe9d8ad829820d7cefb9f31bace18cba8b69bf4079"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs",
+      "sha256": "aea15b43b53850078334414d919bf63b808e3301a5d135e476addbb4ccd30728"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "6400cbd180f2fd1a63336331cfae02cd538578e90e6388b8e275e229eb5656a4"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArtPolish.cs",
+      "sha256": "d4abee3dcf14c2c3c706eae2b191a60575d11018f3dfe4f9c059a8ad584975c1"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "00eb80027b6ac250e470e8d50cad0f0cefbbfd5678e71bbbd4f3a6cb7aa3a41f"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/ClassicCivilizations.cs",
+      "sha256": "6d47faa33d8b6170f96e0e4123583902bf9dabf4a0115c566104cf16770c5a40"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "8c728d61c45f1767762c2d048a7e79617a2a84e73ce6085740bd6c021dcc567a"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "a5cd88fbee0042d2704498e6d55feb2fe2fab3f2352feb39729006fd1373f6a3"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "e2f586d9962bbeab21b36ad358a9f1cbc6707eddc852603c46e12e7b096b7814"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishCommonwealth.cs",
+      "sha256": "28ba13d7c04366d7fcaeff8570c4490514d63b4ae18cc0ed715cf934317164a0"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishEstates.cs",
+      "sha256": "0559a8d36a1a5774b08b92994fca368187eef663eb0077b4b3a5ee75d4572be7"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishEstates.cs.meta",
+      "sha256": "318d5bcb18290937ee58ede4149cfec09cd0910a7b0ceccae4f4173fea04dcd1"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "f703c16ea0cdcbc613d0cdfc4ef0ea7f6fdd49f973c036a0806ab0c9aa657343"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "db83af4eff8c371da390f99a3ca4072e4c6dc4e49ed1f3ec8d83ff3abb2f5c02"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishEstatesTests.cs",
+      "sha256": "c1f0e5e53118a9214bdf57458b9d65a61232d510a9ebe089811c83c2032382ae"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishEstatesTests.cs.meta",
+      "sha256": "47fd66619a42f8bcbfc4753c0b1607e2541c174cbcc33ebd11e80079a6f21488"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishEstatesUiTests.cs",
+      "sha256": "2716a26e56ce2fa912f63bac59a2ab0e5b8eb609ca5289de7cc7cf9f6f0fd02c"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishEstatesUiTests.cs.meta",
+      "sha256": "1311eadd719a49c10f1a5dfa14cdffb7d1413af5c55327caa5c5747817da9891"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "93ca54c5f60631265199039381a9c6b7f587b1b0f6ad6887982c58f10609e372"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/pl208-pasture.jpg",
+    "sha256": "a596533baa908404e2f0e6a281312ec4099c53af3e59da75262dd22cf0758c3b"
+  },
+  "native": {
+    "receipt": "Builds/PolishEstates208/Native/smoke.json",
+    "receiptSha256": "81b0e20a401746d86a934204bc416ff073d571ce3624c4c562dbddb6fa3636e8",
+    "eventLog": "Builds/PolishEstates208/Native/Data/Reports/20261202-204152-319-5e8738d73bfb4fb4ad0772d7ca4ae48a-quit-events.jsonl",
+    "eventLogSha256": "9b2c4d3c2d96a164afb19351c3bcf7aa6f53763a99f34b7b9a5e1c69ce5e74ed",
+    "appBuildGUID": "218f17201812494db55b65726a8522a2",
+    "civilizations": [
+      "poland",
+      "denmark"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 1031.1953125,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [],
+    "windowEvidence": {
+      "primaryWindowCaptured": false,
+      "retry": "Builds/PolishEstates208/NativeVisual/smoke.json",
+      "retrySha256": "99e38b87b7665687ddaf9a1acefdfafca1f984af634a26299b4ae3adadb9ce22",
+      "captured": true,
+      "imageSha256": "dedb64b1e903a9adb7e12076a019aa8d2009fe2a35bfd51efd1e5e8e885d9db4"
+    },
+    "pigsProcessed": 7,
+    "foodInCrates": 1085.0,
+    "gatheredFromPigCrates": 1085.0,
+    "pastureCharters": 1,
+    "quotedCargoDeliveries": 2,
+    "milestones": [
+      {
+        "time": 121.19872283935547,
+        "kind": "ShipmentSent",
+        "message": "Manor Settlers",
+        "entity": 0,
+        "amount": 2.0
+      },
+      {
+        "time": 156.20033264160156,
+        "kind": "ShipmentArrived",
+        "message": "Manor Settlers arrived",
+        "entity": 1,
+        "amount": 2.0
+      },
+      {
+        "time": 300.1091003417969,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 464.41912841796875,
+        "kind": "FolwarkChartered",
+        "message": "Pasture",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 536.4160766601562,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 555.4114379882812,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 217,
+        "amount": 0.0
+      },
+      {
+        "time": 555.4114379882812,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 567.6084594726562,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 586.6038208007812,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 224,
+        "amount": 0.0
+      },
+      {
+        "time": 586.6038208007812,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 607.1987915039062,
+        "kind": "ShipmentSent",
+        "message": "County Standards",
+        "entity": 0,
+        "amount": 4.0
+      },
+      {
+        "time": 640.7905883789062,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 643.1900024414062,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 645.2894897460938,
+        "kind": "ShipmentArrived",
+        "message": "County Standards arrived",
+        "entity": 1,
+        "amount": 4.0
+      },
+      {
+        "time": 662.1853637695312,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 249,
+        "amount": 0.0
+      },
+      {
+        "time": 662.1853637695312,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 671.9829711914062,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 747.5645141601562,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 775.1577758789062,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 794.1531372070312,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 273,
+        "amount": 0.0
+      },
+      {
+        "time": 794.1531372070312,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 794.3530883789062,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 813.3484497070312,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 275,
+        "amount": 0.0
+      },
+      {
+        "time": 813.3484497070312,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 879.5322875976562,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 879.5322875976562,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 884.0311889648438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 898.5276489257812,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 288,
+        "amount": 0.0
+      },
+      {
+        "time": 898.5276489257812,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 898.7276000976562,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 901.1270141601562,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      },
+      {
+        "time": 920.1223754882812,
+        "kind": "Spawn",
+        "message": "Manor Pig",
+        "entity": 293,
+        "amount": 0.0
+      },
+      {
+        "time": 920.1223754882812,
+        "kind": "UnitTrained",
+        "message": "pl_manor_pig",
+        "entity": 196,
+        "amount": 1.0
+      },
+      {
+        "time": 983.9067993164062,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 1007.9009399414062,
+        "kind": "ManorPigProcessed",
+        "message": "Food crate",
+        "entity": 196,
+        "amount": 155.0
+      },
+      {
+        "time": 1019.8980102539062,
+        "kind": "Payment",
+        "message": "Manor Pig \u00d71: 55 F / 15 W / 0 C",
+        "entity": 196,
+        "amount": 0.0
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/PolishEstates208/Frontier-Reckoning-208-macOS.zip",
+    "zip_bytes": 195482415,
+    "zip_sha256": "87823ce52b5e4c85fce77247983e7696894310f202644e511005a050baf59196",
+    "archived_app_all_files_sha256_match": true
+  }
+}

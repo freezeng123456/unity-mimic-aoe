@@ -176,6 +176,7 @@ namespace Frontier
             {
                 var d=Rules.Entity(item);if(d==null||d.kind!=EntityKind.Unit)return "Unknown unit";
                 if(d.id==PolishBorderHorse&&b.folwarkCharter!=FolwarkCharter.Remount)return "Requires Remount charter";
+                if(d.id==PolishPig&&b.folwarkCharter!=FolwarkCharter.Pasture)return "Requires Pasture charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
@@ -219,6 +220,7 @@ namespace Frontier
             if(c.kind==CommandKind.RegionalRevolt)return StartRegionalRevolt(c,b);
             if(c.kind==CommandKind.DanishRequisition)return QueueDanishRequisition(c,b);
             if(c.kind==CommandKind.FolwarkCharter)return SetFolwarkCharter(c,b);
+            if(c.kind==CommandKind.ProcessPolishPig)return ProcessPolishPig(c,b);
             if(c.kind==CommandKind.ToggleRecruitment)
             {
                 var recruit=AutoRecruitUnit(c.player);
@@ -324,7 +326,11 @@ namespace Frontier
                 var card=Rules.Card(c.item);
                 if(card.coinCost>0)Pay(c.player,new Cost(0,0,card.coinCost),0,"Shipment "+card.name+" ("+card.id+")");
                 string shipmentName=ShipmentName(c.player,card);
-                p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);p.shipments.Add(new ShipmentJob{card=card.id});Emit("ShipmentSent",c.player,0,shipmentName);return CommandResult.Ok("Shipment requested: "+shipmentName);
+                int quote=card.folwarkBonusCap>0?ShipmentCargoCount(c.player,card):0;
+                p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
+                p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote});
+                Emit("ShipmentSent",c.player,0,shipmentName,quote);
+                return CommandResult.Ok("Shipment requested: "+shipmentName);
             }
             return CommandResult.Fail("Unsupported command");
         }
@@ -404,6 +410,7 @@ namespace Frontier
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
                 if(e.def.id==SacredCow)TickSacredCow(e,dt);
+                if(e.def.id==PolishPig)TickPolishPig(e,dt);
                 if(e.def.id is HausaUniversity or HausaZebu)TickHausaSite(e,dt);
                 if(e.def.id==LakotaCommunityPlaza)TickLakotaCeremony(e,dt);
                 if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
@@ -692,6 +699,7 @@ namespace Frontier
             EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):SpecialLandShipmentReceiver(p.id)??FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
+            int cargoCount=ShipmentCargoCount(p.id,card,shipment);
             EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
             var delhiSettler=DelhiShipmentSettler(p.id,card);
             var escortReceiver=escorts==0?null:d?.waterborne==true?FindReceiver(p.id):receiver;
@@ -700,14 +708,18 @@ namespace Frontier
             bool gold=p.civilization==Spanish&&(card.tech==SpanishGold||p.technologies.Contains(SpanishGold));
             Cost crates=d==null?card.crates*ConsulateCrateMultiplier(p.id):new Cost();
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null;
-            if(d!=null&&UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
-            if((d!=null||escorts>0||delhiSettler!=null)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card)>Mathf.Min(p.populationCap,Rules.populationLimit))
+            if(d!=null)
+            {
+                var limit=UnitLimitReason(p.id,d,cargoCount);
+                if(limit!=""){shipment.waiting=limit;return;}
+            }
+            if((d!=null||escorts>0||delhiSettler!=null)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card,shipment)>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
             if(d!=null)
             {
                 bool found=receiver.def.id==HaudRelay
-                    ?FindSpawnPositions(receiver,card.count,d.radius,out unitPositions,null,0,sameDryLand:true)
-                    :FindSpawnPositions(receiver,card.count,d,out unitPositions);
+                    ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
+                    :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
             }
             var landPositions=d?.waterborne==false?unitPositions:null;
@@ -746,7 +758,8 @@ namespace Frontier
             }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
-            p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived");
+            p.shipments.Remove(shipment);
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",shipment.quotedUnits);
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
@@ -758,7 +771,7 @@ namespace Frontier
             if(definitions.Count==0)return true;
             var receiver=deliveryReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
             if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius,
-                sameDryLand:receiver.def.id==HaudRelay))return false;
+                sameDryLand:receiver.def.id is HaudRelay or PolishFolwark))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
         public void AwardXp(int player,float amount,int entity,string reason)
@@ -856,7 +869,7 @@ namespace Frontier
             if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
             if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
             if(resource.def.id==PolishFolwark)
-                terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,_=>1f };
+                terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,FolwarkCharter.Pasture=>.85f,_=>1f };
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus;
         }
     }

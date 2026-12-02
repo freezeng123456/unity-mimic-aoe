@@ -10617,7 +10617,7 @@
     {
       "id": "pl_folwark",
       "name": "Folwark",
-      "description": "Farming and housing. In Age II, permanently charter this holding for grain or remounts until paid to recharter.",
+      "description": "Farming and housing. From Age II, choose a Grain, Remount or Pasture charter at this Folwark.",
       "civilization": "poland",
       "kind": 1,
       "tags": 256,
@@ -10803,6 +10803,29 @@
         }
       ],
       "canReceiveHealing": true
+    },
+    {
+      "id": "pl_manor_pig",
+      "name": "Manor Pig",
+      "description": "Raises a food crate from 45 to 155 food while fed near a Pasture Folwark. Process it there when needed.",
+      "civilization": "poland",
+      "kind": 0,
+      "producer": "pl_folwark",
+      "civilian": true,
+      "hp": 75,
+      "radius": 0.45,
+      "speed": 3.25,
+      "vision": 6,
+      "age": 2,
+      "time": 19,
+      "population": 0,
+      "trainingLimit": 4,
+      "cost": {
+        "food": 55,
+        "wood": 15
+      },
+      "batch": 1,
+      "killXp": 4
     }
   ],
   "techs": [
@@ -24392,6 +24415,41 @@
         "wood": 650
       },
       "travel": 47
+    },
+    {
+      "id": "pl_yard_families",
+      "name": "Manor Settlers",
+      "description": "Two Settlers and one per completed Folwark, up to three additional Settlers.",
+      "civilization": "poland",
+      "age": 1,
+      "unit": "villager",
+      "count": 2,
+      "folwarkBonusCap": 3,
+      "travel": 35
+    },
+    {
+      "id": "pl_county_standards",
+      "name": "County Standards",
+      "description": "Three County Riflemen and one per completed Folwark, up to four additional riflemen.",
+      "civilization": "poland",
+      "age": 2,
+      "unit": "pl_foot_rifle",
+      "count": 3,
+      "folwarkBonusCap": 4,
+      "coinCost": 110,
+      "travel": 38
+    },
+    {
+      "id": "pl_frontier_muster",
+      "name": "Frontier Muster",
+      "description": "Two Border Horse and one per completed Folwark, up to three additional horsemen.",
+      "civilization": "poland",
+      "age": 3,
+      "unit": "pl_border_horse",
+      "count": 2,
+      "folwarkBonusCap": 3,
+      "coinCost": 130,
+      "travel": 42
     }
   ],
   "ages": [
@@ -24873,7 +24931,7 @@
     {
       "id": "poland",
       "name": "Poland–Lithuania",
-      "description": "Balance field and remount charters. A Sejm turns settler growth into chosen supplies. Winged Lancers strike with a running approach.",
+      "description": "Choose grain, remount or pasture for each Folwark. A Sejm turns settler growth into supplies. Completed Folwarks expand selected shipments.",
       "startingWorkers": 6,
       "startingResources": {
         "food": 300,

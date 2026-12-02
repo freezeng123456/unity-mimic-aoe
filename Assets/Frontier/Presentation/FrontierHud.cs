@@ -334,6 +334,8 @@ namespace Frontier
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
                 else if(selected.def.id==World.PolishFolwark&&selected.owner==game.ObserverPlayer)
                     details.text+="\n"+selected.folwarkCharter+" charter";
+                else if(selected.def.id==World.PolishPig&&selected.owner==game.ObserverPlayer)
+                    details.text+=$"\n{selected.polishPigFedSeconds/World.PolishPigMaturity:P0} grown · {World.PolishPigFood(selected)} food";
                 else if(selected.def.id==World.PolishSejm&&selected.owner==game.ObserverPlayer&&selected.Complete)
                     details.text+=$"\n{World.SejmResource(selected)} · {w.SejmPolicyRate(selected.owner):0.##} / second";
                 else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
@@ -531,12 +533,16 @@ namespace Frontier
                     },"Arriving land shipments use this relay while its Longhouse link stands. "+reason,selected||reason=="");
                 }
                 if(e.def.id==World.PolishFolwark)
-                    foreach(var charter in new[]{FolwarkCharter.Grain,FolwarkCharter.Remount})
+                    foreach(var charter in new[]{FolwarkCharter.Grain,FolwarkCharter.Remount,FolwarkCharter.Pasture})
                     {
                         string reason=world.FolwarkCharterReason(player,e,charter);
-                        string label=charter==FolwarkCharter.Grain?"GRAIN CHARTER":"REMOUNT CHARTER";
-                        string effect=charter==FolwarkCharter.Grain?"Workers gather 35% faster here.":
-                            "Trains Border Horse cavalry. Workers gather 25% slower here.";
+                        string label=charter.ToString().ToUpperInvariant()+" CHARTER";
+                        string effect=charter switch
+                        {
+                            FolwarkCharter.Grain=>"Workers gather 35% faster here.",
+                            FolwarkCharter.Remount=>"Trains Border Horse cavalry. Workers gather 25% slower here.",
+                            _=>"Raises Manor Pigs. Workers gather 15% slower here."
+                        };
                         add(label+"\n"+ShortCost(World.FolwarkCharterCost),()=>
                         {
                             SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.FolwarkCharter,
@@ -590,6 +596,10 @@ namespace Frontier
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
+            if(e.def.id==World.PolishPig)
+                add("PROCESS PIG",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ProcessPolishPig,
+                    actors=new[]{e.id}}),"Creates a food crate at a nearby Pasture Folwark. Feeding raises the yield.",
+                    game.World.PolishPigPasture(e)!=null);
             if(e.def.id=="atakebune")add("RECRUIT INFANTRY",()=>ShowMobileRecruitment(e),
                 "Pay for Japanese infantry. Move beside a clear shore to land them when training is complete.",e.Complete&&e.garrisonedIn==0);
             if(e.def.id==World.Fluyt)add("RECRUIT TROOPS",()=>ShowMobileRecruitment(e),
@@ -840,7 +850,12 @@ namespace Frontier
         private string CardSummary(CardDef card)
         {
             string price=card.coinCost>0?"  ·  "+card.coinCost+" coin":"";
-            var unit=game.Rules.Entity(card.unit);if(unit!=null)return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population"+price;
+            var unit=game.Rules.Entity(card.unit);
+            if(unit!=null)
+            {
+                if(card.folwarkBonusCap>0)return card.count+"–"+(card.count+card.folwarkBonusCap)+" × "+unit.name+price;
+                return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population"+price;
+            }
             var tech=game.Rules.Tech(card.tech);
             if(tech!=null)
             {
@@ -852,6 +867,14 @@ namespace Frontier
             }
             return "Collect crates: "+ShortCost(card.crates)+price;
         }
+        private int HomeCityCargoCount(CardDef card)
+        {
+            int player=game.ObserverPlayer;
+            var world=game.World;
+            if(card.folwarkBonusCap<=0)return card.count;
+            return world.ShipmentCargoCount(player,card,world.Players[player].shipments.Find(job=>job.card==card.id));
+        }
+
         private string HomeCityCardSummary(CardDef card)
         {
             int escorts=game.World.ShipmentEscortCount(game.ObserverPlayer,card);
@@ -860,9 +883,13 @@ namespace Frontier
             var output=game.World.ShipmentUnit(game.ObserverPlayer,card);
             if(homeBritishRangers&&card.id==World.SiegeArcheryCard)summary="Rangers gain 15% base attack and health.";
             if(homeBritishRangers&&card.id=="card_coast_yeomen")summary="Rangers gain 4 range and +0.25× against Heavy Infantry.";
-            if(output!=null&&(output!=original||game.World.PopulationCost(game.ObserverPlayer,output)!=output.population))
-                summary=card.count+" × "+output.name+" · "+(card.count*game.World.PopulationCost(game.ObserverPlayer,output))+" population"+
+            if(output!=null&&(output!=original||card.folwarkBonusCap>0||
+                game.World.PopulationCost(game.ObserverPlayer,output)!=output.population))
+            {
+                int count=HomeCityCargoCount(card);
+                summary=count+" × "+output.name+" · "+(count*game.World.PopulationCost(game.ObserverPlayer,output))+" population"+
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");
+            }
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");

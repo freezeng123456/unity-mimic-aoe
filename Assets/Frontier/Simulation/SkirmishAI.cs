@@ -351,8 +351,8 @@ namespace Frontier
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
-                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian;
-                if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card));
+                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian||p.civilization==World.Poland;
+                if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
@@ -362,7 +362,7 @@ namespace Frontier
                     {
                         if(!CanSpend(new Cost(0,0,card.coinCost),workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
                         var unit=world.ShipmentUnit(player,card);
-                        if(unit!=null&&world.PopulationCost(player,unit)*card.count>p.populationCap-p.usedPopulation-p.reservedPopulation)continue;
+                        if(unit!=null&&world.PopulationCost(player,unit)*world.ShipmentCargoCount(player,card)>p.populationCap-p.usedPopulation-p.reservedPopulation)continue;
                         if(card.id=="river_port_flotilla_2")
                         {
                             var fishing=new AiWaterInvestment084(world,player);
@@ -370,6 +370,7 @@ namespace Frontier
                         }
                     }
                     float score=card.repeatable?0:8;score+=card.age*2;
+                    if(card.folwarkBonusCap>0)score+=8*(world.ShipmentCargoCount(player,card)-card.count);
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;

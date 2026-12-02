@@ -23,6 +23,7 @@ namespace Frontier
             var original=world.Rules.Entity(card.unit);
             var output=world.ShipmentUnit(player,card);
             string name=output!=original&&output!=null?output.name+" ×"+card.count:world.ShipmentName(player,card);
+            if(shipment.quotedUnits>0)name+=" ×"+shipment.quotedUnits;
             float remaining=Mathf.Max(0,card.travel-shipment.elapsed)/world.ConsulateShipmentRate(player);
             return name+" "+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");
         }

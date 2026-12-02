@@ -58,11 +58,24 @@ namespace Frontier
                     stock.food<reserve.food+260?ResourceKind.Food:resource;
                 if(resource!=wanted)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{sejm.id},index=(int)wanted});
             }
-            if(conserve||world.Players[player].age<2||!CanSpend(World.FolwarkCharterCost,reserve))return;
+            var pig=own.Find(e=>e.def.id==World.PolishPig&&e.Alive&&e.polishPigFedSeconds>=World.PolishPigMaturity&&
+                world.PolishPigPasture(e)!=null);
+            if(pig!=null)Send(new GameCommand{kind=CommandKind.ProcessPolishPig,actors=new[]{pig.id}});
+            if(conserve||world.Players[player].age<2)return;
+            var pasture=own.Find(e=>e.def.id==World.PolishFolwark&&e.Complete&&e.Alive&&e.folwarkCharter==FolwarkCharter.Pasture);
+            if(pasture!=null)
+            {
+                var definition=world.Rules.Entity(World.PolishPig);
+                if(pasture.queue.Count==0&&world.UnitCountIncludingProduction(player,World.PolishPig)<2&&
+                    CanSpend(world.UnitCost(player,definition),reserve))
+                    Send(new GameCommand{kind=CommandKind.Train,actors=new[]{pasture.id},item=World.PolishPig});
+            }
+            if(!CanSpend(World.FolwarkCharterCost,reserve))return;
             var estate=own.Find(e=>e.def.id==World.PolishFolwark&&e.Complete&&e.Alive&&e.folwarkCharter==FolwarkCharter.Mixed);
             if(estate==null)return;
-            var charter=own.Exists(e=>e.def.id==World.PolishFolwark&&e.Alive&&e.folwarkCharter==FolwarkCharter.Grain)
-                ?FolwarkCharter.Remount:FolwarkCharter.Grain;
+            var charter=pasture==null?FolwarkCharter.Pasture:
+                !own.Exists(e=>e.def.id==World.PolishFolwark&&e.Alive&&e.folwarkCharter==FolwarkCharter.Grain)
+                    ?FolwarkCharter.Grain:FolwarkCharter.Remount;
             Send(new GameCommand{kind=CommandKind.FolwarkCharter,actors=new[]{estate.id},index=(int)charter});
         }
 

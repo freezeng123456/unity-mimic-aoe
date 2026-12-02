@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Frontier
 {
-    public enum FolwarkCharter { Mixed, Grain, Remount }
+    public enum FolwarkCharter { Mixed, Grain, Remount, Pasture }
 
     public partial class World
     {
@@ -24,7 +24,7 @@ namespace Frontier
             if(owner?.civilization!=Poland||estate?.def.id!=PolishFolwark||estate.owner!=player||
                 !estate.Alive||!estate.Complete)return "Select your completed Folwark";
             if(owner.age<2)return "Requires age II";
-            if(charter is not (FolwarkCharter.Grain or FolwarkCharter.Remount))return "Choose a charter";
+            if(charter is not (FolwarkCharter.Grain or FolwarkCharter.Remount or FolwarkCharter.Pasture))return "Choose a charter";
             if(estate.folwarkCharter==charter)return "Already chartered";
             if(estate.queue.Count>0)return "Wait for the training queue";
             return CanAfford(player,FolwarkCharterCost)?"":"Need "+FolwarkCharterCost;
@@ -108,7 +108,10 @@ namespace Frontier
             var owner=site.owner>=0?snapshot.players[site.owner].state:null;
             require(site.folwarkCharter==FolwarkCharter.Mixed||
                 definition==PolishFolwark&&owner?.civilization==Poland&&owner.age>=2&&site.Complete&&
-                site.folwarkCharter is FolwarkCharter.Grain or FolwarkCharter.Remount,"Folwark charter");
+                site.folwarkCharter is FolwarkCharter.Grain or FolwarkCharter.Remount or FolwarkCharter.Pasture,"Folwark charter");
+            require(SnapshotCodec.Finite(site.polishPigFedSeconds)&&site.polishPigFedSeconds>=0&&
+                site.polishPigFedSeconds<=PolishPigMaturity&&
+                (site.polishPigFedSeconds==0||definition==PolishPig&&owner?.civilization==Poland),"Pasture feeding progress");
             if(definition==PolishSejm)require((snapshot.hasScenarioDocument||owner?.civilization==Poland)&&
                 site.tradeMode is ResourceKind.None or ResourceKind.Food or ResourceKind.Wood or ResourceKind.Coin,"Sejm ownership and policy");
             require(SnapshotCodec.Finite(site.polishRun)&&site.polishRun>=0&&site.polishRun<=LanceRun&&

@@ -88,6 +88,13 @@ namespace Frontier
                 return FinishSpecialist(root,rig,e,team,troopBody);
             if(TryIndianElephant118(root,rig,e,team,troopBody))
                 return FinishSpecialist(root,rig,e,team,troopBody);
+            if(e.def.id==World.PolishPig)
+            {
+                PolishManorPig(root,rig,team);
+                DetailedUnits.BakeAuthored(root,rig);
+                rig.CaptureInitialPose();
+                return root;
+            }
             if(e.def.id=="war_dog"){WarDog103(root,rig,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
             if(e.def.id==World.DojoRickshaw)
             {
