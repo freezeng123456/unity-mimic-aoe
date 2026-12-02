@@ -14,6 +14,115 @@ namespace Frontier.Tests
     public sealed class IncaSkirmishTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator LlamaWalksToAnAssemblyCourtAndReturnsFromTimberDuty()
+        {
+            game.PlayerCivilization=World.Inca;
+            game.OpponentCivilization="france";
+            game.SelectedMap=MapTopology.Winding;
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var owner=world.Players[0];
+            owner.resources=new Cost(500,400,200);
+            owner.age=2;
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var settler=world.Entities.First(e=>e.owner==0&&e.Worker);
+            var llama=world.Entities.Single(e=>e.owner==0&&e.def.id==World.IncaLlama);
+            var center=Enumerable.Range(7,9).SelectMany(x=>Enumerable.Range(8,8)
+                .Select(z=>town.position+new Vector2(x,z)))
+                .First(point=>world.CanBuild(0,World.IncaPlaza,point)=="");
+            game.Controls.Focus(center);
+            game.Controls.Select(settler);
+            yield return Ready();
+            yield return Press(Key.B);
+            var choice=FindButton("Andean Assembly Court");
+            Assert.IsTrue(choice.interactable);
+            yield return Click(ButtonCenter(choice));
+            var pointOnScreen=ScreenPoint(center,world.SurfaceHeight(center));
+            AssertWorldPoint(pointOnScreen);
+            yield return Click(pointOnScreen);
+            var court=world.Entities.Single(e=>e.owner==0&&e.def.id==World.IncaPlaza);
+            Assert.AreEqual(235,owner.resources.wood);
+            for(int i=0;i<700&&!court.Complete;i++)world.Tick();
+            Assert.IsTrue(court.Complete);
+            yield return Ready();
+
+            game.Controls.Select(llama);
+            yield return Ready();
+            var gait=session.GetComponentsInChildren<QuadrupedWalk>().Single(g=>g.transform.parent.name=="Entity "+llama.id);
+            var knees=gait.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" knee")).ToArray();
+            Assert.AreEqual(4,knees.Length);
+            var origin=llama.position;
+            var pasture=Enumerable.Range(0,16).Select(i=>origin+
+                new Vector2(Mathf.Cos(i*Mathf.PI/8),Mathf.Sin(i*Mathf.PI/8))*7)
+                .First(point=>world.Navigation.ClearLine(origin,point,llama.def.radius)&&
+                    world.Layout.LandRegion(origin)==world.Layout.LandRegion(point)&&
+                    world.Entities.All(other=>!other.Alive||Vector2.Distance(other.position,point)>2.5f));
+            game.Controls.Focus(Vector2.Lerp(origin,pasture,.5f));
+            yield return Ready();
+            var meadow=ScreenPoint(pasture,world.SurfaceHeight(pasture));
+            AssertWorldPoint(meadow);
+            yield return Click(meadow,MouseButton.Right);
+            Assert.AreEqual(OrderKind.Move,llama.orders.Single().kind);
+            var moved=new bool[knees.Length];
+            for(int i=0;i<34;i++)
+            {
+                world.Tick();
+                yield return new WaitForSecondsRealtime(.03f);
+                for(int leg=0;leg<knees.Length;leg++)moved[leg]|=Quaternion.Angle(knees[leg].localRotation,Quaternion.identity)>7;
+            }
+            Assert.Greater(Vector2.Distance(origin,llama.position),4);
+            Assert.IsTrue(moved.All(x=>x),"The llama must move each knee during a right-click march");
+            game.Controls.Focus(court.position);
+            yield return Ready();
+            var courtyard=ScreenPoint(court.position,world.SurfaceHeight(court.position)+.4f);
+            AssertWorldPoint(courtyard);
+            yield return Click(courtyard,MouseButton.Right);
+            Assert.AreEqual(OrderKind.Garrison,llama.orders.Single().kind);
+            for(int i=0;i<300&&llama.garrisonedIn==0;i++)world.Tick();
+            Assert.AreEqual(court.id,llama.garrisonedIn);
+
+            game.Controls.Select(court);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("TIMBER RITE")));
+            Assert.AreEqual(IncaCeremonyMode.Timber,court.incaCeremony);
+            Assert.That(world.IncaCeremonyRoster(court),Is.EqualTo((0,1)));
+            float stock=llama.remaining;
+            float wallet=owner.resources.wood;
+            for(int i=0;i<125;i++)world.Tick();
+            Assert.That(owner.resources.wood-wallet,Is.EqualTo(1).Within(.02f));
+            Assert.AreEqual(stock,llama.remaining);
+            yield return Click(ButtonCenter(FindButton("RETURN PARTICIPANTS")));
+            Assert.AreEqual(0,llama.garrisonedIn);
+            float releasedWallet=owner.resources.wood;
+            for(int i=0;i<35;i++)world.Tick();
+            Assert.AreEqual(releasedWallet,owner.resources.wood);
+            yield return Ready();
+
+            string output=Environment.GetEnvironmentVariable("FRONTIER_ASSEMBLY_REVIEW");
+            if(!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                var light=new GameObject("Highland plaza daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(47,-33,0);
+                light.type=LightType.Directional;
+                light.intensity=1.35f;
+                light.color=new Color(1,.97f,.88f);
+                var camera=game.GameCamera;
+                game.Controls.enabled=false;
+                var focus=Vector2.Lerp(court.position,llama.position,.35f);
+                camera.orthographicSize=5.6f;
+                camera.transform.position=new Vector3(focus.x+8,9,focus.y-12);
+                camera.transform.LookAt(new Vector3(focus.x,.45f,focus.y));
+                yield return Ready();
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"llama-and-assembly-court.png"));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PaysForAWaystationAndMarchesAcrossItsRenderedRoad()
         {
             game.ReturnToMenu();

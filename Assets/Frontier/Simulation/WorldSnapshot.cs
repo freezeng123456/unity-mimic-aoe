@@ -185,7 +185,8 @@ namespace Frontier
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];var brahmins=new int[count];
             var committedSheep=new int[count];
             var committedCattle=new int[count];
-            int[] LivestockCommitments(string id)=>id==Sheep?committedSheep:committedCattle;
+            var committedLlamas=new int[count];
+            int[] LivestockCommitments(string id)=>id==Sheep?committedSheep:id==IncaLlama?committedLlamas:committedCattle;
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
@@ -293,6 +294,7 @@ namespace Frontier
             EntityState upgradingTradePost=null;
             Dictionary<int,EntitySnapshot> lakotaPlazas=null;
             var livingLakotaPlazas=new HashSet<int>();
+            var livingIncaPlazas=new HashSet<int>();
             foreach(var saved in s.entities)
             {
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
@@ -300,7 +302,8 @@ namespace Frontier
                 var definition=rules.Entity(saved.definition);
                 if(IsEdibleLivestock(definition.id))
                 {
-                    Require(e.remaining>=0&&e.remaining<=LivestockMatureFood(definition.id)&&e.garrisonedIn==0&&
+                    Require(e.remaining>=0&&e.remaining<=LivestockMatureFood(definition.id)&&
+                        (e.garrisonedIn==0||definition.id==IncaLlama&&!e.livestockHarvesting)&&
                         (!e.livestockHarvesting||e.owner>=0&&saved.orders?.Length==0),"livestock husbandry state");
                     if(e.Alive&&e.owner>=0)LivestockCommitments(definition.id)[e.owner]++;
                 }
@@ -469,6 +472,16 @@ namespace Frontier
                     lakotaPlazas.Add(e.id,saved);
                 }
                 else Require(e.lakotaCeremony==LakotaCeremonyMode.Idle&&e.lakotaGiftXp==0,"Unexpected Community Plaza state");
+                if(definition.id==IncaPlaza)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&
+                        IncaCeremonyAge(e.incaCeremony)<=s.players[e.owner].state.age&&
+                        (!e.Alive||livingIncaPlazas.Add(e.owner))&&
+                        (e.Complete||e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&saved.occupants.Length==0)&&
+                        SnapshotCodec.Finite(e.incaMusterWork)&&e.incaMusterWork>=0&&e.incaMusterWork<=IncaMusterWork,
+                        "Inca Assembly Court state");
+                }
+                else Require(e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0,"unexpected Inca ceremony state");
                 foreach(var order in saved.orders)
                 {
                     Require(order!=null&&Enum.IsDefined(typeof(OrderKind),order.kind)&&SnapshotCodec.Finite(order.point)&&SnapshotCodec.Finite(order.elapsed)&&(!order.hasResolvedPoint||SnapshotCodec.Finite(order.resolvedPoint)),"order");
@@ -696,7 +709,7 @@ namespace Frontier
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
                     if(job.kind=="Train"&&IsEdibleLivestock(job.item))
                     {
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==Sheepfold&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==LivestockProducer(job.item)&&
                             DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,job.item)&&
                             s.players[e.owner].state.age>=rules.Entity(job.item).age,"sheepfold training");
                         LivestockCommitments(job.item)[e.owner]+=job.count;
@@ -825,7 +838,7 @@ namespace Frontier
                 foreach(int countForPlayer in daimyos)Require(countForPlayer<=commander.trainingLimit,"Daimyo training limit");
             if(!s.hasScenarioDocument)foreach(int countForPlayer in brahmins)Require(countForPlayer<=1,"Brahmin training limit");
             if(!s.hasScenarioDocument)
-                foreach(string animal in new[]{Sheep,BeefCattle})
+                foreach(string animal in new[]{Sheep,BeefCattle,IncaLlama})
                 {
                     int limit=rules.Entity(animal)?.trainingLimit??int.MaxValue;
                     foreach(int committed in LivestockCommitments(animal))Require(committed<=limit,"livestock herd commitments");

@@ -53,10 +53,12 @@ namespace Frontier
                     if(target==null||!target.Alive||target.garrisonedIn!=0){if(order.kind!=OrderKind.Gather){e.orders.Dequeue();e.status="Target lost";}continue;}
                     if(order.kind==OrderKind.Garrison&&EdgeDistance(e,target)<=1.5f)
                     {
-                        bool ceremony=target.def.id==LakotaCommunityPlaza;
-                        if(ceremony&&(!target.Complete||!CanAttendLakotaCeremony(e.def)))
-                        {e.status="Only villagers can join a completed Community Plaza";e.orders.Dequeue();continue;}
-                        int capacity=ceremony?Mathf.Min(LakotaCeremonyCapacity,target.def.garrison):target.def.garrison;
+                        bool lakota=target.def.id==LakotaCommunityPlaza;
+                        bool ceremony=IsCeremonyPlaza(target.def.id);
+                        if(lakota&&(!target.Complete||!CanAttendLakotaCeremony(e.def))||
+                            (e.def.id==IncaLlama||target.def.id==IncaPlaza)&&!CanAttendIncaCeremony(e,target))
+                        {e.status="Cannot attend this ceremony";e.orders.Dequeue();continue;}
+                        int capacity=lakota?Mathf.Min(LakotaCeremonyCapacity,target.def.garrison):target.def.garrison;
                         if(target.def.kind==EntityKind.Building&&target.owner==e.owner&&target.occupants.Count<capacity)
                         {
                             if(ceremony)FlushGather(e.id);
@@ -453,7 +455,7 @@ namespace Frontier
             if(damage>=target.hp){Remove(target,owner);return;}target.hp-=damage;
             if(target.Worker&&target.orders.Count>0&&target.orders.Peek().kind==OrderKind.Gather)
             {
-                EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&building.Complete&&building.def.kind==EntityKind.Building&&building.owner==target.owner&&building.def.id!=LakotaCommunityPlaza&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
+                EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&building.Complete&&building.def.kind==EntityKind.Building&&building.owner==target.owner&&!IsCeremonyPlaza(building.def.id)&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
                 if(shelter!=null){target.orders.Clear();target.path.Clear();target.orders.Enqueue(new UnitOrder(OrderKind.Garrison,shelter.position,shelter.id));}
             }
         }

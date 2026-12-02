@@ -7757,6 +7757,46 @@
       "killXp": 26
     },
     {
+      "id": "inca_assembly_court",
+      "name": "Andean Assembly Court",
+      "description": "Assign settlers and llamas. The Timber Rite yields wood in Age II. Highland Muster recruits Pass Guards in Age III.",
+      "civilization": "inca",
+      "kind": 1,
+      "tags": 256,
+      "cost": { "wood": 165 },
+      "hp": 1280,
+      "width": 6.6,
+      "depth": 5.8,
+      "vision": 12,
+      "time": 38,
+      "age": 1,
+      "garrison": 10,
+      "buildXp": 19,
+      "killXp": 21
+    },
+    {
+      "id": "inca_llama",
+      "name": "Andean Llama",
+      "description": "Fattens near an Inca Farm. Can contribute to an Assembly Court instead of fattening or being gathered.",
+      "producer": "farm",
+      "civilization": "inca",
+      "kind": 0,
+      "cost": { "food": 75 },
+      "hp": 64,
+      "radius": 0.38,
+      "speed": 3.10,
+      "vision": 5,
+      "time": 26,
+      "age": 2,
+      "population": 0,
+      "resource": 1,
+      "amount": 95,
+      "gatherRate": 1.1,
+      "trainingLimit": 8,
+      "civilian": true,
+      "canReceiveHealing": false
+    },
+    {
       "id": "inca_pass_lodge",
       "name": "Pass Lodge",
       "description": "Trains Pass Guards and Hillside Archers.",
@@ -22682,6 +22722,16 @@
       "unit": "villager",
       "count": 3,
       "travel": 39
+    },
+    {
+      "id": "inca_terrace_herd_2",
+      "name": "Terrace Herd",
+      "description": "Receive three llamas for the farm or the Andean Assembly Court.",
+      "civilization": "inca",
+      "age": 2,
+      "travel": 36,
+      "unit": "inca_llama",
+      "count": 3
     },
     {
       "id": "inca_tambo_supply_2",

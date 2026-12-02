@@ -357,6 +357,15 @@ namespace Frontier
                     details.text+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
                 else if(selected.def.id==World.IncaTambo&&selected.owner==game.ObserverPlayer)
                     details.text+=$"\nRoad links {w.IncaRoadLinkCount(selected.id)} · Allied foot movement +25% on linked roads";
+                else if(selected.def.id==World.IncaPlaza&&selected.owner==game.ObserverPlayer&&selected.Complete)
+                {
+                    var (workers,llamas)=w.IncaCeremonyRoster(selected);
+                    details.text+=$"\n{workers} settlers · {llamas} llamas";
+                    if(selected.incaCeremony==IncaCeremonyMode.Timber)
+                        details.text+=$" · {(workers+llamas*.25f)*World.IncaTimberPerWorker:0.##} wood/s";
+                    if(selected.incaCeremony==IncaCeremonyMode.Muster)
+                        details.text+=$" · Muster {selected.incaMusterWork/World.IncaMusterWork:P0}";
+                }
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
                 {
                     string reason=w.RelayShipmentReason(p.id,selected);
@@ -483,6 +492,22 @@ namespace Frontier
                 if(e.def.id is World.HausaUniversity or World.HausaMarket)AddHausaActions121(e,add);
                 if(e.def.id==World.MountainMonastery)AddMonasteryActions122(e,add);
                 if(e.def.id==World.LakotaCommunityPlaza)AddLakotaCeremonyActions(e,add);
+                if(e.def.id==World.IncaPlaza)
+                {
+                    void Rite(IncaCeremonyMode mode,string label,string hint)
+                    {
+                        int age=World.IncaCeremonyAge(mode);
+                        bool unlocked=world.Players[player].age>=age;
+                        add((e.incaCeremony==mode?"[ACTIVE] ":"")+label,()=>
+                        {
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.IncaCeremony,actors=new[]{e.id},index=(int)mode});
+                            InvalidateActions();
+                        },hint+(unlocked?"":" Requires age "+age+"."),game.CanSubmitOrders&&unlocked);
+                    }
+                    Rite(IncaCeremonyMode.Timber,"TIMBER RITE","Gather wood at the court. Four llamas contribute as much as one settler.");
+                    Rite(IncaCeremonyMode.Muster,"HIGHLAND MUSTER","Participants prepare Pass Guards. Each recruit needs housing and a clear exit.");
+                    Rite(IncaCeremonyMode.Rest,"PAUSE RITE","Keep the participants at the court and pause its output.");
+                }
                 if(IsBannerSite113(e.def.id))AddBannerActions113(e,add);
                 if(HasChineseWonderControls113(e.def.id))AddChineseWonderActions113(e,add);
                 if(e.def.id==World.TowerOfVictory)
@@ -609,7 +634,7 @@ namespace Frontier
                         },delivery+" · "+premium+(reason==""?"":"\n"+reason),reason=="");
                     }
                 if(ResearchChoices(e).Count>0)add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
-                if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release sheltered units at a safe exit.",e.occupants.Count>0);
+                if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":e.def.id==World.IncaPlaza?"RETURN PARTICIPANTS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release occupants at a safe exit.",e.occupants.Count>0);
                 if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
                 add("DEMOLISH",()=>{var box=Modal("DEMOLISH "+e.def.name.ToUpperInvariant(),300);Label(box,"Remove this building and release its footprint. No refund.",new Rect(25,85,800,60),20);Button(box,"DEMOLISH BUILDING",new Rect(25,175,397,70),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Demolish,actors=new[]{e.id}},box,r=>{if(r.accepted)CloseModal();});});Button(box,"KEEP BUILDING",new Rect(443,175,397,70),CloseModal);},"Destroy this completed building without refund.",true);
             }

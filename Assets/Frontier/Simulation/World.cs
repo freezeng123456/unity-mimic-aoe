@@ -45,7 +45,7 @@ namespace Frontier
             TradeRoute=(Vector2[])TradeRouteFor(Rules,Layout).Clone();InitializeNavigationTerrain();
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
             ReserveOpeningTradeSites();
-            InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();AddLakotaOpeningBison();openingTradeSites=null;
+            InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();AddLakotaOpeningBison();AddIncaOpeningLlamas();openingTradeSites=null;
             InitializeNeutralAllies();InitializeJapanOrchards();AddDanishOpeningCustoms();RefreshWorldVisibility();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");
@@ -180,6 +180,7 @@ namespace Frontier
             if(c.kind==CommandKind.HausaUniversityMode)return SetHausaUniversityMode(c);
             if(c.kind==CommandKind.HausaSellCattle)return SellHausaCattle(c);
             if(c.kind==CommandKind.LakotaCeremony)return SetLakotaCeremony(c);
+            if(c.kind==CommandKind.IncaCeremony)return SetIncaCeremony(c);
             if(c.kind==CommandKind.EthiopianMonasteryMode)return SetEthiopianMonasteryMode(c);
             if(c.kind==CommandKind.Informers)return UseInformers(c);
             if(c.kind==CommandKind.ConsulateRelation||c.kind==CommandKind.ConsulateRecruit)return IssueConsulateCommand(c);
@@ -219,7 +220,8 @@ namespace Frontier
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");
             var actors=new List<EntityState>();
             foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}
-            actors.RemoveAll(e=>IsEdibleLivestock(e.def.id)&&(e.livestockHarvesting||c.order is not (OrderKind.Move or OrderKind.Stop)));
+            actors.RemoveAll(e=>IsEdibleLivestock(e.def.id)&&(e.livestockHarvesting||
+                c.order is not (OrderKind.Move or OrderKind.Stop)&&(e.def.id!=IncaLlama||c.order!=OrderKind.Garrison)));
             if(actors.Count==0)return CommandResult.Fail("Select mobile units that can perform this order");
             if(c.order is not (OrderKind.Stop or OrderKind.Hold))
             {
@@ -284,7 +286,8 @@ namespace Frontier
                 if(c.order==OrderKind.Build&&!CanConstruct(e,target))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition||
-                    target.def.id==LakotaCommunityPlaza&&!CanAttendLakotaCeremony(e.def)))continue;
+                    target.def.id==LakotaCommunityPlaza&&!CanAttendLakotaCeremony(e.def)||
+                    (e.def.id==IncaLlama||target.def.id==IncaPlaza)&&!CanAttendIncaCeremony(e,target)))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
                 if(e.def.civilian&&(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove))continue;

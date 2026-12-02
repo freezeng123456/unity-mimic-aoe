@@ -72,6 +72,8 @@ namespace Frontier
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
             if(id==LakotaCommunityPlaza&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==LakotaCommunityPlaza))
                 return "Community Plaza limit reached";
+            if(id==IncaPlaza&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==IncaPlaza))
+                return "Assembly Court limit reached";
             if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
                 return "Tavern limit reached";
             if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -427,6 +429,7 @@ namespace Frontier
                 if(e.def.id==PolishPig)TickPolishPig(e,dt);
                 if(e.def.id is HausaUniversity or HausaZebu)TickHausaSite(e,dt);
                 if(e.def.id==LakotaCommunityPlaza)TickLakotaCeremony(e,dt);
+                if(e.def.id==IncaPlaza)TickIncaCeremony(e,dt);
                 if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
                     TickChineseWonder(e,dt);
             }
@@ -519,6 +522,7 @@ namespace Frontier
             {
                 "BankIncome" or "CustomsDuty"=>"Coin",
                 "HaciendaIncome"=>"Food",
+                "IncaTimberIncome"=>"Wood",
                 "FactoryIncome"=>e?.factoryMode??"Unknown",
                 "SejmPolicyIncome"=>SejmResource(e).ToString(),
                 _=>Get(target)?.def.resource.ToString()??"Coin"
@@ -719,7 +723,7 @@ namespace Frontier
             EntityState receiver;
             if(livestock)
             {
-                if(!FindLivestockShipmentLanding(p.id,cargoCount,d.radius,wagon,out receiver,out unitPositions,out wagonPositions))
+                if(!FindLivestockShipmentLanding(p.id,cargoCount,d,wagon,out receiver,out unitPositions,out wagonPositions))
                 {
                     shipment.waiting=receiver==null?"Need a completed paddock or land shipment receiver":"Need a clear dry landing area for the livestock";
                     return;
@@ -845,7 +849,7 @@ namespace Frontier
         {
             CancelCaravan(e,"Caravan destroyed");FlushGather(e.id);var p=P(e.owner);if(p==null)return;
             if(e.def.id==LakotaCommunityPlaza)FlushLakotaGift(e);
-            if(e.garrisonedIn!=0&&Get(e.garrisonedIn) is EntityState plaza&&plaza.def.id==LakotaCommunityPlaza)
+            if(e.garrisonedIn!=0&&Get(e.garrisonedIn) is EntityState plaza&&IsCeremonyPlaza(plaza.def.id))
             {plaza.occupants.Remove(e.id);e.garrisonedIn=0;}
             if(e.def.id==Consulate)EndConsulateRelations(e);
             if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-PopulationCost(e.owner,e.def));

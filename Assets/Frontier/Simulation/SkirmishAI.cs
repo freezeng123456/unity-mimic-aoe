@@ -320,7 +320,7 @@ namespace Frontier
                         !unit.def.waterborne&&unit.garrisonedIn==0&&(unit.position-enemy.position).sqrMagnitude<=18*18))))
                     Send(new GameCommand{kind=CommandKind.IndianInspiration,actors=new[]{tower.id}});
             }
-            foreach(var e in own)if(e.def.id!=World.LakotaCommunityPlaza&&e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
+            foreach(var e in own)if(!World.IsCeremonyPlaza(e.def.id)&&e.def.garrison>0&&e.occupants.Count>0&&economicThreats.Find(x=>(x.position-e.position).sqrMagnitude<24*24)==null)Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{e.id}});
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
@@ -512,6 +512,8 @@ namespace Frontier
             // Optional investment follows military production and preserves
             // the same economic, political and siege commitments.
             var supportReserve=defenseReserve+independenceReserve;
+            if(p.civilization==World.Inca)
+                ReviewIncaAssembly(own,workers,economicThreats,supportReserve,!saveForAge&&!underAttack,soldierCount);
             if(p.civilization==World.Lakota)
                 ReviewLakotaPlaza(own,workers,economicThreats,supportReserve,p.age>=2&&!saveForAge&&!underAttack&&!advancing);
             if(german&&!saveForAge&&!underAttack&&p.age>=3)
@@ -1387,7 +1389,7 @@ namespace Frontier
                 float rate=world.LivestockFatteningRate(animal);
                 if(rate<=0||rate>=1||own.Exists(worker=>worker.Worker&&worker.orders.Count>0&&worker.orders.Peek().kind==OrderKind.Gather&&worker.orders.Peek().target==animal.id))continue;
                 int region=world.Layout.LandRegion(animal.position);
-                var fold=own.Find(e=>world.IsLivestockPaddock(e)&&world.Layout.LandRegion(e.position)==region);
+                var fold=own.Find(e=>world.PaddockSupports(e,animal.def.id)&&world.Layout.LandRegion(e.position)==region);
                 var destination=fold??town;
                 float radius=fold!=null?World.LivestockPaddockRadius:11;
                 if((animal.position-destination.position).sqrMagnitude<=radius*radius)continue;
@@ -1399,6 +1401,35 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Order,actors=new[]{animal.id},order=OrderKind.Move,point=point});
                 return;
             }
+        }
+
+        private void ReviewIncaAssembly(List<EntityState> own,List<EntityState> workers,List<EntityState> threats,
+            Cost reserve,bool mayInvest,int soldiers)
+        {
+            var state=world.Players[player];
+            if(state.age<2)return;
+            var plaza=Find(own,World.IncaPlaza);
+            if(plaza==null)
+            {
+                if(mayInvest&&workers.Count>=13&&soldiers>=5&&
+                    CanSpend(world.EntityCost(player,world.Rules.Entity(World.IncaPlaza)),reserve))
+                    Build(own,workers,World.IncaPlaza);
+                return;
+            }
+            if(!plaza.Complete)return;
+            var mode=state.age>=3&&soldiers<8?IncaCeremonyMode.Muster:IncaCeremonyMode.Timber;
+            if(plaza.incaCeremony!=mode)
+                Send(new GameCommand{kind=CommandKind.IncaCeremony,actors=new[]{plaza.id},index=(int)mode});
+            if(!mayInvest||plaza.occupants.Count>=plaza.def.garrison)return;
+            var routes=new AiGatherRoutes074(world,player,threats);
+            var llama=own.Find(e=>e.def.id==World.IncaLlama&&e.garrisonedIn==0&&!e.livestockHarvesting&&
+                e.orders.Count==0&&world.CanAttendIncaCeremony(e,plaza)&&routes.OrdinaryPathSafe(e,world.WorkPoint(plaza,e)));
+            var attendee=llama;
+            if(attendee==null&&workers.Count>=13&&plaza.occupants.Count==0)
+                attendee=workers.Find(e=>AiCivilizationEconomy.CanReassign(e)&&world.CanAttendIncaCeremony(e,plaza)&&
+                    routes.OrdinaryPathSafe(e,world.WorkPoint(plaza,e)));
+            if(attendee!=null)
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{attendee.id},order=OrderKind.Garrison,target=plaza.id});
         }
 
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
@@ -1418,6 +1449,10 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.IncaTerraceHerd:
+                    if(underAttack||soldiers<5)return -26;
+                    if(own.Exists(e=>e.def.id==World.IncaPlaza&&e.Complete))return 55;
+                    return own.Exists(e=>e.def.id==World.IncaLlama&&e.Alive)?2:35;
                 case World.DroversPassage:
                 case World.DownlandFlocks:
                 case World.CattleDrive:

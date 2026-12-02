@@ -43,6 +43,51 @@ namespace Frontier
             }
         }
 
+        private static void LlamaModel(Model model,int owner)
+        {
+            var buff=new Color(.73f,.57f,.38f);
+            var wool=model.Layer("Sandy llama fleece",buff);
+            var pale=model.Layer("Pale cheek and underside",new Color(.91f,.81f,.62f));
+            var sienna=model.Layer("Warm fleece shadow",new Color(.57f,.398f,.234f));
+            var dark=model.Layer("Fleece face details",new Color(.18f,.135f,.107f));
+            wool.LoftZ(new[]{
+                new Section(new Vector3(0,.91f,-.66f),.075f,.113f),
+                new Section(new Vector3(0,.94f,-.55f),.222f,.245f),
+                new Section(new Vector3(0,.96f,-.19f),.295f,.266f),
+                new Section(new Vector3(0,.99f,.18f),.265f,.237f),
+                new Section(new Vector3(0,1.01f,.44f),.167f,.152f)},16);
+            pale.Ovoid(new Vector3(0,.869f,.09f),new Vector3(.235f,.195f,.48f),14,8);
+            wool.Tube(new Vector3(0,.99f,.32f),new Vector3(0,1.35f,.50f),.178f,.138f,14);
+            wool.Tube(new Vector3(0,1.31f,.493f),new Vector3(0,1.76f,.60f),.136f,.093f,14);
+            wool.Ovoid(new Vector3(0,1.355f,.512f),new Vector3(.139f,.20f,.150f),14,8);
+            pale.LoftZ(new[]{
+                new Section(new Vector3(0,1.77f,.52f),.083f,.095f),
+                new Section(new Vector3(0,1.78f,.64f),.129f,.134f),
+                new Section(new Vector3(0,1.73f,.825f),.085f,.095f),
+                new Section(new Vector3(0,1.73f,.909f),.050f,.055f)},14);
+            dark.Ovoid(new Vector3(0,1.734f,.90f),new Vector3(.058f,.05f,.044f),10,6);
+            wool.Ovoid(new Vector3(0,1.88f,.63f),new Vector3(.123f,.092f,.121f),12,7);
+            var gait=AnimalGait(model.Root,.89f,.115f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var baseOfEar=new Vector3(side*.095f,1.85f,.58f);
+                LeafBlade(wool,sienna,baseOfEar,baseOfEar+new Vector3(side*.104f,.255f,-.09f),.054f);
+                dark.Ovoid(new Vector3(side*.109f,1.81f,.709f),new Vector3(.022f,.023f,.025f),9,5);
+                var front=new Vector3(side*.166f,.769f,.329f);
+                var rear=new Vector3(side*.179f,.765f,-.483f);
+                var hoof=new Color(.28f,.219f,.162f);
+                AddAnimalLeg(gait,side,false,front,front+new Vector3(0,-.351f,.058f),
+                    new Vector3(front.x,.060f,front.z+.027f),.103f,.042f,.109f,buff,hoof);
+                AddAnimalLeg(gait,side,true,rear,rear+new Vector3(0,-.343f,-.074f),
+                    new Vector3(rear.x,.060f,rear.z-.021f),.109f,.042f,.11f,buff,hoof);
+            }
+            sienna.Tube(new Vector3(0,1.017f,-.57f),new Vector3(0,1.139f,-.749f),.067f,.03f,10);
+            if(owner>=0)
+                model.Layer("Woven team chest band",ProceduralArt.OwnerColor(owner)).LoftZ(new[]{
+                    new Section(new Vector3(0,1.074f,.364f),.221f,.22f),
+                    new Section(new Vector3(0,1.077f,.403f),.217f,.215f)},14);
+        }
+
         private static void CattleModel(Model model,int owner)
         {
             var coat=new Color(.55f,.28f,.145f);

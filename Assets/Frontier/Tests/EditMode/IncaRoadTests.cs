@@ -8,6 +8,82 @@ namespace Frontier.Tests
     public sealed class IncaRoadTests
     {
         [Test]
+        public void LlamaAndSettlerStaffTheCourtAndCarryWorkAcrossRestore()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            var llama=world.Entities.Single(e=>e.owner==0&&e.def.id==World.IncaLlama);
+            var settlers=world.Entities.Where(e=>e.owner==0&&e.Worker).ToArray();
+            var court=world.Spawn(World.IncaPlaza,0,new Vector2(28,39));
+            var farm=world.Spawn("farm",0,new Vector2(21,40));
+            Assert.IsFalse(world.Issue(Mode(IncaCeremonyMode.Timber)).accepted);
+            owner.age=2;
+            Assert.IsFalse(world.Issue(Mode(IncaCeremonyMode.Muster)).accepted);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Garrison,target=court.id,
+                actors=new[]{llama.id,settlers[0].id}}).accepted);
+            Until(world,()=>world.IncaCeremonyRoster(court)==(1,1),380);
+            Assert.AreEqual(0,world.LivestockFatteningRate(llama));
+            Assert.IsFalse(world.CanGather(settlers[1],llama));
+            Assert.IsTrue(world.Issue(Mode(IncaCeremonyMode.Timber)).accepted);
+            float wood=owner.resources.wood;
+            float meat=llama.remaining;
+            for(int i=0;i<100;i++)world.Tick();
+            Assert.That(owner.resources.wood-wood,Is.EqualTo(4f).Within(.02f));
+            Assert.AreEqual(meat,llama.remaining);
+            Assert.That(world.Events.Any(e=>e.kind=="IncaTimberIncome"&&e.message=="Wood"));
+
+            owner.age=3;
+            Assert.IsTrue(world.Issue(Mode(IncaCeremonyMode.Muster)).accepted);
+            for(int i=0;i<240;i++)world.Tick();
+            Assert.That(court.incaMusterWork,Is.EqualTo(30f).Within(.01f));
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            var courtAgain=restored.Get(court.id);
+            var llamaAgain=restored.Get(llama.id);
+            Assert.AreEqual(court.incaMusterWork,courtAgain.incaMusterWork);
+            Assert.AreEqual((1,1),restored.IncaCeremonyRoster(courtAgain));
+            Until(restored,()=>restored.Events.Any(e=>e.kind=="IncaMusterReady"),1800);
+            Assert.AreEqual(1,restored.Entities.Count(e=>e.owner==0&&e.def.id==World.IncaGuard));
+            Assert.IsTrue(restored.Issue(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{court.id}}).accepted);
+            Assert.AreEqual(0,llamaAgain.garrisonedIn);
+            Assert.IsTrue(restored.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Stop,actors=new[]{llama.id}}).accepted);
+            llamaAgain.position=restored.Get(farm.id).position+Vector2.down*4;
+            restored.Tick();
+            Assert.AreEqual(1.4f,restored.LivestockFatteningRate(llamaAgain));
+            Assert.Greater(llamaAgain.remaining,meat);
+
+            GameCommand Mode(IncaCeremonyMode mode)=>new GameCommand{kind=CommandKind.IncaCeremony,index=(int)mode,actors=new[]{court.id}};
+        }
+
+        [Test]
+        public void IncaFarmAndTerraceHerdUseTheSameLlamaLimit()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            owner.age=2;
+            owner.shipmentTokens=1;
+            owner.deck.Clear();
+            owner.deck.Add(World.IncaTerraceHerd);
+            owner.resources=new Cost(600,400,200);
+            var farm=world.Spawn("farm",0,new Vector2(18,34));
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Ship,item=World.IncaTerraceHerd}).accepted);
+            var train=new GameCommand{kind=CommandKind.Train,item=World.IncaLlama,actors=new[]{farm.id}};
+            for(int i=0;i<4;i++)Assert.IsTrue(world.Issue(train).accepted);
+            StringAssert.Contains("limit",world.Issue(train).reason);
+            Assert.AreEqual(300,owner.resources.food);
+            Until(world,()=>farm.queue.Count==0&&owner.shipments.Count==0,1300);
+            Assert.AreEqual(8,world.Entities.Count(e=>e.owner==0&&e.Alive&&e.def.id==World.IncaLlama));
+            var arrive=world.Events.Single(e=>e.kind=="ShipmentArrived");
+            Assert.AreEqual(farm.id,arrive.entity);
+            Assert.AreEqual(3,arrive.amount);
+        }
+
+        private static void Until(World world,Func<bool> end,int ticks)
+        {
+            for(int i=0;i<ticks&&!end();i++)world.Tick();
+            Assert.IsTrue(end(),"Expected result by "+world.Time+" simulation seconds");
+        }
+
+        [Test]
         public void CompletedRoadShortensTheSameMarchAndObstaclesSeverIt()
         {
             var world=new World(Catalog.Load(),42,World.Inca,"france",5,MapTopology.Frontier);

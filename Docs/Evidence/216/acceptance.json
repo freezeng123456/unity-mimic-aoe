@@ -1,0 +1,310 @@
+{
+  "candidate": 216,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "covered": 46,
+    "passedOnLatestRun": 46,
+    "reports": [
+      {
+        "report": "Builds/IncaAssembly216/edit-release.xml",
+        "passed": 46,
+        "failed": 0,
+        "sha256": "e0d642bd69bc9321fed5d7a2a8096ad282f8d2271a680a536cca4ffc61f2c8d0"
+      }
+    ],
+    "targetedIncaTests": [
+      "Frontier.Tests.IncaRoadTests.CompletedRoadShortensTheSameMarchAndObstaclesSeverIt",
+      "Frontier.Tests.IncaRoadTests.IncaFarmAndTerraceHerdUseTheSameLlamaLimit",
+      "Frontier.Tests.IncaRoadTests.LlamaAndSettlerStaffTheCourtAndCarryWorkAcrossRestore",
+      "Frontier.Tests.IncaRoadTests.StandardAiFromAgeOneBuildsARoadAndTrainsItsOwnInfantry"
+    ]
+  },
+  "interfaceTests": {
+    "covered": 38,
+    "passedOnLatestRun": 38,
+    "reports": [
+      {
+        "report": "Builds/IncaAssembly216/play.xml",
+        "passed": 37,
+        "failed": 1,
+        "sha256": "601834dcdc022d92067e521c63be1ff4fecbba1aa7837d525f86d3ea9f343883"
+      },
+      {
+        "report": "Builds/IncaAssembly216/play-release.xml",
+        "passed": 2,
+        "failed": 0,
+        "sha256": "ec681289d5675e32e1ca2c5080e4ed927254ac1325f4dc2a2a63ff6b62bc8f30"
+      }
+    ],
+    "targetedIncaTests": [
+      "Frontier.Tests.IncaSkirmishTests.LlamaWalksToAnAssemblyCourtAndReturnsFromTimberDuty",
+      "Frontier.Tests.IncaSkirmishTests.PaysForAWaystationAndMarchesAcrossItsRenderedRoad"
+    ]
+  },
+  "directCoverage": [
+    "Actual input builds the Court and walks the four-jointed llama into it",
+    "Assigning and releasing an animal changes wood output, edibility and fattening",
+    "Muster progress and attendee roster survive cold load, then produce a Pass Guard",
+    "Opening llama, paid training and Home City deliveries respect one eight-animal limit"
+  ],
+  "scope": [
+    "Final native autoplay switched to Muster shortly before Quit; recruitment completed in the rule test",
+    "No full-match balance or large-army benchmark"
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1708,
+    "byteIdentical": 1704,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "different": [],
+    "sourceFingerprint": "64d669ca06d487feaec9b1c3235007577e44d1057477547c21aa5ed2dd8abbe4"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-216.app",
+    "zip_path": "Builds/IncaAssembly216/Frontier-Reckoning-216-macOS.zip",
+    "zip_bytes": 195504327,
+    "zip_sha256": "fd1cc07dbfe157e9d0730d77379587f8ff1909ce51d31e8273b67fe4aeb48058",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "c5fe378d68e141cebe0693b287fa57b5",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 849.9395141601562,
+    "runtimeErrorLines": [],
+    "animalSpawns": {
+      "Deer Herd": 20,
+      "Sheep": 4,
+      "Andean Llama": 4
+    },
+    "assemblyEvents": [
+      {
+        "time": 0.0,
+        "kind": "Spawn",
+        "message": "Andean Llama",
+        "player": 0,
+        "entity": 136,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 10.500003814697266,
+        "kind": "LlamaHarvestStarted",
+        "message": "Gathering Andean Llama",
+        "player": 0,
+        "entity": 136,
+        "target": 0,
+        "amount": 98.04492950439453
+      },
+      {
+        "time": 27.400068283081055,
+        "kind": "ResourceDepleted",
+        "message": "Andean Llama exhausted",
+        "player": 0,
+        "entity": 136,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 324.01055908203125,
+        "kind": "Payment",
+        "message": "Foundation Andean Assembly Court: 0 F / 165 W / 0 C",
+        "player": 0,
+        "entity": 2,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 324.01055908203125,
+        "kind": "Spawn",
+        "message": "Andean Assembly Court",
+        "player": 0,
+        "entity": 184,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 363.4129638671875,
+        "kind": "BuildingComplete",
+        "message": "Andean Assembly Court ready",
+        "player": 0,
+        "entity": 184,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 363.61297607421875,
+        "kind": "ShipmentSent",
+        "message": "Terrace Herd",
+        "player": 0,
+        "entity": 0,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 363.61297607421875,
+        "kind": "IncaCeremonyChanged",
+        "message": "Timber",
+        "player": 0,
+        "entity": 184,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 363.7129821777344,
+        "kind": "Garrison",
+        "message": "Entered Andean Assembly Court",
+        "player": 0,
+        "entity": 2,
+        "target": 184,
+        "amount": 0.0
+      },
+      {
+        "time": 363.7129821777344,
+        "kind": "IncaTimberIncome",
+        "message": "Wood",
+        "player": 0,
+        "entity": 184,
+        "target": 184,
+        "amount": 0.03200000151991844
+      },
+      {
+        "time": 399.61517333984375,
+        "kind": "Spawn",
+        "message": "Andean Llama",
+        "player": 0,
+        "entity": 204,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 399.61517333984375,
+        "kind": "Spawn",
+        "message": "Andean Llama",
+        "player": 0,
+        "entity": 205,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 399.61517333984375,
+        "kind": "Spawn",
+        "message": "Andean Llama",
+        "player": 0,
+        "entity": 206,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 399.61517333984375,
+        "kind": "ShipmentArrived",
+        "message": "Terrace Herd arrived",
+        "player": 0,
+        "entity": 1,
+        "target": 0,
+        "amount": 3.0
+      },
+      {
+        "time": 402.9153747558594,
+        "kind": "Garrison",
+        "message": "Entered Andean Assembly Court",
+        "player": 0,
+        "entity": 204,
+        "target": 184,
+        "amount": 0.0
+      },
+      {
+        "time": 404.41546630859375,
+        "kind": "Garrison",
+        "message": "Entered Andean Assembly Court",
+        "player": 0,
+        "entity": 205,
+        "target": 184,
+        "amount": 0.0
+      },
+      {
+        "time": 406.01556396484375,
+        "kind": "Garrison",
+        "message": "Entered Andean Assembly Court",
+        "player": 0,
+        "entity": 206,
+        "target": 184,
+        "amount": 0.0
+      },
+      {
+        "time": 841.1416625976562,
+        "kind": "IncaCeremonyChanged",
+        "message": "Muster",
+        "player": 0,
+        "entity": 184,
+        "target": 0,
+        "amount": 0.0
+      }
+    ],
+    "timberReceipts": 449,
+    "totalTimberWood": 257.68000012263656,
+    "eventsFile": "Builds/IncaAssembly216/NativeFinal/Data/Reports/20261202-224949-806-c2e27a8420ce44d5a75b0e609032c6e0-quit-events.jsonl",
+    "windowScreenshotSha256": "4bf5b795b68016d126943ec241a4a978acbc7fa0e27a0554db985d32f384526e"
+  },
+  "firstNativeClientBeforeAIAdjustment": {
+    "buildGUID": "3f4f43bd48174da9a1885bcdde201c76",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 785.0553588867188,
+    "runtimeErrorLines": [],
+    "animalSpawns": {
+      "Deer Herd": 20,
+      "Sheep": 9,
+      "Andean Llama": 1
+    },
+    "assemblyEvents": [
+      {
+        "time": 0.0,
+        "kind": "Spawn",
+        "message": "Andean Llama",
+        "player": 0,
+        "entity": 136,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 10.500003814697266,
+        "kind": "LlamaHarvestStarted",
+        "message": "Gathering Andean Llama",
+        "player": 0,
+        "entity": 136,
+        "target": 0,
+        "amount": 98.04492950439453
+      },
+      {
+        "time": 27.400068283081055,
+        "kind": "ResourceDepleted",
+        "message": "Andean Llama exhausted",
+        "player": 0,
+        "entity": 136,
+        "target": 0,
+        "amount": 0.0
+      }
+    ],
+    "timberReceipts": 0,
+    "totalTimberWood": 0,
+    "eventsFile": "Builds/IncaAssembly216/Native/Data/Reports/20261202-224619-337-e04baed9c5af40acaa4870bc4b6d4b2d-quit-events.jsonl",
+    "windowScreenshotSha256": "b13fee79dffdbe037eed370c695232017e6edd159bbf1338c8fe8528c05f90e5"
+  }
+}

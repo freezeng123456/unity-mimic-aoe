@@ -33,11 +33,15 @@ namespace Frontier
                         Require(unique.Add(id)&&byId.TryGetValue(id,out _),"shelter occupant identity");
                         var cargo=byId[id];var unit=rules.Entity(cargo.definition);
                         Require(unit.kind==EntityKind.Unit&&!unit.waterborne&&cargo.state.owner==host.owner&&cargo.state.garrisonedIn==host.id,"shelter relationship");
+                        if(definition.id==IncaPlaza)
+                            Require(host.Complete&&cargo.state.Alive&&cargo.state.Complete&&
+                                (CanAttendLakotaCeremony(unit)||unit.id==IncaLlama&&!cargo.state.livestockHarvesting),"Inca ceremony attendee");
                     }
                 }
                 if(!host.Alive||host.garrisonedIn==0)continue;
                 Require(byId.TryGetValue(host.garrisonedIn,out var parent),"missing host");
                 var parentDef=rules.Entity(parent.definition);
+                if(definition.id==IncaLlama)Require(parentDef.id==IncaPlaza,"llama away from Assembly Court");
                 if(!parentDef.transportShip)
                 {Require(parentDef.kind==EntityKind.Building&&parentDef.garrison>0&&definition.kind==EntityKind.Unit&&!definition.waterborne&&host.owner==parent.state.owner&&Array.IndexOf(parent.occupants,host.id)>=0,"unlisted shelter occupant");continue;}
                 Require(!definition.waterborne&&definition.kind==EntityKind.Unit&&host.owner==parent.state.owner&&parent.state.Alive&&Array.IndexOf(parent.occupants,host.id)>=0,"unlisted passenger");

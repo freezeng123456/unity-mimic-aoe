@@ -6,6 +6,33 @@ namespace Frontier
     {
         sealed partial class Builder
         {
+            void IncaAssemblyCourt()
+            {
+                ground.Box(new Vector3(0,.17f,0),new Vector3(w*1.83f,.17f,d*1.83f),earth);
+                for(int row=-3;row<=3;row++)
+                for(int column=-4;column<=4;column++)
+                {
+                    float x=column*w*.183f+(row%2)*.084f,z=row*d*.232f;
+                    ground.Box(new Vector3(x,.27f,z),new Vector3(w*.164f,.052f,d*.21f),
+                        (column+row)%3==0?trim:stone);
+                }
+                foreach(int side in new[]{-1,1})
+                {
+                    wall.Box(new Vector3(side*w*.86f,.48f,-d*.08f),new Vector3(.37f,.59f,d*1.55f),stone);
+                    wall.Box(new Vector3(side*w*.86f,.79f,-d*.08f),new Vector3(.42f,.12f,d*1.58f),trim);
+                    wall.Box(new Vector3(side*w*.57f,.41f,-d*.85f),new Vector3(w*.53f,.43f,.30f),stone);
+                }
+                ground.Box(new Vector3(0,.32f,d*.56f),new Vector3(w*1.66f,.38f,d*.59f),trim);
+                Hall(new Vector3(0,.51f,d*.64f),w*.58f,d*.25f,1.10f,false);
+                Trough(new Vector3(w*.48f,.26f,-d*.42f),.86f,.35f);
+                foreach(int side in new[]{-1,1})
+                {
+                    var post=new Vector3(w*.72f*side,.26f,-d*.68f);
+                    detail.Beam(post,post+Vector3.up*1.42f,.072f,.074f,wood);
+                    detail.Box(post+new Vector3(-side*.12f,1.13f,.048f),new Vector3(.28f,.45f,.036f),team);
+                }
+            }
+
             void IncaTerraceCourt()
             {
                 bool town=entity.def.id=="town";
