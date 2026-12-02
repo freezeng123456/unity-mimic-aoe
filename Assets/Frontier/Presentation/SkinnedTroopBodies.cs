@@ -43,6 +43,10 @@ namespace Frontier
                 World.IncaRunner=>"native_scout",
                 World.IncaBowman=>"lakota_cetan_bow",
                 World.IncaGuard or World.IncaWallCrew=>"lakota_club_warrior",
+                World.AmericanSurveyor=>"explorer",
+                World.AmericanRegular=>"musketeer",
+                World.AmericanRifleman=>"skirmisher",
+                World.AmericanDragoon=>"dragoon",
                 _=>id
             };
             if(installed==null)

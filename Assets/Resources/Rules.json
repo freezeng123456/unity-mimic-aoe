@@ -676,7 +676,8 @@
         "chinese",
         "indian",
         "russia",
-        "lakota"
+        "lakota",
+        "usa"
       ],
       "canReceiveHealing": true
     },
@@ -739,7 +740,8 @@
         "russia",
         "hausa",
         "ethiopia",
-        "lakota"
+        "lakota",
+        "usa"
       ],
       "meleeBonuses": [
         {
@@ -814,7 +816,8 @@
         "russia",
         "hausa",
         "ethiopia",
-        "lakota"
+        "lakota",
+        "usa"
       ],
       "canReceiveHealing": true
     },
@@ -941,7 +944,8 @@
         "chinese",
         "indian",
         "lakota",
-        "russia"
+        "russia",
+        "usa"
       ],
       "canReceiveHealing": true
     },
@@ -9880,6 +9884,232 @@
       "garrison": 10,
       "buildXp": 20,
       "killXp": 38
+    },
+    {
+      "id": "usa_federal_armory",
+      "name": "Federal Armory",
+      "description": "Research rifle sighting and cartridge supply, then commission veteran rifle regiments.",
+      "civilization": "usa",
+      "kind": 1,
+      "tags": 256,
+      "producer": "",
+      "hp": 1680,
+      "vision": 17,
+      "radius": 0.4,
+      "width": 4.3,
+      "depth": 4.05,
+      "cost": {
+        "wood": 200,
+        "coin": 75
+      },
+      "age": 3,
+      "time": 44,
+      "buildXp": 24,
+      "killXp": 31
+    },
+    {
+      "id": "usa_field_surveyor",
+      "name": "Field Surveyor",
+      "description": "Ranged surveyor with a long line of sight. Can claim treasures.",
+      "producer": "",
+      "civilization": "usa",
+      "kind": 0,
+      "tags": 512,
+      "cost": {
+        "food": 0,
+        "wood": 0,
+        "coin": 0
+      },
+      "hp": 385,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.6,
+      "vision": 27,
+      "damage": 15,
+      "meleeDamage": 10,
+      "siegeDamage": 12,
+      "range": 12,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 38,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 20,
+      "population": 0,
+      "capacity": 0,
+      "age": 1,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 0,
+      "killXp": 20,
+      "detectionRange": 8,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "usa_regular",
+      "name": "Federal Regular",
+      "description": "Main line infantry. Use the bayonet to stop cavalry at close range.",
+      "producer": "barracks",
+      "civilization": "usa",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "coin": 35
+      },
+      "hp": 194,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 23,
+      "meleeDamage": 15,
+      "siegeDamage": 10,
+      "range": 13,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.12,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        }
+      ]
+    },
+    {
+      "id": "usa_long_rifle",
+      "name": "Long Rifleman",
+      "description": "Long-range light infantry for fighting heavy infantry. Slow between shots.",
+      "producer": "barracks",
+      "civilization": "usa",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 55,
+        "coin": 75
+      },
+      "hp": 116,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 22,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 21,
+      "minRange": 0,
+      "period": 4.1,
+      "windup": 0.54,
+      "projectileSpeed": 44,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.27,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 1,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.9
+        }
+      ]
+    },
+    {
+      "id": "usa_volunteer_dragoon",
+      "name": "Volunteer Dragoon",
+      "description": "Mounted carbine troops that counter heavy cavalry.",
+      "producer": "stable",
+      "civilization": "usa",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 90,
+        "coin": 85
+      },
+      "hp": 194,
+      "radius": 0.65,
+      "width": 1,
+      "depth": 1,
+      "speed": 6.6,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 0,
+      "siegeDamage": 10,
+      "range": 13.5,
+      "minRange": 0,
+      "period": 2.5,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.12,
+      "siegeResist": 0,
+      "time": 32,
+      "population": 2,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 9,
+      "killXp": 18,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 16,
+          "multiplier": 2.75
+        }
+      ]
     }
   ],
   "techs": [
@@ -17416,6 +17646,184 @@
       "rangedBonusTargets": 128,
       "rangedBonusAddition": 1,
       "description": "Light cavalry gains +1.0 to its ranged multiplier against villagers. Cavalry Archers train in 85% of their normal time."
+    },
+    {
+      "id": "usa_rifle_sighting",
+      "name": "Rifle Sighting",
+      "civilization": "usa",
+      "building": "usa_federal_armory",
+      "age": 3,
+      "description": "Long Riflemen gain two metres of range.",
+      "time": 33,
+      "units": [
+        "usa_long_rifle"
+      ],
+      "rangedRange": 2,
+      "cost": {
+        "wood": 95,
+        "coin": 150
+      }
+    },
+    {
+      "id": "usa_cartridge_supply",
+      "name": "Cartridge Supply",
+      "civilization": "usa",
+      "building": "usa_federal_armory",
+      "age": 3,
+      "description": "Federal Regulars train 18% faster.",
+      "time": 32,
+      "units": [
+        "usa_regular"
+      ],
+      "trainSpeed": 0.18,
+      "cost": {
+        "wood": 115,
+        "coin": 110
+      }
+    },
+    {
+      "id": "usa_rifle_veterans",
+      "name": "Rifle Veterans",
+      "civilization": "usa",
+      "building": "usa_federal_armory",
+      "age": 4,
+      "description": "Long Riflemen gain 17% attack and hit points.",
+      "time": 46,
+      "units": [
+        "usa_long_rifle"
+      ],
+      "attack": 0.17,
+      "health": 0.17,
+      "cost": {
+        "wood": 185,
+        "coin": 200
+      }
+    },
+    {
+      "id": "usa_field_provisions",
+      "name": "Field Provisions",
+      "civilization": "usa",
+      "building": "",
+      "age": 2,
+      "description": "Villagers gather hunting and farming food 10% faster.",
+      "tags": 128,
+      "resource": 1,
+      "gather": 0.1
+    },
+    {
+      "id": "usa_river_docks",
+      "name": "River Piers",
+      "civilization": "usa",
+      "building": "",
+      "age": 4,
+      "description": "Docks and trade posts gain 20% health.",
+      "units": [
+        "dock",
+        "trade_post"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "usa_foundry_staff",
+      "name": "Foundry Staff",
+      "civilization": "usa",
+      "building": "",
+      "age": 4,
+      "description": "Field cannons and mortars train 20% faster.",
+      "units": [
+        "cannon",
+        "mortar"
+      ],
+      "trainSpeed": 0.2
+    },
+    {
+      "id": "usa_naval_yards",
+      "name": "Naval Yard Ledgers",
+      "civilization": "usa",
+      "building": "",
+      "age": 5,
+      "description": "Forty-percent longer-lasting frigates.",
+      "units": [
+        "frigate"
+      ],
+      "health": 0.4
+    },
+    {
+      "id": "usa_regiment_drill",
+      "name": "Regiment Drill",
+      "civilization": "usa",
+      "building": "",
+      "age": 5,
+      "description": "Federal Regulars and Long Riflemen gain 14% attack.",
+      "units": [
+        "usa_regular",
+        "usa_long_rifle"
+      ],
+      "attack": 0.14
+    },
+    {
+      "id": "usa_state_new_york",
+      "name": "New York Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 2,
+      "description": "Adds two New York shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_virginia",
+      "name": "Virginia Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 2,
+      "description": "Adds two Virginia shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_pennsylvania",
+      "name": "Pennsylvania Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 3,
+      "description": "Adds two Pennsylvania shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_kentucky",
+      "name": "Kentucky Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 3,
+      "description": "Adds two Kentucky shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_louisiana",
+      "name": "Louisiana Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 4,
+      "description": "Adds two Louisiana shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_ohio",
+      "name": "Ohio Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 4,
+      "description": "Adds two Ohio shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_maryland",
+      "name": "Maryland Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 5,
+      "description": "Adds two Maryland shipments to the active Home City deck."
+    },
+    {
+      "id": "usa_state_new_jersey",
+      "name": "New Jersey Statehood",
+      "civilization": "usa",
+      "building": "",
+      "age": 5,
+      "description": "Adds two New Jersey shipments to the active Home City deck."
     }
   ],
   "cards": [
@@ -22020,6 +22428,272 @@
       "civilization": "ottoman",
       "age": 3,
       "travel": 35
+    },
+    {
+      "id": "usa_river_lumber_1",
+      "name": "River Lumber",
+      "civilization": "usa",
+      "age": 1,
+      "description": "250 wood packed for building.",
+      "travel": 36,
+      "crates": {
+        "wood": 250
+      }
+    },
+    {
+      "id": "usa_farm_families_1",
+      "name": "Farm Families",
+      "civilization": "usa",
+      "age": 1,
+      "description": "Three settlers move into your town.",
+      "travel": 36,
+      "unit": "villager",
+      "count": 3
+    },
+    {
+      "id": "usa_federal_regulars_2",
+      "name": "Federal Detachment",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Receive four Federal Regulars.",
+      "travel": 36,
+      "unit": "usa_regular",
+      "count": 4
+    },
+    {
+      "id": "usa_federal_supplies_2",
+      "name": "Ration Accounts",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Receive 350 food and 155 coin.",
+      "travel": 36,
+      "crates": {
+        "food": 350,
+        "coin": 155
+      }
+    },
+    {
+      "id": "usa_border_patrol_3",
+      "name": "Mounted Border Patrol",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Receive four Volunteer Dragoons.",
+      "travel": 36,
+      "unit": "usa_volunteer_dragoon",
+      "count": 4
+    },
+    {
+      "id": "usa_rifle_reserve_3",
+      "name": "Rifle Reserve",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Receive five Long Riflemen.",
+      "travel": 36,
+      "unit": "usa_long_rifle",
+      "count": 5
+    },
+    {
+      "id": "usa_transport_allowance_4",
+      "name": "Transport Allowance",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Receive 850 wood and 250 coin.",
+      "travel": 36,
+      "crates": {
+        "wood": 850,
+        "coin": 250
+      }
+    },
+    {
+      "id": "usa_federal_reserve_5",
+      "name": "Federal Reserve",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Receive seven Federal Regulars.",
+      "travel": 36,
+      "unit": "usa_regular",
+      "count": 7,
+      "repeatable": true,
+      "coinCost": 350
+    },
+    {
+      "id": "usa_new_york_flour_2",
+      "name": "New York Flour Contracts",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Receive 360 food and 120 coin.",
+      "travel": 36,
+      "statehood": "usa_state_new_york",
+      "crates": {
+        "food": 360,
+        "coin": 120
+      }
+    },
+    {
+      "id": "usa_new_york_wharves_2",
+      "name": "Hudson Wharf Timber",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Receive 470 wood.",
+      "travel": 36,
+      "statehood": "usa_state_new_york",
+      "crates": {
+        "wood": 470
+      }
+    },
+    {
+      "id": "usa_virginia_muster_2",
+      "name": "County Muster Rolls",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Receive five Federal Regulars.",
+      "travel": 36,
+      "statehood": "usa_state_virginia",
+      "unit": "usa_regular",
+      "count": 5
+    },
+    {
+      "id": "usa_virginia_provisions_2",
+      "name": "Piedmont Field Provisions",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Villagers gather food 10% faster.",
+      "travel": 36,
+      "statehood": "usa_state_virginia",
+      "tech": "usa_field_provisions"
+    },
+    {
+      "id": "usa_pennsylvania_sighting_3",
+      "name": "Lancaster Rifle Sights",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Unlock Rifle Sighting immediately without using the Federal Armory queue.",
+      "travel": 36,
+      "statehood": "usa_state_pennsylvania",
+      "tech": "usa_rifle_sighting"
+    },
+    {
+      "id": "usa_pennsylvania_furnace_3",
+      "name": "Susquehanna Furnace Contracts",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Receive 600 coin and 180 wood.",
+      "travel": 36,
+      "statehood": "usa_state_pennsylvania",
+      "crates": {
+        "coin": 600,
+        "wood": 180
+      }
+    },
+    {
+      "id": "usa_kentucky_foresters_3",
+      "name": "Bluegrass Rifle Company",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Receive six Long Riflemen.",
+      "travel": 36,
+      "statehood": "usa_state_kentucky",
+      "unit": "usa_long_rifle",
+      "count": 6
+    },
+    {
+      "id": "usa_kentucky_mounted_3",
+      "name": "Frontier Horse Patrol",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Receive three Volunteer Dragoons.",
+      "travel": 36,
+      "statehood": "usa_state_kentucky",
+      "unit": "usa_volunteer_dragoon",
+      "count": 3
+    },
+    {
+      "id": "usa_louisiana_river_4",
+      "name": "Lower Mississippi River Piers",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Docks and trade posts gain 20% hit points.",
+      "travel": 36,
+      "statehood": "usa_state_louisiana",
+      "tech": "usa_river_docks"
+    },
+    {
+      "id": "usa_louisiana_freight_4",
+      "name": "Delta Freight Accounts",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Receive 800 wood and 350 food.",
+      "travel": 36,
+      "statehood": "usa_state_louisiana",
+      "crates": {
+        "wood": 800,
+        "food": 350
+      }
+    },
+    {
+      "id": "usa_ohio_foundry_4",
+      "name": "Ohio Foundry Staff",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Field cannons and mortars train 20% faster.",
+      "travel": 36,
+      "statehood": "usa_state_ohio",
+      "tech": "usa_foundry_staff"
+    },
+    {
+      "id": "usa_ohio_frontier_4",
+      "name": "Ohio Frontier Escort",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Receive seven Federal Regulars.",
+      "travel": 36,
+      "statehood": "usa_state_ohio",
+      "unit": "usa_regular",
+      "count": 7
+    },
+    {
+      "id": "usa_maryland_navy_5",
+      "name": "Baltimore Naval Yard Ledgers",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Frigates gain 40% hit points.",
+      "travel": 36,
+      "statehood": "usa_state_maryland",
+      "tech": "usa_naval_yards"
+    },
+    {
+      "id": "usa_maryland_freight_5",
+      "name": "Chesapeake Reserve",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Receive 850 wood and 350 coin.",
+      "travel": 36,
+      "statehood": "usa_state_maryland",
+      "crates": {
+        "wood": 850,
+        "coin": 350
+      }
+    },
+    {
+      "id": "usa_new_jersey_drill_5",
+      "name": "Jersey Regiment Drill",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Federal Regulars and Long Riflemen gain 14% attack.",
+      "travel": 36,
+      "statehood": "usa_state_new_jersey",
+      "tech": "usa_regiment_drill"
+    },
+    {
+      "id": "usa_new_jersey_patrol_5",
+      "name": "Raritan Mounted Reserve",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Receive five Volunteer Dragoons.",
+      "travel": 36,
+      "statehood": "usa_state_new_jersey",
+      "unit": "usa_volunteer_dragoon",
+      "count": 5
     }
   ],
   "ages": [
@@ -22454,6 +23128,20 @@
         "food": 320,
         "wood": 240,
         "coin": 120
+      }
+    },
+    {
+      "id": "usa",
+      "name": "United States",
+      "description": "Admit federal states as you advance and add their shipments to Philadelphia. Regulars hold the line while long rifles and volunteer dragoons support them.",
+      "startingWorkers": 6,
+      "startingResources": {
+        "food": 300,
+        "wood": 300,
+        "coin": 100
+      },
+      "houseCost": {
+        "wood": 135
       }
     }
   ],
@@ -25184,6 +25872,93 @@
       "unit": "lakota_rifle_rider",
       "count": 6,
       "crates": {}
+    },
+    {
+      "id": "usa_new_york_2",
+      "civilization": "usa",
+      "age": 2,
+      "name": "New York",
+      "description": "State shipments are New York Flour Contracts and Hudson Wharf Timber.",
+      "tech": "usa_state_new_york",
+      "crates": {
+        "wood": 225
+      }
+    },
+    {
+      "id": "usa_virginia_2",
+      "civilization": "usa",
+      "age": 2,
+      "name": "Virginia",
+      "description": "State shipments are County Muster Rolls and Piedmont Field Provisions.",
+      "tech": "usa_state_virginia",
+      "unit": "usa_regular",
+      "count": 3
+    },
+    {
+      "id": "usa_pennsylvania_3",
+      "civilization": "usa",
+      "age": 3,
+      "name": "Pennsylvania",
+      "description": "State shipments are Lancaster Rifle Sights and Susquehanna Furnace Contracts.",
+      "tech": "usa_state_pennsylvania",
+      "crates": {
+        "wood": 260,
+        "coin": 180
+      }
+    },
+    {
+      "id": "usa_kentucky_3",
+      "civilization": "usa",
+      "age": 3,
+      "name": "Kentucky",
+      "description": "State shipments are Bluegrass Rifle Company and Frontier Horse Patrol.",
+      "tech": "usa_state_kentucky",
+      "unit": "usa_long_rifle",
+      "count": 4
+    },
+    {
+      "id": "usa_louisiana_4",
+      "civilization": "usa",
+      "age": 4,
+      "name": "Louisiana",
+      "description": "State shipments are Lower Mississippi River Piers and Delta Freight Accounts.",
+      "tech": "usa_state_louisiana",
+      "crates": {
+        "wood": 350,
+        "coin": 300
+      }
+    },
+    {
+      "id": "usa_ohio_4",
+      "civilization": "usa",
+      "age": 4,
+      "name": "Ohio",
+      "description": "State shipments are Ohio Foundry Staff and Ohio Frontier Escort.",
+      "tech": "usa_state_ohio",
+      "unit": "usa_volunteer_dragoon",
+      "count": 4
+    },
+    {
+      "id": "usa_maryland_5",
+      "civilization": "usa",
+      "age": 5,
+      "name": "Maryland",
+      "description": "State shipments are Baltimore Naval Yard Ledgers and Chesapeake Reserve.",
+      "tech": "usa_state_maryland",
+      "crates": {
+        "wood": 550,
+        "coin": 500
+      }
+    },
+    {
+      "id": "usa_new_jersey_5",
+      "civilization": "usa",
+      "age": 5,
+      "name": "New Jersey",
+      "description": "State shipments are Jersey Regiment Drill and Raritan Mounted Reserve.",
+      "tech": "usa_state_new_jersey",
+      "unit": "usa_regular",
+      "count": 7
     }
   ],
   "neutralAllies": [

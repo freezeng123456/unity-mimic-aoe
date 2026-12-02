@@ -31,6 +31,7 @@ namespace Frontier
             bool ItalianSettlementBuilding=>civ==World.Italian&&entity.def.id is "town" or "house" or World.ItalianLoggia;
             bool AztecSettlementBuilding=>civ==World.Aztec&&entity.def.id is "town" or "house" or World.AztecCausewayLodge or World.AztecSiegeHouse;
             bool HaudSettlementBuilding=>civ==World.Haudenosaunee&&entity.def.id is "town" or World.HaudLonghouse or World.HaudRelay or World.HaudLodge or World.HaudYard;
+            bool AmericanArmoryBuilding=>entity.def.id==World.AmericanArmory;
             bool IncaSettlementBuilding=>civ==World.Inca&&entity.def.id is "town" or World.IncaTambo or World.IncaHouse or World.IncaLodge or World.IncaYard;
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
@@ -93,6 +94,12 @@ namespace Frontier
                     trim=M(S.Stone,.68f,.58f,.44f);
                     stone=M(S.Stone,.48f,.43f,.34f);
                 }
+                if(AmericanArmoryBuilding)
+                {
+                    facade=M(S.Brick,.58f,.31f,.22f);
+                    trim=M(S.Stone,.68f,.62f,.50f);
+                    stone=M(S.Stone,.49f,.46f,.40f);
+                }
                 if(IncaSettlementBuilding)
                 {
                     facade=M(S.Stone,.63f,.61f,.48f);
@@ -125,6 +132,7 @@ namespace Frontier
                     roofSurface=S.Wood;
                     roofColor=new Color(.67f,.54f,.31f);
                 }
+                if(AmericanArmoryBuilding)roofColor=new Color(.27f,.30f,.33f);
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
                 shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
@@ -194,6 +202,7 @@ namespace Frontier
                     case World.HaudRelay:
                     case World.HaudLodge:
                     case World.HaudYard: HaudBarkHall();break;
+                    case World.AmericanArmory: FederalArmory();break;
                     case World.IncaHouse:
                     case World.IncaTambo:
                     case World.IncaLodge:

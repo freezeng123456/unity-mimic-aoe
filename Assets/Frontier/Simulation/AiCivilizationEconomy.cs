@@ -25,6 +25,7 @@ namespace Frontier
             "wayfarer"=>"waystation","highland"=>"workshop","ottoman"=>"mosque",
             World.Italian=>World.ItalianLoggia,
             World.Inca=>World.IncaTambo,
+            World.UnitedStates=>World.AmericanArmory,
             World.Haudenosaunee when world.Entities.Exists(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id==World.HaudLonghouse)
                 =>World.HaudRelay,
             World.Indian when world.Players[player].age>=2=>World.SacredField,_=>""

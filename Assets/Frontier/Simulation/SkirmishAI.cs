@@ -1294,6 +1294,16 @@ namespace Frontier
         private float ShipmentStrategyBonus(CardDef card,List<EntityState> own,List<EntityState> enemies,
             AiResourceContinuity072.Plan supply,bool underAttack,bool rangedRaid,int soldiers,int workers)
         {
+            if(!string.IsNullOrEmpty(card.statehood))
+            {
+                var stock=world.Players[player].resources;
+                if(!string.IsNullOrEmpty(card.unit))return underAttack?26:soldiers<9?16:4;
+                float useful=0;
+                if(card.crates.wood>0&&(supply.NeedsWood||stock.wood<300))useful+=18;
+                if(card.crates.food>0&&stock.food<450)useful+=13;
+                if(card.crates.coin>0&&(supply.NeedsCoin||stock.coin<260))useful+=10;
+                return underAttack?useful*.4f:useful;
+            }
             switch(card.id)
             {
                 case "france_royal_watch_2": return underAttack&&soldiers<10?32:6;

@@ -1,0 +1,182 @@
+{
+  "status": "AMERICAN_STATEHOOD_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 23,
+    "unitedStates": {
+      "entities": 5,
+      "techs": 16,
+      "cards": 24,
+      "ageChoices": 8,
+      "federalCards": 16
+    }
+  },
+  "scope": {
+    "editMode": "Eight paid state branches, gating, both AI branch preferences, draft capacity, cold resume, full LAN projection, booked shipments, and actual aimed rifle damage with scouting.",
+    "playMode": "Skirmish selection, paid two-stage age-up and timed deck update, mouse shipment and delivery, paid armory research, and no double use of the same upgrade. Fixture supplied extra funds and XP.",
+    "macOS": "Normal Mac binary, standard Winding Valley skirmish from Age I with autoplay."
+  },
+  "editMode": {
+    "path": "Builds/AmericanStatehood204/edit-release.xml",
+    "sha256": "935e3f60b4cafa2e486543c2dd15410f89f7f553e0ca313bea474444d6e0902d",
+    "passed": 93,
+    "cases": [
+      "EveryPaidStateAddsTwoExclusiveCardsWithoutChangingOpeningDeck(False)",
+      "EveryPaidStateAddsTwoExclusiveCardsWithoutChangingOpeningDeck(True)",
+      "StateShipmentRestoresInTransitAndCompletesExactlyOnce",
+      "ArmorySightingLetsPaidRiflemanHitASelectedUnitAtLongRange"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AmericanStatehood204/play-release.xml",
+    "sha256": "55b70d0f9dc01f2ecd2e5445e21c70ccd030a1e4c9cf335f5a7633d3ffa1a4e6",
+    "passed": 21,
+    "cases": [
+      "StatehoodRevealsItsTwoPhiladelphiaCardsAndThePlayerCanSendOne"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "64cf71004a610795ff644ffeef200ee39d9dccd17c19957f47911cbbd51a8da8"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureAmerican.cs",
+      "sha256": "b5bae2c5ce6ccc3229ecd36f329894245595e1c8172933ba644becd893a5f988"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureAmerican.cs.meta",
+      "sha256": "58b023efe137eff2ff973ce20be50e869c3eae4cb1cbcd8930efd839c76c2707"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "0bc08ff22da74da9b63c402adc83827c70fdc8eecf89cdaca80d8f9608863ee3"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "a059bda521b05b5a8429d04ca115afa391099df27ad612a3d6ee5b066f07235f"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs",
+      "sha256": "e7198711e19a76dc2bc12a1c42573df54fb74798099f1514a1cb630d3dfe9917"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "6913340f80c63e91122c5dc66e88a5f0dc9bbf26d642751d4ce2ec55165255b1"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "03070da6e88598d8256ad91ae4fa4203ed5f5aa9bd0adf8d47e023b7be5a8198"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiAgePlan.cs",
+      "sha256": "c2624e3f179f5dae02b82162484e5c42654f102a55f63d8fb46bdda9c702e77d"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "4e3d640f6a799bc5aaa79601bbf8800638e3a768b9294bdd672fcbe72c248bf1"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AmericanStatehood.cs",
+      "sha256": "4f771ef62a67addc6295c9689a9298750a18d793b178f3ab50821838e84f5044"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AmericanStatehood.cs.meta",
+      "sha256": "20645c091cebd4888683fc97b290de7f5545d441b651bce0979337e0f36b91fe"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/CivilizationSystems.cs",
+      "sha256": "85fe3a95e3fe01728c6ff7a731708f7c985732efbee30b7c25b69dbaf0f3bb19"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "f558f8a0ef156eeca420f45d0a6a58d69169afb4e3fa95a7c8bd5cd24f4bcc64"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "b0d295924bae62534456c7d7fc174c937dfbf881f872f12f83f16964aa7dc9bc"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "b17b8395c4fd0120d0a33d13a863462f1bac72f49b8165cbf973a88e3c27cc0e"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "fc1d3d1c5e4c44d26bf1e55b83848019b39f3d32d0cc1a3d1de818c8cd1cee74"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RevolutionSystems071.cs",
+      "sha256": "02b5848924562553ee0fbe36817f5a1d4acd068b2cf87e87a516fcca9ee3af67"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "d0c3da723ba1cd2945727b03ddd6963caae4f5bdbf2b465d9122efcdd29b8fbf"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "60ba769bc4e8915636961262fcbbd704a450761d0ae412e63d2a65f49e71379a"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/AmericanStatehoodTests.cs",
+      "sha256": "340958e6ea4666802eb405fca14c9a7ddc40129056eb1e1884f5a13bff9e2cab"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/AmericanStatehoodTests.cs.meta",
+      "sha256": "74359081f5cba4abde481149442dbb95ba9b7b9e9e2b23aa654959cb865bcbd0"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AmericanStatehoodUiTests.cs",
+      "sha256": "7431b5d4b8486f1a5d615aea37e6ffc3abd15b87bb6a890dfdeee07afc5d59c8"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/AmericanStatehoodUiTests.cs.meta",
+      "sha256": "e45c3d6ce87f1242cfb49ed7b19afe99a8b9e61c7e316b9fc4438d4fb0bb3858"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "5ce694e995599f37ffd546db36794095ba1e05eb9507f028156a722b84da6c0c"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/usa204-armory.jpg",
+    "sha256": "1ddf568febf28e112aa714116f1c9cf515af62ee25a8170f8c627a040ce710af"
+  },
+  "native": {
+    "receipt": "Builds/AmericanStatehood204/Native/smoke.json",
+    "receiptSha256": "8259ef00ef2432ee0f594704024e4b4c27266f780807be7a58ba112b188112ca",
+    "eventLog": "Builds/AmericanStatehood204/Native/Data/Reports/20261202-192349-978-8942f5a7dd2945b1820fd8866321df4a-quit-events.jsonl",
+    "eventLogSha256": "034362f6e94812137f21ce2f711d952cfa7438d5730e96cdc2d245ca02ca47bc",
+    "appBuildGUID": "854e0af3afec466793912b57d771f17f",
+    "civilizations": [
+      "usa",
+      "inca"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 654.5872192382812,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [],
+    "stateAdmissions": [
+      {
+        "time": 202.90318298339844,
+        "choice": "usa_new_york_2"
+      },
+      {
+        "time": 645.2894897460938,
+        "choice": "usa_pennsylvania_3"
+      }
+    ],
+    "federalShipmentsOrdered": [
+      {
+        "time": 645.5894165039062,
+        "shipment": "Susquehanna Furnace Contracts"
+      }
+    ],
+    "federalShipmentsArrived": []
+  },
+  "package": {
+    "zip_path": "Builds/AmericanStatehood204/Frontier-Reckoning-204-macOS.zip",
+    "zip_bytes": 195460719,
+    "zip_sha256": "4cb5fdf1919f75cec37a75baf17893385f4bbd43be863348d34ce4ca69096f64",
+    "archived_app_all_files_sha256_match": true
+  }
+}

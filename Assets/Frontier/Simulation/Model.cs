@@ -64,6 +64,7 @@ namespace Frontier
     {
         public string id,name,description,civilization="",unit="",tech=""; public int age=1,count=0; public bool repeatable=false,revolutionOnly; public Cost crates; public float travel=35;
         public int coinCost;
+        public string statehood;
     }
     [Serializable] public class AgeDef { public int age; public string name; public Cost cost; public float time; public Cost economicReward; public string militaryUnit; public int militaryCount; }
     [Serializable] public class UnitAgeOverride { public string unit; public int age; }

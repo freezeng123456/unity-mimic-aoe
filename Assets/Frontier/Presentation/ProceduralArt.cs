@@ -192,6 +192,9 @@ namespace Frontier
             else if(e.def.id=="janissary")coat=new Color(.76f,.71f,.56f);
             else if(e.def.id==World.NizamFusilier)coat=new Color(.20f,.30f,.43f);
             else if(e.def.id==World.BritishRanger)coat=new Color(.18f,.30f,.21f);
+            else if(e.def.id==World.AmericanRegular)coat=new Color(.16f,.22f,.35f);
+            else if(e.def.id==World.AmericanRifleman)coat=new Color(.27f,.34f,.22f);
+            else if(e.def.id==World.AmericanSurveyor)coat=new Color(.42f,.30f,.22f);
             else if(e.def.id==World.BlackWatchHighlander)coat=new Color(.42f,.11f,.10f);
             else if(e.def.id=="abus")coat=new Color(.46f,.25f,.19f);
             else if(e.def.id=="spahi")coat=new Color(.45f,.22f,.19f);
@@ -397,6 +400,15 @@ namespace Frontier
                     new Vector3(.20f,1.20f,.22f),.105f,.032f,team);
                 Section(rig.TorsoKit,"Travel pack",new Vector3(-.18f,.94f,-.23f),
                     new Vector2(.21f,.18f),new Vector2(.25f,.20f),.24f,cloth);
+            }
+            if(unit is World.AmericanRegular or World.AmericanRifleman)
+            {
+                rig.TorsoKit=Pivot(root,"Federal infantry equipment",Vector3.zero);
+                var strap=unit==World.AmericanRegular?new Color(.83f,.77f,.60f):new Color(.44f,.30f,.18f);
+                Beam(rig.TorsoKit,"Shoulder belt",new Vector3(-.23f,1.28f,.20f),
+                    new Vector3(.24f,.89f,.21f),.10f,.04f,strap);
+                Section(rig.TorsoKit,"Cartridge box",new Vector3(.22f,.95f,-.21f),
+                    new Vector2(.21f,.16f),new Vector2(.23f,.19f),.22f,new Color(.22f,.18f,.14f));
             }
             if(unit==World.ItalianBillman)
             {
@@ -1069,9 +1081,10 @@ namespace Frontier
             else if(!e.Worker||e.def.id=="coureur")
             {
                 bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon"||e.def.id=="lakota_rifle_rider";
-                string firearm=horse?(carbine?"Short carbine":"Dragoon musket"):e.def.id==World.BritishRanger?"Rifle":"Musket";
+                bool longRifle=e.def.id==World.AmericanRifleman;
+                string firearm=horse?(carbine?"Short carbine":"Dragoon musket"):longRifle?"Long rifle":e.def.id==World.BritishRanger?"Rifle":"Musket";
                 rig.Weapon=Pivot(rig.WeaponPivot,firearm,Vector3.zero);
-                float length=carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
+                float length=longRifle?1.30f:carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);
                 Part(rig.Weapon,"Gun barrel",PrimitiveType.Cylinder,new Vector3(0,.065f,length*.5f),new Vector3(.075f,length*.5f,.075f),iron).transform.localRotation=Quaternion.Euler(90,0,0);
                 Part(rig.Weapon,"Gun lock",PrimitiveType.Cube,new Vector3(.085f,.06f,.08f),new Vector3(.08f,.10f,.16f),new Color(.62f,.55f,.34f));

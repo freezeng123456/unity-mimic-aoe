@@ -22,6 +22,7 @@ namespace Frontier
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
         private bool homeBritishRangers,homeNizam,homeTopcu;
+        private int homeUnitedStatesAge;
         private RectTransform homeCardDetails;
         private Text homeCardDetailsTitle,homeCardDetailsBody;
         private string displayedHomeCardDetails;
@@ -121,6 +122,8 @@ namespace Frontier
         {
             int uses=game.World.ShipmentUsesRemaining(game.ObserverPlayer,card);
             string text=game.World.ShipmentName(game.ObserverPlayer,card)+" · AGE "+HomeCityAge131(card.age)+"\n"+HomeCityCardSummary(card);
+            var state=game.Rules.Tech(card.statehood);
+            if(state!=null)text+="\nUnlocked by "+state.name;
             var tech=game.Rules.Tech(card.tech);
             if(tech!=null&&!(homeBritishRangers&&(card.id==World.SiegeArcheryCard||card.id=="card_coast_yeomen"))&&
                 !string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))text+="\n"+tech.description;

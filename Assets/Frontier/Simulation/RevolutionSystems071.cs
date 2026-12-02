@@ -44,7 +44,10 @@ namespace Frontier
         public List<string> ActiveShipmentCards(int player)
         {
             var p=P(player);if(p==null||IndependenceActive)return new List<string>();
-            return p.politicalPhase==PoliticalPhase.Empire?new List<string>(p.deck):new List<string>(RevolutionDefinition(player)?.cards??Array.Empty<string>());
+            if(p.politicalPhase!=PoliticalPhase.Empire)return new List<string>(RevolutionDefinition(player)?.cards??Array.Empty<string>());
+            var cards=new List<string>(p.deck);
+            AppendFederalCards(p,cards);
+            return cards;
         }
         public string RevolutionReason(int player,EntityState town)
         {
@@ -178,6 +181,7 @@ namespace Frontier
                 Require(rebuilt?Array.IndexOf(saved.technologies,CivilianRebuildingTechnology)>=0&&p.civilianRebuiltAt>=p.revolutionAt&&p.civilianRebuiltAt<=snapshot.time:
                     Array.IndexOf(saved.technologies,CivilianRebuildingTechnology)<0&&p.civilianRebuiltAt==0,"civilian rebuilding receipt");
                 Require(DeckLibrary.Validate(rules,p.civilization,saved.deck)=="","opening deck");
+                ValidateFederalStatehood(rules,saved,Require);
                 var sent=new HashSet<string>();foreach(string id in saved.sentCards)
                 {
                     if(id!=null&&id.EndsWith(SecondShipmentSuffix,StringComparison.Ordinal))
@@ -186,7 +190,10 @@ namespace Frontier
                         Require(JapaneseDoubleShipment(p.civilization,rules.Card(first))&&Array.IndexOf(saved.sentCards,first)>=0&&sent.Add(id),"second shipment receipt");
                         continue;
                     }
-                    var card=rules.Card(id);Require(card!=null&&sent.Add(id)&&(!card.revolutionOnly?Array.IndexOf(saved.deck,id)>=0:completed&&Array.IndexOf(rule.cards,id)>=0),"card history");
+                    var card=rules.Card(id);
+                    Require(card!=null&&sent.Add(id)&&(card.revolutionOnly
+                        ?completed&&Array.IndexOf(rule.cards,id)>=0
+                        :Array.IndexOf(saved.deck,id)>=0||FederalCardUnlocked(p,card,saved.technologies)),"card history");
                 }
                 var japanPending=new Dictionary<string,int>();
                 foreach(var shipment in saved.shipments)

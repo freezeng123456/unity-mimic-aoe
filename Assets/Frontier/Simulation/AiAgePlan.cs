@@ -137,6 +137,14 @@ namespace Frontier
                     3=>underAttack?"omani_alliance":"indian_alliance",
                     _=>underAttack?"red_sea_league":"gondar_coalition"
                 };
+            if(civ==World.UnitedStates)
+                preferred=world.Players[player].age switch
+                {
+                    1=>underAttack?"virginia":"new_york",
+                    2=>underAttack||enemyHeavyInfantry?"kentucky":"pennsylvania",
+                    3=>underAttack?"ohio":"louisiana",
+                    _=>underAttack?"new_jersey":"maryland"
+                };
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";

@@ -475,7 +475,9 @@ namespace Frontier
                 }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
-                if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":"Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
+                if(e.def.id=="town")add("ADVANCE AGE",ShowAgeChoices,(world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":
+                    world.Players[player].civilization==World.UnitedStates?"Admit a state and unlock its two shipments. ":
+                    "Queue the next age with a governor reward. ")+world.AgeReason(player,e),world.AgeReason(player,e)=="");
                 if(e.def.id=="town")foreach(var levy in world.TownLevyOptions(player))
                 {
                     var unit=world.TownLevyUnit(player);
@@ -712,6 +714,7 @@ namespace Frontier
             if(game.World==null)return;
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
+            homeUnitedStatesAge=p.civilization==World.UnitedStates?p.age:0;
             homeBritishRangers=game.World.HasBritishRangers(p.id);
             homeNizam=game.World.HasNewOrderInfantry(p.id);homeTopcu=p.technologies.Contains(World.TopcuCorpsTechnology);
             cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(game.World.ShipmentName(p.id,left),game.World.ShipmentName(p.id,right));});
@@ -732,6 +735,7 @@ namespace Frontier
                 World.Ethiopian=>"Send supplies and reinforcements from Gondar. Mines fund alliances and Palace recruits.",
                 World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
                 World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
+                World.UnitedStates=>"Admitting a state adds two shipments to this deck.",
                 _=>"Earn XP to request shipments."
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
@@ -834,6 +838,7 @@ namespace Frontier
             World.Aztec=>"HOME CITY · TENOCHTITLAN",
             World.Haudenosaunee=>"HOME CITY · ONONDAGA",
             World.Inca=>"HOME CITY · CUSCO",
+            World.UnitedStates=>"HOME CITY · PHILADELPHIA",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch
@@ -942,7 +947,8 @@ namespace Frontier
         private void UpdateHomeCity()
         {
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
-            if(homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
+            if(homeUnitedStatesAge!=(p.civilization==World.UnitedStates?p.age:0)||
+                homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
@@ -977,7 +983,7 @@ namespace Frontier
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.EntityAvailable(player,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
-                if(technology!=null)
+                if(technology!=null&&world.Players[player].civilization!=World.UnitedStates)
                 {
                     string effect=TechSummary(technology);
                     if(string.IsNullOrEmpty(effect))effect=technology.description;

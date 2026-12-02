@@ -16,6 +16,7 @@ namespace Frontier
                 Aztec=>AztecLakeGuide,
                 Haudenosaunee=>HaudGuide,
                 Inca=>IncaRunner,
+                UnitedStates=>AmericanSurveyor,
                 _=>"explorer"
             };
 

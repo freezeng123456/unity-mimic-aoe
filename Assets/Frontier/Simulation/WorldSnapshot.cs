@@ -673,12 +673,13 @@ namespace Frontier
                         var choices=rules.ageChoices??Array.Empty<AgeChoiceDef>();
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
-                        if(timingSensitive||UsesInfluence(civilization))
+                        bool requiresConfiguredRoute=UsesInfluence(civilization)||civilization==UnitedStates;
+                        if(timingSensitive||requiresConfiguredRoute)
                         {
                             var ageDefinition=rules.Age(targetAge);
                             var choice=FindConfiguredAgeChoice(rules,civilization,targetAge,job.choice);
                             Require(e.owner>=0&&definition.id=="town"&&targetAge==s.players[e.owner].state.age+1&&
-                                (choice!=null||!UsesInfluence(civilization)&&(job.choice=="economic"||job.choice=="military")),"age route identity");
+                                (choice!=null||!requiresConfiguredRoute&&(job.choice=="economic"||job.choice=="military")),"age route identity");
                             Require(job.duration==AgeAdvanceSeconds(ageDefinition,choice)&&job.elapsed<=job.duration&&
                                 job.paid.food==ageDefinition.cost.food&&job.paid.wood==ageDefinition.cost.wood&&job.paid.coin==ageDefinition.cost.coin,
                                 "age route payment or duration");

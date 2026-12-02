@@ -322,7 +322,11 @@ namespace Frontier
         {
             var p=P(player);if(p==null)return "Invalid player";
             if(IndependenceActive)return "Home City shipments are disabled in Independence";
-                var card=Rules.Card(id);if(card==null||!ActiveShipmentCards(player).Contains(id))return ("Card not in this active deck");
+                var card=Rules.Card(id);
+                bool active=p.politicalPhase==PoliticalPhase.Empire
+                    ?p.deck.Contains(id)||FederalCardUnlocked(p,card,p.technologies)
+                    :Array.IndexOf(RevolutionDefinition(player)?.cards??Array.Empty<string>(),id)>=0;
+                if(card==null||!active)return "Card not in this active deck";
                 if(ValidateDeck(player,p.deck)!="")return ("Invalid deck");
                 var shippedUnit=Rules.Entity(card.unit);
                 if(shippedUnit?.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo recruitment";
