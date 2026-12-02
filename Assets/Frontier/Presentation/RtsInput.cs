@@ -145,7 +145,7 @@ namespace Frontier
         }
         public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
-        public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination");}
+        public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination",true);}
         public void BeginSpyglass(int actor)
         {
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
@@ -153,7 +153,7 @@ namespace Frontier
             var reason=game.World.SpyglassReason(LocalPlayer,game.World.Get(actor));
             if(reason!=""){game.Notify(reason);return;}
             SuppressWorldInput();CancelTargetMode();spyglassExplorer=actor;
-            game.Notify("Spyglass: choose a point in the world or minimap. Right click or Esc cancels.");
+            game.Notify("Spyglass: choose a point in the world or minimap. Right click or Esc cancels.",true);
         }
         private void SubmitSpyglass(Vector2 point,bool focus)
         {
@@ -181,7 +181,7 @@ namespace Frontier
             if(!game.CanSubmitOrders)return;
             bool capable=Selected.Exists(id=>{var actor=game.World.Get(id);return actor!=null&&actor.owner==LocalPlayer&&game.World.CanRallyFromPathfinder(actor);});
             if(!capable){game.Notify("Select your available Pathfinder recruiter");return;}
-            CancelTargetMode();EnvoyRallyMode=true;game.Notify("Pathfinder rally: choose terrain in the world or minimap. Right click / Esc cancels.");
+            CancelTargetMode();EnvoyRallyMode=true;game.Notify("Pathfinder rally: choose terrain in the world or minimap. Right click / Esc cancels.",true);
         }
         private void SubmitEnvoyRally(Vector2 point)
         {
@@ -199,18 +199,18 @@ namespace Frontier
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
             if(GarrisonMode){CancelTargetMode();game.Notify("Garrison targeting cancelled");return;}
             if(!HasOrdinaryLandUnitSelection()){game.Notify("Select land units eligible for building shelter");return;}
-            CancelTargetMode();GarrisonMode=true;game.Notify("Garrison: choose a completed friendly shelter. "+game.Settings.BindingLabel(PlayerAction.Garrison)+" / right click / Esc cancels.");
+            CancelTargetMode();GarrisonMode=true;game.Notify("Garrison: choose a completed friendly shelter. "+game.Settings.BindingLabel(PlayerAction.Garrison)+" / right click / Esc cancels.",true);
         }
-        public void BeginEmbark(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();EmbarkMode=true;game.Notify("Board: choose your troop transport. Right click or Esc cancels.");}
-        public void BeginDisembark(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();DisembarkMode=true;game.Notify("Unload: choose an open land shore. Right click or Esc cancels.");}
-        public void BeginDockRepair(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();DockRepairMode=true;game.Notify("Harbor repair: choose your completed dock. Right click or Esc cancels.");}
+        public void BeginEmbark(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();EmbarkMode=true;game.Notify("Board: choose your troop transport. Right click or Esc cancels.",true);}
+        public void BeginDisembark(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();DisembarkMode=true;game.Notify("Unload: choose an open land shore. Right click or Esc cancels.",true);}
+        public void BeginDockRepair(){if(!game.CanSubmitOrders){CancelTargetMode();return;}CancelTargetMode();DockRepairMode=true;game.Notify("Harbor repair: choose your completed dock. Right click or Esc cancels.",true);}
         public void BeginRepair()
         {
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
             if(RepairMode){CancelTargetMode();game.Notify("Repair targeting cancelled");return;}
             bool capable=Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.owner==LocalPlayer&&(e.Worker||e.def.repairArtillery)&&game.World.IsVisible(Observer,e);});
             if(!capable){game.Notify("Select settlers or field engineers before repairing");return;}
-            CancelTargetMode();RepairMode=true;game.Notify("Repair: settlers repair buildings; field engineers repair artillery. "+game.Settings.BindingLabel(PlayerAction.Repair)+" / right click / Esc cancels.");
+            CancelTargetMode();RepairMode=true;game.Notify("Repair: settlers repair buildings; field engineers repair artillery. "+game.Settings.BindingLabel(PlayerAction.Repair)+" / right click / Esc cancels.",true);
         }
         public void BeginHeal()
         {
@@ -219,7 +219,7 @@ namespace Frontier
             bool capable=Selected.Exists(id=>{var actor=game.World?.Get(id);return actor!=null&&actor.owner==LocalPlayer&&game.World.CanHeal(actor)&&game.World.IsVisible(Observer,actor);});
             if(!capable){game.Notify("Select available medical units before healing");return;}
             SuppressWorldInput();CancelTargetMode();HealMode=true;
-            game.Notify("Heal: choose a wounded friendly or allied land unit. Shift queues targets; right click / Esc cancels.");
+            game.Notify("Heal: choose a wounded friendly or allied land unit. Shift queues targets; right click / Esc cancels.",true);
         }
         public void SelectHealers()
         {

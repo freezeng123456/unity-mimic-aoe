@@ -135,8 +135,8 @@ namespace Frontier.Tests
         [UnityTest] public IEnumerator AttackBuildAndRestartClearTargetMode()
         {
             yield return Prepare();yield return Begin();yield return Press(Key.A);Assert.IsFalse(InGarrisonMode);Assert.IsTrue(game.Controls.AttackMode);
-            yield return Begin();Assert.IsFalse(game.Controls.AttackMode);yield return Press(Key.B);Assert.IsFalse(InGarrisonMode);Assert.IsTrue(game.Hud.ModalVisible);
-            game.Hud.CloseModal();yield return new WaitForSecondsRealtime(.25f);yield return Begin();game.StartMatch();yield return Ready();
+            yield return Begin();Assert.IsFalse(game.Controls.AttackMode);yield return Press(Key.B);Assert.IsFalse(InGarrisonMode);Assert.IsTrue(game.Hud.IsConstructionPaletteOpen);
+            game.Hud.CloseConstructionPalette();yield return new WaitForSecondsRealtime(.25f);yield return Begin();game.StartMatch();yield return Ready();
             Assert.IsFalse(InGarrisonMode);Assert.IsEmpty(game.Controls.Selected);
         }
         [UnityTest] public IEnumerator NoEligibleActorKeepsModeAndReportsRejection()

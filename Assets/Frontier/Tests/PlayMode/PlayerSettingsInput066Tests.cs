@@ -61,7 +61,8 @@ namespace Frontier.Tests
             var unit=SpawnHere("musketeer",0);game.Audio.ResetMatch();game.World.Emit("AgeAdvanced",0,0,"Own age");game.Audio.OnEvent(game.World.Events.Last());Assert.AreEqual(1,game.Audio.PlayedCount);
             draft=game.Settings.Current;draft.sfxVolume=0;Assert.IsTrue(game.Settings.TryUpdate(draft,out error),error);Assert.IsTrue(events.All(s=>!s.isPlaying));game.Audio.ResetMatch();game.Audio.OnEvent(game.World.Events.Last());Assert.AreEqual(0,game.Audio.PlayedCount);Assert.IsFalse(game.Audio.TryPlayActivity(unit,EventAudio.SoundCategory.Footstep));Assert.AreEqual(.4f,game.Ambience.EffectiveMusicVolume,1e-6f);
             draft=game.Settings.Current;draft.muted=true;Assert.IsTrue(game.Settings.TryUpdate(draft,out error),error);Assert.IsTrue(events.Concat(beds).All(s=>s.mute&&!s.isPlaying));
-            game.Settings.Captions.Clear();game.Settings.Captions.OnEvent(game.World,0,game.World.Events.Last());StringAssert.Contains("Age advanced",game.Settings.Captions.Text,"Captions are independent of audible playback");
+            draft=game.Settings.Current;draft.subtitles=true;Assert.IsTrue(game.Settings.TryUpdate(draft,out error),error);
+            game.Settings.Captions.Clear();game.Settings.Captions.OnEvent(game.World,0,game.World.Events.Last());StringAssert.Contains("Age advanced",game.Settings.Captions.Text,"Enabled captions are independent of audible playback");
         }
         [UnityTest] public IEnumerator ReboundRepairInstructionsAndZoomUseTheCurrentBindings()
         {

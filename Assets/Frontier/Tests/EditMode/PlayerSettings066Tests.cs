@@ -20,7 +20,7 @@ namespace Frontier.Tests
         {
             var service=PlayerSettingsService.Load(directory);Assert.IsTrue(service.Persistent);Assert.AreEqual(path,service.Path);Assert.IsFalse(File.Exists(path));
             var draft=service.Current;draft.masterVolume=.7f;draft.sfxVolume=.4f;draft.musicVolume=.2f;draft.environmentVolume=.6f;draft.uiScale=1.3f;
-            draft.muted=true;draft.musicEnabled=false;draft.environmentEnabled=false;draft.friendEnemyPatterns=true;draft.highContrastMinimap=true;draft.subtitles=false;draft.eventHints=false;
+            draft.muted=true;draft.musicEnabled=false;draft.environmentEnabled=false;draft.friendEnemyPatterns=true;draft.highContrastMinimap=true;draft.subtitles=true;draft.eventHints=false;
             draft.hotkeys.Single(b=>b.action==PlayerAction.AttackMove).key=Key.Q;
             int changes=0;service.Changed+=()=>changes++;Assert.IsTrue(service.TryUpdate(draft,out var error),error);Assert.AreEqual(1,changes);Assert.AreEqual(1,service.Revision);
             string frozen=JsonUtility.ToJson(service.Current);draft.masterVolume=0;draft.hotkeys[0].key=Key.Z;
@@ -48,7 +48,7 @@ namespace Frontier.Tests
         [Test] public void InvalidAndFutureFilesFallBackWithoutChangingOriginalThenExplicitSavePreservesThem()
         {
             string valid=Envelope(PlayerSettings.Defaults());
-            var invalid=new[]{"", "{", Envelope(PlayerSettings.Defaults(),2),valid.Replace("\"schemaVersion\":1","\"schemaVersion\":1,\"schemaVersion\":1"),valid.Replace("\"masterVolume\":1.0","\"masterVolume\":true"),valid.Replace("\"subtitles\":true","\"subtitles\":\"true\""),valid+"garbage"};
+            var invalid=new[]{"", "{", Envelope(PlayerSettings.Defaults(),2),valid.Replace("\"schemaVersion\":1","\"schemaVersion\":1,\"schemaVersion\":1"),valid.Replace("\"masterVolume\":1.0","\"masterVolume\":true"),valid.Replace("\"subtitles\":false","\"subtitles\":\"true\""),valid+"garbage"};
             // Unity's float formatting is not part of the rejection fixture.
             invalid[4]="{\"schemaVersion\":1,\"settings\":{\"masterVolume\":true}}";
             foreach(string raw in invalid)
@@ -75,7 +75,7 @@ namespace Frontier.Tests
         {var first=PlayerSettingsService.Load();Assert.IsFalse(first.Persistent);Assert.AreEqual("",first.Path);var draft=first.Current;draft.uiScale=1.2f;Assert.IsTrue(first.TryUpdate(draft,out _));Assert.AreEqual(1,PlayerSettingsService.Load().Current.uiScale);}
         [Test] public void CaptionsRemainUsefulWhileMutedAndRespectEnemyVisibilityAndIndependentHintFlags()
         {
-            var service=PlayerSettingsService.Load(directory);var draft=service.Current;draft.muted=true;Assert.IsTrue(service.TryUpdate(draft,out _));
+            var service=PlayerSettingsService.Load(directory);var draft=service.Current;draft.muted=true;draft.subtitles=true;Assert.IsTrue(service.TryUpdate(draft,out _));
             var world=new World(Catalog.Load(),314159,"france","river",5,"frontier");var captions=service.Captions;
             captions.OnEvent(world,0,new SimEvent{kind="AgeAdvanced",player=1,position=new Vector2(120,120),message="Private enemy age"});Assert.AreEqual("",captions.Text);
             captions.OnEvent(world,0,new SimEvent{kind="AgeAdvanced",player=0,position=new Vector2(120,120)});StringAssert.Contains("Age advanced",captions.Text);

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Linq;
 
 namespace Frontier
 {
@@ -10,11 +11,12 @@ namespace Frontier
         private RectTransform modalTooltip;
         private Text modalTooltipText;
 
-        // Command confirmations already appear in the event toast. Audio captions stay visible.
+        // Accessibility captions stay in one quiet rail above the HUD.
         private static string BattleAudioCaptions(string text)
         {
             var lines=text.Split('\n');
-            return string.Join("\n",System.Array.FindAll(lines,line=>!line.StartsWith("[Hint] ",System.StringComparison.Ordinal)));
+            return string.Join(" · ",System.Array.FindAll(lines,line=>!line.StartsWith("[Hint] ",System.StringComparison.Ordinal)).Distinct())
+                .Replace("[","").Replace("]","");
         }
 
         private void BuildBattleTooltip()
@@ -44,7 +46,8 @@ namespace Frontier
         {
             RefreshModalTooltip();
             if(notice!=null)
-                notice.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(notice.text));
+                notice.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(notice.text)&&!game.QuietNotice);
+            if(captionRail!=null)captionRail.gameObject.SetActive(!string.IsNullOrEmpty(captionLabel.text)&&!ModalVisible);
             if(battleTooltip==null)return;
             if(displayedBattleHelp!=Help)
             {
@@ -54,6 +57,18 @@ namespace Frontier
             }
             battleTooltip.gameObject.SetActive(!string.IsNullOrEmpty(Help)&&!ModalVisible);
             if(battleTooltip.gameObject.activeSelf)battleTooltip.SetAsLastSibling();
+        }
+
+        private void LayoutCaptionRail(float width)
+        {
+            if(captionRail==null)return;
+            float railWidth=Mathf.Clamp(width-900,280,520);
+            captionLabel.rectTransform.sizeDelta=new Vector2(railWidth-24,70);
+            float height=Mathf.Clamp(captionLabel.preferredHeight+14,30,68);
+            captionRail.anchorMin=captionRail.anchorMax=captionRail.pivot=Vector2.zero;
+            captionRail.anchoredPosition=new Vector2((width-railWidth)*.5f,224);
+            captionRail.sizeDelta=new Vector2(railWidth,height);
+            Position(captionLabel.rectTransform,12,7,railWidth-24,height-14);
         }
 
         private void RefreshModalTooltip()

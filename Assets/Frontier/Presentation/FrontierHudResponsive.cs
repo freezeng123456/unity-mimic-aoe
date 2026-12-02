@@ -57,7 +57,7 @@ namespace Frontier
             var bottom=(RectTransform)gamePanel.Find("Orders and economy");bottom.anchorMin=Vector2.zero;bottom.anchorMax=new Vector2(1,0);bottom.pivot=Vector2.zero;bottom.anchoredPosition=new Vector2(10,10);bottom.sizeDelta=new Vector2(-20,208);
             LayoutCompactSelection(width);
             Position(commandFrame,width-336,30,316,164);Position(actionViewport,10,10,295,145);ResizeActionContent(actionPanel.GetComponentsInChildren<Button>().Length);
-            if(captionLabel!=null){Position(captionLabel.rectTransform,width*.61f,146,width*.37f,100);captionLabel.resizeTextForBestFit=true;captionLabel.resizeTextMinSize=14;captionLabel.resizeTextMaxSize=18;}
+            LayoutCaptionRail(width);
             var cameraHelp=gamePanel.Find("Camera help").GetComponent<Text>();
             cameraHelp.gameObject.SetActive(false);
             LayoutBattleTooltip(width);
@@ -67,7 +67,10 @@ namespace Frontier
                 float guideWidth=Mathf.Min(710,width*.57f);((RectTransform)guideLabel.transform.parent).sizeDelta=new Vector2(guideWidth,116);guideLabel.rectTransform.sizeDelta=new Vector2(guideWidth-25,96);
             }
             if(orders!=null)orders.rectTransform.sizeDelta=new Vector2(Mathf.Min(610,width-40),32);
-            var eventPanel=notice.transform.parent as RectTransform;float eventWidth=Mathf.Clamp(width-730,300,600);if(eventPanel!=null)eventPanel.sizeDelta=new Vector2(eventWidth,44);notice.rectTransform.sizeDelta=new Vector2(eventWidth-24,32);
+            var eventPanel=notice.transform.parent as RectTransform;
+            float eventWidth=Mathf.Clamp(width-960,300,420);
+            if(eventPanel!=null){eventPanel.anchoredPosition=new Vector2(222,264);eventPanel.sizeDelta=new Vector2(eventWidth,44);}
+            notice.rectTransform.sizeDelta=new Vector2(eventWidth-24,32);
 
         }
         void LayoutMenu()

@@ -87,13 +87,18 @@ namespace Frontier
                 Button(gamePanel,"FIND OBJECTIVE",new Rect(274,330,240,42),()=>game.Controls.Focus(game.Guided.ObjectivePoint));
             }
             else guideLabel=null;
-            captionLabel=Label(gamePanel,"",new Rect(222,350,1000,55),18,ink);captionLabel.font=cjkFont??font;captionLabel.raycastTarget=false;
-            var rt=captionLabel.rectTransform;rt.anchorMin=rt.anchorMax=Vector2.zero;rt.pivot=Vector2.zero;rt.anchoredPosition=new Vector2(222,350);
+            captionRail=Panel(gamePanel,"Sound captions",new Rect(540,224,520,30),new Color(.035f,.029f,.021f,.78f),true);
+            captionRail.GetComponent<Image>().raycastTarget=false;
+            captionLabel=Label(captionRail,"",new Rect(12,7,496,18),14,ink);
+            captionLabel.font=cjkFont??font;captionLabel.raycastTarget=false;
+            captionLabel.alignment=TextAnchor.MiddleCenter;
+            captionLabel.verticalOverflow=VerticalWrapMode.Truncate;
+            captionRail.gameObject.SetActive(false);
         }
         void RefreshProgressionHud()
         {
             if(captionLabel!=null&&captionRevision!=game.Settings.Captions.Revision)
-            {captionRevision=game.Settings.Captions.Revision;captionLabel.text=BattleAudioCaptions(game.Settings.Captions.Text);}
+            {captionRevision=game.Settings.Captions.Revision;captionLabel.text=BattleAudioCaptions(game.Settings.Captions.Text);LayoutCaptionRail(CanvasSize.x);}
             if(guideLabel==null||game.Guided==null||Time.unscaledTime<nextGuideRefresh)return;
             nextGuideRefresh=Time.unscaledTime+.25f;var s=game.Guided;
             if(briefingChecklist!=null)

@@ -59,7 +59,8 @@ namespace Frontier
         public bool ModalVisible=>modal!=null&&modal.gameObject.activeSelf;
         public bool ResultVisible {get;private set;}
         public string Help="";
-        private readonly Color background=new Color(.065f,.104f,.12f,.98f),panelColor=new Color(.105f,.16f,.17f,.97f),gold=new Color(.82f,.72f,.43f),ink=new Color(.88f,.9f,.81f),muted=new Color(.58f,.68f,.65f);
+        private RectTransform captionRail;
+        private readonly Color background=new Color(.055f,.045f,.032f,.98f),panelColor=new Color(.12f,.10f,.073f,.97f),gold=new Color(.79f,.68f,.45f),ink=new Color(.91f,.88f,.79f),muted=new Color(.66f,.63f,.55f);
         public void Initialize(GameController controller)
         {
             game=controller;traceInput=Array.IndexOf(Environment.GetCommandLineArgs(),"-frontierInputTrace")>=0;font=Resources.Load<Font>("Fonts/NotoSans-Regular");cjkFont=Resources.Load<Font>("Fonts/NotoSansCJKsc-Regular");
@@ -94,6 +95,7 @@ namespace Frontier
             actionEntity=id;actionSelection.Clear();actionSelection.AddRange(controls.Selected);
             actionKey=key;refreshAt=Time.unscaledTime+1;
             RebuildActions(selected);
+            RefreshCompactSelection(selected);
             if(traceInput)Debug.LogFormat(LogType.Log,LogOption.NoStacktrace,null,"FRONTIER_UI context entity={0} count={1} world={2:F3} frame={3}",id,actionSelection.Count,game.World.Time,Time.frameCount);
         }
         private int CurrentActionKey(EntityState selected)
@@ -148,8 +150,8 @@ namespace Frontier
         }
         private Button Button(Transform parent,string text,Rect r,Action click,string tooltip="",bool enabled=true)
         {
-            var t=Panel(parent,text,r,new Color(.16f,.25f,.26f));var button=t.gameObject.AddComponent<Button>();button.interactable=enabled;
-            var colors=button.colors;colors.normalColor=Color.white;colors.highlightedColor=new Color(1.35f,1.28f,.95f);colors.pressedColor=gold;colors.disabledColor=new Color(.45f,.51f,.5f);button.colors=colors;
+            var t=Panel(parent,text,r,new Color(.20f,.16f,.105f));var button=t.gameObject.AddComponent<Button>();button.interactable=enabled;
+            var colors=button.colors;colors.normalColor=Color.white;colors.highlightedColor=new Color(1.35f,1.28f,.95f);colors.pressedColor=gold;colors.disabledColor=new Color(.45f,.42f,.35f);button.colors=colors;
             var label=Label(t,text,new Rect(10,8,r.width-20,r.height-12),15);label.alignment=TextAnchor.MiddleLeft;
             if(traceInput){var trace=t.gameObject.AddComponent<FrontierUiTrace>();trace.game=game;}
             button.onClick.AddListener(()=>
@@ -339,7 +341,7 @@ namespace Frontier
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
-                else if(selected.def.garrisonAttackLimit>0)details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing settlers {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
+                else if(selected.owner==game.ObserverPlayer&&selected.def.garrisonAttackLimit>0)details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing settlers {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
                 else if(!selected.Healer)details.text+="\n"+ObjectDescription(w,selected,w.LandmarkDescription(game.ObserverPlayer,selected));
                 if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building&&!World.IsShrine(selected.def.id)&&selected.def.id!=World.Consulate&&selected.ageWonderAge==0)
                     details.text+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
@@ -950,7 +952,7 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;orders.fontSize=14;
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"SPYGLASS — CHOOSE A WORLD OR MINIMAP POINT":game.Controls.EnvoyRallyMode?"PATHFINDER RALLY — CHOOSE TERRAIN":game.Controls.EmbarkMode?"BOARD — CHOOSE YOUR TROOP TRANSPORT":game.Controls.DisembarkMode?"UNLOAD — CHOOSE AN OPEN LAND SHORE":game.Controls.DockRepairMode?"HARBOR REPAIR — CHOOSE YOUR COMPLETED DOCK":game.Controls.HealMode?"HEAL — CHOOSE A WOUNDED FRIENDLY / ALLIED UNIT":game.Controls.RepairMode?"REPAIR [R] — CHOOSE A DAMAGED FRIENDLY TARGET":game.Controls.GarrisonMode?"GARRISON [G] — CHOOSE A FRIENDLY SHELTER":game.Controls.AttackMode?"ATTACK MOVE — CHOOSE DESTINATION":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.RepairMode?"REPAIR [R] · Choose target":game.Controls.GarrisonMode?"GARRISON [G] · Choose shelter":game.Controls.AttackMode?"ATTACK MOVE · Click destination":"[V] Idle settler     [T] Town center     [M] Military     [B] Build");
             if(placement.Active&&placement.BuildingId==World.Torp)
                 orders.text+="\nWithin the ring, the Torp gathers from reachable berries, trees and mines.";
             if(placement.Active&&placement.BuildingId==World.Shrine)
@@ -968,7 +970,7 @@ namespace Frontier
                 orders.text=movement;orders.fontSize=14;orders.resizeTextForBestFit=true;orders.resizeTextMinSize=11;orders.resizeTextMaxSize=14;orders.verticalOverflow=VerticalWrapMode.Truncate;
             }
             orders.enabled=placement.Active||choosingTarget||TryMovementFeedback084(game.Controls.FirstSelected,out _,out _)||game.IsWatching||game.Autoplay;
-            if(game.IsWatching||game.Autoplay)orders.text=game.Autoplay?"AI OBSERVATION · camera and selection · army orders are controlled by AI":"WATCHING · camera and selection · recorded orders are read-only";
+            if(game.IsWatching||game.Autoplay)orders.text=game.Autoplay?"Spectating":"Replay";
         }
         private string CaravanSummary(EntityState cart)
         {

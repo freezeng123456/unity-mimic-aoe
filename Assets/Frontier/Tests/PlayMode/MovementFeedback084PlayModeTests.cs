@@ -90,7 +90,7 @@ namespace Frontier.Tests
                 StringAssert.Contains("MOVE TO "+Point(actor.orders.Peek().point),receipt.initialSummary);StringAssert.Contains("BRIDGE 1 AHEAD",receipt.initialSummary);
                 AssertReadOnly(receipt);
 
-                yield return Press(Key.A);Assert.IsTrue(game.Controls.AttackMode);StringAssert.Contains("CHOOSE DESTINATION",game.Hud.OrderSummary);
+                yield return Press(Key.A);Assert.IsTrue(game.Controls.AttackMode);StringAssert.Contains("Click destination",game.Hud.OrderSummary);
                 Vector2 replacement=new Vector2(40,58);yield return GroundClick(replacement,MouseButton.Left);
                 Assert.IsFalse(game.Controls.AttackMode);Assert.AreEqual(1,actor.orders.Count);Assert.AreEqual(OrderKind.AttackMove,actor.orders.Peek().kind);
                 Assert.Less(Vector2.Distance(replacement,actor.orders.Peek().point),.15f);world.Tick(.1f);yield return Ready();
@@ -98,7 +98,7 @@ namespace Frontier.Tests
                 StringAssert.DoesNotContain(Point(crossingGoal),receipt.changedSummary);StringAssert.DoesNotContain("BRIDGE 1 AHEAD",receipt.changedSummary);
                 game.Controls.BeginBuild("house");yield return Ready();
                 Assert.AreEqual(game.Controls.CaptureBuildPlacementPreview079().Label,game.Hud.OrderSummary,"Placement feedback keeps priority over movement feedback");
-                game.Controls.CancelTargetMode();game.Autoplay=true;yield return Ready();StringAssert.Contains("AI OBSERVATION",game.Hud.OrderSummary);game.Autoplay=false;
+                game.Controls.CancelTargetMode();game.Autoplay=true;yield return Ready();StringAssert.Contains("Spectating",game.Hud.OrderSummary);game.Autoplay=false;
 
                 // World.Spawn deliberately does not reveal enemies to the local
                 // observer, unlike this fixture's convenience SpawnHere helper.

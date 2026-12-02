@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 183 界面背景与字体
+
+主菜单河港背景使用内置 image_gen 为本项目生成原创画作，没有使用《帝国时代》的图片。标题字体 Cinzel 来自 Google Fonts，按 SIL Open Font License 1.1 使用并随客户端附带许可；没有购买素材。 [素材、处理和提示词](../SourceAssets/Interface183/README.md) · [字体许可原文](https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/OFL.txt)
+
 ## 181 裤装与鞋靴
 
 沿用 Andy Woodhead 的免费英国步兵与法国普法战争步兵，使用其已安装减面模型中的裤装、鞋靴、UV 与贴图，继续按 CC BY 4.0 署名。项目适配骨骼、裤腿轮廓、骑乘靴筒及服色；原动作许可继续沿用各自来源。原文件和完整派生角色留在本地，客户端随包附带署名文件。 [来源与摘要](../SourceAssets/Characters/Legwear181/README.md) · [署名](../SourceAssets/Characters/Legwear181/ATTRIBUTION.txt)

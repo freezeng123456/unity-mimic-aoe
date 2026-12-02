@@ -19,7 +19,8 @@ namespace Frontier
     {
         public float masterVolume=1,sfxVolume=1,musicVolume=1,environmentVolume=1,uiScale=1;
         public bool muted,musicEnabled=true,environmentEnabled=true;
-        public bool friendEnemyPatterns,highContrastMinimap,subtitles=true,eventHints=true;
+        public bool friendEnemyPatterns,highContrastMinimap,subtitles;
+        public bool eventHints=true;
         public HotkeyBinding[] hotkeys;
         public static PlayerSettings Defaults()=>new PlayerSettings{hotkeys=new[]{
             new HotkeyBinding(PlayerAction.AttackMove,Key.A),new HotkeyBinding(PlayerAction.Stop,Key.S),

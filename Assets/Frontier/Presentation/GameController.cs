@@ -221,7 +221,7 @@ namespace Frontier
             MatchId=Guid.NewGuid().ToString("N");
             for(int player=0;player<World.Players.Length;player++)SetDeck(player,player==0?DeckPreset:"military");
             Simulation=new MatchSimulation(World,AutomatedSlots(World.Players.Length),OpponentDifficulty);
-            InMenu=false;Notice=Autoplay?"AI OBSERVATION · select objects and move the camera to watch the match":
+            InMenu=false;QuietNotice=Autoplay;Notice=Autoplay?"Spectating":
                 World.IndependenceActive?"Gather, build and claim trade sites to finance your army.":"Explore, gather, build. Earn XP and choose a shipment with H.";noticeUntil=12;
             View.ResetWorld();Controls.ResetSelection();Controls.Focus(World.OpeningTownPosition(0));
             Hud.ShowGame();
@@ -240,10 +240,13 @@ namespace Frontier
             if(IsWatching)return CommandResult.Fail("Viewing a recording does not issue game orders");
             if(Autoplay){const string reason="Autoplay is an AI observation. Start a skirmish to command your army";Notify(reason);return CommandResult.Fail(reason);}
             var r=Recorder!=null?Recorder.Issue(c):Guided==null?World.Issue(c):Guided.Issue(c);
-            Notify(r.reason);if(r.accepted)View.Pulse(c.point,c.target,c.order==OrderKind.Attack||c.order==OrderKind.AttackMove);
+            Notify(r.reason);QuietNotice=r.accepted&&c.kind==CommandKind.Order;
+            if(r.accepted)View.Pulse(c.point,c.target,c.order==OrderKind.Attack||c.order==OrderKind.AttackMove);
             return r;
         }
-        public void Notify(string text) {Notice=text;noticeUntil=Time.unscaledTime+6;Settings?.Captions.Hint(text);}
+        public bool QuietNotice {get;private set;}
+        public void Notify(string text)=>Notify(text,false);
+        public void Notify(string text,bool quiet) {Notice=text;QuietNotice=quiet;noticeUntil=Time.unscaledTime+4;Settings?.Captions.Hint(text);}
         private void OnApplicationFocus(bool focused)
         {
             // Batch verification has no foreground player. Interactive autoplay
@@ -313,7 +316,6 @@ namespace Frontier
             {
                 Simulation.AdvanceFrame(Time.unscaledDeltaTime*(Autoplay?SimulationSpeed:1));
                 LastSimulationFrameMs=Simulation.LastFrameMs;
-                if(Simulation.CatchingUp)Notify("Simulation is catching up.");
                 frameTimes.Add(Time.unscaledDeltaTime*1000);
             }
             PublishLan();
