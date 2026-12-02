@@ -33,6 +33,7 @@ namespace Frontier
             cached.SetColor("_SandColor",tropical?new Color(.72f,.60f,.39f):winding?new Color(.75f,.665f,.46f):new Color(.68f,.62f,.45f));
             LandscapeArt085.ApplyRiver(cached);
             cached.SetFloat("_RiparianDetail",1);
+            cached.SetFloat("_BrokenShore",winding?1:0);
             groundMaterials[key]=cached;return cached;
         }
 
@@ -152,24 +153,34 @@ namespace Frontier
             var g=new ArchitecturalGeometry();var reed=ArchitecturalMaterials.Get(Surface.Cloth,new Color(.37f,.41f,.205f));
             var stalk=ArchitecturalMaterials.Get(Surface.Wood,new Color(.47f,.40f,.22f));
             var pebble=ArchitecturalMaterials.Get(Surface.Stone,new Color(.55f,.535f,.43f));
+            bool winding=world.MapId==MapTopology.Winding&&!world.Layout.HasScenario;
+            float phase=LandscapeUnit084(LandscapeSeed084(world.MapId,world.Seed))*24;
             int sample=0;
             foreach(var channel in world.Layout.Channels)
             {
-                for(int i=3;i<channel.Centers.Length-3;i+=7)
+                for(int i=3;i<channel.Centers.Length-3;i+=winding?4:7)
                 {
                     var c=channel.Centers[i];var tangent=(channel.Centers[i+1]-channel.Centers[i-1]).normalized;var normal=new Vector2(tangent.y,-tangent.x);
                     foreach(int side in new[]{-1,1})
                     {
                         // Group sizes vary deterministically. No Unity Random
                         // state is touched, and future docks remain game-owned.
-                        var p=c+normal*side*(channel.HalfWidths[i]+1.25f);
+                        float growth=winding?Mathf.PerlinNoise(i*.039f,phase+side*.79f):.5f;
+                        if(winding&&growth<.43f)continue;
+                        float verge=winding?Mathf.Lerp(.88f,1.85f,growth):1.25f;
+                        var p=c+normal*side*(channel.HalfWidths[i]+verge);
                         if(p.x<2||p.x>126||p.y<2||p.y>126||world.Layout.IsBridgeApproach(p)||NearEntity(world,p,3.5f)||NearHarbor(world.Layout,p,5.5f))continue;
-                        int clump=3+(sample++%4);
+                        if(winding&&NearBridgeMouth(world.Layout,p,2f))continue;
+                        int clump=winding?Mathf.RoundToInt(4+7*growth):3+(sample%4);
+                        sample++;
                         for(int n=0;n<clump;n++)
                         {
                             float angle=n*2.39996f+sample*.71f;
-                            var q=p+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(.15f+n*.10f);
+                            var spread=winding?tangent*Mathf.Cos(angle)+normal*(Mathf.Sin(angle)*.56f):new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+                            var q=p+spread*(.15f+n*.10f);
+                            if(winding&&world.Layout.SignedBankDistance(q)<.25f)continue;
                             float y=world.Layout.BankHeight(q),h=.35f+(n%3)*.13f;
+                            if(winding)h*=Mathf.Lerp(.95f,1.62f,growth);
                             if(world.MapId==MapTopology.Estuary&&q.y>82)h*=.58f;
                             var foot=new Vector3(q.x,y,q.y);
                             g.Beam(foot,foot+new Vector3(.04f,h,.025f),.023f,.023f,stalk);
@@ -184,6 +195,7 @@ namespace Frontier
                         if(sample%3!=0)continue;
                         var stonePoint=c+normal*side*(channel.HalfWidths[i]+3.2f);
                         if(world.Layout.IsBridgeApproach(stonePoint)||NearEntity(world,stonePoint,3.5f)||NearHarbor(world.Layout,stonePoint,5.5f))continue;
+                        if(winding&&NearBridgeMouth(world.Layout,stonePoint,2f))continue;
                         for(int n=0;n<3;n++)
                         {
                             var q=stonePoint+new Vector2(n*.35f,(n%2)*.32f);
@@ -194,6 +206,17 @@ namespace Frontier
             }
             var vegetation=g.Create(root,"Clustered bank reeds and gravel");
             var lod=vegetation.gameObject.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(.035f,new[]{vegetation.GetComponent<MeshRenderer>()})});lod.RecalculateBounds();
+        }
+
+        static bool NearBridgeMouth(MapLayout layout,Vector2 point,float propMargin)
+        {
+            foreach(var span in layout.Bridges)
+            {
+                var local=span.Local(point);
+                if(Mathf.Abs(local.x)<span.HalfLength+span.RampLength+6+propMargin
+                    &&Mathf.Abs(local.y)<span.HalfWidth+2.5f+propMargin)return true;
+            }
+            return false;
         }
 
         static bool NearEntity(World world,Vector2 p,float radius)

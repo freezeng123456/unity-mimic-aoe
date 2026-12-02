@@ -8,14 +8,16 @@ namespace Frontier
     internal sealed class SettlementStreets
     {
         const float MaxLink = 13.5f;
+        const float MaxDockLink = 29f;
+        const float DockDoorClearance = 1.12f;
         const float GridStep = .5f;
         const float ShoulderMargin = .12f;
         static readonly Vector2[] ClearanceProbes = { Vector2.right, Vector2.left, Vector2.up, Vector2.down };
 
         readonly List<Site> sites = new List<Site>();
-        readonly List<(int Id, Rect Area)> obstacles = new List<(int, Rect)>();
+        readonly List<(int Id, Rect Area, Vector2 Axis)> obstacles = new List<(int, Rect, Vector2)>();
         readonly List<Site> previousSites = new List<Site>();
-        readonly List<(int Id, Rect Area)> previousObstacles = new List<(int, Rect)>();
+        readonly List<(int Id, Rect Area, Vector2 Axis)> previousObstacles = new List<(int, Rect, Vector2)>();
         readonly string civilization, layerName;
         readonly Color soilTint;
         int previousObserver = -1;
@@ -25,18 +27,21 @@ namespace Frontier
         readonly struct Site
         {
             public readonly int Id, Owner;
-            public readonly Vector2 Entrance;
+            public readonly Vector2 Entrance, Landward;
             public readonly string Kind;
-            public Site(EntityState entity)
+            public Site(EntityState entity, Vector2 landward)
             {
                 Id = entity.id;
                 Owner = entity.owner;
-                Entrance = SettlementBuildingGround.Entrance(entity);
                 Kind = entity.def.id;
+                Landward = landward;
+                Entrance = Kind == "dock" ? entity.position + Landward * (entity.def.width * .5f + DockDoorClearance)
+                    : SettlementBuildingGround.Entrance(entity);
             }
+            public bool Dock => Kind == "dock";
             public bool Hub => Kind is "town" or "market" or "mosque" or "bank";
             public bool Same(Site other) => Id == other.Id && Owner == other.Owner &&
-                Entrance.Equals(other.Entrance) && Kind == other.Kind;
+                Entrance.Equals(other.Entrance) && Landward.Equals(other.Landward) && Kind == other.Kind;
         }
 
         readonly struct Stamp
@@ -78,14 +83,21 @@ namespace Frontier
         public void Refresh(World world, int observer, Transform terrain)
         {
             sites.Clear();
+            bool dockStreets = world.MapId == MapTopology.Winding && !world.Layout.HasScenario;
             if (System.Array.Exists(world.Players, player => player.civilization == civilization))
                 foreach (var entity in world.Entities)
                 {
                     if (entity.def.kind != EntityKind.Building || !entity.Complete ||
                         entity.owner < 0 || entity.owner >= world.Players.Length ||
                         world.Players[entity.owner].civilization != civilization ||
-                        !SettlementBuildingGround.Supports(civilization, entity.def.id) || !world.IsVisible(observer, entity)) continue;
-                    sites.Add(new Site(entity));
+                        !world.IsVisible(observer, entity)) continue;
+                    if (SettlementBuildingGround.Supports(civilization, entity.def.id))
+                        sites.Add(new Site(entity, Vector2.down));
+                    else if (dockStreets && entity.def.id == "dock")
+                    {
+                        var direction = world.DockWaterDirection(entity.position);
+                        if (direction != Vector2.zero) sites.Add(new Site(entity, -direction));
+                    }
                 }
 
             if (sites.Count < 2)
@@ -98,23 +110,31 @@ namespace Frontier
             foreach (var entity in world.Entities)
             {
                 if (entity.def.kind == EntityKind.Unit || !world.IsVisible(observer, entity)) continue;
+                Vector2 axis = Vector2.right;
                 Vector2 half;
                 if (entity.def.kind == EntityKind.Building)
+                {
                     half = new Vector2(entity.def.width, entity.def.depth) * .50f;
+                    if (dockStreets && entity.def.id == "dock")
+                    {
+                        var water = world.DockWaterDirection(entity.position);
+                        if (water != Vector2.zero) axis = water;
+                    }
+                }
                 else if (entity.def.resource is ResourceKind.Wood or ResourceKind.Coin &&
                     !entity.def.id.StartsWith("crate_", System.StringComparison.Ordinal))
                     half = Vector2.one * Mathf.Max(.38f, entity.def.radius);
                 else
                     continue;
                 var area = new Rect(entity.position - half, half * 2);
-                if (NearAnySite(area)) obstacles.Add((entity.id, area));
+                if (NearAnySite(area)) obstacles.Add((entity.id, area, axis));
             }
             for (int i = 0; i < world.TerrainObstacles.Count; i++)
             {
                 var obstacle = world.TerrainObstacles[i];
                 var half = Vector2.one * obstacle.z;
                 var area = new Rect(new Vector2(obstacle.x, obstacle.y) - half, half * 2);
-                if (NearAnySite(area)) obstacles.Add((-i - 1, area));
+                if (NearAnySite(area)) obstacles.Add((-i - 1, area, Vector2.right));
             }
 
             if (SameLayout(observer)) return;
@@ -154,10 +174,12 @@ namespace Frontier
 
         bool NearAnySite(Rect area)
         {
-            const float reach = MaxLink + 4.7f;
             foreach (var site in sites)
+            {
+                float reach = (site.Dock ? MaxDockLink : MaxLink) + 4.7f;
                 if (site.Entrance.x >= area.xMin - reach && site.Entrance.x <= area.xMax + reach &&
                     site.Entrance.y >= area.yMin - reach && site.Entrance.y <= area.yMax + reach) return true;
+            }
             return false;
         }
 
@@ -178,7 +200,7 @@ namespace Frontier
             for (int a = 0; a < sites.Count; a++)
             for (int b = a + 1; b < sites.Count; b++)
             {
-                if (sites[a].Owner != sites[b].Owner) continue;
+                if (sites[a].Owner != sites[b].Owner || sites[a].Dock || sites[b].Dock) continue;
                 float distance = Vector2.Distance(sites[a].Entrance, sites[b].Entrance);
                 if (distance >= .7f && distance <= MaxLink)
                     pairs.Add((a, b, distance - (sites[a].Hub || sites[b].Hub ? .65f : 0)));
@@ -199,19 +221,63 @@ namespace Frontier
                 Site start = sites[pair.A], end = sites[pair.B];
                 bool primary = start.Hub || end.Hub;
                 float width = primary ? .86f : .63f;
-                var route = FindRoute(layout, start.Entrance, end.Entrance, width);
+                var route = FindRoute(layout, start, end, width, MaxLink);
                 if (route == null && primary)
                 {
                     width = .63f;
-                    route = FindRoute(layout, start.Entrance, end.Entrance, width);
+                    route = FindRoute(layout, start, end, width, MaxLink);
                 }
                 if (route == null) continue;
                 parent[b] = a;
+                AddRoute(route, width, primary ? .74f : .62f);
+            }
+            // A dock joins the nearest reachable door as a spur. It can never
+            // serve as a shortcut connecting separate settlement groups.
+            foreach (var dock in sites)
+            {
+                if (!dock.Dock) continue;
+                var candidates = new List<(Site Site, float Distance)>();
+                foreach (var building in sites)
+                {
+                    if (building.Dock || building.Owner != dock.Owner) continue;
+                    float distance = Vector2.Distance(dock.Entrance, building.Entrance);
+                    if (distance >= .7f && distance <= MaxDockLink) candidates.Add((building, distance));
+                }
+                candidates.Sort((a, b) => a.Distance != b.Distance ? a.Distance.CompareTo(b.Distance)
+                    : a.Site.Id.CompareTo(b.Site.Id));
+                foreach (var candidate in candidates)
+                {
+                    float width = .94f;
+                    var route = FindRoute(layout, dock, candidate.Site, width, MaxDockLink);
+                    if (route == null)
+                    {
+                        width = .66f;
+                        route = FindRoute(layout, dock, candidate.Site, width, MaxDockLink);
+                    }
+                    if (route == null) continue;
+                    // Continue on the last dry metre towards the landward
+                    // door. The warehouse's timber step covers the joint.
+                    route.Insert(0, route[0] - dock.Landward * (DockDoorClearance - .12f));
+                    AddRoute(route, width, .82f);
+                    break;
+                }
+            }
+            if (cells.Count == 0) return null;
+            return TerrainOverlayMesh.Build(layout, cells.Keys, (cell, point) =>
+            {
+                float coverage = 0;
+                float irregularity = (Mathf.PerlinNoise(point.x * 1.48f, point.y * 1.48f) - .5f) * .16f;
+                foreach (var stamp in cells[cell]) coverage = Mathf.Max(coverage, stamp.Coverage(point, irregularity));
+                return coverage;
+            }, layerName + " / terrain surface", .028f);
+
+            void AddRoute(List<Vector2> route, float width, float opacity)
+            {
                 for (int i = 1; i < route.Count; i++)
                 {
                     Vector2 p = route[i - 1], q = route[i];
                     if ((q - p).sqrMagnitude < .00001f) continue;
-                    var stamp = new Stamp(p, q, width, primary ? .74f : .62f);
+                    var stamp = new Stamp(p, q, width, opacity);
                     var padding = Vector2.one * (width + .11f);
                     foreach (var cell in TerrainOverlayMesh.Cells(layout, Vector2.Min(p, q) - padding, Vector2.Max(p, q) + padding))
                     {
@@ -224,15 +290,6 @@ namespace Frontier
                     }
                 }
             }
-            if (cells.Count == 0) return null;
-            return TerrainOverlayMesh.Build(layout, cells.Keys, (cell, point) =>
-            {
-                float coverage = 0;
-                float irregularity = (Mathf.PerlinNoise(point.x * 1.48f, point.y * 1.48f) - .5f) * .16f;
-                foreach (var stamp in cells[cell]) coverage = Mathf.Max(coverage, stamp.Coverage(point, irregularity));
-                return coverage;
-            }, layerName + " / terrain surface", .028f);
-
             int Root(int index)
             {
                 while (parent[index] != index)
@@ -244,25 +301,32 @@ namespace Frontier
             }
         }
 
-        List<Vector2> FindRoute(MapLayout layout, Vector2 start, Vector2 end, float width)
+        List<Vector2> FindRoute(MapLayout layout, Site startSite, Site endSite, float width, float maxLink)
         {
+            Vector2 start = startSite.Entrance, end = endSite.Entrance;
             Vector2 margin = Vector2.one * 3.6f;
             Vector2 low = Vector2.Min(start, end) - margin, high = Vector2.Max(start, end) + margin;
             var region = Rect.MinMaxRect(low.x, low.y, high.x, high.y);
             float clearance = width + ShoulderMargin;
-            var nearby = new List<Rect>();
+            var nearby = new List<(Rect Area, Vector2 Axis)>();
             foreach (var obstacle in obstacles)
-                if (region.Overlaps(obstacle.Area)) nearby.Add(obstacle.Area);
+            {
+                var area = obstacle.Area;
+                float radius = area.size.magnitude * .5f + clearance;
+                if (region.Overlaps(new Rect(area.center - Vector2.one * radius, Vector2.one * radius * 2)))
+                    nearby.Add((area, obstacle.Axis));
+            }
 
             bool Clear(Vector2 point)
             {
                 if (!TerrainClear(layout, point)) return false;
                 foreach (var direction in ClearanceProbes)
                     if (!TerrainClear(layout, point + direction * clearance)) return false;
-                foreach (var area in nearby)
+                foreach (var (area, axis) in nearby)
                 {
-                    float x = Mathf.Max(0, Mathf.Max(area.xMin - point.x, point.x - area.xMax));
-                    float z = Mathf.Max(0, Mathf.Max(area.yMin - point.y, point.y - area.yMax));
+                    Vector2 delta = point - area.center;
+                    float x = Mathf.Max(0, Mathf.Abs(Vector2.Dot(delta, axis)) - area.width * .5f);
+                    float z = Mathf.Max(0, Mathf.Abs(Vector2.Dot(delta, new Vector2(-axis.y, axis.x))) - area.height * .5f);
                     if (x * x + z * z < clearance * clearance) return false;
                 }
                 return true;
@@ -278,9 +342,10 @@ namespace Frontier
 
             // Adjacent buildings can crowd the center of a doorway. Join the
             // edge of its existing apron if a narrow approach is still clear.
-            bool TryAlign(ref Vector2 door, Vector2 toward)
+            bool TryAlign(ref Vector2 door, Vector2 toward, Site site)
             {
                 if (Clear(door)) return true;
+                if (site.Dock) return false;
                 float direction = toward.x >= door.x ? 1f : -1f;
                 foreach (float offset in new[] { .42f, .72f })
                 {
@@ -291,7 +356,7 @@ namespace Frontier
                 return false;
             }
 
-            if (!TryAlign(ref start, end) || !TryAlign(ref end, start)) return null;
+            if (!TryAlign(ref start, end, startSite) || !TryAlign(ref end, start, endSite)) return null;
             if (ClearSegment(start, end))
             {
                 var delta = end - start;
@@ -314,7 +379,7 @@ namespace Frontier
                 route[i] = ToWorld(route[i]);
                 if (i > 0) length += Vector2.Distance(route[i - 1], route[i]);
             }
-            if (length > Mathf.Min(MaxLink + 2f, Vector2.Distance(start, end) * 1.55f + 1.6f)) return null;
+            if (length > Mathf.Min(maxLink + 2f, Vector2.Distance(start, end) * 1.55f + 1.6f)) return null;
 
             var rounded = new List<Vector2> { start };
             for (int i = 1; i < route.Count - 1; i++)

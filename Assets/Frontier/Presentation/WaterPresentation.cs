@@ -148,7 +148,9 @@ namespace Frontier
             {foundation.Cylinder(new Vector3(x,.12f,z),.11f,.45f,DarkWood,12);detail.Cylinder(new Vector3(x,.52f,z),.085f,.65f,DarkWood,12);detail.Cylinder(new Vector3(x,.69f,z),.11f,.15f,Rope,12);}
             // A hollow storehouse with a recessed, open doorway rather than a
             // painted door over a solid box. It remains one material batch.
-            walls.Box(new Vector3(-1.68f,1.0f,0),new Vector3(.13f,1.56f,2.54f),Wood);
+            foreach(float side in new[]{-1f,1f})
+                walls.Box(new Vector3(-1.68f,1.0f,side*.89f),new Vector3(.13f,1.56f,.76f),Wood);
+            walls.Box(new Vector3(-1.68f,1.56f,0),new Vector3(.13f,.44f,1.02f),Wood);
             foreach(float z in new[]{-1.21f,1.21f})walls.Box(new Vector3(-.95f,1.0f,z),new Vector3(1.50f,1.56f,.13f),Wood);
             walls.Box(new Vector3(-.20f,1.0f,-.97f),new Vector3(.12f,1.56f,.56f),Wood);
             walls.Box(new Vector3(-.20f,1.0f,.81f),new Vector3(.12f,1.56f,.91f),Wood);

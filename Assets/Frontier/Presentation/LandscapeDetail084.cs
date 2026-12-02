@@ -77,6 +77,7 @@ namespace Frontier
         static void BuildBankDetail084(Transform root,World world)
         {
             if(world.Layout.HasScenario)return;
+            bool winding=world.MapId==MapTopology.Winding;
             uint seed=LandscapeSeed084(world.MapId,world.Seed);
             var landmarks=new List<Bounds>();
             foreach(var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
@@ -93,7 +94,7 @@ namespace Frontier
             var candidates=new List<BankSite084>();int channelIndex=0;
             foreach(var channel in world.Layout.Channels)
             {
-                for(int sample=5;sample<channel.Centers.Length-5;sample+=5)
+                for(int sample=5;sample<channel.Centers.Length-5;sample+=winding?3:5)
                 {
                     Vector2 tangent=(channel.Centers[sample+1]-channel.Centers[sample-1]).normalized;
                     var normal=new Vector2(tangent.y,-tangent.x);
@@ -116,22 +117,35 @@ namespace Frontier
                 }
                 channelIndex++;
             }
-            // Stable hash ranking gives varied, reproducible clusters; spacing
-            // keeps the fixed budget spread along the valley instead of using
-            // the first twelve samples of one bank. No Unity Random is touched.
+            // Keep pockets apart. On the winding river a second clump along
+            // the same bank grows each pocket into a recognizable thicket.
             candidates.Sort((a,b)=>a.priority!=b.priority?a.priority.CompareTo(b.priority)
                 :a.point.x!=b.point.x?a.point.x.CompareTo(b.point.x):a.point.y.CompareTo(b.point.y));
             var chosen=new List<BankSite084>();
             foreach(var candidate in candidates)
             {
-                bool close=false;foreach(var site in chosen)if((site.point-candidate.point).sqrMagnitude<64){close=true;break;}
-                if(close)continue;chosen.Add(candidate);if(chosen.Count==MaximumBankClusters084)break;
+                bool close=false;foreach(var site in chosen)if((site.point-candidate.point).sqrMagnitude<(winding?121:64)){close=true;break;}
+                if(close)continue;
+                chosen.Add(candidate);
+                if(chosen.Count==MaximumBankClusters084)break;
+                if(!winding)continue;
+                foreach(var neighbor in candidates)
+                {
+                    Vector2 difference=neighbor.point-candidate.point;
+                    float along=Vector2.Dot(difference,candidate.tangent);
+                    if(Mathf.Abs(along)<2.1f||Mathf.Abs(along)>5.6f||
+                        (difference-candidate.tangent*along).sqrMagnitude>2.3f)continue;
+                    chosen.Add(neighbor);
+                    break;
+                }
+                if(chosen.Count==MaximumBankClusters084)break;
             }
             if(chosen.Count==0)return;
             var dressing=new GameObject("Seeded riverbank detail 084").transform;dressing.SetParent(root,false);
             var visibility=dressing.gameObject.AddComponent<RiverSceneryVisibility>();visibility.Initialize(world);
             bool tropical=world.MapId==MapTopology.Tropical,estuary=world.MapId==MapTopology.Estuary;
-            var leaf=ArchitecturalMaterials.Get(Surface.Cloth,tropical?new Color(.16f,.35f,.14f):new Color(.20f,.34f,.17f));
+            var leaf=ArchitecturalMaterials.Get(Surface.Cloth,tropical?new Color(.16f,.35f,.14f):
+                winding?new Color(.21f,.37f,.13f):new Color(.20f,.34f,.17f));
             var lightLeaf=ArchitecturalMaterials.Get(Surface.Cloth,tropical?new Color(.36f,.50f,.22f):new Color(.39f,.48f,.25f));
             var wood=ArchitecturalMaterials.Get(Surface.Wood,new Color(.30f,.245f,.16f));
             var gravel=ArchitecturalMaterials.Get(Surface.Stone,estuary?new Color(.55f,.57f,.49f):new Color(.43f,.47f,.40f));
@@ -154,6 +168,7 @@ namespace Frontier
                     float spread=.18f+Mathf.Sqrt(stem/(float)(stems-1))*.70f;
                     Vector3 foot=Foot(new Vector2(Mathf.Cos(a)*spread,Mathf.Sin(a)*spread*.54f));
                     float height=(.60f+LandscapeUnit084(key+unchecked((uint)stem)+5)*.45f)*(estuary?.80f:1);
+                    if(winding)height*=1.12f;
                     var tip=foot+new Vector3(Mathf.Cos(a)*.15f,height,Mathf.Sin(a)*.15f);
                     g.Beam(foot,tip,.035f,.037f,wood);
                     for(int blade=0;blade<3;blade++)
@@ -169,7 +184,7 @@ namespace Frontier
                 {
                     // Broad, low foliage reads at strategy distance. Unequal
                     // crowns break up the former repeated grass-and-stone fans.
-                    float size=.70f+LandscapeUnit084(key+unchecked((uint)crown)+51)*.22f;
+                    float size=(winding?.94f:.70f)+LandscapeUnit084(key+unchecked((uint)crown)+51)*.22f;
                     var foot=Foot(new Vector2((crown-1)*.55f,-.38f+(crown%2)*.18f));
                     g.Lathe(foot,new[]{new Vector2(.06f,.04f),new Vector2(.42f*size,.16f),
                         new Vector2(.50f*size,.39f*size),new Vector2(.33f*size,.70f*size),new Vector2(0,.86f*size)},

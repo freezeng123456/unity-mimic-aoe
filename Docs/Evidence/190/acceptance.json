@@ -1,0 +1,95 @@
+{
+  "version": 190,
+  "status": "WINDING_RIVER_DOCK_APPROACH_PRESENTATION_VERIFIED",
+  "tests": {
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "resultXml": "Builds/Content190/play-rerun.xml",
+    "resultSha256": "5d672adfee0ccc0b2d84c818eba293dbc8f7ffa38bee71c47273e19ae644cada",
+    "beforeCaptureXmlSha256": "f4816dd82d8c6a04158d4cd126fb5a51d0436f74e10e342481869b2e7c582ea1",
+    "scope": "Targeted quay construction/rotation/demolition, visible settlement streets, bank mesh and budget, water and authority grid, curved map input and dock visuals.",
+    "testedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/LandscapeDetail084.cs",
+        "sha256": "899ed863e2a30bbb74aeecbcbc56506f1f2affa29118e9c7603cf16d9c69dcb1"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/RiverLandscapePresentation.cs",
+        "sha256": "6e0bed51580c49a5c7501b128778ec31c74672c03c41ad6740dc6fe26982006e"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/SettlementStreets.cs",
+        "sha256": "e042a95541be924ba98380bb5e6f4198ca24fbdb44be55bc216fa12e03a8bed9"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentation.cs",
+        "sha256": "595edfde24530bc591db46e13d865e2fd9fe900507a9c3400393057bd5b27047"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationArchitecture085.cs",
+        "sha256": "34091b470e0204173e387b8667fbcccaceecedbcdd70ed260035156b077c7fb1"
+      },
+      {
+        "path": "Assets/Frontier/Resources/RiverGround.shader",
+        "sha256": "45aa8eae59688de4cf8c981ca74675fda8bb84828dbbb43eb4d5a118e35e13fa"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/FrenchSettlementStreetsTests.cs",
+        "sha256": "e503d621881fa35b795153549cd9de39bee42a8e3cb08d66c1dec562d7582fd8"
+      }
+    ]
+  },
+  "controlledComparison": {
+    "seed": 314159,
+    "map": "winding",
+    "before": "Town (24.00, 28.00), dock (41.00, 25.00), landward (-1.00, 0.00), distance 17.26268, street vertices , bounds ",
+    "after": "Town (24.00, 28.00), dock (41.00, 25.00), landward (-1.00, 0.00), distance 17.26268, street vertices 1152, bounds Center: (31.50, 0.03, 24.75), Extents: (8.50, 0.00, 1.25)",
+    "note": "Same seed and camera, with a placed completed dock and fishing boat. Each render checks that the simulation state stays fixed."
+  },
+  "nativeSmoke": {
+    "scope": "Ordinary client cold start and world progression; Ottoman versus French on Winding, Autoplay x8.",
+    "appBuildGUID": "697708d0251f4c5bb090f7289c360401",
+    "gameTimeSeconds": 403.3153991699219,
+    "exitCode": 0,
+    "normalQuit": true,
+    "matchFinished": false,
+    "exceptionLines": [],
+    "screenshot": "Docs/Showcase/river190-native.jpg",
+    "visualReview": "Bridge mouth and settlement streets visible in ordinary play. The connection to a completed dock is verified in the controlled fixture."
+  },
+  "package": {
+    "zip_path": "Builds/Content190/Frontier-Reckoning-190-macOS.zip",
+    "zip_bytes": 195418137,
+    "zip_sha256": "852bd347891a8d04284937e2a83643dd3c2f140ffd1f66d653e2d35a5cea9b40",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "codesignExitCode": 0
+  },
+  "storage": {
+    "expandedBuildsRetained": [
+      189,
+      190
+    ],
+    "retiredExpandedBuild": 188,
+    "restoreArchive": "Builds/Content188/Frontier-Reckoning-188-macOS.zip",
+    "verifiedRestoredApplicationMembers": 187,
+    "allocatedKiBRemoved": 515424,
+    "localEvidence": "Builds/StorageCleanup190/app-188-removal-report.json"
+  },
+  "previews": [
+    {
+      "path": "Docs/Showcase/river190-native.jpg",
+      "sha256": "c4dda01706e3a54fb0d708a5ce05cc3eeaee6e222002a6e6731dbf3642556529"
+    },
+    {
+      "path": "Docs/Showcase/river190-quay-comparison.jpg",
+      "sha256": "e16839bb0ae3447844b8b795c6d8d780c63f6a942df964727ac5e6d6e354afdc"
+    },
+    {
+      "path": "Docs/Showcase/river190-bank-comparison.jpg",
+      "sha256": "83300cdbfe5eccb3e4437b71c8ecf3c49febdb266701db19b11231835f998888"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ Shader "Frontier/River Ground"
         _PaintedStrength("Painted surface blend",Range(0,1))=0
         _MeadowOnly("Use legacy meadow surface",Float)=0
         _RiparianDetail("River valley colour variation",Range(0,1))=0
+        _BrokenShore("Uneven wet sand and turf on winding banks",Range(0,1))=0
         _SoilMap("Soil and sand texture",2D)="white"{}
         _SoilNormals("Soil normals",2D)="bump"{}
         _SurfaceGrass("Photographed grass and stones",2D)="white"{}
@@ -51,7 +52,7 @@ Shader "Frontier/River Ground"
             CBUFFER_START(UnityPerMaterial)
             half4 _TurfTint,_MudColor,_SandColor,_SurfaceGrassTint;
             float4 _DetailOrigin;
-            half _PaintedStrength,_MeadowOnly,_RiparianDetail;
+            half _PaintedStrength,_MeadowOnly,_RiparianDetail,_BrokenShore;
             float _SurfaceGrassMetres,_SurfaceSoilMetres;
             half _SurfaceStrength,_SurfaceNormalStrength,_SurfaceSoilDetail;
             CBUFFER_END
@@ -90,8 +91,9 @@ Shader "Frontier/River Ground"
                 // The authored weights still delimit the bank. Restrict the
                 // darkest wet pigment to its water-side part, with broader
                 // sand/meadow fingers within that existing transition zone.
-                half turf=saturate(weights.b+(patch-.48)*1.45*weights.g);
-                half wet=min(1-turf,smoothstep(.70,.98,weights.r));
+                half turfBreak=lerp((patch-.48)*1.45,(broad*.65+patch*.35-.44)*3.3,_BrokenShore);
+                half turf=saturate(weights.b+turfBreak*weights.g);
+                half wet=min(1-turf,smoothstep(lerp(.70,.50,_BrokenShore),.98,weights.r));
                 weights=half3(wet,max(0,1-wet-turf),turf);
                 weights=lerp(weights,half3(0,0,1),saturate(_MeadowOnly));
                 half surfaceStrength=saturate(_SurfaceStrength);
@@ -140,6 +142,7 @@ Shader "Frontier/River Ground"
                     // from the strategy camera, using the same scanned turf.
                     half growth=smoothstep(.18,.81,broad*.77+patch*.23);
                     half3 riparian=lerp(half3(.97,.84,.64),half3(.79,1.04,.79),growth);
+                    riparian=lerp(riparian,lerp(half3(1.05,.88,.66),half3(.73,1.08,.71),growth),_BrokenShore);
                     grass*=lerp(lerp(.96,1.04,broad).xxx,riparian,_RiparianDetail);
                     half3 soil=lerp(SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilUV).rgb,
                         SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilTurn).rgb,.24);

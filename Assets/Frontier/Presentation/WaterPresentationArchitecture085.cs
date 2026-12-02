@@ -70,11 +70,14 @@ namespace Frontier
                 foundation.Box(new Vector3(3.39f,.075f,side*1.41f),new Vector3(3.12f,.23f,.11f),DarkWood);
                 foundation.Box(new Vector3(3.39f,.222f,side*1.41f),new Vector3(3.12f,.055f,.11f),PaleWood);
             }
-            walls.Box(new Vector3(-1.765f,.995f,0),new Vector3(.035f,1.34f,2.28f),DockInfill085);
-            foreach(float z in new[]{-1.11f,0,1.11f})
+            // The village path meets an open landward door and a low step.
+            foreach(float side in new[]{-1f,1f})
+                walls.Box(new Vector3(-1.765f,.995f,side*.81f),new Vector3(.035f,1.34f,.65f),DockInfill085);
+            foreach(float z in new[]{-1.11f,-.51f,.51f,1.11f})
                 walls.Box(new Vector3(-1.795f,1.0f,z),new Vector3(.075f,1.50f,.085f),DarkWood);
-            foreach(float y in new[]{.36f,1.69f})
-                walls.Box(new Vector3(-1.795f,y,0),new Vector3(.075f,.095f,2.35f),DarkWood);
+            walls.Box(new Vector3(-1.795f,1.69f,0),new Vector3(.075f,.095f,2.35f),DarkWood);
+            walls.Box(new Vector3(-1.815f,1.40f,0),new Vector3(.11f,.12f,1.18f),PaleWood);
+            foundation.Box(new Vector3(-1.895f,.106f,0),new Vector3(.21f,.16f,1.10f),PaleWood);
             walls.Box(new Vector3(-.12f,1.78f,0),new Vector3(.16f,.15f,2.62f),DarkWood);
         }
     }

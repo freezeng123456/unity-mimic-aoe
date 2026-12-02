@@ -50,6 +50,50 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator CompletedAngledDockJoinsDryRoadAndDemolitionClearsIt()
+        {
+            game.PlayerCivilization = "france";
+            game.OpponentCivilization = "ottoman";
+            game.SelectedMap = MapTopology.Winding;
+            game.MatchSeed = 314159;
+            game.StartMatch();
+            var world = game.World;
+            var town = world.Entities.First(entity => entity.owner == 0 && entity.def.id == "town");
+            var point = (from x in Enumerable.Range(37, 12)
+                         from z in Enumerable.Range(15, 18)
+                         let location = new Vector2(x, z)
+                         where Mathf.Abs(world.DockWaterDirection(location).y) >= .20f &&
+                            world.ScenarioPlacementReason("dock", location) == ""
+                         orderby (town.position - location).sqrMagnitude
+                         select location).First();
+            var dock = SpawnHere("dock", 0, point, false);
+            yield return new WaitForSecondsRealtime(.44f);
+            Assert.IsNull(StreetMesh, "A dock foundation does not create a street");
+
+            dock.construction = 1;
+            int navigationVersion = world.Navigation.Version;
+            yield return new WaitForSecondsRealtime(.44f);
+            var road = StreetMesh;
+            Assert.IsNotNull(road, "A completed dock should join the settlement from its landward side");
+            var surface = PaintedVertices(road);
+            Vector2 rear = point - world.DockWaterDirection(point) * dock.def.width * .5f;
+            Assert.IsTrue(surface.Any(v => Vector2.Distance(new Vector2(v.x, v.z), rear) <= .44f),
+                "The visible road meets the rotated dock threshold");
+            Assert.IsTrue(surface.All(v => !world.IsWater(new Vector2(v.x, v.z)) &&
+                !world.IsBridgeApproach(new Vector2(v.x, v.z))));
+            Assert.IsEmpty(StreetLayer.GetComponentsInChildren<Collider>());
+            Assert.AreEqual(navigationVersion, world.Navigation.Version);
+
+            Assert.IsTrue(world.Issue(new GameCommand
+            {
+                player = 0, kind = CommandKind.Demolish, actors = new[] { dock.id }
+            }).accepted);
+            yield return new WaitForSecondsRealtime(.44f);
+            Assert.IsNull(StreetMesh);
+            Assert.IsTrue(road == null);
+        }
+
+        [UnityTest]
         public IEnumerator OpponentLinkRequiresBothVisibleEndpoints()
         {
             game.PlayerCivilization = "coast";
