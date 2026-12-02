@@ -100,6 +100,7 @@ namespace Frontier.Editor
                 garment.sharedMaterials=garment.sharedMaterials.Select(material=>material!=null&&material.name==clothName
                     ? TintMaterial(material,Root+"/"+key+"-cloth.mat",color):material).ToArray();
                 ApplyHeadwear(instance.transform,key,headwear,hatColor,skin,garment,cut);
+                CharacterComplexion179.Apply(instance.transform,key,null);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
                 if(prefab==null)throw new InvalidOperationException("Unable to save "+key);
 

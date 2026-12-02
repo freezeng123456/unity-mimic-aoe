@@ -20,6 +20,8 @@
 
 ## 最近的画面变化
 
+- **人物脸部**127 套生成外观和 30 套动画外观换用三套免费 CC0 头型、皮肤与眼球，适配原有军帽和颈部蒙皮。行走、劳动、开火和装填同时复核。 [179 近景与验收](Docs/Content-179.md)
+
 - **骑兵坐骑**32 个骑乘单位改用带贴图和蒙皮的战马，骑手随鞍移动，保留专属马甲、额部护具和鞍布。新增待机、步行和慢跑动作。 [178 实景与验收](Docs/Content-178.md)
 
 - **军服剪裁**94 个单位定义和两套甲板船员身体采用新军服网格，按兵种区分外套、长袍、交襟衣、皮衣和绗缝衣，并补齐部分盔帽。 [176 同镜头对照](Docs/Content-176.md)
@@ -56,7 +58,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 178，可用 177 回退。** 完整包为 `Builds/Content178/Frontier-Reckoning-178-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 179，可用 178 回退。** 完整包为 `Builds/Content179/Frontier-Reckoning-179-macOS.zip`，已核对应用签名和归档内容。179 尚未上传。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 
@@ -111,6 +113,8 @@
 代码、项目设置、运行用自然环境网格和贴图、原创模型、字体与 shader 随 GitHub 保存。`Builds/`、`Library/`、日志和用户设置不纳入 Git。
 
 人物只采用免费来源。英国、法国与奥斯曼的新角色组合目前安装在被忽略的 `Assets/LocalArt`，包括模型与动作；公开仓库保存适配工具、作者署名和来源，干净克隆会使用原模型回退。
+
+179 的 CC0 头部数据、皮肤和眼睛贴图随源码保存；适配后的完整人物仍由本地角色资产生成。 [素材来源与复现](SourceAssets/Characters/HumanHeads179/README.md)
 
 免费不等于可以再分发原文件：Kevin Iglesias 原始及派生动作二进制留在本地；CC BY / CC BY-SA 模型与动作按各自署名和许可处理。素材位置、来源与安装方式见[角色说明](SourceAssets/CharacterImportReview/README.md)和[素材许可](Docs/Asset-Licenses.md)。
 

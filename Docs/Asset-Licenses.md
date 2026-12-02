@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 179 人物头部和皮肤
+
+新头部与配套眼球基于 MakeHuman Community 的 CC0 基础网格及目标数据，皮肤与眼睛贴图来自同一 CC0 系统资产包。保留原 UV、贴图与平滑表面，头颈蒙皮及衣帽适配由本项目实现。仅使用资产数据，没有复制 MakeHuman 应用代码。新头部数据和贴图纳入源码，完整人物与派生资源位于本地 `Assets/LocalArt/SkinnedTroops/Faces179/`。人物身体及动作仍沿用此前各来源的许可和署名。 [来源与派生流程](../SourceAssets/Characters/HumanHeads179/README.md) · [官方资产许可](https://www.makehumancommunity.org/about/license.html)
+
 ## 178 免费战马
 
 来源为 [Literock Studios 的 Warhorse Lite](https://literock-studios.itch.io/warhorse-lite)，免费许可允许修改并打包在游戏成品中，禁止作为独立素材转发，也不允许用于机器学习训练。署名：Warhorse by Literock Studios。作者声明网格和贴图使用过 Meshy，随后制作骨骼、权重与动作。本轮复用原模型的待机、步行与慢跑，人物和军服沿用原有来源。原包、完整许可、FBX、贴图与生成资产留在本地 `Assets/LocalArt/Horses178/`。 [来源、摘要与安装](../SourceAssets/Characters/Warhorse178/README.md)

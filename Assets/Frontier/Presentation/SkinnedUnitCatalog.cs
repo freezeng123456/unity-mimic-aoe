@@ -18,6 +18,7 @@ namespace Frontier
             [Min(0),Tooltip("Inclusive last age; zero leaves the upper end unrestricted.")]
             public int maxAge;
             public SkinnedUnitAsset asset;
+            public SkinnedUnitAsset replaces;
         }
 
         public Entry[] entries=Array.Empty<Entry>();
@@ -25,6 +26,7 @@ namespace Frontier
         private List<Entry> usableEntries;
         static SkinnedUnitCatalog workers;
         static SkinnedUnitCatalog regiments;
+        static SkinnedUnitCatalog faces;
         static bool loadedVariants;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -32,19 +34,27 @@ namespace Frontier
         {
             workers=null;
             regiments=null;
+            faces=null;
             loadedVariants=false;
         }
 
         internal static SkinnedUnitAsset ResolveForPresentation(SkinnedUnitCatalog primary,string unitId,string civilization,int age)
         {
-            var authored=primary?.Resolve(unitId,civilization,age);
-            if(authored!=null||unitId is not ("villager" or "indian_villager" or "musketeer"))return authored;
             if(!loadedVariants)
             {
                 workers=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedWorkers");
                 regiments=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedRegiments");
+                faces=Resources.Load<SkinnedUnitCatalog>("UnitVisuals/SkinnedFaces179");
                 loadedVariants=true;
             }
+            var authored=primary?.Resolve(unitId,civilization,age);
+            if(authored!=null)
+            {
+                if(faces!=null)foreach(var entry in faces.entries)
+                    if(entry.replaces==authored&&entry.asset!=null)return entry.asset;
+                return authored;
+            }
+            if(unitId is not ("villager" or "indian_villager" or "musketeer"))return null;
             var fallback=unitId=="musketeer"?regiments:workers;
             return fallback?.Resolve(unitId,civilization,age);
         }
