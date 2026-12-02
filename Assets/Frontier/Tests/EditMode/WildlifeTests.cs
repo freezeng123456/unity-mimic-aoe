@@ -7,6 +7,81 @@ namespace Frontier.Tests
     public sealed class WildlifeTests
     {
         [Test]
+        public void SheepShipmentReservesCapacityThroughColdLoadAndLandsAtThePaddock()
+        {
+            var world=new World(Catalog.Load(),314156,"coast",World.Indian,5,mapId:MapTopology.Winding);
+            var player=world.Players[0];
+            player.age=3;
+            player.shipmentTokens=3;
+            player.deck.Clear();
+            player.deck.Add(World.DroversPassage);
+            player.deck.Add(World.DownlandFlocks);
+            player.resources=new Cost(500,400,200);
+            var fold=world.Spawn(World.Sheepfold,0,new Vector2(31,44));
+            for(int i=0;i<6;i++)world.Spawn(World.Sheep,0,new Vector2(16+i*2,28));
+            var ship=new GameCommand{kind=CommandKind.Ship,item=World.DroversPassage};
+            var train=new GameCommand{kind=CommandKind.Train,item=World.Sheep,actors=new[]{fold.id}};
+            Assert.IsTrue(world.Issue(ship).accepted);
+            Assert.IsTrue(world.Issue(train).accepted);
+            StringAssert.Contains("limit",world.Issue(train).reason);
+            StringAssert.Contains("limit",world.Issue(new GameCommand{kind=CommandKind.Ship,item=World.DownlandFlocks}).reason);
+            Assert.AreEqual(2,player.shipmentTokens,"A rejected shipment leaves the token in the Home City");
+            var worker=world.Entities.First(e=>e.owner==0&&e.Worker);
+            var wild=world.Spawn(World.Sheep,-1,worker.position+Vector2.right*2);
+            for(int i=0;i<185;i++)world.Tick();
+            Assert.AreEqual(-1,wild.owner,"A neutral sheep cannot take a place already reserved in transit");
+            Assert.AreEqual(6,world.Entities.Count(e=>e.owner==0&&e.Alive&&e.def.id==World.Sheep));
+
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            Assert.That(restored.Players[0].shipments.Single().elapsed,Is.GreaterThan(15));
+            StringAssert.Contains("limit",restored.Issue(train).reason);
+            for(int i=0;i<290;i++)restored.Tick();
+            var arrival=restored.Events.Single(e=>e.kind=="ShipmentArrived"&&e.player==0);
+            Assert.AreEqual(5,arrival.amount);
+            Assert.AreEqual(fold.id,arrival.entity);
+            var flock=restored.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id==World.Sheep).ToArray();
+            Assert.AreEqual(12,flock.Length);
+            var delivered=flock.OrderByDescending(e=>e.id).Take(5).ToArray();
+            Assert.IsTrue(delivered.All(e=>restored.SheepFatteningRate(e)==1.25f));
+            Assert.IsTrue(delivered.All(e=>!restored.IsWater(e.position)));
+            Assert.IsEmpty(restored.Players[0].shipments);
+        }
+
+        [Test]
+        public void SheepShipmentWaitsForAReceiverAndResearchSpeedsOnlyPaddockGrowth()
+        {
+            var world=new World(Catalog.Load(),314156,"france",World.Indian,5,mapId:MapTopology.Frontier);
+            var player=world.Players[0];
+            player.age=2;
+            player.shipmentTokens=1;
+            player.deck.Clear();
+            player.deck.Add(World.DroversPassage);
+            player.resources=new Cost(500,400,200);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var card=world.Rules.Card(World.DroversPassage);
+            Assert.IsFalse(DeckLibrary.CardAllowed(world.Rules,World.Indian,card));
+            Assert.IsFalse(DeckLibrary.CardAllowed(world.Rules,World.Japanese,card));
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Ship,item=card.id}).accepted);
+            world.Remove(town);
+            for(int i=0;i<390;i++)world.Tick();
+            StringAssert.Contains("receiver",player.shipments.Single().waiting);
+            var fold=world.Spawn(World.Sheepfold,0,town.position);
+            world.Tick();
+            Assert.AreEqual(fold.id,world.Events.Single(e=>e.kind=="ShipmentArrived").entity);
+            var livestock=world.Entities.First(e=>e.owner==0&&e.def.id==World.Sheep);
+            Assert.AreEqual(1.25f,world.SheepFatteningRate(livestock));
+            var research=world.Issue(new GameCommand{kind=CommandKind.Research,item=World.MeadowRotation,actors=new[]{fold.id}});
+            Assert.IsTrue(research.accepted,research.reason);
+            Assert.AreEqual(new Cost(500,325,125),player.resources);
+            for(int i=0;i<360;i++)world.Tick();
+            Assert.That(player.technologies,Does.Contain(World.MeadowRotation));
+            Assert.AreEqual(1.625f,world.SheepFatteningRate(livestock));
+            var openPasture=world.Spawn(World.Sheep,0,town.position+Vector2.up*12);
+            world.Tick();
+            Assert.AreEqual(.24f,world.SheepFatteningRate(openPasture));
+        }
+
+        [Test]
         public void DeerAndSheepGrazeOnLandResumeAfterLoadingAndStandForGathering()
         {
             var world=new World(Catalog.Load(),314156,World.Hausa,World.Indian,5,mapId:MapTopology.Winding);

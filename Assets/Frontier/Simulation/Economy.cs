@@ -354,6 +354,11 @@ namespace Frontier
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
+            if(shippedUnit?.id==Sheep)
+            {
+                string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
+                if(reason!="")return reason;
+            }
             if(Rules.Entity(card.unit)?.waterborne==true)
             {if(!Layout.HasWater)return "Naval shipment needs water";if(FindNavalReceiver(player)==null)return "Build a completed harbor for this shipment";}
             string industrialReason=IndustrialShipmentReason(player,card);
@@ -699,10 +704,16 @@ namespace Frontier
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
             var d=ShipmentUnit(p.id,card);
+            int cargoCount=ShipmentCargoCount(p.id,card,shipment);
+            List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null;
             EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):SpecialLandShipmentReceiver(p.id)??FindReceiver(p.id);
+            if(d?.id==Sheep&&!FindSheepShipmentLanding(p.id,cargoCount,d.radius,out receiver,out unitPositions))
+            {
+                shipment.waiting=receiver==null?"Need a completed paddock or land shipment receiver":"Need a clear dry landing area for the flock";
+                return;
+            }
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
-            int cargoCount=ShipmentCargoCount(p.id,card,shipment);
             EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
             var delhiSettler=DelhiShipmentSettler(p.id,card);
             var escortReceiver=escorts==0?null:d?.waterborne==true?FindReceiver(p.id):receiver;
@@ -710,15 +721,16 @@ namespace Frontier
             {shipment.waiting="Uhlan escorts need a town center or watchtower";return;}
             bool gold=p.civilization==Spanish&&(card.tech==SpanishGold||p.technologies.Contains(SpanishGold));
             Cost crates=d==null?card.crates*ConsulateCrateMultiplier(p.id):new Cost();
-            List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null;
             if(d!=null)
             {
-                var limit=UnitLimitReason(p.id,d,cargoCount);
+                var limit=UnitLimitReason(p.id,d,cargoCount,shipment);
                 if(limit!=""){shipment.waiting=limit;return;}
             }
-            if((d!=null||escorts>0||delhiSettler!=null)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card,shipment)>Mathf.Min(p.populationCap,Rules.populationLimit))
+            int cargoPopulation=ShipmentPopulation(p.id,card,shipment);
+            if((d!=null||escorts>0||delhiSettler!=null)&&(d?.id!=Sheep||cargoPopulation>0)&&
+                p.usedPopulation+p.reservedPopulation+cargoPopulation>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
-            if(d!=null)
+            if(d!=null&&unitPositions==null)
             {
                 bool found=receiver.def.id==HaudRelay
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
@@ -762,7 +774,7 @@ namespace Frontier
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",shipment.quotedUnits);
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",d?.id==Sheep?cargoCount:shipment.quotedUnits);
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,

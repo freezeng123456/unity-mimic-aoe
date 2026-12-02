@@ -183,6 +183,7 @@ namespace Frontier
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];var brahmins=new int[count];
+            var committedSheep=new int[count];
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
@@ -261,6 +262,12 @@ namespace Frontier
                 {
                     var card=rules.Card(shipment?.card);
                     Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
+                    if(card.unit==Sheep)
+                    {
+                        Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
+                            shipment.elapsed>=0,"livestock shipment");
+                        committedSheep[i]+=card.count;
+                    }
                 }
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
@@ -290,8 +297,11 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
                 if(definition.id==Sheep)
+                {
                     Require(e.remaining>=0&&e.remaining<=SheepMatureFood&&e.garrisonedIn==0&&
                         (!e.sheepHarvesting||e.owner>=0&&saved.orders?.Length==0),"sheep husbandry state");
+                    if(e.Alive&&e.owner>=0)committedSheep[e.owner]++;
+                }
                 else Require(!e.sheepHarvesting,"sheep harvest identity");
                 Require(e.nizamStance==NizamStance.Volley||definition.id==NizamFusilier&&
                     e.nizamStance is NizamStance.Stagger or NizamStance.Defend,"Nizam stance");
@@ -678,6 +688,12 @@ namespace Frontier
                     }
                     if(job.kind=="Train"&&job.item==PolishPig)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
+                    if(job.kind=="Train"&&job.item==Sheep)
+                    {
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==Sheepfold&&
+                            DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,Sheep),"sheepfold training");
+                        committedSheep[e.owner]+=job.count;
+                    }
                     if(job.kind=="Train"&&job.item is PolishBorderHorse or PolishFrontierArcher)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
@@ -801,6 +817,8 @@ namespace Frontier
             if(commander!=null&&!s.hasScenarioDocument)
                 foreach(int countForPlayer in daimyos)Require(countForPlayer<=commander.trainingLimit,"Daimyo training limit");
             if(!s.hasScenarioDocument)foreach(int countForPlayer in brahmins)Require(countForPlayer<=1,"Brahmin training limit");
+            int sheepLimit=rules.Entity(Sheep)?.trainingLimit??int.MaxValue;
+            if(!s.hasScenarioDocument)foreach(int committed in committedSheep)Require(committed<=sheepLimit,"sheep herd commitments");
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);

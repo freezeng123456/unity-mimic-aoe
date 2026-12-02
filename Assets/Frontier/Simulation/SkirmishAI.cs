@@ -388,7 +388,7 @@ namespace Frontier
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
-                    else if(!string.IsNullOrEmpty(card.unit)&&soldierCount<12)score+=15;
+                    else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.Sheep&&soldierCount<12)score+=15;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
                     if(card.unit=="factory_wagon"&&p.age>=4&&world.ClassicIndustryAvailable(player))
                     {
@@ -1404,6 +1404,10 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.DroversPassage:
+                case World.DownlandFlocks:
+                    if(underAttack||soldiers<6||!own.Exists(world.IsSheepPaddock))return -28;
+                    return world.Players[player].resources.food<380?25:4;
                 case "france_royal_watch_2": return underAttack&&soldiers<10?32:6;
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;
                 case "card_france_remount_depots": return own.Exists(e=>e.def.id=="cuirassier")?23:-18;

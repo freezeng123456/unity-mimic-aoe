@@ -11095,6 +11095,21 @@
   ],
   "techs": [
     {
+      "id": "meadow_rotation",
+      "name": "Meadow Rotation",
+      "description": "Idle sheep near a completed paddock fatten 30% faster. The maximum food per sheep stays at 260.",
+      "building": "sheepfold",
+      "age": 2,
+      "cost": {
+        "wood": 75,
+        "coin": 75
+      },
+      "time": 35,
+      "units": [
+        "sheep"
+      ]
+    },
+    {
       "id": "ottoman_derbentler",
       "name": "Derbentler",
       "description": "Janissaries and Azaps may build Barracks, Stables and Foundries.",
@@ -19139,6 +19154,25 @@
     }
   ],
   "cards": [
+    {
+      "id": "card_drovers_passage",
+      "name": "Drovers' Passage",
+      "description": "Ships five live sheep. They arrive near a completed paddock when a clear dry landing is available.",
+      "age": 2,
+      "travel": 37,
+      "unit": "sheep",
+      "count": 5
+    },
+    {
+      "id": "card_coast_downland_flocks",
+      "name": "Downland Flocks",
+      "description": "Ships seven live sheep. Graze them at a completed paddock or gather them for immediate food.",
+      "civilization": "coast",
+      "age": 3,
+      "travel": 44,
+      "unit": "sheep",
+      "count": 7
+    },
     {
       "id": "card_ottoman_derbentler",
       "name": "Derbentler",

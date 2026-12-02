@@ -7,11 +7,74 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Frontier.Tests
 {
     public sealed class AnimalWalkingTests : NativeInputFixture
     {
+        [UnityTest]
+        public IEnumerator HomeCitySheepCardShowsCargoAndDeliversLiveAnimals()
+        {
+            game.PlayerCivilization="coast";
+            game.OpponentCivilization=World.Indian;
+            game.SelectedMap=MapTopology.Winding;
+            game.SelectedDeck.Clear();
+            game.SelectedDeck.Add(World.DroversPassage);
+            game.SelectedDeck.Add(World.DownlandFlocks);
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var owner=world.Players[0];
+            owner.age=2;
+            world.AwardXp(0,world.ShipmentXpThreshold(0),0,"Review livestock shipment");
+            var fold=SpawnHere(World.Sheepfold,0,new Vector2(31,44));
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            var early=FindButton("DROVERS' PASSAGE");
+            var later=FindButton("DOWNLAND FLOCKS");
+            Assert.IsTrue(early.interactable);
+            Assert.IsFalse(later.interactable);
+            Assert.IsTrue(early.GetComponentsInChildren<Text>().Any(label=>label.enabled&&label.text=="×5"));
+            Assert.IsTrue(later.GetComponentsInChildren<Text>().Any(label=>label.enabled&&label.text=="×7"));
+            yield return Click(ButtonCenter(early));
+            Assert.AreEqual(World.DroversPassage,owner.shipments.Single().card);
+            Assert.IsFalse(FindButton("DROVERS' PASSAGE").interactable);
+            game.Hud.CloseModal();
+            for(int i=0;i<400&&owner.shipments.Count>0;i++)world.Tick();
+            Assert.IsEmpty(owner.shipments);
+            Assert.AreEqual(fold.id,world.Events.Single(e=>e.kind=="ShipmentArrived"&&e.player==0).entity);
+            var sheep=world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id==World.Sheep).ToArray();
+            Assert.AreEqual(5,sheep.Length);
+            Assert.IsTrue(sheep.All(e=>world.SheepFatteningRate(e)==1.25f));
+            game.Controls.Focus(fold.position);
+            yield return Ready();
+            Assert.That(session.GetComponentsInChildren<QuadrupedWalk>()
+                .Count(gait=>sheep.Any(e=>gait.transform.parent.name=="Entity "+e.id)),Is.EqualTo(5));
+
+            var output=Environment.GetEnvironmentVariable("FRONTIER_FLOCK_REVIEW");
+            if(!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                var light=new GameObject("Flock review daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(48,-34,0);
+                light.type=LightType.Directional;
+                light.intensity=1.4f;
+                light.color=new Color(1,.97f,.90f);
+                var camera=game.GameCamera;
+                game.Controls.enabled=false;
+                camera.orthographicSize=5.2f;
+                Vector3 focus=new Vector3(fold.position.x+1.5f,.3f,fold.position.y+.5f);
+                camera.transform.position=focus+new Vector3(9,11,-14);
+                camera.transform.LookAt(focus);
+                yield return Ready();
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"landed-flock.png"));
+            }
+        }
+
         [UnityTest]
         public IEnumerator SheepfoldBuildsFromThePaletteAndClaimedSheepWalksToIt()
         {

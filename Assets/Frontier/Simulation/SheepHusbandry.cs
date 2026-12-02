@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Frontier
@@ -5,11 +6,41 @@ namespace Frontier
     public partial class World
     {
         public const string Sheepfold="sheepfold";
+        public const string DroversPassage="card_drovers_passage";
+        public const string DownlandFlocks="card_coast_downland_flocks";
+        public const string MeadowRotation="meadow_rotation";
         public const float SheepPaddockRadius=7, SheepMatureFood=260;
         private const float SheepClaimRadius=4.5f;
 
         public bool MayRaiseSheep(int player)
-            =>P(player)!=null&&P(player).civilization is not (Japanese or Indian);
+            =>P(player)!=null&&DeckLibrary.EntityAllowed(Rules,P(player).civilization,Sheep);
+
+        private int PendingSheepCount(int player,ShipmentJob arriving)
+        {
+            int count=0;
+            foreach(var shipment in Players[player].shipments)
+            {
+                if(shipment==arriving)continue;
+                var card=Rules.Card(shipment.card);
+                if(card?.unit==Sheep)count+=ShipmentCargoCount(player,card,shipment);
+            }
+            return count;
+        }
+
+        private bool FindSheepShipmentLanding(int player,int count,float radius,out EntityState receiver,out List<Vector2> positions)
+        {
+            foreach(var paddock in Entities)
+            {
+                if(paddock.owner!=player||!IsSheepPaddock(paddock))continue;
+                if(!FindSpawnPositions(paddock,count,radius,out positions,null,0,sameDryLand:true))continue;
+                if(!positions.TrueForAll(point=>(point-paddock.position).sqrMagnitude<=SheepPaddockRadius*SheepPaddockRadius))continue;
+                receiver=paddock;
+                return true;
+            }
+            receiver=SpecialLandShipmentReceiver(player)??FindReceiver(player);
+            positions=null;
+            return receiver!=null&&FindSpawnPositions(receiver,count,radius,out positions,null,0,sameDryLand:true);
+        }
 
         private void TickSheep(float dt)
         {
@@ -64,7 +95,8 @@ namespace Frontier
             if(sheep.orders.Count>0)return 0;
             foreach(var building in Nearby(sheep.position,SheepPaddockRadius))
                 if(building.owner==sheep.owner&&IsSheepPaddock(building)&&
-                    DryResourceConnection(building.position,sheep.position))return 1.25f;
+                    DryResourceConnection(building.position,sheep.position))
+                    return Players[sheep.owner].technologies.Contains(MeadowRotation)?1.625f:1.25f;
             return .24f;
         }
 

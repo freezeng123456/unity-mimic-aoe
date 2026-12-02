@@ -1,0 +1,91 @@
+{
+  "candidate": 214,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "passed": 42,
+    "failed": 0,
+    "report": "Builds/LivestockShipments214/edit.xml",
+    "sha256": "a8d3ff5d3ead7885dd92ffa92d1764b15475da6502d83ee962fc9b4aeaffbb43",
+    "tests": [
+      "Frontier.Tests.WildlifeTests.DeerAndSheepGrazeOnLandResumeAfterLoadingAndStandForGathering",
+      "Frontier.Tests.WildlifeTests.SheepfoldFattensLiveSheepAndColdLoadKeepsHarvestStopped",
+      "Frontier.Tests.WildlifeTests.SheepShipmentReservesCapacityThroughColdLoadAndLandsAtThePaddock",
+      "Frontier.Tests.WildlifeTests.SheepShipmentWaitsForAReceiverAndResearchSpeedsOnlyPaddockGrowth"
+    ]
+  },
+  "interfaceTests": {
+    "passed": 29,
+    "failed": 0,
+    "report": "Builds/LivestockShipments214/play.xml",
+    "sha256": "07337ed0e63781907f560fd32e72aea5f0ec10faa70c8867a4231d3504c7f749",
+    "tests": [
+      "Frontier.Tests.AnimalWalkingTests.DeerSheepAndCattleArticulateThroughRealMovementAndSettleAtRest",
+      "Frontier.Tests.AnimalWalkingTests.HomeCitySheepCardShowsCargoAndDeliversLiveAnimals",
+      "Frontier.Tests.AnimalWalkingTests.SheepfoldBuildsFromThePaletteAndClaimedSheepWalksToIt"
+    ]
+  },
+  "directCoverage": [
+    "Home City buttons display five and seven sheep and the Fortress Age unlock",
+    "Actual pointer submission dispatches a five-sheep shipment",
+    "Whole flock lands on dry ground in the receiving paddock and every sheep uses the quadruped rig",
+    "Living, training, and in-transit sheep share one capacity limit including after cold load",
+    "A missing receiver waits for a new completed sheepfold",
+    "Paid Meadow Rotation speeds paddock growth only"
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1706,
+    "byteIdentical": 1702,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "different": [],
+    "sourceFingerprint": "a9e28a06fa0001e408f993073e2503da6580e5d21e66558d6a05b6c5df81f6a0"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-214.app",
+    "zip_path": "Builds/LivestockShipments214/Frontier-Reckoning-214-macOS.zip",
+    "zip_bytes": 195496242,
+    "zip_sha256": "818100ef13f38898730f4e9dcb0cf151b5ad0a087b4e980ba0bb6e69f1b86582",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "b798b641002c41f5839b868c0f74c65d",
+    "mapId": "winding",
+    "civilizations": [
+      "coast",
+      "indian"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 601.1002807617188,
+    "eventCount": 23476,
+    "runtimeErrorLines": [],
+    "shipmentsAllTypes": {
+      "ShipmentSent": 10,
+      "ShipmentArrived": 9
+    },
+    "livestockEvents": [
+      {
+        "time": 374.7136535644531,
+        "kind": "SheepClaimed",
+        "message": "Sheep joined the flock",
+        "player": 0,
+        "entity": 178,
+        "target": 103,
+        "amount": 1.0
+      }
+    ],
+    "eventsFile": "Builds/LivestockShipments214/Native/Data/Reports/20261202-222001-057-73f52035206a4fd0a241bc4ec1d7528a-quit-events.jsonl",
+    "windowScreenshotSha256": "2f3a713fc8b29e5b54df3d06b2f370fd493abe416848c815eab7cf8d562158a7",
+    "scope": "The native autoplay did not dispatch the new livestock cards. The direct GameController test did."
+  },
+  "scope": [
+    "Targeted rules, pointer-input interface tests and a native client smoke",
+    "No full-match balance test or large-army benchmark"
+  ]
+}
