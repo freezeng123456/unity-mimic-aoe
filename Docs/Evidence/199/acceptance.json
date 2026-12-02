@@ -1,0 +1,137 @@
+{
+  "status": "MALTESE_SKIRMISH_ROUTE_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 18,
+    "maltese": {
+      "entities": 3,
+      "techs": 6,
+      "cards": 8,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "playMode": "Skirmish roster, paid advance, paid training and construction, dockyard shipment UI, garrison damage and right-click healing. Fixture supplies starting resources and creates a casualty.",
+    "editMode": "Four paid age advances and reward deliveries, restoration, card availability, dockyard shipment and paid repair.",
+    "macOS": "Normal macOS binary, ordinary Winding skirmish from Age I with autoplay. This run has no simulated player mouse inputs."
+  },
+  "editMode": {
+    "path": "Builds/Maltese199/edit-release.xml",
+    "sha256": "ab0287d487e6430715413a2469191d7c2b9810f4f0b249fd2506d468da15020c",
+    "passed": 38,
+    "newCasesVerified": [
+      "AllFourAgeAdvancesDeliverTheirSelectedRewards",
+      "VallettaDockyardShipmentChangesPaidRepairsAfterDelivery"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/Maltese199/play-final.xml",
+    "sha256": "28c685acad8211e50304732c2f677a2bb6b45fe847f0337c55816645d23d12ef",
+    "passed": 13,
+    "newCasesVerified": [
+      "MaltaCanAdvanceBuildTrainGarrisonAndHealThroughNormalCommands"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "ab059ed45788767aa42bf2785494a8abf265ee4b2030eba320dc951ce0ab1b37"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "d6702d124f91e08efe99e888194cc0ad51616a222629c8b09c6274eb27c0727c"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "b5d5fde753c4256ac208be17af037d8a4380ae218817003c82cb2e046ad1d7a9"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "3c400b0c0ce3a96b1930e451a9400a4c0f70dda88c9dc662f1296180e389e700"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "d597e3558015e6db6811f1215a95a860c177582b6626ca6facbc1091f6a74344"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiMedicalSupport076.cs",
+      "sha256": "cf346d8b43bf7cc247cbbde85fd24df54a748a00986af09b0cf71bc5bbe785d4"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "434393ee225ee5ed25d7682496e7a70fbefe5cbab43393245ce5bb4b4a337cfc"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "58a3323d28feb018bd45637705c874e75a6a479dade721c9045c3a5ead63376a"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/MalteseRulesTests.cs",
+      "sha256": "2fed5ccb5c75135f33d2ec69a1aa6fa65f9f073f683c290f30a1dbc54538ea04"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/MalteseRulesTests.cs.meta",
+      "sha256": "f5cdc5beb84016dd1d231204f08ea0fd4eba227174356a6a08fe547f146dc22e"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/FogRenderAlignmentTests.cs",
+      "sha256": "2cb12e241bdb850f1f46b57092b93d256c11889a1f7217e4f5e450c291f15505"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/MaltaSkirmishTests.cs",
+      "sha256": "4bf828379381410f32b604abd93665800d6dfbd32eba1332874e13658de582d2"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/MaltaSkirmishTests.cs.meta",
+      "sha256": "bf41a4d18af272b91e3979edb5e0bc18de7458fef81d7c08e23fafbd0dbeb44b"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "f09353283c56eb083895c6daf4efe672ab1278b2aee698c8b416a8da00bf1ae4"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/malta199-relief-hall.jpg",
+    "sha256": "b7feb36202c214f8967e8d4cbb655006a371a014ffc10f5c03cf7035198b3f4a"
+  },
+  "native": {
+    "receipt": "Builds/Maltese199/Native/smoke.json",
+    "receiptSha256": "cf54e71d30d937bd9a3bfa7d160c07a9e04a08b365926e5140ea20d67ec5fea2",
+    "appBuildGUID": "3e630ad9d662456da0c9d69b58639edc",
+    "civilizations": [
+      "malta",
+      "france"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 376.3137512207031,
+    "normalQuit": true,
+    "matchFinished": false,
+    "malteseMilestones": [
+      {
+        "time": 205.30332946777344,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2"
+      },
+      {
+        "time": 205.30332946777344,
+        "kind": "AgeRouteChosen",
+        "message": "malta_quay_captain_2"
+      },
+      {
+        "time": 278.40777587890625,
+        "kind": "ProductionQueued",
+        "message": "malta_warden \u00d71"
+      },
+      {
+        "time": 305.409423828125,
+        "kind": "UnitTrained",
+        "message": "malta_warden"
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/Maltese199/Frontier-Reckoning-199-macOS.zip",
+    "zip_bytes": 195435000,
+    "zip_sha256": "986633e9686617acc6bb642231f0f446d3d1824a2828ef7c55744f4b41bdaa5d",
+    "archived_app_all_files_sha256_match": true
+  }
+}

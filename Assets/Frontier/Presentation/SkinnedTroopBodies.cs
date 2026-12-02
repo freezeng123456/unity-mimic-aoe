@@ -27,7 +27,13 @@ namespace Frontier
 
         internal static Entry Resolve(string id,string civilization=null,string variant=null)
         {
-            if(id==World.RussianPoleGuard)id=World.Strelet;
+            id=id switch
+            {
+                World.RussianPoleGuard=>World.Strelet,
+                "malta_warden"=>"musketeer",
+                "malta_surgeon"=>"priest",
+                _=>id
+            };
             if(installed==null)
             {
                 installed=new Dictionary<(string,string,string),Entry>();

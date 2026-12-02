@@ -226,7 +226,7 @@ namespace Frontier
             else Equip(e,rig,horse);
             if(e.def.id==World.CavalryArcher&&civilization==World.Russian)
                 AddSovnyaSidearm(rig,true);
-            if(!string.IsNullOrEmpty(e.def.constructionRequires))
+            if(!string.IsNullOrEmpty(e.def.constructionRequires)||e.def.id=="malta_warden")
             {
                 rig.ConstructionToolGrip=Pivot(rig.RightHand,"Construction tool grip",Vector3.zero);
                 rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
@@ -373,6 +373,14 @@ namespace Frontier
         private static void PrepareSkinnedEuropeanKit(Transform root,UnitRig rig,EntityState entity,Color team,float seat)
         {
             string unit=entity.def.id;
+            if(unit=="malta_warden")
+            {
+                rig.TorsoKit=Pivot(root,"Warden's canvas and cartridge kit",Vector3.zero);
+                Beam(rig.TorsoKit,"Canvas shoulder belt",new Vector3(-.22f,1.27f,.20f),
+                    new Vector3(.23f,.88f,.20f),.11f,.04f,new Color(.78f,.71f,.54f));
+                Section(rig.TorsoKit,"Leather cartridge case",new Vector3(.24f,.94f,-.13f),
+                    new Vector2(.19f,.13f),new Vector2(.21f,.14f),.22f,new Color(.29f,.20f,.12f));
+            }
             if(entity.def.revolutionary)
             {
                 rig.SupplyCollectorWeapon=rig.Weapon;
@@ -404,6 +412,16 @@ namespace Frontier
             }
             else
                 AddHealerBook(rig,new Color(.87f,.83f,.69f),new Color(.21f,.12f,.065f));
+            if(entity.def.id=="malta_surgeon")
+            {
+                rig.TorsoKit=Pivot(root,"Surgeon's medical satchel",Vector3.zero);
+                Beam(rig.TorsoKit,"Satchel strap",new Vector3(.19f,1.30f,-.17f),
+                    new Vector3(-.22f,.93f,-.21f),.07f,.045f,new Color(.39f,.27f,.17f));
+                Section(rig.TorsoKit,"Instrument bag",new Vector3(-.20f,.90f,-.21f),
+                    new Vector2(.23f,.17f),new Vector2(.27f,.20f),.25f,new Color(.59f,.45f,.29f));
+                Beam(rig.TorsoKit,"Rolled dressing",new Vector3(-.34f,1.03f,-.23f),
+                    new Vector3(-.07f,1.03f,-.23f),.095f,.095f,new Color(.86f,.79f,.62f));
+            }
             FinishSkinnedTroop(root,rig,entity,team,body,mounted);
         }
 

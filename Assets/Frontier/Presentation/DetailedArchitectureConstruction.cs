@@ -11,7 +11,8 @@ namespace Frontier
             Material constructionWood;
 
             bool PhasedFrenchConstruction => FrenchProduction || french && entity.def.id is "house" or "town";
-            bool PhasedConstruction => PhasedFrenchConstruction || OttomanSettlementBuilding || BritishSettlementBuilding || DutchSettlementBuilding;
+            bool PhasedConstruction => PhasedFrenchConstruction || OttomanSettlementBuilding || BritishSettlementBuilding ||
+                DutchSettlementBuilding || MaltaSettlementBuilding;
 
             void EnsureConstructionGeometry()
             {

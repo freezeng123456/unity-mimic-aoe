@@ -7527,6 +7527,121 @@
       "detectionRange": 7
     },
     {
+      "id": "malta_warden",
+      "name": "Harbor Warden",
+      "description": "Defensive musket infantry with ranged resistance. Can lay and build Relief Halls. Lower firing damage and march speed than a Musketeer.",
+      "civilization": "malta",
+      "producer": "barracks",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "coin": 35
+      },
+      "hp": 195,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.55,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 13,
+      "siegeDamage": 8,
+      "range": 12,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "rangedResist": 0.18,
+      "time": 27,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 10,
+      "constructs": [
+        "malta_relief_hall"
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "malta_surgeon",
+      "name": "Order Surgeon",
+      "description": "Mobile medical support. Heals one ally at a time after combat. Can keep pace with marching infantry.",
+      "civilization": "malta",
+      "producer": "malta_relief_hall",
+      "kind": 0,
+      "tags": 8192,
+      "healer": true,
+      "canReceiveHealing": true,
+      "healRate": 9,
+      "healRange": 8,
+      "trainingLimit": 6,
+      "cost": {
+        "food": 65,
+        "coin": 45
+      },
+      "hp": 140,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.45,
+      "vision": 16,
+      "damage": 5,
+      "meleeDamage": 5,
+      "range": 1.3,
+      "period": 1.5,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "time": 25,
+      "population": 1,
+      "age": 2,
+      "batch": 1,
+      "trainXp": 5,
+      "killXp": 10
+    },
+    {
+      "id": "malta_relief_hall",
+      "name": "Relief Hall",
+      "description": "Trains Order Surgeons and shelters up to six troops or settlers. The first three garrisoned infantry contribute to its defensive volley.",
+      "civilization": "malta",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 170,
+        "coin": 40
+      },
+      "hp": 1375,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 19,
+      "damage": 8,
+      "range": 17,
+      "period": 2.8,
+      "windup": 0.4,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "time": 38,
+      "population": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 6,
+      "garrisonAttackLimit": 3,
+      "garrisonAttackTags": 1,
+      "buildXp": 25,
+      "killXp": 25
+    },
+    {
       "id": "russian_pole_guard",
       "name": "Frontier Pole Guard",
       "description": "Russian blockhouse infantry. Recruited in threes to protect rifle formations from cavalry.",
@@ -15841,6 +15956,108 @@
       "tags": 0
     },
     {
+      "id": "malta_clinic_instruments",
+      "name": "Clinic Instruments",
+      "description": "Order Surgeons heal 25% faster.",
+      "civilization": "malta",
+      "building": "malta_relief_hall",
+      "age": 3,
+      "cost": {
+        "wood": 100,
+        "coin": 125
+      },
+      "time": 35,
+      "units": [
+        "malta_surgeon"
+      ],
+      "healing": 0.25
+    },
+    {
+      "id": "malta_stone_parapets",
+      "name": "Dressed Stone Parapets",
+      "description": "Relief Halls and Watchtowers gain 20% health.",
+      "civilization": "malta",
+      "building": "malta_relief_hall",
+      "age": 3,
+      "cost": {
+        "wood": 140,
+        "coin": 100
+      },
+      "time": 35,
+      "units": [
+        "malta_relief_hall",
+        "tower"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "malta_harbor_dockwrights",
+      "name": "Harbor Dockwrights",
+      "description": "Paid dock repairs restore ship health 30% faster.",
+      "civilization": "malta",
+      "building": "",
+      "age": 2,
+      "navalRepair": 0.3,
+      "tags": 2048
+    },
+    {
+      "id": "veteran_malta_warden",
+      "name": "Veteran Wardens",
+      "description": "Improves Harbor Warden health and attack by 20%.",
+      "civilization": "malta",
+      "building": "barracks",
+      "age": 3,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 35,
+      "requires": "",
+      "units": [
+        "malta_warden"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "guard_malta_warden",
+      "name": "Guard Wardens",
+      "description": "Improves Harbor Warden health and attack by 20%.",
+      "civilization": "malta",
+      "building": "barracks",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 48,
+      "requires": "veteran_malta_warden",
+      "units": [
+        "malta_warden"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "imperial_malta_warden",
+      "name": "Imperial Wardens",
+      "description": "Improves Harbor Warden health and attack by 20%.",
+      "civilization": "malta",
+      "building": "barracks",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 60,
+      "requires": "guard_malta_warden",
+      "units": [
+        "malta_warden"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
       "id": "russia_sovnya_drill",
       "name": "Sovnya Drill",
       "civilization": "russia",
@@ -19369,6 +19586,94 @@
       "count": 2
     },
     {
+      "id": "malta_birgu_timber_1",
+      "name": "Birgu Timber",
+      "description": "Ships 240 wood for the opening settlement.",
+      "civilization": "malta",
+      "age": 1,
+      "crates": {
+        "wood": 240
+      },
+      "travel": 34
+    },
+    {
+      "id": "malta_settler_households_1",
+      "name": "Harbor Households",
+      "description": "Ships three Settlers.",
+      "civilization": "malta",
+      "age": 1,
+      "unit": "villager",
+      "count": 3,
+      "travel": 40
+    },
+    {
+      "id": "malta_warden_detachment_2",
+      "name": "Harbor Detachment",
+      "description": "Ships four Harbor Wardens.",
+      "civilization": "malta",
+      "age": 2,
+      "unit": "malta_warden",
+      "count": 4,
+      "travel": 38
+    },
+    {
+      "id": "malta_dockwrights_2",
+      "name": "Dockyard Apprentices",
+      "description": "Paid dock repairs restore ship health 30% faster.",
+      "civilization": "malta",
+      "age": 2,
+      "tech": "malta_harbor_dockwrights",
+      "travel": 35
+    },
+    {
+      "id": "malta_medical_detail_3",
+      "name": "Field Medical Detail",
+      "description": "Ships two Order Surgeons and 100 wood.",
+      "civilization": "malta",
+      "age": 3,
+      "unit": "malta_surgeon",
+      "count": 2,
+      "crates": {
+        "wood": 100
+      },
+      "travel": 38
+    },
+    {
+      "id": "malta_harbor_payroll_3",
+      "name": "Harbor Payroll",
+      "description": "Ships 500 coin and 150 wood.",
+      "civilization": "malta",
+      "age": 3,
+      "crates": {
+        "coin": 500,
+        "wood": 150
+      },
+      "travel": 40
+    },
+    {
+      "id": "malta_quay_battery_4",
+      "name": "Quay Battery",
+      "description": "Ships two Field Cannons to cover the approaches to the harbor.",
+      "civilization": "malta",
+      "age": 4,
+      "unit": "cannon",
+      "count": 2,
+      "travel": 47
+    },
+    {
+      "id": "malta_grand_harbor_reserve_5",
+      "name": "Grand Harbour Reserve",
+      "description": "Ships eight Harbor Wardens and 350 coin.",
+      "civilization": "malta",
+      "age": 5,
+      "unit": "malta_warden",
+      "count": 8,
+      "crates": {
+        "coin": 350
+      },
+      "travel": 48
+    },
+    {
       "id": "russian_neva_timber_1",
       "name": "Neva Timber",
       "description": "Receive 220 wood in crates.",
@@ -20438,6 +20743,22 @@
         "food": 320,
         "wood": 300,
         "coin": 110
+      },
+      "houseCost": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "malta",
+      "name": "Maltese",
+      "description": "Harbor Wardens build Relief Halls and take shelter in them to fire defensive volleys. Train Order Surgeons to recover wounded infantry and improve dock repairs with a Valletta shipment.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 300,
+        "wood": 250,
+        "coin": 100
       },
       "houseCost": {
         "wood": 100
@@ -22381,6 +22702,89 @@
       "crates": {
         "wood": 1100
       }
+    },
+    {
+      "id": "malta_works_steward_2",
+      "name": "Works Steward",
+      "description": "Receive 210 wood and 40 coin toward a new defensive position.",
+      "civilization": "malta",
+      "age": 2,
+      "crates": {
+        "wood": 210,
+        "coin": 40
+      }
+    },
+    {
+      "id": "malta_quay_captain_2",
+      "name": "Quay Captain",
+      "description": "Receive three Harbor Wardens.",
+      "civilization": "malta",
+      "age": 2,
+      "unit": "malta_warden",
+      "count": 3
+    },
+    {
+      "id": "malta_provisioner_3",
+      "name": "Chief Provisioner",
+      "description": "Receive 230 wood and 230 coin.",
+      "civilization": "malta",
+      "age": 3,
+      "crates": {
+        "wood": 230,
+        "coin": 230
+      }
+    },
+    {
+      "id": "malta_chief_surgeon_3",
+      "name": "Chief Surgeon",
+      "description": "Receive two Order Surgeons and 100 wood.",
+      "civilization": "malta",
+      "age": 3,
+      "unit": "malta_surgeon",
+      "count": 2,
+      "crates": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "malta_freight_purveyor_4",
+      "name": "Freight Purveyor",
+      "description": "Receive 480 wood and 300 coin.",
+      "civilization": "malta",
+      "age": 4,
+      "crates": {
+        "wood": 480,
+        "coin": 300
+      }
+    },
+    {
+      "id": "malta_battery_master_4",
+      "name": "Battery Master",
+      "description": "Receive two Field Cannons.",
+      "civilization": "malta",
+      "age": 4,
+      "unit": "cannon",
+      "count": 2
+    },
+    {
+      "id": "malta_grand_treasurer_5",
+      "name": "Grand Treasurer",
+      "description": "Receive 380 wood and 660 coin.",
+      "civilization": "malta",
+      "age": 5,
+      "crates": {
+        "wood": 380,
+        "coin": 660
+      }
+    },
+    {
+      "id": "malta_senior_captain_5",
+      "name": "Senior Captain",
+      "description": "Receive eight Harbor Wardens.",
+      "civilization": "malta",
+      "age": 5,
+      "unit": "malta_warden",
+      "count": 8
     },
     {
       "id": "russian_frontier_builder_2",

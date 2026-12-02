@@ -26,6 +26,7 @@ namespace Frontier
             readonly bool dutch,french,ottoman,wayfarer,highland,portuguese,spanish,german,swedish;
             bool Japanese=>civ=="japanese";
             bool Chinese=>civ==World.Chinese;
+            bool MaltaSettlementBuilding=>civ=="malta"&&entity.def.id is "town" or "house" or "malta_relief_hall";
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
@@ -68,6 +69,12 @@ namespace Frontier
                     trim=M(S.Stone,.89f,.80f,.67f);
                     wood=M(S.Wood,.32f,.25f,.19f);
                 }
+                if(MaltaSettlementBuilding)
+                {
+                    facade=M(S.Stone,.87f,.75f,.55f);
+                    trim=M(S.Stone,.95f,.86f,.67f);
+                    stone=M(S.Stone,.67f,.58f,.44f);
+                }
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
                 if(PhasedFrenchConstruction)roofColor=new Color(.30f,.39f,.47f);
@@ -97,7 +104,9 @@ namespace Frontier
                 }
                 switch(entity.def.id)
                 {
-                    case "town": Town();break;case "house": House();break;case "torp": SwedishTorp106();break;
+                    case "town": if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
+                    case "house": if(MaltaSettlementBuilding)MalteseStoneCourt(false);else House();break;
+                    case "torp": SwedishTorp106();break;
                     case "barracks": if(french)FrenchBarracks();else if(ottoman)OttomanBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
                     case "shrine": JapaneseShrine107(false);break;case "toshogu_shrine": JapaneseShrine107(true);break;
                     case "golden_pavilion": JapanesePavilion107();break;case "torii_gates": JapaneseTorii107();break;case "shogunate": JapaneseCastle107();break;
@@ -137,6 +146,7 @@ namespace Frontier
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
                     case World.BritishTavern: BritishTavern();break;
+                    case "malta_relief_hall": MalteseReliefHall();break;
                     default: House();break;
                 }
                 RefineArchitecture085();
@@ -192,6 +202,55 @@ namespace Frontier
                     Finial(c+Vector3.up*1.09f);
                 }
                 Flag(new Vector3(w*.75f,3.0f,-d*.30f));
+            }
+            void MalteseStoneCourt(bool town)
+            {
+                float halfWidth=w*.83f,halfDepth=d*.78f,height=town?2.34f:1.53f;
+                Hall(Vector3.zero,halfWidth,halfDepth,height,town,false);
+                if(town)
+                {
+                    var gallery=new ArchitecturalGeometry();
+                    for(int bay=-1;bay<=1;bay++)
+                        gallery.Arch(new Vector3(bay*halfWidth*.62f,.23f,-halfDepth-.26f),
+                            halfWidth*.45f,.86f,.38f,.12f,.21f,trim);
+                    gallery.Box(new Vector3(0,1.68f,-halfDepth-.24f),
+                        new Vector3(halfWidth*1.88f,.16f,.75f),trim);
+                    Feature(gallery,"Civic arcade",1);
+                    Flag(new Vector3(halfWidth*.66f,2.86f,halfDepth*.55f));
+                }
+            }
+            void MalteseReliefHall()
+            {
+                float halfWidth=w*.89f,halfDepth=d*.79f;
+                const float sill=.23f,wallHeight=2.00f;
+                var ward=new Vector3(0,0,.32f);
+                Hall(ward,halfWidth,halfDepth-.35f,wallHeight,false,false);
+
+                float front=-halfDepth-.12f;
+                var arcade=new ArchitecturalGeometry();
+                for(int bay=-1;bay<=1;bay++)
+                    arcade.Arch(new Vector3(bay*halfWidth*.63f,sill,front),halfWidth*.46f,1.02f,.32f,.13f,.23f,trim);
+                arcade.Box(new Vector3(0,1.78f,front+.27f),new Vector3(halfWidth*2.04f,.20f,.86f),stone);
+                Feature(arcade,"Relief hall three-bay limestone arcade",1);
+                ground.Box(new Vector3(0,.25f,front+.12f),new Vector3(halfWidth*2,.10f,.85f),trim);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    detail.Box(new Vector3(side*halfWidth*.68f,.54f,front+.43f),new Vector3(.56f,.17f,.31f),wood);
+                    detail.Box(new Vector3(side*halfWidth*.68f,.37f,front+.43f),new Vector3(.41f,.23f,.25f),wood);
+                }
+                Flag(new Vector3(halfWidth*.70f,2.62f,halfDepth*.56f));
+            }
+            void MalteseTerrace(Vector3 center,float halfWidth,float halfDepth)
+            {
+                roof.Box(center+Vector3.up*.07f,new Vector3(halfWidth*2.09f,.16f,halfDepth*2.10f),trim);
+                foreach(int side in new[]{-1,1})
+                {
+                    roof.Box(center+new Vector3(side*halfWidth,.22f,0),new Vector3(.14f,.18f,halfDepth*2),stone);
+                    roof.Box(center+new Vector3(0,.22f,side*halfDepth),new Vector3(halfWidth*2,.18f,.14f),stone);
+                }
+                for(int merlon=-2;merlon<=2;merlon++)
+                    roof.Box(center+new Vector3(merlon*halfWidth*.40f,.39f,-halfDepth),
+                        new Vector3(halfWidth*.23f,.28f,.22f),trim);
             }
             void PortugueseTown098()
             {
@@ -607,6 +666,12 @@ namespace Frontier
                 if(french&&entity.def.id=="barracks")pitch=.55f;
                 float rise=Mathf.Clamp(halfWidth*pitch,.24f,1.55f);
                 if(PhasedConstruction)AddHallConstruction(p,halfWidth,halfDepth,height,pitched?rise:0);
+                if(MaltaSettlementBuilding)
+                {
+                    MalteseTerrace(p+Vector3.up*top,halfWidth,halfDepth);
+                    highest=Mathf.Max(highest,p.y+top+.53f);
+                    return;
+                }
                 Roof(p+Vector3.up*(top+.045f),halfWidth+.065f,halfDepth+.065f,rise,!pitched?2:0);
                 if(grand&&age>=3&&!wayfarer&&!ottoman&&!tiny)
                 {

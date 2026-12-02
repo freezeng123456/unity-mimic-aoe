@@ -22,7 +22,8 @@ namespace Frontier
         public Vector2 Station=>station;
         public bool HasStation=>hasStation;
         public string UnitId=>world.Players[player].civilization=="ottoman"?"imam":
-            world.Players[player].civilization==World.Spanish?"missionary":Classic?"priest":"";
+            world.Players[player].civilization==World.Spanish?"missionary":
+            world.Players[player].civilization=="malta"?"malta_surgeon":Classic?"priest":"";
         bool Classic=>world.Players[player].civilization=="coast"||world.Players[player].civilization=="river"||
             world.Players[player].civilization=="france"||world.Players[player].civilization==World.German||
             world.Players[player].civilization==World.Swedish;
@@ -62,7 +63,12 @@ namespace Frontier
                 return;
             }
             if(count==0||world.Players[player].age<3||missing<250)return;
-            var tech=world.Rules.Tech(Building=="mosque"?"mission_fervor":"mission_fervor_church");
+            var tech=world.Rules.Tech(Building switch
+            {
+                "mosque"=>"mission_fervor",
+                "malta_relief_hall"=>"malta_clinic_instruments",
+                _=>"mission_fervor_church"
+            });
             if(tech!=null&&world.ProductionReason(player,producer,tech.id,true)==""&&CanSpend(tech.cost,reserve))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=tech.id});
         }

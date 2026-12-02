@@ -347,7 +347,11 @@ namespace Frontier
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
-                else if(selected.owner==game.ObserverPlayer&&selected.def.garrisonAttackLimit>0)details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing settlers {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
+                else if(selected.owner==game.ObserverPlayer&&selected.def.garrisonAttackLimit>0)
+                {
+                    string crew=selected.def.garrisonAttackTags==Tags.Infantry?"infantry":"settlers";
+                    details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing {crew} {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
+                }
                 else if(!selected.Healer)details.text+="\n"+ObjectDescription(w,selected,w.LandmarkDescription(game.ObserverPlayer,selected));
                 if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building&&!World.IsShrine(selected.def.id)&&selected.def.id!=World.Consulate&&selected.ageWonderAge==0)
                     details.text+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
@@ -786,6 +790,7 @@ namespace Frontier
             World.Hausa=>"HOME CITY · KANO",
             World.Ethiopian=>"HOME CITY · GONDAR",
             World.Lakota=>"HOME CITY · GREAT COUNCIL",
+            "malta"=>"HOME CITY · VALLETTA",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch
