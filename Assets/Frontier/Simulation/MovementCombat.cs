@@ -40,6 +40,7 @@ namespace Frontier
                 if(order!=null&&(order.kind==OrderKind.Attack||order.kind==OrderKind.AttackMove||order.kind==OrderKind.Build||order.kind==OrderKind.Claim))BreakStealth075(e);
                 if(order!=null&&order.kind==OrderKind.Heal){TickHealApproach076(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
+                if(order!=null&&order.kind==OrderKind.SurveyResource){TickResourceSurvey(e,order,dt);continue;}
                 if(order!=null&&TickNavalTransportOrder(e,order,dt))continue;
                 if(order!=null&&(order.kind==OrderKind.DeployFactory||order.kind==OrderKind.DeployTown||order.kind==OrderKind.DeployDojo))
                 {TickWagonDeployment(e,order,dt);continue;}

@@ -73,7 +73,11 @@ namespace Frontier.Tests
             var world=new World(rules,314159,"france","ottoman",3);
             Vector2 start=new Vector2(76,25),destination=new Vector2(108,25),site=new Vector2(108,30);
             var scout=world.Spawn("explorer",0,start);
+            var prospector=world.Spawn(world.WorkerDefinition(0).id,0,start+Vector2.up*4);
             var house=world.Spawn("house",1,site);
+            var mine=world.Spawn("mine",-1,site+Vector2.right*4);
+            var hunt=world.Spawn("deer",-1,site+Vector2.up*2);
+            var socket=world.Spawn("trade_socket",-1,site+Vector2.left*5);
             var simulation=new MatchSimulation(world);
             using var recorder=new ReplayRecorder(simulation,identity,anchorInterval:50);
             Steps(simulation,5);
@@ -83,9 +87,13 @@ namespace Frontier.Tests
             Move(destination);
             Steps(simulation,125);
             Assert.IsTrue(world.IsVisible(0,house));
+            Assert.IsTrue(world.IsVisible(0,hunt));
             Move(start);
             Steps(simulation,125);
             var remembered=world.BuildingsLastSeenBy(0).Single(b=>b.id==house.id);
+            Assert.IsTrue(world.ResourcesLastSeenBy(0).Any(s=>s.id==mine.id));
+            Assert.IsTrue(world.ResourcesLastSeenBy(0).Any(s=>s.id==socket.id));
+            Assert.IsFalse(world.ResourcesLastSeenBy(0).Any(s=>s.id==hunt.id));
             Assert.AreEqual("house",remembered.definition);
             Assert.AreEqual(site,remembered.position);
             Assert.IsFalse(world.BuildingsLastSeenBy(1).Any(b=>b.id==house.id),"Owner and observer have separate knowledge");
@@ -111,9 +119,14 @@ namespace Frontier.Tests
             var next=LanProjection.Full(world,"memory-match","memory-epoch",2,simulation.StepCount);
             Assert.IsTrue(replica.Apply(LanProjection.Delta(old,next,world.Events)),replica.Error);
             Assert.AreEqual(remembered,replica.World.BuildingsLastSeenBy(0).Single(b=>b.id==house.id));
+            Assert.IsTrue(replica.World.ResourcesLastSeenBy(0).Any(s=>s.id==mine.id));
 
+            float coin=world.Players[0].gathered.coin;
+            Accepted(recorder,new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.SurveyResource,
+                actors=new[]{prospector.id},target=mine.id,point=mine.position});
             Move(destination);
-            Steps(simulation,125);
+            Steps(simulation,165);
+            Assert.Greater(world.Players[0].gathered.coin,coin);
             Assert.AreEqual(VisibilityState.Visible,world.Fog.At(0,site));
             Assert.IsFalse(world.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
             var checkedAgain=LanProjection.Full(world,"memory-match","memory-epoch",3,simulation.StepCount);
@@ -122,9 +135,11 @@ namespace Frontier.Tests
 
             using var replay=new ReplaySession(rules,Cold(recorder.Finish(),rules,identity),identity);
             PlayToEnd(replay,12);
+            Assert.AreEqual(world.Players[0].gathered.coin,replay.World.Players[0].gathered.coin);
             Assert.IsFalse(replay.World.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
             Assert.IsTrue(replay.Seek(hiddenStep),replay.Error);
             Assert.AreEqual(remembered,replay.World.BuildingsLastSeenBy(0).Single(b=>b.id==house.id));
+            Assert.IsTrue(replay.World.ResourcesLastSeenBy(0).Any(s=>s.id==socket.id));
 
             void Move(Vector2 point)=>Accepted(recorder,new GameCommand{player=0,kind=CommandKind.Order,
                 order=OrderKind.Move,actors=new[]{scout.id},point=point});

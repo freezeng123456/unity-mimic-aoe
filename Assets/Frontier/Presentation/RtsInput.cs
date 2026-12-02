@@ -475,6 +475,12 @@ namespace Frontier
         private void ContextOrder(Vector2 point,EntityState target,bool append)
         {
             if(!game.CanSubmitOrders)return;
+            ResourceSighting survey=default;
+            if(target==null&&game.World.TryGatherSiteNear(LocalPlayer,point,out var known))
+            {
+                if(game.World.Fog.At(LocalPlayer,known.position)==VisibilityState.Visible)target=game.World.Get(known.id);
+                else survey=known;
+            }
             var buildings=new List<int>();var mobile=new List<int>();foreach(int id in Selected){var e=game.World.Get(id);if(e==null||e.owner!=LocalPlayer)continue;if(e.def.kind==EntityKind.Building)buildings.Add(id);else if(e.def.kind==EntityKind.Unit)mobile.Add(id);}
             if(game.World.CeasefireBlocksAttack(LocalPlayer,target)&&mobile.Exists(id=>
                 game.World.Get(id) is EntityState actor&&!actor.def.civilian&&actor.def.damage>0))
@@ -504,9 +510,17 @@ namespace Frontier
                     else if(game.World.HealingTargetReason(LocalPlayer,actor,target)=="")kind=OrderKind.Heal;
                     else if(target.owner==LocalPlayer&&actor.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;
                 }
+                else if(World.CanSurveyResource(actor,survey))kind=OrderKind.SurveyResource;
                 if(!groups.TryGetValue(kind,out var actors)){actors=new List<int>();groups.Add(kind,actors);kinds.Add(kind);}actors.Add(id);
             }
-            foreach(var kind in kinds)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=kind==OrderKind.Embark?CommandKind.Embark:kind==OrderKind.DockRepair?CommandKind.DockRepair:CommandKind.Order,actors=groups[kind].ToArray(),order=kind,point=kind==OrderKind.Embark?Vector2.zero:target?.position??point,target=kind==OrderKind.Move?0:target?.id??0,append=append});
+            foreach(var kind in kinds)
+            {
+                bool revisit=kind==OrderKind.SurveyResource;
+                game.SubmitCommand(new GameCommand{player=LocalPlayer,
+                    kind=kind==OrderKind.Embark?CommandKind.Embark:kind==OrderKind.DockRepair?CommandKind.DockRepair:CommandKind.Order,
+                    actors=groups[kind].ToArray(),order=kind,point=revisit?survey.position:kind==OrderKind.Embark?Vector2.zero:target?.position??point,
+                    target=revisit?survey.id:kind==OrderKind.Move?0:target?.id??0,append=append});
+            }
         }
         public Vector2 GroundPoint(Vector2 screen)
         {

@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
+
 - **敌方建筑记忆**失去视野后仍能看见上次侦察时的外观和位置，重访后刷新。 [196 战争迷雾对照](Docs/Content-196.md)
 
 - **小地图探索**普通与高对比小地图都能区分未探索、当前视野和已探索地形。 [195 实际侦察对照](Docs/Content-195.md)
@@ -86,7 +88,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 196，可用 195 回退，整体美术仍在完善。** 本地包为 `Builds/BuildingMemory196/Frontier-Reckoning-196-macOS.zip`。 [196 战争迷雾与验证](Docs/Content-196.md)
+**当前本地开发候选为 197，可用 196 回退，整体美术仍在完善。** 本地包为 `Builds/ResourceMemory197/Frontier-Reckoning-197-macOS.zip`。 [197 侦察玩法与验证](Docs/Content-197.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

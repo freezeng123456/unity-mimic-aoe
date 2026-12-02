@@ -107,5 +107,46 @@ namespace Frontier.Tests
             feedback.Tick();
             Assert.IsFalse(foam.gameObject.activeInHierarchy);
         }
+
+        [UnityTest] public IEnumerator AChartedShoalCanBeRevisitedAndFishedFromTheWorldView()
+        {
+            Vector2 start=new Vector2(64,67),site=new Vector2(64,104);
+            yield return River(start);
+            var world=game.World;
+            var boat=world.Spawn("fishing_boat",0,start);
+            var fish=world.Spawn("fish",-1,site);
+            var worker=world.Spawn(world.WorkerDefinition(0).id,0,new Vector2(50,65));
+            world.Tick(.1f);
+            Assert.IsFalse(world.IsVisible(0,fish));
+            Move(new Vector2(64,100));Step(145);
+            Assert.IsTrue(world.IsVisible(0,fish));
+            Move(start);Step(145);
+            Assert.AreEqual(VisibilityState.Explored,world.Fog.At(0,site));
+            Assert.IsTrue(world.ResourcesLastSeenBy(0).Any(s=>s.id==fish.id));
+            Assert.IsFalse(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.SurveyResource,
+                actors=new[]{worker.id},point=site,target=fish.id}).accepted);
+
+            game.Controls.Focus(site);
+            game.Controls.Select(boat);
+            yield return Ready();
+            Assert.IsTrue(session.GetComponentsInChildren<Transform>().Any(t=>t.name=="Remembered resource "+fish.id));
+            yield return Click(ScreenPoint(site,world.Layout.WaterHeight),MouseButton.Right);
+            Assert.AreEqual(OrderKind.SurveyResource,boat.orders.Peek().kind);
+            var saved=World.Restore(world.Rules,world.CaptureState());
+            Assert.AreEqual(OrderKind.SurveyResource,saved.Get(boat.id).orders.Peek().kind);
+            float food=world.Players[0].gathered.food;
+            for(int i=0;i<200&&world.Players[0].gathered.food<=food;i++)world.Tick(.1f);
+            Assert.Greater(world.Players[0].gathered.food,food);
+            Assert.AreEqual(OrderKind.Gather,boat.orders.Peek().kind);
+            Assert.AreEqual(fish.id,boat.orders.Peek().target);
+
+            void Step(int count){for(int i=0;i<count;i++)world.Tick(.1f);}
+            void Move(Vector2 point)
+            {
+                var result=world.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Move,
+                    actors=new[]{boat.id},point=point});
+                Assert.IsTrue(result.accepted,result.reason);
+            }
+        }
     }
 }

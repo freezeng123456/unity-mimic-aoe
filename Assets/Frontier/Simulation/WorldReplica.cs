@@ -24,6 +24,7 @@ namespace Frontier
                 p.deck.Clear();p.deck.AddRange(saved.deck);p.ageHistory.Clear();p.ageHistory.AddRange(saved.ageHistory);
                 p.rewards.Clear();p.rewards.AddRange(saved.rewards);p.shipments.Clear();p.shipments.AddRange(saved.shipments);p.enemyMemory.Clear();foreach(var item in saved.enemyMemory)p.enemyMemory.Add(item.id,item.point);
                 RestoreBuildingSightings(p,saved.buildingSightings);
+                RestoreResourceSightings(p,saved.resourceSightings);
             }
             var old=new System.Collections.Generic.Dictionary<int,EntityState>(byId);Entities.Clear();byId.Clear();
             foreach(var source in s.entities)

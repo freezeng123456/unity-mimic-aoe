@@ -211,7 +211,12 @@ namespace Frontier
                 actors.RemoveAll(IsFluytRecruiting);
                 if(actors.Count==0)return CommandResult.Fail(FluytAnchored+"; cancel recruitment to sail");
             }
-            var target=Get(c.target);
+            ResourceSighting survey=default;
+            if(c.order==OrderKind.SurveyResource&&
+                (!Players[c.player].resourceSightings.TryGetValue(c.target,out survey)||
+                    Fog.At(c.player,survey.position)==VisibilityState.Unexplored))
+                return CommandResult.Fail("Choose a previously scouted resource site");
+            var target=c.order==OrderKind.SurveyResource?null:Get(c.target);
             bool targeted=c.order==OrderKind.Attack||c.order==OrderKind.Gather||c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison||c.order==OrderKind.Claim||c.order==OrderKind.Manufacture;
             if(targeted&&(target==null||!IsVisible(c.player,target)))return CommandResult.Fail("Target is not currently visible");
             if(c.order==OrderKind.Gather&&target.def.id==MountainMonastery)
@@ -259,6 +264,7 @@ namespace Frontier
             {
                 var e=actors[i];if(c.order==OrderKind.Claim&&!CanClaimTreasure(e))continue;
                 if(c.order==OrderKind.Scout&&!CanScout(e))continue;
+                if(c.order==OrderKind.SurveyResource&&!CanSurveyResource(e,survey))continue;
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
                 if(c.order==OrderKind.Build&&!CanConstruct(e,target))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
@@ -271,7 +277,7 @@ namespace Frontier
                 CancelCaravan(e,"Manual order");
                 if(e.shielded&&c.order!=OrderKind.Hold&&c.order!=OrderKind.Attack){e.shielded=false;e.shieldReadyAt=Time+2;}
                 var previous=e.orders.Count>0?e.orders.Peek():null;
-                var requested=targeted?target.position:needsSlots?slots[i]:c.point;
+                var requested=c.order==OrderKind.SurveyResource?survey.position:targeted?target.position:needsSlots?slots[i]:c.point;
                 bool append=c.append&&c.order!=OrderKind.Stop&&c.order!=OrderKind.Hold;
                 bool sameTravel=!append&&SameTravelIntent(previous,c.order,requested,c.target);
                 if(!append)
@@ -293,7 +299,7 @@ namespace Frontier
         private static bool SameTravelIntent(UnitOrder previous,OrderKind kind,Vector2 point,int target)
         {
             if(previous==null||previous.kind!=kind)return false;
-            if(kind==OrderKind.Attack)return previous.target==target;
+            if(kind==OrderKind.Attack||kind==OrderKind.SurveyResource)return previous.target==target;
             return (kind==OrderKind.Move||kind==OrderKind.AttackMove)&&(previous.point-point).sqrMagnitude<.0001f;
         }
         private void InvalidateCommandPath(EntityState unit)

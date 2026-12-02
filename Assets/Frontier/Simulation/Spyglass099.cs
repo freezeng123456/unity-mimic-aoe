@@ -55,6 +55,7 @@ namespace Frontier
             for(int viewer=0;viewer<Players.Length;viewer++)if(AreAllies(viewer,command.player))sight.visibilityMask|=1<<viewer;
             RecordLandmarkDiscoveries();
             RefreshBuildingSightings();
+            RefreshResourceSightings();
             return CommandResult.Ok("Spyglass survey active");
         }
 
@@ -68,6 +69,7 @@ namespace Frontier
             }
             RecordLandmarkDiscoveries();
             RefreshBuildingSightings();
+            RefreshResourceSightings();
         }
 
         private void ExpireTemporaryVision(float previousTime)

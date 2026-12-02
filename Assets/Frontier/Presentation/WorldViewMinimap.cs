@@ -59,6 +59,8 @@ namespace Frontier
             }
 
             if(world.TreatyActive)DrawTreatyBorder(world,observer);
+            foreach(var sighting in world.ResourcesLastSeenBy(observer))
+                DrawChartedResource(sighting.definition,sighting.position,true);
             foreach(var sighting in world.BuildingsLastSeenBy(observer))DrawRememberedBuilding(sighting);
             foreach(var entity in world.Entities)
                 if(entity.def.kind==EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapResource(entity);
@@ -89,14 +91,9 @@ namespace Frontier
 
         private void DrawMapResource(EntityState entity)
         {
-            if(entity.def.id=="mine")
+            if(World.ChartedResource(entity.def.id))
             {
-                Diamond(mapPixels,entity.position,new Color32(224,193,112,255),3);
-                return;
-            }
-            if(entity.def.id=="trade_socket")
-            {
-                Diamond(mapPixels,entity.position,new Color32(224,163,97,255),3);
+                DrawChartedResource(entity.def.id,entity.position,false);
                 return;
             }
             Color32 color=entity.def.resource==ResourceKind.Food

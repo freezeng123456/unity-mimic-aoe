@@ -68,6 +68,12 @@ namespace Frontier
             var model=ProceduralArt.BuildEntity(entity,root,sighting.civilization,sighting.age,world.MapId);
             var architecture=model.GetComponent<ArchitectureModel>();
             architecture?.SetConstruction(sighting.construction);
+            TintRememberedGeometry(model);
+            return new RememberedBuildingView{root=root,architecture=architecture,sighting=sighting};
+        }
+
+        private static void TintRememberedGeometry(Transform model)
+        {
             foreach(var collider in model.GetComponentsInChildren<Collider>(true))collider.enabled=false;
             var block=new MaterialPropertyBlock();
             foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))
@@ -89,7 +95,6 @@ namespace Frontier
                     renderer.SetPropertyBlock(block,i);
                 }
             }
-            return new RememberedBuildingView{root=root,architecture=architecture,sighting=sighting};
         }
 
         private static void PositionRememberedBuilding(World world,Transform root,BuildingSighting sighting)
@@ -110,6 +115,8 @@ namespace Frontier
         {
             foreach(var view in rememberedBuildings.Values)DiscardRememberedBuilding(view);
             rememberedBuildings.Clear();
+            foreach(var root in rememberedResources.Values)DiscardRememberedResource(root);
+            rememberedResources.Clear();
         }
 
         private void DiscardRememberedBuilding(RememberedBuildingView view)

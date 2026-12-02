@@ -64,7 +64,7 @@ namespace Frontier
             lighting=new BattlefieldLighting();
             game=controller;terrainTint=new MaterialPropertyBlock();terrain=new GameObject("Authored Frontier Terrain").transform;terrain.SetParent(transform);
             entityRoot=new GameObject("Simulation Entity Views").transform;entityRoot.SetParent(transform);
-            rememberedBuildingsRoot=new GameObject("Last known enemy buildings").transform;
+            rememberedBuildingsRoot=new GameObject("Last known map objects").transform;
             rememberedBuildingsRoot.SetParent(entityRoot,false);
             effectsRoot=new GameObject("Transient Effects").transform;effectsRoot.SetParent(transform);combatFeedback=effectsRoot.gameObject.AddComponent<CombatFeedback>();
             var mesh=new Mesh{name="128 metre frontier",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
@@ -521,6 +521,7 @@ namespace Frontier
                 }
             }
             UpdateRememberedBuildings(world,game.ObserverPlayer);
+            UpdateRememberedResources(world,game.ObserverPlayer);
             if(Time.unscaledTime>=nextFog)
             {
                 nextFog=Time.unscaledTime+.35f;

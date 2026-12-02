@@ -1,0 +1,136 @@
+{
+  "status": "CHARTED_RESOURCE_RETURN_AND_REVALIDATION_VERIFIED",
+  "editMode": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/ResourceMemory197/edit.xml",
+    "sha256": "73f9a481ef3c38d0c69dfb0ad5a4e954a68662410508112d71c1e9badfe6a2de"
+  },
+  "playMode": {
+    "total": 57,
+    "passed": 57,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/ResourceMemory197/play.xml",
+    "sha256": "2a32ee3abaad8cc3a6f56d15fbc528e3771fc5fa9fab2041df3886ff95057cbc"
+  },
+  "replayOrderRecheck": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/ResourceMemory197/replayed-order.xml",
+    "sha256": "4d72cf854a519356ef37424a05aa9bc082294e742032296847433d2c11618eca"
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewResourceSightings.cs",
+      "sha256": "3b9cc434607864a7f5ff25fd8c0b51ece9a5378afb19efb43bb4fd49b33035bb"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewResourceSightings.cs.meta",
+      "sha256": "3a97c183825c84de75ddb490af3a89cb254619f024c69ff219fa1138425fab55"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/ResourceSightings.cs",
+      "sha256": "8af4700c8011bbab9121b90ca059bdc57d57e16f65976fa311c396a036d26eaf"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/ResourceSightings.cs.meta",
+      "sha256": "86b013d8bfbe08b96d48f55ee63371101e8ba4b9c98bed97780b4b58dfa30e8d"
+    },
+    {
+      "path": "Assets/Frontier/Networking/LanModel.cs",
+      "sha256": "9ffd305edfb23575921dd42a5f74911a4ce230f16225062255917f93c83b2301"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/RtsInput.cs",
+      "sha256": "f56c6e271870b7b59df2d1afea707d6bc183f6cba865957d18a0cbfdd0ef20fa"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "35b8822c7a21f6b8299b6d4f41026dc816b7792086b221fbb73256c9b8927591"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewBuildingSightings.cs",
+      "sha256": "e541f2a827d3f52bcb54c758218c90db92481a8143742819142d1b735470f5b9"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewMinimap.cs",
+      "sha256": "a9f654bf70a3bf764a1c20eed4a36eda4c9b2f4c398820b4a81ffaee6a0772f5"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "f0d9d26a540956d68674f4966d894c3f66abd60d77f80453db10fd590acdfd83"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/MovementCombat.cs",
+      "sha256": "0ae49871f84f35f364467fbf46575f0da99090827f8229c2a41e8ca0155d9e27"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Spyglass099.cs",
+      "sha256": "570a01ed0fda1020b46f2152a15551054a2ad4380eeeef4f529e3a4b1d9775ff"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "380bae36e66829e98b362e60a3168f4d89436bb5b692f96e01cf1394c179dafc"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldReplica.cs",
+      "sha256": "ea111adcdeecd14d21af6a89bc6a3bc8ae73b18102bf3d974be407c2ceeecd24"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "66b2940ba85bcf5335a308090bee658ca344bfe5760f3b6e2b8aae71c75bd80a"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/Replay067Tests.cs",
+      "sha256": "8388b3811df9d64d7d73f28e62bca2cbcc73ce2b38a4d5e7c125045afda2b25c"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/UnexploredMovementInputTests.cs",
+      "sha256": "0d45811d7640e5c341aaf3e56d999abf75d78d69375444641e9d54499b486e25"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/WaterInput061Tests.cs",
+      "sha256": "81f2fa23ea0e5612e14705495fd3c67cd512b7c8433176945a753618b578c3ac"
+    }
+  ],
+  "witnesses": {
+    "mine": "A scout visits and leaves. A minimap right-click sends a worker back and gathers coin. An enemy depletes the site outside view. A second right-click still travels to the site; confirmation clears it.",
+    "fish": "World-view right-click on surveyed fish starts a survey order. The queued order survives restoration, and a fishing boat then earns food from the original school.",
+    "landmarks": "Trade socket and mine memories persist on replay seek and LAN replica. A seen deer does not become a memorized landmark. A recorded resource-survey command earns the same coin during replay.",
+    "minimapSha256": {
+      "unknown": "932a1fbc266892dacd84de54bbb6afd8b9b1956c958032d9ca89b3839f151107",
+      "seen": "1081437436518c72e2e9071d406e73d8b8e5c603a855e0256283c9e378e955c6",
+      "depleted-in-fog": "1f593922a466a71288636b5fb6b72093f5b1301695804e18fc4a5715c0237773",
+      "rechecked": "3143e7a8c85f7f56bb3ac00d502c7deb831fd0b3139d7f469233ada236e206f1",
+      "remembered": "1f593922a466a71288636b5fb6b72093f5b1301695804e18fc4a5715c0237773"
+    },
+    "hiddenDepletionPixelsUnchanged": true
+  },
+  "native": {
+    "appBuildGUID": "bb1e6f275e0847a7b2c34ffb407821b2",
+    "gameTimeSeconds": 24.500057220458984,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "scope": "Normal client launch and unchanged fleet scenario regression"
+  },
+  "package": {
+    "zip_path": "Builds/ResourceMemory197/Frontier-Reckoning-197-macOS.zip",
+    "zip_bytes": 195430793,
+    "zip_sha256": "9d81951e4a10206b74eb30fd6ce5222a1f3500c6f5253a8f5a2b002b9464baf6",
+    "app_file_or_symlink_count": 187,
+    "signatureVerified": true
+  },
+  "preview": {
+    "path": "Docs/Showcase/resources197-mine.jpg",
+    "sha256": "99ad564e9d609acb9b517f48ce558cbdb20a32c4d8d7014d6ca58ea1ff1f6678"
+  }
+}
