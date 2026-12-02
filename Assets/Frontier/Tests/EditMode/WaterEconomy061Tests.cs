@@ -204,6 +204,11 @@ namespace Frontier.Tests
             foreach(var fish in world.Entities.Where(e=>e.def.id=="fish").ToArray()){fish.remaining=0;world.Remove(fish);}
             Player.resources=new Cost(0,150,100);var ai=new AiWaterEconomy(world,0);
             ai.Tick(new List<EntityState>{dock},new List<EntityState>(),new List<EntityState>(),new Cost(),false,false);
+            Assert.IsEmpty(dock.queue,"An empty river alone does not justify an armed replacement");
+            Assert.AreEqual(new Cost(0,150,100),Player.resources);
+            var enemy=world.Spawn("gunboat",1,new Vector2(64,42));world.Fog.Tick(world.Entities);
+            Assert.IsTrue(world.IsVisible(0,enemy),"Defense must be justified by an actual observed threat");
+            ai.Tick(new List<EntityState>{dock},new List<EntityState>(),new List<EntityState>{enemy},new Cost(),false,false);
             Assert.AreEqual(1,dock.queue.Count);Assert.AreEqual("gunboat",dock.queue[0].item);
             Assert.AreEqual(0,Player.resources.wood);Assert.AreEqual(0,Player.resources.coin);Assert.AreEqual(3,Player.reservedPopulation);
             Assert.IsFalse(world.Entities.Any(e=>e.owner==0&&e.def.id=="gunboat"),"A paid queue must complete before the vessel appears");

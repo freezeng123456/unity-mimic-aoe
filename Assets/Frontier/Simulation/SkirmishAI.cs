@@ -304,6 +304,11 @@ namespace Frontier
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
             bool riverInvestment=workers.Count>=12&&soldierCount>=4&&own.Exists(e=>e.def.id==infantryBuilding&&e.Complete);
             waterEconomy.Tick(own,workers,combatEnemies,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+specialReserve+progressReserve),saveForAge||!riverInvestment,underAttack,economicThreats);
+            // Once basic land defense is established, ordinary recruitment and
+            // optional research must leave funds for the next planned vessel or
+            // dock. Forecasting demand alone did not stop those purchases from
+            // repeatedly spending its wood before water construction could start.
+            var waterReserve=riverInvestment&&!saveForAge&&!underAttack?waterEconomy.Forecast(own,false):new Cost();
             var independenceBuilding=!saveForAge&&!underAttack&&!advancing&&workers.Count>=20&&soldierCount>=8
                 ?IndependenceConstructionTarget(own,workers.Count,soldierCount):null;
             var independenceReserve=independenceBuilding==null?new Cost():world.EntityCost(player,independenceBuilding);
@@ -385,7 +390,7 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.Ship,item=chosen.id});
                 }
             }
-            var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve+hausaReserve+ethiopianReserve;
+            var defenseReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+siegeReserve+hausaReserve+ethiopianReserve+waterReserve;
             if(indian&&!saveForAge&&!underAttack&&workers.Count>=10&&town?.Complete==true&&town.queue.Count==0&&
                 world.ProductionReason(player,town,World.Brahmin)==""&&CanSpend(world.UnitCost(player,world.Rules.Entity(World.Brahmin)),defenseReserve))
                 Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=World.Brahmin});
@@ -425,7 +430,7 @@ namespace Frontier
                     TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;
                 if(chinese&&(artillery||producer.def.id==infantryBuilding)&&trainArmy&&(!saveForAge||underAttack))
                 {
-                    var reserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+independenceReserve;
+                    var reserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+independenceReserve+waterReserve;
                     var banner=BestChineseBanner(producer,enemies,reserve,requireReady:true);
                     if(banner!=null&&Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=banner.id}).accepted)
                     {rotation++;continue;}
@@ -448,7 +453,7 @@ namespace Frontier
                         var cost=world.UnitCost(player,d)*n;
                         bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
                         var protectedSiege=artillery&&(!indian||d.id==siegeUnit)?new Cost():siegeReserve;
-                        if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+hausaReserve+ethiopianReserve+
+                        if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+hausaReserve+ethiopianReserve+waterReserve+
                             protectedSiege+independenceReserve,urgentDefense:urgentCounter))continue;
                         if(producer.def.id==World.Atakebune&&!world.FindSpawnPositions(producer,n,d,out _))continue;
                         var result=Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=d.id,count=n});

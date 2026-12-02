@@ -263,7 +263,7 @@ namespace Frontier
                 e.def.id=="factory"&&e.factoryMode=="artillery")&&
                 (e.rallyTarget!=0||(e.rally-stage).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=stage});
         }
-        void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false)
+        void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false,bool forceCommand=false)
         {
             var ids=new List<int>();var parked=new List<int>();
             foreach(var e in group)
@@ -276,12 +276,12 @@ namespace Frontier
                 // Different islands retain the existing transport staging rule.
                 if((goal-point).sqrMagnitude>1)
                 {
-                    if(e.orders.Count==0&&(e.position-goal).sqrMagnitude<=4*4)continue;
-                    if(e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-goal).sqrMagnitude>18*18)
+                    if(!forceCommand&&e.orders.Count==0&&(e.position-goal).sqrMagnitude<=4*4)continue;
+                    if(forceCommand||e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-goal).sqrMagnitude>18*18)
                         Send(new GameCommand{kind=CommandKind.Order,actors=new[]{e.id},order=kind,point=goal});
                     continue;
                 }
-                if(e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-point).sqrMagnitude>18*18)ids.Add(e.id);
+                if(forceCommand||e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-point).sqrMagnitude>18*18)ids.Add(e.id);
             }
             if(ids.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=ids.ToArray(),order=kind,point=point});
             if(parked.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=parked.ToArray(),order=OrderKind.Hold,point=stage});
@@ -368,7 +368,8 @@ namespace Frontier
             int muster=RequiredMuster(world.Players[player].age);
             var reserves=soldiers.FindAll(unit=>localDefense==null||!localDefense.Contains(unit));
             var staged=reserves.FindAll(AtStage);
-            if(phase==AiArmyPhase072.Muster&&staged.Count>=muster)
+            bool firstMarch=phase==AiArmyPhase072.Muster&&staged.Count>=muster;
+            if(firstMarch)
             {
                 wave.Clear();guards.Clear();for(int i=0;i<muster;i++)wave.Add(staged[i].id);
                 if(UsesLocalDefense&&world.Players[player].age>=3&&staged.Find(AiArmySiege105.IsSiegeGun) is EntityState gun&&!wave.Contains(gun.id))
@@ -406,11 +407,14 @@ namespace Frontier
             else if(world.TryAiObjectiveDestination(player,out var objective))
             {
                 destination=objective;
-                Dispatch(marching,OrderKind.AttackMove,destination,water);
+                Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
             }
             else if(AiArmySiege105.TryDispatch(world,player,marching,visibleEnemies,Send,out var siegeTarget))
                 destination=siegeTarget;
-            else Dispatch(marching,OrderKind.AttackMove,destination,water);
+            // The first departure must issue a real command even when an island
+            // maps its far-bank goal to a nearby waiting point. Later reviews
+            // retain the normal idle-distance guard instead of repeating it.
+            else Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
             if(stageReady)Dispatch(reserves.FindAll(e=>!wave.Contains(e.id)),OrderKind.Move,stage,water,true);
         }
         CommandResult Send(GameCommand c){c.player=player;return world.Issue(c);}

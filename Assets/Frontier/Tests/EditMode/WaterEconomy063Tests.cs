@@ -135,7 +135,7 @@ namespace Frontier.Tests
             Assert.IsFalse(world.Entities.Any(e=>e.Alive&&e.owner==0&&e.def.id=="dock"));
         }
 
-        [Test] public void ThreatenedFishingChangesToKnownSafeFishAndDoesNotKeepCreditingTheDangerousWorksite()
+        [Test] public void ThreatenedFishingStopsWhenTheRouteToDistantFishCrossesEnemyFireAndDoesNotCreditTheOldWorksite()
         {
             var world=Prepared("winding");foreach(var fish in world.Entities.Where(e=>e.def.id=="fish").ToArray())world.Remove(fish);
             Vector2 first=world.Layout.PatrolPoints[0],safe=world.Layout.PatrolPoints[1];
@@ -144,9 +144,13 @@ namespace Frontier.Tests
             world.Fog.Reveal(0,first,20);world.Fog.Reveal(0,safe,20);
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Gather,target=exposed.id}).accepted);
             world.TickEconomy(1);float food=world.Players[0].resources.food;
+            var policy=new AiWaterInvestment084(world,0);var dangers=new List<EntityState>{enemy};
+            Assert.IsTrue(policy.PointSafe(safeFish.position,dangers),"The distant resource itself is outside enemy coverage");
+            Assert.IsFalse(policy.FishingRouteSafe(boat,safeFish,dangers),"The only sailing route runs toward and through the observed gunboat");
+            Assert.IsFalse(policy.EscapeWaterRouteSafe(boat,world.WorkPoint(safeFish,boat),dangers));
             new AiWaterEconomy(world,0).Tick(new List<EntityState>{boat},new List<EntityState>(),new List<EntityState>{enemy},new Cost(),false,true);
-            Assert.AreEqual(OrderKind.Gather,boat.orders.Peek().kind);Assert.AreEqual(safeFish.id,boat.orders.Peek().target);
-            world.TickEconomy(1);Assert.AreEqual(food,world.Players[0].resources.food,"A switched target cannot credit its previous nearby fishing site");
+            Assert.IsEmpty(boat.orders,"A safe endpoint cannot justify continuing through enemy fire without a safe escape corridor");
+            world.TickEconomy(1);Assert.AreEqual(food,world.Players[0].resources.food,"Cancelled fishing cannot credit its previous nearby worksite");
             Assert.AreEqual(WorkKind.Gather,boat.work.kind,"The last recorded work remains an audit record rather than a new credit");
         }
 

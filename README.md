@@ -18,6 +18,8 @@
 
 奥斯曼与俄国在第三时代新增骑射手，可从马厩训练或从母城接收增援。奥斯曼的 Akincis 加快招募并加强袭扰，Flight Archery 改善弓兵输出。 [177 骑射与卡牌](Docs/Content-177.md)
 
+河流 AI 会为下一笔码头或船只投资保留资金；海峡图的首次集结出发会实际下达普通攻击移动命令。 [180 河流玩法与验收](Docs/Content-180.md)
+
 ## 最近的画面变化
 
 - **人物脸部**127 套生成外观和 30 套动画外观换用三套免费 CC0 头型、皮肤与眼球，适配原有军帽和颈部蒙皮。行走、劳动、开火和装填同时复核。 [179 近景与验收](Docs/Content-179.md)
@@ -58,7 +60,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 179，可用 178 回退。** 完整包为 `Builds/Content179/Frontier-Reckoning-179-macOS.zip`，已核对应用签名和归档内容。179 尚未上传。
+**当前本地 macOS 客户端为 180，可用 179 回退。** 完整包为 `Builds/Content180/Frontier-Reckoning-180-macOS.zip`，已核对应用签名和归档内容。180 尚未上传。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 
