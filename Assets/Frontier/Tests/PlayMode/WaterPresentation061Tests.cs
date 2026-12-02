@@ -61,7 +61,7 @@ namespace Frontier.Tests
         public void DockFacesWaterWithinItsShoreAndPierFootprintAndBuildsInVisibleStages()
         {
             var model=Model("dock");var architecture=model.GetComponent<ArchitectureModel>();Assert.IsNotNull(architecture);
-            Assert.AreEqual("dock",architecture.Civilization,"Dock uses one maritime style and must not enter civilization variant rebuilding");
+            Assert.AreEqual("dock",architecture.Civilization,"Dock sections use the shared maritime construction stages");
             var bounds=Bounds(model);
             Assert.Greater(bounds.max.x,4.8f,"The berth must really extend into the water");
             Assert.LessOrEqual(bounds.max.x,5.001f);Assert.GreaterOrEqual(bounds.min.x,-2.001f);

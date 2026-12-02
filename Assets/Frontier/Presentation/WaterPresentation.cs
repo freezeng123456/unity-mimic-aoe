@@ -122,12 +122,12 @@ namespace Frontier
 
         // local +X is the water-facing side of a dock. WorldView owns rotation.
         // Ships point along local +Z, matching normal world-unit facing.
-        public static bool TryBuildEntity(Transform root,EntityState entity,Color team)
+        public static bool TryBuildEntity(Transform root,EntityState entity,Color team,string civilization=null)
         {
             if(root==null||entity?.def==null)return false;
             switch(entity.def.id)
             {
-                case "dock":BuildDock(root,team);return true;
+                case "dock":BuildDock(root,team,DockStyleFor(civilization));return true;
                 case "fishing_boat":BuildBoat(root,team,entity.owner,false);return true;
                 case "gunboat":BuildBoat(root,team,entity.owner,true);return true;
                 case "transport_ship":case "frigate":case "monitor":BuildFleetVessel(root,team,entity.owner,entity.def.id);return true;
@@ -138,7 +138,7 @@ namespace Frontier
             }
         }
 
-        static void BuildDock(Transform root,Color team)
+        static void BuildDock(Transform root,Color team,DockStyle style)
         {
             var foundation=new ArchitecturalGeometry();var walls=new ArchitecturalGeometry();var roof=new ArchitecturalGeometry();var detail=new ArchitecturalGeometry();
             // The 4x4 shore warehouse and its real 3m water extension follow
@@ -146,38 +146,9 @@ namespace Frontier
             for(int i=0;i<16;i++)foundation.Box(new Vector3(-1.815f+i*.242f,.16f,0),new Vector3(.228f,.18f,3.84f),i%4==0?PaleWood:Wood);
             foreach(float x in new[]{-1.78f,1.78f})foreach(float z in new[]{-1.75f,1.75f})
             {foundation.Cylinder(new Vector3(x,.12f,z),.11f,.45f,DarkWood,12);detail.Cylinder(new Vector3(x,.52f,z),.085f,.65f,DarkWood,12);detail.Cylinder(new Vector3(x,.69f,z),.11f,.15f,Rope,12);}
-            // A hollow storehouse with a recessed, open doorway rather than a
-            // painted door over a solid box. It remains one material batch.
-            foreach(float side in new[]{-1f,1f})
-                walls.Box(new Vector3(-1.68f,1.0f,side*.89f),new Vector3(.13f,1.56f,.76f),Wood);
-            walls.Box(new Vector3(-1.68f,1.56f,0),new Vector3(.13f,.44f,1.02f),Wood);
-            foreach(float z in new[]{-1.21f,1.21f})walls.Box(new Vector3(-.95f,1.0f,z),new Vector3(1.50f,1.56f,.13f),Wood);
-            walls.Box(new Vector3(-.20f,1.0f,-.97f),new Vector3(.12f,1.56f,.56f),Wood);
-            walls.Box(new Vector3(-.20f,1.0f,.81f),new Vector3(.12f,1.56f,.91f),Wood);
-            walls.Box(new Vector3(-.20f,1.59f,-.18f),new Vector3(.12f,.37f,.96f),Wood);
-            foreach(float z in new[]{-.68f,.33f})walls.Box(new Vector3(-.12f,.88f,z),new Vector3(.13f,1.25f,.09f),PaleWood);
-            walls.Box(new Vector3(.16f,.88f,-.77f),new Vector3(.065f,1.20f,.72f),DarkWood,Quaternion.Euler(0,-55,0));
-            detail.Box(new Vector3(-1.22f,.43f,-.41f),new Vector3(.47f,.35f,.49f),PaleWood);
-            Barrel(detail,new Vector3(-.97f,.26f,.67f),.22f,.50f);
-            foreach(float z in new[]{-.83f,.92f})
-            {walls.Box(new Vector3(-.168f,1.22f,z),new Vector3(.06f,.49f,.43f),DarkWood);walls.Box(new Vector3(-.12f,1.22f,z),new Vector3(.024f,.035f,.44f),PaleWood);walls.Box(new Vector3(-.12f,1.22f,z),new Vector3(.024f,.49f,.035f),PaleWood);}
-            foreach(float z in new[]{-1.3f,1.3f})foreach(float x in new[]{-1.73f,-.17f})walls.Box(new Vector3(x,1.0f,z),new Vector3(.13f,1.61f,.13f),PaleWood);
-            BuildDockRoof085(roof);
             var banner=ArchitecturalMaterials.Get(Surface.Cloth,team);
-            detail.Box(new Vector3(-.11f,1.55f,.02f),new Vector3(.06f,.21f,1.17f),banner);
-            // One clear diagonal hoist reaches over the occupied quay; it adds
-            // no navigable berth or separate renderers beyond the detail batch.
-            const float craneSide=-1.05f;
-            var mastTop=new Vector3(.66f,3.27f,craneSide);
-            var boomEnd=new Vector3(3.33f,2.82f,craneSide);
-            detail.Beam(new Vector3(.66f,.23f,craneSide),mastTop,.23f,.24f,DarkWood);
-            detail.Beam(new Vector3(.18f,3.12f,craneSide),boomEnd,.21f,.22f,Wood);
-            detail.Beam(new Vector3(.66f,1.48f,craneSide),new Vector3(2.93f,2.84f,craneSide),.14f,.16f,PaleWood);
-            detail.Box(new Vector3(.66f,2.96f,craneSide),new Vector3(.29f,.13f,.30f),Iron);
-            detail.Cylinder(new Vector3(.86f,1.17f,craneSide),.17f,.38f,DarkWood,12,Quaternion.Euler(90,0,0));
-            detail.Cylinder(new Vector3(3.29f,2.78f,craneSide),.14f,.14f,Iron,12,Quaternion.Euler(90,0,0));
-            detail.Beam(new Vector3(3.34f,2.72f,craneSide),new Vector3(3.34f,1.10f,craneSide),.036f,.036f,Rope);
-            detail.Cylinder(new Vector3(3.34f,1.04f,craneSide),.087f,.15f,Iron,10);
+            BuildDockWorksite(foundation,walls,roof,detail,banner,style);
+            BuildDockHoist(detail,style);
             Barrel(detail,new Vector3(.37f,.25f,.97f),.23f,.60f);Barrel(detail,new Vector3(.90f,.25f,1.02f),.22f,.52f);
             detail.Box(new Vector3(.61f,.43f,.45f),new Vector3(.55f,.36f,.44f),Wood);
             for(int i=0;i<5;i++)detail.Beam(new Vector3(.20f,.62f,.17f+i*.1f),new Vector3(1.12f,.31f,.17f+i*.1f),.02f,.02f,Rope);
@@ -203,7 +174,7 @@ namespace Frontier
             float slipAngle=Mathf.Atan2(-.17f,2.55f)*Mathf.Rad2Deg;
             foundation.Box(new Vector3(3.56f,.135f,0),new Vector3(2.56f,.075f,1.33f),PaleWood,Quaternion.Euler(0,0,slipAngle));
             for(int i=0;i<10;i++)foundation.Box(new Vector3(2.43f+i*.24f,.23f-i*.016f,0),new Vector3(.03f,.035f,1.35f),DarkWood);
-            RefineDockArchitecture085(foundation,walls);
+            FinishDockPierEdges(foundation);
             var platform=foundation.Create(root,"Dock piles and plank platform");var wallRoot=walls.Create(root,"Dock warehouse walls");var roofRoot=roof.Create(root,"Dock pitched canvas roof");var details=detail.Create(root,"Dock crane rope cargo and team sign");
             var architecture=root.gameObject.AddComponent<ArchitectureModel>();architecture.Civilization="dock";architecture.Age=1;
             architecture.Walls=wallRoot;architecture.Roofs=roofRoot;architecture.Details=details;

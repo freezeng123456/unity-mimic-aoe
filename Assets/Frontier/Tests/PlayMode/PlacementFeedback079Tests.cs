@@ -94,5 +94,44 @@ namespace Frontier.Tests
             Assert.AreEqual(OrderKind.Build,worker.orders.Peek().kind);Assert.AreEqual(dock.id,worker.orders.Peek().target);
             Assert.IsFalse(game.Controls.CaptureBuildPlacementPreview079().Active);yield return Ready();StringAssert.DoesNotContain("PLACING",game.Hud.OrderSummary);
         }
+
+        [UnityTest] public IEnumerator FourPaidCivilizationDocksUseDifferentRoofsAndLaunchBoats()
+        {
+            var roofs=new System.Collections.Generic.List<Vector3[]>();
+            foreach(string civilization in new[]{"france","ottoman","coast","river"})
+            {
+                game.PlayerCivilization=civilization;
+                game.OpponentCivilization=civilization=="ottoman"?"france":"ottoman";
+                game.MatchSeed=314159;game.SelectedMap=MapTopology.Winding;game.StartMatch();
+                var world=game.World;
+                world.Players[0].age=2;world.Players[0].resources=new Cost(5000,5000,5000);
+                var site=world.Layout.DockSites[0].First(p=>world.ScenarioPlacementReason("dock",p)=="");
+                var direction=world.DockWaterDirection(site);
+                world.Fog.Reveal(0,site,18);
+                var worker=SpawnHere(world.WorkerDefinition(0).id,0,site-direction*3.3f);
+                float wood=world.Players[0].resources.wood;
+                var order=world.Issue(new GameCommand {player=0,kind=CommandKind.Build,actors=new[]{worker.id},item="dock",point=site});
+                Assert.IsTrue(order.accepted,civilization+" "+order.reason);
+                var harbor=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id=="dock");
+                Assert.AreEqual(wood-world.UnitCost(0,harbor.def).wood,world.Players[0].resources.wood,.001f);
+                yield return Ready();
+                var actor=game.View.GetComponentsInChildren<Transform>().Single(t=>t.name=="Entity "+harbor.id);
+                var model=actor.GetComponentInChildren<ArchitectureModel>();
+                Assert.AreEqual(1,model.GetComponentsInChildren<MeshRenderer>().Length);
+                for(int i=0;i<1200&&!harbor.Complete;i++)world.Tick(.1f);
+                Assert.IsTrue(harbor.Complete,civilization);
+                yield return Ready();
+                Assert.AreEqual(4,model.GetComponentsInChildren<MeshRenderer>().Length);
+                var vertices=model.Roofs.GetComponent<MeshFilter>().sharedMesh.vertices;
+                Assert.IsTrue(roofs.All(previous=>!previous.SequenceEqual(vertices)),civilization+" must build a different roof shape");
+                roofs.Add(vertices);
+                var train=world.Issue(new GameCommand {player=0,kind=CommandKind.Train,actors=new[]{harbor.id},item="fishing_boat"});
+                Assert.IsTrue(train.accepted,civilization+" "+train.reason);
+                world.TickEconomy(90);
+                var boat=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id=="fishing_boat");
+                Assert.IsTrue(world.WaterNavigation.IsWalkable(boat.position,boat.def.radius));
+                Assert.Greater(Vector2.Dot(boat.position-site,direction),World.DockQuayLength+boat.def.radius);
+            }
+        }
     }
 }

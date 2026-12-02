@@ -1,0 +1,265 @@
+{
+  "version": 193,
+  "status": "FOUR_CIVILIZATION_QUAY_STYLES_AND_PAID_LAUNCH_VERIFIED",
+  "tests": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "resultXml": "Builds/Content193/verified.xml",
+    "resultSha256": "120d47d756e0a1d6e2232f17f7eedc295a6441121a4257265d8eae046057e440",
+    "scope": "Five geometry fixtures including generic fallback, unblocked cargo openings, rotated footprint and construction stages, four paid in-game constructions and fishing boat launches, pointer targeting and settlement street regressions.",
+    "testedAssets": [
+      {
+        "path": "Assets/Frontier/Presentation/ArchitecturalGeometry.cs",
+        "sha256": "6165e96a8c42412aa760f2487d0e7799c707de8ffdd32332c7fa688ce3c25fc4"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/DockWorksites.cs",
+        "sha256": "82f25164bae83309579215a5ef6318d3a386878882e4d16c46ad5fdf81573bfb"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/DockWorksites.cs.meta",
+        "sha256": "b07b93ebe3ff8b86b271590cffa04307e0509e6ad7ac5137378706ca7d60b9e6"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+        "sha256": "f786aab9eb274586682f6444ee6258e9f6532209f393613972b3297d344dc46f"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentation.cs",
+        "sha256": "7adb59d188728ac2954a94d8f7b3a46aa24b9bb177da6d8cd06fa865e1abb7b0"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WaterPresentationArchitecture085.cs",
+        "sha256": "f9d7df63ed2a71a6a3de7d55b9165019d031881350e706eb4fd1269c50766705"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/WorldView.cs",
+        "sha256": "7c37daa805d116bad21210c6fff8d9ea7d60ed422843a1094ef7ec539efb8349"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/HarborSilhouette080Tests.cs",
+        "sha256": "75ed47b5551033d475b281386502233bc51f630bd3cc7de6206ce3891ec447eb"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/PlacementFeedback079Tests.cs",
+        "sha256": "afa7de2eba44b3ad8908205956eec131ea3acd92409ee88bae320bd6e0f90004"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/WaterPresentation061Tests.cs",
+        "sha256": "831b47643d46d8376be722ab56eb54a32623d4a08b5b57f953754aec7e989da1"
+      }
+    ]
+  },
+  "comparisons": {
+    "seed": 314159,
+    "map": "winding",
+    "civilizations": {
+      "france": {
+        "stateSha256": "8ffdb071652de4a3b0c7c1ea130d3d08df4a04e2ab05e99a56758944b4423850",
+        "geometry": {
+          "Before": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 1.11, 0.00), Extents: (3.50, 2.16, 1.92): 4 renderers; 10482 vertices; 3,5,5,6 slots",
+          "Verified": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 1.11, 0.00), Extents: (3.49, 2.16, 1.92): 4 renderers; 9388 vertices; 3,3,4,6 slots"
+        }
+      },
+      "ottoman": {
+        "stateSha256": "456d5b7e67486e4ea340a48185f875f919d4655267209cf3edcaab9e033de525",
+        "geometry": {
+          "Before": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 1.11, 0.00), Extents: (3.50, 2.16, 1.92): 4 renderers; 10482 vertices; 3,5,5,6 slots",
+          "Verified": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 0.89, 0.00), Extents: (3.49, 1.94, 1.92): 4 renderers; 10002 vertices; 3,3,2,6 slots"
+        }
+      },
+      "coast": {
+        "stateSha256": "0f63916d43ec7c3b9b667a630cb149823e84b13c192c2f3e1b1668990ed0776d",
+        "geometry": {
+          "Before": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 1.11, 0.00), Extents: (3.50, 2.16, 1.92): 4 renderers; 10482 vertices; 3,5,5,6 slots",
+          "Verified": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 0.96, 0.00), Extents: (3.49, 2.01, 1.92): 4 renderers; 8908 vertices; 3,3,3,6 slots"
+        }
+      },
+      "river": {
+        "stateSha256": "7f78b17140188f3c39e17e1856dd3387b84cd2c664ca79ee13a6219ea3647cb9",
+        "geometry": {
+          "Before": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 1.11, 0.00), Extents: (3.50, 2.16, 1.92): 4 renderers; 10482 vertices; 3,5,5,6 slots",
+          "Verified": "(41.00, 25.00) (1.00, 0.00) Center: (1.50, 1.11, 0.00), Extents: (3.49, 2.16, 1.92): 4 renderers; 9406 vertices; 3,2,4,6 slots"
+        }
+      }
+    }
+  },
+  "nativeHarbors": {
+    "scope": "Native macOS app loading a validated four-civilization harbor exercise in autoplay.",
+    "appBuildGUID": "a37c54a2d9354efbb92404ae8ee2d222",
+    "gameTimeSeconds": 24.700057983398438,
+    "exitCode": 0,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "france",
+      "ottoman",
+      "coast",
+      "river"
+    ],
+    "authoredScenarioSha256": "df3cacf0fae476d51443c93a5002ef3934d55c83aaf36db212a2f5617b0b4afd",
+    "targetedNavalFire": [
+      {
+        "time": 0.5,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 3.599998712539673,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 6.699995994567871,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 9.700000762939453,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 12.70001220703125,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 15.700023651123047,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 18.700035095214844,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 21.70004653930664,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 24.700057983398438,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      }
+    ],
+    "targetedNavalDamage": [
+      {
+        "time": 1.0000001192092896,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 4.099998474121094,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 7.199995517730713,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 10.200002670288086,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 13.200014114379883,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 16.20002555847168,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 19.200037002563477,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      },
+      {
+        "time": 22.200048446655273,
+        "entity": 17,
+        "target": 14,
+        "amount": 40.0,
+        "message": "Siege"
+      }
+    ],
+    "trigger": "quay-patrol \u00b7 execution 1",
+    "localEvidence": "Builds/Content193/NativeHarbors/smoke.json",
+    "rawScreenshotSha256": "75234ada8f3c5fc63070e6e2a3e8a259886d964c9c735d49237ecf07de700eda",
+    "replayPath": "Builds/Content193/NativeHarbors/Data/Replays/replay-379eb46906c24d8abd0213c5eb361c5f.replay.json",
+    "replayFileSha256": "432fefa336b4553a2d9067cd9649192bc1f21b69a4a6ae5bdcb0f809b6a000dd"
+  },
+  "package": {
+    "zip_path": "Builds/Content193/Frontier-Reckoning-193-macOS.zip",
+    "zip_bytes": 195424458,
+    "zip_sha256": "ce68ad2528f4630dee6fe2a87c4fa5e46fcb0b117d3a87d471b723e9f3636d70",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "codesignExitCode": 0
+  },
+  "storage": {
+    "expandedBuildsRetained": [
+      192,
+      193
+    ],
+    "retiredExpandedBuild": 191,
+    "restoreArchive": "Builds/Content191/Frontier-Reckoning-191-macOS.zip",
+    "verifiedRestoredApplicationMembers": 187,
+    "allocatedKiBRemoved": 515428,
+    "localEvidence": "Builds/StorageCleanup193/app-191-removal-report.json"
+  },
+  "previews": [
+    {
+      "path": "Docs/Showcase/quay193-four-civilizations.jpg",
+      "sha256": "cba9db798f5c11db5a44fb31faa45f9c377a3259c2a6fc549f211db67d11bcc8"
+    },
+    {
+      "path": "Docs/Showcase/quay193-dutch-comparison.jpg",
+      "sha256": "c181e3522ca6a65b97711ec7918eaf1908ae486630951c344c27e0b3c619b527"
+    },
+    {
+      "path": "Docs/Showcase/quay193-native.jpg",
+      "sha256": "cf5ae13fab66d9ae55ff73c4cacf90bae828f3c25ed5373c66e8852a9a9bbba9"
+    }
+  ]
+}

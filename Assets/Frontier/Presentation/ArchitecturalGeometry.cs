@@ -55,19 +55,20 @@ namespace Frontier
         }
         public void Cylinder(Vector3 center,float radius,float height,Material material,int sides=16,Quaternion? rotation=null)
         {Lathe(center,new[]{new Vector2(0,-height*.5f),new Vector2(radius,-height*.5f),new Vector2(radius,height*.5f),new Vector2(0,height*.5f)},material,sides,rotation);}
-        public void Arch(Vector3 origin,float width,float spring,float rise,float thickness,float depth,Material material,int segments=12)
+        public void Arch(Vector3 origin,float width,float spring,float rise,float thickness,float depth,Material material,int segments=12,Quaternion? rotation=null)
         {
             float radius=width*.5f;
+            Vector3 Local(Vector3 p)=>origin+(rotation.HasValue?rotation.Value*p:p);
             for(int i=0;i<segments;i++)
             {
                 float a=i*Mathf.PI/segments,b=(i+1)*Mathf.PI/segments;
-                Vector3 P(float angle,float offset,float z)=>origin+new Vector3(Mathf.Cos(angle)*(radius+offset),spring+Mathf.Sin(angle)*(rise+offset),z);
+                Vector3 P(float angle,float offset,float z)=>Local(new Vector3(Mathf.Cos(angle)*(radius+offset),spring+Mathf.Sin(angle)*(rise+offset),z));
                 var fa=P(a,0,-depth*.5f);var fb=P(b,0,-depth*.5f);var oa=P(a,thickness,-depth*.5f);var ob=P(b,thickness,-depth*.5f);
                 Quad(fa,oa,ob,fb,material);Quad(P(b,0,depth*.5f),P(b,thickness,depth*.5f),P(a,thickness,depth*.5f),P(a,0,depth*.5f),material);
                 Quad(oa,P(a,thickness,depth*.5f),P(b,thickness,depth*.5f),ob,material);
                 Quad(fb,P(b,0,depth*.5f),P(a,0,depth*.5f),fa,material);
             }
-            foreach(int side in new[]{-1,1})Box(origin+new Vector3(side*(radius+thickness*.5f),spring*.5f,0),new Vector3(thickness,spring,depth),material);
+            foreach(int side in new[]{-1,1})Box(Local(new Vector3(side*(radius+thickness*.5f),spring*.5f,0)),new Vector3(thickness,spring,depth),material,rotation);
         }
         public Transform Create(Transform parent,string name)
         {

@@ -32,12 +32,12 @@ namespace Frontier.Tests
             }
             finally{if(stage!=null)UnityEngine.Object.DestroyImmediate(stage);entities.Clear();entitiesBefore.Clear();}
         }
-        Transform Model(string id)
+        Transform Model(string id,string civilization="coast")
         {
             var d=rules.Entity(id);Assert.IsNotNull(d);
             var e=new EntityState{id=9000+entities.Count,def=d,owner=0,hp=d.hp,construction=1,position=new Vector2(48,64)};
             entities.Add(e);entitiesBefore.Add(JsonUtility.ToJson(e));
-            return ProceduralArt.BuildEntity(e,stage.transform,"coast",2);
+            return ProceduralArt.BuildEntity(e,stage.transform,civilization,2);
         }
         static IEnumerable<MeshFilter> SolidFilters(Transform root)
         {
@@ -97,12 +97,16 @@ namespace Frontier.Tests
             }
             TestContext.WriteLine("Actual080 mesh budget: renderers="+filters.Length+" vertices="+filters.Sum(f=>f.sharedMesh.vertexCount));
         }
-        [Test] public void DockRealMeshBoundsAndShoreFootprintEncloseAllFourVisibleStages()
+        [TestCase("france")] [TestCase("ottoman")] [TestCase("coast")] [TestCase("river")] [TestCase("japanese")]
+        public void DockRealMeshBoundsAndShoreFootprintEncloseAllFourVisibleStages(string civilization)
         {
-            var model=Model("dock");MeshContract(model,4,11500);var a=model.GetComponent<ArchitectureModel>();Assert.IsNotNull(a);
+            var model=Model("dock",civilization);MeshContract(model,4,11500);var a=model.GetComponent<ArchitectureModel>();Assert.IsNotNull(a);
             var actual=BoundsOf(Vertices(model));Assert.IsTrue(Near(actual.center,a.LocalBounds.center));Assert.IsTrue(Near(actual.size,a.LocalBounds.size));
-            Assert.That(actual.max.y,Is.InRange(3.26f,3.28f));Assert.Less(actual.min.y,-1.04f,"Declared bounds include real submerged piles");
-            var boom=Vertices(model).Where(p=>p.x>2.5f&&p.y>2.3f&&p.z<-.8f).ToArray();Assert.IsNotEmpty(boom);Assert.Greater(boom.Max(p=>p.x),3.30f);
+            Assert.That(actual.max.y,Is.InRange(2.7f,3.30f));Assert.Less(actual.min.y,-1.04f,"Declared bounds include real submerged piles");
+            Assert.IsTrue(Vertices(model).Any(p=>p.x>1.40f&&p.y>2.28f),
+                "Each quay has a visible lifting beam above its cargo area");
+            Assert.IsEmpty(Crossings(Faces(model),new Ray(new Vector3(-2.1f,.67f,0),Vector3.right),2.35f),
+                "Actual walls keep the central land-to-water loading doors open");
             var foundation=model.GetComponentsInChildren<MeshFilter>(true).Select(f=>f.transform).Single(t=>t!=a.Walls&&t!=a.Roofs&&t!=a.Details);
             foreach(float angle in new[]{0f,90f,180f,270f})
             {
@@ -120,7 +124,7 @@ namespace Frontier.Tests
                     }
                 }
             }
-            a.SetConstruction(1);TestContext.WriteLine("Actual080 Dock bounds="+actual);
+            a.SetConstruction(1);TestContext.WriteLine(civilization+" dock bounds="+actual);
         }
         [Test] public void TransportHasOpenSideBaysAndAnArchedCanvasRoof()
         {

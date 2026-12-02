@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **四个文明的港区**法国石仓、奥斯曼拱廊、英国木造修船棚、荷兰阶梯山墙分别采用对应的屋顶、装卸面和吊具。 [193 港区近景](Docs/Content-193.md)
+
 - **五类通用舰船**渔船、炮艇、运输船、护卫舰和攻城舰采用不同船体轮廓，护卫舰有分层帆装，运输船有拱形货棚，攻城舰采用低矮装甲甲板。 [192 同机位对照](Docs/Content-192.md)
 
 - **三张河流地图**热带河湾、支流与河口各有岸边植被、材质和登陆口处理，完工码头可以接入附近聚落。 [191 同机位对照](Docs/Content-191.md)
@@ -78,7 +80,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 192，可用 191 回退，整体美术仍在完善。** 本地包为 `Builds/Content192/Frontier-Reckoning-192-macOS.zip`。法奥舰队演练、原生退出、签名及归档已验证。 [192 画面与验证](Docs/Content-192.md)
+**当前本地开发候选为 193，可用 192 回退，整体美术仍在完善。** 本地包为 `Builds/Content193/Frontier-Reckoning-193-macOS.zip`。四文明港区演练、原生退出、签名及归档已验证。 [193 画面与验证](Docs/Content-193.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

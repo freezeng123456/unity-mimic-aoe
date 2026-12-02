@@ -432,8 +432,9 @@ namespace Frontier
             }
             if(DetailedEnvironment.UsesSahelModel(entity,game.World.MapId))return key+"_sahel";
             if(entity.Worker&&entity.owner>=0&&game.World.Players[entity.owner].civilization=="lakota")return key+"_lakota";
-            if(entity.def.kind!=EntityKind.Building||entity.def.id=="dock")return key;
+            if(entity.def.kind!=EntityKind.Building)return key;
             var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
+            if(entity.def.id=="dock")return key+"_"+WaterPresentation.DockStyleFor(player?.civilization);
             return key+"_"+DetailedArchitecture.CivilizationFor(entity,player?.civilization)+"_"+(player?.age??1);
         }
         private Vector3 EntityPosition(EntityState entity)=>new Vector3(entity.position.x,game.World.SurfaceHeight(entity.position,entity.def.waterborne),entity.position.y);
