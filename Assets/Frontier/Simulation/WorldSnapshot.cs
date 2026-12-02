@@ -16,6 +16,7 @@ namespace Frontier
     {
         public PlayerState state;public string[] technologies,sentCards,deck,ageHistory;
         public RewardJob[] rewards;public ShipmentJob[] shipments;public IntPointSnapshot[] enemyMemory;
+        public BuildingSighting[] buildingSightings;
     }
     [Serializable] public sealed class EntitySnapshot
     {
@@ -76,7 +77,8 @@ namespace Frontier
             for(int i=0;i<Players.Length;i++)
             {
                 var p=Players[i];snapshot.players[i]=new PlayerSnapshot{state=p,technologies=new List<string>(p.technologies).ToArray(),sentCards=new List<string>(p.sentCards).ToArray(),
-                    deck=p.deck.ToArray(),ageHistory=p.ageHistory.ToArray(),rewards=p.rewards.ToArray(),shipments=p.shipments.ToArray(),enemyMemory=SnapshotCodec.Points(p.enemyMemory)};
+                    deck=p.deck.ToArray(),ageHistory=p.ageHistory.ToArray(),rewards=p.rewards.ToArray(),shipments=p.shipments.ToArray(),
+                    enemyMemory=SnapshotCodec.Points(p.enemyMemory),buildingSightings=CaptureBuildingSightings(p)};
             }
             for(int i=0;i<Entities.Count;i++)
             {
@@ -130,6 +132,7 @@ namespace Frontier
                 var saved=s.players[i];var p=saved.state;
                 p.technologies.UnionWith(saved.technologies);p.sentCards.UnionWith(saved.sentCards);p.deck.AddRange(saved.deck);p.ageHistory.AddRange(saved.ageHistory);
                 p.rewards.AddRange(saved.rewards);p.shipments.AddRange(saved.shipments);foreach(var item in saved.enemyMemory)p.enemyMemory.Add(item.id,item.point);world.Players[i]=p;
+                RestoreBuildingSightings(p,saved.buildingSightings);
             }
             foreach(var saved in s.entities)
             {
@@ -195,6 +198,7 @@ namespace Frontier
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
+                Require(ValidBuildingSightings(rules,s,i,teams),"enemy building sightings");
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
                 Require(s.schema==2||!p.state.resigned||p.state.eliminated,"resigned player state");
                 Require(p.state.age>=1&&p.state.age<=s.maxAge&&SnapshotCodec.Finite(p.state.resources)&&SnapshotCodec.Finite(p.state.xp),"player economy");

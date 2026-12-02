@@ -1,0 +1,143 @@
+{
+  "status": "ENEMY_BUILDING_APPEARANCE_REMEMBERED_UNTIL_RESURVEY",
+  "editMode": {
+    "total": 45,
+    "passed": 44,
+    "failed": 1,
+    "skipped": 0,
+    "xml": "Builds/BuildingMemory196/edit.xml",
+    "sha256": "54bf56feed55c0d88eae622d61a703beb186ea1863328b35fe9beede17ba8080",
+    "preexisting": {
+      "exactFailures": {
+        "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder": "Both ordinary gatherers must have real unflushed income\n  Expected: 2\n  But was:  1"
+      },
+      "baselineXml": "Builds/BuildingMemory196/baseline-income.xml",
+      "baselineSha256": "e9e39e5c3ef9f3878ea8821f9fd0e6591f1e90afdbe704b2125bf54b361250af"
+    }
+  },
+  "playMode": {
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "Builds/BuildingMemory196/play.xml",
+    "sha256": "a2ffa7368e1a1375883165fa25a9a07b07bdb833dd17e4f921de89c22e034550"
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewBuildingSightings.cs",
+      "sha256": "e20f075237382425306e3ed1bd72e4296f52e7152598e3a1ba2c9f1a6a8d3226"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewBuildingSightings.cs.meta",
+      "sha256": "a8fa42c268c22e11981792a5f22c929bfc8249913d64da408b6895defd304b11"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/BuildingSightings.cs",
+      "sha256": "1ab9732fef6b3042449789f71bb46a84a19b269c9f187651cf3ca7dcde8f3ac8"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/BuildingSightings.cs.meta",
+      "sha256": "605a912b50695e3932eeddad1da605be20675e445573efce162af06793d3996e"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/RememberedBuildingsInputTests.cs",
+      "sha256": "b27117be355f5e1912a855cbb4d72dc91c6c20964cb8e5964514ca699eb70e73"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/RememberedBuildingsInputTests.cs.meta",
+      "sha256": "d565d932e73a7972c7150794c11d51ec7c506254f72e20010c139fa14ef556fb"
+    },
+    {
+      "path": "Assets/Frontier/Networking/LanModel.cs",
+      "sha256": "e012a557c386ac4a2282801c2b04c423a1cc1b280fd00cf9e69de67cf3d27120"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "7b199e3bda615aab93afe1fcd0a59fd9fad3ee931faf9da26e5ac4b2e672e7d6"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewMinimap.cs",
+      "sha256": "5d1cc80ee0352e561c1027f03c91f5fda06c8d4d32a8b9da1f3668e7e1345ed5"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "a589d4afa199b978cbd8da9adba0e037a01d9955d860f7213d448ebd8852f8c7"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Spyglass099.cs",
+      "sha256": "0562341839c5657dc37e71b8580092414bacbff95f8ae5eb21df7739282b76f7"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "980fa5baafbeb5a1b7fe139a6c5e2c72fe5e09d254f5dfcb6fca1de736d2749b"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldReplica.cs",
+      "sha256": "a8d51895af9c6008daf7d849678e38a8a01714f42329e7299fada906c5a562ab"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "075c64e15e5c4d8931d2fced2fb9b05a68b1d1807aec234fd5a7a55298d4b757"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/Replay067Tests.cs",
+      "sha256": "d7099907feed108a5987a44f5fa1270abc147cc4e5e0df3716841eb801ab39cd"
+    }
+  ],
+  "memoryWitness": {
+    "render": "Controlled normal WorldView and GameCamera, fixed view site and review daylight",
+    "timeline": "Scout walks out, sees an incomplete Ottoman house, walks back. The house is completed, upgraded and demolished while hidden. The original sighting remains until the player inspects the site again.",
+    "worldAndMinimap": "Last-seen mesh and hollow marker are visible in explored cells. Right click at the site gives a ground move. Resurvey clears the outline and mesh.",
+    "persistence": "Cold compressed save, deterministic replay plus backwards seek, LAN full and delta, old missing optional sighting collections.",
+    "images": [
+      {
+        "path": "Builds/BuildingMemory196/Verified/in-sight-minimap.png",
+        "sha256": "b0b2c709e4853807b269feb8e7578e5a4424ba44b9fecb9e877f1ee90a9b281f"
+      },
+      {
+        "path": "Builds/BuildingMemory196/Verified/in-sight.png",
+        "sha256": "be5c1eeed76e480069f14578835e78d3a67562ad6bac7377844c16abc5890dcc"
+      },
+      {
+        "path": "Builds/BuildingMemory196/Verified/out-of-sight-after-demolition-minimap.png",
+        "sha256": "7040264cd3a718344efc53737bef32e3d6e3465fa6fe58581e20eb3752fee3e7"
+      },
+      {
+        "path": "Builds/BuildingMemory196/Verified/out-of-sight-after-demolition.png",
+        "sha256": "65df146a75c87d57634857be288cf9ded877030238f497b89f38cac77a561088"
+      },
+      {
+        "path": "Builds/BuildingMemory196/Verified/rechecked-minimap.png",
+        "sha256": "2fe6cec972721bd7f2b6c6779b7b79113dd20c6298680d1a04d82426edcd72ff"
+      },
+      {
+        "path": "Builds/BuildingMemory196/Verified/rechecked.png",
+        "sha256": "b10b65f944ae47ccc6239f028da3d3ed70ae300b79ca31528c38ce455d964bb2"
+      }
+    ]
+  },
+  "nativeSmoke": {
+    "appBuildGUID": "52d733de07f04f99bde6dd5073912915",
+    "gameTimeSeconds": 24.60005760192871,
+    "normalQuit": true,
+    "mapId": "custom_scenario",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "scope": "Normal client launch and fleet scenario regression",
+    "receipt": "Builds/BuildingMemory196/Native/smoke.json"
+  },
+  "package": {
+    "zip_path": "Builds/BuildingMemory196/Frontier-Reckoning-196-macOS.zip",
+    "zip_bytes": 195428497,
+    "zip_sha256": "d78f0460f993a2d45888ce61c91c43b73462a289dd222518cbe873ac12ffeda6",
+    "app_file_or_symlink_count": 187,
+    "signatureVerified": true
+  },
+  "preview": {
+    "path": "Docs/Showcase/building196-remembered.jpg",
+    "sha256": "bf79dfe47ae1669774633c6ae9848aacc3e23a35fe9fc42205c1ff213a87f0f4"
+  }
+}

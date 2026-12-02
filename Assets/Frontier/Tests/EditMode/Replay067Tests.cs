@@ -66,6 +66,70 @@ namespace Frontier.Tests
             Assert.AreEqual(JsonUtility.ToJson(document),JsonUtility.ToJson(loaded),"Actual stored event-rich document must round-trip");return loaded;
         }
 
+        [Test] public void EnemyBuildingMemorySurvivesSaveReplaySeekAndLanDeltaUntilRechecked()
+        {
+            var rules=Catalog.Load();
+            var identity=Identity(rules);
+            var world=new World(rules,314159,"france","ottoman",3);
+            Vector2 start=new Vector2(76,25),destination=new Vector2(108,25),site=new Vector2(108,30);
+            var scout=world.Spawn("explorer",0,start);
+            var house=world.Spawn("house",1,site);
+            var simulation=new MatchSimulation(world);
+            using var recorder=new ReplayRecorder(simulation,identity,anchorInterval:50);
+            Steps(simulation,5);
+            Assert.AreEqual(VisibilityState.Unexplored,world.Fog.At(0,site));
+            Assert.IsFalse(world.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
+
+            Move(destination);
+            Steps(simulation,125);
+            Assert.IsTrue(world.IsVisible(0,house));
+            Move(start);
+            Steps(simulation,125);
+            var remembered=world.BuildingsLastSeenBy(0).Single(b=>b.id==house.id);
+            Assert.AreEqual("house",remembered.definition);
+            Assert.AreEqual(site,remembered.position);
+            Assert.IsFalse(world.BuildingsLastSeenBy(1).Any(b=>b.id==house.id),"Owner and observer have separate knowledge");
+            var old=LanProjection.Full(world,"memory-match","memory-epoch",1,simulation.StepCount);
+            var replica=new LanReplica(rules);
+            replica.Install(old);
+
+            Accepted(recorder,new GameCommand{player=1,kind=CommandKind.Demolish,actors=new[]{house.id}});
+            Steps(simulation,10);
+            int hiddenStep=simulation.StepCount;
+            Assert.IsFalse(house.Alive);
+            Assert.AreEqual(remembered,world.BuildingsLastSeenBy(0).Single(b=>b.id==house.id));
+            var savePath=MatchSaveStore.SlotPath(directory,1);
+            MatchSaveStore.Write(savePath,new SavedMatch{matchId="building-memory",appVersion=identity.appVersion,
+                world=world.CaptureState(),simulation=simulation.CaptureState(),selection=Array.Empty<int>(),
+                groups=Array.Empty<ControlGroupSnapshot>()});
+            var saved=MatchSaveStore.Read(savePath,identity.appVersion);
+            var restored=World.Restore(rules,saved.world);
+            Assert.AreEqual(remembered,restored.BuildingsLastSeenBy(0).Single(b=>b.id==house.id));
+            foreach(var player in saved.world.players)player.buildingSightings=null;
+            var withoutHistory=World.Restore(rules,saved.world);
+            Assert.IsFalse(withoutHistory.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
+            var next=LanProjection.Full(world,"memory-match","memory-epoch",2,simulation.StepCount);
+            Assert.IsTrue(replica.Apply(LanProjection.Delta(old,next,world.Events)),replica.Error);
+            Assert.AreEqual(remembered,replica.World.BuildingsLastSeenBy(0).Single(b=>b.id==house.id));
+
+            Move(destination);
+            Steps(simulation,125);
+            Assert.AreEqual(VisibilityState.Visible,world.Fog.At(0,site));
+            Assert.IsFalse(world.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
+            var checkedAgain=LanProjection.Full(world,"memory-match","memory-epoch",3,simulation.StepCount);
+            Assert.IsTrue(replica.Apply(LanProjection.Delta(next,checkedAgain,world.Events)),replica.Error);
+            Assert.IsFalse(replica.World.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
+
+            using var replay=new ReplaySession(rules,Cold(recorder.Finish(),rules,identity),identity);
+            PlayToEnd(replay,12);
+            Assert.IsFalse(replay.World.BuildingsLastSeenBy(0).Any(b=>b.id==house.id));
+            Assert.IsTrue(replay.Seek(hiddenStep),replay.Error);
+            Assert.AreEqual(remembered,replay.World.BuildingsLastSeenBy(0).Single(b=>b.id==house.id));
+
+            void Move(Vector2 point)=>Accepted(recorder,new GameCommand{player=0,kind=CommandKind.Order,
+                order=OrderKind.Move,actors=new[]{scout.id},point=point});
+        }
+
         [TestCase("generated_river",false)]
         [TestCase("generated_delta",true)]
         public void PaidFourSlotEconomyAndThreeAisReconstructAcrossBatchesColdReadAndBothSeekDirections(string map,bool ffa)

@@ -204,6 +204,7 @@ namespace Frontier
         public readonly List<RewardJob> rewards=new List<RewardJob>();
         public readonly List<ShipmentJob> shipments=new List<ShipmentJob>();
         public readonly Dictionary<int,Vector2> enemyMemory=new Dictionary<int,Vector2>();
+        internal readonly Dictionary<int,BuildingSighting> buildingSightings=new Dictionary<int,BuildingSighting>();
         public Cost gathered,spent,refunded,passiveIncome,tradeIncome; public int kills,losses,trained,shipsSent,treasuresClaimed,guardiansDefeated; public readonly List<string> ageHistory=new List<string>();
         // A player's markets share quotes; replacement buildings cannot reset prices.
         public int marketFoodPressure,marketWoodPressure;

@@ -59,6 +59,7 @@ namespace Frontier
             }
 
             if(world.TreatyActive)DrawTreatyBorder(world,observer);
+            foreach(var sighting in world.BuildingsLastSeenBy(observer))DrawRememberedBuilding(sighting);
             foreach(var entity in world.Entities)
                 if(entity.def.kind==EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapResource(entity);
             foreach(var entity in world.Entities)

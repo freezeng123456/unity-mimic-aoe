@@ -21,7 +21,7 @@ namespace Frontier
     }
     public static class LanProtocol
     {
-        public const int Version=2,MaxCommandBytes=65536,MaxActors=1024,MaxString=256;
+        public const int Version=3,MaxCommandBytes=65536,MaxActors=1024,MaxString=256;
         public const int MaxPeerPending=256,MaxHostPending=1024,ResultWindow=1024;
         public const int MaxMessagesPerPump=8;
         public const int MaxExpandedBytes=32*1024*1024,MaxWireBytes=8*1024*1024;

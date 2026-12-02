@@ -64,6 +64,8 @@ namespace Frontier
             lighting=new BattlefieldLighting();
             game=controller;terrainTint=new MaterialPropertyBlock();terrain=new GameObject("Authored Frontier Terrain").transform;terrain.SetParent(transform);
             entityRoot=new GameObject("Simulation Entity Views").transform;entityRoot.SetParent(transform);
+            rememberedBuildingsRoot=new GameObject("Last known enemy buildings").transform;
+            rememberedBuildingsRoot.SetParent(entityRoot,false);
             effectsRoot=new GameObject("Transient Effects").transform;effectsRoot.SetParent(transform);combatFeedback=effectsRoot.gameObject.AddComponent<CombatFeedback>();
             var mesh=new Mesh{name="128 metre frontier",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
             var vertices=new List<Vector3>();var triangles=new List<int>();var colors=new List<Color>();
@@ -104,6 +106,7 @@ namespace Frontier
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
             pendingMuzzleEvents.Clear();muzzleShots.Clear();expiredMuzzleShots.Clear();
+            ClearRememberedBuildings();
             combatFeedback.Bind(game.World,game.ObserverPlayer,effectsRoot,ResolveMuzzleOrigin);animationEventCursor=game.World?.Events.Count??0;
             foreach(var visual in visuals.Values)Release(visual);visuals.Clear();
             // Building variants are tied to a match's civilizations and ages.
@@ -517,6 +520,7 @@ namespace Frontier
                     else LastOffscreenPoseSkips++;
                 }
             }
+            UpdateRememberedBuildings(world,game.ObserverPlayer);
             if(Time.unscaledTime>=nextFog)
             {
                 nextFog=Time.unscaledTime+.35f;

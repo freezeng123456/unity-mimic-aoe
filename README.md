@@ -22,6 +22,8 @@
 
 ## 最近的画面变化
 
+- **敌方建筑记忆**失去视野后仍能看见上次侦察时的外观和位置，重访后刷新。 [196 战争迷雾对照](Docs/Content-196.md)
+
 - **小地图探索**普通与高对比小地图都能区分未探索、当前视野和已探索地形。 [195 实际侦察对照](Docs/Content-195.md)
 
 - **舰船开火与水上命中**炮焰和弹迹共享炮口位置，护卫舰从接敌侧开火，击中船只时水线泛起白沫。 [194 同机位对照](Docs/Content-194.md)
@@ -84,7 +86,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 195，可用 194 回退，整体美术仍在完善。** 本地包为 `Builds/Minimap195/Frontier-Reckoning-195-macOS.zip`。 [195 小地图与验证](Docs/Content-195.md)
+**当前本地开发候选为 196，可用 195 回退，整体美术仍在完善。** 本地包为 `Builds/BuildingMemory196/Frontier-Reckoning-196-macOS.zip`。 [196 战争迷雾与验证](Docs/Content-196.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -46,7 +46,7 @@ namespace Frontier
             discoveredLandmarks=new HashSet<int>[Players.Length];for(int i=0;i<Players.Length;i++)discoveredLandmarks[i]=new HashSet<int>();
             ReserveOpeningTradeSites();
             InitializeEconomy();InitializeMap();InitializeLandmarks();AddHausaOpeningHerd();AddLakotaOpeningBison();openingTradeSites=null;
-            InitializeNeutralAllies();InitializeJapanOrchards();Fog.Tick(Entities);RecordLandmarkDiscoveries();RebuildSpatial();
+            InitializeNeutralAllies();InitializeJapanOrchards();RefreshWorldVisibility();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");
         }
@@ -322,6 +322,7 @@ namespace Frontier
                 float tradeSpeed=TradeRouteSpeed;
                 sw.Restart();TickEconomy(dt);TickLandmarks(dt,tradeSpeed);TickNeutralAllies(dt);TickMapObjectives(dt);scenarioRuntime?.Tick(dt);LastEconomyMs=(float)sw.Elapsed.TotalMilliseconds;
                 if(Time>=fogAt){fogAt=Time+.4f;RefreshWorldVisibility();}
+                else RefreshBuildingSightings();
             }
             finally{resolvingTick=false;}
             if(!IsMatchEnded)EvaluateElimination();
