@@ -314,7 +314,8 @@ namespace Frontier
             var independenceReserve=independenceBuilding==null?new Cost():world.EntityCost(player,independenceBuilding);
             // Protect the first siege purchase so repeated infantry or camel
             // orders cannot spend its budget while the economy is gathering it.
-            string siegeUnit=p.civilization==World.Haudenosaunee?World.HaudTradeGun:p.civilization==World.Aztec?World.AztecSapper:
+            string siegeUnit=p.civilization==World.Inca?World.IncaWallCrew:
+                p.civilization==World.Haudenosaunee?World.HaudTradeGun:p.civilization==World.Aztec?World.AztecSapper:
                 indian?World.SiegeElephant:japanese?World.FlamingArrow:portuguese?"organ_gun":swedish&&p.age==2?"leather_cannon":"cannon";
             int siegeCount=world.UnitCountIncludingProduction(player,siegeUnit);
             bool planSiege=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<(indian?1:2)&&
@@ -322,7 +323,7 @@ namespace Frontier
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
                 continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+
-                (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee?siegeReserve:new Cost())+
+                (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost());
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
@@ -443,7 +444,7 @@ namespace Frontier
                 if(artillery&&indian&&planSiege)choices.Sort((a,b)=>(a.id==siegeUnit?0:1).CompareTo(b.id==siegeUnit?0:1));
                 else if(artillery&&!indian&&!portuguese&&!japanese)
                 {
-                    string preferred=p.civilization is World.Aztec or World.Haudenosaunee?siegeUnit:"cannon";
+                    string preferred=p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeUnit:"cannon";
                     choices.Sort((a,b)=>(a.id==preferred?0:1).CompareTo(b.id==preferred?0:1));
                 }
                 else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
@@ -1224,7 +1225,7 @@ namespace Frontier
             if(!CanSpend(cost,reserve,id))return false;
             var visible=new List<EntityState>();foreach(var enemy in world.Entities)
                 if(AiResourceContinuity072.EconomicThreat(world,player,enemy))visible.Add(enemy);
-            var resourceSites=id==World.Torp||id==World.Shrine||id==World.HaudRelay||id==World.AztecChinampa&&world.Layout.HasWater
+            var resourceSites=id is World.Torp or World.Shrine or World.HaudRelay or World.IncaTambo||id==World.AztecChinampa&&world.Layout.HasWater
                 ?new List<(Vector2 point,float value)>():null;
             for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
             {
@@ -1239,6 +1240,7 @@ namespace Frontier
                         World.Torp=>world.TorpSiteValue(player,point),
                         World.Shrine=>world.ShrineSiteValue(player,point),
                         World.HaudRelay=>1+Vector2.Dot(point-home,(enemyStart-home).normalized)/40,
+                        World.IncaTambo=>world.PlannedIncaRoadCount(player,point)+Vector2.Dot(point-home,(enemyStart-home).normalized)/40,
                         _=>world.ChinampaTerrainFactor(point)
                     };
                     if(value>=minimumSiteValue)resourceSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
@@ -1268,6 +1270,7 @@ namespace Frontier
             World.Lakota=>World.LakotaWarHut,
             World.Aztec=>World.AztecCausewayLodge,
             World.Haudenosaunee=>World.HaudLodge,
+            World.Inca=>World.IncaLodge,
             _=>"barracks"
         };
         private static string CavalryBuilding(PlayerState p)=>p.civilization switch
@@ -1276,11 +1279,13 @@ namespace Frontier
             World.Lakota=>World.LakotaCorral,
             World.Aztec=>World.AztecCausewayLodge,
             World.Haudenosaunee=>World.HaudLodge,
+            World.Inca=>World.IncaLodge,
             _=>"stable"
         };
         private static string ArtilleryBuilding(PlayerState p)=>p.civilization==World.Japanese?World.JapaneseCastle:
             p.civilization==World.Chinese?World.ChineseCastle:p.civilization==World.Indian?World.Caravanserai:
-            p.civilization==World.Aztec?World.AztecSiegeHouse:p.civilization==World.Haudenosaunee?World.HaudYard:"foundry";
+            p.civilization==World.Aztec?World.AztecSiegeHouse:p.civilization==World.Haudenosaunee?World.HaudYard:
+            p.civilization==World.Inca?World.IncaYard:"foundry";
         private bool NeedsArtillery(PlayerState p,string building)=>(p.civilization!=World.Indian||p.age>=3)&&
             p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
@@ -1414,6 +1419,10 @@ namespace Frontier
                 score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*7;
             if(unit.id is World.HaudArcher or World.HaudMarksman)
                 score=(unit.id==World.HaudMarksman?38:35)+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.HeavyInfantry)!=0).Count)*5;
+            if(unit.id==World.IncaGuard)
+                score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*7;
+            if(unit.id==World.IncaBowman)
+                score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.HeavyInfantry)!=0).Count)*5;
             if(unit.id==World.RussianPoleGuard)
                 score=27+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*9;
             if(unit.id=="fulani_archer")score=37;

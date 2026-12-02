@@ -102,6 +102,7 @@ namespace Frontier
                 autoHeal=d.healer,hp=complete?d.hp:Mathf.Max(1,d.hp*.05f),construction=complete?1:0,remaining=d.amount,rally=position+new Vector2(0,-d.depth*.5f-3)};
             Entities.Add(e);byId[e.id]=e;
             if(d.kind==EntityKind.Building)SetBuildingObstacle(e,true);
+            if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntitySpawned(e);e.hp=complete?MaxHp(e):Mathf.Max(1,MaxHp(e)*.05f);
             Emit("Spawn",owner,e.id,d.name);
             return e;
@@ -122,6 +123,7 @@ namespace Frontier
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
+            if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);
             if(!consumed&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
             if(killerOwner>=0&&killerOwner<Players.Length&&IsHostileTarget(killerOwner,e)&&e.def.kind!=EntityKind.Resource)

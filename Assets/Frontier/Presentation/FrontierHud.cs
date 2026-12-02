@@ -329,6 +329,8 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                else if(selected.def.id==World.IncaTambo&&selected.owner==game.ObserverPlayer)
+                    details.text+=$"\nRoad links {w.IncaRoadLinkCount(selected.id)} · Allied foot movement +25% on linked roads";
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
                 {
                     string reason=w.RelayShipmentReason(p.id,selected);
@@ -831,6 +833,7 @@ namespace Frontier
             World.Italian=>"HOME CITY · GENOA",
             World.Aztec=>"HOME CITY · TENOCHTITLAN",
             World.Haudenosaunee=>"HOME CITY · ONONDAGA",
+            World.Inca=>"HOME CITY · CUSCO",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

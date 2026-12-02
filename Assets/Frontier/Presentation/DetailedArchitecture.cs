@@ -31,6 +31,7 @@ namespace Frontier
             bool ItalianSettlementBuilding=>civ==World.Italian&&entity.def.id is "town" or "house" or World.ItalianLoggia;
             bool AztecSettlementBuilding=>civ==World.Aztec&&entity.def.id is "town" or "house" or World.AztecCausewayLodge or World.AztecSiegeHouse;
             bool HaudSettlementBuilding=>civ==World.Haudenosaunee&&entity.def.id is "town" or World.HaudLonghouse or World.HaudRelay or World.HaudLodge or World.HaudYard;
+            bool IncaSettlementBuilding=>civ==World.Inca&&entity.def.id is "town" or World.IncaTambo or World.IncaHouse or World.IncaLodge or World.IncaYard;
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
@@ -92,6 +93,12 @@ namespace Frontier
                     trim=M(S.Stone,.68f,.58f,.44f);
                     stone=M(S.Stone,.48f,.43f,.34f);
                 }
+                if(IncaSettlementBuilding)
+                {
+                    facade=M(S.Stone,.63f,.61f,.48f);
+                    trim=M(S.Stone,.72f,.68f,.53f);
+                    stone=M(S.Stone,.49f,.49f,.39f);
+                }
                 roofSurface=ottoman||dutch||wayfarer||portuguese||spanish||german?S.Tile:S.Slate;
                 roofColor=dutch?new Color(.54f,.25f,.14f):french?new Color(.24f,.34f,.41f):ottoman?new Color(.52f,.32f,.19f):wayfarer?new Color(.64f,.52f,.35f):highland?new Color(.25f,.31f,.31f):portuguese?new Color(.71f,.35f,.20f):spanish?new Color(.64f,.29f,.19f):german?new Color(.47f,.25f,.22f):swedish?new Color(.28f,.32f,.35f):new Color(.31f,.34f,.33f);
                 if(PhasedFrenchConstruction)roofColor=new Color(.30f,.39f,.47f);
@@ -113,6 +120,11 @@ namespace Frontier
                     roofSurface=S.Wood;
                     roofColor=new Color(.55f,.41f,.26f);
                 }
+                if(IncaSettlementBuilding)
+                {
+                    roofSurface=S.Wood;
+                    roofColor=new Color(.67f,.54f,.31f);
+                }
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
                 shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
@@ -131,7 +143,7 @@ namespace Frontier
                 }
                 switch(entity.def.id)
                 {
-                    case "town": if(HaudSettlementBuilding)HaudBarkHall();else if(AztecSettlementBuilding)AztecMasonryCourt(2.16f,true);else if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
+                    case "town": if(IncaSettlementBuilding)IncaTerraceCourt();else if(HaudSettlementBuilding)HaudBarkHall();else if(AztecSettlementBuilding)AztecMasonryCourt(2.16f,true);else if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
                     case "house": if(AztecSettlementBuilding)AztecMasonryCourt(1.50f,false);else if(MaltaSettlementBuilding)MalteseStoneCourt(false);else House();break;
                     case "torp": SwedishTorp106();break;
                     case "barracks": if(french)FrenchBarracks();else if(ottoman)OttomanBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
@@ -182,6 +194,10 @@ namespace Frontier
                     case World.HaudRelay:
                     case World.HaudLodge:
                     case World.HaudYard: HaudBarkHall();break;
+                    case World.IncaHouse:
+                    case World.IncaTambo:
+                    case World.IncaLodge:
+                    case World.IncaYard: IncaTerraceCourt();break;
                     default: House();break;
                 }
                 RefineArchitecture085();

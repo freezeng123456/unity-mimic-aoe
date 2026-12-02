@@ -35,6 +35,7 @@ namespace Frontier
                 Entities.Add(e);byId.Add(e.id,e);
             }
             Navigation.RestoreState(s.landNavigation);WaterNavigation.RestoreState(s.waterNavigation);Fog.RestoreState(s.visibility);
+            InvalidateIncaRoads();
             Time=s.time;Paused=s.paused;Winner=s.winner;nextId=s.nextId;fogAt=s.fogAt;nextEvacuation=s.nextEvacuation;
             Projectiles.Clear();foreach(var projectile in s.projectiles)Projectiles.Add(SnapshotCodec.Clone(projectile));
             burningArrows.Clear();burningArrows.AddRange(s.burningArrows??Array.Empty<BurningArrowState>());TerrainObstacles.Clear();TerrainObstacles.AddRange(s.terrainObstacles);

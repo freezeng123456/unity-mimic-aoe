@@ -387,6 +387,17 @@ namespace Frontier
                     Beam(rig.TorsoKit,"Woodland quiver",new Vector3(.22f,1.01f,-.20f),
                         new Vector3(-.16f,1.56f,-.22f),.16f,.12f,leather);
             }
+            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew)
+            {
+                rig.TorsoKit=Pivot(root,"Andean woven field kit",Vector3.zero);
+                var cloth=new Color(.68f,.52f,.33f);
+                Beam(rig.TorsoKit,"Woven back strap",new Vector3(.23f,1.27f,-.19f),
+                    new Vector3(-.21f,.88f,-.17f),.11f,.032f,cloth);
+                Beam(rig.TorsoKit,"Colored shoulder trim",new Vector3(-.26f,1.30f,.12f),
+                    new Vector3(.20f,1.20f,.22f),.105f,.032f,team);
+                Section(rig.TorsoKit,"Travel pack",new Vector3(-.18f,.94f,-.23f),
+                    new Vector2(.21f,.18f),new Vector2(.25f,.20f),.24f,cloth);
+            }
             if(unit==World.ItalianBillman)
             {
                 rig.TorsoKit=Pivot(root,"Guild billman's leather kit",Vector3.zero);
@@ -942,7 +953,7 @@ namespace Frontier
                 if(e.def.id==World.Humbaraci)EquipHumbaraciMortar(rig);
             }
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
-            else if(e.def.id==World.AztecSapper)
+            else if(e.def.id is World.AztecSapper or World.IncaWallCrew)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Stonework lever",Vector3.zero);
                 Beam(rig.Weapon,"Hardwood lever",new Vector3(0,-.44f,0),new Vector3(0,1.50f,0),.105f,.092f,wood);
@@ -973,7 +984,7 @@ namespace Frontier
                 var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
                 MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
             }
-            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id is World.AztecCausewayGuard or World.HaudGuard)
+            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id is World.AztecCausewayGuard or World.HaudGuard or World.IncaGuard)
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
@@ -988,7 +999,7 @@ namespace Frontier
             else if(bow)
             {
                 bool compact=e.def.id==World.CavalryArcher||e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow"||
-                    e.def.id is World.AztecLakeGuide or World.AztecLakeBowman or World.HaudGuide;
+                    e.def.id is World.AztecLakeGuide or World.AztecLakeBowman or World.HaudGuide or World.IncaRunner;
                 float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
                 rig.Weapon=Pivot(rig.WeaponPivot,yumi?"Asymmetric yumi bow":compact?"Compact bow":"Longbow",Vector3.zero);

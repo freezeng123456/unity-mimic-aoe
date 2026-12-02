@@ -54,6 +54,7 @@ namespace Frontier
         }
         private void DeactivatePlayer(int player)
         {
+            if(Players[player].civilization==Inca)InvalidateIncaRoads();
             foreach(var e in Entities)if(e.owner==player)
             {
                 ClearHealing076(e);e.autoHeal=false;ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();e.fireAt=-1;e.attackTarget=0;e.status="Eliminated";

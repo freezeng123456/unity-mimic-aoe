@@ -29,6 +29,12 @@ namespace Frontier
             if(id==World.AztecChinampa&&reason=="")
                 return new BuildPlacementPreview079(id,definition.name,point,reason,
                     world.ChinampaIrrigated(point)?"READY · irrigated +30%":"READY · dry raised beds");
+            if(id==World.IncaTambo&&reason=="")
+            {
+                int links=world.PlannedIncaRoadCount(player,point);
+                return new BuildPlacementPreview079(id,definition.name,point,reason,
+                    $"{links} road {(links==1?"link":"links")} · +25% foot speed");
+            }
             return new BuildPlacementPreview079(id,definition.name,point,reason);
         }
         public static BuildPlacementPreview079 EvaluateWonder(World world,int player,string id,int town,string choice,Vector2 hover)

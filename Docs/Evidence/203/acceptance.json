@@ -1,0 +1,265 @@
+{
+  "status": "INCA_WAYSTATION_ROADS_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 22,
+    "inca": {
+      "entities": 8,
+      "techs": 6,
+      "cards": 8,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "playMode": "Menu civilization selection, paid Age II, mouse placement and movement, textured road, skinned spear infantry, and removal. Funding supplied by fixture.",
+    "editMode": "Paid two-link chain, restoration before timing, dynamic blockage, enemy exclusion, identical march endpoints, and standard AI from normal opening.",
+    "macOS": "Normal Mac binary, Winding skirmish from Age I with autoplay."
+  },
+  "editMode": {
+    "path": "Builds/IncaRoads203/edit-final.xml",
+    "sha256": "89d0620aee4178a4adb85cec095aaf7d6a20aebb0cd2dcded6a435fd370aa973",
+    "passed": 83,
+    "newCasesVerified": [
+      "CompletedRoadShortensTheSameMarchAndObstaclesSeverIt",
+      "StandardAiFromAgeOneBuildsARoadAndTrainsItsOwnInfantry"
+    ],
+    "caseOutput": [
+      "Inca road march 8.96 m: 1.80s with road; 2.30s after demolition",
+      "Winding standard AI at 307.0s: road 280.5s; paid infantry 307.0s"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/IncaRoads203/play-final.xml",
+    "sha256": "408fd9024235ecf35b624ad0783d59447ea4bad156e8b1c244e74f9c7d386cfe",
+    "passed": 18,
+    "newCasesVerified": [
+      "PaysForAWaystationAndMarchesAcrossItsRenderedRoad"
+    ],
+    "caseOutput": [
+      "FRONTIER_REPORT /Users/Apple_501/Library/Application Support/Frontier Workshop/Frontier Reckoning/Reports/20261202-185712-340-422bf4a179794623a446965fa9fe8a6a-menu_exit.json"
+    ]
+  },
+  "standardAi": {
+    "seed": 314159,
+    "stopAtSeconds": 307.0,
+    "roadAtSeconds": 280.5,
+    "paidInfantryAtSeconds": 307.0
+  },
+  "march": {
+    "metresMeasuredBetweenOrders": 8.96,
+    "secondsOnRoad": 1.8,
+    "secondsWithoutRoad": 2.3
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/BuildPlacementPreview079.cs",
+      "sha256": "fa61db6ac99808cb139fa8370be359344f22040b82c0a30a0cd8ce19d9acf92c"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "89ac443b373cf6291b571c0cae1dfdc10bcde223069001773cced9076b7fba91"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture085.cs",
+      "sha256": "0e6f49ced0c998ba7b057a55b0db16dee6ef1a3687d5a53cc557e1bbff8ce5a9"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "e4edab783a6481b2288d3682ed6d898484be1a783ff0b3d9bcea317a7015f2af"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureInca.cs",
+      "sha256": "ef8cf075989211ad1277be85d498ca677fc4d92f1197720b0ccf78b15ea340f0"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureInca.cs.meta",
+      "sha256": "005a914c850b33019fa68d5277ae2ace51ddd2edf51f07977297d552234cbbc3"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "2a63015aa4faa494f949e63e60f98a3aa75129b3dfc4a78ca1acad6149696ab9"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/LandscapePresentation.cs",
+      "sha256": "d2f66e5f470a45beac11aeca1a459675601a83cef7860358f7b1f511c6049ad5"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "1cd537ec67fb174f3611a92f7ffdb91e8991f2497b9527f4225a02cd87464d57"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralJapanese107.cs",
+      "sha256": "f8330b52fd1e9b642548dc9d1df99db1702d3a15be93e6a31b67f5e6badb4965"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "db3c5b19f3b21b4d64414c8ebc85ec0a8a4d295203f7079a1b8eeeddeb775388"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "94475f7df4e65d2c2d5ae1deb053748b23efdbcd03234515902d0edf8da18c95"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldView.cs",
+      "sha256": "4dc199d3c9a615e929e162d5581bad493cc2c91677c844c9f5395b77ec0a48d1"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewIncaRoads.cs",
+      "sha256": "7d35f4f317bf83e4601b860100c05d2709bf443029ff05eaeca9e1a275446783"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/WorldViewIncaRoads.cs.meta",
+      "sha256": "e3d45adfce81b2da18db85fc1a58db3da993796ade8644764cbc4d7b4b57ebb5"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "fc44471de285b0d58465701333f398da75d46e9a5b3dd6a61ca9fc5b8ecd1305"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "7e309086d828485b8ddb97461007b940346b3a55726413d6453fd935fc6a7b4c"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "6c30893b74e2f82e824790d865a558d56ccea61b8f0aa1af6b0c2a98d9c65640"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IncaRoads.cs",
+      "sha256": "1ca82800279d4a8091f231e9ce748905560b2bb6b2c8a42bf79513e3efdc7eda"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IncaRoads.cs.meta",
+      "sha256": "21d7d1dc679670abf7aa783ec3f00c6b7707ccb58efb552aed5ab6e8a8b93c06"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "bf4ca636f80072df4f214bbabd41b46ec98f89126463b4d492346934ad3e224e"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "3f6d43165890796c47a1e7c469aefd9ca8584975c066f62ace0b155082657a27"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SwedishTorps106.cs",
+      "sha256": "effc3162cb5c1b44db08852b452712dde5181abecfa0b47f66f580f44c550d07"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Teams.cs",
+      "sha256": "1e07230b6d84badf8d2bb7d2581d445a82513ab60046ae947e217e61bfae5a31"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "41a97b1e348771918e4b08811443a75c436f1da905fedc903dc1ba15d781a9cf"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldReplica.cs",
+      "sha256": "579dd2a36fa6b70330dc1e192c1b4547dcc4a3f7ffebcce0b01815b5f3eec653"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/IncaRoadTests.cs",
+      "sha256": "5b3f440b99587cee5ab65bfbb2577ca0559f3efe798fc08658eae4d24f660d7a"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/IncaRoadTests.cs.meta",
+      "sha256": "ca569f8256ae8c075b5d072da61729de7243915d62cca16bc4e94b2891ae7f90"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/IncaSkirmishTests.cs",
+      "sha256": "220dbef132263f3e576fa185e2a582e423309e7c59250fa2853710783c2688a5"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/IncaSkirmishTests.cs.meta",
+      "sha256": "7e5cc8e7a9e18b122019f345aed9bf6ba33105e3900fa5bab22c2dcc1258cf19"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "2169353ee8fa1c7071efab4e15d9190d21215537a9c680e3ec5c95d9e62d06d5"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/inca203-road.jpg",
+    "sha256": "308999e1a7fccac949915accc71d6e2f5a7dabefd6d4d60f8de6df126b4309fb"
+  },
+  "native": {
+    "receipt": "Builds/IncaRoads203/Native/smoke.json",
+    "receiptSha256": "5e7fe99f6c3cc10067b53f2a396e3b004c7ee61686dcdb8f7d3e7de1dd3a3300",
+    "eventLog": "Builds/IncaRoads203/Native/Data/Reports/20261202-185919-529-bf49eea88cc947f4a06c83ae4493a397-quit-events.jsonl",
+    "eventLogSha256": "a8a0f722e5f15d3516a24e6fd120f464b9276e6498ab17b0e0aab785fd5599fc",
+    "appBuildGUID": "fa2ac9cfc28a40d3bf3e5477fa018239",
+    "civilizations": [
+      "inca",
+      "haudenosaunee"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 296.9089050292969,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [],
+    "incaMilestones": [
+      {
+        "time": 163.9008026123047,
+        "kind": "ShipmentArrived",
+        "message": "Terrace Families arrived",
+        "entity": 1
+      },
+      {
+        "time": 238.90538024902344,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1
+      },
+      {
+        "time": 238.90538024902344,
+        "kind": "AgeRouteChosen",
+        "message": "inca_pass_captain_2",
+        "entity": 1
+      },
+      {
+        "time": 241.2055206298828,
+        "kind": "Payment",
+        "message": "Foundation Tambo Waystation: 0 F / 145 W / 35 C",
+        "entity": 151
+      },
+      {
+        "time": 241.2055206298828,
+        "kind": "Spawn",
+        "message": "Tambo Waystation",
+        "entity": 163
+      },
+      {
+        "time": 280.5079040527344,
+        "kind": "BuildingComplete",
+        "message": "Tambo Waystation ready",
+        "entity": 163
+      },
+      {
+        "time": 282.00799560546875,
+        "kind": "ProductionQueued",
+        "message": "inca_hillside_bow \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 289.408447265625,
+        "kind": "ShipmentArrived",
+        "message": "Settler Reserves arrived",
+        "entity": 1
+      }
+    ],
+    "stationsCompleted": [
+      {
+        "time": 280.5079040527344,
+        "entity": 163,
+        "position": {
+          "x": 24.0,
+          "y": 52.0
+        }
+      }
+    ],
+    "militaryTrained": []
+  },
+  "package": {
+    "zip_path": "Builds/IncaRoads203/Frontier-Reckoning-203-macOS.zip",
+    "zip_bytes": 195455555,
+    "zip_sha256": "3c91f7a64baf843bc7e93ced0bfe8f8feee1bd7319c4f461472d2e57095c5a74",
+    "archived_app_all_files_sha256_match": true
+  }
+}

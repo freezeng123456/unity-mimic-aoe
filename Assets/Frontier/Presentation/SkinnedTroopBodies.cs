@@ -40,6 +40,9 @@ namespace Frontier
                 World.HaudArcher=>"lakota_cetan_bow",
                 World.HaudGuard=>"lakota_club_warrior",
                 World.HaudMarksman=>"lakota_rifle_rider",
+                World.IncaRunner=>"native_scout",
+                World.IncaBowman=>"lakota_cetan_bow",
+                World.IncaGuard or World.IncaWallCrew=>"lakota_club_warrior",
                 _=>id
             };
             if(installed==null)

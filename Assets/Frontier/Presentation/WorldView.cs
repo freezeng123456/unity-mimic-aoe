@@ -98,6 +98,7 @@ namespace Frontier
         public void ResetWorld()
         {
             lighting.Apply(game.World?.MapId);
+            ResetIncaRoadView();
             RaidAlerts090.Clear();
             HidePreviousVisibility();
             treatyBorderPixels=null;treatyBorderObserver=-1;
@@ -529,6 +530,7 @@ namespace Frontier
                 nextFog=Time.unscaledTime+.35f;
                 long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();
                 UpdateFog(world);
+                UpdateIncaRoadView(world,game.ObserverPlayer);
                 LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);
                 foreach(var streets in settlementStreets)streets.Refresh(world,game.ObserverPlayer,terrain);
             }

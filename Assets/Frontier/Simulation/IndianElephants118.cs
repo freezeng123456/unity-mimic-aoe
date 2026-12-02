@@ -15,6 +15,7 @@ namespace Frontier
                 Lakota=>LakotaWarChief,
                 Aztec=>AztecLakeGuide,
                 Haudenosaunee=>HaudGuide,
+                Inca=>IncaRunner,
                 _=>"explorer"
             };
 

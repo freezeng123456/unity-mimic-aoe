@@ -85,6 +85,11 @@ namespace Frontier
             if(id==LakotaTribalMarketplace&&VisibleTribalMarketplaceMine(player,d,point)==null)
                 return "Place beside a visible coin mine without a Tribal Marketplace";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
+            if(id==IncaTambo)
+            {
+                var roadReason=IncaTamboPlacementReason(player,point);
+                if(roadReason!="")return roadReason;
+            }
             if(id==HaudRelay&&RelayLonghouse(player,point)==null)
                 return "Place within 14 m of a completed Longhouse on the same bank";
             if(id=="dock")
@@ -397,6 +402,7 @@ namespace Frontier
                 if(b.Complete)
                 {
                     b.wagonFoundation=false;
+                    if(IsIncaRoadBuilding(b))InvalidateIncaRoads();
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
                     if(b.ageWonderAge>0)CompleteAgeWonder(b);
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
@@ -801,7 +807,7 @@ namespace Frontier
         float AttackFactor(EntityState e)
         {float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
         public float Speed(EntityState e)
-        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return (e.def.speed*factor+(NizamAssaultActive(e)?1:0))*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e);}
+        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return (e.def.speed*factor+(NizamAssaultActive(e)?1:0))*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e);}
         public float GatherRate(EntityState worker,EntityState resource)
         {
             var player=Players[worker.owner];float factor=1;

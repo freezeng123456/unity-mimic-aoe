@@ -604,6 +604,7 @@
       "bonuses": [],
       "meleeBonuses": [],
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -665,6 +666,7 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -725,6 +727,7 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "river",
@@ -798,6 +801,7 @@
       "trainXp": 6,
       "killXp": 12,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -861,6 +865,7 @@
       "trainXp": 10,
       "killXp": 20,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "ottoman",
@@ -927,6 +932,7 @@
       "trainXp": 9,
       "killXp": 18,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "river",
@@ -986,6 +992,7 @@
       "trainXp": 16,
       "killXp": 16,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "coast",
@@ -1039,6 +1046,7 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "japanese",
@@ -1102,6 +1110,7 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "japanese",
@@ -1245,6 +1254,7 @@
       "killXp": 20,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "swedish",
         "japanese",
@@ -1298,6 +1308,7 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "chinese",
@@ -1351,6 +1362,7 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "chinese",
@@ -1365,6 +1377,7 @@
       "producer": "",
       "civilization": "",
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "japanese",
@@ -3176,6 +3189,7 @@
       "killXp": 15,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -3465,6 +3479,7 @@
       "killXp": 80,
       "garrisonAttackLimit": 0,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -3524,6 +3539,7 @@
       "trainXp": 0,
       "killXp": 30,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -3586,6 +3602,7 @@
       "trainXp": 30,
       "killXp": 60,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "coast",
@@ -4611,6 +4628,7 @@
       "buildXp": 55,
       "killXp": 65,
       "excludedCivilizations": [
+        "inca",
         "haudenosaunee",
         "aztec",
         "wayfarer",
@@ -7563,6 +7581,249 @@
       "buildXp": 32,
       "killXp": 35,
       "detectionRange": 7
+    },
+    {
+      "id": "inca_terrace_house",
+      "name": "Terrace House",
+      "description": "Stone footings and timber roofing. Provides 12 population.",
+      "civilization": "inca",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 120
+      },
+      "hp": 1130,
+      "width": 3,
+      "depth": 3.1,
+      "vision": 16,
+      "time": 33,
+      "age": 1,
+      "capacity": 12,
+      "buildXp": 16,
+      "killXp": 17
+    },
+    {
+      "id": "inca_tambo",
+      "name": "Tambo Waystation",
+      "description": "Build 9 to 27 metres from an own connected town or Tambo. Completed clear-land links let allied foot troops and settlers move 25% faster.",
+      "civilization": "inca",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 145,
+        "coin": 35
+      },
+      "hp": 1400,
+      "width": 3.15,
+      "depth": 3.25,
+      "vision": 17,
+      "time": 36,
+      "age": 2,
+      "buildXp": 23,
+      "killXp": 26
+    },
+    {
+      "id": "inca_pass_lodge",
+      "name": "Pass Lodge",
+      "description": "Trains Pass Guards and Hillside Archers.",
+      "civilization": "inca",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 175
+      },
+      "hp": 1640,
+      "width": 4.1,
+      "depth": 4.2,
+      "vision": 18,
+      "time": 41,
+      "age": 2,
+      "buildXp": 25,
+      "killXp": 30
+    },
+    {
+      "id": "inca_masonry_yard",
+      "name": "Masonry Yard",
+      "description": "Trains Wall Crews to break defended positions.",
+      "civilization": "inca",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 205,
+        "coin": 55
+      },
+      "hp": 1600,
+      "width": 4.2,
+      "depth": 4.4,
+      "vision": 18,
+      "time": 45,
+      "age": 3,
+      "buildXp": 28,
+      "killXp": 31
+    },
+    {
+      "id": "inca_trail_runner",
+      "name": "Trail Runner",
+      "description": "Fast bow scout that reveals terrain and claims treasures.",
+      "civilization": "inca",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "",
+      "tags": 512,
+      "scout": true,
+      "cost": {},
+      "hp": 310,
+      "radius": 0.4,
+      "speed": 5.0,
+      "vision": 26,
+      "damage": 10,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 13,
+      "period": 2.4,
+      "windup": 0.4,
+      "projectileSpeed": 26,
+      "damageKind": 1,
+      "detectionRange": 8,
+      "time": 20,
+      "age": 1,
+      "population": 0,
+      "killXp": 18
+    },
+    {
+      "id": "inca_pass_guard",
+      "name": "Pass Guard",
+      "description": "Sturdy spear infantry that protects road junctions, settlements and archers.",
+      "civilization": "inca",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "inca_pass_lodge",
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "wood": 30
+      },
+      "hp": 190,
+      "radius": 0.42,
+      "speed": 3.75,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 18,
+      "siegeDamage": 11,
+      "range": 1.4,
+      "period": 2.2,
+      "windup": 0.36,
+      "damageKind": 0,
+      "meleeResist": 0.09,
+      "rangedResist": 0.13,
+      "time": 25,
+      "population": 1,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.65
+        }
+      ],
+      "trainXp": 6,
+      "killXp": 11,
+      "age": 2
+    },
+    {
+      "id": "inca_hillside_bow",
+      "name": "Hillside Archer",
+      "description": "Longer-ranged infantry for controlling approaches to fortified passes.",
+      "civilization": "inca",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "inca_pass_lodge",
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "wood": 40
+      },
+      "hp": 122,
+      "radius": 0.38,
+      "speed": 4.27,
+      "vision": 19,
+      "damage": 17,
+      "meleeDamage": 6,
+      "siegeDamage": 8,
+      "range": 17.2,
+      "period": 2.55,
+      "windup": 0.46,
+      "projectileSpeed": 26,
+      "damageKind": 1,
+      "time": 25,
+      "population": 1,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.65
+        }
+      ],
+      "trainXp": 6,
+      "killXp": 11,
+      "age": 2
+    },
+    {
+      "id": "inca_wall_crew",
+      "name": "Wall Crew",
+      "description": "Durable siege infantry that advances behind the line and strikes structures at close range.",
+      "civilization": "inca",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "inca_masonry_yard",
+      "tags": 16387,
+      "cost": {
+        "food": 115,
+        "wood": 75,
+        "coin": 55
+      },
+      "hp": 264,
+      "radius": 0.46,
+      "speed": 3.3,
+      "vision": 17,
+      "damage": 15,
+      "meleeDamage": 15,
+      "siegeDamage": 58,
+      "range": 1.48,
+      "period": 2.6,
+      "windup": 0.55,
+      "damageKind": 0,
+      "meleeResist": 0.11,
+      "rangedResist": 0.15,
+      "time": 33,
+      "population": 2,
+      "age": 3,
+      "batch": 3,
+      "trainXp": 8,
+      "killXp": 14
     },
     {
       "id": "haud_longhouse",
@@ -16573,6 +16834,115 @@
       "tags": 0
     },
     {
+      "id": "inca_road_wardens",
+      "name": "Road Wardens",
+      "description": "Tambo Waystations and Terrace Houses gain 20% health.",
+      "civilization": "inca",
+      "building": "inca_tambo",
+      "age": 3,
+      "cost": {
+        "wood": 110,
+        "coin": 110
+      },
+      "time": 32,
+      "units": [
+        "inca_tambo",
+        "inca_terrace_house"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "inca_pass_drill",
+      "name": "Pass Companies",
+      "description": "Pass Guards and Hillside Archers gain 12% health.",
+      "civilization": "inca",
+      "building": "",
+      "age": 2,
+      "units": [
+        "inca_pass_guard",
+        "inca_hillside_bow"
+      ],
+      "health": 0.12
+    },
+    {
+      "id": "inca_masonry_labor",
+      "name": "Masonry Labor",
+      "description": "Wall Crews gain 15% health and attack.",
+      "civilization": "inca",
+      "building": "inca_masonry_yard",
+      "age": 4,
+      "cost": {
+        "food": 215,
+        "coin": 205
+      },
+      "time": 43,
+      "units": [
+        "inca_wall_crew"
+      ],
+      "health": 0.15,
+      "attack": 0.15
+    },
+    {
+      "id": "veteran_inca_companies",
+      "name": "Veteran Pass Companies",
+      "description": "Improves Pass Guard and Hillside Archer health and attack by 20%.",
+      "civilization": "inca",
+      "building": "inca_pass_lodge",
+      "age": 3,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 35,
+      "requires": "",
+      "units": [
+        "inca_pass_guard",
+        "inca_hillside_bow"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "guard_inca_companies",
+      "name": "Guard Pass Companies",
+      "description": "Improves Pass Guard and Hillside Archer health and attack by 20%.",
+      "civilization": "inca",
+      "building": "inca_pass_lodge",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 48,
+      "requires": "veteran_inca_companies",
+      "units": [
+        "inca_pass_guard",
+        "inca_hillside_bow"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "imperial_inca_companies",
+      "name": "Imperial Pass Companies",
+      "description": "Improves Pass Guard and Hillside Archer health and attack by 20%.",
+      "civilization": "inca",
+      "building": "inca_pass_lodge",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 60,
+      "requires": "guard_inca_companies",
+      "units": [
+        "inca_pass_guard",
+        "inca_hillside_bow"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
       "id": "haud_stacked_bark",
       "name": "Double Bark Frame",
       "description": "Longhouses and Relay Storehouses gain 20% health.",
@@ -20490,6 +20860,90 @@
       "count": 2
     },
     {
+      "id": "inca_valley_timber_1",
+      "name": "Valley Timber",
+      "description": "Ships 230 wood for the settlement.",
+      "civilization": "inca",
+      "age": 1,
+      "crates": {
+        "wood": 230
+      },
+      "travel": 35
+    },
+    {
+      "id": "inca_terrace_families_1",
+      "name": "Terrace Families",
+      "description": "Ships three Settlers.",
+      "civilization": "inca",
+      "age": 1,
+      "unit": "villager",
+      "count": 3,
+      "travel": 39
+    },
+    {
+      "id": "inca_tambo_supply_2",
+      "name": "Roadside Stores",
+      "description": "Ships 185 wood and 65 coin to fund a Tambo.",
+      "civilization": "inca",
+      "age": 2,
+      "crates": {
+        "wood": 185,
+        "coin": 65
+      },
+      "travel": 35
+    },
+    {
+      "id": "inca_pass_guard_2",
+      "name": "Pass Watch",
+      "description": "Ships five Pass Guards.",
+      "civilization": "inca",
+      "age": 2,
+      "unit": "inca_pass_guard",
+      "count": 5,
+      "travel": 39
+    },
+    {
+      "id": "inca_pass_drill_2",
+      "name": "Pass Companies",
+      "description": "Pass Guards and Hillside Archers gain 12% health.",
+      "civilization": "inca",
+      "age": 2,
+      "tech": "inca_pass_drill",
+      "travel": 39
+    },
+    {
+      "id": "inca_masonry_crew_3",
+      "name": "Stoneworkers",
+      "description": "Ships three Wall Crews.",
+      "civilization": "inca",
+      "age": 3,
+      "unit": "inca_wall_crew",
+      "count": 3,
+      "travel": 44
+    },
+    {
+      "id": "inca_valley_levy_4",
+      "name": "Valley Tribute",
+      "description": "Ships 430 wood and 370 coin.",
+      "civilization": "inca",
+      "age": 4,
+      "crates": {
+        "wood": 430,
+        "coin": 370
+      },
+      "travel": 46
+    },
+    {
+      "id": "inca_highland_reserve_5",
+      "name": "Highland Reserve",
+      "description": "Ships eight Hillside Archers.",
+      "civilization": "inca",
+      "age": 5,
+      "unit": "inca_hillside_bow",
+      "count": 8,
+      "travel": 49
+    },
+    {
       "id": "haud_elm_timbers_1",
       "name": "Elm Timbers",
       "description": "Ships 230 wood for the opening settlement.",
@@ -21907,6 +22361,22 @@
       },
       "houseCost": {
         "wood": 100
+      }
+    },
+    {
+      "id": "inca",
+      "name": "Inca",
+      "description": "Build Tambos to connect settlements with land routes that speed up allied foot soldiers and settlers. Hold the passes with archers, spearmen and Wall Crews.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 310,
+        "wood": 255,
+        "coin": 115
+      },
+      "houseCost": {
+        "wood": 120
       }
     },
     {
@@ -23911,6 +24381,86 @@
       "crates": {
         "wood": 1100
       }
+    },
+    {
+      "id": "inca_road_steward_2",
+      "name": "Road Steward",
+      "description": "Receive 160 wood and 55 coin for your first waystation.",
+      "civilization": "inca",
+      "age": 2,
+      "crates": {
+        "wood": 160,
+        "coin": 55
+      }
+    },
+    {
+      "id": "inca_pass_captain_2",
+      "name": "Pass Captain",
+      "description": "Receive three Pass Guards.",
+      "civilization": "inca",
+      "age": 2,
+      "unit": "inca_pass_guard",
+      "count": 3
+    },
+    {
+      "id": "inca_granary_steward_3",
+      "name": "Granary Steward",
+      "description": "Receive 240 wood and 215 coin.",
+      "civilization": "inca",
+      "age": 3,
+      "crates": {
+        "wood": 240,
+        "coin": 215
+      }
+    },
+    {
+      "id": "inca_bow_captain_3",
+      "name": "Hill Captain",
+      "description": "Receive four Hillside Archers.",
+      "civilization": "inca",
+      "age": 3,
+      "unit": "inca_hillside_bow",
+      "count": 4
+    },
+    {
+      "id": "inca_store_master_4",
+      "name": "Master of Stores",
+      "description": "Receive 380 wood and 400 coin.",
+      "civilization": "inca",
+      "age": 4,
+      "crates": {
+        "wood": 380,
+        "coin": 400
+      }
+    },
+    {
+      "id": "inca_masonry_captain_4",
+      "name": "Masonry Captain",
+      "description": "Receive four Wall Crews.",
+      "civilization": "inca",
+      "age": 4,
+      "unit": "inca_wall_crew",
+      "count": 4
+    },
+    {
+      "id": "inca_cusco_steward_5",
+      "name": "Cusco Steward",
+      "description": "Receive 380 wood and 690 coin.",
+      "civilization": "inca",
+      "age": 5,
+      "crates": {
+        "wood": 380,
+        "coin": 690
+      }
+    },
+    {
+      "id": "inca_guard_commander_5",
+      "name": "Highland Commander",
+      "description": "Receive eight Pass Guards.",
+      "civilization": "inca",
+      "age": 5,
+      "unit": "inca_pass_guard",
+      "count": 8
     },
     {
       "id": "haud_settlement_measures_2",

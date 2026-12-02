@@ -147,6 +147,8 @@ namespace Frontier
                     "aztec_shore_bows_2" or "aztec_shieldwork_2" or "aztec_sappers_3";
                 case World.Haudenosaunee:return id is "haud_elm_timbers_1" or "haud_trade_goods_2" or
                     "haud_stockade_guard_2" or "haud_forest_bows_2" or "haud_woodland_drill_3";
+                case World.Inca:return id is "inca_valley_timber_1" or "inca_tambo_supply_2" or
+                    "inca_pass_guard_2" or "inca_pass_drill_2" or "inca_masonry_crew_3";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;
