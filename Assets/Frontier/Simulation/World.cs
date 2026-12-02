@@ -177,6 +177,7 @@ namespace Frontier
             if(c.kind==CommandKind.TradeRoute)return SetCaravanRoute(c);
             if(c.kind==CommandKind.UpgradeTradeRoute)return StartTradeRouteUpgrade(c);
             if(c.kind==CommandKind.Market)return ExchangeAtMarket(c);
+            if(c.kind==CommandKind.ItalianTradeContract)return QueueItalianContract(c);
             if(c.kind==CommandKind.Manufacture)return StartManufacture(c);
             if(c.kind==CommandKind.ToggleShield)return ToggleShield(c);
             if(c.kind==CommandKind.ToggleStealth)return ToggleStealth075(c);

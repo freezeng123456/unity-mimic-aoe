@@ -1384,6 +1384,8 @@ namespace Frontier
             if(unit.id==World.RussianMusketeer)score=33;
             if(unit.id=="malta_warden")
                 score=34+Math.Min(5,visible.FindAll(enemy=>enemy.def.damageKind==DamageKind.Ranged).Count)*3;
+            if(unit.id==World.ItalianBillman)
+                score=28+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&(Tags.Cavalry|Tags.HeavyInfantry))!=0).Count)*6;
             if(unit.id==World.RussianPoleGuard)
                 score=27+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*9;
             if(unit.id=="fulani_archer")score=37;

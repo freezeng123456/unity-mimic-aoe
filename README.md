@@ -24,6 +24,7 @@
 
 - **俄罗斯长柄卫兵与骑射战术**碉堡新增三人一批的反骑兵步兵，母城新增 Sovnya Drill 和 Dvoryane Retinues。 [198 对局与画面](Docs/Content-198.md)
 - **马耳他骑士团**新增港防卫兵、救护所、骑士团医师和八张瓦莱塔船运。 [199 对局与画面](Docs/Content-199.md)
+- **意大利商贸**在凉廊经营付费合同，持有贸易站提高到货收益，用行会长柄兵保护商路。 [200 对局与画面](Docs/Content-200.md)
 
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
@@ -91,7 +92,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 199，可用 198 回退，整体美术仍在完善。** 本地包为 `Builds/Maltese199/Frontier-Reckoning-199-macOS.zip`。 [199 马耳他阵容与验证](Docs/Content-199.md)
+**当前本地开发候选为 200，可用 199 回退，整体美术仍在完善。** 本地包为 `Builds/ItalianTrade200/Frontier-Reckoning-200-macOS.zip`。 [200 意大利阵容与验证](Docs/Content-200.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -141,6 +141,8 @@ namespace Frontier
                     id=="lakota_bison_herd_4"||id=="lakota_bow_riders_2";
                 case "malta":return id is "malta_birgu_timber_1" or "malta_warden_detachment_2" or
                     "malta_dockwrights_2" or "malta_medical_detail_3";
+                case World.Italian:return id is "italian_genoa_timbers_1" or "italian_loggia_grant_2" or
+                    "italian_billmen_2" or "italian_condotta_3";
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

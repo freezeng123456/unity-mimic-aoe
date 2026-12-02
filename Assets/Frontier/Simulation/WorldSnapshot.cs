@@ -195,6 +195,7 @@ namespace Frontier
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
             var pendingTownLevies=new HashSet<(int,string)>();
+            var italianContracts=new HashSet<int>();
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
@@ -584,6 +585,16 @@ namespace Frontier
                             s.players[e.owner].state.age>=upgrade.age&&job.duration==upgrade.seconds&&job.elapsed<job.duration&&
                             job.paid.Equals(upgrade.cost)&&job.count==1&&job.population==0,"trade route upgrade queue");
                         upgradingTradePost=e;known=true;
+                    }
+                    else if(job.kind==ItalianContractJob)
+                    {
+                        var contract=GetItalianContract(job.item);
+                        Require(contract!=null&&definition.id==ItalianLoggia&&e.owner>=0&&e.Alive&&e.Complete&&
+                            s.players[e.owner].state.civilization==Italian&&s.players[e.owner].state.age>=2&&
+                            !s.players[e.owner].state.eliminated&&job.duration==contract.Seconds&&job.elapsed<=job.duration&&
+                            job.paid.Equals(contract.Cost)&&job.count==1&&job.population==0&&job.choice==""&&
+                            italianContracts.Add(e.owner),"Italian trade contract terms");
+                        known=true;
                     }
                     Require(known,"unknown production kind or item");
                     if(definition.id==Dojo)Require(job.kind==DojoDrillJobKind,"Dojo trains only automatic formations");

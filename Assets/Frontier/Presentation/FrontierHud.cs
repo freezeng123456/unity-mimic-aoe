@@ -485,6 +485,19 @@ namespace Frontier
                     },tip,true);
                 }
                 if(e.def.id=="workshop")add("MANUFACTURE",()=>ShowManufacture(e,0),"Assign settlers by right-clicking this workshop. Orders need artisans physically working here.",true);
+                if(e.def.id==World.ItalianLoggia)
+                    foreach(var contract in World.ItalianContracts)
+                    {
+                        string reason=world.ItalianContractReason(player,e,contract);
+                        string delivery=ShortCost(contract.Delivery)+" in "+contract.Seconds+"s";
+                        string premium=ShortCost(contract.TradePostBonus)+" extra if a completed Trading Post is owned on delivery.";
+                        add(contract.Name+"\n"+ShortCost(contract.Cost),()=>
+                        {
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.ItalianTradeContract,
+                                actors=new[]{e.id},item=contract.Id});
+                            InvalidateActions();
+                        },delivery+" · "+premium+(reason==""?"":"\n"+reason),reason=="");
+                    }
                 if(ResearchChoices(e).Count>0)add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
                 if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release sheltered units at a safe exit.",e.occupants.Count>0);
                 if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
@@ -586,7 +599,9 @@ namespace Frontier
                     game.World.TrainingOutputDefinition(e.owner,original):game.World.ModernizedOutputDefinition(e.owner,original);
                 var banner=World.GetBannerArmy(job.item);
                 string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
+                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner)?.name??job.item:
+                    job.kind==World.ItalianContractJob?World.GetItalianContract(job.item)?.Name??job.item:
+                    banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
                 string caption=name;
                 if(job.kind=="Age"&&int.TryParse(job.item,out int age))
                 {
@@ -791,6 +806,7 @@ namespace Frontier
             World.Ethiopian=>"HOME CITY · GONDAR",
             World.Lakota=>"HOME CITY · GREAT COUNCIL",
             "malta"=>"HOME CITY · VALLETTA",
+            World.Italian=>"HOME CITY · GENOA",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

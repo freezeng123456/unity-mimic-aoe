@@ -23,6 +23,7 @@ namespace Frontier
         public string Building=>world.Players[player].civilization switch
         {
             "wayfarer"=>"waystation","highland"=>"workshop","ottoman"=>"mosque",
+            World.Italian=>World.ItalianLoggia,
             World.Indian when world.Players[player].age>=2=>World.SacredField,_=>""
         };
         public static bool CanReassign(EntityState worker)=>worker.Alive&&worker.Worker&&worker.garrisonedIn==0&&!worker.hold&&worker.orders.Count<=1&&(worker.orders.Count==0||worker.orders.Peek().kind==OrderKind.Gather);
@@ -33,6 +34,19 @@ namespace Frontier
             if(Building=="workshop")Manufacture(own,workers,visible,reserve,saving,underAttack);
             if(Building=="mosque"&&!saving&&!underAttack)ResearchMosque(own,reserve,medicalPriority);
             if(Building==World.SacredField&&!saving&&!underAttack)DevelopSacredHerd(own,visible,reserve);
+            if(Building==World.ItalianLoggia&&!saving&&!underAttack)TradeAtLoggia(own,reserve);
+        }
+        void TradeAtLoggia(List<EntityState> own,Cost reserve)
+        {
+            var loggia=own.Find(entity=>entity.def.id==World.ItalianLoggia&&entity.Alive&&entity.Complete&&entity.queue.Count==0);
+            if(loggia==null)return;
+            var resources=world.Players[player].resources;
+            string trade=resources.wood<250&&resources.coin>reserve.coin+400?"yard_timber":
+                resources.coin>=450?null:resources.food>reserve.food+410?"grain_cargo":
+                resources.wood>reserve.wood+400?"timber_cargo":null;
+            var contract=World.GetItalianContract(trade);
+            if(contract!=null&&world.ItalianContractReason(player,loggia,contract)==""&&CanSpend(contract.Cost,reserve))
+                Send(new GameCommand{kind=CommandKind.ItalianTradeContract,actors=new[]{loggia.id},item=trade});
         }
         public Cost Forecast(List<EntityState> own,bool saving)
         {

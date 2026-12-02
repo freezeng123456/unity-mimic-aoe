@@ -1,0 +1,260 @@
+{
+  "status": "ITALIAN_TRADE_LOOP_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 19,
+    "italian": {
+      "entities": 2,
+      "techs": 5,
+      "cards": 8,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "playMode": "Skirmish roster, paid advance, paid construction, contract input, price and arrival, and paid training of skinned Guild Billmen. Fixture supplies extra starting resources.",
+    "editMode": "Contract escrow, cold restoration and one settlement, rival rejection, post premium at delivery, cancellation, destruction and shared AI budgets.",
+    "macOS": "Normal macOS binary, ordinary Winding skirmish from Age I with autoplay. This run has no simulated player mouse inputs."
+  },
+  "editMode": {
+    "path": "Builds/ItalianTrade200/edit.xml",
+    "sha256": "49c0732cd0ae2df6726af340630ecd69b782b348bfc8a24087fe12027daa0f0f",
+    "passed": 30,
+    "newCasesVerified": [
+      "CancellationRefundsPrincipalAndDestructionForfeitsIt",
+      "AIUsesSurplusForTheSamePaidContract",
+      "SavedContractPaysOnceUsingTradePostOwnershipAtDelivery(True,170)",
+      "SavedContractPaysOnceUsingTradePostOwnershipAtDelivery(False,145)"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/ItalianTrade200/play.xml",
+    "sha256": "29d2bef709c7186e57ba54257d87b0b1a2b8e4bbd290a704fd9e744883713a66",
+    "passed": 13,
+    "newCasesVerified": [
+      "SkirmishLoggiaPaysForContractsAndTrainsSkinnedGuildEscort"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "ed668bbcdcfb0d0481b704ad78d554768f188f24ee462eb3a4b279823ab4f956"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "865c5768e6e1005a041aa689e6f80e560085b5c2735bb5bf1f7a97845e472fb0"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "c4a64f7dc455e5269cc6c2522ee9b855bb3e9745bc004013da75c8efd88c3b89"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "94ecb9e7d3654d97a471ec8cdb1f424837131aa8d0e9604c0a2b0f35f61464c7"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "77cdbaf5eda7ed32a8734cf16478c3d239f442500afa5e0e7c390bcf00ddfe18"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "03eb914002c12eef93e96a16c72a8850435ebee62f237003d4cff31c8fcf0cdb"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "37294ed20b8c79e8340821d0ead9afbce46985e0a529d3155b9da4e1f8ac2c7e"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "7b9ddf8fc6d54edad2edc77b4f9f921a29ee439bd5d676170e93d5e1368d7600"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "028816fd4530f886e1624dc148cfcdc93f8b161d21a22e0d57552bce04e36617"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/ItalianTradeContracts.cs",
+      "sha256": "e2701a26b2aa5ac98029deb54166d4ee124e27de7155eed14ecfd58f518f4d1b"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/ItalianTradeContracts.cs.meta",
+      "sha256": "6e2e2a0c4d6a05655b90e01cf595e430f3dab5c7b9f09df8455a8c3bde36bd31"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "09eadca16dbe646643ca69ed01c79d43fc754fda57e29118946be6ebd83311c9"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "aeb381f6e1b0f91ee1f54232162ee5f9612cc3de02a3c6c053b9f46494bee1f5"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "33d3cb163440797bdc6a38568a22aceca1ae09c5ad23f04aed0767b27e6ae319"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "b4d6897ff1aed43c4d2d45b3791e2b1980e47cb47c32fd22e3709736fdd5bff7"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/ItalianTradeTests.cs",
+      "sha256": "5e00121afd0291659cdeb5c529dd32134a5628c031ab481e43a1abf4f6b9ee07"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/ItalianTradeTests.cs.meta",
+      "sha256": "47e34ac77474852db0e7436c084b5e86f3223d49e8922cbc19c909fc21080e05"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/ItalianSkirmishTests.cs",
+      "sha256": "69bf77aebead44175e9da9f35d5cc806d534ddf6ce07ea485e9665a14fb66777"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/ItalianSkirmishTests.cs.meta",
+      "sha256": "f99307f4f604e1dd80a9bd289aca01c93803ba4bc5219a21f3aa50bab4247d3a"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "7f407d9c9c569308ff5e1ecb1a25b28826395222352741f3c25fbbff528bf301"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/italy200-trade-loggia.jpg",
+    "sha256": "e4c25e831eeddb7d9d75f7fc6d8b238fbc20f59bcd218ae3d02c0e48ee00e879"
+  },
+  "native": {
+    "receipt": "Builds/ItalianTrade200/Native/smoke.json",
+    "receiptSha256": "3a9d1f25f365e978ea07f7e40ec4e1385f137b63d739c6e18bbfb87bbf778271",
+    "appBuildGUID": "c38cef1b5ed3473bb5b837c1cb71f3aa",
+    "civilizations": [
+      "italian",
+      "malta"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 644.2897338867188,
+    "normalQuit": true,
+    "matchFinished": false,
+    "italianMilestones": [
+      {
+        "time": 204.10325622558594,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2"
+      },
+      {
+        "time": 204.10325622558594,
+        "kind": "AgeRouteChosen",
+        "message": "italian_guild_captain_2"
+      },
+      {
+        "time": 244.8057403564453,
+        "kind": "ItalianContractQueued",
+        "message": "Export grain"
+      },
+      {
+        "time": 289.9084777832031,
+        "kind": "ItalianContractDelivered",
+        "message": "Export grain"
+      },
+      {
+        "time": 300.00909423828125,
+        "kind": "ProductionQueued",
+        "message": "italian_billman \u00d71"
+      },
+      {
+        "time": 326.01068115234375,
+        "kind": "UnitTrained",
+        "message": "italian_billman"
+      },
+      {
+        "time": 326.41070556640625,
+        "kind": "ProductionQueued",
+        "message": "italian_billman \u00d71"
+      },
+      {
+        "time": 352.41229248046875,
+        "kind": "UnitTrained",
+        "message": "italian_billman"
+      },
+      {
+        "time": 514.8213500976562,
+        "kind": "ItalianContractQueued",
+        "message": "Import timber"
+      },
+      {
+        "time": 562.8096313476562,
+        "kind": "ProductionQueued",
+        "message": "italian_billman \u00d71"
+      },
+      {
+        "time": 564.9091186523438,
+        "kind": "ItalianContractDelivered",
+        "message": "Import timber"
+      },
+      {
+        "time": 588.8032836914062,
+        "kind": "UnitTrained",
+        "message": "italian_billman"
+      },
+      {
+        "time": 615.2968139648438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3"
+      },
+      {
+        "time": 615.2968139648438,
+        "kind": "AgeRouteChosen",
+        "message": "italian_port_collector_3"
+      }
+    ],
+    "eventLog": "Builds/ItalianTrade200/Native/Data/Reports/20261202-181325-721-6a35399e6c234efc8211700b3c8e9c75-quit-events.jsonl",
+    "eventLogSha256": "015123dbafc640ec9607b7f3e1944e01ed3a83b3e9feb8c3db5dcf8322f6d558",
+    "loggiaCompletion": {
+      "time": 244.60572814941406,
+      "entity": 162,
+      "message": "Mercantile Loggia ready"
+    },
+    "contractDeliveries": [
+      {
+        "time": 289.9084777832031,
+        "contract": "Export grain",
+        "balanceBefore": {
+          "food": 193.30722045898438,
+          "wood": 123.21247863769531,
+          "coin": 31.400163650512695
+        },
+        "balanceAfter": {
+          "food": 193.30722045898438,
+          "wood": 123.21247863769531,
+          "coin": 176.40016174316406
+        },
+        "credited": {
+          "food": 0.0,
+          "wood": 0.0,
+          "coin": 145.0
+        }
+      },
+      {
+        "time": 564.9091186523438,
+        "contract": "Import timber",
+        "balanceBefore": {
+          "food": 85.7615966796875,
+          "wood": 203.0483856201172,
+          "coin": 71.65377807617188
+        },
+        "balanceAfter": {
+          "food": 85.7615966796875,
+          "wood": 383.04840087890625,
+          "coin": 71.65377807617188
+        },
+        "credited": {
+          "food": 0.0,
+          "wood": 180.00001525878906,
+          "coin": 0.0
+        }
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/ItalianTrade200/Frontier-Reckoning-200-macOS.zip",
+    "zip_bytes": 195439110,
+    "zip_sha256": "aeec4f118d03ee190c87e621e221462091b308d8f4c8fc9548d4e77eb1e4ed0d",
+    "archived_app_all_files_sha256_match": true
+  }
+}

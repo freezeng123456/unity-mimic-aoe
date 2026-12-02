@@ -7527,6 +7527,76 @@
       "detectionRange": 7
     },
     {
+      "id": "italian_loggia",
+      "name": "Mercantile Loggia",
+      "description": "Commission a timed grain or timber contract. Owning a completed Trading Post when a shipment arrives increases the delivery. Only one contract can run at a time.",
+      "civilization": "italian",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 185,
+        "coin": 50
+      },
+      "hp": 1450,
+      "radius": 0.4,
+      "width": 4,
+      "depth": 4,
+      "speed": 0,
+      "vision": 18,
+      "time": 38,
+      "population": 0,
+      "age": 2,
+      "batch": 1,
+      "buildXp": 25,
+      "killXp": 28
+    },
+    {
+      "id": "italian_billman",
+      "name": "Guild Billman",
+      "description": "Armored polearm infantry that screens merchants and guns. More durable than a Pikeman with a stronger blow against heavy infantry, but slower on the march.",
+      "civilization": "italian",
+      "producer": "barracks",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 70,
+        "wood": 35,
+        "coin": 15
+      },
+      "hp": 205,
+      "radius": 0.43,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.55,
+      "vision": 18,
+      "damage": 22,
+      "meleeDamage": 22,
+      "siegeDamage": 12,
+      "range": 1.45,
+      "period": 2.2,
+      "windup": 0.38,
+      "damageKind": 0,
+      "meleeResist": 0.12,
+      "time": 26,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 12,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        },
+        {
+          "tags": 2,
+          "multiplier": 1.25
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
       "id": "malta_warden",
       "name": "Harbor Warden",
       "description": "Defensive musket infantry with ranged resistance. Can lay and build Relief Halls. Lower firing damage and march speed than a Musketeer.",
@@ -15956,6 +16026,94 @@
       "tags": 0
     },
     {
+      "id": "italian_street_watches",
+      "name": "Street Watches",
+      "description": "Mercantile Loggias and Trading Posts gain 20% health.",
+      "civilization": "italian",
+      "building": "italian_loggia",
+      "age": 3,
+      "cost": {
+        "wood": 115,
+        "coin": 100
+      },
+      "time": 32,
+      "units": [
+        "italian_loggia",
+        "trade_post"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "italian_condotta_drill",
+      "name": "Condotta Muster",
+      "description": "Guild Billmen gain 10% attack and 10% health.",
+      "civilization": "italian",
+      "building": "",
+      "age": 3,
+      "units": [
+        "italian_billman"
+      ],
+      "attack": 0.1,
+      "health": 0.1
+    },
+    {
+      "id": "veteran_italian_billman",
+      "name": "Veteran Billmen",
+      "description": "Improves Guild Billmen health and attack by 20%.",
+      "civilization": "italian",
+      "building": "barracks",
+      "age": 3,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 35,
+      "requires": "",
+      "units": [
+        "italian_billman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "guard_italian_billman",
+      "name": "Guard Billmen",
+      "description": "Improves Guild Billmen health and attack by 20%.",
+      "civilization": "italian",
+      "building": "barracks",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 48,
+      "requires": "veteran_italian_billman",
+      "units": [
+        "italian_billman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "imperial_italian_billman",
+      "name": "Imperial Billmen",
+      "description": "Improves Guild Billmen health and attack by 20%.",
+      "civilization": "italian",
+      "building": "barracks",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 60,
+      "requires": "guard_italian_billman",
+      "units": [
+        "italian_billman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
       "id": "malta_clinic_instruments",
       "name": "Clinic Instruments",
       "description": "Order Surgeons heal 25% faster.",
@@ -19586,6 +19744,96 @@
       "count": 2
     },
     {
+      "id": "italian_genoa_timbers_1",
+      "name": "Ligurian Timber",
+      "description": "Ships 240 wood to prepare your settlement.",
+      "civilization": "italian",
+      "age": 1,
+      "crates": {
+        "wood": 240
+      },
+      "travel": 34
+    },
+    {
+      "id": "italian_market_families_1",
+      "name": "Port Artisans",
+      "description": "Ships three Settlers.",
+      "civilization": "italian",
+      "age": 1,
+      "unit": "villager",
+      "count": 3,
+      "travel": 37
+    },
+    {
+      "id": "italian_loggia_grant_2",
+      "name": "Merchant Consortium",
+      "description": "Ships 185 wood and 50 coin to establish your first Loggia.",
+      "civilization": "italian",
+      "age": 2,
+      "crates": {
+        "wood": 185,
+        "coin": 50
+      },
+      "travel": 34
+    },
+    {
+      "id": "italian_billmen_2",
+      "name": "Guild Escort",
+      "description": "Ships five Guild Billmen.",
+      "civilization": "italian",
+      "age": 2,
+      "unit": "italian_billman",
+      "count": 5,
+      "travel": 38
+    },
+    {
+      "id": "italian_condotta_3",
+      "name": "Condotta Muster",
+      "description": "Guild Billmen gain 10% attack and 10% health.",
+      "civilization": "italian",
+      "age": 3,
+      "tech": "italian_condotta_drill",
+      "travel": 33
+    },
+    {
+      "id": "italian_customs_revenue_3",
+      "name": "Customs Revenue",
+      "description": "Ships 520 coin and 150 food.",
+      "civilization": "italian",
+      "age": 3,
+      "crates": {
+        "coin": 520,
+        "food": 150
+      },
+      "travel": 40
+    },
+    {
+      "id": "italian_quarry_artillery_4",
+      "name": "Arsenal Guard",
+      "description": "Ships two Field Cannons and 100 wood.",
+      "civilization": "italian",
+      "age": 4,
+      "unit": "cannon",
+      "count": 2,
+      "crates": {
+        "wood": 100
+      },
+      "travel": 45
+    },
+    {
+      "id": "italian_republican_reserve_5",
+      "name": "League Reserve",
+      "description": "Ships eight Guild Billmen and 350 coin.",
+      "civilization": "italian",
+      "age": 5,
+      "unit": "italian_billman",
+      "count": 8,
+      "crates": {
+        "coin": 350
+      },
+      "travel": 48
+    },
+    {
       "id": "malta_birgu_timber_1",
       "name": "Birgu Timber",
       "description": "Ships 240 wood for the opening settlement.",
@@ -20743,6 +20991,22 @@
         "food": 320,
         "wood": 300,
         "coin": 110
+      },
+      "houseCost": {
+        "wood": 100
+      }
+    },
+    {
+      "id": "italian",
+      "name": "Italians",
+      "description": "Build a Mercantile Loggia to fill paid commodity contracts. Hold a Trading Post to earn an extra delivery, and screen your markets with stout Guild Billmen.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 300,
+        "wood": 250,
+        "coin": 115
       },
       "houseCost": {
         "wood": 100
@@ -22702,6 +22966,86 @@
       "crates": {
         "wood": 1100
       }
+    },
+    {
+      "id": "italian_consortium_2",
+      "name": "Merchant Envoy",
+      "description": "Receive 185 wood and 65 coin to fund a Mercantile Loggia.",
+      "civilization": "italian",
+      "age": 2,
+      "crates": {
+        "wood": 185,
+        "coin": 65
+      }
+    },
+    {
+      "id": "italian_guild_captain_2",
+      "name": "Guild Captain",
+      "description": "Receive three Guild Billmen.",
+      "civilization": "italian",
+      "age": 2,
+      "unit": "italian_billman",
+      "count": 3
+    },
+    {
+      "id": "italian_port_collector_3",
+      "name": "Port Collector",
+      "description": "Receive 240 wood and 220 coin to expand your settlements.",
+      "civilization": "italian",
+      "age": 3,
+      "crates": {
+        "wood": 240,
+        "coin": 220
+      }
+    },
+    {
+      "id": "italian_levy_marshal_3",
+      "name": "Levy Marshal",
+      "description": "Receive five Guild Billmen.",
+      "civilization": "italian",
+      "age": 3,
+      "unit": "italian_billman",
+      "count": 5
+    },
+    {
+      "id": "italian_customs_master_4",
+      "name": "Customs Master",
+      "description": "Receive 480 coin and 300 wood.",
+      "civilization": "italian",
+      "age": 4,
+      "crates": {
+        "coin": 480,
+        "wood": 300
+      }
+    },
+    {
+      "id": "italian_arsenal_captain_4",
+      "name": "Arsenal Captain",
+      "description": "Receive two Field Cannons.",
+      "civilization": "italian",
+      "age": 4,
+      "unit": "cannon",
+      "count": 2
+    },
+    {
+      "id": "italian_republic_treasurer_5",
+      "name": "Treasurer of the League",
+      "description": "Receive 650 coin and 400 wood.",
+      "civilization": "italian",
+      "age": 5,
+      "crates": {
+        "coin": 650,
+        "wood": 400
+      }
+    },
+    {
+      "id": "italian_provincial_guard_5",
+      "name": "Guard Commissioner",
+      "description": "Receive eight Guild Billmen.",
+      "civilization": "italian",
+      "age": 5,
+      "unit": "italian_billman",
+      "count": 8
     },
     {
       "id": "malta_works_steward_2",

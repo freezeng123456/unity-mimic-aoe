@@ -520,6 +520,7 @@ namespace Frontier
                 b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));return;
             }
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
+            if(j.kind==ItalianContractJob){SettleItalianContract(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind=="Age")
             {

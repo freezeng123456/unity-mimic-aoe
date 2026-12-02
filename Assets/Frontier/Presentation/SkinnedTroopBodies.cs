@@ -32,6 +32,7 @@ namespace Frontier
                 World.RussianPoleGuard=>World.Strelet,
                 "malta_warden"=>"musketeer",
                 "malta_surgeon"=>"priest",
+                World.ItalianBillman=>"pike",
                 _=>id
             };
             if(installed==null)

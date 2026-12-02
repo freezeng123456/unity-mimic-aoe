@@ -373,6 +373,14 @@ namespace Frontier
         private static void PrepareSkinnedEuropeanKit(Transform root,UnitRig rig,EntityState entity,Color team,float seat)
         {
             string unit=entity.def.id;
+            if(unit==World.ItalianBillman)
+            {
+                rig.TorsoKit=Pivot(root,"Guild billman's leather kit",Vector3.zero);
+                Beam(rig.TorsoKit,"Baldric",new Vector3(.22f,1.30f,.18f),
+                    new Vector3(-.24f,.90f,.19f),.10f,.035f,new Color(.41f,.24f,.13f));
+                Section(rig.TorsoKit,"Travel pouch",new Vector3(-.22f,.91f,-.12f),
+                    new Vector2(.19f,.14f),new Vector2(.22f,.16f),.22f,new Color(.56f,.41f,.25f));
+            }
             if(unit=="malta_warden")
             {
                 rig.TorsoKit=Pivot(root,"Warden's canvas and cartridge kit",Vector3.zero);
@@ -894,6 +902,20 @@ namespace Frontier
                 if(e.def.id==World.Humbaraci)EquipHumbaraciMortar(rig);
             }
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
+            else if(e.def.id==World.ItalianBillman)
+            {
+                rig.Weapon=Pivot(rig.WeaponPivot,"Guild bill",Vector3.zero);
+                Beam(rig.Weapon,"Ashwood haft",new Vector3(0,-.48f,0),new Vector3(0,1.54f,0),.061f,.061f,wood);
+                Section(rig.Weapon,"Bill socket",new Vector3(0,1.46f,0),new Vector2(.087f,.085f),
+                    new Vector2(.085f,.085f),.22f,iron);
+                MeshPart(rig.Weapon,"Curved bill head",new[]
+                {
+                    new Vector3(-.06f,1.46f,0),new Vector3(-.07f,1.82f,0),new Vector3(-.035f,2.02f,0),
+                    new Vector3(.18f,1.88f,0),new Vector3(.26f,1.68f,0),new Vector3(.11f,1.74f,0),
+                    new Vector3(.09f,1.46f,0)
+                },new[]{0,1,6,1,5,6,1,2,3,1,3,5,3,4,5,6,1,0,6,5,1,3,2,1,5,3,1,5,4,3},
+                    new Color(.47f,.52f,.53f));
+            }
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
             else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan")
             {
