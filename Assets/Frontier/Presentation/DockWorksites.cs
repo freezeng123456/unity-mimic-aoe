@@ -5,7 +5,7 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        internal enum DockStyle { Shared, French, Ottoman, British, Dutch }
+        internal enum DockStyle { Shared, French, Ottoman, British, Dutch, Inca }
         static Material dockLead;
 
         internal static DockStyle DockStyleFor(string civilization) => civilization switch
@@ -14,6 +14,7 @@ namespace Frontier
             "ottoman" => DockStyle.Ottoman,
             "coast" => DockStyle.British,
             "river" => DockStyle.Dutch,
+            World.Inca => DockStyle.Inca,
             _ => DockStyle.Shared
         };
 
@@ -26,6 +27,7 @@ namespace Frontier
                 case DockStyle.Ottoman: BuildOttomanQuay(floor, walls, roof, fittings, banner); break;
                 case DockStyle.British: BuildBritishQuay(floor, walls, roof, fittings, banner); break;
                 case DockStyle.Dutch: BuildDutchQuay(floor, walls, roof, fittings, banner); break;
+                case DockStyle.Inca: BuildIncaQuay(floor, walls, roof, fittings, banner); break;
                 default: BuildSharedDockWarehouse(floor, walls, roof, fittings, banner); break;
             }
         }

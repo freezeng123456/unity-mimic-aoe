@@ -186,6 +186,7 @@ namespace Frontier
             var committedSheep=new int[count];
             var committedCattle=new int[count];
             var committedLlamas=new int[count];
+            var committedRafts=new int[count];
             int[] LivestockCommitments(string id)=>id==Sheep?committedSheep:id==IncaLlama?committedLlamas:committedCattle;
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             bool activeCeasefire=false;
@@ -271,6 +272,12 @@ namespace Frontier
                             shipment.elapsed>=0,"livestock shipment");
                         LivestockCommitments(card.unit)[i]+=card.count;
                     }
+                    if(card.unit==IncaRaft)
+                    {
+                        Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
+                            shipment.elapsed>=0,"Inca raft shipment");
+                        committedRafts[i]+=card.count;
+                    }
                 }
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
@@ -308,6 +315,11 @@ namespace Frontier
                     if(e.Alive&&e.owner>=0)LivestockCommitments(definition.id)[e.owner]++;
                 }
                 else Require(!e.livestockHarvesting,"livestock harvest identity");
+                if(!s.hasScenarioDocument&&e.Alive&&definition.id==IncaRaft)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&savedLayout.HasWater,"Inca raft roster");
+                    committedRafts[e.owner]++;
+                }
                 Require(e.nizamStance==NizamStance.Volley||definition.id==NizamFusilier&&
                     e.nizamStance is NizamStance.Stagger or NizamStance.Defend,"Nizam stance");
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==NizamFusilier)
@@ -714,6 +726,13 @@ namespace Frontier
                             s.players[e.owner].state.age>=rules.Entity(job.item).age,"sheepfold training");
                         LivestockCommitments(job.item)[e.owner]+=job.count;
                     }
+                    if(job.kind=="Train"&&job.item==IncaRaft)
+                    {
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="dock"&&
+                            s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2&&
+                            savedLayout.HasWater,"Inca raft dock queue");
+                        committedRafts[e.owner]+=job.count;
+                    }
                     if(job.kind=="Train"&&job.item is PolishBorderHorse or PolishFrontierArcher)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
@@ -837,6 +856,13 @@ namespace Frontier
             if(commander!=null&&!s.hasScenarioDocument)
                 foreach(int countForPlayer in daimyos)Require(countForPlayer<=commander.trainingLimit,"Daimyo training limit");
             if(!s.hasScenarioDocument)foreach(int countForPlayer in brahmins)Require(countForPlayer<=1,"Brahmin training limit");
+            if(!s.hasScenarioDocument)
+                for(int player=0;player<count;player++)
+                {
+                    int limit=rules.Entity(IncaRaft)?.trainingLimit??0;
+                    if(Array.IndexOf(s.players[player].technologies,IncaReedWeave)>=0)limit+=IncaReedWeaveExtraRafts;
+                    Require(committedRafts[player]<=limit,"Inca raft fleet limit");
+                }
             if(!s.hasScenarioDocument)
                 foreach(string animal in new[]{Sheep,BeefCattle,IncaLlama})
                 {

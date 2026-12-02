@@ -93,8 +93,24 @@ namespace Frontier
             }
             if(!dock.Complete||dock.queue.Count>0)return;
             string next=plan.nextShip;
-            if(next==""||world.ProductionReason(player,dock,next)!=""||!CanSpend(plan.cost,reserve))return;
-            if(next==world.FishingShipDefinition(player)?.id&&plan.fish!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=plan.fish.id});
+            bool inca=world.Players[player].civilization==World.Inca;
+            var fishing=world.FishingShipDefinition(player);
+            if(inca&&next==fishing?.id&&investment.FishingFleetSize()>0&&
+                world.UnitCountIncludingProduction(player,World.IncaRaft)==0&&
+                world.ProductionReason(player,dock,World.IncaRaft)==""&&
+                CanSpend(world.UnitCost(player,world.Rules.Entity(World.IncaRaft)),reserve))
+                next=World.IncaRaft;
+            if(next==""&&inca&&
+                world.UnitCountIncludingProduction(player,World.IncaRaft)>=2&&
+                world.ProductionReason(player,dock,World.IncaReedWeave,true)==""&&
+                CanSpend(world.ResearchCost(world.Rules.Tech(World.IncaReedWeave),player),reserve))
+            {
+                Send(new GameCommand{kind=CommandKind.Research,actors=new[]{dock.id},item=World.IncaReedWeave});
+                return;
+            }
+            if(next==""||world.ProductionReason(player,dock,next)!=""||
+                !CanSpend(world.UnitCost(player,world.Rules.Entity(next)),reserve))return;
+            if(next==fishing?.id&&plan.fish!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=plan.fish.id});
             Send(new GameCommand{kind=CommandKind.Train,actors=new[]{dock.id},item=next});
         }
         public Cost Forecast(List<EntityState> own,bool saving)
@@ -160,24 +176,24 @@ namespace Frontier
         {
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.fishingBoat||boat.def.transportShip&&
+                if(!boat.Alive||!boat.def.fishingBoat||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
                     (boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||boat.orders.Count>0&&
                         (boat.orders.Peek().kind==OrderKind.TransportBerth||boat.orders.Peek().kind==OrderKind.Disembark)))continue;
-                bool dangerousGather=false;
-                if(boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.Gather)
-                {
-                    var current=world.Get(boat.orders.Peek().target);
-                    dangerousGather=!investment.FishingRouteSafe(boat,current,enemies);
-                    if(!dangerousGather)continue;
-                }
-                var fish=investment.NearestFish(boat,enemies,out _,out _);
-                if(fish!=null)
-                {
-                    if(dangerousGather||boat.orders.Count==0||boat.orders.Peek().kind!=OrderKind.Gather||boat.orders.Peek().target!=fish.id)
-                        Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Gather,target=fish.id});
-                }
-                else if(dangerousGather||Threatened(boat.position,enemies))RetreatFishingBoat(boat,own,enemies);
+                AssignFishingUnit(boat,own,enemies);
             }
+        }
+
+        private bool AssignFishingUnit(EntityState boat,List<EntityState> own,List<EntityState> enemies)
+        {
+            bool gathering=boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.Gather;
+            var current=gathering?world.Get(boat.orders.Peek().target):null;
+            if(current!=null&&investment.FishingRouteSafe(boat,current,enemies))return true;
+            var fish=investment.NearestFish(boat,enemies,out _,out _);
+            if(fish!=null)
+                return Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Gather,target=fish.id}).accepted;
+            if(!gathering&&!Threatened(boat.position,enemies))return false;
+            RetreatFishingBoat(boat,own,enemies);
+            return true;
         }
 
         private bool Threatened(Vector2 point,List<EntityState> enemies)
@@ -252,6 +268,7 @@ namespace Frontier
                     if(boat.orders.Count==0||boat.orders.Peek().kind!=OrderKind.Attack||boat.orders.Peek().target!=target.id)
                         Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Attack,target=target.id});
                 }
+                else if(boat.def.id==World.IncaRaft&&AssignFishingUnit(boat,own,enemies))continue;
                 else if(boat.orders.Count==0)
                 {
                     // Follow authored channel points, including branch heads

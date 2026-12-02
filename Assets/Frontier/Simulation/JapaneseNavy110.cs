@@ -9,8 +9,8 @@ namespace Frontier
 
         public EntityDef FishingShipDefinition(int player)=>Rules.Entity(Players[player].civilization==Japanese?Fune:"fishing_boat");
         public EntityDef TransportShipDefinition(int player)=>Rules.Entity(Players[player].civilization==Japanese?Fune:"transport_ship");
-        public EntityDef PatrolShipDefinition(int player)=>Rules.Entity(Players[player].civilization switch{Japanese=>Atakebune,Denmark=>DanishCutter,_=>"gunboat"});
-        public EntityDef BombardmentShipDefinition(int player)=>Rules.Entity(Players[player].civilization==Japanese?Tekkousen:"monitor");
+        public EntityDef PatrolShipDefinition(int player)=>Rules.Entity(Players[player].civilization switch{Japanese=>Atakebune,Denmark=>DanishCutter,Inca=>IncaRaft,_=>"gunboat"});
+        public EntityDef BombardmentShipDefinition(int player)=>Rules.Entity(Players[player].civilization switch{Japanese=>Tekkousen,Inca=>IncaRaft,_=>"monitor"});
 
         private static bool AtakebuneCanTrain(EntityDef unit)=>unit?.kind==EntityKind.Unit&&unit.civilization==Japanese&&
             !unit.waterborne&&unit.producer=="barracks"&&(unit.tags&Tags.Infantry)!=0;

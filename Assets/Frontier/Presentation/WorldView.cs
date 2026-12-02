@@ -818,6 +818,11 @@ namespace Frontier
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
+                if(sourceId==World.IncaRaft)
+                {
+                    DrawRaftVolley(world,start,finish,t,ref used);
+                    continue;
+                }
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId);
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
@@ -840,6 +845,31 @@ namespace Frontier
             }
             for(int i=used;i<projectiles.Count;i++)projectiles[i].gameObject.SetActive(false);
         }
+
+        private void DrawRaftVolley(World world,Vector3 origin,Vector3 finish,float phase,ref int used)
+        {
+            var direction=(finish-origin).normalized;
+            var across=Vector3.Cross(direction,Vector3.up).normalized;
+            for(int dart=-1;dart<=1;dart++)
+            {
+                var start=origin+across*(dart*.31f);
+                var end=finish+across*(dart*.13f);
+                var head=Vector3.Lerp(start,end,phase)+Vector3.up*(Mathf.Sin(phase*Mathf.PI)*(1.01f+dart*.13f));
+                float length=Mathf.Clamp(Vector3.Dot(head-start,direction),0,.68f);
+                var tail=head-direction*length;
+                if(world.Fog.At(game.ObserverPlayer,new Vector2(head.x,head.z))!=VisibilityState.Visible||
+                    world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
+                while(projectiles.Count<=used)projectiles.Add(NewLine("Projectile",.055f));
+                var line=projectiles[used++];
+                line.gameObject.SetActive(true);
+                line.positionCount=2;
+                line.widthMultiplier=dart==0?.075f:.045f;
+                line.SetPosition(0,tail);
+                line.SetPosition(1,head);
+                TintLine(line,dart==0?new Color(1,.58f,.20f):new Color(.96f,.37f,.12f));
+            }
+        }
+
         private void UpdatePreview()
         {
             var placement=game.Controls.CaptureBuildPlacementPreview079();

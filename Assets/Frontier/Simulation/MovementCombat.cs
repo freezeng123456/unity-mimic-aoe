@@ -420,7 +420,7 @@ namespace Frontier
                 Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,
                     firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/speed),
                     damage=damage,baseDamage=baseDamage,siegeDamage=siege,baseKind=baseKind,splash=splash,kind=kind,launchedGrenade=launched,
-                    incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&HasSiegeArchery(e)});
+                    incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&(HasSiegeArchery(e)||e.def.id==IncaRaft)});
             }
             ObserveTacticShot084(e,target,kind,distance);
             var fired=Emit("Fire",e.owner,e.id,kind.ToString(),damage,target.id);

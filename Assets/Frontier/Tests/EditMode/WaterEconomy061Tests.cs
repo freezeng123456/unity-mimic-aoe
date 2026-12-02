@@ -25,6 +25,75 @@ namespace Frontier.Tests
         private CommandResult Train(EntityState dock,string unit="fishing_boat")=>world.Issue(new GameCommand{player=0,kind=CommandKind.Train,actors=new[]{dock.id},item=unit});
         private CommandResult Gather(EntityState actor,EntityState resource)=>world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{actor.id},order=OrderKind.Gather,target=resource.id});
 
+        [Test]
+        public void IncaRaftNetsFishSwitchesToCombatAndKeepsItsBurningVolleyAcrossRestore()
+        {
+            world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.River);
+            Player.age=2;
+            Player.resources=new Cost(500,600,400);
+            world.Fog.Reveal(0,new Vector2(64,28),35);
+            var dock=Dock();
+            Assert.IsTrue(Train(dock,World.IncaRaft).accepted);
+            Assert.AreEqual(new Cost(500,445,295),Player.resources);
+            Assert.IsFalse(Train(dock,"gunboat").accepted);
+            Assert.IsFalse(world.EntityAvailable(0,world.Rules.Entity("frigate")));
+            Assert.IsFalse(world.EntityAvailable(0,world.Rules.Entity("monitor")));
+            for(int i=0;i<420&&dock.queue.Count>0;i++)world.Tick();
+            var raft=world.Entities.Single(e=>e.owner==0&&e.def.id==World.IncaRaft);
+            var fish=Fish(new Vector2(64,24));
+            Assert.IsTrue(Gather(raft,fish).accepted);
+            for(int i=0;i<100&&Player.gathered.food==0;i++)world.Tick();
+            Assert.Greater(Player.gathered.food,0);
+            Assert.IsTrue(world.IsWater(raft.position));
+
+            var enemy=world.Spawn("dock",1,new Vector2(73,26));
+            var order=world.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Attack,target=enemy.id,actors=new[]{raft.id}});
+            Assert.IsTrue(order.accepted,order.reason);
+            Assert.AreEqual(OrderKind.Attack,raft.orders.Peek().kind);
+            for(int i=0;i<190&&!world.Projectiles.Any(p=>p.source==raft.id&&p.target==enemy.id);i++)world.Tick();
+            Assert.IsTrue(world.Projectiles.Single(p=>p.source==raft.id&&p.target==enemy.id).incendiary);
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            var target=restored.Get(enemy.id);
+            float before=target.hp;
+            for(int i=0;i<22;i++)restored.Tick();
+            Assert.That(target.hp,Is.LessThan(before));
+            Assert.True(restored.IsSiegeBurning(target));
+            Assert.IsTrue(restored.IsWater(restored.Get(raft.id).position));
+        }
+
+        [Test]
+        public void RaftShipmentReservesFleetSpaceUntilWeavingRaisesTheLimit()
+        {
+            world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.River);
+            Player.age=3;
+            Player.resources=new Cost(900,1400,1200);
+            Player.shipmentTokens=2;
+            Player.deck.Clear();
+            Player.deck.Add(World.IncaReedPatrol);
+            var dock=Dock();
+            var dryBerth=world.Spawn(World.IncaHouse,0,new Vector2(33,34));
+            Assert.IsTrue(dryBerth.Complete);
+            var first=new Vector2(61,26);
+            var demo=world.Spawn(World.IncaRaft,0,first);
+            world.Spawn(World.IncaRaft,0,new Vector2(63,22));
+            Assert.IsTrue(Train(dock,World.IncaRaft).accepted);
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Ship,item=World.IncaReedPatrol}).accepted);
+            StringAssert.Contains("limit",Train(dock,World.IncaRaft).reason);
+            float hp=demo.hp,range=world.RangedRange(demo);
+            var research=world.Issue(new GameCommand{player=0,kind=CommandKind.Research,item=World.IncaReedWeave,actors=new[]{dock.id}});
+            Assert.IsTrue(research.accepted,research.reason);
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            var dockAgain=restored.Get(dock.id);
+            for(int i=0;i<900&&(dockAgain.queue.Count>0||restored.Players[0].shipments.Count>0);i++)restored.Tick();
+            Assert.IsEmpty(dockAgain.queue);
+            Assert.IsEmpty(restored.Players[0].shipments);
+            Assert.AreEqual(5,restored.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaRaft));
+            var reef=restored.Get(demo.id);
+            Assert.AreEqual(8,restored.UnitLimit(0,reef.def));
+            Assert.That(reef.hp,Is.EqualTo(hp*1.15f).Within(.01f));
+            Assert.AreEqual(range+1.5f,restored.RangedRange(reef));
+        }
+
         [Test] public void SharedNavalRulesKeepFishingCivilianAndGunboatArmed()
         {
             var rules=world.Rules;
@@ -32,7 +101,7 @@ namespace Frontier.Tests
             foreach(var civ in rules.civs)
             {
                 Player.civilization=civ.id;
-                var roster=civ.id==World.Japanese?new[]{"dock",World.Fune,World.Atakebune}:new[]{"dock","fishing_boat","gunboat"};
+                var roster=new[]{"dock",world.FishingShipDefinition(0).id,world.PatrolShipDefinition(0).id};
                 foreach(string id in roster)Assert.IsTrue(world.EntityAvailable(0,rules.Entity(id)),civ.id+" "+id);
             }
             var fishing=rules.Entity("fishing_boat");Assert.IsTrue(fishing.civilian&&fishing.fishingBoat&&fishing.waterborne);Assert.AreEqual(Tags.Naval,fishing.tags);Assert.AreEqual(70,fishing.cost.wood);

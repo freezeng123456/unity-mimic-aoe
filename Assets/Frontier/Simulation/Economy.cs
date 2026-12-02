@@ -363,7 +363,7 @@ namespace Frontier
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(IsEdibleLivestock(shippedUnit?.id))
+            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft)
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;

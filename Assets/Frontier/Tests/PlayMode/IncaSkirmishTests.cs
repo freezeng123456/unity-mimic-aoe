@@ -14,6 +14,93 @@ namespace Frontier.Tests
     public sealed class IncaSkirmishTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator RaftWorksItsNetAndFiresThreeVisibleArrowsAfterRetargeting()
+        {
+            game.PlayerCivilization=World.Inca;
+            game.OpponentCivilization="france";
+            game.SelectedMap=MapTopology.River;
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var owner=world.Players[0];
+            owner.age=2;
+            owner.resources=new Cost(450,700,500);
+            var dock=SpawnHere("dock",0,new Vector2(55,28));
+            game.Controls.Focus(dock.position+Vector2.right*5);
+            game.Controls.Select(dock);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("Reed Guard Raft")));
+            Assert.AreEqual(World.IncaRaft,dock.queue.Single().item);
+            Assert.AreEqual(new Cost(450,545,395),owner.resources);
+            for(int i=0;i<410&&dock.queue.Count>0;i++)world.Tick();
+            var raft=world.Entities.Single(e=>e.owner==0&&e.def.id==World.IncaRaft);
+            var fish=SpawnHere("fish",-1,new Vector2(64,25));
+            game.Controls.Focus(new Vector2(64,26));
+            game.Controls.Select(raft);
+            yield return Ready();
+            var water=world.Layout.WaterHeight;
+            var gatherPoint=ScreenPoint(fish.position,water+.10f);
+            AssertWorldPoint(gatherPoint);
+            yield return Click(gatherPoint,MouseButton.Right);
+            Assert.AreEqual(OrderKind.Gather,raft.orders.Peek().kind);
+            Assert.AreEqual(fish.id,raft.orders.Peek().target);
+            var motion=game.View.GetComponentsInChildren<BoatPresentationMotion>()
+                .Single(e=>e.transform.parent.name=="Entity "+raft.id);
+            var net=motion.FishingGear;
+            Assert.IsNotNull(net);
+            var netRest=net.localRotation;
+            bool netMoves=false;
+            for(int i=0;i<100&&!netMoves;i++)
+            {
+                world.Tick();
+                yield return null;
+                netMoves=Quaternion.Angle(netRest,net.localRotation)>1;
+            }
+            Assert.IsTrue(netMoves,"The net must move during an actual Gather action");
+            Assert.Greater(owner.gathered.food,0);
+
+            var enemy=SpawnHere("transport_ship",1,new Vector2(69,27));
+            yield return Ready();
+            var target=ScreenPoint(enemy.position,water+.8f);
+            AssertWorldPoint(target);
+            yield return Click(target,MouseButton.Right);
+            Assert.AreEqual(OrderKind.Attack,raft.orders.Peek().kind);
+            Assert.AreEqual(enemy.id,raft.orders.Peek().target);
+            for(int i=0;i<90&&!world.Projectiles.Any(shot=>shot.source==raft.id&&shot.target==enemy.id);i++)world.Tick();
+            Assert.IsTrue(world.Projectiles.Any(shot=>shot.source==raft.id&&shot.target==enemy.id));
+            for(int i=0;i<2;i++)world.Tick();
+            yield return Ready();
+            Assert.AreEqual(3,game.View.GetComponentsInChildren<LineRenderer>()
+                .Count(line=>line.name=="Projectile"&&line.gameObject.activeInHierarchy));
+
+            string output=Environment.GetEnvironmentVariable("FRONTIER_REED_RAFT_REVIEW");
+            if(!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                var light=new GameObject("Andean river daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(47,-34,0);
+                light.type=LightType.Directional;
+                light.intensity=1.45f;
+                light.color=new Color(1,.96f,.87f);
+                game.Controls.enabled=false;
+                var camera=game.GameCamera;
+                var center=Vector2.Lerp(dock.position,enemy.position,.49f);
+                camera.orthographicSize=6.3f;
+                camera.transform.position=new Vector3(center.x+5,12,center.y-13);
+                camera.transform.LookAt(new Vector3(center.x,water+.3f,center.y));
+                yield return Ready();
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"andean-raft-volley.png"));
+            }
+            float hp=enemy.hp;
+            for(int i=0;i<14;i++)world.Tick();
+            Assert.Less(enemy.hp,hp);
+            Assert.IsTrue(world.IsWater(raft.position));
+        }
+
+        [UnityTest]
         public IEnumerator LlamaWalksToAnAssemblyCourtAndReturnsFromTimberDuty()
         {
             game.PlayerCivilization=World.Inca;

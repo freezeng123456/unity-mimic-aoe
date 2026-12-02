@@ -54,6 +54,8 @@
 
 - **印加羊驼与集会场**羊驼可以在农场育肥，也能和村民一起参加产木仪式或集结山口长矛兵。 [216 印加农场与集会场](Docs/Content-216.md)
 
+- **印加芦苇战筏**同一艘筏可下网捕鱼、护航和射击岸边目标。新码头沿用真实岸线与停泊规则。 [217 印加水军](Docs/Content-217.md)
+
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
 - **敌方建筑记忆**失去视野后仍能看见上次侦察时的外观和位置，重访后刷新。 [196 战争迷雾对照](Docs/Content-196.md)
@@ -120,7 +122,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 216，可用 215 回退。** 本地包为 `Builds/IncaAssembly216/Frontier-Reckoning-216-macOS.zip`。 [216 印加集会场验收](Docs/Content-216.md)
+**当前本地开发候选为 217，可用 216 回退。** 本地包为 `Builds/IncaRaft217/Frontier-Reckoning-217-macOS.zip`。 [217 印加水军验收](Docs/Content-217.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -111,6 +111,8 @@ namespace Frontier
         }
         public int UnitLimit(int player,EntityDef definition)
         {
+            if(definition.id==IncaRaft)
+                return definition.trainingLimit+(P(player)?.technologies.Contains(IncaReedWeave)==true?IncaReedWeaveExtraRafts:0);
             if((definition.tags&Tags.Villager)!=0)
                 return definition.trainingLimit>0?Math.Min(WorkerLimit(player),definition.trainingLimit):WorkerLimit(player);
             if(definition.id=="native_scout")return 4;
@@ -159,6 +161,7 @@ namespace Frontier
             }
             int limit=UnitLimit(player,definition);
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
+            if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;

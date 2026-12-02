@@ -90,6 +90,8 @@ namespace Frontier
             else if((hostileFleet>=2||heavyFleet)&&Available(heavy)&&Count(heavy)<1)result.nextShip=heavy;
             else if(requiredTransport&&Count(transport.id)==0)result.nextShip=transport.id;
             else if(result.fishingTarget>FishingFleetSize())result.nextShip=fishing.id;
+            else if(p.civilization==World.Inca&&result.fish!=null&&Available(World.IncaRaft)&&Count(World.IncaRaft)==0)
+                result.nextShip=World.IncaRaft;
             else if(shoreTarget&&Available(World.Fluyt)&&Count(World.Fluyt)<1)result.nextShip=World.Fluyt;
             else if(shoreTarget&&Available(gunboat.id)&&Count(gunboat.id)<1)result.nextShip=gunboat.id;
             else if(shoreTarget&&Available(bombardment?.id)&&Count(bombardment.id)<1&&

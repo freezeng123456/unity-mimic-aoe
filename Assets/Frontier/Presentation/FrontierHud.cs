@@ -357,6 +357,8 @@ namespace Frontier
                     details.text+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
                 else if(selected.def.id==World.IncaTambo&&selected.owner==game.ObserverPlayer)
                     details.text+=$"\nRoad links {w.IncaRoadLinkCount(selected.id)} · Allied foot movement +25% on linked roads";
+                else if(selected.def.id==World.IncaRaft&&selected.owner==game.ObserverPlayer)
+                    details.text+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
                 else if(selected.def.id==World.IncaPlaza&&selected.owner==game.ObserverPlayer&&selected.Complete)
                 {
                     var (workers,llamas)=w.IncaCeremonyRoster(selected);

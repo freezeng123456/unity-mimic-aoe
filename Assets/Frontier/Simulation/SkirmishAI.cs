@@ -1449,6 +1449,9 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.IncaReedPatrol:
+                    if(underAttack&&!enemies.Exists(e=>e.def.waterborne))return -12;
+                    return own.Exists(e=>e.def.id==World.IncaRaft)?16:68;
                 case World.IncaTerraceHerd:
                     if(underAttack||soldiers<5)return -26;
                     if(own.Exists(e=>e.def.id==World.IncaPlaza&&e.Complete))return 55;

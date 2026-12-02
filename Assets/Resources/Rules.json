@@ -3447,6 +3447,39 @@
       "canReceiveHealing": false
     },
     {
+      "id": "inca_reed_guard_raft",
+      "name": "Reed Guard Raft",
+      "description": "Shallow-draft Andean war raft. Nets fish, launches fire-arrow volleys at ships and shores, and can set hostile waterfront buildings alight.",
+      "civilization": "inca",
+      "producer": "dock",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "fishingBoat": true,
+      "gatherMultiplier": 0.64,
+      "cost": { "wood": 155, "coin": 105 },
+      "repairCost": { "wood": 155, "coin": 105 },
+      "hp": 385,
+      "radius": 0.88,
+      "speed": 3.75,
+      "vision": 20,
+      "damage": 17,
+      "siegeDamage": 30,
+      "range": 9.5,
+      "period": 3.1,
+      "windup": 0.49,
+      "projectileSpeed": 18,
+      "damageKind": 1,
+      "rangedBonuses": [{ "tags": 2048, "multiplier": 1.45 }],
+      "time": 36,
+      "age": 2,
+      "population": 2,
+      "trainingLimit": 5,
+      "trainXp": 15,
+      "killXp": 27,
+      "canReceiveHealing": false
+    },
+    {
       "id": "gunboat",
       "name": "Gunboat",
       "description": "Armed river vessel. Can bombard visible enemy vessels, soldiers and riverbank buildings while remaining on the water.",
@@ -3454,7 +3487,8 @@
       "civilization": "",
       "excludedCivilizations": [
         "japanese",
-        "denmark"
+        "denmark",
+        "inca"
       ],
       "kind": 0,
       "tags": 2048,
@@ -3974,7 +4008,8 @@
       "producer": "dock",
       "civilization": "",
       "excludedCivilizations": [
-        "japanese"
+        "japanese",
+        "inca"
       ],
       "kind": 0,
       "tags": 2048,
@@ -4035,7 +4070,8 @@
       "producer": "dock",
       "civilization": "",
       "excludedCivilizations": [
-        "japanese"
+        "japanese",
+        "inca"
       ],
       "kind": 0,
       "tags": 2048,
@@ -18138,6 +18174,19 @@
       "tags": 0
     },
     {
+      "id": "inca_reed_weave",
+      "name": "Double-Lashed Reeds",
+      "description": "Strengthens Reed Guard Rafts by giving +15% health, +1.5 range and room for three additional rafts.",
+      "civilization": "inca",
+      "building": "dock",
+      "age": 3,
+      "cost": { "wood": 130, "coin": 95 },
+      "time": 37,
+      "health": 0.15,
+      "rangedRange": 1.5,
+      "units": ["inca_reed_guard_raft"]
+    },
+    {
       "id": "inca_road_wardens",
       "name": "Road Wardens",
       "description": "Tambo Waystations and Terrace Houses gain 20% health.",
@@ -22773,6 +22822,16 @@
       "unit": "inca_wall_crew",
       "count": 3,
       "travel": 44
+    },
+    {
+      "id": "inca_reed_patrol_3",
+      "name": "Reed Patrol",
+      "description": "Sends two armed Reed Guard Rafts to a completed harbor.",
+      "civilization": "inca",
+      "age": 3,
+      "travel": 43,
+      "unit": "inca_reed_guard_raft",
+      "count": 2
     },
     {
       "id": "inca_valley_levy_4",

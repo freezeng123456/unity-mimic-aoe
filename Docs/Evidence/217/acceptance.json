@@ -1,0 +1,305 @@
+{
+  "candidate": 217,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "covered": 84,
+    "passedOnLatestRun": 84,
+    "reports": [
+      {
+        "report": "Builds/IncaRaft217/edit-release.xml",
+        "passed": 84,
+        "failed": 0,
+        "sha256": "05fc565a803af8f1872c783fe8d82b649905db348dc5d4af079966ff2a5e1db3"
+      }
+    ],
+    "targetedRaftTests": [
+      "Frontier.Tests.WaterEconomy061Tests.IncaRaftNetsFishSwitchesToCombatAndKeepsItsBurningVolleyAcrossRestore",
+      "Frontier.Tests.WaterEconomy061Tests.RaftShipmentReservesFleetSpaceUntilWeavingRaisesTheLimit"
+    ]
+  },
+  "interfaceTests": {
+    "covered": 22,
+    "passedOnLatestRun": 22,
+    "reports": [
+      {
+        "report": "Builds/IncaRaft217/play.xml",
+        "passed": 22,
+        "failed": 0,
+        "sha256": "591fc9344980eebf40a5922581dd3f5bef6496e42203266cedef84271e5bf2e2"
+      },
+      {
+        "report": "Builds/IncaRaft217/play-release.xml",
+        "passed": 9,
+        "failed": 0,
+        "sha256": "012fbce79750a6ab73ccf45a5fafb298b70d1d5fa1c2b1cde58577d1555e43be"
+      }
+    ],
+    "targetedRaftTests": [
+      "Frontier.Tests.IncaSkirmishTests.RaftWorksItsNetAndFiresThreeVisibleArrowsAfterRetargeting"
+    ]
+  },
+  "directCoverage": [
+    "Standard dock training pays the configured cost and uses the water exit",
+    "Right-click fishing raises and lowers the net before a new target queues an attack",
+    "One simulation volley draws three visible arrows and damages the designated target",
+    "In-flight incendiary attack is accepted by cold load and ignites a hostile shoreline building",
+    "Paid training and incoming naval shipments share five raft slots before the dock upgrade"
+  ],
+  "scope": [
+    "Targeted rules, actual pointer inputs and same-seed native autoplay",
+    "No full-match balance study or large-army benchmark"
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1712,
+    "byteIdentical": 1708,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "different": [],
+    "sourceFingerprint": "95211715a4c79a23823a227b6720709fb7038480e6c391fe1a32559d16a2267d"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-217.app",
+    "zip_path": "Builds/IncaRaft217/Frontier-Reckoning-217-macOS.zip",
+    "zip_bytes": 195506826,
+    "zip_sha256": "a9b5b29c92b8b750b10f96faf132bf489093a7d1981f0a8af15e967f11782a25",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "96f1b26fcdaf4ae287a4c3bb7c54fa3c",
+    "mapId": "winding",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 901.7268676757812,
+    "runtimeErrorLines": [],
+    "raftEvents": [
+      {
+        "time": 342.01165771484375,
+        "kind": "Spawn",
+        "message": "River Dock",
+        "player": 1,
+        "entity": 189,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 397.3150329589844,
+        "kind": "BuildingComplete",
+        "message": "River Dock ready",
+        "player": 1,
+        "entity": 189,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 442.81781005859375,
+        "kind": "Spawn",
+        "message": "River Dock",
+        "player": 0,
+        "entity": 208,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 499.3212585449219,
+        "kind": "BuildingComplete",
+        "message": "River Dock ready",
+        "player": 0,
+        "entity": 208,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 767.9595336914062,
+        "kind": "ShipmentSent",
+        "message": "Reed Patrol",
+        "player": 0,
+        "entity": 0,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 811.0490112304688,
+        "kind": "Spawn",
+        "message": "Reed Guard Raft",
+        "player": 0,
+        "entity": 276,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 811.0490112304688,
+        "kind": "Spawn",
+        "message": "Reed Guard Raft",
+        "player": 0,
+        "entity": 277,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 811.0490112304688,
+        "kind": "ShipmentArrived",
+        "message": "Reed Patrol arrived",
+        "player": 0,
+        "entity": 208,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 811.6488647460938,
+        "kind": "Fire",
+        "message": "Ranged",
+        "player": 0,
+        "entity": 276,
+        "target": 261,
+        "amount": 17.0
+      },
+      {
+        "time": 812.2487182617188,
+        "kind": "Impact",
+        "message": "Projectile impact",
+        "player": 0,
+        "entity": 276,
+        "target": 261,
+        "amount": 17.0
+      },
+      {
+        "time": 815.9478149414062,
+        "kind": "Command",
+        "message": "Attack ×1",
+        "player": 0,
+        "entity": 276,
+        "target": 270,
+        "amount": 1.0
+      },
+      {
+        "time": 815.9478149414062,
+        "kind": "Command",
+        "message": "Attack ×1",
+        "player": 0,
+        "entity": 277,
+        "target": 270,
+        "amount": 1.0
+      },
+      {
+        "time": 817.4474487304688,
+        "kind": "Fire",
+        "message": "Ranged",
+        "player": 0,
+        "entity": 276,
+        "target": 270,
+        "amount": 17.0
+      },
+      {
+        "time": 818.1472778320312,
+        "kind": "Impact",
+        "message": "Projectile impact",
+        "player": 0,
+        "entity": 276,
+        "target": 270,
+        "amount": 17.0
+      },
+      {
+        "time": 818.6471557617188,
+        "kind": "Fire",
+        "message": "Ranged",
+        "player": 0,
+        "entity": 277,
+        "target": 270,
+        "amount": 17.0
+      },
+      {
+        "time": 819.3469848632812,
+        "kind": "Impact",
+        "message": "Projectile impact",
+        "player": 0,
+        "entity": 277,
+        "target": 270,
+        "amount": 17.0
+      },
+      {
+        "time": 821.9463500976562,
+        "kind": "Command",
+        "message": "Attack ×1",
+        "player": 0,
+        "entity": 276,
+        "target": 231,
+        "amount": 1.0
+      }
+    ],
+    "raftIds": [
+      276,
+      277
+    ],
+    "raftFireEvents": 37,
+    "raftImpactEvents": 37,
+    "ordinaryIncaFishingBoats": 3,
+    "eventsFile": "Builds/IncaRaft217/NativeFinal/Data/Reports/20261202-230552-131-a66a814869e648078fe0989fc6a12d8f-quit-events.jsonl",
+    "windowScreenshotSha256": "1c058a3ef8c89207aea47effc1b588d4c7d867febdc53bea25f42c9c724a49cc"
+  },
+  "firstNativeClientBeforeAIAdjustment": {
+    "buildGUID": "a167b2060ea4478086ee529a76f98322",
+    "mapId": "winding",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 805.3504028320312,
+    "runtimeErrorLines": [],
+    "raftEvents": [
+      {
+        "time": 342.01165771484375,
+        "kind": "Spawn",
+        "message": "River Dock",
+        "player": 1,
+        "entity": 189,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 397.3150329589844,
+        "kind": "BuildingComplete",
+        "message": "River Dock ready",
+        "player": 1,
+        "entity": 189,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 442.81781005859375,
+        "kind": "Spawn",
+        "message": "River Dock",
+        "player": 0,
+        "entity": 208,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 499.3212585449219,
+        "kind": "BuildingComplete",
+        "message": "River Dock ready",
+        "player": 0,
+        "entity": 208,
+        "target": 0,
+        "amount": 0.0
+      }
+    ],
+    "raftIds": [],
+    "raftFireEvents": 0,
+    "raftImpactEvents": 0,
+    "ordinaryIncaFishingBoats": 3,
+    "eventsFile": "Builds/IncaRaft217/Native/Data/Reports/20261202-230103-717-0778265a1d92445b9cd0eed14ca653b3-quit-events.jsonl",
+    "windowScreenshotSha256": "883d77cad931b401f55f7f52b7cb4a4bc275e0ed671eb8f2d41b88576d1062ab"
+  }
+}
