@@ -158,7 +158,7 @@ namespace Frontier
                 if(definition.trainingLimit<=0)return "";
             }
             int limit=UnitLimit(player,definition);
-            if(definition.id==Sheep)count+=PendingSheepCount(player,arriving);
+            if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;

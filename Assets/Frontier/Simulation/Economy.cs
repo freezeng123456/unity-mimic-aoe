@@ -47,7 +47,7 @@ namespace Frontier
         public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||foundation.def.id==Dojo)return false;
+            if(foundation==null||foundation.def.id==Dojo||actor?.def.id==PastureWagon)return false;
             if(!IsAgeWonder(foundation.def.id))return CanConstructDefinition(actor,foundation.def);
             return foundation.Alive&&!foundation.Complete&&foundation.ageWonderAge>0&&actor?.owner==foundation.owner&&
                 CanConstructWonder(actor,foundation.def);
@@ -210,6 +210,13 @@ namespace Frontier
             var p=P(c.player);if(p==null)return CommandResult.Fail("Invalid player");
             if(TryHandleIndustrialCommand(c,out var industrialResult))return industrialResult;
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
+            if(c.kind==CommandKind.Build&&c.item==Sheepfold)
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var wagon=Get(actor);
+                    if(wagon?.def.id==PastureWagon&&wagon.owner==c.player&&CanConstruct(wagon,Sheepfold))
+                        return BeginWagonDeployment(c,wagon,Sheepfold,OrderKind.DeployPasture);
+                }
             if(c.kind==CommandKind.Build&&c.item=="town")
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
@@ -354,7 +361,7 @@ namespace Frontier
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(shippedUnit?.id==Sheep)
+            if(IsEdibleLivestock(shippedUnit?.id))
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
@@ -483,7 +490,8 @@ namespace Frontier
             }
             float amount=GatherRate(worker,r)*dt;if(!Sustainable(r))amount=Mathf.Min(r.remaining,amount);
             if(amount<=0)return;
-            if(r.def.id==Sheep)BeginSheepHarvest(r);
+            bool livestock=IsEdibleLivestock(r.def.id);
+            if(livestock)BeginLivestockHarvest(r);
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
             float influence=amount*MonasteryInfluenceShare(workplace);
             if(influence>0)ChangeInfluence(worker.owner,influence);
@@ -492,7 +500,7 @@ namespace Frontier
             worker.status=influence>0?(amount==influence?"Gathering Influence":"Gathering Coin and Influence"):"Gathering "+r.def.resource;
             CreditConsulateExport(worker,r,amount);
             worker.work=new WorkActivity{kind=WorkKind.Gather,target=r.id,resource=r.def.resource,time=Time};
-            if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");RemoveEntity(r,-1,r.def.id==Sheep);}
+            if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");RemoveEntity(r,-1,livestock);}
         }
         private void Credit(int player,ResourceKind resource,float amount,int source,int target,string kind)
         {
@@ -705,13 +713,19 @@ namespace Frontier
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
             var d=ShipmentUnit(p.id,card);
             int cargoCount=ShipmentCargoCount(p.id,card,shipment);
-            List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null;
-            EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):SpecialLandShipmentReceiver(p.id)??FindReceiver(p.id);
-            if(d?.id==Sheep&&!FindSheepShipmentLanding(p.id,cargoCount,d.radius,out receiver,out unitPositions))
+            List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
+            var wagon=card.paddockWagon?Rules.Entity(PastureWagon):null;
+            bool livestock=IsEdibleLivestock(d?.id);
+            EntityState receiver;
+            if(livestock)
             {
-                shipment.waiting=receiver==null?"Need a completed paddock or land shipment receiver":"Need a clear dry landing area for the flock";
-                return;
+                if(!FindLivestockShipmentLanding(p.id,cargoCount,d.radius,wagon,out receiver,out unitPositions,out wagonPositions))
+                {
+                    shipment.waiting=receiver==null?"Need a completed paddock or land shipment receiver":"Need a clear dry landing area for the livestock";
+                    return;
+                }
             }
+            else receiver=d?.waterborne==true?FindNavalReceiver(p.id):SpecialLandShipmentReceiver(p.id)??FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
             EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
@@ -727,7 +741,7 @@ namespace Frontier
                 if(limit!=""){shipment.waiting=limit;return;}
             }
             int cargoPopulation=ShipmentPopulation(p.id,card,shipment);
-            if((d!=null||escorts>0||delhiSettler!=null)&&(d?.id!=Sheep||cargoPopulation>0)&&
+            if((d!=null||escorts>0||delhiSettler!=null)&&(!livestock||cargoPopulation>0)&&
                 p.usedPopulation+p.reservedPopulation+cargoPopulation>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
             if(d!=null&&unitPositions==null)
@@ -737,8 +751,13 @@ namespace Frontier
                     :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
             }
-            var landPositions=d?.waterborne==false?unitPositions:null;
+            var landPositions=d?.waterborne==false&&unitPositions!=null?new List<Vector2>(unitPositions):null;
             float landRadius=d?.radius??0;
+            if(wagonPositions!=null)
+            {
+                landPositions.AddRange(wagonPositions);
+                landRadius=Mathf.Max(landRadius,wagon.radius);
+            }
             if(escorts>0)
             {
                 if(!FindSpawnPositions(escortReceiver,escorts,escort.radius,out escortPositions,landPositions,landRadius))
@@ -760,7 +779,16 @@ namespace Frontier
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
                 receiver.def.id is Daimyo or HaudRelay?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
-            if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
+            if(unitPositions!=null)foreach(var point in unitPositions)
+            {
+                var unit=Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
+                if(d.id==BeefCattle)unit.remaining=260;
+            }
+            if(wagonPositions!=null)
+            {
+                var delivered=Spawn(PastureWagon,p.id,wagonPositions[0]);
+                Emit("PastureWagonArrived",p.id,receiver.id,"Pasture Wagon arrived",1,delivered.id);
+            }
             if(escortPositions!=null)
             {
                 foreach(var point in escortPositions)Spawn(escort.id,p.id,point);
@@ -774,7 +802,7 @@ namespace Frontier
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",d?.id==Sheep?cargoCount:shipment.quotedUnits);
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock?cargoCount:shipment.quotedUnits);
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,

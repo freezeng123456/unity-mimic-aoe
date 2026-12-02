@@ -9,7 +9,7 @@ namespace Frontier
         private readonly HashSet<int> gatheredWildlife=new HashSet<int>();
 
         private static bool CanGraze(EntityState entity)
-            =>entity!=null&&entity.Alive&&entity.owner<0&&entity.def.id is "deer" or Sheep or LakotaBison;
+            =>entity!=null&&entity.Alive&&entity.owner<0&&entity.def.id is "deer" or Sheep or BeefCattle or LakotaBison;
 
         private void TickWildlife(float dt)
         {
@@ -33,11 +33,11 @@ namespace Frontier
                 float angle=(heading>>16)*(2*Mathf.PI/65536);
                 float radius=1.4f+(heading&255)*(1f/255);
                 var destination=animal.origin+new Vector2(Mathf.Sin(angle),Mathf.Cos(angle))*radius;
-                float pace=animal.def.id==Sheep?.85f:animal.def.id==LakotaBison?.9f:1.2f;
+                float pace=animal.def.id is Sheep or BeefCattle?.85f:animal.def.id==LakotaBison?.9f:1.2f;
                 var next=Vector2.MoveTowards(animal.position,destination,pace*dt);
                 var move=next-animal.position;
                 if(move.sqrMagnitude<.000001f||Layout.LandRegion(animal.origin)!=Layout.LandRegion(next)||
-                    IsWater(next)||!Navigation.ClearLine(animal.position,next,.27f))continue;
+                    IsWater(next)||!Navigation.ClearLine(animal.position,next,animal.def.id==BeefCattle?animal.def.radius:.27f))continue;
                 animal.facing=move.normalized;
                 animal.position=next;
             }

@@ -184,6 +184,8 @@ namespace Frontier
             var ids=new HashSet<int>();int max=0;
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];var brahmins=new int[count];
             var committedSheep=new int[count];
+            var committedCattle=new int[count];
+            int[] LivestockCommitments(string id)=>id==Sheep?committedSheep:committedCattle;
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
@@ -262,11 +264,11 @@ namespace Frontier
                 {
                     var card=rules.Card(shipment?.card);
                     Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
-                    if(card.unit==Sheep)
+                    if(IsEdibleLivestock(card.unit))
                     {
                         Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
                             shipment.elapsed>=0,"livestock shipment");
-                        committedSheep[i]+=card.count;
+                        LivestockCommitments(card.unit)[i]+=card.count;
                     }
                 }
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
@@ -296,13 +298,13 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
-                if(definition.id==Sheep)
+                if(IsEdibleLivestock(definition.id))
                 {
-                    Require(e.remaining>=0&&e.remaining<=SheepMatureFood&&e.garrisonedIn==0&&
-                        (!e.sheepHarvesting||e.owner>=0&&saved.orders?.Length==0),"sheep husbandry state");
-                    if(e.Alive&&e.owner>=0)committedSheep[e.owner]++;
+                    Require(e.remaining>=0&&e.remaining<=LivestockMatureFood(definition.id)&&e.garrisonedIn==0&&
+                        (!e.livestockHarvesting||e.owner>=0&&saved.orders?.Length==0),"livestock husbandry state");
+                    if(e.Alive&&e.owner>=0)LivestockCommitments(definition.id)[e.owner]++;
                 }
-                else Require(!e.sheepHarvesting,"sheep harvest identity");
+                else Require(!e.livestockHarvesting,"livestock harvest identity");
                 Require(e.nizamStance==NizamStance.Volley||definition.id==NizamFusilier&&
                     e.nizamStance is NizamStance.Stagger or NizamStance.Defend,"Nizam stance");
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==NizamFusilier)
@@ -441,7 +443,8 @@ namespace Frontier
                         ++dojos[e.owner]<=DojoLimit&&(e.Complete||e.wagonFoundation),"Dojo ownership, foundation or limit");
                 Require(!e.wagonFoundation||e.Alive&&!e.Complete&&e.owner>=0&&e.paidConstruction.Equals(new Cost())&&
                     (definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
-                     definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3),
+                     definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
+                     definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)),
                     "wagon foundation");
                 Require(SnapshotCodec.Finite(e.stealthReadyAt)&&e.stealthReadyAt>=0&&SnapshotCodec.Finite(e.revealedUntil)&&e.revealedUntil>=0,"stealth timers");
                 Require(!e.stealth||(definition.canStealth&&definition.scout&&definition.kind==EntityKind.Unit&&!definition.waterborne&&e.owner>=0&&e.Alive&&e.Complete&&e.garrisonedIn==0),"stealth capability or actor state");
@@ -479,6 +482,9 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployDojo)Require(definition.id==DojoRickshaw&&e.owner>=0&&
                         s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3&&order.target==0,
                         "Dojo Rickshaw deployment");
+                    if(order.kind==OrderKind.DeployPasture)Require(definition.id==PastureWagon&&e.owner>=0&&
+                        DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
+                        "Pasture Wagon deployment");
                     if(order.kind==OrderKind.Heal)Require(definition.healer&&e.owner>=0&&order.target>0,"healing order capability");
                     if(order.kind==OrderKind.SurveyResource)
                         Require(definition.kind==EntityKind.Unit&&e.owner>=0&&order.target>0&&order.target<s.nextId&&
@@ -688,11 +694,12 @@ namespace Frontier
                     }
                     if(job.kind=="Train"&&job.item==PolishPig)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
-                    if(job.kind=="Train"&&job.item==Sheep)
+                    if(job.kind=="Train"&&IsEdibleLivestock(job.item))
                     {
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==Sheepfold&&
-                            DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,Sheep),"sheepfold training");
-                        committedSheep[e.owner]+=job.count;
+                            DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,job.item)&&
+                            s.players[e.owner].state.age>=rules.Entity(job.item).age,"sheepfold training");
+                        LivestockCommitments(job.item)[e.owner]+=job.count;
                     }
                     if(job.kind=="Train"&&job.item is PolishBorderHorse or PolishFrontierArcher)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
@@ -817,8 +824,12 @@ namespace Frontier
             if(commander!=null&&!s.hasScenarioDocument)
                 foreach(int countForPlayer in daimyos)Require(countForPlayer<=commander.trainingLimit,"Daimyo training limit");
             if(!s.hasScenarioDocument)foreach(int countForPlayer in brahmins)Require(countForPlayer<=1,"Brahmin training limit");
-            int sheepLimit=rules.Entity(Sheep)?.trainingLimit??int.MaxValue;
-            if(!s.hasScenarioDocument)foreach(int committed in committedSheep)Require(committed<=sheepLimit,"sheep herd commitments");
+            if(!s.hasScenarioDocument)
+                foreach(string animal in new[]{Sheep,BeefCattle})
+                {
+                    int limit=rules.Entity(animal)?.trainingLimit??int.MaxValue;
+                    foreach(int committed in LivestockCommitments(animal))Require(committed<=limit,"livestock herd commitments");
+                }
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
             ValidateTransportSnapshot(rules,s.entities);
@@ -899,7 +910,7 @@ namespace Frontier
                     Require(s.discoveries[player]?.entities!=null,"landmark discoveries");var seen=new HashSet<int>();
                     foreach(int id in s.discoveries[player].entities)Require(ids.Contains(id)&&seen.Add(id),"landmark discovery identity");
                     if(!regicide&&s.players[player].state.eliminated&&!s.players[player].state.resigned)
-                        Require(!Array.Exists(s.entities,e=>e.state.Alive&&e.state.owner==player&&rules.Entity(e.definition).kind!=EntityKind.Resource&&e.definition!=Sheep),"eliminated player has actors");
+                        Require(!Array.Exists(s.entities,e=>e.state.Alive&&e.state.owner==player&&rules.Entity(e.definition).kind!=EntityKind.Resource&&!IsEdibleLivestock(e.definition)),"eliminated player has actors");
                 }
                 var surviving=new HashSet<int>();for(int i=0;i<count;i++)if(!s.players[i].state.eliminated&&!s.players[i].state.resigned)surviving.Add(teams[i]);
                 bool scenarioResult=s.hasScenarioDocument&&s.scenarioState.scenarioVictory;

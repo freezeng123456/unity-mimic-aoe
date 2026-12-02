@@ -135,7 +135,13 @@ namespace Frontier
             var world=game.World;
             var hover=pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse;
             if(WonderPlacement)return BuildPlacementPreview079.EvaluateWonder(world,LocalPlayer,BuildingToPlace,ageWonderTown,ageWonderChoice,hover);
-            string wagonDefinition=BuildingToPlace=="town"?"covered_wagon":BuildingToPlace==World.Dojo?World.DojoRickshaw:null;
+            string wagonDefinition=BuildingToPlace switch
+            {
+                "town"=>World.CoveredWagon,
+                World.Dojo=>World.DojoRickshaw,
+                World.Sheepfold=>World.PastureWagon,
+                _=>null
+            };
             int wagon=wagonDefinition==null?0:Selected.Find(id=>
             {
                 var actor=world.Get(id);
@@ -402,7 +408,8 @@ namespace Frontier
                     else
                     {
                         bool append=edge.shift;
-                        append=append&&BuildingToPlace!=World.Dojo;
+                        append=append&&BuildingToPlace!=World.Dojo&&
+                            !(BuildingToPlace==World.Sheepfold&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.PastureWagon));
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     }
                     beganWorld=false;return;

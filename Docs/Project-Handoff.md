@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前本地开发候选为 214，可用 213 回退。较早版本可从对应 ZIP 恢复。 [214 客户端与验收](Content-214.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前本地开发候选为 215，可用 214 回退。较早版本可从对应 ZIP 恢复。 [215 客户端与验收](Content-215.md)
 
 2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
 

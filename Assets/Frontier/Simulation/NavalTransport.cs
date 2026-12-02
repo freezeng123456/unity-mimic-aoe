@@ -155,7 +155,7 @@ namespace Frontier
             if(command.actors!=null)foreach(int id in command.actors)
             {
                 var passenger=Get(id);
-                if(passenger?.def.id==Sheep)return CommandResult.Fail("Keep sheep on land");
+                if(IsEdibleLivestock(passenger?.def.id))return CommandResult.Fail("Keep livestock on land");
                 if(passenger==null||!passenger.Alive||passenger.owner!=command.player||passenger.def.kind!=EntityKind.Unit||passenger.def.waterborne||passenger.garrisonedIn!=0)
                     return CommandResult.Fail("Only your unembarked land units can board");
                 if(!selected.Add(id))continue;passengers.Add(passenger);slots+=TransportSlotCost(passenger);radius=Mathf.Max(radius,passenger.def.radius);

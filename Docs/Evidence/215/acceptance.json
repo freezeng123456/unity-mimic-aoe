@@ -1,0 +1,267 @@
+{
+  "candidate": 215,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "covered": 70,
+    "passedOnLatestRun": 70,
+    "reports": [
+      {
+        "report": "Builds/PastureWagon215/edit.xml",
+        "passed": 69,
+        "failed": 1,
+        "sha256": "bdf24cdb457c43eddc2db9ad6043e0a52bb2abff3ef61924aa38e8d60c708db3"
+      },
+      {
+        "report": "Builds/PastureWagon215/edit-final.xml",
+        "passed": 6,
+        "failed": 0,
+        "sha256": "4fa11f4f7084213e263ae983a9373e0f58f1348b5013ef215ec3bb0729cf65ab"
+      }
+    ],
+    "targetedLivestockTests": [
+      "Frontier.Tests.WildlifeTests.CattleShipmentAndPaidBreedingShareCapacityThenFeedVillagers",
+      "Frontier.Tests.WildlifeTests.DeerAndSheepGrazeOnLandResumeAfterLoadingAndStandForGathering",
+      "Frontier.Tests.WildlifeTests.MixedLivestockDeliverySpawnsEachAnimalEscortAndWagonOnce",
+      "Frontier.Tests.WildlifeTests.SheepfoldFattensLiveSheepAndColdLoadKeepsHarvestStopped",
+      "Frontier.Tests.WildlifeTests.SheepShipmentReservesCapacityThroughColdLoadAndLandsAtThePaddock",
+      "Frontier.Tests.WildlifeTests.SheepShipmentWaitsForAReceiverAndResearchSpeedsOnlyPaddockGrowth"
+    ]
+  },
+  "interfaceTests": {
+    "covered": 30,
+    "passedOnLatestRun": 30,
+    "reports": [
+      {
+        "report": "Builds/PastureWagon215/play.xml",
+        "passed": 29,
+        "failed": 1,
+        "sha256": "125d023aab101b3688a80ab40f4c326c033cc66f9e5fdc3ec609c98e0a63fb7a"
+      },
+      {
+        "report": "Builds/PastureWagon215/play-check.xml",
+        "passed": 4,
+        "failed": 0,
+        "sha256": "1b0f17589e98ff45f374efeccba5304f6190a25f659c22913f5c043a969c5a72"
+      }
+    ],
+    "targetedLivestockTests": [
+      "Frontier.Tests.AnimalWalkingTests.DeerSheepAndCattleArticulateThroughRealMovementAndSettleAtRest",
+      "Frontier.Tests.AnimalWalkingTests.DeliveredPastureWagonDeploysAndBeefCattleUseAllFourKnees",
+      "Frontier.Tests.AnimalWalkingTests.HomeCitySheepCardShowsCargoAndDeliversLiveAnimals",
+      "Frontier.Tests.AnimalWalkingTests.SheepfoldBuildsFromThePaletteAndClaimedSheepWalksToIt"
+    ]
+  },
+  "testCorrections": [
+    "The isolated food training fixture removes nearby neutral guardians so it can measure sheepfold throughput",
+    "The pointer test waits for the modal-close input guard before issuing its ground move"
+  ],
+  "directCoverage": [
+    "Exact mixed cargo delivery of five live sheep, one Pasture Wagon and two alliance escorts",
+    "Cattle shipments and paid training share a six-head cap and can feed villagers",
+    "Wagon survives cold load while travelling and the free foundation finishes after cold load",
+    "Cattle receive a right-click move and flex all four knees in game"
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1706,
+    "byteIdentical": 1702,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "different": [],
+    "sourceFingerprint": "1d3996aa3a3f44f4208c6b1136ae09ed91ceb6e80c73fa386f009b9e46b83b00",
+    "onlyCurrentLivestockSourceInBuild": true
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-215.app",
+    "zip_path": "Builds/PastureWagon215/Frontier-Reckoning-215-macOS.zip",
+    "zip_bytes": 195499450,
+    "zip_sha256": "4f1f47d16cdeec9b951227ed18683ff45e329ed6ac1ee579947eb8e8580a5275",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "0ba5ed121b554dbab790bb7b61b27f4a",
+    "mapId": "frontier",
+    "civilizations": [
+      "coast",
+      "indian"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 776.9573364257812,
+    "eventCount": 33963,
+    "runtimeErrorLines": [],
+    "animalSpawns": {
+      "Deer Herd": 20,
+      "Sheep": 9,
+      "Beef Cattle": 2
+    },
+    "livestockEvents": [
+      {
+        "time": 400.5152282714844,
+        "kind": "SheepClaimed",
+        "message": "Sheep joined the flock",
+        "player": 0,
+        "entity": 138,
+        "target": 103,
+        "amount": 1.0
+      },
+      {
+        "time": 415.5161437988281,
+        "kind": "SheepClaimed",
+        "message": "Sheep joined the flock",
+        "player": 0,
+        "entity": 4,
+        "target": 104,
+        "amount": 1.0
+      },
+      {
+        "time": 416.41619873046875,
+        "kind": "Payment",
+        "message": "Foundation Sheepfold: 0 F / 150 W / 0 C",
+        "player": 0,
+        "entity": 194,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 416.41619873046875,
+        "kind": "Spawn",
+        "message": "Sheepfold",
+        "player": 0,
+        "entity": 219,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 429.61700439453125,
+        "kind": "ShipmentSent",
+        "message": "Drovers' Passage",
+        "player": 0,
+        "entity": 0,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 446.01800537109375,
+        "kind": "BuildingComplete",
+        "message": "Sheepfold ready",
+        "player": 0,
+        "entity": 219,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 466.6192626953125,
+        "kind": "PastureWagonArrived",
+        "message": "Pasture Wagon arrived",
+        "player": 0,
+        "entity": 219,
+        "target": 238,
+        "amount": 1.0
+      },
+      {
+        "time": 466.6192626953125,
+        "kind": "ShipmentArrived",
+        "message": "Drovers' Passage arrived",
+        "player": 0,
+        "entity": 219,
+        "target": 0,
+        "amount": 5.0
+      },
+      {
+        "time": 496.82110595703125,
+        "kind": "Payment",
+        "message": "Meadow Rotation: 0 F / 75 W / 75 C",
+        "player": 0,
+        "entity": 219,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 522.1195678710938,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 104,
+        "target": 0,
+        "amount": 214.5775146484375
+      },
+      {
+        "time": 523.4192504882812,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 103,
+        "target": 0,
+        "amount": 221.13291931152344
+      },
+      {
+        "time": 531.8171997070312,
+        "kind": "ResearchComplete",
+        "message": "Meadow Rotation",
+        "player": 0,
+        "entity": 219,
+        "target": 0,
+        "amount": 0.0
+      },
+      {
+        "time": 549.2129516601562,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 236,
+        "target": 0,
+        "amount": 229.77606201171875
+      },
+      {
+        "time": 549.3129272460938,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 237,
+        "target": 0,
+        "amount": 229.93856811523438
+      },
+      {
+        "time": 618.0961303710938,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 235,
+        "target": 0,
+        "amount": 260.0
+      },
+      {
+        "time": 619.8956909179688,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 233,
+        "target": 0,
+        "amount": 260.0
+      },
+      {
+        "time": 621.1953735351562,
+        "kind": "SheepHarvestStarted",
+        "message": "Gathering the sheep",
+        "player": 0,
+        "entity": 234,
+        "target": 0,
+        "amount": 260.0
+      }
+    ],
+    "eventsFile": "Builds/PastureWagon215/Native/Data/Reports/20261202-223331-406-14155116f4e24e91b5167c03b1dee6cb-quit-events.jsonl",
+    "windowScreenshotSha256": "d0782da7b877dd7c9fe3138773c45b4f68f71afec21e48ffadc8da906c482872",
+    "mixedCargoObserved": true,
+    "freeDeploymentCoveredByInterfaceTest": true
+  },
+  "scope": [
+    "Targeted rules, pointer-input interface tests and native autoplay smoke",
+    "No full-match balance test or large-army benchmark"
+  ]
+}

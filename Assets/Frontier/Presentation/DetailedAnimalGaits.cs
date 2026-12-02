@@ -43,6 +43,55 @@ namespace Frontier
             }
         }
 
+        private static void CattleModel(Model model,int owner)
+        {
+            var coat=new Color(.55f,.28f,.145f);
+            var hide=model.Layer("Chestnut coat",coat);
+            var cream=model.Layer("Cream face and brisket",new Color(.87f,.80f,.65f));
+            var dark=model.Layer("Muzzle and eyes",new Color(.17f,.125f,.10f));
+            var bone=model.Layer("Short ivory horns",new Color(.83f,.73f,.55f));
+            hide.LoftZ(new[]{
+                new Section(new Vector3(0,.87f,-.80f),.10f,.145f),
+                new Section(new Vector3(0,.90f,-.63f),.303f,.293f),
+                new Section(new Vector3(0,.93f,-.35f),.373f,.327f),
+                new Section(new Vector3(0,.95f,.05f),.385f,.359f),
+                new Section(new Vector3(0,.98f,.42f),.348f,.333f),
+                new Section(new Vector3(0,1.01f,.64f),.228f,.238f),
+                new Section(new Vector3(0,1.02f,.74f),.131f,.16f)},16);
+            hide.Ovoid(new Vector3(0,.98f,.61f),new Vector3(.245f,.318f,.33f),14,9);
+            cream.Ovoid(new Vector3(0,.788f,.66f),new Vector3(.167f,.188f,.254f),13,7);
+            cream.LoftZ(new[]{
+                new Section(new Vector3(0,1.15f,.70f),.104f,.132f),
+                new Section(new Vector3(0,1.125f,.83f),.190f,.188f),
+                new Section(new Vector3(0,1.046f,1.01f),.155f,.135f),
+                new Section(new Vector3(0,.996f,1.17f),.116f,.079f)},14);
+            dark.Ovoid(new Vector3(0,.996f,1.162f),new Vector3(.128f,.070f,.069f),12,7);
+            hide.Tube(new Vector3(0,.946f,-.72f),new Vector3(.07f,.54f,-.85f),.038f,.023f,9);
+            dark.Ovoid(new Vector3(.076f,.527f,-.858f),new Vector3(.030f,.08f,.028f),9,5);
+            if(owner>=0)
+                model.Layer("Dyed cattle halter",ProceduralArt.OwnerColor(owner)).LoftZ(new[]{
+                    new Section(new Vector3(0,1.038f,1.027f),.154f,.124f),
+                    new Section(new Vector3(0,1.029f,1.055f),.152f,.122f)},14);
+            var gait=AnimalGait(model.Root,1.02f,.12f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                dark.Ovoid(new Vector3(side*.175f,1.184f,.895f),new Vector3(.027f,.025f,.024f),9,6);
+                var ear=new Vector3(side*.145f,1.218f,.794f);
+                LeafBlade(hide,cream,ear,ear+new Vector3(side*.212f,-.060f,-.021f),.075f);
+                var horn=new Vector3(side*.13f,1.283f,.797f);
+                var bend=horn+new Vector3(side*.091f,.047f,.004f);
+                bone.Tube(horn,bend,.041f,.028f,10);
+                bone.Tube(bend,bend+new Vector3(side*.071f,.095f,.008f),.028f,.005f,10);
+                var front=new Vector3(side*.246f,.765f,.470f);
+                var back=new Vector3(side*.259f,.752f,-.553f);
+                var hoof=new Color(.23f,.17f,.13f);
+                AddAnimalLeg(gait,side,false,front,front+new Vector3(0,-.352f,.065f),
+                    new Vector3(front.x,.069f,front.z+.035f),.145f,.064f,.143f,coat,hoof);
+                AddAnimalLeg(gait,side,true,back,back+new Vector3(0,-.335f,-.061f),
+                    new Vector3(back.x,.069f,back.z-.027f),.151f,.059f,.148f,coat,hoof);
+            }
+        }
+
         private static void SheepModel(Model model,int owner)
         {
             var cream=model.Layer("Ivory fleece",new Color(.81f,.77f,.66f));

@@ -129,7 +129,7 @@ namespace Frontier
                 (town==null||AiConstruction.TownAtRisk(world,player,town,economicThreats)&&continuity.Evaluate().TownAtRisk))
                 Build(own,workers,"town");
             construction.RepairTown(town,workers,economicThreats);
-            HerdSheep(own,town,economicThreats);
+            HerdLivestock(own,town,economicThreats);
             int workerTarget=p.age==1?12:p.age==2?24:p.age==3?34:42;
             if(developing&&p.age>=2)workerTarget+=8;
             int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
@@ -279,7 +279,8 @@ namespace Frontier
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(!saveForAge&&!underAttack&&workers.Count>=12&&world.MayRaiseSheep(player)&&
-                    !own.Exists(world.IsSheepPaddock)&&own.FindAll(e=>e.def.id==World.Sheep&&!e.sheepHarvesting).Count>=2)
+                    !own.Exists(world.IsLivestockPaddock)&&!own.Exists(e=>e.def.id is World.Sheepfold or World.PastureWagon)&&
+                    own.FindAll(e=>World.IsEdibleLivestock(e.def.id)&&!e.livestockHarvesting).Count>=2)
                     Build(own,workers,World.Sheepfold);
                 if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null&&
                     (hausaBuilding==""||hausaReserve.wood==0)&&ethiopianReserve.wood==0)Build(own,workers,artilleryBuilding);
@@ -388,7 +389,7 @@ namespace Frontier
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
-                    else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.Sheep&&soldierCount<12)score+=15;
+                    else if(!string.IsNullOrEmpty(card.unit)&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
                     if(card.unit=="factory_wagon"&&p.age>=4&&world.ClassicIndustryAvailable(player))
                     {
@@ -1364,25 +1365,38 @@ namespace Frontier
         private bool NeedsArtillery(PlayerState p,string building)=>(p.civilization!=World.Indian||p.age>=3)&&
             p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
-        private void HerdSheep(List<EntityState> own,EntityState town,List<EntityState> threats)
+        private void HerdLivestock(List<EntityState> own,EntityState town,List<EntityState> threats)
         {
             if(town?.Complete!=true||!world.MayRaiseSheep(player))return;
-            AiGatherRoutes074 routes=null;
-            foreach(var sheep in own)
+            var wagon=own.Find(actor=>actor.def.id==World.PastureWagon&&actor.orders.Count==0&&world.CanConstruct(actor,World.Sheepfold));
+            if(wagon!=null&&!own.Exists(site=>site.def.id==World.Sheepfold||world.IsLivestockPaddock(site)))
             {
-                if(sheep.def.id!=World.Sheep||world.SheepFatteningRate(sheep)<=0||world.SheepFatteningRate(sheep)>=1||
-                    own.Exists(worker=>worker.Worker&&worker.orders.Count>0&&worker.orders.Peek().kind==OrderKind.Gather&&worker.orders.Peek().target==sheep.id))continue;
-                int region=world.Layout.LandRegion(sheep.position);
-                var fold=own.Find(e=>world.IsSheepPaddock(e)&&world.Layout.LandRegion(e.position)==region);
+                var route=new AiGatherRoutes074(world,player,threats);
+                for(int i=0;i<16;i++)
+                {
+                    float angle=i*Mathf.PI*.25f;
+                    float distance=i<8?9:13;
+                    var point=town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*distance;
+                    if(world.PastureWagonDeploymentReason(player,point,wagon.id)!=""||!route.OrdinaryPathSafe(wagon,point))continue;
+                    if(Send(new GameCommand{kind=CommandKind.Build,item=World.Sheepfold,actors=new[]{wagon.id},point=point}).accepted)return;
+                }
+            }
+            AiGatherRoutes074 routes=null;
+            foreach(var animal in own)
+            {
+                float rate=world.LivestockFatteningRate(animal);
+                if(rate<=0||rate>=1||own.Exists(worker=>worker.Worker&&worker.orders.Count>0&&worker.orders.Peek().kind==OrderKind.Gather&&worker.orders.Peek().target==animal.id))continue;
+                int region=world.Layout.LandRegion(animal.position);
+                var fold=own.Find(e=>world.IsLivestockPaddock(e)&&world.Layout.LandRegion(e.position)==region);
                 var destination=fold??town;
-                float radius=fold!=null?World.SheepPaddockRadius:11;
-                if((sheep.position-destination.position).sqrMagnitude<=radius*radius)continue;
-                var direction=(sheep.position-destination.position).normalized;
-                var point=world.Navigation.NearestWalkable(destination.position+direction*(radius-2),sheep.def.radius);
+                float radius=fold!=null?World.LivestockPaddockRadius:11;
+                if((animal.position-destination.position).sqrMagnitude<=radius*radius)continue;
+                var direction=(animal.position-destination.position).normalized;
+                var point=world.Navigation.NearestWalkable(destination.position+direction*(radius-2),animal.def.radius);
                 if((point-destination.position).sqrMagnitude>radius*radius)continue;
                 routes??=new AiGatherRoutes074(world,player,threats);
-                if(!routes.OrdinaryPathSafe(sheep,point))continue;
-                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{sheep.id},order=OrderKind.Move,point=point});
+                if(!routes.OrdinaryPathSafe(animal,point))continue;
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{animal.id},order=OrderKind.Move,point=point});
                 return;
             }
         }
@@ -1406,7 +1420,8 @@ namespace Frontier
             {
                 case World.DroversPassage:
                 case World.DownlandFlocks:
-                    if(underAttack||soldiers<6||!own.Exists(world.IsSheepPaddock))return -28;
+                case World.CattleDrive:
+                    if(underAttack||soldiers<6||(!card.paddockWagon&&!own.Exists(world.IsLivestockPaddock)))return -28;
                     return world.Players[player].resources.food<380?25:4;
                 case "france_royal_watch_2": return underAttack&&soldiers<10?32:6;
                 case "france_lancer_patrol_2": return rangedRaid&&underAttack?55:rangedRaid?22:-4;

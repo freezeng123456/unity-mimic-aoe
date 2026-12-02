@@ -336,13 +336,14 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
-                else if(selected.def.id==World.Sheep)
+                else if(World.IsEdibleLivestock(selected.def.id))
                 {
-                    float rate=w.SheepFatteningRate(selected);
+                    float rate=w.LivestockFatteningRate(selected);
+                    float matureFood=World.LivestockMatureFood(selected.def.id);
                     details.text=selected.owner<0?"Unclaimed · Approach with a land unit":
-                        selected.sheepHarvesting?$"{selected.remaining:0} food left · Gathering":
-                        $"{selected.remaining:0}/{World.SheepMatureFood:0} food"+
-                            (rate>0?$" · +{rate:0.##}/s":selected.remaining>=World.SheepMatureFood?" · Mature":"");
+                        selected.livestockHarvesting?$"{selected.remaining:0} food left · Gathering":
+                        $"{selected.remaining:0}/{matureFood:0} food"+
+                            (rate>0?$" · +{rate:0.##}/s":selected.remaining>=matureFood?" · Mature":"");
                 }
                 else if(selected.def.id==World.PolishFolwark&&selected.owner==game.ObserverPlayer)
                     details.text+="\n"+selected.folwarkCharter+" charter";
@@ -430,6 +431,8 @@ namespace Frontier
                     "Choose a clear site in current vision. The wagon is consumed when the Town Center is founded, with no resource cost.",game.World.CanConstruct(e,"town"));
                 else if(e.def.id==World.DojoRickshaw)add("DEPLOY DOJO [B]",()=>game.Controls.BeginBuild(World.Dojo),
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
+                else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
+                    "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
                 else if(game.World.CanOpenConstruction(e))add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuildFromCommand("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
@@ -913,6 +916,7 @@ namespace Frontier
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");
+            if(card.paddockWagon)summary+="\n+ 1 Pasture Wagon";
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }
         private static bool IsDutchMerchant(EntityDef definition,string civilization)=>

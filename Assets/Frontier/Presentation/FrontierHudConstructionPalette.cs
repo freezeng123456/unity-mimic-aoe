@@ -81,6 +81,8 @@ namespace Frontier
             int pages=Mathf.CeilToInt(buildings.Length/(float)pageSize);
             constructionPalettePage=Mathf.Clamp(constructionPalettePage,0,pages-1);
             var world=game.World;int player=game.LocalPlayerSlot;
+            bool pastureWagon=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
+                actor.def.id==World.PastureWagon&&actor.owner==player&&world.CanConstruct(actor,World.Sheepfold));
             int first=constructionPalettePage*pageSize;
             for(int i=0;i<pageSize&&first+i<buildings.Length;i++)
             {
@@ -88,14 +90,15 @@ namespace Frontier
                 bool deployTown=definition.id=="town"&&coveredWagon;
                 bool deployDojo=definition.id==World.Dojo;
                 bool deployFactory=definition.id=="factory"&&wagon&&!world.IndependenceActive;
-                bool free=deployTown||deployDojo||deployFactory;
+                bool deployPasture=definition.id==World.Sheepfold&&pastureWagon;
+                bool free=deployTown||deployDojo||deployFactory||deployPasture;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
-                string deployment=deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":"";
+                string deployment=deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+definition.time+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
-                string title=deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":definition.name;
+                string title=deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":definition.name;
                 AddCompactCommand(i,title,()=>
                 {CloseConstructionPalette();game.Controls.BeginBuildFromCommand(definition.id);},description,reason=="",portraitEntity:definition);
             }

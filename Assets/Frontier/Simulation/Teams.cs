@@ -81,7 +81,7 @@ namespace Frontier
             for(int player=0;player<Players.Length;player++)if((!HasScenario||scenarioDocument.enableElimination)&&IsPlayerActive(player))
             {
                 bool remains=false;
-                foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.def.kind!=EntityKind.Resource&&e.def.id!=Sheep){remains=true;break;}
+                foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.def.kind!=EntityKind.Resource&&!IsEdibleLivestock(e.def.id)){remains=true;break;}
                 if(!remains)EliminatePlayer(player,"All units and buildings eliminated");
             }
             int representative=-1;var surviving=new HashSet<int>();

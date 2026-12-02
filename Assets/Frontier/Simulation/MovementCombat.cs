@@ -10,7 +10,7 @@ namespace Frontier
             LastNavigationMs=0;BeginFineRecoveryTick();BeginSteeringFrame084(dt);int count=Entities.Count;
             for(int i=0;i<count;i++)
             {
-                var e=Entities[i];if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||e.def.id==Sheep&&(e.owner<0||e.sheepHarvesting)||e.owner>=0&&!IsPlayerActive(e.owner))continue;
+                var e=Entities[i];if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||IsEdibleLivestock(e.def.id)&&(e.owner<0||e.livestockHarvesting)||e.owner>=0&&!IsPlayerActive(e.owner))continue;
                 if(IsFluytRecruiting(e))
                 {
                     if(e.queue[0].elapsed<e.queue[0].duration)e.status=FluytAnchored;
@@ -42,7 +42,7 @@ namespace Frontier
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.SurveyResource){TickResourceSurvey(e,order,dt);continue;}
                 if(order!=null&&TickNavalTransportOrder(e,order,dt))continue;
-                if(order!=null&&(order.kind==OrderKind.DeployFactory||order.kind==OrderKind.DeployTown||order.kind==OrderKind.DeployDojo))
+                if(order?.kind is OrderKind.DeployFactory or OrderKind.DeployTown or OrderKind.DeployDojo or OrderKind.DeployPasture)
                 {TickWagonDeployment(e,order,dt);continue;}
                 if(order!=null&&(order.kind==OrderKind.Gather||order.kind==OrderKind.Build||order.kind==OrderKind.Repair||order.kind==OrderKind.Garrison||order.kind==OrderKind.Claim||order.kind==OrderKind.Manufacture))
                 {

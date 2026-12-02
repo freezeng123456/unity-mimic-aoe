@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Frontier
+{
+    public partial class World
+    {
+        public const string Sheepfold="sheepfold";
+        public const string BeefCattle="beef_cattle", PastureWagon="pasture_wagon";
+        public const string CattleDrive="card_valley_cattle_drive";
+        public const string DroversPassage="card_drovers_passage";
+        public const string DownlandFlocks="card_coast_downland_flocks";
+        public const string MeadowRotation="meadow_rotation";
+        public const float LivestockPaddockRadius=7, SheepMatureFood=260, CattleMatureFood=460;
+        private const float LivestockClaimRadius=4.5f;
+
+        public static bool IsEdibleLivestock(string id)=>id is Sheep or BeefCattle;
+        public static float LivestockMatureFood(string id)=>id==BeefCattle?CattleMatureFood:SheepMatureFood;
+
+        public bool MayRaiseSheep(int player)
+            =>P(player)!=null&&DeckLibrary.EntityAllowed(Rules,P(player).civilization,Sheep);
+
+        private int PendingLivestockCount(int player,string animal,ShipmentJob arriving)
+        {
+            int count=0;
+            foreach(var shipment in Players[player].shipments)
+            {
+                if(shipment==arriving)continue;
+                var card=Rules.Card(shipment.card);
+                if(card?.unit==animal)count+=ShipmentCargoCount(player,card,shipment);
+            }
+            return count;
+        }
+
+        private bool FindLivestockShipmentLanding(int player,int count,float radius,EntityDef wagon,
+            out EntityState receiver,out List<Vector2> positions,out List<Vector2> wagonPositions)
+        {
+            foreach(var paddock in Entities)
+            {
+                if(paddock.owner!=player||!IsLivestockPaddock(paddock))continue;
+                if(!FindLivestockLanding(paddock,count,radius,wagon,out positions,out wagonPositions))continue;
+                if(!positions.TrueForAll(point=>(point-paddock.position).sqrMagnitude<=LivestockPaddockRadius*LivestockPaddockRadius))continue;
+                receiver=paddock;
+                return true;
+            }
+            receiver=SpecialLandShipmentReceiver(player)??FindReceiver(player);
+            positions=null;
+            wagonPositions=null;
+            return receiver!=null&&FindLivestockLanding(receiver,count,radius,wagon,out positions,out wagonPositions);
+        }
+
+        private bool FindLivestockLanding(EntityState receiver,int count,float radius,EntityDef wagon,
+            out List<Vector2> positions,out List<Vector2> wagonPositions)
+        {
+            wagonPositions=null;
+            return FindSpawnPositions(receiver,count,radius,out positions,null,0,sameDryLand:true)&&
+                (wagon==null||FindSpawnPositions(receiver,1,wagon.radius,out wagonPositions,positions,radius,sameDryLand:true));
+        }
+
+        private void TickLivestock(float dt)
+        {
+            foreach(var animal in Entities)
+            {
+                if(!IsEdibleLivestock(animal.def.id)||!animal.Alive||animal.garrisonedIn!=0||animal.livestockHarvesting)continue;
+                if(animal.owner<0)
+                {
+                    var herder=FindLivestockHerder(animal);
+                    if(herder==null||UnitLimitReason(herder.owner,animal.def,1)!="")continue;
+                    animal.owner=herder.owner;
+                    animal.status="Herded";
+                    bool sheep=animal.def.id==Sheep;
+                    Emit(sheep?"SheepClaimed":"CattleClaimed",animal.owner,herder.id,
+                        sheep?"Sheep joined the flock":"Beef cattle joined the herd",1,animal.id,animal.position);
+                }
+                float limit=LivestockMatureFood(animal.def.id);
+                if(!IsPlayerActive(animal.owner)||animal.remaining>=limit)continue;
+                animal.remaining=Mathf.Min(limit,animal.remaining+LivestockFatteningRate(animal)*dt);
+            }
+        }
+
+        private EntityState FindLivestockHerder(EntityState animal)
+        {
+            EntityState nearest=null;
+            float distance=LivestockClaimRadius*LivestockClaimRadius;
+            bool contested=false;
+            foreach(var actor in Nearby(animal.position,LivestockClaimRadius))
+            {
+                if(actor.owner<0||!IsPlayerActive(actor.owner)||!actor.Alive||
+                    !actor.Complete||actor.garrisonedIn!=0||actor.def.waterborne||
+                    !(actor.Worker||actor.Military||actor.Scout||(actor.def.tags&Tags.Explorer)!=0)||
+                    !EntityAvailable(actor.owner,animal.def)||!IsVisible(actor.owner,animal)||
+                    !DryResourceConnection(actor.position,animal.position))continue;
+                float candidate=(actor.position-animal.position).sqrMagnitude;
+                if(candidate<distance-.001f)
+                {
+                    nearest=actor;
+                    distance=candidate;
+                    contested=false;
+                }
+                else if(nearest!=null&&Mathf.Abs(candidate-distance)<=.001f&&actor.owner!=nearest.owner)contested=true;
+            }
+            return contested?null:nearest;
+        }
+
+        public bool IsLivestockPaddock(EntityState building)
+            =>building!=null&&building.Alive&&building.Complete&&
+                (building.def.id==Sheepfold||building.def.id==MexicanHacienda||
+                    building.def.id==PolishFolwark&&building.folwarkCharter==FolwarkCharter.Pasture);
+
+        public float LivestockFatteningRate(EntityState animal)
+        {
+            if(animal==null||!IsEdibleLivestock(animal.def.id)||!animal.Alive||!IsPlayerActive(animal.owner)||
+                animal.livestockHarvesting||animal.garrisonedIn!=0||animal.orders.Count>0||
+                animal.remaining>=LivestockMatureFood(animal.def.id))return 0;
+            bool cattle=animal.def.id==BeefCattle;
+            foreach(var building in Nearby(animal.position,LivestockPaddockRadius))
+                if(building.owner==animal.owner&&IsLivestockPaddock(building)&&
+                    DryResourceConnection(building.position,animal.position))
+                    return (cattle?2f:1.25f)*(Players[animal.owner].technologies.Contains(MeadowRotation)?1.3f:1);
+            return cattle?.32f:.24f;
+        }
+
+        private void BeginLivestockHarvest(EntityState animal)
+        {
+            if(animal.livestockHarvesting)return;
+            animal.livestockHarvesting=true;
+            animal.orders.Clear();
+            InvalidateCommandPath(animal);
+            animal.status="Being dressed";
+            bool sheep=animal.def.id==Sheep;
+            Emit(sheep?"SheepHarvestStarted":"CattleHarvestStarted",animal.owner,animal.id,
+                sheep?"Gathering the sheep":"Gathering the beef cattle",animal.remaining);
+        }
+
+        public string PastureWagonDeploymentReason(int player,Vector2 point,int wagonId)
+        {
+            var wagon=Get(wagonId);
+            if(wagon?.def.id!=PastureWagon||wagon.owner!=player||!CanConstruct(wagon,Sheepfold))
+                return "Select your available Pasture Wagon";
+            string reason=CanBuild(player,Sheepfold,point,true);
+            return reason!=""?reason:WagonSiteReservationReason(player,point,wagonId,Sheepfold,OrderKind.DeployPasture);
+        }
+    }
+}

@@ -14,6 +14,104 @@ namespace Frontier.Tests
     public sealed class AnimalWalkingTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator DeliveredPastureWagonDeploysAndBeefCattleUseAllFourKnees()
+        {
+            game.PlayerCivilization="coast";
+            game.OpponentCivilization=World.Indian;
+            game.SelectedMap=MapTopology.Winding;
+            game.SelectedDeck.Clear();
+            game.SelectedDeck.Add(World.DroversPassage);
+            game.SelectedDeck.Add(World.CattleDrive);
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var owner=world.Players[0];
+            owner.age=3;
+            owner.resources=new Cost(450,0,150);
+            world.AwardXp(0,world.ShipmentXpThreshold(0),0,"Review sheep shipment");
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            var card=FindButton("DROVERS' PASSAGE");
+            StringAssert.Contains("Pasture Wagon",card.name);
+            yield return Click(ButtonCenter(card));
+            game.Hud.CloseModal();
+            for(int i=0;i<400&&owner.shipments.Count>0;i++)world.Tick();
+            var wagon=world.Entities.Single(e=>e.owner==0&&e.def.id==World.PastureWagon);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var sitePoint=Enumerable.Range(8,7).SelectMany(x=>Enumerable.Range(8,7)
+                .Select(z=>town.position+new Vector2(x,z)))
+                .First(point=>world.PastureWagonDeploymentReason(0,point,wagon.id)=="");
+            game.Controls.Focus(sitePoint);
+            game.Controls.Select(wagon);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("DEPLOY SHEEPFOLD")));
+            Assert.AreEqual(World.Sheepfold,game.Controls.BuildingToPlace);
+            var siteScreen=ScreenPoint(sitePoint,world.SurfaceHeight(sitePoint));
+            AssertWorldPoint(siteScreen);
+            yield return Click(siteScreen);
+            Assert.AreEqual(OrderKind.DeployPasture,wagon.orders.Single().kind);
+            for(int i=0;i<750&&!world.Entities.Exists(e=>e.owner==0&&e.def.id==World.Sheepfold&&e.Complete);i++)world.Tick();
+            var fold=world.Entities.Single(e=>e.owner==0&&e.def.id==World.Sheepfold);
+            Assert.IsTrue(fold.Complete);
+            Assert.AreEqual(0,owner.resources.wood);
+            Assert.IsFalse(wagon.Alive);
+
+            world.AwardXp(0,world.ShipmentXpThreshold(0),0,"Review cattle shipment");
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("VALLEY CATTLE DRIVE")));
+            game.Hud.CloseModal();
+            yield return new WaitForSecondsRealtime(.25f);
+            for(int i=0;i<500&&owner.shipments.Count>0;i++)world.Tick();
+            var cows=world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id==World.BeefCattle).ToArray();
+            Assert.AreEqual(4,cows.Length);
+            Assert.AreEqual(fold.id,world.Events.Last(e=>e.kind=="ShipmentArrived").entity);
+            var cow=cows.OrderByDescending(e=>e.position.x).First();
+            var start=cow.position;
+            var target=Enumerable.Range(0,16).Select(i=>start+
+                new Vector2(Mathf.Cos(i*Mathf.PI/8),Mathf.Sin(i*Mathf.PI/8))*6)
+                .First(point=>world.Navigation.ClearLine(start,point,cow.def.radius)&&world.Layout.LandRegion(start)==world.Layout.LandRegion(point)&&
+                    cows.All(other=>Vector2.Distance(other.position,point)>3));
+            game.Controls.Focus(Vector2.Lerp(start,target,.4f));
+            game.Controls.Select(cow);
+            yield return Ready();
+            var gait=session.GetComponentsInChildren<QuadrupedWalk>().Single(g=>g.transform.parent.name=="Entity "+cow.id);
+            var knees=gait.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" knee")).ToArray();
+            Assert.AreEqual(4,knees.Length);
+            var ground=ScreenPoint(target,world.SurfaceHeight(target));
+            AssertWorldPoint(ground);
+            yield return Click(ground,MouseButton.Right);
+            Assert.IsTrue(cow.orders.Any(order=>order.kind==OrderKind.Move));
+            var moved=new bool[knees.Length];
+            var review=Environment.GetEnvironmentVariable("FRONTIER_CATTLE_REVIEW");
+            for(int i=0;i<32;i++)
+            {
+                world.Tick();
+                yield return new WaitForSecondsRealtime(.03f);
+                for(int leg=0;leg<knees.Length;leg++)moved[leg]|=Quaternion.Angle(knees[leg].localRotation,Quaternion.identity)>7;
+                if(i!=8||string.IsNullOrEmpty(review))continue;
+                Directory.CreateDirectory(review);
+                var light=new GameObject("Cattle daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(46,-22,0);
+                light.type=LightType.Directional;
+                light.color=new Color(1,.96f,.88f);
+                light.intensity=1.25f;
+                var camera=game.GameCamera;
+                game.Controls.enabled=false;
+                var focus=Vector2.Lerp(fold.position,cow.position,.48f);
+                camera.orthographicSize=5;
+                camera.transform.position=new Vector3(focus.x+7,8,focus.y-10);
+                camera.transform.LookAt(new Vector3(focus.x,.35f,focus.y));
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(review,"cattle-and-sheepfold.png"));
+            }
+            Assert.Greater(Vector2.Distance(start,cow.position),3);
+            Assert.IsTrue(moved.All(x=>x),"The beef cattle must bend all four knees while moving");
+        }
+
+        [UnityTest]
         public IEnumerator HomeCitySheepCardShowsCargoAndDeliversLiveAnimals()
         {
             game.PlayerCivilization="coast";
@@ -48,7 +146,7 @@ namespace Frontier.Tests
             Assert.AreEqual(fold.id,world.Events.Single(e=>e.kind=="ShipmentArrived"&&e.player==0).entity);
             var sheep=world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id==World.Sheep).ToArray();
             Assert.AreEqual(5,sheep.Length);
-            Assert.IsTrue(sheep.All(e=>world.SheepFatteningRate(e)==1.25f));
+            Assert.IsTrue(sheep.All(e=>world.LivestockFatteningRate(e)==1.25f));
             game.Controls.Focus(fold.position);
             yield return Ready();
             Assert.That(session.GetComponentsInChildren<QuadrupedWalk>()
@@ -126,7 +224,7 @@ namespace Frontier.Tests
             Assert.IsTrue(sheep.orders.Any(order=>order.kind==OrderKind.Move));
             for(int i=0;i<240&&sheep.orders.Count>0;i++)world.Tick();
             Assert.Less(Vector2.Distance(sheep.position,destination),1);
-            Assert.AreEqual(1.25f,world.SheepFatteningRate(sheep));
+            Assert.AreEqual(1.25f,world.LivestockFatteningRate(sheep));
             yield return Ready();
 
             var review=Environment.GetEnvironmentVariable("FRONTIER_SHEEP_REVIEW");

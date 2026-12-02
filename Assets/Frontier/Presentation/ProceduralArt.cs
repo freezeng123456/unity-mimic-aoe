@@ -70,7 +70,7 @@ namespace Frontier
             var root=new GameObject(DetailedEnvironment.ResourceName(e,mapId)).transform;root.SetParent(parent,false);
             Color team=OwnerColor(e.owner);
             if(WaterPresentation.TryBuildEntity(root,e,team,civilization))return root;
-            if(e.def.kind==EntityKind.Resource||e.def.id==World.Sheep){Resource(root,e,mapId);return root;}
+            if(e.def.kind==EntityKind.Resource||World.IsEdibleLivestock(e.def.id)){Resource(root,e,mapId);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age,artVariant=="irrigated");return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);
@@ -107,10 +107,10 @@ namespace Frontier
                 return FinishSpecialist(root,rig,e,team,troopBody);
             }
             if(e.Healer){MedicalFigure076(root,rig,e,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(e.def.id=="factory_wagon"||e.def.id=="covered_wagon")
+            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon)
             {
                 if(e.def.id=="covered_wagon")CoveredWagon098(root,rig,team);
-                else FactoryWagon(root,rig,team);
+                else FactoryWagon(root,rig,team,e.def.id==World.PastureWagon);
                 DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
             }
             if(e.def.id=="caravan"||e.def.id=="objective_cart"){CargoCaravan(root,rig,team);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
@@ -832,7 +832,7 @@ namespace Frontier
             rig.LeftWheel=wheels[0];rig.RightWheel=wheels[1];
             Part(root,"Team carriage panel",PrimitiveType.Cube,new Vector3(0,mortar?.46f:.75f,-.67f),new Vector3(.92f,.22f,.14f),team);
         }
-        private static void FactoryWagon(Transform root,UnitRig rig,Color team)
+        private static void FactoryWagon(Transform root,UnitRig rig,Color team,bool pasture=false)
         {
             Color wood=new Color(.34f,.23f,.15f),iron=new Color(.20f,.23f,.24f),canvas=new Color(.77f,.72f,.59f);
             rig.Carriage=Part(root,"Factory wagon flatbed",PrimitiveType.Cube,new Vector3(0,.67f,0),new Vector3(1.30f,.19f,1.80f),wood).transform;
@@ -845,11 +845,23 @@ namespace Frontier
                 wheels.Add(wheel);
             }
             rig.CartWheels=wheels.ToArray();
+            foreach(float x in new[]{-.42f,.42f})Beam(root,"Wagon drawbar",new Vector3(x,.66f,.48f),new Vector3(x,.44f,1.28f),.075f,.09f,wood);
+            if(pasture)
+            {
+                Color paleOak=new Color(.59f,.42f,.24f);
+                foreach(float x in new[]{-.42f,-.14f,.14f,.42f})
+                {
+                    Beam(root,"Packed oak fence rail",new Vector3(x,.84f,-.83f),new Vector3(x,.84f,.68f),.17f,.20f,paleOak);
+                    Beam(root,"Packed oak fence rail",new Vector3(x,1.01f,-.79f),new Vector3(x,1.01f,.60f),.14f,.17f,paleOak);
+                }
+                foreach(float z in new[]{-.53f,.23f})Part(root,"Leather cargo tie",PrimitiveType.Cube,new Vector3(0,1.10f,z),new Vector3(1.03f,.026f,.092f),iron);
+                Part(root,"Pasture Wagon tailboard",PrimitiveType.Cube,new Vector3(0,.86f,-.86f),new Vector3(1.21f,.29f,.065f),team);
+                return;
+            }
             Part(root,"Crated factory machinery",PrimitiveType.Cube,new Vector3(0,1.05f,-.18f),new Vector3(1.1f,.62f,1.08f),canvas);
             foreach(float z in new[]{-.53f,.19f})Part(root,"Machinery shipping strap",PrimitiveType.Cube,new Vector3(0,1.065f,z),new Vector3(1.13f,.65f,.055f),iron);
             Tube(root,"Exposed flywheel cargo",new Vector3(0,1.54f,-.12f),.64f,.14f,.08f,iron).localRotation=Quaternion.Euler(90,0,0);
             Part(root,"Industrial team plate",PrimitiveType.Cube,new Vector3(0,1.10f,-.75f),new Vector3(.63f,.27f,.06f),team);
-            foreach(float x in new[]{-.42f,.42f})Beam(root,"Wagon drawbar",new Vector3(x,.66f,.48f),new Vector3(x,.44f,1.28f),.075f,.09f,wood);
         }
         private static void OrganGun098(Transform root,UnitRig rig,Color team)
         {

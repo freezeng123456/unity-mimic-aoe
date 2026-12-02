@@ -521,10 +521,10 @@ namespace Frontier
                 {
                     if(!game.IsPaused)
                     {
-                        if(entity.sheepHarvesting)
+                        if(entity.livestockHarvesting)
                         {
                             visual.model.rotation=visual.facing*Quaternion.Euler(0,0,84);
-                            visual.model.localPosition=new Vector3(0,.31f,0);
+                            visual.model.localPosition=new Vector3(0,entity.def.id==World.BeefCattle?.40f:.31f,0);
                             visual.animalWalk.ResetMotion(visual.root.position,entity.id);
                         }
                         else

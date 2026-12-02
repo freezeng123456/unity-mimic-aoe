@@ -15,6 +15,7 @@ namespace Frontier
             if(card==null||card.revolutionOnly||!string.IsNullOrEmpty(card.statehood)||!string.IsNullOrEmpty(card.regionalRevolt)||(!string.IsNullOrEmpty(card.civilization)&&card.civilization!=civilization))return false;
             if(card.id==World.TownMilitiaCard&&(!World.HasEuropeanTownLevy(civilization)||civilization=="ottoman"))return false;
             if(!string.IsNullOrEmpty(card.unit)&&!EntityAllowed(rules,civilization,card.unit))return false;
+            if(card.paddockWagon&&!EntityAllowed(rules,civilization,World.PastureWagon))return false;
             if(!string.IsNullOrEmpty(card.tech))
             {
                 var tech=rules.Tech(card.tech);if(tech==null||(!string.IsNullOrEmpty(tech.civilization)&&tech.civilization!=civilization))return false;
@@ -86,7 +87,7 @@ namespace Frontier
                     id=="spanish_road_provisions_1"||id=="card_spanish_marvelous_year"||
                     id=="german_frontier_timbers_1"||id=="german_guild_settler_wagons_2"||
                     id=="card_swedish_blueberries"||id=="swedish_frontier_timber_1"||id=="japanese_fune_2"||
-                    id==World.DroversPassage||id==World.DownlandFlocks;
+                    id==World.DroversPassage||id==World.DownlandFlocks||id==World.CattleDrive;
                 case "military": return id==World.GloriousRevolutionCard||id==World.BritishRangersCard||id==World.SiegeArcheryCard||id=="card_coast_yeomen"||id=="coast_royal_rocket_5"||id=="card_river_stadswacht_charter"||
                     id=="france_royal_watch_2"||id=="france_lancer_patrol_2"||id=="ottoman_imperial_foundry_4"||
                     id==World.PalaceIntrigueCard||id==World.MosqueConstructionCard||id=="ottoman_nizam_six_3"||
