@@ -11,6 +11,59 @@ namespace Frontier
         private readonly int player;
         public AiConstruction(World world,int player){this.world=world;this.player=player;}
 
+        internal static bool TownAtRisk(World world,int player,EntityState town,List<EntityState> threats)
+            =>town!=null&&town.Complete&&town.hp<=world.MaxHp(town)*.42f&&TownUnderThreat(world,player,town,threats);
+
+        internal static bool TownUnderThreat(World world,int player,EntityState town,List<EntityState> threats)
+        {
+            foreach(var threat in threats)
+                if(AiResourceContinuity072.EconomicThreat(world,player,threat)&&world.CanAttackTarget(threat,town)&&
+                    world.EdgeDistance(threat,town)<=Mathf.Max(14,world.WeaponRange(threat,town)+5))return true;
+            return false;
+        }
+
+        internal void RepairTown(EntityState town,List<EntityState> workers,List<EntityState> threats)
+        {
+            if(town==null||!town.Complete||town.hp>=world.MaxHp(town)-.01f)return;
+
+            var routes=new AiGatherRoutes074(world,player,threats);
+            bool safeTown=!TownUnderThreat(world,player,town,threats)&&routes.PointSafe(town.position);
+            int assigned=0;
+            foreach(var worker in workers)
+            {
+                if(!worker.Alive||worker.orders.Count!=1||worker.orders.Peek().kind!=OrderKind.Repair||
+                    worker.orders.Peek().target!=town.id)continue;
+                if(safeTown&&SafeApproach(worker))assigned++;
+                else world.Issue(new GameCommand{player=player,kind=CommandKind.Order,actors=new[]{worker.id},order=OrderKind.Stop});
+            }
+            if(!safeTown||assigned>=2||town.hp>world.MaxHp(town)*.72f||
+                !AiResourceContinuity072.MayRepair(world,player,town))return;
+
+            var candidates=workers.FindAll(worker=>!worker.def.waterborne&&AiCivilizationEconomy.CanReassign(worker));
+            candidates.Sort((a,b)=>
+            {
+                int distance=(a.position-town.position).sqrMagnitude.CompareTo((b.position-town.position).sqrMagnitude);
+                return distance==0?a.id.CompareTo(b.id):distance;
+            });
+            foreach(var worker in candidates)
+            {
+                if(!SafeApproach(worker))continue;
+                var result=world.Issue(new GameCommand{player=player,kind=CommandKind.Order,
+                    actors=new[]{worker.id},order=OrderKind.Repair,target=town.id});
+                if(result.accepted&&++assigned>=2)break;
+            }
+
+            bool SafeApproach(EntityState worker)
+            {
+                if(worker.garrisonedIn!=0||!routes.PointSafe(worker.position))return false;
+                bool adjacent=world.EdgeDistance(worker,town)<=1.35f;
+                var stand=adjacent?worker.position:world.WorkPoint(town,worker);
+                if(!adjacent&&!routes.OrdinaryPathSafe(worker,stand))return false;
+                return !world.TryPreferredWorkContact(worker,town,OrderKind.Repair,stand,out var contact)||
+                    routes.SegmentSafe(stand,contact);
+            }
+        }
+
         public void ResumeOne(List<EntityState> own,List<EntityState> workers,List<EntityState> visibleEnemies)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;

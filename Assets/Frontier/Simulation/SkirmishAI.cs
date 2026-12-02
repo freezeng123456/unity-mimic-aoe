@@ -125,7 +125,10 @@ namespace Frontier
             foreach(var e in own)foreach(var j in e.queue)if(j.kind is "Age" or "Revolution" or World.RegionalRevoltJob)advancing=true;
             construction.ResumeOne(own,workers,economicThreats);
             bool deployingTown=portuguese&&DevelopPortugueseSettlement(own,economicThreats);
-            if(town==null&&workers.Count>0&&!deployingTown)Build(own,workers,"town");
+            if(workers.Count>0&&!deployingTown&&
+                (town==null||AiConstruction.TownAtRisk(world,player,town,economicThreats)&&continuity.Evaluate().TownAtRisk))
+                Build(own,workers,"town");
+            construction.RepairTown(town,workers,economicThreats);
             int workerTarget=p.age==1?12:p.age==2?24:p.age==3?34:42;
             if(developing&&p.age>=2)workerTarget+=8;
             int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
@@ -1257,6 +1260,9 @@ namespace Frontier
                 if(AiResourceContinuity072.EconomicThreat(world,player,enemy))visible.Add(enemy);
             var resourceSites=id is World.Torp or World.Shrine or World.HaudRelay or World.IncaTambo||id==World.AztecChinampa&&world.Layout.HasWater
                 ?new List<(Vector2 point,float value)>():null;
+            bool recoveryTown=id=="town"&&(plan.TownRecovery||plan.TownAtRisk);
+            var threatenedTown=plan.TownAtRisk?Find(own,"town"):null;
+            if(recoveryTown&&TryTownSite())return true;
             for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
             {
                 float angle=(n+buildSerial)*Mathf.PI*2/20;Vector2 point=home+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+ring*5);point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
@@ -1285,10 +1291,45 @@ namespace Frontier
             }
             return false;
 
+            bool TryTownSite()
+            {
+                // Also look near groups that retreated beyond the opening base.
+                var anchors=new List<Vector2>();
+                foreach(var worker in workers)
+                {
+                    if(worker.def.waterborne||!AiCivilizationEconomy.CanReassign(worker)||
+                        !AiResourceContinuity072.Safe(world,player,worker.position,visible)||
+                        anchors.Exists(anchor=>(anchor-worker.position).sqrMagnitude<9*9))continue;
+                    anchors.Add(worker.position);
+                    if(anchors.Count==3)break;
+                }
+                foreach(var anchor in anchors)
+                    for(int ring=0;ring<3;ring++)for(int n=0;n<12;n++)
+                    {
+                        float angle=(n+buildSerial)*Mathf.PI/6;
+                        float radius=6+ring*4;
+                        var point=new Vector2(Mathf.Round(anchor.x+Mathf.Cos(angle)*radius),
+                            Mathf.Round(anchor.y+Mathf.Sin(angle)*radius));
+                        if(world.Layout.LandRegion(anchor)==world.Layout.LandRegion(point)&&
+                            world.CanBuild(player,id,point)==""&&TryPlace(point))return true;
+                    }
+                return false;
+            }
+
             bool TryPlace(Vector2 point)
             {
+                if(id=="town"&&threatenedTown!=null&&(point-threatenedTown.position).sqrMagnitude<16*16)return false;
                 if(!AiResourceContinuity072.TryConstructionWorker(world,player,definition,point,workers,visible,out var worker))return false;
-                var r=Send(new GameCommand{kind=CommandKind.Build,actors=new[]{worker.id},item=id,point=point});
+                int[] crew={worker.id};
+                if(recoveryTown)
+                {
+                    var available=workers.FindAll(candidate=>candidate!=worker);
+                    var crewIds=new List<int>{worker.id};
+                    while(crewIds.Count<3&&AiResourceContinuity072.TryConstructionWorker(world,player,definition,point,available,visible,out var extra))
+                    {crewIds.Add(extra.id);available.Remove(extra);}
+                    crew=crewIds.ToArray();
+                }
+                var r=Send(new GameCommand{kind=CommandKind.Build,actors=crew,item=id,point=point});
                 if(r.accepted){var foundation=world.Entities.FindLast(e=>e.Alive&&e.owner==player&&e.def.id==id);if(foundation!=null&&!own.Contains(foundation))own.Add(foundation);buildSerial+=3;return true;}
                 return false;
             }

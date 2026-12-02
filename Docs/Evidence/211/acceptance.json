@@ -1,0 +1,111 @@
+{
+  "scope": "Same seed 314156, Winding Valley, Poland vs Denmark, standard AI, ordinary client. Match outcomes are single-sample observations.",
+  "before210": {
+    "run": {
+      "path": "Builds/WarsawIndustry210/Native/smoke.json",
+      "sha256": "871733f287e7fffe71455bb8a4de96de0100641ae3935c3e2dde96b892c4d2c5"
+    },
+    "events": {
+      "path": "Builds/WarsawIndustry210/Native/Data/Reports/20261202-212416-265-3cb320c838a34c1fada9e258ca23c401-quit-events.jsonl",
+      "sha256": "2106865d864e1d78b7c6f0b98a4dfda8963816dd8e590c55bda917cbf607a07c"
+    },
+    "openingTownId": 1,
+    "gameSeconds": 1883.6871337890625,
+    "normalQuit": true,
+    "matchFinished": true,
+    "winner": 1,
+    "windowCaptured": true,
+    "openingTownLostAt": 1265.338134765625,
+    "openingTownHitCount": 107,
+    "openingTownDamage": 3848.0,
+    "firstRepairAt": null,
+    "openingTownRepairHp": 0,
+    "openingTownRepairWood": 0,
+    "additionalTownPayments": [],
+    "additionalTownCompletions": [],
+    "ageMilestones": [
+      [
+        300.1091003417969,
+        "Reached age 2"
+      ],
+      [
+        884.0311889648438,
+        "Reached age 3"
+      ]
+    ]
+  },
+  "after211": {
+    "run": {
+      "path": "Builds/TownDefense211/Native/smoke.json",
+      "sha256": "def82edbfa8cf188444568004a3b61c2695e8bc997003b00983de664376debf3"
+    },
+    "events": {
+      "path": "Builds/TownDefense211/Native/Data/Reports/20261202-213721-246-05a388f80d8f4326b4eb995c9c63cbe9-quit-events.jsonl",
+      "sha256": "d1172ef7eed6b51003d2ca041ddf26285e48c942963478054731c1cfba302aae"
+    },
+    "openingTownId": 1,
+    "gameSeconds": 1688.3348388671875,
+    "normalQuit": true,
+    "matchFinished": true,
+    "winner": 1,
+    "windowCaptured": true,
+    "openingTownLostAt": 1336.0208740234375,
+    "openingTownHitCount": 176,
+    "openingTownDamage": 4160.0,
+    "firstRepairAt": 855.8380737304688,
+    "openingTownRepairHp": 246.606689453125,
+    "openingTownRepairWood": 16.01287841796875,
+    "additionalTownPayments": [
+      1474.5870361328125
+    ],
+    "additionalTownCompletions": [],
+    "ageMilestones": [
+      [
+        300.1091003417969,
+        "Reached age 2"
+      ],
+      [
+        884.0311889648438,
+        "Reached age 3"
+      ],
+      [
+        1334.72119140625,
+        "Reached age 4"
+      ]
+    ]
+  },
+  "editMode": {
+    "path": "Builds/TownDefense211/edit.xml",
+    "sha256": "a079042d21409b95c81b2103f589c17e2f8f8ba4e63738c1977848b72ca59e18",
+    "passed": 42,
+    "cases": [
+      "EndangeredTownReservesRebuildingWoodAndRepairsDuringTheLull",
+      "EnemyDestroyedTownUsesRealFactoryWoodToPayExactly500AndColdRestoresThroughConstructionAndGather",
+      "ReplacementTownBuildsNearSurvivorsOutsideTheOldBaseSearch"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Simulation/AiConstruction.cs",
+      "sha256": "18c09cfd6698570c4da5e726e4f099c7eadac5cbc541d4bb49d2dacac74472be"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiResourceContinuity072.cs",
+      "sha256": "14cca43541fd95b2ed9bca6cd0b5c765d15837cd3982af4b204cc0f9a8b417a0"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "923125e164662da06baf7872220217f36bd0a3d03c8f27953c62b5f32c9bf2d7"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/AiResourceContinuity072Tests.cs",
+      "sha256": "df45af02a039dd17e27af7faff1ca6f2ed89a551fe18ba7684c6ead0e2153a24"
+    }
+  ],
+  "package": {
+    "zip_bytes": 195489559,
+    "zip_sha256": "3d810ce63b470730ee3e7a84a0bd84b3eadc56b6ab6dab8c3d43c234188380ef",
+    "zip_path": "Builds/TownDefense211/Frontier-Reckoning-211-macOS.zip",
+    "archived_app_all_files_sha256_match": true
+  }
+}

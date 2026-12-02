@@ -389,5 +389,76 @@ namespace Frontier.Tests
             Assert.IsTrue(w.Events.Any(e=>e.kind=="Payment"&&e.player==0&&e.message.StartsWith("Foundation "+w.Rules.Entity("bank").name)));
             Assert.Greater(p.tradeIncome.wood,0);Assert.Greater(p.passiveIncome.coin,0);Assert.AreEqual(0,p.gathered.wood,.001f);
         }
+
+        [Test]
+        public void EndangeredTownReservesRebuildingWoodAndRepairsDuringTheLull()
+        {
+            var w=new World(Catalog.Load(),314156,World.Poland,World.Denmark,5);
+            var player=w.Players[0];
+            player.age=3;
+            player.resources=new Cost(650,410,100);
+            var town=Own(w).Single(e=>e.def.id=="town");
+            town.hp=850;
+            var position=town.position+new Vector2(16,0);
+            var siege=w.Spawn("cannon",1,position);
+            w.Fog.Tick(w.Entities);
+            Assert.IsTrue(w.IsVisible(0,siege));
+            var plan=new AiResourceContinuity072(w,0).Evaluate();
+            Assert.IsTrue(plan.TownAtRisk);
+            Assert.AreEqual("town",plan.CoreBuilding);
+            Assert.AreEqual(500,plan.Reserve.wood);
+            Assert.IsFalse(AiResourceContinuity072.CanSpend(w,0,new Cost(0,15,0),plan.Reserve));
+
+            var controller=new SkirmishAI(w,0);
+            controller.Tick(.1f);
+            Assert.IsFalse(Workers(w).Any(e=>e.orders.Any(o=>o.kind==OrderKind.Repair&&o.target==town.id)));
+            Assert.IsTrue(w.Issue(new GameCommand{player=1,kind=CommandKind.Order,actors=new[]{siege.id},
+                order=OrderKind.Move,point=new Vector2(28,62)}).accepted);
+            for(int i=0;i<290&&new AiResourceContinuity072(w,0).Evaluate().TownAtRisk;i++)w.Tick(.1f);
+            Assert.IsFalse(new AiResourceContinuity072(w,0).Evaluate().TownAtRisk);
+
+            var simulation=new MatchSimulation(w,0);
+            int before=w.Events.Count;
+            for(int i=0;i<530&&!w.Events.Skip(before).Any(e=>e.hasEconomy&&e.economy.hasRepair&&e.economy.healthTarget==town.id);i++)
+                Assert.IsTrue(simulation.Step());
+            Assert.IsTrue(w.Events.Skip(before).Any(e=>e.hasEconomy&&e.economy.hasRepair&&e.economy.healthTarget==town.id&&
+                e.economy.actualDelta.wood<0));
+            float afterPayment=town.hp;
+            Assert.Greater(afterPayment,850);
+            Assert.That(Workers(w).Count(e=>e.orders.Any(o=>o.kind==OrderKind.Repair&&o.target==town.id)),
+                Is.InRange(1,2));
+            var restored=Cold(simulation);
+            for(int i=0;i<35;i++){Assert.IsTrue(simulation.Step());Assert.IsTrue(restored.Step());}
+            Assert.Greater(town.hp,afterPayment);
+            Equal(simulation,restored);
+        }
+
+        [Test]
+        public void ReplacementTownBuildsNearSurvivorsOutsideTheOldBaseSearch()
+        {
+            var w=new World(Catalog.Load(),314158,World.Poland,World.Denmark,5);
+            var player=w.Players[0];
+            player.age=3;
+            player.resources=new Cost(0,500,0);
+            var opening=Own(w).Single(e=>e.def.id=="town");
+            w.Remove(opening);
+            foreach(var worker in Workers(w))w.Remove(worker);
+            var center=new Vector2(89,26);
+            for(int i=0;i<4;i++)w.Spawn("villager",0,w.Navigation.NearestWalkable(center+Vector2.right*i*2,.4f));
+            w.Fog.Tick(w.Entities);
+            Assert.Greater(Vector2.Distance(opening.position,center),30);
+
+            var sim=new MatchSimulation(w,0);
+            Assert.IsTrue(sim.Step());
+            var newTown=Own(w).SingleOrDefault(e=>e.def.id=="town");
+            Assert.IsNotNull(newTown);
+            Assert.That(Vector2.Distance(center,newTown.position),Is.LessThan(16));
+            Assert.Greater(Vector2.Distance(opening.position,newTown.position),25);
+            Assert.AreEqual(3,Workers(w).Count(e=>e.orders.Any(o=>o.kind==OrderKind.Build&&o.target==newTown.id)));
+            Assert.AreEqual(0,player.resources.wood,.01);
+            for(int i=0;i<850&&!newTown.Complete;i++)Assert.IsTrue(sim.Step());
+            Assert.IsTrue(newTown.Complete);
+            Assert.AreEqual(1,w.Events.Count(e=>e.player==0&&e.kind=="Payment"&&e.message.StartsWith("Foundation Town Center")));
+        }
     }
 }

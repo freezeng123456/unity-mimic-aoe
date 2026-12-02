@@ -42,6 +42,8 @@
 
 - **华沙督政府**波兰—立陶宛在第四时代可选择工业路线，用两辆工厂马车发展工业，以军团步兵和长管火炮推进。 [210 工厂与开炮验收](Docs/Content-210.md)
 
+- **AI 守城与重建**在攻势间隙付费修城，濒毁时留出重建木材，失守后可到幸存村民附近重建。 [211 同种子对局](Docs/Content-211.md)
+
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
 - **敌方建筑记忆**失去视野后仍能看见上次侦察时的外观和位置，重访后刷新。 [196 战争迷雾对照](Docs/Content-196.md)
@@ -108,7 +110,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 210，可用 209 回退。** 本地包为 `Builds/WarsawIndustry210/Frontier-Reckoning-210-macOS.zip`。 [210 工业路线与验证](Docs/Content-210.md)
+**当前本地开发候选为 211，可用 210 回退。** 本地包为 `Builds/TownDefense211/Frontier-Reckoning-211-macOS.zip`。 [211 守城与重建验收](Docs/Content-211.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

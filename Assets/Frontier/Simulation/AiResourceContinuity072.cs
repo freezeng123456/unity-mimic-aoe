@@ -24,17 +24,22 @@ namespace Frontier
         public void InvalidateSourceSurvey(){surveyCached=false;cachedSurvey=default;}
         public sealed class Plan
         {
-            public Cost Reserve,ResourceNeed;
-            public bool TownRecovery,NeedsWood,NeedsCoin,CoinChannelNeeded,TradeBootstrap,LedgerBootstrap,HasReceiver,NearWoodDepletion,CoreDeferredForWood;
+            public Cost Reserve,ResourceNeed,RepairReserve;
+            public int RepairTownId;
+            public bool TownRecovery,TownAtRisk,NeedsWood,NeedsCoin,CoinChannelNeeded,TradeBootstrap,LedgerBootstrap,HasReceiver,NearWoodDepletion,CoreDeferredForWood;
             public float VisibleWoodRemaining,CoinForecast60,CoinDemand;
             public string CoreBuilding="";
             public Cost ProtectedReserve(Cost other,string consumer="")
             {
                 var core=Reserve;
-                if(CoreBuilding!=""&&consumer==CoreBuilding||consumer=="trade_post"&&TradeBootstrap||consumer=="cargo_ledgers"&&LedgerBootstrap)core=new Cost();
+                if(CoreBuilding!=""&&consumer==CoreBuilding||consumer=="trade_post"&&TradeBootstrap||consumer=="cargo_ledgers"&&LedgerBootstrap)core=RepairReserve;
                 return other+core;
             }
             public bool IsCoreBuilding(string id)=>id==CoreBuilding||id=="trade_post"&&TradeBootstrap;
+            public Cost ReserveAfterRepair(EntityState target)
+                =>target!=null&&target.id==RepairTownId
+                    ?new Cost(Mathf.Max(0,Reserve.food-RepairReserve.food),Mathf.Max(0,Reserve.wood-RepairReserve.wood),
+                        Mathf.Max(0,Reserve.coin-RepairReserve.coin)):Reserve;
         }
         public Plan Evaluate()
         {
@@ -66,11 +71,15 @@ namespace Frontier
             bool tradeResources=world.IndependenceActive||world.CanSelectTradeResources(player);
             float woodAmount=surveyed.WoodAmount;bool wood=surveyed.Wood,coin=surveyed.Coin;
             bool landWorkers=workers.Exists(e=>e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne);
-            bool town=own.Exists(e=>e.Alive&&e.def.id=="town");
+            var town=own.Find(e=>e.Alive&&e.def.id=="town");
             result.HasReceiver=own.Exists(e=>e.Alive&&e.Complete&&
                 (e.def.id=="town"||e.def.id=="tower"||e.def.id==World.ChineseVillage||e.def.id==World.Blockhouse))||
                 world.LandShipmentRelay(player)!=null;
-            result.TownRecovery=!town&&landWorkers;result.VisibleWoodRemaining=woodAmount;
+            result.TownRecovery=town==null&&landWorkers;
+            result.TownAtRisk=landWorkers&&AiConstruction.TownAtRisk(world,player,town,visible)&&
+                !own.Exists(e=>e!=town&&e.Alive&&e.def.id=="town");
+            bool townBudget=result.TownRecovery||result.TownAtRisk;
+            result.VisibleWoodRemaining=woodAmount;
             float coinNeed=0;
             foreach(var producer in own)if(producer.Alive&&producer.Complete)
             {
@@ -95,12 +104,21 @@ namespace Frontier
             // Keep a real trade startup protected until its dependency is paid.
             result.CoinChannelNeeded=landWorkers&&!coin&&coinNeed>0&&result.CoinForecast60+.001f<coinNeed;
             bool coinGap=!coin&&p.resources.coin+result.CoinForecast60+.001f<coinNeed;
-            if(result.TownRecovery)result.CoreBuilding="town";
-            else if(landWorkers&&p.age>=3&&coinGap&&!own.Exists(e=>e.Alive&&e.def.id=="estate"))result.CoreBuilding="estate";
-            else if(landWorkers&&p.age>=2&&coinGap&&world.CountingHouseLimit(player)>0&&
+            if(!townBudget&&town?.Complete==true&&town.hp<world.MaxHp(town)-.01f&&
+                workers.Exists(e=>e.Alive&&e.owner==player&&!e.def.waterborne&&e.garrisonedIn==0&&Safe(world,player,e.position,visible))&&
+                (town.hp<=world.MaxHp(town)*.72f||workers.Exists(e=>e.orders.Count==1&&
+                    e.orders.Peek().kind==OrderKind.Repair&&e.orders.Peek().target==town.id))&&
+                !AiConstruction.TownUnderThreat(world,player,town,visible)&&Safe(world,player,town.position,visible))
+            {
+                result.RepairTownId=town.id;
+                result.RepairReserve=FullRepairCost(world,player,town);
+            }
+            if(townBudget)result.CoreBuilding="town";
+            else if(result.RepairTownId==0&&landWorkers&&p.age>=3&&coinGap&&!own.Exists(e=>e.Alive&&e.def.id=="estate"))result.CoreBuilding="estate";
+            else if(result.RepairTownId==0&&landWorkers&&p.age>=2&&coinGap&&world.CountingHouseLimit(player)>0&&
                 own.FindAll(e=>e.Alive&&e.def.id=="bank").Count<Math.Min(world.CountingHouseLimit(player),p.age))result.CoreBuilding="bank";
             if(result.CoreBuilding!="")result.Reserve=world.EntityCost(player,world.Rules.Entity(result.CoreBuilding));
-            result.ResourceNeed=result.Reserve;
+            result.ResourceNeed=result.Reserve+result.RepairReserve;
             result.NeedsCoin=coinGap&&landWorkers;
             if(result.NeedsCoin)result.ResourceNeed.coin=Mathf.Max(result.ResourceNeed.coin,coinNeed);
             // Even after the core is funded, a modest real house/infrastructure
@@ -108,7 +126,7 @@ namespace Frontier
             float infrastructure=p.civilization==World.Lakota?0:world.EntityCost(player,world.HousingDefinition(player)).wood;
             var foodField=world.FoodFieldDefinition(player);
             if(p.age>=2&&!own.Exists(e=>e.Alive&&e.def.id==foodField.id))infrastructure+=world.EntityCost(player,foodField).wood;
-            float woodHorizon=Mathf.Max(result.Reserve.wood,committed.wood+infrastructure);
+            float woodHorizon=Mathf.Max(result.Reserve.wood+result.RepairReserve.wood,committed.wood+infrastructure);
             result.NearWoodDepletion=wood&&woodAmount<=woodHorizon+.001f;
             result.NeedsWood=(!wood||result.NearWoodDepletion)&&p.resources.wood+.001f<woodHorizon;
             if(result.NeedsWood)result.ResourceNeed.wood=Mathf.Max(result.ResourceNeed.wood,woodHorizon);
@@ -127,13 +145,13 @@ namespace Frontier
             // The competing coin facility must not consume an individually
             // funded wood startup. Count both still-unpaid expenses, including
             // the exact-wallet case and a Post whose Ledger is not paid yet.
-            if(result.CoreBuilding!=""&&!result.TownRecovery&&landWorkers&&p.age>=2&&!industry)
+            if(result.CoreBuilding!=""&&!townBudget&&landWorkers&&p.age>=2&&!industry)
                 woodHorizon=Mathf.Max(woodHorizon,world.EntityCost(player,world.Rules.Entity(result.CoreBuilding)).wood+startupWood);
             if(!wood||woodAmount<=Mathf.Max(woodHorizon,startupWood)+.001f)
             {result.NearWoodDepletion=true;result.NeedsWood=p.resources.wood+.001f<Mathf.Max(woodHorizon,startupWood);}
-            if((result.NeedsWood||result.CoinChannelNeeded)&&landWorkers&&p.age>=2&&!industry&&!(result.TownRecovery&&world.CanAfford(player,result.Reserve)))
+            if((result.NeedsWood||result.CoinChannelNeeded)&&landWorkers&&p.age>=2&&!industry&&!((townBudget||result.RepairTownId!=0)&&world.CanAfford(player,result.Reserve+result.RepairReserve)))
             {
-                result.CoreDeferredForWood=startupWood>0&&result.CoreBuilding!=""&&!result.TownRecovery&&world.CanAfford(player,startup)&&
+                result.CoreDeferredForWood=startupWood>0&&result.CoreBuilding!=""&&!townBudget&&world.CanAfford(player,startup)&&
                     p.resources.wood+.001f<world.EntityCost(player,world.Rules.Entity(result.CoreBuilding)).wood+startupWood;
                 if(post==null)
                 {
@@ -141,7 +159,7 @@ namespace Frontier
                     // Authorize a bounded, payable startup rather than sinking
                     // the last 200 wood into an unfinishable 400-wood dependency.
                     result.TradeBootstrap=world.CanAfford(player,cost);
-                    if(result.CoreBuilding=="")result.Reserve=cost;
+                    if(result.CoreBuilding==""&&result.RepairTownId==0)result.Reserve=cost;
                     else if(!tradeResources&&!ledgerPending&&!ledgerCard)
                     {
                         // A replacement Town protects wood, but an approved
@@ -157,11 +175,12 @@ namespace Frontier
                 else if(!tradeResources&&!ledgerPending)
                 {
                     result.LedgerBootstrap=true;result.ResourceNeed+=ledgerCard?new Cost():research.cost;
-                    if(result.CoreBuilding==""&&!ledgerCard)result.Reserve=research.cost;
+                    if(result.CoreBuilding==""&&result.RepairTownId==0&&!ledgerCard)result.Reserve=research.cost;
                     else if(!ledgerCard)
                     {result.Reserve.food=Mathf.Max(result.Reserve.food,research.cost.food);result.Reserve.wood=Mathf.Max(result.Reserve.wood,research.cost.wood);result.Reserve.coin=Mathf.Max(result.Reserve.coin,research.cost.coin);}
                 }
             }
+            result.Reserve+=result.RepairReserve;
             if(result.NeedsWood)result.ResourceNeed.wood=Mathf.Max(result.ResourceNeed.wood,Mathf.Max(woodHorizon,startupWood));
             return result;
         }
@@ -194,6 +213,13 @@ namespace Frontier
             // component reviews still cannot omit it, or add it a second time.
             return new Cost(Mathf.Max(supplied.food,core.food),Mathf.Max(supplied.wood,core.wood),Mathf.Max(supplied.coin,core.coin));
         }
+        private static Cost FullRepairCost(World world,int player,EntityState building)
+        {
+            var baseline=building.def.repairCost;
+            if(baseline.food<=0&&baseline.wood<=0&&baseline.coin<=0)baseline=world.EntityCost(player,building.def);
+            return baseline*(.5f*Mathf.Max(0,1-building.hp/world.MaxHp(building)));
+        }
+
         public static bool MayRepair(World world,int player,EntityState target=null)
         {
             bool town=false,workers=false;
@@ -207,8 +233,8 @@ namespace Frontier
             Cost cost=value*(heal/world.MaxHp(target)*.5f);
             if(target.def.waterborne)cost.food=0;
             if(!world.CanAfford(player,cost))return false;
-            var reserve=new AiResourceContinuity072(world,player).Evaluate().Reserve;
-            return CanSpend(world,player,cost,reserve);
+            var plan=new AiResourceContinuity072(world,player).Evaluate();
+            return CanSpend(world,player,cost,plan.ReserveAfterRepair(target));
         }
         public void StopRecoveryRepairs(List<EntityState> own)
         {
@@ -230,7 +256,7 @@ namespace Frontier
                     cost=value*(Mathf.Min(rate*MatchSimulation.StepSeconds,Mathf.Max(0,world.MaxHp(target)-target.hp))/world.MaxHp(target)*.5f);
                     if(target.def.waterborne)cost.food=0;
                 }
-                if(plan.TownRecovery||!CanSpend(world,player,committed+cost,plan.Reserve))
+                if(plan.TownRecovery||!CanSpend(world,player,committed+cost,plan.ReserveAfterRepair(target)))
                     world.Issue(new GameCommand{player=player,kind=CommandKind.Order,actors=new[]{actor.id},order=OrderKind.Stop});
                 else committed+=cost;
             }
