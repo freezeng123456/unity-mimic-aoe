@@ -227,6 +227,7 @@ namespace Frontier
                     case World.DanishCustomsHouse: DanishCustomsHall();break;
                     case World.DanishRoundChurch: DanishFortifiedRoundChurch();break;
                     case World.MexicanHacienda: MexicanHacienda();break;
+                    case World.Sheepfold: Sheepfold();break;
                     case World.PolishFolwark: PolishManor();break;
                     case World.PolishSejm: PolishAssemblyHall();break;
                     case World.PolishCharterBastion: PolishCharterBastion();break;
@@ -640,6 +641,22 @@ namespace Frontier
                 Hall(new Vector3(0,0,d*.33f),w*.39f,d*.27f,1.30f,false);
                 Crate(new Vector3(-w*.36f,.25f,-d*.32f),.39f,.38f,.40f);
                 Barrel(new Vector3(w*.39f,.25f,-d*.26f),.15f,.34f);
+            }
+            void Sheepfold()
+            {
+                ground.Box(new Vector3(0,.13f,0),new Vector3(w*1.9f,.06f,d*1.87f),earth);
+                Hall(new Vector3(-w*.46f,0,d*.38f),w*.43f,d*.45f,1.18f,false);
+                Fence(d*.91f,w*.89f);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float x=side*w*.92f;
+                    for(int i=0;i<5;i++)
+                        detail.Box(new Vector3(x,.48f,(i-2)*d*.43f),new Vector3(.13f,.84f,.13f),wood);
+                    for(int level=0;level<2;level++)
+                        detail.Beam(new Vector3(x,.36f+level*.30f,-d*.86f),new Vector3(x,.36f+level*.30f,d*.86f),.1f,.075f,wood);
+                }
+                Trough(new Vector3(w*.46f,.20f,d*.13f),.75f,.26f);
+                Crate(new Vector3(-w*.38f,.21f,-d*.36f),.42f,.31f,.36f);
             }
             void Farm()
             {

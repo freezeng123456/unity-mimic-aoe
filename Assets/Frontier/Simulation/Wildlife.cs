@@ -9,8 +9,7 @@ namespace Frontier
         private readonly HashSet<int> gatheredWildlife=new HashSet<int>();
 
         private static bool CanGraze(EntityState entity)
-            =>entity!=null&&entity.Alive&&entity.def.kind==EntityKind.Resource&&
-                entity.def.id is "deer" or Sheep or LakotaBison;
+            =>entity!=null&&entity.Alive&&entity.owner<0&&entity.def.id is "deer" or Sheep or LakotaBison;
 
         private void TickWildlife(float dt)
         {

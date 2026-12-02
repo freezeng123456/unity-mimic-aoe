@@ -53,6 +53,8 @@ namespace Frontier
                 // actually commandable ordinary Gather route, not just its end.
                 foreach(var worker in available)if(routes.CanGather(worker,resource)){resources.Add(resource);break;}
             }
+            if(resources.Exists(source=>source.def.resource==ResourceKind.Food&&source.def.id!=World.Sheep))
+                resources.RemoveAll(source=>source.def.id==World.Sheep&&!source.sheepHarvesting&&source.remaining<World.SheepMatureFood*.80f);
             var rate=new float[4];
             foreach(var resource in resources)
             {

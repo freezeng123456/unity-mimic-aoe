@@ -1727,23 +1727,21 @@
     },
     {
       "id": "sheep",
-      "name": "Pasture Sheep",
-      "description": "A local flock of sheep grazing near the settlement.",
-      "producer": "",
+      "name": "Sheep",
+      "description": "Approach with a land unit to claim. Lead to a Sheepfold to fatten, or gather with a villager for food.",
+      "producer": "sheepfold",
       "civilization": "",
-      "kind": 2,
+      "kind": 0,
       "tags": 0,
       "cost": {
-        "food": 0,
-        "wood": 0,
-        "coin": 0
+        "food": 70
       },
-      "hp": 100,
-      "radius": 1.0,
+      "hp": 45,
+      "radius": 0.35,
       "width": 1,
       "depth": 1,
-      "speed": 0.85,
-      "vision": 0,
+      "speed": 3.15,
+      "vision": 4,
       "damage": 0,
       "meleeDamage": 0,
       "siegeDamage": 0,
@@ -1757,7 +1755,7 @@
       "meleeResist": 0,
       "rangedResist": 0,
       "siegeResist": 0,
-      "time": 20,
+      "time": 24,
       "population": 0,
       "capacity": 0,
       "age": 1,
@@ -1766,12 +1764,40 @@
       "deploy": false,
       "bonuses": [],
       "resource": 1,
-      "amount": 1400,
-      "gatherRate": 0.84,
+      "amount": 120,
+      "gatherRate": 1.12,
       "buildXp": 0,
       "trainXp": 0,
       "killXp": 0,
-      "canReceiveHealing": false
+      "canReceiveHealing": false,
+      "trainingLimit": 12,
+      "civilian": true,
+      "excludedCivilizations": [
+        "japanese",
+        "indian"
+      ]
+    },
+    {
+      "id": "sheepfold",
+      "name": "Sheepfold",
+      "description": "Trains Sheep and fattens idle sheep within 7 meters on the same bank.",
+      "kind": 1,
+      "tags": 256,
+      "width": 4.8,
+      "depth": 4.1,
+      "hp": 1020,
+      "vision": 9,
+      "age": 1,
+      "cost": {
+        "wood": 150
+      },
+      "time": 34,
+      "buildXp": 15,
+      "killXp": 20,
+      "excludedCivilizations": [
+        "japanese",
+        "indian"
+      ]
     },
     {
       "id": "tree",

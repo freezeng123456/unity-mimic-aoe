@@ -30,7 +30,7 @@ namespace Frontier
 
         public static bool TryBuild(Transform root, EntityState entity,string mapId=null)
         {
-            if (root == null || entity == null || entity.def == null || entity.def.kind != EntityKind.Resource) return false;
+            if (root == null || entity == null || entity.def == null || entity.def.kind != EntityKind.Resource && entity.def.id!=World.Sheep) return false;
             var id = entity.def.id;
             if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && id != World.Sheep && id != "lakota_bison" &&
                 id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != "trade_socket" &&
@@ -48,7 +48,7 @@ namespace Frontier
                 case "deer":
                     if(UsesSahelModel(entity,mapId))Gazelle(model,entity.id);else Deer(model,entity.id);
                     break;
-                case World.Sheep: SheepModel(model); break;
+                case World.Sheep: SheepModel(model,entity.owner); break;
                 case "lakota_bison": Bison126(model); break;
                 case "trade_socket": TradeSite(model); break;
                 case "treasure_coin": case "treasure_wood": case "treasure_xp": Treasure(model, id); break;

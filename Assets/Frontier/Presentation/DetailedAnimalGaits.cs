@@ -43,7 +43,7 @@ namespace Frontier
             }
         }
 
-        private static void SheepModel(Model model)
+        private static void SheepModel(Model model,int owner)
         {
             var cream=model.Layer("Ivory fleece",new Color(.81f,.77f,.66f));
             var white=model.Layer("Raised wool",new Color(.88f,.86f,.76f));
@@ -71,6 +71,10 @@ namespace Frontier
             dark.Ovoid(new Vector3(0,.708f,.735f),new Vector3(.069f,.04f,.028f),10,6);
             white.Ovoid(new Vector3(0,.885f,.495f),new Vector3(.115f,.085f,.128f),10,6);
             shade.Tube(new Vector3(0,.63f,-.43f),new Vector3(0,.48f,-.54f),.065f,.034f,8);
+            if(owner>=0)
+                model.Layer("Flock collar",ProceduralArt.OwnerColor(owner)).LoftZ(new[]{
+                    new Section(new Vector3(0,.755f,.381f),.143f,.17f),
+                    new Section(new Vector3(0,.749f,.419f),.147f,.172f)},12);
             var gait=AnimalGait(model.Root,.65f,.10f);
             for(int side=-1;side<=1;side+=2)
             {

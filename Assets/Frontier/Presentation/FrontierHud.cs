@@ -336,6 +336,14 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                else if(selected.def.id==World.Sheep)
+                {
+                    float rate=w.SheepFatteningRate(selected);
+                    details.text=selected.owner<0?"Unclaimed · Approach with a land unit":
+                        selected.sheepHarvesting?$"{selected.remaining:0} food left · Gathering":
+                        $"{selected.remaining:0}/{World.SheepMatureFood:0} food"+
+                            (rate>0?$" · +{rate:0.##}/s":selected.remaining>=World.SheepMatureFood?" · Mature":"");
+                }
                 else if(selected.def.id==World.PolishFolwark&&selected.owner==game.ObserverPlayer)
                     details.text+="\n"+selected.folwarkCharter+" charter";
                 else if(selected.def.id==World.PolishPig&&selected.owner==game.ObserverPlayer)

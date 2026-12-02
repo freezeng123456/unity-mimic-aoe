@@ -10,7 +10,7 @@ namespace Frontier
             LastNavigationMs=0;BeginFineRecoveryTick();BeginSteeringFrame084(dt);int count=Entities.Count;
             for(int i=0;i<count;i++)
             {
-                var e=Entities[i];if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||e.owner>=0&&!IsPlayerActive(e.owner))continue;
+                var e=Entities[i];if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||e.def.id==Sheep&&(e.owner<0||e.sheepHarvesting)||e.owner>=0&&!IsPlayerActive(e.owner))continue;
                 if(IsFluytRecruiting(e))
                 {
                     if(e.queue[0].elapsed<e.queue[0].duration)e.status=FluytAnchored;

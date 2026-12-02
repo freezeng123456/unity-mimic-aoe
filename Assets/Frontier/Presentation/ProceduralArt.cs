@@ -70,7 +70,7 @@ namespace Frontier
             var root=new GameObject(DetailedEnvironment.ResourceName(e,mapId)).transform;root.SetParent(parent,false);
             Color team=OwnerColor(e.owner);
             if(WaterPresentation.TryBuildEntity(root,e,team,civilization))return root;
-            if(e.def.kind==EntityKind.Resource){Resource(root,e,mapId);return root;}
+            if(e.def.kind==EntityKind.Resource||e.def.id==World.Sheep){Resource(root,e,mapId);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age,artVariant=="irrigated");return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);

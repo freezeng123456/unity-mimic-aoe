@@ -1,0 +1,120 @@
+{
+  "candidate": 213,
+  "unity": "6000.6.3f1",
+  "validation": {
+    "ruleTests": {
+      "result": "Passed",
+      "passed": 12,
+      "failed": 0,
+      "report": "Builds/SheepHusbandry213/edit.xml",
+      "sha256": "7d53d750824473924f599542f09e4b2b566a96a0940ca7a3b2a991dabc4d67ec",
+      "suites": [
+        "Frontier.Tests.LakotaEconomyTests",
+        "Frontier.Tests.PolishEstatesTests",
+        "Frontier.Tests.ScoutingThreat075Tests",
+        "Frontier.Tests.WildlifeTests"
+      ]
+    },
+    "interfaceTests": {
+      "result": "Passed",
+      "passed": 12,
+      "failed": 0,
+      "report": "Builds/SheepHusbandry213/play.xml",
+      "sha256": "828eb2d93dfd5081805b449e681bd39c134595b5a929325aef8748bfdabcba94",
+      "suites": [
+        "Frontier.Tests.AnimalWalkingTests",
+        "Frontier.Tests.SkirmishSetupTests",
+        "Frontier.Tests.UnexploredMovementInputTests"
+      ]
+    },
+    "gameplay": [
+      "Neutral sheep claim on approach",
+      "Sheepfold construction through the palette and paid sheep order",
+      "Right-click sheep movement",
+      "Different sheep growth by location and movement state",
+      "No passive food payment while growing",
+      "Harvest state survives cold load and depletes once",
+      "Deer, cattle, and sheep flex each knee and lift hooves"
+    ]
+  },
+  "sourceInputs": {
+    "matches": false,
+    "files": 1706,
+    "different": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "1fbbb8379f127be54ae2d1804e437adb65cee7fc225bd1f196b6e779883dc4cb",
+    "semanticMatches": true,
+    "differenceDetail": "Unity URP asset metadata, saved property order, and decimal formatting of the same float32 values"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-213.app",
+    "zip_path": "Builds/SheepHusbandry213/Frontier-Reckoning-213-macOS.zip",
+    "zip_bytes": 195494576,
+    "zip_sha256": "139e3ba1fc8ab3e499facd07a45f4c264392666d518e27859983e0e1eee6df52",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "26cfb31b190444ac9edf753b35598f8d",
+    "mapId": "winding",
+    "civilizations": [
+      "hausa",
+      "indian"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 440.01763916015625,
+    "eventCount": 14470,
+    "runtimeErrorLines": [],
+    "animalSpawns": {
+      "Deer Herd": 20,
+      "Sheep": 4,
+      "Zebu Cattle": 4
+    },
+    "husbandryEvents": [
+      {
+        "time": 83.29930114746094,
+        "kind": "SheepClaimed",
+        "message": "Sheep joined the flock",
+        "player": 0,
+        "entity": 151,
+        "target": 104
+      },
+      {
+        "time": 376.1137390136719,
+        "kind": "SheepClaimed",
+        "message": "Sheep joined the flock",
+        "player": 0,
+        "entity": 176,
+        "target": 103
+      },
+      {
+        "time": 376.81378173828125,
+        "kind": "Payment",
+        "message": "Foundation Sheepfold: 0 F / 150 W / 0 C",
+        "player": 0,
+        "entity": 153,
+        "target": 0
+      },
+      {
+        "time": 414.9161071777344,
+        "kind": "BuildingComplete",
+        "message": "Sheepfold ready",
+        "player": 0,
+        "entity": 217,
+        "target": 0
+      }
+    ],
+    "eventsFile": "Builds/SheepHusbandry213/Native/Data/Reports/20261202-221213-354-b955a7a6667f4d4c90809b31c104e4a7-quit-events.jsonl",
+    "windowScreenshotSha256": "408073b8ab5f24b7621a230f9c0986a621be56099dabb2c104555526c1fc670a"
+  },
+  "scope": [
+    "Short native smoke and targeted rules and interface tests",
+    "No full-match balance or large-army benchmark"
+  ]
+}

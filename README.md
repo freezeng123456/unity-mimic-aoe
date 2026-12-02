@@ -46,6 +46,8 @@
 
 - **鹿、牛与绵羊**四条腿分别弯曲、抬蹄和落地。普通遭遇战的野生动物会在草地上走动。 [212 步态演示](Docs/Content-212.md)
 
+- **绵羊与羊圈**侦察单位靠近可认领野羊，带回羊圈可加快育肥，村民可以决定何时开始采集。 [213 放牧与育肥](Docs/Content-213.md)
+
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
 - **敌方建筑记忆**失去视野后仍能看见上次侦察时的外观和位置，重访后刷新。 [196 战争迷雾对照](Docs/Content-196.md)
@@ -112,7 +114,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 212，可用 211 回退。** 本地包为 `Builds/AnimalWalk212/Frontier-Reckoning-212-macOS.zip`。 [212 动物步态与验收](Docs/Content-212.md)
+**当前本地开发候选为 213，可用 212 回退。** 本地包为 `Builds/SheepHusbandry213/Frontier-Reckoning-213-macOS.zip`。 [213 放牧与育肥验收](Docs/Content-213.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

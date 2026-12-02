@@ -289,6 +289,10 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(definition.id==Sheep)
+                    Require(e.remaining>=0&&e.remaining<=SheepMatureFood&&e.garrisonedIn==0&&
+                        (!e.sheepHarvesting||e.owner>=0&&saved.orders?.Length==0),"sheep husbandry state");
+                else Require(!e.sheepHarvesting,"sheep harvest identity");
                 Require(e.nizamStance==NizamStance.Volley||definition.id==NizamFusilier&&
                     e.nizamStance is NizamStance.Stagger or NizamStance.Defend,"Nizam stance");
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==NizamFusilier)
@@ -877,7 +881,7 @@ namespace Frontier
                     Require(s.discoveries[player]?.entities!=null,"landmark discoveries");var seen=new HashSet<int>();
                     foreach(int id in s.discoveries[player].entities)Require(ids.Contains(id)&&seen.Add(id),"landmark discovery identity");
                     if(!regicide&&s.players[player].state.eliminated&&!s.players[player].state.resigned)
-                        Require(!Array.Exists(s.entities,e=>e.state.Alive&&e.state.owner==player&&rules.Entity(e.definition).kind!=EntityKind.Resource),"eliminated player has actors");
+                        Require(!Array.Exists(s.entities,e=>e.state.Alive&&e.state.owner==player&&rules.Entity(e.definition).kind!=EntityKind.Resource&&e.definition!=Sheep),"eliminated player has actors");
                 }
                 var surviving=new HashSet<int>();for(int i=0;i<count;i++)if(!s.players[i].state.eliminated&&!s.players[i].state.resigned)surviving.Add(teams[i]);
                 bool scenarioResult=s.hasScenarioDocument&&s.scenarioState.scenarioVictory;

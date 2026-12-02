@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
@@ -11,6 +12,72 @@ namespace Frontier.Tests
 {
     public sealed class AnimalWalkingTests : NativeInputFixture
     {
+        [UnityTest]
+        public IEnumerator SheepfoldBuildsFromThePaletteAndClaimedSheepWalksToIt()
+        {
+            game.PlayerCivilization="france";
+            game.SelectedMap=MapTopology.Frontier;
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var worker=world.Entities.First(e=>e.owner==0&&e.Worker);
+            var town=world.Entities.First(e=>e.owner==0&&e.def.id=="town");
+            world.Players[0].resources=new Cost(400,300,100);
+            var foldPoint=Enumerable.Range(8,7).Select(x=>town.position+new Vector2(x,11))
+                .First(point=>world.CanBuild(0,World.Sheepfold,point)=="");
+            game.Controls.Focus(foldPoint);
+            game.Controls.Select(worker);
+            yield return Ready();
+            yield return Press(Key.B);
+            yield return Click(ButtonCenter(FindButton("Sheepfold")));
+            var placement=ScreenPoint(foldPoint,world.SurfaceHeight(foldPoint));
+            AssertWorldPoint(placement);
+            yield return Click(placement);
+            var fold=world.Entities.Single(e=>e.owner==0&&e.def.id==World.Sheepfold);
+            Assert.AreEqual(150,world.Players[0].resources.wood);
+            for(int i=0;i<1100&&!fold.Complete;i++)world.Tick();
+            Assert.IsTrue(fold.Complete);
+
+            game.Controls.Select(fold);
+            yield return Ready();
+            var production=FindButton("Sheep\n");
+            Assert.IsTrue(production.interactable);
+            yield return Click(ButtonCenter(production));
+            Assert.AreEqual(World.Sheep,fold.queue.Single().item);
+            Assert.AreEqual(330,world.Players[0].resources.food);
+
+            var sheep=SpawnHere(World.Sheep,-1,worker.position+Vector2.right*3);
+            for(int i=0;i<4&&sheep.owner<0;i++)world.Tick();
+            Assert.AreEqual(0,sheep.owner);
+            yield return Ready();
+            var body=ScreenPoint(sheep.position,world.SurfaceHeight(sheep.position)+.68f);
+            AssertWorldPoint(body);
+            yield return Click(body);
+            Assert.That(game.Controls.Selected,Is.EqualTo(new[]{sheep.id}));
+            var destination=fold.position-Vector2.up*4;
+            var ground=ScreenPoint(destination,world.SurfaceHeight(destination));
+            AssertWorldPoint(ground);
+            yield return Click(ground,MouseButton.Right);
+            Assert.IsTrue(sheep.orders.Any(order=>order.kind==OrderKind.Move));
+            for(int i=0;i<240&&sheep.orders.Count>0;i++)world.Tick();
+            Assert.Less(Vector2.Distance(sheep.position,destination),1);
+            Assert.AreEqual(1.25f,world.SheepFatteningRate(sheep));
+            yield return Ready();
+
+            var review=Environment.GetEnvironmentVariable("FRONTIER_SHEEP_REVIEW");
+            if(!string.IsNullOrEmpty(review))
+            {
+                Directory.CreateDirectory(review);
+                var camera=game.GameCamera;
+                camera.transform.position=new Vector3(fold.position.x+7,7,fold.position.y-9);
+                camera.transform.LookAt(new Vector3(fold.position.x,.28f,fold.position.y-1.3f));
+                camera.orthographicSize=4.5f;
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(review,"sheepfold.png"));
+            }
+        }
+
         [UnityTest]
         public IEnumerator DeerSheepAndCattleArticulateThroughRealMovementAndSettleAtRest()
         {

@@ -64,8 +64,7 @@ namespace Frontier
                 for(int i=0;i<Rules.Civ(Players[p].civilization).startingWorkers;i++)Place(worker,p,b+new Vector2(5+i%3*1.3f,-3+i/3*1.4f)*s);
                 Place(OpeningScoutDefinition(p),p,b+new Vector2(7,4)*s);
                 Place("berry",-1,b+new Vector2(8,-7)*s);Place("berry",-1,b+new Vector2(11,-7)*s);
-                bool sheepPasture=MapId is MapTopology.Frontier or MapTopology.Winding;
-                for(int i=0;i<5;i++)Place(sheepPasture&&i>=3?Sheep:"deer",-1,b+new Vector2(-8+i*1.8f,9+i%2*1.8f)*s);
+                for(int i=0;i<5;i++)Place("deer",-1,b+new Vector2(-8+i*1.8f,9+i%2*1.8f)*s);
                 Place("mine",-1,b+new Vector2(-10,-5)*s);
                 for(int i=0;i<18;i++)Place("tree",-1,b+new Vector2(-14+i%6*2.2f,-12-i/6*2.2f)*s);
                 Place("crate_food",p,b+new Vector2(5,1)*s);Place("crate_wood",p,b+new Vector2(5,3)*s);
@@ -73,6 +72,14 @@ namespace Frontier
                 for(int i=0;i<9;i++)Place("tree",-1,b+new Vector2(17+i%3*2.1f,19+i/3*2.1f)*s);
                 for(int i=0;i<5;i++)Place("deer",-1,b+new Vector2(9+i*2,25)*s);
             }
+            if(MapId is MapTopology.Frontier or MapTopology.Winding)
+                for(int p=0;p<2;p++)
+                {
+                    float side=p==0?1:-1;
+                    var home=p==0?new Vector2(24,28):new Vector2(104,100);
+                    Place(Sheep,-1,home+new Vector2(-8,13)*side);
+                    Place(Sheep,-1,home+new Vector2(-5,15)*side);
+                }
             if(MapId==MapTopology.Frontier)for(int y=42;y<=86;y+=4)
             {
                 if(y>=58&&y<=70)continue;
@@ -210,7 +217,8 @@ namespace Frontier
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");
             var actors=new List<EntityState>();
             foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}
-            if(actors.Count==0)return CommandResult.Fail("Select mobile units");
+            actors.RemoveAll(e=>e.def.id==Sheep&&(e.sheepHarvesting||c.order is not (OrderKind.Move or OrderKind.Stop)));
+            if(actors.Count==0)return CommandResult.Fail("Select mobile units that can perform this order");
             if(c.order is not (OrderKind.Stop or OrderKind.Hold))
             {
                 actors.RemoveAll(IsFluytRecruiting);
@@ -329,6 +337,7 @@ namespace Frontier
                 MaintainStealth075();
                 var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);
                 TickTransportCargo();
+                TickSheep(dt);
                 MaintainStealth075();
                 TickHealing076(dt);
                 float tradeSpeed=TradeRouteSpeed;

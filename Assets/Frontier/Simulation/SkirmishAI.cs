@@ -129,6 +129,7 @@ namespace Frontier
                 (town==null||AiConstruction.TownAtRisk(world,player,town,economicThreats)&&continuity.Evaluate().TownAtRisk))
                 Build(own,workers,"town");
             construction.RepairTown(town,workers,economicThreats);
+            HerdSheep(own,town,economicThreats);
             int workerTarget=p.age==1?12:p.age==2?24:p.age==3?34:42;
             if(developing&&p.age>=2)workerTarget+=8;
             int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
@@ -277,6 +278,9 @@ namespace Frontier
                 else if(!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
+                if(!saveForAge&&!underAttack&&workers.Count>=12&&world.MayRaiseSheep(player)&&
+                    !own.Exists(world.IsSheepPaddock)&&own.FindAll(e=>e.def.id==World.Sheep&&!e.sheepHarvesting).Count>=2)
+                    Build(own,workers,World.Sheepfold);
                 if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null&&
                     (hausaBuilding==""||hausaReserve.wood==0)&&ethiopianReserve.wood==0)Build(own,workers,artilleryBuilding);
             }
@@ -1360,6 +1364,29 @@ namespace Frontier
         private bool NeedsArtillery(PlayerState p,string building)=>(p.civilization!=World.Indian||p.age>=3)&&
             p.age>=world.UnitAge(player,world.Rules.Entity(building))&&
             (p.age>=3||world.MinimumTrainingAge(player,world.Rules.Entity("abus"),"barracks")>p.age);
+        private void HerdSheep(List<EntityState> own,EntityState town,List<EntityState> threats)
+        {
+            if(town?.Complete!=true||!world.MayRaiseSheep(player))return;
+            AiGatherRoutes074 routes=null;
+            foreach(var sheep in own)
+            {
+                if(sheep.def.id!=World.Sheep||world.SheepFatteningRate(sheep)<=0||world.SheepFatteningRate(sheep)>=1||
+                    own.Exists(worker=>worker.Worker&&worker.orders.Count>0&&worker.orders.Peek().kind==OrderKind.Gather&&worker.orders.Peek().target==sheep.id))continue;
+                int region=world.Layout.LandRegion(sheep.position);
+                var fold=own.Find(e=>world.IsSheepPaddock(e)&&world.Layout.LandRegion(e.position)==region);
+                var destination=fold??town;
+                float radius=fold!=null?World.SheepPaddockRadius:11;
+                if((sheep.position-destination.position).sqrMagnitude<=radius*radius)continue;
+                var direction=(sheep.position-destination.position).normalized;
+                var point=world.Navigation.NearestWalkable(destination.position+direction*(radius-2),sheep.def.radius);
+                if((point-destination.position).sqrMagnitude>radius*radius)continue;
+                routes??=new AiGatherRoutes074(world,player,threats);
+                if(!routes.OrdinaryPathSafe(sheep,point))continue;
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{sheep.id},order=OrderKind.Move,point=point});
+                return;
+            }
+        }
+
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);
         private static bool Unfinished(List<EntityState> list,string id)=>list.Exists(e=>e.Alive&&e.def.id==id&&!e.Complete);
         private float ShipmentStrategyBonus(CardDef card,List<EntityState> own,List<EntityState> enemies,

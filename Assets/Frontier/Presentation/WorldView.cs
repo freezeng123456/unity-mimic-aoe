@@ -521,8 +521,17 @@ namespace Frontier
                 {
                     if(!game.IsPaused)
                     {
-                        visual.model.rotation=visual.facing;
-                        visual.animalWalk.Observe(visual.root.position,Time.deltaTime);
+                        if(entity.sheepHarvesting)
+                        {
+                            visual.model.rotation=visual.facing*Quaternion.Euler(0,0,84);
+                            visual.model.localPosition=new Vector3(0,.31f,0);
+                            visual.animalWalk.ResetMotion(visual.root.position,entity.id);
+                        }
+                        else
+                        {
+                            visual.model.rotation=visual.facing;
+                            visual.animalWalk.Observe(visual.root.position,Time.deltaTime);
+                        }
                     }
                 }
                 else if(entity.def.kind==EntityKind.Unit)

@@ -154,6 +154,7 @@ namespace Frontier
         public Vector2 progressGoal,detour;public float progressDistance=float.MaxValue,progressAt,detourUntil;
         public Vector2 pathGoal; public bool isDeployed,shotMelee; public float nextEconomyLog; public Cost paidConstruction;
         public int ageWonderAge;
+        public bool sheepHarvesting;
         public string ageWonderChoice="";
         public int attackTarget,garrisonedIn,rallyTarget,pathVersion=-1; public bool hold,dead,forceMelee;
         public NizamStance nizamStance;

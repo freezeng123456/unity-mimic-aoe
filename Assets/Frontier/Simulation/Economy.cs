@@ -478,6 +478,7 @@ namespace Frontier
             }
             float amount=GatherRate(worker,r)*dt;if(!Sustainable(r))amount=Mathf.Min(r.remaining,amount);
             if(amount<=0)return;
+            if(r.def.id==Sheep)BeginSheepHarvest(r);
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
             float influence=amount*MonasteryInfluenceShare(workplace);
             if(influence>0)ChangeInfluence(worker.owner,influence);
@@ -486,7 +487,7 @@ namespace Frontier
             worker.status=influence>0?(amount==influence?"Gathering Influence":"Gathering Coin and Influence"):"Gathering "+r.def.resource;
             CreditConsulateExport(worker,r,amount);
             worker.work=new WorkActivity{kind=WorkKind.Gather,target=r.id,resource=r.def.resource,time=Time};
-            if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");Remove(r);}
+            if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");RemoveEntity(r,-1,r.def.id==Sheep);}
         }
         private void Credit(int player,ResourceKind resource,float amount,int source,int target,string kind)
         {
