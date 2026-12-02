@@ -516,6 +516,7 @@ namespace Frontier
             if(p.civilization==World.Inca)
             {
                 ReviewIncaAssembly(own,workers,economicThreats,supportReserve,!saveForAge&&!underAttack,soldierCount);
+                if(!underAttack)ReviewIncaConversion(own,combatEnemies);
                 ReviewIncaTerraces(own,workers,supportReserve,!saveForAge&&!underAttack&&!advancing&&soldierCount>=6);
             }
             if(p.civilization==World.Lakota)
@@ -1421,7 +1422,8 @@ namespace Frontier
                 return;
             }
             if(!plaza.Complete)return;
-            var mode=state.age>=3&&soldiers<8?IncaCeremonyMode.Muster:IncaCeremonyMode.Timber;
+            bool needPriestess=!own.Exists(e=>e.def.id==World.IncaPriestess&&e.garrisonedIn==0);
+            var mode=needPriestess?IncaCeremonyMode.Healers:state.age>=3&&soldiers<8?IncaCeremonyMode.Muster:IncaCeremonyMode.Timber;
             if(plaza.incaCeremony!=mode)
                 Send(new GameCommand{kind=CommandKind.IncaCeremony,actors=new[]{plaza.id},index=(int)mode});
             if(!mayInvest||plaza.occupants.Count>=plaza.def.garrison)return;
@@ -1429,11 +1431,28 @@ namespace Frontier
             var llama=own.Find(e=>e.def.id==World.IncaLlama&&e.garrisonedIn==0&&!e.livestockHarvesting&&
                 e.orders.Count==0&&world.CanAttendIncaCeremony(e,plaza)&&routes.OrdinaryPathSafe(e,world.WorkPoint(plaza,e)));
             var attendee=llama;
-            if(attendee==null&&workers.Count>=13&&plaza.occupants.Count==0)
+            int assigned=workers.FindAll(e=>e.garrisonedIn==plaza.id||
+                e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Garrison&&e.orders.Peek().target==plaza.id).Count;
+            int staffing=needPriestess&&workers.Count>=16?2:1;
+            if(attendee==null&&workers.Count>=13&&assigned<staffing)
                 attendee=workers.Find(e=>AiCivilizationEconomy.CanReassign(e)&&world.CanAttendIncaCeremony(e,plaza)&&
                     routes.OrdinaryPathSafe(e,world.WorkPoint(plaza,e)));
             if(attendee!=null)
                 Send(new GameCommand{kind=CommandKind.Order,actors=new[]{attendee.id},order=OrderKind.Garrison,target=plaza.id});
+        }
+
+        private void ReviewIncaConversion(List<EntityState> own,List<EntityState> visibleEnemies)
+        {
+            foreach(var priestess in own)
+            {
+                if(!world.CanUseIncaConversion(priestess)||priestess.orders.Count>0||priestess.healingTarget!=0||
+                    priestess.healingBlockedUntil>world.Time||priestess.incaConvertReadyAt>world.Time)continue;
+                var target=visibleEnemies.Find(enemy=>world.EdgeDistance(priestess,enemy)<=world.IncaConversionRange(player)&&
+                    world.IncaConversionReason(player,priestess,enemy)==""&&world.Navigation.ClearLine(priestess.position,enemy.position,.10f));
+                if(target==null)continue;
+                Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Convert,actors=new[]{priestess.id},target=target.id});
+                break;
+            }
         }
 
         private static EntityState Find(List<EntityState> list,string id)=>list.Find(e=>e.Alive&&e.def.id==id);

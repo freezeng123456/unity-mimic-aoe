@@ -45,7 +45,7 @@ namespace Frontier
             else if(entity.deployUntil>time&&!entity.isDeployed)
             {pose.state=UnitPoseState.Deploying;pose.actionPhase=1-Mathf.Clamp01((entity.deployUntil-time)/2);}
             else if(moving)pose.state=UnitPoseState.Move;
-            else if(entity.IsWorkingAt(time)&&entity.work.kind==WorkKind.Heal)
+            else if(entity.IsWorkingAt(time)&&(entity.work.kind is WorkKind.Heal or WorkKind.Convert))
             {pose.state=UnitPoseState.Heal;pose.actionPhase=Mathf.Repeat(time*.65f+entity.id*.13f,1);}
             else if(entity.IsWorkingAt(time))
             {

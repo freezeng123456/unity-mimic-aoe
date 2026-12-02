@@ -39,6 +39,7 @@ namespace Frontier
                 UnitOrder order=e.orders.Count>0?e.orders.Peek():null;
                 if(order!=null&&(order.kind==OrderKind.Attack||order.kind==OrderKind.AttackMove||order.kind==OrderKind.Build||order.kind==OrderKind.Claim))BreakStealth075(e);
                 if(order!=null&&order.kind==OrderKind.Heal){TickHealApproach076(e,order,dt);continue;}
+                if(order!=null&&order.kind==OrderKind.Convert){TickIncaConversion(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.SurveyResource){TickResourceSurvey(e,order,dt);continue;}
                 if(order!=null&&TickNavalTransportOrder(e,order,dt))continue;

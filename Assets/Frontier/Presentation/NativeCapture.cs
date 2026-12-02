@@ -95,7 +95,7 @@ namespace Frontier
                 var order=unit.orders.Count>0?unit.orders.Peek():null;
                 var patient=w.Get(unit.healingTarget);bool patientVisible=w.IsVisible(observer,patient);
                 int orderTarget=order?.target??0;
-                if(order?.kind==OrderKind.Heal&&!w.IsVisible(observer,w.Get(orderTarget)))orderTarget=0;
+                if((order?.kind is OrderKind.Heal or OrderKind.Convert)&&!w.IsVisible(observer,w.Get(orderTarget)))orderTarget=0;
                 units.Add(new CaptureUnit{entity=unit.id,definition=unit.def.id,status=unit.status,position=unit.position,hp=unit.hp,maxHp=w.MaxHp(unit),garrisonedIn=unit.garrisonedIn,cargo=unit.occupants.ToArray(),load=unit.def.transportShip?w.TransportLoad(unit):0,capacity=unit.def.transportCapacity,order=order?.kind.ToString()??"",target=orderTarget,destination=order?.point??unit.position,
                     healer=unit.Healer,autoHeal=unit.autoHeal,canReceiveHealing=unit.def.canReceiveHealing,
                     healRate=unit.Healer?w.HealRate(unit):0,healRange=unit.Healer?w.HealRange(unit):0,

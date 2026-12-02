@@ -26,10 +26,11 @@ namespace Frontier
         public bool AttackMode;
         private int spyglassExplorer;
         public bool SpyglassMode=>spyglassExplorer!=0;
-        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
+        public bool IncaConvertMode {get;private set;}
         public bool EmbarkMode,DisembarkMode,DockRepairMode;
         public bool EnvoyRallyMode;
         public bool Dragging {get;private set;}
@@ -149,7 +150,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination",true);}
         public void BeginSpyglass(int actor)
@@ -234,18 +235,32 @@ namespace Frontier
                 if(actor.Alive&&actor.owner==GroupOwner&&actor.Healer&&actor.garrisonedIn==0&&game.World.IsVisible(Observer,actor))Selected.Add(actor.id);
             game.Hud?.InvalidateActions();if(FirstSelected!=null)Focus(FirstSelected.position);else game.Notify("No visible medical units");
         }
-        private EntityState PickHealingTarget(Vector2 screen)
+        public void BeginIncaConversion()
         {
-            // Explicit treatment prioritizes a compatible visible patient over
-            // overlapping enemies, buildings or resources. No hidden target probe.
+            bool wasChoosing=IncaConvertMode;
+            SuppressWorldInput();
+            CancelTargetMode();
+            IncaConvertMode=!wasChoosing&&game.CanSubmitOrders&&Selected.Exists(id=>
+            {
+                var actor=game.World.Get(id);
+                return actor?.owner==LocalPlayer&&game.World.CanUseIncaConversion(actor)&&actor.incaConvertReadyAt<=game.World.Time;
+            });
+            game.Hud.InvalidateActions();
+        }
+        private EntityState PickHealingTarget(Vector2 screen)=>PickVisibleUnit(screen,target=>
+            Selected.Exists(id=>game.World.HealingTargetReason(LocalPlayer,game.World.Get(id),target)==""));
+
+        private EntityState PickVisibleUnit(Vector2 screen,System.Predicate<EntityState> compatible)
+        {
+            // Explicit support orders use visible, compatible units even when a
+            // building overlaps them from the current camera angle.
             EntityState best=null;float nearest=float.MaxValue;
+            float threshold=Mathf.Max(13,Screen.height/game.GameCamera.orthographicSize*.35f);
             foreach(var target in game.World.Entities)
             {
-                if(!game.World.IsVisible(Observer,target))continue;
-                bool compatible=Selected.Exists(id=>game.World.HealingTargetReason(LocalPlayer,game.World.Get(id),target)=="");
-                if(!compatible)continue;
+                if(target.def.kind!=EntityKind.Unit||!game.World.IsVisible(Observer,target)||!compatible(target))continue;
                 var point=game.GameCamera.WorldToScreenPoint(new Vector3(target.position.x,game.World.SurfaceHeight(target.position)+1,target.position.y));
-                float distance=Vector2.Distance(screen,point),threshold=Mathf.Max(13,Screen.height/game.GameCamera.orthographicSize*.35f);
+                float distance=Vector2.Distance(screen,point);
                 if(point.z>0&&distance<=threshold&&distance<nearest){nearest=distance;best=target;}
             }
             return best;
@@ -263,7 +278,7 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
@@ -274,6 +289,7 @@ namespace Frontier
             else if(DisembarkMode)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Disembark,actors=Selected.ToArray(),point=point},GuardTargetResult(CancelTargetMode));
             else if(EmbarkMode||DockRepairMode)game.Notify("Choose a visible transport or friendly harbor in the world view");
             else if(HealMode)game.Notify("Heal: choose a visible wounded friendly or allied land unit in the world view");
+            else if(IncaConvertMode)game.Notify("Choose a visible enemy soldier in the world view");
             else if(RepairMode)game.Notify("Repair: choose a visible damaged friendly target");
             else if(GarrisonMode)game.Notify("Garrison: choose a visible shelter in the world view");
             else if(AttackMode)IssueOrder(OrderKind.AttackMove,point,0,append,CancelTargetMode);
@@ -431,6 +447,13 @@ namespace Frontier
                     bool append=edge.shift;
                     if(actors.Count>0)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Order,actors=actors.ToArray(),order=OrderKind.Heal,point=target.position,target=target.id,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     else game.Notify("Heal: choose a visible wounded friendly or allied land unit compatible with the selected medical units");
+                    beganWorld=false;return;
+                }
+                if(IncaConvertMode)
+                {
+                    var target=PickVisibleUnit(pointer,enemy=>Selected.Exists(id=>
+                        game.World.IncaConversionReason(LocalPlayer,game.World.Get(id),enemy)==""))??Pick(pointer,true);
+                    IssueOrder(OrderKind.Convert,point,target?.id??0,false,CancelTargetMode);
                     beganWorld=false;return;
                 }
                 if(RepairMode)

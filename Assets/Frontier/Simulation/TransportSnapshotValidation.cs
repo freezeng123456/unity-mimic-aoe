@@ -35,7 +35,8 @@ namespace Frontier
                         Require(unit.kind==EntityKind.Unit&&!unit.waterborne&&cargo.state.owner==host.owner&&cargo.state.garrisonedIn==host.id,"shelter relationship");
                         if(definition.id==IncaPlaza)
                             Require(host.Complete&&cargo.state.Alive&&cargo.state.Complete&&
-                                (CanAttendLakotaCeremony(unit)||unit.id==IncaLlama&&!cargo.state.livestockHarvesting),"Inca ceremony attendee");
+                                (CanAttendLakotaCeremony(unit)||unit.id==IncaPriestess||
+                                    unit.id==IncaLlama&&!cargo.state.livestockHarvesting),"Inca ceremony attendee");
                     }
                 }
                 if(!host.Alive||host.garrisonedIn==0)continue;

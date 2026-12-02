@@ -7795,7 +7795,7 @@
     {
       "id": "inca_assembly_court",
       "name": "Andean Assembly Court",
-      "description": "Assign settlers and llamas. The Timber Rite yields wood in Age II. Highland Muster recruits Pass Guards in Age III.",
+      "description": "Assign settlers, llamas and Court Priestesses. In Age II the court can supply wood or welcome healers. Highland Muster recruits Pass Guards in Age III.",
       "civilization": "inca",
       "kind": 1,
       "tags": 256,
@@ -7809,6 +7809,27 @@
       "garrison": 10,
       "buildXp": 19,
       "killXp": 21
+    },
+    {
+      "id": "inca_court_priestess",
+      "name": "Court Priestess",
+      "description": "Join the Assembly Court as two participants, heal allied land units, or convert a regular enemy soldier after an uninterrupted channel.",
+      "producer": "",
+      "civilization": "inca",
+      "kind": 0,
+      "tags": 8192,
+      "healer": true,
+      "canReceiveHealing": true,
+      "healRate": 7,
+      "healRange": 8,
+      "trainingLimit": 4,
+      "hp": 145,
+      "radius": 0.38,
+      "speed": 3.55,
+      "vision": 17,
+      "age": 2,
+      "population": 1,
+      "killXp": 16
     },
     {
       "id": "inca_llama",

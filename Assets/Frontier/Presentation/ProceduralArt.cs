@@ -563,20 +563,23 @@ namespace Frontier
         {
             // Original support silhouettes: long unarmed robes, an Ottoman
             // wrapped turban or a European square cap, and a joint-bound book.
-            bool imam=e.def.id=="imam",missionary=e.def.id=="missionary";rig.Unarmed=true;
+            bool imam=e.def.id=="imam",missionary=e.def.id=="missionary",priestess=e.def.id==World.IncaPriestess;rig.Unarmed=true;
             float seat=0;
             if(missionary){seat=rig.RiderSeatHeight=.95f;Horse(root,rig,team,new Color(.54f,.47f,.39f));}
             Color linen=new Color(.87f,.83f,.69f),cloth=imam?new Color(.72f,.72f,.58f):new Color(.16f,.18f,.20f);
             if(missionary)cloth=new Color(.36f,.24f,.15f);
+            if(priestess)cloth=new Color(.40f,.19f,.19f);
             Color skin=new Color(.77f,.59f,.40f),leather=new Color(.21f,.12f,.065f);
+            if(priestess)skin=new Color(.60f,.37f,.24f);
             rig.HealerBody=Pivot(root,"Medical torso pivot",Vector3.up*seat);var body=rig.HealerBody;
-            Section(body,missionary?"Missionary riding habit":imam?"Imam long kaftan":"Priest full cassock",new Vector3(0,.79f,0),new Vector2(.74f,.51f),new Vector2(.52f,.37f),1.05f,cloth);
+            Section(body,priestess?"Andean woven wrap":missionary?"Missionary riding habit":imam?"Imam long kaftan":"Priest full cassock",new Vector3(0,.79f,0),new Vector2(.74f,.51f),new Vector2(.52f,.37f),1.05f,cloth);
             Section(body,"Medical fitted shoulders",new Vector3(0,1.24f,0),new Vector2(.53f,.38f),new Vector2(.57f,.40f),.23f,cloth);
-            Section(body,"Head",new Vector3(0,1.55f,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,skin);
+            if(priestess)Part(body,"Face",PrimitiveType.Sphere,new Vector3(0,1.55f,.035f),new Vector3(.29f,.35f,.33f),skin);
+            else Section(body,"Head",new Vector3(0,1.55f,.035f),new Vector2(.29f,.31f),new Vector2(.33f,.33f),.34f,skin);
             Section(body,"Medical collar",new Vector3(0,1.35f,.04f),new Vector2(.31f,.29f),new Vector2(.32f,.29f),.09f,linen);
             foreach(float side in new[]{-1f,1f})
             {
-                Beam(body,"Medical robe front trim",new Vector3(side*.12f,.32f,.25f),new Vector3(side*.085f,1.30f,.205f),.045f,.022f,imam?team:linen);
+                if(!priestess)Beam(body,"Medical robe front trim",new Vector3(side*.12f,.32f,.25f),new Vector3(side*.085f,1.30f,.205f),.045f,.022f,imam?team:linen);
                 Section(body,"Robe folded hem",new Vector3(side*.23f,.31f,.03f),new Vector2(.13f,.47f),new Vector2(.11f,.44f),.10f,cloth*.8f);
                 Part(body,"Medical visible eye",PrimitiveType.Sphere,new Vector3(side*.072f,1.57f,.199f),new Vector3(.025f,.022f,.018f),leather);
             }
@@ -600,6 +603,24 @@ namespace Frontier
                 Beam(body,"Imam rear cloth tail",new Vector3(-.13f,1.76f,-.19f),new Vector3(-.15f,1.39f,-.23f),.10f,.027f,linen);
                 Section(body,"Imam short beard",new Vector3(0,1.40f,.16f),new Vector2(.10f,.08f),new Vector2(.23f,.10f),.18f,leather);
                 Section(body,"Imam woven waist sash",new Vector3(0,.87f,0),new Vector2(.64f,.435f),new Vector2(.62f,.425f),.12f,team);
+            }
+            else if(priestess)
+            {
+                var hair=new Color(.095f,.074f,.063f);
+                var bronze=new Color(.73f,.50f,.22f);
+                Part(body,"Parted hair",PrimitiveType.Sphere,new Vector3(0,1.68f,-.024f),new Vector3(.32f,.205f,.32f),hair);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    Vector3 neck=new Vector3(side*.17f,1.58f,-.064f);
+                    Vector3 shoulder=new Vector3(side*.197f,1.28f,.106f);
+                    Beam(body,"Braided hair at shoulder",neck,shoulder,.078f,.078f,hair);
+                    Beam(body,"Braided hair end",shoulder,new Vector3(side*.184f,1.06f,.208f),.065f,.063f,hair);
+                    Section(body,"Braided hair tie",new Vector3(side*.184f,1.07f,.202f),new Vector2(.07f,.068f),new Vector2(.08f,.075f),.034f,team);
+                }
+                Section(body,"Woven shoulder mantle",new Vector3(0,1.22f,-.055f),new Vector2(.64f,.44f),new Vector2(.49f,.36f),.30f,team);
+                Section(body,"Mantle hem",new Vector3(0,1.088f,-.055f),new Vector2(.63f,.434f),new Vector2(.625f,.432f),.035f,linen);
+                Section(body,"Woven skirt band",new Vector3(0,.43f,0),new Vector2(.72f,.50f),new Vector2(.70f,.49f),.09f,team);
+                Part(body,"Bronze mantle pin",PrimitiveType.Sphere,new Vector3(.075f,1.185f,.205f),new Vector3(.093f,.093f,.042f),bronze);
             }
             else
             {
@@ -632,7 +653,13 @@ namespace Frontier
                 Section(knee,"Medical shoe",new Vector3(0,-.22f,.07f),new Vector2(.20f,.35f),new Vector2(.20f,.30f),.17f,leather);
                 if(side<0){rig.LeftLeg=leg;rig.LeftKnee=knee;}else{rig.RightLeg=leg;rig.RightKnee=knee;}
             }
-            AddHealerBook(rig,linen,leather);
+            if(priestess)
+            {
+                rig.HealerBook=Pivot(rig.LeftHand,"Medicine bowl pivot",new Vector3(0,.04f,0));
+                Tube(rig.HealerBook,"Clay medicine bowl",Vector3.zero,.24f,.09f,.025f,new Color(.66f,.34f,.19f));
+                Section(rig.HealerBook,"Medicinal leaves",Vector3.up*.025f,new Vector2(.18f,.18f),new Vector2(.17f,.17f),.035f,new Color(.33f,.43f,.23f));
+            }
+            else AddHealerBook(rig,linen,leather);
         }
         private static void AddHealerBook(UnitRig rig,Color linen,Color leather)
         {

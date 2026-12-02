@@ -481,6 +481,13 @@ namespace Frontier
                 if(e.work.kind==WorkKind.Heal)
                     Require(definition.healer&&e.work.target>0&&SnapshotCodec.Finite(e.work.time)&&e.work.time>=0&&
                         (Mathf.Abs(e.work.time-s.time)>.0001f||e.healingTarget==e.work.target),"healing work activity");
+                Require(SnapshotCodec.Finite(e.incaConvertReadyAt)&&e.incaConvertReadyAt>=0&&
+                    e.incaConvertReadyAt<=s.time+IncaConvertCooldown+.01f&&
+                    (definition.id==IncaPriestess||e.incaConvertReadyAt==0&&e.work.kind!=WorkKind.Convert),"Inca conversion state");
+                if(definition.id==IncaPriestess)
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2&&
+                        (e.work.kind!=WorkKind.Convert||e.work.target>0&&e.work.target<s.nextId&&SnapshotCodec.Finite(e.work.time)&&
+                            e.work.time>=0&&e.work.time<=s.time),"Court Priestess identity or rite");
                 ValidatePolishSite(s,e,definition.id,Require);
                 Require(SnapshotCodec.Finite(e.factoryElapsed)&&e.factoryElapsed>=0,"factory progress");
                 if(saved.definition=="factory")Require(e.factoryMode=="food"||e.factoryMode=="wood"||e.factoryMode=="coin"||e.factoryMode=="artillery","factory mode");
@@ -500,11 +507,13 @@ namespace Frontier
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&
                         IncaCeremonyAge(e.incaCeremony)<=s.players[e.owner].state.age&&
                         (!e.Alive||livingIncaPlazas.Add(e.owner))&&
-                        (e.Complete||e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&saved.occupants.Length==0)&&
+                        (e.Complete||e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0&&saved.occupants.Length==0)&&
                         SnapshotCodec.Finite(e.incaMusterWork)&&e.incaMusterWork>=0&&e.incaMusterWork<=IncaMusterWork,
                         "Inca Assembly Court state");
+                    Require(SnapshotCodec.Finite(e.incaHealerWork)&&e.incaHealerWork>=0&&e.incaHealerWork<=IncaHealerWork,
+                        "Inca healer rite progress");
                 }
-                else Require(e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0,"unexpected Inca ceremony state");
+                else Require(e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0,"unexpected Inca ceremony state");
                 foreach(var order in saved.orders)
                 {
                     Require(order!=null&&Enum.IsDefined(typeof(OrderKind),order.kind)&&SnapshotCodec.Finite(order.point)&&SnapshotCodec.Finite(order.elapsed)&&(!order.hasResolvedPoint||SnapshotCodec.Finite(order.resolvedPoint)),"order");
@@ -522,6 +531,9 @@ namespace Frontier
                         DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
                         "Pasture Wagon deployment");
                     if(order.kind==OrderKind.Heal)Require(definition.healer&&e.owner>=0&&order.target>0,"healing order capability");
+                    if(order.kind==OrderKind.Convert)Require(definition.id==IncaPriestess&&e.Alive&&e.Complete&&e.garrisonedIn==0&&
+                        order.target>0&&order.target<s.nextId&&order.target!=e.id&&order.elapsed>=0&&order.elapsed<=6.6f,
+                        "Inca conversion order");
                     if(order.kind==OrderKind.SurveyResource)
                         Require(definition.kind==EntityKind.Unit&&e.owner>=0&&order.target>0&&order.target<s.nextId&&
                             SpyglassMapPoint(order.point)&&(definition.waterborne?definition.fishingBoat:(definition.tags&Tags.Villager)!=0),

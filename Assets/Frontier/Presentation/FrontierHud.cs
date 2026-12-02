@@ -142,6 +142,8 @@ namespace Frontier
                 key=unchecked((key*31+selected.monasteryMode)*31+(game.World.MonasteryMine(selected)?.Alive==true?1:0));
             if(selected?.def.id==World.LakotaCommunityPlaza)
                 key=unchecked(key*31+(int)selected.lakotaCeremony);
+            if(selected?.def.id==World.IncaPriestess)
+                key=unchecked((key*31+(game.Controls.IncaConvertMode?1:0))*31+(selected.incaConvertReadyAt>game.World.Time?1:0));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -359,15 +361,6 @@ namespace Frontier
                     details.text+=$"\nRoad links {w.IncaRoadLinkCount(selected.id)} · Allied foot movement +25% on linked roads";
                 else if(selected.def.id==World.IncaRaft&&selected.owner==game.ObserverPlayer)
                     details.text+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
-                else if(selected.def.id==World.IncaPlaza&&selected.owner==game.ObserverPlayer&&selected.Complete)
-                {
-                    var (workers,llamas)=w.IncaCeremonyRoster(selected);
-                    details.text+=$"\n{workers} settlers · {llamas} llamas";
-                    if(selected.incaCeremony==IncaCeremonyMode.Timber)
-                        details.text+=$" · {(workers+llamas*.25f)*World.IncaTimberPerWorker:0.##} wood/s";
-                    if(selected.incaCeremony==IncaCeremonyMode.Muster)
-                        details.text+=$" · Muster {selected.incaMusterWork/World.IncaMusterWork:P0}";
-                }
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
                 {
                     string reason=w.RelayShipmentReason(p.id,selected);
@@ -507,6 +500,7 @@ namespace Frontier
                         },hint+(unlocked?"":" Requires age "+age+"."),game.CanSubmitOrders&&unlocked);
                     }
                     Rite(IncaCeremonyMode.Timber,"TIMBER RITE","Gather wood at the court. Four llamas contribute as much as one settler.");
+                    Rite(IncaCeremonyMode.Healers,"HEALERS' RITE","Welcome a Court Priestess. She can lead rites, heal allies or convert an enemy soldier.");
                     Rite(IncaCeremonyMode.Muster,"HIGHLAND MUSTER","Participants prepare Pass Guards. Each recruit needs housing and a clear exit.");
                     Rite(IncaCeremonyMode.Rest,"PAUSE RITE","Keep the participants at the court and pause its output.");
                 }
@@ -686,6 +680,10 @@ namespace Frontier
             if(e.def.id==World.NizamFusilier)AddNizamActions(e,add);
             AddScoutingActions075(e,add);
             AddHealingActions076(e,add);
+            if(e.def.id==World.IncaPriestess)
+                add(game.Controls.IncaConvertMode?"CANCEL CONVERT":"CONVERT",game.Controls.BeginIncaConversion,
+                    "Choose an enemy soldier. Taking fire or losing range interrupts the rite. The recruit needs housing.",
+                    game.World.CanUseIncaConversion(e)&&e.incaConvertReadyAt<=game.World.Time);
         }
         private static string TradeSiteSummary(World world,EntityState site)
         {
@@ -1180,9 +1178,9 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;
-            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":"");
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":"");
             if(!contextLineVisible)orders.text="";
             if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")orders.text+="\n"+reason;
             orders.fontSize=13;orders.resizeTextForBestFit=false;

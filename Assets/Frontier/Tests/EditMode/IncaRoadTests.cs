@@ -8,6 +8,94 @@ namespace Frontier.Tests
     public sealed class IncaRoadTests
     {
         [Test]
+        public void HealersRitePersistsAcrossRestoreAndPriestessesContributeTwiceASettler()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var court=world.Spawn(World.IncaPlaza,0,new Vector2(28,39));
+            var settlers=world.Entities.Where(e=>e.owner==0&&e.Worker).Take(2).ToArray();
+            Assert.IsFalse(world.Issue(Rite(court,IncaCeremonyMode.Healers)).accepted);
+            world.Players[0].age=2;
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Garrison,target=court.id,
+                actors=settlers.Select(e=>e.id).ToArray()}).accepted);
+            Until(world,()=>world.IncaCeremonyRoster(court)==(2,0,0),550);
+            Assert.IsTrue(world.Issue(Rite(court,IncaCeremonyMode.Healers)).accepted);
+            for(int i=0;i<100;i++)world.Tick();
+            Assert.That(court.incaHealerWork,Is.EqualTo(20).Within(.02));
+            Assert.IsTrue(world.Issue(Rite(court,IncaCeremonyMode.Timber)).accepted);
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            var hall=restored.Get(court.id);
+            Assert.AreEqual(court.incaHealerWork,hall.incaHealerWork);
+            Assert.IsTrue(restored.Issue(Rite(hall,IncaCeremonyMode.Healers)).accepted);
+            Until(restored,()=>restored.Events.Any(e=>e.kind=="IncaPriestessReady"),620);
+            var healer=restored.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaPriestess);
+            Assert.AreEqual(0,hall.incaHealerWork);
+            Assert.IsTrue(restored.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Garrison,
+                target=hall.id,actors=new[]{healer.id}}).accepted);
+            Until(restored,()=>restored.IncaCeremonyRoster(hall)==(2,0,1),250);
+            float work=hall.incaHealerWork;
+            for(int i=0;i<100;i++)restored.Tick();
+            Assert.That(hall.incaHealerWork-work,Is.EqualTo(40).Within(.04));
+            Assert.DoesNotThrow(()=>World.Restore(restored.Rules,SnapshotCodec.Clone(restored.CaptureState())));
+
+            GameCommand Rite(EntityState plaza,IncaCeremonyMode mode)=>new GameCommand{kind=CommandKind.IncaCeremony,actors=new[]{plaza.id},index=(int)mode};
+        }
+
+        [Test]
+        public void ConversionInterruptsUnderFireAndTransfersTheSameUnitAndPopulationAfterRestore()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            world.Players[0].age=2;
+            world.Players[1].age=2;
+            var site=new Vector2(37,38);
+            var priestess=world.Spawn(World.IncaPriestess,0,site);
+            var foe=world.Spawn("pike",1,site+Vector2.right*6);
+            var other=world.Spawn("pike",1,site+new Vector2(5,4));
+            var villager=world.Spawn(world.WorkerDefinition(1).id,1,site+Vector2.up*6);
+            world.Fog.Reveal(0,site,18);
+            foe.hold=true;
+            other.hold=true;
+            foe.hp=world.MaxHp(foe)*.52f;
+            var medicine=world.Spawn("priest",1,site+new Vector2(13,-11));
+            medicine.autoHeal=false;
+            world.Fog.Reveal(1,foe.position,13);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Order,player=1,order=OrderKind.Heal,
+                actors=new[]{medicine.id},target=foe.id}).accepted);
+            medicine.healingBlockedUntil=world.Time+2;
+            Assert.IsFalse(world.Issue(Convert(villager)).accepted);
+            Assert.IsTrue(world.Issue(Convert(foe)).accepted);
+            Until(world,()=>priestess.orders.Peek().elapsed>1,60);
+            world.ApplyDamage(priestess,7,DamageKind.Ranged,1,foe.id);
+            world.Tick();
+            Assert.AreEqual(0,priestess.orders.Peek().elapsed);
+            Assert.AreEqual("Conversion interrupted by combat",priestess.status);
+            Assert.AreEqual(1,foe.owner);
+            Until(world,()=>priestess.orders.Peek().elapsed>2,80);
+
+            var restored=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            var actor=restored.Get(priestess.id);
+            var recruit=restored.Get(foe.id);
+            var doctor=restored.Get(medicine.id);
+            var previousPopulation=restored.Players.Select(player=>player.usedPopulation).ToArray();
+            Assert.AreEqual(priestess.orders.Peek().elapsed,actor.orders.Peek().elapsed);
+            Until(restored,()=>recruit.owner==0,55);
+            Assert.AreEqual(foe.id,recruit.id);
+            Assert.IsEmpty(recruit.orders);
+            Assert.AreEqual(-1,recruit.fireAt);
+            Assert.IsFalse(doctor.orders.Any(order=>order.kind==OrderKind.Heal&&order.target==foe.id));
+            int cost=restored.PopulationCost(0,recruit.def);
+            Assert.AreEqual(previousPopulation[0]+cost,restored.Players[0].usedPopulation);
+            Assert.AreEqual(previousPopulation[1]-cost,restored.Players[1].usedPopulation);
+            Assert.AreEqual(1,restored.Events.Count(e=>e.kind=="IncaConvertedUnit"&&e.target==foe.id));
+            StringAssert.Contains("recharging",restored.Issue(Convert(other)).reason);
+            Assert.DoesNotThrow(()=>World.Restore(restored.Rules,SnapshotCodec.Clone(restored.CaptureState())));
+            var corrupt=SnapshotCodec.Clone(restored.CaptureState());
+            corrupt.entities.Single(e=>e.state.id==priestess.id).state.incaConvertReadyAt=restored.Time+100;
+            Assert.Throws<ArgumentException>(()=>World.Restore(restored.Rules,corrupt));
+
+            GameCommand Convert(EntityState target)=>new GameCommand{kind=CommandKind.Order,order=OrderKind.Convert,actors=new[]{priestess.id},target=target.id};
+        }
+
+        [Test]
         public void TerraceHousesProduceOnlyWhenCompleteAndSwitchIndividuallyAfterShipments()
         {
             var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
@@ -139,7 +227,7 @@ namespace Frontier.Tests
             Assert.IsFalse(world.Issue(Mode(IncaCeremonyMode.Muster)).accepted);
             Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Garrison,target=court.id,
                 actors=new[]{llama.id,settlers[0].id}}).accepted);
-            Until(world,()=>world.IncaCeremonyRoster(court)==(1,1),380);
+            Until(world,()=>world.IncaCeremonyRoster(court)==(1,1,0),380);
             Assert.AreEqual(0,world.LivestockFatteningRate(llama));
             Assert.IsFalse(world.CanGather(settlers[1],llama));
             Assert.IsTrue(world.Issue(Mode(IncaCeremonyMode.Timber)).accepted);
@@ -158,7 +246,7 @@ namespace Frontier.Tests
             var courtAgain=restored.Get(court.id);
             var llamaAgain=restored.Get(llama.id);
             Assert.AreEqual(court.incaMusterWork,courtAgain.incaMusterWork);
-            Assert.AreEqual((1,1),restored.IncaCeremonyRoster(courtAgain));
+            Assert.AreEqual((1,1,0),restored.IncaCeremonyRoster(courtAgain));
             Until(restored,()=>restored.Events.Any(e=>e.kind=="IncaMusterReady"),1800);
             Assert.AreEqual(1,restored.Entities.Count(e=>e.owner==0&&e.def.id==World.IncaGuard));
             Assert.IsTrue(restored.Issue(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{court.id}}).accepted);

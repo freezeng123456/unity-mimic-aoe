@@ -14,6 +14,127 @@ namespace Frontier.Tests
     public sealed class IncaSkirmishTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator CourtPriestessEntersThroughTheRiteHealsAndConvertsThroughPointerOrders()
+        {
+            game.PlayerCivilization=World.Inca;
+            game.OpponentCivilization="france";
+            game.SelectedMap=MapTopology.Frontier;
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            world.Players[0].age=2;
+            world.Players[0].resources=new Cost(210,320,100);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var courtSite=Enumerable.Range(0,16).Select(i=>town.position+
+                new Vector2(Mathf.Cos(i*Mathf.PI/8),Mathf.Sin(i*Mathf.PI/8))*10)
+                .First(point=>world.CanBuild(0,World.IncaPlaza,point)==""&&
+                    world.Entities.Where(World.Guardian).All(guardian=>(guardian.position-point).sqrMagnitude>27*27));
+            var court=SpawnHere(World.IncaPlaza,0,courtSite);
+            var villagers=Enumerable.Range(-1,3).Select(offset=>
+                SpawnHere(world.WorkerDefinition(0).id,0,court.position+new Vector2(offset*1.5f,-6))).ToArray();
+            game.Controls.Focus(court.position);
+            game.Controls.Select(villagers[0]);
+            foreach(var villager in villagers.Skip(1))game.Controls.Select(villager,true);
+            yield return Ready();
+            yield return Press(Key.G);
+            var courtPointer=ScreenPoint(court.position,world.SurfaceHeight(court.position)+.55f);
+            AssertWorldPoint(courtPointer);
+            yield return Click(courtPointer);
+            for(int i=0;i<260&&court.occupants.Count<3;i++)world.Tick();
+            Assert.AreEqual((3,0,0),world.IncaCeremonyRoster(court));
+            game.Controls.Select(court);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("HEALERS' RITE")));
+            Assert.AreEqual(IncaCeremonyMode.Healers,court.incaCeremony);
+            for(int i=0;i<495&&!world.Events.Any(e=>e.kind=="IncaPriestessReady");i++)world.Tick();
+            var priestess=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaPriestess);
+            Assert.AreEqual("",priestess.def.producer);
+            var buildings=world.Entities.Where(e=>e.Alive&&e.def.kind==EntityKind.Building).ToArray();
+            var trees=world.Entities.Where(e=>e.Alive&&e.def.id=="tree").ToArray();
+            var guardians=world.Entities.Where(World.Guardian).ToArray();
+            var meadow=Enumerable.Range(-12,25).SelectMany(x=>Enumerable.Range(-12,25).Select(z=>town.position+new Vector2(x*2,z*2)))
+                .Where(point=>point.x>=8&&point.y>=8&&Vector2.Distance(town.position,point)<24&&world.Navigation.IsWalkable(point,1)&&
+                    buildings.All(e=>(e.position-point).sqrMagnitude>13*13)&&guardians.All(e=>(e.position-point).sqrMagnitude>22*22))
+                .OrderByDescending(point=>trees.Min(tree=>(tree.position-point).sqrMagnitude)).First();
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Move,
+                actors=new[]{priestess.id},point=meadow}).accepted);
+            for(int i=0;i<150&&priestess.orders.Count>0;i++)world.Tick();
+            Assert.Less(Vector2.Distance(meadow,priestess.position),1);
+            var medicalSite=priestess.position;
+            var patient=SpawnHere(World.IncaGuard,0,ClearGround(3));
+            patient.hp-=48;
+            patient.hold=true;
+            game.Controls.Focus(Vector2.Lerp(priestess.position,patient.position,.5f));
+            game.Controls.Select(priestess);
+            yield return Ready();
+            var rig=game.View.GetComponentsInChildren<UnitRig>().Single(r=>r.transform.parent.name=="Entity "+priestess.id);
+            Assert.AreEqual("Medicine bowl pivot",rig.HealerBook.name);
+            yield return Click(ButtonCenter(FindButton("HEAL")));
+            Assert.IsTrue(game.Controls.HealMode);
+            yield return new WaitForSecondsRealtime(.24f);
+            var patientPointer=ScreenPoint(patient.position,world.SurfaceHeight(patient.position)+.85f);
+            AssertWorldPoint(patientPointer);
+            yield return Click(patientPointer);
+            Assert.AreEqual(OrderKind.Heal,priestess.orders.Peek().kind);
+            for(int i=0;i<85&&priestess.orders.Count>0;i++)world.Tick();
+            Assert.AreEqual(world.MaxHp(patient),patient.hp);
+
+            var enemy=SpawnHere("pike",1,ClearGround(6));
+            enemy.hold=true;
+            game.Controls.Focus(Vector2.Lerp(priestess.position,enemy.position,.5f));
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("CONVERT")));
+            Assert.IsTrue(game.Controls.IncaConvertMode);
+            yield return new WaitForSecondsRealtime(.24f);
+            var target=ScreenPoint(enemy.position,world.SurfaceHeight(enemy.position)+.81f);
+            AssertWorldPoint(target);
+            yield return Click(target);
+            Assert.AreEqual(OrderKind.Convert,priestess.orders.Single().kind);
+            for(int i=0;i<16;i++)world.Tick();
+            Assert.AreEqual(1,enemy.owner);
+            Assert.AreEqual(WorkKind.Convert,priestess.work.kind);
+            yield return Ready();
+
+            string output=Environment.GetEnvironmentVariable("FRONTIER_PRIESTESS_REVIEW");
+            if(!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                var light=new GameObject("Court healer review daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(46,-34,0);
+                light.type=LightType.Directional;
+                light.color=new Color(1,.96f,.88f);
+                light.intensity=1.35f;
+                game.Controls.enabled=false;
+                var camera=game.GameCamera;
+                var middle=Vector2.Lerp(priestess.position,enemy.position,.43f);
+                var focus=new Vector3(middle.x,1,middle.y);
+                var forward=new Vector3(priestess.facing.x,0,priestess.facing.y);
+                camera.transform.position=focus+forward*2.8f+Vector3.Cross(Vector3.up,forward)*5+Vector3.up*3.4f;
+                camera.transform.LookAt(focus);
+                camera.orthographicSize=2.7f;
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"conversion-in-progress.png"));
+            }
+
+            for(int i=0;i<70&&enemy.owner==1;i++)world.Tick();
+            yield return Ready();
+            Assert.AreEqual(0,enemy.owner);
+            Assert.IsFalse(game.Controls.IncaConvertMode);
+            Assert.IsFalse(FindButton("CONVERT").interactable);
+            Assert.AreEqual(enemy.id,world.Events.Single(e=>e.kind=="IncaConvertedUnit").target);
+            if(!string.IsNullOrEmpty(output))
+                CombatPresentationTests.CaptureCamera(game.GameCamera,Path.Combine(output,"conversion-complete.png"));
+
+            Vector2 ClearGround(float distance)=>Enumerable.Range(0,16).Select(i=>medicalSite+
+                new Vector2(Mathf.Cos(i*Mathf.PI/8),Mathf.Sin(i*Mathf.PI/8))*distance)
+                .First(point=>world.Navigation.ClearLine(medicalSite,point,.40f)&&
+                    world.Entities.Where(e=>e.Alive&&e.def.kind!=EntityKind.Building)
+                        .All(e=>(e.position-point).sqrMagnitude>1.5f*1.5f));
+        }
+
+        [UnityTest]
         public IEnumerator TerraceHouseBuildsHostsAFestivalAndSwitchesToTimberThroughTheHud()
         {
             game.PlayerCivilization=World.Inca;
@@ -276,7 +397,7 @@ namespace Frontier.Tests
             yield return Ready();
             yield return Click(ButtonCenter(FindButton("TIMBER RITE")));
             Assert.AreEqual(IncaCeremonyMode.Timber,court.incaCeremony);
-            Assert.That(world.IncaCeremonyRoster(court),Is.EqualTo((0,1)));
+            Assert.That(world.IncaCeremonyRoster(court),Is.EqualTo((0,1,0)));
             float stock=llama.remaining;
             float wallet=owner.resources.wood;
             for(int i=0;i<125;i++)world.Tick();

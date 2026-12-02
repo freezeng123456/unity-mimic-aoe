@@ -2,14 +2,14 @@ using UnityEngine;
 
 namespace Frontier
 {
-    public enum IncaCeremonyMode { Rest, Timber, Muster }
+    public enum IncaCeremonyMode { Rest, Timber, Muster, Healers }
 
     public partial class World
     {
         public const string IncaPlaza="inca_assembly_court";
         public const string IncaLlama="inca_llama";
         public const string IncaTerraceHerd="inca_terrace_herd_2";
-        public const float IncaLlamaMatureFood=290, IncaTimberPerWorker=.32f, IncaMusterWork=230f;
+        public const float IncaLlamaMatureFood=290, IncaTimberPerWorker=.32f, IncaMusterWork=230f, IncaHealerWork=135f;
 
         public static bool IsCeremonyPlaza(string id)=>id is LakotaCommunityPlaza or IncaPlaza;
 
@@ -17,27 +17,29 @@ namespace Frontier
         {
             return plaza?.def.id==IncaPlaza&&plaza.Alive&&plaza.Complete&&animalOrWorker?.Alive==true&&
                 animalOrWorker.Complete&&animalOrWorker.owner==plaza.owner&&P(plaza.owner)?.civilization==Inca&&
-                (CanAttendLakotaCeremony(animalOrWorker.def)||animalOrWorker.def.id==IncaLlama&&!animalOrWorker.livestockHarvesting);
+                (CanAttendLakotaCeremony(animalOrWorker.def)||animalOrWorker.def.id==IncaPriestess||
+                    animalOrWorker.def.id==IncaLlama&&!animalOrWorker.livestockHarvesting);
         }
 
-        public (int workers,int llamas) IncaCeremonyRoster(EntityState plaza)
+        public (int workers,int llamas,int priestesses) IncaCeremonyRoster(EntityState plaza)
         {
-            if(plaza?.def.id!=IncaPlaza||!IsPlayerActive(plaza.owner))return (0,0);
-            int workers=0,llamas=0;
+            if(plaza?.def.id!=IncaPlaza||!IsPlayerActive(plaza.owner))return (0,0,0);
+            int workers=0,llamas=0,priestesses=0;
             foreach(int id in plaza.occupants)
             {
                 var attendee=Get(id);
                 if(!CanAttendIncaCeremony(attendee,plaza)||attendee.garrisonedIn!=plaza.id)continue;
                 if(attendee.def.id==IncaLlama)llamas++;
+                else if(attendee.def.id==IncaPriestess)priestesses++;
                 else workers++;
             }
-            return (workers,llamas);
+            return (workers,llamas,priestesses);
         }
 
         public static int IncaCeremonyAge(IncaCeremonyMode mode)=>mode switch
         {
             IncaCeremonyMode.Rest=>1,
-            IncaCeremonyMode.Timber=>2,
+            IncaCeremonyMode.Timber or IncaCeremonyMode.Healers=>2,
             IncaCeremonyMode.Muster=>3,
             _=>int.MaxValue
         };
@@ -61,27 +63,37 @@ namespace Frontier
         private void TickIncaCeremony(EntityState plaza,float dt)
         {
             if(plaza.incaCeremony==IncaCeremonyMode.Rest||!plaza.Complete||dt<=0)return;
-            var (workers,llamas)=IncaCeremonyRoster(plaza);
-            float power=workers+llamas*.25f;
+            var (workers,llamas,priestesses)=IncaCeremonyRoster(plaza);
+            float power=workers+llamas*.25f+priestesses*2;
             if(power<=0)return;
             if(plaza.incaCeremony==IncaCeremonyMode.Timber)
             {
                 Credit(plaza.owner,ResourceKind.Wood,power*IncaTimberPerWorker*dt,plaza.id,plaza.id,"IncaTimberIncome");
                 return;
             }
-            var guard=Rules.Entity(IncaGuard);
+            if(plaza.incaCeremony==IncaCeremonyMode.Healers)
+                AdvanceIncaRiteRecruit(plaza,Rules.Entity(IncaPriestess),ref plaza.incaHealerWork,IncaHealerWork,power*dt);
+            else
+                AdvanceIncaRiteRecruit(plaza,Rules.Entity(IncaGuard),ref plaza.incaMusterWork,IncaMusterWork,power*dt);
+        }
+
+        private void AdvanceIncaRiteRecruit(EntityState plaza,EntityDef recruit,ref float work,float required,float added)
+        {
             var state=Players[plaza.owner];
-            plaza.incaMusterWork=Mathf.Min(IncaMusterWork,plaza.incaMusterWork+power*dt);
-            if(plaza.incaMusterWork<IncaMusterWork)return;
-            if(state.usedPopulation+state.reservedPopulation+PopulationCost(plaza.owner,guard)>state.populationCap)
-            {plaza.status="Muster waiting for housing";return;}
-            if(!FindSpawnPositions(plaza,1,guard.radius,out var points,null,0,sameDryLand:true))
-            {plaza.status="Muster waiting for a clear exit";return;}
-            var recruit=Spawn(guard.id,plaza.owner,points[0]);
-            plaza.incaMusterWork=0;
-            plaza.status="Muster";
-            AssignProducerRally(plaza,new System.Collections.Generic.List<EntityState>{recruit});
-            Emit("IncaMusterReady",plaza.owner,plaza.id,"Pass Guard mustered",1,recruit.id);
+            if(UnitLimitReason(plaza.owner,recruit,1)!=""){plaza.status=recruit.name+" limit reached";return;}
+            plaza.status=recruit.id==IncaPriestess?"Healers' Rite":"Muster";
+            work=Mathf.Min(required,work+added);
+            if(work<required)return;
+            if(state.usedPopulation+state.reservedPopulation+PopulationCost(plaza.owner,recruit)>state.populationCap)
+            {plaza.status="Rite waiting for housing";return;}
+            if(!FindSpawnPositions(plaza,1,recruit.radius,out var points,null,0,sameDryLand:true))
+            {plaza.status="Rite waiting for a clear exit";return;}
+            var arrival=Spawn(recruit.id,plaza.owner,points[0]);
+            work=0;
+            AssignProducerRally(plaza,new System.Collections.Generic.List<EntityState>{arrival});
+            bool healer=recruit.id==IncaPriestess;
+            Emit(healer?"IncaPriestessReady":"IncaMusterReady",plaza.owner,plaza.id,
+                healer?"Court Priestess arrived":"Pass Guard mustered",1,arrival.id);
         }
 
         private void AddIncaOpeningLlamas()

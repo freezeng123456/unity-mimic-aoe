@@ -213,6 +213,7 @@ namespace Frontier
         {
             if(!System.Enum.IsDefined(typeof(OrderKind),c.order))return CommandResult.Fail("Invalid order");
             if(c.order==OrderKind.Heal)return IssueHealOrders076(c);
+            if(c.order==OrderKind.Convert)return IssueIncaConversion(c);
             if(c.order==OrderKind.Scout&&c.target!=0)return CommandResult.Fail("Scout orders do not target an entity");
             if(c.order==OrderKind.DeployTown)return CommandResult.Fail("Use Build Town Center with a covered wagon");
             if(c.order==OrderKind.DeployDojo)return CommandResult.Fail("Use Build Dojo with a Dojo Rickshaw");

@@ -40,7 +40,7 @@ namespace Frontier
                 bool work=unit.IsWorkingAt(world.Time);
                 // Healing audio consumes positive, visibility-filtered Heal events,
                 // not a persistent order or this worker rhythm sampler.
-                if(work&&unit.work.kind==WorkKind.Heal)continue;
+                if(work&&(unit.work.kind is WorkKind.Heal or WorkKind.Convert))continue;
                 EventAudio.SoundCategory category;
                 if(work)
                 {

@@ -1,0 +1,125 @@
+{
+  "candidate": 220,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaPriestesses220/edit-release.xml",
+    "passed": 103,
+    "failed": 1,
+    "sha256": "0d895e488065bcff6f3dd342165331698397fc27f0a37c66815e777d97d0395c",
+    "knownBaselineFailure": "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder",
+    "baselineReport": "Builds/IncaTerraces219/edit-release.xml",
+    "baselineSha256": "000cb35f0609a1ebcf2097e9f0d41e2b2fea4ceaf0adca5722d9c91d5b4fe5c7"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaPriestesses220/play-release.xml",
+    "passed": 26,
+    "failed": 0,
+    "sha256": "a12df2817bf6f34c1213139efe1eb9b567bb64bace4ca9778397b22288d7bbc4"
+  },
+  "focusedOpenGroundReview": {
+    "report": "Builds/IncaPriestesses220/play-open-ground.xml",
+    "passed": 1,
+    "failed": 0,
+    "sha256": "d20da6571d1c20ddd7816c25882cbb491ec4aeeecda872cd354ad932872db6f9"
+  },
+  "directCoverage": [
+    "Age II court rite earns its priestess from staffed work and keeps progress across a cold restore.",
+    "A returned priestess contributes the work of two settlers.",
+    "An actual damage event interrupts conversion progress; cold restore finishes and transfers the same unit ID and housing count.",
+    "Pointer controls start the rite, order healing and target a soldier for conversion in the rendered world."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1716,
+    "unityReserializedEquivalentMaterials": {
+      "tests": [
+        "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+        "Assets/Frontier/Resources/Architecture151/Slate.mat",
+        "Assets/Frontier/Resources/Architecture151/Stone.mat",
+        "Assets/Frontier/Resources/Architecture151/Wood.mat"
+      ],
+      "native": [
+        "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+        "Assets/Frontier/Resources/Architecture151/Slate.mat",
+        "Assets/Frontier/Resources/Architecture151/Stone.mat",
+        "Assets/Frontier/Resources/Architecture151/Wood.mat"
+      ]
+    },
+    "sourceFingerprint": "f3842af73f3547bc4663420f69737231ea49ff3cd9d2ea38497b31f3dbb55d18"
+  },
+  "rulesHash": "7c66ab5c8094f1875017770e8d9bcf1e36d58af259a3ece2ec4057a1ab951b78",
+  "priorCandidateRulesHash": "77dcf20e79d9ecbb4cfaa58ae86c7809cbeab22c13acbaace36cd066ee757857",
+  "runtimeFilesUnchangedAfterBuild": true,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-220.app",
+    "zip_path": "Builds/IncaPriestesses220/Frontier-Reckoning-220-macOS.zip",
+    "zip_bytes": 195514010,
+    "zip_sha256": "c115980a24988ef45f9b592a1964bac003175ca96d5758787c1707748705e269",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "cabfa597d64142119fe9f59fe6d05a16",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 849.4396362304688,
+    "runtimeErrorLines": []
+  },
+  "nativeCourtEvents": [
+    {
+      "time": 355.012451171875,
+      "kind": "BuildingComplete",
+      "message": "Andean Assembly Court ready",
+      "entity": 181,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 355.21246337890625,
+      "kind": "IncaCeremonyChanged",
+      "message": "Healers",
+      "entity": 181,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 437.5174865722656,
+      "kind": "IncaPriestessReady",
+      "message": "Court Priestess arrived",
+      "entity": 181,
+      "target": 214,
+      "amount": 1.0
+    },
+    {
+      "time": 438.01751708984375,
+      "kind": "IncaCeremonyChanged",
+      "message": "Timber",
+      "entity": 181,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 778.7568969726562,
+      "kind": "IncaCeremonyChanged",
+      "message": "Muster",
+      "entity": 181,
+      "target": 0,
+      "amount": 0.0
+    }
+  ],
+  "nativePriestessHealing": {
+    "events": 255,
+    "healthRestored": 177.7
+  },
+  "reviewImage": {
+    "path": "Docs/Showcase/inca-priestess220.jpg",
+    "sha256": "a0d3e8f5741893a2c24de20a7f5ae1ff8ebb4913d05b662b98cc611c64fdec0a",
+    "bytes": 32350,
+    "source": "Real conversion frames from the open-ground retake of IncaSkirmishTests in Unity Play Mode."
+  }
+}

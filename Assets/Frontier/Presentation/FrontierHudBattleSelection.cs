@@ -149,6 +149,31 @@ namespace Frontier
                 compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
                 return;
             }
+            if(selected.def.id==World.IncaPlaza&&selected.owner==game.ObserverPlayer&&selected.Complete)
+            {
+                var (workers,llamas,priestesses)=world.IncaCeremonyRoster(selected);
+                float power=workers+llamas*.25f+priestesses*2;
+                string rite=selected.incaCeremony switch
+                {
+                    IncaCeremonyMode.Timber=>$"+{power*World.IncaTimberPerWorker:0.##} wood/s",
+                    IncaCeremonyMode.Muster=>$"Muster {selected.incaMusterWork/World.IncaMusterWork:P0}",
+                    IncaCeremonyMode.Healers=>$"Healers' Rite {selected.incaHealerWork/World.IncaHealerWork:P0}",
+                    _=>"Rite paused"
+                };
+                details.text=$"{rite}\n{workers+llamas+priestesses}/{selected.def.garrison} participants";
+                compactSelectionHover.SetMessage(selection.text+"\n"+details.text+$"\n{workers} settlers · {llamas} llamas · {priestesses} priestesses");
+                return;
+            }
+            if(selected.def.id==World.IncaPriestess&&selected.owner==game.ObserverPlayer)
+            {
+                var order=selected.orders.Count>0?selected.orders.Peek():null;
+                var target=order?.kind==OrderKind.Convert?world.Get(order.target):null;
+                string status=target!=null&&world.IsVisible(game.ObserverPlayer,target)&&order.elapsed>0
+                    ?$"Convert {order.elapsed/world.IncaConversionSeconds(selected.owner,target):P0}"
+                    :selected.incaConvertReadyAt>world.Time?$"Convert ready in {selected.incaConvertReadyAt-world.Time:0}s":MovementStatus084(selected);
+                details.text=$"Heal {world.HealRate(selected):0.#}/s · Rite ×2\n"+status;
+                return;
+            }
             if(selected.def.resource!=ResourceKind.None)
             {
                 string remaining=World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";
