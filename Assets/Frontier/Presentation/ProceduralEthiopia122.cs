@@ -39,7 +39,7 @@ namespace Frontier
             if(mounted)
             {
                 Horse(root,rig,team,new Color(.46f,.28f,.17f));
-                EthiopiaSaddle122(root,team);
+                EthiopiaSaddle122(root,rig,team);
             }
             var figure=Pivot(root,abun?"Abun robe pivot":"Highland field dress",Vector3.up*(skinned&&mounted?seat-.10f:seat));
             if(skinned)
@@ -261,8 +261,10 @@ namespace Frontier
             }
         }
 
-        static void EthiopiaSaddle122(Transform root,Color team)
+        static void EthiopiaSaddle122(Transform root,UnitRig rig,Color team)
         {
+            root=Pivot(root,"Mounted horse clothing",Vector3.zero);
+            rig.HorseBarding=root;
             foreach(int side in new[]{-1,1})
             {
                 ChinaRibbon113(root,"Striped highland saddle cloth",team,.24f,

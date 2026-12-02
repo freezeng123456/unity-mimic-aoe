@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 178 免费战马
+
+来源为 [Literock Studios 的 Warhorse Lite](https://literock-studios.itch.io/warhorse-lite)，免费许可允许修改并打包在游戏成品中，禁止作为独立素材转发，也不允许用于机器学习训练。署名：Warhorse by Literock Studios。作者声明网格和贴图使用过 Meshy，随后制作骨骼、权重与动作。本轮复用原模型的待机、步行与慢跑，人物和军服沿用原有来源。原包、完整许可、FBX、贴图与生成资产留在本地 `Assets/LocalArt/Horses178/`。 [来源、摘要与安装](../SourceAssets/Characters/Warhorse178/README.md)
+
 ## 177 骑射手
 
 骑射手沿用 156 的免费骨架、头手眼与下肢，保留 Andy Woodhead 的 CC BY 4.0 署名。服装使用 176 的项目自制军服、袖口与面料，头巾、毛皮帽、弓、箭袋和弯刀复用现有项目模型。组装资产位于本地 `Assets/LocalArt/SkinnedTroops/`。 [156 来源](../SourceAssets/CharacterImportReview/156/README.md) · [176 军服](Content-176.md)

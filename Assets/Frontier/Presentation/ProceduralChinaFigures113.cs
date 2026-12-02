@@ -495,6 +495,7 @@ namespace Frontier
             ChinaShape113(root, "Shaped saddle seat", BannerLeather113,
                 Ring113(1.31f, .221f, .251f, -.079f), Ring113(1.377f, .225f, .248f, -.071f),
                 Ring113(1.46f, .173f, .187f, -.061f));
+            SkinnedMount178.CaptureLegacySurfaces(root, rig);
         }
 
         private static void ChinaHorseLeg113(Transform leg, Color hide, bool rear)

@@ -350,6 +350,7 @@ namespace Frontier
             if(rig.TorsoKit!=null)rig.TroopPose.AttachToTorso(rig.TorsoKit);
             if(rig.LeftShoulderKit!=null)rig.TroopPose.AttachToShoulder(rig.LeftShoulderKit,true);
             if(rig.RightShoulderKit!=null)rig.TroopPose.AttachToShoulder(rig.RightShoulderKit,false);
+            rig.Mount?.BindRider();
         }
 
         private static Transform FinishSpecialist(Transform root,UnitRig rig,EntityState entity,Color team,SkinnedTroopBodies.Entry body)
@@ -697,6 +698,7 @@ namespace Frontier
             Section(root,"Team saddle blanket",new Vector3(0,1.29f,-.02f),new Vector2(.99f,.73f),new Vector2(.93f,.67f),.16f,team);
             Section(root,"Saddle leather",new Vector3(0,1.42f,-.07f),new Vector2(.52f,.56f),new Vector2(.48f,.48f),.13f,dark);
             foreach(float x in new[]{-.15f,.15f})Beam(root,"Reins",new Vector3(-.20f,rig.RiderSeatHeight+1.04f,.45f),new Vector3(x,1.54f,.91f),.035f,.035f,dark);
+            SkinnedMount178.CaptureLegacySurfaces(root,rig);
         }
         private static void Artillery(Transform root,UnitRig rig,bool mortar,Color team,bool culverin=false)
         {

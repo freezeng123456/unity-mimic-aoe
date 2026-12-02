@@ -62,9 +62,13 @@ namespace Frontier
             if(entity.Worker&&(entity.def.id!="coureur"||pose.melee)&&(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire||pose.state==UnitPoseState.Reloading))pose.tool=WorkerTool.Axe;
             return pose;
         }
-        public static void Apply(UnitRig rig,AnimationPose pose)
+        public static void Apply(UnitRig rig,AnimationPose pose,float simulationTime=float.NaN)
         {
-            if(rig==null||!rig.BeginPose(pose))return;rig.WorkerEquipment?.Show(pose.tool);
+            if(rig==null)return;
+            bool mountChanged=rig.Mount!=null&&rig.Mount.PreparePose(pose,simulationTime);
+            if(!rig.BeginPose(pose,mountChanged))return;
+            rig.Mount?.BeginRiderPose();
+            rig.WorkerEquipment?.Show(pose.tool);
             SetActive(rig.RepairWeapon,pose.tool==WorkerTool.None);
             SetActive(rig.WorkerFirearm,pose.tool==WorkerTool.None);
             SetActive(rig.SupplyCollectorWeapon,pose.state!=UnitPoseState.Gather);
@@ -248,6 +252,7 @@ namespace Frontier
                 Apply(rig.RidingCrew,new AnimationPose{state=aiming?UnitPoseState.PreparingAttack:UnitPoseState.Idle,
                     bow=true,actionPhase=pose.actionPhase});
             }
+            rig.Mount?.FinishPose();
         }
         internal static bool SameRigPose(AnimationPose a,AnimationPose b)
         {

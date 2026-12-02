@@ -215,6 +215,8 @@ namespace Frontier
 
         static void HausaHorseQuilt121(Transform root,UnitRig rig,Color team)
         {
+            root=Pivot(root,"Mounted horse clothing",Vector3.zero);
+            rig.HorseBarding=root;
             var flank=Pivot(root,"Full horse quilt",new Vector3(0,1.05f,0));
             flank.localRotation=Quaternion.Euler(90,0,0);
             ChinaShape113(flank,"Padded cavalry shabrack",team,
@@ -233,6 +235,7 @@ namespace Frontier
             ChinaShape113(rig.HorseHead,"Padded horse brow guard",team,
                 Ring113(-.052f,.159f,.090f,.199f),Ring113(.087f,.169f,.091f,.168f),
                 Ring113(.205f,.13f,.077f,.090f),Ring113(.248f,.071f,.057f,.049f));
+            rig.HorseHeadBarding=rig.HorseHead.Find("Padded horse brow guard");
         }
 
         static void HausaLance121(Transform weapon,Color team,float length)

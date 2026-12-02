@@ -130,6 +130,7 @@ namespace Frontier
         bool mounted;
 
         public GameObject Body=>body.gameObject;
+        internal Vector3 PelvisPosition=>pelvis.position;
         public Vector3 RightGrip=>rightArm.Grip;
         public Vector3 LeftGrip=>leftArm.Grip;
 
@@ -174,6 +175,7 @@ namespace Frontier
         {
             float stride=pose.moving?Mathf.Sin(pose.locomotionPhase):0;
             float bob=pose.moving?(mounted?.05f:.024f)*Mathf.Abs(stride):0;
+            if(mounted&&driver.Mount!=null)bob=0;
             float crouch=driver.ScoutBody!=null?driver.ScoutBody.localPosition.y:0;
             body.localPosition=bodyRest+Vector3.up*(bob+crouch);
             float lean=pose.stealth?16:pose.state is UnitPoseState.Build or UnitPoseState.Repair?10:pose.moving?3:0;

@@ -23,11 +23,13 @@ namespace Frontier
             if(e.def.id=="cuirassier")HeavyRider085(root,rig,team,true);
             if(e.def.id=="carabineer")LightRider085(root,rig,team,true);
             CavalryForms132(root,rig,e,team,true);
+            SkinnedMount178.TryAttach(root,rig,e);
             Bake(root,rig);
         }
 
         internal static void RefineFootTroop(Transform root,UnitRig rig,EntityState e)
         {
+            SkinnedMount178.TryAttach(root,rig,e);
             if(e.def.id=="abus")InfantryFirearm132(rig,true);
             if(e.def.id is "skirmisher" or "carolean" or "black_watch_highlander")InfantryFirearm132(rig,false);
             Bake(root,rig);
@@ -388,6 +390,8 @@ namespace Frontier
             if(rig.RightShoulderKit!=null)joints.Add(rig.RightShoulderKit);
             if(rig.SecondaryWeapon!=null)joints.Add(rig.SecondaryWeapon);
             if(rig.DogJaw!=null)joints.Add(rig.DogJaw);
+            if(rig.HorseBarding!=null)joints.Add(rig.HorseBarding);
+            if(rig.HorseHeadBarding!=null)joints.Add(rig.HorseHeadBarding);
             foreach(var wheel in rig.CartWheels)joints.Add(wheel);
             foreach(var t in root.GetComponentsInChildren<Transform>(true))if(!t.gameObject.activeSelf||t.name=="Axe"||t.name=="Pick"||t.name=="Hammer"||t.name=="Basket")joints.Add(t);
             var groups=new Dictionary<Transform,List<MeshRenderer>>();

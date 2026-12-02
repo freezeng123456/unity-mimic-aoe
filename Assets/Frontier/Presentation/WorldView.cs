@@ -618,7 +618,7 @@ namespace Frontier
                 visual.model.localPosition=Vector3.zero;visual.model.rotation=visual.facing;
                 visual.skinned.Apply(pose,world.Time);return;
             }
-            UnitAnimation.Apply(visual.rig,pose);
+            UnitAnimation.Apply(visual.rig,pose,world.Time);
             visual.boatMotion?.Apply(pose,world.Time);
             float bob=pose.moving?Mathf.Abs(Mathf.Sin(pose.locomotionPhase))*.035f:0;
             var position=new Vector3(0,bob-pose.death*.28f,0);if(!visual.model.localPosition.Equals(position))visual.model.localPosition=position;

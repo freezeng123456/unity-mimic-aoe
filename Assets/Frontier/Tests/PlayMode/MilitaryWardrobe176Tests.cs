@@ -82,7 +82,7 @@ namespace Frontier.Tests
                             Assert.IsTrue(model.GetComponentsInChildren<MeshRenderer>()
                                 .Any(renderer=>renderer.transform.parent?.name=="head"),ids[i]+" headwear");
                             Assert.Less(subject.renderedVertices,26000,ids[i]);
-                            foreach(var skin in skins)
+                            foreach(var skin in model.GetComponent<SkinnedTroopPose>().Body.GetComponentsInChildren<SkinnedMeshRenderer>())
                             {
                                 Assert.GreaterOrEqual(skin.bones.Length,40,ids[i]);
                                 Assert.Less(skin.sharedMesh.bounds.size.y,2.3f,ids[i]);

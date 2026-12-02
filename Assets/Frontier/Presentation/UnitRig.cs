@@ -7,6 +7,9 @@ namespace Frontier
         [NonSerialized] public Transform LeftShoulder,RightShoulder,LeftElbow,RightElbow,LeftHand,RightHand,LeftLeg,RightLeg,WeaponPivot,Weapon;
         public WorkerEquipment WorkerEquipment;
         internal SkinnedTroopPose TroopPose;
+        internal SkinnedMount178 Mount;
+        internal Transform[] HorseSurfaces=Array.Empty<Transform>();
+        internal Transform HorseBarding,HorseHeadBarding;
         internal Transform TorsoKit;
         internal Transform LeftShoulderKit,RightShoulderKit;
         internal UnitRig RidingCrew;
@@ -33,12 +36,12 @@ namespace Frontier
         public bool FoldingPavise { get; private set; }
         public void CaptureInitialPose(){var bones=new System.Collections.Generic.List<Transform>{HealerBody,HealerBook,ScoutBody,LeftShoulder,RightShoulder,LeftElbow,RightElbow,LeftHand,RightHand,LeftLeg,RightLeg,LeftKnee,RightKnee,WeaponPivot,Weapon,ConstructionToolGrip,BowStringUpper,BowStringLower,Barrel,Carriage,LeftWheel,RightWheel,LeftHorseLeg,RightHorseLeg,RearLeftHorseLeg,RearRightHorseLeg,HorseHead,HorseTail,DogJaw,Shield,SecondaryWeapon};bones.AddRange(CartWheels);cached=bones.ToArray();initialPosition=new Vector3[cached.Length];initialRotation=new Quaternion[cached.Length];initialScale=new Vector3[cached.Length];for(int i=0;i<cached.Length;i++)if(cached[i]!=null){initialPosition[i]=cached[i].localPosition;initialRotation[i]=cached[i].localRotation;initialScale[i]=cached[i].localScale;}FoldingPavise=Shield!=null&&Shield.name=="Folding pavise";poseReady=false;}
         public void RestoreInitialPose(){poseReady=false;if(cached==null)return;for(int i=0;i<cached.Length;i++)if(cached[i]!=null){if(!cached[i].localPosition.Equals(initialPosition[i]))cached[i].localPosition=initialPosition[i];if(!cached[i].localRotation.Equals(initialRotation[i]))cached[i].localRotation=initialRotation[i];if(!cached[i].localScale.Equals(initialScale[i]))cached[i].localScale=initialScale[i];}}
-        internal bool BeginPose(AnimationPose pose)
+        internal bool BeginPose(AnimationPose pose,bool mountChanged=false)
         {
             // Fixed-step simulation can present the same pose several times. A
             // basket also depends on world orientation while its carrier turns.
             var orientation=pose.tool==WorkerTool.Basket?transform.rotation:Quaternion.identity;
-            if(poseReady&&UnitAnimation.SameRigPose(lastPose,pose)&&basketOrientation.Equals(orientation))return false;
+            if(poseReady&&!mountChanged&&UnitAnimation.SameRigPose(lastPose,pose)&&basketOrientation.Equals(orientation))return false;
             RestoreInitialPose();lastPose=pose;basketOrientation=orientation;poseReady=true;PoseApplicationCount++;return true;
         }
     }

@@ -29,7 +29,7 @@ namespace Frontier
             {
                 Color horse=oprichnik?new Color(.225f,.202f,.185f):new Color(.54f,.33f,.20f);
                 Horse(root,rig,team,horse);
-                RussianSaddle120(root,oprichnik,team);
+                RussianSaddle120(root,rig,oprichnik,team);
             }
 
             if(skinned)
@@ -175,8 +175,10 @@ namespace Frontier
             Beam(figure,"Mantle chest clasp",new Vector3(-.19f,1.274f,.153f),new Vector3(.18f,1.253f,.163f),.031f,.031f,RussianBrass120);
         }
 
-        static void RussianSaddle120(Transform root,bool oprichnik,Color team)
+        static void RussianSaddle120(Transform root,UnitRig rig,bool oprichnik,Color team)
         {
+            root=Pivot(root,"Mounted horse clothing",Vector3.zero);
+            rig.HorseBarding=root;
             foreach(int side in new[]{-1,1})
             {
                 var vertices=new[]{new Vector3(side*.405f,1.34f,-.42f),new Vector3(side*.414f,1.34f,.19f),

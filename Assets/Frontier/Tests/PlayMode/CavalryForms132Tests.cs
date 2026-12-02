@@ -40,12 +40,28 @@ namespace Frontier.Tests
         }
 
         [TestCase("hussar")][TestCase("cuirassier")][TestCase("spahi")]
-        public void GaitKeepsHorseSurfacesOnTheirOriginalJointsAndRiderOnTheSeat(string id)
+        public void GaitKeepsTheHorseAndRiderConnectedWithoutPoseAccumulation(string id)
         {
             var rig=Build(id);
             Assert.That(rig.RiderSeatHeight,Is.EqualTo(.95f).Within(.00001f));
             Assert.Less(Vector3.Distance(rig.HorseHead.localPosition,new Vector3(0,1.62f,.79f)),.00001f);
             Assert.Less(Vector3.Distance(rig.LeftHorseLeg.localPosition,new Vector3(-.28f,.85f,.43f)),.00001f);
+            var imported=rig.GetComponent<SkinnedMount178>();
+            if(imported!=null)
+            {
+                Assert.IsFalse(rig.transform.Find("Horse torso").GetComponent<MeshRenderer>().enabled);
+                var foot=imported.Horse.GetComponentsInChildren<Transform>().Single(t=>t.name=="hand_L");
+                var moving=new AnimationPose{state=UnitPoseState.Move,moving=true,locomotionPhase=1.1f};
+                UnitAnimation.Apply(rig,moving,0);
+                var began=foot.localRotation;
+                UnitAnimation.Apply(rig,moving,.25f);
+                var advanced=foot.localRotation;
+                Assert.Greater(Quaternion.Angle(began,advanced),1);
+                for(int i=0;i<30;i++)UnitAnimation.Apply(rig,moving,.25f);
+                Assert.Less(Quaternion.Angle(advanced,foot.localRotation),.001f);
+                Assert.Less(Vector3.Distance(rig.GetComponent<SkinnedTroopPose>().RightGrip,rig.WeaponPivot.position),.001f);
+                return;
+            }
             var headSurface=rig.HorseHead.Find("Batched rig surface");
             Assert.IsNotNull(headSurface);Assert.IsNotNull(rig.HorseTail.Find("Batched rig surface"));
             var legSurface=rig.LeftHorseLeg.Find("Batched rig surface");Assert.IsNotNull(legSurface);
@@ -62,10 +78,16 @@ namespace Frontier.Tests
             Assert.LessOrEqual(rig.GetComponentsInChildren<MeshRenderer>().Count(r=>r.enabled),22,"Refinement must keep joint-level batching");
         }
 
-        [Test] public void InstalledDragoonSharesTheContinuousHorseSurface()
+        [Test] public void DragoonUsesTheInstalledHorseOrTheContinuousFallback()
         {
             var rig=Build("dragoon");
             var mesh=rig.transform.Find("Horse torso").GetComponent<MeshFilter>().sharedMesh;
+            if(rig.GetComponent<SkinnedMount178>()!=null)
+            {
+                Assert.IsFalse(rig.transform.Find("Horse torso").GetComponent<MeshRenderer>().enabled);
+                Assert.NotNull(rig.GetComponent<SkinnedMount178>().Horse.GetComponentInChildren<SkinnedMeshRenderer>());
+                return;
+            }
             if(rig.GetComponent<SkinnedTroopPose>()==null)Assert.IsFalse(mesh.name.Contains("connected cavalry form 132"));
             else
             {

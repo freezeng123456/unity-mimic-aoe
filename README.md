@@ -20,6 +20,8 @@
 
 ## 最近的画面变化
 
+- **骑兵坐骑**32 个骑乘单位改用带贴图和蒙皮的战马，骑手随鞍移动，保留专属马甲、额部护具和鞍布。新增待机、步行和慢跑动作。 [178 实景与验收](Docs/Content-178.md)
+
 - **军服剪裁**94 个单位定义和两套甲板船员身体采用新军服网格，按兵种区分外套、长袍、交襟衣、皮衣和绗缝衣，并补齐部分盔帽。 [176 同镜头对照](Docs/Content-176.md)
 
 - **陆军人物与载具乘员**完成豪萨、埃塞俄比亚、拉科塔及中立和原创阵营的 34 个陆军模型，替换马车车夫、炮手与 12 个甲板席位。 [175 实景与验收](Docs/Content-175.md)
@@ -54,7 +56,7 @@
 
 ## 下载与运行
 
-**当前本地 macOS 客户端为 177，可用 176 回退。** 完整包为 `Builds/Content177/Frontier-Reckoning-177-macOS.zip`，已核对应用签名和归档内容。
+**当前本地 macOS 客户端为 178，可用 177 回退。** 完整包为 `Builds/Content178/Frontier-Reckoning-178-macOS.zip`，已核对应用签名和归档内容。
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

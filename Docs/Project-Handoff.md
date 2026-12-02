@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 177，可用 176 回退。较早版本可从对应 ZIP 恢复。 [177 客户端与验收](Content-177.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前普通客户端为 178，可用 177 回退。较早版本可从对应 ZIP 恢复。 [178 客户端与验收](Content-178.md)
 
 2026-11-12 精简后，项目占用由 14.74 GiB 降至 13.23 GiB。147–149 的已解压应用已删除，每版 ZIP 都实际解包并核对文件哈希和应用签名。需要旧版时，到对应的 `Builds/AssetResearch147`、`148` 或 `149` 目录解压 ZIP。308 份重复历史测试输出合并为 100 份内容，原路径仍可读取。明细在本地 `Builds/StorageCleanup151/`。
 
@@ -22,6 +22,8 @@
 
 177 验证 ZIP 可恢复后移除了 175 的展开应用，清理约 543 MiB，保留 176、177 版本号客户端。175 压缩归档仍在，详细验证见本地 `Builds/StorageCleanup177/`。
 
+178 验证原 ZIP 可恢复后移除了 176 的展开应用，清理约 578 MiB，保留 177、178 版本号客户端。旧归档仍在，恢复验证位于本地 `Builds/StorageCleanup178/`。
+
 ## 游戏素材在哪里
 
 - `Assets/Frontier/Resources/Meadow085.bytes` 是草地 PNG 原始字节，随 Git 保存；`SourceAssets/Characters/Infantry024/FrontierInfantry.blend` 和游戏使用的 FBX、字体、shader 也在仓库。
@@ -29,6 +31,7 @@
 - 大部分人物、建筑、船只、材质与特效由仓库中的 C# 和 shader 在游戏内生成，不一定对应单独 PNG 或 Blender 文件。草地来源记录见[素材来源](Art-085-Asset-Provenance.json)，第三方材料见[素材许可](Asset-Licenses.md)。
 - 本地英国火枪兵已启用[历史模型与9个远射/近战动作配置](../SourceAssets/CharacterImportReview/README.md)；法国 II–III 时代使用 [148 灰白长衣、三角帽与前装枪](../SourceAssets/CharacterImportReview/148/README.md)，IV–V 保留 [143 法国人物与夏塞波步枪](../SourceAssets/CharacterImportReview/FRENCH-INTEGRATION143.md)。奥斯曼 II–V 时代使用 [147 完整近卫军](../SourceAssets/CharacterImportReview/147/README.md)。法国早期安装写入 `Assets/LocalArt/FrenchEarly`，64 条文件处理记录通过，保留英军、法国晚期和奥斯曼目录选择。
 - 人物只使用免费来源，模型与动作装在被 Git 忽略的 `Assets/LocalArt`，代码、来源与署名在 Git。法国猎民 I–V 使用 149 的模型、劳动工具及动作。奥斯曼村民 I–V 使用 156 的衣帽、腰带队色与劳动动作。荷兰商人 I–V 使用 160 的帽饰、褶领和肩部队色。英国定居者 I–V 使用 161 的三角帽、亚麻衫和队色马甲。英国长弓兵 II–V 使用 162 的护具、长弓和射击动作，游骑兵 II–V 使用本地英国火器兵的绿色军服变体。新军步兵 III–V 使用奥斯曼蒙皮的深蓝制服变体。171 包含新增十种兵的蒙皮人体。公开源码的干净克隆使用旧模型回退，需要本地安装这些素材才能获得新外观。
+- 178 战马的原包、FBX、贴图和生成资产位于本地 `Assets/LocalArt/Horses178/`。源码保存[安装脚本和来源](../SourceAssets/Characters/Warhorse178/README.md)，客户端包含编译资源。该免费许可允许游戏成品打包，原素材不随源码转发。
 - [Showcase](Showcase/) 保存一段法国对奥斯曼视频及两张原始画面。它们是演示资料，不是游戏运行所需资源；其余历史截图、录像、构建包和运行输出分布在仓库证据目录、本地输出或私有云盘，不应假设全部包含在 Git 中。
 
 ![蜿蜒河谷和港口](Showcase/winding-river.png)
@@ -36,6 +39,8 @@
 [法国对奥斯曼：24 秒指挥演示](Showcase/france-ottoman-gameplay.mp4)是较早版本的受控静音片段，保留其原始[截图](Showcase/france-ottoman-frame.png)和[文件摘要](Showcase/manifest.json)。147、148 各自的 28 秒实景记录见对应接入说明。
 
 ## 当前验收与已知限制
+
+178 为 32 个骑乘单位定义接入免费战马、贴图和三种骨骼动作，保留骑手与武器动作及部分文明鞍布和马甲。52 项 PlayMode 与 44 项 EditMode 定向检查通过，补充的七项坐骑复核也通过。普通客户端推进 1289.13 秒，实际付费训练 19 名骑乘部队，正常退出码 0。仍共用马匹毛色、基础马鞍及人物脸型和下肢。 [178 接入与验收](Content-178.md)
 
 177 新增奥斯曼与俄国骑射手、两档母城增援，以及奥斯曼 Akincis 和 Flight Archery。65 项 EditMode 和 36 项 PlayMode 定向检查覆盖付费招募、晋阶、船运、存档与局域网投影，以及实际输入移动、指定目标射箭和弯刀近战。骑射前摇按项目节奏调整，俄国专属骑射升级尚未接入。 普通客户端在奥斯曼对法国的蜿蜒河谷局推进 1288.53 秒，AI 付费训练两名骑射手并射击 21 次，正常退出码 0；尚未覆盖完整终局。 [177 规则与验收](Content-177.md)
 
