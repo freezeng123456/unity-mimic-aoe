@@ -6,6 +6,9 @@ namespace Frontier
     {
         public const string PolishFrontierHost="rev_polish_frontier";
         public const string PolishLivonianLeague="rev_polish_livonia";
+        public const string PolishWarsawDirectorate="rev_polish_warsaw";
+        public const string PolishLegionLine="pl_legion_line";
+        public const string PolishArsenalGun="pl_arsenal_gun";
         public const string PolishFrontierArcher="pl_frontier_archer";
         public const string PolishOrderFootman="pl_order_footman";
         public const string PolishCharterBastion="pl_charter_bastion";
@@ -13,6 +16,7 @@ namespace Frontier
 
         public bool HasPolishFrontierHost(int player)=>P(player)?.revolutionId==PolishFrontierHost;
         public bool HasPolishLivonianLeague(int player)=>P(player)?.revolutionId==PolishLivonianLeague;
+        public bool HasPolishWarsawDirectorate(int player)=>P(player)?.revolutionId==PolishWarsawDirectorate;
 
         public bool PolishBastionProtects(int player,Vector2 bastion,EntityState post)
         {

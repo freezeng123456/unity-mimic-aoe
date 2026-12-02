@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -97,6 +98,113 @@ namespace Frontier.Tests
             {
                 for(int i=0;i<limit&&!predicate();i++)world.Tick();
                 Assert.IsTrue(predicate(),"Condition at "+world.Time.ToString("F1")+"s");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WarsawFactoryWagonDeploysAndProducesAnArsenalGunThroughHud()
+        {
+            game.PlayerCivilization=World.Poland;
+            game.OpponentCivilization=World.Denmark;
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(2400,1800,1500);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            game.Controls.Select(town);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("REVOLUTION")));
+            Assert.IsFalse(session.GetComponentsInChildren<Button>().Any(b=>b.name.StartsWith("JOIN FRONTIER HOST")));
+            yield return Click(ButtonCenter(FindButton("JOIN WARSAW DIRECTORATE")));
+            Assert.AreEqual(World.PolishWarsawDirectorate,town.queue.Single().item);
+            Until(()=>world.HasPolishWarsawDirectorate(0),610);
+
+            world.AwardXp(0,1500,0,"Warsaw industry review");
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith("WARSAW DIRECTORATE")));
+            yield return Click(ButtonCenter(FindButton("ARSENAL GRANT")));
+            Assert.AreEqual("pl_warsaw_arsenal",player.shipments.Single().card);
+            game.Hud.CloseModal();
+            Until(()=>player.shipments.Count==0,460);
+
+            var wagon=world.Entities.Single(e=>e.owner==0&&e.Alive&&e.def.id=="factory_wagon");
+            var target=Enumerable.Range(-9,19).SelectMany(y=>Enumerable.Range(-9,19)
+                .Select(x=>town.position+new Vector2(x,y))).OrderBy(p=>(p-wagon.position).sqrMagnitude)
+                .First(p=>world.CanBuild(0,"factory",p)=="");
+            game.Controls.RestoreCamera(target,14);
+            game.Controls.Select(wagon);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("BUILD FACTORY")));
+            var pointer=ScreenPoint(target);
+            AssertWorldPoint(pointer);
+            yield return Click(pointer);
+            Assert.AreEqual(1,wagon.orders.Count,game.Notice);
+            Assert.AreEqual(OrderKind.DeployFactory,wagon.orders.Single().kind);
+            Until(()=>!wagon.Alive,450);
+            var factory=world.Entities.Single(e=>e.owner==0&&e.Alive&&e.def.id=="factory");
+            Until(()=>factory.Complete,650);
+
+            world.Spawn("house",0,town.position+new Vector2(12,8));
+            world.Spawn("house",0,town.position+new Vector2(12,-8));
+            game.Controls.Select(factory);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("ARTILLERY")));
+            Assert.AreEqual("artillery",factory.factoryMode);
+            Until(()=>world.Events.Any(e=>e.kind=="FactoryArtilleryProduced"&&e.message==World.PolishArsenalGun),820);
+            var gun=world.Entities.Single(e=>e.owner==0&&e.Alive&&e.def.id==World.PolishArsenalGun);
+            Assert.AreEqual(6,gun.def.population);
+
+            var targetPosition=Enumerable.Range(-14,29).SelectMany(y=>Enumerable.Range(-14,29)
+                .Select(x=>gun.position+new Vector2(x,y)))
+                .First(p=>Vector2.Distance(p,gun.position)>12&&world.Navigation.IsWalkable(p,2.5f));
+            var targetBarracks=world.Spawn("barracks",1,targetPosition);
+            game.Controls.RestoreCamera(targetBarracks.position,15);
+            game.Controls.Select(gun);
+            world.Fog.Tick(world.Entities);
+            Assert.IsTrue(world.IsVisible(0,targetBarracks));
+            yield return Ready();
+            var buildingPointer=ScreenPoint(targetBarracks.position);
+            AssertWorldPoint(buildingPointer);
+            yield return Click(buildingPointer,MouseButton.Right);
+            Assert.AreEqual(OrderKind.Attack,gun.orders.Single().kind);
+            Assert.AreEqual(targetBarracks.id,gun.orders.Single().target);
+            Until(()=>world.Events.Any(e=>e.kind=="Damage"&&e.entity==gun.id&&e.target==targetBarracks.id),175);
+            var hit=world.Events.First(e=>e.kind=="Damage"&&e.entity==gun.id&&e.target==targetBarracks.id);
+            TestContext.WriteLine($"Arsenal gun {gun.id} damaged the selected barracks {targetBarracks.id} for {hit.amount:0.#} at {hit.time:0.0}s.");
+
+            string folder=Environment.GetEnvironmentVariable("FRONTIER_WARSAW_REVIEW");
+            if(!string.IsNullOrEmpty(folder))
+            {
+                Directory.CreateDirectory(folder);
+                game.Controls.ResetSelection();
+                game.Controls.enabled=false;
+                var light=new GameObject("Arsenal review daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(49,-27,0);
+                light.type=LightType.Directional;
+                light.intensity=1.5f;
+                light.color=new Color(1,.96f,.87f);
+                var camera=game.GameCamera;
+                var middle=Vector2.Lerp(factory.position,gun.position,.64f);
+                var focus=new Vector3(middle.x,.8f,middle.y);
+                var awayFromTown=(gun.position-town.position).normalized;
+                camera.aspect=16f/9;
+                camera.orthographicSize=5.4f;
+                camera.transform.position=focus+new Vector3(awayFromTown.x*12,10,awayFromTown.y*12);
+                camera.transform.LookAt(focus);
+                yield return Ready();
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(folder,"warsaw-arsenal.png"));
+            }
+
+            void Until(Func<bool> ready,int ticks)
+            {
+                for(int i=0;i<ticks&&!ready();i++)world.Tick();
+                Assert.IsTrue(ready(),"Condition at "+world.Time.ToString("F1")+" seconds");
             }
         }
     }

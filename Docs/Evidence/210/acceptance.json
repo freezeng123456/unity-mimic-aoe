@@ -1,0 +1,149 @@
+{
+  "scope": {
+    "editMode": "139 rule regressions before final tooltip and pointer refinements; six Polish rule tests repeated on the shipped source.",
+    "playMode": "Controlled Age IV, starting funds and housing. The production UI selects the Directorate, sends a wagon, queues a placement click immediately, completes the factory, produces a gun and assigns an enemy barracks as its attack target.",
+    "macOS": "Normal Mac client, Winding Valley, Poland vs Denmark, no supplied starting age or resources; scripted Quit uses AppKit."
+  },
+  "editModeRegression": {
+    "path": "Builds/WarsawIndustry210/edit.xml",
+    "sha256": "37c37773ec04f5ca9adb810ce6adf377f063073f82d7de36539a08763d54d3bf",
+    "passed": 139,
+    "verifiedCases": [
+      "WarsawUsesSeparateAgeAndKeepsOrdinarySettlerProduction",
+      "WarsawDeploysTwoRealWagonsAndResumesArtilleryProductionAfterRestore",
+      "WarsawAiCanWaitForAgeFourAndPayForTheRoute"
+    ]
+  },
+  "editModeFinal": {
+    "path": "Builds/WarsawIndustry210/polish-final.xml",
+    "sha256": "956d33a59aff2e628b860908d65bd21a0a7514b5b7cf8e8d41e161c3d94986f8",
+    "passed": 6,
+    "verifiedCases": [
+      "WarsawUsesSeparateAgeAndKeepsOrdinarySettlerProduction",
+      "WarsawDeploysTwoRealWagonsAndResumesArtilleryProductionAfterRestore",
+      "WarsawAiCanWaitForAgeFourAndPayForTheRoute"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/WarsawIndustry210/play.xml",
+    "sha256": "68e7cf3aa23c14b51d21e20c30187ede197c5bd2eacd8df683fdba996c7b580a",
+    "passed": 8,
+    "verifiedCases": [
+      "WarsawFactoryWagonDeploysAndProducesAnArsenalGunThroughHud",
+      "LivonianChoiceSwitchesWarsawAndFinishesABastionWithCivilianBuilders"
+    ]
+  },
+  "playModeTargetedShot": {
+    "path": "Builds/WarsawIndustry210/play-photo.xml",
+    "sha256": "da9574433384fb460009c1edc6efc7027e9a640ee34cee549f8cd02d1e4770b0",
+    "passed": 1,
+    "verifiedCases": [
+      "WarsawFactoryWagonDeploysAndProducesAnArsenalGunThroughHud"
+    ],
+    "damage": 190,
+    "output": "Arsenal gun 139 damaged the selected barracks 140 for 190 at 241.8s."
+  },
+  "preview": {
+    "path": "Docs/Showcase/pl210-arsenal.jpg",
+    "sha256": "4e9a7573be185a49155eb25ee5244d92057ea9021ecc5a690a7a76798538af9d"
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "be90d5ac6a5a9bf98d85a6cdaa309979364a2bbdd91bd1c782535ea6dc8351f2"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudRevolution071.cs",
+      "sha256": "beb6955c265299bf2cd6ead273fea83a6871e8947c1003f1e0b305c6dbc39c2c"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "6b5d2857521c6d944242194333473cec3cb63803849094ccd1992fb44b9874bc"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "89496946b1a296940ead1af1fa9118b198455a518f914f48b51652adec3010e0"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiRevolution071.cs",
+      "sha256": "ff1abb24ac72b2f246e2278d6173db1c3758cfe7d71ed2b4b6d0bf53c3ea3bce"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndustrialEconomy.cs",
+      "sha256": "09c1e46011d9eb9066cd88e6a67ff074b6b57478b8ea565c6014b15effad9186"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/PolishRevolutions.cs",
+      "sha256": "7f5a78f56b2feeb6b5554166486024df24e72f4f0675ab06b42a327e40e3a07f"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/RevolutionSystems071.cs",
+      "sha256": "31c370aec49d1f3120d0ef411eb859d299e17569e5921854300ee2b30d645378"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "fa8bdf9d73a3f0cf31831745cbb618a526749ff4dc4330d71688cd93ecda0cb0"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/PolishRevolutionsTests.cs",
+      "sha256": "5e5ea76529f8b2a774aef6208b63f60b13ee2fa1906de57a46ddb47d46de74db"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/PolishRevolutionsUiTests.cs",
+      "sha256": "6d9f5005542ebff70f6c7cea38b9c9e4d4deddba1357a4f8e04f8f2fdd74178d"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "7a358420b3b3fe38ca164196d6f13504183f0d7ebb364e86e27c8274661918ad"
+    }
+  ],
+  "package": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-210.app",
+    "zip_path": "Builds/WarsawIndustry210/Frontier-Reckoning-210-macOS.zip",
+    "zip_sha256": "0c412b3664e51f059c13b5e1e2b212af544a439410a0d6bfcca88039688d3dee",
+    "zip_bytes": 195488033,
+    "archived_app_all_files_sha256_match": true
+  },
+  "native": {
+    "path": "Builds/WarsawIndustry210/Native/smoke.json",
+    "sha256": "871733f287e7fffe71455bb8a4de96de0100641ae3935c3e2dde96b892c4d2c5",
+    "eventLog": {
+      "path": "Builds/WarsawIndustry210/Native/Data/Reports/20261202-212416-265-3cb320c838a34c1fada9e258ca23c401-quit-events.jsonl",
+      "sha256": "2106865d864e1d78b7c6f0b98a4dfda8963816dd8e590c55bda917cbf607a07c"
+    },
+    "milestones": [
+      {
+        "time": 300.1091003417969,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 884.0311889648438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1,
+        "amount": 0.0
+      },
+      {
+        "time": 1265.338134765625,
+        "kind": "Death",
+        "message": "Town Center lost",
+        "entity": 1,
+        "amount": 0.0
+      }
+    ],
+    "civilizations": [
+      "poland",
+      "denmark"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 1883.6871337890625,
+    "normalQuit": true,
+    "matchFinished": true,
+    "winner": 1,
+    "appBuildGUID": "3cdae37900374e4ca6c9cc92b45b1d58",
+    "windowCaptured": true
+  }
+}

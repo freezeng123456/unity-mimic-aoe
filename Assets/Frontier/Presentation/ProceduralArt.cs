@@ -143,7 +143,7 @@ namespace Frontier
                     LeatherCannon106(root,rig,team);
                     DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
                 }
-                if(e.def.id=="rocket"||e.def.id=="heavy_cannon"||e.def.id=="great_bombard"||e.def.id=="organ_gun"||e.def.id=="consulate_organ_gun")
+                if(e.def.id is "rocket" or "heavy_cannon" or "great_bombard" or "organ_gun" or "consulate_organ_gun" or World.PolishArsenalGun)
                 {
                     if(e.def.id=="organ_gun"||e.def.id=="consulate_organ_gun")OrganGun098(root,rig,team);
                     else IndustrialArtillery(root,rig,e.def.id,team);
@@ -927,8 +927,9 @@ namespace Frontier
 
         private static void IndustrialArtillery(Transform root,UnitRig rig,string id,Color team)
         {
-            bool rocket=id=="rocket",bombard=id=="great_bombard";
-            Color wood=new Color(.30f,.20f,.13f),metal=bombard?new Color(.61f,.44f,.23f):new Color(.24f,.27f,.27f);
+            bool rocket=id=="rocket",bombard=id=="great_bombard",arsenal=id==World.PolishArsenalGun;
+            Color wood=arsenal?new Color(.34f,.31f,.20f):new Color(.30f,.20f,.13f);
+            Color metal=bombard||arsenal?new Color(.61f,.44f,.23f):new Color(.24f,.27f,.27f);
             float width=bombard?1.46f:1.18f,length=bombard?2.42f:rocket?1.70f:2.10f;
             rig.Carriage=Part(root,rocket?"Rocket launch carriage":bombard?"Bombard reinforced bed":"Heavy cannon carriage",PrimitiveType.Cube,new Vector3(0,.53f,-.24f),new Vector3(width,.25f,length),wood).transform;
             var wheels=new List<Transform>();float diameter=bombard?1.17f:rocket?.98f:1.30f;
@@ -953,8 +954,8 @@ namespace Frontier
             }
             else
             {
-                float tubeLength=bombard?3.20f:2.72f,diameterTube=bombard?.77f:.52f;
-                rig.Barrel=Tube(root,bombard?"Great bronze bombard barrel":"Heavy iron cannon barrel",new Vector3(0,bombard?1.14f:1.17f,.45f),diameterTube,tubeLength,.10f,metal);
+                float tubeLength=bombard?3.20f:arsenal?3.03f:2.72f,diameterTube=bombard?.77f:arsenal?.46f:.52f;
+                rig.Barrel=Tube(root,bombard?"Great bronze bombard barrel":arsenal?"Long Warsaw bronze barrel":"Heavy iron cannon barrel",new Vector3(0,bombard?1.14f:1.17f,.45f),diameterTube,tubeLength,.10f,metal);
                 rig.Barrel.localRotation=Quaternion.Euler(79,0,0);
                 Tube(rig.Barrel,"Reinforced muzzle ring",new Vector3(0,tubeLength*.47f,0),diameterTube+.15f,.20f,.11f,metal);
                 Section(rig.Barrel,"Closed artillery breech",new Vector3(0,-tubeLength*.50f,0),new Vector2(diameterTube,diameterTube),new Vector2(diameterTube,diameterTube),.14f,metal);

@@ -10934,6 +10934,89 @@
       },
       "buildXp": 27,
       "killXp": 32
+    },
+    {
+      "id": "pl_legion_line",
+      "name": "Legion Line Infantry",
+      "description": "Warsaw line infantry. Shoots with a flintlock and counters cavalry with the bayonet in melee.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_warsaw",
+      "producer": "barracks",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 85,
+        "coin": 65
+      },
+      "age": 4,
+      "hp": 225,
+      "radius": 0.42,
+      "speed": 3.95,
+      "vision": 18,
+      "damage": 26,
+      "meleeDamage": 15,
+      "siegeDamage": 15,
+      "range": 13,
+      "period": 2.85,
+      "windup": 0.34,
+      "projectileSpeed": 34,
+      "damageKind": 1,
+      "rangedResist": 0.12,
+      "population": 1,
+      "batch": 5,
+      "time": 30,
+      "trainXp": 8,
+      "killXp": 15,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.7
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "pl_arsenal_gun",
+      "name": "Arsenal Siege Gun",
+      "description": "Long-barrel Warsaw artillery. Produced in Artillery mode at a factory. Excels at bombardment from behind the line.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_warsaw",
+      "producer": "factory",
+      "kind": 0,
+      "tags": 64,
+      "cost": {},
+      "age": 4,
+      "hp": 355,
+      "radius": 0.9,
+      "speed": 2.05,
+      "vision": 27,
+      "damage": 68,
+      "siegeDamage": 190,
+      "range": 28,
+      "minRange": 6,
+      "period": 5.8,
+      "windup": 0.36,
+      "projectileSpeed": 28,
+      "damageKind": 2,
+      "splash": 3.25,
+      "rangedResist": 0.42,
+      "time": 78,
+      "population": 6,
+      "batch": 1,
+      "deploy": true,
+      "trainXp": 23,
+      "killXp": 50,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.45
+        }
+      ],
+      "repairCost": {
+        "wood": 175,
+        "coin": 325
+      },
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -24630,6 +24713,64 @@
       "unit": "pl_winged_lancer",
       "count": 2,
       "travel": 40
+    },
+    {
+      "id": "pl_warsaw_arsenal",
+      "name": "Arsenal Grant",
+      "description": "Receive a factory wagon. Timed construction unlocks resource or Arsenal Siege Gun production.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "unit": "factory_wagon",
+      "count": 1,
+      "travel": 42
+    },
+    {
+      "id": "pl_warsaw_works",
+      "name": "Vistula Works",
+      "description": "Receive a second factory wagon. Factories and pending wagons share a two-slot limit.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "unit": "factory_wagon",
+      "count": 1,
+      "travel": 48
+    },
+    {
+      "id": "pl_warsaw_line",
+      "name": "Legion Reserves",
+      "description": "Receive five Legion Line Infantry.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "unit": "pl_legion_line",
+      "count": 5,
+      "travel": 39
+    },
+    {
+      "id": "pl_warsaw_dragoons",
+      "name": "Mounted Screen",
+      "description": "Receive three dragoons to protect the gun line.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "unit": "dragoon",
+      "count": 3,
+      "travel": 42
+    },
+    {
+      "id": "pl_warsaw_pay",
+      "name": "Arsenal Payroll",
+      "description": "Receive 360 food and 340 coin.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "crates": {
+        "food": 360,
+        "coin": 340
+      },
+      "travel": 44,
+      "repeatable": true
     }
   ],
   "ages": [
@@ -28457,6 +28598,29 @@
       "time": 48,
       "age": 3,
       "initialCount": 3,
+      "retainSettlers": true
+    },
+    {
+      "id": "rev_polish_warsaw",
+      "civilization": "poland",
+      "name": "Warsaw Directorate",
+      "description": "Keep your settlers. Unlock factory wagons, Arsenal Siege Guns and Legion Line Infantry.",
+      "unit": "pl_legion_line",
+      "cards": [
+        "pl_warsaw_arsenal",
+        "pl_warsaw_works",
+        "pl_warsaw_line",
+        "pl_warsaw_dragoons",
+        "pl_warsaw_pay"
+      ],
+      "cost": {
+        "food": 750,
+        "wood": 300,
+        "coin": 550
+      },
+      "time": 58,
+      "age": 4,
+      "initialCount": 4,
       "retainSettlers": true
     }
   ],

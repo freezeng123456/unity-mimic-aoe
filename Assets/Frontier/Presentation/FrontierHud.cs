@@ -423,7 +423,7 @@ namespace Frontier
                 else if(e.def.id==World.DojoRickshaw)add("DEPLOY DOJO [B]",()=>game.Controls.BeginBuild(World.Dojo),
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
                 else if(game.World.CanOpenConstruction(e))add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
-                if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuild("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
+                if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuildFromCommand("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
                 if(e.def.id!=World.NizamFusilier&&!e.Worker&&e.def.meleeDamage>0&&game.World.RangedRange(e)>2)add(e.forceMelee?"RANGED MODE":"MELEE MODE",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleMode,actors=game.Controls.Selected.ToArray()});},"Switch the selected unit's preferred combat mode.",true);
             }
@@ -453,7 +453,12 @@ namespace Frontier
                 if(supportsBatch)add(batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",()=>{batchTraining=!batchTraining;InvalidateActions();},"Choose one unit or the allowed batch per click. Shift also requests a batch. Costs and population are paid for the whole batch.",true);
                 if(e.def.id=="factory")foreach(string mode in new[]{"food","wood","coin","artillery"})
                 {
-                    string chosen=mode;add((e.factoryMode==mode?"[ACTIVE] ":"")+mode.ToUpperInvariant(),()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FactoryMode,actors=new[]{e.id},item=chosen});InvalidateActions();},"Produce resources or civilization artillery. Changing modes resets artillery progress. Research pauses production.",true);
+                    string chosen=mode;
+                    var artillery=chosen=="artillery"?world.FactoryArtilleryDefinition(player):null;
+                    string tip=artillery==null?"Produce "+chosen+". Research pauses production.":
+                        artillery.name+" · "+world.FactoryArtillerySeconds(player).ToString("0.#")+"s · "+
+                        world.PopulationCost(player,artillery)+" population. Switching modes resets progress.";
+                    add((e.factoryMode==mode?"[ACTIVE] ":"")+mode.ToUpperInvariant(),()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FactoryMode,actors=new[]{e.id},item=chosen});InvalidateActions();},tip,true);
                 }
                 if(World.IsShrine(e.def.id))foreach(var mode in new[]{ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin})
                 {
@@ -515,7 +520,7 @@ namespace Frontier
                 if(e.def.id=="town"&&!world.IndependenceActive&&world.RevolutionDefinition(player)!=null)
                     add(world.Players[player].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":
                         world.RevolutionRetainsSettlers(player)?"REVOLUTION DETAILS":"CIVILIAN GOVERNMENT",
-                        ()=>ShowRevolution071(e),world.RevolutionRetainsSettlers(player)?"Review the Age III routes.":
+                        ()=>ShowRevolution071(e),world.RevolutionRetainsSettlers(player)?"Review Polish revolution routes.":
                             "Review the paid age IV commitment and civilian rebuilding.",true);
                 if(e.def.id=="town"&&world.AutoRecruitInterval(player)>0)
                 {
@@ -919,7 +924,7 @@ namespace Frontier
         {
             if(game.World.MexicanRevolt(player.id) is RegionalRevoltDef regional)return regional.name.ToUpperInvariant();
             if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&route.retainSettlers)
-                return "WARSAW · "+route.name.ToUpperInvariant();
+                return route.id==World.PolishWarsawDirectorate?route.name.ToUpperInvariant():"WARSAW · "+route.name.ToUpperInvariant();
             return HomeCityName(player);
         }
 
@@ -994,7 +999,7 @@ namespace Frontier
             return definition.id switch
             {
                 "spahi"=>"Ottoman heavy melee cavalry recruited at the Fort.",
-                "factory"=>"Build with settlers in Age IV. Choose food, wood, coin or your civilization's industrial artillery.",
+                "factory"=>"Choose food, wood, coin or industrial artillery. Factory wagons establish factories in standard matches.",
                 _=>original,
             };
         }

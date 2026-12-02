@@ -17,7 +17,10 @@ namespace Frontier
         public bool PrefersRevolution=>!world.IndependenceActive&&((world.Seed^player^(difficulty.Id=="hard"?1:0))&1)==0;
         private RevolutionDef PreferredRoute()
         {
-            if(world.Players[player].civilization!=World.Poland)return world.RevolutionDefinition(player);
+            var state=world.Players[player];
+            if(state.civilization!=World.Poland)return world.RevolutionDefinition(player);
+            bool industrialPlan=world.MaxAge>=5&&((world.Seed^player)&2)==0;
+            if(state.age>=4||industrialPlan)return world.RevolutionDefinition(player,World.PolishWarsawDirectorate);
             bool hasPost=world.Entities.Exists(e=>e.owner==player&&e.Alive&&e.Complete&&e.def.id=="trade_post");
             return world.RevolutionDefinition(player,hasPost?World.PolishLivonianLeague:World.PolishFrontierHost);
         }
@@ -89,9 +92,8 @@ namespace Frontier
                     else if(world.AreEnemies(player,e.owner)&&e.Military&&(e.def.tags&Tags.Explorer)==0&&world.IsVisible(player,e)&&
                         (e.position-home).sqrMagnitude<34*34)raiders++;
                 }
-                // Keep enough ordinary economy and a field army before giving up
-                // all civilian extraction. Visible pressure releases the reserve
-                // for defense rather than forcing a ninety-second commitment.
+                // Keep enough economy and army before committing. Visible pressure
+                // releases the reserve for immediate defense.
                 int workforce=rule.retainSettlers?16:30,army=rule.retainSettlers?5:8;
                 if(town==null||workers<Math.Min(workforce,world.WorkerLimit(player))||soldiers<army||
                     raiders>0&&soldiers<raiders*2+6)return new Cost();

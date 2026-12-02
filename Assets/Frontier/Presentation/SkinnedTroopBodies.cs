@@ -58,6 +58,7 @@ namespace Frontier
                 World.PolishMarksman=>"skirmisher",
                 World.PolishFrontierArcher=>World.CavalryArcher,
                 World.PolishOrderFootman=>"halberdier",
+                World.PolishLegionLine=>"musketeer",
                 _=>id
             };
             if(installed==null)

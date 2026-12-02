@@ -70,7 +70,7 @@ namespace Frontier
             if(rule==null||rule.civilization!=p.civilization)return "This civilization follows its existing age routes";
             if(p.politicalPhase!=PoliticalPhase.Empire)return "Revolution is a once-only commitment";
             if(!RevolutionAgeAllowed(player,rule))
-                return rule.retainSettlers?"Revolution requires age III and an open age IV":"Revolution requires age IV in a five-age match";
+                return RevolutionAge(rule)==3?"Revolution requires age III and an open age IV":"Revolution requires age IV in a five-age match";
             var soldier=Rules.Entity(rule.unit);
             if(soldier==null||soldier.waterborne||soldier.kind!=EntityKind.Unit||
                 (rule.retainSettlers?soldier.requiredRevolution!=rule.id:!soldier.revolutionary))return "Revolution force is undefined";
@@ -84,7 +84,7 @@ namespace Frontier
         private CommandResult StartRevolution(GameCommand command,EntityState town)
         {
             if(P(command.player)?.civilization==Poland&&string.IsNullOrEmpty(command.choice))
-                return CommandResult.Fail("Choose the Frontier Host or the Livonian League");
+                return CommandResult.Fail("Choose a Polish revolution route");
             var rule=RevolutionDefinition(command.player,command.choice);
             if(rule==null)return CommandResult.Fail("Unknown revolution choice");
             string reason=RevolutionReason(command.player,town,rule);if(reason!="")return CommandResult.Fail(reason);

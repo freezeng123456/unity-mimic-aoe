@@ -144,5 +144,113 @@ namespace Frontier.Tests
             Until(world,()=>world.Events.Any(e=>e.kind=="TradeDelivery"&&e.entity==postId&&e.time>was),1700);
             Assert.That(world.Events.Last(e=>e.kind=="TradeDelivery"&&e.entity==postId).amount,Is.EqualTo(ordinary).Within(.001));
         }
+
+        [Test]
+        public void WarsawUsesSeparateAgeAndKeepsOrdinarySettlerProduction()
+        {
+            var early=Opening();
+            Assert.IsFalse(early.Issue(Join(Town(early),World.PolishWarsawDirectorate)).accepted);
+            var closed=Opening(4,4);
+            Assert.IsFalse(closed.Issue(Join(Town(closed),World.PolishWarsawDirectorate)).accepted);
+
+            var world=Opening(4);
+            var town=Town(world);
+            var player=world.Players[0];
+            var worker=world.Entities.First(e=>e.owner==0&&e.Worker);
+            var before=player.resources;
+            Assert.IsFalse(world.ClassicIndustryAvailable(0));
+            Assert.IsFalse(world.EntityAvailable(0,world.Rules.Entity(World.PolishLegionLine)));
+            Assert.IsFalse(world.Issue(Join(town,World.PolishFrontierHost)).accepted);
+            Accept(world,Join(town,World.PolishWarsawDirectorate));
+            Assert.AreEqual(new Cost(750,300,550),town.queue.Single().paid);
+            Accept(world,new GameCommand{kind=CommandKind.CancelQueue,actors=new[]{town.id},index=0});
+            Assert.AreEqual(before,player.resources);
+            Accept(world,Join(town,World.PolishWarsawDirectorate));
+            world.Tick();
+            world=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            Assert.AreEqual(World.PolishWarsawDirectorate,world.Get(town.id).queue.Single().item);
+            Until(world,()=>world.HasPolishWarsawDirectorate(0));
+            Assert.AreEqual(4,world.Players[0].age);
+            Assert.That(world.AgeReason(0,world.Get(town.id)),Does.Contain("IV"));
+            Assert.IsTrue(world.Get(worker.id).Worker);
+            Assert.IsFalse(world.Events.Any(e=>e.kind=="WorkerConverted"));
+            Assert.IsFalse(world.EntityAvailable(0,world.Rules.Entity(World.PolishOrderFootman)));
+            Accept(world,new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="villager"});
+            Assert.IsTrue(world.ActiveShipmentCards(0).Contains("pl_warsaw_arsenal"));
+            Assert.IsFalse(world.ActiveShipmentCards(0).Contains("pl_frontier_bows"));
+        }
+
+        [Test]
+        public void WarsawDeploysTwoRealWagonsAndResumesArtilleryProductionAfterRestore()
+        {
+            var world=Opening(4);
+            var town=Town(world);
+            world.AwardXp(0,2300,0,"Industrial route fixture");
+            Accept(world,Join(town,World.PolishWarsawDirectorate));
+            Until(world,()=>world.HasPolishWarsawDirectorate(0));
+            Assert.IsTrue(world.ClassicIndustryAvailable(0));
+            Assert.AreEqual(World.PolishArsenalGun,world.FactoryArtilleryDefinition(0).id);
+            Accept(world,new GameCommand{kind=CommandKind.Ship,item="pl_warsaw_arsenal"});
+            Accept(world,new GameCommand{kind=CommandKind.Ship,item="pl_warsaw_works"});
+            Assert.AreEqual(2,world.Players[0].shipments.Count);
+            Assert.That(world.IndustrialShipmentReason(0,world.Rules.Card("pl_warsaw_arsenal")),Does.Contain("limit"));
+            Until(world,()=>world.Players[0].shipments.Count==0,1050);
+            var wagons=world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id=="factory_wagon").ToArray();
+            Assert.AreEqual(2,wagons.Length);
+            foreach(var wagon in wagons)
+            {
+                var site=Enumerable.Range(-9,19).SelectMany(y=>Enumerable.Range(-9,19)
+                    .Select(x=>town.position+new Vector2(x,y))).OrderBy(p=>(p-wagon.position).sqrMagnitude)
+                    .First(p=>world.CanBuild(0,"factory",p)==""&&world.IndustrialDeploymentReason(0,p,wagon.id)=="");
+                Accept(world,new GameCommand{kind=CommandKind.Build,actors=new[]{wagon.id},item="factory",point=site});
+            }
+            Until(world,()=>wagons.All(w=>!w.Alive),450);
+            var factories=world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id=="factory").ToArray();
+            Assert.AreEqual(2,factories.Length);
+            Assert.IsTrue(factories.All(f=>!f.Complete));
+            Until(world,()=>factories.All(f=>f.Complete));
+
+            world.Spawn("house",0,town.position+new Vector2(12,8));
+            world.Spawn("house",0,town.position+new Vector2(12,-8));
+            var barracks=world.Spawn("barracks",0,town.position+new Vector2(0,12));
+            Accept(world,new GameCommand{kind=CommandKind.Train,actors=new[]{barracks.id},item=World.PolishLegionLine});
+            Assert.AreEqual(new Cost(85,0,65),barracks.queue.Single().paid);
+            Accept(world,new GameCommand{kind=CommandKind.FactoryMode,actors=new[]{factories[0].id},item="artillery"});
+            Accept(world,new GameCommand{kind=CommandKind.FactoryMode,actors=new[]{factories[1].id},item="wood"});
+            var originalWood=world.Players[0].resources.wood;
+            Until(world,()=>factories[0].factoryElapsed>=20);
+            Assert.Greater(world.Players[0].resources.wood,originalWood);
+            var gunProgress=factories[0].factoryElapsed;
+            int factoryId=factories[0].id;
+            world=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            Assert.AreEqual(gunProgress,world.Get(factoryId).factoryElapsed);
+            Until(world,()=>world.Events.Any(e=>e.kind=="FactoryArtilleryProduced"&&e.entity==factoryId&&
+                e.message==World.PolishArsenalGun));
+            var gun=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.PolishArsenalGun);
+            Assert.AreEqual(28,gun.def.range);
+            Assert.IsTrue(world.Entities.Any(e=>e.Alive&&e.owner==0&&e.def.id==World.PolishLegionLine));
+            Assert.IsFalse(world.Issue(new GameCommand{kind=CommandKind.Ship,item="pl_warsaw_arsenal"}).accepted);
+        }
+
+        [Test]
+        public void WarsawAiCanWaitForAgeFourAndPayForTheRoute()
+        {
+            var world=new World(Catalog.Load(),314156,World.Poland,World.Denmark,5);
+            var town=Town(world);
+            for(int i=0;i<12;i++)world.Spawn("villager",0,town.position+new Vector2(10+i%4,4+i/4));
+            for(int i=0;i<5;i++)world.Spawn(World.PolishMarksman,0,town.position+new Vector2(4+i,10));
+            var rule=world.RevolutionDefinition(0,World.PolishWarsawDirectorate);
+            var planner=new AiRevolution071(world,0,AiDifficultyProfile.From(world.Rules,"standard"));
+            world.Players[0].resources=rule.cost;
+            world.Players[0].age=3;
+            Assert.IsTrue(planner.AllowsAgeAdvance);
+            Assert.IsFalse(planner.TryCommit(town));
+            world.Players[0].age=4;
+            Assert.IsFalse(planner.AllowsAgeAdvance);
+            Assert.AreEqual(rule.cost,planner.Reserve);
+            Assert.IsTrue(planner.TryCommit(town));
+            Assert.AreEqual(rule.id,town.queue.Single().item);
+            Assert.AreEqual(new Cost(),world.Players[0].resources);
+        }
     }
 }

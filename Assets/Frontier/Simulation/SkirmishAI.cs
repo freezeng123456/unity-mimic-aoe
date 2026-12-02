@@ -1422,7 +1422,7 @@ namespace Frontier
             float score=unit.id=="musketeer"?35:unit.id=="hussar"?25:20;
             if(unit.id=="escort"||unit.id=="shield_guard"||unit.id=="janissary")score=38;
             if(unit.id=="cuirassier")score=38;
-            if(unit.id is World.PolishFrontierArcher or World.PolishOrderFootman)score=42;
+            if(unit.id is World.PolishFrontierArcher or World.PolishOrderFootman or World.PolishLegionLine)score=42;
             if(unit.id==World.PolishLancer)score=36;
             if(unit.id==World.PolishMarksman)score=36;
             if(unit.id=="abus")score=36;

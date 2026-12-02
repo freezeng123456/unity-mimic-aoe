@@ -28,15 +28,19 @@ namespace Frontier
             {
                 var route=world.RevolutionDefinition(player.id);
                 var chosen=Modal(route.name.ToUpperInvariant(),325);
-                Label(chosen,route.description+"\n\nAge III · Warsaw now offers this route's shipments.",
+                string committedAge=World.RevolutionAge(route)==4?"IV":"III";
+                Label(chosen,route.description+"\n\nAge "+committedAge+" · Warsaw now offers this route's shipments.",
                     new Rect(25,85,815,140),18);
                 Button(chosen,"CLOSE",new Rect(443,245,397,55),CloseModal);
                 return;
             }
-            var box=Modal("CHOOSE A REVOLUTION",530);
-            Label(box,"Remain in Age III and keep your settlers. Your choice changes which shipments Warsaw offers.",
-                new Rect(25,74,815,57),18);
-            var ids=new[]{World.PolishFrontierHost,World.PolishLivonianLeague};
+            bool industrial=player.age>=4;
+            var ids=industrial?new[]{World.PolishWarsawDirectorate}:new[]{World.PolishFrontierHost,World.PolishLivonianLeague};
+            var box=Modal("CHOOSE A REVOLUTION",industrial?388:530);
+            string description=industrial?
+                "Remain in Age IV. Keep your settlers and use Warsaw's industrial shipments.":
+                "Remain in Age III and keep your settlers. Advance one age to pursue Warsaw's industrial route.";
+            Label(box,description,new Rect(25,74,815,57),18);
             for(int index=0;index<ids.Length;index++)
             {
                 var route=world.RevolutionDefinition(player.id,ids[index]);
@@ -51,7 +55,7 @@ namespace Frontier
                         choice=route.id},box,result=>{if(result.accepted){CloseModal();InvalidateActions();}}),
                     reason,game.CanSubmitOrders&&reason=="");
             }
-            Button(box,"KEEP PLAYING",new Rect(443,451,397,55),CloseModal);
+            Button(box,"KEEP PLAYING",new Rect(443,industrial?309:451,397,55),CloseModal);
         }
 
         private void ShowRevolution071(EntityState town)

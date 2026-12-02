@@ -15,7 +15,7 @@ namespace Frontier
         {
             var p=P(player);if(p==null)return false;
             return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman"||
-                p.civilization==Portuguese||p.civilization==Spanish||p.civilization==German||p.civilization==Swedish||p.civilization==Russian||UsesInfluence(p.civilization);
+                HasPolishWarsawDirectorate(player)||p.civilization==Portuguese||p.civilization==Spanish||p.civilization==German||p.civilization==Swedish||p.civilization==Russian||UsesInfluence(p.civilization);
         }
 
         private int LivingIndustry(int player,bool wagons)
@@ -241,6 +241,7 @@ namespace Frontier
         public EntityDef FactoryArtilleryDefinition(int player)
         {
             if(!ClassicIndustryAvailable(player))return null;
+            if(HasPolishWarsawDirectorate(player))return Rules.Entity(PolishArsenalGun);
             string civilization=Players[player].civilization;
             return Rules.Entity(civilization=="coast"?"rocket":civilization=="ottoman"?"great_bombard":"heavy_cannon");
         }
