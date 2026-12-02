@@ -1,0 +1,250 @@
+{
+  "version": 186,
+  "status": "CONTROLLED_PORTRAITS_VERIFIED_NATIVE_PORTRAIT_REVIEW_PENDING",
+  "tests": {
+    "status": "PASS",
+    "uniqueTests": 51,
+    "productionTests": 49,
+    "controlledRenderChecks": 2,
+    "failed": 0,
+    "skipped": 0,
+    "testNames": [
+      "Frontier.Tests.AiDifficultySetupTests.DifficultyButtonUsesNativeInputAndStartsMatchingSnapshot",
+      "Frontier.Tests.AiDifficultySetupTests.InvalidDifficultyRejectsStartAndKeepsMenu",
+      "Frontier.Tests.AiDifficultySetupTests.MainMenuOpensSetupAndBackPreservesTheChosenDifficulty",
+      "Frontier.Tests.AiDifficultySetupTests.MenuSelectionSurvivesReturnAndRestart",
+      "Frontier.Tests.AiDifficultySetupTests.SimulationDifficultySnapshotDoesNotChangeAfterMenuDefinitionMutation",
+      "Frontier.Tests.ClassicCivilizationMenu084Tests.ActualClassicEntryDoesNotCoverOldMenuAndStartsAllFourNormalCountriesByPointer",
+      "Frontier.Tests.EntityPortrait139Tests.AuthoredMaskColoursOnlyItsPaintedRegionInThePortrait",
+      "Frontier.Tests.EntityPortrait139Tests.AuthoredTexturesRenderAndCatalogReplacementNeverReturnsAnOldPortrait",
+      "Frontier.Tests.EntityPortrait139Tests.ImportedSurfaceScaleKeepsSkinAndRigidEquipmentAtTheSameSize",
+      "Frontier.Tests.EntityPortrait139Tests.OtherCivilizationsAndUnconfiguredUnitsKeepTheirRenderedLegacyModels",
+      "Frontier.Tests.EntityPortrait139Tests.OwnerColourChangesOnlyOptedInYellowTrimAndPreservesSourceMaterial",
+      "Frontier.Tests.EntityPortrait139Tests.ProceduralPikemanPortraitShowsTheUniformBelowItsHead",
+      "Frontier.Tests.EntityPortrait139Tests.SelectedHudPortraitFollowsTheLiveWorldViewCatalog",
+      "Frontier.Tests.EntityPortrait139Tests.StableIdleSnapshotsLeaveSceneLightingAloneAndReleaseTheirTemporaryResources",
+      "Frontier.Tests.HomeCityUiTests.AutoplayEliminationResultAcceptsMainMenuPointer",
+      "Frontier.Tests.HomeCityUiTests.AutoplayEliminationResultAcceptsPlayAgainPointer",
+      "Frontier.Tests.HomeCityUiTests.BatchButtonDisablesForWholeCostAndPopulationThenSingleRemainsAvailable",
+      "Frontier.Tests.HomeCityUiTests.ClickCoincidingWithPeriodicActionRebuildIsNotDropped",
+      "Frontier.Tests.HomeCityUiTests.CompletedBackgroundClickThenMoveToCardCannotSendThatCard",
+      "Frontier.Tests.HomeCityUiTests.FullDeckShowsAllTwentyFiveCardsInsideModalWithoutPagination",
+      "Frontier.Tests.HomeCityUiTests.GroupsRemainAtSamePointWhenLeadingSoldierDies",
+      "Frontier.Tests.HomeCityUiTests.HeldUiPressSurvivesPeriodicActionRefresh",
+      "Frontier.Tests.HomeCityUiTests.MinimapClickBeforeRebuiltUiCannotClearItsPendingLayout",
+      "Frontier.Tests.HomeCityUiTests.MultiBuildingSelectionCanTrainWhenFirstQueueIsFull",
+      "Frontier.Tests.HomeCityUiTests.NativeCardClickRequestsOneShipmentAndRetainsFullDeck",
+      "Frontier.Tests.HomeCityUiTests.PressOneCardReleaseOverAnotherDoesNotSendEither",
+      "Frontier.Tests.HomeCityUiTests.RangersShipmentRefreshesLiveCardsAndSelectedUnit",
+      "Frontier.Tests.HomeCityUiTests.ReleaseInsideCardThenMoveAwaySameUpdateStillSendsThatCard",
+      "Frontier.Tests.HomeCityUiTests.SiegeArcheryCanBeSentFromTheFortressAgeWithTheMouse",
+      "Frontier.Tests.HomeCityUiTests.TwoIndependentCardClicksInOneUpdateSendBothShipmentsOnce",
+      "Frontier.Tests.HomeCityUiTests.UnlockingCardsUnderStationaryPointerDoesNotSendThem",
+      "Frontier.Tests.HomeCityUiTests.VisibleBatchControlPaysReservesAndRefundsWholeBatch",
+      "Frontier.Tests.HomeCityUiTests.YeomenPointerShipmentUpdatesTheSelectedLongbowRangeOnArrival",
+      "Frontier.Tests.Interface186UiReview.MenuTargetingCaptionsAndErrors",
+      "Frontier.Tests.Portrait186Review.CaptureInstalledPortraits",
+      "Frontier.Tests.SelectionActionTests.PointerDownBeforeTThenReleaseCancelsOldActionCapture",
+      "Frontier.Tests.SelectionActionTests.SameTownHeldPointerTrainsExactlyOnce",
+      "Frontier.Tests.SelectionActionTests.TBeforeHeldPointerSettlesWithoutWaitingForRelease",
+      "Frontier.Tests.SelectionActionTests.TBeforePointerDownSettlesNewActionsAndTrainsSettler",
+      "Frontier.Tests.SelectionActionTests.TownSelectionThenSettlerActionUsesRebuiltActionLayout",
+      "Frontier.Tests.SelectionActionTests.VContextShortcutDoesNotReuseAFormerActionSlot",
+      "Frontier.Tests.SelectionRosterUiTests.FogLossRemovesEnemyGroupAndRestoresSingleUnitDetails",
+      "Frontier.Tests.SelectionRosterUiTests.HeldGroupPressCannotFilterTheNewOccupantAfterLeaderDeath",
+      "Frontier.Tests.SelectionRosterUiTests.MixedTypeClickKeepsOnlySelectedMembersAndIssuesNoWorldCommand",
+      "Frontier.Tests.SelectionRosterUiTests.SameDefinitionWithDifferentOwnersHasSeparateCountsAndFilters",
+      "Frontier.Tests.SelectionRosterUiTests.SelectedDeathRefreshesGroupCountHealthAndSubsequentPointerFiltering",
+      "Frontier.Tests.SelectionRosterUiTests.SeventhGroupUsesPagingAndCanBeSelectedWithoutExpandingTheRoster",
+      "Frontier.Tests.SelectionRosterUiTests.ShiftRemovalCanShrinkToOneUnitThenClearTheFinalSurvivor",
+      "Frontier.Tests.TransportCargoHud079Tests.CargoModalRefreshesRealBoardingAndAClosedModalDoesNotReceiveStaleUpdates",
+      "Frontier.Tests.TransportCargoHud079Tests.CargoModalShowsIncomingAndRefreshesAfterStopWithoutReopening",
+      "Frontier.Tests.TransportCargoHud079Tests.ForeignTransportHelperReturnsEmptyWithoutChangingWorldState"
+    ],
+    "testedChangedFiles": [
+      {
+        "path": "Assets/Frontier/Presentation/EntityPortraits.cs",
+        "sha256": "63fb9f1b99d5fd76444216f19dfee17f9c739ea5cdd8db647d12353fde9bb621"
+      },
+      {
+        "path": "Assets/Frontier/Presentation/FrontierHudMainMenu.cs",
+        "sha256": "eb9bae6b836a60abde47884176297dea3e6cc37747419763f5e4e16db28bd433"
+      },
+      {
+        "path": "Assets/Frontier/Tests/PlayMode/EntityPortrait139Tests.cs",
+        "sha256": "00957faf840943933c55d65565510b5821535a0c79be552b2b06d095de8baa0b"
+      }
+    ],
+    "references": [
+      "https://www.ageofempires.com/news/aoe3de-hud-and-ui/",
+      "https://docs.unity.cn/6000.6/Documentation/ScriptReference/SkinnedMeshRenderer.BakeMesh.html"
+    ],
+    "regressions": {
+      "importedSurfaceScale": {
+        "before": "Blue rigid equipment had 0 pixels; failed threshold >40",
+        "after": "Passed, skin and rigid equipment remain visible; source mesh and transform unchanged"
+      },
+      "proceduralPikeman": {
+        "beforeLowerHalfForegroundPixels": 880,
+        "afterLowerHalfForegroundPixels": 4180,
+        "requiredMinimum": 1310.72
+      }
+    },
+    "portraitSamples": {
+      "scope": "Production portrait renderer and installed battlefield models; fixed Idle; no simulation or model edits",
+      "samples": [
+        {
+          "unit": "villager",
+          "civilization": "coast",
+          "file": "villager-coast.png",
+          "cameraSize": 0.3892788589000702,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "coureur",
+          "civilization": "france",
+          "file": "coureur-france.png",
+          "cameraSize": 0.3892788589000702,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "yoruk",
+          "civilization": "ottoman",
+          "file": "yoruk-ottoman.png",
+          "cameraSize": 0.3892788589000702,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "villager",
+          "civilization": "river",
+          "file": "villager-river.png",
+          "cameraSize": 0.3892788589000702,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "musketeer",
+          "civilization": "france",
+          "file": "musketeer-france.png",
+          "cameraSize": 0.38927873969078064,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "longbow",
+          "civilization": "coast",
+          "file": "longbow-coast.png",
+          "cameraSize": 0.3892786502838135,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "pike",
+          "civilization": "coast",
+          "file": "pike-coast.png",
+          "cameraSize": 0.45280012488365173,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "janissary",
+          "civilization": "ottoman",
+          "file": "janissary-ottoman.png",
+          "cameraSize": 0.38927873969078064,
+          "cameraPitch": 6.40034294128418
+        },
+        {
+          "unit": "hussar",
+          "civilization": "france",
+          "file": "hussar-france.png",
+          "cameraSize": 1.582373857498169,
+          "cameraPitch": 17.454904556274414
+        },
+        {
+          "unit": "cannon",
+          "civilization": "france",
+          "file": "cannon-france.png",
+          "cameraSize": 1.4820671081542969,
+          "cameraPitch": 17.454904556274414
+        },
+        {
+          "unit": "frigate",
+          "civilization": "france",
+          "file": "frigate-france.png",
+          "cameraSize": 2.5255963802337646,
+          "cameraPitch": 17.454904556274414
+        },
+        {
+          "unit": "town",
+          "civilization": "france",
+          "file": "town-france.png",
+          "cameraSize": 4.629030227661133,
+          "cameraPitch": 29.649967193603516
+        }
+      ]
+    },
+    "scope": "UI portraits only. Same installed models and fixed Idle; no battlefield model, animation, simulation or AI edits. Controlled renders do not prove a natural game or performance."
+  },
+  "normalClient": {
+    "status": "PASS",
+    "appBuildGUID": "a725e775eade4ada98b1b7a97eff24ce",
+    "gameTimeSeconds": 491.62078857421875,
+    "exitCode": 0,
+    "normalQuit": true,
+    "checks": {
+      "aliveAtEnd": true,
+      "normalQuitAndExit0": true,
+      "actualWindowScreenshot": true,
+      "matchingBuildGUID": true,
+      "resolution1280x720": true,
+      "autoplay8": true,
+      "ottomanVersusFrench": true,
+      "windingMap": true,
+      "worldProgressed": true,
+      "noExceptions": true,
+      "normalClient": true,
+      "appUnchanged": true
+    },
+    "matchFinished": false,
+    "visualReview": "Reviewed one 640 px JPEG: ordinary game window captured; no selected-unit HUD visible. The Army-key attempt is not accepted as proof of selection or portrait rendering. Native simulation progressed and quit normally."
+  },
+  "nativeMenu": {
+    "normalExit0": true,
+    "menuWindowCaptured": true,
+    "noExceptions": true,
+    "appUnchanged": true,
+    "normalQuitRequested": true
+  },
+  "nativeAvatarCheck": {
+    "status": "NOT_VERIFIED",
+    "attempts": [
+      "NormalSelected/",
+      "NativePortrait/",
+      "NativeSetup/",
+      "NativeSetupPointer/"
+    ],
+    "observed": "Army hotkey did not yield a selected-unit HUD; native menu click attempts remained at main menu. Do not count these as portrait or setup navigation acceptance.",
+    "initialWindowCaptureFailurePreserved": "NormalSmoke/smoke.json"
+  },
+  "package": {
+    "zip_bytes": 195280864,
+    "zip_sha256": "ad972bd07e3feb1ac547116327527260eb1af22bbba2b685e79f839567c1d708",
+    "app_file_or_symlink_count": 187,
+    "python_all_member_crc_pass": true,
+    "archived_app_all_files_sha256_match": true
+  },
+  "cleanup": {
+    "retiredExpandedVersion": 183,
+    "retainedExpandedVersions": [
+      185,
+      186
+    ],
+    "archivePreserved": true,
+    "matchedRestoredMembers": 187,
+    "localAndRestoredSignaturesVerified": true,
+    "freedAllocatedKiB": 515244
+  },
+  "boundaries": [
+    "No battlefield model or animation edits",
+    "No simulation or AI edits",
+    "400-unit acceptance deferred",
+    "No GitHub push",
+    "Overall art and content gaps remain"
+  ]
+}

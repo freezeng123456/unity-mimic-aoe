@@ -10,7 +10,9 @@ namespace Frontier
     public sealed class EntityPortraits : MonoBehaviour
     {
         const int Size = 128, Capacity = 128, PortraitLayer = 31;
-        static readonly Vector3 StagePosition = new Vector3(4096, -4096, 4096);
+        // The stage is active only during its synchronous camera request. Keep it
+        // at the origin so close portraits retain skinning precision.
+        static readonly Vector3 StagePosition = Vector3.zero;
         readonly Dictionary<(string, string, int, int, string, string), Entry> entries = new();
         readonly LinkedList<Entry> recent = new();
         readonly LinkedList<Entry> pending = new();
@@ -176,7 +178,6 @@ namespace Frontier
                     // of match time, entity identity, owner and HUD request order.
                     playback.ResetPlayback(0, 0);
                     playback.Apply(new AnimationPose { state = UnitPoseState.Idle }, 0);
-                    BakePortraitPose(playback, posedMeshes);
                 }
                 else
                 {
@@ -185,6 +186,10 @@ namespace Frontier
                     var rig = model.GetComponent<UnitRig>();
                     if (rig != null) UnitAnimation.Apply(rig, UnitAnimation.Evaluate(entity, 0));
                 }
+                // Procedural units also contain imported skinned bodies. Snapshot
+                // both paths before the synchronous render, without waiting for a
+                // normal scene frame to update their GPU skinning buffers.
+                BakePortraitPose(holder.transform, posedMeshes);
                 foreach (var child in holder.GetComponentsInChildren<Transform>(true))
                     child.gameObject.layer = PortraitLayer;
                 foreach (var collider in holder.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
@@ -213,7 +218,7 @@ namespace Frontier
                     renderer.sharedMaterials = replacements;
                 }
                 // The main camera and scene lights are untouched.
-                Frame(renderers, entry.definition.kind == EntityKind.Building);
+                Frame(renderers, holder.transform, entry.definition);
                 var request = new UniversalRenderPipeline.SingleCameraRequest { destination = renderTarget };
                 if (!RenderPipeline.SupportsRenderRequest(portraitCamera, request))
                 {
@@ -249,9 +254,9 @@ namespace Frontier
             }
         }
 
-        static void BakePortraitPose(SkinnedUnitAnimation playback, List<Mesh> ownedMeshes)
+        static void BakePortraitPose(Transform model, List<Mesh> ownedMeshes)
         {
-            foreach (var skin in playback.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!skin.enabled || !skin.gameObject.activeInHierarchy || skin.sharedMesh == null || skin.sharedMesh.vertexCount == 0) continue;
                 var mesh = new Mesh
@@ -261,7 +266,10 @@ namespace Frontier
                     indexFormat = skin.sharedMesh.indexFormat
                 };
                 ownedMeshes.Add(mesh);
-                skin.BakeMesh(mesh);
+                // Imported clothing can use a 100x renderer transform while its
+                // head and rigid equipment use 1x. Compensate that transform in
+                // the snapshot; its parent will apply it once when rendered.
+                skin.BakeMesh(mesh, true);
                 mesh.RecalculateBounds();
                 var snapshot = new GameObject("Portrait posed surface") { hideFlags = HideFlags.HideAndDontSave };
                 snapshot.transform.SetParent(skin.transform, false);
@@ -306,7 +314,7 @@ namespace Frontier
             return material;
         }
 
-        void Frame(Renderer[] renderers, bool building)
+        void Frame(Renderer[] renderers, Transform model, EntityDef definition)
         {
             bool found = false;
             Bounds bounds = default;
@@ -317,7 +325,10 @@ namespace Frontier
                 else bounds.Encapsulate(renderer.bounds);
             }
             if (!found) throw new InvalidOperationException("The model has no visible geometry");
-            var direction = new Vector3(1, building ? 1.05f : .58f, 1.55f).normalized;
+            bool bust = TryInfantryFrame(model, definition, out var focus);
+            bool building = definition.kind == EntityKind.Building;
+            var direction = bust ? new Vector3(.38f, .12f, 1).normalized
+                : new Vector3(1, building ? 1.05f : .58f, 1.55f).normalized;
             var rotation = Quaternion.LookRotation(-direction, Vector3.up);
             var inverse = Quaternion.Inverse(rotation);
             var minimum = Vector3.one * float.PositiveInfinity;
@@ -336,13 +347,53 @@ namespace Frontier
                 }
             }
             var middle = (minimum + maximum) * .5f;
+            float width = maximum.x - minimum.x, height = maximum.y - minimum.y;
+            if (bust)
+            {
+                // Long pikes and bows must not shrink a soldier's face into a few
+                // pixels. Fit the upper body and headwear, retaining full depth
+                // bounds so the cropped equipment does not change clipping planes.
+                middle = inverse * (focus.center - bounds.center);
+                var right = rotation * Vector3.right;
+                var up = rotation * Vector3.up;
+                width = 2 * Vector3.Dot(focus.extents, new Vector3(Mathf.Abs(right.x), Mathf.Abs(right.y), Mathf.Abs(right.z)));
+                height = 2 * Vector3.Dot(focus.extents, new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z)));
+            }
             float distance = bounds.size.magnitude + 3;
             portraitCamera.transform.SetPositionAndRotation(bounds.center + rotation *
                 new Vector3(middle.x, middle.y, -distance), rotation);
             portraitCamera.orthographicSize = Mathf.Max(.25f,
-                Mathf.Max(maximum.x - minimum.x, maximum.y - minimum.y) * .55f);
+                Mathf.Max(width, height) * .55f);
             portraitCamera.nearClipPlane = Mathf.Max(.1f, distance + minimum.z - 1);
             portraitCamera.farClipPlane = distance + maximum.z + 1;
+        }
+
+        static bool TryInfantryFrame(Transform model, EntityDef definition, out Bounds focus)
+        {
+            focus = default;
+            if (definition.kind != EntityKind.Unit || definition.waterborne ||
+                (definition.tags & (Tags.Cavalry | Tags.Artillery | Tags.Naval)) != 0) return false;
+            var rig = model.GetComponentInChildren<UnitRig>();
+            if (rig != null && (rig.CartWheels.Length > 0 || rig.HorseHead != null || rig.ElephantMount)) return false;
+            Transform head = null, pelvis = null;
+            foreach (var node in model.GetComponentsInChildren<Transform>(true))
+            {
+                if (node.name == "head") head = node;
+                if (node.name == "pelvis") pelvis = node;
+            }
+            // Imported models without anatomical anchors keep their original fit.
+            if (head == null || pelvis == null) return false;
+            float torso = head.position.y - pelvis.position.y;
+            if (torso <= .1f) return false;
+            float top = head.position.y + torso * .3f;
+            foreach (var renderer in head.GetComponentsInChildren<Renderer>(true))
+                if (renderer.enabled && renderer.gameObject.activeInHierarchy)
+                    top = Mathf.Max(top, renderer.bounds.max.y);
+            float bottom = head.position.y - torso * .6f;
+            float height = top - bottom;
+            var center = new Vector3(head.position.x, (top + bottom) * .5f, head.position.z);
+            focus = new Bounds(center, new Vector3(height * 1.1f, height, height * .75f));
+            return true;
         }
 
         void Evict(Entry entry)

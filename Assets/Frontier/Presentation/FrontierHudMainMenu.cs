@@ -128,7 +128,6 @@ namespace Frontier
             var fallback=Label(frame,"",new Rect(10,10,bounds.width-20,bounds.height-20),18,MenuText);
             var portrait=AddEntityPortrait(frame,new Rect(12,12,bounds.width-24,bounds.height-24),fallback);
             portrait.Bind(game.Rules.Entity(game.Rules.Civ(civilization).workerUnit),civilization,1,player,game.SelectedMap,true);
-            portrait.GetComponent<RawImage>().uvRect=new Rect(.2f,.34f,.6f,.6f);
         }
 
         private void MenuCaption(Transform parent,string text,Rect bounds)

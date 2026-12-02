@@ -61,8 +61,47 @@ namespace Frontier.Tests
                 var definition=CatalogDefinition(example.Item1);
                 yield return Request(definition,example.Item2,null);var legacy=Read(rendered);
                 yield return Request(definition,example.Item2,catalog);
-                AssertPixelsEqual(legacy,Read(rendered));
+                AssertPixelsEqual(legacy,Read(rendered),"Unconfigured portrait must match for "+example);
             }
+        }
+
+        [UnityTest] public IEnumerator ImportedSurfaceScaleKeepsSkinAndRigidEquipmentAtTheSameSize()
+        {
+            var skin=Skin(Color.red,Color.green);
+            var surface=skin.Asset.prefab.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            surface.transform.localScale=Vector3.one*100;
+            skin.Mesh.vertices=skin.Mesh.vertices.Select(vertex=>vertex*.01f).ToArray();
+            skin.Mesh.bindposes=surface.bones.Select(bone=>bone.worldToLocalMatrix*surface.transform.localToWorldMatrix).ToArray();
+            skin.Mesh.RecalculateBounds();
+            var equipment=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            equipment.name="Rigid blue equipment";
+            equipment.transform.SetParent(skin.Asset.prefab.transform,false);
+            equipment.transform.localPosition=new Vector3(0,1.2f,0);
+            equipment.transform.localScale=new Vector3(.3f,.3f,.3f);
+            var material=Own(new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            material.SetColor("_BaseColor",Color.blue);
+            equipment.GetComponent<Renderer>().sharedMaterial=material;
+
+            var originalVertices=skin.Mesh.vertices;
+            yield return Request(CatalogDefinition("musketeer"),"coast",Catalog(skin.Asset));
+            var pixels=Read(rendered);
+            Assert.Greater(Red(pixels),80,"The imported skin must retain its visible body");
+            Assert.Greater(Green(pixels),80,"Both cloth regions must remain visible");
+            Assert.Greater(Blue(pixels),40,"A rigid item must remain visible beside the skin, rather than becoming 100 times smaller");
+            CollectionAssert.AreEqual(originalVertices,skin.Mesh.vertices,"Portrait baking must not rescale the source mesh");
+            Assert.AreEqual(Vector3.one*100,surface.transform.localScale,"Portrait baking must not edit the source import transform");
+        }
+
+        [UnityTest] public IEnumerator ProceduralPikemanPortraitShowsTheUniformBelowItsHead()
+        {
+            if(Resources.Load<SkinnedTroopBodies>("UnitVisuals/SkinnedTroopBodies")==null)
+                Assert.Ignore("Installed troop bodies are required for the real portrait regression");
+            yield return Request(CatalogDefinition("pike"),"coast",null);
+            var pixels=Read(rendered);var background=pixels[0];
+            int uniform=pixels.Take(pixels.Length/2).Count(pixel=>
+                Mathf.Max(Mathf.Abs(pixel.r-background.r),Mathf.Abs(pixel.g-background.g),Mathf.Abs(pixel.b-background.b))>20);
+            Assert.Greater(uniform,pixels.Length*.08f,
+                "The lower half must show the Pikeman's uniform, rather than an isolated head and a thin weapon shaft");
         }
 
         [UnityTest] public IEnumerator OwnerColourChangesOnlyOptedInYellowTrimAndPreservesSourceMaterial()
