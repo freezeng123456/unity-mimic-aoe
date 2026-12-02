@@ -38,7 +38,7 @@ namespace Frontier
 
         private static string LandShipmentDestination108(World world,int player)
         {
-            var receiver=world.LandShipmentDaimyo(player);
+            var receiver=world.SpecialLandShipmentReceiver(player);
             string destination=receiver==null?"LAND SHIPMENTS · HOME":"LAND SHIPMENTS · "+receiver.def.name.ToUpperInvariant()+" #"+receiver.id;
             float bonus=world.ConsulateShipmentRate(player)-1;
             return bonus>0?destination+$"  ·  SHIPMENT SPEED +{bonus:P0}":destination;

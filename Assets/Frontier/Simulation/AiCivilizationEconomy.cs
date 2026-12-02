@@ -24,6 +24,8 @@ namespace Frontier
         {
             "wayfarer"=>"waystation","highland"=>"workshop","ottoman"=>"mosque",
             World.Italian=>World.ItalianLoggia,
+            World.Haudenosaunee when world.Entities.Exists(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id==World.HaudLonghouse)
+                =>World.HaudRelay,
             World.Indian when world.Players[player].age>=2=>World.SacredField,_=>""
         };
         public static bool CanReassign(EntityState worker)=>worker.Alive&&worker.Worker&&worker.garrisonedIn==0&&!worker.hold&&worker.orders.Count<=1&&(worker.orders.Count==0||worker.orders.Peek().kind==OrderKind.Gather);
@@ -35,6 +37,17 @@ namespace Frontier
             if(Building=="mosque"&&!saving&&!underAttack)ResearchMosque(own,reserve,medicalPriority);
             if(Building==World.SacredField&&!saving&&!underAttack)DevelopSacredHerd(own,visible,reserve);
             if(Building==World.ItalianLoggia&&!saving&&!underAttack)TradeAtLoggia(own,reserve);
+            if(world.Players[player].civilization==World.Haudenosaunee)ReviewRelay(own,visible,underAttack);
+        }
+        void ReviewRelay(List<EntityState> own,List<EntityState> visible,bool underAttack)
+        {
+            var state=world.Players[player];
+            var relay=underAttack?null:own.Find(entity=>entity.def.id==World.HaudRelay&&
+                world.RelayShipmentReason(player,entity)==""&&AiResourceContinuity072.Safe(world,player,entity.position,visible));
+            if(relay!=null&&state.LandShipmentReceiverId!=relay.id)
+                Send(new GameCommand{kind=CommandKind.SetShipmentReceiver,index=1,actors=new[]{relay.id}});
+            else if(relay==null&&state.LandShipmentReceiverId!=0)
+                Send(new GameCommand{kind=CommandKind.SetShipmentReceiver,index=0});
         }
         void TradeAtLoggia(List<EntityState> own,Cost reserve)
         {

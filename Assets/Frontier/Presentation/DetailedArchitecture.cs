@@ -30,6 +30,7 @@ namespace Frontier
             bool MaltaSettlementBuilding=>civ=="malta"&&entity.def.id is "town" or "house" or "malta_relief_hall";
             bool ItalianSettlementBuilding=>civ==World.Italian&&entity.def.id is "town" or "house" or World.ItalianLoggia;
             bool AztecSettlementBuilding=>civ==World.Aztec&&entity.def.id is "town" or "house" or World.AztecCausewayLodge or World.AztecSiegeHouse;
+            bool HaudSettlementBuilding=>civ==World.Haudenosaunee&&entity.def.id is "town" or World.HaudLonghouse or World.HaudRelay or World.HaudLodge or World.HaudYard;
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
@@ -130,7 +131,7 @@ namespace Frontier
                 }
                 switch(entity.def.id)
                 {
-                    case "town": if(AztecSettlementBuilding)AztecMasonryCourt(2.16f,true);else if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
+                    case "town": if(HaudSettlementBuilding)HaudBarkHall();else if(AztecSettlementBuilding)AztecMasonryCourt(2.16f,true);else if(MaltaSettlementBuilding)MalteseStoneCourt(true);else Town();break;
                     case "house": if(AztecSettlementBuilding)AztecMasonryCourt(1.50f,false);else if(MaltaSettlementBuilding)MalteseStoneCourt(false);else House();break;
                     case "torp": SwedishTorp106();break;
                     case "barracks": if(french)FrenchBarracks();else if(ottoman)OttomanBarracks();else if(Japanese)JapaneseBarracks107();else if(Indian)IndiaBarracks117();else Barracks();break;
@@ -177,6 +178,10 @@ namespace Frontier
                     case World.AztecChinampa: AztecRaisedBeds();break;
                     case World.AztecCausewayLodge: AztecMasonryCourt(2.03f,true);break;
                     case World.AztecSiegeHouse: AztecMasonryCourt(2.34f,true);break;
+                    case World.HaudLonghouse:
+                    case World.HaudRelay:
+                    case World.HaudLodge:
+                    case World.HaudYard: HaudBarkHall();break;
                     default: House();break;
                 }
                 RefineArchitecture085();

@@ -14,7 +14,7 @@ namespace Frontier
 
         public EntityDef HousingDefinition(int player)=>Rules.Entity(Players[player].civilization switch
         {
-            Swedish=>Torp,Japanese=>Shrine,Chinese=>ChineseVillage,_=>"house"
+            Swedish=>Torp,Japanese=>Shrine,Chinese=>ChineseVillage,Haudenosaunee=>HaudLonghouse,_=>"house"
         });
 
         private bool DryResourceConnection(Vector2 start,Vector2 end)

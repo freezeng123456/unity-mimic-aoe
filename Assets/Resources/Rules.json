@@ -604,6 +604,7 @@
       "bonuses": [],
       "meleeBonuses": [],
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "highland",
@@ -664,6 +665,7 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "highland",
@@ -723,6 +725,7 @@
       "trainXp": 5,
       "killXp": 10,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "river",
         "ottoman",
@@ -795,6 +798,7 @@
       "trainXp": 6,
       "killXp": 12,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "coast",
@@ -857,6 +861,7 @@
       "trainXp": 10,
       "killXp": 20,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "ottoman",
         "wayfarer",
@@ -922,6 +927,7 @@
       "trainXp": 9,
       "killXp": 18,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "river",
         "ottoman",
@@ -980,6 +986,7 @@
       "trainXp": 16,
       "killXp": 16,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "coast",
         "river",
@@ -1032,6 +1039,7 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "japanese",
         "chinese"
@@ -1094,6 +1102,7 @@
       "producer": "foundry",
       "civilization": "",
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "japanese",
         "chinese",
@@ -1236,6 +1245,7 @@
       "killXp": 20,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "haudenosaunee",
         "swedish",
         "japanese",
         "chinese",
@@ -1288,6 +1298,7 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "chinese",
         "russia",
@@ -1340,6 +1351,7 @@
       "killXp": 30,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "chinese",
         "indian",
@@ -1353,6 +1365,7 @@
       "producer": "",
       "civilization": "",
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "japanese",
         "chinese"
@@ -3163,6 +3176,7 @@
       "killXp": 15,
       "canReceiveHealing": false,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "highland",
@@ -3451,6 +3465,7 @@
       "killXp": 80,
       "garrisonAttackLimit": 0,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "highland",
@@ -3509,6 +3524,7 @@
       "trainXp": 0,
       "killXp": 30,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "highland",
@@ -3570,6 +3586,7 @@
       "trainXp": 30,
       "killXp": 60,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "coast",
         "ottoman",
@@ -4594,6 +4611,7 @@
       "buildXp": 55,
       "killXp": 65,
       "excludedCivilizations": [
+        "haudenosaunee",
         "aztec",
         "wayfarer",
         "highland",
@@ -7545,6 +7563,296 @@
       "buildXp": 32,
       "killXp": 35,
       "detectionRange": 7
+    },
+    {
+      "id": "haud_longhouse",
+      "name": "Longhouse",
+      "description": "Housing for 15 and the settlement anchor for a nearby Relay Storehouse.",
+      "civilization": "haudenosaunee",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 130
+      },
+      "hp": 1250,
+      "width": 3.25,
+      "depth": 4.5,
+      "vision": 16,
+      "time": 35,
+      "age": 1,
+      "capacity": 15,
+      "buildXp": 16,
+      "killXp": 17
+    },
+    {
+      "id": "haud_relay",
+      "name": "Relay Storehouse",
+      "description": "Designate this as a forward destination for land shipments while an own completed Longhouse stands within 14 metres on the same bank.",
+      "civilization": "haudenosaunee",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 160,
+        "coin": 40
+      },
+      "hp": 1350,
+      "width": 3.25,
+      "depth": 3.5,
+      "vision": 16,
+      "time": 37,
+      "age": 2,
+      "buildXp": 24,
+      "killXp": 25
+    },
+    {
+      "id": "haud_woodland_lodge",
+      "name": "Woodland Lodge",
+      "description": "Trains Stockade Guards, Forest Archers and Woodland Marksmen.",
+      "civilization": "haudenosaunee",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 180
+      },
+      "hp": 1630,
+      "width": 4,
+      "depth": 4.25,
+      "vision": 18,
+      "time": 42,
+      "age": 2,
+      "buildXp": 28,
+      "killXp": 32
+    },
+    {
+      "id": "haud_ordnance_yard",
+      "name": "Ordnance Yard",
+      "description": "Assembles Field Trade Guns for siege and ranged support.",
+      "civilization": "haudenosaunee",
+      "producer": "",
+      "kind": 1,
+      "tags": 256,
+      "speed": 0,
+      "population": 0,
+      "radius": 0.4,
+      "cost": {
+        "wood": 225,
+        "coin": 60
+      },
+      "hp": 1590,
+      "width": 4.3,
+      "depth": 4.4,
+      "vision": 18,
+      "time": 46,
+      "age": 3,
+      "buildXp": 30,
+      "killXp": 32
+    },
+    {
+      "id": "haud_guide",
+      "name": "Woodland Guide",
+      "description": "Bow scout and treasure finder. Carries the opening party into the surrounding forest.",
+      "civilization": "haudenosaunee",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "",
+      "tags": 512,
+      "scout": true,
+      "cost": {},
+      "hp": 340,
+      "radius": 0.4,
+      "speed": 4.75,
+      "vision": 27,
+      "damage": 10,
+      "meleeDamage": 6,
+      "siegeDamage": 7,
+      "range": 13,
+      "period": 2.45,
+      "windup": 0.4,
+      "projectileSpeed": 25,
+      "damageKind": 1,
+      "detectionRange": 8,
+      "time": 21,
+      "age": 1,
+      "population": 0,
+      "killXp": 18
+    },
+    {
+      "id": "haud_stockade_guard",
+      "name": "Stockade Guard",
+      "description": "Spear infantry that blocks cavalry from reaching archers and storehouses.",
+      "civilization": "haudenosaunee",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "haud_woodland_lodge",
+      "tags": 3,
+      "cost": {
+        "food": 65,
+        "wood": 35
+      },
+      "hp": 180,
+      "radius": 0.42,
+      "speed": 4.1,
+      "vision": 18,
+      "damage": 17,
+      "meleeDamage": 17,
+      "siegeDamage": 11,
+      "range": 1.25,
+      "period": 2.15,
+      "windup": 0.35,
+      "damageKind": 0,
+      "meleeResist": 0.1,
+      "rangedResist": 0.07,
+      "time": 24,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.7
+        }
+      ],
+      "trainXp": 5,
+      "killXp": 10
+    },
+    {
+      "id": "haud_forest_archer",
+      "name": "Forest Archer",
+      "description": "Mobile hardwood bow infantry. Good against heavy infantry, vulnerable against close assaults.",
+      "civilization": "haudenosaunee",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "haud_woodland_lodge",
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "wood": 40
+      },
+      "hp": 115,
+      "radius": 0.38,
+      "speed": 4.55,
+      "vision": 20,
+      "damage": 16,
+      "meleeDamage": 6,
+      "siegeDamage": 8,
+      "range": 16.5,
+      "period": 2.45,
+      "windup": 0.39,
+      "projectileSpeed": 25,
+      "damageKind": 1,
+      "rangedResist": 0.07,
+      "time": 25,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.65
+        }
+      ],
+      "trainXp": 6,
+      "killXp": 11
+    },
+    {
+      "id": "haud_woodland_marksman",
+      "name": "Woodland Marksman",
+      "description": "Long-range gun infantry for screened firing positions. Heavy enemy infantry takes extra damage.",
+      "civilization": "haudenosaunee",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "haud_woodland_lodge",
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "coin": 55
+      },
+      "hp": 143,
+      "radius": 0.41,
+      "speed": 4.2,
+      "vision": 21,
+      "damage": 21,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 17.5,
+      "period": 3.25,
+      "windup": 0.41,
+      "projectileSpeed": 33,
+      "damageKind": 1,
+      "rangedResist": 0.16,
+      "time": 28,
+      "population": 1,
+      "age": 3,
+      "batch": 5,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.75
+        }
+      ],
+      "trainXp": 7,
+      "killXp": 12
+    },
+    {
+      "id": "haud_trade_gun",
+      "name": "Field Trade Gun",
+      "description": "Acquired field artillery. A long-range shot punishes packed troops, and siege fire damages buildings.",
+      "civilization": "haudenosaunee",
+      "kind": 0,
+      "width": 1,
+      "depth": 1,
+      "canReceiveHealing": true,
+      "producer": "haud_ordnance_yard",
+      "tags": 64,
+      "cost": {
+        "wood": 110,
+        "coin": 335
+      },
+      "hp": 245,
+      "radius": 0.65,
+      "speed": 2.5,
+      "vision": 24,
+      "damage": 43,
+      "siegeDamage": 82,
+      "range": 23,
+      "period": 5,
+      "windup": 0.6,
+      "projectileSpeed": 20,
+      "splash": 1.25,
+      "damageKind": 2,
+      "deploy": true,
+      "time": 46,
+      "population": 4,
+      "age": 3,
+      "batch": 1,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.8
+        }
+      ],
+      "trainXp": 15,
+      "killXp": 25
     },
     {
       "id": "aztec_chinampa",
@@ -16265,6 +16573,98 @@
       "tags": 0
     },
     {
+      "id": "haud_stacked_bark",
+      "name": "Double Bark Frame",
+      "description": "Longhouses and Relay Storehouses gain 20% health.",
+      "civilization": "haudenosaunee",
+      "building": "haud_relay",
+      "age": 3,
+      "cost": {
+        "wood": 120,
+        "coin": 115
+      },
+      "time": 33,
+      "units": [
+        "haud_longhouse",
+        "haud_relay"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "haud_woodland_drill",
+      "name": "Woodland Drill",
+      "description": "Forest Archers and Woodland Marksmen gain 10% damage and 10% health.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 3,
+      "units": [
+        "haud_forest_archer",
+        "haud_woodland_marksman"
+      ],
+      "health": 0.1,
+      "attack": 0.1
+    },
+    {
+      "id": "veteran_haud_companies",
+      "name": "Veteran Woodland Companies",
+      "description": "Improves Stockade Guard and Forest Archer health and attack by 20%.",
+      "civilization": "haudenosaunee",
+      "building": "haud_woodland_lodge",
+      "age": 3,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 35,
+      "requires": "",
+      "units": [
+        "haud_stockade_guard",
+        "haud_forest_archer"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "guard_haud_companies",
+      "name": "Guard Woodland Companies",
+      "description": "Improves Stockade Guard and Forest Archer health and attack by 20%.",
+      "civilization": "haudenosaunee",
+      "building": "haud_woodland_lodge",
+      "age": 4,
+      "cost": {
+        "food": 300,
+        "coin": 300
+      },
+      "time": 48,
+      "requires": "veteran_haud_companies",
+      "units": [
+        "haud_stockade_guard",
+        "haud_forest_archer"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "imperial_haud_companies",
+      "name": "Imperial Woodland Companies",
+      "description": "Improves Stockade Guard and Forest Archer health and attack by 20%.",
+      "civilization": "haudenosaunee",
+      "building": "haud_woodland_lodge",
+      "age": 5,
+      "cost": {
+        "food": 600,
+        "coin": 600
+      },
+      "time": 60,
+      "requires": "guard_haud_companies",
+      "units": [
+        "haud_stockade_guard",
+        "haud_forest_archer"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
       "id": "aztec_raised_bed_rotation",
       "name": "Raised Bed Rotation",
       "description": "Improves food gathering by 12% for villager work on food sources.",
@@ -20090,6 +20490,88 @@
       "count": 2
     },
     {
+      "id": "haud_elm_timbers_1",
+      "name": "Elm Timbers",
+      "description": "Ships 230 wood for the opening settlement.",
+      "civilization": "haudenosaunee",
+      "age": 1,
+      "crates": {
+        "wood": 230
+      },
+      "travel": 36
+    },
+    {
+      "id": "haud_lakeshore_families_1",
+      "name": "Lakeshore Families",
+      "description": "Ships three Settlers.",
+      "civilization": "haudenosaunee",
+      "age": 1,
+      "unit": "villager",
+      "count": 3,
+      "travel": 38
+    },
+    {
+      "id": "haud_trade_goods_2",
+      "name": "Relay Provisions",
+      "description": "Ships 190 wood and 50 coin.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "crates": {
+        "wood": 190,
+        "coin": 50
+      },
+      "travel": 36
+    },
+    {
+      "id": "haud_stockade_guard_2",
+      "name": "Stockade Watch",
+      "description": "Ships five Stockade Guards.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "unit": "haud_stockade_guard",
+      "count": 5,
+      "travel": 39
+    },
+    {
+      "id": "haud_forest_bows_2",
+      "name": "Forest Archers",
+      "description": "Ships five Forest Archers.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "unit": "haud_forest_archer",
+      "count": 5,
+      "travel": 40
+    },
+    {
+      "id": "haud_woodland_drill_3",
+      "name": "Woodland Drill",
+      "description": "Forest Archers and Woodland Marksmen gain 10% damage and 10% health.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "tech": "haud_woodland_drill",
+      "travel": 38
+    },
+    {
+      "id": "haud_trade_gun_4",
+      "name": "Trade Battery",
+      "description": "Ships two Field Trade Guns.",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "unit": "haud_trade_gun",
+      "count": 2,
+      "travel": 46
+    },
+    {
+      "id": "haud_marksman_reserve_5",
+      "name": "Woodland Reserve",
+      "description": "Ships eight Woodland Marksmen.",
+      "civilization": "haudenosaunee",
+      "age": 5,
+      "unit": "haud_woodland_marksman",
+      "count": 8,
+      "travel": 48
+    },
+    {
       "id": "aztec_lake_timber_1",
       "name": "Willow Timber",
       "description": "Ships 235 wood for the opening settlement.",
@@ -21425,6 +21907,22 @@
       },
       "houseCost": {
         "wood": 100
+      }
+    },
+    {
+      "id": "haudenosaunee",
+      "name": "Haudenosaunee",
+      "description": "Longhouses support 15 people and link to nearby Relay Storehouses. Route land shipments to a forward relay, and defend it with forest bowmen, guards and traded field guns.",
+      "workerUnit": "villager",
+      "startingWorkers": 6,
+      "villagerLimit": 99,
+      "startingResources": {
+        "food": 300,
+        "wood": 255,
+        "coin": 120
+      },
+      "houseCost": {
+        "wood": 130
       }
     },
     {
@@ -23413,6 +23911,86 @@
       "crates": {
         "wood": 1100
       }
+    },
+    {
+      "id": "haud_settlement_measures_2",
+      "name": "Settlement Steward",
+      "description": "Receive 165 wood and 55 coin toward a Relay Storehouse.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "crates": {
+        "wood": 165,
+        "coin": 55
+      }
+    },
+    {
+      "id": "haud_stockade_captain_2",
+      "name": "Stockade Captain",
+      "description": "Receive three Stockade Guards.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "unit": "haud_stockade_guard",
+      "count": 3
+    },
+    {
+      "id": "haud_trail_steward_3",
+      "name": "Trail Steward",
+      "description": "Receive 230 wood and 240 coin.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "crates": {
+        "wood": 230,
+        "coin": 240
+      }
+    },
+    {
+      "id": "haud_marksman_captain_3",
+      "name": "Woodland Captain",
+      "description": "Receive three Woodland Marksmen.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "unit": "haud_woodland_marksman",
+      "count": 3
+    },
+    {
+      "id": "haud_lakeside_barter_4",
+      "name": "Lakeside Trader",
+      "description": "Receive 420 wood and 360 coin.",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "crates": {
+        "wood": 420,
+        "coin": 360
+      }
+    },
+    {
+      "id": "haud_battery_steward_4",
+      "name": "Battery Steward",
+      "description": "Receive two Field Trade Guns.",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "unit": "haud_trade_gun",
+      "count": 2
+    },
+    {
+      "id": "haud_league_steward_5",
+      "name": "League Steward",
+      "description": "Receive 370 wood and 660 coin.",
+      "civilization": "haudenosaunee",
+      "age": 5,
+      "crates": {
+        "wood": 370,
+        "coin": 660
+      }
+    },
+    {
+      "id": "haud_trail_marshal_5",
+      "name": "Trail Marshal",
+      "description": "Receive eight Woodland Marksmen.",
+      "civilization": "haudenosaunee",
+      "age": 5,
+      "unit": "haud_woodland_marksman",
+      "count": 8
     },
     {
       "id": "aztec_canal_steward_2",

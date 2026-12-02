@@ -211,7 +211,9 @@ namespace Frontier
         public int marketFoodPressure,marketWoodPressure;
         public Cost marketIncome,marketSold,marketBought;
         public float spyglassReadyAt;public Vector2 spyglassPoint;
+        // Keep the serialized name for existing replays and network snapshots.
         public int landShipmentDaimyo;
+        public int LandShipmentReceiverId { get=>landShipmentDaimyo; set=>landShipmentDaimyo=value; }
         public float export;
         public float influence;
         public string consulateRelation="",consulatePendingRelation="";

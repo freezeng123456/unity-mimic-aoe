@@ -1,0 +1,469 @@
+{
+  "status": "HAUDENOSAUNEE_RELAY_AND_MAC_CLIENT_VERIFIED",
+  "rules": {
+    "civilizations": 21,
+    "haudenosaunee": {
+      "entities": 9,
+      "techs": 5,
+      "cards": 8,
+      "ageChoices": 8
+    }
+  },
+  "scope": {
+    "playMode": "Skirmish setup, age advance, paid linked building placement, compact receiver action, Home City destination and shipment, and skinned archers. Fixture adds opening funds and XP.",
+    "editMode": "Unbroken relay, destroyed relay, lost Longhouse, restoration, LAN replication, naval delivery, AI fallback, and targeted Trade Gun damage.",
+    "macOS": "Normal Mac binary, Winding skirmish from Age I with autoplay. No simulated player mouse input."
+  },
+  "editMode": {
+    "path": "Builds/Haudenosaunee202/edit-final.xml",
+    "sha256": "5a0d15b587010e491b46ec8e2b59410a640cf3abae930729c3629d22f524b23e",
+    "passed": 36,
+    "newCasesVerified": [
+      "ADesignatedRelayDoesNotInterceptNavalShipments",
+      "PaidTradeGunDamagesADesignatedEnemyBuilding",
+      "PlacementNeedsCompletedOwnLonghouseAndAiUsesOnlySafeRelays",
+      "PendingLandShipmentsUseTheValidReceiverAtArrivalAfterRestoring(\"keep\")",
+      "PendingLandShipmentsUseTheValidReceiverAtArrivalAfterRestoring(\"lose_longhouse\")",
+      "PendingLandShipmentsUseTheValidReceiverAtArrivalAfterRestoring(\"lose_relay\")"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/Haudenosaunee202/play.xml",
+    "sha256": "d429a6e3d8264b0d0e5ea09fb4a12ca3a3ea337e625994ea6241867f2a98e4e6",
+    "passed": 14,
+    "newCasesVerified": [
+      "BuildsALinkedRelayAndCallsInTroopsThroughTheHomeCity"
+    ]
+  },
+  "testedAssets": [
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitecture.cs",
+      "sha256": "d04f7c28dd28b972cf887e909889497a88f4489cf6f1eadeedf19ce1f4cb904e"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureConstruction.cs",
+      "sha256": "02bc5ca8fcaaa3af1485b3ba586c78aa93032ededef4f51371c5790127490eb1"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureHaudenosaunee.cs",
+      "sha256": "fe07f8a38245351ea84d0d131d0920bfed2be7e25e0c081a794888b4ff5fb49f"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/DetailedArchitectureHaudenosaunee.cs.meta",
+      "sha256": "4255f1c02b7d7cc52852ee7d1efca136e842b070e924fd634cfda8f0740a0dde"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHud.cs",
+      "sha256": "9d15eb9fca150bdfeaaeb51bc2afe9ccb8608889457f22336b133c8e351b2751"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/FrontierHudJapan108.cs",
+      "sha256": "d2d734a5a1dcaf0f00e02802b1e08c406700ce790d4b8195f2809985abd3aabf"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralArt.cs",
+      "sha256": "34b94fdac0ab01dc4d06f830159d51ab7a62d633de849ef7fa195c31bc75e426"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/ProceduralJapanese107.cs",
+      "sha256": "e1da42cb50ac88f99092ba984797ff121c72e00cf68a8aaa1b5d7ce796a78488"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/SkinnedTroopBodies.cs",
+      "sha256": "b2b54fd98af601808512730b7c615fb74760ce2dfc87153f6a098d441481f17b"
+    },
+    {
+      "path": "Assets/Frontier/Presentation/UnitAnimation.cs",
+      "sha256": "bd2d05535ce55c754f1a2491b997d0061de08071ea3e400c416dd3145f9033d5"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiCivilizationEconomy.cs",
+      "sha256": "50908a65bb85497bb7d045cd739aa761c2d14bf7111c782a206f03a411d684e1"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/AiResourceContinuity072.cs",
+      "sha256": "d547ec5a6971673cb33d351a341635cda9e5ba1729268a49af87b1020a706776"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DaimyoShipments108.cs",
+      "sha256": "5cc2d35e80ad8a32cdfbaa26f03dd48795d1bcfe193b334bc444a027ce6f3faf"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/DeckLibrary.cs",
+      "sha256": "711ff0998f322a9c4436b57bd8394b6031d4adcaeb670aaa1d016012e799fc78"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Economy.cs",
+      "sha256": "8f36488280ecbce42cc53f059b06f557e0f72abff8fa7a27d9c9ce5167996eae"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/HaudenosauneeRelays.cs",
+      "sha256": "a3799a2c5c70dd60e52550ea77ddf3c32b0260dad003ce68d8f5aaa1b51e9746"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/HaudenosauneeRelays.cs.meta",
+      "sha256": "06ac7ee0128bd525a169754eb80e9eef669934da6e259125a3a50ae030baa461"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/IndianElephants118.cs",
+      "sha256": "ceb3949c0e1635ae2d9652fa8e85c8e2ac5c7e72520d1ebd4fc9e59c7237e236"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/Model.cs",
+      "sha256": "aa66cfdab1ef1aa764ddff119dced67ce6b868eeae82304d677d427e770f40a0"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SkirmishAI.cs",
+      "sha256": "eb463942c508f715c0fc1f0a87b783b17d1a9d34cf5b551863bc1dc3526ba5fe"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/SwedishTorps106.cs",
+      "sha256": "9199d5cce944af8bf94000f465926771034b55f22cc2d2bb6536146684955efd"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/World.cs",
+      "sha256": "eee76ee30889f62ba9e071f2fee4b485dd960d32193e956fb8d066af1c669fc1"
+    },
+    {
+      "path": "Assets/Frontier/Simulation/WorldSnapshot.cs",
+      "sha256": "a460889f9d951ba1075ce49b249daf4a82818f4f0fd59cedd8be95db77a9a2ef"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/HaudenosauneeRelayTests.cs",
+      "sha256": "9e3de8530b5ee25ec0d55e4c73800d555fd506302a74a96eae24eb7e79ba7638"
+    },
+    {
+      "path": "Assets/Frontier/Tests/EditMode/HaudenosauneeRelayTests.cs.meta",
+      "sha256": "4cdbb1eea0dd926bb53ce7c490ae748c4a51e5497ea7983440ff23a779aba0eb"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/HaudenosauneeSkirmishTests.cs",
+      "sha256": "b721448fc81c4f5c44b61695e5a94a929062e550134c1470b27070dc152d16cf"
+    },
+    {
+      "path": "Assets/Frontier/Tests/PlayMode/HaudenosauneeSkirmishTests.cs.meta",
+      "sha256": "b8112975e800cfa921a8d08a8d299083abf177176f5ff1513c549ba14f3182b4"
+    },
+    {
+      "path": "Assets/Resources/Rules.json",
+      "sha256": "a04c616b1f924fd8c7d2bcda84e2ccd13f4f375e6c036cc39ba5cdc17e1761df"
+    }
+  ],
+  "preview": {
+    "path": "Docs/Showcase/haud202-relay.jpg",
+    "sha256": "d368ace6dda82d8bee5abd825913ff4031287edcde537ce6c2a9627aef67ccbe"
+  },
+  "native": {
+    "receipt": "Builds/Haudenosaunee202/Native/smoke.json",
+    "receiptSha256": "e6d34159123da964b5ae29922b83e5c1ab90ac3c3cecfe1ed2581b32b852a9f8",
+    "eventLog": "Builds/Haudenosaunee202/Native/Data/Reports/20261202-183849-138-2d4179a8615d4b248af487203d6dcf80-quit-events.jsonl",
+    "eventLogSha256": "2040f5c7111d1f26f1aa3f21381583eafdfb571d378c65e887c066b33e6dcb75",
+    "appBuildGUID": "3dd7913c05ed4af39111bd4319fba423",
+    "civilizations": [
+      "haudenosaunee",
+      "aztec"
+    ],
+    "mapId": "winding",
+    "gameTimeSeconds": 709.8737182617188,
+    "normalQuit": true,
+    "matchFinished": false,
+    "platformWarnings": [
+      "2026-12-03 02:37:27.503 Frontier Reckoning[1379:10065341] error messaging the mach port for IMKCFRunLoopWakeUpReliable"
+    ],
+    "haudMilestones": [
+      {
+        "time": 162.90074157714844,
+        "kind": "ShipmentArrived",
+        "message": "Lakeshore Families arrived",
+        "entity": 1
+      },
+      {
+        "time": 240.10545349121094,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 2",
+        "entity": 1
+      },
+      {
+        "time": 240.10545349121094,
+        "kind": "AgeRouteChosen",
+        "message": "haud_stockade_captain_2",
+        "entity": 1
+      },
+      {
+        "time": 277.20770263671875,
+        "kind": "Payment",
+        "message": "Foundation Relay Storehouse: 0 F / 160 W / 40 C",
+        "entity": 149
+      },
+      {
+        "time": 277.20770263671875,
+        "kind": "Spawn",
+        "message": "Relay Storehouse",
+        "entity": 167
+      },
+      {
+        "time": 283.20806884765625,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 287.00830078125,
+        "kind": "ShipmentArrived",
+        "message": "Settler Reserves arrived",
+        "entity": 1
+      },
+      {
+        "time": 308.2095947265625,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 314.9100036621094,
+        "kind": "BuildingComplete",
+        "message": "Relay Storehouse ready",
+        "entity": 167
+      },
+      {
+        "time": 315.61004638671875,
+        "kind": "RelayShipmentReceiver",
+        "message": "Relay now receives land shipments",
+        "entity": 167
+      },
+      {
+        "time": 325.21063232421875,
+        "kind": "ProductionQueued",
+        "message": "haud_stockade_guard \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 349.21209716796875,
+        "kind": "UnitTrained",
+        "message": "haud_stockade_guard",
+        "entity": 162
+      },
+      {
+        "time": 349.21209716796875,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 374.213623046875,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 374.41363525390625,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 392.41473388671875,
+        "kind": "RelayShipmentReceiver",
+        "message": "Land delivery returned to town",
+        "entity": 167
+      },
+      {
+        "time": 399.4151611328125,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 399.61517333984375,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 418.81634521484375,
+        "kind": "RelayShipmentReceiver",
+        "message": "Relay now receives land shipments",
+        "entity": 167
+      },
+      {
+        "time": 424.61669921875,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 424.81671142578125,
+        "kind": "ProductionQueued",
+        "message": "haud_stockade_guard \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 428.9169616699219,
+        "kind": "ShipmentArrived",
+        "message": "Forest Archers arrived",
+        "entity": 167
+      },
+      {
+        "time": 448.81817626953125,
+        "kind": "UnitTrained",
+        "message": "haud_stockade_guard",
+        "entity": 162
+      },
+      {
+        "time": 478.82000732421875,
+        "kind": "RelayShipmentReceiver",
+        "message": "Land delivery returned to town",
+        "entity": 167
+      },
+      {
+        "time": 493.22088623046875,
+        "kind": "RelayShipmentReceiver",
+        "message": "Relay now receives land shipments",
+        "entity": 167
+      },
+      {
+        "time": 558.0108032226562,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 583.0046997070312,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 583.2046508789062,
+        "kind": "ProductionQueued",
+        "message": "haud_stockade_guard \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 584.4043579101562,
+        "kind": "RelayShipmentReceiver",
+        "message": "Land delivery returned to town",
+        "entity": 167
+      },
+      {
+        "time": 585.1041870117188,
+        "kind": "ShipmentArrived",
+        "message": "Stockade Watch arrived",
+        "entity": 1
+      },
+      {
+        "time": 601.2002563476562,
+        "kind": "RelayShipmentReceiver",
+        "message": "Relay now receives land shipments",
+        "entity": 167
+      },
+      {
+        "time": 607.1987915039062,
+        "kind": "UnitTrained",
+        "message": "haud_stockade_guard",
+        "entity": 162
+      },
+      {
+        "time": 607.1987915039062,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 622.7949829101562,
+        "kind": "RelayShipmentReceiver",
+        "message": "Land delivery returned to town",
+        "entity": 167
+      },
+      {
+        "time": 632.1926879882812,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 632.3926391601562,
+        "kind": "ProductionQueued",
+        "message": "haud_forest_archer \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 650.3882446289062,
+        "kind": "RelayShipmentReceiver",
+        "message": "Relay now receives land shipments",
+        "entity": 167
+      },
+      {
+        "time": 657.3865356445312,
+        "kind": "UnitTrained",
+        "message": "haud_forest_archer",
+        "entity": 162
+      },
+      {
+        "time": 657.5864868164062,
+        "kind": "ProductionQueued",
+        "message": "haud_stockade_guard \u00d71",
+        "entity": 162
+      },
+      {
+        "time": 663.2850952148438,
+        "kind": "AgeAdvanced",
+        "message": "Reached age 3",
+        "entity": 1
+      },
+      {
+        "time": 663.2850952148438,
+        "kind": "AgeRouteChosen",
+        "message": "haud_trail_steward_3",
+        "entity": 1
+      },
+      {
+        "time": 681.5806274414062,
+        "kind": "UnitTrained",
+        "message": "haud_stockade_guard",
+        "entity": 162
+      },
+      {
+        "time": 681.5806274414062,
+        "kind": "ProductionQueued",
+        "message": "haud_stockade_guard \u00d72",
+        "entity": 162
+      },
+      {
+        "time": 705.5747680664062,
+        "kind": "UnitTrained",
+        "message": "haud_stockade_guard",
+        "entity": 162
+      },
+      {
+        "time": 705.5747680664062,
+        "kind": "UnitTrained",
+        "message": "haud_stockade_guard",
+        "entity": 162
+      }
+    ],
+    "relaysCompleted": [
+      {
+        "time": 314.9100036621094,
+        "entity": 167,
+        "position": {
+          "x": 28.0,
+          "y": 41.0
+        }
+      }
+    ],
+    "relayArrivals": [
+      {
+        "time": 428.9169616699219,
+        "entity": 167,
+        "message": "Forest Archers arrived"
+      }
+    ]
+  },
+  "package": {
+    "zip_path": "Builds/Haudenosaunee202/Frontier-Reckoning-202-macOS.zip",
+    "zip_bytes": 195448308,
+    "zip_sha256": "f4adaf48c286e4256219044eefa0562b4c46ff743bb5840afca42255e94dcf7a",
+    "archived_app_all_files_sha256_match": true
+  }
+}

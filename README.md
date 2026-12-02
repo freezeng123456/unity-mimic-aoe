@@ -26,6 +26,7 @@
 - **马耳他骑士团**新增港防卫兵、救护所、骑士团医师和八张瓦莱塔船运。 [199 对局与画面](Docs/Content-199.md)
 - **意大利商贸**在凉廊经营付费合同，持有贸易站提高到货收益，用行会长柄兵保护商路。 [200 对局与画面](Docs/Content-200.md)
 - **阿兹特克湖田**借天然水岸提高村民耕作产量，训练堤道长矛兵、湖畔弓兵和堤岸工兵。 [201 对局与画面](Docs/Content-201.md)
+- **豪德诺索尼前线增援**用长屋接通补给仓，指定陆上船运落点，并用林地弓兵、火枪手及野战炮支援。 [202 对局与画面](Docs/Content-202.md)
 
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
@@ -93,7 +94,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 201，可用 200 回退，整体美术仍在完善。** 本地包为 `Builds/AztecLake201/Frontier-Reckoning-201-macOS.zip`。 [201 阿兹特克阵容与验证](Docs/Content-201.md)
+**当前本地开发候选为 202，可用 201 回退，整体美术仍在完善。** 本地包为 `Builds/Haudenosaunee202/Frontier-Reckoning-202-macOS.zip`。 [202 豪德诺索尼阵容与验证](Docs/Content-202.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -14,6 +14,7 @@ namespace Frontier
                 Indian=>Brahmin,
                 Lakota=>LakotaWarChief,
                 Aztec=>AztecLakeGuide,
+                Haudenosaunee=>HaudGuide,
                 _=>"explorer"
             };
 

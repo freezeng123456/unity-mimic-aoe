@@ -12,7 +12,7 @@ namespace Frontier
 
             bool PhasedFrenchConstruction => FrenchProduction || french && entity.def.id is "house" or "town";
             bool PhasedConstruction => PhasedFrenchConstruction || OttomanSettlementBuilding || BritishSettlementBuilding ||
-                DutchSettlementBuilding || MaltaSettlementBuilding || ItalianSettlementBuilding || AztecSettlementBuilding;
+                DutchSettlementBuilding || MaltaSettlementBuilding || ItalianSettlementBuilding || AztecSettlementBuilding || HaudSettlementBuilding;
 
             void EnsureConstructionGeometry()
             {

@@ -127,6 +127,8 @@ namespace Frontier
                 key=unchecked(key*31+(game.World.InformersReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.Daimyo)
                 key=unchecked(key*31+(game.World.LandShipmentDaimyo(p.id)?.id??0));
+            if(selected?.def.id==World.HaudRelay)
+                key=unchecked((key*31+p.LandShipmentReceiverId)*31+(game.World.RelayShipmentReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.PorcelainTower)
                 key=unchecked(key*31+(int)selected.tradeMode);
             if(selected?.def.id==World.SummerPalace)
@@ -327,6 +329,12 @@ namespace Frontier
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
                     details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
+                {
+                    string reason=w.RelayShipmentReason(p.id,selected);
+                    details.text+="\n"+(w.LandShipmentRelay(p.id)==selected?"Receiving land shipments":
+                        reason==""?"Longhouse connected · Ready for land shipments":reason);
+                }
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.PendingAgeWonder(game.ObserverPlayer) is EntityState wonder)
                     details.text+=$"\n{wonder.def.name} · Age {wonder.ageWonderAge} at completion\nConstruction {wonder.construction:P0}";
                 else if(selected.owner==game.ObserverPlayer&&selected.ageWonderAge>0&&!selected.Complete)
@@ -487,6 +495,17 @@ namespace Frontier
                     },tip,true);
                 }
                 if(e.def.id=="workshop")add("MANUFACTURE",()=>ShowManufacture(e,0),"Assign settlers by right-clicking this workshop. Orders need artisans physically working here.",true);
+                if(e.def.id==World.HaudRelay&&!world.IndependenceActive)
+                {
+                    bool selected=world.Players[player].LandShipmentReceiverId==e.id;
+                    string reason=world.RelayShipmentReason(player,e);
+                    add(selected?"RESET LAND DROP-OFF":"RECEIVE LAND SHIPMENTS",()=>
+                    {
+                        SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.SetShipmentReceiver,
+                            actors=new[]{e.id},index=selected?0:1});
+                        InvalidateActions();
+                    },"Arriving land shipments use this relay while its Longhouse link stands. "+reason,selected||reason=="");
+                }
                 if(e.def.id==World.ItalianLoggia)
                     foreach(var contract in World.ItalianContracts)
                     {
@@ -710,11 +729,12 @@ namespace Frontier
                 World.Hausa=>"Send livestock and reinforcements from Kano. Save Influence for Palace recruits.",
                 World.Ethiopian=>"Send supplies and reinforcements from Gondar. Mines fund alliances and Palace recruits.",
                 World.Lakota=>"Send hunters, riders and bison through the Great Council. Community Plaza ceremonies put villagers to work for experience or training.",
+                World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
                 _=>"Earn XP to request shipments."
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
             deckHelp.verticalOverflow=VerticalWrapMode.Truncate;
-            if(p.civilization==World.Japanese)
+            if(p.civilization is World.Japanese or World.Haudenosaunee)
                 homeDestination108=Label(box,LandShipmentDestination108(game.World,p.id),new Rect(25,115,825,25),17,gold);
             int rows=Mathf.Max(1,Mathf.CeilToInt(cards.Count/5f));
             BuildHomeCityCardDetails(box);
@@ -810,6 +830,7 @@ namespace Frontier
             "malta"=>"HOME CITY · VALLETTA",
             World.Italian=>"HOME CITY · GENOA",
             World.Aztec=>"HOME CITY · TENOCHTITLAN",
+            World.Haudenosaunee=>"HOME CITY · ONONDAGA",
             _=>"HOME CITY"
         };
         private static string IndianSummary117(World world,EntityState entity)=>entity.def.id switch

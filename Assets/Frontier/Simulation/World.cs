@@ -120,7 +120,7 @@ namespace Frontier
             if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
-            if(e.owner>=0&&Players[e.owner].landShipmentDaimyo==e.id)Players[e.owner].landShipmentDaimyo=0;
+            if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
             OnEntityRemoved(e);
             if(!consumed&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
@@ -155,7 +155,8 @@ namespace Frontier
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
-            if(c.kind==CommandKind.SetShipmentReceiver)return SetDaimyoShipmentReceiver(c);
+            if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization==Haudenosaunee?
+                SetRelayShipmentReceiver(c):SetDaimyoShipmentReceiver(c);
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
             if(c.kind==CommandKind.NizamStance)return SetNizamStance(c);
             if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);

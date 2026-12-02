@@ -68,7 +68,8 @@ namespace Frontier
             bool landWorkers=workers.Exists(e=>e.Alive&&e.owner==player&&e.Worker&&!e.def.waterborne);
             bool town=own.Exists(e=>e.Alive&&e.def.id=="town");
             result.HasReceiver=own.Exists(e=>e.Alive&&e.Complete&&
-                (e.def.id=="town"||e.def.id=="tower"||e.def.id==World.ChineseVillage||e.def.id==World.Blockhouse));
+                (e.def.id=="town"||e.def.id=="tower"||e.def.id==World.ChineseVillage||e.def.id==World.Blockhouse))||
+                world.LandShipmentRelay(player)!=null;
             result.TownRecovery=!town&&landWorkers;result.VisibleWoodRemaining=woodAmount;
             float coinNeed=0;
             foreach(var producer in own)if(producer.Alive&&producer.Complete)

@@ -36,6 +36,10 @@ namespace Frontier
                 World.AztecLakeGuide=>"native_scout",
                 World.AztecLakeBowman=>"lakota_cetan_bow",
                 World.AztecCausewayGuard or World.AztecSapper=>"lakota_club_warrior",
+                World.HaudGuide=>"native_scout",
+                World.HaudArcher=>"lakota_cetan_bow",
+                World.HaudGuard=>"lakota_club_warrior",
+                World.HaudMarksman=>"lakota_rifle_rider",
                 _=>id
             };
             if(installed==null)

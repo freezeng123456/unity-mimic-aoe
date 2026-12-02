@@ -37,16 +37,17 @@ namespace Frontier
             return CommandResult.Ok("Land shipments follow your Daimyo");
         }
 
-        private static void ValidateDaimyoShipmentReceivers(WorldSnapshot snapshot)
+        private static void ValidateLandShipmentReceivers(WorldSnapshot snapshot)
         {
             foreach(var player in snapshot.players)
             {
                 var state=player.state;
-                if(state.landShipmentDaimyo==0)continue;
-                var receiver=Array.Find(snapshot.entities,entity=>entity.state.id==state.landShipmentDaimyo);
-                if(state.civilization!=Japanese||receiver?.definition!=Daimyo||receiver.state.owner!=state.id||
+                if(state.LandShipmentReceiverId==0)continue;
+                var receiver=Array.Find(snapshot.entities,entity=>entity.state.id==state.LandShipmentReceiverId);
+                string definition=state.civilization switch { Japanese=>Daimyo,Haudenosaunee=>HaudRelay,_=>null };
+                if(definition==null||receiver?.definition!=definition||receiver.state.owner!=state.id||
                     !receiver.state.Alive||!receiver.state.Complete)
-                    throw new ArgumentException("Invalid snapshot: Daimyo shipment receiver");
+                    throw new ArgumentException("Invalid snapshot: land shipment receiver");
             }
         }
     }

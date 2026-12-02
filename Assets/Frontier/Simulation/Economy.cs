@@ -85,6 +85,8 @@ namespace Frontier
             if(id==LakotaTribalMarketplace&&VisibleTribalMarketplaceMine(player,d,point)==null)
                 return "Place beside a visible coin mine without a Tribal Marketplace";
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
+            if(id==HaudRelay&&RelayLonghouse(player,point)==null)
+                return "Place within 14 m of a completed Longhouse on the same bank";
             if(id=="dock")
             {
                 var shore=DockPlacementReason(point);if(shore!="")return shore;
@@ -646,7 +648,7 @@ namespace Frontier
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
             var d=ShipmentUnit(p.id,card);
-            EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):LandShipmentDaimyo(p.id)??FindReceiver(p.id);
+            EntityState receiver=d?.waterborne==true?FindNavalReceiver(p.id):SpecialLandShipmentReceiver(p.id)??FindReceiver(p.id);
             if(receiver==null){shipment.waiting=d?.waterborne==true?"Naval shipment needs a completed harbor":"Need a town center or watchtower";return;}
             int escorts=ShipmentEscortCount(p.id,card);
             EntityDef escort=escorts>0?Rules.Entity(Uhlan):null;
@@ -660,8 +662,13 @@ namespace Frontier
             if(d!=null&&UnitLimitReason(p.id,d,card.count)!=""){shipment.waiting=UnitLimitReason(p.id,d,card.count);return;}
             if((d!=null||escorts>0||delhiSettler!=null)&&p.usedPopulation+p.reservedPopulation+ShipmentPopulation(p.id,card)>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
-            if(d!=null&&!FindSpawnPositions(receiver,card.count,d,out unitPositions))
-            {shipment.waiting="Arrival area blocked";return;}
+            if(d!=null)
+            {
+                bool found=receiver.def.id==HaudRelay
+                    ?FindSpawnPositions(receiver,card.count,d.radius,out unitPositions,null,0,sameDryLand:true)
+                    :FindSpawnPositions(receiver,card.count,d,out unitPositions);
+                if(!found){shipment.waiting="Arrival area blocked";return;}
+            }
             var landPositions=d?.waterborne==false?unitPositions:null;
             float landRadius=d?.radius??0;
             if(escorts>0)
@@ -683,7 +690,7 @@ namespace Frontier
                 landRadius=Mathf.Max(landRadius,delhiSettler.radius);
             }
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
-                receiver.def.id==Daimyo?receiver:null))
+                receiver.def.id is Daimyo or HaudRelay?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
             if(unitPositions!=null)foreach(var point in unitPositions)Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
             if(escortPositions!=null)
@@ -701,14 +708,15 @@ namespace Frontier
             p.shipments.Remove(shipment);Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived");
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
-            EntityState mobileReceiver=null)
+            EntityState deliveryReceiver=null)
         {
             var definitions=new List<string>();var amounts=new List<float>();
             if(crates.food>0){definitions.Add("crate_food");amounts.Add(crates.food);}if(crates.wood>0){definitions.Add("crate_wood");amounts.Add(crates.wood);}if(crates.coin>0){definitions.Add("crate_coin");amounts.Add(crates.coin);}
             if(extraCoin>0){definitions.Add("crate_coin");amounts.Add(extraCoin);}
             if(definitions.Count==0)return true;
-            var receiver=mobileReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
-            if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius))return false;
+            var receiver=deliveryReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
+            if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius,
+                sameDryLand:receiver.def.id==HaudRelay))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
         public void AwardXp(int player,float amount,int entity,string reason)
