@@ -137,7 +137,7 @@ namespace Frontier
             var workerDefinition=world.WorkerDefinition(player);bool paidWorkers=world.AutoRecruitSeconds(player)<=0;
             int workerBatch=world.TrainingBatchSize(player,workerDefinition.id);
             var workerCost=world.UnitCost(player,workerDefinition)*workerBatch;
-            bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies);
+            bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies,out int opposingFormation);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&world.RangedRange(e)>=16&&(e.position-home).sqrMagnitude<40*40);
@@ -149,7 +149,7 @@ namespace Frontier
                 !fundOpeningInfantry&&(!underAttack||soldierCount>=6||workers.Count<12);
             int raiders=combatEnemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
             int gatheringWorkforce=workers.Count+(german?Mathf.FloorToInt(workers.FindAll(e=>e.def.id==World.SettlerWagon).Count*.8f):0);
-            agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance);
+            agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance,opposingFormation);
             var politicalReserve=revolution.Reserve;
             bool saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;
             if(town!=null&&town.Complete&&town.queue.Count==0)

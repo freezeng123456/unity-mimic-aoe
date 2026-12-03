@@ -1,0 +1,115 @@
+{
+  "candidate": 231,
+  "unity": "6000.6.3f1",
+  "sourceInputs": {
+    "trackedProjectFiles": 1754,
+    "byteIdentical": 1750,
+    "warmProjectDifferences": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "b008afa91598317584a515d53605014833ff7c904c5d10ba1371eafbcaca6828"
+  },
+  "ruleTests": {
+    "report": "Builds/Defense231/edit-home.xml",
+    "passed": 92,
+    "failed": 0,
+    "sha256": "396d4a4af15a0bb1aafc4f1d2b33fb584447e90593e3f339e0e8c96eb071e7ac"
+  },
+  "playModeTests": {
+    "report": "Builds/Defense231/play.xml",
+    "passed": 9,
+    "failed": 0,
+    "sha256": "747e71fb31c226b6ecf16fa13fa81146f5f6287bf57d7ac6b99385de9576c4a9"
+  },
+  "strategyComparison": {
+    "difficulty": "standard",
+    "map": "frontier",
+    "seed": 314156,
+    "decks": [
+      "economy",
+      "military"
+    ],
+    "229": {
+      "ageFourPaymentAt": 829.1445922851562,
+      "originalTownLostAt": 1032.6949462890625,
+      "replacementTownPaidAt": null,
+      "replacementTownCompleteAt": null,
+      "regroupOrdersBeforeFirstLoss": 0,
+      "furthestRegroupBeforeFirstLoss": 0,
+      "report": "Builds/IncaWarden229/Strategy/result.json",
+      "eventLogSha256": "d503da482bf12282f1810383621dec4bd35d799a156e1e89a2f9590e7289be66",
+      "finishedAt": 1320.0247802734375,
+      "winner": -1,
+      "incaTroopsTrainedFrom790To1320": 10,
+      "incaAtCutoff": {
+        "age": 4,
+        "workers": 0,
+        "sheltered": 0,
+        "food": 0,
+        "wood": 0,
+        "coin": 0,
+        "army": 0
+      }
+    },
+    "231": {
+      "ageFourPaymentAt": 1052.2901611328125,
+      "originalTownLostAt": 1228.147216796875,
+      "replacementTownPaidAt": 1198.6544189453125,
+      "replacementTownCompleteAt": 1251.2415771484375,
+      "regroupOrdersBeforeFirstLoss": 17,
+      "furthestRegroupBeforeFirstLoss": 7.999999898557007,
+      "report": "Builds/Defense231/StrategyHome/result.json",
+      "eventLogSha256": "a6cd22a9e84a0926da6438e5bdf7f3f7639c5939b2cac90d3f31a0dc208caafb",
+      "finishedAt": 1320.0247802734375,
+      "winner": -1,
+      "incaTroopsTrainedFrom790To1320": 27,
+      "incaAtCutoff": {
+        "age": 4,
+        "workers": 34,
+        "sheltered": 0,
+        "food": 4,
+        "wood": 25,
+        "coin": 0,
+        "army": 4
+      }
+    },
+    "originalTownSurvivalGain": 195.4522705078125
+  },
+  "nativeClient": {
+    "buildGUID": "55ddabdd8d364219b0c7a3781a8d5b6c",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 1402.8045654296875,
+    "runtimeErrorLines": []
+  },
+  "nativeWindow": {
+    "requestedResolution": "1280x720",
+    "reportedResolution": "2602x1632",
+    "captureDuringRun": "Builds/Defense231/Native/progress-preview.jpg",
+    "automatedFinalWindowUnavailable": true
+  },
+  "nativeMilestones": {
+    "ageFourPaymentAt": 1052.2901611328125,
+    "originalTownLostAt": 1228.147216796875,
+    "replacementTownPaidAt": 1198.6544189453125,
+    "replacementTownCompleteAt": 1251.2415771484375,
+    "regroupOrdersBeforeFirstLoss": 17,
+    "furthestRegroupBeforeFirstLoss": 7.999999898557007
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-231.app",
+    "zip_path": "Builds/Defense231/Frontier-Reckoning-231-macOS.zip",
+    "zip_bytes": 195536153,
+    "zip_sha256": "d004c59cd29b9ef8820ca4b89375dff14bcfc5cd5c185496fd85ae2394422260",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

@@ -128,6 +128,39 @@ namespace Frontier.Tests
             Assert.IsTrue(w.Events.Any(e=>e.kind=="BuildingComplete"&&e.entity==replacement.id));
         }
 
+        [TestCase(false,false)]
+        [TestCase(true,false)]
+        [TestCase(false,true)]
+        public void AnOutnumberedArmyHoldsCoverInsteadOfChargingTheVisibleFormation(bool nearHome,bool marching)
+        {
+            var a=new Arena(openingSoldiers:marching?10:3,age:3);
+            var w=a.world;
+            Assert.AreEqual(marching?AiArmyPhase072.March:AiArmyPhase072.Muster,a.plan.Phase);
+            var home=w.OpeningTownPosition(0);
+            while(w.Time<a.plan.CaptureState().reviewAt+.01f)w.Tick();
+            var front=Enumerable.Range(0,16).Select(i=>new Vector2(Mathf.Cos(i*Mathf.PI/8),Mathf.Sin(i*Mathf.PI/8)))
+                .First(direction=>w.Navigation.IsAreaFree(home+direction*(nearHome?21:51),9,9));
+            var center=home+front*(nearHome?21:51);
+            var side=new Vector2(-front.y,front.x);
+            if(!nearHome)w.Spawn("trade_post",0,center-front*3);
+            int opponents=marching?16:6;
+            for(int i=0;i<opponents;i++)w.Spawn("musketeer",1,center+side*(i-(opponents-1)*.5f)*1.15f);
+            w.Fog.Reveal(0,center,10);
+            var own=w.Entities.Where(e=>e.Alive&&e.owner==0).ToList();
+            var enemies=w.Entities.Where(e=>e.Alive&&e.owner==1&&w.IsVisible(0,e)).ToList();
+            Assert.AreEqual(nearHome,a.plan.HasImmediateThreat(own,enemies,out int pressure));
+            Assert.AreEqual(opponents,pressure);
+            int cursor=w.Events.Count;
+            a.Review();
+            Assert.AreEqual(nearHome?AiArmyPhase072.Defend:AiArmyPhase072.Muster,a.plan.Phase);
+            if(marching)Assert.IsEmpty(a.plan.WaveMembers,"A committed expedition must be able to turn back together");
+            Assert.That(Vector2.Distance(a.barracks.rally,home),Is.LessThanOrEqualTo(18));
+            Assert.That(Vector2.Dot(a.barracks.rally-home,front),Is.LessThanOrEqualTo(0));
+            Assert.IsFalse(w.Events.Skip(cursor).Any(e=>e.kind=="Command"&&e.player==0&&e.message.StartsWith("Attack")));
+            Assert.IsTrue(own.Where(e=>e.def.id=="musketeer").All(e=>e.hold||
+                e.orders.Count==1&&e.orders.Peek().kind==OrderKind.Move&&Vector2.Distance(e.orders.Peek().point,home)<25));
+        }
+
         [TestCase("Muster")][TestCase("March")][TestCase("Defend")]
         public void ColdRestorePreservesCohortAndTheActualSubsequentWorld(string phase)
         {

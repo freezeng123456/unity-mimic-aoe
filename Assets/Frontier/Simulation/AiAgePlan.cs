@@ -23,13 +23,14 @@ namespace Frontier
                 SnapshotCodec.Finite(state.bestCoverage)&&state.bestCoverage>=0&&state.bestCoverage<=3.001f,"age plan clocks or coverage");
             TargetAge=state.targetAge;saving=state.saving;retryAt=state.retryAt;resumeAt=state.resumeAt;progressAt=state.progressAt;bestCoverage=state.bestCoverage;
         }
-        public void Tick(EntityState town,int workers,int soldiers,int visibleRaiders,bool advancing,bool allowAdvance=true)
+        public void Tick(EntityState town,int workers,int soldiers,int visibleRaiders,bool advancing,bool allowAdvance=true,int opposingFormation=0)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
             var p=world.Players[player];
             if(!allowAdvance||p.politicalPhase!=PoliticalPhase.Empire||world.WorkerSourcesClosed(player))
             {if(TargetAge>0)End(town,"Political commitment replaces age savings",0);return;}
             bool protectedDevelopment=world.TreatyRemainingSeconds>SkirmishAI.TreatyMobilizationSeconds;
+            int defenseFloor=protectedDevelopment||p.age<3?0:AiArmyPlan072.RequiredMuster(p.age)-2;
             if(world.TreatyActive&&!protectedDevelopment&&p.age>=2&&soldiers<AiArmyPlan072.RequiredMuster(p.age))
             {
                 if(TargetAge>0)End(town,"Treaty ending; fund the field army",0);
@@ -45,11 +46,12 @@ namespace Frontier
             if(TargetAge==0)
             {
                 if(world.Time<retryAt||advancing||p.age>=world.MaxAge||town==null||!town.Alive||!town.Complete||
-                    workers<required||!protectedDevelopment&&p.age>1&&soldiers<8)return;
+                    workers<required||!protectedDevelopment&&p.age>1&&soldiers<Math.Max(8,defenseFloor))return;
                 TargetAge=p.age+1;saving=true;progressAt=world.Time;resumeAt=world.Time;bestCoverage=Coverage();
                 Log(town,"Saving for age "+TargetAge);
             }
-            if(visibleRaiders>0&&soldiers<4)
+            bool rebuildDefense=soldiers<defenseFloor||!protectedDevelopment&&p.age>=3&&opposingFormation>=4&&opposingFormation>soldiers+2;
+            if(rebuildDefense||visibleRaiders>0&&soldiers<4)
             {
                 if(saving)Log(town,"Pause age "+TargetAge+" savings to defend");
                 saving=false;resumeAt=world.Time+20;progressAt=world.Time;return;

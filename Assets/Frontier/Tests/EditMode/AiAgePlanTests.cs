@@ -9,7 +9,7 @@ namespace Frontier.Tests
         World world; EntityState town;
         [SetUp] public void SetUp()
         {
-            world = new World(JsonUtility.FromJson<RuleCatalog>(JsonUtility.ToJson(Catalog.Load())));
+            world = new World(JsonUtility.FromJson<RuleCatalog>(JsonUtility.ToJson(Catalog.Load())),maxAge:5);
             town = world.Entities.Find(e => e.owner == 0 && e.def.id == "town");
             world.Players[0].resources = new Cost(0, 0, 0);
         }
@@ -35,6 +35,25 @@ namespace Frontier.Tests
         {
             var plan = new AiAgePlan(world, 0); plan.Tick(town, 12, 0, 0, false); Assert.IsTrue(plan.Saving);
             plan.Tick(town, 12, 0, 0, true); Assert.AreEqual(0, plan.TargetAge);
+        }
+
+        [Test] public void FortressSavingsReleaseWhenTheArmyCollapsesEvenOutsideTheTownRaidRadius()
+        {
+            world.Players[0].age=3;
+            world.Players[0].resources=new Cost(2500,600,1500);
+            var plan=new AiAgePlan(world,0);
+            plan.Tick(town,30,12,0,false);
+            Assert.IsTrue(plan.Saving);
+            plan.Tick(town,30,6,0,false);
+            Assert.IsFalse(plan.Saving);
+            Assert.AreEqual(0,plan.Reserve.food);
+            Assert.AreEqual(4,plan.TargetAge);
+            for(int tick=0;tick<202;tick++)world.Tick();
+            plan.Tick(town,30,8,0,false,opposingFormation:13);
+            Assert.IsFalse(plan.Saving,"A visible superior formation keeps the defense wallet available");
+            for(int tick=0;tick<202;tick++)world.Tick();
+            plan.Tick(town,30,9,0,false,opposingFormation:0);
+            Assert.IsTrue(plan.Saving);
         }
         [Test] public void StalledSavingsExitAfterOneHundredFiftySimulationSeconds()
         {

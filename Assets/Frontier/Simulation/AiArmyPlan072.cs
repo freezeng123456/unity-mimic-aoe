@@ -34,6 +34,8 @@ namespace Frontier
         bool Regicide=>world.MapObjective.mode==World.RegicideMode;
         bool UsesLocalDefense=>!world.HasScenario&&(world.MapObjective.mode=="elimination"||
             world.IndependenceActive||World.IsTreatyMode(world.MapObjective.mode));
+        bool ManagesFortressFormations=>UsesLocalDefense&&world.Players[player].age>=3;
+        const int OpposingCompanySize=6;
         EntityState OwnRegent=>Regicide?world.Regent(player):null;
         internal static int RequiredMuster(int age)=>age<=2?6:age==3?10:14;
         public AiArmyPhase072 Phase=>phase;
@@ -83,13 +85,28 @@ namespace Frontier
             return IsThreat(enemy)&&(enemy.position-point).sqrMagnitude<Mathf.Pow(Mathf.Max(18,world.RangedRange(enemy)+8),2);
         }
         public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies)
+            =>HasImmediateThreat(own,visibleEnemies,out _);
+
+        public bool HasImmediateThreat(List<EntityState> own,List<EntityState> visibleEnemies,out int opposingFormation)
         {
+            opposingFormation=0;
             if(world.TreatyActive)return false;
             var threat=ChooseThreat(own,visibleEnemies,out _,out bool coreThreat);
-            return RequiresRecall(threat,coreThreat);
+            if(ManagesFortressFormations&&threat!=null&&!threat.def.waterborne)
+                opposingFormation=CountLandFormation(threat,visibleEnemies);
+            return RequiresRecall(threat,coreThreat,opposingFormation);
         }
-        bool RequiresRecall(EntityState threat,bool coreThreat)=>threat!=null&&
-            (!UsesLocalDefense||!threat.def.waterborne&&(coreThreat||phase!=AiArmyPhase072.March));
+        bool RequiresRecall(EntityState threat,bool coreThreat,int opposingFormation)=>threat!=null&&
+            (!UsesLocalDefense||!threat.def.waterborne&&(coreThreat||
+                phase!=AiArmyPhase072.March&&opposingFormation<OpposingCompanySize));
+
+        int CountLandFormation(EntityState threat,List<EntityState> enemies)
+        {
+            int count=0;
+            foreach(var enemy in enemies)
+                if(!enemy.def.waterborne&&(enemy.position-threat.position).sqrMagnitude<=22*22&&IsThreat(enemy))count++;
+            return count;
+        }
         bool InWeaponRange(EntityState attacker,EntityState target)
         {
             float edge=world.EdgeDistance(attacker,target);
@@ -148,7 +165,7 @@ namespace Frontier
                         world.Layout.LandRegion(enemy.position)!=world.Layout.LandRegion(asset.position))
                     {if(!InWeaponRange(enemy,asset))continue;}
                     else if(distance>=reach*reach)continue;
-                    bool core=!enemy.def.waterborne&&(asset.def.id=="town"||
+                    bool core=!enemy.def.waterborne&&(asset.def.id=="town"||building&&asset.Worker||
                         asset.def.id!="dock"&&(asset.position-home).sqrMagnitude<=25*25);
                     float score=distance+(asset.def.id=="town"?-300:asset.Worker?-100:0)+(core?0:10000);
                     if((score<best||score==best&&(chosen==null||enemy.id<chosen.id))&&(canIntercept==null||canIntercept(enemy)))
@@ -255,13 +272,14 @@ namespace Frontier
         }
         void ChangePhase(AiArmyPhase072 next,string reason)
         {if(phase==next)return;phase=next;world.Emit("AIArmyPhase",player,0,reason,wave.Count,0,hasStage?stage:Home);}
-        void RallyProducers(List<EntityState> own)
+        void RallyProducers(List<EntityState> own,Vector2 point)
         {
             foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||
                 e.def.id==World.WarAcademy||e.def.id==World.ChineseCastle||e.def.id==World.SummerPalace||e.def.id==World.Blockhouse||
                 e.def.id==World.AgraFort||e.def.id==World.Caravanserai||e.def.id==World.CharminarGate||e.def.id==World.HausaPalace||e.def.id==World.EthiopianPalace||e.def.id==World.LakotaWarHut||e.def.id==World.LakotaCorral||
+                ManagesFortressFormations&&(e.def.id is World.IncaLodge or World.IncaReserveHall or World.IncaYard or World.IncaRidgeCitadel)||
                 e.def.id=="factory"&&e.factoryMode=="artillery")&&
-                (e.rallyTarget!=0||(e.rally-stage).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=stage});
+                (e.rallyTarget!=0||(e.rally-point).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=point});
         }
         void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false,bool forceCommand=false)
         {
@@ -308,6 +326,35 @@ namespace Frontier
             }
             if(attackers.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=attackers.ToArray(),order=OrderKind.Attack,target=target.id});
             if(approaching.Count>0)Dispatch(approaching,OrderKind.AttackMove,target.position,water);
+        }
+
+        void HoldCoveredDefense(List<EntityState> own,List<EntityState> defenders,EntityState threat,AiWaterEconomy water,bool safeStage)
+        {
+            Vector2 home=Home;
+            Vector2 away=(home-threat.position).normalized;
+            if(away==Vector2.zero)away=Vector2.down;
+            Vector2 fromHome=stage-home;
+            bool stageCoversHome=safeStage&&fromHome.sqrMagnitude<=18*18&&Vector2.Dot(fromHome,away)>=0;
+            Vector2 point=stageCoversHome?stage:world.Navigation.NearestWalkable(home+away*8,.5f);
+            RallyProducers(own,point);
+            var holding=new List<int>();
+            var moving=new List<int>();
+            foreach(var unit in defenders)
+            {
+                var goal=water.LandArmyDestination(unit,point);
+                if((unit.position-goal).sqrMagnitude<3*3)
+                {
+                    if(!unit.hold)holding.Add(unit.id);
+                    continue;
+                }
+                if(unit.orders.Count==1&&unit.orders.Peek().kind==OrderKind.Move&&
+                    (unit.orders.Peek().point-goal).sqrMagnitude<3*3)continue;
+                if((goal-point).sqrMagnitude<1)moving.Add(unit.id);
+                else Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Move,point=goal});
+            }
+            if(holding.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=holding.ToArray(),order=OrderKind.Hold,point=point});
+            if(moving.Count>0&&Send(new GameCommand{kind=CommandKind.Order,actors=moving.ToArray(),order=OrderKind.Move,point=point}).accepted)
+                world.Emit("AIArmyCover",player,0,"Defenders regroup under home cover",moving.Count,threat.id,point);
         }
 
         void SendRavineRunnersAfterGuns(List<EntityState> defenders,List<EntityState> enemies)
@@ -434,26 +481,40 @@ namespace Frontier
             // while the army must defend immediately. Correct production rally
             // before that dispatch, rather than sending new troops to the gun.
             bool stageReady=SelectStage(own,soldiers,visibleEnemies);
-            if(stageReady)RallyProducers(own);
             if(world.TreatyActive)
             {
-                if(stageReady)Dispatch(soldiers,OrderKind.Move,stage,water,true);
+                if(stageReady)
+                {
+                    RallyProducers(own,stage);
+                    Dispatch(soldiers,OrderKind.Move,stage,water,true);
+                }
                 return;
             }
             Predicate<EntityState> canIntercept=(Regicide||world.Layout.RequiresTransport)&&soldiers.Count>0
                 ?enemy=>soldiers.Exists(unit=>CanPursueTarget(unit,enemy)):null;
             var threat=ChooseThreat(own,visibleEnemies,out bool protecting,out bool coreThreat,canIntercept);
-            if(RequiresRecall(threat,coreThreat))
+            int opposingFormation=ManagesFortressFormations&&threat!=null&&!threat.def.waterborne?CountLandFormation(threat,visibleEnemies):0;
+            if(RequiresRecall(threat,coreThreat,opposingFormation))
             {
                 var defenders=canIntercept==null?soldiers:soldiers.FindAll(unit=>CanPursueTarget(unit,threat));
                 ChangePhase(AiArmyPhase072.Defend,protecting?"Visible enemy threatens the Regent":"Visible military threatens owned economy");
+                if(opposingFormation>=OpposingCompanySize&&opposingFormation>defenders.Count*1.25f+1)
+                {
+                    HoldCoveredDefense(own,defenders,threat,water,stageReady);
+                    return;
+                }
+                if(stageReady)RallyProducers(own,stage);
                 SendRavineRunnersAfterGuns(defenders,visibleEnemies);
                 if(world.Layout.RequiresTransport||Regicide&&(threat.def.waterborne||threat.def.id==World.RegentDefinition))
                     DispatchTarget(defenders,threat,water);
                 else Dispatch(defenders,OrderKind.AttackMove,threat.position,water);
                 return;
             }
-            if(phase==AiArmyPhase072.Defend&&HasTransportWave)return;
+            if(phase==AiArmyPhase072.Defend&&HasTransportWave)
+            {
+                if(stageReady)RallyProducers(own,stage);
+                return;
+            }
             if(phase==AiArmyPhase072.Defend){wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Visible raid cleared; assemble again");}
             if(world.Players[player].civilization==World.Inca&&world.Players[player].age>=3&&threat==null)
             {
@@ -470,11 +531,22 @@ namespace Frontier
             {wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Combat losses require a new cohort");}
             var localDefense=threat==null?null:soldiers.FindAll(unit=>!wave.Contains(unit.id)&&
                 (unit.position-threat.position).sqrMagnitude<=18*18&&CanPursueTarget(unit,threat));
+            if(localDefense!=null&&opposingFormation>localDefense.Count)
+                localDefense.Clear();
             if(localDefense?.Count>0)DispatchTarget(localDefense,threat,water);
-            if(!stageReady&&phase!=AiArmyPhase072.March)return;
             int muster=RequiredMuster(world.Players[player].age);
             var reserves=soldiers.FindAll(unit=>localDefense==null||!localDefense.Contains(unit));
             var staged=reserves.FindAll(AtStage);
+            int committed=phase==AiArmyPhase072.March?wave.Count:staged.Count;
+            if(!HasTransportWave&&opposingFormation>=OpposingCompanySize&&opposingFormation>committed*1.25f+1)
+            {
+                wave.Clear();guards.Clear();initialWaveSize=0;
+                ChangePhase(AiArmyPhase072.Muster,"Opposing formation outweighs the committed army");
+                HoldCoveredDefense(own,reserves,threat,water,stageReady);
+                return;
+            }
+            if(!stageReady&&phase!=AiArmyPhase072.March)return;
+            if(stageReady)RallyProducers(own,stage);
             bool firstMarch=phase==AiArmyPhase072.Muster&&staged.Count>=muster;
             if(firstMarch)
             {
