@@ -51,7 +51,7 @@ namespace Frontier
                 var source=game.World.Get(ev.entity);
                 bool melee=CombatFeedback.IsMeleeFire(ev);
                 if(source?.def.id=="meiji_grenadier"&&!melee)return;
-                category=melee?SoundCategory.Melee:ProceduralArt.FiresArrow(source?.def.id)?SoundCategory.Bow:
+                category=melee?SoundCategory.Melee:ev.message==World.RidgeJavelinFire||ProceduralArt.FiresArrow(source?.def.id)?SoundCategory.Bow:
                     source!=null&&(source.def.tags&(Tags.Artillery|Tags.Naval))!=0?SoundCategory.Cannon:SoundCategory.Gun;
             }
             else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)

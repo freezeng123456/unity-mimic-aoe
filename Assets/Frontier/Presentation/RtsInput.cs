@@ -26,7 +26,9 @@ namespace Frontier
         public bool AttackMode;
         private int spyglassExplorer;
         public bool SpyglassMode=>spyglassExplorer!=0;
-        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
+        private int ridgeJavelinWarden;
+        public bool RidgeJavelinMode=>ridgeJavelinWarden!=0;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
@@ -151,7 +153,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination",true);}
         public void BeginSpyglass(int actor)
@@ -248,6 +250,31 @@ namespace Frontier
             });
             game.Hud.InvalidateActions();
         }
+
+        public void BeginRidgeJavelin(int actor)
+        {
+            bool wasChoosing=RidgeJavelinMode;
+            SuppressWorldInput();
+            CancelTargetMode();
+            if(!wasChoosing&&game.CanSubmitOrders&&Selected.Contains(actor)&&
+                game.World.RidgeJavelinReason(LocalPlayer,game.World.Get(actor))=="")ridgeJavelinWarden=actor;
+            game.Hud.InvalidateActions();
+        }
+
+        private EntityState ValidRidgeJavelinTarget(Vector2 screen)=>PickVisibleUnit(screen,target=>
+            game.World.RidgeJavelinTargetReason(LocalPlayer,game.World.Get(ridgeJavelinWarden),target)=="");
+
+        public bool TryRidgeJavelinAim(out Vector2 point)
+        {
+            point=default;
+            if(!RidgeJavelinMode||Mouse.current==null||!game.CanSubmitOrders||game.Hud.ModalVisible)return false;
+            Vector2 cursor=Mouse.current.position.ReadValue();
+            if(game.Hud.BlocksWorldInput(cursor))return false;
+            var target=ValidRidgeJavelinTarget(cursor);
+            if(target==null)return false;
+            point=target.position;
+            return true;
+        }
         private EntityState PickHealingTarget(Vector2 screen)=>PickVisibleUnit(screen,target=>
             Selected.Exists(id=>game.World.HealingTargetReason(LocalPlayer,game.World.Get(id),target)==""));
 
@@ -279,7 +306,7 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
@@ -290,7 +317,7 @@ namespace Frontier
             else if(DisembarkMode)game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Disembark,actors=Selected.ToArray(),point=point},GuardTargetResult(CancelTargetMode));
             else if(EmbarkMode||DockRepairMode)game.Notify("Choose a visible transport or friendly harbor in the world view");
             else if(HealMode)game.Notify("Heal: choose a visible wounded friendly or allied land unit in the world view");
-            else if(IncaConvertMode)game.Notify("Choose a visible enemy soldier in the world view");
+            else if(IncaConvertMode||RidgeJavelinMode)game.Notify("Choose a visible enemy soldier in the world view");
             else if(RepairMode)game.Notify("Repair: choose a visible damaged friendly target");
             else if(GarrisonMode)game.Notify("Garrison: choose a visible shelter in the world view");
             else if(AttackMode)IssueOrder(OrderKind.AttackMove,point,0,append,CancelTargetMode);
@@ -303,7 +330,8 @@ namespace Frontier
         private void LateUpdate()
         {
             if(game==null||input==null)return;
-            if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)))CancelTargetMode();
+            if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)||
+                RidgeJavelinMode&&!Selected.Contains(ridgeJavelinWarden)))CancelTargetMode();
             if(input.TakePointerReset())
             {ResetDoubleClick();game.Hud.CancelUiPointer();beganWorld=false;beganMinimap=false;Dragging=false;}
             // Only UI edges wait for newly rebuilt graphics. World commands and
@@ -456,6 +484,13 @@ namespace Frontier
                     var target=PickVisibleUnit(pointer,enemy=>Selected.Exists(id=>
                         game.World.IncaConversionReason(LocalPlayer,game.World.Get(id),enemy)==""))??Pick(pointer,true);
                     IssueOrder(OrderKind.Convert,point,target?.id??0,false,CancelTargetMode);
+                    beganWorld=false;return;
+                }
+                if(RidgeJavelinMode)
+                {
+                    var target=ValidRidgeJavelinTarget(pointer)??Pick(pointer,true);
+                    game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.RidgeJavelin,
+                        actors=new[]{ridgeJavelinWarden},target=target?.id??0},GuardTargetResult(CancelTargetMode));
                     beganWorld=false;return;
                 }
                 if(RepairMode)

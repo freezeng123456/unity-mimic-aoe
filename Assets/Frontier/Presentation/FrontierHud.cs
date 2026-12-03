@@ -147,6 +147,8 @@ namespace Frontier
                 key=unchecked(key*31+(int)selected.lakotaCeremony);
             if(selected?.def.id==World.IncaPriestess)
                 key=unchecked((key*31+(game.Controls.IncaConvertMode?1:0))*31+(selected.incaConvertReadyAt>game.World.Time?1:0));
+            if(selected?.def.id==World.IncaRunner)
+                key=unchecked((key*31+(game.Controls.RidgeJavelinMode?1:0))*31+(selected.ridgeJavelinReadyAt>game.World.Time?1:0));
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -697,6 +699,13 @@ namespace Frontier
                 add(game.Controls.IncaConvertMode?"CANCEL CONVERT":"CONVERT",game.Controls.BeginIncaConversion,
                     "Choose an enemy soldier. Taking fire or losing range interrupts the rite. The recruit needs housing.",
                     game.World.CanUseIncaConversion(e)&&e.incaConvertReadyAt<=game.World.Time);
+            if(e.def.id==World.IncaRunner)
+            {
+                string reason=game.World.RidgeJavelinReason(game.LocalPlayerSlot,e);
+                add(game.Controls.RidgeJavelinMode?"CANCEL JAVELIN":"RIDGE JAVELIN",()=>game.Controls.BeginRidgeJavelin(e.id),
+                    $"Throw at a hostile land unit. The javelin strikes the marked ground. {World.RidgeJavelinCooldown:0}s recharge. {reason}",
+                    game.CanSubmitOrders&&(game.Controls.RidgeJavelinMode||reason==""));
+            }
         }
         private void AddIncaDeliveryAction(EntityState receiver,Action<string,Action,string,bool> add)
         {
@@ -1207,9 +1216,9 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;
-            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":"");
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":"");
             if(!contextLineVisible)orders.text="";
             if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")orders.text+="\n"+reason;
             orders.fontSize=13;orders.resizeTextForBestFit=false;

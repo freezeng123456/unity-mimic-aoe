@@ -936,7 +936,7 @@ namespace Frontier
             =>WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
         float AttackFactor(EntityState e,EntityState target=null)
         {
-            float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);
+            float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);

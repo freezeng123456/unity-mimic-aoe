@@ -151,7 +151,14 @@ namespace Frontier
             EndFineRecoveryTick();
             for(int i=Projectiles.Count-1;i>=0;i--)
             {
-                var p=Projectiles[i];if(Time<p.hitAt)continue;var target=Get(p.target);
+                var p=Projectiles[i];if(Time<p.hitAt)continue;
+                if(p.ridgeJavelin)
+                {
+                    ResolveRidgeJavelin(p);
+                    Projectiles.RemoveAt(i);
+                    continue;
+                }
+                var target=Get(p.target);
                 if(target!=null&&target.Alive&&target.garrisonedIn==0&&IsHostileTarget(p.owner,target)&&(p.owner<0||IsPlayerActive(p.owner)))
                 {
                     var impact=target.position;

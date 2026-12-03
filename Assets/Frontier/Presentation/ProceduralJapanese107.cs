@@ -5,7 +5,7 @@ namespace Frontier
     public static partial class ProceduralArt
     {
         internal static bool UsesBow(string id)=>id is World.CavalryArcher or World.PolishFrontierArcher||id=="longbow"||id=="azap"||id=="native_scout"||id=="yumi"||id=="yabusame"||id=="keshik"||id=="howdah"||id=="fulani_archer"||id=="lakota_bow_rider"||id=="lakota_cetan_bow"||
-            id is World.AztecLakeGuide or World.AztecLakeBowman or World.HaudArcher or World.HaudGuide or World.IncaRunner or World.IncaBowman;
+            id is World.AztecLakeGuide or World.AztecLakeBowman or World.HaudArcher or World.HaudGuide or World.IncaBowman;
         internal static bool FiresArrow(string id)=>UsesBow(id)||id is "consulate_besteiro" or "chu_ko_nu" or World.IncaRaft or World.IncaRidgeCitadel;
         private static bool JapaneseFighter107(string id)=>id=="ashigaru"||id=="yumi"||id=="samurai"||id=="naginata"||
             id=="yabusame"||id==World.Daimyo;

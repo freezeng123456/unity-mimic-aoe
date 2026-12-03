@@ -319,6 +319,9 @@ namespace Frontier
                 var definition=rules.Entity(saved.definition);
                 Require(SnapshotCodec.Finite(e.ravineSprintReadyAt)&&e.ravineSprintReadyAt>=0&&e.ravineSprintReadyAt<=s.time+RavineSprintCooldown+.001f&&
                     (e.ravineSprintReadyAt==0||definition.id==IncaRavineRunner&&e.owner>=0&&e.Alive),"Ravine Runner sprint");
+                Require(SnapshotCodec.Finite(e.ridgeJavelinReadyAt)&&e.ridgeJavelinReadyAt>=0&&e.ridgeJavelinReadyAt<=s.time+RidgeJavelinCooldown+.001f&&
+                    (e.ridgeJavelinReadyAt==0||definition.id==IncaRunner&&e.owner>=0&&e.Alive&&
+                        s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2),"Trail Warden javelin cooldown");
                 Require(SnapshotCodec.Finite(e.cordBindUntil)&&e.cordBindUntil>=0&&e.cordBindUntil<=s.time+CordBindDuration+.001f&&
                     (e.cordBindUntil==0||e.Alive&&IsCordBindTarget(definition)),"weighted cord bind");
                 Require(e.hillsideWound.pulses==0||e.Alive&&e.Complete&&e.garrisonedIn==0&&IsHillsideWoundTarget(definition),
@@ -1042,7 +1045,11 @@ namespace Frontier
                     for(int cell=0;cell<16384;cell++)Require(s.visibility[player*16384+cell]==s.visibility[other*16384+cell],"allied visibility mismatch");
             }
             foreach(int value in s.visibility)Require(value>=0&&value<=2,"visibility cell");
-            foreach(var projectile in s.projectiles)Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&ids.Contains(projectile.target)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
+            foreach(var projectile in s.projectiles)
+            {
+                Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&ids.Contains(projectile.target)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
+                if(projectile.ridgeJavelin)ValidateRidgeJavelin(s,projectile,Require);
+            }
             ValidateSiegeArcherySnapshot(rules,s,teams,Require);
             ValidateHillsideWounds(s,teams,activeCeasefire,treaty&&objective.status=="active"&&s.time<TreatyDuration(objective.mode),Require);
             if(activeCeasefire)

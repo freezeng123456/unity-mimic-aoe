@@ -1,0 +1,271 @@
+{
+  "candidate": 229,
+  "unity": "6000.6.3f1",
+  "sourceInputs": {
+    "trackedProjectFiles": 1754,
+    "byteIdentical": 1750,
+    "warmProjectDifferences": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "19ae9b1ce433d570117791f3c981d1531f5c31e200d3810621f224dc92905af8"
+  },
+  "ruleTests": {
+    "report": "Builds/IncaWarden229/edit-final.xml",
+    "sha256": "61ba19d23065d1ca842a3e86fd5707444f29955eee83dbf9dad2cdce8b8d70ea",
+    "passed": 51,
+    "failed": 0
+  },
+  "playModeTests": {
+    "report": "Builds/IncaWarden229/play-final.xml",
+    "sha256": "dc6fe84c9b1fcc7bdd1d215dcd02939f54bd84ddc80bbd74aa67dccd9f43df9a",
+    "passed": 9,
+    "failed": 0
+  },
+  "initialInputFixture": {
+    "report": "Builds/IncaWarden229/play.xml",
+    "resolution": "The fixture waits for the normal targeting click-through suppression window before clicking the enemy."
+  },
+  "showcase": "Docs/Showcase/warden-javelin229.jpg",
+  "coverage": [
+    "The Trail Warden keeps the opening explorer slot and treasure access, and uses a melee spear.",
+    "Age I, allied troops and workers reject the active javelin. An accepted throw locks a ground aim and charges a cooldown.",
+    "A rider escapes the actual impact position after cold restore. A nearby pikeman takes damage while friendly soldiers and workers stay safe.",
+    "A tribal guard uses the attack aura in an actual swing and loses it when the Warden leaves or dies.",
+    "A normal Inca AI review saves the javelin for a group instead of casting at a lone enemy.",
+    "Mouse input completes the paid age advance, arms the ability, displays its ground marker, and hits two French troops.",
+    "Five animal walking regressions and the courier, Hillside Archer, and Maulguard input tests are included.",
+    "A wounded and separated Warden returns toward home. A Warden without a company limits treasure hunting to the home region."
+  ],
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-229.app",
+    "zip_path": "Builds/IncaWarden229/Frontier-Reckoning-229-macOS.zip",
+    "zip_bytes": 195534685,
+    "zip_sha256": "2b075343a5c606f1f5ca914e1328d48671962d2eabeb3df9c5d640526a562377",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "gameTimeSeconds": 1526.5743408203125,
+    "buildGUID": "51969860270a4153bfcd32fefeed87d3",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "runtimeErrorLines": [],
+    "quitReport": "Builds/IncaWarden229/Native/Data/Reports/20261203-022557-733-debab3988ff54eb4a09d11363b63f7e1-quit.json",
+    "windowCapture": "Builds/IncaWarden229/Native/preview.jpg",
+    "wardenCombat": {
+      "launches": [
+        {
+          "time": 340.81158447265625,
+          "entity": 8,
+          "target": 177,
+          "amount": 34.0,
+          "position": {
+            "x": 81.61325073242188,
+            "y": 82.14279174804688
+          }
+        },
+        {
+          "time": 855.5381469726562,
+          "entity": 8,
+          "target": 213,
+          "amount": 34.0,
+          "position": {
+            "x": 28.440155029296875,
+            "y": 27.82187843322754
+          }
+        }
+      ],
+      "impacts": [
+        {
+          "time": 341.61163330078125,
+          "entity": 8,
+          "target": 177,
+          "amount": 2.0,
+          "position": {
+            "x": 94.61307525634766,
+            "y": 91.79215240478516
+          }
+        },
+        {
+          "time": 856.4379272460938,
+          "entity": 8,
+          "target": 213,
+          "amount": 0.0,
+          "position": {
+            "x": 36.61936950683594,
+            "y": 44.85173034667969
+          }
+        }
+      ],
+      "hitUnits": 2,
+      "wardenTreasureEvents": [
+        {
+          "time": 4.499998092651367,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 0.0
+        },
+        {
+          "time": 29.800077438354492,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 100.0
+        }
+      ],
+      "wardenLosses": [
+        {
+          "time": 867.3352661132812,
+          "id": 8
+        }
+      ],
+      "townCenterLosses": [
+        {
+          "time": 1032.6949462890625,
+          "id": 1
+        }
+      ]
+    }
+  },
+  "strategyAudit": {
+    "aiDifficulty": "standard",
+    "aiDecisionSeconds": 1.2000000476837158,
+    "aiArmySeconds": 7.0,
+    "seed": 314156,
+    "winner": -1,
+    "age0": 4,
+    "age1": 4,
+    "events": 56799,
+    "seconds": 1320.0247802734375,
+    "civilization0": "inca",
+    "civilization1": "france",
+    "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance",
+    "report": "Builds/IncaWarden229/Strategy/result.json",
+    "eventsSha256": "d503da482bf12282f1810383621dec4bd35d799a156e1e89a2f9590e7289be66",
+    "wardenCombat": {
+      "launches": [
+        {
+          "time": 340.81158447265625,
+          "entity": 8,
+          "target": 177,
+          "amount": 34.0,
+          "position": {
+            "x": 81.61325073242188,
+            "y": 82.14279174804688
+          }
+        },
+        {
+          "time": 855.5381469726562,
+          "entity": 8,
+          "target": 213,
+          "amount": 34.0,
+          "position": {
+            "x": 28.440155029296875,
+            "y": 27.82187843322754
+          }
+        }
+      ],
+      "impacts": [
+        {
+          "time": 341.61163330078125,
+          "entity": 8,
+          "target": 177,
+          "amount": 2.0,
+          "position": {
+            "x": 94.61307525634766,
+            "y": 91.79215240478516
+          }
+        },
+        {
+          "time": 856.4379272460938,
+          "entity": 8,
+          "target": 213,
+          "amount": 0.0,
+          "position": {
+            "x": 36.61936950683594,
+            "y": 44.85173034667969
+          }
+        }
+      ],
+      "hitUnits": 2,
+      "wardenTreasureEvents": [
+        {
+          "time": 4.499998092651367,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 0.0
+        },
+        {
+          "time": 29.800077438354492,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 100.0
+        }
+      ],
+      "wardenLosses": [
+        {
+          "time": 867.3352661132812,
+          "id": 8
+        }
+      ],
+      "townCenterLosses": [
+        {
+          "time": 1032.6949462890625,
+          "id": 1
+        }
+      ]
+    },
+    "finalIncaRoster": {
+      "time": 1320.0247802734375,
+      "age": 4,
+      "workers": 0,
+      "army": 0,
+      "population": 0
+    }
+  },
+  "beforeAiTuning": {
+    "report": "Builds/IncaWarden229/StrategyInitial/result.json",
+    "eventsSha256": "e3d736a6c893b76d17f3e1b27f7538fd8859618ebb2b540d2fbfa00f90d7c922",
+    "wardenCombat": {
+      "launches": [],
+      "impacts": [],
+      "hitUnits": 0,
+      "wardenTreasureEvents": [
+        {
+          "time": 4.499998092651367,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 0.0
+        },
+        {
+          "time": 29.800077438354492,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 100.0
+        },
+        {
+          "time": 59.799659729003906,
+          "kind": "TreasureClaimed",
+          "message": "Treasure secured; collect any reward crates",
+          "amount": 0.0
+        }
+      ],
+      "wardenLosses": [
+        {
+          "time": 317.5101623535156,
+          "id": 8
+        }
+      ],
+      "townCenterLosses": []
+    }
+  },
+  "showcaseSha256": "e4b02d22feaf0bc22027860cbadf08dc26ba747be0052d0b2005d63dda2f370c"
+}

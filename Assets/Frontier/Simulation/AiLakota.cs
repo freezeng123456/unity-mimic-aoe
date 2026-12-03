@@ -97,8 +97,10 @@ namespace Frontier
         }
 
         private bool LeadLakotaArmy(EntityState chief)
+            =>chief.def.id==World.LakotaWarChief&&FollowCommandCompany(chief);
+
+        private bool FollowCommandCompany(EntityState chief)
         {
-            if(chief.def.id!=World.LakotaWarChief)return false;
             var company=armyPlan.WaveMembers;
             if(company.Length<3)company=armyPlan.GuardMembers;
             if(company.Length<3)return false;

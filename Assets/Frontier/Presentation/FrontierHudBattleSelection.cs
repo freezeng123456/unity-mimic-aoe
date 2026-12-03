@@ -213,6 +213,11 @@ namespace Frontier
                 }
                 if(selected.def.kind==EntityKind.Building&&world.IsSiegeBurning(selected))status+=" · Burning";
                 if(selected.hillsideWound.pulses>0)status+=" · Arrow wound";
+                if(selected.def.id==World.IncaRunner&&selected.owner==game.ObserverPlayer&&world.Players[selected.owner].age>=2)
+                {
+                    float remaining=selected.ridgeJavelinReadyAt-world.Time;
+                    status+=remaining>0?" · Javelin "+Mathf.CeilToInt(remaining)+"s":" · Javelin ready";
+                }
                 details.text=stats+"\n"+status;
             }
         }

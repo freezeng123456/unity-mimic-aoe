@@ -65,13 +65,13 @@ namespace Frontier
                 if(ev.kind=="Fire"&&!IsMeleeFire(ev))
                 {
                     var source=world.Get(ev.entity);
-                    if(ProceduralArt.FiresArrow(source?.def.id)||ProceduralArt.EthiopianJavelin122(source?.def.id)||
+                    if(ev.message==World.RidgeJavelinFire||ProceduralArt.FiresArrow(source?.def.id)||ProceduralArt.EthiopianJavelin122(source?.def.id)||
                         source?.def.id=="meiji_grenadier"||source?.def.id==World.Humbaraci&&!world.HasGrenadeLaunchers(source))continue;
                     navalFire=source?.def.waterborne==true;
                     heavy=navalFire||source!=null&&(source.def.tags&Tags.Artillery)!=0;
                     duration=heavy?1.8f:1.15f;scale=Vector3.one*(heavy?1.15f:.75f);color=new Color(1,.72f,.22f);
                 }
-                else if(ev.kind=="Impact")
+                else if(ev.kind is "Impact" or "RidgeJavelinImpact")
                 {
                     var target=world.Get(ev.target);
                     waterImpact=world.IsWater(ev.position)&&
@@ -91,7 +91,7 @@ namespace Frontier
                 else continue;
                 if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||active.Count+buildingFires.Count>=Capacity)continue;
                 var effect=pool.Count>0?pool.Pop():Create();effect.go.name="Pooled combat feedback";effect.start=ev.time;effect.duration=duration;effect.scale=scale;
-                effect.fire=ev.kind=="Fire";effect.dust=ev.kind=="Impact"||ev.kind=="Death";effect.heavy=heavy;effect.color=color;
+                effect.fire=ev.kind=="Fire";effect.dust=ev.kind is "Impact" or "RidgeJavelinImpact" or "Death";effect.heavy=heavy;effect.color=color;
                 effect.navalFire=navalFire;effect.waterImpact=waterImpact;
                 SetEffectMaterials(effect);
                 effect.variation=Mathf.Repeat(ev.entity*.618034f+ev.position.x*.17f+ev.position.y*.23f,1);

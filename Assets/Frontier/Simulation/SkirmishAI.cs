@@ -545,7 +545,7 @@ namespace Frontier
             // so an Envoy cannot consume the first available skirmisher budget.
             ReviewScouts075(own,workers,economicThreats,progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve,!saveForAge&&!underAttack&&workers.Count>=12);
             foreach(var unit in army)
-                if((unit.def.tags&Tags.Explorer)!=0&&!LeadLakotaArmy(unit))Explore(unit);
+                if((unit.def.tags&Tags.Explorer)!=0&&!LeadLakotaArmy(unit)&&!LeadIncaArmy(unit,enemies))Explore(unit);
             if(p.civilization==World.Spanish&&!underAttack&&armyPlan.Phase!=AiArmyPhase072.March)
                 SupportSpanishPathfinder(own,workers.Count,supportReserve,!saveForAge&&!advancing);
             // Memory remains observations at their original position; the army
@@ -810,7 +810,7 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Spyglass,actors=new[]{explorer.id},point=selected});
         }
 
-        private void Explore(EntityState unit)
+        private void Explore(EntityState unit,bool localOnly=false)
         {
             if(unit.orders.Count>0&&unit.orders.Peek().kind!=OrderKind.Move)return;
             TreasureState chosen=null;float nearest=float.MaxValue;
@@ -818,8 +818,9 @@ namespace Frontier
             {
                 var treasure=world.Get(state.entity);if(!world.IsVisible(player,treasure))continue;
                 if(world.Layout.RequiresTransport&&world.Layout.LandRegion(unit.position)!=world.Layout.LandRegion(treasure.position))continue;
+                if(localOnly&&(treasure.position-home).sqrMagnitude>34*34)continue;
                 bool guarded=state.guards.Exists(id=>world.IsVisible(player,world.Get(id)));
-                if(guarded&&unit.hp<world.MaxHp(unit)*.35f)continue;
+                if(guarded&&unit.hp<world.MaxHp(unit)*(localOnly ? .52f : .35f))continue;
                 float d=(treasure.position-unit.position).sqrMagnitude;if(d<nearest){nearest=d;chosen=state;}
             }
             if(chosen!=null)
@@ -827,6 +828,11 @@ namespace Frontier
                 var treasure=world.Get(chosen.entity);var guard=chosen.guards.ConvertAll(world.Get).Find(e=>world.IsVisible(player,e)&&(!world.Layout.RequiresTransport||world.Layout.LandRegion(unit.position)==world.Layout.LandRegion(e.position)));
                 if(guard!=null){Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Attack,target=guard.id});return;}
                 if(world.TreasureReason(player,treasure)==""){Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Claim,target=treasure.id});return;}
+            }
+            if(localOnly)
+            {
+                if((unit.position-home).sqrMagnitude>16*16)ReturnWardenHome(unit);
+                return;
             }
             if(unit.orders.Count==0){Vector2 point=(unit.position-enemyStart).sqrMagnitude>200?enemyStart:new Vector2(64,64);point=waterEconomy.LandArmyDestination(unit,point);Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Move,point=point});}
         }
@@ -874,6 +880,43 @@ namespace Frontier
                     (escort.position-guard.position).sqrMagnitude<35*35)
                     Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Attack,actors=new[]{escort.id},target=guard.id});
         }
+        private bool LeadIncaArmy(EntityState warden,List<EntityState> enemies)
+        {
+            if(warden.def.id!=World.IncaRunner)return false;
+            if(warden.hp<world.MaxHp(warden)*.48f&&(warden.position-home).sqrMagnitude>11*11)
+            {
+                ReturnWardenHome(warden);
+                return true;
+            }
+            if(world.RidgeJavelinReason(player,warden)=="")
+            {
+                EntityState aim=null;
+                int bestCount=1;
+                foreach(var candidate in enemies)
+                {
+                    if(world.RidgeJavelinTargetReason(player,warden,candidate)!="")continue;
+                    int count=0;
+                    foreach(var near in enemies)
+                        if((near.position-candidate.position).sqrMagnitude<2.2f*2.2f&&near.Military&&
+                            !near.def.waterborne&&(near.def.tags&Tags.Explorer)==0&&near.garrisonedIn==0)count++;
+                    if(count>bestCount){bestCount=count;aim=candidate;}
+                }
+                if(aim!=null&&Send(new GameCommand{kind=CommandKind.RidgeJavelin,actors=new[]{warden.id},target=aim.id}).accepted)
+                    return true;
+            }
+            if(world.Players[player].age>=2&&FollowCommandCompany(warden))return true;
+            Explore(warden,true);
+            return true;
+        }
+
+        private void ReturnWardenHome(EntityState warden)
+        {
+            Vector2 destination=world.Navigation.NearestWalkable(waterEconomy.LandArmyDestination(warden,home),warden.def.radius);
+            if(warden.orders.Count==1&&warden.orders.Peek().kind==OrderKind.Move&&
+                (warden.orders.Peek().point-destination).sqrMagnitude<1)return;
+            Send(new GameCommand{kind=CommandKind.Order,actors=new[]{warden.id},order=OrderKind.Move,point=destination});
+        }
+
         private void ReviewScouts075(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve,bool recruit)
         {
             foreach(var scout in own)if(scout.Scout&&world.CanScout(scout)&&!scout.hold)

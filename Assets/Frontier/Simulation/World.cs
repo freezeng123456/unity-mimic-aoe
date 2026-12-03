@@ -131,6 +131,7 @@ namespace Frontier
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             e.ravineSprintReadyAt=0;
+            e.ridgeJavelinReadyAt=0;
             e.cordBindUntil=0;
             e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
@@ -175,6 +176,7 @@ namespace Frontier
             if(c.kind==CommandKind.NizamStance)return SetNizamStance(c);
             if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);
             if(c.kind==CommandKind.RavineSprint)return SprintRavine(c);
+            if(c.kind==CommandKind.RidgeJavelin)return LaunchRidgeJavelin(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2&&!NizamAssaultActive(e)){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);

@@ -1046,6 +1046,17 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(e.def.id==World.IncaRunner)
+            {
+                rig.JavelinThrow=true;
+                rig.Weapon=Pivot(rig.WeaponPivot,"Trail Warden spear",Vector3.zero);
+                Beam(rig.Weapon,"Dark hardwood haft",new Vector3(0,-.64f,0),new Vector3(0,1.09f,0),.060f,.044f,wood);
+                Section(rig.Weapon,"Bound stone spearhead",new Vector3(0,1.14f,0),new Vector2(.19f,.10f),
+                    new Vector2(.033f,.026f),.32f,new Color(.28f,.26f,.25f));
+                Section(rig.Weapon,"Ochre spear binding",new Vector3(0,.94f,0),new Vector2(.082f,.077f),
+                    new Vector2(.074f,.069f),.19f,new Color(.73f,.49f,.20f));
+                return;
+            }
             if(e.def.id==World.IncaRavineRunner)
             {
                 rig.RavineStride=true;

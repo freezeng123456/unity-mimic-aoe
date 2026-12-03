@@ -39,7 +39,7 @@ namespace Frontier
         private Color32[] fogPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
-        private LineRenderer preview,previewJetty,spyglassAim,selectionRadius;
+        private LineRenderer preview,previewJetty,spyglassAim,selectionRadius,ridgeJavelinAim;
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
         private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
@@ -686,7 +686,11 @@ namespace Frontier
             var pose=UnitAnimation.Evaluate(entity,world.Time,visual.firedAt,visual.hurtAt,visual.deathAt,
                 world.Get(entity.work.target),world.NizamAssaultActive(entity),world.WeaponWindup(entity,melee),
                 world.WeaponPeriod(entity,melee,world.Get(entity.attackTarget)));
-            if(pose.state==UnitPoseState.Fire)pose.melee=visual.firedMelee;
+            if(pose.state==UnitPoseState.Fire)
+            {
+                pose.melee=visual.firedMelee;
+                if(entity.def.id==World.IncaRunner)pose.polearm=pose.melee;
+            }
             pose.grenadeLauncher=world.HasGrenadeLaunchers(entity);
             pose.sovnya=pose.melee&&world.UsesSovnyaSidearm(entity);
             pose.sweepingMelee=world.MeleeAreaRadius(entity)>0;
@@ -823,14 +827,15 @@ namespace Frontier
         {
             int used=0;foreach(var p in world.Projectiles)
             {
-                float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);Vector2 end=target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
+                float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);
+                Vector2 end=!p.ridgeJavelin&&target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
                 var source=world.Get(p.source);
                 string sourceId=source?.def.id;bool naval=source?.def.waterborne==true;
                 float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId is "gunboat" or World.DanishCutter?.83f:
                     sourceId==World.IncaRidgeCitadel?2.82f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
-                Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
+                Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,!p.ridgeJavelin&&target?.def.waterborne==true)+(p.ridgeJavelin?.12f:.8f),end.y);
                 if(sourceId==World.IncaRaft)
                 {
                     DrawRaftVolley(world,start,finish,t,ref used);
@@ -842,10 +847,10 @@ namespace Frontier
                     continue;
                 }
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
-                bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
+                bool jet=sourceId=="flamethrower",javelin=p.ridgeJavelin||ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
                 bool woundArrow=sourceId==World.IncaBowman&&p.kind==DamageKind.Ranged;
-                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
+                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.ridgeJavelin?1.7f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
                 float trail=jet?1.45f:javelin?1.16f:arrow?.75f:naval?1.15f:stone?.13f:p.splash>0?.65f:.4f;
@@ -917,6 +922,7 @@ namespace Frontier
             var placement=game.Controls.CaptureBuildPlacementPreview079();
             game.Hud.RefreshOrderSummary079(placement);
             UpdateSelectionRadius(placement);
+            UpdateRidgeJavelinAim();
             preview.gameObject.SetActive(placement.Active);previewJetty.gameObject.SetActive(placement.Active&&placement.BuildingId=="dock");if(!placement.Active)return;
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));
@@ -924,6 +930,23 @@ namespace Frontier
             for(int i=0;i<4;i++)preview.SetPosition(i,new Vector3(corners[i].x,game.World.SurfaceHeight(corners[i])+.2f,corners[i].y));
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}
+        }
+        private void UpdateRidgeJavelinAim()
+        {
+            if(!game.Controls.TryRidgeJavelinAim(out var point))
+            {
+                if(ridgeJavelinAim!=null)SetActive(ridgeJavelinAim.gameObject,false);
+                return;
+            }
+            if(ridgeJavelinAim==null)
+            {
+                ridgeJavelinAim=NewLine("Ridge javelin impact aim",.065f);
+                ridgeJavelinAim.loop=true;
+                ridgeJavelinAim.positionCount=32;
+                TintLine(ridgeJavelinAim,new Color(1,.72f,.38f));
+            }
+            SetActive(ridgeJavelinAim.gameObject,true);
+            SetRing(ridgeJavelinAim,point,World.RidgeJavelinRadius,false);
         }
         private void UpdateSelectionRadius(BuildPlacementPreview079 placement)
         {

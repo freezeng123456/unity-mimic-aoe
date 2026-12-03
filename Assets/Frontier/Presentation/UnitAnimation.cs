@@ -26,6 +26,7 @@ namespace Frontier
             pose.bow=ProceduralArt.UsesBow(entity.def.id);pose.polearm=entity.def.id=="pike"||entity.def.id=="escort"||entity.def.id=="shield_guard"||entity.def.id=="halberdier"||entity.def.id=="ally_highland_guard"||entity.def.id=="ally_river_pike"||entity.def.id=="ally_coastal_marine"||entity.def.id=="lancer"||entity.def.id=="uhlan"||entity.def.id=="naginata"||entity.def.id=="consulate_yamabushi"||entity.def.id=="consulate_tercio"||entity.def.id=="consulate_garrochista"||entity.def.id=="meiji_uhlan"||entity.def.id=="qiang_pikeman"||entity.def.id=="mahout_lancer"||entity.def.id=="lakota_tokala"||entity.def.id=="lakota_war_chief"||entity.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishOrderFootman;pose.deployed=entity.isDeployed;
             pose.polearm|=entity.def.id=="lifidi_knight"||entity.def.id=="azap"&&pose.melee;
             pose.polearm|=pose.melee&&ProceduralArt.EthiopianJavelin122(entity.def.id);
+            pose.polearm|=pose.melee&&entity.def.id==World.IncaRunner;
             pose.polearm|=entity.def.id is World.RussianPoleGuard or World.ItalianBillman or World.AztecCausewayGuard or World.AztecSapper or
                 World.HaudGuard or World.IncaGuard or World.IncaWallCrew;
             pose.stealth=entity.stealth;
