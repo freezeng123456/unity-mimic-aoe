@@ -79,6 +79,8 @@ namespace Frontier
                         Plot(mapPixels,Pixel(edge.x),Pixel(edge.y),new Color32(98,233,239,255));
                     }
 
+            if(world.MapObjective.mode==World.BeaconHoldMode)
+                Diamond(mapPixels,world.MapObjective.center,BeaconMarkerColor(world),6);
             DrawCameraWindow();
             if(world.MapObjective?.mode==World.RegicideMode)
                 for(int player=0;player<world.Players.Length;player++)

@@ -66,6 +66,7 @@ namespace Frontier
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
+            if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
             if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
             if(id==Dojo&&!costCovered)return "Place a Dojo with a delivered Dojo Rickshaw";
             if(id=="trade_post"&&IsTradeMonopolyClaimant(player))return "Your team cannot build trade posts during its monopoly countdown";

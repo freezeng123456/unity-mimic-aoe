@@ -25,8 +25,12 @@ namespace Frontier
         public const string IndependenceMode="independence";
         public MapObjectiveState MapObjective {get;private set;}=new MapObjectiveState();
         public bool IndependenceActive=>MapObjective.mode==IndependenceMode;
-        public MapObjectiveDef ObjectiveDefinition(string id)
-        {foreach(var d in Rules.mapObjectives??Array.Empty<MapObjectiveDef>())if(d.id==id)return d;return null;}
+        public MapObjectiveDef ObjectiveDefinition(string id)=>ObjectiveDefinition(Rules,id);
+        public static MapObjectiveDef ObjectiveDefinition(RuleCatalog rules,string id)
+        {
+            if(id==BeaconHoldMode)return new MapObjectiveDef{id=id,name=BeaconHoldName,holdSeconds=BeaconHoldSeconds,radius=BeaconRadius};
+            return Array.Find(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),d=>d.id==id);
+        }
         private EntityState ObjectiveTown(int player)
         {foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.Complete&&e.def.id=="town")return e;return null;}
         public EntityState Regent(int player)
@@ -141,6 +145,7 @@ namespace Frontier
             if(player<0||player>=Players.Length)return "Invalid objective player";
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
+            if(id==BeaconHoldMode)return TryBeaconSite(out _)?"":"No open beacon site with a land route from every start";
             if(id==IndependenceMode)return HasScenario?"Independence is available on standard maps":"";
             if(id==RegicideMode)return HasScenario?"Regicide is available on standard maps":TryRegentStarts(out _)?"":"No legal Regent start for each player";
             if(IsTreatyMode(id))
@@ -156,7 +161,17 @@ namespace Frontier
         public CommandResult ConfigureMapObjective(string id,int player=0)
         {
             if(Time!=0||IsMatchEnded||MapObjective.mode!="elimination")return CommandResult.Fail("Choose the objective once before the match starts");
-            string reason=MapObjectiveAvailability(id,player);if(reason!="")return CommandResult.Fail(reason);
+            if(player<0||player>=Players.Length)return CommandResult.Fail("Invalid objective player");
+            Vector2 beacon=default;
+            if(id==BeaconHoldMode)
+            {
+                if(!TryBeaconSite(out beacon))return CommandResult.Fail("No open beacon site with a land route from every start");
+            }
+            else
+            {
+                string reason=MapObjectiveAvailability(id,player);
+                if(reason!="")return CommandResult.Fail(reason);
+            }
             if(id=="elimination")return CommandResult.Ok("Elimination victory");
             var definition=ObjectiveDefinition(id);var state=new MapObjectiveState{mode=id,status="active",player=player,nextProgressAt=5};
             if(id==RegicideMode)
@@ -175,6 +190,7 @@ namespace Frontier
                 state.player=-1;state.nextProgressAt=0;CreditIndependenceOpening();
             }
             else if(IsTreatyMode(id)){state.player=-1;state.nextProgressAt=0;}
+            else if(id==BeaconHoldMode){state.center=beacon;state.player=-1;state.nextProgressAt=0;}
             else if(id==TradeMonopolyMode)state.player=-1;
             else if(id=="capture_harbor")
             {TryObjectiveHarbor(definition,out state.center);state.target=Spawn("dock",-1,state.center).id;}
@@ -254,7 +270,7 @@ namespace Frontier
                 PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
             }
             if(MapObjective.status!="active")return;
-            if(MapObjective.mode==TradeMonopolyMode)
+            if(MapObjective.mode==TradeMonopolyMode||MapObjective.mode==BeaconHoldMode)
             {
                 MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
                 PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
@@ -282,7 +298,9 @@ namespace Frontier
         private void TickMapObjectives(float dt)
         {
             var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||IndependenceActive||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
-            var definition=ObjectiveDefinition(state.mode);state.elapsed+=dt;
+            state.elapsed+=dt;
+            if(state.mode==BeaconHoldMode){TickBeaconHold(dt);return;}
+            var definition=ObjectiveDefinition(state.mode);
             if(state.mode==TradeMonopolyMode){TickTradeMonopoly(definition,dt);return;}
             if(state.mode=="escort_caravan")TickEscortObjective(definition,dt);
             else TickControlObjective(definition,dt);
@@ -362,6 +380,7 @@ namespace Frontier
             }
             if(IsTreatyMode(state.mode)){Require(ValidTreatySnapshot(rules,state,winner));return;}
             if(state.mode==TradeMonopolyMode){Require(ValidTradeMonopolySnapshot(rules,state,winner,teams));return;}
+            if(state.mode==BeaconHoldMode){Require(ValidBeaconSnapshot(state,layout??MapLayout.Create(mapId,seed,teams.Length),winner,teams));return;}
             Require(state.player>=0&&state.player<teams.Length);
             Require(state.enemyPlayer>=-1&&state.enemyPlayer<teams.Length&&(state.enemyPlayer<0||teams[state.enemyPlayer]!=teams[state.player]));
             Require(SnapshotCodec.Finite(state.center)&&SnapshotCodec.Finite(state.elapsed)&&state.elapsed>=0&&SnapshotCodec.Finite(state.progress)&&state.progress>=0&&SnapshotCodec.Finite(state.enemyProgress)&&state.enemyProgress>=0&&SnapshotCodec.Finite(state.nextProgressAt)&&state.nextProgressAt>=0);

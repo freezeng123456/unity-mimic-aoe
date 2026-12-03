@@ -131,6 +131,7 @@ namespace Frontier
             terrain.Find("Ground").GetComponent<MeshRenderer>().enabled=game.World==null||!game.World.Layout.HasScenario&&!game.World.Layout.HasLandRelief&&(!game.World.Layout.HasWater||game.World.MapId==MapTopology.River);
             riverTerrain=WaterPresentation.BuildTerrain(terrain,game.World);
             ResetTerrainFog();
+            ResetSignalBeacon(game.World);
             ResetMinimap(game.World);
             AddBridgeFog();
             foreach(var line in projectiles)line.gameObject.SetActive(false);
@@ -588,6 +589,7 @@ namespace Frontier
             }
             CaptureMuzzleOrigins(world);UpdateProjectiles(world);UpdateRallyFlags(world);combatFeedback.Tick();UpdatePreview();UpdateSpyglassMarkers(world);
             if(world.MapObjective?.mode==World.RegicideMode)UpdateRegentMarkers(world);
+            RefreshSignalBeacon(world);
             if(caravan!=null)
             {
                 RefreshTradeRouteArt(world);

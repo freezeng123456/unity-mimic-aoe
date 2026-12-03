@@ -1,0 +1,59 @@
+{
+  "candidate": 235,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Beacon235/edit.xml",
+    "passed": 19,
+    "failed": 0,
+    "sha256": "ce37f3672b418d6e897021291413775edaf993f90ec3f395587792a833079bb9"
+  },
+  "playMode": {
+    "path": "Builds/Beacon235/play.xml",
+    "passed": 2,
+    "failed": 0,
+    "sha256": "f6ddde98497bd80e641d28ea5f3eae56cd923461b43e673416ad6c1a6b194601"
+  },
+  "coverage": [
+    "Reachable dry beacon sites on Frontier Plains, Winding River Valley and a four-player Ethiopian Highlands opening.",
+    "A separated-island layout rejects the mode before match start.",
+    "Civilian exclusion, allied handoff, contest pause, capture timer reset, saved contest restoration, objective victory and elimination end.",
+    "Real pointer events choose the mission and start the match. The land capture ring, remaining time and minimap team color are asserted.",
+    "Existing generated-map selection, explorer rescue and LAN replication suites pass."
+  ],
+  "aiOpening": {
+    "map": "frontier",
+    "seed": 314159,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "site": [
+      60.0,
+      80.0
+    ],
+    "firstHoldingSlot": 0,
+    "firstCaptureSeconds": 79.3,
+    "firstContestSeconds": 401.3,
+    "stoppedAt": "first actual contest after both AI armies arrived"
+  },
+  "sourceInputs": {
+    "trackedOrPendingProjectFiles": 1768,
+    "byteIdentical": 1764,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "batchProject": "Builds/Tests/native-smoke-134-assets-nfm06274/project",
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-235.app",
+    "zip_path": "Builds/Beacon235/Frontier-Reckoning-235-macOS.zip",
+    "zip_bytes": 195542211,
+    "zip_sha256": "9d05354cd40938742a72ea9a2550b83d4488370bea7d339f06be35b059cd1ce1",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

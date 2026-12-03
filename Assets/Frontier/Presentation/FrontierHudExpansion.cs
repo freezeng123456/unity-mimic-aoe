@@ -39,7 +39,8 @@ namespace Frontier
         private void ShowMapOptions()
         {
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
-            var box=Modal("MAP & MISSION",836);
+            var box=Modal("MAP & MISSION",880);
+            bool beaconAvailable=preview.TryBeaconSite(out Vector2 beacon);
             Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
             Label(box,preview.Layout.HasLandRelief?LandReliefPresentation.Description(preview.MapId):preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
             Label(box,"SEED",new Rect(25,220,100,32),20,gold);
@@ -50,7 +51,8 @@ namespace Frontier
             bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode;
             bool showTreatyTerritory=!preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective);
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
-            image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory);image.raycastTarget=false;
+            Vector2? beaconMarker=beaconAvailable&&game.SelectedObjective==World.BeaconHoldMode?beacon:null;
+            image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory,beaconMarker);image.raycastTarget=false;
             string mapLegend="P1 blue · P2 red · P3 green · P4 purple";
             mapLegend+=preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
             if(showTradeSites)mapLegend+="\nOrange: trade route sites";
@@ -59,16 +61,17 @@ namespace Frontier
             Label(box,mapLegend,new Rect(530,365,280,68),preview.Layout.HasLandRelief||showTradeSites||showTreatyTerritory?14:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode,World.BeaconHoldMode};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
-                    "This document uses its authored objectives. Edit them in the workshop.":preview.MapObjectiveAvailability(id);
+                    "This document uses its authored objectives. Edit them in the workshop.":id==World.BeaconHoldMode?BeaconAvailability(beaconAvailable):preview.MapObjectiveAvailability(id);
                 string missionHelp=id==World.TradeMonopolyMode
                     ?"Control a majority of trade posts, then pay "+ShortCost(World.TradeMonopolyCost)+" to start the public victory countdown."
                     :World.IsTreatyMode(id)?"Prepare your economy and army while rival factions cannot attack each other. Build within your team's starting territory. Docks may use any normally legal shore. Neutral guardians stay active."
                     :id==World.RegicideMode?"Protect your Regent. A player falls when their Regent dies. The last team with a Regent wins."
                     :id==World.IndependenceMode?"Build an economy without Home City shipments. Settlers gather faster, and trade routes provide food, wood and coin from the start."
+                    :id==World.BeaconHoldMode?"Hold the beacon for five minutes with land troops. Enemy troops contest the clock."
                     :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
                 Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*54,385,48),()=>
                 {
@@ -80,14 +83,18 @@ namespace Frontier
                     ShowMapOptions();
                 },reason==""?missionHelp:reason,reason=="");
             }
-            string selectedReason=preview.MapObjectiveAvailability(game.SelectedObjective);
+            string selectedReason=game.SelectedObjective==World.BeaconHoldMode
+                ?BeaconAvailability(beaconAvailable):preview.MapObjectiveAvailability(game.SelectedObjective);
             string selectedMission=game.SelectedObjective==World.RegicideMode
                 ?"Protect your Regent. The last team with a surviving Regent wins."
                 :game.SelectedObjective==World.IndependenceMode?"Faster gathering and resource deliveries replace Home City support."
+                :game.SelectedObjective==World.BeaconHoldMode?"Hold the marked ground with land troops for five minutes."
                 :"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination");
-            Label(box,selectedReason==""?selectedMission:selectedReason,new Rect(25,728,780,35),17,selectedReason==""?muted:gold);
-            Button(box,"DONE",new Rect(590,773,220,48),()=>{CloseModal();ShowMenu();});
+            Label(box,selectedReason==""?selectedMission:selectedReason,new Rect(25,774,780,35),17,selectedReason==""?muted:gold);
+            Button(box,"DONE",new Rect(590,817,220,48),()=>{CloseModal();ShowMenu();});
         }
+        private static string BeaconAvailability(bool available)=>
+            available?"":"No open beacon site with a land route from every start";
         private void AddTradeMonopolyHud()
         {
             tradeMonopolyStart=null;
@@ -139,7 +146,7 @@ namespace Frontier
             string summary="TRADE MONOPOLY · Team posts "+posts+" / "+world.TradeMonopolyRequiredPosts+" required\n"+status;
             if(objectiveLabel.text!=summary)objectiveLabel.text=summary;
         }
-        private Texture2D RenderMapPreview(World world,bool showTradeSites,bool showTreatyTerritory)
+        private Texture2D RenderMapPreview(World world,bool showTradeSites,bool showTreatyTerritory,Vector2? beacon=null)
         {
             if(mapPreview==null)mapPreview=MinimapCartography.CreateTexture("Skirmish terrain preview");
             var pixels=MinimapCartography.RenderTerrain(world);
@@ -170,6 +177,7 @@ namespace Frontier
             foreach(var state in world.NeutralAllies)
                 if(world.NeutralDefinition(state.id)?.maps?.Length>0&&world.Get(state.site) is EntityState site)
                     MinimapCartography.Diamond(pixels,site.position,new Color32(119,225,202,255),6);
+            if(beacon.HasValue)MinimapCartography.Diamond(pixels,beacon.Value,new Color32(227,214,178,255),6);
             mapPreview.SetPixels32(pixels);mapPreview.Apply(false);return mapPreview;
         }
         private string ObjectiveSummary()
@@ -181,6 +189,7 @@ namespace Frontier
             if(game.World.IndependenceActive)
                 return "INDEPENDENCE · Faster settler gathering\nTrade routes pay resources · Win by eliminating rivals";
             if(state.mode==World.RegicideMode)return RegicideSummary();
+            if(state.mode==World.BeaconHoldMode)return BeaconSummary(game.World,state);
             if(World.IsTreatyMode(state.mode))
             {
                 if(game.World.IsMatchEnded)return "TREATY · Match ended";
@@ -190,6 +199,17 @@ namespace Frontier
             }
             string progress=state.mode=="escort_caravan"?"Checkpoint "+Mathf.Min(state.waypoint,state.route.Length)+" / "+state.route.Length:state.progress.ToString("0")+" / "+d.holdSeconds.ToString("0")+"s";
             return d.name.ToUpperInvariant()+" · "+state.status.ToUpperInvariant()+"\n"+progress+" · "+(state.contested?"CONTESTED":state.reason)+" · "+Mathf.Max(0,d.deadline-state.elapsed).ToString("0")+"s remaining";
+        }
+        private string BeaconSummary(World world,MapObjectiveState state)
+        {
+            if(state.status=="ended")return "SIGNAL BEACON · Match ended by elimination";
+            string team=state.player<0?"":world.AreAllies(game.ObserverPlayer,state.player)
+                ?"Your team":$"Team {world.Players[state.player].team+1}";
+            int seconds=Mathf.CeilToInt(Mathf.Max(0,World.BeaconHoldSeconds-state.progress)-.0001f);
+            if(state.status=="won")return "SIGNAL BEACON · "+team+" held the beacon";
+            if(state.contested)return "SIGNAL BEACON · Contested"+(state.player<0?"":$" · {team} paused at {seconds/60}:{seconds%60:00}");
+            return state.player<0?"SIGNAL BEACON · Send land troops to claim":
+                $"SIGNAL BEACON · {team} holds · {seconds/60}:{seconds%60:00} remaining";
         }
         private string RegicideSummary()
         {
