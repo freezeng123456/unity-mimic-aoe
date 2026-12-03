@@ -75,7 +75,7 @@ namespace Frontier
                 switch(record.kind)
                 {
                     case ReplayOperation.Command:
-                        var command=ReplayRecorder.Command(record);var result=Guided==null?World.Issue(command):Guided.Issue(command);
+                        var command=ReplayRecorder.Command(record);var result=Guided==null?Simulation.Issue(command):Guided.Issue(command);
                         if(result.accepted!=record.accepted||(result.reason??"")!=record.reason){Fail("command outcome at step "+CurrentStep+" ordinal "+record.ordinal);return;}
                         break;
                     case ReplayOperation.Pause:

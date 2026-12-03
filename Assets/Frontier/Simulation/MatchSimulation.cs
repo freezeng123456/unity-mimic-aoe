@@ -38,6 +38,17 @@ namespace Frontier
             var saved=new AiSnapshot[controllers.Count];for(int i=0;i<saved.Length;i++)saved[i]=controllers[i].CaptureState();
             return new MatchSimulationSnapshot{difficultyId=Difficulty.Id,stepCount=StepCount,accumulator=accumulator,controllers=saved};
         }
+        internal bool HasAiPlayer(int player)=>controllers.Exists(ai=>ai.Player==player);
+
+        public CommandResult Issue(GameCommand command)
+        {
+            if(command?.kind!=CommandKind.RequestAllyAid)return World.Issue(command);
+            string reason=World.AllyAidReason(command);
+            if(reason!="")return CommandResult.Fail(reason);
+            var ally=controllers.Find(ai=>ai.Player==command.target);
+            if(ally==null)return CommandResult.Fail("Only AI allies handle automatic aid requests");
+            return ally.RespondToAidRequest(command.player,(ResourceKind)command.index,command.count);
+        }
         public static MatchSimulation Restore(World world,MatchSimulationSnapshot state)
         {
             AiSaveValidation.Require(world!=null&&state!=null,"missing simulation");

@@ -150,6 +150,21 @@ namespace Frontier.Tests
                 Assert.AreNotEqual(peer.World.Players[0].resources,peer.World.Players[1].resources);
             }
         }
+        [UnityTest] public IEnumerator RemoteAllyAidAppliesOnceAndReplicatesBothStockpiles()
+        {
+            yield return StartRemoteMatch();
+            float before=host.World.Players[0].resources.coin;
+            var pending=client.SubmitCommand(new GameCommand{player=RemotePlayer,kind=CommandKind.SendAllyAid,
+                target=0,index=(int)ResourceKind.Coin,count=100});
+            yield return PumpUntil(()=>pending.IsTerminal&&client.LanStateRevision==host.LanStateRevision,"The host receipt did not reach the client");
+            Assert.IsTrue(pending.Result.accepted,pending.Result.reason);
+            foreach(var peer in new[]{host,client})
+            {
+                Assert.AreEqual(before+80,peer.World.Players[0].resources.coin);
+                Assert.AreEqual(2900,peer.World.Players[RemotePlayer].resources.coin);
+                Assert.AreEqual(1,peer.World.Events.Count(item=>item.kind=="AllyAidReceived"));
+            }
+        }
         void UseSavedDeck(GameController peer, string profile, string[] cards)
         {
             string preferences = Path.Combine(directory, profile, "Preferences");

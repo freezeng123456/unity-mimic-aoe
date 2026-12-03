@@ -58,7 +58,7 @@ namespace Frontier
                     }
                 }
             }
-            var result=Guided==null?World.Issue(command):Guided.Issue(command);
+            var result=Guided==null?Simulation.Issue(command):Guided.Issue(command);
             if(capture){record.accepted=result.accepted;record.reason=result.reason??"";CompleteOperation(record);}
             return result;
         }

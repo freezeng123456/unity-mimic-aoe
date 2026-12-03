@@ -1,0 +1,44 @@
+{
+  "candidate": 246,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/AllyAid246/edit-final.xml",
+    "sha256": "7cdf7521e816c1bb6e1bac2251268804595d7b447bfa9329c7325f02891fd3aa",
+    "passed": 66,
+    "failed": 0,
+    "focusedCases": [
+      "AnAiRequestUsesItsActualSurplusAndReplaysExactly",
+      "ATransferRecordsTwoBalancesAndTheAgeBasedLoss(Food,1,80,1,0,0)",
+      "ATransferRecordsTwoBalancesAndTheAgeBasedLoss(Wood,3,84,0,1,0)",
+      "ATransferRecordsTwoBalancesAndTheAgeBasedLoss(Coin,5,88,0,0,1)",
+      "InvalidTransfersDoNotChangeResourcesOrWriteAReceipt",
+      "SharedStockpilesCannotLoseResourcesThroughAid"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AllyAid246/play-final.xml",
+    "sha256": "f788462ce9757c582606e7692194231ee3f7f87e1f584829d0e427309c5fd8fe",
+    "passed": 11,
+    "failed": 0,
+    "focusedCases": [
+      "CompactAidPanelSendsWoodAndRequestsCoinFromTheSelectedAiAlly",
+      "ReconnectResendsAnUnconfirmedTrainingSequenceWithoutPayingTwice",
+      "RemoteAllyAidAppliesOnceAndReplicatesBothStockpiles"
+    ]
+  },
+  "resolvedLanRegression": {
+    "initialReceipt": "Builds/AllyAid246/play.xml",
+    "failure": "An actual leave message did not retire the remote slot; host: Ally disconnected \u00b7 waiting to reconnect; client: \n  Expected: True\n  But was:  False",
+    "fix": "An explicit leave retires the ally without backdating the network clock."
+  },
+  "execution": "Independent Unity batch project, synthetic pointer events and a host/client loopback TCP connection.",
+  "scope": "Allied transfers of food, wood and coin, age-dependent delivery loss, AI reserves, saves, verified replay, real menu clicks, LAN replication, and explicit client departure.",
+  "package": {
+    "path": "Builds/AllyAid246/Frontier-Reckoning-246-macOS.zip",
+    "bytes": 195570791,
+    "sha256": "04e230ac507d479cfc8c80fa1d6bbf7d24323911672e8ce87e092027ec0d77e6",
+    "zipCrcVerified": true,
+    "matchingAppMembers": 187,
+    "validCodeSignature": true
+  }
+}

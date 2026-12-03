@@ -9,6 +9,7 @@ namespace Frontier
     {
         private readonly World world;
         private readonly int player;
+        internal int Player=>player;
         private Vector2 home=>armyPlan.Home;
         private Vector2 enemyStart=>world.OpeningTownPosition(world.FirstEnemyPlayer(player));
         private readonly Dictionary<int,Vector2> memory=new Dictionary<int,Vector2>();
@@ -1777,6 +1778,22 @@ namespace Frontier
             }
             if(chosen!=ResourceKind.None)
                 Send(new GameCommand{kind=CommandKind.FundCommerceContract,actors=new[]{market.id},item=World.CommerceContractItem(chosen)});
+        }
+
+        internal CommandResult RespondToAidRequest(int recipient,ResourceKind resource,int amount)
+        {
+            var cost=World.ResourceCost(resource,amount);
+            if(!world.CanAfford(player,cost))return CommandResult.Fail("Ally has no spare "+resource.ToString().ToLowerInvariant());
+            var plan=continuity.Evaluate();
+            var workerReserve=world.UnitCost(player,world.WorkerDefinition(player))*2;
+            var reserve=plan.ProtectedReserve(agePlan.Reserve+revolution.Reserve+workerReserve);
+            if(plan.TownRecovery||plan.TownAtRisk||!AiResourceContinuity072.CanSpend(world,player,cost,reserve))
+                return CommandResult.Fail("Ally needs those resources for its own settlement");
+            var transferred=world.Issue(new GameCommand{player=player,kind=CommandKind.SendAllyAid,
+                target=recipient,index=(int)resource,count=amount});
+            return transferred.accepted
+                ?CommandResult.Ok($"Player {player+1} sent {World.AllyAidArrival(amount,world.Players[player].age)} {resource.ToString().ToLowerInvariant()}")
+                :transferred;
         }
 
         private bool CanSpend(Cost cost,Cost reserve,string consumer="",bool urgentDefense=false)

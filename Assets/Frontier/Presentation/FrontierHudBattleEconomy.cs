@@ -19,7 +19,7 @@ namespace Frontier
         private static readonly Color EconomyDanger=new Color(1,.59f,.42f);
         private RectTransform battleEconomyRail,battleStatusRail,battleStatusBackdrop;
         private EconomyChip battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleAge,battleExperience,battleClock,battleIdle;
-        private Button battleHomeButton,battlePauseButton;
+        private Button battleHomeButton,battlePauseButton,battleAllyAidButton;
         private Text battleHomeLabel,battleShipCount;
         private string battleResourceSummary="";
         private RectTransform lastResourceRail;
@@ -69,6 +69,9 @@ namespace Frontier
                 battleShipCount.alignment=TextAnchor.MiddleCenter;battleShipCount.fontStyle=FontStyle.Bold;
                 battleShipCount.resizeTextForBestFit=true;battleShipCount.resizeTextMinSize=10;battleShipCount.resizeTextMaxSize=17;
             }
+            battleAllyAidButton=null;
+            if(HasEligibleAidAlly())
+                battleAllyAidButton=Button(battleStatusRail,"ALLY AID",new Rect(0,1,81,34),()=>ShowAllyAid(),"Send resources to a teammate.");
             battlePauseButton=Button(battleStatusRail,"II",new Rect(0,1,32,34),()=>game.TogglePause(),"Pause [Esc]");
             var pauseLabel=battlePauseButton.GetComponentInChildren<Text>();
             Position(pauseLabel.rectTransform,0,0,32,34);
@@ -156,6 +159,10 @@ namespace Frontier
             {
                 battleHomeLabel.text="HOME CITY ["+game.Settings.BindingLabel(PlayerAction.HomeCity)+"]";
                 Position((RectTransform)battleHomeButton.transform,x,1,148,34);x+=158;
+            }
+            if(battleAllyAidButton!=null)
+            {
+                Position((RectTransform)battleAllyAidButton.transform,x,1,81,34);x+=91;
             }
             Position((RectTransform)battlePauseButton.transform,x,1,32,34);x+=32;
             float fit=Mathf.Min(1,(width-28)/(x+16));

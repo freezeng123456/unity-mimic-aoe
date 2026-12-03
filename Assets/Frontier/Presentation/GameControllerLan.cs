@@ -195,7 +195,7 @@ namespace Frontier
                 Guided?.Dispose();Guided=null;ReleasePlayback();ClearBenchmark();World=next;Simulation=new MatchSimulation(next,new[]{1,3},LanLobby.difficulty);MatchId=lanMatchId;
                 LanLobby=SnapshotCodec.Clone(LanLobby);LanLobby.started=true;Autoplay=false;SimulationSpeed=1;InMenu=false;LocalMenuPaused=false;PausedForFocusLoss=false;
                 BeginRecording("lan_host");ObserverPlayer=LocalPlayerSlot;
-                lanAuthority=new LanAuthority(World,lanMatchId,lanEpoch,c=>Recorder!=null?Recorder.Issue(c):World.Issue(c),(paused,reason)=>{if(Recorder!=null)Recorder.Pause(paused,reason);else World.Paused=paused;},(c,id)=>
+                lanAuthority=new LanAuthority(World,lanMatchId,lanEpoch,c=>Recorder!=null?Recorder.Issue(c):Simulation.Issue(c),(paused,reason)=>{if(Recorder!=null)Recorder.Pause(paused,reason);else World.Paused=paused;},(c,id)=>
                 {
                     try{var cancel=lanQueues.ResolveCancel(World,c,id);return Recorder!=null?Recorder.Issue(cancel):World.Issue(cancel);}
                     catch(InvalidOperationException error){return CommandResult.Fail(error.Message);}
@@ -255,7 +255,8 @@ namespace Frontier
                 lanAwaitingState.RemoveAt(i);
                 if(!lanRequests.TryGetValue(ack.sequence,out var request))continue;
                 lanRequests.Remove(ack.sequence);lanUnconfirmed.TryGetValue(ack.sequence,out var sent);lanUnconfirmed.Remove(ack.sequence);lanConfirmedSequence=Math.Max(lanConfirmedSequence,ack.sequence);
-                if(ack.accepted&&sent?.operation==LanOperation.Command)View.Pulse(sent.command.point,sent.command.target,sent.command.order==OrderKind.Attack||sent.command.order==OrderKind.AttackMove);
+                if(ack.accepted&&sent?.operation==LanOperation.Command&&sent.command.kind!=CommandKind.SendAllyAid&&sent.command.kind!=CommandKind.RequestAllyAid)
+                    View.Pulse(sent.command.point,sent.command.target,sent.command.order==OrderKind.Attack||sent.command.order==OrderKind.AttackMove);
                 Notify(ack.reason);request.Resolve(new CommandResult{accepted=ack.accepted,reason=ack.reason});LanCommandResolved?.Invoke(ack);
                 Debug.Log("FRONTIER_LAN_RESULT peer="+ack.peerId+" sequence="+ack.sequence+" accepted="+ack.accepted+" step="+ack.appliedStep+" ordinal="+ack.ordinal+" revision="+ack.stateRevision);
             }
@@ -353,7 +354,11 @@ namespace Frontier
                         SendLan(lanRemote.connection,"ack",lanAuthority.Submit(request));
                     }
                     else if(packet.kind=="resync")lanForceFull=true;
-                    else if(packet.kind=="leave"){lanRemote.closing=true;lanRemote.connection.Dispose();lanRemote.disconnectedAt=LanNow-LanProtocol.ReconnectSeconds;}
+                    else if(packet.kind=="leave")
+                    {
+                        lanRemote.closing=true;lanRemote.connection.Dispose();
+                        RetireLanAlly();
+                    }
                     else throw new ArgumentException("Unsupported client message");
                 }
                 catch(Exception error){SendLan(lanRemote.connection,"error",new LanReady(),error:error.Message);lanRemote.closing=true;lanRemote.connection.CloseAfterFlush("Protocol rejected");break;}
@@ -362,16 +367,21 @@ namespace Frontier
             if(!lanRemote.connection.Connected)
             {
                 if(lanRemote.disconnectedAt<0)lanRemote.disconnectedAt=LanNow;
-                LanConnectionText=lanRemote.retired?"Ally left the cooperative session":"Ally disconnected · waiting to reconnect";
                 if(!lanRemote.retired&&LanNow-lanRemote.disconnectedAt>=LanProtocol.ReconnectSeconds)
-                {
-                    lanRemote.retired=true;LanLobby.slots[2].ready=false;
-                    if(lanAuthority!=null){if(World.Paused)lanAuthority.SubmitSystem(LanOperation.Resume);lanAuthority.SubmitSystem(LanOperation.Command,new GameCommand{player=2,kind=CommandKind.Resign});lanDirty=true;}
-                    LanConnectionText="Ally left the cooperative session";
-                }
+                    RetireLanAlly();
+                LanConnectionText=lanRemote.retired?"Ally left the cooperative session":"Ally disconnected · waiting to reconnect";
             }
             else if(LanNow-lanLastPing>=LanProtocol.HeartbeatSeconds)
             {lanLastPing=LanNow;lanPingSent=LanNow;lanPingNonce++;SendLan(lanRemote.connection,"ping",new LanReady(),lanPingNonce);}
+        }
+        void RetireLanAlly()
+        {
+            lanRemote.retired=true;
+            LanLobby.slots[2].ready=false;
+            if(lanAuthority==null)return;
+            if(World.Paused)lanAuthority.SubmitSystem(LanOperation.Resume);
+            lanAuthority.SubmitSystem(LanOperation.Command,new GameCommand{player=2,kind=CommandKind.Resign});
+            lanDirty=true;
         }
         void PumpLanClient()
         {

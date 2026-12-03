@@ -241,9 +241,10 @@ namespace Frontier
             if(InMenu||World==null)return CommandResult.Fail("No active match");
             if(IsWatching)return CommandResult.Fail("Viewing a recording does not issue game orders");
             if(Autoplay){const string reason="Autoplay is an AI observation. Start a skirmish to command your army";Notify(reason);return CommandResult.Fail(reason);}
-            var r=Recorder!=null?Recorder.Issue(c):Guided==null?World.Issue(c):Guided.Issue(c);
+            var r=Recorder!=null?Recorder.Issue(c):Guided==null?Simulation.Issue(c):Guided.Issue(c);
             Notify(r.reason);QuietNotice=r.accepted&&c.kind==CommandKind.Order;
-            if(r.accepted)View.Pulse(c.point,c.target,c.order==OrderKind.Attack||c.order==OrderKind.AttackMove);
+            if(r.accepted&&c.kind!=CommandKind.SendAllyAid&&c.kind!=CommandKind.RequestAllyAid)
+                View.Pulse(c.point,c.target,c.order==OrderKind.Attack||c.order==OrderKind.AttackMove);
             return r;
         }
         public bool QuietNotice {get;private set;}
@@ -325,7 +326,8 @@ namespace Frontier
             {
                 var ev=World.Events[audioCursor++];Settings.Captions.OnEvent(World,ObserverPlayer,ev);Audio.OnEvent(ev);
                 if(ev.kind=="Damage")View.ObserveRaidDamage090(ev);
-                if(ev.player==ObserverPlayer && (ev.kind=="ShipmentArrived"||ev.kind=="AgeAdvanced"||ev.kind=="ResourceDepleted"||ev.kind=="TreasureClaimed"))Notify(ev.message);
+                if(ev.player==ObserverPlayer && (ev.kind=="ShipmentArrived"||ev.kind=="AgeAdvanced"||ev.kind=="ResourceDepleted"||
+                    ev.kind=="TreasureClaimed"||ev.kind=="AllyAidReceived"))Notify(ev.message);
             }
             Audio.TickActivity();
             if(!IsWatching&&Guided!=null)

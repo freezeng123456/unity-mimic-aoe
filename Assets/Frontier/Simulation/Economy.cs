@@ -13,7 +13,7 @@ namespace Frontier
         private readonly List<int> buildWorkers=new List<int>();
         private PlayerState P(int id)=>id>=0&&id<Players.Length?Players[id]:null;
         private static Cost Sub(Cost a,Cost b)=>new Cost(a.food-b.food,a.wood-b.wood,a.coin-b.coin);
-        private static Cost ResourceCost(ResourceKind k,float amount)=>k==ResourceKind.Food?new Cost(amount,0,0):k==ResourceKind.Wood?new Cost(0,amount,0):new Cost(0,0,amount);
+        internal static Cost ResourceCost(ResourceKind k,float amount)=>k==ResourceKind.Food?new Cost(amount,0,0):k==ResourceKind.Wood?new Cost(0,amount,0):new Cost(0,0,amount);
         public void InitializeEconomy()
         {
             foreach(var p in Players)
