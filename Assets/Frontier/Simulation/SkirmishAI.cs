@@ -518,7 +518,7 @@ namespace Frontier
                 ReviewIncaAssembly(own,workers,economicThreats,supportReserve,!saveForAge&&!underAttack,soldierCount);
                 if(!underAttack)ReviewIncaConversion(own,combatEnemies);
                 ReviewIncaTerraces(own,workers,supportReserve,!saveForAge&&!underAttack&&!advancing&&soldierCount>=6);
-                ReviewIncaFortifications(own,workers,army,combatEnemies,supportReserve,!saveForAge&&!advancing);
+                ReviewIncaFortifications(own,workers,army,combatEnemies,economicThreats,supportReserve,!saveForAge&&!advancing);
             }
             if(p.civilization==World.Lakota)
                 ReviewLakotaPlaza(own,workers,economicThreats,supportReserve,p.age>=2&&!saveForAge&&!underAttack&&!advancing);
@@ -1443,16 +1443,19 @@ namespace Frontier
         }
 
         private void ReviewIncaFortifications(List<EntityState> own,List<EntityState> workers,List<EntityState> army,
-            List<EntityState> enemies,Cost reserve,bool invest)
+            List<EntityState> enemies,List<EntityState> threats,Cost reserve,bool invest)
         {
             var state=world.Players[player];
             if(state.age<3)return;
             var hall=Find(own,World.IncaReserveHall);
             var citadel=Find(own,World.IncaRidgeCitadel);
+            var pack=own.Find(e=>e.def.id==World.IncaRidgeworksTrain&&world.CanConstruct(e,World.IncaRidgeCitadel));
+            if(pack!=null)DeployIncaRidgeworks(pack,Find(own,"town"),enemies,threats);
             bool homeThreat=enemies.Exists(enemy=>enemy.Military&&(enemy.position-home).sqrMagnitude<34*34);
             if(invest&&!homeThreat&&workers.Count>=14&&army.Count>=6)
             {
-                string project=hall==null?World.IncaReserveHall:citadel==null?World.IncaRidgeCitadel:null;
+                bool planRidgeworks=pack!=null||state.shipments.Exists(shipment=>shipment.card==World.IncaRidgeworksCard);
+                string project=hall==null?World.IncaReserveHall:citadel==null&&!planRidgeworks?World.IncaRidgeCitadel:null;
                 if(project!=null&&CanSpend(world.EntityCost(player,world.Rules.Entity(project)),reserve))
                     Build(own,workers,project,eligibleSite:point=>(point-home).sqrMagnitude<(project==World.IncaRidgeCitadel?24*24:19*19));
             }
@@ -1483,6 +1486,46 @@ namespace Frontier
                     world.CanUseShelter(unit,building)&&world.EdgeDistance(unit,building)<=distance&&
                     (!injured||unit.hp<world.MaxHp(unit)*.65f));
                 if(soldier!=null)Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Garrison,actors=new[]{soldier.id},target=building.id});
+            }
+        }
+
+        private void DeployIncaRidgeworks(EntityState train,EntityState town,List<EntityState> enemies,List<EntityState> threats)
+        {
+            if(world.IncaMilitaryBuildingLimitReason(player,World.IncaRidgeCitadel)!="")return;
+            var routes=new AiGatherRoutes074(world,player,threats);
+            if(train.orders.Count>0)
+            {
+                var current=train.orders.Peek();
+                if(current.kind!=OrderKind.DeployRidgeCitadel)return;
+                bool atApproach=current.hasResolvedPoint&&Vector2.Distance(train.position,current.resolvedPoint)<=.3f;
+                bool siteBlocked=atApproach&&world.RidgeworksDeploymentReason(player,current.point,train.id)!="";
+                if(!siteBlocked&&routes.OrdinaryPathSafe(train,current.hasResolvedPoint?current.resolvedPoint:current.point))return;
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{train.id},order=OrderKind.Stop});
+            }
+            Vector2 anchor=town?.position??train.position;
+            Vector2 approachDirection=(enemyStart-anchor).normalized;
+            var immediate=enemies.Find(enemy=>enemy.Military&&(enemy.position-anchor).sqrMagnitude<36*36);
+            if(immediate!=null)approachDirection=(immediate.position-anchor).normalized;
+            int region=world.Layout.LandRegion(train.position);
+            var sites=new List<(Vector2 point,float score)>();
+            for(int ring=0;ring<3;ring++)
+            for(int bearing=0;bearing<12;bearing++)
+            {
+                float angle=bearing*Mathf.PI/6;
+                Vector2 offset=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+4*ring);
+                Vector2 point=anchor+offset;
+                point=new Vector2(Mathf.Round(point.x),Mathf.Round(point.y));
+                if(world.Layout.LandRegion(point)!=region||world.RidgeworksDeploymentReason(player,point,train.id)!=""||
+                    !AiResourceContinuity072.Safe(world,player,point,threats))continue;
+                float score=Vector2.Dot(offset,approachDirection)*.55f-Vector2.Distance(point,train.position);
+                sites.Add((point,score));
+            }
+            sites.Sort((a,b)=>b.score.CompareTo(a.score));
+            foreach(var site in sites)
+            {
+                if(!routes.OrdinaryPathSafe(train,site.point))continue;
+                if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{train.id},
+                    item=World.IncaRidgeCitadel,point=site.point}).accepted)return;
             }
         }
 
@@ -1538,6 +1581,9 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.IncaRidgeworksCard:
+                    return own.Exists(e=>e.def.id is World.IncaRidgeworksTrain or World.IncaRidgeCitadel)?-70:
+                        underAttack&&soldiers<5?25:90;
                 case World.IncaGranariesCard:
                     int terraces=own.FindAll(e=>e.def.id==World.IncaHouse&&e.Complete).Count;
                     return underAttack||terraces==0?-25:Math.Min(56,20*terraces);

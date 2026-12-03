@@ -218,6 +218,7 @@ namespace Frontier
             if(c.order==OrderKind.DeployTown)return CommandResult.Fail("Use Build Town Center with a covered wagon");
             if(c.order==OrderKind.DeployDojo)return CommandResult.Fail("Use Build Dojo with a Dojo Rickshaw");
             if(c.order==OrderKind.DeployPasture)return CommandResult.Fail("Use the Pasture Wagon's Sheepfold command");
+            if(c.order==OrderKind.DeployRidgeCitadel)return CommandResult.Fail("Use Deploy Ridge Citadel with a Ridgeworks Pack Train");
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");
             var actors=new List<EntityState>();
             foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}

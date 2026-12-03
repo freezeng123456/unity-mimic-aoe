@@ -7,6 +7,10 @@ namespace Frontier
         public const string IncaReserveHall="inca_reserve_hall";
         public const string IncaRidgeCitadel="inca_ridge_citadel";
         public const string IncaSlinger="inca_ridgeline_slinger";
+        public const string IncaRidgeworksTrain="inca_ridgeworks_train";
+        public const string IncaRidgeworksCard="inca_ridgeworks_3";
+        public const string IncaRidgeMasonsRoute="inca_ridge_masons_3";
+        public const string IncaPassEngineerRoute="inca_pass_engineer_4";
         private const float IncaShelterEntrySeconds=2.5f;
         private const float IncaCitadelCrewDamage=6;
 
@@ -21,6 +25,15 @@ namespace Frontier
             int limit=IncaMilitaryBuildingLimit(id,Players[player].age);
             return UnitCountIncludingProduction(player,id)>=limit
                 ?Rules.Entity(id).name+" limit reached ("+limit+")":"";
+        }
+
+        public string RidgeworksDeploymentReason(int player,Vector2 point,int trainId)
+        {
+            var train=Get(trainId);
+            if(train?.def.id!=IncaRidgeworksTrain||train.owner!=player||!CanConstruct(train,IncaRidgeCitadel))
+                return "Select your available Ridgeworks Pack Train";
+            string reason=CanBuild(player,IncaRidgeCitadel,point,costCovered:true);
+            return reason!=""?reason:WagonSiteReservationReason(player,point,trainId,IncaRidgeCitadel,OrderKind.DeployRidgeCitadel);
         }
 
         private static bool IncaMilitaryShelterUnit(EntityDef unit)=>unit.kind==EntityKind.Unit&&!unit.waterborne&&

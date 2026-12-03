@@ -145,6 +145,16 @@ namespace Frontier
                     3=>underAttack?"ohio":"louisiana",
                     _=>underAttack?"new_jersey":"maryland"
                 };
+            if(civ==World.Inca)
+            {
+                int age=world.Players[player].age;
+                bool rivalInFortress=Array.Exists(world.Players,rival=>world.AreEnemies(player,rival.id)&&
+                    world.IsPlayerActive(rival.id)&&rival.age>=3);
+                if(age==2&&!world.TreatyActive&&(underAttack||rangedRaid||rivalInFortress))preferred="ridge_masons";
+                if(age==3&&world.UnitCountIncludingProduction(player,World.IncaRidgeCitadel)<2&&
+                    world.UnitCountIncludingProduction(player,World.IncaRidgeworksTrain)==0)
+                    preferred="pass_engineer";
+            }
             if(underAttack&&world.Players[player].age==1)
             {
                 if(civ=="coast"&&rangedRaid)preferred="bowguard";

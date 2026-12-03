@@ -30,9 +30,10 @@ namespace Frontier
 
         public static bool TryBuild(Transform root, EntityState entity,string mapId=null)
         {
-            if (root == null || entity == null || entity.def == null || entity.def.kind != EntityKind.Resource && !World.IsEdibleLivestock(entity.def.id)) return false;
+            if (root == null || entity == null || entity.def == null) return false;
             var id = entity.def.id;
-            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && !World.IsEdibleLivestock(id) && id != "lakota_bison" &&
+            if (entity.def.kind != EntityKind.Resource && !World.IsEdibleLivestock(id) && id!=World.IncaRidgeworksTrain) return false;
+            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && !World.IsEdibleLivestock(id) && id != "lakota_bison" && id!=World.IncaRidgeworksTrain &&
                 id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != "trade_socket" &&
                 id != "treasure_coin" && id != "treasure_wood" && id != "treasure_xp") return false;
             if (id == "tree" && AuthoredTrees142.TryBuild(root, entity.id, mapId)) return true;
@@ -51,6 +52,7 @@ namespace Frontier
                 case World.Sheep: SheepModel(model,entity.owner); break;
                 case World.BeefCattle: CattleModel(model,entity.owner); break;
                 case World.IncaLlama: LlamaModel(model,entity.owner); break;
+                case World.IncaRidgeworksTrain: LlamaModel(model,entity.owner,packed:true); break;
                 case "lakota_bison": Bison126(model); break;
                 case "trade_socket": TradeSite(model); break;
                 case "treasure_coin": case "treasure_wood": case "treasure_xp": Treasure(model, id); break;

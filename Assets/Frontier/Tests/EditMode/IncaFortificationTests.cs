@@ -119,6 +119,91 @@ namespace Frontier.Tests
             Assert.AreEqual(51,Shot(citadel,vessel).damage,.01f);
         }
 
+        [Test] public void RidgeworksTravelsAtFullPopulationAndSharesThePaidBuildingLimit()
+        {
+            foreach(var animal in world.Entities.Where(e=>e.owner<0&&e.def.id is "deer" or World.Sheep or World.BeefCattle).ToArray())
+                world.Remove(animal);
+            Assert.Contains(World.IncaRidgeworksCard,DeckLibrary.Preset(world.Rules,World.Inca,"military"));
+            owner.deck.Clear();
+            owner.deck.Add(World.IncaRidgeworksCard);
+            owner.shipmentTokens=1;
+            owner.populationCap=owner.usedPopulation-1;
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Ship,item=World.IncaRidgeworksCard}).accepted);
+            Until(()=>owner.shipments.Count==0,360);
+            var train=world.Entities.Single(e=>e.Alive&&e.def.id==World.IncaRidgeworksTrain);
+            Assert.AreEqual(town.id,world.Events.Last(e=>e.kind=="ShipmentArrived").entity);
+            Assert.That(world.ShipmentReason(0,World.IncaRidgeworksCard),Does.Contain("Already sent"));
+
+            string fort=World.IncaRidgeCitadel;
+            Vector2 site=Site(fort);
+            var settler=world.Entities.First(e=>e.owner==0&&e.Worker);
+            var competing=world.Spawn(World.IncaRidgeworksTrain,0,train.position+Vector2.right*2);
+            Assert.IsTrue(Build(fort,site,train).accepted);
+            Assert.That(world.RidgeworksDeploymentReason(0,site,competing.id),Does.Contain("Another Ridgeworks"));
+            var otherSite=world.Navigation.FormationSlots(town.position+new Vector2(-12,5),220,1.8f)
+                .First(p=>Vector2.Distance(p,site)>11&&world.CanBuild(0,fort,p)=="");
+            Assert.IsTrue(Build(fort,otherSite,settler).accepted);
+            Steps(80);
+            Assert.IsTrue(train.Alive,"The pack waits when a paid foundation uses the only slot");
+            world.Remove(world.Entities.Single(e=>e.Alive&&e.def.id==fort),1);
+            Reload();
+            train=world.Get(train.id);
+            Assert.AreEqual(OrderKind.DeployRidgeCitadel,train.orders.Peek().kind);
+            var livestock=world.Spawn(World.IncaLlama,0,site);
+            Steps(50);
+            Assert.IsTrue(train.Alive,"A new obstacle holds the pack outside construction");
+            Assert.That(train.status,Does.Contain("Footprint occupied"));
+            world.Remove(livestock);
+            int baselineLosses=owner.losses;
+            for(int i=0;i<250&&train.Alive;i++)world.Tick();
+            Assert.IsFalse(train.Alive,$"{train.status} at {train.position}, intended site {site}. "+
+                world.RidgeworksDeploymentReason(0,site,train.id));
+            var foundation=world.Entities.Single(e=>e.Alive&&e.def.id==fort);
+            Assert.IsFalse(train.Alive);
+            Assert.AreEqual(baselineLosses,owner.losses);
+            Assert.IsTrue(foundation.wagonFoundation);
+            Assert.AreEqual(new Cost(),foundation.paidConstruction);
+            Assert.That(world.RidgeworksDeploymentReason(0,otherSite,competing.id),Does.Contain("limit reached (1)"));
+            Reload();
+            foundation=world.Get(foundation.id);
+            Until(()=>foundation.Complete,345);
+            Assert.IsFalse(foundation.wagonFoundation);
+            owner.age=4;
+            Assert.IsEmpty(world.RidgeworksDeploymentReason(0,otherSite,competing.id));
+        }
+
+        [Test] public void PassEngineerRewardsAnotherPackWithoutConsumingAShipment()
+        {
+            var existing=world.Spawn(World.IncaRidgeCitadel,0,Site(World.IncaRidgeCitadel));
+            float stocks=WoodCrates();
+            var route=world.AgeChoices(0,4).Single(c=>c.id==World.IncaPassEngineerRoute);
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=route.id}).accepted);
+            Reload();
+            Until(()=>world.Entities.Any(e=>e.Alive&&e.def.id==World.IncaRidgeworksTrain),1500);
+            Assert.AreEqual(4,owner.age);
+            Assert.IsEmpty(owner.shipments);
+            Assert.IsFalse(world.Events.Any(e=>e.kind=="ShipmentSent"));
+            Assert.IsTrue(world.Get(existing.id).Alive);
+            Assert.That(world.Events,Has.Some.Matches<SimEvent>(e=>e.kind=="AgeRouteChosen"&&e.message==route.id));
+            Assert.That(WoodCrates()-stocks,Is.EqualTo(200).Within(.01f));
+
+            float WoodCrates()=>world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id=="crate_wood").Sum(crate=>crate.remaining);
+        }
+
+        [Test] public void RidgeMasonsUnlockTheFirstPackBeforeAHomeCityToken()
+        {
+            owner.age=2;
+            owner.shipmentTokens=0;
+            world.Players[1].age=3;
+            var choice=new AiAgePlan(world,0).ChooseBranch(false);
+            Assert.AreEqual(World.IncaRidgeMasonsRoute,choice);
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=choice}).accepted);
+            Until(()=>world.Entities.Any(e=>e.Alive&&e.def.id==World.IncaRidgeworksTrain),1200);
+            Assert.AreEqual(3,owner.age);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="AgeRouteChosen"&&e.message==choice));
+            Assert.IsFalse(world.Events.Any(e=>e.kind=="ShipmentSent"));
+        }
+
         private ProjectileState Shot(EntityState from,EntityState to)
         {
             float after=world.Time;

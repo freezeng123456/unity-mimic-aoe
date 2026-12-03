@@ -439,6 +439,9 @@ namespace Frontier
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
+                else if(e.def.id==World.IncaRidgeworksTrain)add("DEPLOY RIDGE CITADEL [B]",()=>game.Controls.BeginBuildFromCommand(World.IncaRidgeCitadel),
+                    "Choose a clear site in current vision. The pack train provides the materials and begins construction on arrival.",
+                    game.World.CanConstruct(e,World.IncaRidgeCitadel));
                 else if(game.World.CanOpenConstruction(e))add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuildFromCommand("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);

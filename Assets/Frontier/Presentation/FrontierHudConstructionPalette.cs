@@ -21,6 +21,8 @@ namespace Frontier
             {game.Notify("Select settlers, an Envoy or a construction wagon before opening the building menu");return;}
             if(coveredWagon&&!builder&&!wagon){game.Controls.BeginBuild("town");return;}
             if(dojoRickshaw&&!builder&&!wagon&&!coveredWagon){game.Controls.BeginBuild(World.Dojo);return;}
+            if(!builder&&game.Controls.FirstSelected.def.id==World.IncaRidgeworksTrain)
+            {game.Controls.BeginBuildFromCommand(World.IncaRidgeCitadel);return;}
             researchPaletteOpen=false;constructionPaletteOpen=true;constructionPalettePage=0;
             RebuildActions(game.Controls.FirstSelected);ResetConstructionScroll();
         }
@@ -83,6 +85,8 @@ namespace Frontier
             var world=game.World;int player=game.LocalPlayerSlot;
             bool pastureWagon=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
                 actor.def.id==World.PastureWagon&&actor.owner==player&&world.CanConstruct(actor,World.Sheepfold));
+            bool ridgeTrain=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
+                actor.def.id==World.IncaRidgeworksTrain&&actor.owner==player&&world.CanConstruct(actor,World.IncaRidgeCitadel));
             int first=constructionPalettePage*pageSize;
             for(int i=0;i<pageSize&&first+i<buildings.Length;i++)
             {
@@ -91,15 +95,16 @@ namespace Frontier
                 bool deployDojo=definition.id==World.Dojo;
                 bool deployFactory=definition.id=="factory"&&wagon&&!world.IndependenceActive;
                 bool deployPasture=definition.id==World.Sheepfold&&pastureWagon;
-                bool free=deployTown||deployDojo||deployFactory||deployPasture;
+                bool deployRidge=definition.id==World.IncaRidgeCitadel&&ridgeTrain;
+                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployRidge;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
                 if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
-                string deployment=deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":"";
+                string deployment=deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+definition.time+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
-                string title=deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":definition.name;
+                string title=deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":definition.name;
                 AddCompactCommand(i,title,()=>
                 {CloseConstructionPalette();game.Controls.BeginBuildFromCommand(definition.id);},description,reason=="",portraitEntity:definition);
             }

@@ -484,9 +484,12 @@ namespace Frontier
                 if(definition.id==Dojo&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3&&
                         ++dojos[e.owner]<=DojoLimit&&(e.Complete||e.wagonFoundation),"Dojo ownership, foundation or limit");
+                if(definition.id is IncaRidgeworksTrain or IncaRidgeCitadel&&e.Alive&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3,"Ridgeworks ownership");
                 Require(!e.wagonFoundation||e.Alive&&!e.Complete&&e.owner>=0&&e.paidConstruction.Equals(new Cost())&&
                     (definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
+                     definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
                      definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)),
                     "wagon foundation");
                 Require(SnapshotCodec.Finite(e.stealthReadyAt)&&e.stealthReadyAt>=0&&SnapshotCodec.Finite(e.revealedUntil)&&e.revealedUntil>=0,"stealth timers");
@@ -547,6 +550,9 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployPasture)Require(definition.id==PastureWagon&&e.owner>=0&&
                         DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
                         "Pasture Wagon deployment");
+                    if(order.kind==OrderKind.DeployRidgeCitadel)Require(definition.id==IncaRidgeworksTrain&&e.Alive&&
+                        e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3&&
+                        order.target==0&&SpyglassMapPoint(order.point),"Ridgeworks deployment");
                     if(order.kind==OrderKind.Heal)Require(definition.healer&&e.owner>=0&&order.target>0,"healing order capability");
                     if(order.kind==OrderKind.Convert)Require(definition.id==IncaPriestess&&e.Alive&&e.Complete&&e.garrisonedIn==0&&
                         order.target>0&&order.target<s.nextId&&order.target!=e.id&&order.elapsed>=0&&order.elapsed<=6.6f,

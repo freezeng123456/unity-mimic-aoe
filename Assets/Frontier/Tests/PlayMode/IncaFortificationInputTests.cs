@@ -13,6 +13,90 @@ namespace Frontier.Tests
 {
     public sealed class IncaFortificationInputTests : NativeInputFixture
     {
+        [UnityTest] public IEnumerator RidgeworksShipsAnAnimatedPackAnimalAndDeploysThroughBuildMode()
+        {
+            game.PlayerCivilization=World.Inca;
+            game.OpponentCivilization="france";
+            game.SelectedMap=MapTopology.Frontier;
+            game.MatchSeed=314159;
+            game.SelectedDeck.Clear();
+            game.SelectedDeck.Add(World.IncaRidgeworksCard);
+            game.StartMatch();game.enabled=false;
+            yield return Ready();
+            var world=game.World;
+            var owner=world.Players[0];
+            owner.age=3;
+            owner.resources=new Cost();
+            owner.shipmentTokens=1;
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("RIDGEWORKS")));
+            game.Hud.CloseModal();
+            for(int i=0;i<350&&owner.shipments.Count>0;i++)world.Tick();
+            var train=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaRidgeworksTrain);
+            var original=train.position;
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var site=Enumerable.Range(12,9).SelectMany(radius=>Enumerable.Range(0,32)
+                .Select(i=>town.position+new Vector2(Mathf.Cos(i*Mathf.PI/16),Mathf.Sin(i*Mathf.PI/16))*radius))
+                .Select(p=>new Vector2(Mathf.Round(p.x),Mathf.Round(p.y)))
+                .First(p=>Vector2.Distance(p,train.position)>12&&world.RidgeworksDeploymentReason(0,p,train.id)=="");
+            game.Controls.Focus(Vector2.Lerp(site,train.position,.4f));
+            game.Controls.Select(train);
+            yield return new WaitForSecondsRealtime(.26f);
+            yield return Ready();
+            var gait=session.GetComponentsInChildren<QuadrupedWalk>().Single(g=>g.transform.parent.name=="Entity "+train.id);
+            var knees=gait.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" knee")).ToArray();
+            Assert.AreEqual(4,knees.Length);
+            Assert.IsTrue(gait.GetComponentsInChildren<Transform>().Any(t=>t.name=="Ridgeworks tool panniers"));
+            yield return Press(Key.B);
+            Assert.AreEqual(World.IncaRidgeCitadel,game.Controls.BuildingToPlace);
+            var ground=ScreenPoint(site,world.SurfaceHeight(site));
+            AssertWorldPoint(ground);
+            yield return Click(ground);
+            Assert.AreEqual(OrderKind.DeployRidgeCitadel,train.orders.FirstOrDefault()?.kind,game.Notice);
+            var flexed=new bool[4];
+            for(int i=0;i<38&&train.Alive;i++)
+            {
+                world.Tick();
+                yield return new WaitForSecondsRealtime(.022f);
+                for(int k=0;k<knees.Length;k++)flexed[k]|=Quaternion.Angle(knees[k].localRotation,Quaternion.identity)>6;
+                if(i==12)yield return CapturePack(world,train,town);
+            }
+            Assert.IsTrue(flexed.All(value=>value),"All four knees articulate while approaching the chosen site");
+            Assert.Greater(Vector2.Distance(original,train.position),4f);
+            for(int i=0;i<500&&!world.Entities.Exists(e=>e.Alive&&e.def.id==World.IncaRidgeCitadel&&e.Complete);i++)world.Tick();
+            var fort=world.Entities.SingleOrDefault(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaRidgeCitadel);
+            Assert.IsNotNull(fort,train.status);
+            Assert.IsTrue(fort.Complete);
+            Assert.AreEqual(site,fort.position);
+            Assert.IsFalse(train.Alive);
+            Assert.AreEqual(new Cost(),owner.resources);
+        }
+
+        private IEnumerator CapturePack(World world,EntityState train,EntityState town)
+        {
+            string output=Environment.GetEnvironmentVariable("FRONTIER_RIDGEWORKS_REVIEW");
+            if(string.IsNullOrEmpty(output))yield break;
+            Directory.CreateDirectory(output);
+            var light=new GameObject("Pack llama daylight").AddComponent<Light>();
+            light.transform.SetParent(session.transform,false);
+            light.transform.rotation=Quaternion.Euler(46,-35,0);
+            light.type=LightType.Directional;
+            light.intensity=1.25f;
+            light.color=new Color(1,.96f,.88f);
+            game.Controls.Select(null);
+            game.Controls.enabled=false;
+            yield return null;
+            var camera=game.GameCamera;
+            var side=new Vector2(-train.facing.y,train.facing.x).normalized;
+            if(Vector2.Dot(side,train.position-town.position)<0)side=-side;
+            var eye=new Vector3(train.position.x,world.SurfaceHeight(train.position)+.91f,train.position.y);
+            camera.transform.position=eye+new Vector3(side.x*4.5f,2.1f,side.y*4.5f);
+            camera.transform.LookAt(eye);
+            camera.orthographicSize=1.72f;
+            CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"ridgeworks-pack.png"));
+        }
+
         [UnityTest] public IEnumerator BuildRecruitShelterAndReleaseFromTheNormalCommandTray()
         {
             game.PlayerCivilization=World.Inca;

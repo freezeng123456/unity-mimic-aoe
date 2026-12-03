@@ -47,7 +47,7 @@ namespace Frontier
         public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||foundation.def.id==Dojo||actor?.def.id==PastureWagon)return false;
+            if(foundation==null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain)return false;
             if(!IsAgeWonder(foundation.def.id))return CanConstructDefinition(actor,foundation.def);
             return foundation.Alive&&!foundation.Complete&&foundation.ageWonderAge>0&&actor?.owner==foundation.owner&&
                 CanConstructWonder(actor,foundation.def);
@@ -233,6 +233,13 @@ namespace Frontier
                     if(wagon?.def.id==CoveredWagon&&CanConstruct(wagon,"town")&&wagon.owner==c.player)
                         return BeginWagonDeployment(c,wagon,"town",OrderKind.DeployTown);
                 }
+            if(c.kind==CommandKind.Build&&c.item==IncaRidgeCitadel)
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var train=Get(actor);
+                    if(train?.def.id==IncaRidgeworksTrain&&train.owner==c.player&&CanConstruct(train,IncaRidgeCitadel))
+                        return BeginWagonDeployment(c,train,IncaRidgeCitadel,OrderKind.DeployRidgeCitadel);
+                }
             var b=c.actors!=null&&c.actors.Length>0?Get(c.actors[0]):null;
             if(c.kind==CommandKind.Revolution)return StartRevolution(c,b);
             if(c.kind==CommandKind.RegionalRevolt)return StartRegionalRevolt(c,b);
@@ -281,6 +288,8 @@ namespace Frontier
             {
                 if(b==null||!b.Alive||b.owner!=c.player||b.def.kind!=EntityKind.Building)return CommandResult.Fail("Select your building");
                 if(b.Complete)return CommandResult.Fail("Only unfinished construction can be refunded");
+                if(b.wagonFoundation&&b.def.id==IncaRidgeCitadel)
+                {Remove(b);return CommandResult.Ok("Ridge Citadel construction cancelled");}
                 Refund(c.player,b.paidConstruction*Rules.constructionRefund,b.id,"Construction cancellation");Remove(b);return CommandResult.Ok("Construction cancelled; 75% refunded");
             }
             if(c.kind==CommandKind.CancelQueue)
@@ -421,7 +430,12 @@ namespace Frontier
                         else Repair(e,target,dt);
                     }
                 }
-                if(e.wagonFoundation&&!e.Complete)AddBuilder(e);
+                if(e.wagonFoundation&&!e.Complete)
+                {
+                    AddBuilder(e);
+                    // The pack carries prepared masonry for two additional crews' worth of work.
+                    if(e.def.id==IncaRidgeCitadel){AddBuilder(e);AddBuilder(e);}
+                }
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
@@ -708,7 +722,7 @@ namespace Frontier
                 string limit=d.id==IncaCourier?IncaCourierLimitReason(p.id,count,reward):
                     UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
                 if(limit!=""){reward.waiting=limit;return;}
-                if(d.id!=CoveredWagon&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
+                if(d.id is not (CoveredWagon or IncaRidgeworksTrain)&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
                 {reward.waiting=palace?"Mosque reinforcements need housing":"Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
                 if(!FindSpawnPositions(receiver,count,d,out var positions)){reward.waiting=palace?"Mosque reinforcements landing blocked":"Age reward arrival blocked";return;}
@@ -763,7 +777,7 @@ namespace Frontier
                 if(limit!=""){shipment.waiting=limit;return;}
             }
             int cargoPopulation=ShipmentPopulation(p.id,card,shipment);
-            if((d!=null||escorts>0||delhiSettler!=null)&&(!livestock||cargoPopulation>0)&&
+            if((d!=null||escorts>0||delhiSettler!=null)&&(!livestock&&d?.id!=IncaRidgeworksTrain||cargoPopulation>0)&&
                 p.usedPopulation+p.reservedPopulation+cargoPopulation>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
             if(d!=null&&unitPositions==null)

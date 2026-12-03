@@ -1,0 +1,147 @@
+{
+  "candidate": 223,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaRidgeworks223/edit-release.xml",
+    "passed": 47,
+    "failed": 1,
+    "sha256": "cfc31ee56bfa959c02e9adb566a5fb3d65a13f4dc8cf86f35bdf69a5a57440e9",
+    "knownBaselineFailure": "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder",
+    "baselineReport": "Builds/IncaFortifications222/edit-release.xml"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaRidgeworks223/play-release.xml",
+    "passed": 26,
+    "failed": 0,
+    "sha256": "a67c490f3e853f1f65b6533146ae0f3ab5336993209e38a52f9963ea04a028e8"
+  },
+  "closeUpRetake": {
+    "report": "Builds/IncaRidgeworks223/play-photo.xml",
+    "passed": 1,
+    "failed": 0,
+    "sha256": "652f062aaaacb93fd8a6235f916f19733a8f255f10c9e2af634801a9f2c17708"
+  },
+  "directCoverage": [
+    "The shipment delivers an actual pack unit without using population.",
+    "A queued package keeps its order after cold restore and waits when the paid foundation occupies the slot.",
+    "The pack is consumed exactly once. The unpaid foundation progresses on its own and survives a cold restore.",
+    "The Age III Ridge Masons route grants the first pack without waiting for a shipment opportunity.",
+    "The Age IV Pass Engineer reward adds 200 wood, one pack, and access to the second fort slot.",
+    "Keyboard and pointer input send the Home City card and select the real build site. The moving pack bends all four knees."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1724,
+    "byteIdentical": 1720,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "c8a4c22c8bd1cfe19c6440c21a23d0d7192eafd0593cdf1bea94f56bfdd651e8"
+  },
+  "rulesHash": "4487abeee569e2a9a131602c8c6a166f923e195ac245c162d2b82b513ce05458",
+  "priorCandidateRulesHash": "42ba84ffc8ade32fdd710d88207ee7110ac4c04d3d8df9e831bb586dac85fba5",
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-223.app",
+    "zip_path": "Builds/IncaRidgeworks223/Frontier-Reckoning-223-macOS.zip",
+    "zip_bytes": 195524397,
+    "zip_sha256": "b5f3f249fe32ce554766a2780bbdbd09cdfe32b1457d11a7b1b812bae2eb0069",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "b7cfd5c110ed4b47825b61693254565a",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 1212.551025390625,
+    "runtimeErrorLines": []
+  },
+  "nativeIncaRidgeworksEvents": [
+    {
+      "time": 222.10435485839844,
+      "kind": "AgeAdvanced",
+      "message": "Reached age 2",
+      "entity": 1,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 825.2455444335938,
+      "kind": "AgeAdvanced",
+      "message": "Reached age 3",
+      "entity": 1,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 825.2455444335938,
+      "kind": "AgeRouteChosen",
+      "message": "inca_ridge_masons_3",
+      "entity": 1,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 825.5454711914062,
+      "kind": "RidgeDeploymentOrdered",
+      "message": "Moving to Ridge Citadel site",
+      "entity": 272,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 831.5440063476562,
+      "kind": "RidgeDeploymentOrdered",
+      "message": "Moving to Ridge Citadel site",
+      "entity": 272,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 832.7437133789062,
+      "kind": "RidgeFoundationStarted",
+      "message": "Ridgeworks Pack Train deployed",
+      "entity": 275,
+      "target": 272,
+      "amount": 1.0
+    },
+    {
+      "time": 859.2372436523438,
+      "kind": "BuildingComplete",
+      "message": "Ridge Citadel ready",
+      "entity": 275,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 1185.757568359375,
+      "kind": "Death",
+      "message": "Ridge Citadel lost",
+      "entity": 275,
+      "target": 1,
+      "amount": 0.0
+    }
+  ],
+  "sameSeedComparison": {
+    "seed": 314156,
+    "firstTownLossPreviousSeconds": 996.9036254882812,
+    "firstTrialPackKilledSeconds": 964.9114379882812,
+    "firstTownLossCurrentSeconds": null,
+    "packCitadelsCompleted": 1,
+    "packCitadelShots": 74,
+    "garrisonEntriesAtPackCitadels": 6
+  },
+  "reviewImage": {
+    "path": "Docs/Showcase/ridgeworks-pack223.jpg",
+    "sha256": "7ba3bd9df2822dfe1c4413d9c242735335943c86876f856a4d97543b1505f17d",
+    "bytes": 37157,
+    "source": "Real shipment and deployment input in the game scene from IncaFortificationInputTests."
+  }
+}

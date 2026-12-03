@@ -43,7 +43,7 @@ namespace Frontier
             }
         }
 
-        private static void LlamaModel(Model model,int owner)
+        private static void LlamaModel(Model model,int owner,bool packed=false)
         {
             var buff=new Color(.73f,.57f,.38f);
             var wool=model.Layer("Sandy llama fleece",buff);
@@ -86,6 +86,29 @@ namespace Frontier
                 model.Layer("Woven team chest band",ProceduralArt.OwnerColor(owner)).LoftZ(new[]{
                     new Section(new Vector3(0,1.074f,.364f),.221f,.22f),
                     new Section(new Vector3(0,1.077f,.403f),.217f,.215f)},14);
+            if(packed)
+            {
+                var felt=model.Layer("Patterned saddle blanket",ProceduralArt.OwnerColor(owner));
+                var sack=model.Layer("Ridgeworks tool panniers",new Color(.53f,.34f,.18f));
+                var ties=model.Layer("Woven leather bindings",new Color(.29f,.16f,.09f));
+                felt.LoftZ(new[]{
+                    new Section(new Vector3(0,1.045f,-.43f),.265f,.224f),
+                    new Section(new Vector3(0,1.058f,-.30f),.305f,.251f),
+                    new Section(new Vector3(0,1.067f,.081f),.289f,.246f),
+                    new Section(new Vector3(0,1.073f,.18f),.242f,.207f)},16);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    sack.LoftZ(new[]{
+                        new Section(new Vector3(side*.31f,1.093f,-.47f),.071f,.11f),
+                        new Section(new Vector3(side*.36f,1.080f,-.38f),.125f,.185f),
+                        new Section(new Vector3(side*.37f,1.068f,-.02f),.132f,.19f),
+                        new Section(new Vector3(side*.34f,1.076f,.115f),.078f,.115f)},12);
+                    ties.Tube(new Vector3(side*.12f,1.323f,-.21f),new Vector3(side*.445f,1.072f,-.35f),.022f,.022f,8);
+                    ties.Tube(new Vector3(side*.12f,1.324f,-.26f),new Vector3(side*.452f,1.071f,.052f),.022f,.022f,8);
+                    pale.Tube(new Vector3(side*.405f,.992f,.06f),new Vector3(side*.405f,.992f,-.40f),.038f,.043f,10);
+                }
+                ties.Tube(new Vector3(-.30f,1.265f,-.24f),new Vector3(.30f,1.265f,-.24f),.048f,.048f,10);
+            }
         }
 
         private static void CattleModel(Model model,int owner)
