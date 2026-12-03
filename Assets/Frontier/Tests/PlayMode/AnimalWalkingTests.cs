@@ -253,8 +253,11 @@ namespace Frontier.Tests
             yield return Ready();
 
             var gait=session.GetComponentsInChildren<QuadrupedWalk>().Single(g=>g.transform.parent.name=="Entity "+cow.id);
-            var hooves=gait.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" hoof")).ToArray();
-            var hoofOffsets=hooves.Select(hoof=>hoof.position.y-world.SurfaceHeight(start)).ToArray();
+            var hooves=gait.GetComponentsInChildren<Transform>()
+                .Where(t=>t.name.EndsWith(" hoof")&&t.parent.name.EndsWith(" knee")).ToArray();
+            Assert.AreEqual(4,hooves.Length);
+            var hoofOffsets=hooves.Select(hoof=>hoof.localPosition.y+hoof.parent.localPosition.y+
+                hoof.parent.parent.localPosition.y).ToArray();
             var lastFeet=hooves.Select(hoof=>hoof.position).ToArray();
             int plantedFrames=0,raisedFrames=0,turnFrames=0;
             bool turned=false;
@@ -288,7 +291,11 @@ namespace Frontier.Tests
             Assert.Greater(raisedFrames,8,"Some hooves should clear the uphill surface as they swing");
             Assert.Greater(turnFrames,0,"Supporting and swinging feet should both be visible during the turn");
             Assert.Less(Vector2.Distance(start,cow.position),1);
-            Assert.That(gait.transform.localPosition,Is.EqualTo(Vector3.zero));
+            var restingGround=hooves.Select(hoof=>world.SurfaceHeight(new Vector2(hoof.position.x,hoof.position.z))).ToArray();
+            Assert.Greater(restingGround.Max()-restingGround.Min(),.2f,"The final stance must span the ramp slope");
+            for(int leg=0;leg<hooves.Length;leg++)
+                Assert.That(hooves[leg].position.y,Is.EqualTo(restingGround[leg]+hoofOffsets[leg]).Within(.025f),
+                    "Every hoof must settle onto the ramp at its own ground height");
 
             void Move(Vector2 destination)
             {

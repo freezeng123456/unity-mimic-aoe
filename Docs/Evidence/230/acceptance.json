@@ -1,0 +1,55 @@
+{
+  "candidate": 230,
+  "unity": "6000.6.3f1",
+  "playModeTests": {
+    "report": "Builds/AnimalFooting230/play.xml",
+    "passed": 7,
+    "failed": 0,
+    "sha256": "17d81a6d5980f6dc470bd379e58a0cbcd1c00e263fdf9ef1fddaa8c1036f8ebf"
+  },
+  "rampRegression": {
+    "baselineReport": "Builds/Defense230/animal-ramp-before.xml",
+    "previousHoofY": 0.526629448,
+    "expectedHoofY": 0.313876092,
+    "allowedError": 0.025,
+    "result": "Current build passed for all four hooves after turning and stopping on the same ramp."
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-230.app",
+    "zip_path": "Builds/AnimalFooting230/Frontier-Reckoning-230-macOS.zip",
+    "zip_bytes": 195535100,
+    "zip_sha256": "8754274f0b9166a5af1c73a1bd3bafbdd3e1ebf9aefaeddf0e99dc703618f9c1",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "5b34959dba274c4e9f655130a454b7ce",
+    "mapId": "winding",
+    "civilizations": [
+      "hausa",
+      "indian"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 487.4205322265625,
+    "runtimeErrorLines": []
+  },
+  "rulesHash": "b4f8449af477f458aabe5cd3429ac4d9de7f6dcda7de153eb071ab1c6493828a",
+  "rulesHashMatches229": true,
+  "walkClip": {
+    "path": "Docs/Showcase/animal230-walk.gif",
+    "dimensions": [
+      550,
+      122
+    ],
+    "frames": 12,
+    "sha256": "b2847472aa6d6aefa057771d38b66406a3b5f2c89a7a0f4fb7c0019a5bda5e98",
+    "bytes": 289939,
+    "source": "Camera frames captured during the current Unity Play Mode test",
+    "leftToRight": [
+      "deer",
+      "hausa_zebu",
+      "sheep"
+    ]
+  }
+}
