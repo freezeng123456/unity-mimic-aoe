@@ -319,6 +319,8 @@ namespace Frontier
                 var definition=rules.Entity(saved.definition);
                 Require(SnapshotCodec.Finite(e.ravineSprintReadyAt)&&e.ravineSprintReadyAt>=0&&e.ravineSprintReadyAt<=s.time+RavineSprintCooldown+.001f&&
                     (e.ravineSprintReadyAt==0||definition.id==IncaRavineRunner&&e.owner>=0&&e.Alive),"Ravine Runner sprint");
+                Require(SnapshotCodec.Finite(e.cordBindUntil)&&e.cordBindUntil>=0&&e.cordBindUntil<=s.time+CordBindDuration+.001f&&
+                    (e.cordBindUntil==0||e.Alive&&IsCordBindTarget(definition)),"weighted cord bind");
                 if(e.Alive&&definition.id==IncaCourier)
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2,"Inca Road Courier");

@@ -948,7 +948,8 @@ namespace Frontier
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}
             float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
             return (e.def.speed*factor+burst)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
-                CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e);
+                CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e)*
+                (Time<e.cordBindUntil?CordBoundSpeed:1);
         }
         public float GatherRate(EntityState worker,EntityState resource)
         {

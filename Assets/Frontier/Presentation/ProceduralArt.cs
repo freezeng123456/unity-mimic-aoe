@@ -400,7 +400,7 @@ namespace Frontier
                     Beam(rig.TorsoKit,"Woodland quiver",new Vector3(.22f,1.01f,-.20f),
                         new Vector3(-.16f,1.56f,-.22f),.16f,.12f,leather);
             }
-            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner)
+            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner or World.IncaCordThrower)
             {
                 rig.TorsoKit=Pivot(root,"Andean woven field kit",Vector3.zero);
                 var cloth=new Color(.68f,.52f,.33f);
@@ -413,6 +413,9 @@ namespace Frontier
                 if(unit==World.IncaRavineRunner)
                     Beam(rig.TorsoKit,"Ochre woven waist sash",new Vector3(-.22f,.88f,.17f),
                         new Vector3(.23f,.90f,.17f),.16f,.063f,new Color(.68f,.36f,.14f));
+                if(unit==World.IncaCordThrower)
+                    Beam(rig.TorsoKit,"Braided spare cord",new Vector3(-.23f,.86f,.17f),
+                        new Vector3(.25f,.87f,.17f),.105f,.05f,new Color(.87f,.70f,.44f));
             }
             if(unit is World.AmericanRegular or World.AmericanRifleman)
             {
@@ -1044,6 +1047,19 @@ namespace Frontier
                 for(int i=0;i<4;i++)
                     Section(rig.Weapon,"Woven grip binding",new Vector3(0,-.10f+i*.05f,0),
                         new Vector2(.085f,.09f),new Vector2(.081f,.086f),.032f,cord);
+                return;
+            }
+            if(e.def.id==World.IncaCordThrower)
+            {
+                rig.SlingThrow=true;
+                rig.Weapon=Pivot(rig.WeaponPivot,"Three-weight cord",Vector3.zero);
+                for(int branch=-1;branch<=1;branch++)
+                {
+                    Vector3 weight=new Vector3(branch*.16f,.39f+Mathf.Abs(branch)*.06f,branch*.047f);
+                    Beam(rig.Weapon,"Braided hemp",Vector3.zero,weight,.027f,.024f,new Color(.77f,.58f,.36f));
+                    Section(rig.Weapon,"Stone weight",weight,new Vector2(.085f,.078f),
+                        new Vector2(.070f,.066f),.10f,new Color(.34f,.27f,.23f));
+                }
                 return;
             }
             if(e.def.id==World.IncaSlinger)

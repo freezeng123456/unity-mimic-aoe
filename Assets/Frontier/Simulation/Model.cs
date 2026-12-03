@@ -175,6 +175,7 @@ namespace Frontier
         public float incaMusterWork;
         public float incaHealerWork,incaConvertReadyAt;
         public float ravineSprintReadyAt;
+        public float cordBindUntil;
         public float lakotaGiftXp;
         public string factoryMode="food";
         public float factoryElapsed;

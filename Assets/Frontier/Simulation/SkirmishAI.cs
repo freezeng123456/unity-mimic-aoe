@@ -1741,6 +1741,12 @@ namespace Frontier
                 score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.HeavyInfantry)!=0).Count)*5;
             if(unit.id==World.IncaSlinger)
                 score=31+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Artillery)!=0||enemy.def.kind==EntityKind.Building).Count)*6;
+            if(unit.id==World.IncaCordThrower)
+            {
+                int mounts=visible.FindAll(enemy=>World.IsCordBindTarget(enemy.def)).Count;
+                int throwers=world.UnitCountIncludingProduction(player,unit.id);
+                score=25+Math.Min(4,mounts)*17-Math.Max(0,throwers-2)*7;
+            }
             if(unit.id==World.IncaRavineRunner)
             {
                 int runners=world.UnitCountIncludingProduction(player,unit.id);

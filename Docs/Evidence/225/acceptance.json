@@ -1,0 +1,328 @@
+{
+  "candidate": 225,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaCords225/edit.xml",
+    "passed": 19,
+    "failed": 0,
+    "sha256": "3f3050c366e975ac2fc4e527135636079202e87eabc0adabc9354943d5be50b6"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaCords225/play.xml",
+    "passed": 16,
+    "failed": 0,
+    "sha256": "f98eaf5df6e4c0230b501bdded4090cd8825805075ead4af3ff2f3828fb92d53"
+  },
+  "animalWalking": {
+    "checks": [
+      "CattlePlantTheirHoovesOnABridgeRampAndKeepSteppingWhenTheyTurn",
+      "DeerSheepAndCattleArticulateThroughRealMovementAndSettleAtRest",
+      "DeliveredPastureWagonDeploysAndBeefCattleUseAllFourKnees",
+      "HomeCitySheepCardShowsCargoAndDeliversLiveAnimals",
+      "SheepfoldBuildsFromThePaletteAndClaimedSheepWalksToIt"
+    ],
+    "preview": "Docs/Showcase/animal218-walk.gif",
+    "visualScope": "Recorded in 218. Knee flex, support and swing feet, ramp turning and idle settlement retested against 225."
+  },
+  "sourceInputs": {
+    "trackedProjectFiles": 1736,
+    "byteIdentical": 1732,
+    "warmProjectDifferences": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "81595f1a9ce3239585cd366dbff0e9918e183aa80cbc3122296a282da80cbdac"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-225.app",
+    "zip_path": "Builds/IncaCords225/Frontier-Reckoning-225-macOS.zip",
+    "zip_bytes": 195528360,
+    "zip_sha256": "a87d326ed4b4960f83a5ea3cd3ab2b10138ada2073b1eec7b7c00613fe799093",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "d3dd53ac1a9543a9bc6515ffa8e3343c",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "actualGameTimeSeconds": 789.7542114257812,
+    "normalQuit": true,
+    "exitCode": 0,
+    "runtimeErrorLines": [],
+    "report": "Builds/IncaCords225/Native/Data/Reports/20261203-012706-772-4b066bde911746a08755ec97d49e23a9-quit.json",
+    "smokeReceipt": "Builds/IncaCords225/Native/smoke.json",
+    "windowCapture": "Builds/IncaCords225/Native/preview.jpg",
+    "visualReview": "Normal client rendered the Inca home settlement, terrain, minimap and fog before Quit."
+  },
+  "coverage": [
+    "The regular production panel issues a paid Fortress Age Cord Thrower order.",
+    "An explicit pointer attack releases a three-spoke flying cord and slows a moving French Cuirassier.",
+    "Area damage does not affect allies, and only enemy land cavalry are slowed.",
+    "A second nearby timed hit refreshes the bind without stacking movement penalties.",
+    "Saving and restoring preserves both an in-flight projectile and an active movement penalty."
+  ],
+  "strategyAudit": {
+    "aiDifficulty": "standard",
+    "aiDecisionSeconds": 1.2000000476837158,
+    "aiArmySeconds": 7.0,
+    "seed": 314156,
+    "winner": -1,
+    "age0": 3,
+    "age1": 4,
+    "events": 62297,
+    "seconds": 1320.0247802734375,
+    "civilization0": "inca",
+    "civilization1": "france",
+    "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance",
+    "result": "Builds/IncaCords225/Strategy/result.json",
+    "eventsSha256": "0b609dd19409ece33ea44d8f3e71746349a24b8928d1e4ef1fd0961b610248a6",
+    "queuedOrders": [
+      {
+        "time": 811.1489868164062,
+        "entity": 271,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 860.3369750976562,
+        "entity": 271,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 861.5366821289062,
+        "entity": 279,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1076.2843017578125,
+        "entity": 271,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1076.2843017578125,
+        "entity": 279,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1106.2769775390625,
+        "entity": 279,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1191.4561767578125,
+        "entity": 271,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1191.4561767578125,
+        "entity": 279,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1221.4488525390625,
+        "entity": 271,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      },
+      {
+        "time": 1251.4415283203125,
+        "entity": 271,
+        "target": 0,
+        "message": "inca_cord_thrower \u00d71",
+        "amount": 1.0
+      }
+    ],
+    "completedTraining": [
+      {
+        "time": 840.1419067382812,
+        "entity": 271,
+        "target": 292,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 889.3298950195312,
+        "entity": 271,
+        "target": 299,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 890.5296020507812,
+        "entity": 279,
+        "target": 301,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1105.2772216796875,
+        "entity": 271,
+        "target": 334,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1105.2772216796875,
+        "entity": 279,
+        "target": 335,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1135.2698974609375,
+        "entity": 279,
+        "target": 346,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1220.4490966796875,
+        "entity": 271,
+        "target": 362,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1220.4490966796875,
+        "entity": 279,
+        "target": 363,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1250.4417724609375,
+        "entity": 271,
+        "target": 374,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      },
+      {
+        "time": 1280.4344482421875,
+        "entity": 271,
+        "target": 384,
+        "message": "inca_cord_thrower",
+        "amount": 1.0
+      }
+    ],
+    "newBinds": [
+      {
+        "time": 848.5398559570312,
+        "entity": 292,
+        "target": 267,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Cuirassier"
+      },
+      {
+        "time": 853.0387573242188,
+        "entity": 292,
+        "target": 267,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Cuirassier"
+      },
+      {
+        "time": 856.5379028320312,
+        "entity": 292,
+        "target": 267,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Cuirassier"
+      },
+      {
+        "time": 1108.6763916015625,
+        "entity": 335,
+        "target": 327,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Hussar"
+      },
+      {
+        "time": 1156.564697265625,
+        "entity": 346,
+        "target": 330,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Dragoon"
+      },
+      {
+        "time": 1157.8643798828125,
+        "entity": 301,
+        "target": 329,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Dragoon"
+      },
+      {
+        "time": 1161.0635986328125,
+        "entity": 301,
+        "target": 340,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Hussar"
+      },
+      {
+        "time": 1164.562744140625,
+        "entity": 301,
+        "target": 340,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Hussar"
+      },
+      {
+        "time": 1170.76123046875,
+        "entity": 299,
+        "target": 329,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Dragoon"
+      },
+      {
+        "time": 1224.34814453125,
+        "entity": 363,
+        "target": 352,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Hussar"
+      },
+      {
+        "time": 1227.747314453125,
+        "entity": 363,
+        "target": 352,
+        "message": "Weighted cord slowed cavalry",
+        "amount": 2.5999999046325684,
+        "victim": "Hussar"
+      }
+    ],
+    "damageEventsByTarget": {
+      "Cuirassier": 3,
+      "Field Cannon": 13,
+      "Musketeer": 29,
+      "Skirmisher": 8,
+      "Hussar": 14,
+      "Dragoon": 5
+    }
+  }
+}

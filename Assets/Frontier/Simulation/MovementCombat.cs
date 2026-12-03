@@ -152,16 +152,25 @@ namespace Frontier
                 var p=Projectiles[i];if(Time<p.hitAt)continue;var target=Get(p.target);
                 if(target!=null&&target.Alive&&target.garrisonedIn==0&&IsHostileTarget(p.owner,target)&&(p.owner<0||IsPlayerActive(p.owner)))
                 {
-                    var impact=target.position;ApplyDamage(target,p.damage,p.kind,p.owner,p.source);
+                    var impact=target.position;
+                    var shooter=p.splash>0?Get(p.source):null;
+                    bool cord=shooter?.def.id==IncaCordThrower;
+                    ApplyDamage(target,p.damage,p.kind,p.owner,p.source);
+                    if(cord)BindMountedUnit(target,p);
                     if(p.splash>0)
                     {
-                        var victims=new List<EntityState>();foreach(var candidate in Nearby(impact,p.splash))if(candidate.garrisonedIn==0&&candidate.id!=target.id&&(candidate.owner>=0||Guardian(candidate))&&IsHostileTarget(p.owner,candidate)&&candidate.def.kind!=EntityKind.Resource)victims.Add(candidate);
+                        var victims=new List<EntityState>();
+                        foreach(var candidate in Nearby(impact,p.splash))
+                            if(candidate.garrisonedIn==0&&candidate.id!=target.id&&(candidate.owner>=0||Guardian(candidate))&&
+                                IsHostileTarget(p.owner,candidate)&&candidate.def.kind!=EntityKind.Resource&&
+                                (!cord||candidate.def.kind==EntityKind.Unit&&!candidate.def.waterborne))victims.Add(candidate);
                         foreach(var other in victims)
                         {
-                            var shooter=Get(p.source);DamageKind splashKind=p.baseKind;
+                            DamageKind splashKind=p.baseKind;
                             float raw=p.baseDamage;if(other.def.kind==EntityKind.Building&&p.siegeDamage>0){raw=p.siegeDamage;splashKind=DamageKind.Siege;}
                             float bonus=shooter==null?1:TargetMultiplier(shooter.def,other.def,false);
                             ApplyDamage(other,raw*bonus*.5f,splashKind,p.owner,p.source);
+                            if(cord)BindMountedUnit(other,p);
                         }
                     }
                     if(p.incendiary)IgniteBuilding(p,target);
@@ -241,7 +250,9 @@ namespace Frontier
                 float distance=WeaponDistance(e,target);
                 if(Guardian(target)&&distance>4&&(e.orders.Count==0||e.orders.Peek().kind!=OrderKind.AttackMove))continue;
                 if(!CanStationaryAutoTarget(e,target))continue;
-                float score=distance+(target.def.kind==EntityKind.Building?8:0);if(score<best){best=score;result=target;}
+                float score=distance+(target.def.kind==EntityKind.Building?8:0);
+                if(e.def.id==IncaCordThrower&&IsCordBindTarget(target.def)&&distance<=RangedRange(e,target))score-=4;
+                if(score<best){best=score;result=target;}
             }
             return result;
         }
@@ -422,7 +433,8 @@ namespace Frontier
             {
                 bool launched=HasGrenadeLaunchers(e);
                 float speed=e.def.projectileSpeed*(launched?1.6f:1);
-                float splash=e.def.id==Humbaraci&&target.def.kind==EntityKind.Building?0:ProjectileSplash(e);
+                float splash=(e.def.id==Humbaraci&&target.def.kind==EntityKind.Building)||
+                    (e.def.id==IncaCordThrower&&(target.def.waterborne||target.def.kind==EntityKind.Building))?0:ProjectileSplash(e);
                 Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,
                     firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/speed),
                     damage=damage,baseDamage=baseDamage,siegeDamage=siege,baseKind=baseKind,splash=splash,kind=kind,launchedGrenade=launched,

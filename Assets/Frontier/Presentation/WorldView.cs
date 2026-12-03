@@ -827,6 +827,11 @@ namespace Frontier
                     DrawRaftVolley(world,start,finish,t,ref used);
                     continue;
                 }
+                if(sourceId==World.IncaCordThrower)
+                {
+                    DrawWeightedCord(world,start,finish,t,ref used);
+                    continue;
+                }
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
@@ -848,6 +853,28 @@ namespace Frontier
                 TintLine(line,incendiary||jet?new Color(1,.48f,.16f):stone?new Color(.82f,.80f,.74f):javelin?new Color(.83f,.75f,.56f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
             }
             for(int i=used;i<projectiles.Count;i++)projectiles[i].gameObject.SetActive(false);
+        }
+
+        private void DrawWeightedCord(World world,Vector3 start,Vector3 finish,float phase,ref int used)
+        {
+            Vector3 knot=Vector3.Lerp(start,finish,phase)+Vector3.up*(1.25f*Mathf.Sin(phase*Mathf.PI));
+            Vector3 across=Vector3.Cross(finish-start,Vector3.up).normalized;
+            if(world.Fog.At(game.ObserverPlayer,new Vector2(knot.x,knot.z))!=VisibilityState.Visible)return;
+            for(int weight=0;weight<3;weight++)
+            {
+                float turn=(phase*1.6f+weight/3f)*2*Mathf.PI;
+                Vector3 spoke=across*Mathf.Cos(turn)+Vector3.up*Mathf.Sin(turn);
+                Vector3 tip=knot+spoke*.33f;
+                if(world.Fog.At(game.ObserverPlayer,new Vector2(tip.x,tip.z))!=VisibilityState.Visible)continue;
+                while(projectiles.Count<=used)projectiles.Add(NewLine("Projectile",.055f));
+                var line=projectiles[used++];
+                line.gameObject.SetActive(true);
+                line.positionCount=2;
+                line.widthMultiplier=.062f;
+                line.SetPosition(0,knot);
+                line.SetPosition(1,tip);
+                TintLine(line,new Color(.82f,.65f,.39f));
+            }
         }
 
         private void DrawRaftVolley(World world,Vector3 origin,Vector3 finish,float phase,ref int used)
