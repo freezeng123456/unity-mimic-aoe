@@ -116,6 +116,12 @@ namespace Frontier
             // The existing pointer-capture guard still defers same-context rebuilds.
             key=unchecked((((key*397+(selected?.occupants.Count??0))*31+(selected?.shielded==true?1:0))*31+(selected?.autoRecruitPaused==true?1:0))*31+(selected?.factoryMode?.GetHashCode()??0));
             key=unchecked((key*31+(int)p.politicalPhase)*31+(selected?.def.id?.GetHashCode()??0));
+            if(selected?.def.id=="town"&&selected.owner==game.LocalPlayerSlot)
+            {
+                var explorer=game.World.DownedExplorer(p.id);
+                if(explorer!=null)
+                    key=unchecked((key*31+explorer.id)*31+game.World.ExplorerRansomReason(p.id,selected,explorer).GetHashCode());
+            }
             if(p.civilization==World.Mexico)key=unchecked(key*31+(p.regionalRevolt?.GetHashCode()??0));
             if(selected?.def.id==World.PolishFolwark)key=unchecked(key*31+(int)selected.folwarkCharter);
             if(selected?.def.id is World.PolishSejm or World.IncaHouse)key=unchecked(key*31+(int)selected.tradeMode);
@@ -541,6 +547,16 @@ namespace Frontier
                 if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
                 if(e.def.id=="town")
                 {
+                    var explorer=world.DownedExplorer(player);
+                    if(explorer!=null)
+                    {
+                        string ransomReason=world.ExplorerRansomReason(player,e,explorer);
+                        add("RANSOM EXPLORER\n"+ShortCost(World.ExplorerRansomCost),()=>{
+                            SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.RansomExplorer,actors=new[]{e.id},target=explorer.id});
+                            InvalidateActions();
+                        },(ransomReason==""?"Return "+explorer.def.name+" to this Town Center.":ransomReason+".")+
+                            " Nearby allies can also rescue the explorer on safe ground.",ransomReason=="");
+                    }
                     bool regional=world.MexicanRevolt(player)!=null;
                     string hint=regional?"Restore the Mexico City deck and enter the next age. ":
                         world.UsesWonderAges(player)?"Choose a wonder and place its foundation. ":

@@ -322,6 +322,11 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(e.ridgeJavelinReadyAt)&&e.ridgeJavelinReadyAt>=0&&e.ridgeJavelinReadyAt<=s.time+RidgeJavelinCooldown+.001f&&
                     (e.ridgeJavelinReadyAt==0||definition.id==IncaRunner&&e.owner>=0&&e.Alive&&
                         s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2),"Trail Warden javelin cooldown");
+                Require(SnapshotCodec.Finite(e.explorerRecoverAt)&&e.explorerRecoverAt>=0&&
+                    e.explorerRecoverAt<=s.time+ExplorerRecoveryDelay+.001f&&
+                    (e.explorerRecoverAt==0||!s.hasScenarioDocument&&e.ExplorerDowned&&e.hp==0&&e.Complete&&e.owner>=0&&
+                        definition.id==OpeningScoutDefinition(s.players[e.owner].state.civilization)&&e.garrisonedIn==0&&
+                        saved.orders?.Length==0&&saved.path?.Length==0),"downed explorer");
                 Require(SnapshotCodec.Finite(e.cordBindUntil)&&e.cordBindUntil>=0&&e.cordBindUntil<=s.time+CordBindDuration+.001f&&
                     (e.cordBindUntil==0||e.Alive&&IsCordBindTarget(definition)),"weighted cord bind");
                 Require(e.hillsideWound.pulses==0||e.Alive&&e.Complete&&e.garrisonedIn==0&&IsHillsideWoundTarget(definition),

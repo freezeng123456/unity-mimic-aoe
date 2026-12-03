@@ -1,0 +1,43 @@
+{
+  "candidate": 234,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Explorer234/edit.xml",
+    "passed": 14,
+    "failed": 0,
+    "sha256": "1c2e927748e857cfda9f9729b39be613e543a1c162566ceb8391865ba1caaac9"
+  },
+  "playMode": {
+    "path": "Builds/Explorer234/play.xml",
+    "passed": 2,
+    "failed": 0,
+    "sha256": "98df9e563c509ff92180550cd329b23fce8477f93cf4703cd0a801208b990ca7"
+  },
+  "coverage": [
+    "Lethal combat damage incapacitates the opening scout without leaving its previous orders or granting vision.",
+    "A friendly unit can rescue the same entity after a compressed save is written and loaded.",
+    "A visible enemy blocks rescue. The owned Town Center rejects early, foreign and underfunded commands and pays exactly once on success.",
+    "Actual input events click the Town Center button and confirm that the original scout revives and the action disappears.",
+    "Finite and eligible recovery data are checked on restore. The Inca opening leader is covered."
+  ],
+  "sourceInputs": {
+    "trackedOrPendingProjectFiles": 1760,
+    "byteIdentical": 1756,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "batchProject": "Builds/Tests/native-smoke-134-assets-nfm06274/project",
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-234.app",
+    "zip_path": "Builds/Explorer234/Frontier-Reckoning-234-macOS.zip",
+    "zip_bytes": 195538998,
+    "zip_sha256": "061f3992e1900fa5613062ccc6aa6595d15bbba9cc24f4579819852e421103d5",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

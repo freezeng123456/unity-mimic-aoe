@@ -517,6 +517,13 @@ namespace Frontier
             // Optional investment follows military production and preserves
             // the same economic, political and siege commitments.
             var supportReserve=defenseReserve+independenceReserve;
+            if(!saveForAge&&!underAttack&&town?.Complete==true)
+            {
+                var explorer=world.DownedExplorer(player);
+                if(explorer!=null&&world.Time>=explorer.explorerRecoverAt+24&&
+                    CanSpend(World.ExplorerRansomCost,supportReserve)&&world.ExplorerRansomReason(player,town,explorer)=="")
+                    Send(new GameCommand{kind=CommandKind.RansomExplorer,actors=new[]{town.id},target=explorer.id});
+            }
             if(p.civilization==World.Inca)
             {
                 ReviewIncaAssembly(own,workers,economicThreats,supportReserve,!saveForAge&&!underAttack,soldierCount);

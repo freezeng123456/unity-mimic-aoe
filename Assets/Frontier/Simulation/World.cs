@@ -125,7 +125,7 @@ namespace Frontier
         }
         public void Remove(EntityState e,int killerOwner=-1)=>RemoveEntity(e,killerOwner,false);
 
-        private void RemoveEntity(EntityState e,int killerOwner,bool consumed)
+        private void RemoveEntity(EntityState e,int killerOwner,bool consumed,bool incapacitated=false)
         {
             if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
@@ -138,14 +138,15 @@ namespace Frontier
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);
-            if(!consumed&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
-            if(killerOwner>=0&&killerOwner<Players.Length&&IsHostileTarget(killerOwner,e)&&e.def.kind!=EntityKind.Resource)
+            if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
+            if(!incapacitated&&killerOwner>=0&&killerOwner<Players.Length&&IsHostileTarget(killerOwner,e)&&e.def.kind!=EntityKind.Resource)
             {if(Guardian(e))Players[killerOwner].guardiansDefeated++;else Players[killerOwner].kills++;AwardXp(killerOwner,e.def.killXp,e.id,"Combat bounty");}
             bool removedTransport=HandleTransportRemoval(e,killerOwner);
             if(e.occupants.Count>0&&!removedTransport)EvacuateDestroyedBuilding(e);
             if(!consumed)
             {
-                var death=Emit("Death",e.owner,e.id,e.def.name+" lost",0,killerOwner);if(concealed)death.visibilityMask&=observed;
+                var death=incapacitated?Emit("ExplorerDowned",e.owner,e.id,e.def.name+" down"):Emit("Death",e.owner,e.id,e.def.name+" lost",0,killerOwner);
+                if(concealed)death.visibilityMask&=observed;
             }
             OnRegentRemoved(e);
         }
@@ -177,6 +178,7 @@ namespace Frontier
             if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);
             if(c.kind==CommandKind.RavineSprint)return SprintRavine(c);
             if(c.kind==CommandKind.RidgeJavelin)return LaunchRidgeJavelin(c);
+            if(c.kind==CommandKind.RansomExplorer)return RansomExplorer(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2&&!NizamAssaultActive(e)){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
             if(c.kind==CommandKind.Spyglass)return UseSpyglass(c);
@@ -353,6 +355,7 @@ namespace Frontier
                 TickHealing076(dt);
                 float tradeSpeed=TradeRouteSpeed;
                 sw.Restart();TickEconomy(dt);TickLandmarks(dt,tradeSpeed);TickNeutralAllies(dt);TickMapObjectives(dt);scenarioRuntime?.Tick(dt);LastEconomyMs=(float)sw.Elapsed.TotalMilliseconds;
+                if(Mathf.FloorToInt(Time*2)!=Mathf.FloorToInt(previousTime*2))TickExplorerRescues();
                 if(Time>=fogAt){fogAt=Time+.4f;RefreshWorldVisibility();}
                 else RefreshBuildingSightings();
             }

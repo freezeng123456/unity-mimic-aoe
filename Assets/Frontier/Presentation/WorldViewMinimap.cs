@@ -65,7 +65,11 @@ namespace Frontier
             foreach(var entity in world.Entities)
                 if(entity.def.kind==EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapResource(entity);
             foreach(var entity in world.Entities)
+            {
                 if(entity.def.kind!=EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapActor(entity);
+                else if(entity.ExplorerDowned&&entity.owner==observer)
+                    Diamond(mapPixels,entity.position,new Color32(235,183,101,255),4);
+            }
             for(int source=0;source<world.Players.Length;source++)
                 if(world.TryGetSpyglass(observer,source,out var point))
                     for(int i=0;i<96;i++)

@@ -49,6 +49,7 @@ namespace Frontier
 
         private static bool RecordsPopulation(string kind) => kind == "Payment" || kind == "Refund" ||
             kind == "ProductionQueued" || kind == "Spawn" || kind == "Death" || kind == "BuildingComplete" || kind == "AutomaticWorkerProduced" ||
-            kind == "RevolutionCompleted" || kind == "WorkerConverted" || kind == "CivilianRebuilt";
+            kind == "RevolutionCompleted" || kind == "WorkerConverted" || kind == "CivilianRebuilt" ||
+            kind == "ExplorerDowned" || kind == "ExplorerRecovered";
     }
 }

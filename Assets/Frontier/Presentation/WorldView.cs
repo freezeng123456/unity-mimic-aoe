@@ -466,8 +466,20 @@ namespace Frontier
                 bool show=entity.Alive&&world.IsVisible(game.ObserverPlayer,entity)&&
                     !(entity.def.id=="trade_socket"&&world.TradingPostAt(entity.id)!=null)&&
                     !MineCoveredByVisibleMonastery(world,game.ObserverPlayer,entity);
+                bool showDowned=entity.ExplorerDowned&&world.Fog.At(game.ObserverPlayer,entity.position)==VisibilityState.Visible;
                 if(!visuals.TryGetValue(entity.id,out var visual))
-                {if(!show)continue;visual=Acquire(entity);visuals.Add(entity.id,visual);}
+                {if(!show&&!showDowned)continue;visual=Acquire(entity);visuals.Add(entity.id,visual);}
+                if(showDowned)
+                {
+                    visual.deathAt=entity.explorerRecoverAt-World.ExplorerRecoveryDelay;
+                    visual.root.position=EntityPosition(entity);
+                    SetActive(visual.root.gameObject,true);
+                    SetActive(visual.circle.gameObject,false);
+                    SetActive(visual.health.gameObject,false);
+                    if(visual.roleMarker!=null)SetActive(visual.roleMarker.gameObject,false);
+                    ApplyPose(visual,entity,world);
+                    continue;
+                }
                 if(!show)
                 {
                     if(!entity.Alive&&entity.def.kind==EntityKind.Unit&&world.Time-visual.deathAt<Mathf.Max(.7f,(visual.skinned?.DeathDuration??0)+.05f)&&world.Fog.At(game.ObserverPlayer,entity.position)==VisibilityState.Visible)
@@ -481,6 +493,12 @@ namespace Frontier
                 {visual.root.gameObject.SetActive(false);Destroy(visual.root.gameObject);visual=Acquire(entity);visuals[entity.id]=visual;}
                 bool fromFog=!visual.root.gameObject.activeSelf;
                 SetActive(visual.root.gameObject,true);var targetPosition=EntityPosition(entity);
+                if(visual.deathAt>=0)
+                {
+                    visual.deathAt=visual.firedAt=visual.hurtAt=-1000;
+                    visual.poseSeen=false;
+                    visual.root.position=targetPosition;
+                }
                 if(fromFog&&visual.animalWalk!=null)
                 {
                     visual.root.position=targetPosition;

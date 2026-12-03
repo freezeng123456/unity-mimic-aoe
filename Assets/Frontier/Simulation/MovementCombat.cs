@@ -495,8 +495,8 @@ namespace Frontier
         private void ResolveHealthLoss(EntityState target,float damage,string reason,int owner,int source)
         {
             Emit("Damage",owner,source,reason,damage,target.id,target.position);
-            if(damage>=target.hp)Remove(target,owner);
-            else target.hp-=damage;
+            if(damage<target.hp)target.hp-=damage;
+            else if(!TryDownExplorer(target))Remove(target,owner);
         }
     }
 }

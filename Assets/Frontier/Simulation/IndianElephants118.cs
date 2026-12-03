@@ -8,8 +8,10 @@ namespace Frontier
         public static bool IsIndianWarElephant(string id) =>
             id is FlailElephant or MahoutLancer or Howdah or SiegeElephant;
 
-        private string OpeningScoutDefinition(int player) =>
-            Players[player].civilization switch
+        private string OpeningScoutDefinition(int player) => OpeningScoutDefinition(Players[player].civilization);
+
+        private static string OpeningScoutDefinition(string civilization) =>
+            civilization switch
             {
                 Indian=>Brahmin,
                 Lakota=>LakotaWarChief,
