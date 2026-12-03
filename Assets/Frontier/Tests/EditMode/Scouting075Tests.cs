@@ -10,14 +10,21 @@ namespace Frontier.Tests
         sealed class Fixture
         {
             public readonly World World;public readonly EntityState Scout,Anchor;
-            public Fixture()
+            public Fixture(bool courier=false,bool unarmedDetector=false)
             {
-                World=new World(SnapshotCodec.Clone(Catalog.Load()),7501,"france","river",1);
+                var rules=SnapshotCodec.Clone(Catalog.Load());
+                if(unarmedDetector)
+                {
+                    var detector=rules.Entity("envoy");
+                    detector.damage=detector.meleeDamage=detector.siegeDamage=0;
+                }
+                World=new World(rules,7501,courier?Frontier.World.Inca:"france","river",courier?3:1);
                 // Declared peaceful movement fixture. Production and payment
                 // have separate integration coverage in ScoutingProduction075.
                 foreach(var e in World.Entities.Where(e=>e.def.id!="town").ToArray())World.Remove(e);
+                if(courier)World.Players[0].age=2;
                 Anchor=World.Spawn("villager",0,new Vector2(20,18));
-                Scout=World.Spawn("native_scout",0,new Vector2(40,26));World.Fog.Tick(World.Entities);
+                Scout=World.Spawn(courier?Frontier.World.IncaCourier:"native_scout",0,new Vector2(40,26));World.Fog.Tick(World.Entities);
             }
             public void OnlyUnknown(params Vector2[] points)
             {
@@ -75,6 +82,106 @@ namespace Frontier.Tests
             Assert.IsFalse(b.World.IsVisible(0,hidden));Accepted(a.World.Issue(Order(a.Scout,OrderKind.Scout)));Accepted(b.World.Issue(Order(b.Scout,OrderKind.Scout)));
             a.World.Tick(.1f);b.World.Tick(.1f);
             Assert.AreEqual(a.Scout.orders.Peek().resolvedPoint,b.Scout.orders.Peek().resolvedPoint);Assert.AreEqual(a.Scout.position,b.Scout.position);
+        }
+
+        [TestCase(false,false)]
+        [TestCase(true,false)]
+        [TestCase(true,true)]
+        public void CourierAutoScoutUsesConcealmentAgainstWeaponsAndRoutesAroundAnUnarmedDetector(bool concealed,bool detection)
+        {
+            var a=new Fixture(courier:true,unarmedDetector:detection);
+            var w=a.World;
+            var across=new Vector2(78,26);
+            var alternate=new Vector2(42,70);
+            var sentry=w.Spawn("musketeer",1,new Vector2(60,33));
+            Accepted(w.Issue(Order(sentry,OrderKind.Hold)));
+            EntityState observer=null;
+            if(detection)
+            {
+                observer=w.Spawn("envoy",1,new Vector2(57,28));
+                Accepted(w.Issue(Order(observer,OrderKind.Hold)));
+                Assert.AreEqual(0,observer.def.damage);
+            }
+            a.OnlyUnknown(across,alternate);
+            Assert.IsTrue(w.IsVisible(0,sentry));
+            Assert.IsTrue(w.Navigation.ClearLine(a.Scout.position,across,a.Scout.def.radius));
+            if(concealed)Accepted(w.Issue(Cloak(a.Scout)));
+            Accepted(w.Issue(Order(a.Scout,OrderKind.Scout)));
+            w.Tick();
+            Assert.IsTrue(a.Scout.orders.Peek().hasResolvedPoint,a.Scout.status);
+            Assert.AreEqual(concealed&&!detection?across:alternate,a.Scout.orders.Peek().resolvedPoint);
+            if(concealed&&!detection)
+            {
+                w=World.Restore(w.Rules,w.CaptureState());
+                var courier=w.Get(a.Scout.id);
+                var rifle=w.Get(sentry.id);
+                bool crossedFire=false;
+                for(int i=0;i<100&&courier.position.x<67;i++)
+                {
+                    w.Tick();
+                    if(Vector2.Distance(courier.position,rifle.position)<rifle.def.range-1)
+                    {
+                        crossedFire=true;
+                        Assert.IsFalse(w.IsVisible(1,courier));
+                    }
+                }
+                Assert.IsTrue(crossedFire);
+                Assert.GreaterOrEqual(courier.position.x,67);
+                Assert.AreEqual(w.MaxHp(courier),courier.hp);
+                Assert.IsFalse(w.Events.Any(e=>e.kind=="Damage"&&e.target==courier.id));
+            }
+            if(detection)
+                for(int i=0;i<50;i++)
+                {
+                    w.Tick();
+                    Assert.Greater(Vector2.Distance(a.Scout.position,observer.position),observer.def.detectionRange);
+                }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LosingConcealmentImmediatelyReviewsAPreviouslySafeLeg(bool exposedByHit)
+        {
+            var a=new Fixture(courier:true);
+            var w=a.World;
+            var across=new Vector2(78,26);
+            var alternate=new Vector2(42,70);
+            var sentry=w.Spawn("musketeer",1,new Vector2(60,33));
+            Accepted(w.Issue(Order(sentry,OrderKind.Hold)));
+            a.OnlyUnknown(across,alternate);
+            Accepted(w.Issue(Cloak(a.Scout)));
+            Accepted(w.Issue(Order(a.Scout,OrderKind.Scout)));
+            w.Tick();
+            Assert.AreEqual(across,a.Scout.orders.Peek().resolvedPoint);
+            if(exposedByHit)w.ApplyDamage(a.Scout,4,DamageKind.Ranged,sentry.owner,sentry.id);
+            else Accepted(w.Issue(Cloak(a.Scout)));
+            w.Tick();
+            Assert.AreEqual(alternate,a.Scout.orders.Peek().resolvedPoint);
+            Assert.AreEqual(exposedByHit,a.Scout.stealth);
+        }
+
+        [Test]
+        public void IncaAiKeepsTheCourierFastUntilItApproachesKnownFirepower()
+        {
+            var a=new Fixture(courier:true);
+            var w=a.World;
+            w.Players[0].resources=new Cost();
+            var controller=new SkirmishAI(w,0);
+            controller.Tick(2);
+            Assert.AreEqual(OrderKind.Scout,a.Scout.orders.Single().kind);
+            Assert.IsFalse(a.Scout.stealth);
+            var enemy=w.Spawn("musketeer",1,a.Scout.position+Vector2.right*14);
+            Accepted(w.Issue(Order(enemy,OrderKind.Hold)));
+            w.Fog.Tick(w.Entities);
+            Assert.IsTrue(w.IsVisible(0,enemy));
+            controller.Tick(2);
+            Assert.IsTrue(a.Scout.stealth);
+            Assert.AreEqual(OrderKind.Scout,a.Scout.orders.Single().kind);
+            Assert.AreEqual(0,w.Events.Last(e=>e.kind=="Stealth"&&e.entity==a.Scout.id).visibilityMask&(1<<1));
+            w.Remove(enemy);
+            controller.Tick(2);
+            Assert.IsFalse(a.Scout.stealth);
+            Assert.AreEqual(a.Scout.def.speed,w.Speed(a.Scout),.001f);
         }
 
         [Test] public void InactiveFactionWeaponDoesNotBlockTheSameOtherwiseUnsafeScoutFrontier()

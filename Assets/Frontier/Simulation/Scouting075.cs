@@ -6,6 +6,7 @@ namespace Frontier
     public partial class World
     {
         const float ScoutReviewSeconds075=1.2f;
+        const float ScoutDetectorMargin075=1.5f;
         public bool CanScout(EntityState actor)=>actor!=null&&actor.Alive&&actor.Complete&&actor.owner>=0&&
             IsPlayerActive(actor.owner)&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
             (actor.Scout||(actor.def.tags&Tags.Explorer)!=0);
@@ -34,7 +35,11 @@ namespace Frontier
                 if(!seen.Add(id))continue;
                 var actor=Get(id);reason=StealthReason(command.player,actor);if(reason!="")continue;
                 if(actor.stealth)BreakStealth075(actor);
-                else {actor.stealth=true;actor.attackTarget=0;actor.fireAt=-1;}
+                else
+                {
+                    actor.stealth=true;actor.attackTarget=0;actor.fireAt=-1;
+                    ReviewScoutLegNow075(actor);
+                }
                 Emit("Stealth",actor.owner,actor.id,actor.stealth?"Scout concealed":"Scout visible",actor.stealth?1:0);changed++;
             }
             return changed>0?CommandResult.Ok("Scout stealth changed"):CommandResult.Fail(reason);
@@ -42,6 +47,7 @@ namespace Frontier
         void BreakStealth075(EntityState actor)
         {
             if(!actor.stealth)return;actor.stealth=false;actor.stealthReadyAt=Mathf.Max(actor.stealthReadyAt,Time+3);
+            ReviewScoutLegNow075(actor);
         }
         void MaintainStealth075()
         {
@@ -55,7 +61,7 @@ namespace Frontier
                 if(!detector.Alive||!detector.Complete||detector.garrisonedIn!=0||detector.owner<0||!IsPlayerActive(detector.owner)||
                     !AreAllies(player,detector.owner)||detector.def.detectionRange<=0||
                     detector.def.kind!=EntityKind.Unit&&detector.def.kind!=EntityKind.Building||Fog.At(player,detector.position)!=VisibilityState.Visible)continue;
-                float range=Mathf.Min(8,detector.def.detectionRange);
+                float range=ScoutDetectionRange075(detector);
                 if((detector.position-target.position).sqrMagnitude<=range*range)return true;
             }
             return false;
@@ -65,25 +71,77 @@ namespace Frontier
         {
             if(!Observes(observer,target))return false;
             return observer.owner>=0||!target.stealth||Time<target.revealedUntil||
-                observer.def.detectionRange>0&&(observer.position-target.position).sqrMagnitude<=Mathf.Pow(Mathf.Min(8,observer.def.detectionRange),2);
+                observer.def.detectionRange>0&&(observer.position-target.position).sqrMagnitude<=Mathf.Pow(ScoutDetectionRange075(observer),2);
         }
         void RevealHitScout075(EntityState target,float damage)
         {
-            if(target.stealth&&damage>0)target.revealedUntil=Mathf.Max(target.revealedUntil,Time+6);
+            if(!target.stealth||damage<=0)return;
+            target.revealedUntil=Mathf.Max(target.revealedUntil,Time+6);
+            ReviewScoutLegNow075(target);
+        }
+
+        void ReviewScoutLegNow075(EntityState actor)
+        {
+            if(actor.orders.Count>0&&actor.orders.Peek().kind==OrderKind.Scout)actor.orders.Peek().destinationRetryAt=Time;
         }
 
         readonly struct ScoutThreat075
         {
             public readonly Vector2 point;public readonly float reach;
-            public ScoutThreat075(EntityState entity,float range){point=entity.position;reach=Mathf.Max(8,range+4);}
+            public ScoutThreat075(EntityState entity,float reach){point=entity.position;this.reach=reach;}
         }
+
+        static float ScoutDetectionRange075(EntityState detector)=>Mathf.Min(8,detector.def.detectionRange);
+        static bool ScoutDetectedHere075(EntityState scout,EntityState detector)
+        {
+            float range=ScoutDetectionRange075(detector);
+            return range>0&&(scout.position-detector.position).sqrMagnitude<=range*range;
+        }
+
+        List<EntityState> VisibleScoutOpponents075(EntityState actor)
+        {
+            var opponents=new List<EntityState>();
+            foreach(var enemy in Entities)
+                if(enemy.Alive&&enemy.Complete&&enemy.garrisonedIn==0&&(enemy.owner<0||IsPlayerActive(enemy.owner))&&
+                    (enemy.def.kind==EntityKind.Unit||enemy.def.kind==EntityKind.Building)&&
+                    (HasFirepower(enemy)||enemy.def.detectionRange>0)&&IsHostileTarget(actor.owner,enemy)&&IsVisible(actor.owner,enemy))
+                    opponents.Add(enemy);
+            return opponents;
+        }
+
+        float ScoutWeaponHazard075(EntityState enemy)=>Mathf.Max(8,RangedRange(enemy)+4);
+
         List<ScoutThreat075> VisibleScoutThreats075(EntityState actor)
         {
+            var visible=VisibleScoutOpponents075(actor);
+            bool concealed=actor.stealth&&Time>=actor.revealedUntil&&!visible.Exists(enemy=>ScoutDetectedHere075(actor,enemy));
             var threats=new List<ScoutThreat075>();
-            foreach(var enemy in Entities)if(enemy.Alive&&enemy.Complete&&enemy.garrisonedIn==0&&(enemy.owner<0||IsPlayerActive(enemy.owner))&&
-                enemy.def.kind!=EntityKind.Resource&&IsHostileTarget(actor.owner,enemy)&&IsVisible(actor.owner,enemy)&&HasFirepower(enemy))
-                threats.Add(new ScoutThreat075(enemy,RangedRange(enemy)));
+            foreach(var enemy in visible)
+            {
+                if(concealed)
+                {
+                    float range=ScoutDetectionRange075(enemy);
+                    if(range>0)threats.Add(new ScoutThreat075(enemy,range+ScoutDetectorMargin075));
+                }
+                else if(HasFirepower(enemy))threats.Add(new ScoutThreat075(enemy,ScoutWeaponHazard075(enemy)));
+            }
             return threats;
+        }
+
+        internal bool IncaCourierWantsStealth(EntityState scout,UnitOrder scouting)
+        {
+            if(Time<scout.revealedUntil||Players[scout.owner].LandShipmentReceiverId==scout.id)return false;
+            var visible=VisibleScoutOpponents075(scout);
+            if(visible.Exists(enemy=>ScoutDetectedHere075(scout,enemy)))return false;
+            Vector2 lookahead=scouting.hasResolvedPoint?Vector2.MoveTowards(scout.position,scouting.resolvedPoint,7):scout.position;
+            float margin=scout.stealth?5:2;
+            foreach(var enemy in visible)
+            {
+                if(!HasFirepower(enemy))continue;
+                float hazard=ScoutWeaponHazard075(enemy)+margin;
+                if(DistanceToScoutSegment075(scout.position,lookahead,enemy.position)<hazard*hazard)return true;
+            }
+            return false;
         }
         static float ScoutClearance075(Vector2 point,List<ScoutThreat075> threats)
         {
@@ -93,13 +151,17 @@ namespace Frontier
         }
         static bool ScoutSegmentSafe075(Vector2 from,Vector2 to,List<ScoutThreat075> threats)
         {
-            Vector2 delta=to-from;float length=delta.sqrMagnitude;
             foreach(var threat in threats)
-            {
-                float t=length>0?Mathf.Clamp01(Vector2.Dot(threat.point-from,delta)/length):0;
-                if((threat.point-(from+delta*t)).sqrMagnitude<threat.reach*threat.reach)return false;
-            }
+                if(DistanceToScoutSegment075(from,to,threat.point)<threat.reach*threat.reach)return false;
             return true;
+        }
+
+        static float DistanceToScoutSegment075(Vector2 from,Vector2 to,Vector2 point)
+        {
+            Vector2 delta=to-from;
+            float length=delta.sqrMagnitude;
+            float t=length>0?Mathf.Clamp01(Vector2.Dot(point-from,delta)/length):0;
+            return (point-(from+delta*t)).sqrMagnitude;
         }
         bool ScoutRouteSafe075(EntityState actor,Vector2 goal,List<ScoutThreat075> threats)
         {

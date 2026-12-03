@@ -879,7 +879,9 @@ namespace Frontier
             foreach(var scout in own)if(scout.Scout&&world.CanScout(scout)&&!scout.hold)
             {
                 if(scout.orders.Count==0)Send(new GameCommand{kind=CommandKind.Order,actors=new[]{scout.id},order=OrderKind.Scout,point=scout.position});
-                if(scout.orders.Count==1&&scout.orders.Peek().kind==OrderKind.Scout&&!scout.stealth&&world.StealthReason(player,scout)=="")
+                if(scout.orders.Count!=1||scout.orders.Peek().kind!=OrderKind.Scout)continue;
+                bool hide=scout.def.id!=World.IncaCourier||world.IncaCourierWantsStealth(scout,scout.orders.Peek());
+                if(hide!=scout.stealth&&world.StealthReason(player,scout)=="")
                     Send(new GameCommand{kind=CommandKind.ToggleStealth,actors=new[]{scout.id}});
             }
             if(!recruit)return;

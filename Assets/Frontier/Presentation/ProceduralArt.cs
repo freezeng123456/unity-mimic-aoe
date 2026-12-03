@@ -716,8 +716,11 @@ namespace Frontier
             }
             else if(courier)
             {
-                Section(body,"Courier woven headband",new Vector3(0,1.67f,.012f),new Vector2(.35f,.35f),new Vector2(.34f,.345f),.067f,team);
-                Section(body,"Courier woven sash",new Vector3(0,.94f,0),new Vector2(.46f,.345f),new Vector2(.46f,.338f),.105f,team);
+                if(!skinned)
+                {
+                    Section(body,"Courier woven headband",new Vector3(0,1.67f,.012f),new Vector2(.35f,.35f),new Vector2(.34f,.345f),.067f,team);
+                    Section(body,"Courier woven sash",new Vector3(0,.94f,0),new Vector2(.46f,.345f),new Vector2(.46f,.338f),.105f,team);
+                }
                 Beam(body,"Courier carrying strap",new Vector3(-.26f,1.37f,.18f),new Vector3(.28f,.94f,.18f),.08f,.033f,linen);
                 Section(body,"Courier sling pouch",new Vector3(.28f,.83f,.02f),new Vector2(.255f,.25f),new Vector2(.24f,.24f),.28f,leather);
                 Beam(body,"Dispatch cord",new Vector3(.04f,1.12f,.215f),new Vector3(.29f,1.06f,.19f),.025f,.022f,linen);

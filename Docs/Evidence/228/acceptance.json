@@ -1,0 +1,436 @@
+{
+  "candidate": 228,
+  "unity": "6000.6.3f1",
+  "sourceInputs": {
+    "trackedProjectFiles": 1748,
+    "byteIdentical": 1744,
+    "warmProjectDifferences": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "bb487449fe2c0c4db3eff9d361bc859586a0c5f319f116b68da7482c995ced05"
+  },
+  "ruleTests": {
+    "report": "Builds/IncaScouting228/edit-release.xml",
+    "sha256": "82ab94038f0da51867ecd1f7896cf1ed0bb2a33addbdb38ace8a28c72aefce37",
+    "passed": 66,
+    "failed": 0,
+    "failures": []
+  },
+  "playModeTests": {
+    "report": "Builds/IncaScouting228/play-final.xml",
+    "sha256": "0266ba035eed0f52d262f47f072306a234de0cfcb91b3eb6a7217dedffef4c3a",
+    "passed": 10,
+    "failed": 2,
+    "failures": [
+      "EnvoyBuildMenuAndRightClickFoundationAllowOnlyItsTradePostCapability",
+      "EnvoyRallyWorldAndMinimapPointerChangeOnlyTheFlagNotExplorerTravel"
+    ]
+  },
+  "baselineComparison": {
+    "report": "Builds/IncaScouting228/play-baseline227.xml",
+    "sha256": "1cc0de39cc6798bf2480a26fd6026c19aef826d2dc039930229b205fbae120c0",
+    "passed": 0,
+    "failed": 2,
+    "failures": [
+      "EnvoyBuildMenuAndRightClickFoundationAllowOnlyItsTradePostCapability",
+      "EnvoyRallyWorldAndMinimapPointerChangeOnlyTheFlagNotExplorerTravel"
+    ]
+  },
+  "showcase": "Docs/Showcase/courier-stealth228.jpg",
+  "coverage": [
+    "Ordinary fire blocks an exposed scout leg. Concealment opens the same leg when the enemy cannot detect it.",
+    "A visible and explicitly unarmed detector changes the concealed route. Loss of concealment replans from the current leg.",
+    "The concealed crossing stays valid after cold restore. Concealment AI switches on approaching known fire and switches off after that fire is removed.",
+    "In the live GUI a paid age advance delivers the courier. The player uses the Stealth and Auto Scout actions.",
+    "The courier walks within actual weapon range while unobservable to the sentry.",
+    "The courier uses an animated skinned mesh with an articulating calf and crouch. The five animal walking checks also pass."
+  ],
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-228.app",
+    "zip_path": "Builds/IncaScouting228/Frontier-Reckoning-228-macOS.zip",
+    "zip_bytes": 195531979,
+    "zip_sha256": "e1453335f8f63b62ce74538e2a87e6b79af790d656081a71341866ddc938885f",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "gameTimeSeconds": 1451.3927001953125,
+    "buildGUID": "9daefc355a7f415a964038eb2ed3e5dc",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "runtimeErrorLines": [],
+    "quitReport": "Builds/IncaScouting228/Native/Data/Reports/20261203-020648-212-67d39f0e2d924fdda042a0b4a722e479-quit.json",
+    "windowCapture": "Builds/IncaScouting228/Native/preview.jpg",
+    "couriers": {
+      "spawns": {
+        "158": 222.10435485839844,
+        "261": 738.8666381835938
+      },
+      "scoutOrders": [
+        {
+          "id": 158,
+          "time": 223.2044219970703
+        },
+        {
+          "id": 261,
+          "time": 739.1665649414062
+        }
+      ],
+      "stealthChanges": [
+        {
+          "id": 158,
+          "time": 368.41326904296875,
+          "concealed": true,
+          "position": {
+            "x": 48.90864944458008,
+            "y": 60.160667419433594
+          }
+        },
+        {
+          "id": 158,
+          "time": 375.61370849609375,
+          "concealed": false,
+          "position": {
+            "x": 59.419185638427734,
+            "y": 80.24979400634766
+          }
+        },
+        {
+          "id": 158,
+          "time": 466.81927490234375,
+          "concealed": true,
+          "position": {
+            "x": 74.53673553466797,
+            "y": 101.06890869140625
+          }
+        },
+        {
+          "id": 158,
+          "time": 588.0034790039062,
+          "concealed": false,
+          "position": {
+            "x": 121.9739990234375,
+            "y": 117.99188232421875
+          }
+        },
+        {
+          "id": 158,
+          "time": 601.2002563476562,
+          "concealed": true,
+          "position": {
+            "x": 122.38346862792969,
+            "y": 118.98043823242188
+          }
+        },
+        {
+          "id": 158,
+          "time": 608.3984985351562,
+          "concealed": false,
+          "position": {
+            "x": 124.64582061767578,
+            "y": 124.44222259521484
+          }
+        },
+        {
+          "id": 261,
+          "time": 739.1665649414062,
+          "concealed": true,
+          "position": {
+            "x": 29.527496337890625,
+            "y": 29.232995986938477
+          }
+        },
+        {
+          "id": 261,
+          "time": 843.5410766601562,
+          "concealed": false,
+          "position": {
+            "x": 29.527496337890625,
+            "y": 29.232995986938477
+          }
+        },
+        {
+          "id": 158,
+          "time": 871.1343383789062,
+          "concealed": true,
+          "position": {
+            "x": 124.64582061767578,
+            "y": 124.44222259521484
+          }
+        },
+        {
+          "id": 261,
+          "time": 965.9111938476562,
+          "concealed": true,
+          "position": {
+            "x": 29.936969757080078,
+            "y": 28.244443893432617
+          }
+        },
+        {
+          "id": 261,
+          "time": 967.1109008789062,
+          "concealed": false,
+          "position": {
+            "x": 31.53390884399414,
+            "y": 24.389089584350586
+          }
+        },
+        {
+          "id": 261,
+          "time": 992.3047485351562,
+          "concealed": true,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1060.6881103515625,
+          "concealed": false,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1096.6793212890625,
+          "concealed": true,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 158,
+          "time": 1123.0728759765625,
+          "concealed": false,
+          "position": {
+            "x": 124.64582061767578,
+            "y": 124.44222259521484
+          }
+        },
+        {
+          "id": 261,
+          "time": 1132.6705322265625,
+          "concealed": false,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1195.0552978515625,
+          "concealed": true,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1197.4547119140625,
+          "concealed": false,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1215.4503173828125,
+          "concealed": true,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1276.6353759765625,
+          "concealed": false,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        },
+        {
+          "id": 261,
+          "time": 1298.2301025390625,
+          "concealed": true,
+          "position": {
+            "x": 32.20628356933594,
+            "y": 22.765840530395508
+          }
+        }
+      ]
+    }
+  },
+  "strategyAudit": {
+    "aiDifficulty": "standard",
+    "aiDecisionSeconds": 1.2000000476837158,
+    "aiArmySeconds": 7.0,
+    "seed": 314156,
+    "winner": -1,
+    "age0": 3,
+    "age1": 3,
+    "events": 38582,
+    "seconds": 920.0223999023438,
+    "civilization0": "inca",
+    "civilization1": "france",
+    "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance",
+    "report": "Builds/IncaScouting228/Strategy/result.json",
+    "eventsSha256": "db19c1679d92ece19c284fe099b9c19966189bad7e244604539139d903bfc6d3",
+    "couriers": {
+      "spawns": {
+        "158": 222.10435485839844,
+        "261": 738.8666381835938
+      },
+      "scoutOrders": [
+        {
+          "id": 158,
+          "time": 223.2044219970703
+        },
+        {
+          "id": 261,
+          "time": 739.1665649414062
+        }
+      ],
+      "stealthChanges": [
+        {
+          "id": 158,
+          "time": 368.41326904296875,
+          "concealed": true,
+          "position": {
+            "x": 48.90864944458008,
+            "y": 60.160667419433594
+          }
+        },
+        {
+          "id": 158,
+          "time": 375.61370849609375,
+          "concealed": false,
+          "position": {
+            "x": 59.419185638427734,
+            "y": 80.24979400634766
+          }
+        },
+        {
+          "id": 158,
+          "time": 466.81927490234375,
+          "concealed": true,
+          "position": {
+            "x": 74.53673553466797,
+            "y": 101.06890869140625
+          }
+        },
+        {
+          "id": 158,
+          "time": 588.0034790039062,
+          "concealed": false,
+          "position": {
+            "x": 121.9739990234375,
+            "y": 117.99188232421875
+          }
+        },
+        {
+          "id": 158,
+          "time": 601.2002563476562,
+          "concealed": true,
+          "position": {
+            "x": 122.38346862792969,
+            "y": 118.98043823242188
+          }
+        },
+        {
+          "id": 158,
+          "time": 608.3984985351562,
+          "concealed": false,
+          "position": {
+            "x": 124.64582061767578,
+            "y": 124.44222259521484
+          }
+        },
+        {
+          "id": 261,
+          "time": 739.1665649414062,
+          "concealed": true,
+          "position": {
+            "x": 29.527496337890625,
+            "y": 29.232995986938477
+          }
+        },
+        {
+          "id": 261,
+          "time": 843.5410766601562,
+          "concealed": false,
+          "position": {
+            "x": 29.527496337890625,
+            "y": 29.232995986938477
+          }
+        },
+        {
+          "id": 158,
+          "time": 871.1343383789062,
+          "concealed": true,
+          "position": {
+            "x": 124.64582061767578,
+            "y": 124.44222259521484
+          }
+        }
+      ]
+    },
+    "comparison227": {
+      "report": "Builds/IncaArrows227/Strategy/events.jsonl",
+      "couriers": {
+        "spawns": {
+          "158": 222.10435485839844,
+          "254": 747.2645874023438
+        },
+        "scoutOrders": [
+          {
+            "id": 158,
+            "time": 223.2044219970703
+          },
+          {
+            "id": 254,
+            "time": 747.5645141601562
+          }
+        ],
+        "stealthChanges": [
+          {
+            "id": 158,
+            "time": 223.2044219970703,
+            "concealed": true,
+            "position": {
+              "x": 28.5,
+              "y": 28.0
+            }
+          },
+          {
+            "id": 254,
+            "time": 747.5645141601562,
+            "concealed": true,
+            "position": {
+              "x": 29.2177791595459,
+              "y": 29.435558319091797
+            }
+          }
+        ]
+      }
+    }
+  },
+  "showcaseSha256": "f617858cf525af953de61054703cde2847049a8a69565787b8bb3bd9bd93ba7d"
+}

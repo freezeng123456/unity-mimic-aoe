@@ -22,13 +22,14 @@ namespace Frontier
                     game.Controls.CancelTargetMode();
                     SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Order,actors=scouts.ToArray(),order=allScouting?OrderKind.Stop:OrderKind.Scout,append=!allScouting&&game.Controls.Shift});
                     InvalidateActions();
-                },"Explore reachable unknown terrain. Only visible threats guide retreats. Shift queues scouting; a later queued order takes over after the current exploration leg. Stop cancels the route.",true);
+                },"Explore reachable terrain. A concealed scout can pass soldiers without detection and routes around known detectors. Hold Shift to queue.",true);
             if(stealthUnit!=null)
             {
                 string reason=w.StealthReason(game.LocalPlayerSlot,stealthUnit);
+                string hint=$"{stealthUnit.def.name} moves at {stealthUnit.def.stealthSpeedMultiplier:P0} speed while concealed. Nearby detectors and recent damage reveal it. Attacking or building ends stealth.";
                 add(stealthUnit.stealth?"LEAVE STEALTH":"ENTER STEALTH",()=>{
                     SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleStealth,actors=stealthUnits.ToArray()});InvalidateActions();
-                },"Native Scouts move at 60% speed in stealth. Scouts, Pathfinders, town centers, towers and nearby guardians can detect them. Attacking breaks stealth; damage reveals them for 6 seconds. The last surviving unit cannot hide. "+reason,reason=="");
+                },hint+(reason==""?"":" "+reason),reason=="");
             }
             if(first.def.id!="explorer")return;
             int player=game.LocalPlayerSlot;
