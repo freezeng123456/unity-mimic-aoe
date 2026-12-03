@@ -132,6 +132,7 @@ namespace Frontier
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             e.ravineSprintReadyAt=0;
             e.cordBindUntil=0;
+            e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();

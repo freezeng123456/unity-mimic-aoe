@@ -55,8 +55,10 @@ namespace Frontier
         private void DeactivatePlayer(int player)
         {
             if(Players[player].civilization==Inca)InvalidateIncaRoads();
-            foreach(var e in Entities)if(e.owner==player)
+            foreach(var e in Entities)
             {
+                if(e.hillsideWound.pulses>0&&(e.owner==player||e.hillsideWound.owner==player))e.hillsideWound=default;
+                if(e.owner!=player)continue;
                 ClearHealing076(e);e.autoHeal=false;ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();e.fireAt=-1;e.attackTarget=0;e.status="Eliminated";
                 if(e.def.id=="trade_post")e.queue.RemoveAll(job=>job.kind==TradeUpgradeJob);
             }

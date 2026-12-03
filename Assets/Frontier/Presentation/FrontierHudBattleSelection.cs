@@ -212,6 +212,7 @@ namespace Frontier
                     else if(remaining>0)status+=" · Sprint "+Mathf.CeilToInt(remaining)+"s";
                 }
                 if(selected.def.kind==EntityKind.Building&&world.IsSiegeBurning(selected))status+=" · Burning";
+                if(selected.hillsideWound.pulses>0)status+=" · Arrow wound";
                 details.text=stats+"\n"+status;
             }
         }

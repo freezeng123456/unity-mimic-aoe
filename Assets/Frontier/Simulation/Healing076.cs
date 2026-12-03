@@ -229,6 +229,7 @@ namespace Frontier
                     if(HealingPauseReason(actor,patient)!="")continue;
                     float max=MaxHp(patient),before=patient.hp,delta=Mathf.Min(request.rate*dt,max-before);if(delta<=0)continue;
                     patient.hp=Mathf.Min(max,before+delta);float actual=patient.hp-before;if(actual<=0)continue;
+                    patient.hillsideWound=default;
                     settled.Add(patient.id);actor.facing=(patient.position-actor.position).normalized;actor.status="Healing";
                     actor.work=new WorkActivity{kind=WorkKind.Heal,target=patient.id,time=Time};
                     var receipt=new HealingReceipt{source=actor.id,target=patient.id,hpBefore=before,hpAfter=patient.hp,maxHp=max,actual=actual,rate=request.rate};

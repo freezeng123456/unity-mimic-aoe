@@ -53,6 +53,7 @@ namespace Frontier
             burningArrows.RemoveAll(fire => IsRivalCeasefirePair(fire.owner, Get(fire.target)));
             foreach (var actor in Entities)
             {
+                if(actor.hillsideWound.pulses>0&&IsRivalCeasefirePair(actor.hillsideWound.owner,actor))actor.hillsideWound=default;
                 if (!actor.Alive || !IsRivalCeasefirePair(actor.owner, Get(actor.attackTarget))) continue;
                 actor.fireAt = -1;
                 actor.attackTarget = 0;

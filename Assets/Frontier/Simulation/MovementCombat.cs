@@ -10,7 +10,9 @@ namespace Frontier
             LastNavigationMs=0;BeginFineRecoveryTick();BeginSteeringFrame084(dt);int count=Entities.Count;
             for(int i=0;i<count;i++)
             {
-                var e=Entities[i];if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||IsEdibleLivestock(e.def.id)&&(e.owner<0||e.livestockHarvesting)||e.owner>=0&&!IsPlayerActive(e.owner))continue;
+                var e=Entities[i];
+                if(e.hillsideWound.pulses>0)TickHillsideWound(e);
+                if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||IsEdibleLivestock(e.def.id)&&(e.owner<0||e.livestockHarvesting)||e.owner>=0&&!IsPlayerActive(e.owner))continue;
                 if(IsFluytRecruiting(e))
                 {
                     if(e.queue[0].elapsed<e.queue[0].duration)e.status=FluytAnchored;
@@ -65,7 +67,7 @@ namespace Frontier
                         {
                             if(!IncaShelterEntryReady(e,target,order,dt))continue;
                             if(ceremony)FlushGather(e.id);
-                            BreakStealth075(e);e.garrisonedIn=target.id;ClearHealing076(e);ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();
+                            BreakStealth075(e);e.garrisonedIn=target.id;e.hillsideWound=default;ClearHealing076(e);ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();
                             target.occupants.Add(e.id);e.status=ceremony?"Participating":"Garrisoned";
                             Players[e.owner].usedPopulation-=IncaShelterPopulationDiscount(e,target);
                             Emit("Garrison",e.owner,e.id,"Entered "+target.def.name,0,target.id);
@@ -153,10 +155,11 @@ namespace Frontier
                 if(target!=null&&target.Alive&&target.garrisonedIn==0&&IsHostileTarget(p.owner,target)&&(p.owner<0||IsPlayerActive(p.owner)))
                 {
                     var impact=target.position;
-                    var shooter=p.splash>0?Get(p.source):null;
-                    bool cord=shooter?.def.id==IncaCordThrower;
+                    var shooter=Get(p.source);
+                    bool cord=p.splash>0&&shooter?.def.id==IncaCordThrower;
                     ApplyDamage(target,p.damage,p.kind,p.owner,p.source);
                     if(cord)BindMountedUnit(target,p);
+                    if(shooter?.def.id==IncaBowman&&p.kind==DamageKind.Ranged)ApplyHillsideWound(target,p);
                     if(p.splash>0)
                     {
                         var victims=new List<EntityState>();
@@ -473,13 +476,20 @@ namespace Frontier
             float damage=Mathf.Max(0,raw)*(1-Mathf.Clamp01(resistance));
             if(damage>0)BlockHealing076(target);
             RevealHitScout075(target,damage);
-            Emit("Damage",owner,source,kind.ToString(),damage,target.id,target.position);
-            if(damage>=target.hp){Remove(target,owner);return;}target.hp-=damage;
+            ResolveHealthLoss(target,damage,kind.ToString(),owner,source);
+            if(!target.Alive)return;
             if(target.Worker&&target.orders.Count>0&&target.orders.Peek().kind==OrderKind.Gather)
             {
                 EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&!IsCeremonyPlaza(building.def.id)&&CanUseShelter(target,building)&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
                 if(shelter!=null){target.orders.Clear();target.path.Clear();target.orders.Enqueue(new UnitOrder(OrderKind.Garrison,shelter.position,shelter.id));}
             }
+        }
+
+        private void ResolveHealthLoss(EntityState target,float damage,string reason,int owner,int source)
+        {
+            Emit("Damage",owner,source,reason,damage,target.id,target.position);
+            if(damage>=target.hp)Remove(target,owner);
+            else target.hp-=damage;
         }
     }
 }

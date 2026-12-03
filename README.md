@@ -69,6 +69,7 @@
 - **峡谷突击兵**从第二时代训练或通过船运获得，可短冲刺贴近散兵和炮兵。 [224 机动反炮兵](Docs/Content-224.md)
 - **投索兵**从第三时代训练，用带石坠的绳索拖慢敌方骑兵，让长矛兵有时间拦住冲锋。 [225 远程反骑兵](Docs/Content-225.md)
 - **台地重槌兵**可付费训练或通过集会场的石誓仪式招募，双手石槌可横扫前排。 [226 重步兵与仪式](Docs/Content-226.md)
+- **山地弓兵**的箭伤会随撤退中的步兵继续扣血，治疗和收容可以止住箭伤。 [227 箭伤与救治](Docs/Content-227.md)
 
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
@@ -136,7 +137,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 226，可用 225 回退。** 本地包为 `Builds/IncaMaul226/Frontier-Reckoning-226-macOS.zip`。 [226 重步兵与仪式](Docs/Content-226.md)
+**当前本地开发候选为 227，可用 226 回退。** 本地包为 `Builds/IncaArrows227/Frontier-Reckoning-227-macOS.zip`。 [227 箭伤与救治](Docs/Content-227.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

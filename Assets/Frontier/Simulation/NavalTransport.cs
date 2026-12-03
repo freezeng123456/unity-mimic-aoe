@@ -326,7 +326,7 @@ namespace Frontier
             if(!berth.hasResolvedPoint||(ship.position-berth.resolvedPoint).sqrMagnitude>.25f*.25f||
                 Vector2.Distance(passenger.position,ship.position)>ship.def.radius+passenger.def.radius+3.85f)return;
             if(TransportLoad(ship)+TransportSlotCost(passenger)>ship.def.transportCapacity)return;
-            FlushGather(passenger.id);passenger.garrisonedIn=ship.id;ClearHealing076(passenger);ClearPatientHealingLinks076(passenger);ship.occupants.Add(passenger.id);
+            FlushGather(passenger.id);passenger.garrisonedIn=ship.id;passenger.hillsideWound=default;ClearHealing076(passenger);ClearPatientHealingLinks076(passenger);ship.occupants.Add(passenger.id);
             if(passenger.stealth){passenger.stealth=false;passenger.stealthReadyAt=Mathf.Max(passenger.stealthReadyAt,Time+3);}
             passenger.orders.Clear();InvalidateCommandPath(passenger);passenger.fireAt=-1;passenger.attackTarget=0;passenger.work=default;
             passenger.position=passenger.previousPosition=ship.position;passenger.status="Embarked";

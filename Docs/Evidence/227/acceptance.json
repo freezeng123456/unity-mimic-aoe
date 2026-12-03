@@ -1,0 +1,106 @@
+{
+  "candidate": 227,
+  "unity": "6000.6.3f1",
+  "sourceInputs": {
+    "trackedProjectFiles": 1746,
+    "byteIdentical": 1742,
+    "warmProjectDifferences": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "b804fb1d14aa5167c823ac9146242e527900a025e73dca57317f955df95f8372"
+  },
+  "ruleTests": {
+    "report": "Builds/IncaArrows227/edit-release.xml",
+    "sha256": "85c61b7983c12719aa1a1096af7a4390ea42d28c1698e2fd2953d38993e0de1b",
+    "passed": 47,
+    "failed": 0
+  },
+  "playModeTests": {
+    "report": "Builds/IncaArrows227/play.xml",
+    "sha256": "0c448ef207b68cc3451e492e067351f5fcbd1d715074b42c3ffcee3100023061",
+    "passed": 8,
+    "failed": 0
+  },
+  "initialFixtureCorrection": {
+    "report": "Builds/IncaArrows227/edit-final.xml",
+    "case": "CareRemovesTheDoseAfterCombatRecoveryEvenWhenPulsesContinue",
+    "observed": "Ambient settlement fire kept resetting the ordinary combat recovery clock.",
+    "resolution": "The targeted fixture isolates its one live shooter and tests real treatment after that shot."
+  },
+  "coverage": [
+    "Ranged arrow wounds an enemy infantry unit and refreshes its remaining pulses without postponing the existing pulse clock.",
+    "An in-flight refreshing arrow and a partially completed wound both survive cold restore; a dead shooter keeps damage attribution.",
+    "Mounted units, workers and artillery receive direct arrow damage without sustained damage.",
+    "Medical treatment, military shelter and ceasefire cancel active wounds. The existing medicine and fire-arrow suites also pass.",
+    "Mouse orders train the archer, target a French Musketeer and retreat; the opponent takes a wound pulse as separation grows.",
+    "The visible arrow and the amber health bar are read from scene render state. Five animal walking regressions pass."
+  ],
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-227.app",
+    "zip_path": "Builds/IncaArrows227/Frontier-Reckoning-227-macOS.zip",
+    "zip_bytes": 195530854,
+    "zip_sha256": "29da4861a49e027d98415e4cca6c15bc935cf9f476ea9805527970ac1514db96",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "gameTimeSeconds": 1043.4923095703125,
+    "buildGUID": "b0a2187110494b47b7835ed454150da1",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "runtimeErrorLines": [],
+    "quitReport": "Builds/IncaArrows227/Native/Data/Reports/20261203-015325-508-ba58cfcdf7ed445ab56230ea56d3823d-quit.json",
+    "windowCapture": "Builds/IncaArrows227/Native/preview.jpg",
+    "woundCombat": {
+      "woundApplications": 27,
+      "distinctWoundedTargets": 26,
+      "pulses": 118,
+      "damageSum": 236.0,
+      "woundedTargetsMovedAtLeastTwoBeforePulse": 8,
+      "pulsesByUnit": {
+        "Musketeer": 51,
+        "Pikeman": 26,
+        "Skirmisher": 41
+      },
+      "firstPulseSeconds": 367.5132141113281
+    }
+  },
+  "strategyAudit": {
+    "aiDifficulty": "standard",
+    "aiDecisionSeconds": 1.2000000476837158,
+    "aiArmySeconds": 7.0,
+    "seed": 314156,
+    "winner": -1,
+    "age0": 3,
+    "age1": 3,
+    "events": 41591,
+    "seconds": 960.0126342773438,
+    "civilization0": "inca",
+    "civilization1": "france",
+    "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance",
+    "report": "Builds/IncaArrows227/Strategy/result.json",
+    "eventsSha256": "d9d8351495c63e130df2408e8ba700b0ba86ab91e116a0243259478bc5adc38d",
+    "woundCombat": {
+      "woundApplications": 20,
+      "distinctWoundedTargets": 19,
+      "pulses": 84,
+      "damageSum": 168.0,
+      "woundedTargetsMovedAtLeastTwoBeforePulse": 5,
+      "pulsesByUnit": {
+        "Musketeer": 44,
+        "Pikeman": 18,
+        "Skirmisher": 22
+      },
+      "firstPulseSeconds": 367.5132141113281
+    }
+  }
+}

@@ -45,6 +45,8 @@ namespace Frontier
         private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
         private static readonly Color32 AlliedRegentColor=new Color32(255,214,108,255);
         private static readonly Color32 RivalRegentColor=new Color32(255,138,102,255);
+        private static readonly Color HealthyBarColor=new Color(.3f,.74f,.34f);
+        private static readonly Color WoundBarColor=new Color(.91f,.64f,.21f);
         private static readonly string[] RegentCrownPixels={".o.o.o.","oxoxoxo","oxxxxxo",".oxxxo.",".oxxxo.","..ooo.."};
         private Vector2 spyglassAimCenter;
         private int[] treatyBorderPixels;
@@ -409,8 +411,8 @@ namespace Frontier
                 for(int i=0;i<32;i++)circle.SetPosition(i,new Vector3(Mathf.Sin(i*Mathf.PI/16)*radius,.12f,Mathf.Cos(i*Mathf.PI/16)*radius));
                 var health=new GameObject("Health").transform;health.SetParent(root,false);health.localPosition=new Vector3(0,architecture!=null?architecture.LocalBounds.max.y+.35f:2.8f,0);
                 ProceduralArt.Part(health,"Health backing",PrimitiveType.Cube,Vector3.zero,new Vector3(1.65f,.16f,.035f),new Color(.12f,.15f,.12f));
-                var bar=ProceduralArt.Part(health,"Health remaining",PrimitiveType.Cube,new Vector3(0,0,-.04f),new Vector3(1.55f,.11f,.045f),new Color(.3f,.74f,.34f)).transform;
-                v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,rig=model.GetComponent<UnitRig>(),skinned=skinned,animalWalk=model.GetComponent<QuadrupedWalk>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
+                var bar=ProceduralArt.Part(health,"Health remaining",PrimitiveType.Cube,new Vector3(0,0,-.04f),new Vector3(1.55f,.11f,.045f),HealthyBarColor).transform;
+                v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,barRenderer=bar.GetComponent<Renderer>(),rig=model.GetComponent<UnitRig>(),skinned=skinned,animalWalk=model.GetComponent<QuadrupedWalk>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
             }
             v.root.gameObject.SetActive(true);v.root.name="Entity "+entity.id;v.root.position=EntityPosition(entity);v.model.localScale=Vector3.one;v.model.localPosition=Vector3.zero;
             v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
@@ -512,12 +514,19 @@ namespace Frontier
                 if(selected&&(!visual.ringTintReady||visual.ringTintOwner!=entity.owner))
                 {TintLine(visual.circle,world.AreEnemies(game.ObserverPlayer,entity.owner)?new Color(1,.4f,.25f):new Color(.8f,.87f,.4f));visual.ringTintReady=true;visual.ringTintOwner=entity.owner;}
                 if(visual.roleMarker!=null)SetActive(visual.roleMarker.gameObject,game.Options.friendEnemyPatterns&&entity.Alive);
-                float maxHp=world.MaxHp(entity);bool showHealth=selected||entity.hp<maxHp*.97f||!entity.Complete;SetActive(visual.health.gameObject,showHealth);
+                bool wounded=entity.hillsideWound.pulses>0;
+                float maxHp=world.MaxHp(entity);bool showHealth=selected||wounded||entity.hp<maxHp*.97f||!entity.Complete;SetActive(visual.health.gameObject,showHealth);
                 if(showHealth)
                 {
                     var cameraRotation=game.GameCamera.transform.rotation;if(!visual.health.rotation.Equals(cameraRotation))visual.health.rotation=cameraRotation;
                     float health=Mathf.Clamp01(entity.hp/maxHp);
                     if(health!=visual.healthFraction){visual.bar.localScale=new Vector3(1.55f*health,.11f,.045f);visual.bar.localPosition=new Vector3((health-1)*.775f,0,-.04f);visual.healthFraction=health;}
+                    if(visual.woundBar!=wounded)
+                    {
+                        terrainTint.SetColor("_BaseColor",wounded?WoundBarColor:HealthyBarColor);
+                        visual.barRenderer.SetPropertyBlock(terrainTint);
+                        visual.woundBar=wounded;
+                    }
                 }
                 if(visual.animalWalk!=null)
                 {
@@ -615,7 +624,7 @@ namespace Frontier
                     else visual.facing=bearing;
                     if(!visual.firedMelee&&visual.skinned?.Muzzle!=null)pendingMuzzleEvents.Add(ev);
                 }
-                else if(ev.kind=="Damage")visual.hurtAt=ev.time;
+                else if(ev.kind=="Damage"&&ev.message!=World.HillsideWoundReason)visual.hurtAt=ev.time;
                 else if(ev.kind=="Death")visual.deathAt=ev.time;
             }
         }
@@ -835,6 +844,7 @@ namespace Frontier
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
+                bool woundArrow=sourceId==World.IncaBowman&&p.kind==DamageKind.Ranged;
                 float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
@@ -850,7 +860,8 @@ namespace Frontier
                     Vector3 side=Vector3.Cross(direction,Vector3.up).normalized*.12f;
                     line.SetPosition(2,pos-direction*.2f+side);line.SetPosition(3,pos);line.SetPosition(4,pos-direction*.2f-side);
                 }
-                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):stone?new Color(.82f,.80f,.74f):javelin?new Color(.83f,.75f,.56f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
+                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):stone?new Color(.82f,.80f,.74f):javelin?new Color(.83f,.75f,.56f):
+                    woundArrow?new Color(.73f,.83f,.43f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
             }
             for(int i=used;i<projectiles.Count;i++)projectiles[i].gameObject.SetActive(false);
         }
@@ -988,7 +999,7 @@ namespace Frontier
             }
             bounds=default;return false;
         }
-        private class EntityVisual {public string key;public Transform root,model,health,bar;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee;public int ringTintOwner;}
+        private class EntityVisual {public string key;public Transform root,model,health,bar;public Renderer barRenderer;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee,woundBar;public int ringTintOwner;}
         private sealed class MuzzleShot {public Vector3 origin;public float expiresAt;}
         private class PulseVisual {public LineRenderer line;public Vector2 point;public float time;public bool waterborne;}
     }
