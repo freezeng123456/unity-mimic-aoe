@@ -184,7 +184,7 @@ namespace Frontier
             copy.events=new SimEvent[ledger.Length];for(int i=0;i<ledger.Length;i++)copy.events[i]=ReplayEventCopy.Copy(ledger[i]);
             return copy;
         }
-        internal static GameCommand CopyCommand(GameCommand c)=>c==null?null:new GameCommand{player=c.player,kind=c.kind,actors=c.actors==null?null:(int[])c.actors.Clone(),order=c.order,point=c.point,target=c.target,index=c.index,count=c.count,item=c.item,choice=c.choice,append=c.append};
+        internal static GameCommand CopyCommand(GameCommand c)=>c==null?null:new GameCommand{player=c.player,kind=c.kind,actors=c.actors==null?null:(int[])c.actors.Clone(),order=c.order,point=c.point,target=c.target,index=c.index,count=c.count,item=c.item,choice=c.choice,append=c.append,formation=c.formation};
         internal static GameCommand Command(ReplayRecord record)
         {
             if(!record.hasCommand)return null;var c=CopyCommand(record.command);

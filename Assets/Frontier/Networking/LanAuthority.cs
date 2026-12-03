@@ -190,6 +190,7 @@ namespace Frontier
             if(command.player<0||command.player>=world.Players.Length)return "Invalid LAN command player";
             if(operation==LanOperation.Command&&!trusted&&command.player!=player)return "LAN command player is not the bound slot";
             if(!Enum.IsDefined(typeof(CommandKind),command.kind)||!Enum.IsDefined(typeof(OrderKind),command.order))return "Invalid LAN command enum";
+            if(!World.FormationOrderValid(command))return "Invalid LAN movement formation";
             if(!Finite(command.point.x)||!Finite(command.point.y)||Math.Abs(command.point.x)>MaxCoordinateMagnitude||Math.Abs(command.point.y)>MaxCoordinateMagnitude)return "Invalid LAN command coordinates";
             if(command.actors!=null&&command.actors.Length>LanProtocol.MaxActors)return "LAN actor limit exceeded";
             if(command.actors!=null)foreach(int actor in command.actors)if(actor<1)return "Invalid LAN actor identifier";
@@ -225,7 +226,7 @@ namespace Frontier
                     writer.Write((int)operation);writer.Write(expectedQueueId);writer.Write(command!=null);
                     if(command!=null)
                     {
-                        writer.Write(command.player);writer.Write((int)command.kind);writer.Write((int)command.order);
+                        writer.Write(command.player);writer.Write((int)command.kind);writer.Write((int)command.order);writer.Write((int)command.formation);
                         writer.Write(command.point.x);writer.Write(command.point.y);writer.Write(command.target);
                         writer.Write(command.index);writer.Write(command.count);writer.Write(command.append);
                         WriteString(writer,command.item);WriteString(writer,command.choice);
@@ -242,7 +243,7 @@ namespace Frontier
         {
             player=command.player,kind=command.kind,actors=command.actors==null?null:(int[])command.actors.Clone(),
             order=command.order,point=command.point,target=command.target,index=command.index,count=command.count,
-            item=command.item,choice=command.choice,append=command.append
+            item=command.item,choice=command.choice,append=command.append,formation=command.formation
         };
         LanCommandAck NewAck(string peerId,long sequence,int generation,long hostSequence)=>new LanCommandAck
         {matchId=matchId,epoch=epoch,peerId=peerId,sequence=sequence,generation=generation,hostSequence=hostSequence,

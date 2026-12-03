@@ -139,7 +139,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 236，可用 235 回退。** 本地包为 `Builds/FishTrap236/Frontier-Reckoning-236-macOS.zip`。 [236 港区鱼篓](Docs/Content-236.md)
+**当前本地开发候选为 237，可用 236 回退。** 本地包为 `Builds/Formation237/Frontier-Reckoning-237-macOS.zip`。 [237 机动队形](Docs/Content-237.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

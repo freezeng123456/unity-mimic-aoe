@@ -168,6 +168,7 @@ namespace Frontier
         {
             if(c==null||c.player<0||c.player>=Players.Length)return CommandResult.Fail("Invalid player");
             if(!System.Enum.IsDefined(typeof(CommandKind),c.kind)||!SnapshotCodec.Finite(c.point))return CommandResult.Fail("Invalid command or destination");
+            if(!FormationOrderValid(c))return CommandResult.Fail("Choose a valid movement formation");
             c.actors??=Array.Empty<int>();
             if(IsMatchEnded)return CommandResult.Fail("Match has ended");
             if(!IsPlayerActive(c.player))return CommandResult.Fail("Player is eliminated or resigned");
@@ -232,7 +233,14 @@ namespace Frontier
             if(c.order==OrderKind.DeployRidgeCitadel)return CommandResult.Fail("Use Deploy Ridge Citadel with a Ridgeworks Pack Train");
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");
             var actors=new List<EntityState>();
-            foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.kind==EntityKind.Unit&&e.garrisonedIn==0){actors.Add(e);}}
+            var included=new HashSet<int>();
+            foreach(int id in c.actors)
+            {
+                var e=Get(id);
+                if(e==null||!e.Alive||e.owner!=c.player||e.def.kind!=EntityKind.Unit||e.garrisonedIn!=0||!included.Add(id))continue;
+                if(c.formation!=MovementFormation.Automatic&&c.order==OrderKind.AttackMove&&e.def.civilian)continue;
+                actors.Add(e);
+            }
             actors.RemoveAll(e=>IsEdibleLivestock(e.def.id)&&(e.livestockHarvesting||
                 c.order is not (OrderKind.Move or OrderKind.Stop)&&(e.def.id!=IncaLlama||c.order!=OrderKind.Garrison)));
             if(actors.Count==0)return CommandResult.Fail("Select mobile units that can perform this order");
@@ -284,6 +292,8 @@ namespace Frontier
                     {indices.Add(i);domainSpacing=Mathf.Max(domainSpacing,actors[i].def.radius*4+.3f);}
                     if(indices.Count==0)continue;
                     var navigation=domain==1?WaterNavigation:Navigation;
+                    if(c.formation!=MovementFormation.Automatic&&indices.Count>1&&
+                        TryShapedFormation(c,actors,indices,navigation,domainSpacing,slots))continue;
                     var points=navigation.FormationSlots(c.point,indices.Count,domainSpacing);
                     if(points.Count<indices.Count)return CommandResult.Fail("No room for this formation in its movement channel");
                     for(int i=0;i<indices.Count;i++)slots[indices[i]]=points[i];

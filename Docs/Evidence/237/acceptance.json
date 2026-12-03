@@ -1,0 +1,55 @@
+{
+  "candidate": 237,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Formation237/edit.xml",
+    "passed": 83,
+    "failed": 0,
+    "sha256": "e86b444b1ce7480ecb61c32b2642aed3f12b3516ae6000cdd9db72070c02ff08"
+  },
+  "playMode": {
+    "path": "Builds/Formation237/play.xml",
+    "passed": 7,
+    "failed": 0,
+    "sha256": "1a6fc1fc128806040d26077c59842e4d61ea918ca0f4612af35e18e97ff0742a"
+  },
+  "targetedReplayRecheck": {
+    "path": "Builds/Formation237/formation-replay.xml",
+    "passed": 5,
+    "failed": 0,
+    "sha256": "0a5d7fca47da30e93be930749f3ae8b240afb44ea935b0e577f01870df7511e7"
+  },
+  "coverage": [
+    "Real input switches the compact formation icon, issues a right-click Move and an Attack Move, and inspects the assigned destinations.",
+    "All five soldiers in a column cross the angled bridge of Winding River Valley and arrive on the opposite bank.",
+    "Open-water ships receive a lateral line in the water navigation domain.",
+    "The second queued order changes orientation relative to the first order, and its saved destinations restore exactly.",
+    "LAN authority accepts the original formation and rejects a changed duplicate request. Replaying the recorded command reconstructs the same destinations."
+  ],
+  "artilleryComparison": {
+    "crew": "one cannon and five musketeers",
+    "impactsPerFormation": 1,
+    "lineUnitsDamaged": 3,
+    "looseUnitsDamaged": 1
+  },
+  "sourceInputs": {
+    "trackedOrPendingProjectFiles": 1780,
+    "byteIdentical": 1776,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "batchProject": "Builds/Tests/native-smoke-134-assets-nfm06274/project",
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-237.app",
+    "zip_path": "Builds/Formation237/Frontier-Reckoning-237-macOS.zip",
+    "zip_bytes": 195546728,
+    "zip_sha256": "91632608f9ba7a3d8c71f0a9c90c3ac173ef3869af5266fb2bfb549feebf4992",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

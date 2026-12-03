@@ -26,6 +26,7 @@ namespace Frontier
         private int ageWonderTown;
         public bool WonderPlacement=>ageWonderTown!=0;
         public bool AttackMode;
+        public MovementFormation Formation {get;private set;}
         private int spyglassExplorer;
         public bool SpyglassMode=>spyglassExplorer!=0;
         private int ridgeJavelinWarden;
@@ -87,7 +88,7 @@ namespace Frontier
             ResetSelection();if(members==null||game.World==null)return;
             foreach(int id in members){var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner>=-1&&e.owner<game.World.Players.Length&&game.World.IsVisible(Observer,e)&&!Selected.Contains(id))Selected.Add(id);}game.Hud?.InvalidateActions();
         }
-        public void ResetSelection(){CancelTargetMode();Selected.Clear();groups.Clear();Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
+        public void ResetSelection(){CancelTargetMode();Formation=MovementFormation.Automatic;Selected.Clear();groups.Clear();Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
         private void UpdateCamera()
         {
             if(game.GameCamera==null)return;
@@ -164,6 +165,35 @@ namespace Frontier
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
         public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public bool HasFormationSelection
+        {
+            get
+            {
+                int land=0,water=0;
+                foreach(int id in Selected)
+                {
+                    var unit=game.World?.Get(id);
+                    if(unit?.Alive!=true||unit.owner!=LocalPlayer||unit.garrisonedIn!=0||unit.def.kind!=EntityKind.Unit)continue;
+                    if(unit.def.waterborne){if(++water>=2)return true;}
+                    else if(++land>=2)return true;
+                }
+                return false;
+            }
+        }
+        public void CycleFormation()
+        {
+            if(!game.CanSubmitOrders||!HasFormationSelection)return;
+            Formation=Formation switch
+            {
+                MovementFormation.Automatic=>MovementFormation.Line,
+                MovementFormation.Line=>MovementFormation.Loose,
+                MovementFormation.Loose=>MovementFormation.Column,
+                _=>MovementFormation.Automatic
+            };
+            game.Hud.InvalidateActions();
+        }
+        private MovementFormation FormationFor(OrderKind kind)=>
+            kind is OrderKind.Move or OrderKind.AttackMove?Formation:MovementFormation.Automatic;
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination",true);}
         public void BeginSpyglass(int actor)
@@ -305,7 +335,7 @@ namespace Frontier
         }
         public void IssueOrder(OrderKind kind,Vector2 point,int target=0){if(kind==OrderKind.Stop||kind==OrderKind.Hold)CancelTargetMode();IssueOrder(kind,point,target,Shift);}
         private void IssueOrder(OrderKind kind,Vector2 point,int target,bool append,System.Action accepted=null)
-        {ResetDoubleClick();if(!game.CanSubmitOrders)return;game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Order,actors=Selected.ToArray(),order=kind,point=point,target=target,append=append},accepted==null?null:GuardTargetResult(accepted));}
+        {ResetDoubleClick();if(!game.CanSubmitOrders)return;game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Order,actors=Selected.ToArray(),order=kind,point=point,target=target,append=append,formation=FormationFor(kind)},accepted==null?null:GuardTargetResult(accepted));}
         private System.Action<CommandResult> GuardTargetResult(System.Action accepted)
         {
             var world=game.World;string match=game.MatchId,mode=TargetSignature();int player=LocalPlayer,generation=++targetGeneration;
@@ -619,7 +649,7 @@ namespace Frontier
                 game.SubmitCommand(new GameCommand{player=LocalPlayer,
                     kind=kind==OrderKind.Embark?CommandKind.Embark:kind==OrderKind.DockRepair?CommandKind.DockRepair:CommandKind.Order,
                     actors=groups[kind].ToArray(),order=kind,point=revisit?survey.position:kind==OrderKind.Embark?Vector2.zero:target?.position??point,
-                    target=revisit?survey.id:kind==OrderKind.Move?0:target?.id??0,append=append});
+                    target=revisit?survey.id:kind==OrderKind.Move?0:target?.id??0,append=append,formation=FormationFor(kind)});
             }
         }
         public Vector2 GroundPoint(Vector2 screen)
