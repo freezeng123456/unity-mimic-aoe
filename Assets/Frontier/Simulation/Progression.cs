@@ -68,6 +68,7 @@ namespace Frontier
             EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(unit.id==IncaCourier)return civilization==Inca&&producer is "town" or IncaTambo?2:int.MaxValue;
             if(civilization=="coast"&&producer=="barracks"&&unit.id=="longbow"&&
                 (technologies.Contains(QueensRangersTechnology)||technologies.Contains(BritishRangersTechnology)))return int.MaxValue;
             if(IsBannerProducer(producer))return int.MaxValue;
@@ -111,6 +112,7 @@ namespace Frontier
         }
         public int UnitLimit(int player,EntityDef definition)
         {
+            if(definition.id==IncaCourier)return IncaCourierLimit(Players[player].age);
             if(definition.id==IncaRaft)
                 return definition.trainingLimit+(P(player)?.technologies.Contains(IncaReedWeave)==true?IncaReedWeaveExtraRafts:0);
             if((definition.tags&Tags.Villager)!=0)
@@ -155,6 +157,7 @@ namespace Frontier
 
         private string UnitLimitReason(int player,EntityDef definition,int count,ShipmentJob arriving)
         {
+            if(definition.id==IncaCourier)return IncaCourierLimitReason(player,count);
             if((definition.tags&Tags.Villager)!=0)
             {
                 int workers=WorkerLimit(player);

@@ -60,6 +60,8 @@
 
 - **印加祭司**从集会场的治愈仪式到场，可带领仪式、治疗友军或施法招降敌军士兵。 [220 祭司与招降](Docs/Content-220.md)
 
+- **印加驿路信使**每次升代免费到场，可独自建驿站。连通城镇的驿站可接收陆上船运，选过高地传讯路线后第三时代起也可交付给信使。 [221 前线船运](Docs/Content-221.md)
+
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
 - **敌方建筑记忆**失去视野后仍能看见上次侦察时的外观和位置，重访后刷新。 [196 战争迷雾对照](Docs/Content-196.md)
@@ -126,7 +128,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 220，可用 219 回退。** 本地包为 `Builds/IncaPriestesses220/Frontier-Reckoning-220-macOS.zip`。 [220 祭司与招降验收](Docs/Content-220.md)
+**当前本地开发候选为 221，可用 220 回退。** 本地包为 `Builds/IncaCourier221/Frontier-Reckoning-221-macOS.zip`。 [221 信使与前线船运验收](Docs/Content-221.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

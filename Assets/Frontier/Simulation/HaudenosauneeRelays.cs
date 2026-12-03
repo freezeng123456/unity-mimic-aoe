@@ -38,7 +38,7 @@ namespace Frontier
             return relay!=null&&RelayShipmentReason(player,relay)==""?relay:null;
         }
 
-        public EntityState SpecialLandShipmentReceiver(int player)=>LandShipmentRelay(player)??LandShipmentDaimyo(player);
+        public EntityState SpecialLandShipmentReceiver(int player)=>LandShipmentRelay(player)??LandShipmentDaimyo(player)??LandShipmentInca(player);
 
         CommandResult SetRelayShipmentReceiver(GameCommand command)
         {

@@ -132,6 +132,8 @@ namespace Frontier
                 key=unchecked(key*31+(game.World.LandShipmentDaimyo(p.id)?.id??0));
             if(selected?.def.id==World.HaudRelay)
                 key=unchecked((key*31+p.LandShipmentReceiverId)*31+(game.World.RelayShipmentReason(p.id,selected)==""?1:0));
+            if(selected?.def.id is World.IncaTambo or World.IncaCourier)
+                key=unchecked((key*31+p.LandShipmentReceiverId)*31+(game.World.IncaShipmentReceiverReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.PorcelainTower)
                 key=unchecked(key*31+(int)selected.tradeMode);
             if(selected?.def.id==World.SummerPalace)
@@ -357,8 +359,6 @@ namespace Frontier
                     details.text+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
                     details.text+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
-                else if(selected.def.id==World.IncaTambo&&selected.owner==game.ObserverPlayer)
-                    details.text+=$"\nRoad links {w.IncaRoadLinkCount(selected.id)} · Allied foot movement +25% on linked roads";
                 else if(selected.def.id==World.IncaRaft&&selected.owner==game.ObserverPlayer)
                     details.text+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
@@ -565,6 +565,7 @@ namespace Frontier
                     },tip,true);
                 }
                 if(e.def.id=="workshop")add("MANUFACTURE",()=>ShowManufacture(e,0),"Assign settlers by right-clicking this workshop. Orders need artisans physically working here.",true);
+                if(e.def.id==World.IncaTambo)AddIncaDeliveryAction(e,add);
                 if(e.def.id==World.HaudRelay&&!world.IndependenceActive)
                 {
                     bool selected=world.Players[player].LandShipmentReceiverId==e.id;
@@ -657,6 +658,7 @@ namespace Frontier
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
+            if(e.def.id==World.IncaCourier)AddIncaDeliveryAction(e,add);
             if(e.def.id==World.PolishPig)
                 add("PROCESS PIG",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ProcessPolishPig,
                     actors=new[]{e.id}}),"Creates a food crate at a nearby Pasture Folwark. Feeding raises the yield.",
@@ -684,6 +686,21 @@ namespace Frontier
                 add(game.Controls.IncaConvertMode?"CANCEL CONVERT":"CONVERT",game.Controls.BeginIncaConversion,
                     "Choose an enemy soldier. Taking fire or losing range interrupts the rite. The recruit needs housing.",
                     game.World.CanUseIncaConversion(e)&&e.incaConvertReadyAt<=game.World.Time);
+        }
+        private void AddIncaDeliveryAction(EntityState receiver,Action<string,Action,string,bool> add)
+        {
+            var world=game.World;
+            int player=game.LocalPlayerSlot;
+            if(world.IndependenceActive)return;
+            bool selected=world.Players[player].LandShipmentReceiverId==receiver.id;
+            string reason=world.IncaShipmentReceiverReason(player,receiver);
+            add(selected?"RESET LAND DROP-OFF":"RECEIVE LAND SHIPMENTS",()=>
+            {
+                SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.SetShipmentReceiver,
+                    actors=new[]{receiver.id},index=selected?0:1});
+                InvalidateActions();
+            },selected?"Return land shipments to your home settlement.":
+                "Land troops and supply crates arrive here while this delivery point is available. "+reason,selected||reason=="");
         }
         private static string TradeSiteSummary(World world,EntityState site)
         {
@@ -875,7 +892,7 @@ namespace Frontier
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
             deckHelp.verticalOverflow=VerticalWrapMode.Truncate;
-            if(p.civilization is World.Japanese or World.Haudenosaunee)
+            if(p.civilization is World.Japanese or World.Haudenosaunee or World.Inca)
                 homeDestination108=Label(box,LandShipmentDestination108(game.World,p.id),new Rect(25,115,825,25),17,gold);
             int rows=Mathf.Max(1,Mathf.CeilToInt(cards.Count/5f));
             BuildHomeCityCardDetails(box);
@@ -1145,6 +1162,7 @@ namespace Frontier
             {
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)
                     rewards.Add("Crates: "+ShortCost(choice.crates*ageChoicesCrateMultiplier112));
+                if(p.civilization==World.Inca)rewards.Add("1 free Road Courier");
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.EntityAvailable(player,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);

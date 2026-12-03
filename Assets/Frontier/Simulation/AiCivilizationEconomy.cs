@@ -45,6 +45,18 @@ namespace Frontier
             if(Building==World.DanishCustomsHouse&&!saving&&!underAttack)RequisitionDanishSupplies(own,reserve);
             if(Building==World.PolishSejm)ManagePolishEconomy(own,reserve,saving||underAttack);
             if(world.Players[player].civilization==World.Haudenosaunee)ReviewRelay(own,visible,underAttack);
+            if(world.Players[player].civilization==World.Inca)ReviewIncaDelivery(own,visible,underAttack);
+        }
+        private void ReviewIncaDelivery(List<EntityState> own,List<EntityState> visible,bool underAttack)
+        {
+            if(world.IndependenceActive)return;
+            var state=world.Players[player];
+            var station=underAttack?null:own.Find(e=>e.def.id==World.IncaTambo&&
+                world.IncaShipmentReceiverReason(player,e)==""&&AiResourceContinuity072.Safe(world,player,e.position,visible));
+            int destination=station?.id??0;
+            if(state.LandShipmentReceiverId==destination)return;
+            Send(new GameCommand{kind=CommandKind.SetShipmentReceiver,index=station==null?0:1,
+                actors=station==null?Array.Empty<int>():new[]{station.id}});
         }
         void ManagePolishEconomy(List<EntityState> own,Cost reserve,bool conserve)
         {

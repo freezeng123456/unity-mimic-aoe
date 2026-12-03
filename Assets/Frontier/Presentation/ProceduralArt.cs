@@ -154,7 +154,7 @@ namespace Frontier
             }
             if(e.def.id=="musketeer"&&troopBody==null)
             {AuthoredInfantry.Attach(root,rig,team);Equip(e,rig,false);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
-            if(e.def.id=="envoy"||e.def.id=="native_scout")
+            if(e.def.id is "envoy" or "native_scout" or World.IncaCourier)
             {
                 ScoutingFigure(root,rig,e,team,troopBody!=null);
                 Equip(e,rig,false);
@@ -672,9 +672,10 @@ namespace Frontier
         {
             // Original role silhouettes use the ordinary limb lengths, so hand IK
             // and animation pooling keep the same contract as the other figures.
-            bool envoy=e.def.id=="envoy";rig.Unarmed=envoy;
+            bool envoy=e.def.id=="envoy",courier=e.def.id==World.IncaCourier;rig.Unarmed=envoy;
             Color skin=new Color(.77f,.59f,.40f),leather=new Color(.20f,.13f,.075f),linen=new Color(.87f,.83f,.67f);
             Color cloth=envoy?new Color(.19f,.30f,.33f):new Color(.44f,.48f,.32f);
+            if(courier){cloth=new Color(.57f,.29f,.20f);skin=new Color(.60f,.38f,.25f);}
             rig.ScoutBody=Pivot(root,"Scouting torso pivot",Vector3.zero);var body=rig.ScoutBody;
             if(!skinned)
             {
@@ -698,6 +699,20 @@ namespace Frontier
                 Beam(body,"Document satchel shoulder strap",new Vector3(-.23f,1.37f,.195f),new Vector3(.33f,.97f,.16f),.045f,.022f,leather);
                 Beam(body,"Document satchel rear strap",new Vector3(-.23f,1.37f,-.19f),new Vector3(.33f,.97f,-.075f),.045f,.022f,leather);
                 Section(body,"Visible paper folio",new Vector3(.34f,1.055f,.01f),new Vector2(.18f,.065f),new Vector2(.18f,.065f),.16f,linen*1.08f);
+            }
+            else if(courier)
+            {
+                Section(body,"Courier woven headband",new Vector3(0,1.67f,.012f),new Vector2(.35f,.35f),new Vector2(.34f,.345f),.067f,team);
+                Section(body,"Courier woven sash",new Vector3(0,.94f,0),new Vector2(.46f,.345f),new Vector2(.46f,.338f),.105f,team);
+                Beam(body,"Courier carrying strap",new Vector3(-.26f,1.37f,.18f),new Vector3(.28f,.94f,.18f),.08f,.033f,linen);
+                Section(body,"Courier sling pouch",new Vector3(.28f,.83f,.02f),new Vector2(.255f,.25f),new Vector2(.24f,.24f),.28f,leather);
+                Beam(body,"Dispatch cord",new Vector3(.04f,1.12f,.215f),new Vector3(.29f,1.06f,.19f),.025f,.022f,linen);
+                for(int i=0;i<5;i++)
+                {
+                    float x=.071f+i*.045f;
+                    var top=new Vector3(x,1.12f-i*.013f,.219f);
+                    Beam(body,"Knotted cord",top,top+new Vector3(.02f,-.20f,-.015f),.019f,.016f,i%2==0?linen:team);
+                }
             }
             else
             {
@@ -1014,6 +1029,13 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(e.def.id==World.IncaCourier)
+            {
+                rig.Weapon=Pivot(rig.WeaponPivot,"Courier hardwood staff",Vector3.zero);
+                Beam(rig.Weapon,"Staff shaft",new Vector3(0,-.28f,0),new Vector3(0,.86f,0),.062f,.062f,wood);
+                Section(rig.Weapon,"Staff grip",Vector3.zero,new Vector2(.081f,.081f),new Vector2(.079f,.079f),.27f,iron);
+                return;
+            }
             if(ChineseMelee113(e.def.id,rig,wood,iron))return;
             if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
             else if(e.def.id=="chu_ko_nu")ChineseCrossbow113(rig,wood,iron);

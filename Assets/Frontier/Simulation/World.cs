@@ -166,8 +166,8 @@ namespace Frontier
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
-            if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization==Haudenosaunee?
-                SetRelayShipmentReceiver(c):SetDaimyoShipmentReceiver(c);
+            if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization switch
+            {Haudenosaunee=>SetRelayShipmentReceiver(c),Inca=>SetIncaShipmentReceiver(c),_=>SetDaimyoShipmentReceiver(c)};
             if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
             if(c.kind==CommandKind.NizamStance)return SetNizamStance(c);
             if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);
@@ -288,6 +288,7 @@ namespace Frontier
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition||
                     target.def.id==LakotaCommunityPlaza&&!CanAttendLakotaCeremony(e.def)||
+                    target.def.id==IncaTambo&&!CanShelterInTambo(e.def)||
                     (e.def.id==IncaLlama||target.def.id==IncaPlaza)&&!CanAttendIncaCeremony(e,target)))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;

@@ -14,6 +14,85 @@ namespace Frontier.Tests
     public sealed class IncaSkirmishTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator RoadCourierBuildsTheTamboAndTheHomeCityDeliversThere()
+        {
+            game.PlayerCivilization=World.Inca;
+            game.OpponentCivilization="france";
+            game.SelectedMap=MapTopology.Frontier;
+            game.SelectedDeck.Clear();
+            game.SelectedDeck.Add("inca_valley_timber_1");
+            game.StartMatch();
+            game.enabled=false;
+            yield return Ready();
+
+            var world=game.World;
+            var player=world.Players[0];
+            player.resources=new Cost(1200,850,650);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            game.Controls.Select(town);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("ADVANCE AGE")));
+            yield return Click(ButtonCenter(FindButton("HIGHLAND DISPATCH")));
+            Assert.AreEqual(72,town.queue.Single().duration);
+            for(int i=0;i<760&&player.age<2;i++)world.Tick();
+            var courier=world.Entities.Single(e=>e.owner==0&&e.Alive&&e.def.id==World.IncaCourier);
+            var spot=Enumerable.Range(11,10).SelectMany(distance=>Enumerable.Range(0,24)
+                .Select(i=>town.position+new Vector2(Mathf.Cos(i*Mathf.PI/12),Mathf.Sin(i*Mathf.PI/12))*distance))
+                .Select(point=>new Vector2(Mathf.Round(point.x),Mathf.Round(point.y)))
+                .First(point=>world.CanBuild(0,World.IncaTambo,point)=="");
+            game.Controls.Focus(spot);
+            game.Controls.Select(courier);
+            yield return new WaitForSecondsRealtime(.24f);
+            yield return Ready();
+            yield return Press(Key.B);
+            yield return Click(ButtonCenter(FindButton("Tambo Waystation")));
+            var ground=ScreenPoint(spot,world.SurfaceHeight(spot));
+            AssertWorldPoint(ground);
+            yield return Click(ground);
+            var station=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaTambo);
+            Assert.AreEqual(courier.orders.Single().target,station.id);
+            for(int i=0;i<680&&!station.Complete;i++)world.Tick();
+            Assert.IsTrue(station.Complete);
+            Assert.IsTrue(world.IncaRoadToTown(station.id));
+
+            game.Controls.Select(station);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("RECEIVE LAND SHIPMENTS")));
+            Assert.AreEqual(station.id,player.LandShipmentReceiverId);
+            world.AwardXp(0,world.ShipmentXpThreshold(0),0,"Review forward drop-off");
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(text=>text.text.Contains("LAND SHIPMENTS · TAMBO WAYSTATION")));
+            yield return Click(ButtonCenter(FindButton("VALLEY TIMBER")));
+            game.Hud.CloseModal();
+            for(int i=0;i<410&&player.shipments.Count>0;i++)world.Tick();
+            Assert.AreEqual(station.id,world.Events.Last(eventState=>eventState.kind=="ShipmentArrived").entity);
+            Assert.IsTrue(world.Entities.Any(e=>e.Alive&&e.owner==0&&e.def.id=="crate_wood"&&
+                Mathf.Abs(e.remaining-230)<.01f&&Vector2.Distance(e.position,station.position)<6));
+
+            string output=Environment.GetEnvironmentVariable("FRONTIER_COURIER_REVIEW");
+            if(!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                var light=new GameObject("Courier and waystation daylight").AddComponent<Light>();
+                light.transform.SetParent(session.transform,false);
+                light.transform.rotation=Quaternion.Euler(45,-36,0);
+                light.type=LightType.Directional;
+                light.intensity=1.30f;
+                light.color=new Color(1,.96f,.88f);
+                game.Controls.Select(null);
+                yield return Ready();
+                game.Controls.enabled=false;
+                var camera=game.GameCamera;
+                var focus=new Vector3(station.position.x,.56f,station.position.y);
+                camera.transform.position=focus+new Vector3(6,6.7f,-9);
+                camera.transform.LookAt(focus);
+                camera.orthographicSize=4.0f;
+                CombatPresentationTests.CaptureCamera(camera,Path.Combine(output,"courier-waystation.png"));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CourtPriestessEntersThroughTheRiteHealsAndConvertsThroughPointerOrders()
         {
             game.PlayerCivilization=World.Inca;

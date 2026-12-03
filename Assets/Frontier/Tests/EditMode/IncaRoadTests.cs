@@ -8,6 +8,114 @@ namespace Frontier.Tests
     public sealed class IncaRoadTests
     {
         [Test]
+        public void HighlandDispatchDeliversFreeCouriersAndReplacementsShareTheEraLimit()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            owner.resources=new Cost(2400,1600,1500);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            Assert.AreEqual(0,world.UnitLimit(0,world.Rules.Entity(World.IncaCourier)));
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.AdvanceAge,
+                actors=new[]{town.id},choice=World.IncaDispatchRoute}).accepted);
+            Assert.AreEqual(72,town.queue.Single().duration);
+            world=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            owner=world.Players[0];
+            town=world.Get(town.id);
+            Until(world,()=>world.Events.Count(e=>e.kind=="IncaAgeCourierArrived")==1,780);
+            var courier=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaCourier);
+            Assert.AreEqual(2,owner.age);
+            Assert.AreEqual(0,world.PopulationCost(0,courier.def));
+            Assert.IsTrue(World.CanClaimTreasure(courier));
+            Assert.IsTrue(world.CanConstruct(courier,World.IncaTambo));
+            Assert.IsFalse(world.CanConstruct(courier,World.IncaHouse));
+            StringAssert.Contains("Age III",world.IncaShipmentReceiverReason(0,courier));
+            StringAssert.Contains("limit",world.ProductionReason(0,town,World.IncaCourier));
+            var point=TamboSite(world,town.position,11,24);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Build,item=World.IncaTambo,
+                actors=new[]{courier.id},point=point}).accepted);
+            var station=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaTambo);
+            Until(world,()=>station.Complete,650);
+            world.Remove(courier,1);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Train,item=World.IncaCourier,actors=new[]{station.id}}).accepted);
+            StringAssert.Contains("limit",world.ProductionReason(0,town,World.IncaCourier));
+            world=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            station=world.Get(station.id);
+            town=world.Get(town.id);
+            Until(world,()=>station.queue.Count==0,270);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.AdvanceAge,
+                actors=new[]{town.id},choice="inca_granary_steward_3"}).accepted);
+            Until(world,()=>world.Events.Count(e=>e.kind=="IncaAgeCourierArrived")==2,1190);
+            Assert.AreEqual(3,world.Players[0].age);
+            Assert.AreEqual(2,world.UnitCountIncludingProduction(0,World.IncaCourier));
+            var survivor=world.Entities.First(e=>e.Alive&&e.owner==0&&e.def.id==World.IncaCourier);
+            Assert.AreEqual("",world.IncaShipmentReceiverReason(0,survivor));
+        }
+
+        [Test]
+        public void RoadBreaksAndConcealedCouriersReturnLandShipmentsToTown()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            var owner=world.Players[0];
+            owner.age=3;
+            owner.shipmentTokens=3;
+            owner.resources=new Cost(600,1100,500);
+            owner.deck.Clear();
+            owner.deck.AddRange(new[]{"inca_valley_timber_1","inca_pass_guard_2","inca_tambo_supply_2"});
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var first=world.Spawn(World.IncaTambo,0,TamboSite(world,town.position,16,23));
+            world.Fog.Reveal(0,first.position,26);
+            var second=world.Spawn(World.IncaTambo,0,TamboSite(world,town.position,28,46));
+            Assert.IsTrue(world.IncaRoadToTown(second.id));
+            Assert.IsTrue(world.Issue(Select(second)).accepted);
+            Assert.IsTrue(world.Issue(Ship("inca_valley_timber_1")).accepted);
+            Until(world,()=>owner.shipments.Count==0,450);
+            Assert.AreEqual(second.id,world.Events.Last(e=>e.kind=="ShipmentArrived").entity);
+            world.Remove(first,1);
+            Assert.IsFalse(world.IncaRoadToTown(second.id));
+            Assert.IsNull(world.SpecialLandShipmentReceiver(0));
+
+            var courier=world.Spawn(World.IncaCourier,0,second.position+new Vector2(4,4));
+            Assert.IsFalse(world.Issue(Select(courier)).accepted);
+            world.ApplyTechnology(0,World.IncaCourierNetwork);
+            Assert.IsTrue(world.Issue(Select(courier)).accepted);
+            Assert.IsTrue(world.Issue(Ship("inca_pass_guard_2")).accepted);
+            var positionsBefore=courier.position;
+            var destination=courier.position+Vector2.down*7;
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Order,order=OrderKind.Move,
+                point=destination,actors=new[]{courier.id}}).accepted);
+            world=World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+            courier=world.Get(courier.id);
+            owner=world.Players[0];
+            Until(world,()=>owner.shipments.Count==0,500);
+            Assert.AreEqual(courier.id,world.Events.Last(e=>e.kind=="ShipmentArrived").entity);
+            Assert.Greater(Vector2.Distance(courier.position,positionsBefore),4);
+            var delivered=world.Entities.Where(e=>e.owner==0&&e.Alive&&e.def.id==World.IncaGuard).ToArray();
+            Assert.AreEqual(5,delivered.Length);
+            Assert.IsTrue(delivered.All(unit=>Vector2.Distance(unit.position,courier.position)<6));
+
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.ToggleStealth,actors=new[]{courier.id}}).accepted);
+            Assert.IsNull(world.SpecialLandShipmentReceiver(0));
+            Assert.IsTrue(world.Issue(Ship("inca_tambo_supply_2")).accepted);
+            Until(world,()=>owner.shipments.Count==0,450);
+            Assert.AreEqual(town.id,world.Events.Last(e=>e.kind=="ShipmentArrived").entity);
+            Assert.AreEqual(courier.id,owner.LandShipmentReceiverId);
+            world.Remove(courier,1);
+            Assert.AreEqual(0,owner.LandShipmentReceiverId);
+
+            GameCommand Select(EntityState receiver)=>new GameCommand
+                {kind=CommandKind.SetShipmentReceiver,index=1,actors=new[]{receiver.id}};
+            GameCommand Ship(string card)=>new GameCommand{kind=CommandKind.Ship,item=card};
+        }
+
+        private static Vector2 TamboSite(World world,Vector2 origin,int start,int end)
+        {
+            return Enumerable.Range(start,end-start+1).SelectMany(radius=>Enumerable.Range(0,48)
+                .Select(i=>origin+new Vector2(Mathf.Cos(i*Mathf.PI/24),Mathf.Sin(i*Mathf.PI/24))*radius))
+                .Select(point=>new Vector2(Mathf.Round(point.x),Mathf.Round(point.y)))
+                .First(point=>world.CanBuild(0,World.IncaTambo,point)=="");
+        }
+
+        [Test]
         public void HealersRitePersistsAcrossRestoreAndPriestessesContributeTwiceASettler()
         {
             var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);

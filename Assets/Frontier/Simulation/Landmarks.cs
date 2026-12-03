@@ -119,13 +119,13 @@ namespace Frontier
             return "";
         }
         public static bool CanClaimTreasure(EntityState actor)=>actor!=null&&
-            ((actor.def.tags&Tags.Explorer)!=0||actor.def.id==SettlerWagon);
+            ((actor.def.tags&Tags.Explorer)!=0||actor.def.id is SettlerWagon or IncaCourier);
         public string LandmarkDescription(int player,EntityState e)
         {
             if(Treasure(e))
             {
                 var state=Treasures.Find(t=>t.entity==e.id);
-                string claimant=P(player)?.civilization==German?"Pathfinder or Settler Wagon":"Pathfinder";
+                string claimant=P(player)?.civilization switch {German=>"Pathfinder or Settler Wagon",Inca=>"Pathfinder or Road Courier",_=>"Pathfinder"};
                 return state==null?e.def.description:(IndependenceActive?"Reward: "+TreasureCrates(state.definition)+" in crates":
                     e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP")+". "+claimant+": right click to claim.";
             }

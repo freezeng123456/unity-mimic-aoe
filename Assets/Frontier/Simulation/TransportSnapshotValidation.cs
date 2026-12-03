@@ -33,6 +33,7 @@ namespace Frontier
                         Require(unique.Add(id)&&byId.TryGetValue(id,out _),"shelter occupant identity");
                         var cargo=byId[id];var unit=rules.Entity(cargo.definition);
                         Require(unit.kind==EntityKind.Unit&&!unit.waterborne&&cargo.state.owner==host.owner&&cargo.state.garrisonedIn==host.id,"shelter relationship");
+                        if(definition.id==IncaTambo)Require(host.Complete&&CanShelterInTambo(unit),"Tambo shelter occupant");
                         if(definition.id==IncaPlaza)
                             Require(host.Complete&&cargo.state.Alive&&cargo.state.Complete&&
                                 (CanAttendLakotaCeremony(unit)||unit.id==IncaPriestess||

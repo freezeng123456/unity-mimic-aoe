@@ -35,10 +35,11 @@ namespace Frontier
         public const float IncaRoadMinLength=9;
         public const float IncaRoadHalfWidth=1.10f;
         public const float IncaRoadSpeedBonus=.25f;
-        const int IncaTamboLimit=6;
+        public const int IncaTamboLimit=6;
         const float IncaRoadClearance=.55f;
 
         readonly List<IncaRoad> incaRoads=new List<IncaRoad>();
+        readonly HashSet<int> incaRoadHomeLinks=new HashSet<int>();
         int incaRoadNavigationVersion=-1;
         int incaRoadRevision;
         bool? hasIncaRoads;
@@ -67,7 +68,9 @@ namespace Frontier
             incaRoadNavigationVersion=Navigation.Version;
             incaRoadRevision++;
             incaRoads.Clear();
+            incaRoadHomeLinks.Clear();
             var anchors=Entities.FindAll(IncaRoadAnchor);
+            foreach(var anchor in anchors)if(anchor.def.id=="town")incaRoadHomeLinks.Add(anchor.id);
             for(int i=0;i<anchors.Count;i++)for(int j=i+1;j<anchors.Count;j++)
             {
                 var a=anchors[i];var b=anchors[j];
@@ -75,6 +78,22 @@ namespace Frontier
                 if(TryIncaRoad(a.position,a.def,b.position,b.def,out var start,out var end))
                     incaRoads.Add(new IncaRoad(a.owner,a.id,b.id,start,end));
             }
+            bool changed;
+            do
+            {
+                changed=false;
+                foreach(var road in incaRoads)
+                {
+                    if(incaRoadHomeLinks.Contains(road.From))changed|=incaRoadHomeLinks.Add(road.To);
+                    else if(incaRoadHomeLinks.Contains(road.To))changed|=incaRoadHomeLinks.Add(road.From);
+                }
+            }while(changed);
+        }
+
+        public bool IncaRoadToTown(int entity)
+        {
+            RefreshIncaRoads();
+            return incaRoadHomeLinks.Contains(entity);
         }
 
         public int PlannedIncaRoadCount(int player,Vector2 point)

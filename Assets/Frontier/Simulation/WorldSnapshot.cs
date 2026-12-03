@@ -192,6 +192,7 @@ namespace Frontier
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var incaHouses=new int[count];var incaFestivals=new bool[count];
+            var incaTambos=new int[count];var incaCouriers=new int[count];
             var bannerPopulation=new int[count];
             var russianBatchPopulation=new int[count];
             var influencePaidPopulation=new int[count];
@@ -247,6 +248,8 @@ namespace Frontier
                         Array.IndexOf(p.technologies,GuardLongbow)>=0,"Guard Rangers unlock");
                 if(Array.IndexOf(p.technologies,GloriousRevolutionTechnology)>=0)
                     Require(!independence&&diplomacy.civilization=="coast"&&diplomacy.age>=2,"British church charter");
+                if(Array.IndexOf(p.technologies,IncaCourierNetwork)>=0)
+                    Require(diplomacy.civilization==Inca&&diplomacy.age>=2,"Inca courier network");
                 foreach(var id in p.technologies)
                     if(IsBritishChurchResearch(id))
                     {
@@ -284,6 +287,12 @@ namespace Frontier
                 var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
                 {
+                    if(reward?.unit==IncaCourier)
+                    {
+                        Require(diplomacy.civilization==Inca&&diplomacy.age>=2&&reward.count==1&&
+                            string.IsNullOrEmpty(reward.technology)&&reward.crates.Equals(new Cost()),"Inca age courier reward");
+                        incaCouriers[i]++;
+                    }
                     if(reward?.unit==BritishRanger||reward?.unit==BlackWatchHighlander)
                     {
                         string reform=ChurchRewardTechnology(reward);
@@ -308,6 +317,14 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(e.Alive&&definition.id==IncaCourier)
+                {
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2,"Inca Road Courier");
+                    incaCouriers[e.owner]++;
+                }
+                if(e.Alive&&definition.id==IncaTambo&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2&&
+                        ++incaTambos[e.owner]<=IncaTamboLimit,"Inca Tambo ownership or limit");
                 if(IsEdibleLivestock(definition.id))
                 {
                     Require(e.remaining>=0&&e.remaining<=LivestockMatureFood(definition.id)&&
@@ -881,6 +898,15 @@ namespace Frontier
                         var unit=rules.Entity(job.item);
                         Require(e.owner>=0&&definition.id==unit.producer&&s.players[e.owner].state.civilization==unit.civilization&&job.count==1&&job.population==unit.population,"scout production queue");
                     }
+                    if(job.kind=="Train"&&job.item==IncaCourier)
+                    {
+                        var courier=rules.Entity(IncaCourier);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id is "town" or IncaTambo&&
+                            s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2&&
+                            job.count==1&&job.population==courier.population&&job.paid.Equals(courier.cost)&&
+                            job.duration==courier.time&&job.elapsed<=job.duration,"Inca Road Courier production");
+                        incaCouriers[e.owner]++;
+                    }
                 }
             }
             var dog=rules.Entity(WarDog);
@@ -915,6 +941,7 @@ namespace Frontier
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i].state;
+                Require(incaCouriers[i]<=IncaCourierLimit(p.age),"Inca Road Courier commitments");
                 Require((completedConsulates[i]||string.IsNullOrEmpty(p.consulateRelation)&&string.IsNullOrEmpty(p.consulatePendingRelation))&&
                     (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
                 Require(bannerPopulation[i]==0||bannerPopulation[i]<=p.reservedPopulation,"Banner Army reserved housing");

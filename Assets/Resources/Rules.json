@@ -7771,7 +7771,7 @@
     {
       "id": "inca_tambo",
       "name": "Tambo Waystation",
-      "description": "Build 9 to 27 metres from an own connected town or Tambo. Completed clear-land links let allied foot troops and settlers move 25% faster.",
+      "description": "Build 9 to 27 metres from a town or Tambo. Roads speed allied foot troops by 25%. A station linked to a town can receive land shipments.",
       "civilization": "inca",
       "producer": "",
       "kind": 1,
@@ -7789,8 +7789,42 @@
       "vision": 17,
       "time": 36,
       "age": 2,
+      "garrison": 4,
       "buildXp": 23,
       "killXp": 26
+    },
+    {
+      "id": "inca_road_courier",
+      "name": "Road Courier",
+      "description": "Receives one free recruit at each age advancement. Scouts, claims treasures and builds Tambos. Highland Dispatch lets couriers receive land shipments in Age III.",
+      "civilization": "inca",
+      "producer": "town",
+      "kind": 0,
+      "tags": 4097,
+      "scout": true,
+      "canStealth": true,
+      "stealthSpeedMultiplier": 0.65,
+      "detectionRange": 8,
+      "constructs": ["inca_tambo"],
+      "cost": { "wood": 55, "coin": 40 },
+      "hp": 115,
+      "radius": 0.35,
+      "width": 0.8,
+      "depth": 0.8,
+      "speed": 5.35,
+      "vision": 25,
+      "damage": 7,
+      "meleeDamage": 7,
+      "range": 1.45,
+      "period": 1.8,
+      "damageKind": 0,
+      "time": 24,
+      "age": 2,
+      "population": 0,
+      "trainXp": 5,
+      "killXp": 9,
+      "canReceiveHealing": true,
+      "bonuses": [{ "tags": 1024, "multiplier": 1.7 }]
     },
     {
       "id": "inca_assembly_court",
@@ -18195,6 +18229,14 @@
       "tags": 0
     },
     {
+      "id": "inca_courier_network",
+      "name": "Highland Dispatch",
+      "description": "Available through the Highland Dispatch age route. From Age III, visible Road Couriers on dry land can receive Home City shipments.",
+      "civilization": "inca",
+      "building": "",
+      "age": 2
+    },
+    {
       "id": "inca_terrace_festival",
       "name": "Terrace Festival",
       "description": "Welcome four Settlers at this completed house. Reserves housing. One festival per player.",
@@ -27541,6 +27583,15 @@
       "count": 3
     },
     {
+      "id": "inca_dispatch_2",
+      "name": "Highland Dispatch",
+      "description": "Advance more quickly. From Age III, your Road Couriers can receive land shipments.",
+      "civilization": "inca",
+      "age": 2,
+      "queueSeconds": 72,
+      "tech": "inca_courier_network"
+    },
+    {
       "id": "inca_granary_steward_3",
       "name": "Granary Steward",
       "description": "Receive 240 wood and 215 coin.",
@@ -27559,6 +27610,15 @@
       "age": 3,
       "unit": "inca_hillside_bow",
       "count": 4
+    },
+    {
+      "id": "inca_dispatch_3",
+      "name": "Highland Dispatch",
+      "description": "Advance more quickly and allow Road Couriers to receive land shipments.",
+      "civilization": "inca",
+      "age": 3,
+      "queueSeconds": 88,
+      "tech": "inca_courier_network"
     },
     {
       "id": "inca_store_master_4",
@@ -27581,6 +27641,15 @@
       "count": 4
     },
     {
+      "id": "inca_dispatch_4",
+      "name": "Highland Dispatch",
+      "description": "Advance more quickly and allow Road Couriers to receive land shipments.",
+      "civilization": "inca",
+      "age": 4,
+      "queueSeconds": 104,
+      "tech": "inca_courier_network"
+    },
+    {
       "id": "inca_cusco_steward_5",
       "name": "Cusco Steward",
       "description": "Receive 380 wood and 690 coin.",
@@ -27599,6 +27668,15 @@
       "age": 5,
       "unit": "inca_pass_guard",
       "count": 8
+    },
+    {
+      "id": "inca_dispatch_5",
+      "name": "Highland Dispatch",
+      "description": "Advance more quickly and allow Road Couriers to receive land shipments.",
+      "civilization": "inca",
+      "age": 5,
+      "queueSeconds": 128,
+      "tech": "inca_courier_network"
     },
     {
       "id": "haud_settlement_measures_2",

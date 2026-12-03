@@ -645,6 +645,8 @@ namespace Frontier
             AwardXp(p.id,100,site.id,"Age advancement");Emit("AgeAdvanced",p.id,site.id,"Reached age "+age);
             if(p.civilization==Portuguese&&Rules.Entity(CoveredWagon)!=null)
                 p.rewards.Add(new RewardJob{unit=CoveredWagon,count=1});
+            if(p.civilization==Inca&&Rules.Entity(IncaCourier)!=null)
+                p.rewards.Add(new RewardJob{unit=IncaCourier,count=1});
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
@@ -693,7 +695,8 @@ namespace Frontier
             reward??=p.rewards[0];var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
-            var receiver=d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
+            var receiver=d?.id==IncaCourier?Entities.Find(e=>e.owner==p.id&&e.Alive&&e.Complete&&e.def.id=="town"):
+                d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
             if(receiver==null){reward.waiting=d?.waterborne==true?"Naval reward needs a completed harbor":"Age reward needs a town center or watchtower";return;}
             if(d?.id==BrazilVolunteer&&reward.unit==BrazilVolunteer&&HasBrazilRevolution(p.id))
             {DeliverBrazilReinforcements(p,reward,receiver,d);return;}
@@ -701,7 +704,8 @@ namespace Frontier
             {
                 if(reward.technology==NewOrderInfantryTechnology)
                     count=Mathf.Min(count,UnitLimit(p.id,d)-UnitCountIncludingProduction(p.id,d.id));
-                string limit=UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
+                string limit=d.id==IncaCourier?IncaCourierLimitReason(p.id,count,reward):
+                    UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
                 if(limit!=""){reward.waiting=limit;return;}
                 if(d.id!=CoveredWagon&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
                 {reward.waiting=palace?"Mosque reinforcements need housing":"Age reward needs housing";return;}
@@ -720,7 +724,8 @@ namespace Frontier
             }
             p.rewards.Remove(reward);
             string churchReform=ChurchRewardTechnology(reward);
-            if(churchReform!=null)Emit("BritishChurchReinforcementsArrived",p.id,receiver.id,Rules.Tech(churchReform).name,reward.count);
+            if(d?.id==IncaCourier)Emit("IncaAgeCourierArrived",p.id,receiver.id,"Free Road Courier arrived",count);
+            else if(churchReform!=null)Emit("BritishChurchReinforcementsArrived",p.id,receiver.id,Rules.Tech(churchReform).name,reward.count);
             else Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
                 UsesWonderAges(p.id)?"Wonder reward arrived":"Governor reward arrived");
         }
@@ -762,7 +767,7 @@ namespace Frontier
             {shipment.waiting="Waiting for population capacity";return;}
             if(d!=null&&unitPositions==null)
             {
-                bool found=receiver.def.id==HaudRelay
+                bool found=receiver.def.id is HaudRelay or IncaTambo or IncaCourier
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
@@ -793,7 +798,7 @@ namespace Frontier
                 landRadius=Mathf.Max(landRadius,delhiSettler.radius);
             }
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
-                receiver.def.id is Daimyo or HaudRelay?receiver:null))
+                receiver.def.id is Daimyo or HaudRelay or IncaTambo or IncaCourier?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
             if(unitPositions!=null)foreach(var point in unitPositions)
             {
@@ -830,7 +835,7 @@ namespace Frontier
             if(definitions.Count==0)return true;
             var receiver=deliveryReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
             if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius,
-                sameDryLand:receiver.def.id is HaudRelay or PolishFolwark))return false;
+                sameDryLand:receiver.def.id is HaudRelay or PolishFolwark or IncaTambo or IncaCourier))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
         public void AwardXp(int player,float amount,int entity,string reason)

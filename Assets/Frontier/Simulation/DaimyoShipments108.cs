@@ -45,7 +45,10 @@ namespace Frontier
                 if(state.LandShipmentReceiverId==0)continue;
                 var receiver=Array.Find(snapshot.entities,entity=>entity.state.id==state.LandShipmentReceiverId);
                 string definition=state.civilization switch { Japanese=>Daimyo,Haudenosaunee=>HaudRelay,_=>null };
-                if(definition==null||receiver?.definition!=definition||receiver.state.owner!=state.id||
+                bool allowed=state.civilization==Inca?receiver?.definition==IncaTambo||
+                    receiver?.definition==IncaCourier&&state.age>=3&&Array.IndexOf(player.technologies,IncaCourierNetwork)>=0:
+                    definition!=null&&receiver?.definition==definition;
+                if(!allowed||receiver.state.owner!=state.id||
                     !receiver.state.Alive||!receiver.state.Complete)
                     throw new ArgumentException("Invalid snapshot: land shipment receiver");
             }

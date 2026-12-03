@@ -170,7 +170,7 @@ namespace Frontier
         {
             if(!unit.waterborne)
                 return receiver?.def.id is Atakebune or Fluyt?FindShoreRecruitPositions(receiver,count,unit,out positions):
-                    FindSpawnPositions(receiver,count,unit.radius,out positions);
+                    FindSpawnPositions(receiver,count,unit.radius,out positions,null,0,sameDryLand:receiver?.def.id==IncaTambo);
             positions=new List<Vector2>();
             if(receiver==null||receiver.def.id!="dock"||!Layout.HasWater)return false;
             Vector2 direction=DockWaterDirection(receiver.position);if(direction==Vector2.zero)return false;

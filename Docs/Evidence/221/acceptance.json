@@ -1,0 +1,108 @@
+{
+  "candidate": 221,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaCourier221/edit-release.xml",
+    "passed": 88,
+    "failed": 1,
+    "sha256": "6075eba959479626ddd6836be6810a3cc8be14c9254f860af6ee830e47d054a1",
+    "knownBaselineFailure": "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder",
+    "baselineReport": "Builds/IncaPriestesses220/edit-release.xml",
+    "baselineSha256": "0d895e488065bcff6f3dd342165331698397fc27f0a37c66815e777d97d0395c"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaCourier221/play-release.xml",
+    "passed": 31,
+    "failed": 0,
+    "sha256": "cc1df2abd74adcd84aafee89606c695af95000e8482c3ecdafd57ff14fc1992c"
+  },
+  "directCoverage": [
+    "A real paid age advance grants a Road Courier, with replacement training and new era slots.",
+    "A lone courier builds a Tambo. A shipment reaches a distant but road-connected station.",
+    "A broken road suspends the station. Moving a chosen courier after posting the shipment moves the delivery.",
+    "Concealment reverts delivery to town and the courier choice survives a cold checkpoint during transit.",
+    "Normal mouse controls choose Highland Dispatch, build the waystation, set the delivery point and receive crates."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1718,
+    "byteIdentical": 1714,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "28b1707ab875a778158e79fc4099d9a9b7ab517b8d21a87e169027462b0d5617"
+  },
+  "rulesHash": "f9d5158a206f8ec003e714c7334055e7e89c5f148e6166fd482ca1d40e9aef59",
+  "priorCandidateRulesHash": "7c66ab5c8094f1875017770e8d9bcf1e36d58af259a3ece2ec4057a1ab951b78",
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-221.app",
+    "zip_path": "Builds/IncaCourier221/Frontier-Reckoning-221-macOS.zip",
+    "zip_bytes": 195517625,
+    "zip_sha256": "682501976a311158546ed0b805f5f0ed38eb0bd3351599eaa4030b5cda6fe12e",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "f08f913fd6c24abeaf859e387b2df2df",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 641.0905151367188,
+    "runtimeErrorLines": []
+  },
+  "nativeCourierAndTamboEvents": [
+    {
+      "time": 222.10435485839844,
+      "kind": "IncaAgeCourierArrived",
+      "message": "Free Road Courier arrived",
+      "entity": 1,
+      "target": 0,
+      "amount": 1.0
+    },
+    {
+      "time": 264.00689697265625,
+      "kind": "BuildingComplete",
+      "message": "Tambo Waystation ready",
+      "entity": 165,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 264.00689697265625,
+      "kind": "IncaShipmentReceiver",
+      "message": "Tambo Waystation receives land shipments",
+      "entity": 165,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 271.4073486328125,
+      "kind": "ShipmentArrived",
+      "message": "Settler Reserves arrived",
+      "entity": 165,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 318.01019287109375,
+      "kind": "IncaShipmentReceiver",
+      "message": "Land delivery returned to town",
+      "entity": 165,
+      "target": 0,
+      "amount": 0.0
+    }
+  ],
+  "reviewImage": {
+    "path": "Docs/Showcase/inca-courier221.jpg",
+    "sha256": "23a29bf306480b33440755660f11e1098d6b8e4d3169a664df45e35c1979d838",
+    "bytes": 49605,
+    "source": "Real courier construction and Tambo delivery through mouse input in IncaSkirmishTests."
+  }
+}

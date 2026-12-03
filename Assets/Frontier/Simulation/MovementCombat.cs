@@ -57,6 +57,7 @@ namespace Frontier
                         bool lakota=target.def.id==LakotaCommunityPlaza;
                         bool ceremony=IsCeremonyPlaza(target.def.id);
                         if(lakota&&(!target.Complete||!CanAttendLakotaCeremony(e.def))||
+                            target.def.id==IncaTambo&&(!target.Complete||!CanShelterInTambo(e.def))||
                             (e.def.id==IncaLlama||target.def.id==IncaPlaza)&&!CanAttendIncaCeremony(e,target))
                         {e.status="Cannot attend this ceremony";e.orders.Dequeue();continue;}
                         int capacity=lakota?Mathf.Min(LakotaCeremonyCapacity,target.def.garrison):target.def.garrison;
