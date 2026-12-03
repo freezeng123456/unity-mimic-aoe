@@ -415,7 +415,7 @@ namespace Frontier
             v.root.gameObject.SetActive(true);v.root.name="Entity "+entity.id;v.root.position=EntityPosition(entity);v.model.localScale=Vector3.one;v.model.localPosition=Vector3.zero;
             v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
             if(v.roleMarker!=null)TintLine(v.roleMarker,game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color(.16f,.78f,.89f):new Color(.98f,.96f,.78f));
-            v.model.rotation=v.facing;v.animalWalk?.ResetMotion(v.root.position,entity.id);v.rig?.RestoreInitialPose();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
+            v.model.rotation=v.facing;v.animalWalk?.ResetMotion(v.root.position,entity.id);v.rig?.RestoreInitialPose();v.rig?.ResetStride();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
             SettlementBuildingGround.Attach(game.World,entity,v.root,v.architecture);
             return v;
         }
@@ -689,6 +689,7 @@ namespace Frontier
                 visual.model.localPosition=Vector3.zero;visual.model.rotation=visual.facing;
                 visual.skinned.Apply(pose,world.Time);return;
             }
+            visual.rig?.ApplySprintStride(ref pose,world.Time);
             UnitAnimation.Apply(visual.rig,pose,world.Time);
             visual.boatMotion?.Apply(pose,world.Time);
             float bob=pose.moving?Mathf.Abs(Mathf.Sin(pose.locomotionPhase))*.035f:0;

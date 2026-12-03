@@ -204,6 +204,12 @@ namespace Frontier
                     stats=$"Sheltered {selected.occupants.Count}/{selected.def.garrison}";
                 string status=selected.Complete?MovementStatus084(selected):$"Construction {selected.construction:P0}";
                 if(selected.def.id==World.NizamFusilier)status=NizamStanceLabel(world,selected)+" · "+status;
+                if(selected.def.id==World.IncaRavineRunner&&selected.owner==game.ObserverPlayer)
+                {
+                    float remaining=selected.ravineSprintReadyAt-world.Time;
+                    if(World.RavineSprintActive(selected,world.Time))status="Sprinting · "+status;
+                    else if(remaining>0)status+=" · Sprint "+Mathf.CeilToInt(remaining)+"s";
+                }
                 if(selected.def.kind==EntityKind.Building&&world.IsSiegeBurning(selected))status+=" · Burning";
                 details.text=stats+"\n"+status;
             }

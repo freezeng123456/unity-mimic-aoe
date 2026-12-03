@@ -9,7 +9,7 @@ namespace Frontier
         public WorkerTool tool;
         public bool moving,melee,bow,polearm,deployed,reloading;
         public bool shielded,loadedCargo,sweepingMelee,stealth,grenadeLauncher,sovnya;
-        public float locomotionPhase,actionPhase,hurt,death;
+        public float locomotionPhase,actionPhase,hurt,death,sprintPhaseRate;
     }
     // Read-only pose evaluation. Event times come from the incremental presentation
     // event cursor, while cooldown/assembly timers remain simulation-owned.
@@ -35,6 +35,7 @@ namespace Frontier
             if(!entity.Alive){pose.state=UnitPoseState.Death;pose.death=Mathf.Clamp01((time-deathAt)/.65f);return pose;}
             bool moving=(entity.status=="Moving"||entity.status=="Scouting"||entity.def.id=="caravan")&&(entity.position-entity.previousPosition).sqrMagnitude>.0001f;
             float gaitSpeed=entity.def.speed*(entity.stealth&&entity.def.canStealth?entity.def.stealthSpeedMultiplier:1);
+            if(World.RavineSprintActive(entity,time))pose.sprintPhaseRate=World.RavineSprintSpeed*2.2f;
             if(ProceduralArt.IsIndianElephant118(entity.def.id))gaitSpeed*=.65f;
             pose.moving=moving;pose.locomotionPhase=time*Mathf.Max(.5f,gaitSpeed)*2.2f+entity.id*.6f;
             pose.reloading=entity.fireAt<0&&time<entity.attackReadyAt;
@@ -124,6 +125,12 @@ namespace Frontier
             if(pose.moving&&!mounted)
             {
                 Rotate(rig.LeftLeg,stride*28,0,0);Rotate(rig.RightLeg,-stride*28,0,0);
+                if(rig.RavineStride&&rig.TroopPose==null)
+                {
+                    float lift=Mathf.Cos(pose.locomotionPhase);
+                    Rotate(rig.LeftKnee,Mathf.Max(0,lift)*43,0,0);
+                    Rotate(rig.RightKnee,Mathf.Max(0,-lift)*43,0,0);
+                }
             }
             if(rig.DogJaw!=null)
             {
@@ -234,6 +241,12 @@ namespace Frontier
                 else Arm(rig,true,new Vector3(-.2f,1.04f,.45f));
                 Arm(rig,false,new Vector3(.24f,1.10f,.26f));
                 WeaponRotation(rig,pose.polearm?Quaternion.Euler(29,0,-8):pose.melee?Quaternion.Euler(15,0,-16):Quaternion.Euler(-28,0,0));
+            }
+            else if(rig.RavineStride&&pose.moving)
+            {
+                Arm(rig,true,new Vector3(-.28f,1.15f+stride*.12f,.20f+stride*.20f));
+                Arm(rig,false,new Vector3(.30f,1.13f-stride*.12f,.19f-stride*.19f));
+                WeaponRotation(rig,Quaternion.Euler(22+stride*18,0,-24));
             }
             else if(rig.HealerBook!=null)
             {Arm(rig,true,new Vector3(-.23f,1.02f,.24f));rig.HealerBook.rotation=rig.transform.rotation*Quaternion.Euler(-25,0,-8);Rotate(rig.RightShoulder,-18,0,-6);}

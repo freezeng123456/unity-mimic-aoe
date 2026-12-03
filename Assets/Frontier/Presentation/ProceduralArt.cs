@@ -400,7 +400,7 @@ namespace Frontier
                     Beam(rig.TorsoKit,"Woodland quiver",new Vector3(.22f,1.01f,-.20f),
                         new Vector3(-.16f,1.56f,-.22f),.16f,.12f,leather);
             }
-            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger)
+            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner)
             {
                 rig.TorsoKit=Pivot(root,"Andean woven field kit",Vector3.zero);
                 var cloth=new Color(.68f,.52f,.33f);
@@ -410,6 +410,9 @@ namespace Frontier
                     new Vector3(.20f,1.20f,.22f),.105f,.032f,team);
                 Section(rig.TorsoKit,"Travel pack",new Vector3(-.18f,.94f,-.23f),
                     new Vector2(.21f,.18f),new Vector2(.25f,.20f),.24f,cloth);
+                if(unit==World.IncaRavineRunner)
+                    Beam(rig.TorsoKit,"Ochre woven waist sash",new Vector3(-.22f,.88f,.17f),
+                        new Vector3(.23f,.90f,.17f),.16f,.063f,new Color(.68f,.36f,.14f));
             }
             if(unit is World.AmericanRegular or World.AmericanRifleman)
             {
@@ -1030,6 +1033,19 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(e.def.id==World.IncaRavineRunner)
+            {
+                rig.RavineStride=true;
+                rig.Weapon=Pivot(rig.WeaponPivot,"Ravine hardwood club",Vector3.zero);
+                Beam(rig.Weapon,"Club shaft",new Vector3(0,-.23f,0),new Vector3(0,.68f,0),.064f,.073f,wood);
+                var stone=new Color(.37f,.30f,.25f);
+                Section(rig.Weapon,"Carved stone weight",new Vector3(0,.64f,0),new Vector2(.23f,.18f),new Vector2(.17f,.15f),.19f,stone);
+                var cord=new Color(.69f,.52f,.34f);
+                for(int i=0;i<4;i++)
+                    Section(rig.Weapon,"Woven grip binding",new Vector3(0,-.10f+i*.05f,0),
+                        new Vector2(.085f,.09f),new Vector2(.081f,.086f),.032f,cord);
+                return;
+            }
             if(e.def.id==World.IncaSlinger)
             {
                 rig.SlingThrow=true;

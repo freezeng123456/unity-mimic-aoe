@@ -7890,7 +7890,7 @@
     {
       "id": "inca_pass_lodge",
       "name": "Pass Lodge",
-      "description": "Trains Pass Guards and Hillside Archers.",
+      "description": "Trains Pass Guards, Hillside Archers and Ravine Runners.",
       "civilization": "inca",
       "producer": "",
       "kind": 1,
@@ -8145,6 +8145,41 @@
       "trainXp": 6,
       "killXp": 11,
       "age": 2
+    },
+    {
+      "id": "inca_ravine_runner",
+      "name": "Ravine Runner",
+      "description": "Fast foot soldier with a hardwood club. Use Sprint to close on artillery or light infantry. Heavy infantry and cavalry can hold them off.",
+      "civilization": "inca",
+      "producer": "inca_pass_lodge",
+      "kind": 0,
+      "tags": 5,
+      "cost": { "food": 78, "coin": 37 },
+      "hp": 152,
+      "radius": 0.37,
+      "speed": 5.15,
+      "vision": 19,
+      "damage": 18,
+      "meleeDamage": 18,
+      "siegeDamage": 7,
+      "range": 1.4,
+      "period": 1.85,
+      "windup": 0.29,
+      "projectileSpeed": 0,
+      "damageKind": 0,
+      "rangedResist": 0.15,
+      "time": 24,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "meleeBonuses": [
+        { "tags": 64, "multiplier": 1.8 },
+        { "tags": 4, "multiplier": 1.4 },
+        { "tags": 10, "multiplier": 0.75 }
+      ],
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true
     },
     {
       "id": "inca_wall_crew",
@@ -23010,6 +23045,16 @@
       "unit": "inca_pass_guard",
       "count": 5,
       "travel": 39
+    },
+    {
+      "id": "inca_ravine_company_2",
+      "name": "Ravine Company",
+      "description": "Ships four Ravine Runners to flank shooters and field guns.",
+      "civilization": "inca",
+      "age": 2,
+      "unit": "inca_ravine_runner",
+      "count": 4,
+      "travel": 37
     },
     {
       "id": "inca_pass_drill_2",

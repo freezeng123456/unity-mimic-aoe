@@ -138,6 +138,8 @@ namespace Frontier
             int workerBatch=world.TrainingBatchSize(player,workerDefinition.id);
             var workerCost=world.UnitCost(player,workerDefinition)*workerBatch;
             bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies);
+            bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
+                !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&world.RangedRange(e)>=16&&(e.position-home).sqrMagnitude<40*40);
             // Fund the first company before another three settlers consume the opening food surplus.
             bool fundOpeningInfantry=russian&&p.age==2&&workers.Count>=12&&soldierCount<5&&trainArmy&&
@@ -370,6 +372,7 @@ namespace Frontier
                 if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
+                    if(id==World.IncaRavineCompany&&!incaGunRaid&&p.age<4)continue;
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
                     if(shipmentPopulation>0&&shipmentPopulation>room)continue;
@@ -476,12 +479,13 @@ namespace Frontier
                     var d=choices[i];
                     int minimum=world.TrainingBatchSize(player,d.id);
                     if(world.ProductionReason(player,producer,d.id,count:minimum)!="")continue;
-                    int intendedBatch=japanese&&p.technologies.Contains(World.BushidoPrinciples)?4:p.age>=3?2:1;
+                    bool reinforceRunners=incaGunRaid&&d.id==World.IncaRavineRunner;
+                    int intendedBatch=reinforceRunners?3:japanese&&p.technologies.Contains(World.BushidoPrinciples)?4:p.age>=3?2:1;
                     int batch=Math.Max(minimum,Math.Min(world.TrainingBatchLimit(player,d),intendedBatch));bool queued=false;
                     for(int n=batch;n>=minimum;n--)
                     {
                         var cost=world.UnitCost(player,d)*n;
-                        bool urgentCounter=underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
+                        bool urgentCounter=reinforceRunners||underAttack&&rangedRaid&&soldierCount<6&&producer.def.id==cavalryBuilding;
                         var protectedSiege=artillery&&(!indian||d.id==siegeUnit)?new Cost():siegeReserve;
                         if(!CanSpend(cost,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+hausaReserve+ethiopianReserve+waterReserve+
                             protectedSiege+independenceReserve,urgentDefense:urgentCounter))continue;
@@ -1581,6 +1585,10 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.IncaRavineCompany:
+                    int runners=own.FindAll(e=>e.def.id==World.IncaRavineRunner).Count;
+                    bool guns=enemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&!e.def.waterborne);
+                    return runners>=6?-30:guns?115:runners==0&&soldiers>=5?20:5;
                 case World.IncaRidgeworksCard:
                     return own.Exists(e=>e.def.id is World.IncaRidgeworksTrain or World.IncaRidgeCitadel)?-70:
                         underAttack&&soldiers<5?25:90;
@@ -1733,6 +1741,12 @@ namespace Frontier
                 score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.HeavyInfantry)!=0).Count)*5;
             if(unit.id==World.IncaSlinger)
                 score=31+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Artillery)!=0||enemy.def.kind==EntityKind.Building).Count)*6;
+            if(unit.id==World.IncaRavineRunner)
+            {
+                int runners=world.UnitCountIncludingProduction(player,unit.id);
+                int guns=visible.FindAll(enemy=>(enemy.def.tags&Tags.Artillery)!=0&&!enemy.def.waterborne).Count;
+                score=31+(runners<2?6:0)+Math.Min(guns,3)*(runners<7?12:4)-Math.Max(0,runners-guns*2-2)*3;
+            }
             if(unit.id==World.RussianPoleGuard)
                 score=27+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*9;
             if(unit.id=="fulani_archer")score=37;

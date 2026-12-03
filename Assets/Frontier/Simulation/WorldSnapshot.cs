@@ -317,6 +317,8 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                Require(SnapshotCodec.Finite(e.ravineSprintReadyAt)&&e.ravineSprintReadyAt>=0&&e.ravineSprintReadyAt<=s.time+RavineSprintCooldown+.001f&&
+                    (e.ravineSprintReadyAt==0||definition.id==IncaRavineRunner&&e.owner>=0&&e.Alive),"Ravine Runner sprint");
                 if(e.Alive&&definition.id==IncaCourier)
                 {
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2,"Inca Road Courier");

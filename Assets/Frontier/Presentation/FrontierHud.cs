@@ -109,6 +109,7 @@ namespace Frontier
                 var actor=game.World.Get(id);if(actor==null||!actor.Alive)continue;
                 int state=(actor.stealth?1:0)+(actor.stealthReadyAt>game.World.Time?2:0)+
                     (actor.orders.Count>0&&actor.orders.Peek().kind==OrderKind.Scout?4:0)+(actor.autoHeal?8:0);
+                if(game.World.CanSprintRavine(actor,game.LocalPlayerSlot))state+=16;
                 unchecked{key=key*31+state;}
             }
             // Arrival and release change the Ungarrison count and availability.
@@ -687,6 +688,10 @@ namespace Frontier
             if(e.def.id==World.NizamFusilier)AddNizamActions(e,add);
             AddScoutingActions075(e,add);
             AddHealingActions076(e,add);
+            if(game.Controls.Selected.Exists(id=>game.World.Get(id)?.def.id==World.IncaRavineRunner))
+                add("SPRINT",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.RavineSprint,
+                    actors=game.Controls.Selected.ToArray()}),"Ravine Runners move faster for 4.5s. Recharges in 33s.",
+                    game.Controls.Selected.Exists(id=>game.World.CanSprintRavine(game.World.Get(id),game.LocalPlayerSlot)));
             if(e.def.id==World.IncaPriestess)
                 add(game.Controls.IncaConvertMode?"CANCEL CONVERT":"CONVERT",game.Controls.BeginIncaConversion,
                     "Choose an enemy soldier. Taking fire or losing range interrupts the rite. The recruit needs housing.",

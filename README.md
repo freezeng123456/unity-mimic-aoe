@@ -14,7 +14,7 @@
 
 二十四个历史文明为英国、荷兰、法国、奥斯曼、葡萄牙、西班牙、德国、瑞典、日本、中国、印度、俄罗斯、豪萨、埃塞俄比亚、拉科塔、马耳他、意大利、阿兹特克、豪德诺索尼、印加、美国、墨西哥、丹麦—挪威、波兰—立陶宛；另有原创的远驿盟市与山岭工联。
 
-当前规则目录包含 **290 种实体（单位、建筑和资源等）、516 项科技、542 张卡牌定义、256 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+当前规则目录包含 **291 种实体（单位、建筑和资源等）、516 项科技、543 张卡牌定义、256 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
 
 奥斯曼与俄国在第三时代新增骑射手，可从马厩训练或从母城接收增援。奥斯曼的 Akincis 加快招募并加强袭扰，Flight Archery 改善弓兵输出。 [177 骑射与卡牌](Docs/Content-177.md)
 
@@ -65,6 +65,8 @@
 - **印加第三时代防线**梯田营房暂时降低驻军占用的人口，山脊堡垒借驻军加强陆上火力。两座建筑都可训练山岭投石兵。 [222 驻军与堡垒](Docs/Content-222.md)
 
 - **印加驮运筑堡**第三时代船运和第三、第四时代专属升代路线可送来驮运补给队，在同一堡垒上限内就地部署。 [223 驮运筑堡](Docs/Content-223.md)
+
+- **峡谷突击兵**从第二时代训练或通过船运获得，可短冲刺贴近散兵和炮兵。 [224 机动反炮兵](Docs/Content-224.md)
 
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
@@ -132,7 +134,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 223，可用 222 回退。** 本地包为 `Builds/IncaRidgeworks223/Frontier-Reckoning-223-macOS.zip`。 [223 印加驮运筑堡验收](Docs/Content-223.md)
+**当前本地开发候选为 224，可用 223 回退。** 本地包为 `Builds/IncaRavine224/Frontier-Reckoning-224-macOS.zip`。 [224 机动反炮兵验收](Docs/Content-224.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

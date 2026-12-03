@@ -42,7 +42,7 @@ namespace Frontier
                 World.HaudMarksman=>"lakota_rifle_rider",
                 World.IncaRunner=>"native_scout",
                 World.IncaBowman=>"lakota_cetan_bow",
-                World.IncaGuard or World.IncaWallCrew or World.IncaSlinger=>"lakota_club_warrior",
+                World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner=>"lakota_club_warrior",
                 World.AmericanSurveyor=>"explorer",
                 World.AmericanRegular=>"musketeer",
                 World.AmericanRifleman=>"skirmisher",
@@ -89,6 +89,7 @@ namespace Frontier
             readonly Transform upper,lower,end,finger;
             readonly Quaternion upperRest,lowerRest,endRest,footFacing;
             readonly float upperLength,lowerLength;
+            readonly Vector3 endpointRest;
 
             public Limb(Dictionary<string,Transform> bones,string side,bool arm,Transform facing)
             {
@@ -97,6 +98,7 @@ namespace Frontier
                 end=bones[(arm?"hand_":"foot_")+side];
                 if(arm)finger=bones["middle_01_"+side];
                 upperRest=upper.localRotation;lowerRest=lower.localRotation;endRest=end.localRotation;
+                endpointRest=facing.InverseTransformPoint(end.position);
                 footFacing=Quaternion.Inverse(facing.rotation)*end.rotation;
                 upperLength=Vector3.Distance(upper.position,lower.position);
                 lowerLength=Vector3.Distance(lower.position,end.position);
@@ -128,6 +130,15 @@ namespace Frontier
             {
                 Vector3 ankle=knee.TransformPoint(new Vector3(0,-.24f,.015f));
                 Solve(ankle,knee.position,facing.forward);
+                end.rotation=facing.rotation*footFacing;
+            }
+
+            public void AimRunningFoot(float phase,bool sprint,Transform facing)
+            {
+                var ankle=endpointRest;
+                ankle.z+=Mathf.Sin(phase)*(sprint?.29f:.23f);
+                ankle.y+=Mathf.Max(0,Mathf.Cos(phase))*(sprint?.27f:.18f);
+                Solve(facing.TransformPoint(ankle),upper.position+facing.forward*.55f-facing.up*.25f,facing.forward);
                 end.rotation=facing.rotation*footFacing;
             }
 
@@ -212,12 +223,22 @@ namespace Frontier
             if(mounted&&driver.Mount!=null)bob=0;
             float crouch=driver.ScoutBody!=null?driver.ScoutBody.localPosition.y:0;
             body.localPosition=bodyRest+Vector3.up*(bob+crouch);
-            float lean=pose.stealth?16:pose.state is UnitPoseState.Build or UnitPoseState.Repair?10:pose.moving?3:0;
+            float lean=pose.stealth?16:pose.state is UnitPoseState.Build or UnitPoseState.Repair?10:
+                pose.moving?pose.sprintPhaseRate>0?12:3:0;
             spine.localRotation=spineRest*Quaternion.Euler(lean,0,stride*3);
             leftArm.Reset();rightArm.Reset();leftLeg.Reset();rightLeg.Reset();
             leftArm.AimArm(driver.LeftShoulder,driver.LeftElbow,driver.LeftHand,transform);
             rightArm.AimArm(driver.RightShoulder,driver.RightElbow,driver.RightHand,transform);
-            leftLeg.AimLeg(driver.LeftKnee,transform);rightLeg.AimLeg(driver.RightKnee,transform);
+            if(driver.RavineStride&&pose.moving)
+            {
+                bool sprint=pose.sprintPhaseRate>0;
+                leftLeg.AimRunningFoot(pose.locomotionPhase,sprint,transform);
+                rightLeg.AimRunningFoot(pose.locomotionPhase+Mathf.PI,sprint,transform);
+            }
+            else
+            {
+                leftLeg.AimLeg(driver.LeftKnee,transform);rightLeg.AimLeg(driver.RightKnee,transform);
+            }
 
             MoveGrip(driver.WeaponPivot);
             MoveGrip(driver.MeleeWeapon);

@@ -1,0 +1,349 @@
+{
+  "candidate": 224,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaRavine224/edit-first.xml",
+    "passed": 45,
+    "failed": 1,
+    "sha256": "31426173ad3af23014512b881451070b05ae6f6b0cb39fcd70f53d8bb41b3f35",
+    "knownBaselineFailure": "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder",
+    "baselineReport": "Builds/IncaRidgeworks223/edit-release.xml"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaRavine224/play-release.xml",
+    "passed": 27,
+    "failed": 0,
+    "sha256": "0fa5f38364dfc2c3bcdbdb84d1d224d8406132e56f01098f429a6ff2310bc00e"
+  },
+  "directCoverage": [
+    "Sprint rejects wrong ownership and mixed ineligible targets, expires on schedule and preserves cooldown after loading.",
+    "Real melee attacks use different multipliers against cannon, light infantry and pikes.",
+    "Army planner keeps spear infantry on defense and queues a walkable flank followed by a targeted attack.",
+    "Mouse clicks buy the unit, start its sprint and explicitly target a French Field Cannon.",
+    "The new unit uses a skinned running animation and actually closes to melee distance."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1730,
+    "byteIdentical": 1726,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "d428d0ffe984bc68cac8d7c87bf43a6ab7e73a0977675b1db6c26e95f35056ff"
+  },
+  "rulesHash": "b5b8e661d82557acddcb358d76d148807504703e1e6a680d37520044d5ea9126",
+  "priorCandidateRulesHash": "4487abeee569e2a9a131602c8c6a166f923e195ac245c162d2b82b513ce05458",
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-224.app",
+    "zip_path": "Builds/IncaRavine224/Frontier-Reckoning-224-macOS.zip",
+    "zip_bytes": 195527343,
+    "zip_sha256": "1c6ef61443ceab1f65d82354bf2e452fee6c758610caa380a2130ada992a707a",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "0b028c0ebda64a2b807c84f9185efa7a",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 789.8541870117188,
+    "runtimeErrorLines": []
+  },
+  "nativeCounterBatteryEvents": [],
+  "sameSeedComparison": {
+    "fieldCannonsKilledByRunners": 0,
+    "seed": 314156,
+    "runnerSpawns": 2,
+    "firstTrialCounterBatteryOrders": 2,
+    "firstTrialRunnerHitsAgainstFieldCannon": 0,
+    "counterBatteryOrders": 0,
+    "screenFlanksOrdered": 0,
+    "runnerHitsAgainstFieldCannon": 0,
+    "runnerDamageAgainstFieldCannon": 0,
+    "fieldCannonsKilledByInca": 0,
+    "firstRidgeFoundationCurrentSeconds": 783.7556762695312,
+    "firstRidgeFoundationPreviousSeconds": 832.7437133789062,
+    "citadelsCompletedInCurrentRun": 0,
+    "fieldCannonDamageAgainstCitadelsPrevious": 3250.0,
+    "fieldCannonDamageAgainstCitadelsCurrent": 0
+  },
+  "headlessStrategyAudit": {
+    "aiDifficulty": "standard",
+    "aiDecisionSeconds": 1.2000000476837158,
+    "aiArmySeconds": 7.0,
+    "seed": 314156,
+    "winner": -1,
+    "age0": 3,
+    "age1": 4,
+    "events": 69977,
+    "seconds": 1500.080810546875,
+    "civilization0": "inca",
+    "civilization1": "france",
+    "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance",
+    "fieldCannonsKilledByRunners": 2,
+    "screenFlanksOrdered": 6,
+    "eventLogSha256": "e5242701fe52e3f37bc3aa0b7aab78b40262500f255de2eb78c7c7b9dd5b4234",
+    "fieldCannonsSpawned": 9,
+    "ravineCompanySentAt": 875.9331665039062,
+    "cannonHitsByRunners": 15,
+    "fieldCannonDamageByRunners": 485.9999656677246,
+    "counterBatteryOrders": 15,
+    "ridgeworksFoundations": 2,
+    "citadelsCompleted": 2,
+    "eventsOfInterest": [
+      {
+        "time": 835.1431274414062,
+        "kind": "IncaCounterBattery",
+        "entity": 285,
+        "target": 264,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 835.1431274414062,
+        "kind": "RavineSprint",
+        "entity": 285,
+        "target": 0,
+        "amount": 4.5,
+        "message": "Ravine Runner sprint"
+      },
+      {
+        "time": 838.2423706054688,
+        "kind": "Damage",
+        "entity": 285,
+        "target": 264,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 840.1419067382812,
+        "kind": "Damage",
+        "entity": 285,
+        "target": 264,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1051.0904541015625,
+        "kind": "IncaCounterBattery",
+        "entity": 334,
+        "target": 320,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 1051.0904541015625,
+        "kind": "IncaCounterBattery",
+        "entity": 335,
+        "target": 320,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 1051.0904541015625,
+        "kind": "IncaCounterBattery",
+        "entity": 338,
+        "target": 320,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 1051.0904541015625,
+        "kind": "IncaCounterBattery",
+        "entity": 339,
+        "target": 320,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 1051.0904541015625,
+        "kind": "IncaCounterBattery",
+        "entity": 340,
+        "target": 320,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 1055.8892822265625,
+        "kind": "Damage",
+        "entity": 340,
+        "target": 320,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1056.0892333984375,
+        "kind": "Damage",
+        "entity": 338,
+        "target": 320,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1056.38916015625,
+        "kind": "Damage",
+        "entity": 339,
+        "target": 320,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1057.788818359375,
+        "kind": "Damage",
+        "entity": 340,
+        "target": 320,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1057.98876953125,
+        "kind": "Damage",
+        "entity": 338,
+        "target": 320,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1058.0887451171875,
+        "kind": "Damage",
+        "entity": 334,
+        "target": 320,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1166.2623291015625,
+        "kind": "IncaCounterBattery",
+        "entity": 338,
+        "target": 331,
+        "amount": 1.0,
+        "message": "Runner flanks screened artillery"
+      },
+      {
+        "time": 1166.2623291015625,
+        "kind": "RavineSprint",
+        "entity": 338,
+        "target": 0,
+        "amount": 4.5,
+        "message": "Ravine Runner sprint"
+      },
+      {
+        "time": 1166.2623291015625,
+        "kind": "IncaCounterBattery",
+        "entity": 339,
+        "target": 331,
+        "amount": 1.0,
+        "message": "Runner flanks screened artillery"
+      },
+      {
+        "time": 1166.2623291015625,
+        "kind": "RavineSprint",
+        "entity": 339,
+        "target": 0,
+        "amount": 4.5,
+        "message": "Ravine Runner sprint"
+      },
+      {
+        "time": 1169.8614501953125,
+        "kind": "Damage",
+        "entity": 339,
+        "target": 331,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1170.361328125,
+        "kind": "Damage",
+        "entity": 338,
+        "target": 331,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1172.2608642578125,
+        "kind": "Damage",
+        "entity": 338,
+        "target": 331,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1202.2535400390625,
+        "kind": "IncaCounterBattery",
+        "entity": 359,
+        "target": 331,
+        "amount": 0.0,
+        "message": "Runner targets exposed artillery"
+      },
+      {
+        "time": 1202.2535400390625,
+        "kind": "IncaCounterBattery",
+        "entity": 360,
+        "target": 331,
+        "amount": 1.0,
+        "message": "Runner flanks screened artillery"
+      },
+      {
+        "time": 1202.2535400390625,
+        "kind": "IncaCounterBattery",
+        "entity": 361,
+        "target": 331,
+        "amount": 1.0,
+        "message": "Runner flanks screened artillery"
+      },
+      {
+        "time": 1207.6522216796875,
+        "kind": "Damage",
+        "entity": 359,
+        "target": 331,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1208.0521240234375,
+        "kind": "Damage",
+        "entity": 361,
+        "target": 331,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1209.15185546875,
+        "kind": "Damage",
+        "entity": 360,
+        "target": 331,
+        "amount": 32.39999771118164,
+        "message": "Melee"
+      },
+      {
+        "time": 1209.4517822265625,
+        "kind": "IncaCounterBattery",
+        "entity": 356,
+        "target": 331,
+        "amount": 1.0,
+        "message": "Runner flanks screened artillery"
+      },
+      {
+        "time": 1209.4517822265625,
+        "kind": "RavineSprint",
+        "entity": 356,
+        "target": 0,
+        "amount": 4.5,
+        "message": "Ravine Runner sprint"
+      }
+    ]
+  },
+  "reviewImage": {
+    "path": "Docs/Showcase/ravine-runner224.jpg",
+    "sha256": "eab39ed2e85fa76767bf8c8e89c09949deeaca83d4484c1cc2906d503a63bc41",
+    "bytes": 37943,
+    "source": "Real sprint and cannon engagement from IncaRavineRunnerInputTests."
+  }
+}

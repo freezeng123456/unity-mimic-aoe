@@ -156,7 +156,8 @@ namespace Frontier
                 case World.UnitedStates:return id is "usa_river_lumber_1" or "usa_farm_families_1" or
                     "usa_federal_regulars_2" or "usa_border_patrol_3";
                 case World.Inca:return id is "inca_valley_timber_1" or "inca_tambo_supply_2" or
-                    "inca_pass_guard_2" or "inca_pass_drill_2" or "inca_masonry_crew_3" or World.IncaReedPatrol or World.IncaRidgeworksCard;
+                    "inca_pass_guard_2" or "inca_pass_drill_2" or "inca_masonry_crew_3" or
+                    World.IncaReedPatrol or World.IncaRidgeworksCard or World.IncaRavineCompany;
                 case "wayfarer":return id=="wayfarer_cargo_wagons"||id=="card_wayfarer_cargo_bonds"||id=="wayfarer_escort_patrol";
                 case "highland":return id=="card_highland_standard_jigs"||id=="highland_engineer_team"||id=="highland_culverin_battery";
                 default:return false;

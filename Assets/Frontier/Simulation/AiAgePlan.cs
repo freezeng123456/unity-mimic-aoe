@@ -150,7 +150,9 @@ namespace Frontier
                 int age=world.Players[player].age;
                 bool rivalInFortress=Array.Exists(world.Players,rival=>world.AreEnemies(player,rival.id)&&
                     world.IsPlayerActive(rival.id)&&rival.age>=3);
-                if(age==2&&!world.TreatyActive&&(underAttack||rangedRaid||rivalInFortress))preferred="ridge_masons";
+                var fort=world.Rules.Entity(World.IncaRidgeCitadel);
+                bool needsMasonry=fort!=null&&world.Players[player].resources.wood<world.EntityCost(player,fort).wood;
+                if(age==2&&!world.TreatyActive&&(underAttack||rangedRaid||rivalInFortress||needsMasonry))preferred="ridge_masons";
                 if(age==3&&world.UnitCountIncludingProduction(player,World.IncaRidgeCitadel)<2&&
                     world.UnitCountIncludingProduction(player,World.IncaRidgeworksTrain)==0)
                     preferred="pass_engineer";

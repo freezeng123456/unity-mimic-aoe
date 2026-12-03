@@ -309,6 +309,100 @@ namespace Frontier
             if(attackers.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=attackers.ToArray(),order=OrderKind.Attack,target=target.id});
             if(approaching.Count>0)Dispatch(approaching,OrderKind.AttackMove,target.position,water);
         }
+
+        void SendRavineRunnersAfterGuns(List<EntityState> defenders,List<EntityState> enemies)
+        {
+            if(world.Players[player].civilization!=World.Inca)return;
+            var guns=enemies.FindAll(e=>IsActiveRival(e)&&e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
+                (e.def.tags&Tags.Artillery)!=0&&world.IsVisible(player,e));
+            if(guns.Count==0)return;
+            var runners=defenders.FindAll(e=>e.def.id==World.IncaRavineRunner&&e.hp>world.MaxHp(e)*.45f);
+            Vector2 home=Home;
+            guns.Sort((a,b)=>(a.position-home).sqrMagnitude.CompareTo((b.position-home).sqrMagnitude));
+            int assigned=0;
+            for(int i=0;i<defenders.Count&&assigned<5;i++)
+            {
+                var unit=defenders[i];
+                if(!runners.Contains(unit))continue;
+                var target=guns.Find(gun=>(gun.position-unit.position).sqrMagnitude<=38*38&&CanPursueTarget(unit,gun));
+                if(target==null)continue;
+                float distance=(target.position-unit.position).sqrMagnitude;
+                bool tracking=false;
+                foreach(var order in unit.orders)
+                    if(order.kind==OrderKind.Attack&&order.target==target.id){tracking=true;break;}
+                if(!tracking)
+                {
+                    int cover=enemies.FindAll(enemy=>enemy.def.kind==EntityKind.Unit&&enemy.Military&&!enemy.def.waterborne&&
+                        (enemy.def.tags&Tags.Artillery)==0&&(enemy.position-target.position).sqrMagnitude<=10*10).Count;
+                    int available=runners.FindAll(runner=>(runner.position-unit.position).sqrMagnitude<=13*13&&
+                        (runner.position-target.position).sqrMagnitude<=38*38&&CanPursueTarget(runner,target)).Count;
+                    if(cover>=4&&available<3)
+                    {
+                        RallyRavineReserve(unit);
+                        defenders.RemoveAt(i--);
+                        continue;
+                    }
+                    var actors=new[]{unit.id};
+                    bool flanking=TryRavineFlank(unit,target,enemies,out var waypoint);
+                    if(flanking)flanking=Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Move,
+                        actors=actors,point=waypoint}).accepted;
+                    if(!Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Attack,
+                        actors=actors,target=target.id,append=flanking}).accepted)continue;
+                    world.Emit("IncaCounterBattery",player,unit.id,flanking?"Runner flanks screened artillery":"Runner targets exposed artillery",
+                        flanking?1:0,target.id,flanking?waypoint:target.position);
+                }
+                if(distance<=21*21&&distance>=3*3&&world.CanSprintRavine(unit,player))
+                    Send(new GameCommand{kind=CommandKind.RavineSprint,actors=new[]{unit.id}});
+                defenders.RemoveAt(i--);
+                assigned++;
+            }
+        }
+
+        void RallyRavineReserve(EntityState unit)
+        {
+            Vector2 home=Home;
+            Vector2 rival=world.OpeningTownPosition(world.FirstEnemyPlayer(player));
+            Vector2 shelter=world.Navigation.NearestWalkable(home+(home-rival).normalized*9,unit.def.radius);
+            var order=unit.orders.Count>0?unit.orders.Peek():null;
+            if((unit.position-shelter).sqrMagnitude<=3*3)
+            {
+                if(!unit.hold)Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Hold,actors=new[]{unit.id}});
+            }
+            else if(order?.kind!=OrderKind.Move||(order.point-shelter).sqrMagnitude>2*2)
+                Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Move,actors=new[]{unit.id},point=shelter});
+        }
+
+        bool TryRavineFlank(EntityState unit,EntityState gun,List<EntityState> enemies,out Vector2 waypoint)
+        {
+            waypoint=default;
+            Vector2 route=gun.position-unit.position;
+            float length=route.magnitude;
+            if(length<7)return false;
+            Vector2 forward=route/length;
+            Vector2 sideways=new Vector2(-forward.y,forward.x);
+            var screen=enemies.FindAll(e=>e.Alive&&e.id!=gun.id&&e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
+                e.Military&&(e.position-gun.position).sqrMagnitude<=11*11);
+            if(!screen.Exists(e=>Vector2.Dot(e.position-unit.position,forward)>1&&
+                Vector2.Dot(e.position-gun.position,forward)<-.5f&&Mathf.Abs(Vector2.Dot(e.position-unit.position,sideways))<3.2f))return false;
+            float best=float.MaxValue;
+            foreach(int side in new[]{-1,1})
+            {
+                Vector2 point=gun.position-forward*2.6f+sideways*(side*7.6f);
+                if(!world.Navigation.IsWalkable(point,unit.def.radius)||
+                    !world.Navigation.ClearLine(unit.position,point,unit.def.radius)||
+                    !world.Navigation.ClearLine(point,gun.position,unit.def.radius))continue;
+                float score=(point-unit.position).magnitude;
+                foreach(var enemy in screen)
+                {
+                    float distance=(point-enemy.position).magnitude;
+                    score+=Mathf.Max(0,7-distance)*((enemy.def.tags&(Tags.Cavalry|Tags.HeavyInfantry))!=0?3:1.5f);
+                }
+                if(score>=best)continue;
+                best=score;waypoint=point;
+            }
+            return best<float.MaxValue;
+        }
+
         public void Review(List<EntityState> own,List<EntityState> landArmy,List<EntityState> visibleEnemies,
             Vector2 rememberedOrOpeningDestination,bool hasKnownTarget,AiSearchPlan search,AiWaterEconomy water,
             AiRevolution071 revolution,AiCivilizationEconomy civilization,AiMedicalSupport076 medical=null)
@@ -353,6 +447,7 @@ namespace Frontier
             {
                 var defenders=canIntercept==null?soldiers:soldiers.FindAll(unit=>CanPursueTarget(unit,threat));
                 ChangePhase(AiArmyPhase072.Defend,protecting?"Visible enemy threatens the Regent":"Visible military threatens owned economy");
+                SendRavineRunnersAfterGuns(defenders,visibleEnemies);
                 if(world.Layout.RequiresTransport||Regicide&&(threat.def.waterborne||threat.def.id==World.RegentDefinition))
                     DispatchTarget(defenders,threat,water);
                 else Dispatch(defenders,OrderKind.AttackMove,threat.position,water);
@@ -360,6 +455,17 @@ namespace Frontier
             }
             if(phase==AiArmyPhase072.Defend&&HasTransportWave)return;
             if(phase==AiArmyPhase072.Defend){wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Visible raid cleared; assemble again");}
+            if(world.Players[player].civilization==World.Inca&&world.Players[player].age>=3&&threat==null)
+            {
+                int kept=0;
+                for(int i=0;i<soldiers.Count&&kept<3;i++)
+                {
+                    var unit=soldiers[i];
+                    if(unit.def.id!=World.IncaRavineRunner)continue;
+                    RallyRavineReserve(unit);
+                    soldiers.RemoveAt(i--);wave.Remove(unit.id);guards.Remove(unit.id);kept++;
+                }
+            }
             if(phase==AiArmyPhase072.March&&!HasTransportWave&&!HasMarchingStrength)
             {wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Combat losses require a new cohort");}
             var localDefense=threat==null?null:soldiers.FindAll(unit=>!wave.Contains(unit.id)&&

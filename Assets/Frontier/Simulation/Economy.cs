@@ -943,7 +943,13 @@ namespace Frontier
             return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
         }
         public float Speed(EntityState e)
-        {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return (e.def.speed*factor+(NizamAssaultActive(e)?1:0))*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e);}
+        {
+            float factor=1;var p=P(e.owner);
+            if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}
+            float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
+            return (e.def.speed*factor+burst)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
+                CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e);
+        }
         public float GatherRate(EntityState worker,EntityState resource)
         {
             var player=Players[worker.owner];float factor=1;
