@@ -16,6 +16,7 @@ namespace Frontier
         {
             var state=Players[player];
             float factor=state.civilization==Spanish?.74f:state.civilization==German?1.1f:1;
+            if(ExpeditionRushActive)factor*=.75f;
             return (Rules.initialXp+Rules.xpIncrease*state.xpLevels)*factor;
         }
         public int ShipmentEscortCount(int player,CardDef card)

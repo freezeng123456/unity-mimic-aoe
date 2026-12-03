@@ -155,7 +155,7 @@ namespace Frontier
 
         private void TickPoliticalShipments(PlayerState player,float dt)
         {
-            dt*=ConsulateShipmentRate(player.id);
+            dt*=ShipmentTravelRate(player.id);
             var head=player.shipments[0];var card=Rules.Card(head.card);
             head.elapsed=Mathf.Min(card.travel,head.elapsed+dt);if(head.elapsed>=card.travel)Deliver(player,head,card);
             // A paid army arrival retains its place and still requires population

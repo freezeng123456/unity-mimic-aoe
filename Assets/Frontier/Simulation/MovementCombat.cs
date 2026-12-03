@@ -45,7 +45,7 @@ namespace Frontier
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.SurveyResource){TickResourceSurvey(e,order,dt);continue;}
                 if(order!=null&&TickNavalTransportOrder(e,order,dt))continue;
-                if(order?.kind is OrderKind.DeployFactory or OrderKind.DeployTown or OrderKind.DeployDojo or OrderKind.DeployPasture or OrderKind.DeployRidgeCitadel)
+                if(order?.kind is OrderKind.DeployFactory or OrderKind.DeployTown or OrderKind.DeployDojo or OrderKind.DeployPasture or OrderKind.DeployRidgeCitadel or OrderKind.DeployFieldDefense or OrderKind.DeployFieldMarket)
                 {TickWagonDeployment(e,order,dt);continue;}
                 if(order!=null&&(order.kind==OrderKind.Gather||order.kind==OrderKind.Build||order.kind==OrderKind.Repair||order.kind==OrderKind.Garrison||order.kind==OrderKind.Claim||order.kind==OrderKind.Manufacture))
                 {

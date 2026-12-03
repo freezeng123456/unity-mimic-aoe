@@ -12,6 +12,7 @@ namespace Frontier
         {
             var p=P(player);return p!=null&&definition!=null&&(!definition.revolutionary||p.politicalPhase!=PoliticalPhase.Empire)&&
                 (string.IsNullOrEmpty(definition.requiredRevolution)||p.revolutionId==definition.requiredRevolution)&&
+                (definition.id!=FieldWorksWagon||ExpeditionRushActive)&&
                 (definition.id!=IndependenceFort||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&

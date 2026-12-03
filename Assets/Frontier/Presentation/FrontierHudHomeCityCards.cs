@@ -129,7 +129,8 @@ namespace Frontier
             var tech=game.Rules.Tech(card.tech);
             if(tech!=null&&!(homeBritishRangers&&(card.id==World.SiegeArcheryCard||card.id=="card_coast_yeomen"))&&
                 !string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))text+="\n"+tech.description;
-            text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+card.travel.ToString("0")+"s base transit";
+            text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+(card.travel/game.World.ShipmentTravelRate(game.ObserverPlayer)).ToString("0")+"s transit";
+            if(game.World.ExpeditionRushActive)text+=" · Field Works Wagon included";
             text+="\nCost: 1 shipment opportunity"+(card.coinCost>0?" + "+card.coinCost+" coin":"");
             foreach(var shipment in game.World.Players[game.ObserverPlayer].shipments)
                 if(shipment.card==card.id){text+="\nIn transit"+(shipment.waiting!=""?": "+shipment.waiting:"");break;}

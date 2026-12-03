@@ -26,6 +26,7 @@ namespace Frontier
                 World.Dojo when wagonId>0=>world.DojoRickshawDeploymentReason(player,point,wagonId),
                 World.Sheepfold when wagonId>0=>world.PastureWagonDeploymentReason(player,point,wagonId),
                 World.IncaRidgeCitadel when wagonId>0=>world.RidgeworksDeploymentReason(player,point,wagonId),
+                _ when wagonId>0&&world.IsFieldWorksBuilding(player,id)=>world.FieldWorksDeploymentReason(player,point,wagonId,id),
                 _=>world.CanBuild(player,id,point)
             };
             if(id==World.AztecChinampa&&reason=="")

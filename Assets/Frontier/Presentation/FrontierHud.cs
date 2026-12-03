@@ -452,6 +452,16 @@ namespace Frontier
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
+                else if(e.def.id==World.FieldWorksWagon)
+                {
+                    foreach(string building in new[]{game.World.FieldWorksDefense(e.owner),"market"})
+                    {
+                        var definition=game.Rules.Entity(building);
+                        AddCompactCommand(n++,"DEPLOY "+definition.name.ToUpperInvariant(),()=>game.Controls.BeginBuildFromCommand(building),
+                            "The wagon travels to the site and provides the construction materials.",game.World.CanConstruct(e,building),
+                            portraitEntity:definition);
+                    }
+                }
                 else if(e.def.id==World.IncaRidgeworksTrain)add("DEPLOY RIDGE CITADEL [B]",()=>game.Controls.BeginBuildFromCommand(World.IncaRidgeCitadel),
                     "Choose a clear site in current vision. The pack train provides the materials and begins construction on arrival.",
                     game.World.CanConstruct(e,World.IncaRidgeCitadel));

@@ -53,12 +53,16 @@ namespace Frontier
         public static string Hash(string text)
         {using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","").ToLowerInvariant();}
         public static string RulesHash(RuleCatalog rules)=>Hash(JsonUtility.ToJson(rules));
-        internal static bool MatchesRulesBeforeFishTraps(RuleCatalog rules,string hash)
+        internal static bool MatchesEarlierAdditiveRules(RuleCatalog rules,string hash,out bool beforeFishTraps)
         {
-            if(rules.Entity(World.FishTrap)==null)return false;
+            beforeFishTraps=false;
             var previous=Clone(rules);
+            previous.entities=Array.FindAll(previous.entities,entity=>entity.id!=World.FieldWorksWagon);
+            if(rules.Entity(World.FieldWorksWagon)!=null&&hash==RulesHash(previous))return true;
+            if(rules.Entity(World.FishTrap)==null)return false;
             previous.entities=Array.FindAll(previous.entities,entity=>entity.id!=World.FishTrap);
-            return hash==RulesHash(previous);
+            beforeFishTraps=hash==RulesHash(previous);
+            return beforeFishTraps;
         }
         public static bool Finite(float value)=>!float.IsNaN(value)&&!float.IsInfinity(value);
         public static bool Finite(Vector2 value)=>Finite(value.x)&&Finite(value.y);
@@ -172,8 +176,8 @@ namespace Frontier
             static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
             bool currentRules=s.rulesHash==SnapshotCodec.RulesHash(rules);
-            bool beforeFishTraps=!currentRules&&SnapshotCodec.MatchesRulesBeforeFishTraps(rules,s.rulesHash);
-            Require(currentRules||beforeFishTraps,"rules changed; this save needs its original game version");
+            bool beforeFishTraps=false;
+            Require(currentRules||SnapshotCodec.MatchesEarlierAdditiveRules(rules,s.rulesHash,out beforeFishTraps),"rules changed; this save needs its original game version");
             Require((s.hasScenarioDocument?s.schema>=5&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
             if(s.hasScenarioDocument)
             {
@@ -188,6 +192,9 @@ namespace Frontier
             Require(teams!=null&&teams.Length==count,"team roster");var factions=new HashSet<int>();
             for(int i=0;i<count;i++){Require(teams[i]>=0&&teams[i]<=3,"team identity");factions.Add(teams[i]);}
             Require(factions.Count>=2,"at least two factions");
+            bool expedition=s.mapObjective?.mode==ExpeditionRushMode;
+            if(expedition)Require(currentRules&&!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema&&
+                rules.Entity(FieldWorksWagon)!=null,"Expedition Rush requires a supported standard map");
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
@@ -296,6 +303,9 @@ namespace Frontier
                 var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
                 {
+                    if(reward?.unit==FieldWorksWagon)
+                        Require(expedition&&diplomacy.age>=2&&reward.count==1&&
+                            string.IsNullOrEmpty(reward.technology)&&reward.crates.Equals(new Cost()),"Field Works Wagon age reward");
                     if(reward?.unit==IncaCourier)
                     {
                         Require(diplomacy.civilization==Inca&&diplomacy.age>=2&&reward.count==1&&
@@ -326,6 +336,8 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(definition.id==FieldWorksWagon)
+                    Require(expedition&&e.owner>=0&&e.Complete,"Field Works Wagon identity");
                 if(definition.id==FishTrap)
                     Require(!beforeFishTraps&&e.owner>=0&&savedLayout.IsWater(e.position),"fish trap location or rule catalog");
                 Require(SnapshotCodec.Finite(e.ravineSprintReadyAt)&&e.ravineSprintReadyAt>=0&&e.ravineSprintReadyAt<=s.time+RavineSprintCooldown+.001f&&
@@ -517,7 +529,8 @@ namespace Frontier
                     (definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
-                     definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)),
+                     definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)||
+                     expedition&&(definition.id=="market"||definition.id==FieldWorksDefenseFor(s.players[e.owner].state.civilization))),
                     "wagon foundation");
                 Require(SnapshotCodec.Finite(e.stealthReadyAt)&&e.stealthReadyAt>=0&&SnapshotCodec.Finite(e.revealedUntil)&&e.revealedUntil>=0,"stealth timers");
                 Require(!e.stealth||(definition.canStealth&&definition.scout&&definition.kind==EntityKind.Unit&&!definition.waterborne&&e.owner>=0&&e.Alive&&e.Complete&&e.garrisonedIn==0),"stealth capability or actor state");
@@ -579,6 +592,9 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployPasture)Require(definition.id==PastureWagon&&e.owner>=0&&
                         DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
                         "Pasture Wagon deployment");
+                    if(order.kind is OrderKind.DeployFieldDefense or OrderKind.DeployFieldMarket)
+                        Require(expedition&&definition.id==FieldWorksWagon&&e.Alive&&e.owner>=0&&order.target==0&&
+                            SpyglassMapPoint(order.point),"Field Works Wagon deployment");
                     if(order.kind==OrderKind.DeployRidgeCitadel)Require(definition.id==IncaRidgeworksTrain&&e.Alive&&
                         e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3&&
                         order.target==0&&SpyglassMapPoint(order.point),"Ridgeworks deployment");

@@ -155,6 +155,7 @@ namespace Frontier
                 World.Dojo=>World.DojoRickshaw,
                 World.Sheepfold=>World.PastureWagon,
                 World.IncaRidgeCitadel=>World.IncaRidgeworksTrain,
+                _ when world.ExpeditionRushActive&&world.IsFieldWorksBuilding(LocalPlayer,BuildingToPlace)=>World.FieldWorksWagon,
                 _=>null
             };
             int wagon=wagonDefinition==null?0:Selected.Find(id=>
@@ -517,6 +518,7 @@ namespace Frontier
                     {
                         bool append=edge.shift;
                         append=append&&BuildingToPlace!=World.Dojo&&
+                            !(game.World.IsFieldWorksBuilding(LocalPlayer,BuildingToPlace)&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.FieldWorksWagon))&&
                             !(BuildingToPlace==World.Sheepfold&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.PastureWagon))&&
                             !(BuildingToPlace==World.IncaRidgeCitadel&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.IncaRidgeworksTrain));
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));

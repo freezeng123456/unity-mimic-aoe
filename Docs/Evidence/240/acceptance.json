@@ -1,0 +1,116 @@
+{
+  "candidate": 240,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Expedition240/edit-final.xml",
+    "passed": 98,
+    "failed": 0,
+    "sha256": "cf4693423da729af8d450132658fc44a67fbd93d98755b394324eafcef983edf"
+  },
+  "playMode": {
+    "path": "Builds/Expedition240/play-final.xml",
+    "passed": 6,
+    "failed": 0,
+    "sha256": "203835fe609172b315f9f6f7822a1f579a0eaf50cdd9337aa1f4e1bc727357e8"
+  },
+  "fixedSeedComparison": {
+    "elimination": {
+      "source": "Builds/Expedition240/elimination/events.jsonl",
+      "eventsSha256": "0428a6a47c5d0a75d6ff060d099c54dca9ef0f0841bee9c2d9bb1cc0605f7bba",
+      "result": {
+        "objective": "elimination",
+        "aiDifficulty": "standard",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": -1,
+        "age0": 2,
+        "age1": 2,
+        "events": 13865,
+        "seconds": 480.02008056640625,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "players": {
+        "france": {
+          "age2Seconds": 211.3,
+          "shipmentsLanded": 3,
+          "firstShipmentSeconds": 72.2,
+          "fieldWagonsDeliveredByShipments": 0,
+          "fieldWagonsDeliveredByAdvancement": 0,
+          "firstFieldFoundationSeconds": null,
+          "fieldFoundations": []
+        },
+        "ottoman": {
+          "age2Seconds": 226.9,
+          "shipmentsLanded": 3,
+          "firstShipmentSeconds": 72.2,
+          "fieldWagonsDeliveredByShipments": 0,
+          "fieldWagonsDeliveredByAdvancement": 0,
+          "firstFieldFoundationSeconds": null,
+          "fieldFoundations": []
+        }
+      }
+    },
+    "expedition_rush": {
+      "source": "Builds/Expedition240/expedition_rush/events.jsonl",
+      "eventsSha256": "e17839824c6df1f626f855521f79cb250ca132b0e8d8aad412138cd800e409eb",
+      "result": {
+        "objective": "expedition_rush",
+        "aiDifficulty": "standard",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": -1,
+        "age0": 2,
+        "age1": 2,
+        "events": 14754,
+        "seconds": 480.02008056640625,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "players": {
+        "france": {
+          "age2Seconds": 205.3,
+          "shipmentsLanded": 6,
+          "firstShipmentSeconds": 60.6,
+          "fieldWagonsDeliveredByShipments": 6,
+          "fieldWagonsDeliveredByAdvancement": 1,
+          "firstFieldFoundationSeconds": 2.0,
+          "fieldFoundations": [
+            "Watchtower",
+            "Market",
+            "Watchtower",
+            "Watchtower"
+          ]
+        },
+        "ottoman": {
+          "age2Seconds": 223.3,
+          "shipmentsLanded": 5,
+          "firstShipmentSeconds": 60.6,
+          "fieldWagonsDeliveredByShipments": 5,
+          "fieldWagonsDeliveredByAdvancement": 1,
+          "firstFieldFoundationSeconds": 3.7,
+          "fieldFoundations": [
+            "Watchtower",
+            "Market",
+            "Watchtower",
+            "Watchtower"
+          ]
+        }
+      }
+    }
+  },
+  "execution": "Independent Unity project and batch mode without user window interaction",
+  "scope": "Deterministic AI opening through 480 simulated seconds on one map, plus focused mode and input regression tests. Does not establish multi-map balance or native FPS.",
+  "package": {
+    "path": "Builds/Expedition240/Frontier-Reckoning-240-macOS.zip",
+    "bytes": 195551173,
+    "sha256": "cc725767af1f0e70748190ca577fa4c10bc4e5ee0751d1ff66b04fc485d8025b",
+    "zipCrcVerified": true,
+    "matchingAppMembers": 187,
+    "validCodeSignature": true
+  }
+}
