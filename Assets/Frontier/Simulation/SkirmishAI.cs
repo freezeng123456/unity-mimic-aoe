@@ -510,7 +510,8 @@ namespace Frontier
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
                     if(t.units!=null&&t.units.Length>0&&!World.IsPalaceResearch(t.id))
                     {
-                        int units=world.UnitCountIncludingProduction(player,t.units[0]);
+                        int units=t.id==World.PalisadeMasonry?own.FindAll(e=>e.Alive&&World.IsPalisade(e.def.id)).Count:
+                            world.UnitCountIncludingProduction(player,t.units[0]);
                         if(t.units[0]=="longbow")units+=world.UnitCountIncludingProduction(player,World.BritishRanger);
                         if(units<4)continue;
                     }

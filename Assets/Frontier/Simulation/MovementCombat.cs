@@ -241,8 +241,10 @@ namespace Frontier
 
         private bool CanStationaryAutoTarget(EntityState actor,EntityState target)
         {
-            if(actor.stealth)return false;
+            if(actor.stealth||target.palisadeGateOpen)return false;
             if(!CanAttackTarget(actor,target)||!PatrolTargetInReach(actor,target))return false;
+            if(IsPalisade(target.def.id)&&actor.orders.Count>0&&actor.orders.Peek().kind==OrderKind.AttackMove&&
+                !PalisadeBlocksSegment(target,actor.position,actor.orders.Peek().point,actor.def.radius,out _))return false;
             if(actor.def.id==RegentDefinition&&actor.orders.Count==0&&EdgeDistance(actor,target)>5)return false;
             // A different channel cannot be chased indefinitely. Auto-fire only
             // chooses a cross-channel target already in effective weapon range.

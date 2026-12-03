@@ -16,9 +16,9 @@ namespace Frontier
             if(string.IsNullOrEmpty(requested))requested=string.IsNullOrEmpty(e.def.civilization)?"coast":e.def.civilization;
             return requested;
         }
-        public static void Build(Transform root,EntityState entity,Color team,string civilization,int age,bool irrigated=false)
+        public static void Build(Transform root,EntityState entity,Color team,string civilization,int age,bool irrigated=false,bool masonry=false)
         {
-            if(World.IsPalisade(entity.def.id)){BuildPalisade(root,entity,team,civilization,age);return;}
+            if(World.IsPalisade(entity.def.id)){BuildPalisade(root,entity,team,civilization,age,masonry);return;}
             new Builder(root,entity,team,CivilizationFor(entity,civilization),Mathf.Clamp(age,1,5),irrigated).Build();
         }
         sealed partial class Builder

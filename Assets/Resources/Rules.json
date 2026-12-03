@@ -11586,6 +11586,25 @@
   ],
   "techs": [
     {
+      "id": "palisade_masonry",
+      "name": "Stone Curtain",
+      "description": "Reinforce existing and future walls and gates with masonry. Their maximum health doubles.",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 280,
+        "coin": 220
+      },
+      "time": 48,
+      "units": [
+        "palisade_wall",
+        "palisade_wall_north",
+        "palisade_gate",
+        "palisade_gate_north"
+      ],
+      "health": 1
+    },
+    {
       "id": "meadow_rotation",
       "name": "Meadow Rotation",
       "description": "Idle sheep and beef cattle near a completed paddock fatten 30% faster.",

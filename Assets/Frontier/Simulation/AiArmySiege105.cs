@@ -15,16 +15,18 @@ namespace Frontier
             (unit.def.tags&Tags.Artillery)!=0&&unit.def.siegeDamage>=50&&unit.def.range>=10;
 
         internal static bool TryDispatch(World world,int player,List<EntityState> marching,List<EntityState> visibleEnemies,
-            Func<GameCommand,CommandResult> send,out Vector2 siegeTarget)
+            Func<GameCommand,CommandResult> send,out Vector2 siegeTarget,Vector2? marchDestination=null)
         {
             siegeTarget=Vector2.zero;
             if(world.TreatyActive||marching.Count==0)return false;
             var guns=marching.FindAll(IsSiegeGun);
             if(guns.Count==0)return false;
             var targets=new List<(EntityState building,float score)>();
+            var obstruction=marchDestination.HasValue?FindPalisadeObstruction(world,player,guns[0],visibleEnemies,marchDestination.Value):null;
+            if(obstruction!=null)targets.Add((obstruction,120));
             foreach(var enemy in visibleEnemies)
             {
-                if(enemy.def.kind!=EntityKind.Building||!VisibleRival(world,player,enemy))continue;
+                if(enemy.def.kind!=EntityKind.Building||World.IsPalisade(enemy.def.id)||!VisibleRival(world,player,enemy))continue;
                 float best=float.NegativeInfinity;
                 foreach(var gun in guns)
                 {
@@ -51,6 +53,43 @@ namespace Frontier
                 return true;
             }
             return false;
+        }
+
+        private static EntityState FindPalisadeObstruction(World world,int player,EntityState gun,List<EntityState> visibleEnemies,Vector2 destination)
+        {
+            if(!SameShore(world,gun.position,destination))return null;
+
+            var navigation=world.Navigation;
+            float radius=gun.def.radius;
+            Vector2 end=navigation.NearestWalkable(Vector2.MoveTowards(gun.position,destination,TargetReach),radius);
+            Vector2 direction=(end-gun.position).normalized;
+            EntityState blocker=null;
+            float first=1;
+            foreach(var wall in visibleEnemies)
+            {
+                if(!World.IsPalisade(wall.def.id)||!VisibleRival(world,player,wall)||!world.CanAttackTarget(gun,wall)||
+                    !World.PalisadeBlocksSegment(wall,gun.position,end,radius,out float entry))continue;
+                Vector2 normal=wall.def.width>wall.def.depth?Vector2.up:Vector2.right;
+                float crossing=Vector2.Dot(direction,normal);
+                if(Mathf.Abs(crossing)<.25f||entry>first||entry==first&&blocker!=null&&wall.id>=blocker.id)continue;
+                Vector2 exit=wall.position+normal*(Mathf.Sign(crossing)*2.5f);
+                Vector2 approach=wall.position-normal*(Mathf.Sign(crossing)*2.5f);
+                // A segment against a cliff or river does not make a usable
+                // breach even if the geometric line crosses it.
+                if(!navigation.IsWalkable(exit,radius)||!navigation.IsWalkable(approach,radius))continue;
+                first=entry;
+                blocker=wall;
+            }
+            if(blocker==null)return null;
+
+            // Probe only once per review, after a visible wall crosses the march
+            // line. A nearby opening is cheaper than stopping the wave to siege.
+            var detour=navigation.FindPath(gun.position,end,radius,maxExpandedNodes:4096);
+            if(detour.Count<2||(detour[detour.Count-1]-end).sqrMagnitude>.01f)return blocker;
+            float travel=0;
+            for(int i=1;i<detour.Count;i++)travel+=Vector2.Distance(detour[i-1],detour[i]);
+            float direct=Vector2.Distance(gun.position,end);
+            return travel-direct>=Mathf.Max(10,direct*.3f)?blocker:null;
         }
 
         static bool VisibleRival(World world,int player,EntityState enemy)=>enemy.Alive&&
@@ -168,7 +207,8 @@ namespace Frontier
                 {
                     bool focused=Order(gun,OrderKind.Attack,building.position,building.id,send);
                     if(gun==lead&&focused)
-                        world.Emit("AISiegeFocus",player,gun.id,"Artillery focuses on a visible structure",0,building.id,building.position);
+                        world.Emit("AISiegeFocus",player,gun.id,World.IsPalisade(building.def.id)?
+                            "Artillery focuses on a route-blocking palisade":"Artillery focuses on a visible structure",0,building.id,building.position);
                 }
                 else if(advancing&&gun==lead)
                     Order(gun,OrderKind.Move,leadPoint,0,send);

@@ -588,7 +588,7 @@ namespace Frontier
                 destination=objective;
                 Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
             }
-            else if(AiArmySiege105.TryDispatch(world,player,marching,visibleEnemies,Send,out var siegeTarget))
+            else if(AiArmySiege105.TryDispatch(world,player,marching,visibleEnemies,Send,out var siegeTarget,destination))
                 destination=siegeTarget;
             // The first departure must issue a real command even when an island
             // maps its far-bank goal to a nearby waiting point. Later reviews

@@ -93,13 +93,15 @@ namespace Frontier.Tests
                 World.Fog.Tick(World.Entities);
             }
 
-            public void Review(params EntityState[] extraKnown)
+            public void Review(params EntityState[] extraKnown)=>ReviewTowards(World.OpeningTownPosition(1),extraKnown);
+
+            public void ReviewTowards(Vector2 destination,params EntityState[] extraKnown)
             {
                 var own = World.Entities.Where(e => e.Alive && e.owner == 0).ToList();
                 var army = own.Where(e => e.Military && !e.def.waterborne).ToList();
                 var visible = World.Entities.Where(e => e.Alive && World.AreEnemies(0, e.owner) && World.IsVisible(0, e)).ToList();
                 visible.AddRange(extraKnown);
-                Plan.Review(own, army, visible, World.OpeningTownPosition(1), true, search, water, revolution, civilization);
+                Plan.Review(own, army, visible, destination, true, search, water, revolution, civilization);
             }
 
             public void TickUntil(Func<bool> condition, float seconds)
@@ -121,6 +123,57 @@ namespace Frontier.Tests
                             if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) == ring)
                                 yield return center + new Vector2(x, y);
             }
+        }
+
+        [Test]
+        public void MarchBreachesReinforcedGateAcrossALongDetourAndThenPassesThrough()
+        {
+            var arena=new Arena(origin:new Vector2(32,59.5f));
+            var world=arena.World;
+            var destination=new Vector2(58,59.5f);
+            var walls=Enumerable.Range(0,12).Select(i=>world.Spawn(i==6?World.PalisadeGateNorth:World.PalisadeWallNorth,
+                1,new Vector2(46,35.5f+i*4))).ToArray();
+            var gate=walls[6];
+            world.Players[1].age=3;
+            world.ApplyTechnology(1,World.PalisadeMasonry);
+            Assert.AreEqual(1800,gate.hp);
+            Assert.IsFalse(world.Navigation.ClearLine(arena.Gun.position,destination,arena.Gun.def.radius));
+
+            world.Fog.Reveal(0,gate.position,24);
+            arena.ReviewTowards(destination);
+            Assert.AreEqual(gate.id,arena.Gun.orders.Peek().target);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="AISiegeFocus"&&e.target==gate.id&&e.message.Contains("route-blocking")));
+
+            int reviewSteps=Mathf.CeilToInt(7/MatchSimulation.StepSeconds);
+            for(int i=0;i<2400&&gate.Alive&&!world.IsMatchEnded;i++)
+            {
+                if(i%reviewSteps==0)arena.ReviewTowards(destination);
+                world.Tick(MatchSimulation.StepSeconds);
+            }
+            Assert.IsFalse(gate.Alive,"Cannon must actually break the reinforced gate");
+            Assert.IsTrue(walls.Where(piece=>piece.id!=gate.id).All(piece=>piece.Alive));
+            Assert.IsTrue(world.Navigation.ClearLine(arena.Gun.position,destination,arena.Gun.def.radius));
+
+            for(int i=0;i<480&&!arena.Screens.Any(unit=>unit.Alive&&unit.position.x>48);i++)
+            {
+                if(i%reviewSteps==0)arena.ReviewTowards(destination);
+                world.Tick(MatchSimulation.StepSeconds);
+            }
+            Assert.IsTrue(arena.Screens.Any(unit=>unit.Alive&&unit.position.x>48),"Normal march must use the breach");
+        }
+
+        [Test]
+        public void SingleClosedGateWithNearbyRouteDoesNotHoldUpSiegeWave()
+        {
+            var arena=new Arena(origin:new Vector2(32,59.5f));
+            var world=arena.World;
+            var gate=world.Spawn(World.PalisadeGateNorth,1,new Vector2(44,59.5f));
+            world.Fog.Reveal(0,gate.position,14);
+            var goal=new Vector2(55,59.5f);
+            Assert.IsFalse(world.Navigation.ClearLine(arena.Gun.position,goal,arena.Gun.def.radius));
+            arena.ReviewTowards(goal);
+            Assert.AreEqual(OrderKind.AttackMove,arena.Gun.orders.Peek().kind,"A short bypass should keep the wave marching");
+            Assert.IsFalse(world.Events.Any(e=>e.kind=="AISiegeFocus"&&e.target==gate.id));
         }
 
         [Test]

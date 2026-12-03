@@ -1061,6 +1061,8 @@ namespace Frontier
         private static string ObjectName(World world,EntityState entity)
         {
             if(world.IndependenceActive&&entity.def.id=="treasure_xp")return "Supply Cache";
+            if(World.IsPalisade(entity.def.id)&&world.HasPalisadeMasonry(entity.owner))
+                return World.IsPalisadeGate(entity.def.id)?"Stone Gate":"Stone Wall";
             if(entity.owner>=0&&IsDutchMerchant(entity.def,world.Players[entity.owner].civilization))
                 return UnitDisplayName(entity.def,world.Players[entity.owner].civilization);
             return DetailedEnvironment.ResourceName(entity,world.MapId);

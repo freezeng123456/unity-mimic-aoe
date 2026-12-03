@@ -161,7 +161,7 @@ namespace Frontier
             Require(d.schema==ScenarioDocument.CurrentSchema&&d.width==128&&d.height==128,"unsupported format or map dimensions");
             Require(IsIdentifier(d.id)&&Text(d.name,100,true)&&Text(d.description,2000),"document ID/name/description");
             Require(IsHash(d.rulesHash)&&(d.rulesHash==SnapshotCodec.RulesHash(rules)||
-                SnapshotCodec.MatchesEarlierAdditiveRules(rules,d.rulesHash,out _,out _)),"rule catalog changed; use the original game rules");
+                SnapshotCodec.MatchesEarlierAdditiveRules(rules,d.rulesHash,out _,out _,out _)),"rule catalog changed; use the original game rules");
             Require(d.heightsCm?.Length==129*129&&d.surfaces?.Length==128*128,"terrain array dimensions");
             foreach(int v in d.heightsCm)Require(v>=-2000&&v<=10000,"terrain height range (-2000..10000 cm)");
             foreach(int v in d.surfaces)Require(v>=0&&v<=3,"surface must be grass/sand/mud/rock");

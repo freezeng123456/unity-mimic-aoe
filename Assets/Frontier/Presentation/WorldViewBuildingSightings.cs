@@ -28,7 +28,7 @@ namespace Frontier
                 {
                     var prior=view.sighting;
                     if(prior.definition!=sighting.definition||prior.civilization!=sighting.civilization||
-                        prior.owner!=sighting.owner||prior.age!=sighting.age)
+                        prior.owner!=sighting.owner||prior.age!=sighting.age||prior.palisadeMasonry!=sighting.palisadeMasonry)
                     {
                         DiscardRememberedBuilding(view);
                         view=null;
@@ -67,7 +67,7 @@ namespace Frontier
                 position=sighting.position,facing=sighting.facing,construction=sighting.construction,palisadeGateOpen=sighting.palisadeGateOpen
             };
             bool irrigated=entity.def.id==World.AztecChinampa&&world.ChinampaIrrigated(entity.position);
-            var model=ProceduralArt.BuildEntity(entity,root,sighting.civilization,sighting.age,world.MapId,irrigated?"irrigated":null);
+            var model=ProceduralArt.BuildEntity(entity,root,sighting.civilization,sighting.age,world.MapId,irrigated?"irrigated":sighting.palisadeMasonry?"masonry":null);
             var architecture=model.GetComponent<ArchitectureModel>();
             architecture?.SetConstruction(sighting.construction);
             TintRememberedGeometry(model);

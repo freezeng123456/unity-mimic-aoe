@@ -5,7 +5,7 @@ namespace Frontier
 {
     public static partial class DetailedArchitecture
     {
-        private static void BuildPalisade(Transform root,EntityState entity,Color team,string civilization,int age)
+        private static void BuildPalisade(Transform root,EntityState entity,Color team,string civilization,int age,bool masonry)
         {
             var axis=new GameObject("Palisade axis").transform;
             axis.SetParent(root,false);
@@ -15,7 +15,7 @@ namespace Frontier
             model.Civilization=CivilizationFor(entity,civilization);
             model.Age=Mathf.Clamp(age,1,5);
             bool gate=World.IsPalisadeGate(entity.def.id);
-            var size=new Vector3(entity.def.width,gate?3.1f:2.55f,entity.def.depth);
+            var size=new Vector3(entity.def.width,gate?3.1f:masonry?2.9f:2.55f,entity.def.depth);
             model.LocalBounds=new Bounds(Vector3.up*size.y*.5f,size);
 
             var bark=ArchitecturalMaterials.Get(S.Wood,new Color(.39f,.27f,.16f));
@@ -24,7 +24,29 @@ namespace Frontier
             var iron=ArchitecturalMaterials.Get(S.Metal,new Color(.29f,.3f,.31f));
             var banner=ArchitecturalMaterials.Get(S.Cloth,Color.Lerp(team,new Color(.37f,.32f,.24f),.23f));
             var structure=new ArchitecturalGeometry();
-            if(gate)
+            if(masonry)
+            {
+                var stone=ArchitecturalMaterials.Get(S.Stone,new Color(.56f,.52f,.46f));
+                var edge=ArchitecturalMaterials.Get(S.Stone,new Color(.63f,.60f,.55f));
+                if(gate)
+                {
+                    foreach(int side in new[]{-1,1})
+                    {
+                        float x=side*1.77f;
+                        AddStoneCourses(structure,x,.43f,2.76f,stone,edge);
+                        structure.Box(new Vector3(x,2.64f,0),new Vector3(.48f,.23f,.81f),edge);
+                        structure.Box(new Vector3(x,2.08f,-.387f),new Vector3(.19f,.39f,.04f),banner);
+                    }
+                    structure.Box(new Vector3(0,2.67f,0),new Vector3(3.62f,.34f,.56f),edge);
+                }
+                else
+                {
+                    AddStoneCourses(structure,0,3.98f,2.48f,stone,edge);
+                    structure.Box(new Vector3(0,2.47f,0),new Vector3(3.99f,.18f,.84f),edge);
+                    for(int i=0;i<5;i++)structure.Box(new Vector3(-1.63f+i*.81f,2.70f,0),new Vector3(.43f,.35f,.61f),stone);
+                }
+            }
+            else if(gate)
             {
                 foreach(int side in new[]{-1,1})
                 {
@@ -50,7 +72,7 @@ namespace Frontier
                 structure.Beam(new Vector3(1.64f,.22f,.24f),new Vector3(.96f,1.32f,.23f),.15f,.12f,bracing);
             }
 
-            model.Walls=structure.Create(axis,gate?"Gate posts and lintel":"Timber palisade stakes");
+            model.Walls=structure.Create(axis,masonry?"Cut stone courses":gate?"Gate posts and lintel":"Timber palisade stakes");
             if(gate)
             {
                 model.PalisadeLeft=BuildPalisadeLeaf(model.Walls,"Left gate leaf",-1.64f,1,bark,bracing,iron);
@@ -64,6 +86,24 @@ namespace Frontier
             scaffold.Beam(new Vector3(-1.82f,.38f,.33f),new Vector3(1.82f,.38f,.33f),.1f,.1f,bracing);
             model.Scaffold=scaffold.Create(axis,"Palisade setting-out stakes");
             model.SetConstruction(entity.construction);
+        }
+
+        private static void AddStoneCourses(ArchitecturalGeometry structure,float center,float width,float height,Material stone,Material edge)
+        {
+            structure.Box(new Vector3(center,height*.5f,0),new Vector3(width-.03f,height,.63f),stone);
+            const int courses=6;
+            int blocks=width>1?7:1;
+            for(int row=0;row<courses;row++)
+            {
+                int count=blocks+((row%2==1&&blocks>1)?1:0);
+                float block=width/count;
+                for(int col=0;col<count;col++)
+                {
+                    var position=new Vector3(center-width*.5f+(col+.5f)*block,(row+.5f)*height/courses,0);
+                    var size=new Vector3(block-.035f,height/courses-.032f,.704f+(row+col)%3*.02f);
+                    structure.Box(position,size,(row*5+col)%4==0?edge:stone);
+                }
+            }
         }
 
         private static Transform BuildPalisadeLeaf(Transform parent,string name,float hinge,int direction,Material boards,Material bracing,Material iron)

@@ -25,11 +25,33 @@ namespace Frontier
         public const string PalisadeWall="palisade_wall",PalisadeWallNorth="palisade_wall_north";
         public const string PalisadeGate="palisade_gate",PalisadeGateNorth="palisade_gate_north";
         public const int PalisadeSegmentLength=4,PalisadeLineLimit=12;
+        public const string PalisadeMasonry="palisade_masonry";
         public static readonly Cost PalisadeGateCost=new Cost(0,55,0);
 
         public static bool IsPalisadeWall(string item)=>item is PalisadeWall or PalisadeWallNorth;
         public static bool IsPalisadeGate(string item)=>item is PalisadeGate or PalisadeGateNorth;
         public static bool IsPalisade(string item)=>IsPalisadeWall(item)||IsPalisadeGate(item);
+
+        public bool HasPalisadeMasonry(int player)=>P(player)?.technologies.Contains(PalisadeMasonry)==true;
+
+        internal static bool PalisadeBlocksSegment(EntityState wall,Vector2 from,Vector2 to,float radius,out float entry)
+        {
+            entry=0;
+            if(!wall.Alive||wall.palisadeGateOpen||!IsPalisade(wall.def.id))return false;
+            Vector2 origin=from-wall.position,delta=to-from;
+            float exit=1;
+            return ClipPalisadeAxis(origin.x,delta.x,wall.def.width*.5f+radius,ref entry,ref exit)&&
+                ClipPalisadeAxis(origin.y,delta.y,wall.def.depth*.5f+radius,ref entry,ref exit);
+        }
+
+        private static bool ClipPalisadeAxis(float origin,float delta,float halfWidth,ref float entry,ref float exit)
+        {
+            if(Mathf.Abs(delta)<.0001f)return Mathf.Abs(origin)<halfWidth;
+            float first=(-halfWidth-origin)/delta,second=(halfWidth-origin)/delta;
+            entry=Mathf.Max(entry,Mathf.Min(first,second));
+            exit=Mathf.Min(exit,Mathf.Max(first,second));
+            return entry<exit;
+        }
 
         private static Vector2 PalisadeAxis(string heading)=>heading switch
         {

@@ -1,0 +1,34 @@
+{
+  "candidate": 244,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Masonry244/edit-final.xml",
+    "passed": 39,
+    "failed": 0,
+    "sha256": "c98f61bc921bbc79f03798dfce517c52f78e9a0cd38b42c867c997b8e41c46a6",
+    "focusedCases": [
+      "MarchBreachesReinforcedGateAcrossALongDetourAndThenPassesThrough",
+      "SingleClosedGateWithNearbyRouteDoesNotHoldUpSiegeWave",
+      "PaidTownResearchKeepsHealthFractionAndGatePassageAcrossRestore"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/Masonry244/play.xml",
+    "passed": 7,
+    "failed": 0,
+    "sha256": "01040b2809dd1e0c078818bb5ddc6029e4045c55319daa1019d70805c5189314",
+    "focusedCases": [
+      "TownResearchReplacesTimberWithStoneAndKeepsTheGateOpen"
+    ]
+  },
+  "execution": "Independent Unity project in batch mode, with synthetic mouse and keyboard input.",
+  "scope": "Controlled committed siege waves with long and short detours, paid town research, gate state and normal input. No mass-unit performance claim.",
+  "package": {
+    "path": "Builds/Masonry244/Frontier-Reckoning-244-macOS.zip",
+    "bytes": 195566250,
+    "sha256": "6759cf45dd8763fcccc3579b34203f9b21f177cd0375a53b102d09ece80c121e",
+    "zipCrcVerified": true,
+    "matchingAppMembers": 187,
+    "validCodeSignature": true
+  }
+}

@@ -406,7 +406,8 @@ namespace Frontier
                 var skinnedAsset=ResolveSkinnedAsset(entity);
                 var skinned=skinnedAsset!=null?skinnedAsset.Create(root,entity.owner):null;
                 string artVariant=entity.def.id==World.AztecChinampa&&game.World.ChinampaIrrigated(entity.position)
-                    ?"irrigated":SkinnedTroopBodies.VariantFor(entity.def.id,player);
+                    ?"irrigated":World.IsPalisade(entity.def.id)&&game.World.HasPalisadeMasonry(entity.owner)
+                    ?"masonry":SkinnedTroopBodies.VariantFor(entity.def.id,player);
                 var model=skinned!=null?skinned.ModelRoot:ProceduralArt.BuildEntity(entity,root,player?.civilization,
                     player?.age??1,game.World.MapId,artVariant);
                 var architecture=model.GetComponent<ArchitectureModel>();
@@ -434,6 +435,7 @@ namespace Frontier
         private string VisualKey(EntityState entity)
         {
             string key=entity.def.id+"_"+entity.owner;
+            if(World.IsPalisade(entity.def.id)&&game.World.HasPalisadeMasonry(entity.owner))key+="_masonry";
             var skinnedAsset=ResolveSkinnedAsset(entity);
             if(skinnedAsset!=null)return key+"_skin_"+skinnedAsset.CacheKey;
             if(entity.def.kind==EntityKind.Unit)

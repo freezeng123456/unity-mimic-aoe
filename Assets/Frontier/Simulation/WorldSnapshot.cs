@@ -53,13 +53,19 @@ namespace Frontier
         public static string Hash(string text)
         {using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","").ToLowerInvariant();}
         public static string RulesHash(RuleCatalog rules)=>Hash(JsonUtility.ToJson(rules));
-        internal static bool MatchesEarlierAdditiveRules(RuleCatalog rules,string hash,out bool beforeFishTraps,out bool beforeFieldWorks)
+        internal static bool MatchesEarlierAdditiveRules(RuleCatalog rules,string hash,out bool beforeFishTraps,out bool beforeFieldWorks,out bool beforePalisades)
         {
-            beforeFishTraps=beforeFieldWorks=false;
+            beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(rules.Tech(World.PalisadeMasonry)!=null)
+            {
+                previous.techs=Array.FindAll(previous.techs,tech=>tech.id!=World.PalisadeMasonry);
+                if(hash==RulesHash(previous))return true;
+            }
             if(rules.Entity(World.PalisadeWall)!=null)
             {
                 previous.entities=Array.FindAll(previous.entities,entity=>!World.IsPalisade(entity.id));
+                beforePalisades=true;
                 if(hash==RulesHash(previous))return true;
             }
             if(rules.Entity(World.FieldWorksWagon)!=null)
@@ -185,8 +191,8 @@ namespace Frontier
             static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
             bool currentRules=s.rulesHash==SnapshotCodec.RulesHash(rules);
-            bool beforeFishTraps=false,beforeFieldWorks=false;
-            Require(currentRules||SnapshotCodec.MatchesEarlierAdditiveRules(rules,s.rulesHash,out beforeFishTraps,out beforeFieldWorks),"rules changed; this save needs its original game version");
+            bool beforeFishTraps=false,beforeFieldWorks=false,beforePalisades=false;
+            Require(currentRules||SnapshotCodec.MatchesEarlierAdditiveRules(rules,s.rulesHash,out beforeFishTraps,out beforeFieldWorks,out beforePalisades),"rules changed; this save needs its original game version");
             Require((s.hasScenarioDocument?s.schema>=5&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
             if(s.hasScenarioDocument)
             {
@@ -347,7 +353,7 @@ namespace Frontier
                 var definition=rules.Entity(saved.definition);
                 if(IsPalisade(definition.id))
                 {
-                    Require(currentRules&&e.owner>=0&&PalisadeAligned(definition,e.position)&&SpyglassMapPoint(e.position)&&
+                    Require(!beforePalisades&&e.owner>=0&&PalisadeAligned(definition,e.position)&&SpyglassMapPoint(e.position)&&
                         (!IsPalisadeGate(definition.id)||e.Complete),"palisade identity");
                     if(e.Alive)
                     {
