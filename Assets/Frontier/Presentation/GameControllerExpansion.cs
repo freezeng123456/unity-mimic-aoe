@@ -92,7 +92,7 @@ namespace Frontier
             SelectedMap=World.MapId;MatchSeed=World.Seed;AgeLimit=World.MaxAge;SelectedObjective=World.MapObjective.mode;
             Autoplay=false;SimulationSpeed=1;InMenu=false;PausedForFocusLoss=false;audioCursor=World.Events.Count;
             frameTimes.Clear();nextTelemetry=World.Time+60;LastSimulationFrameMs=0;
-            View.ResetWorld();Controls.ResetSelection();Controls.Focus(World.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
+            View.ResetWorld();Controls.ResetSelection();Controls.FocusOpeningView(World.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
             BeginRecording("guided_scenario");
             Notify(next.Definition.Title+" · "+next.StartingSetupDescription);return true;
         }

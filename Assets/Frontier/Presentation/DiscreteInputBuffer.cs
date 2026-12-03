@@ -17,7 +17,7 @@ namespace Frontier
         {
             public EdgeKind kind;
             public Vector2 position;
-            public bool pressed,shift,saveGroup;
+            public bool pressed,shift,alt,saveGroup;
             public Key key;
             public PlayerAction action;
             public double time;
@@ -94,6 +94,7 @@ namespace Frontier
                     for(int i=0;i<keys.Length;i++){keys[i]=keyboard.allKeys[i].keyCode;keyDown[i]=keyboard.allKeys[i].isPressed;}
                 }
                 shift=Pressed(keyboard.leftShiftKey,ev)||Pressed(keyboard.rightShiftKey,ev);
+                bool alt=Pressed(keyboard.leftAltKey,ev)||Pressed(keyboard.rightAltKey,ev);
                 saveGroup=Pressed(keyboard.leftCtrlKey,ev)||Pressed(keyboard.rightCtrlKey,ev)||Pressed(keyboard.leftMetaKey,ev)||Pressed(keyboard.rightMetaKey,ev);
                 for(int i=0;i<keys.Length;i++)
                 {
@@ -106,7 +107,7 @@ namespace Frontier
                         // Modifier and unused-key state still updates, but must
                         // not manufacture a world shortcut or interrupt a click.
                         if(action!=PlayerAction.None||keys[i]==Key.Escape||keys[i]==Key.F9||keys[i]>=Key.Digit1&&keys[i]<=Key.Digit0)
-                            Enqueue(new Edge{kind=EdgeKind.Key,key=keys[i],action=action,pressed=true,time=ev.time,shift=shift,saveGroup=saveGroup,position=position});
+                            Enqueue(new Edge{kind=EdgeKind.Key,key=keys[i],action=action,pressed=true,time=ev.time,shift=shift,alt=alt,saveGroup=saveGroup,position=position});
                     }
                     keyDown[i]=down;
                 }

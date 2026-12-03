@@ -108,7 +108,7 @@ namespace Frontier
             {
                 MatchSaveStore.Write(MatchSaveStore.SlotPath(SaveDirectory,slot),new SavedMatch{matchId=MatchId,appVersion=Application.version,
                     world=World.CaptureState(),simulation=Simulation.CaptureState(),cameraPosition=GameCamera.transform.position,cameraSize=GameCamera.orthographicSize,
-                    cameraFocus=Controls.CameraFocus,selection=Controls.Selected.ToArray(),groups=Controls.CaptureGroups(),
+                    cameraFocus=Controls.CameraFocus,cameraOrbit=Controls.CameraOrbit,selection=Controls.Selected.ToArray(),groups=Controls.CaptureGroups(),
                     muted=Muted,environmentSound=EnvironmentSoundEnabled,music=MusicEnabled,autoplay=Autoplay,simulationSpeed=SimulationSpeed,
                     guided=Guided?.CaptureState()});
                 Notify("Saved to slot "+slot);Debug.Log("FRONTIER_SAVE slot="+slot+" match="+MatchId+" time="+World.Time);return true;
@@ -131,7 +131,7 @@ namespace Frontier
                 configuredDecks[PlayerCivilization]=new List<string>(World.Players[0].deck);
                 RestoreRosterConfiguration();SyncScenarioSelectionFromWorld();Autoplay=Guided==null&&saved.autoplay;SimulationSpeed=saved.simulationSpeed;
                 InMenu=false;PausedForFocusLoss=false;audioCursor=World.Events.Count;frameTimes.Clear();nextTelemetry=World.Time+60;LastSimulationFrameMs=0;
-                View.ResetWorld();Controls.ResetSelection();Controls.RestoreCamera(saved.cameraFocus,saved.cameraSize);Controls.RestoreSelection(saved.selection);Controls.RestoreGroups(saved.groups);
+                View.ResetWorld();Controls.ResetSelection();Controls.RestoreCamera(saved.cameraFocus,saved.cameraSize,saved.cameraOrbit);Controls.RestoreSelection(saved.selection);Controls.RestoreGroups(saved.groups);
                 Controls.ClearTransientInput();Hud.ShowGame();World.Paused=true;Audio.PauseAll(true);Hud.ShowPause(true);
                 BeginRecording("loaded_checkpoint");
                 Notify("Loaded slot "+slot+" · resume when ready");Debug.Log("FRONTIER_LOAD slot="+slot+" match="+MatchId+" time="+World.Time);return true;
@@ -223,7 +223,7 @@ namespace Frontier
             Simulation=new MatchSimulation(World,AutomatedSlots(World.Players.Length),OpponentDifficulty);
             InMenu=false;QuietNotice=true;Notice=Autoplay?"Spectating":
                 World.IndependenceActive?"Gather, build and claim trade sites to finance your army.":"Explore, gather, build. Earn XP and choose a shipment with H.";noticeUntil=12;
-            View.ResetWorld();Controls.ResetSelection();Controls.Focus(World.OpeningTownPosition(0));
+            View.ResetWorld();Controls.ResetSelection();Controls.FocusOpeningView(World.OpeningTownPosition(0));
             Hud.ShowGame();
             BeginRecording(Autoplay?"autoplay":"normal");
         }

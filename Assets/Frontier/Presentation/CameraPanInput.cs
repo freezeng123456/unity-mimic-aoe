@@ -11,6 +11,11 @@ namespace Frontier
             return new Vector2((bindings.IsPressed(keyboard,PlayerAction.CameraRight)?1:0)-(bindings.IsPressed(keyboard,PlayerAction.CameraLeft)?1:0),
                 (bindings.IsPressed(keyboard,PlayerAction.CameraUp)?1:0)-(bindings.IsPressed(keyboard,PlayerAction.CameraDown)?1:0)).normalized;
         }
+        internal static Vector2 OrbitDirection(Keyboard keyboard)
+        {
+            return new Vector2((keyboard.rightArrowKey.isPressed?1:0)-(keyboard.leftArrowKey.isPressed?1:0),
+                (keyboard.downArrowKey.isPressed?1:0)-(keyboard.upArrowKey.isPressed?1:0));
+        }
         public static Vector2 EdgeDirection(Vector2 pointer,Vector2 viewport,bool focused)
         {
             if(!focused||viewport.x<=0||viewport.y<=0||pointer.x<0||pointer.y<0||pointer.x>=viewport.x||pointer.y>=viewport.y)return Vector2.zero;

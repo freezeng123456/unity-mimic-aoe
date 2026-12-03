@@ -1,0 +1,46 @@
+{
+  "candidate": 233,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Camera233/edit.xml",
+    "passed": 7,
+    "failed": 0,
+    "sha256": "1e2b3157611b1dfa075031ef5a16371336432673c88707875319693cec6b3d42"
+  },
+  "playMode": {
+    "path": "Builds/Camera233/play.xml",
+    "passed": 7,
+    "failed": 0,
+    "sha256": "c67eca86c5e1396b470e2f97e4ab3d95145e9cc4ecfa141e8fcf0176f3d13afb"
+  },
+  "initialNoGraphicsAttempt": {
+    "path": "Builds/Camera233/play-first.xml",
+    "observation": "The Home City test needs a render texture. It passed in the subsequent batch run with rendering."
+  },
+  "coverage": [
+    "Keyboard orbit changes yaw and pitch while keeping the pivot and zoom.",
+    "Ordinary panning follows the rotated screen axes. The reset chord preserves focus and zoom.",
+    "Drag selection and contextual attack resolve the intended soldiers after a camera turn.",
+    "A rotated screen ray hits the bridge deck. The minimap viewport corner is drawn at the projected world position. A minimap click preserves orbit.",
+    "A real save-load cycle restores orbit. A legacy save with no orbit field opens at the opening angle."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1754,
+    "byteIdentical": 1750,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-233.app",
+    "zip_path": "Builds/Camera233/Frontier-Reckoning-233-macOS.zip",
+    "zip_bytes": 195536733,
+    "zip_sha256": "890a50aa4a471b8ef442a53ef15eba67ed4bb2fdd1b173bbbfb69475ee353aef",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

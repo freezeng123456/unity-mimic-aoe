@@ -199,7 +199,7 @@ namespace Frontier
         {
             Settings.Captions.Clear();Audio.ResetMatch();audioCursor=World?.Events.Count??0;
             Controls.CancelTargetMode();Controls.ClearTransientInput();Hud.InvalidateActions();
-            if(newWorld){View.ResetWorld();Controls.ResetSelection();Controls.Focus(World.OpeningTownPosition(LocalPlayerSlot));}
+            if(newWorld){View.ResetWorld();Controls.ResetSelection();Controls.FocusOpeningView(World.OpeningTownPosition(LocalPlayerSlot));}
             if(newWorld)Hud.ShowGame();Audio.PauseAll(IsPaused);
         }
         public CommandRequest SubmitCommand(GameCommand command,Action<CommandResult> resolved=null,long expectedQueueId=0)

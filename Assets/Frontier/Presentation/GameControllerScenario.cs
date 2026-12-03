@@ -173,7 +173,7 @@ namespace Frontier
             for(int i=0;i<next.Players.Length;i++)SetDeck(i,i==0?DeckPreset:"military");
             IsScenarioPlaytest=editorPlaytest;ScenarioEditorOpen=false;Autoplay=observation;SimulationSpeed=observation?SimulationSpeed:1;InMenu=false;
             PausedForFocusLoss=false;audioCursor=next.Events.Count;frameTimes.Clear();nextTelemetry=next.Time+60;LastSimulationFrameMs=0;
-            Controls.ResetSelection();View.ResetWorld();Controls.Focus(next.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
+            Controls.ResetSelection();View.ResetWorld();Controls.FocusOpeningView(next.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
             BeginRecording(observation?"autoplay_authored_scenario":editorPlaytest?"editor_playtest":"authored_scenario");
             Notify(document.name+" · "+(observation?"AI OBSERVATION":editorPlaytest?"PLAYTEST · Return to editor keeps the draft":"AUTHORED SCENARIO"));return true;
         }

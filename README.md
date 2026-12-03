@@ -139,7 +139,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 232，可用 231 回退。** 本地包为 `Builds/Performance232/Frontier-Reckoning-232-macOS.zip`。 [232 寻路性能](Docs/Content-232.md)
+**当前本地开发候选为 233，可用 232 回退。** 本地包为 `Builds/Camera233/Frontier-Reckoning-233-macOS.zip`。 [233 战场镜头](Docs/Content-233.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

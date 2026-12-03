@@ -18,6 +18,8 @@ namespace Frontier
         public readonly List<int> Selected=new List<int>();
         private readonly Dictionary<int,List<int>> groups=new Dictionary<int,List<int>>();
         public Vector2 CameraFocus {get;private set;}
+        // Yaw and pitch offset in degrees, relative to the opening view.
+        public Vector2 CameraOrbit {get;private set;}
         public Vector2 GroundMouse {get;private set;}
         public string BuildingToPlace="";
         private string ageWonderChoice="";
@@ -60,8 +62,13 @@ namespace Frontier
         public void Initialize(GameController controller)
         {game=controller;inputTrace=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-frontierInputTrace")>=0;input=new DiscreteInputBuffer(inputTrace,game.Settings);game.Settings.Changed+=ClearTransientInput;}
         public void Focus(Vector2 point){ResetDoubleClick();CameraFocus=new Vector2(Mathf.Clamp(point.x,7,121),Mathf.Clamp(point.y,7,121));UpdateCamera();}
-        public void RestoreCamera(Vector2 focus,float size)
-        {ResetDoubleClick();zoom=Mathf.Clamp(size,12,47);Focus(focus);groundCached=false;}
+        public void RestoreCamera(Vector2 focus,float size,Vector2 orbit=default)
+        {zoom=Mathf.Clamp(size,12,47);CameraOrbit=LimitCameraOrbit(orbit);Focus(focus);groundCached=false;}
+        internal void FocusOpeningView(Vector2 point)
+        {CameraOrbit=Vector2.zero;Focus(point);}
+
+        private static Vector2 LimitCameraOrbit(Vector2 orbit)
+            =>new Vector2(Mathf.Repeat(orbit.x%360+180,360)-180,Mathf.Clamp(orbit.y,-12,22));
         public ControlGroupSnapshot[] CaptureGroups()
         {
             var result=new List<ControlGroupSnapshot>();for(int number=0;number<10;number++)if(groups.TryGetValue(number,out var members))result.Add(new ControlGroupSnapshot{number=number,actors=members.ToArray()});return result.ToArray();
@@ -85,8 +92,11 @@ namespace Frontier
         {
             if(game.GameCamera==null)return;
             float ground=game.World?.Layout.HasScenario==true?game.World.SurfaceHeight(CameraFocus):0;
-            game.GameCamera.transform.position=new Vector3(CameraFocus.x,50+ground,CameraFocus.y-42);
-            game.GameCamera.transform.rotation=Quaternion.Euler(50,0,0);game.GameCamera.orthographicSize=zoom;
+            var pivot=new Vector3(CameraFocus.x,ground,CameraFocus.y);
+            var orientation=Quaternion.Euler(50+CameraOrbit.y,CameraOrbit.x,0);
+            var offset=Quaternion.Euler(CameraOrbit.y,CameraOrbit.x,0)*new Vector3(0,50,-42);
+            game.GameCamera.transform.SetPositionAndRotation(pivot+offset,orientation);
+            game.GameCamera.orthographicSize=zoom;
         }
         public EntityState FirstSelected
         {
@@ -366,17 +376,31 @@ namespace Frontier
                 if(mouse.leftButton.isPressed&&beganMinimap&&game.Hud.TryMinimapPoint(pointer,out var mini))Focus(mini);
                 if(mouse.leftButton.isPressed&&beganWorld&&(pointer-DragStart).sqrMagnitude>ClickSlopSquared)Dragging=true;
             }
-            Vector2 pan=Vector2.zero;
-            if(!game.Hud.ModalVisible)
-            {
-                pan=CameraPanInput.KeyDirection(keys,game.Settings.Bindings);
-                if(!game.Hud.BlocksCameraEdgePan(pointer))pan+=CameraPanInput.EdgeDirection(pointer,new Vector2(Screen.width,Screen.height),Application.isFocused);
-                pan=Vector2.ClampMagnitude(pan,1);
-                if(mouse.middleButton.isPressed)pan-=(pointer-lastMouse)*.08f;
-            }
-            if(pan.sqrMagnitude>0)Focus(CameraFocus+pan*Time.unscaledDeltaTime*30*(zoom/26));lastMouse=pointer;
+            if(!game.Hud.ModalVisible)UpdateCameraMotion(keys,mouse,pointer);
+            lastMouse=pointer;
             if(!game.Hud.BlocksWorldInput(pointer)){float scroll=mouse.scroll.ReadValue().y;if(Mathf.Abs(scroll)>.01f){zoom=Mathf.Clamp(zoom-scroll*.018f,12,47);UpdateCamera();}}
             GroundMouse=HoverGroundPoint(pointer);
+        }
+        private void UpdateCameraMotion(Keyboard keys,Mouse mouse,Vector2 pointer)
+        {
+            if(keys.leftAltKey.isPressed||keys.rightAltKey.isPressed)
+            {
+                var orbit=CameraPanInput.OrbitDirection(keys);
+                if(orbit!=Vector2.zero&&!beganWorld&&!beganMinimap)
+                {
+                    var next=LimitCameraOrbit(CameraOrbit+Vector2.Scale(orbit,new Vector2(100,45))*Time.unscaledDeltaTime);
+                    if(next!=CameraOrbit){CameraOrbit=next;ResetDoubleClick();UpdateCamera();}
+                }
+                return;
+            }
+
+            var pan=CameraPanInput.KeyDirection(keys,game.Settings.Bindings);
+            if(!game.Hud.BlocksCameraEdgePan(pointer))pan+=CameraPanInput.EdgeDirection(pointer,new Vector2(Screen.width,Screen.height),Application.isFocused);
+            pan=Vector2.ClampMagnitude(pan,1);
+            if(mouse.middleButton.isPressed)pan-=(pointer-lastMouse)*.08f;
+            if(pan==Vector2.zero)return;
+            var offset=Quaternion.Euler(0,CameraOrbit.x,0)*new Vector3(pan.x,0,pan.y);
+            Focus(CameraFocus+new Vector2(offset.x,offset.z)*Time.unscaledDeltaTime*30*(zoom/26));
         }
         private void HandleEscape()
         {
@@ -404,6 +428,15 @@ namespace Frontier
         private void ProcessKey(Edge edge)
         {
             ResetDoubleClick();
+            if(edge.alt)
+            {
+                if(edge.key==Key.Digit0)
+                {
+                    if(!beganWorld&&!beganMinimap){CameraOrbit=Vector2.zero;UpdateCamera();}
+                    return;
+                }
+                if(edge.key is Key.LeftArrow or Key.RightArrow or Key.UpArrow or Key.DownArrow)return;
+            }
             if((game.IsWatching||game.Autoplay||game.IsLan&&!game.CanSubmitOrders)&&edge.action!=PlayerAction.None&&edge.action!=PlayerAction.IdleWorker&&edge.action!=PlayerAction.TownCenter&&edge.action!=PlayerAction.Army&&edge.action!=PlayerAction.FocusSelection&&edge.action!=PlayerAction.ZoomIn&&edge.action!=PlayerAction.ZoomOut)return;
             switch(edge.action)
             {

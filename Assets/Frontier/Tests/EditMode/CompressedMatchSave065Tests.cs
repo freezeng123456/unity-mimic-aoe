@@ -65,8 +65,16 @@ namespace Frontier.Tests
         }
         [Test] public void LegacySchemaOneRetainsTheOriginalMatchAndDoesNotRewriteTheFile()
         {
-            var save=Match(World());string payload=JsonUtility.ToJson(save);Envelope(new SaveEnvelope{payload=payload,sha256=SnapshotCodec.Hash(payload)});
-            byte[] before=File.ReadAllBytes(path);Assert.AreEqual(payload,JsonUtility.ToJson(MatchSaveStore.Read(path,"0.8.0")));CollectionAssert.AreEqual(before,File.ReadAllBytes(path));
+            string current=JsonUtility.ToJson(Match(World()));
+            string orbitField=",\"cameraOrbit\":"+JsonUtility.ToJson(Vector2.zero);
+            StringAssert.Contains(orbitField,current);
+            string payload=current.Replace(orbitField,"");
+            Envelope(new SaveEnvelope{payload=payload,sha256=SnapshotCodec.Hash(payload)});
+            byte[] before=File.ReadAllBytes(path);
+            var restored=MatchSaveStore.Read(path,"0.8.0");
+            Assert.AreEqual(Vector2.zero,restored.cameraOrbit);
+            Assert.AreEqual(current,JsonUtility.ToJson(restored));
+            CollectionAssert.AreEqual(before,File.ReadAllBytes(path));
         }
         [Test] public void DamagedGzipHashAmbiguousPayloadAndNoncanonicalBase64AreRejected()
         {

@@ -252,7 +252,8 @@ namespace Frontier
             notice.gameObject.name="Command feedback";
             notice.verticalOverflow=VerticalWrapMode.Truncate;
             BuildBattleTooltip();
-            var mapHover=mini.gameObject.AddComponent<FrontierHover>();mapHover.hud=this;mapHover.message="MINIMAP\nLeft-click to view · Right-click to move\nIn Attack Move mode, click to choose the destination.";
+            var mapHover=mini.gameObject.AddComponent<FrontierHover>();mapHover.hud=this;
+            mapHover.message="MINIMAP\nLeft-click to view · Right-click to move\nIn Attack Move mode, click to choose the destination.\nOption / Alt + arrows to orbit · Option / Alt + 0 to reset";
             AddGuidedHud();AddReplayHud();AddLanHud();actionEntity=-1;actionSelection.Clear();InvalidateActions();ApplyPreferences();
         }
         internal bool NeedsUiLayoutAt(Vector2 point)

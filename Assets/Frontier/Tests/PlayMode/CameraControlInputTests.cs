@@ -42,5 +42,94 @@ namespace Frontier.Tests
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return Ready();game.ReturnToMenu();yield return Ready();before=game.Controls.CameraFocus;
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.UpArrow));yield return Ready();Assert.AreEqual(before,game.Controls.CameraFocus);
         }
+
+        [UnityTest] public IEnumerator OptionArrowsOrbitTheFocusAndPlainArrowsPanInScreenDirection()
+        {
+            var focus=new Vector2(64,64);
+            var camera=game.GameCamera;
+            game.Controls.RestoreCamera(focus,19);
+            var pivot=new Vector3(focus.x,0,focus.y);
+            var originalScreen=camera.WorldToViewportPoint(pivot);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.LeftAlt,Key.RightArrow,Key.UpArrow));
+            yield return new WaitForSecondsRealtime(.35f);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return Ready();
+
+            var orbit=game.Controls.CameraOrbit;
+            Assert.Greater(orbit.x,12);
+            Assert.Less(orbit.y,-3);
+            Assert.AreEqual(focus,game.Controls.CameraFocus);
+            var projected=camera.WorldToViewportPoint(pivot);
+            Assert.Less(Vector2.Distance(originalScreen,projected),.001f);
+            Assert.AreEqual(19,camera.orthographicSize);
+
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.UpArrow));
+            yield return new WaitForSecondsRealtime(.16f);
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return Ready();
+            var panned=game.Controls.CameraFocus;
+            var screenForward=Quaternion.Euler(0,orbit.x,0)*Vector3.forward;
+            Assert.Greater(Vector2.Distance(panned,focus),.1f);
+            Assert.Greater(Vector2.Dot((panned-focus).normalized,new Vector2(screenForward.x,screenForward.z)),.999f);
+
+            // Release both keys before dispatch, as on a fast physical tap.
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.LeftAlt,Key.Digit0));
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return Ready();
+            Assert.AreEqual(Vector2.zero,game.Controls.CameraOrbit);
+            Assert.AreEqual(panned,game.Controls.CameraFocus);
+            Assert.AreEqual(19,camera.orthographicSize);
+            Assert.That(Quaternion.Angle(camera.transform.rotation,Quaternion.Euler(50,0,0)),Is.LessThan(.01f));
+        }
+
+        [UnityTest] public IEnumerator RotatedCameraCanDragSelectAndRightClickAnEnemy()
+        {
+            game.Controls.RestoreCamera(site,19,new Vector2(68,-7));
+            var a=SpawnHere("musketeer",0,site+new Vector2(-2,-1));
+            var b=SpawnHere("pike",0,site+new Vector2(2,1));
+            var enemy=SpawnHere("musketeer",1,site+Vector2.up*9);
+            yield return Ready();
+
+            Vector2 first=ScreenPoint(a.position,1),second=ScreenPoint(b.position,1);
+            Vector2 lower=Vector2.Min(first,second)-Vector2.one*9,upper=Vector2.Max(first,second)+Vector2.one*9;
+            AssertWorldPoint(lower);AssertWorldPoint(upper);
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=lower}.WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=upper}.WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=upper});yield return Ready();
+            CollectionAssert.AreEquivalent(new[]{a.id,b.id},game.Controls.Selected);
+
+            var target=ScreenPoint(enemy.position,1);
+            AssertWorldPoint(target);yield return Click(target,MouseButton.Right);
+            foreach(var unit in new[]{a,b})
+            {
+                Assert.AreEqual(OrderKind.Attack,unit.orders.Single().kind);
+                Assert.AreEqual(enemy.id,unit.orders.Single().target);
+            }
+        }
+
+        [UnityTest] public IEnumerator RotatedBridgePickingAndMinimapUseTheirWorldCoordinates()
+        {
+            game.SelectedMap=MapTopology.Winding;game.StartMatch();game.enabled=false;
+            var bridge=game.World.Layout.Bridges[0];
+            var orbit=new Vector2(72,9);
+            game.Controls.RestoreCamera(bridge.Center,18,orbit);
+            yield return new WaitForSecondsRealtime(.45f);yield return Ready();
+
+            var deck=bridge.Point(1,1);
+            var click=ScreenPoint(deck,game.World.SurfaceHeight(deck));
+            AssertWorldPoint(click);
+            Assert.Less(Vector2.Distance(deck,game.Controls.GroundPoint(click)),.025f);
+
+            var plane=new Plane(Vector3.up,Vector3.zero);
+            var ray=game.GameCamera.ViewportPointToRay(new Vector3(.03f,.25f,0));
+            Assert.IsTrue(plane.Raycast(ray,out float distance));
+            var corner=ray.GetPoint(distance);
+            int x=Mathf.FloorToInt(corner.x*2+.5f),y=Mathf.FloorToInt(corner.z*2+.5f);
+            Assert.That(x,Is.InRange(0,255));Assert.That(y,Is.InRange(0,255));
+            Assert.AreEqual(new Color32(225,225,192,255),(Color32)game.View.Minimap.GetPixel(x,y));
+
+            var map=session.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Interactive minimap");
+            var mapPoint=RectTransformUtility.WorldToScreenPoint(null,map.TransformPoint(map.rect.center));
+            yield return Click(mapPoint);
+            Assert.Less(Vector2.Distance(new Vector2(64,64),game.Controls.CameraFocus),.25f);
+            Assert.AreEqual(orbit,game.Controls.CameraOrbit);
+        }
     }
 }

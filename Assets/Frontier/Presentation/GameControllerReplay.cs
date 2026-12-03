@@ -150,7 +150,7 @@ namespace Frontier
                 SelectedMap=World.MapId;MatchSeed=World.Seed;AgeLimit=World.MaxAge;SelectedObjective=World.MapObjective.mode;
                 RestoreRosterConfiguration();Autoplay=false;SimulationSpeed=1;InMenu=false;PausedForFocusLoss=false;
                 progressRecordedAttempt="";Settings.Captions.Clear();ClearBenchmark();Audio.ResetMatch();audioCursor=World.Events.Count;
-                frameTimes.Clear();LastSimulationFrameMs=0;View.ResetWorld();Controls.ResetSelection();Controls.Focus(World.OpeningTownPosition(0));Controls.ClearTransientInput();
+                frameTimes.Clear();LastSimulationFrameMs=0;View.ResetWorld();Controls.ResetSelection();Controls.FocusOpeningView(World.OpeningTownPosition(0));Controls.ClearTransientInput();
                 Hud.ShowGame();Audio.PauseAll(true);ReplayFileError="";
                 Notify(document.incomplete?"Viewing interrupted recording: "+document.incompleteReason:"Recording opened · press PLAY");
                 Debug.Log("FRONTIER_REPLAY_OPEN file="+path+" segment="+document.segmentId+" original="+document.matchId+" start="+Playback.StartStep+" end="+Playback.EndStep);return true;

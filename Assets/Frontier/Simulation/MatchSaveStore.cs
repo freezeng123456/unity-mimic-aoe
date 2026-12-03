@@ -11,7 +11,7 @@ namespace Frontier
     {
         public string matchId,appVersion;public WorldSnapshot world;public MatchSimulationSnapshot simulation;
         public Vector3 cameraPosition;public float cameraSize=26;
-        public Vector2 cameraFocus;public int[] selection;public ControlGroupSnapshot[] groups;
+        public Vector2 cameraFocus,cameraOrbit;public int[] selection;public ControlGroupSnapshot[] groups;
         public bool muted,environmentSound=true,music=true,autoplay;public float simulationSpeed=1;
         public bool hasGuided;public GuidedPlaySnapshot guided;
     }
@@ -69,7 +69,7 @@ namespace Frontier
             else
             {if(saved.guided!=null&&!string.IsNullOrEmpty(saved.guided.definitionId))throw new IOException("Save has an inconsistent challenge marker");saved.guided=null;}
             if(expectedVersion!=null&&(string.IsNullOrEmpty(saved.appVersion)||saved.appVersion!=expectedVersion))throw new IOException("Save requires game version "+(saved.appVersion??"unknown")+"; current version is "+expectedVersion);
-            if(!SnapshotCodec.Finite(saved.cameraSize)||saved.cameraSize<8||saved.cameraSize>100||!SnapshotCodec.Finite(saved.cameraPosition.x)||!SnapshotCodec.Finite(saved.cameraPosition.y)||!SnapshotCodec.Finite(saved.cameraPosition.z))throw new IOException("Save has invalid camera settings");
+            if(!SnapshotCodec.Finite(saved.cameraSize)||saved.cameraSize<8||saved.cameraSize>100||!SnapshotCodec.Finite(saved.cameraOrbit)||!SnapshotCodec.Finite(saved.cameraPosition.x)||!SnapshotCodec.Finite(saved.cameraPosition.y)||!SnapshotCodec.Finite(saved.cameraPosition.z))throw new IOException("Save has invalid camera settings");
             if(!SnapshotCodec.Finite(saved.cameraFocus)||!SnapshotCodec.Finite(saved.simulationSpeed)||saved.simulationSpeed<1||saved.simulationSpeed>16)throw new IOException("Save has invalid session settings");
             return saved;
         }
