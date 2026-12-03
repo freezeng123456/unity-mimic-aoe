@@ -7,7 +7,7 @@ namespace Frontier
     {
         None, AttackMove, Stop, Hold, Garrison, Repair, HomeCity, BuildMenu,
         IdleWorker, TownCenter, Army, FocusSelection, Embark, Disembark, DockRepair,
-        CameraLeft, CameraRight, CameraUp, CameraDown, ZoomIn, ZoomOut
+        CameraLeft, CameraRight, CameraUp, CameraDown, ZoomIn, ZoomOut, Patrol
     }
     [Serializable] public sealed class HotkeyBinding
     {
@@ -32,7 +32,8 @@ namespace Frontier
             new HotkeyBinding(PlayerAction.Disembark,Key.U),new HotkeyBinding(PlayerAction.DockRepair,Key.K),
             new HotkeyBinding(PlayerAction.CameraLeft,Key.LeftArrow),new HotkeyBinding(PlayerAction.CameraRight,Key.RightArrow),
             new HotkeyBinding(PlayerAction.CameraUp,Key.UpArrow),new HotkeyBinding(PlayerAction.CameraDown,Key.DownArrow),
-            new HotkeyBinding(PlayerAction.ZoomIn,Key.Equals),new HotkeyBinding(PlayerAction.ZoomOut,Key.Minus)}};
+            new HotkeyBinding(PlayerAction.ZoomIn,Key.Equals),new HotkeyBinding(PlayerAction.ZoomOut,Key.Minus),
+            new HotkeyBinding(PlayerAction.Patrol,Key.P)}};
         public PlayerSettings Clone()
         {
             var copy=(PlayerSettings)MemberwiseClone();

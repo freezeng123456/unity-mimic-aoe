@@ -118,7 +118,9 @@ namespace Frontier
             if(root==null||Number(root,"schemaVersion")!=1)throw new FormatException("Unsupported preferences version");
             if(!root.TryGetValue("settings",out var raw)||!(raw is Dictionary<string,object> fields))throw new FormatException("Settings object is missing");
             var value=new PlayerSettings{masterVolume=(float)Number(fields,"masterVolume"),sfxVolume=(float)Number(fields,"sfxVolume"),musicVolume=(float)Number(fields,"musicVolume"),environmentVolume=(float)Number(fields,"environmentVolume"),uiScale=(float)Number(fields,"uiScale"),muted=Boolean(fields,"muted"),musicEnabled=Boolean(fields,"musicEnabled"),environmentEnabled=Boolean(fields,"environmentEnabled"),friendEnemyPatterns=Boolean(fields,"friendEnemyPatterns"),highContrastMinimap=Boolean(fields,"highContrastMinimap"),subtitles=Boolean(fields,"subtitles"),eventHints=Boolean(fields,"eventHints")};
-            if(!fields.TryGetValue("hotkeys",out var keys)||!(keys is List<object> array)||array.Count!=Enum.GetValues(typeof(PlayerAction)).Length-1)throw new FormatException("Hotkey list is invalid");
+            int actionCount=Enum.GetValues(typeof(PlayerAction)).Length-1;
+            if(!fields.TryGetValue("hotkeys",out var keys)||!(keys is List<object> array)||
+                (array.Count!=actionCount&&array.Count!=actionCount-1))throw new FormatException("Hotkey list is invalid");
             value.hotkeys=new HotkeyBinding[array.Count];
             for(int i=0;i<array.Count;i++)
             {
@@ -126,6 +128,14 @@ namespace Frontier
                 double action=Number(binding,"action"),key=Number(binding,"key");
                 if(action!=Math.Truncate(action)||key!=Math.Truncate(key)||action<0||action>int.MaxValue||key<0||key>int.MaxValue)throw new FormatException("Hotkey numbers are invalid");
                 value.hotkeys[i]=new HotkeyBinding((PlayerAction)(int)action,(Key)(int)key);
+            }
+            if(value.hotkeys.Length==actionCount-1&&Array.TrueForAll(value.hotkeys,binding=>binding.action!=PlayerAction.Patrol))
+            {
+                bool Available(Key candidate)=>!PlayerBindings.Reserved(candidate)&&
+                    Array.TrueForAll(value.hotkeys,binding=>binding.key!=candidate);
+                Key key=Available(Key.P)?Key.P:Array.Find((Key[])Enum.GetValues(typeof(Key)),Available);
+                Array.Resize(ref value.hotkeys,actionCount);
+                value.hotkeys[actionCount-1]=new HotkeyBinding(PlayerAction.Patrol,key);
             }
             if(!Validate(value,out string reason))throw new FormatException(reason);return value;
         }

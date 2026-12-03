@@ -54,6 +54,7 @@ namespace Frontier
             if(text.StartsWith("BACK")||text.StartsWith("PREVIOUS"))return BattleCommandIcon.Glyph.Back;
             if(text.StartsWith("NEXT"))return BattleCommandIcon.Glyph.Next;
             if(text.StartsWith("ATTACK MOVE"))return BattleCommandIcon.Glyph.Attack;
+            if(text.StartsWith("PATROL"))return BattleCommandIcon.Glyph.Patrol;
             if(text.StartsWith("STOP"))return BattleCommandIcon.Glyph.Stop;
             if(text.StartsWith("FORMATION:"))
                 return game.Controls.Formation switch
@@ -107,7 +108,7 @@ namespace Frontier
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class BattleCommandIcon : MaskableGraphic
     {
-        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next,LineFormation,LooseFormation,ColumnFormation }
+        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next,LineFormation,LooseFormation,ColumnFormation,Patrol }
         public Glyph Symbol;
         private VertexHelper mesh;
         private Color? drawingTint;
@@ -119,6 +120,9 @@ namespace Frontier
                 case Glyph.Back: Line(5,16,28,16,3);Line(5,16,15,26,3);Line(5,16,15,6,3);break;
                 case Glyph.Next: Line(4,16,27,16,3);Line(27,16,17,26,3);Line(27,16,17,6,3);break;
                 case Glyph.Attack: Line(4,5,27,27,3);Line(16,27,27,27,3);Line(27,16,27,27,3);Ring(10,12,7,1.8f);break;
+                case Glyph.Patrol:
+                    Line(6,11,6,23,2.5f);Line(6,23,23,23,2.5f);Line(23,23,18,28,2.5f);Line(23,23,18,18,2.5f);
+                    Line(26,21,26,9,2.5f);Line(26,9,9,9,2.5f);Line(9,9,14,14,2.5f);Line(9,9,14,4,2.5f);break;
                 case Glyph.Stop: Quad(7,7,18,18);break;
                 case Glyph.Shield: Poly(6,26,16,29,26,26,24,13,16,4,8,13);Line(16,24,16,11,2,new Color(.20f,.16f,.09f));break;
                 case Glyph.Focus: Ring(16,16,8,2);Line(16,3,16,10,2);Line(16,22,16,29,2);Line(3,16,10,16,2);Line(22,16,29,16,2);break;

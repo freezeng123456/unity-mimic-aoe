@@ -16,10 +16,10 @@ namespace Frontier
             summary=activity="";var world=game.World;
             if(world==null||unit==null||!unit.Alive||unit.owner!=game.LocalPlayerSlot||unit.garrisonedIn!=0||
                 unit.def.kind!=EntityKind.Unit||unit.orders.Count==0||game.IsWatching||game.Autoplay)return false;
-            var order=unit.orders.Peek();if(order.kind!=OrderKind.Move&&order.kind!=OrderKind.AttackMove)return false;
+            var order=unit.orders.Peek();if(order.kind!=OrderKind.Move&&order.kind!=OrderKind.AttackMove&&!World.IsPatrolOrder(order.kind))return false;
             Vector2 destination=order.hasResolvedPoint?order.resolvedPoint:order.point;
             activity=MovementActivity084(world,unit,order);
-            string command=order.kind==OrderKind.AttackMove?"ATTACK MOVE":"MOVE";
+            string command=World.IsPatrolOrder(order.kind)?"PATROL":order.kind==OrderKind.AttackMove?"ATTACK MOVE":"MOVE";
             string point="("+destination.x.ToString("0",CultureInfo.InvariantCulture)+","+destination.y.ToString("0",CultureInfo.InvariantCulture)+")";
             summary=(game.Controls.Selected.Count>1?"FIRST ":"")+command+" TO "+point;
             if(order.hasResolvedPoint)summary+=" · ADJUSTED";
@@ -34,7 +34,7 @@ namespace Frontier
             // Waiting status. Tiny sub-millimetre contact noise is not progress.
             if((unit.position-unit.previousPosition).sqrMagnitude>.000001f)return "MOVING";
             if(unit.status=="Deploying cannon")return "DEPLOYING";
-            if(order.kind==OrderKind.AttackMove&&(unit.fireAt>=0||unit.status=="Preparing attack"||unit.status=="Reloading"))return "ENGAGING";
+            if((order.kind==OrderKind.AttackMove||World.IsPatrolOrder(order.kind))&&(unit.fireAt>=0||unit.status=="Preparing attack"||unit.status=="Reloading"))return "ENGAGING";
             if(unit.status=="Transport required")return "TRANSPORT REQUIRED";
             if(unit.status=="Destination occupied; waiting")return "WAITING: DESTINATION";
             if(unit.status=="Route blocked; retrying")return "WAITING: ROUTE BLOCKED";
@@ -125,6 +125,7 @@ namespace Frontier
                 "WAITING: PASSAGE"=>"Waiting for passage",
                 _=>"Waiting for a path"
             }:selected.status;
+            if(selected.orders.Count>0&&World.IsPatrolOrder(selected.orders.Peek().kind))status="Patrol · "+status;
             return slowed>0?$"{status} · Slowed {slowed:0.0}s":status;
         }
     }

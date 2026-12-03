@@ -441,6 +441,8 @@ namespace Frontier
             if(e.def.kind==EntityKind.Unit)
             {
                 add("ATTACK MOVE [A]",()=>game.Controls.BeginAttackMove(),"Selected armed units attack enemies encountered while travelling.",game.Controls.HasCombatSelection);
+                if(game.Controls.HasPatrolSelection)
+                    add("PATROL [P]",game.Controls.BeginPatrol,"Patrol a loop and engage nearby threats. Shift-click adds waypoints.",true);
                 add("STOP [S]",()=>game.Controls.IssueOrder(OrderKind.Stop,Vector2.zero),"Stop orders. Attack cooldown continues.",true);
                 add("HOLD [J]",()=>game.Controls.IssueOrder(OrderKind.Hold,Vector2.zero),"Defend this position without chasing.",true);
                 if(game.Controls.HasFormationSelection)
@@ -1251,9 +1253,9 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;
-            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":"");
+            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
             if(!contextLineVisible)orders.text="";
             if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")orders.text+="\n"+reason;
             orders.fontSize=13;orders.resizeTextForBestFit=false;

@@ -26,12 +26,14 @@ namespace Frontier
         private int ageWonderTown;
         public bool WonderPlacement=>ageWonderTown!=0;
         public bool AttackMode;
+        public bool PatrolMode {get;private set;}
+        private bool addingPatrolWaypoints;
         public MovementFormation Formation {get;private set;}
         private int spyglassExplorer;
         public bool SpyglassMode=>spyglassExplorer!=0;
         private int ridgeJavelinWarden;
         public bool RidgeJavelinMode=>ridgeJavelinWarden!=0;
-        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
@@ -165,7 +167,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasFormationSelection
         {
             get
@@ -194,8 +196,29 @@ namespace Frontier
             game.Hud.InvalidateActions();
         }
         private MovementFormation FormationFor(OrderKind kind)=>
-            kind is OrderKind.Move or OrderKind.AttackMove?Formation:MovementFormation.Automatic;
+            kind is OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol?Formation:MovementFormation.Automatic;
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
+        public bool HasPatrolSelection=>game?.World!=null&&Selected.Exists(id=>
+        {
+            var unit=game.World.Get(id);
+            return unit?.owner==LocalPlayer&&game.World.CanPatrol(unit);
+        });
+
+        public void BeginPatrol()
+        {
+            if(!game.CanSubmitOrders){CancelTargetMode();return;}
+            if(!HasPatrolSelection){game.Notify("Select soldiers or warships to patrol");return;}
+            CancelTargetMode();
+            PatrolMode=true;
+        }
+
+        private void SubmitPatrolWaypoint(Vector2 point,bool shift)
+        {
+            bool append=addingPatrolWaypoints||shift;
+            if(shift)addingPatrolWaypoints=true;
+            IssueOrder(OrderKind.Patrol,point,0,append,()=>{if(!shift)CancelTargetMode();});
+        }
+
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination",true);}
         public void BeginSpyglass(int actor)
         {
@@ -347,7 +370,7 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
@@ -361,6 +384,7 @@ namespace Frontier
             else if(IncaConvertMode||RidgeJavelinMode)game.Notify("Choose a visible enemy soldier in the world view");
             else if(RepairMode)game.Notify("Repair: choose a visible damaged friendly target");
             else if(GarrisonMode)game.Notify("Garrison: choose a visible shelter in the world view");
+            else if(PatrolMode)SubmitPatrolWaypoint(point,append);
             else if(AttackMode)IssueOrder(OrderKind.AttackMove,point,0,append,CancelTargetMode);
             else Focus(point);
         }
@@ -472,6 +496,7 @@ namespace Frontier
             switch(edge.action)
             {
                 case PlayerAction.AttackMove:BeginAttackMove();break;
+                case PlayerAction.Patrol:BeginPatrol();break;
                 case PlayerAction.Garrison:BeginGarrison();break;
                 case PlayerAction.Repair:BeginRepair();break;
                 case PlayerAction.Embark:BeginEmbark();break;
@@ -507,7 +532,7 @@ namespace Frontier
             if(edge.pressed)
             {
                 beganMinimap=game.Hud.TryMinimapPoint(pointer,out var mini);
-                if(beganMinimap){beganWorld=false;Dragging=false;if(SpyglassMode)beganMinimap=false;MinimapOrder(mini,false,edge.shift);return;}
+                if(beganMinimap){beganWorld=false;Dragging=false;if(SpyglassMode||PatrolMode)beganMinimap=false;MinimapOrder(mini,false,edge.shift);return;}
                 beganWorld=!game.Hud.BlocksWorldInput(pointer);if(!beganWorld){ResetDoubleClick();return;}
                 if(BuildingToPlace!="")
                 {
@@ -527,6 +552,7 @@ namespace Frontier
                 }
                 if(SpyglassMode){SubmitSpyglass(point,false);beganWorld=false;return;}
                 if(EnvoyRallyMode){SubmitEnvoyRally(point);beganWorld=false;return;}
+                if(PatrolMode){SubmitPatrolWaypoint(point,edge.shift);beganWorld=false;return;}
                 if(AttackMode){var target=Pick(pointer,true);IssueOrder(target!=null&&(game.World.AreEnemies(LocalPlayer,target.owner)||World.Guardian(target))?OrderKind.Attack:OrderKind.AttackMove,point,target?.id??0,edge.shift,CancelTargetMode);beganWorld=false;return;}
                 if(EmbarkMode||DisembarkMode||DockRepairMode)
                 {

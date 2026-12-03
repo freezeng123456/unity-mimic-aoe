@@ -53,7 +53,7 @@ namespace Frontier
         private bool SteeringThroughCorridor084(EntityState actor,BridgeSpan span,float direction)
         {
             if(actor.orders.Count==0)return false;var order=actor.orders.Peek();
-            if(order.kind!=OrderKind.Move&&order.kind!=OrderKind.AttackMove)return false;
+            if(!IsWaypointOrder(order.kind))return false;
             Vector2 goal=order.hasResolvedPoint?order.resolvedPoint:order.point;
             // Exact bridge destinations retain their original freedom, including
             // crossing its median. They do not promise a through-flow response.
@@ -93,7 +93,7 @@ namespace Frontier
             // An idle worker, stopped artillery or a queued non-movement task
             // never promises half of an avoidance response. Explicit movement
             // is the bounded initial model; other pursuit is treated as static.
-            if(order.kind!=OrderKind.Move&&order.kind!=OrderKind.AttackMove)return Vector2.zero;
+            if(!IsWaypointOrder(order.kind))return Vector2.zero;
             Vector2 goal=order.hasResolvedPoint?order.resolvedPoint:order.point;
             float travel=Speed(actor)*(float)LocalSteering084.Horizon;
             if(travel<=0||(goal-actor.position).sqrMagnitude<.0004f)return Vector2.zero;

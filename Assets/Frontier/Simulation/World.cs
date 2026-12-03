@@ -227,6 +227,10 @@ namespace Frontier
             if(!System.Enum.IsDefined(typeof(OrderKind),c.order))return CommandResult.Fail("Invalid order");
             if(c.order==OrderKind.Heal)return IssueHealOrders076(c);
             if(c.order==OrderKind.Convert)return IssueIncaConversion(c);
+            if(c.order==OrderKind.PatrolOrigin)return CommandResult.Fail("Use Patrol to set a route");
+            bool patrol=c.order==OrderKind.Patrol;
+            if(patrol&&(c.target!=0||!SpyglassMapPoint(c.point)))return CommandResult.Fail("Choose a patrol waypoint on the map");
+            bool waterPatrol=patrol&&IsWater(c.point)&&!Layout.IsBridge(c.point);
             if(c.order==OrderKind.Scout&&c.target!=0)return CommandResult.Fail("Scout orders do not target an entity");
             if(c.order==OrderKind.DeployTown)return CommandResult.Fail("Use Build Town Center with a covered wagon");
             if(c.order==OrderKind.DeployDojo)return CommandResult.Fail("Use Build Dojo with a Dojo Rickshaw");
@@ -240,12 +244,14 @@ namespace Frontier
             {
                 var e=Get(id);
                 if(e==null||!e.Alive||e.owner!=c.player||e.def.kind!=EntityKind.Unit||e.garrisonedIn!=0||!included.Add(id))continue;
+                if(patrol&&(!CanPatrol(e)||e.def.waterborne!=waterPatrol))continue;
                 if(c.formation!=MovementFormation.Automatic&&c.order==OrderKind.AttackMove&&e.def.civilian)continue;
                 actors.Add(e);
             }
             actors.RemoveAll(e=>IsEdibleLivestock(e.def.id)&&(e.livestockHarvesting||
                 c.order is not (OrderKind.Move or OrderKind.Stop)&&(e.def.id!=IncaLlama||c.order!=OrderKind.Garrison)));
-            if(actors.Count==0)return CommandResult.Fail("Select mobile units that can perform this order");
+            if(actors.Count==0)return CommandResult.Fail(patrol?
+                "Choose ground for soldiers or open water for warships":"Select mobile units that can perform this order");
             if(c.order is not (OrderKind.Stop or OrderKind.Hold))
             {
                 actors.RemoveAll(IsFluytRecruiting);
@@ -281,7 +287,7 @@ namespace Frontier
             if(c.order==OrderKind.Manufacture&&(target.owner!=c.player||target.def.id!="workshop"||!target.Complete||!Rules.Civ(Players[c.player].civilization).manufacturing))return CommandResult.Fail("Choose your completed workshop");
             if(c.order==OrderKind.Gather&&!(target.def.resource!=ResourceKind.None&&(target.def.kind==EntityKind.Resource||target.owner==c.player)))return CommandResult.Fail("Choose a resource");
             if(c.order==OrderKind.Garrison&&(target.def.kind!=EntityKind.Building||target.def.garrison<=0||!target.Complete))return CommandResult.Fail("This building cannot garrison units");
-            bool needsSlots=!targeted&&(c.order==OrderKind.Move||c.order==OrderKind.AttackMove);
+            bool needsSlots=!targeted&&IsWaypointOrder(c.order);
             // Resolve both channels before mutating any order. Mixed selections
             // keep independent spacing and cannot partially accept a failed move.
             var slots=needsSlots?new Vector2[actors.Count]:null;
@@ -301,6 +307,13 @@ namespace Frontier
                     for(int i=0;i<indices.Count;i++)slots[indices[i]]=points[i];
                 }
             }
+            if(patrol)
+                for(int i=0;i<actors.Count;i++)
+                {
+                    var unit=actors[i];
+                    string reason=PatrolWaypointReason(unit,slots[i],c.append&&unit.orders.Count>0&&IsPatrolOrder(unit.orders.Peek().kind));
+                    if(reason!="")return CommandResult.Fail(reason);
+                }
             int accepted=0;
             for(int i=0;i<actors.Count;i++)
             {
@@ -314,12 +327,18 @@ namespace Frontier
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
                 if(e.def.civilian&&(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove))continue;
-                if(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove||c.order==OrderKind.Build||c.order==OrderKind.Claim)BreakStealth075(e);
+                if(patrol||c.order==OrderKind.Attack||c.order==OrderKind.AttackMove||c.order==OrderKind.Build||c.order==OrderKind.Claim)BreakStealth075(e);
                 CancelCaravan(e,"Manual order");
                 if(e.shielded&&c.order!=OrderKind.Hold&&c.order!=OrderKind.Attack){e.shielded=false;e.shieldReadyAt=Time+2;}
                 var previous=e.orders.Count>0?e.orders.Peek():null;
                 var requested=c.order==OrderKind.SurveyResource?survey.position:targeted?target.position:needsSlots?slots[i]:c.point;
-                bool append=c.append&&c.order!=OrderKind.Stop&&c.order!=OrderKind.Hold;
+                if(patrol&&c.append&&previous!=null&&IsPatrolOrder(previous.kind))
+                {
+                    AppendPatrolWaypoint(e,requested);
+                    accepted++;
+                    continue;
+                }
+                bool append=c.append&&!patrol&&c.order!=OrderKind.Stop&&c.order!=OrderKind.Hold;
                 bool sameTravel=!append&&SameTravelIntent(previous,c.order,requested,c.target);
                 if(!append)
                 {
@@ -331,7 +350,13 @@ namespace Frontier
                     if(!keepPreparation){e.fireAt=-1;e.attackTarget=0;}
                 }
                 if(c.order==OrderKind.Stop||c.order==OrderKind.Hold){e.hold=c.order==OrderKind.Hold;e.status=e.hold?"Holding":"Idle";}
-                else {e.hold=false;e.orders.Enqueue(sameTravel?previous:new UnitOrder(c.order,requested,c.order==OrderKind.Scout?0:c.target));e.status=c.order.ToString();}
+                else
+                {
+                    e.hold=false;
+                    e.orders.Enqueue(sameTravel?previous:new UnitOrder(c.order,requested,c.order==OrderKind.Scout?0:c.target));
+                    if(patrol)e.orders.Enqueue(new UnitOrder(OrderKind.PatrolOrigin,e.position));
+                    e.status=c.order.ToString();
+                }
                 accepted++;
             }
             if(accepted==0)return CommandResult.Fail("No selected unit can perform that order");

@@ -576,6 +576,7 @@ namespace Frontier
                         "Inca Stone Oath progress");
                 }
                 else Require(e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0&&e.incaStoneOathWork==0,"unexpected Inca ceremony state");
+                int patrolCount=0,patrolOrigins=0;
                 foreach(var order in saved.orders)
                 {
                     Require(order!=null&&Enum.IsDefined(typeof(OrderKind),order.kind)&&SnapshotCodec.Finite(order.point)&&SnapshotCodec.Finite(order.elapsed)&&(!order.hasResolvedPoint||SnapshotCodec.Finite(order.resolvedPoint)),"order");
@@ -592,6 +593,14 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployPasture)Require(definition.id==PastureWagon&&e.owner>=0&&
                         DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
                         "Pasture Wagon deployment");
+                    if(IsPatrolOrder(order.kind))
+                    {
+                        Require(e.owner>=0&&e.garrisonedIn==0&&e.Complete&&PatrolUnitDefinition(definition)&&
+                            order.target==0&&SpyglassMapPoint(order.point),"patrol waypoint");
+                        Require(ReferenceEquals(order,saved.orders[patrolCount]),"patrol orders must form a queue prefix");
+                        patrolCount++;
+                        if(order.kind==OrderKind.PatrolOrigin)patrolOrigins++;
+                    }
                     if(order.kind is OrderKind.DeployFieldDefense or OrderKind.DeployFieldMarket)
                         Require(expedition&&definition.id==FieldWorksWagon&&e.Alive&&e.owner>=0&&order.target==0&&
                             SpyglassMapPoint(order.point),"Field Works Wagon deployment");
@@ -611,6 +620,8 @@ namespace Frontier
                     if(order.kind==OrderKind.Scout)
                         Require((definition.scout||(definition.tags&Tags.Explorer)!=0)&&definition.kind==EntityKind.Unit&&!definition.waterborne&&order.target==0&&order.elapsed>=0&&order.elapsed<=1024&&order.elapsed==Mathf.Floor(order.elapsed),"scouting order capability or cursor");
                 }
+                Require(patrolCount==0||patrolCount>=2&&patrolCount<=MaxPatrolWaypoints&&patrolOrigins==1,"patrol route");
+
                 bool clanOfferingQueued=false;
                 foreach(var job in saved.queue)
                 {

@@ -29,6 +29,23 @@ namespace Frontier.Tests
             Assert.AreEqual(PlayerAction.AttackMove,cold.Bindings.Resolve(Key.Q));Assert.AreEqual(PlayerAction.None,cold.Bindings.Resolve(Key.A));Assert.AreEqual("Q",cold.BindingLabel(PlayerAction.AttackMove));
             Assert.IsTrue(service.TryUpdate(service.Current,out error),error);Assert.AreEqual(1,changes,"A no-op Save must not invalidate live input");Assert.IsEmpty(Directory.GetFiles(directory,"*.tmp-*"));
         }
+        [Test] public void LegacyHotkeysGainPatrolWithoutChangingAnExistingUseOfP()
+        {
+            var legacy=PlayerSettings.Defaults();
+            legacy.hotkeys=legacy.hotkeys.Where(binding=>binding.action!=PlayerAction.Patrol).ToArray();
+            legacy.hotkeys.Single(binding=>binding.action==PlayerAction.AttackMove).key=Key.P;
+            legacy.uiScale=1.15f;
+            var original=Envelope(legacy);
+            Raw(original);
+            var service=PlayerSettingsService.Load(directory);
+            Assert.AreEqual("",service.LoadError);
+            Assert.AreEqual(Key.P,service.Bindings.KeyFor(PlayerAction.AttackMove));
+            Assert.AreNotEqual(Key.None,service.Bindings.KeyFor(PlayerAction.Patrol));
+            Assert.AreNotEqual(Key.P,service.Bindings.KeyFor(PlayerAction.Patrol));
+            Assert.AreEqual(1.15f,service.Current.uiScale);
+            Assert.AreEqual(original,File.ReadAllText(path));
+        }
+
         [Test] public void ReservedKeysConflictsAndInvalidRangesLeaveBytesAndRevisionUntouched()
         {
             var service=PlayerSettingsService.Load(directory);Assert.IsTrue(service.TryRebind(PlayerAction.AttackMove,Key.Q,out _));byte[] original=File.ReadAllBytes(path);int revision=service.Revision;

@@ -1,0 +1,38 @@
+{
+  "candidate": 241,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Patrol241/edit-final.xml",
+    "passed": 76,
+    "failed": 0,
+    "sha256": "c1d2d78754b1df4738bba9ac99c45d9aeabb98885080a3f7f081d3107e367796",
+    "patrolTests": [
+      "FormationPatrolAssignsSeparateOriginAndDestinationPerSoldier",
+      "MultiWaypointPatrolReturnsToOriginAndRestartsAcrossSave",
+      "NavalPatrolUsesWaterAndMixedSelectionOnlyOrdersCompatibleActors",
+      "PatrolLeavesEnemiesOutsideItsRouteForAnExplicitAttack",
+      "PatrolReengagesOnTheReturnLegAndResumesAfterCombat",
+      "QueuedMoveTakesOverAfterCurrentPatrolLeg",
+      "LegacyHotkeysGainPatrolWithoutChangingAnExistingUseOfP"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/Patrol241/play-final.xml",
+    "passed": 10,
+    "failed": 0,
+    "sha256": "d680b3401f224e90e70620c7d03bd9e13e4026186dca5c11ce10d2b4f0ded5bc",
+    "patrolTests": [
+      "CommandTileAndShiftClickBuildALoopAndStopRemovesItsMarks"
+    ]
+  },
+  "execution": "Independent Unity project in batch mode with synthetic input. Key-binding suites use isolated in-memory preferences.",
+  "scope": "Controlled land and river patrol routes, combat resumption, command replacement, save restore, and selection feedback.",
+  "package": {
+    "path": "Builds/Patrol241/Frontier-Reckoning-241-macOS.zip",
+    "bytes": 195553999,
+    "sha256": "debb1b5294f5a86997f69b5d81b876d8d09fb9f5800758ed5ad51b22bbccecbf",
+    "matchingAppMembers": 187,
+    "zipCrcVerified": true,
+    "validCodeSignature": true
+  }
+}

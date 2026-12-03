@@ -87,6 +87,7 @@ namespace Frontier
         string lastHintInput,lastHintOutput;int lastHintRevision=-1;
         string DynamicBindingLabel(string text)
         {
+            if(text=="PATROL [P]")return "PATROL ["+game.Settings.BindingLabel(PlayerAction.Patrol)+"]";
             if(lastHintRevision==game.Settings.Revision&&lastHintInput==text)return lastHintOutput;
             lastHintInput=text;lastHintRevision=game.Settings.Revision;
             var actions=hintActions;

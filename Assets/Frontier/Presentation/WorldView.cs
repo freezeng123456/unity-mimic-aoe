@@ -108,6 +108,7 @@ namespace Frontier
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
             if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
+            HidePatrolRoute();
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
             pendingMuzzleEvents.Clear();muzzleShots.Clear();expiredMuzzleShots.Clear();
@@ -952,6 +953,7 @@ namespace Frontier
             game.Hud.RefreshOrderSummary079(placement);
             UpdateSelectionRadius(placement);
             UpdateRidgeJavelinAim();
+            UpdatePatrolRoute();
             preview.gameObject.SetActive(placement.Active);previewJetty.gameObject.SetActive(placement.Active&&placement.BuildingId=="dock");if(!placement.Active)return;
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));

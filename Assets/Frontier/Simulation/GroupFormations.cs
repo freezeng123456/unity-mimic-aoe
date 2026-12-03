@@ -9,7 +9,7 @@ namespace Frontier
         {
             if(command.formation==MovementFormation.Automatic)return true;
             return (command.formation is MovementFormation.Line or MovementFormation.Loose or MovementFormation.Column)&&
-                command.kind==CommandKind.Order&&(command.order is OrderKind.Move or OrderKind.AttackMove);
+                command.kind==CommandKind.Order&&(command.order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol);
         }
 
         private bool TryShapedFormation(GameCommand command,List<EntityState> actors,List<int> indices,
@@ -105,7 +105,7 @@ namespace Frontier
         {
             var point=unit.position;
             if(append)foreach(var order in unit.orders)
-                if(order.kind is OrderKind.Move or OrderKind.AttackMove)point=order.point;
+                if(IsWaypointOrder(order.kind)&&order.kind!=OrderKind.PatrolOrigin)point=order.point;
             return point;
         }
 

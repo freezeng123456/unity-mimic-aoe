@@ -139,11 +139,15 @@ namespace Frontier
                         MoveTowardsTarget(e,goal,dt,(melee||range<=2)&&enemy.def.kind==EntityKind.Unit?.04f:4);continue;
                     }
                 }
-                if(order!=null&&order.kind==OrderKind.AttackMove)
+                if(order!=null&&(order.kind==OrderKind.AttackMove||IsPatrolOrder(order.kind)))
                 {
                     if(!ResolveMoveDestination(e,order,out var destination)){e.path.Clear();e.status="Destination occupied; waiting";continue;}
                     MoveTowardsTarget(e,destination,dt);
-                    if((e.position-destination).sqrMagnitude<1.5f){e.orders.Dequeue();e.path.Clear();}
+                    if((e.position-destination).sqrMagnitude<1.5f)
+                    {
+                        if(IsPatrolOrder(order.kind))AdvancePatrol(e,order);
+                        else {e.orders.Dequeue();e.path.Clear();}
+                    }
                 }
                 else if(e.orders.Count==0)e.status=e.hold?"Holding":Time<e.attackReadyAt?"Reloading":"Idle";
             }
@@ -238,7 +242,7 @@ namespace Frontier
         private bool CanStationaryAutoTarget(EntityState actor,EntityState target)
         {
             if(actor.stealth)return false;
-            if(!CanAttackTarget(actor,target))return false;
+            if(!CanAttackTarget(actor,target)||!PatrolTargetInReach(actor,target))return false;
             if(actor.def.id==RegentDefinition&&actor.orders.Count==0&&EdgeDistance(actor,target)>5)return false;
             // A different channel cannot be chased indefinitely. Auto-fire only
             // chooses a cross-channel target already in effective weapon range.

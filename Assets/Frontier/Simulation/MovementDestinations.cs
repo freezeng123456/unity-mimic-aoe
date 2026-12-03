@@ -68,7 +68,7 @@ namespace Frontier
             if(!PhysicalMovementAlly(unit,other))return false;
             if(other.orders.Count==0||other.hold)return true;
             var kind=other.orders.Peek().kind;
-            return kind!=OrderKind.Move&&kind!=OrderKind.AttackMove&&other.status!="Moving";
+            return !IsWaypointOrder(kind)&&other.status!="Moving";
         }
         private bool DestinationAvailable(EntityState unit,Vector2 point)
         {
@@ -85,7 +85,7 @@ namespace Frontier
             {
                 if(other.id==unit.id||!other.Alive||!ShareMovementSide(other.owner,unit.owner)||other.garrisonedIn!=0||other.def.kind!=EntityKind.Unit||other.def.waterborne!=unit.def.waterborne)continue;
                 Vector2 point;
-                if(other.orders.Count>0&&(other.orders.Peek().kind==OrderKind.Move||other.orders.Peek().kind==OrderKind.AttackMove))
+                if(other.orders.Count>0&&IsWaypointOrder(other.orders.Peek().kind))
                 {var order=other.orders.Peek();point=order.hasResolvedPoint?order.resolvedPoint:order.point;}
                 else if(StationaryAlly(unit,other))point=other.position;else continue;
                 if((point-intent).sqrMagnitude>12*12||!navigation.IsWalkable(point,other.def.radius))continue;
