@@ -286,10 +286,7 @@ namespace Frontier
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
                 if(c.order==OrderKind.Build&&!CanConstruct(e,target))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
-                if(c.order==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition||
-                    target.def.id==LakotaCommunityPlaza&&!CanAttendLakotaCeremony(e.def)||
-                    target.def.id==IncaTambo&&!CanShelterInTambo(e.def)||
-                    (e.def.id==IncaLlama||target.def.id==IncaPlaza)&&!CanAttendIncaCeremony(e,target)))continue;
+                if(c.order==OrderKind.Garrison&&!CanUseShelter(e,target))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
                 if(e.def.civilian&&(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove))continue;
@@ -373,6 +370,17 @@ namespace Frontier
         public Vector2 WorkPoint(EntityState target,EntityState worker)
         {
             var delta=worker.position-target.position;if(delta.sqrMagnitude<.01f)delta=Vector2.right;
+            if(IsIncaMilitaryShelter(target.def.id))
+            {
+                Vector2 surface=WorkContactSurface(target,worker.position);
+                Vector2 outward=worker.position-surface;
+                if(outward.sqrMagnitude<.01f)
+                {
+                    surface=target.position+Vector2.down*target.def.depth*.5f;
+                    outward=Vector2.down;
+                }
+                return NavigationFor(worker).NearestWalkable(surface+outward.normalized*(worker.def.radius+.78f),worker.def.radius);
+            }
             float reach=target.def.kind==EntityKind.Building?Mathf.Max(target.def.width,target.def.depth)*.5f+worker.def.radius+.85f:target.def.radius+worker.def.radius+.45f;
             return NavigationFor(worker).NearestWalkable(target.position+delta.normalized*reach,worker.def.radius);
         }

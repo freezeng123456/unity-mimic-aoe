@@ -76,6 +76,7 @@ namespace Frontier
                 return "Assembly Court limit reached";
             if(id==IncaHouse&&UnitCountIncludingProduction(player,IncaHouse)>=IncaHouseLimit)
                 return "Terrace House limit reached ("+IncaHouseLimit+")";
+            string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
             if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
                 return "Tavern limit reached";
             if(!ageWonder&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -610,7 +611,7 @@ namespace Frontier
             }
             var d=TrainingOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
-            if(j.kind=="Train"&&(TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||b.def.id==Fluyt)&&
+            if(j.kind=="Train"&&(owner.civilization==Inca||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||b.def.id==Fluyt)&&
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
@@ -866,10 +867,12 @@ namespace Frontier
         {
             CancelCaravan(e,"Caravan destroyed");FlushGather(e.id);var p=P(e.owner);if(p==null)return;
             if(e.def.id==LakotaCommunityPlaza)FlushLakotaGift(e);
-            if(e.garrisonedIn!=0&&Get(e.garrisonedIn) is EntityState plaza&&IsCeremonyPlaza(plaza.def.id))
-            {plaza.occupants.Remove(e.id);e.garrisonedIn=0;}
+            var shelter=Get(e.garrisonedIn);
+            int discount=IncaShelterPopulationDiscount(e,shelter);
+            if(shelter!=null&&(IsCeremonyPlaza(shelter.def.id)||IsIncaMilitaryShelter(shelter.def.id)))
+            {shelter.occupants.Remove(e.id);e.garrisonedIn=0;}
             if(e.def.id==Consulate)EndConsulateRelations(e);
-            if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-PopulationCost(e.owner,e.def));
+            if(e.def.kind==EntityKind.Unit)p.usedPopulation=Mathf.Max(0,p.usedPopulation-PopulationCost(e.owner,e.def)+discount);
             foreach(var j in e.queue)
             {p.reservedPopulation=Mathf.Max(0,p.reservedPopulation-j.population);if(j.kind=="Revolution")Emit("RevolutionLost",e.owner,e.id,j.item+"; paid commitment lost with the town center");}
             e.queue.Clear();RecomputePopulationCap(e.owner);
@@ -917,8 +920,14 @@ namespace Frontier
         }
         public float Attack(EntityState e)
             =>WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
-        float AttackFactor(EntityState e)
-        {float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);}
+        float AttackFactor(EntityState e,EntityState target=null)
+        {
+            float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e);
+            var p=P(e.owner);
+            if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
+            if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);
+            return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
+        }
         public float Speed(EntityState e)
         {float factor=1;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}return (e.def.speed*factor+(NizamAssaultActive(e)?1:0))*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e);}
         public float GatherRate(EntityState worker,EntityState resource)

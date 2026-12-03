@@ -933,7 +933,7 @@ namespace Frontier
                 }
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);
-            ValidateTransportSnapshot(rules,s.entities);
+            ValidateTransportSnapshot(rules,s);
             ValidateLakotaCeremonyRoster(s,rules,lakotaPlazas);
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);

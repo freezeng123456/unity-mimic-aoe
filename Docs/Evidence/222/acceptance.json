@@ -1,0 +1,84 @@
+{
+  "candidate": 222,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "report": "Builds/IncaFortifications222/edit-release.xml",
+    "passed": 44,
+    "failed": 1,
+    "sha256": "61c1d5c519bc94fa746cb3d12032f27ca8dd2cc02fc0f16e11041b88c30691c1",
+    "knownBaselineFailure": "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder",
+    "baselineReport": "Builds/IncaCourier221/edit-release.xml"
+  },
+  "playModeTests": {
+    "report": "Builds/IncaFortifications222/play-first.xml",
+    "passed": 25,
+    "failed": 0,
+    "sha256": "121825037f2abe41b048953f7dab9e043525257f7230b7d4edb7d4b52b1f9415"
+  },
+  "directCoverage": [
+    "Paid fort foundations share the Age III and Age IV limits with completed forts.",
+    "The entry delay persists in a save. Reserve Hall savings are restored on exit and destruction.",
+    "Queued training waits for space after an emergency exit, and a sheltered casualty frees only its paid population.",
+    "Real projectiles use empty and crewed land damage, enforce the land minimum range, and retain fixed anti-ship damage.",
+    "Mouse and keyboard input build both sites, train the elite slinger, and confirm each garrison benefit and release.",
+    "Animal locomotion regressions cover quadruped leg animation, turning and uneven ground."
+  ],
+  "sourceInputs": {
+    "trackedProjectFiles": 1724,
+    "byteIdentical": 1720,
+    "unityReserializedEquivalentMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "eb0dceb818162bd7d9bfc29760526b42b84a3099fa99be67aac6a3692e40533e"
+  },
+  "rulesHash": "42ba84ffc8ade32fdd710d88207ee7110ac4c04d3d8df9e831bb586dac85fba5",
+  "priorCandidateRulesHash": "f9d5158a206f8ec003e714c7334055e7e89c5f148e6166fd482ca1d40e9aef59",
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-222.app",
+    "zip_path": "Builds/IncaFortifications222/Frontier-Reckoning-222-macOS.zip",
+    "zip_bytes": 195521800,
+    "zip_sha256": "0fb804d7c630d4369b5834fab839fc00def54c4fcd4c3dcb6e8fa495136de2d6",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "nativeClient": {
+    "buildGUID": "400a6b442d2443409fac3e342beca319",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "normalQuit": true,
+    "exitCode": 0,
+    "gameTimeSeconds": 1267.4376220703125,
+    "runtimeErrorLines": []
+  },
+  "nativeIncaFortificationEvents": [
+    {
+      "time": 222.10435485839844,
+      "kind": "AgeAdvanced",
+      "message": "Reached age 2",
+      "entity": 1,
+      "target": 0,
+      "amount": 0.0
+    },
+    {
+      "time": 825.2455444335938,
+      "kind": "AgeAdvanced",
+      "message": "Reached age 3",
+      "entity": 1,
+      "target": 0,
+      "amount": 0.0
+    }
+  ],
+  "reviewImage": {
+    "path": "Docs/Showcase/inca-fortifications222.jpg",
+    "sha256": "04510335fc8a761c101116dca24f67134238872b686a3028ee89739ed3fd81eb",
+    "bytes": 54672,
+    "source": "Real build and garrison input in the game scene from IncaFortificationInputTests."
+  }
+}

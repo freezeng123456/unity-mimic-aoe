@@ -149,6 +149,12 @@ namespace Frontier
                 compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
                 return;
             }
+            if(World.IsIncaMilitaryShelter(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)
+            {
+                details.text=IncaFortificationDetails(world,selected);
+                compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
+                return;
+            }
             if(selected.def.id==World.IncaHouse&&selected.owner==game.ObserverPlayer)
             {
                 details.text=selected.Complete
@@ -201,6 +207,13 @@ namespace Frontier
                 if(selected.def.kind==EntityKind.Building&&world.IsSiegeBurning(selected))status+=" · Burning";
                 details.text=stats+"\n"+status;
             }
+        }
+
+        private static string IncaFortificationDetails(World world,EntityState selected)
+        {
+            string secondary=selected.def.id==World.IncaReserveHall?$"{world.IncaReservePopulationSaved(selected)} population saved":
+                $"{world.Attack(selected):0} land attack · {world.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit} firing crew";
+            return $"{selected.occupants.Count}/{selected.def.garrison} sheltered\n{secondary}";
         }
     }
 }

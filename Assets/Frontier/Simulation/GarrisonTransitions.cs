@@ -65,7 +65,7 @@ namespace Frontier
                 float spacing=radius*2+.35f;
                 foreach(var p in Navigation.FormationSlots(building.position,group.Count+Entities.Count*4,spacing))
                 {
-                    if((p-building.position).sqrMagnitude>144||PositionOccupied(p,radius))continue;
+                    if((p-building.position).sqrMagnitude>144||!Navigation.IsWalkable(p,radius)||PositionOccupied(p,radius))continue;
                     bool overlaps=positions.Exists(q=>(p-q).sqrMagnitude<spacing*spacing);
                     if(!overlaps)positions.Add(p);if(positions.Count>=group.Count)break;
                 }
@@ -73,7 +73,9 @@ namespace Frontier
             var released=new List<EntityState>();
             for(int i=0;i<group.Count&&i<positions.Count;i++)
             {
-                var unit=group[i];unit.garrisonedIn=0;unit.position=unit.previousPosition=positions[i];
+                var unit=group[i];
+                if(P(unit.owner) is PlayerState owner)owner.usedPopulation+=IncaShelterPopulationDiscount(unit,building);
+                unit.garrisonedIn=0;unit.position=unit.previousPosition=positions[i];
                 unit.orders.Clear();unit.path.Clear();unit.pathIndex=0;unit.fireAt=-1;unit.attackTarget=0;unit.status="Idle";
                 building.occupants.Remove(unit.id);released.Add(unit);
             }

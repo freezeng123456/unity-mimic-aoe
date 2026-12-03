@@ -389,6 +389,8 @@ namespace Frontier
                 else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
                 else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
                 else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
+                else if(selected.owner==game.ObserverPlayer&&selected.Complete&&World.IsIncaMilitaryShelter(selected.def.id))
+                    details.text+="\n"+IncaFortificationDetails(w,selected);
                 else if(selected.owner==game.ObserverPlayer&&selected.def.garrisonAttackLimit>0)
                 {
                     string crew=selected.def.garrisonAttackTags==Tags.Infantry?"infantry":"settlers";

@@ -518,6 +518,7 @@ namespace Frontier
                 ReviewIncaAssembly(own,workers,economicThreats,supportReserve,!saveForAge&&!underAttack,soldierCount);
                 if(!underAttack)ReviewIncaConversion(own,combatEnemies);
                 ReviewIncaTerraces(own,workers,supportReserve,!saveForAge&&!underAttack&&!advancing&&soldierCount>=6);
+                ReviewIncaFortifications(own,workers,army,combatEnemies,supportReserve,!saveForAge&&!advancing);
             }
             if(p.civilization==World.Lakota)
                 ReviewLakotaPlaza(own,workers,economicThreats,supportReserve,p.age>=2&&!saveForAge&&!underAttack&&!advancing);
@@ -1441,6 +1442,50 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Order,actors=new[]{attendee.id},order=OrderKind.Garrison,target=plaza.id});
         }
 
+        private void ReviewIncaFortifications(List<EntityState> own,List<EntityState> workers,List<EntityState> army,
+            List<EntityState> enemies,Cost reserve,bool invest)
+        {
+            var state=world.Players[player];
+            if(state.age<3)return;
+            var hall=Find(own,World.IncaReserveHall);
+            var citadel=Find(own,World.IncaRidgeCitadel);
+            bool homeThreat=enemies.Exists(enemy=>enemy.Military&&(enemy.position-home).sqrMagnitude<34*34);
+            if(invest&&!homeThreat&&workers.Count>=14&&army.Count>=6)
+            {
+                string project=hall==null?World.IncaReserveHall:citadel==null?World.IncaRidgeCitadel:null;
+                if(project!=null&&CanSpend(world.EntityCost(player,world.Rules.Entity(project)),reserve))
+                    Build(own,workers,project,eligibleSite:point=>(point-home).sqrMagnitude<(project==World.IncaRidgeCitadel?24*24:19*19));
+            }
+            if(citadel?.Complete==true)
+            {
+                bool landRaid=enemies.Exists(enemy=>enemy.def.kind==EntityKind.Unit&&!enemy.def.waterborne&&
+                    enemy.Military&&world.EdgeDistance(citadel,enemy)<=world.RangedRange(citadel,enemy)+3);
+                if(landRaid)Shelter(citadel,4,8,true);
+                else if(citadel.occupants.Count>0&&!homeThreat)Release(citadel);
+            }
+            if(hall?.Complete!=true)return;
+            if(homeThreat)
+            {
+                if(hall.occupants.Count>0)Release(hall);
+            }
+            else if(Math.Min(state.populationCap,world.Rules.populationLimit)-state.usedPopulation-state.reservedPopulation<=2&&army.Count>=9)
+                Shelter(hall,3,10,false);
+
+            void Release(EntityState building)=>
+                Send(new GameCommand{kind=CommandKind.Ungarrison,actors=new[]{building.id}});
+            void Shelter(EntityState building,int roster,float distance,bool injured)
+            {
+                int inbound=army.FindAll(unit=>world.IsEnteringIncaShelter(unit)&&unit.orders.Peek().target==building.id).Count;
+                if(building.occupants.Count+inbound>=roster)return;
+                var soldier=army.Find(unit=>unit.garrisonedIn==0&&!world.IsEnteringIncaShelter(unit)&&
+                    !medicalSupport.IsRecovering(unit.id)&&!armyPlan.TransportOwns(unit.id)&&
+                    (unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.Embark)&&
+                    world.CanUseShelter(unit,building)&&world.EdgeDistance(unit,building)<=distance&&
+                    (!injured||unit.hp<world.MaxHp(unit)*.65f));
+                if(soldier!=null)Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Garrison,actors=new[]{soldier.id},target=building.id});
+            }
+        }
+
         private void ReviewIncaConversion(List<EntityState> own,List<EntityState> visibleEnemies)
         {
             foreach(var priestess in own)
@@ -1640,6 +1685,8 @@ namespace Frontier
                 score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*7;
             if(unit.id==World.IncaBowman)
                 score=34+Math.Min(5,visible.FindAll(enemy=>(enemy.def.tags&Tags.HeavyInfantry)!=0).Count)*5;
+            if(unit.id==World.IncaSlinger)
+                score=31+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Artillery)!=0||enemy.def.kind==EntityKind.Building).Count)*6;
             if(unit.id==World.RussianPoleGuard)
                 score=27+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*9;
             if(unit.id=="fulani_archer")score=37;

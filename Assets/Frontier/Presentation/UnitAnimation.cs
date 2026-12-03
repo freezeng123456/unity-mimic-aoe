@@ -187,6 +187,16 @@ namespace Frontier
                     var nock=new Vector3(grip.x,grip.y,grip.z+rig.BowUpperTip.z-.32f*draw);
                     Arm(rig,false,nock-new Vector3(0,RiderHeight(rig),0));
                 }
+                else if(rig.SlingThrow)
+                {
+                    bool releasing=pose.state==UnitPoseState.Fire;
+                    float spin=Mathf.Clamp01(pose.actionPhase)*Mathf.PI*4;
+                    float phase=releasing?pose.actionPhase:0;
+                    Arm(rig,false,Vector3.Lerp(new Vector3(.31f,1.67f,-.04f),new Vector3(.36f,1.44f,.64f),phase));
+                    Arm(rig,true,new Vector3(-.31f,1.23f,.34f));
+                    WeaponRotation(rig,releasing?Quaternion.Euler(65+phase*52,0,-23):
+                        Quaternion.Euler(36,spin*Mathf.Rad2Deg,22));
+                }
                 else if(rig.JavelinThrow)
                 {
                     float release=pose.state==UnitPoseState.Fire?pose.actionPhase:0;

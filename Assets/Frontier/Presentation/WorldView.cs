@@ -816,7 +816,8 @@ namespace Frontier
                 float t=Mathf.InverseLerp(p.firedAt,p.hitAt,world.Time);var target=world.Get(p.target);Vector2 end=target!=null&&world.IsVisible(game.ObserverPlayer,target)?target.position:p.end;
                 var source=world.Get(p.source);
                 string sourceId=source?.def.id;bool naval=source?.def.waterborne==true;
-                float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId is "gunboat" or World.DanishCutter?.83f:1.25f);
+                float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId is "gunboat" or World.DanishCutter?.83f:
+                    sourceId==World.IncaRidgeCitadel?2.82f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
                 start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,target?.def.waterborne??false)+.8f,end.y);
@@ -826,24 +827,24 @@ namespace Frontier
                     continue;
                 }
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
-                bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId);
+                bool jet=sourceId=="flamethrower",javelin=ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
-                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
+                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
-                float trail=jet?1.45f:javelin?1.16f:arrow?.75f:naval?1.15f:p.splash>0?.65f:.4f;
+                float trail=jet?1.45f:javelin?1.16f:arrow?.75f:naval?1.15f:stone?.13f:p.splash>0?.65f:.4f;
                 if(naval)trail=Mathf.Clamp(Vector3.Dot(pos-start,direction),0,trail);
                 Vector3 tail=pos-direction*trail;
                 if(world.Fog.At(game.ObserverPlayer,new Vector2(pos.x,pos.z))!=VisibilityState.Visible||world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
                 while(projectiles.Count<=used)projectiles.Add(NewLine("Projectile",.055f));var line=projectiles[used++];line.gameObject.SetActive(true);line.positionCount=arrow?5:2;
-                line.widthMultiplier=naval?.095f:.055f;
+                line.widthMultiplier=naval?.095f:stone?.13f:.055f;
                 line.SetPosition(0,tail);line.SetPosition(1,pos);
                 if(arrow)
                 {
                     Vector3 side=Vector3.Cross(direction,Vector3.up).normalized*.12f;
                     line.SetPosition(2,pos-direction*.2f+side);line.SetPosition(3,pos);line.SetPosition(4,pos-direction*.2f-side);
                 }
-                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):javelin?new Color(.83f,.75f,.56f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
+                TintLine(line,incendiary||jet?new Color(1,.48f,.16f):stone?new Color(.82f,.80f,.74f):javelin?new Color(.83f,.75f,.56f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));
             }
             for(int i=used;i<projectiles.Count;i++)projectiles[i].gameObject.SetActive(false);
         }

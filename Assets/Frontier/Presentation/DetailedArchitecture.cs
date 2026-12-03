@@ -34,7 +34,8 @@ namespace Frontier
             bool DanishCoastalBuilding=>entity.def.id is World.DanishCustomsHouse or World.DanishRoundChurch;
             bool MexicanHaciendaBuilding=>entity.def.id==World.MexicanHacienda;
             bool AmericanArmoryBuilding=>entity.def.id==World.AmericanArmory;
-            bool IncaSettlementBuilding=>civ==World.Inca&&entity.def.id is "town" or World.IncaTambo or World.IncaHouse or World.IncaLodge or World.IncaYard or World.IncaPlaza;
+            bool IncaSettlementBuilding=>civ==World.Inca&&(entity.def.id is "town" or World.IncaTambo or
+                World.IncaHouse or World.IncaLodge or World.IncaYard or World.IncaPlaza||World.IsIncaMilitaryShelter(entity.def.id));
             readonly S roofSurface;readonly Color roofColor;
             readonly List<Transform> wallFeatures=new List<Transform>(),roofFeatures=new List<Transform>(),detailFeatures=new List<Transform>(),groundFeatures=new List<Transform>();
             float highest;
@@ -232,6 +233,8 @@ namespace Frontier
                     case World.PolishSejm: PolishAssemblyHall();break;
                     case World.PolishCharterBastion: PolishCharterBastion();break;
                     case World.IncaPlaza: IncaAssemblyCourt();break;
+                    case World.IncaReserveHall: IncaReserveHall();break;
+                    case World.IncaRidgeCitadel: IncaRidgeCitadel();break;
                     case World.IncaHouse:
                     case World.IncaTambo:
                     case World.IncaLodge:

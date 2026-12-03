@@ -61,7 +61,7 @@ namespace Frontier
                 world.EntityAvailable(player,definition)&&(definition.id!="dock"||world.Layout.HasWater)&&
                 (definition.id=="factory"&&factoryWagon||CanBuildWithSelection(definition.id)));
             int featuredCount=0;
-            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.Sheepfold})
+            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.IncaReserveHall,World.IncaRidgeCitadel,World.Sheepfold})
             {
                 int index=Array.FindIndex(buildings,definition=>definition.id==id);if(index<0)continue;
                 var featured=buildings[index];
@@ -94,6 +94,7 @@ namespace Frontier
                 bool free=deployTown||deployDojo||deployFactory||deployPasture;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
+                if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
                 if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
                 string deployment=deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+definition.time+"s\n"+

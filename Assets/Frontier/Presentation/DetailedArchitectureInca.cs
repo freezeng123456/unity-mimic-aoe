@@ -6,6 +6,87 @@ namespace Frontier
     {
         sealed partial class Builder
         {
+            void IncaReserveHall()
+            {
+                float galleryDepth=d*.54f;
+                ground.Box(new Vector3(0,.12f,0),new Vector3(w*1.96f,.23f,d*1.92f),stone);
+                Hall(new Vector3(0,.08f,d*.17f),w*.89f,galleryDepth,1.65f,false);
+                var yard=new ArchitecturalGeometry();
+                for(int row=0;row<3;row++)
+                for(int tile=-4;tile<=4;tile++)
+                    yard.Box(new Vector3((tile+(row%2)*.25f)*w*.19f,.27f,-d*(.45f+row*.16f)),
+                        new Vector3(w*.17f,.06f,d*.14f),(row+tile)%3==0?trim:stone);
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*w*.90f;
+                    yard.Box(new Vector3(x,.49f,-d*.54f),new Vector3(.38f,.49f,d*.75f),stone);
+                    yard.Box(new Vector3(x,.76f,-d*.54f),new Vector3(.47f,.083f,d*.81f),trim);
+                    Vector3 post=new Vector3(side*w*.63f,.29f,-d*.72f);
+                    yard.Beam(post,post+Vector3.up*1.24f,.09f,.09f,wood);
+                    for(int stripe=0;stripe<3;stripe++)
+                        yard.Box(post+new Vector3(-side*.20f,1.11f-stripe*.134f,0),
+                            new Vector3(.39f,.131f,.045f),stripe==1?canvas:team);
+                }
+                Crate(new Vector3(-w*.43f,.27f,-d*.43f),.48f,.32f,.44f);
+                Feature(yard,"Stone parade apron and woven standards",1);
+            }
+
+            void IncaRidgeCitadel()
+            {
+                ground.Box(new Vector3(0,.12f,0),new Vector3(w*2.06f,.24f,d*1.96f),stone);
+                CitadelStonework(new Vector3(0,.23f,d*.10f),w*.96f,d*.84f,.31f,.96f,facade);
+                CitadelStonework(new Vector3(0,.54f,d*.21f),w*.86f,d*.66f,.29f,.96f,stone);
+                CitadelStonework(new Vector3(0,.83f,d*.32f),w*.79f,d*.52f,.27f,.94f,facade);
+                float gate=w*.26f;
+                Vector3 entrance=new Vector3(0,.23f,-d*.72f);
+                for(int i=0;i<6;i++)
+                    ground.Box(new Vector3(0,.23f+i*.075f,-d*.91f+i*d*.13f),
+                        new Vector3(gate*2.65f,.12f+i*.145f,d*.15f),i%2==0?stone:trim);
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*w*.70f,z=d*.16f;
+                    var center=new Vector3(x,0,z);
+                    CitadelStonework(center+Vector3.up*.29f,w*.27f,d*.48f,1.26f,.84f,stone);
+                    CitadelStonework(center+Vector3.up*1.55f,w*.225f,d*.403f,.91f,.91f,facade);
+                    Cornice(center+Vector3.up*2.54f,w*.23f,d*.44f,.19f,trim);
+                    for(int i=0;i<4;i++)
+                    {
+                        float slit=z+(i-1.5f)*d*.20f;
+                        detail.Box(new Vector3(x,i%2==0?2.66f:2.76f,slit),
+                            new Vector3(w*.53f,.27f,d*.095f),stone);
+                        detail.Box(new Vector3(x+side*w*.205f,2.15f,slit),
+                            new Vector3(.035f,.31f,.13f),dark);
+                    }
+                    var post=new Vector3(x,2.61f,z+d*.25f);
+                    detail.Beam(post,post+Vector3.up*1.22f,.085f,.085f,wood);
+                    detail.Box(post+new Vector3(-side*.24f,.93f,0),new Vector3(.48f,.46f,.055f),team);
+                }
+                var left=entrance+new Vector3(-gate,0,0);
+                var right=entrance+new Vector3(gate,0,0);
+                var topLeft=entrance+new Vector3(-gate*.66f,1.36f,0);
+                var topRight=entrance+new Vector3(gate*.66f,1.36f,0);
+                detail.Quad(left,topLeft,topRight,right,dark);
+                detail.Beam(left,topLeft,.18f,.23f,trim);
+                detail.Beam(right,topRight,.18f,.23f,trim);
+                detail.Beam(topLeft,topRight,.21f,.24f,trim);
+                Hall(new Vector3(0,.94f,d*.56f),w*.46f,d*.26f,1.07f,false);
+                highest=Mathf.Max(highest,3.9f);
+            }
+
+            void CitadelStonework(Vector3 baseCenter,float halfWidth,float halfDepth,float height,float batter,Material material)
+            {
+                Vector3 Point(int x,int z,bool top)
+                {
+                    float footprint=top?batter:1;
+                    return baseCenter+new Vector3(x*halfWidth*footprint,top?height:0,z*halfDepth*footprint);
+                }
+                wall.Quad(Point(-1,-1,false),Point(-1,-1,true),Point(1,-1,true),Point(1,-1,false),material);
+                wall.Quad(Point(1,1,false),Point(1,1,true),Point(-1,1,true),Point(-1,1,false),material);
+                wall.Quad(Point(-1,1,false),Point(-1,1,true),Point(-1,-1,true),Point(-1,-1,false),material);
+                wall.Quad(Point(1,-1,false),Point(1,-1,true),Point(1,1,true),Point(1,1,false),material);
+                wall.Quad(Point(-1,-1,true),Point(-1,1,true),Point(1,1,true),Point(1,-1,true),material);
+            }
+
             void IncaAssemblyCourt()
             {
                 ground.Box(new Vector3(0,.17f,0),new Vector3(w*1.83f,.17f,d*1.83f),earth);

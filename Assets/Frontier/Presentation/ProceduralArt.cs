@@ -399,7 +399,7 @@ namespace Frontier
                     Beam(rig.TorsoKit,"Woodland quiver",new Vector3(.22f,1.01f,-.20f),
                         new Vector3(-.16f,1.56f,-.22f),.16f,.12f,leather);
             }
-            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew)
+            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger)
             {
                 rig.TorsoKit=Pivot(root,"Andean woven field kit",Vector3.zero);
                 var cloth=new Color(.68f,.52f,.33f);
@@ -1029,6 +1029,16 @@ namespace Frontier
             Color wood=new Color(.24f,.15f,.085f),iron=new Color(.19f,.22f,.22f);
             bool bow=UsesBow(e.def.id);
             rig.WeaponPivot=Pivot(bow?rig.LeftHand:rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(e.def.id==World.IncaSlinger)
+            {
+                rig.SlingThrow=true;
+                rig.Weapon=Pivot(rig.WeaponPivot,"Woven sling",Vector3.zero);
+                var cord=new Color(.73f,.56f,.31f);
+                Beam(rig.Weapon,"Sling cord",Vector3.zero,new Vector3(.10f,.41f,0),.024f,.024f,cord);
+                Beam(rig.Weapon,"Return cord",Vector3.zero,new Vector3(-.035f,.44f,0),.024f,.024f,cord);
+                Beam(rig.Weapon,"Leather cradle",new Vector3(-.035f,.44f,0),new Vector3(.10f,.41f,0),.071f,.051f,wood);
+                return;
+            }
             if(e.def.id==World.IncaCourier)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Courier hardwood staff",Vector3.zero);

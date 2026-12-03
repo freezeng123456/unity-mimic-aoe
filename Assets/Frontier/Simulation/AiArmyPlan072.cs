@@ -28,7 +28,7 @@ namespace Frontier
         {this.world=world??throw new ArgumentNullException(nameof(world));this.player=player;this.difficulty=difficulty??throw new ArgumentNullException(nameof(difficulty));}
         private Func<int,bool> transportOwns;
         public void BindTransport(Func<int,bool> owns)=>transportOwns=owns;
-        bool TransportOwns(int id)=>transportOwns!=null&&transportOwns(id);
+        internal bool TransportOwns(int id)=>transportOwns!=null&&transportOwns(id);
         bool HasTransportWave=>wave.Exists(TransportOwns);
         bool HasMarchingStrength=>wave.Count>=Math.Max(3,Math.Min(initialWaveSize,RequiredMuster(world.Players[player].age)*2)/2);
         bool Regicide=>world.MapObjective.mode==World.RegicideMode;
@@ -325,7 +325,8 @@ namespace Frontier
             {
                 if(!e.Alive||e==regent||e.owner!=player||!e.Military||e.def.waterborne||e.garrisonedIn!=0||(e.def.tags&Tags.Explorer)!=0||TransportOwns(e.id))continue;
                 if(medical!=null&&medical.IsRecovering(e.id))continue;
-                if(revolution.KeepSupplyGuard(e,visibleEnemies)||e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Embark)continue;
+                if(revolution.KeepSupplyGuard(e,visibleEnemies)||e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Embark||
+                    world.IsEnteringIncaShelter(e))continue;
                 if(e.hp<world.MaxHp(e)*.22f&&visibleEnemies.Count>landArmy.Count)
                 {if(e.orders.Count==0||e.orders.Peek().kind!=OrderKind.Move)Send(new GameCommand{kind=CommandKind.Order,actors=new[]{e.id},order=OrderKind.Move,point=water.LandArmyDestination(e,Home)});continue;}
                 if(civilization.Support(e,landArmy,visibleEnemies))continue;soldiers.Add(e);

@@ -49,23 +49,25 @@ namespace Frontier
                 {
                     var target=Get(order.target);
                     if(order.kind==OrderKind.Gather&&target?.Alive==true)target=MiningWorkplace(target,e.owner);
-                    if(order.kind==OrderKind.Garrison&&(e.def.waterborne||e.def.id==RegentDefinition))
-                    {e.orders.Dequeue();e.status=e.def.waterborne?"Cannot garrison a ship":"Regents cannot enter buildings";continue;}
                     if(target==null||!target.Alive||target.garrisonedIn!=0){if(order.kind!=OrderKind.Gather){e.orders.Dequeue();e.status="Target lost";}continue;}
-                    if(order.kind==OrderKind.Garrison&&EdgeDistance(e,target)<=1.5f)
+                    if(order.kind==OrderKind.Garrison)
                     {
+                        if(!CanUseShelter(e,target)){e.orders.Dequeue();e.status="Cannot enter this shelter";continue;}
+                        if(EdgeDistance(e,target)>1.5f)
+                        {
+                            order.elapsed=0;
+                            MoveTowardsTarget(e,WorkPoint(target,e),dt);continue;
+                        }
                         bool lakota=target.def.id==LakotaCommunityPlaza;
                         bool ceremony=IsCeremonyPlaza(target.def.id);
-                        if(lakota&&(!target.Complete||!CanAttendLakotaCeremony(e.def))||
-                            target.def.id==IncaTambo&&(!target.Complete||!CanShelterInTambo(e.def))||
-                            (e.def.id==IncaLlama||target.def.id==IncaPlaza)&&!CanAttendIncaCeremony(e,target))
-                        {e.status="Cannot attend this ceremony";e.orders.Dequeue();continue;}
                         int capacity=lakota?Mathf.Min(LakotaCeremonyCapacity,target.def.garrison):target.def.garrison;
-                        if(target.def.kind==EntityKind.Building&&target.owner==e.owner&&target.occupants.Count<capacity)
+                        if(target.occupants.Count<capacity)
                         {
+                            if(!IncaShelterEntryReady(e,target,order,dt))continue;
                             if(ceremony)FlushGather(e.id);
                             BreakStealth075(e);e.garrisonedIn=target.id;ClearHealing076(e);ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();
                             target.occupants.Add(e.id);e.status=ceremony?"Participating":"Garrisoned";
+                            Players[e.owner].usedPopulation-=IncaShelterPopulationDiscount(e,target);
                             Emit("Garrison",e.owner,e.id,"Entered "+target.def.name,0,target.id);
                         }
                         else {e.status="Garrison full";e.orders.Dequeue();}continue;
@@ -103,15 +105,16 @@ namespace Frontier
                 else if(!e.Healer||order!=null&&order.kind==OrderKind.AttackMove)
                 {
                     var remembered=Get(e.attackTarget);
-                    if(remembered!=null&&remembered.Alive&&IsHostileTarget(e.owner,remembered)&&Observes075(e,remembered)&&EdgeDistance(e,remembered)<MobileAttackScanRange(e)&&CanStationaryAutoTarget(e,remembered))enemy=remembered;
+                    if(remembered!=null&&remembered.Alive&&IsHostileTarget(e.owner,remembered)&&Observes075(e,remembered)&&WeaponDistance(e,remembered)<MobileAttackScanRange(e)&&CanStationaryAutoTarget(e,remembered))enemy=remembered;
                     if(enemy==null&&Time>=e.scanAt&&HasFirepower(e))
                     {e.scanAt=Time+.55f+(e.id%5)*.025f;enemy=FindEnemy(e);e.attackTarget=enemy?.id??0;}
                 }
                 if(enemy!=null&&HasFirepower(e))
                 {
-                    float distance=EdgeDistance(e,enemy);bool melee=UsesMelee(e,enemy,distance);
+                    float distance=WeaponDistance(e,enemy);bool melee=UsesMelee(e,enemy,distance);
                     float range=melee?1.4f:RangedRange(e,enemy);
-                    if(distance>=e.def.minRange&&distance<=range+.1f)
+                    float minimum=MinimumWeaponRange(e,enemy);
+                    if(distance>=minimum&&distance<=range+.1f)
                     {
                         e.path.Clear();e.facing=(enemy.position-e.position).normalized;
                         if(e.def.deploy&&!e.isDeployed)
@@ -127,7 +130,7 @@ namespace Frontier
                         // remains braced because ToggleShield sets hold=true.
                         if(e.shielded){e.shielded=false;e.shieldReadyAt=Time+2;e.status="Lowering shield";continue;}
                         Vector2 goal=WorkPoint(enemy,e);
-                        if(distance<e.def.minRange)goal=e.position+(e.position-enemy.position).normalized*(e.def.minRange+2);
+                        if(distance<minimum)goal=e.position+(e.position-enemy.position).normalized*(minimum+2);
                         else if(range>2)goal=enemy.position+(e.position-enemy.position).normalized*(range*.8f+enemy.def.radius);
                         // A moving melee target can otherwise stay just outside reach while
                         // the attacker repeatedly finishes a stale approach point.
@@ -221,10 +224,10 @@ namespace Frontier
             // A different channel cannot be chased indefinitely. Auto-fire only
             // chooses a cross-channel target already in effective weapon range.
             if(actor.def.waterborne==target.def.waterborne&&!actor.hold&&actor.def.kind!=EntityKind.Building)return true;
-            float distance=EdgeDistance(actor,target);
+            float distance=WeaponDistance(actor,target);
             bool melee=UsesMelee(actor,target,distance);
             float range=melee?1.4f:RangedRange(actor,target);
-            return distance>=actor.def.minRange&&distance<=range+.1f;
+            return distance>=MinimumWeaponRange(actor,target)&&distance<=range+.1f;
         }
         private EntityState FindEnemy(EntityState e)
         {
@@ -235,7 +238,7 @@ namespace Frontier
                 if((target.owner<0&&!Guardian(target))||!IsHostileTarget(e.owner,target)||target.def.kind==EntityKind.Resource||!Observes075(e,target))continue;
                 if(Guardian(e)&&(target.def.kind!=EntityKind.Unit||Vector2.Distance(target.position,e.origin)>Rules.landmarks.guardLeash))continue;
                 if(e.def.id=="mortar"&&target.def.kind!=EntityKind.Building)continue;
-                float distance=EdgeDistance(e,target);
+                float distance=WeaponDistance(e,target);
                 if(Guardian(target)&&distance>4&&(e.orders.Count==0||e.orders.Peek().kind!=OrderKind.AttackMove))continue;
                 if(!CanStationaryAutoTarget(e,target))continue;
                 float score=distance+(target.def.kind==EntityKind.Building?8:0);if(score<best){best=score;result=target;}
@@ -360,7 +363,8 @@ namespace Frontier
         {
             return ChooseSteeringVelocity084(e,to,goal,dt);
         }
-        private bool HasFirepower(EntityState e)=>e.def.damage>0&&(e.def.garrisonAttackLimit<=0||GarrisonFirepowerCount(e)>0);
+        private bool HasFirepower(EntityState e)=>e.def.damage>0&&
+            (e.def.garrisonAttackLimit<=0||e.def.id==IncaRidgeCitadel||GarrisonFirepowerCount(e)>0);
         private void TryAttack(EntityState e,EntityState target,bool melee)
         {
             if(Time<e.attackReadyAt){e.status="Reloading";return;}
@@ -375,14 +379,14 @@ namespace Frontier
         {
             var target=Get(e.attackTarget);if(target==null||!target.Alive||!Observes075(e,target)||target.garrisonedIn!=0||!HasFirepower(e)||!CanAttackTarget(e,target))return;
             bool melee=e.shotMelee&&e.def.meleeDamage>0&&e.def.waterborne==target.def.waterborne;float range=melee?1.5f:RangedRange(e,target);
-            float distance=EdgeDistance(e,target);
+            float distance=WeaponDistance(e,target);
             // A target can cross the inner boundary while the weapon is preparing.
             // Abort only this pending shot; the already committed reload stays spent.
-            if(distance<e.def.minRange){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
+            if(distance<MinimumWeaponRange(e,target)){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
             if(distance>range+1)return;
             BlockHealing076(e);
             DamageKind kind=melee?DamageKind.Melee:e.def.damageKind;
-            float factor=AttackFactor(e);
+            float factor=AttackFactor(e,target);
             float damage=WeaponBaseDamage(e,melee)*factor;float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
@@ -457,7 +461,7 @@ namespace Frontier
             if(damage>=target.hp){Remove(target,owner);return;}target.hp-=damage;
             if(target.Worker&&target.orders.Count>0&&target.orders.Peek().kind==OrderKind.Gather)
             {
-                EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&building.Complete&&building.def.kind==EntityKind.Building&&building.owner==target.owner&&!IsCeremonyPlaza(building.def.id)&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
+                EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&!IsCeremonyPlaza(building.def.id)&&CanUseShelter(target,building)&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}
                 if(shelter!=null){target.orders.Clear();target.path.Clear();target.orders.Enqueue(new UnitOrder(OrderKind.Garrison,shelter.position,shelter.id));}
             }
         }
