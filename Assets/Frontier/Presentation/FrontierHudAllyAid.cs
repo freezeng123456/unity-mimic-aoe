@@ -8,8 +8,17 @@ namespace Frontier
         private bool HasEligibleAidAlly()
         {
             var world=game.World;
-            return !game.IsWatching&&!game.Autoplay&&Array.Exists(world.Players,
-                ally=>world.CanExchangeWithAlly(game.LocalPlayerSlot,ally.id));
+            return !game.IsWatching&&!game.Autoplay&&Array.Exists(world.Players,ally=>CanOpenAllyAid(ally.id));
+        }
+
+        private bool CanAskAllyTactics(int ally)=>game.Guided==null&&game.World.SupportsAllyTactics&&game.Simulation?.HasAiPlayer(ally)==true;
+
+        private bool CanOpenAllyAid(int ally)
+        {
+            var world=game.World;
+            int player=game.LocalPlayerSlot;
+            return ally!=player&&world.IsPlayerActive(ally)&&world.AreAllies(player,ally)&&
+                (!world.SharedTeamResources||CanAskAllyTactics(ally));
         }
 
         private void ShowAllyAid(int chosen=-1)
@@ -17,18 +26,35 @@ namespace Frontier
             if(!game.CanSubmitOrders)return;
             var world=game.World;
             int player=game.LocalPlayerSlot;
-            var allies=Array.FindAll(world.Players,ally=>world.CanExchangeWithAlly(player,ally.id));
-            if(allies.Length==0){game.Notify("There are no active allies with an independent stockpile");return;}
+            var allies=Array.FindAll(world.Players,ally=>CanOpenAllyAid(ally.id));
+            if(allies.Length==0){game.Notify("There are no allies available for assistance");return;}
             var recipient=Array.Find(allies,ally=>ally.id==chosen)??allies[0];
             bool ask=game.Guided==null&&game.Simulation?.HasAiPlayer(recipient.id)==true;
-            var box=Modal("ALLY AID",356);
+            bool funds=!world.SharedTeamResources;
+            bool tactics=CanAskAllyTactics(recipient.id);
+            var box=Modal("ALLY AID",funds?(tactics?408:356):199);
             for(int i=0;i<allies.Length;i++)
             {
                 var ally=allies[i];
                 string name="P"+(ally.id+1)+" · "+game.Rules.Civ(ally.civilization).name;
                 Button(box,name,new Rect(25+278*i,79,260,38),()=>ShowAllyAid(ally.id),"Choose the recipient.",ally!=recipient);
             }
-            var status=Label(box,"",new Rect(25,310,820,25),15,gold);
+            if(tactics)
+            {
+                int row=funds?309:132;
+                void Order(string title,AllyTactic tactic,int x)
+                {
+                    Button(box,title,new Rect(x,row,260,42),()=>
+                    {
+                        CloseModal();
+                        game.Controls.BeginAllyTactic(recipient.id,tactic);
+                    },tactic==AllyTactic.Attack?"Mark a visible enemy building on the map.":"Mark a friendly building for the ally to defend.");
+                }
+                Order("ASK TO ATTACK",AllyTactic.Attack,25);
+                Order("ASK TO DEFEND",AllyTactic.Defend,303);
+            }
+            if(!funds)return;
+            var status=Label(box,"",new Rect(25,tactics?363:310,820,25),15,gold);
             void Offer(ResourceKind kind,int gross,int x,int y,bool request)
             {
                 int donorAge=request?recipient.age:world.Players[player].age;

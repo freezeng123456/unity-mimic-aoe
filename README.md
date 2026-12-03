@@ -139,7 +139,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 246，可用 245 回退。** 本地包为 `Builds/AllyAid246/Frontier-Reckoning-246-macOS.zip`。 [246 指定盟友资源援助](Docs/Content-246.md)
+**当前本地开发候选为 247，可用 246 回退。** 本地包为 `Builds/AllyTactics247/Frontier-Reckoning-247-macOS.zip`。 [247 请求 AI 盟友攻守](Docs/Content-247.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

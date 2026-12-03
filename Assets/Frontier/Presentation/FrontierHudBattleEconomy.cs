@@ -71,7 +71,7 @@ namespace Frontier
             }
             battleAllyAidButton=null;
             if(HasEligibleAidAlly())
-                battleAllyAidButton=Button(battleStatusRail,"ALLY AID",new Rect(0,1,81,34),()=>ShowAllyAid(),"Send resources to a teammate.");
+                battleAllyAidButton=Button(battleStatusRail,"ALLY AID",new Rect(0,1,81,34),()=>ShowAllyAid(),"Coordinate assistance with allies.");
             battlePauseButton=Button(battleStatusRail,"II",new Rect(0,1,32,34),()=>game.TogglePause(),"Pause [Esc]");
             var pauseLabel=battlePauseButton.GetComponentInChildren<Text>();
             Position(pauseLabel.rectTransform,0,0,32,34);

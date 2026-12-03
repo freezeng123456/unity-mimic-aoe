@@ -42,6 +42,14 @@ namespace Frontier
 
         public CommandResult Issue(GameCommand command)
         {
+            if(command?.kind==CommandKind.RequestAllyTactic)
+            {
+                string invalid=World.AllyTacticTarget(command,out var building);
+                if(invalid!="")return CommandResult.Fail(invalid);
+                var commander=controllers.Find(ai=>ai.Player==command.target);
+                return commander==null?CommandResult.Fail("Only AI allies accept battlefield requests"):
+                    commander.RespondToTacticalRequest(command.player,(AllyTactic)command.index,building);
+            }
             if(command?.kind!=CommandKind.RequestAllyAid)return World.Issue(command);
             string reason=World.AllyAidReason(command);
             if(reason!="")return CommandResult.Fail(reason);

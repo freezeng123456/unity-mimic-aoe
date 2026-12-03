@@ -1,0 +1,40 @@
+{
+  "candidate": 247,
+  "unity": "6000.6.3f1",
+  "execution": "Independent Unity project in batch mode with synthetic mouse and keyboard input.",
+  "editMode": {
+    "path": "Builds/AllyTactics247/edit.xml",
+    "sha256": "4c822ae7e045a0d1f17ea1a9a3389e67a206c88f567c99641c6688588ec41d33",
+    "passed": 49,
+    "failed": 0,
+    "focusedCases": [
+      "ADefenseSquadArrivesAndHoldsAtTheMarkedAllyBuilding",
+      "AHomeRaidEndsTheRequestAndRecallsTheSameSquad",
+      "AnEmptySiteAFoggedSiteAnEnemyRecipientAndInsufficientTroopsAreRejected",
+      "ASelectedEnemyBuildingTakesDamageAndTheSquadSurvivesSaveAndReplay"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AllyTactics247/play-final.xml",
+    "sha256": "0c0f4a567e228e0303f3993cda8792e8382259716fc499cd4f829fd33cbaa329",
+    "passed": 14,
+    "failed": 0,
+    "focusedCases": [
+      "EscapeCancelsADefenseMarkerAndTheMinimapCanPlaceANewOne",
+      "SharedResourcesMatchStillAllowsMapClickAttackSupport"
+    ]
+  },
+  "scope": "Standard team skirmish. AI damages the marked building, reaches a friendly site and defends it, and recalls the same squad in response to a home raid. Includes saved AI mission and verified replay.",
+  "resolvedInputIssue": {
+    "initialReceipt": "Builds/AllyTactics247/play-debug.xml",
+    "fix": "The modal consumes its button gesture and the new targeting mode accepts the immediately following distinct terrain click."
+  },
+  "package": {
+    "path": "Builds/AllyTactics247/Frontier-Reckoning-247-macOS.zip",
+    "bytes": 195574683,
+    "sha256": "ce702946ec13144c06b6d87e94ca4810a6bd860d6dba74406405e749544a757b",
+    "zipCrcVerified": true,
+    "matchingAppMembers": 187,
+    "validCodeSignature": true
+  }
+}

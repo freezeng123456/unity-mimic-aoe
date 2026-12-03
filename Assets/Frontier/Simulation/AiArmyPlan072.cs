@@ -13,11 +13,12 @@ namespace Frontier
         public float reviewAt;
         public Vector2 stage,lastHome,destination;
         public int[] wave=Array.Empty<int>(),guards=Array.Empty<int>();
+        public AllyTacticSnapshot[] allyTactics=Array.Empty<AllyTacticSnapshot>();
     }
 
     // Plans owned cohorts. Every movement, rally and shot still goes through
     // the ordinary command authority and the world's existing navigation.
-    public sealed class AiArmyPlan072
+    public sealed partial class AiArmyPlan072
     {
         readonly World world;readonly int player;readonly AiDifficultyProfile difficulty;
         readonly List<int> wave=new List<int>(),guards=new List<int>();
@@ -176,7 +177,8 @@ namespace Frontier
         }
         public AiArmyPlan072Snapshot CaptureState()=>new AiArmyPlan072Snapshot
         {phase=phase,initialWaveSize=initialWaveSize,anchor=anchor,hasStage=hasStage,stage=stage,lastHome=lastHome,
-            destination=destination,stageNavigationVersion=stageNavigationVersion,stageSearchCursor=stageSearchCursor,reviewAt=reviewAt,wave=wave.ToArray(),guards=guards.ToArray()};
+            destination=destination,stageNavigationVersion=stageNavigationVersion,stageSearchCursor=stageSearchCursor,reviewAt=reviewAt,wave=wave.ToArray(),guards=guards.ToArray(),
+            allyTactics=CaptureAllyTactic()};
         public void RestoreState(AiArmyPlan072Snapshot state)
         {
             // Older saves have no cohort plan. They resume a deterministic fresh
@@ -184,7 +186,7 @@ namespace Frontier
             if(state==null)
             {
                 phase=AiArmyPhase072.Muster;initialWaveSize=anchor=stageSearchCursor=0;hasStage=false;reviewAt=0;
-                stage=lastHome=destination=Vector2.zero;stageNavigationVersion=-1;wave.Clear();guards.Clear();return;
+                stage=lastHome=destination=Vector2.zero;stageNavigationVersion=-1;wave.Clear();guards.Clear();allyTactic=null;return;
             }
             AiSaveValidation.Require(state.schema==1&&Enum.IsDefined(typeof(AiArmyPhase072),state.phase)&&
                 state.initialWaveSize>=0&&state.initialWaveSize<=world.Rules.populationLimit&&state.anchor>=0&&state.stageNavigationVersion>=-1&&
@@ -205,6 +207,7 @@ namespace Frontier
             phase=state.phase;initialWaveSize=state.initialWaveSize;anchor=state.anchor;hasStage=state.hasStage;stage=state.stage;
             lastHome=state.lastHome;destination=state.destination;stageNavigationVersion=state.stageNavigationVersion;stageSearchCursor=state.stageSearchCursor;reviewAt=state.reviewAt;
             wave.Clear();wave.AddRange(state.wave);guards.Clear();guards.AddRange(state.guards);
+            RestoreAllyTactic(state.allyTactics);
         }
         bool InMap(Vector2 p)=>SnapshotCodec.Finite(p)&&p.x>=0&&p.y>=0&&p.x<=world.Navigation.Width&&p.y<=world.Navigation.Height;
         bool Reachable(Vector2 from,Vector2 to,float radius,ref int budget,out bool deferred)
@@ -483,6 +486,7 @@ namespace Frontier
             bool stageReady=SelectStage(own,soldiers,visibleEnemies);
             if(world.TreatyActive)
             {
+                FinishAllyTactic("Ally support ended with the treaty");
                 if(stageReady)
                 {
                     RallyProducers(own,stage);
@@ -496,6 +500,7 @@ namespace Frontier
             int opposingFormation=ManagesFortressFormations&&threat!=null&&!threat.def.waterborne?CountLandFormation(threat,visibleEnemies):0;
             if(RequiresRecall(threat,coreThreat,opposingFormation))
             {
+                FinishAllyTactic("The ally squad is falling back to defend home");
                 var defenders=canIntercept==null?soldiers:soldiers.FindAll(unit=>CanPursueTarget(unit,threat));
                 ChangePhase(AiArmyPhase072.Defend,protecting?"Visible enemy threatens the Regent":"Visible military threatens owned economy");
                 if(opposingFormation>=OpposingCompanySize&&opposingFormation>defenders.Count*1.25f+1)
@@ -508,6 +513,12 @@ namespace Frontier
                 if(world.Layout.RequiresTransport||Regicide&&(threat.def.waterborne||threat.def.id==World.RegentDefinition))
                     DispatchTarget(defenders,threat,water);
                 else Dispatch(defenders,OrderKind.AttackMove,threat.position,water);
+                return;
+            }
+            if(ReviewAllyTactic(soldiers,visibleEnemies,water))
+            {
+                if(stageReady)RallyProducers(own,stage);
+                Dispatch(soldiers,OrderKind.Move,stageReady?stage:Home,water,stageReady);
                 return;
             }
             if(phase==AiArmyPhase072.Defend&&HasTransportWave)

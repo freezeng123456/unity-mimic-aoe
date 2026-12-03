@@ -576,6 +576,7 @@ namespace Frontier
             if(removeId!=0)ForgetMemory(removeId);
             if(!world.CeasefireActive)
                 armyPlan.Review(own,army,combatEnemies,destination,knownTarget,search,waterEconomy,revolution,civilizationEconomy,medicalSupport);
+            else armyPlan.FinishAllyTactic("Ally support ended with the ceasefire");
         }
         private void ProtectRegent(EntityState regent,List<EntityState> visibleThreats)
         {
@@ -1779,6 +1780,9 @@ namespace Frontier
             if(chosen!=ResourceKind.None)
                 Send(new GameCommand{kind=CommandKind.FundCommerceContract,actors=new[]{market.id},item=World.CommerceContractItem(chosen)});
         }
+
+        internal CommandResult RespondToTacticalRequest(int requester,AllyTactic tactic,EntityState building)
+            =>armyPlan.AcceptAllyTactic(requester,tactic,building,medicalSupport,revolution);
 
         internal CommandResult RespondToAidRequest(int recipient,ResourceKind resource,int amount)
         {

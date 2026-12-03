@@ -202,6 +202,7 @@ namespace Frontier
             if(c.kind==CommandKind.FundCommerceContract)return FundCommerceContract(c);
             if(c.kind==CommandKind.SendAllyAid)return SendAllyAid(c);
             if(c.kind==CommandKind.RequestAllyAid)return CommandResult.Fail("Aid requests need an AI ally");
+            if(c.kind==CommandKind.RequestAllyTactic)return CommandResult.Fail("Battlefield requests need an AI ally");
             if(c.kind==CommandKind.BuildPalisadeLine)return BuildPalisadeLine(c);
             if(c.kind==CommandKind.ConvertPalisadeGate)return ConvertPalisadeGate(c);
             if(c.kind==CommandKind.TogglePalisadeGate)return TogglePalisadeGate(c);
