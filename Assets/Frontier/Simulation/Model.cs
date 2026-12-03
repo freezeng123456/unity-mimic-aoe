@@ -130,6 +130,7 @@ namespace Frontier
         public OrderKind kind; public Vector2 point; public int target; public float elapsed;
         // Preserve the command's original point while navigation resolves a taken endpoint.
         public Vector2 resolvedPoint;public bool hasResolvedPoint;
+        public bool scoutRetreat;
         public int destinationVersion,destinationCursor;public float destinationRetryAt;
         // Current through-bridge direction survives a local path rebuild. Zero
         // is no transit; the one-based index belongs to this order and Layout.

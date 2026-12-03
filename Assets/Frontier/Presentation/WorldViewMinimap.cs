@@ -82,6 +82,7 @@ namespace Frontier
             if(world.MapObjective.mode==World.BeaconHoldMode)
                 Diamond(mapPixels,world.MapObjective.center,BeaconMarkerColor(world),6);
             DrawCameraWindow();
+            DrawSelectedScoutDestinations(world,observer);
             if(world.MapObjective?.mode==World.RegicideMode)
                 for(int player=0;player<world.Players.Length;player++)
                 {
@@ -90,6 +91,18 @@ namespace Frontier
                 }
             Minimap.SetPixels32(mapPixels);
             Minimap.Apply(false);
+        }
+
+        private void DrawSelectedScoutDestinations(World world,int observer)
+        {
+            foreach(int id in game.Controls.Selected)
+            {
+                var scout=world.Get(id);
+                if(scout?.owner!=observer||!world.CanScout(scout)||scout.orders.Count==0)continue;
+                var leg=scout.orders.Peek();
+                if(leg.kind==OrderKind.Scout&&leg.hasResolvedPoint)
+                    Diamond(mapPixels,leg.resolvedPoint,leg.scoutRetreat?new Color32(241,156,84,255):new Color32(111,233,220,255),4);
+            }
         }
 
         private Color32 TerrainPixel(Color32[] terrain,int index,bool contrast,Color32 land,Color32 water)

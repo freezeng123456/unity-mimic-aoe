@@ -194,16 +194,51 @@ namespace Frontier
             }
             return (goal-actor.position).sqrMagnitude>.01f;
         }
+        readonly struct ScoutReservation075
+        {
+            public readonly int scout;
+            public readonly Vector2 point;
+            public readonly float spacing;
+            public ScoutReservation075(int scout,Vector2 point,float spacing)
+            {this.scout=scout;this.point=point;this.spacing=spacing;}
+        }
+
+        List<ScoutReservation075> AlliedScoutReservations075(EntityState actor)
+        {
+            var targets=new List<ScoutReservation075>();
+            foreach(var scout in Entities)
+            {
+                if(scout.id==actor.id||!AreAllies(actor.owner,scout.owner)||scout.orders.Count==0||!CanScout(scout))continue;
+                var leg=scout.orders.Peek();
+                if(leg.kind!=OrderKind.Scout||!leg.hasResolvedPoint||leg.scoutRetreat)continue;
+                float spacing=Mathf.Clamp((VisionRange(actor)+VisionRange(scout))*.55f,10,24);
+                targets.Add(new ScoutReservation075(scout.id,leg.resolvedPoint,spacing));
+            }
+            return targets;
+        }
+
+        static bool ScoutSectorOccupied075(Vector2 point,List<ScoutReservation075> reservations,int before=int.MaxValue)
+        {
+            foreach(var other in reservations)
+                if(other.scout<before&&(other.point-point).sqrMagnitude<other.spacing*other.spacing)return true;
+            return false;
+        }
+
         readonly struct ScoutCandidate075
         {
-            public readonly Vector2 point;public readonly int index;public readonly float score;
-            public ScoutCandidate075(Vector2 point,int index,float score){this.point=point;this.index=index;this.score=score;}
+            public readonly Vector2 point;
+            public readonly int index;
+            public readonly float score;
+            public readonly bool reserved;
+            public ScoutCandidate075(Vector2 point,int index,float score,bool reserved)
+            {this.point=point;this.index=index;this.score=score;this.reserved=reserved;}
         }
-        bool TryScoutFrontier075(EntityState actor,UnitOrder order,List<ScoutThreat075> threats,out Vector2 goal)
+        bool TryScoutFrontier075(EntityState actor,UnitOrder order,List<ScoutThreat075> threats,
+            List<ScoutReservation075> reservations,bool allowSharedSector,out Vector2 goal)
         {
             goal=actor.position;var candidates=new List<ScoutCandidate075>();int cursor=(int)order.elapsed;
-            // Only the owner's explored boundary is consulted. Hidden resource
-            // positions, enemy positions and treasure truth never choose a leg.
+            // The fog grid identifies the frontier. Visible hazards and
+            // allied destinations guide the choice of a reachable sector.
             for(int i=0;i<1024;i++)
             {
                 int index=(cursor+i)%1024;var point=new Vector2(2+(index%32)*4,2+(index/32)*4);
@@ -212,18 +247,52 @@ namespace Frontier
                 bool frontier=false;
                 for(int d=0;d<4;d++)
                 {var near=point+(d==0?Vector2.right:d==1?Vector2.left:d==2?Vector2.up:Vector2.down)*4;if(Fog.At(actor.owner,near)!=VisibilityState.Unexplored){frontier=true;break;}}
-                if(frontier&&ScoutClearance075(point,threats)>=0)candidates.Add(new ScoutCandidate075(point,index,(point-actor.position).sqrMagnitude+i*.0001f));
+                if(!frontier||ScoutClearance075(point,threats)<0)continue;
+                bool reserved=ScoutSectorOccupied075(point,reservations);
+                if(!reserved||allowSharedSector)
+                    candidates.Add(new ScoutCandidate075(point,index,(point-actor.position).sqrMagnitude+i*.0001f,reserved));
             }
-            candidates.Sort((a,b)=>a.score.CompareTo(b.score));
-            // Path attempts occur only at a leg/review boundary, never per tick.
-            for(int i=0;i<candidates.Count&&i<32;i++)if(ScoutRouteSafe075(actor,candidates[i].point,threats))
-            {goal=candidates[i].point;order.elapsed=(candidates[i].index+1)%1024;return true;}
-            order.elapsed=(cursor+97)%1024;return false;
+            candidates.Sort((a,b)=>{
+                int rank=a.reserved.CompareTo(b.reserved);
+                if(rank==0)rank=a.score.CompareTo(b.score);
+                return rank!=0?rank:a.index.CompareTo(b.index);
+            });
+            // Keep part of the path budget for a shared narrow exit if all
+            // unclaimed sectors are blocked. Reservations never change danger checks.
+            int sharedBudget=candidates.Count>0&&candidates[candidates.Count-1].reserved?8:0;
+            int differentBudget=32-sharedBudget;
+            foreach(var candidate in candidates)
+            {
+                if(candidate.reserved)
+                {
+                    if(sharedBudget==0)break;
+                    sharedBudget--;
+                }
+                else
+                {
+                    if(differentBudget==0)continue;
+                    differentBudget--;
+                }
+                if(!ScoutRouteSafe075(actor,candidate.point,threats))continue;
+                goal=candidate.point;
+                order.elapsed=(candidate.index+1)%1024;
+                return true;
+            }
+            if(allowSharedSector)order.elapsed=(cursor+97)%1024;
+            return false;
         }
-        void SetScoutLeg075(EntityState actor,UnitOrder order,Vector2 goal)
+        void SetScoutLeg075(EntityState actor,UnitOrder order,Vector2 goal,bool retreat=false)
         {
-            order.resolvedPoint=goal;order.hasResolvedPoint=true;order.destinationVersion=Navigation.Version;
+            order.resolvedPoint=goal;
+            order.hasResolvedPoint=true;
+            order.destinationVersion=Navigation.Version;
+            order.scoutRetreat=retreat;
             InvalidateCommandPath(actor);
+        }
+        private static void ClearScoutLeg075(EntityState actor,UnitOrder order)
+        {
+            order.hasResolvedPoint=order.scoutRetreat=false;
+            actor.path.Clear();
         }
         void TickScoutOrder075(EntityState actor,UnitOrder order,float dt)
         {
@@ -232,7 +301,7 @@ namespace Frontier
             if(!order.hasResolvedPoint&&actor.orders.Count>1){actor.orders.Dequeue();actor.path.Clear();actor.status="Queued command ready";return;}
             if(order.hasResolvedPoint&&(actor.position-order.resolvedPoint).sqrMagnitude<=.15f*.15f)
             {
-                order.hasResolvedPoint=false;actor.path.Clear();
+                ClearScoutLeg075(actor,order);
                 // A queued command owns the unit after the current scout leg.
                 if(actor.orders.Count>1){actor.orders.Dequeue();actor.status="Scout leg complete";return;}
                 order.destinationRetryAt=Time;
@@ -242,18 +311,27 @@ namespace Frontier
                 order.destinationRetryAt=Time+ScoutReviewSeconds075;var threats=VisibleScoutThreats075(actor);
                 if(ScoutClearance075(actor.position,threats)<0)
                 {
-                    if(TryScoutRetreat075(actor,threats,out var retreat))SetScoutLeg075(actor,order,retreat);
-                    else {order.hasResolvedPoint=false;actor.path.Clear();actor.status="Scout escape blocked";return;}
+                    if(TryScoutRetreat075(actor,threats,out var retreat))SetScoutLeg075(actor,order,retreat,retreat:true);
+                    else {ClearScoutLeg075(actor,order);actor.status="Scout escape blocked";return;}
                 }
-                else if(!order.hasResolvedPoint||!CurrentScoutRouteSafe075(actor,order,threats))
+                else
                 {
-                    order.hasResolvedPoint=false;actor.path.Clear();
-                    if(TryScoutFrontier075(actor,order,threats,out var frontier))SetScoutLeg075(actor,order,frontier);
-                    else {actor.status="No safe reachable scout frontier";return;}
+                    var reservations=AlliedScoutReservations075(actor);
+                    if(!order.hasResolvedPoint||!CurrentScoutRouteSafe075(actor,order,threats))
+                    {
+                        ClearScoutLeg075(actor,order);
+                        if(TryScoutFrontier075(actor,order,threats,reservations,true,out var frontier))SetScoutLeg075(actor,order,frontier);
+                        else {actor.status="No safe reachable scout frontier";return;}
+                    }
+                    else if(actor.orders.Count==1&&!order.scoutRetreat&&
+                        ScoutSectorOccupied075(order.resolvedPoint,reservations,actor.id)&&
+                        TryScoutFrontier075(actor,order,threats,reservations,false,out var differentSector))
+                        SetScoutLeg075(actor,order,differentSector);
                 }
             }
             if(!order.hasResolvedPoint){actor.status="Waiting for scout frontier";return;}
-            MoveTowardsTarget(actor,order.resolvedPoint,dt,.04f);actor.status="Scouting";
+            MoveTowardsTarget(actor,order.resolvedPoint,dt,.04f);
+            actor.status=order.scoutRetreat?"Scout retreat":"Scouting";
         }
     }
 }

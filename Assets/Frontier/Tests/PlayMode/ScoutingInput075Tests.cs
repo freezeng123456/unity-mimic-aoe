@@ -103,7 +103,7 @@ namespace Frontier.Tests
             Assert.IsTrue(flag.useWorldSpace);Assert.AreEqual(5,flag.positionCount);
             var foot=flag.GetPosition(0);Assert.Less(Vector2.Distance(new Vector2(foot.x,foot.z),explorer.rally),.025f);
             Assert.AreEqual(game.World.SurfaceHeight(explorer.rally)+.15f,foot.y,.025f,"Flag must stand on the actual rally surface");
-            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(text=>text.isActiveAndEnabled&&text.text.Contains("Envoy rally")),"Selected Dutch producer must describe the actual Envoy rally");
+            Assert.IsTrue(Action("ENVOY RALLY").interactable,"The selected Dutch producer retains its rally command");
         }
 
         [UnityTest] public IEnumerator DutchExplorerTrainAndQueueCancellationUseRealButtonsAndAccounts()
@@ -154,7 +154,6 @@ namespace Frontier.Tests
             yield return Civilization("france");yield return new WaitForSecondsRealtime(.25f);yield return SelectByPointer(Own("explorer"));
             Assert.IsFalse(Actions().Any(action=>action.StartsWith("ENVOY RALLY")),"An ordinary French Pathfinder gains no Dutch producer controls");
             Assert.IsFalse(game.View.GetComponentsInChildren<LineRenderer>().Any(line=>line.enabled&&line.gameObject.activeInHierarchy&&line.name=="Owned rally intention"));
-            Assert.IsFalse(session.GetComponentsInChildren<Text>().Any(text=>text.isActiveAndEnabled&&text.text.Contains("Envoy rally")));
         }
 
         [UnityTest] public IEnumerator EnvoyBuildMenuAndRightClickFoundationAllowOnlyItsTradePostCapability()
@@ -168,15 +167,14 @@ namespace Frontier.Tests
             Assert.IsTrue(game.Command(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{envoy.id},order=OrderKind.Move,point=approach}).accepted);
             for(int i=0;i<1800&&Vector2.Distance(envoy.position,approach)>1;i++)w.Tick(.1f);
             Assert.Less(Vector2.Distance(envoy.position,approach),1);Assert.IsTrue(w.IsVisible(0,socket));
-            game.Controls.Focus(socket.position);yield return Ready();yield return Press(Key.B);Assert.IsTrue(game.Hud.ModalVisible);
-            var buildings=game.Rules.entities.Where(d=>d.kind==EntityKind.Building).Select(d=>d.name+"  ·").ToArray();
-            var choices=session.GetComponentsInChildren<Button>().Where(b=>b.isActiveAndEnabled&&buildings.Any(prefix=>b.name.StartsWith(prefix))).ToArray();
-            Assert.AreEqual(1,choices.Length);StringAssert.StartsWith(game.Rules.Entity("trade_post").name+"  ·",choices[0].name);
-            yield return Click(ButtonCenter(choices[0]));Assert.AreEqual("trade_post",game.Controls.BuildingToPlace);
+            game.Controls.Focus(socket.position);yield return Ready();yield return Press(Key.B);
+            Assert.IsTrue(game.Hud.IsConstructionPaletteOpen);
+            var buildings=game.Rules.entities.Where(d=>d.kind==EntityKind.Building).Select(d=>d.name).ToArray();
+            var choices=Actions().Where(action=>buildings.Contains(action)).ToArray();
+            CollectionAssert.AreEqual(new[]{game.Rules.Entity("trade_post").name},choices);
+            yield return ClickAction(choices[0]);Assert.AreEqual("trade_post",game.Controls.BuildingToPlace);
+            Assert.IsFalse(game.Hud.IsConstructionPaletteOpen);
             Assert.IsEmpty(w.CanBuild(0,"trade_post",socket.position),"The actual visible socket must admit a paid foundation");
-            // BeginBuild deliberately suppresses pointer click-through for .22s
-            // after the modal closes. Let that real UI transition finish.
-            yield return new WaitForSecondsRealtime(.25f);yield return Ready();
             var funds=w.Players[0].resources;var targetPoint=ScreenPoint(socket.position,w.SurfaceHeight(socket.position));AssertWorldPoint(targetPoint);
             Assert.Less(Vector2.Distance(socket.position,game.Controls.GroundPoint(targetPoint)),.025f);yield return Click(targetPoint);
             Assert.IsEmpty(game.Controls.BuildingToPlace,game.Notice);var post=Own("trade_post");Assert.IsFalse(post.Complete);

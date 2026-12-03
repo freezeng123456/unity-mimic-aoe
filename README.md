@@ -139,7 +139,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 238，可用 237 回退。** 本地包为 `Builds/Melee238/Frontier-Reckoning-238-macOS.zip`。 [238 近战减速](Docs/Content-238.md)
+**当前本地开发候选为 239，可用 238 回退。** 本地包为 `Builds/Scout239/Frontier-Reckoning-239-macOS.zip`。 [239 协同侦察](Docs/Content-239.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

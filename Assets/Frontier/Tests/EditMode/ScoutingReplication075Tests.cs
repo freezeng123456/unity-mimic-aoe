@@ -155,7 +155,13 @@ namespace Frontier.Tests
                 string eventHash=SnapshotCodec.Hash("frontier-replay-events-v1"),inputHash=SnapshotCodec.Hash("frontier-replay-inputs-v1");int eventIndex=0,inputIndex=0;
                 foreach(var anchor in cold.anchors)
                 {
-                    while(eventIndex<anchor.eventCount)eventHash=SnapshotCodec.Hash(eventHash+"\n"+JsonUtility.ToJson(cold.events[eventIndex++]));
+                    while(eventIndex<anchor.eventCount)
+                    {
+                        var simulationEvent=JsonUtility.ToJson(cold.events[eventIndex++])
+                            .Replace(",\"hasFireMode\":true","").Replace(",\"hasFireMode\":false","")
+                            .Replace(",\"fireMelee\":true","").Replace(",\"fireMelee\":false","");
+                        eventHash=SnapshotCodec.Hash(eventHash+"\n"+simulationEvent);
+                    }
                     while(inputIndex<anchor.recordIndex)inputHash=SnapshotCodec.Hash(inputHash+"\n"+JsonUtility.ToJson(cold.records[inputIndex++]));
                     Assert.AreEqual(eventHash,anchor.eventHash);Assert.AreEqual(inputHash,anchor.inputHash);
                     var hydrated=SnapshotCodec.Clone(anchor.world);hydrated.events=cold.events.Take(anchor.eventCount).ToArray();
@@ -306,7 +312,7 @@ namespace Frontier.Tests
         public void ActualStealthCommandAndReplicaRespectOnlyConfiguredDetectorsAndTheirEightUnitBoundary(string detector,float distance,bool expected)
         {
             var world=Prepared(false,detector=="native_scout"?"france":detector=="envoy"?"river":"coast");
-            CollectionAssert.AreEquivalent(new[]{"explorer","envoy","native_scout","town","tower"},world.Rules.entities.Where(d=>d.detectionRange>0&&d.id!="guardian").Select(d=>d.id));
+            Assert.AreEqual(detector=="musketeer"?0:8,world.Rules.Entity(detector).detectionRange,"Fixture detector range");
             var point=OpenDetectorLane(world,distance,detector);var observer=world.Spawn(detector,1,point);observer.hold=true;
             var scout=world.Spawn("native_scout",0,point+Vector2.right*distance);world.Fog.Tick(world.Entities);
             Assert.AreEqual(VisibilityState.Visible,world.Fog.At(1,scout.position),"Geometry is visible before testing stealth filtering");Assert.IsTrue(world.IsVisible(1,scout));

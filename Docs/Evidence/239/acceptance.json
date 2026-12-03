@@ -1,0 +1,81 @@
+{
+  "candidate": 239,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Scout239/edit.xml",
+    "passed": 73,
+    "failed": 0,
+    "sha256": "676b5cd7503907ddb3866168393e5c740ecbe984748db9d7b96e618568527570"
+  },
+  "playMode": {
+    "path": "Builds/Scout239/play.xml",
+    "passed": 13,
+    "failed": 0,
+    "sha256": "6a19cacf5aad4f16d9fb638ad65e557c22ee484f3f5c0f2f11724915947e12e9"
+  },
+  "controlledPair": {
+    "map": "frontier",
+    "seed": 314159,
+    "alliedSlots": [
+      0,
+      2
+    ],
+    "seconds": 30.1,
+    "baselineCommit": "4256709",
+    "baseline": {
+      "firstDestinationsDistance": 0.0,
+      "newlyExploredCells": 2785,
+      "alliedNewlyExploredCells": 2785
+    },
+    "current": {
+      "firstDestinationsDistance": 56.0,
+      "newlyExploredCells": 5945,
+      "alliedNewlyExploredCells": 5945
+    },
+    "baselineTest": {
+      "path": "Builds/Scout239/baseline.xml",
+      "passed": 1,
+      "failed": 15,
+      "sha256": "6164de04081ca47afb0c97d2c82d83240e42cf28379f65a92552a120711ff717"
+    }
+  },
+  "coverage": [
+    "Allied scout destinations separate where independently reachable alternatives exist.",
+    "Restored overlapping plans keep one route and redirect the other.",
+    "A scout retreats on known ground and preserves its retreat flag after save and restore.",
+    "Actual player input toggles Auto Scout and the assigned marker appears and disappears on the minimap.",
+    "Existing scout orders, stealth, queued movement, LAN and cold replay tests continue to pass."
+  ],
+  "historicalAssertions": {
+    "sameEditModeFailuresInBaselineAndInitialCandidate": 15,
+    "correctedChecks": "Replay event normalization and configured per-fixture detector ranges",
+    "updatedPlayModeChecks": "Compact Envoy construction palette and rally action",
+    "outsideScoutValidation": "The broad trial found the engineer apron assertion still requires a mesh name from the procedural engineer.",
+    "broadTrial": {
+      "path": "Builds/Scout239/play-broad.xml",
+      "passed": 7,
+      "failed": 7,
+      "sha256": "33040b42f491d542da9d0f7f8a19b4e89612332be4cdd9430ae9207b924fb169"
+    }
+  },
+  "sourceInputs": {
+    "trackedOrPendingProjectFiles": 1790,
+    "byteIdentical": 1786,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "batchProject": "Builds/Tests/native-smoke-134-assets-nfm06274/project",
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-239.app",
+    "zip_path": "Builds/Scout239/Frontier-Reckoning-239-macOS.zip",
+    "zip_bytes": 195548307,
+    "zip_sha256": "5fc58b4716eb086d8e154c197b210d0def767d67d9f54369ab11b9acdeabac9d",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}
