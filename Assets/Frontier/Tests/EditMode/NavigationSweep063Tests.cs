@@ -58,6 +58,8 @@ namespace Frontier.Tests
             bool SegmentFree(Vector2 a,Vector2 b)=>discs.All(disc=>SegmentDistance(a,b,disc)>=.4f);
             Assert.IsTrue(PointFree(start));Assert.IsFalse(SegmentFree(start,goal));
             Assert.IsTrue(SegmentFree(start,new Vector2(21,21)),"The fractional start has a usable connection beyond the isolated nearest node");
+            Assert.IsEmpty(navigation.FindPath(start,new Vector2(37,20.1f),.4f,PointFree,SegmentFree,maxExpandedNodes:1),
+                "The alternate endpoint search must share the first search's work budget");
             var route=navigation.FindPath(start,goal,.4f,PointFree,SegmentFree);Assert.GreaterOrEqual(route.Count,3);
             Assert.AreEqual(start,route[0]);Assert.AreEqual(goal,route[route.Count-1]);
             for(int i=1;i<route.Count;i++){Assert.IsTrue(navigation.ClearLine(route[i-1],route[i],.4f));Assert.IsTrue(SegmentFree(route[i-1],route[i]));}

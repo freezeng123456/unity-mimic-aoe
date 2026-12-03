@@ -94,7 +94,8 @@ namespace Frontier
             }
             return nearest;
         }
-        public List<Vector2> FindPath(Vector2 start,Vector2 end,float radius=.4f,Func<Vector2,bool> extraWalkable=null,Func<Vector2,Vector2,bool> extraSegmentWalkable=null)
+        public List<Vector2> FindPath(Vector2 start,Vector2 end,float radius=.4f,Func<Vector2,bool> extraWalkable=null,
+            Func<Vector2,Vector2,bool> extraSegmentWalkable=null,int maxExpandedNodes=int.MaxValue)
         {
             var output=new List<Vector2>();start=NearestWalkable(start,radius);end=NearestWalkable(end,radius);
             if(!PathWalkable(start,radius,extraWalkable)||!PathWalkable(end,radius,extraWalkable))return output;
@@ -129,6 +130,7 @@ namespace Frontier
                 {
                     int current=Pop();if(closed[current]==search)continue;closed[current]=search;
                     if(ends==null?current==g:ends.Contains(current)){g=current;found=true;break;}
+                    if(maxExpandedNodes--<=0)return output;
                     int x=current%Width,y=current/Width;
                     for(int i=0;i<8;i++)
                     {

@@ -6,6 +6,8 @@ namespace Frontier
 {
     public partial class World
     {
+        private const int FineRecoveryNodeBudget=4096;
+        private const int BridgeRecoveryNodeBudget=32768;
         private struct RecoveryDisc {public Vector2 position;public float radiusSquared,startSquared;}
         private readonly List<RecoveryDisc> recoveryDiscs=new List<RecoveryDisc>(64);
         private Vector2 recoveryStart;
@@ -107,7 +109,11 @@ namespace Frontier
                 if(fineRecoveryPointMemo==null)fineRecoveryPointMemo=new byte[fineRecoveryNavigation.Width*fineRecoveryNavigation.Height];
                 Array.Clear(fineRecoveryPointMemo,0,fineRecoveryPointMemo.Length);
                 fineRecoveryAttempts++;long fineStart=System.Diagnostics.Stopwatch.GetTimestamp();
-                var fine=fineRecoveryNavigation.FindPath(unit.position*4,goal*4,0,fineRecoveryFilter,fineRecoverySegmentFilter);
+                // A stalled unit can try a local detour when this fine search
+                // exhausts its work budget on a wide or unreachable region.
+                int budget=bridgeTrafficRules.Count>0?BridgeRecoveryNodeBudget:FineRecoveryNodeBudget;
+                var fine=fineRecoveryNavigation.FindPath(unit.position*4,goal*4,0,fineRecoveryFilter,fineRecoverySegmentFilter,
+                    maxExpandedNodes:budget);
                 fineRecoveryPeakMs=Math.Max(fineRecoveryPeakMs,(System.Diagnostics.Stopwatch.GetTimestamp()-fineStart)*1000.0/System.Diagnostics.Stopwatch.Frequency);
                 if(fine.Count<2){fineRecoveryFailures++;return false;}route.Clear();foreach(var point in fine)route.Add(point*.25f);
                 if((route[route.Count-1]-goal).sqrMagnitude>.0001f){fineRecoveryFailures++;return false;}

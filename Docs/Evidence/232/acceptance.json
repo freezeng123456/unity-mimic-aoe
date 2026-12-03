@@ -1,0 +1,64 @@
+{
+  "candidate": 232,
+  "unity": "6000.6.3f1",
+  "nativeOpening231": {
+    "resolution": "1280x720",
+    "gpu": "Apple M3 Pro",
+    "simulationSpeed": 1.0,
+    "includedFrames": 1682,
+    "meanFrameMs": 16.80535888671875,
+    "p95FrameMs": 17.22271156311035,
+    "worldTimeStart": 9.399999618530273,
+    "worldTimeEnd": 37.69999694824219
+  },
+  "attackCheckpoint": {
+    "path": "Builds/Performance232/late-match.json",
+    "sha256": "a2d515b9dd932e9536a823fdd3ca8db95f99a0ea9e9ae345254df8003100d502",
+    "scope": "CPU simulation measured headlessly, from a checkpoint extracted from the same native Inca vs France replay."
+  },
+  "previous": {
+    "report": "Builds/Performance232/BeforeLate.csv",
+    "samples": 900,
+    "firstStepEnd": 1079.983,
+    "lastStepEnd": 1169.861,
+    "totalStepSeconds": 110.9416453,
+    "p95StepMs": 2253.6108,
+    "p99StepMs": 2325.8313,
+    "worstStepMs": 2401.1428,
+    "stepsOverOneSecond": 46,
+    "finalWorldHashBase64": "2ev/gM5CRiup8xHl0921Kg+kfN+ae0Lcu+uqX6KBtZ4="
+  },
+  "optimized": {
+    "report": "Builds/Performance232/AfterLate.csv",
+    "samples": 900,
+    "firstStepEnd": 1079.983,
+    "lastStepEnd": 1169.861,
+    "totalStepSeconds": 10.902315699999999,
+    "p95StepMs": 111.7521,
+    "p99StepMs": 124.7863,
+    "worstStepMs": 180.932,
+    "stepsOverOneSecond": 0,
+    "finalWorldHashBase64": "2ev/gM5CRiup8xHl0921Kg+kfN+ae0Lcu+uqX6KBtZ4="
+  },
+  "eventCountsAndWorldHashesMatch": true,
+  "editTests": {
+    "report": "Builds/Performance232/edit.xml",
+    "passed": 34,
+    "failed": 0
+  },
+  "knownFixtureFailure": {
+    "fixture": "Actual45QueuedFineProducerMustReturnASelfConsistentRouteBeforeAnyMovement",
+    "beforeReport": "Builds/Performance232/bridge-baseline.xml",
+    "afterReport": "Builds/Performance232/edit-first-limit.xml",
+    "failure": "Historical catalog hash mismatch before pathfinding runs, reproducible on 231."
+  },
+  "compiledAndPackagedWithoutOpeningGameWindow": true,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-232.app",
+    "zip_path": "Builds/Performance232/Frontier-Reckoning-232-macOS.zip",
+    "zip_bytes": 195536317,
+    "zip_sha256": "6baa42870bb55bf439336bb7f352bc6d2d675e20f6707bcb30450e828a0e4fbd",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}
