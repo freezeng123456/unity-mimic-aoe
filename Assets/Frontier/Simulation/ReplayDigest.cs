@@ -49,7 +49,9 @@ namespace Frontier
         // influence simulation decisions and floating-point arithmetic.
         internal static string FromState(WorldSnapshot world,MatchSimulationSnapshot simulation,bool hasGuided,GuidedPlaySnapshot guided,string eventHash)
         {
-            return SnapshotCodec.Hash(JsonUtility.ToJson(new Projection{world=world,simulation=simulation,hasGuided=hasGuided,guided=hasGuided?guided:new GuidedPlaySnapshot(),eventHash=eventHash}));
+            string payload=JsonUtility.ToJson(new Projection{world=world,simulation=simulation,hasGuided=hasGuided,guided=hasGuided?guided:new GuidedPlaySnapshot(),eventHash=eventHash});
+            // Preserve the digest of ordinary matches recorded before the league existed.
+            return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]",""));
         }
         public static string Compute(World world,MatchSimulation simulation,GuidedPlaySession guided=null)
         {

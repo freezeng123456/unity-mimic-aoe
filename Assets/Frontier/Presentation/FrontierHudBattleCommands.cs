@@ -71,6 +71,7 @@ namespace Frontier
             if(text.Contains("GARRISON")||text.Contains("SETTLEMENT"))return BattleCommandIcon.Glyph.Fort;
             if(text.Contains("SHIP")||text.Contains("BOARD")||text.Contains("UNLOAD")||text.Contains("PASSENGER"))return BattleCommandIcon.Glyph.Ship;
             if(text.Contains("GROUP")||text.Contains("BATCH"))return BattleCommandIcon.Glyph.Group;
+            if(text.StartsWith("SUPPLY CONTRACTS"))return BattleCommandIcon.Glyph.Book;
             if(text.StartsWith("DETAILS"))return BattleCommandIcon.Glyph.Info;
             if(text.Contains("MELEE")||text.StartsWith("SÜRAT ASSAULT"))return BattleCommandIcon.Glyph.Sword;
             if(text.Contains("RANGED")||text.StartsWith("FUSILIER STANCE"))return BattleCommandIcon.Glyph.Rifle;

@@ -301,7 +301,7 @@ namespace Frontier
         }
         private void Update()
         {
-            UpdateScenarioEditor069();CaptureBinding();UpdateResponsiveLayout();RefreshReplayHud();RefreshLanHud();RefreshMarket073();uiPointer?.Move(UnityEngine.InputSystem.Mouse.current?.position.ReadValue()??Vector2.zero);
+            UpdateScenarioEditor069();CaptureBinding();UpdateResponsiveLayout();RefreshReplayHud();RefreshLanHud();RefreshMarket073();RefreshCommerceContracts();uiPointer?.Move(UnityEngine.InputSystem.Mouse.current?.position.ReadValue()??Vector2.zero);
             if(game.InMenu||game.World==null||gamePanel==null)return;
             RefreshRaidAlertHud090();
             RefreshProgressionHud();
@@ -562,7 +562,12 @@ namespace Frontier
                             "Spend Export to negotiate a relation, request contingents and fund research. Only one relation provides benefits at a time.",game.CanSubmitOrders);
                 }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
-                if(e.def.id=="market")add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
+                if(e.def.id=="market")
+                {
+                    add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);
+                    if(game.World.CommerceLeagueActive)
+                        add("SUPPLY CONTRACTS",()=>ShowCommerceContracts(e),"Fund contracts using surplus stock to score points in Commerce League.",game.CanSubmitOrders);
+                }
                 if(e.def.id=="town")
                 {
                     var explorer=world.DownedExplorer(player);
@@ -900,7 +905,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseCommerceContracts();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowGroups()
         {
             var box=Modal("CONTROL GROUPS",620);

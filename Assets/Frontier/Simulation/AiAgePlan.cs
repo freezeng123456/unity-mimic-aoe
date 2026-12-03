@@ -29,7 +29,7 @@ namespace Frontier
             var p=world.Players[player];
             if(!allowAdvance||p.politicalPhase!=PoliticalPhase.Empire||world.WorkerSourcesClosed(player))
             {if(TargetAge>0)End(town,"Political commitment replaces age savings",0);return;}
-            bool protectedDevelopment=world.TreatyRemainingSeconds>SkirmishAI.TreatyMobilizationSeconds;
+            bool protectedDevelopment=world.CommerceLeagueActive||world.TreatyRemainingSeconds>SkirmishAI.TreatyMobilizationSeconds;
             int defenseFloor=protectedDevelopment||p.age<3?0:AiArmyPlan072.RequiredMuster(p.age)-2;
             if(world.TreatyActive&&!protectedDevelopment&&p.age>=2&&soldiers<AiArmyPlan072.RequiredMuster(p.age))
             {

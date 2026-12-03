@@ -1,0 +1,86 @@
+{
+  "candidate": 242,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Commerce242/edit.xml",
+    "passed": 79,
+    "failed": 0,
+    "sha256": "be108eeb01f4bdbd03c62cd5081ae0fcf02307dd03fd8fd32a2dac9442f9a8b3"
+  },
+  "playMode": {
+    "path": "Builds/Commerce242/play.xml",
+    "passed": 4,
+    "failed": 0,
+    "sha256": "ea878a4ce7769d73ddaf009c449c4330f1d7fb87817d76eec58619d1e4107562"
+  },
+  "normalAiMatch": {
+    "setup": "Frontier map, standard AI, economy decks, starting Age I, cap V",
+    "result": {
+      "objective": "commerce_league",
+      "aiDifficulty": "standard",
+      "objectiveStatus": "won",
+      "objectiveReason": "Commerce League time limit",
+      "aiDecisionSeconds": 1.2000000476837158,
+      "aiArmySeconds": 7.0,
+      "seed": 314159,
+      "winner": 0,
+      "age0": 4,
+      "age1": 4,
+      "events": 52708,
+      "score0": 18891,
+      "score1": 11764,
+      "seconds": 1200.0540771484375,
+      "civilization0": "france",
+      "civilization1": "ottoman",
+      "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+    },
+    "players": [
+      {
+        "player": 0,
+        "civilization": "france",
+        "endingAge": 4,
+        "score": 18891,
+        "contracts": 32,
+        "contractPoints": 9266,
+        "contractsByResource": {
+          "Food": 9,
+          "Wood": 20,
+          "Coin": 3
+        },
+        "milestones": {
+          "Food production milestone": 500,
+          "Wood production milestone": 250,
+          "Coin production milestone": 500
+        }
+      },
+      {
+        "player": 1,
+        "civilization": "ottoman",
+        "endingAge": 4,
+        "score": 11764,
+        "contracts": 17,
+        "contractPoints": 5080,
+        "contractsByResource": {
+          "Food": 3,
+          "Wood": 14
+        },
+        "milestones": {
+          "Food production milestone": 250,
+          "Wood production milestone": 500,
+          "Coin production milestone": 250
+        }
+      }
+    ],
+    "events": "Builds/Commerce242/league/events.jsonl",
+    "eventsSha256": "e3da98b44c760ccf0304fa8adc5fe1e32274dc4f9c831463090bb738e6ce27e8"
+  },
+  "execution": "Independent Unity project in batch mode. The AI simulation uses normal commands; the rule and input cases use controlled fixtures.",
+  "package": {
+    "path": "Builds/Commerce242/Frontier-Reckoning-242-macOS.zip",
+    "bytes": 195557840,
+    "sha256": "9195dd036adfa77da597386d130bf02de4ec13fa5d658196b3d50b00cd896b84",
+    "zipCrcVerified": true,
+    "matchingAppMembers": 187,
+    "validCodeSignature": true
+  }
+}

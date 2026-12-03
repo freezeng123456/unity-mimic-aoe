@@ -175,6 +175,7 @@ namespace Frontier
             if(!IsPlayerActive(c.player))return CommandResult.Fail("Player is eliminated or resigned");
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
+            if(c.kind==CommandKind.FundCommerceContract)return FundCommerceContract(c);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
             if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization switch
             {Haudenosaunee=>SetRelayShipmentReceiver(c),Inca=>SetIncaShipmentReceiver(c),_=>SetDaimyoShipmentReceiver(c)};

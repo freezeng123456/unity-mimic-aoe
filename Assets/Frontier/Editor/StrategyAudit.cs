@@ -39,7 +39,8 @@ namespace Frontier.Editor
             int seed=int.Parse(value("FRONTIER_AUDIT_SEED","314159"));
             float limit=float.Parse(value("FRONTIER_AUDIT_LIMIT","2400"),System.Globalization.CultureInfo.InvariantCulture);
             string directory=value("FRONTIER_REPORT_PATH","Builds/StrategyAudit");Directory.CreateDirectory(directory);
-            var world=new World(Catalog.Load(),seed,civ0,civ1,5);
+            int maxAge=int.Parse(value("FRONTIER_AUDIT_MAX_AGE","5"));
+            var world=new World(Catalog.Load(),seed,civ0,civ1,maxAge);
             string objective=value("FRONTIER_AUDIT_OBJECTIVE","elimination");
             var setup=world.ConfigureMapObjective(objective);
             if(!setup.accepted)throw new ArgumentException("Audit objective: "+setup.reason);
@@ -48,7 +49,7 @@ namespace Frontier.Editor
             var simulation=new MatchSimulation(world,new[]{0,1},difficulty);float next=0;
             using(var snapshots=new StreamWriter(Path.Combine(directory,"snapshots.jsonl")))
             {
-                while(world.Time<limit&&world.Winner<0)
+                while(world.Time<limit&&!world.IsMatchEnded)
                 {
                     simulation.Step();
                     if(world.Time>=next){next=world.Time+30;for(int player=0;player<2;player++)snapshots.WriteLine(JsonUtility.ToJson(Snapshot(world,player)));}
@@ -56,7 +57,7 @@ namespace Frontier.Editor
                 for(int player=0;player<2;player++)snapshots.WriteLine(JsonUtility.ToJson(Snapshot(world,player)));
             }
             world.FlushEconomyLog();using(var events=new StreamWriter(Path.Combine(directory,"events.jsonl")))foreach(var e in world.Events)events.WriteLine(JsonUtility.ToJson(e));
-            File.WriteAllText(Path.Combine(directory,"result.json"),JsonUtility.ToJson(new Result{objective=objective,aiDifficulty=simulation.Difficulty.Id,aiDecisionSeconds=simulation.Difficulty.DecisionSeconds,aiArmySeconds=simulation.Difficulty.ArmySeconds,seed=seed,civilization0=civ0,civilization1=civ1,seconds=world.Time,winner=world.Winner,age0=world.Players[0].age,age1=world.Players[1].age,events=world.Events.Count},true));
+            File.WriteAllText(Path.Combine(directory,"result.json"),JsonUtility.ToJson(new Result{objective=objective,aiDifficulty=simulation.Difficulty.Id,aiDecisionSeconds=simulation.Difficulty.DecisionSeconds,aiArmySeconds=simulation.Difficulty.ArmySeconds,seed=seed,civilization0=civ0,civilization1=civ1,seconds=world.Time,winner=world.Winner,age0=world.Players[0].age,age1=world.Players[1].age,events=world.Events.Count,score0=world.CommercePlayerScore(0),score1=world.CommercePlayerScore(1),objectiveStatus=world.MapObjective.status,objectiveReason=world.MapObjective.reason},true));
             Debug.Log($"STRATEGY_AUDIT {civ0}/{civ1} t={world.Time} winner={world.Winner} age={world.Players[0].age}/{world.Players[1].age}");
         }
         private static EconomySnapshot Snapshot(World w,int player)
@@ -67,6 +68,6 @@ namespace Frontier.Editor
             return new EconomySnapshot{time=w.Time,player=player,age=p.age,resources=p.resources,gathered=p.gathered,spent=p.spent,bank=p.passiveIncome,trade=p.tradeIncome,workers=workers.Length,sheltered=workers.Count(e=>e.garrisonedIn!=0),food=on(ResourceKind.Food),wood=on(ResourceKind.Wood),coin=on(ResourceKind.Coin),army=own.Count(e=>e.Military&&(e.def.tags&Tags.Explorer)==0),banks=own.Count(e=>e.def.id=="bank"&&e.Complete),shipments=p.shipsSent,population=p.usedPopulation,queued=string.Join(";",own.SelectMany(e=>e.queue).Select(j=>j.kind+":"+j.item+"x"+j.count))};
         }
         [Serializable]private class EconomySnapshot{public float time;public int player,age,workers,sheltered,food,wood,coin,army,banks,shipments,population;public string queued;public Cost resources,gathered,spent,bank,trade;}
-        [Serializable]private class Result{public string objective,aiDifficulty;public float aiDecisionSeconds,aiArmySeconds;public int seed,winner,age0,age1,events;public float seconds;public string civilization0,civilization1;public string scope="Headless simulation audit; not native player input, visuals, audio, or performance acceptance";}
+        [Serializable]private class Result{public string objective,aiDifficulty,objectiveStatus,objectiveReason;public float aiDecisionSeconds,aiArmySeconds;public int seed,winner,age0,age1,events,score0,score1;public float seconds;public string civilization0,civilization1;public string scope="Headless simulation audit; not native player input, visuals, audio, or performance acceptance";}
     }
 }

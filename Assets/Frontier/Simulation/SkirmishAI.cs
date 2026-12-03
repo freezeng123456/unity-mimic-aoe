@@ -79,6 +79,7 @@ namespace Frontier
         {
             if(world.Players[player].civilization==World.Portuguese&&world.SpyglassCooldownRemaining(player)<=0)
                 SurveyPortugueseApproach();
+            bool commerce=world.CommerceLeagueActive;
             bool treaty=world.TreatyActive;
             bool hostilitiesPaused=treaty||world.CeasefireActive;
             bool developing=world.TreatyRemainingSeconds>TreatyMobilizationSeconds;
@@ -106,7 +107,7 @@ namespace Frontier
             if(regent?.Alive==true&&regent.garrisonedIn==0)ProtectRegent(regent,economicThreats);
             DevelopIndustry(own,economicThreats);
             int soldierCount=army.FindAll(e=>(e.def.tags&Tags.Explorer)==0).Count;
-            bool trainArmy=!developing||soldierCount<6;
+            bool trainArmy=!commerce&&(!developing||soldierCount<6);
             var p=world.Players[player];var town=Find(own,"town");bool advancing=false;
             bool portuguese=p.civilization==World.Portuguese;
             bool german=p.civilization==World.German;
@@ -162,13 +163,13 @@ namespace Frontier
                     world.ProductionReason(player,town,workerDefinition.id,count:workerBatch)==""&&CanSpend(workerCost,new Cost())&&
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id,count=workerBatch}).accepted)
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
-                else if(revolution.TryCommit(town))
+                else if(!commerce&&revolution.TryCommit(town))
                 {politicalReserve=revolution.Reserve;saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;}
                 else if(underAttack&&raiders>=3&&raiders>soldierCount&&TryTownLevy(town,raiders,politicalReserve))
                 {
                     soldierCount+=town.queue[town.queue.Count-1].count;
                 }
-                else if(TryMexicanRevolt(town,workers.Count,underAttack,soldierCount))
+                else if(!commerce&&TryMexicanRevolt(town,workers.Count,underAttack,soldierCount))
                 {
                     saveForAge=false;
                 }
@@ -259,7 +260,8 @@ namespace Frontier
                 ethiopianReserve=new Cost();
             if(p.age>=2)
             {
-                if(Find(own,infantryBuilding)==null)Build(own,workers,infantryBuilding);
+                if(commerce&&Find(own,"market")==null)Build(own,workers,"market");
+                else if(!commerce&&Find(own,infantryBuilding)==null)Build(own,workers,infantryBuilding);
                 else if(!chinese&&rangedRaid&&Find(own,cavalryBuilding)==null)Build(own,workers,cavalryBuilding);
                 else if(hausaBuilding!="")
                 {
@@ -278,14 +280,14 @@ namespace Frontier
                     Find(own,World.PolishFolwark)==null&&CanSpend(world.EntityCost(player,world.Rules.Entity(World.PolishFolwark)),workerReserve))
                     Build(own,workers,World.PolishFolwark);
                 else if(!fundOpeningInfantry&&Find(own,"market")==null)Build(own,workers,"market");
-                else if(!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
+                else if(!commerce&&!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(!saveForAge&&!underAttack&&workers.Count>=12&&world.MayRaiseSheep(player)&&
                     !own.Exists(world.IsLivestockPaddock)&&!own.Exists(e=>e.def.id is World.Sheepfold or World.PastureWagon)&&
                     own.FindAll(e=>World.IsEdibleLivestock(e.def.id)&&!e.livestockHarvesting).Count>=2)
                     Build(own,workers,World.Sheepfold);
-                if(NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null&&
+                if(!commerce&&NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null&&
                     (hausaBuilding==""||hausaReserve.wood==0)&&ethiopianReserve.wood==0)Build(own,workers,artilleryBuilding);
             }
             if(japanese&&p.age>=2)
@@ -327,7 +329,7 @@ namespace Frontier
             bool medicalPriority=!saveForAge&&!underAttack&&medicalSupport.YieldNoncriticalMosqueResearch(own,workers.Count,soldierCount);
             Cost civilizationResearchReserve=civilizationEconomy.TechnologyReserve(own,saveForAge,underAttack,medicalPriority);
             civilizationEconomy.Tick(own,workers,economicThreats,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+progressReserve),saveForAge,underAttack,medicalPriority);
-            bool riverInvestment=workers.Count>=12&&soldierCount>=4&&own.Exists(e=>e.def.id==infantryBuilding&&e.Complete);
+            bool riverInvestment=workers.Count>=12&&(commerce||soldierCount>=4&&own.Exists(e=>e.def.id==infantryBuilding&&e.Complete));
             waterEconomy.Tick(own,workers,combatEnemies,continuity.Evaluate().ProtectedReserve(workerReserve+bankReserve+specialReserve+progressReserve),saveForAge||!riverInvestment,underAttack,economicThreats);
             // Once basic land defense is established, ordinary recruitment and
             // optional research must leave funds for the next planned vessel or
@@ -375,6 +377,8 @@ namespace Frontier
                 {
                     if(id==World.IncaRavineCompany&&!incaGunRaid&&p.age<4)continue;
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
+                    if(commerce&&world.ShipmentUnit(player,card) is EntityDef militaryCargo&&militaryCargo.damage>0&&
+                        !militaryCargo.fishingBoat&&(militaryCargo.tags&Tags.Villager)==0)continue;
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
                     if(shipmentPopulation>0&&shipmentPopulation>room)continue;
                     if(card.coinCost>0)
@@ -440,6 +444,7 @@ namespace Frontier
             if(ledgerPlan.LedgerBootstrap&&ledgerPost!=null&&world.ProductionReason(player,ledgerPost,ledgerTech.id,true)==""&&
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
+            if(commerce)FundLeagueSurplus(Find(own,"market"),workerReserve+progressReserve+bankReserve+waterReserve);
             int Priority(EntityState e)=>rangedRaid&&e.def.id==cavalryBuilding||chinese&&e.def.id==infantryBuilding?0:
                 e.def.id==artilleryBuilding&&(!indian||p.age>=3)?1:2;
             own.Sort((a,b)=>Priority(a).CompareTo(Priority(b)));
@@ -1756,6 +1761,23 @@ namespace Frontier
                 default: return 0;
             }
         }
+        private void FundLeagueSurplus(EntityState market,Cost reserve)
+        {
+            if(market?.Complete!=true)return;
+            int best=world.TreatyRemainingSeconds<=25?99:259;
+            ResourceKind chosen=ResourceKind.None;
+            foreach(var resource in new[]{ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin})
+            {
+                int points=world.CommerceContractQuote(player,resource);
+                if(points<=best||world.CommerceContractReason(player,market,resource)!=""||
+                    !CanSpend(World.CommerceContractCost(resource),reserve))continue;
+                chosen=resource;
+                best=points;
+            }
+            if(chosen!=ResourceKind.None)
+                Send(new GameCommand{kind=CommandKind.FundCommerceContract,actors=new[]{market.id},item=World.CommerceContractItem(chosen)});
+        }
+
         private bool CanSpend(Cost cost,Cost reserve,string consumer="",bool urgentDefense=false)
         {
             if(!world.CanAfford(player,cost))return false;

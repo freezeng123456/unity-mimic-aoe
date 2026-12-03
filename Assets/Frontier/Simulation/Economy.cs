@@ -83,7 +83,7 @@ namespace Frontier
                 return "Tavern limit reached";
             if(!ageWonder&&!fieldWorks&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
-            if(TreatyActive&&id!="dock"&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
+            if(TreatyActive&&id!="dock"&&!(CommerceLeagueActive&&id=="trade_post")&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
             if(!costCovered&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
             if(id=="trade_post"&&(SocketAt(point)==null||TradingPostAt(SocketAt(point).id)!=null))return "Place on an empty trade route site";
             var monasteryMine=id==MountainMonastery?VisibleMonasteryMine(player,point,.1f):null;

@@ -1,0 +1,47 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Frontier.Tests
+{
+    public sealed class CommerceLeagueInputTests : NativeInputFixture
+    {
+        [UnityTest]
+        public IEnumerator MenuStartsLeagueAndMarketButtonSpendsStockForPoints()
+        {
+            game.ReturnToMenu();
+            game.SelectedMap=MapTopology.Frontier;
+            yield return Ready();
+            yield return OpenSkirmishSetup();
+            yield return Click(ButtonCenter(FindButton("MAP, SEED & OBJECTIVES")));
+            yield return Click(ButtonCenter(FindButton(World.CommerceLeagueName)));
+            Assert.AreEqual(World.CommerceLeagueMode,game.SelectedObjective);
+            yield return Click(ButtonCenter(FindButton("DONE")));
+            yield return BeginSkirmishFromMenu();
+            yield return Ready();
+            var world=game.World;
+            Assert.IsTrue(world.CommerceLeagueActive&&world.TreatyActive);
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(label=>label.text.Contains("COMMERCE LEAGUE")));
+            var player=world.Players[0];
+            player.resources=new Cost(800,600,500);
+            var market=SpawnHere("market",0,new Vector2(26,40));
+            game.Controls.Select(market);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("SUPPLY CONTRACTS")));
+            var food=FindButton("FUND FOOD");
+            Assert.IsFalse(food.interactable);
+            player.age=2;
+            yield return Ready();
+            Assert.IsTrue(food.interactable);
+            Assert.That(food.GetComponentInChildren<Text>().text,Does.Contain("+400 points"));
+            yield return Click(ButtonCenter(food));
+            Assert.AreEqual(400,player.resources.food);
+            Assert.AreEqual(800,world.CommercePlayerScore(0));
+            yield return Ready();
+            Assert.That(food.GetComponentInChildren<Text>().text,Does.Contain("+315 points"));
+        }
+    }
+}

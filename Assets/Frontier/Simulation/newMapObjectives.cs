@@ -17,6 +17,7 @@ namespace Frontier
         public Vector2[] route=Array.Empty<Vector2>();
         public float elapsed,progress,enemyProgress,nextProgressAt;
         public bool contested,moving;
+        public CommerceLedger[] commerceLedgers=Array.Empty<CommerceLedger>();
     }
     public partial class World
     {
@@ -28,6 +29,7 @@ namespace Frontier
         public MapObjectiveDef ObjectiveDefinition(string id)=>ObjectiveDefinition(Rules,id);
         public static MapObjectiveDef ObjectiveDefinition(RuleCatalog rules,string id)
         {
+            if(id==CommerceLeagueMode)return new MapObjectiveDef{id=id,name=CommerceLeagueName,deadline=CommerceLeagueSeconds,holdSeconds=CommerceLeadSeconds};
             if(id==ExpeditionRushMode)return new MapObjectiveDef{id=id,name=ExpeditionRushName};
             if(id==BeaconHoldMode)return new MapObjectiveDef{id=id,name=BeaconHoldName,holdSeconds=BeaconHoldSeconds,radius=BeaconRadius};
             return Array.Find(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),d=>d.id==id);
@@ -147,6 +149,7 @@ namespace Frontier
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
             if(id==BeaconHoldMode)return TryBeaconSite(out _)?"":"No open beacon site with a land route from every start";
+            if(id==CommerceLeagueMode)return HasScenario?"Commerce League is available on standard maps":MaxAge<2?"Commerce League requires an age cap of II or higher":"";
             if(id==ExpeditionRushMode)return ExpeditionOpeningReason();
             if(id==IndependenceMode)return HasScenario?"Independence is available on standard maps":"";
             if(id==RegicideMode)return HasScenario?"Regicide is available on standard maps":TryRegentStarts(out _)?"":"No legal Regent start for each player";
@@ -190,6 +193,11 @@ namespace Frontier
                     playerState.politicalPhase!=PoliticalPhase.Empire||PoliticalCommitmentQueued(playerState.id)))
                     return CommandResult.Fail("Independence must be chosen before shipments or political commitments");
                 state.player=-1;state.nextProgressAt=0;CreditIndependenceOpening();
+            }
+            else if(id==CommerceLeagueMode)
+            {
+                state.player=-1;state.nextProgressAt=0;
+                state.commerceLedgers=Array.ConvertAll(Players,_=>new CommerceLedger());
             }
             else if(id==ExpeditionRushMode)
             {
@@ -265,6 +273,13 @@ namespace Frontier
                 MapObjective.status="ended";MapObjective.reason="Regent defeated or player resigned";
                 PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
             }
+            if(CommerceLeagueActive)
+            {
+                if(MapObjective.status!="active")return;
+                MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
+                MapObjective.player=-1;MapObjective.progress=0;
+                PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
+            }
             if(IndependenceActive||ExpeditionRushActive)
             {
                 if(MapObjective.status!="active")return;
@@ -290,7 +305,7 @@ namespace Frontier
         {
             destination=Vector2.zero;var state=MapObjective;
             if(player<0||player>=Players.Length||IsMatchEnded||!IsPlayerActive(player)||state.mode=="elimination"||state.status!="active")return false;
-            if(IsTreatyMode(state.mode)||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive)return false;
+            if(IsTreatyMode(state.mode)||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive||CommerceLeagueActive)return false;
             if(state.mode==TradeMonopolyMode)return TryAiTradeMonopolyDestination(player,out destination);
             if(state.mode!="escort_caravan"){destination=state.center;return true;}
             var cart=Get(state.escort);if(cart==null||!cart.Alive)return false;
@@ -306,6 +321,7 @@ namespace Frontier
         private void TickMapObjectives(float dt)
         {
             var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
+            if(CommerceLeagueActive){TickCommerceLeague(dt);return;}
             state.elapsed+=dt;
             if(state.mode==BeaconHoldMode){TickBeaconHold(dt);return;}
             var definition=ObjectiveDefinition(state.mode);
@@ -377,6 +393,8 @@ namespace Frontier
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
             teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
+            if(state.mode==CommerceLeagueMode){Require(ValidCommerceObjective(state,teams.Length,winner));return;}
+            Require(state.commerceLedgers==null||state.commerceLedgers.Length==0);
             if(state.mode==RegicideMode||state.mode==IndependenceMode||state.mode==ExpeditionRushMode)
             {
                 Require(ObjectiveDefinition(rules,state.mode)!=null&&

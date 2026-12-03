@@ -1027,6 +1027,16 @@ namespace Frontier
             var objective=s.mapObjective;
             if(s.schema==2&&objective!=null){objective=SnapshotCodec.Clone(objective);objective.enemyPlayer=objective.enemyProgress>0?1-objective.player:-1;}
             ValidateMapObjectiveSnapshot(rules,objective,s.entities,s.mapId,s.winner,s.seed,teams,savedLayout);
+            if(objective.mode==CommerceLeagueMode)
+            {
+                Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema&&s.maxAge>=2&&!activeCeasefire&&
+                    objective.elapsed==Mathf.Min(s.time,CommerceLeagueSeconds),"Commerce League map, age cap or clock");
+                if(objective.player>=0)
+                {
+                    var contender=s.players[objective.player].state;
+                    Require(!contender.eliminated&&!contender.resigned,"Commerce League standing");
+                }
+            }
             bool treaty=IsTreatyMode(objective.mode);
             bool regicide=objective.mode==RegicideMode;
             if(treaty)Require(!s.hasScenarioDocument&&objective.elapsed==Mathf.Min(s.time,TreatyDuration(objective.mode)),"treaty clock or map");

@@ -48,8 +48,8 @@ namespace Frontier
             var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22);
             input.textComponent=value;input.characterValidation=InputField.CharacterValidation.Integer;input.contentType=InputField.ContentType.IntegerNumber;input.characterLimit=11;input.text=game.MatchSeed.ToString();
             Button(box,"APPLY",new Rect(354,216,140,46),()=>{if(int.TryParse(input.text,out int seed)){game.MatchSeed=seed;ShowMapOptions();}else game.Notify("Enter a signed 32-bit integer seed");});
-            bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode;
-            bool showTreatyTerritory=!preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective);
+            bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||game.SelectedObjective==World.CommerceLeagueMode;
+            bool showTreatyTerritory=!preview.HasScenario&&(World.IsTreatyMode(game.SelectedObjective)||game.SelectedObjective==World.CommerceLeagueMode);
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
             Vector2? beaconMarker=beaconAvailable&&game.SelectedObjective==World.BeaconHoldMode?beacon:null;
             image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory,beaconMarker);image.raycastTarget=false;
@@ -61,7 +61,7 @@ namespace Frontier
             Label(box,mapLegend,new Rect(530,365,280,68),preview.Layout.HasLandRelief||showTradeSites||showTreatyTerritory?14:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode,World.BeaconHoldMode,World.ExpeditionRushMode};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode,World.BeaconHoldMode,World.ExpeditionRushMode,World.CommerceLeagueMode};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
@@ -71,10 +71,11 @@ namespace Frontier
                     :World.IsTreatyMode(id)?"Prepare your economy and army while rival factions cannot attack each other. Build within your team's starting territory. Docks may use any normally legal shore. Neutral guardians stay active."
                     :id==World.RegicideMode?"Protect your Regent. A player falls when their Regent dies. The last team with a Regent wins."
                     :id==World.IndependenceMode?"Build an economy without Home City shipments. Settlers gather faster, and trade routes provide food, wood and coin from the start."
+                    :id==World.CommerceLeagueMode?"Earn points through production, milestones and market contracts. The truce lasts for the full match."
                     :id==World.ExpeditionRushMode?"Begin with age-up supplies. Faster shipments and each age advancement bring a Field Works Wagon."
                     :id==World.BeaconHoldMode?"Hold the beacon for five minutes with land troops. Enemy troops contest the clock."
                     :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
-                Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*54,385,48),()=>
+                Button(box,(game.SelectedObjective==id?"[SELECTED] ":"")+(definition?.name??"Elimination"),new Rect(25+(i%2)*400,446+(i/2)*45,385,41),()=>
                 {
                     if(game.SelectedObjective!=id)
                     {
@@ -89,6 +90,7 @@ namespace Frontier
             string selectedMission=game.SelectedObjective==World.RegicideMode
                 ?"Protect your Regent. The last team with a surviving Regent wins."
                 :game.SelectedObjective==World.IndependenceMode?"Faster gathering and resource deliveries replace Home City support."
+                :game.SelectedObjective==World.CommerceLeagueMode?"20 minutes · Highest economic score wins"
                 :game.SelectedObjective==World.ExpeditionRushMode?"Faster shipments · Field Works Wagons · Elimination victory"
                 :game.SelectedObjective==World.BeaconHoldMode?"Hold the marked ground with land troops for five minutes."
                 :"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination");
@@ -190,6 +192,7 @@ namespace Frontier
             var d=game.World.ObjectiveDefinition(state.mode);if(d==null)return "";
             if(game.World.IndependenceActive)
                 return "INDEPENDENCE · Faster settler gathering\nTrade routes pay resources · Win by eliminating rivals";
+            if(state.mode==World.CommerceLeagueMode)return CommerceObjectiveSummary();
             if(state.mode==World.ExpeditionRushMode)
                 return "EXPEDITION RUSH · "+(game.World.IsMatchEnded?"Match ended":"Field Works Wagons arrive with shipments and age-ups");
             if(state.mode==World.RegicideMode)return RegicideSummary();
