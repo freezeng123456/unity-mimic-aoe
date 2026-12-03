@@ -56,7 +56,7 @@ namespace Frontier
         {
             return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
-                building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&
+                building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
                 (building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
                     !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
@@ -67,6 +67,7 @@ namespace Frontier
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
+            if(IsPalisadeGate(id))return "Convert a completed palisade into a gate";
             if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
             if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
             if(id==Dojo&&!costCovered)return "Place a Dojo with a delivered Dojo Rickshaw";
@@ -106,6 +107,10 @@ namespace Frontier
             {
                 var water=FishTrapFoundationReason(player,d,point);if(water!="")return water;
             }
+            else if(IsPalisadeWall(id))
+            {
+                string reason=PalisadeFoundationReason(player,d,point);if(reason!="")return reason;
+            }
             else if(id=="dock")
             {
                 var shore=DockPlacementReason(point);if(shore!="")return shore;
@@ -126,7 +131,10 @@ namespace Frontier
                 if(id==Torp&&e.owner==player&&e.def.id==Torp&&(e.position-point).sqrMagnitude<TorpSeparation*TorpSeparation)
                     return "Leave at least "+TorpSeparation+" between your Torps";
                 if(e.def.kind==EntityKind.Building)
-                {if(BuildingFootprintsOverlap(d,point,e.def,e.position,1))return "Too close to another building";}
+                {
+                    float gap=IsPalisade(id)&&IsPalisade(e.def.id)?0:1;
+                    if(BuildingFootprintsOverlap(d,point,e.def,e.position,gap))return "Too close to another building";
+                }
                 else if(FootprintTouchesActor(d,point,footprintCells,e.def,e.position))return "Footprint occupied by units or resources";
             }
             if(id=="bank"&&banks>=CountingHouseLimit(player))return "Counting house limit reached";

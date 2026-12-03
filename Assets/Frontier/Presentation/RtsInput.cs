@@ -23,6 +23,11 @@ namespace Frontier
         public Vector2 GroundMouse {get;private set;}
         public string BuildingToPlace="";
         private string ageWonderChoice="";
+        private Vector2? palisadeStart;
+        private float palisadePreviewRefreshAt;
+        private Vector2Int palisadePreviewCell;
+        private BuildPlacementPreview079 palisadePreview;
+        private bool PalisadePlacement=>BuildingToPlace==World.PalisadeWall;
         private int ageWonderTown;
         public bool WonderPlacement=>ageWonderTown!=0;
         public bool AttackMode;
@@ -150,6 +155,17 @@ namespace Frontier
             var pointer=Mouse.current;
             var world=game.World;
             var hover=pointer!=null?HoverGroundPoint(pointer.position.ReadValue()):GroundMouse;
+            if(PalisadePlacement)
+            {
+                var cell=Vector2Int.RoundToInt(hover);
+                if(cell!=palisadePreviewCell||Time.unscaledTime>=palisadePreviewRefreshAt)
+                {
+                    palisadePreviewCell=cell;
+                    palisadePreviewRefreshAt=Time.unscaledTime+.08f;
+                    palisadePreview=BuildPlacementPreview079.EvaluatePalisade(world.PreviewPalisadeLine(LocalPlayer,palisadeStart??hover,hover),palisadeStart.HasValue);
+                }
+                return palisadePreview;
+            }
             if(WonderPlacement)return BuildPlacementPreview079.EvaluateWonder(world,LocalPlayer,BuildingToPlace,ageWonderTown,ageWonderChoice,hover);
             string wagonDefinition=BuildingToPlace switch
             {
@@ -167,7 +183,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;BuildingToPlace="";ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
         public bool HasFormationSelection
         {
             get
@@ -210,6 +226,24 @@ namespace Frontier
             if(!HasPatrolSelection){game.Notify("Select soldiers or warships to patrol");return;}
             CancelTargetMode();
             PatrolMode=true;
+        }
+
+        private void SubmitPalisadeClick(Vector2 point,bool append)
+        {
+            if(!palisadeStart.HasValue)
+            {
+                palisadeStart=point;
+                palisadePreviewRefreshAt=0;
+                return;
+            }
+            var line=game.World.PreviewPalisadeLine(LocalPlayer,palisadeStart.Value,point);
+            if(!line.Valid){game.Notify(line.Reason);return;}
+            game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.BuildPalisadeLine,
+                actors=Selected.ToArray(),point=line.Start,choice=line.Heading,count=line.Count,append=append},GuardTargetResult(()=>
+                {
+                    if(append){palisadeStart=null;palisadePreviewRefreshAt=0;}
+                    else CancelTargetMode();
+                }));
         }
 
         private void SubmitPatrolWaypoint(Vector2 point,bool shift)
@@ -536,6 +570,11 @@ namespace Frontier
                 beganWorld=!game.Hud.BlocksWorldInput(pointer);if(!beganWorld){ResetDoubleClick();return;}
                 if(BuildingToPlace!="")
                 {
+                    if(PalisadePlacement)
+                    {
+                        SubmitPalisadeClick(point,edge.shift);
+                        beganWorld=false;return;
+                    }
                     point=game.World.BuildPoint(LocalPlayer,BuildingToPlace,point);
                     if(WonderPlacement)
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.AdvanceAge,actors=new[]{ageWonderTown},choice=ageWonderChoice,point=point},GuardTargetResult(CancelTargetMode));

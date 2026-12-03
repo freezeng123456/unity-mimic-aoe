@@ -495,6 +495,7 @@ namespace Frontier
                 // visible models refresh, preserving the normal fog boundary.
                 if(visual.key!=VisualKey(entity)||entity.def.kind==EntityKind.Building&&!MatchesBuildingVariant(visual,entity))
                 {visual.root.gameObject.SetActive(false);Destroy(visual.root.gameObject);visual=Acquire(entity);visuals[entity.id]=visual;}
+                if(World.IsPalisadeGate(entity.def.id))visual.architecture?.SetPalisadeGate(entity.palisadeGateOpen);
                 bool fromFog=!visual.root.gameObject.activeSelf;
                 SetActive(visual.root.gameObject,true);var targetPosition=EntityPosition(entity);
                 if(visual.deathAt>=0)
@@ -958,6 +959,15 @@ namespace Frontier
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));
             var corners=game.World.BuildingFootprintCorners(d,p);
+            if(placement.Line.Count>1)
+            {
+                var end=placement.Line.Center(placement.Line.Count-1);
+                var far=game.World.BuildingFootprintCorners(d,end);
+                if(end.x>p.x){corners[1]=far[1];corners[2]=far[2];}
+                else if(end.x<p.x){corners[0]=far[0];corners[3]=far[3];}
+                else if(end.y>p.y){corners[2]=far[2];corners[3]=far[3];}
+                else {corners[0]=far[0];corners[1]=far[1];}
+            }
             for(int i=0;i<4;i++)preview.SetPosition(i,new Vector3(corners[i].x,game.World.SurfaceHeight(corners[i],d.waterborne&&game.World.IsWater(corners[i]))+.2f,corners[i].y));
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}

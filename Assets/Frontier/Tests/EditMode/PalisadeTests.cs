@@ -1,0 +1,155 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Frontier.Tests
+{
+    public sealed class PalisadeTests
+    {
+        private static World Fixture()
+        {
+            var world=new World(Catalog.Load(),314159,"france","ottoman",5);
+            foreach(var guardian in world.Entities.Where(e=>e.Alive&&World.Guardian(e)).ToArray())world.Remove(guardian);
+            world.Players[0].resources=new Cost(1000,1000,1000);
+            world.Fog.Reveal(0,new Vector2(64,64),180);
+            return world;
+        }
+
+        private static PalisadeLine FindLine(World world, bool horizontal=true)
+        {
+            Vector2 axis=horizontal?Vector2.right:Vector2.up;
+            for(int y=38;y<=62;y+=3)
+                for(int x=24;x<=49;x+=3)
+                {
+                    var start=new Vector2(x,y);
+                    var line=world.PreviewPalisadeLine(0,start,start+axis*8);
+                    if(line.Valid&&world.Navigation.IsAreaFree(line.Center(1),14,14))return line;
+                }
+            throw new InvalidOperationException("No empty test site for a three-segment palisade");
+        }
+
+        private static CommandResult Build(World world,PalisadeLine line,EntityState builder)=>world.Issue(new GameCommand
+            {player=0,kind=CommandKind.BuildPalisadeLine,point=line.Start,choice=line.Heading,count=line.Count,actors=new[]{builder.id}});
+
+        private static CommandResult Gate(World world,EntityState gate,CommandKind kind)=>world.Issue(new GameCommand
+            {player=0,kind=kind,actors=new[]{gate.id}});
+
+        private static EntityState[] Walls(World world)=>world.Entities.Where(e=>e.Alive&&e.owner==0&&World.IsPalisade(e.def.id)).ToArray();
+        private static void Accept(CommandResult result)=>Assert.IsTrue(result.accepted,result.reason);
+
+        private static void Until(World world,Func<bool> ready,int ticks=600)
+        {
+            for(int i=0;i<ticks&&!ready()&&!world.IsMatchEnded;i++)world.Tick(.1f);
+            Assert.IsTrue(ready(),"Condition not reached by "+world.Time+" simulation seconds");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LineValidatesEverySegmentAndStartsOnePaidConnectedConstruction(bool horizontal)
+        {
+            var world=Fixture();
+            var line=FindLine(world,horizontal);
+            var normal=horizontal?Vector2.up:Vector2.right;
+            var worker=world.Spawn(world.WorkerDefinition(0).id,0,line.Center(1)+normal*5);
+            var blocker=world.Spawn("villager",1,line.Center(1));
+            Assert.IsFalse(Build(world,line,worker).accepted);
+            Assert.IsEmpty(Walls(world));
+            Assert.AreEqual(1000,world.Players[0].resources.wood);
+            world.Remove(blocker);
+
+            world.Players[0].resources.wood=59;
+            Assert.IsFalse(Build(world,line,worker).accepted);
+            Assert.IsEmpty(Walls(world));
+            Assert.AreEqual(59,world.Players[0].resources.wood);
+            world.Players[0].resources.wood=1000;
+
+            Accept(Build(world,line,worker));
+            var walls=Walls(world);
+            Assert.AreEqual(3,walls.Length);
+            Assert.AreEqual(940,world.Players[0].resources.wood);
+            Assert.AreEqual(3,worker.orders.Count);
+            CollectionAssert.AreEqual(walls.Select(e=>e.id),worker.orders.Select(order=>order.target));
+            Assert.IsTrue(walls.All(wall=>wall.paidConstruction.wood==20));
+            Vector2 seam=(walls[0].position+walls[1].position)*.5f;
+            Assert.IsFalse(world.Navigation.IsWalkable(seam,.2f));
+            Until(world,()=>walls.All(wall=>wall.Complete));
+            Assert.IsTrue(walls.All(wall=>wall.hp>.95f*world.MaxHp(wall)));
+        }
+
+        [Test] public void GatePassageCanBeOpenedRestoredClosedAndBreached()
+        {
+            var world=Fixture();
+            var line=FindLine(world);
+            var walls=Enumerable.Range(0,3).Select(i=>world.Spawn(line.Wall,0,line.Center(i))).ToArray();
+            var gate=walls[1];
+            Vector2 center=gate.position;
+            Vector2 from=center+Vector2.up*4,to=center+Vector2.down*4;
+            Assert.IsFalse(world.Navigation.ClearLine(from,to,.45f));
+
+            gate.hp=world.MaxHp(gate)*.5f;
+            int id=gate.id;
+            Accept(Gate(world,gate,CommandKind.ConvertPalisadeGate));
+            Assert.AreEqual(World.PalisadeGate,gate.def.id);
+            Assert.AreEqual(id,gate.id);
+            Assert.AreEqual(945,world.Players[0].resources.wood);
+            Assert.AreEqual(.5f,gate.hp/world.MaxHp(gate),.001f);
+            Accept(Gate(world,gate,CommandKind.TogglePalisadeGate));
+            Assert.IsTrue(world.Navigation.ClearLine(from,to,.45f));
+            Assert.IsFalse(world.Navigation.IsWalkable(walls[0].position,.4f));
+
+            var cold=World.Restore(world.Rules,world.CaptureState());
+            var savedGate=cold.Get(id);
+            Assert.IsTrue(savedGate.palisadeGateOpen);
+            var soldier=cold.Spawn("pike",0,from);
+            Accept(cold.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Move,actors=new[]{soldier.id},point=to}));
+            Until(cold,()=>Vector2.Distance(soldier.position,to)<.2f);
+            var blockingSoldier=cold.Spawn("pike",1,center);
+            Assert.IsFalse(Gate(cold,savedGate,CommandKind.TogglePalisadeGate).accepted);
+            Assert.IsTrue(savedGate.palisadeGateOpen);
+            cold.Remove(blockingSoldier);
+            Accept(Gate(cold,savedGate,CommandKind.TogglePalisadeGate));
+            Assert.IsFalse(cold.Navigation.ClearLine(from,to,.45f));
+
+            var cannon=cold.Spawn("cannon",1,from+Vector2.up*4);
+            cold.Fog.Reveal(1,center,15);
+            savedGate.hp=40;
+            Accept(cold.Issue(new GameCommand{player=1,kind=CommandKind.Order,order=OrderKind.Attack,actors=new[]{cannon.id},target=id}));
+            Until(cold,()=>!savedGate.Alive);
+            Assert.IsTrue(cold.Events.Any(e=>e.kind=="AttackPrepared"&&e.entity==cannon.id&&e.target==id));
+            Assert.IsTrue(cold.Navigation.IsWalkable(center,.4f));
+            Assert.IsFalse(cold.Navigation.IsWalkable(walls[0].position,.4f));
+            Assert.IsFalse(cold.Navigation.IsWalkable(walls[2].position,.4f));
+        }
+
+        [Test] public void LineExtensionAndCornerShareAnEdgeWithoutSharingCells()
+        {
+            var world=Fixture();
+            var line=FindLine(world);
+            var first=world.Spawn(line.Wall,0,line.Center(0));
+            Vector2 end=line.Start+Vector2.right*3;
+            var overlap=world.PreviewPalisadeLine(0,line.Start+Vector2.right,line.Start+Vector2.right);
+            var corner=world.PreviewPalisadeLine(0,end+Vector2.up,end+Vector2.up*3);
+            var extension=world.PreviewPalisadeLine(0,line.Start+Vector2.right*4,line.Start+Vector2.right*4);
+            Assert.IsFalse(overlap.Valid,"A new run cannot claim cells of an existing segment");
+            Assert.IsTrue(corner.Valid,corner.Reason);
+            Assert.IsTrue(extension.Valid,extension.Reason);
+            var upright=world.Spawn(corner.Wall,0,corner.Center(0));
+            var straight=world.Spawn(extension.Wall,0,extension.Center(0));
+            world.Remove(upright);
+            Assert.IsFalse(world.Navigation.IsWalkable(first.position,.4f));
+            Assert.IsFalse(world.Navigation.IsWalkable(straight.position,.4f));
+        }
+
+        [Test] public void RulesFromBeforePalisadesStillRestoreExpeditionRush()
+        {
+            var world=Fixture();
+            Accept(world.ConfigureMapObjective(World.ExpeditionRushMode));
+            var earlier=SnapshotCodec.Clone(world.Rules);
+            earlier.entities=Array.FindAll(earlier.entities,entity=>!World.IsPalisade(entity.id));
+            var saved=world.CaptureState();
+            saved.rulesHash=SnapshotCodec.RulesHash(earlier);
+            Assert.AreEqual(World.ExpeditionRushMode,World.Restore(world.Rules,saved).MapObjective.mode);
+        }
+    }
+}

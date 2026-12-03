@@ -11,6 +11,15 @@ namespace Frontier
         public Bounds LocalBounds;
         public Transform Walls,Roofs,Details,Scaffold;
         internal Transform TimberFrame,PartialShell,FinishingScaffold;
+        internal Transform PalisadeLeft,PalisadeRight;
+        private bool palisadeOpen;
+        internal void SetPalisadeGate(bool open)
+        {
+            if(PalisadeLeft==null||PalisadeRight==null||palisadeOpen==open)return;
+            palisadeOpen=open;
+            PalisadeLeft.localRotation=Quaternion.Euler(0,open?-92:0,0);
+            PalisadeRight.localRotation=Quaternion.Euler(0,open?92:0,0);
+        }
         int stage=-1;
         public int ConstructionStage(float progress)=>progress>=1?4:progress>=.78f?3:progress>=.55f?2:progress>=.18f?1:0;
         public void SetConstruction(float progress)

@@ -140,7 +140,7 @@ namespace Frontier.Tests
             foreach(bool beforeFishTraps in new[]{false,true})
             {
                 var previous=SnapshotCodec.Clone(world.Rules);
-                previous.entities=Array.FindAll(previous.entities,e=>e.id!=World.FieldWorksWagon&&(!beforeFishTraps||e.id!=World.FishTrap));
+                previous.entities=Array.FindAll(previous.entities,e=>!World.IsPalisade(e.id)&&e.id!=World.FieldWorksWagon&&(!beforeFishTraps||e.id!=World.FishTrap));
                 var saved=world.CaptureState();
                 saved.rulesHash=SnapshotCodec.RulesHash(previous);
                 Assert.AreEqual("elimination",World.Restore(world.Rules,saved).MapObjective.mode);

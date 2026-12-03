@@ -12,7 +12,7 @@ namespace Frontier
             if (order == OrderKind.Gather)
                 return target.def.id is "tree" or "mine" or "berry";
             return (order == OrderKind.Build || order == OrderKind.Repair) &&
-                target.def.id is "house" or "town";
+                (target.def.id is "house" or "town" || IsPalisade(target.def.id));
         }
 
         private static Vector2 WorkContactSurface(EntityState target, Vector2 position)

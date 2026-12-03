@@ -51,7 +51,7 @@ namespace Frontier
         {
             string payload=JsonUtility.ToJson(new Projection{world=world,simulation=simulation,hasGuided=hasGuided,guided=hasGuided?guided:new GuidedPlaySnapshot(),eventHash=eventHash});
             // Preserve the digest of ordinary matches recorded before the league existed.
-            return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]",""));
+            return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]","").Replace(",\"palisadeGateOpen\":false",""));
         }
         public static string Compute(World world,MatchSimulation simulation,GuidedPlaySession guided=null)
         {

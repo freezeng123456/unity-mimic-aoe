@@ -11,6 +11,7 @@ namespace Frontier
         public string definition,civilization;
         public Vector2 position,facing;
         public float construction;
+        public bool palisadeGateOpen;
     }
 
     public partial class World
@@ -45,7 +46,7 @@ namespace Frontier
                 var sighting=new BuildingSighting
                 {
                     id=entity.id,owner=entity.owner,age=owner.age,definition=entity.def.id,civilization=owner.civilization,
-                    position=entity.position,facing=entity.facing,construction=entity.construction
+                    position=entity.position,facing=entity.facing,construction=entity.construction,palisadeGateOpen=entity.palisadeGateOpen
                 };
                 foreach(var observer in Players)
                     if(!AreAllies(observer.id,owner.id)&&IsVisible(observer.id,entity))
@@ -78,6 +79,7 @@ namespace Frontier
                 if(sighting.id<=0||sighting.id>=snapshot.nextId||!ids.Add(sighting.id)||
                     sighting.owner<0||sighting.owner>=teams.Length||teams[sighting.owner]==teams[observer]||
                     rules.Entity(sighting.definition)?.kind!=EntityKind.Building||rules.Civ(sighting.civilization)==null||
+                    sighting.palisadeGateOpen&&(!IsPalisadeGate(sighting.definition)||sighting.construction<1)||
                     sighting.age<1||sighting.age>snapshot.maxAge||
                     !SnapshotCodec.Finite(sighting.position)||!SnapshotCodec.Finite(sighting.facing)||
                     sighting.position.x<0||sighting.position.x>=128||sighting.position.y<0||sighting.position.y>=128||

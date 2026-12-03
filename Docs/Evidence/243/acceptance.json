@@ -1,0 +1,36 @@
+{
+  "candidate": 243,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Palisade243/edit-final.xml",
+    "passed": 68,
+    "failed": 0,
+    "sha256": "30a3cab53f26b878ca0a7d990002b8ba0e707f37888e1797a0dd9b96baf94a62",
+    "palisadeTests": [
+      "GatePassageCanBeOpenedRestoredClosedAndBreached",
+      "LineExtensionAndCornerShareAnEdgeWithoutSharingCells",
+      "LineValidatesEverySegmentAndStartsOnePaidConnectedConstruction(False)",
+      "LineValidatesEverySegmentAndStartsOnePaidConnectedConstruction(True)",
+      "RulesFromBeforePalisadesStillRestoreExpeditionRush"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/Palisade243/play-final.xml",
+    "passed": 8,
+    "failed": 0,
+    "sha256": "bbee7a476d8579f522ac88cb247a69dec16492228fa5d6a47f31d1c2570b2fcb",
+    "palisadeTests": [
+      "BuildMenuPlacesThreeSegmentsAndTheGateButtonOpensTheVisiblePassage"
+    ]
+  },
+  "execution": "Independent Unity project in batch mode, with synthetic mouse and keyboard input.",
+  "scope": "Controlled aligned construction, completed gate and unit passage, closing obstruction, selected cannon target, old expedition save and UI placement.",
+  "package": {
+    "path": "Builds/Palisade243/Frontier-Reckoning-243-macOS.zip",
+    "bytes": 195564299,
+    "sha256": "f9383a7ded73aae06fca6600497275051acae009c7872ef0f7e3ce3ff84614d1",
+    "zipCrcVerified": true,
+    "matchingAppMembers": 187,
+    "validCodeSignature": true
+  }
+}

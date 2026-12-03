@@ -53,12 +53,21 @@ namespace Frontier
         public static string Hash(string text)
         {using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","").ToLowerInvariant();}
         public static string RulesHash(RuleCatalog rules)=>Hash(JsonUtility.ToJson(rules));
-        internal static bool MatchesEarlierAdditiveRules(RuleCatalog rules,string hash,out bool beforeFishTraps)
+        internal static bool MatchesEarlierAdditiveRules(RuleCatalog rules,string hash,out bool beforeFishTraps,out bool beforeFieldWorks)
         {
-            beforeFishTraps=false;
+            beforeFishTraps=beforeFieldWorks=false;
             var previous=Clone(rules);
-            previous.entities=Array.FindAll(previous.entities,entity=>entity.id!=World.FieldWorksWagon);
-            if(rules.Entity(World.FieldWorksWagon)!=null&&hash==RulesHash(previous))return true;
+            if(rules.Entity(World.PalisadeWall)!=null)
+            {
+                previous.entities=Array.FindAll(previous.entities,entity=>!World.IsPalisade(entity.id));
+                if(hash==RulesHash(previous))return true;
+            }
+            if(rules.Entity(World.FieldWorksWagon)!=null)
+            {
+                previous.entities=Array.FindAll(previous.entities,entity=>entity.id!=World.FieldWorksWagon);
+                beforeFieldWorks=true;
+                if(hash==RulesHash(previous))return true;
+            }
             if(rules.Entity(World.FishTrap)==null)return false;
             previous.entities=Array.FindAll(previous.entities,entity=>entity.id!=World.FishTrap);
             beforeFishTraps=hash==RulesHash(previous);
@@ -176,8 +185,8 @@ namespace Frontier
             static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
             bool currentRules=s.rulesHash==SnapshotCodec.RulesHash(rules);
-            bool beforeFishTraps=false;
-            Require(currentRules||SnapshotCodec.MatchesEarlierAdditiveRules(rules,s.rulesHash,out beforeFishTraps),"rules changed; this save needs its original game version");
+            bool beforeFishTraps=false,beforeFieldWorks=false;
+            Require(currentRules||SnapshotCodec.MatchesEarlierAdditiveRules(rules,s.rulesHash,out beforeFishTraps,out beforeFieldWorks),"rules changed; this save needs its original game version");
             Require((s.hasScenarioDocument?s.schema>=5&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
             if(s.hasScenarioDocument)
             {
@@ -193,7 +202,7 @@ namespace Frontier
             for(int i=0;i<count;i++){Require(teams[i]>=0&&teams[i]<=3,"team identity");factions.Add(teams[i]);}
             Require(factions.Count>=2,"at least two factions");
             bool expedition=s.mapObjective?.mode==ExpeditionRushMode;
-            if(expedition)Require(currentRules&&!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema&&
+            if(expedition)Require(!beforeFieldWorks&&!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema&&
                 rules.Entity(FieldWorksWagon)!=null,"Expedition Rush requires a supported standard map");
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
@@ -336,6 +345,23 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(IsPalisade(definition.id))
+                {
+                    Require(currentRules&&e.owner>=0&&PalisadeAligned(definition,e.position)&&SpyglassMapPoint(e.position)&&
+                        (!IsPalisadeGate(definition.id)||e.Complete),"palisade identity");
+                    if(e.Alive)
+                    {
+                        Require(s.landNavigation?.blocked?.Length==16384&&s.waterNavigation?.blocked?.Length==16384,"palisade navigation");
+                        foreach(var cell in RectangleCells(e.position,Vector2.right,definition.width,definition.depth))
+                        {
+                            Require(SpyglassMapPoint(cell)&&!savedLayout.IsWater(cell),"palisade cell");
+                            int index=(int)cell.x+(int)cell.y*128;
+                            Require(s.landNavigation.blocked[index]!=e.palisadeGateOpen&&
+                                s.waterNavigation.blocked[index]!=e.palisadeGateOpen,"palisade obstacle");
+                        }
+                    }
+                }
+                Require(!e.palisadeGateOpen||IsPalisadeGate(definition.id)&&e.Alive&&e.Complete,"open gate identity");
                 if(definition.id==FieldWorksWagon)
                     Require(expedition&&e.owner>=0&&e.Complete,"Field Works Wagon identity");
                 if(definition.id==FishTrap)

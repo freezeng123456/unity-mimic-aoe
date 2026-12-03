@@ -161,7 +161,7 @@ namespace Frontier
             Require(d.schema==ScenarioDocument.CurrentSchema&&d.width==128&&d.height==128,"unsupported format or map dimensions");
             Require(IsIdentifier(d.id)&&Text(d.name,100,true)&&Text(d.description,2000),"document ID/name/description");
             Require(IsHash(d.rulesHash)&&(d.rulesHash==SnapshotCodec.RulesHash(rules)||
-                SnapshotCodec.MatchesEarlierAdditiveRules(rules,d.rulesHash,out _)),"rule catalog changed; use the original game rules");
+                SnapshotCodec.MatchesEarlierAdditiveRules(rules,d.rulesHash,out _,out _)),"rule catalog changed; use the original game rules");
             Require(d.heightsCm?.Length==129*129&&d.surfaces?.Length==128*128,"terrain array dimensions");
             foreach(int v in d.heightsCm)Require(v>=-2000&&v<=10000,"terrain height range (-2000..10000 cm)");
             foreach(int v in d.surfaces)Require(v>=0&&v<=3,"surface must be grass/sand/mud/rock");
@@ -205,6 +205,7 @@ namespace Frontier
                 {
                     Require(p!=null,"null placement");Add(p.id,"placement",true);var definition=rules.Entity(p.definition);
                     Require(p.definition!=World.FieldWorksWagon,"Field Works Wagons require Expedition Rush");
+                    Require(!World.IsPalisade(p.definition),"Build player palisades during play");
                     Require(definition!=null&&(resources?definition.kind==EntityKind.Resource:definition.kind==EntityKind.Unit||definition.kind==EntityKind.Building),"placement catalog kind "+p.definition);
                     Require(!definition.revolutionary,"revolution troops are obtained through the paid match commitment");
                     Require(Point(p.position)&&Owner(p.owner,players,true)&&Number(p.remaining,-1,1000000)&&(p.remaining==-1||p.remaining>=0),"placement position/owner/remaining");

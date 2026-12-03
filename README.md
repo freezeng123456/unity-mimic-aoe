@@ -139,7 +139,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 242，可用 241 回退。** 本地包为 `Builds/Commerce242/Frontier-Reckoning-242-macOS.zip`。 [242 商业联赛](Docs/Content-242.md)
+**当前本地开发候选为 243，可用 242 回退。** 本地包为 `Builds/Palisade243/Frontier-Reckoning-243-macOS.zip`。 [243 木栅栏与城门](Docs/Content-243.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -43,6 +43,7 @@ namespace Frontier
                     PositionRememberedBuilding(world,view.root,sighting);
                 if(view.sighting.construction!=sighting.construction)
                     view.architecture?.SetConstruction(sighting.construction);
+                view.architecture?.SetPalisadeGate(sighting.palisadeGateOpen);
                 view.sighting=sighting;
             }
             staleBuildingViews.Clear();
@@ -63,7 +64,7 @@ namespace Frontier
             var entity=new EntityState
             {
                 id=sighting.id,owner=sighting.owner,def=world.Rules.Entity(sighting.definition),
-                position=sighting.position,facing=sighting.facing,construction=sighting.construction
+                position=sighting.position,facing=sighting.facing,construction=sighting.construction,palisadeGateOpen=sighting.palisadeGateOpen
             };
             bool irrigated=entity.def.id==World.AztecChinampa&&world.ChinampaIrrigated(entity.position);
             var model=ProceduralArt.BuildEntity(entity,root,sighting.civilization,sighting.age,world.MapId,irrigated?"irrigated":null);

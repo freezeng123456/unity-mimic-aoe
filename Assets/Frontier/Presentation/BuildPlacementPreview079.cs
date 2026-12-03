@@ -10,10 +10,18 @@ namespace Frontier
         public readonly string BuildingId,Name,Reason;
         private readonly string ready;
         public readonly Vector2 Point;
+        public readonly PalisadeLine Line;
         public bool Valid=>Active&&Reason=="";
         public string Label=>!Active?"":"PLACING  "+Name+"\n"+(Valid?ready:Reason);
-        private BuildPlacementPreview079(string id,string name,Vector2 point,string reason,string ready="READY · valid footprint")
-        {Active=true;BuildingId=id;Name=name;Point=point;Reason=reason;this.ready=ready;}
+        private BuildPlacementPreview079(string id,string name,Vector2 point,string reason,string ready="READY · valid footprint",PalisadeLine line=default)
+        {Active=true;BuildingId=id;Name=name;Point=point;Reason=reason;this.ready=ready;Line=line;}
+        public static BuildPlacementPreview079 EvaluatePalisade(PalisadeLine line,bool anchored)
+        {
+            if(line.Count<=0)return default;
+            string ready=(anchored?"PLACE":"CHOOSE START")+" · "+line.Count+" segment"+(line.Count==1?"":"s")+" · "+line.Cost;
+            return new BuildPlacementPreview079(line.Wall,"Palisade",line.Center(0),line.Reason,ready,line);
+        }
+
         public static BuildPlacementPreview079 Evaluate(World world,int player,string id,Vector2 hover,int wagonId=0)
         {
             if(world==null||string.IsNullOrEmpty(id)||!SnapshotCodec.Finite(hover))return default;

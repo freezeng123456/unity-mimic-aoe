@@ -60,10 +60,10 @@ namespace Frontier
             dojoRickshaw=CanBuildWithSelection(World.Dojo);
             bool factoryWagon=wagon;
             var buildings=Array.FindAll(game.Rules.entities,definition=>definition.kind==EntityKind.Building&&
-                world.EntityAvailable(player,definition)&&(definition.id!="dock"||world.Layout.HasWater)&&
+                world.EntityAvailable(player,definition)&&definition.id!=World.PalisadeWallNorth&&(definition.id!="dock"||world.Layout.HasWater)&&
                 (definition.id=="factory"&&factoryWagon||CanBuildWithSelection(definition.id)));
             int featuredCount=0;
-            foreach(string id in new[]{World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.IncaReserveHall,World.IncaRidgeCitadel,World.Sheepfold})
+            foreach(string id in new[]{World.PalisadeWall,World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.IncaReserveHall,World.IncaRidgeCitadel,World.Sheepfold})
             {
                 int index=Array.FindIndex(buildings,definition=>definition.id==id);if(index<0)continue;
                 var featured=buildings[index];
@@ -108,7 +108,9 @@ namespace Frontier
                 string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+definition.time+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
-                string title=deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":definition.name;
+                string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":definition.name;
+                if(definition.id==World.PalisadeWall)
+                    description="Choose a start and end for a straight line. "+ShortCost(cost)+" per segment.";
                 AddCompactCommand(i,title,()=>
                 {CloseConstructionPalette();game.Controls.BeginBuildFromCommand(definition.id);},description,reason=="",portraitEntity:definition);
             }

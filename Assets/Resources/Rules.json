@@ -1483,6 +1483,94 @@
       "canReceiveHealing": false
     },
     {
+      "id": "palisade_wall",
+      "name": "Palisade",
+      "description": "Blocks land movement and can be converted into a gate.",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 20
+      },
+      "width": 4,
+      "depth": 1,
+      "radius": 0.35,
+      "hp": 760,
+      "vision": 0,
+      "siegeResist": 0,
+      "rangedResist": 0.25,
+      "meleeResist": 0.1,
+      "time": 9,
+      "age": 1,
+      "buildXp": 3,
+      "killXp": 6
+    },
+    {
+      "id": "palisade_wall_north",
+      "name": "Palisade",
+      "description": "Blocks land movement and can be converted into a gate.",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 20
+      },
+      "width": 1,
+      "depth": 4,
+      "radius": 0.35,
+      "hp": 760,
+      "vision": 0,
+      "siegeResist": 0,
+      "rangedResist": 0.25,
+      "meleeResist": 0.1,
+      "time": 9,
+      "age": 1,
+      "buildXp": 3,
+      "killXp": 6
+    },
+    {
+      "id": "palisade_gate",
+      "name": "Palisade Gate",
+      "description": "Open the gateway to let units through. Close it again once the opening is clear.",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 75
+      },
+      "width": 4,
+      "depth": 1,
+      "radius": 0.35,
+      "hp": 900,
+      "vision": 0,
+      "siegeResist": 0,
+      "rangedResist": 0.25,
+      "meleeResist": 0.1,
+      "time": 9,
+      "age": 1,
+      "buildXp": 3,
+      "killXp": 6
+    },
+    {
+      "id": "palisade_gate_north",
+      "name": "Palisade Gate",
+      "description": "Open the gateway to let units through. Close it again once the opening is clear.",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 75
+      },
+      "width": 1,
+      "depth": 4,
+      "radius": 0.35,
+      "hp": 900,
+      "vision": 0,
+      "siegeResist": 0,
+      "rangedResist": 0.25,
+      "meleeResist": 0.1,
+      "time": 9,
+      "age": 1,
+      "buildXp": 3,
+      "killXp": 6
+    },
+    {
       "id": "tower",
       "name": "Watchtower",
       "description": "Defensive ranged building.",

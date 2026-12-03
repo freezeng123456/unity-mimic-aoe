@@ -139,7 +139,8 @@ namespace Frontier
             e.meleeSnareUntil=0;
             e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
-            if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);
+            if(e.def.kind==EntityKind.Building&&!e.palisadeGateOpen)SetBuildingObstacle(e,false);
+            e.palisadeGateOpen=false;
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);
             if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
@@ -176,6 +177,9 @@ namespace Frontier
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.FundCommerceContract)return FundCommerceContract(c);
+            if(c.kind==CommandKind.BuildPalisadeLine)return BuildPalisadeLine(c);
+            if(c.kind==CommandKind.ConvertPalisadeGate)return ConvertPalisadeGate(c);
+            if(c.kind==CommandKind.TogglePalisadeGate)return TogglePalisadeGate(c);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
             if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization switch
             {Haudenosaunee=>SetRelayShipmentReceiver(c),Inca=>SetIncaShipmentReceiver(c),_=>SetDaimyoShipmentReceiver(c)};
@@ -421,7 +425,7 @@ namespace Frontier
         public Vector2 WorkPoint(EntityState target,EntityState worker)
         {
             var delta=worker.position-target.position;if(delta.sqrMagnitude<.01f)delta=Vector2.right;
-            if(IsIncaMilitaryShelter(target.def.id))
+            if(IsIncaMilitaryShelter(target.def.id)||IsPalisade(target.def.id))
             {
                 Vector2 surface=WorkContactSurface(target,worker.position);
                 Vector2 outward=worker.position-surface;

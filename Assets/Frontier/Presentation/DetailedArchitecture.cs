@@ -17,7 +17,10 @@ namespace Frontier
             return requested;
         }
         public static void Build(Transform root,EntityState entity,Color team,string civilization,int age,bool irrigated=false)
-        {new Builder(root,entity,team,CivilizationFor(entity,civilization),Mathf.Clamp(age,1,5),irrigated).Build();}
+        {
+            if(World.IsPalisade(entity.def.id)){BuildPalisade(root,entity,team,civilization,age);return;}
+            new Builder(root,entity,team,CivilizationFor(entity,civilization),Mathf.Clamp(age,1,5),irrigated).Build();
+        }
         sealed partial class Builder
         {
             readonly Transform root;readonly EntityState entity;readonly string civ;readonly int age;readonly float w,d;
