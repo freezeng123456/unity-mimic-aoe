@@ -947,7 +947,7 @@ namespace Frontier
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
             TintLine(preview,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));
             var corners=game.World.BuildingFootprintCorners(d,p);
-            for(int i=0;i<4;i++)preview.SetPosition(i,new Vector3(corners[i].x,game.World.SurfaceHeight(corners[i])+.2f,corners[i].y));
+            for(int i=0;i<4;i++)preview.SetPosition(i,new Vector3(corners[i].x,game.World.SurfaceHeight(corners[i],d.waterborne&&game.World.IsWater(corners[i]))+.2f,corners[i].y));
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}
         }

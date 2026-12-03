@@ -91,7 +91,9 @@ namespace Frontier
                 if(plan.survey)SurveyAndBuild(workers,safety,plan.dockPoint,plan.buildDock&&CanSpend(plan.cost,reserve));
                 return;
             }
-            if(!dock.Complete||dock.queue.Count>0)return;
+            if(!dock.Complete)return;
+            if(plan.nextShip==""&&TryInvestInFishTrap(dock,own,safety,reserve))return;
+            if(dock.queue.Count>0)return;
             string next=plan.nextShip;
             bool inca=world.Players[player].civilization==World.Inca;
             var fishing=world.FishingShipDefinition(player);
@@ -183,9 +185,46 @@ namespace Frontier
             }
         }
 
+        private bool TryInvestInFishTrap(EntityState dock,List<EntityState> own,List<EntityState> threats,Cost reserve)
+        {
+            var definition=world.Rules.Entity(World.FishTrap);
+            if(definition==null)return false;
+            var trap=own.Find(e=>e.Alive&&e.def.id==World.FishTrap);
+            if(trap?.Complete==true)return false;
+            var boat=own.Find(e=>e.Alive&&e.orders.Count==0&&world.CanConstruct(e,World.FishTrap)&&!Threatened(e.position,threats));
+            if(boat==null)return false;
+            if(trap!=null)
+            {
+                if(Threatened(trap.position,threats)||!investment.WaterRouteSafe(boat,world.WorkPoint(trap,boat),threats))return false;
+                return Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Build,actors=new[]{boat.id},target=trap.id}).accepted;
+            }
+            if(!CanSpend(world.EntityCost(player,definition),reserve))return false;
+            var facing=world.DockWaterDirection(dock.position);
+            if(facing.sqrMagnitude<.5f)return false;
+            var bank=new Vector2(-facing.y,facing.x);
+            for(int side=-1;side<=1;side+=2)
+                for(int along=5;along<=10;along++)
+                    for(int outward=4;outward<=8;outward++)
+                    {
+                        var point=world.BuildPoint(player,World.FishTrap,dock.position+bank*(side*along)+facing*outward);
+                        if(world.CanBuild(player,World.FishTrap,point)!=""||Threatened(point,threats))continue;
+                        var model=new EntityState{def=definition,position=point};
+                        if(!investment.WaterRouteSafe(boat,world.WorkPoint(model,boat),threats))continue;
+                        if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{boat.id},item=World.FishTrap,point=point}).accepted)
+                            return true;
+                    }
+            return false;
+        }
+
         private bool AssignFishingUnit(EntityState boat,List<EntityState> own,List<EntityState> enemies)
         {
-            bool gathering=boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.Gather;
+            var order=boat.orders.Count>0?boat.orders.Peek():null;
+            if(order?.kind==OrderKind.Build&&world.Get(order.target) is EntityState trap&&trap.Alive&&trap.def.id==World.FishTrap)
+            {
+                if(investment.WaterRouteSafe(boat,world.WorkPoint(trap,boat),enemies))return true;
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Stop});
+            }
+            bool gathering=order?.kind==OrderKind.Gather;
             var current=gathering?world.Get(boat.orders.Peek().target):null;
             if(current!=null&&investment.FishingRouteSafe(boat,current,enemies))return true;
             var fish=investment.NearestFish(boat,enemies,out _,out _);

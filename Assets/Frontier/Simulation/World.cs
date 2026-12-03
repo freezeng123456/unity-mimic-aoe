@@ -121,7 +121,10 @@ namespace Frontier
             // Both channels consume the same rotated warehouse/quay footprint.
             // Their authored terrain layer remains separate when a dock is removed.
             foreach(var cell in BuildingFootprintCells(e.def,e.position))
-            {Navigation.SetBlocked(cell,0,blocked);WaterNavigation.SetBlocked(cell,0,blocked);}
+            {
+                if(e.def.id!=FishTrap)Navigation.SetBlocked(cell,0,blocked);
+                WaterNavigation.SetBlocked(cell,0,blocked);
+            }
         }
         public void Remove(EntityState e,int killerOwner=-1)=>RemoveEntity(e,killerOwner,false);
 

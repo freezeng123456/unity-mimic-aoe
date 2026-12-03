@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前本地开发候选为 235，可用 234 回退。较早版本可从对应 ZIP 恢复。 [235 信标争夺战](Content-235.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。当前本地开发候选为 236，可用 235 回退。较早版本可从对应 ZIP 恢复。 [236 港区鱼篓](Content-236.md)
 
 自动验收使用独立工程副本和数据目录，通过 Unity 批处理运行。需要目视走查时使用独立测试实例，保留玩家正在操作的窗口与焦点。
 

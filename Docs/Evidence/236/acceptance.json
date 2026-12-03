@@ -1,0 +1,44 @@
+{
+  "candidate": 236,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/FishTrap236/edit.xml",
+    "passed": 70,
+    "failed": 0,
+    "sha256": "2c73cb6b944f31ae3b43ce7edfb1b8539585f48d4bb516549e6ed248be2d3433"
+  },
+  "playMode": {
+    "path": "Builds/FishTrap236/play.xml",
+    "passed": 2,
+    "failed": 0,
+    "sha256": "03bb724df32878f127e71a1bd07ccb39993e2e451e40a8fccb846c1e7f9ab3fe"
+  },
+  "coverage": [
+    "Paid construction and automatic gathering on River Crossing and Winding River Valley.",
+    "Both maps restore a partially built trap. A gunboat kills it via targeted attack, reopening its water footprint.",
+    "Invalid landside and worker commands, repeat payment, and the separate land navigation layer are checked.",
+    "In an exhausted-fishing fixture, AI pays for the trap, resumes after its builder is stopped, and gathers from the completed structure.",
+    "Real input chooses the boat command and places the trap on the rendered water plane. The completed weave and buoys are rendered.",
+    "Worlds from the same catalog before the additive fish trap entity remain readable. Unrelated changes to the rules hash are rejected."
+  ],
+  "sourceInputs": {
+    "trackedOrPendingProjectFiles": 1774,
+    "byteIdentical": 1770,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "batchProject": "Builds/Tests/native-smoke-134-assets-nfm06274/project",
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-236.app",
+    "zip_path": "Builds/FishTrap236/Frontier-Reckoning-236-macOS.zip",
+    "zip_bytes": 195544796,
+    "zip_sha256": "1d75d8f0ad95c5bd1c90d3c8f1ebc0651fe9b8ee4327bbbb0dc3990953329253",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

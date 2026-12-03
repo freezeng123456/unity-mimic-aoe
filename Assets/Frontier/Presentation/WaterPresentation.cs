@@ -136,6 +136,7 @@ namespace Frontier
                 case World.Fluyt:BuildFluyt(root,team);return true;
                 case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.owner,entity.def.id);return true;
                 case "fish":BuildFish(root);return true;
+                case World.FishTrap:BuildFishTrap(root,team);return true;
                 default:return false;
             }
         }
@@ -330,6 +331,48 @@ namespace Frontier
             g.Lathe(bottom,new[]{new Vector2(radius*.83f,0),new Vector2(radius,height*.2f),new Vector2(radius,height*.78f),new Vector2(radius*.83f,height)},Wood,12);
             foreach(float y in new[]{height*.14f,height*.84f})g.Cylinder(bottom+Vector3.up*y,radius*1.02f,.035f,Iron,12);
             g.Cylinder(bottom+Vector3.up*height,radius*.84f,.024f,PaleWood,12);
+        }
+
+        static void BuildFishTrap(Transform root,Color team)
+        {
+            var stakes=new ArchitecturalGeometry();
+            var wicker=new ArchitecturalGeometry();
+            var floats=new ArchitecturalGeometry();
+            var cloth=ArchitecturalMaterials.Get(Surface.Cloth,team);
+            const int sides=12;
+            Vector3 Rim(int step,float radius,float height)
+            {
+                float angle=step*2*Mathf.PI/sides;
+                return new Vector3(Mathf.Cos(angle)*radius,height,Mathf.Sin(angle)*radius);
+            }
+            for(int i=0;i<sides;i++)
+            {
+                float crown=i%3==0?.56f:.40f;
+                var tip=Rim(i,1.04f,crown);
+                stakes.Beam(Rim(i,.90f,-.55f),tip,i%3==0?.085f:.042f,.055f,DarkWood);
+                if(i==0||i==1)continue; // The open throat narrows between two reed screens.
+                for(int band=0;band<5;band++)
+                {
+                    float height=-.035f+band*.08f;
+                    float radius=1.015f+(band%2==0?.025f:0);
+                    wicker.Beam(Rim(i,radius,height),Rim(i+1,radius,height),.022f,.033f,band%2==0?PaleWood:Wood);
+                }
+                floats.Beam(Rim(i,1.06f,.21f),Rim(i+1,1.06f,.21f),.056f,.06f,Rope);
+                if(i%3==0)floats.Cylinder(Rim(i,1.09f,.20f),.10f,.22f,cloth,10);
+            }
+            wicker.Beam(Rim(0,1.03f,.21f),Rim(1,.48f,.21f),.06f,.20f,Wood);
+            wicker.Beam(Rim(2,1.03f,.21f),Rim(2,.52f,.21f),.06f,.20f,Wood);
+            var footing=stakes.Create(root,"Reed stakes");
+            var fence=wicker.Create(root,"Woven enclosure");
+            var markers=floats.Create(root,"Floating rope and marker buoys");
+            var architecture=root.gameObject.AddComponent<ArchitectureModel>();
+            architecture.Civilization=World.FishTrap;
+            architecture.Walls=fence;
+            architecture.Details=markers;
+            architecture.LocalBounds=footing.GetComponent<MeshFilter>().sharedMesh.bounds;
+            architecture.LocalBounds.Encapsulate(fence.GetComponent<MeshFilter>().sharedMesh.bounds);
+            architecture.LocalBounds.Encapsulate(markers.GetComponent<MeshFilter>().sharedMesh.bounds);
+            architecture.SetConstruction(1);
         }
 
         static void BuildFish(Transform root)

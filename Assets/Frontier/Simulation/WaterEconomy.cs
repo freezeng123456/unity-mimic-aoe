@@ -26,7 +26,7 @@ namespace Frontier
         {
             if(actor==null||!actor.Alive||actor.owner<0||actor.garrisonedIn!=0||target==null||!target.Alive||target.garrisonedIn!=0||target.def.resource==ResourceKind.None||
                 (target.def.kind!=EntityKind.Resource&&target.owner!=actor.owner))return false;
-            if(actor.def.fishingBoat)return actor.def.waterborne&&target.def.id=="fish"&&target.def.waterborne&&IsWater(actor.position)&&IsWater(target.position);
+            if(actor.def.fishingBoat)return actor.def.waterborne&&FishingTarget(target)&&target.def.waterborne&&IsWater(actor.position)&&IsWater(target.position);
             if(target.def.id=="mine"&&Players[actor.owner].civilization==Lakota)
                 return actor.Worker&&!actor.def.waterborne&&TribalMarketplaceCanWork(actor.owner,target);
             if(actor.def.revolutionary)return RevolutionaryCanCollect(actor,target);

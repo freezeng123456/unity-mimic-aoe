@@ -112,6 +112,8 @@ namespace Frontier
             Color32 color=ProceduralArt.OwnerColor(entity.owner);
             if(entity.def.id=="town")
                 Town(mapPixels,entity.position,color);
+            else if(entity.def.id==World.FishTrap)
+                Diamond(mapPixels,entity.position,Color32.Lerp(color,new Color32(230,236,183,255),.45f),3);
             else if(entity.def.kind==EntityKind.Building)
             {
                 int x=Pixel(entity.position.x),y=Pixel(entity.position.y);

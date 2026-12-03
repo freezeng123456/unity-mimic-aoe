@@ -53,6 +53,13 @@ namespace Frontier
         public static string Hash(string text)
         {using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-","").ToLowerInvariant();}
         public static string RulesHash(RuleCatalog rules)=>Hash(JsonUtility.ToJson(rules));
+        internal static bool MatchesRulesBeforeFishTraps(RuleCatalog rules,string hash)
+        {
+            if(rules.Entity(World.FishTrap)==null)return false;
+            var previous=Clone(rules);
+            previous.entities=Array.FindAll(previous.entities,entity=>entity.id!=World.FishTrap);
+            return hash==RulesHash(previous);
+        }
         public static bool Finite(float value)=>!float.IsNaN(value)&&!float.IsInfinity(value);
         public static bool Finite(Vector2 value)=>Finite(value.x)&&Finite(value.y);
         public static bool Finite(Cost value)=>Finite(value.food)&&Finite(value.wood)&&Finite(value.coin);
@@ -164,7 +171,9 @@ namespace Frontier
         {
             static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
-            Require(s.rulesHash==SnapshotCodec.RulesHash(rules),"rules changed; this save needs its original game version");
+            bool currentRules=s.rulesHash==SnapshotCodec.RulesHash(rules);
+            bool beforeFishTraps=!currentRules&&SnapshotCodec.MatchesRulesBeforeFishTraps(rules,s.rulesHash);
+            Require(currentRules||beforeFishTraps,"rules changed; this save needs its original game version");
             Require((s.hasScenarioDocument?s.schema>=5&&s.mapId==MapTopology.Scenario:MapTopology.IsValid(s.mapId))&&s.maxAge>=1&&s.maxAge<=rules.ages.Length,"map or age cap");
             if(s.hasScenarioDocument)
             {
@@ -317,6 +326,8 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                if(definition.id==FishTrap)
+                    Require(!beforeFishTraps&&e.owner>=0&&savedLayout.IsWater(e.position),"fish trap location or rule catalog");
                 Require(SnapshotCodec.Finite(e.ravineSprintReadyAt)&&e.ravineSprintReadyAt>=0&&e.ravineSprintReadyAt<=s.time+RavineSprintCooldown+.001f&&
                     (e.ravineSprintReadyAt==0||definition.id==IncaRavineRunner&&e.owner>=0&&e.Alive),"Ravine Runner sprint");
                 Require(SnapshotCodec.Finite(e.ridgeJavelinReadyAt)&&e.ridgeJavelinReadyAt>=0&&e.ridgeJavelinReadyAt<=s.time+RidgeJavelinCooldown+.001f&&

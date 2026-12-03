@@ -54,11 +54,12 @@ namespace Frontier
         }
         private bool CanConstructDefinition(EntityState actor,EntityDef building)
         {
-            return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
+            return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
                 building.kind==EntityKind.Building&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
-                CanOpenConstruction(actor)&&(actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0);
+                (building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
+                    !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
 
@@ -101,7 +102,11 @@ namespace Frontier
             }
             if(id==HaudRelay&&RelayLonghouse(player,point)==null)
                 return "Place within 14 m of a completed Longhouse on the same bank";
-            if(id=="dock")
+            if(id==FishTrap)
+            {
+                var water=FishTrapFoundationReason(player,d,point);if(water!="")return water;
+            }
+            else if(id=="dock")
             {
                 var shore=DockPlacementReason(point);if(shore!="")return shore;
                 var footprint=DockFootprintReason(point);if(footprint!="")return footprint;
@@ -110,7 +115,7 @@ namespace Frontier
             {
                 var foundation=LandFoundationReason(d,point);if(foundation!="")return foundation;
             }
-            if(HasScenario&&(id=="dock"?Layout.FoundationHeightRange(point,d.width,d.depth,Layout.WaterDirection(point)):Layout.FoundationHeightRange(point,d.width,d.depth))>(id=="dock"?.5f:.25f))return "Building requires a level foundation";
+            if(HasScenario&&id!=FishTrap&&(id=="dock"?Layout.FoundationHeightRange(point,d.width,d.depth,Layout.WaterDirection(point)):Layout.FoundationHeightRange(point,d.width,d.depth))>(id=="dock"?.5f:.25f))return "Building requires a level foundation";
             var footprintCells=new List<Vector2>(BuildingFootprintCells(d,point));int banks=0;
             foreach(var e in Entities)
             {
@@ -262,7 +267,13 @@ namespace Frontier
                 var reason=CanBuild(c.player,c.item,c.point);if(reason!="")return CommandResult.Fail(reason);
                 var workers=new List<EntityState>();foreach(int id in c.actors??Array.Empty<int>()){var w=Get(id);if(w!=null&&w.owner==c.player&&CanConstruct(w,c.item)&&!workers.Contains(w))workers.Add(w);}
                 if(workers.Count==0)return CommandResult.Fail("Select an eligible constructor");
-                var d=Rules.Entity(c.item);var cost=EntityCost(c.player,d);Pay(c.player,cost,workers[0].id,"Foundation "+d.name);
+                var d=Rules.Entity(c.item);
+                if(c.item==FishTrap)
+                {
+                    workers.RemoveAll(boat=>!CanReachFishTrapFoundation(boat,d,c.point));
+                    if(workers.Count==0)return CommandResult.Fail("No selected fishing vessel can reach that site");
+                }
+                var cost=EntityCost(c.player,d);Pay(c.player,cost,workers[0].id,"Foundation "+d.name);
                 var placed=Spawn(c.item,c.player,c.point,false);placed.paidConstruction=cost;ApplyPrefab(placed);
                 if(c.item==MountainMonastery)
                 {
@@ -422,12 +433,23 @@ namespace Frontier
                         if(target==null||!target.Alive||!target.Complete){e.orders.Dequeue();e.status="Workshop lost";continue;}
                         if(EdgeDistance(e,target)<=1.5f){e.status=target.queue.Count>0?"Manufacturing":"Workshop awaiting orders";if(dt>0&&target.queue.Count>0)e.work=new WorkActivity{kind=WorkKind.Manufacture,target=target.id,time=Time};}
                     }
-                    else if(o.kind==OrderKind.Build&&(e.Worker||e.def.constructs!=null&&e.def.constructs.Length>0)||o.kind==OrderKind.Repair&&(e.Worker||e.def.repairArtillery))
+                    else if(o.kind==OrderKind.Build&&(e.Worker||e.def.fishingBoat||e.def.constructs!=null&&e.def.constructs.Length>0)||o.kind==OrderKind.Repair&&(e.Worker||e.def.repairArtillery))
                     {
                         if(target==null||!target.Alive||target.garrisonedIn!=0||target.owner!=e.owner){e.orders.Dequeue();e.status="Target lost";continue;}
                         if(EdgeDistance(e,target)>1.5f||RepositioningForWork(e,target,o.kind))continue;
                         if(o.kind==OrderKind.Build)
-                        {if(target.Complete||!CanConstruct(e,target)){e.orders.Dequeue();e.status="Idle";continue;}AddBuilder(target,e.def.id==Yoruk&&target.def.id=="town");e.status="Constructing";buildWorkers.Add(e.id);if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};}
+                        {
+                            if(target.Complete||!CanConstruct(e,target))
+                            {
+                                e.orders.Dequeue();e.status="Idle";
+                                if(target.def.id==FishTrap&&target.Complete&&e.orders.Count==0&&CanGather(e,target))
+                                    e.orders.Enqueue(new UnitOrder(OrderKind.Gather,target.position,target.id));
+                                continue;
+                            }
+                            AddBuilder(target,e.def.id==Yoruk&&target.def.id=="town");
+                            e.status="Constructing";buildWorkers.Add(e.id);
+                            if(dt>0)e.work=new WorkActivity{kind=WorkKind.Build,target=target.id,time=Time};
+                        }
                         else Repair(e,target,dt);
                     }
                 }

@@ -3389,6 +3389,31 @@
       "canReceiveHealing": false
     },
     {
+      "id": "fish_trap",
+      "name": "Fish Trap",
+      "description": "A woven fish enclosure for fishing boats. Gathers indefinitely at a slower rate than wild fish.",
+      "kind": 1,
+      "tags": 2304,
+      "cost": {
+        "wood": 80
+      },
+      "hp": 240,
+      "radius": 1.2,
+      "width": 2.4,
+      "depth": 2.4,
+      "speed": 0,
+      "vision": 4,
+      "time": 22,
+      "population": 0,
+      "age": 2,
+      "resource": 1,
+      "amount": -1,
+      "gatherRate": 0.4,
+      "buildXp": 8,
+      "killXp": 10,
+      "waterborne": true
+    },
+    {
       "id": "fishing_boat",
       "name": "Fishing Boat",
       "description": "Civilian river vessel that gathers food from fish. Cannot gather on land or construct buildings.",

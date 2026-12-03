@@ -286,15 +286,22 @@ namespace Frontier
         EntityState FindFish(EntityState boat,List<EntityState> dangers,ref int budget,out float available,out float trip)
         {
             available=0;trip=float.MaxValue;var candidates=new List<EntityState>();
-            foreach(var fish in world.Entities)if(fish.def.id=="fish"&&world.GatherableResource(player,fish)&&PointSafe(fish.position,dangers))candidates.Add(fish);
-            candidates.Sort((a,b)=>{int d=(a.position-boat.position).sqrMagnitude.CompareTo((b.position-boat.position).sqrMagnitude);return d!=0?d:a.id.CompareTo(b.id);});
+            foreach(var fish in world.Entities)
+                if(World.FishingTarget(fish)&&world.GatherableResource(player,fish)&&PointSafe(fish.position,dangers))candidates.Add(fish);
+            candidates.Sort((a,b)=>{
+                int rank=(a.def.id==World.FishTrap).CompareTo(b.def.id==World.FishTrap);
+                if(rank!=0)return rank;
+                int distance=(a.position-boat.position).sqrMagnitude.CompareTo((b.position-boat.position).sqrMagnitude);
+                return distance!=0?distance:a.id.CompareTo(b.id);
+            });
             EntityState result=null;
             for(int i=0;i<Math.Min(MaximumFishCandidates,candidates.Count);i++)
             {
                 var fish=candidates[i];var goal=world.WorkPoint(fish,boat);var arrival=new EntityState{def=boat.def,position=goal};
                 if(world.EdgeDistance(arrival,fish)>1.5f||!Route(boat.position,goal,boat.def.radius,dangers,ref budget,out float distance))continue;
-                available+=fish.remaining;
-                if(distance<trip||distance==trip&&(result==null||fish.id<result.id)){result=fish;trip=distance;}
+                available+=fish.def.id==World.FishTrap?world.GatherRate(boat,fish)*FoodWindow:fish.remaining;
+                if(result==null||result.def.id==fish.def.id&&(distance<trip||distance==trip&&fish.id<result.id))
+                {result=fish;trip=distance;}
             }
             return result;
         }

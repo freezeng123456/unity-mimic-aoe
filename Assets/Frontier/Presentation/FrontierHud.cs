@@ -335,7 +335,7 @@ namespace Frontier
                 {
                     var cargo=TransportCargoSummary079(selected);
                     if(cargo!="")details.text+="\n"+cargo;
-                    if(selected.def.fishingBoat)details.text+="\nRight click a fish school to gather food.";
+                    if(selected.def.fishingBoat)details.text+="\nRight click wild fish or your fish trap to gather food.";
                 }
                 else if(selected.def.id=="atakebune")details.text+="\nTrains infantry that land on a nearby clear shore.";
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitInterval(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
@@ -452,6 +452,9 @@ namespace Frontier
                 else if(e.def.id==World.IncaRidgeworksTrain)add("DEPLOY RIDGE CITADEL [B]",()=>game.Controls.BeginBuildFromCommand(World.IncaRidgeCitadel),
                     "Choose a clear site in current vision. The pack train provides the materials and begins construction on arrival.",
                     game.World.CanConstruct(e,World.IncaRidgeCitadel));
+                else if(e.def.fishingBoat&&game.Rules.Entity(World.FishTrap) is EntityDef trap)
+                    add("FISH TRAP\n"+ShortCost(game.World.EntityCost(e.owner,trap)),()=>game.Controls.BeginBuildFromCommand(World.FishTrap),
+                        "Build in clear water near your completed dock. Fishing vessels gather here once the trap is finished.",game.World.CanConstruct(e,World.FishTrap));
                 else if(game.World.CanOpenConstruction(e))add("BUILD [B]",ShowBuildMenu,"Choose a building this unit can construct. Shift placement queues construction.",true);
                 if(e.def.id=="factory_wagon")add("BUILD FACTORY",()=>game.Controls.BeginBuildFromCommand("factory"),"Place an industrial factory in current vision. This wagon is consumed when the foundation is placed.",true);
                 add("FOCUS [F]",()=>game.Controls.Focus(e.position),"Center the camera on selection.",true);
@@ -1103,6 +1106,8 @@ namespace Frontier
         }
         private static string ModeDescription(World world,EntityDef definition,string original)
         {
+            if(definition.id=="fishing_boat"&&world.Rules.Entity(World.FishTrap)!=null)
+                return "Gathers wild fish and builds nearshore fish traps.";
             if(!world.IndependenceActive)return original;
             return definition.id switch
             {
@@ -1114,7 +1119,7 @@ namespace Frontier
         private void ShowObjectDetails(EntityState entity)
         {
             var d=entity.def;var w=game.World;var box=Modal(ObjectName(w,entity).ToUpperInvariant()+" · DETAILS",610);
-            string description=ObjectDescription(w,entity,w.IndependenceActive?w.LandmarkDescription(game.ObserverPlayer,entity):d.description);
+            string description=ObjectDescription(w,entity,w.IndependenceActive?w.LandmarkDescription(game.ObserverPlayer,entity):ModeDescription(w,d,d.description));
             string text=description+"\n\nTags: "+d.tags+"\n";
             if(d.id==World.Torp&&entity.owner==game.ObserverPlayer)text+=TorpSummary106(w,entity)+"\n";
             if(World.IsShrine(entity.def.id)&&entity.owner==game.ObserverPlayer)text+=ShrineSummary107(w,entity)+"\n";
