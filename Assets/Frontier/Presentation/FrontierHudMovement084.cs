@@ -109,8 +109,8 @@ namespace Frontier
         }
         private string MovementStatus084(EntityState selected)
         {
-            if(!TryMovementFeedback084(selected,out _,out string activity))return selected.status;
-            return activity switch
+            float slowed=game.World.MeleeSnareRemaining(selected);
+            string status=TryMovementFeedback084(selected,out _,out string activity)?activity switch
             {
                 "MOVING"=>"Moving",
                 "ENGAGING"=>"Engaging",
@@ -124,7 +124,8 @@ namespace Frontier
                 "YIELDING: FRIENDLY TRAFFIC"=>"Waiting for friendly units",
                 "WAITING: PASSAGE"=>"Waiting for passage",
                 _=>"Waiting for a path"
-            };
+            }:selected.status;
+            return slowed>0?$"{status} · Slowed {slowed:0.0}s":status;
         }
     }
 }

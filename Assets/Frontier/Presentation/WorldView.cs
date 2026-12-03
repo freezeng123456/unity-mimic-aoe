@@ -47,6 +47,8 @@ namespace Frontier
         private static readonly Color32 RivalRegentColor=new Color32(255,138,102,255);
         private static readonly Color HealthyBarColor=new Color(.3f,.74f,.34f);
         private static readonly Color WoundBarColor=new Color(.91f,.64f,.21f);
+        private static readonly Color SlowedBarColor=new Color(.52f,.71f,.96f);
+        private enum HealthBarStatus { Normal, Wounded, Slowed }
         private static readonly string[] RegentCrownPixels={".o.o.o.","oxoxoxo","oxxxxxo",".oxxxo.",".oxxxo.","..ooo.."};
         private Vector2 spyglassAimCenter;
         private int[] treatyBorderPixels;
@@ -416,7 +418,7 @@ namespace Frontier
                 v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,barRenderer=bar.GetComponent<Renderer>(),rig=model.GetComponent<UnitRig>(),skinned=skinned,animalWalk=model.GetComponent<QuadrupedWalk>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
             }
             v.root.gameObject.SetActive(true);v.root.name="Entity "+entity.id;v.root.position=EntityPosition(entity);v.model.localScale=Vector3.one;v.model.localPosition=Vector3.zero;
-            v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
+            v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.healthBarStatus=null;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
             if(v.roleMarker!=null)TintLine(v.roleMarker,game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color(.16f,.78f,.89f):new Color(.98f,.96f,.78f));
             v.model.rotation=v.facing;v.animalWalk?.ResetMotion(v.root.position,entity.id);v.rig?.RestoreInitialPose();v.rig?.ResetStride();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
             SettlementBuildingGround.Attach(game.World,entity,v.root,v.architecture);
@@ -533,18 +535,25 @@ namespace Frontier
                 if(selected&&(!visual.ringTintReady||visual.ringTintOwner!=entity.owner))
                 {TintLine(visual.circle,world.AreEnemies(game.ObserverPlayer,entity.owner)?new Color(1,.4f,.25f):new Color(.8f,.87f,.4f));visual.ringTintReady=true;visual.ringTintOwner=entity.owner;}
                 if(visual.roleMarker!=null)SetActive(visual.roleMarker.gameObject,game.Options.friendEnemyPatterns&&entity.Alive);
-                bool wounded=entity.hillsideWound.pulses>0;
-                float maxHp=world.MaxHp(entity);bool showHealth=selected||wounded||entity.hp<maxHp*.97f||!entity.Complete;SetActive(visual.health.gameObject,showHealth);
+                var healthState=entity.hillsideWound.pulses>0?HealthBarStatus.Wounded:
+                    world.MeleeSnareRemaining(entity)>0?HealthBarStatus.Slowed:HealthBarStatus.Normal;
+                float maxHp=world.MaxHp(entity);bool showHealth=selected||healthState!=HealthBarStatus.Normal||entity.hp<maxHp*.97f||!entity.Complete;SetActive(visual.health.gameObject,showHealth);
                 if(showHealth)
                 {
                     var cameraRotation=game.GameCamera.transform.rotation;if(!visual.health.rotation.Equals(cameraRotation))visual.health.rotation=cameraRotation;
                     float health=Mathf.Clamp01(entity.hp/maxHp);
                     if(health!=visual.healthFraction){visual.bar.localScale=new Vector3(1.55f*health,.11f,.045f);visual.bar.localPosition=new Vector3((health-1)*.775f,0,-.04f);visual.healthFraction=health;}
-                    if(visual.woundBar!=wounded)
+                    if(visual.healthBarStatus!=healthState)
                     {
-                        terrainTint.SetColor("_BaseColor",wounded?WoundBarColor:HealthyBarColor);
+                        Color color=healthState switch
+                        {
+                            HealthBarStatus.Wounded=>WoundBarColor,
+                            HealthBarStatus.Slowed=>SlowedBarColor,
+                            _=>HealthyBarColor
+                        };
+                        terrainTint.SetColor("_BaseColor",color);
                         visual.barRenderer.SetPropertyBlock(terrainTint);
-                        visual.woundBar=wounded;
+                        visual.healthBarStatus=healthState;
                     }
                 }
                 if(visual.animalWalk!=null)
@@ -1042,7 +1051,7 @@ namespace Frontier
             }
             bounds=default;return false;
         }
-        private class EntityVisual {public string key;public Transform root,model,health,bar;public Renderer barRenderer;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee,woundBar;public int ringTintOwner;}
+        private class EntityVisual {public string key;public Transform root,model,health,bar;public Renderer barRenderer;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee;public HealthBarStatus? healthBarStatus;public int ringTintOwner;}
         private sealed class MuzzleShot {public Vector3 origin;public float expiresAt;}
         private class PulseVisual {public LineRenderer line;public Vector2 point;public float time;public bool waterborne;}
     }

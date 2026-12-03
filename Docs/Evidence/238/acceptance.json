@@ -1,0 +1,72 @@
+{
+  "candidate": 238,
+  "unity": "6000.6.3f1",
+  "editMode": {
+    "path": "Builds/Melee238/edit.xml",
+    "passed": 22,
+    "failed": 0,
+    "sha256": "3f42317b8892c23efe08292ed7e56f4594ccd2ff34603b791f54b585f1d3c8ee"
+  },
+  "playMode": {
+    "path": "Builds/Melee238/play.xml",
+    "passed": 3,
+    "failed": 0,
+    "sha256": "73c2a4dcd9cf5850986e72a8f24eb0c43843235d21c346d64ccff3206bad6118"
+  },
+  "coverage": [
+    "Actual hussar weapon contact slows a musketeer. The matching retreat is preserved through snapshot restore and finishes after expiration.",
+    "Hit refresh, rule exclusion for rifle and melee splash, strongest-factor combination with weighted cord, and Ravine Sprint escape are verified.",
+    "Rendered status color and remaining-time text follow the status. An actual right-click still assigns a retreat.",
+    "Existing combat, cord, sprint and group formation tests pass."
+  ],
+  "controlledRetreat": {
+    "observationSeconds": 2,
+    "normalDistance": 8.0,
+    "slowedDistance": 5.6
+  },
+  "normalDuel": {
+    "map": "frontier",
+    "seed": 314159,
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "difficulty": "standard",
+    "deckPresets": [
+      "military",
+      "military"
+    ],
+    "observedUntilSeconds": 720.0712280273438,
+    "winner": -1,
+    "eventCount": 24175,
+    "newMeleeSnareEvents": 55,
+    "distinctAffectedUnits": 32,
+    "firstMeleeSnareSeconds": 193.00257873535156,
+    "attackingSlots": [
+      0,
+      1
+    ],
+    "rawEventsPath": "Builds/Melee238/NormalDuel/events.jsonl",
+    "rawEventsSha256": "e33ed51b31b76f1c0a6cf501510f73dfaf48324d1a129c7f836937c54129ed44"
+  },
+  "sourceInputs": {
+    "trackedOrPendingProjectFiles": 1786,
+    "byteIdentical": 1782,
+    "unityReserializedMaterials": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ]
+  },
+  "batchProject": "Builds/Tests/native-smoke-134-assets-nfm06274/project",
+  "foregroundGameLaunched": false,
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-238.app",
+    "zip_path": "Builds/Melee238/Frontier-Reckoning-238-macOS.zip",
+    "zip_bytes": 195547586,
+    "zip_sha256": "7989dc545528d7c6d4f9741b56da9b1d317cb4281e2b44a62743a568a76cc9b5",
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  }
+}

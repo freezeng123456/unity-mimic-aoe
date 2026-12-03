@@ -136,6 +136,7 @@ namespace Frontier
             e.ravineSprintReadyAt=0;
             e.ridgeJavelinReadyAt=0;
             e.cordBindUntil=0;
+            e.meleeSnareUntil=0;
             e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
             if(e.def.kind==EntityKind.Building)SetBuildingObstacle(e,false);

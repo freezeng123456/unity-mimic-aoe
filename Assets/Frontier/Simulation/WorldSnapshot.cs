@@ -340,6 +340,8 @@ namespace Frontier
                         saved.orders?.Length==0&&saved.path?.Length==0),"downed explorer");
                 Require(SnapshotCodec.Finite(e.cordBindUntil)&&e.cordBindUntil>=0&&e.cordBindUntil<=s.time+CordBindDuration+.001f&&
                     (e.cordBindUntil==0||e.Alive&&IsCordBindTarget(definition)),"weighted cord bind");
+                Require(SnapshotCodec.Finite(e.meleeSnareUntil)&&e.meleeSnareUntil>=0&&e.meleeSnareUntil<=s.time+MeleeSnareSeconds+.001f&&
+                    (e.meleeSnareUntil==0||e.Alive&&e.owner>=0&&CanBeMeleeSnared(definition)),"melee snare");
                 Require(e.hillsideWound.pulses==0||e.Alive&&e.Complete&&e.garrisonedIn==0&&IsHillsideWoundTarget(definition),
                     "hillside arrow target");
                 if(e.Alive&&definition.id==IncaCourier)

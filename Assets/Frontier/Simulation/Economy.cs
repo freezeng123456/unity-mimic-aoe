@@ -972,7 +972,7 @@ namespace Frontier
             float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
             return (e.def.speed*factor+burst)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
                 CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e)*
-                (Time<e.cordBindUntil?CordBoundSpeed:1);
+                CombatMovementFactor(e);
         }
         public float GatherRate(EntityState worker,EntityState resource)
         {

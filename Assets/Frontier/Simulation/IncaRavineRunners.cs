@@ -24,6 +24,7 @@ namespace Frontier
                 var unit=Get(id);
                 if(!CanSprintRavine(unit,command.player))continue;
                 unit.ravineSprintReadyAt=Time+RavineSprintCooldown;
+                unit.meleeSnareUntil=0;
                 Emit("RavineSprint",unit.owner,unit.id,"Ravine Runner sprint",RavineSprintSeconds);
                 count++;
             }

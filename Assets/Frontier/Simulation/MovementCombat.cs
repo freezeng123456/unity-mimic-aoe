@@ -423,7 +423,7 @@ namespace Frontier
                 var impact=target.position;
                 bool charge=PolishLanceReady(e,target,kind);
                 if(charge)damage*=1.4f;
-                ApplyDamage(target,damage,kind,e.owner,e.id);
+                ApplyDamage(target,damage,kind,e.owner,e.id,contactHit:kind==DamageKind.Melee);
                 if(charge)ResolvePolishLance(e,target,impact,damage);
                 float area=kind==DamageKind.Melee?MeleeAreaRadius(e):0;
                 if(area>0)
@@ -476,6 +476,8 @@ namespace Frontier
         }
 
         public void ApplyDamage(EntityState target,float raw,DamageKind kind,int owner,int source=0)
+            =>ApplyDamage(target,raw,kind,owner,source,contactHit:false);
+        private void ApplyDamage(EntityState target,float raw,DamageKind kind,int owner,int source,bool contactHit)
         {
             if(target==null||!target.Alive||target.garrisonedIn!=0||owner>=0&&(!IsPlayerActive(owner)||!IsHostileTarget(owner,target)))return;
             float resistance=kind==DamageKind.Melee?MeleeResistance(target):kind==DamageKind.Ranged?target.def.rangedResist:target.def.siegeResist;
@@ -485,6 +487,7 @@ namespace Frontier
             RevealHitScout075(target,damage);
             ResolveHealthLoss(target,damage,kind.ToString(),owner,source);
             if(!target.Alive)return;
+            if(contactHit&&damage>0)ApplyMeleeSnare(Get(source),target);
             if(target.Worker&&target.orders.Count>0&&target.orders.Peek().kind==OrderKind.Gather)
             {
                 EntityState shelter=null;float best=22*22;foreach(var building in Entities)if(building.Alive&&!IsCeremonyPlaza(building.def.id)&&CanUseShelter(target,building)&&building.def.garrison>building.occupants.Count){float distance=(building.position-target.position).sqrMagnitude;if(distance<best){best=distance;shelter=building;}}

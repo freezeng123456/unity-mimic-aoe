@@ -109,6 +109,7 @@ namespace Frontier
             target.hold=false;
             target.status="Converted";
             target.hillsideWound=default;
+            target.meleeSnareUntil=0;
             Players[oldOwner].usedPopulation-=PopulationCost(oldOwner,target.def);
             target.owner=priestess.owner;
             target.hp=MaxHp(target)*healthFraction;

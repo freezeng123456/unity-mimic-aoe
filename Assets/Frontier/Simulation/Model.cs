@@ -180,6 +180,7 @@ namespace Frontier
         public float ridgeJavelinReadyAt;
         public float explorerRecoverAt;
         public float cordBindUntil;
+        public float meleeSnareUntil;
         public HillsideWoundState hillsideWound;
         public float lakotaGiftXp;
         public string factoryMode="food";
