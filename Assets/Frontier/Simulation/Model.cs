@@ -173,6 +173,7 @@ namespace Frontier
         public LakotaCeremonyMode lakotaCeremony;
         public IncaCeremonyMode incaCeremony;
         public float incaMusterWork;
+        public float incaStoneOathWork;
         public float incaHealerWork,incaConvertReadyAt;
         public float ravineSprintReadyAt;
         public float cordBindUntil;

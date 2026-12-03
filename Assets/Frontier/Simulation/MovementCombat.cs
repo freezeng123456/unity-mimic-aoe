@@ -418,9 +418,13 @@ namespace Frontier
                 float area=kind==DamageKind.Melee?MeleeAreaRadius(e):0;
                 if(area>0)
                 {
+                    bool forwardSweep=e.def.id==IncaMaulguard;
+                    Vector2 attackDirection=forwardSweep?(impact-e.position).normalized:Vector2.zero;
                     var victims=new List<EntityState>();
                     foreach(var other in Nearby(impact,area))
-                        if(other.id!=target.id&&other.garrisonedIn==0&&(other.owner>=0||Guardian(other))&&IsHostileTarget(e.owner,other)&&other.def.kind==EntityKind.Unit&&other.def.waterborne==e.def.waterborne)victims.Add(other);
+                        if(other.id!=target.id&&other.garrisonedIn==0&&(other.owner>=0||Guardian(other))&&
+                            IsHostileTarget(e.owner,other)&&other.def.kind==EntityKind.Unit&&other.def.waterborne==e.def.waterborne&&
+                            (!forwardSweep||Vector2.Dot(attackDirection,(other.position-e.position).normalized)>=.45f))victims.Add(other);
                     foreach(var other in victims)
                     {
                         float bonus=TargetMultiplier(e.def,other.def,true);

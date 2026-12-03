@@ -175,6 +175,7 @@ namespace Frontier
                     IncaCeremonyMode.Timber=>$"+{power*World.IncaTimberPerWorker:0.##} wood/s",
                     IncaCeremonyMode.Muster=>$"Muster {selected.incaMusterWork/World.IncaMusterWork:P0}",
                     IncaCeremonyMode.Healers=>$"Healers' Rite {selected.incaHealerWork/World.IncaHealerWork:P0}",
+                    IncaCeremonyMode.StoneOath=>$"Stone Oath {selected.incaStoneOathWork/World.IncaStoneOathWork:P0}",
                     _=>"Rite paused"
                 };
                 details.text=$"{rite}\n{workers+llamas+priestesses}/{selected.def.garrison} participants";

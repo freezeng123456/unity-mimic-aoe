@@ -1428,7 +1428,11 @@ namespace Frontier
             }
             if(!plaza.Complete)return;
             bool needPriestess=!own.Exists(e=>e.def.id==World.IncaPriestess&&e.garrisonedIn==0);
-            var mode=needPriestess?IncaCeremonyMode.Healers:state.age>=3&&soldiers<8?IncaCeremonyMode.Muster:IncaCeremonyMode.Timber;
+            bool needMaulguard=state.age>=3&&soldiers>=5&&
+                threats.FindAll(e=>!e.def.waterborne&&(e.def.tags&Tags.Infantry)!=0&&e.def.damageKind==DamageKind.Melee).Count>=3&&
+                world.UnitCountIncludingProduction(player,World.IncaMaulguard)<2;
+            var mode=needPriestess?IncaCeremonyMode.Healers:needMaulguard?IncaCeremonyMode.StoneOath:
+                state.age>=3&&soldiers<8?IncaCeremonyMode.Muster:IncaCeremonyMode.Timber;
             if(plaza.incaCeremony!=mode)
                 Send(new GameCommand{kind=CommandKind.IncaCeremony,actors=new[]{plaza.id},index=(int)mode});
             if(!mayInvest||plaza.occupants.Count>=plaza.def.garrison)return;
@@ -1438,7 +1442,7 @@ namespace Frontier
             var attendee=llama;
             int assigned=workers.FindAll(e=>e.garrisonedIn==plaza.id||
                 e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Garrison&&e.orders.Peek().target==plaza.id).Count;
-            int staffing=needPriestess&&workers.Count>=16?2:1;
+            int staffing=(needPriestess||needMaulguard)&&workers.Count>=16?2:1;
             if(attendee==null&&workers.Count>=13&&assigned<staffing)
                 attendee=workers.Find(e=>AiCivilizationEconomy.CanReassign(e)&&world.CanAttendIncaCeremony(e,plaza)&&
                     routes.OrdinaryPathSafe(e,world.WorkPoint(plaza,e)));
@@ -1746,6 +1750,13 @@ namespace Frontier
                 int mounts=visible.FindAll(enemy=>World.IsCordBindTarget(enemy.def)).Count;
                 int throwers=world.UnitCountIncludingProduction(player,unit.id);
                 score=25+Math.Min(4,mounts)*17-Math.Max(0,throwers-2)*7;
+            }
+            if(unit.id==World.IncaMaulguard)
+            {
+                int infantry=visible.FindAll(enemy=>!enemy.def.waterborne&&(enemy.def.tags&Tags.Infantry)!=0&&
+                    enemy.def.damageKind==DamageKind.Melee).Count;
+                int maulguards=world.UnitCountIncludingProduction(player,unit.id);
+                score=33+Math.Min(6,infantry)*7-Math.Max(0,maulguards-2)*8;
             }
             if(unit.id==World.IncaRavineRunner)
             {

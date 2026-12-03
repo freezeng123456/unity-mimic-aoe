@@ -174,6 +174,14 @@ namespace Frontier
                         Arm(rig,true,new Vector3(-.23f,1.19f,.30f));
                         Arm(rig,false,new Vector3(.21f,1.20f,.29f+.35f*Mathf.Sin(swing*Mathf.PI)));
                     }
+                    else if(rig.HeavyMaul)
+                    {
+                        float lift=pose.state==UnitPoseState.PreparingAttack?pose.actionPhase:1;
+                        Vector3 grip=Vector3.Lerp(new Vector3(.25f,1.12f,.35f),new Vector3(.37f,1.56f,.20f),lift);
+                        Arm(rig,false,Vector3.Lerp(grip,new Vector3(-.15f,1.18f,.47f),swing));
+                        WeaponRotation(rig,Quaternion.Euler(Mathf.Lerp(31,10,lift)+swing*92,
+                            Mathf.Lerp(10,-53,lift)+swing*108,-25));
+                    }
                     else
                     {
                         Arm(rig,false,new Vector3(.24f+(pose.sweepingMelee?.3f*Mathf.Sin(swing*Mathf.PI):0),1.48f-.5f*swing,.3f));

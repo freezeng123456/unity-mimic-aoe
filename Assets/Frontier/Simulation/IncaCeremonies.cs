@@ -2,14 +2,16 @@ using UnityEngine;
 
 namespace Frontier
 {
-    public enum IncaCeremonyMode { Rest, Timber, Muster, Healers }
+    public enum IncaCeremonyMode { Rest, Timber, Muster, Healers, StoneOath }
 
     public partial class World
     {
         public const string IncaPlaza="inca_assembly_court";
         public const string IncaLlama="inca_llama";
         public const string IncaTerraceHerd="inca_terrace_herd_2";
+        public const string IncaMaulguard="inca_maulguard";
         public const float IncaLlamaMatureFood=290, IncaTimberPerWorker=.32f, IncaMusterWork=230f, IncaHealerWork=135f;
+        public const float IncaStoneOathWork=325f;
 
         public static bool IsCeremonyPlaza(string id)=>id is LakotaCommunityPlaza or IncaPlaza;
 
@@ -40,7 +42,7 @@ namespace Frontier
         {
             IncaCeremonyMode.Rest=>1,
             IncaCeremonyMode.Timber or IncaCeremonyMode.Healers=>2,
-            IncaCeremonyMode.Muster=>3,
+            IncaCeremonyMode.Muster or IncaCeremonyMode.StoneOath=>3,
             _=>int.MaxValue
         };
 
@@ -73,6 +75,8 @@ namespace Frontier
             }
             if(plaza.incaCeremony==IncaCeremonyMode.Healers)
                 AdvanceIncaRiteRecruit(plaza,Rules.Entity(IncaPriestess),ref plaza.incaHealerWork,IncaHealerWork,power*dt);
+            else if(plaza.incaCeremony==IncaCeremonyMode.StoneOath)
+                AdvanceIncaRiteRecruit(plaza,Rules.Entity(IncaMaulguard),ref plaza.incaStoneOathWork,IncaStoneOathWork,power*dt);
             else
                 AdvanceIncaRiteRecruit(plaza,Rules.Entity(IncaGuard),ref plaza.incaMusterWork,IncaMusterWork,power*dt);
         }
@@ -81,7 +85,12 @@ namespace Frontier
         {
             var state=Players[plaza.owner];
             if(UnitLimitReason(plaza.owner,recruit,1)!=""){plaza.status=recruit.name+" limit reached";return;}
-            plaza.status=recruit.id==IncaPriestess?"Healers' Rite":"Muster";
+            plaza.status=plaza.incaCeremony switch
+            {
+                IncaCeremonyMode.Healers=>"Healers' Rite",
+                IncaCeremonyMode.StoneOath=>"Stone Oath",
+                _=>"Muster"
+            };
             work=Mathf.Min(required,work+added);
             if(work<required)return;
             if(state.usedPopulation+state.reservedPopulation+PopulationCost(plaza.owner,recruit)>state.populationCap)
@@ -91,9 +100,13 @@ namespace Frontier
             var arrival=Spawn(recruit.id,plaza.owner,points[0]);
             work=0;
             AssignProducerRally(plaza,new System.Collections.Generic.List<EntityState>{arrival});
-            bool healer=recruit.id==IncaPriestess;
-            Emit(healer?"IncaPriestessReady":"IncaMusterReady",plaza.owner,plaza.id,
-                healer?"Court Priestess arrived":"Pass Guard mustered",1,arrival.id);
+            var (eventKind,message)=plaza.incaCeremony switch
+            {
+                IncaCeremonyMode.Healers=>("IncaPriestessReady","Court Priestess arrived"),
+                IncaCeremonyMode.StoneOath=>("IncaStoneOathReady","Terrace Maulguard arrived"),
+                _=>("IncaMusterReady","Pass Guard mustered")
+            };
+            Emit(eventKind,plaza.owner,plaza.id,message,1,arrival.id);
         }
 
         private void AddIncaOpeningLlamas()

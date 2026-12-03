@@ -531,13 +531,15 @@ namespace Frontier
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&
                         IncaCeremonyAge(e.incaCeremony)<=s.players[e.owner].state.age&&
                         (!e.Alive||livingIncaPlazas.Add(e.owner))&&
-                        (e.Complete||e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0&&saved.occupants.Length==0)&&
+                        (e.Complete||e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0&&e.incaStoneOathWork==0&&saved.occupants.Length==0)&&
                         SnapshotCodec.Finite(e.incaMusterWork)&&e.incaMusterWork>=0&&e.incaMusterWork<=IncaMusterWork,
                         "Inca Assembly Court state");
                     Require(SnapshotCodec.Finite(e.incaHealerWork)&&e.incaHealerWork>=0&&e.incaHealerWork<=IncaHealerWork,
                         "Inca healer rite progress");
+                    Require(SnapshotCodec.Finite(e.incaStoneOathWork)&&e.incaStoneOathWork>=0&&e.incaStoneOathWork<=IncaStoneOathWork,
+                        "Inca Stone Oath progress");
                 }
-                else Require(e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0,"unexpected Inca ceremony state");
+                else Require(e.incaCeremony==IncaCeremonyMode.Rest&&e.incaMusterWork==0&&e.incaHealerWork==0&&e.incaStoneOathWork==0,"unexpected Inca ceremony state");
                 foreach(var order in saved.orders)
                 {
                     Require(order!=null&&Enum.IsDefined(typeof(OrderKind),order.kind)&&SnapshotCodec.Finite(order.point)&&SnapshotCodec.Finite(order.elapsed)&&(!order.hasResolvedPoint||SnapshotCodec.Finite(order.resolvedPoint)),"order");

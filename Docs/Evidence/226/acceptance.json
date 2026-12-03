@@ -1,0 +1,151 @@
+{
+  "candidate": 226,
+  "unity": "6000.6.3f1",
+  "ruleTests": {
+    "broadRun": {
+      "report": "Builds/IncaMaul226/edit.xml",
+      "sha256": "504a43b3715ef0057b68e3913c39cce5bebda132fa8e0eb925c7e6f2f0382ef4",
+      "passed": 36,
+      "failed": 2
+    },
+    "focusedRerun": {
+      "report": "Builds/IncaMaul226/edit-focus-pass.xml",
+      "sha256": "f0634e2a888d9856f4f4f6ea2e8993eca4fc5d87d44bc7a6a6abb02c5bf78915",
+      "passed": 3,
+      "failed": 0
+    },
+    "distinctCasesPassing": 38,
+    "fixtureCorrection": "The town center fired during two combat tests. The corrected assertions attribute damage to its actual source.",
+    "initiallyFailed": [
+      "Frontier.Tests.IncaMaulguardTests.AFieldSkirmisherCanFireAndRetreatBeforeTheMaulMakesContact",
+      "Frontier.Tests.IncaMaulguardTests.MaulHitsTheFrontRankWithoutHittingAnAllyOrAnEnemyAtItsBack"
+    ]
+  },
+  "playModeTests": {
+    "report": "Builds/IncaMaul226/play.xml",
+    "sha256": "32bf76412a2d44495a72f0f55727b33b0810258f6367057fa4d832336d325049",
+    "passed": 8,
+    "failed": 0
+  },
+  "sourceInputs": {
+    "trackedProjectFiles": 1740,
+    "byteIdentical": 1736,
+    "warmProjectDifferences": [
+      "Assets/Frontier/Resources/Architecture151/Plaster.mat",
+      "Assets/Frontier/Resources/Architecture151/Slate.mat",
+      "Assets/Frontier/Resources/Architecture151/Stone.mat",
+      "Assets/Frontier/Resources/Architecture151/Wood.mat"
+    ],
+    "sourceFingerprint": "33c698f6823b5cbcc15dbbcfc3b69ae6beca173a96defe925e677eb7fdec3732"
+  },
+  "localArchive": {
+    "app_path": "Builds/macOS/Frontier-Reckoning-226.app",
+    "zip_path": "Builds/IncaMaul226/Frontier-Reckoning-226-macOS.zip",
+    "zip_bytes": 195529118,
+    "zip_sha256": "d9f833ce8711f41c8b9eff973bd08048bd5408d693123b7f2a1cb0dcc18a67ef",
+    "app_file_or_symlink_count": 187,
+    "archived_app_all_files_sha256_match": true,
+    "python_all_member_crc_pass": true
+  },
+  "showcase": {
+    "file": "Docs/Showcase/maulguard226.jpg",
+    "sha256": "34f061b9adb4a6750cda0d2dc8c10c03e4cddef0cf5346715a280d741807692c",
+    "pixels": [
+      679,
+      382
+    ],
+    "scope": "Actual pointer-ordered Play Mode attack. Visible weapon matched skinned grips on both hands."
+  },
+  "coverage": [
+    "Stone Oath unlocks in Age III, keeps separate progress when paused, survives restore, waits for housing, and releases a recruit on land.",
+    "A maul blow damages the selected target and a nearby enemy in front. The ally and the enemy behind the Maulguard take no damage from its strike.",
+    "A French skirmisher attacks a Maulguard, then withdraws outside melee reach.",
+    "The normal panel buys the Maulguard, a pointer order strikes two opponents, and the skinned left and right hands track the long handle.",
+    "Five regression checks exercise the articulated deer, cattle and sheep, including hoof planting on a bridge ramp."
+  ],
+  "nativeClient": {
+    "buildGUID": "bd57ac183e7146a59cae29efe9160f36",
+    "mapId": "frontier",
+    "civilizations": [
+      "inca",
+      "france"
+    ],
+    "gameTimeSeconds": 789.7542114257812,
+    "normalQuit": true,
+    "exitCode": 0,
+    "runtimeErrorLines": [],
+    "smokeReceipt": "Builds/IncaMaul226/Native/smoke.json",
+    "quitReport": "Builds/IncaMaul226/Native/Data/Reports/20261203-013935-488-30d22eec4845439e9c536bd0e353a283-quit.json",
+    "windowCapture": "Builds/IncaMaul226/Native/preview.jpg"
+  },
+  "strategyAudit": {
+    "aiDifficulty": "standard",
+    "aiDecisionSeconds": 1.2000000476837158,
+    "aiArmySeconds": 7.0,
+    "seed": 314156,
+    "winner": -1,
+    "age0": 3,
+    "age1": 4,
+    "events": 61357,
+    "seconds": 1320.0247802734375,
+    "civilization0": "inca",
+    "civilization1": "france",
+    "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance",
+    "queuedOrders": [
+      {
+        "entity": 279,
+        "target": 0,
+        "time": 1106.2769775390625,
+        "amount": 1.0,
+        "message": "inca_maulguard \u00d71"
+      },
+      {
+        "entity": 271,
+        "target": 0,
+        "time": 1287.4327392578125,
+        "amount": 1.0,
+        "message": "inca_maulguard \u00d71"
+      }
+    ],
+    "completedTraining": [
+      {
+        "entity": 279,
+        "target": 347,
+        "time": 1140.2686767578125,
+        "amount": 1.0,
+        "message": "inca_maulguard"
+      }
+    ],
+    "areaHits": [
+      {
+        "entity": 347,
+        "target": 331,
+        "time": 1181.95849609375,
+        "amount": 2.0,
+        "message": "Nearby enemies struck",
+        "primaryType": "Musketeer"
+      },
+      {
+        "entity": 347,
+        "target": 331,
+        "time": 1184.557861328125,
+        "amount": 2.0,
+        "message": "Nearby enemies struck",
+        "primaryType": "Musketeer"
+      }
+    ],
+    "damageEventsByTarget": {
+      "Hussar": 1,
+      "Musketeer": 4,
+      "Dragoon": 2
+    },
+    "ceremonyModeSelections": {
+      "Healers": 1,
+      "Timber": 3,
+      "Muster": 3
+    },
+    "ceremonyRecruitment": [],
+    "eventsSha256": "5178c527650117d0eee359e628e5c7fa5dd37e383c63f1cbdc2a676b02d1910a",
+    "report": "Builds/IncaMaul226/Strategy/result.json"
+  }
+}

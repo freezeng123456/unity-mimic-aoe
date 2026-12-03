@@ -508,6 +508,7 @@ namespace Frontier
                     Rite(IncaCeremonyMode.Timber,"TIMBER RITE","Gather wood at the court. Four llamas contribute as much as one settler.");
                     Rite(IncaCeremonyMode.Healers,"HEALERS' RITE","Welcome a Court Priestess. She can lead rites, heal allies or convert an enemy soldier.");
                     Rite(IncaCeremonyMode.Muster,"HIGHLAND MUSTER","Participants prepare Pass Guards. Each recruit needs housing and a clear exit.");
+                    Rite(IncaCeremonyMode.StoneOath,"STONE OATH","Participants prepare Terrace Maulguards. Each recruit needs two population spaces and a clear exit.");
                     Rite(IncaCeremonyMode.Rest,"PAUSE RITE","Keep the participants at the court and pause its output.");
                 }
                 if(IsBannerSite113(e.def.id))AddBannerActions113(e,add);

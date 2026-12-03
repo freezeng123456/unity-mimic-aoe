@@ -400,7 +400,7 @@ namespace Frontier
                     Beam(rig.TorsoKit,"Woodland quiver",new Vector3(.22f,1.01f,-.20f),
                         new Vector3(-.16f,1.56f,-.22f),.16f,.12f,leather);
             }
-            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner or World.IncaCordThrower)
+            if(unit is World.IncaRunner or World.IncaBowman or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner or World.IncaCordThrower or World.IncaMaulguard)
             {
                 rig.TorsoKit=Pivot(root,"Andean woven field kit",Vector3.zero);
                 var cloth=new Color(.68f,.52f,.33f);
@@ -416,6 +416,13 @@ namespace Frontier
                 if(unit==World.IncaCordThrower)
                     Beam(rig.TorsoKit,"Braided spare cord",new Vector3(-.23f,.86f,.17f),
                         new Vector3(.25f,.87f,.17f),.105f,.05f,new Color(.87f,.70f,.44f));
+                if(unit==World.IncaMaulguard)
+                {
+                    Beam(rig.TorsoKit,"Padded shoulder wrap",new Vector3(-.27f,1.31f,.17f),
+                        new Vector3(.29f,1.20f,.20f),.20f,.065f,new Color(.61f,.46f,.24f));
+                    Beam(rig.TorsoKit,"Stitched guard belt",new Vector3(-.25f,.91f,.17f),
+                        new Vector3(.24f,.91f,.17f),.12f,.063f,team);
+                }
             }
             if(unit is World.AmericanRegular or World.AmericanRifleman)
             {
@@ -1047,6 +1054,20 @@ namespace Frontier
                 for(int i=0;i<4;i++)
                     Section(rig.Weapon,"Woven grip binding",new Vector3(0,-.10f+i*.05f,0),
                         new Vector2(.085f,.09f),new Vector2(.081f,.086f),.032f,cord);
+                return;
+            }
+            if(e.def.id==World.IncaMaulguard)
+            {
+                rig.TwoHandedBlade=true;
+                rig.HeavyMaul=true;
+                rig.Weapon=Pivot(rig.WeaponPivot,"Terrace stone maul",Vector3.zero);
+                Beam(rig.Weapon,"Hardwood haft",new Vector3(0,-.44f,0),new Vector3(0,.86f,0),.089f,.076f,wood);
+                var basalt=new Color(.30f,.28f,.25f);
+                Beam(rig.Weapon,"Basalt striking face",new Vector3(-.27f,.77f,0),new Vector3(.27f,.77f,0),.27f,.24f,basalt);
+                Section(rig.Weapon,"Stone socket",new Vector3(0,.77f,0),new Vector2(.24f,.26f),new Vector2(.215f,.22f),.28f,basalt);
+                var wrap=new Color(.68f,.51f,.34f);
+                for(int band=0;band<4;band++)
+                    Section(rig.Weapon,"Binding wrap",new Vector3(0,.53f+band*.036f,0),new Vector2(.13f,.12f),new Vector2(.125f,.115f),.025f,wrap);
                 return;
             }
             if(e.def.id==World.IncaCordThrower)

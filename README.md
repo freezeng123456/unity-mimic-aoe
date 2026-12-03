@@ -14,7 +14,7 @@
 
 二十四个历史文明为英国、荷兰、法国、奥斯曼、葡萄牙、西班牙、德国、瑞典、日本、中国、印度、俄罗斯、豪萨、埃塞俄比亚、拉科塔、马耳他、意大利、阿兹特克、豪德诺索尼、印加、美国、墨西哥、丹麦—挪威、波兰—立陶宛；另有原创的远驿盟市与山岭工联。
 
-当前规则目录包含 **292 种实体（单位、建筑和资源等）、516 项科技、543 张卡牌定义、256 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+当前规则目录包含 **293 种实体（单位、建筑和资源等）、516 项科技、543 张卡牌定义、256 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
 
 奥斯曼与俄国在第三时代新增骑射手，可从马厩训练或从母城接收增援。奥斯曼的 Akincis 加快招募并加强袭扰，Flight Archery 改善弓兵输出。 [177 骑射与卡牌](Docs/Content-177.md)
 
@@ -68,6 +68,7 @@
 
 - **峡谷突击兵**从第二时代训练或通过船运获得，可短冲刺贴近散兵和炮兵。 [224 机动反炮兵](Docs/Content-224.md)
 - **投索兵**从第三时代训练，用带石坠的绳索拖慢敌方骑兵，让长矛兵有时间拦住冲锋。 [225 远程反骑兵](Docs/Content-225.md)
+- **台地重槌兵**可付费训练或通过集会场的石誓仪式招募，双手石槌可横扫前排。 [226 重步兵与仪式](Docs/Content-226.md)
 
 - **资源地点的回访**已侦察的金矿、鱼群、贸易站址和宝藏在雾中留下标记。村民与捕鱼船回访后可继续采集。 [197 侦察与采集对照](Docs/Content-197.md)
 
@@ -135,7 +136,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 225，可用 224 回退。** 本地包为 `Builds/IncaCords225/Frontier-Reckoning-225-macOS.zip`。 [225 远程反骑兵与步态复验](Docs/Content-225.md)
+**当前本地开发候选为 226，可用 225 回退。** 本地包为 `Builds/IncaMaul226/Frontier-Reckoning-226-macOS.zip`。 [226 重步兵与仪式](Docs/Content-226.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

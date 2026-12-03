@@ -69,7 +69,7 @@ namespace Frontier
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
             if(unit.id==IncaCourier)return civilization==Inca&&producer is "town" or IncaTambo?2:int.MaxValue;
-            if(civilization==Inca&&producer==IncaRidgeCitadel&&unit.id is IncaGuard or IncaBowman or IncaSlinger or IncaRavineRunner or IncaCordThrower)return 3;
+            if(civilization==Inca&&producer==IncaRidgeCitadel&&unit.id is IncaGuard or IncaBowman or IncaSlinger or IncaRavineRunner or IncaCordThrower or IncaMaulguard)return 3;
             if(civilization=="coast"&&producer=="barracks"&&unit.id=="longbow"&&
                 (technologies.Contains(QueensRangersTechnology)||technologies.Contains(BritishRangersTechnology)))return int.MaxValue;
             if(IsBannerProducer(producer))return int.MaxValue;
