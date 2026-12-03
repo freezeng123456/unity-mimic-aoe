@@ -161,6 +161,7 @@ namespace Frontier
                 string objective=editorPlaytest||document.objectives.Length>0||!document.enableElimination?"elimination":SelectedObjective;
                 var configured=next.ConfigureMapObjective(objective);
                 if(!configured.accepted)throw new ArgumentException(configured.reason);
+                if(!editorPlaytest&&SelectedTeamResources)next.EnableTeamResources();
                 int first=observation?0:1;var automated=new int[next.Players.Length-first];for(int i=first;i<next.Players.Length;i++)automated[i-first]=i;
                 nextSimulation=new MatchSimulation(next,automated,OpponentDifficulty);
             }
@@ -169,9 +170,10 @@ namespace Frontier
             Guided?.Dispose();Guided=null;ReleasePlayback();Recorder?.Dispose();Recorder=null;ClearBenchmark();
             Settings.Captions.Clear();Audio.ResetMatch();World=next;Simulation=nextSimulation;MatchId=Guid.NewGuid().ToString("N");
             selectedScenario069=next.ScenarioDocument;PlayerCivilization=next.Players[0].civilization;OpponentCivilization=next.Players[1].civilization;
+            IsScenarioPlaytest=editorPlaytest;
             SelectedMap=next.MapId;SelectedObjective=next.MapObjective.mode;MatchSeed=next.Seed;RestoreRosterConfiguration();
             for(int i=0;i<next.Players.Length;i++)SetDeck(i,i==0?DeckPreset:"military");
-            IsScenarioPlaytest=editorPlaytest;ScenarioEditorOpen=false;Autoplay=observation;SimulationSpeed=observation?SimulationSpeed:1;InMenu=false;
+            ScenarioEditorOpen=false;Autoplay=observation;SimulationSpeed=observation?SimulationSpeed:1;InMenu=false;
             PausedForFocusLoss=false;audioCursor=next.Events.Count;frameTimes.Clear();nextTelemetry=next.Time+60;LastSimulationFrameMs=0;
             Controls.ResetSelection();View.ResetWorld();Controls.FocusOpeningView(next.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
             BeginRecording(observation?"autoplay_authored_scenario":editorPlaytest?"editor_playtest":"authored_scenario");

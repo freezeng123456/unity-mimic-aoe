@@ -46,6 +46,7 @@ namespace Frontier
         }
         void RestoreRosterConfiguration()
         {
+            if(!IsScenarioPlaytest)SelectedTeamResources=World.SharedTeamResources;
             if(World.Players.Length==2){SkirmishMode="duel";return;}
             SkirmishMode=World.Players.Length==4&&World.AreAllies(0,2)&&World.AreAllies(1,3)?"teams":"ffa";
             if(SkirmishMode=="teams"){AllyCivilization=World.Players[2].civilization;ThirdCivilization=World.Players[3].civilization;}

@@ -139,7 +139,7 @@
 
 ## 下载与运行
 
-**当前本地开发候选为 244，可用 243 回退。** 本地包为 `Builds/Masonry244/Frontier-Reckoning-244-macOS.zip`。 [244 石墙升级与攻城破口](Docs/Content-244.md)
+**当前本地开发候选为 245，可用 244 回退。** 本地包为 `Builds/TeamResources245/Frontier-Reckoning-245-macOS.zip`。 [245 队伍共享资源](Docs/Content-245.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

@@ -29,6 +29,7 @@ namespace Frontier
         public string OpponentDifficulty="standard";
         public string SelectedMap=MapTopology.Frontier;
         public string SelectedObjective="elimination";
+        public bool SelectedTeamResources;
         public string MapName=>selectedScenario069?.name??MapTopology.Name(SelectedMap);
         public void CycleMap()
         {
@@ -218,6 +219,7 @@ namespace Frontier
             World=new World(Rules,MatchSeed,RosterCivilizations(),RosterTeams(),AgeLimit,SelectedMap);
             var objective=World.ConfigureMapObjective(SelectedObjective);
             if(!objective.accepted){Notify(objective.reason);World=null;InMenu=true;Hud.ShowMenu();return;}
+            if(SelectedTeamResources)World.EnableTeamResources();
             MatchId=Guid.NewGuid().ToString("N");
             for(int player=0;player<World.Players.Length;player++)SetDeck(player,player==0?DeckPreset:"military");
             Simulation=new MatchSimulation(World,AutomatedSlots(World.Players.Length),OpponentDifficulty);

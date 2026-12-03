@@ -74,6 +74,9 @@ namespace Frontier
             MenuButton(setup,game.SkirmishModeLabel+" / ROSTER",new Rect(45,99,640,44),ShowRoster,selector:true);
             MenuButton(setup,$"ERA LIMIT: {game.AgeLimit} / {game.Rules.ages.Length}",new Rect(705,99,230,44),
                 ()=>{game.AgeLimit=game.AgeLimit==3?game.Rules.ages.Length:3;ShowMenu();},selector:true);
+            MenuButton(setup,game.SelectedTeamResources?"TEAM RESOURCES: ON":"TEAM RESOURCES: OFF",new Rect(970,99,380,44),
+                ()=>{game.SelectedTeamResources=!game.SelectedTeamResources;ShowMenu();},
+                "Allies share food, wood and coin. Population and special currencies remain individual.",selector:true);
 
             AddSetupPortrait(setup,new Rect(48,174,128,128),game.PlayerCivilization,0);
             MenuCaption(setup,"PLAYER",new Rect(194,169,400,24));

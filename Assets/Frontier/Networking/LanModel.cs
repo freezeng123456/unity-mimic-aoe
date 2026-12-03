@@ -56,6 +56,7 @@ namespace Frontier
         public string mapId="",difficulty="standard",objective="elimination";
         public int seed=314159,maxAge=5;
         public bool started;
+        public bool sharedTeamResources;
         public bool hasScenarioDocument;
         public string scenarioHash="";
         public ScenarioDocument scenarioDocument;
@@ -76,7 +77,7 @@ namespace Frontier
     }
     [Serializable] public sealed class LanReady
     {
-        public bool ready;
+        public bool ready,sharedTeamResources;
         public string civilization="";
         public string scenarioHash="";
         public string[] deck=Array.Empty<string>();

@@ -12,7 +12,7 @@ namespace Frontier
         string lanAddress="",lanPortText="47621";
         Text lanOptionsStatus,lanLobbyStatus,lanRoster,lanConfiguration,lanMatchStatus,lanPauseStatus;
         RectTransform lanMatchPanel;
-        Button lanReady,lanStart,lanCivilization,lanDeck,lanSavedDecks,lanMap,lanSharedPause;
+        Button lanReady,lanStart,lanCivilization,lanDeck,lanSavedDecks,lanMap,lanSharedPause,lanTeamResources;
 
         // A terminal receipt belongs to the submitted match and modal. Closing
         // it or opening another page invalidates the callback immediately.
@@ -90,8 +90,10 @@ namespace Frontier
             deckLabel.resizeTextForBestFit=true;deckLabel.resizeTextMinSize=12;deckLabel.resizeTextMaxSize=15;
             deckLabel.verticalOverflow=VerticalWrapMode.Truncate;
             lanSavedDecks=Button(box,"SAVED DECKS",new Rect(631,452,209,52),()=>ShowSavedDecks(0,true),"Choose a named deck before readying up.");
-            lanMap=Button(box,"MAP & OBJECTIVES",new Rect(25,520,397,52),ShowMapOptions);
-            Button(box,"DECK PRESET",new Rect(443,520,397,52),()=>
+            lanMap=Button(box,"MAP & OBJECTIVES",new Rect(25,520,261,52),ShowMapOptions);
+            lanTeamResources=Button(box,"TEAM RESOURCES: OFF",new Rect(302,520,261,52),game.ToggleLanTeamResources,
+                "The host can pool food, wood and coin across each team.");
+            Button(box,"DECK PRESET",new Rect(579,520,261,52),()=>
             {
                 var local=LocalLobbySlot();if(local?.ready==true)return;
                 string[] presets={"economy","military","technology"};game.DeckPreset=presets[(Array.IndexOf(presets,game.DeckPreset)+1)%presets.Length];
@@ -157,6 +159,8 @@ namespace Frontier
                 }
                 lanRoster.text=roster.ToString();
                 lanCivilization.interactable=configuring;lanDeck.interactable=configuring;lanSavedDecks.interactable=configuring;lanMap.interactable=configuring&&game.IsLanHost;
+                lanTeamResources.GetComponentInChildren<Text>().text=lobby.sharedTeamResources?"TEAM RESOURCES: ON":"TEAM RESOURCES: OFF";
+                lanTeamResources.interactable=game.IsLanHost&&!lobby.started;
                 lanCivilization.GetComponentInChildren<Text>().text="YOU: "+(game.Rules.Civ(game.PlayerCivilization)?.name??"Choose civilization");
                 string deckName=game.SelectedSavedDeckName;
                 lanDeck.GetComponentInChildren<Text>().text="DECK: "+game.SelectedDeck.Count+" / "+game.Rules.deckCapacity+

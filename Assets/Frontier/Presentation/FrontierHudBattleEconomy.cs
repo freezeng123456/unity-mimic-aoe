@@ -34,6 +34,12 @@ namespace Frontier
             battleFood=CreateEconomyChip(battleEconomyRail,"FOOD",96,BattleEconomyIcon.Glyph.Food,new Color(.89f,.70f,.38f));
             battleWood=CreateEconomyChip(battleEconomyRail,"WOOD",96,BattleEconomyIcon.Glyph.Wood,new Color(.63f,.78f,.54f));
             battleCoin=CreateEconomyChip(battleEconomyRail,"COIN",96,BattleEconomyIcon.Glyph.Coin,new Color(.94f,.79f,.43f));
+            if(game.World?.SharedTeamResources==true)
+            {
+                battleFood.hover.SetMessage("Food shared by your team");
+                battleWood.hover.SetMessage("Wood shared by your team");
+                battleCoin.hover.SetMessage("Coin shared by your team");
+            }
             battleSpecial=CreateEconomyChip(battleEconomyRail,"INFLUENCE",105,BattleEconomyIcon.Glyph.Influence,new Color(.79f,.67f,.88f));
             string civilization=game.World.Players[game.ObserverPlayer].civilization;
             battleSpecial.root.gameObject.SetActive(civilization==World.Japanese||World.UsesInfluence(civilization));

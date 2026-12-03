@@ -50,8 +50,9 @@ namespace Frontier
         internal static string FromState(WorldSnapshot world,MatchSimulationSnapshot simulation,bool hasGuided,GuidedPlaySnapshot guided,string eventHash)
         {
             string payload=JsonUtility.ToJson(new Projection{world=world,simulation=simulation,hasGuided=hasGuided,guided=hasGuided?guided:new GuidedPlaySnapshot(),eventHash=eventHash});
-            // Preserve the digest of ordinary matches recorded before the league existed.
-            return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]","").Replace(",\"palisadeGateOpen\":false","").Replace(",\"palisadeMasonry\":false",""));
+            // Keep existing replay anchors stable when additive options are off.
+            return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]","").Replace(",\"palisadeGateOpen\":false","")
+                .Replace(",\"palisadeMasonry\":false","").Replace(",\"sharedTeamResources\":false",""));
         }
         public static string Compute(World world,MatchSimulation simulation,GuidedPlaySession guided=null)
         {

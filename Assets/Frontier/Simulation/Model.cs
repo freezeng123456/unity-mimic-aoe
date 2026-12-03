@@ -219,14 +219,37 @@ namespace Frontier
         public bool Healer => def.healer;
         public bool Military => def.kind==EntityKind.Unit && !Worker && !def.civilian && !Scout && !Healer;
     }
-    [Serializable] public class PlayerState
+    // Keep the serialized resource name and its place in existing replay digests.
+    [Serializable] public class PlayerResourceState
     {
         public string regionalRevolt="";
         public int danishSupplyAge;
         public float nizamAssaultReadyAt;
         public int id,team,age=1,usedPopulation,reservedPopulation,populationCap,shipmentTokens,xpLevels;
         public int prefabCharges;
-        public string civilization; public Cost resources; public float xp; public bool resigned,eliminated;
+        public string civilization; public Cost resources;
+    }
+    [Serializable] public class PlayerState : PlayerResourceState
+    {
+        public float xp; public bool resigned,eliminated;
+        [NonSerialized] private PlayerResourceState teamTreasurer;
+        public new ref Cost resources
+        {
+            get
+            {
+                if(teamTreasurer!=null)return ref teamTreasurer.resources;
+                return ref base.resources;
+            }
+        }
+        internal void ShareResourcesWith(PlayerState treasurer)=>teamTreasurer=treasurer;
+        internal PlayerState WithDetachedResources()
+        {
+            if(teamTreasurer==null)return this;
+            var copy=(PlayerState)MemberwiseClone();
+            ((PlayerResourceState)copy).resources=resources;
+            copy.teamTreasurer=null;
+            return copy;
+        }
         public PoliticalPhase politicalPhase; public string revolutionId=""; public float revolutionAt,civilianRebuiltAt;
         public readonly HashSet<string> technologies=new HashSet<string>();
         public readonly HashSet<string> sentCards=new HashSet<string>(); public readonly List<string> deck=new List<string>();

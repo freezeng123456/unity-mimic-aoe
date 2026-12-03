@@ -76,7 +76,8 @@ namespace Frontier
             ReturnToMenu();lanServer=server;lanRole=GameSessionRole.LanHost;LocalPlayerSlot=0;ObserverPlayer=0;
             lanPeerId=Guid.NewGuid().ToString("N");lanGeneration=1;lanMatchId=Guid.NewGuid().ToString("N");lanEpoch=Guid.NewGuid().ToString("N");
             SkirmishMode="teams";var civs=RosterCivilizations();
-            LanLobby=new LanLobbyState{mapId=SelectedMap,seed=MatchSeed,difficulty=OpponentDifficulty,maxAge=AgeLimit,objective=SelectedObjective,slots=new LanLobbySlot[4]};
+            LanLobby=new LanLobbyState{mapId=SelectedMap,seed=MatchSeed,difficulty=OpponentDifficulty,maxAge=AgeLimit,objective=SelectedObjective,
+                sharedTeamResources=SelectedTeamResources,slots=new LanLobbySlot[4]};
             for(int i=0;i<4;i++)LanLobby.slots[i]=new LanLobbySlot{player=i,human=i==0||i==2,civilization=civs[i],ready=i==1||i==3,deck=DeckLibrary.Preset(Rules,civs[i],i==0?DeckPreset:"military").ToArray(),peerId=i==0?lanPeerId:""};
             if (civs[0] == PlayerCivilization && DeckLibrary.Validate(Rules, civs[0], SelectedDeck) == "")
                 LanLobby.slots[0].deck = SelectedDeck.ToArray();
@@ -106,7 +107,8 @@ namespace Frontier
                 if(invalid!=""){Notify("Cooperative scenarios require four authored player slots: "+invalid);return;}
                 ApplyLanScenarioConfiguration(selected);
             }
-            var state=new LanReady{ready=ready,civilization=PlayerCivilization,deck=SelectedDeck.ToArray(),scenarioHash=LanLobby.scenarioHash};
+            var state=new LanReady{ready=ready,civilization=PlayerCivilization,deck=SelectedDeck.ToArray(),scenarioHash=LanLobby.scenarioHash,
+                sharedTeamResources=LanLobby.sharedTeamResources};
             if(IsLanHost){InstallLanReady(LanLobby.slots[0],state);LanLobby.difficulty=OpponentDifficulty;LanLobby.maxAge=AgeLimit;LanLobby.objective=LanLobby.hasScenarioDocument?"elimination":SelectedObjective;BroadcastLanLobby();}
             else if(lanWelcomeReceived&&lanClient?.Connected==true)SendLan(lanClient,"ready",state);
         }
@@ -116,7 +118,15 @@ namespace Frontier
             string reason=DeckLibrary.Validate(Rules,state.civilization,state.deck);
             if(reason!="")throw new ArgumentException(reason);
             if(state.ready&&state.scenarioHash!=LanLobby.scenarioHash)throw new ArgumentException("Ready belongs to a different scenario; review the map and ready again");
-            slot.ready=state.ready;slot.civilization=state.civilization;slot.deck=(string[])state.deck.Clone();slot.scenarioHash=state.ready?state.scenarioHash:"";
+            slot.ready=state.ready&&state.sharedTeamResources==LanLobby.sharedTeamResources;
+            slot.civilization=state.civilization;slot.deck=(string[])state.deck.Clone();slot.scenarioHash=slot.ready?state.scenarioHash:"";
+        }
+        public void ToggleLanTeamResources()
+        {
+            if(!IsLanHost||LanLobby==null||LanLobby.started)return;
+            LanLobby.sharedTeamResources=!LanLobby.sharedTeamResources;
+            foreach(var slot in LanLobby.slots)if(slot.human){slot.ready=false;slot.scenarioHash="";}
+            BroadcastLanLobby();
         }
         public void NotifyLanScenarioChanged()
         {
@@ -149,7 +159,8 @@ namespace Frontier
         void InstallReceivedLanLobby(LanLobbyState lobby)
         {
             ValidateLanLobbyScenario(lobby);
-            if(World!=null&&lobby.started&&(World.HasScenario!=lobby.hasScenarioDocument||World.ScenarioHash!=lobby.scenarioHash))throw new ArgumentException("Host changed the running scenario");
+            if(World!=null&&lobby.started&&(World.HasScenario!=lobby.hasScenarioDocument||World.ScenarioHash!=lobby.scenarioHash||
+                World.SharedTeamResources!=lobby.sharedTeamResources))throw new ArgumentException("Host changed the running match settings");
             LanLobby=SnapshotCodec.Clone(lobby);selectedScenario069=lobby.hasScenarioDocument?ScenarioCodec.Clone(lobby.scenarioDocument):null;
             SelectedMap=lobby.mapId;MatchSeed=lobby.seed;
         }
@@ -176,9 +187,10 @@ namespace Frontier
             {
                 ValidateLanLobbyScenario(LanLobby);
                 if((SelectedScenario==null?"":ScenarioCodec.ContentHash(SelectedScenario))!=LanLobby.scenarioHash)throw new ArgumentException("Scenario changed; review the map and ready again");
-                var civs=new string[4];for(int i=0;i<4;i++){civs[i]=LanLobby.slots[i].civilization;InstallLanReady(LanLobby.slots[i],new LanReady{ready=LanLobby.slots[i].ready,civilization=civs[i],deck=LanLobby.slots[i].deck,scenarioHash=LanLobby.slots[i].human?LanLobby.slots[i].scenarioHash:LanLobby.scenarioHash});}
+                var civs=new string[4];for(int i=0;i<4;i++){civs[i]=LanLobby.slots[i].civilization;InstallLanReady(LanLobby.slots[i],new LanReady{ready=LanLobby.slots[i].ready,civilization=civs[i],deck=LanLobby.slots[i].deck,scenarioHash=LanLobby.slots[i].human?LanLobby.slots[i].scenarioHash:LanLobby.scenarioHash,sharedTeamResources=LanLobby.sharedTeamResources});}
                 var next=LanLobby.hasScenarioDocument?new World(Rules,LanLobby.scenarioDocument,civs,new[]{0,1,0,1},LanLobby.maxAge):new World(Rules,LanLobby.seed,civs,new[]{0,1,0,1},LanLobby.maxAge,LanLobby.mapId);
                 var objective=next.ConfigureMapObjective(LanLobby.objective);if(!objective.accepted)throw new ArgumentException(objective.reason);
+                if(LanLobby.sharedTeamResources)next.EnableTeamResources();
                 for(int i=0;i<4;i++){next.Players[i].deck.Clear();next.Players[i].deck.AddRange(LanLobby.slots[i].deck);}
                 Guided?.Dispose();Guided=null;ReleasePlayback();ClearBenchmark();World=next;Simulation=new MatchSimulation(next,new[]{1,3},LanLobby.difficulty);MatchId=lanMatchId;
                 LanLobby=SnapshotCodec.Clone(LanLobby);LanLobby.started=true;Autoplay=false;SimulationSpeed=1;InMenu=false;LocalMenuPaused=false;PausedForFocusLoss=false;
@@ -399,7 +411,8 @@ namespace Frontier
                     else if(packet.kind=="full")
                     {
                         var state=LanWire.Body<LanFullState>(packet);if(state.matchId!=lanMatchId||state.epoch!=lanEpoch)throw new ArgumentException("Full state changed session");
-                        if(state.world==null||state.world.hasScenarioDocument!=LanLobby.hasScenarioDocument||state.world.scenarioHash!=LanLobby.scenarioHash)throw new ArgumentException("Full state changed the cooperative scenario");
+                        if(state.world==null||state.world.hasScenarioDocument!=LanLobby.hasScenarioDocument||state.world.scenarioHash!=LanLobby.scenarioHash||
+                            state.world.sharedTeamResources!=LanLobby.sharedTeamResources)throw new ArgumentException("Full state changed the cooperative match settings");
                         if(lanReplica!=null&&!lanReplica.NeedsFullState&&!lanAwaitingFull&&state.revision==lanReplica.Revision)continue;
                         var oldWorld=World;lanReplica??=new LanReplica(Rules);lanReplica.Install(state);lanAwaitingFull=false;World=lanReplica.World;Simulation=null;Guided=null;Recorder?.Dispose();Recorder=null;
                         MatchId=lanMatchId;ObserverPlayer=LocalPlayerSlot;InMenu=false;LanStateRevision=lanReplica.Revision;if(oldWorld==null){LocalMenuPaused=false;PausedForFocusLoss=false;}

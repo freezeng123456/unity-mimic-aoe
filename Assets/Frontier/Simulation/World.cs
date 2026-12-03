@@ -19,6 +19,7 @@ namespace Frontier
         public int Winner=-1;
         public float Time;
         public bool Paused;
+        public bool SharedTeamResources {get;private set;}
         public float LastNavigationMs,LastCombatMs,LastEconomyMs;
         private readonly Dictionary<int,EntityState> byId=new Dictionary<int,EntityState>();
         private readonly Dictionary<int,List<EntityState>> spatial=new Dictionary<int,List<EntityState>>();
@@ -49,6 +50,28 @@ namespace Frontier
             InitializeNeutralAllies();InitializeJapanOrchards();AddDanishOpeningCustoms();RefreshWorldVisibility();RebuildSpatial();
             if(HasScenario)scenarioRuntime=new ScenarioRuntime(this,scenarioDocument,initialScenarioBindings);
             Emit("MatchStarted",-1,0,$"Seed {Seed}; map {MapId}; age cap {MaxAge}; {string.Join(" vs ",civilizations)}; project rules P v0.2");
+        }
+        public void EnableTeamResources()
+        {
+            if(SharedTeamResources)return;
+            if(Time!=0)throw new InvalidOperationException("Team resources must be set before the match starts");
+            LinkTeamTreasuries(true);
+        }
+        void LinkTeamTreasuries(bool poolOpeningBalances)
+        {
+            SharedTeamResources=true;
+            var treasurers=new PlayerState[4];
+            foreach(var player in Players)
+            {
+                var treasurer=treasurers[player.team];
+                if(treasurer==null)
+                {
+                    treasurers[player.team]=player;
+                    continue;
+                }
+                if(poolOpeningBalances)treasurer.resources+=player.resources;
+                player.ShareResourcesWith(treasurer);
+            }
         }
         private void InitializeMap()
         {

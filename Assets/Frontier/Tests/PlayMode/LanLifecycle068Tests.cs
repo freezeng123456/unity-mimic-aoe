@@ -89,7 +89,7 @@ namespace Frontier.Tests
             {if(pumpHost)host.PumpLan();if(pumpClient)client.PumpLan();yield return null;}
             Assert.IsTrue(condition(),reason+"; host: "+host.LanConnectionText+"; client: "+client.LanConnectionText);yield return Ready();
         }
-        IEnumerator StartRemoteMatch(bool useSavedDecks = false)
+        IEnumerator StartRemoteMatch(bool useSavedDecks = false, bool useTeamResources = false)
         {
             host.SkirmishMode="teams";host.SelectedMap=MapTopology.Frontier;host.SelectedObjective="elimination";host.OpponentDifficulty="easy";
             client.PlayerCivilization="france";client.DeckPreset="economy";client.ResetDeckPreset();
@@ -109,6 +109,15 @@ namespace Frontier.Tests
             yield return PumpUntil(()=>host.LanLobby.slots[0].ready&&host.LanLobby.slots[RemotePlayer].ready&&client.LanLobby.slots[0].ready&&client.LanLobby.slots[RemotePlayer].ready,"Both players did not become ready");
             Assert.AreEqual("Both players ready · start co-op",host.LanConnectionText);
             Assert.AreEqual("Both players ready · waiting for host to start",client.LanConnectionText);
+            if (useTeamResources)
+            {
+                host.ToggleLanTeamResources();
+                yield return PumpUntil(()=>client.LanLobby.sharedTeamResources,"Host team resource choice did not reach the client");
+                Assert.IsFalse(client.LanLobby.slots[0].ready);
+                Assert.IsFalse(client.LanLobby.slots[RemotePlayer].ready);
+                host.SetLanReady(true);client.SetLanReady(true);
+                yield return PumpUntil(()=>host.LanLobby.slots[0].ready&&host.LanLobby.slots[RemotePlayer].ready,"Updated settings were not confirmed");
+            }
             if (useSavedDecks)
             {
                 CollectionAssert.AreEqual(hostDeck, client.LanLobby.slots[0].deck);
@@ -128,6 +137,18 @@ namespace Frontier.Tests
             // World.Issue and its normal payment/production rules.
             host.World.Players[RemotePlayer].resources=new Cost(3000,3000,3000);
             yield return PumpUntil(()=>client.World.Players[RemotePlayer].resources.food==3000&&client.LanStateRevision==host.LanStateRevision,"Opening funds and revision did not synchronize");
+        }
+        [UnityTest] public IEnumerator SharedResourcesChoiceAndWalletReachTheRemoteClient()
+        {
+            yield return StartRemoteMatch(useTeamResources:true);
+            Assert.IsTrue(host.World.SharedTeamResources);
+            Assert.IsTrue(client.World.SharedTeamResources);
+            foreach(var peer in new[]{host,client})
+            {
+                Assert.AreEqual(new Cost(3000,3000,3000),peer.World.Players[0].resources);
+                Assert.AreEqual(peer.World.Players[0].resources,peer.World.Players[RemotePlayer].resources);
+                Assert.AreNotEqual(peer.World.Players[0].resources,peer.World.Players[1].resources);
+            }
         }
         void UseSavedDeck(GameController peer, string profile, string[] cards)
         {

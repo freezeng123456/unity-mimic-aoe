@@ -47,6 +47,7 @@ namespace Frontier
         public string scenarioHash="";
         public ScenarioDocument scenarioDocument;
         public ScenarioRuntimeState scenarioState;
+        public bool sharedTeamResources;
     }
     public static class SnapshotCodec
     {
@@ -95,7 +96,7 @@ namespace Frontier
         {
             var snapshot=new WorldSnapshot{rulesHash=SnapshotCodec.RulesHash(Rules),seed=Seed,maxAge=MaxAge,mapId=MapId,
                 hasScenarioDocument=HasScenario,scenarioHash=ScenarioHash,scenarioDocument=HasScenario?scenarioDocument:null,scenarioState=ScenarioState,
-                winner=Winner,time=Time,paused=Paused,nextId=nextId,fogAt=fogAt,nextEvacuation=nextEvacuation,
+                winner=Winner,time=Time,paused=Paused,nextId=nextId,fogAt=fogAt,nextEvacuation=nextEvacuation,sharedTeamResources=SharedTeamResources,
                 players=new PlayerSnapshot[Players.Length],entities=new EntitySnapshot[Entities.Count],events=includeEvents?Events.ToArray():Array.Empty<SimEvent>(),
                 projectiles=Projectiles.ToArray(),terrainObstacles=TerrainObstacles.ToArray(),landNavigation=Navigation.CaptureState(),
                 waterNavigation=WaterNavigation.CaptureState(),visibility=Fog.CaptureState(),caravanPosition=CaravanPosition,
@@ -103,7 +104,7 @@ namespace Frontier
             if(burningArrows.Count>0)snapshot.burningArrows=burningArrows.FindAll(fire=>CanBurnBuilding(fire.owner,Get(fire.target))).ToArray();
             for(int i=0;i<Players.Length;i++)
             {
-                var p=Players[i];snapshot.players[i]=new PlayerSnapshot{state=p,technologies=new List<string>(p.technologies).ToArray(),sentCards=new List<string>(p.sentCards).ToArray(),
+                var p=Players[i];snapshot.players[i]=new PlayerSnapshot{state=p.WithDetachedResources(),technologies=new List<string>(p.technologies).ToArray(),sentCards=new List<string>(p.sentCards).ToArray(),
                     deck=p.deck.ToArray(),ageHistory=p.ageHistory.ToArray(),rewards=p.rewards.ToArray(),shipments=p.shipments.ToArray(),
                     enemyMemory=SnapshotCodec.Points(p.enemyMemory),buildingSightings=CaptureBuildingSightings(p),
                     resourceSightings=CaptureResourceSightings(p)};
@@ -163,6 +164,7 @@ namespace Frontier
                 RestoreBuildingSightings(p,saved.buildingSightings);
                 RestoreResourceSightings(p,saved.resourceSightings);
             }
+            if(s.sharedTeamResources)world.LinkTeamTreasuries(false);
             foreach(var saved in s.entities)
             {
                 var e=saved.state;e.def=rules.Entity(saved.definition);e.orders.Clear();foreach(var order in saved.orders)e.orders.Enqueue(order);
@@ -245,6 +247,10 @@ namespace Frontier
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
                 Require(s.schema==2||!p.state.resigned||p.state.eliminated,"resigned player state");
                 Require(p.state.age>=1&&p.state.age<=s.maxAge&&SnapshotCodec.Finite(p.state.resources)&&SnapshotCodec.Finite(p.state.xp),"player economy");
+                if(s.sharedTeamResources)
+                    for(int ally=0;ally<i;ally++)
+                        if(teams[ally]==teams[i])
+                            Require(p.state.resources.Equals(s.players[ally].state.resources),"team resource balances disagree");
                 Require(SnapshotCodec.Finite(p.state.influence)&&p.state.influence>=0&&p.state.influence<=InfluenceLimit&&
                     (UsesInfluence(p.state.civilization)||p.state.influence==0),"Influence balance");
                 var diplomacy=p.state;
