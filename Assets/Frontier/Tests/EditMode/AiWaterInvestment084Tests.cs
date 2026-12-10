@@ -10,9 +10,9 @@ namespace Frontier.Tests
     {
         // Funded harbors isolate policy decisions. Only NormalOpening below
         // proves the complete original-resource age/build/train/gather chain.
-        static World Harbor(out EntityState dock,int age=2)
+        static World Harbor(out EntityState dock,int age=2,RuleCatalog rules=null)
         {
-            var w=new World(Catalog.Load(),314159,"coast","coast",5,MapTopology.River);
+            var w=new World(rules??Catalog.Load(),314159,"coast","coast",5,MapTopology.River);
             w.Players[0].age=age;w.Players[0].resources=new Cost(5000,5000,5000);
             foreach(var e in w.Entities.Where(e=>e.def.id=="fish").ToArray())w.Remove(e);
             var point=new Vector2(55,28);w.Fog.Reveal(0,point,18);
@@ -26,6 +26,118 @@ namespace Frontier.Tests
         }
         static EntityState Fish(World w,Vector2 point,float amount=2500)
         {var fish=w.Spawn("fish",-1,point);fish.remaining=amount;w.Fog.Tick(w.Entities);return fish;}
+
+        static (World world,EntityState dock,EntityState[] boats) PopulationLimitedHarbor(bool protectedTrapSites)
+        {
+            var rules=SnapshotCodec.Clone(Catalog.Load());
+            rules.populationLimit=24;
+            if(!protectedTrapSites)rules.Entity("gunboat").range=34;
+            var w=Harbor(out var dock,rules:rules);
+            var p=w.Players[0];
+            w.Spawn("house",0,new Vector2(32,21));
+            w.Spawn("house",0,new Vector2(38,24));
+            Assert.AreEqual(rules.populationLimit,p.populationCap);
+            var boats=new EntityState[4];
+            for(int i=0;i<boats.Length;i++)boats[i]=w.Spawn("fishing_boat",0,
+                new Vector2(63,(protectedTrapSites?12:81)+i*3));
+            while(p.usedPopulation<p.populationCap)w.Spawn("musketeer",0,new Vector2(28,21+p.usedPopulation*.45f));
+            Assert.AreEqual(p.populationCap,p.usedPopulation);
+            var enemy=w.Spawn("gunboat",1,new Vector2(64,protectedTrapSites?43:28));
+            Assert.IsTrue(w.Issue(new GameCommand{player=1,kind=CommandKind.Order,
+                actors=new[]{enemy.id},order=OrderKind.Hold}).accepted);
+            enemy.attackReadyAt=1000; // The fixture isolates the visible threat and berth decision.
+            w.Fog.Tick(w.Entities);
+            Assert.AreEqual("gunboat",new AiWaterInvestment084(w,0).Evaluate(Own(w)).nextShip);
+            Assert.AreEqual("Need more housing",w.ProductionReason(0,dock,"gunboat"));
+            return (w,dock,boats);
+        }
+
+        [Test]
+        public void StrandedBoatsReleaseOnlyTheSeatsForAPaidDefenseShipAndTheDelaySurvivesRestore()
+        {
+            var (w,dock,boats)=PopulationLimitedHarbor(false);
+            var ai=new AiWaterEconomy(w,0);
+            var earliest=w.Time+45;
+            Review(w,ai);
+            int required=w.PopulationCost(0,w.Rules.Entity("gunboat"));
+            Assert.AreEqual(required,ai.CaptureState().idleFishingBoats.Length);
+            for(int i=0;i<200;i++){w.Tick(.1f);if(i%12==0)Review(w,ai);}
+            Assert.IsTrue(boats.All(e=>e.Alive));
+            var copy=World.Restore(w.Rules,SnapshotCodec.Clone(w.CaptureState()));
+            var cold=new AiWaterEconomy(copy,0);
+            cold.RestoreState(SnapshotCodec.Clone(ai.CaptureState()));
+            Assert.AreEqual(earliest,cold.CaptureState().retireFishingAt);
+            for(int i=0;i<350&&dock.queue.Count==0;i++)
+            {
+                w.Tick(.1f);copy.Tick(.1f);
+                if(i%12==0){Review(w,ai);Review(copy,cold);}
+            }
+            Assert.AreEqual("gunboat",dock.queue.Single().item);
+            var retired=w.Events.Where(e=>e.kind=="UnitDisbanded").ToArray();
+            Assert.AreEqual(required,retired.Length);
+            Assert.IsTrue(retired.All(e=>e.time>=earliest&&boats.Any(b=>b.id==e.entity)&&e.player==0));
+            Assert.AreEqual(boats.Length-required,boats.Count(e=>e.Alive));
+            Assert.AreEqual(required,w.Players[0].reservedPopulation);
+            var payment=w.Events.Single(e=>e.kind=="Payment"&&e.player==0&&e.message.StartsWith("Gunboat"));
+            Assert.AreEqual(-150,payment.economy.actualDelta.wood);
+            Assert.AreEqual(-100,payment.economy.actualDelta.coin);
+            for(int i=0;i<480&&!Own(w).Any(e=>e.def.id=="gunboat");i++)
+            {w.Tick(.1f);copy.Tick(.1f);}
+            var defense=Own(w).Single(e=>e.def.id=="gunboat");
+            Assert.IsTrue(w.IsWater(defense.position));
+            Assert.AreEqual(0,w.Players[0].reservedPopulation);
+            Assert.AreEqual(w.Rules.populationLimit,w.Players[0].usedPopulation);
+            Assert.AreEqual(JsonUtility.ToJson(w.CaptureState()),JsonUtility.ToJson(copy.CaptureState()));
+            Assert.AreEqual(JsonUtility.ToJson(ai.CaptureState()),JsonUtility.ToJson(cold.CaptureState()));
+            TestContext.WriteLine($"Retired {retired.Length} boats at {retired[0].time:F2}s, paid at {payment.time:F2}s, launched at {w.Time:F2}s.");
+        }
+
+        [Test]
+        public void AReachableTrapTakesPriorityOverRetirementEvenWhenTheFleetIsFull()
+        {
+            var (w,dock,boats)=PopulationLimitedHarbor(true);
+            var ai=new AiWaterEconomy(w,0);
+            Review(w,ai);
+            Assert.IsTrue(Own(w).Any(e=>e.def.id==World.FishTrap),"A paid trap can restore useful work before giving up population");
+            for(int i=0;i<650;i++)
+            {
+                w.Tick(.1f);
+                if(i%12==0)Review(w,ai);
+            }
+            Assert.IsTrue(boats.All(e=>e.Alive),string.Join("; ",w.Events.Where(e=>e.kind is "UnitDisbanded" or "Death" or "BuildingComplete")
+                .Select(e=>e.time+" "+e.entity+" "+e.message)));
+            Assert.IsEmpty(dock.queue);
+            Assert.That(w.Players[0].gathered.food,Is.GreaterThan(0));
+            Assert.IsFalse(w.Events.Any(e=>e.kind=="UnitDisbanded"));
+        }
+
+        [Test]
+        public void APreviouslySeenShoalIsSurveyedBeforeFishingBoatsAreRetired()
+        {
+            var (w,dock,boats)=PopulationLimitedHarbor(false);
+            var observer=w.Spawn("explorer",0,new Vector2(52,117));
+            var fish=Fish(w,new Vector2(64,119));
+            for(int i=0;i<6;i++)w.Tick(.1f);
+            Assert.IsTrue(w.IsVisible(0,fish));
+            w.Remove(observer);
+            w.Fog.Tick(w.Entities);
+            Assert.AreEqual(VisibilityState.Explored,w.Fog.At(0,fish.position));
+            Assert.IsTrue(w.ResourcesLastSeenBy(0).Any(site=>site.id==fish.id));
+
+            var ai=new AiWaterEconomy(w,0);
+            Review(w,ai);
+            Assert.IsTrue(boats.Any(e=>e.orders.Count>0&&e.orders.Peek().kind==OrderKind.SurveyResource&&
+                e.orders.Peek().target==fish.id));
+            Assert.IsEmpty(ai.CaptureState().idleFishingBoats);
+            for(int i=0;i<650;i++)
+            {
+                w.Tick(.1f);
+                if(i%12==0)Review(w,ai);
+            }
+            Assert.IsTrue(boats.All(e=>e.Alive));
+            Assert.IsEmpty(dock.queue);
+            Assert.IsTrue(w.Events.Any(e=>e.kind=="Gather"&&e.player==0&&e.target==fish.id&&e.amount>0));
+        }
         static void SamePlan(AiWaterInvestment084.Plan a,AiWaterInvestment084.Plan b)
         {
             Assert.AreEqual(a.dockId,b.dockId);Assert.AreEqual(a.survey,b.survey);Assert.AreEqual(a.buildDock,b.buildDock);Assert.AreEqual(a.dockPoint,b.dockPoint);

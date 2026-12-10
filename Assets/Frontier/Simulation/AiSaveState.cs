@@ -23,6 +23,8 @@ namespace Frontier
     {
         public int surveyor;
         public float patrolAt;
+        public int[] idleFishingBoats;
+        public float retireFishingAt;
         public AiNavalOperationsSnapshot navalOperations;
         public AllyNavalAttackSnapshot[] allyNavalAttacks;
     }

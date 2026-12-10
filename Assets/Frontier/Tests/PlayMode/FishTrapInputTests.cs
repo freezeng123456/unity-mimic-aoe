@@ -9,6 +9,33 @@ namespace Frontier.Tests
     public sealed class FishTrapInputTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator FishingBoatRetirementCanBeCanceledAndConfirmed()
+        {
+            game.ReturnToMenu();
+            game.SelectedMap=MapTopology.River;
+            game.StartMatch();
+            var world=game.World;
+            var dock=SpawnHere("dock",0,world.Layout.DockSites[0][0]);
+            Assert.IsTrue(world.FindSpawnPositions(dock,1,world.Rules.Entity("fishing_boat"),out var berths));
+            var boat=SpawnHere("fishing_boat",0,berths[0]);
+            var p=world.Players[0];
+            int population=p.usedPopulation;
+            var balance=p.resources;
+            game.Controls.Select(boat);
+            game.Controls.Focus(boat.position);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("RETIRE")));
+            yield return Click(ButtonCenter(FindButton("KEEP BOATS")));
+            Assert.IsTrue(boat.Alive);
+            yield return Click(ButtonCenter(FindButton("RETIRE")));
+            yield return Click(ButtonCenter(FindButton("RETIRE BOAT")));
+            Assert.IsFalse(boat.Alive);
+            Assert.AreEqual(population-world.PopulationCost(0,boat.def),p.usedPopulation);
+            Assert.AreEqual(balance,p.resources);
+            Assert.AreEqual(1,world.Events.Count(e=>e.kind=="UnitDisbanded"&&e.entity==boat.id));
+        }
+
+        [UnityTest]
         public IEnumerator FishingBoatBuildButtonPlacesAVisibleWovenTrap()
         {
             game.ReturnToMenu();

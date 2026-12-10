@@ -5,20 +5,26 @@ namespace Frontier
     public partial class FrontierHud
     {
         private PoliticalPhase homePoliticalPhase071;
-        private void ShowDisband071()
+        private void ShowDisband071(bool fishing)
         {
+            if(game.Controls.Selected.Count==0)return;
             var actors=new System.Collections.Generic.List<int>();
             foreach(int id in game.Controls.Selected)
             {
-                var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner==game.LocalPlayerSlot&&e.def.kind==EntityKind.Unit&&!e.def.waterborne&&e.def.id!=World.RegentDefinition&&e.garrisonedIn==0)actors.Add(id);
+                var e=game.World.Get(id);
+                if(World.CanDisbandUnit(e,game.LocalPlayerSlot)&&e.def.waterborne==fishing)actors.Add(id);
             }
             if(actors.Count==0)return;
-            var box=Modal("DISBAND LAND UNITS",320);
-            string consequence=game.World.IndependenceActive?"Their population is released. No resources are refunded.":
+            var box=Modal(fishing?"RETIRE FISHING BOATS":"DISBAND LAND UNITS",320);
+            string consequence=fishing||game.World.IndependenceActive?"Their population is released. No resources are refunded.":
                 "Their population is released. No resources or combat XP are refunded.\nUse a free population slot to resume settlers after civilian rebuilding.";
-            Label(box,"Dismiss "+actors.Count+" selected land units permanently in this match.\n"+consequence,new Rect(25,85,815,130),19);
-            Button(box,"DISBAND "+actors.Count+" UNITS",new Rect(25,235,397,60),()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Disband,actors=actors.ToArray()},box,r=>{if(r.accepted){CloseModal();InvalidateActions();}}),"",game.CanSubmitOrders);
-            Button(box,"KEEP UNITS",new Rect(443,235,397,60),CloseModal);
+            string shipCount=actors.Count==1?"1 fishing boat":actors.Count+" fishing boats";
+            Label(box,(fishing?"Retire "+shipCount+".":"Dismiss "+actors.Count+" selected land units permanently in this match.")+
+                "\n"+consequence,new Rect(25,85,815,130),19);
+            Button(box,fishing?(actors.Count==1?"RETIRE BOAT":"RETIRE "+actors.Count+" BOATS"):"DISBAND "+actors.Count+" UNITS",new Rect(25,235,397,60),
+                ()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Disband,actors=actors.ToArray()},box,
+                    r=>{if(r.accepted){CloseModal();InvalidateActions();}}),"",game.CanSubmitOrders);
+            Button(box,fishing?"KEEP BOATS":"KEEP UNITS",new Rect(443,235,397,60),CloseModal);
         }
         private void ShowPolishRevolutions(EntityState town)
         {

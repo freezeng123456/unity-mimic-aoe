@@ -15,17 +15,26 @@ namespace Frontier
         private readonly AiWaterInvestment084 investment;
         private int surveyor;
         private float patrolAt;
+        private int[] idleFishingBoats=Array.Empty<int>();
+        private float retireFishingAt;
         public AiWaterEconomy(World world,int player,AiResourceContinuity072 continuity=null)
         {this.world=world;this.player=player;this.continuity=continuity??new AiResourceContinuity072(world,player);navalOperations=new AiNavalOperations(world,player,this.continuity);investment=new AiWaterInvestment084(world,player);}
         public void BindBridgeArmy(AiArmyPlan072 army,AiRevolution071 revolution,AiMedicalSupport076 medical)=>navalOperations.BindBridgeArmy(army,revolution,medical);
         public void ValidateBridgeState()=>navalOperations.ValidateBridgeState();
         internal bool UsesTransportHull(int id)=>navalOperations.UsesTransportHull(id);
         public AiWaterEconomySnapshot CaptureState()=>new AiWaterEconomySnapshot{surveyor=surveyor,patrolAt=patrolAt,
+            idleFishingBoats=(int[])idleFishingBoats.Clone(),retireFishingAt=retireFishingAt,
             navalOperations=navalOperations.CaptureState(),allyNavalAttacks=CaptureAllyNavalAttack()};
         public void RestoreState(AiWaterEconomySnapshot state)
         {
             // A surveyor may have died since the last decision; the next normal survey validates it.
             AiSaveValidation.Require(state!=null&&state.surveyor>=0&&AiSaveValidation.Clock(state.patrolAt),"water economy state");
+            var idle=state.idleFishingBoats??Array.Empty<int>();
+            AiSaveValidation.Require(AiSaveValidation.Clock(state.retireFishingAt)&&(idle.Length==0)==(state.retireFishingAt==0),
+                "fishing retirement review");
+            var prior=new HashSet<int>();
+            foreach(int id in idle)AiSaveValidation.Require(id>0&&prior.Add(id),"fishing retirement vessel");
+            idleFishingBoats=(int[])idle.Clone();retireFishingAt=state.retireFishingAt;
             surveyor=state.surveyor;patrolAt=state.patrolAt;navalOperations.RestoreState(state.navalOperations);
             RestoreAllyNavalAttack(state.allyNavalAttacks);
         }
@@ -91,16 +100,17 @@ namespace Frontier
             }
             AssignFishing(own,safety);
             if(!world.TreatyActive)CommandFleet(own,visibleEnemies);
-            if(world.Players[player].age<2||saving||underAttack)return;
+            if(world.Players[player].age<2||saving||underAttack){ResetFishingRetirement();return;}
             var plan=investment.Evaluate(own);var dock=world.Get(plan.dockId);
             if(dock==null)
             {
+                ResetFishingRetirement();
                 if(plan.survey)SurveyAndBuild(workers,safety,plan.dockPoint,plan.buildDock&&CanSpend(plan.cost,reserve));
                 return;
             }
-            if(!dock.Complete)return;
-            if(plan.nextShip==""&&TryInvestInFishTrap(dock,own,safety,reserve))return;
-            if(dock.queue.Count>0)return;
+            if(!dock.Complete){ResetFishingRetirement();return;}
+            if(plan.nextShip==""&&TryInvestInFishTrap(dock,own,safety,reserve)){ResetFishingRetirement();return;}
+            if(dock.queue.Count>0){ResetFishingRetirement();return;}
             string next=plan.nextShip;
             bool inca=world.Players[player].civilization==World.Inca;
             var fishing=world.FishingShipDefinition(player);
@@ -114,13 +124,93 @@ namespace Frontier
                 world.ProductionReason(player,dock,World.IncaReedWeave,true)==""&&
                 CanSpend(world.ResearchCost(world.Rules.Tech(World.IncaReedWeave),player),reserve))
             {
+                ResetFishingRetirement();
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{dock.id},item=World.IncaReedWeave});
                 return;
             }
-            if(next==""||world.ProductionReason(player,dock,next)!=""||
-                !CanSpend(world.UnitCost(player,world.Rules.Entity(next)),reserve))return;
+            if(next==""){ResetFishingRetirement();return;}
+            var ship=world.Rules.Entity(next);
+            var reason=world.ProductionReason(player,dock,next);
+            var cost=world.UnitCost(player,ship);
+            if(!CanSpend(cost,reserve)){ResetFishingRetirement();return;}
+            if(reason==World.NeedMoreHousing&&plan.fish==null&&!ship.fishingBoat&&world.TeamAgeBudgetAllows(player,cost))
+            {
+                if(!TryReleaseFishingPopulation(dock,ship,own,safety,reserve))return;
+            }
+            else
+            {
+                ResetFishingRetirement();
+                if(reason!="")return;
+            }
             if(next==fishing?.id&&plan.fish!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=plan.fish.id});
             Send(new GameCommand{kind=CommandKind.Train,actors=new[]{dock.id},item=next});
+        }
+
+        private void ResetFishingRetirement()
+        {
+            idleFishingBoats=Array.Empty<int>();
+            retireFishingAt=0;
+        }
+
+        private bool TryReleaseFishingPopulation(EntityState dock,EntityDef ship,List<EntityState> own,List<EntityState> threats,Cost reserve)
+        {
+            var p=world.Players[player];
+            if(p.populationCap<world.Rules.populationLimit)
+            {ResetFishingRetirement();return false;}
+            int needed=p.usedPopulation+p.reservedPopulation+world.PopulationCost(player,ship)-world.Rules.populationLimit;
+            if(needed<=0){ResetFishingRetirement();return false;}
+            var boats=own.FindAll(e=>World.DedicatedFishingBoat(e)&&World.CanDisbandUnit(e,player)&&e.orders.Count==0&&
+                !e.hold&&!IsAssignedToAllyNavalAttack(e.id)&&investment.PointSafe(e.position,threats));
+            boats.Sort((a,b)=>{
+                int health=(a.hp/world.MaxHp(a)).CompareTo(b.hp/world.MaxHp(b));
+                return health==0?a.id.CompareTo(b.id):health;
+            });
+            var release=new List<int>();
+            foreach(var boat in boats)
+            {
+                if(needed<=0)break;
+                int seats=world.PopulationCost(player,boat.def);
+                if(seats<=0)continue;
+                release.Add(boat.id);
+                needed-=seats;
+            }
+            if(needed>0){ResetFishingRetirement();return false;}
+            // Give a charted fishery or a working trap project priority over retirement.
+            if(own.Exists(e=>e.Alive&&e.def.fishingBoat&&e.orders.Count>0&&
+                (e.orders.Peek().kind==OrderKind.SurveyResource||e.orders.Peek().kind==OrderKind.Build&&
+                    world.Get(e.orders.Peek().target)?.def.id==World.FishTrap))||
+                TrySurveyChartedFish(boats,threats)||TryInvestInFishTrap(dock,own,threats,reserve))
+            {ResetFishingRetirement();return false;}
+            if(release.Count!=idleFishingBoats.Length||!release.TrueForAll(id=>Array.IndexOf(idleFishingBoats,id)>=0))
+            {
+                idleFishingBoats=release.ToArray();retireFishingAt=world.Time+45;
+                return false;
+            }
+            if(world.Time<retireFishingAt)return false;
+            var result=Send(new GameCommand{kind=CommandKind.Disband,actors=idleFishingBoats});
+            ResetFishingRetirement();
+            return result.accepted;
+        }
+
+        private bool TrySurveyChartedFish(List<EntityState> boats,List<EntityState> threats)
+        {
+            var sites=new List<ResourceSighting>();
+            foreach(var site in world.ResourcesLastSeenBy(player))if(site.definition=="fish")sites.Add(site);
+            foreach(var boat in boats)
+            {
+                sites.Sort((a,b)=>{
+                    int distance=(a.position-boat.position).sqrMagnitude.CompareTo((b.position-boat.position).sqrMagnitude);
+                    return distance==0?a.id.CompareTo(b.id):distance;
+                });
+                for(int i=0;i<Math.Min(3,sites.Count);i++)
+                {
+                    var site=sites[i];
+                    if(!investment.WaterRouteSafe(boat,site.position,threats))continue;
+                    if(Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},
+                        order=OrderKind.SurveyResource,target=site.id}).accepted)return true;
+                }
+            }
+            return false;
         }
         public Cost Forecast(List<EntityState> own,bool saving)
         {
@@ -198,12 +288,18 @@ namespace Frontier
             if(definition==null)return false;
             var trap=own.Find(e=>e.Alive&&e.def.id==World.FishTrap);
             if(trap?.Complete==true)return false;
-            var boat=own.Find(e=>e.Alive&&e.orders.Count==0&&world.CanConstruct(e,World.FishTrap)&&!Threatened(e.position,threats));
-            if(boat==null)return false;
+            var boats=own.FindAll(e=>e.Alive&&e.orders.Count==0&&!e.hold&&e.occupants.Count==0&&
+                !IsAssignedToAllyNavalAttack(e.id)&&!navalOperations.UsesTransportHull(e.id)&&
+                world.CanConstruct(e,World.FishTrap)&&investment.PointSafe(e.position,threats));
+            if(boats.Count==0)return false;
             if(trap!=null)
             {
-                if(Threatened(trap.position,threats)||!investment.WaterRouteSafe(boat,world.WorkPoint(trap,boat),threats))return false;
-                return Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Build,actors=new[]{boat.id},target=trap.id}).accepted;
+                if(!investment.PointSafe(trap.position,threats))return false;
+                foreach(var boat in boats)
+                    if(investment.WaterRouteSafe(boat,world.WorkPoint(trap,boat),threats)&&
+                        Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Build,actors=new[]{boat.id},target=trap.id}).accepted)
+                        return true;
+                return false;
             }
             if(!CanSpend(world.EntityCost(player,definition),reserve))return false;
             var facing=world.DockWaterDirection(dock.position);
@@ -214,11 +310,12 @@ namespace Frontier
                     for(int outward=4;outward<=8;outward++)
                     {
                         var point=world.BuildPoint(player,World.FishTrap,dock.position+bank*(side*along)+facing*outward);
-                        if(world.CanBuild(player,World.FishTrap,point)!=""||Threatened(point,threats))continue;
+                        if(world.CanBuild(player,World.FishTrap,point)!=""||!investment.PointSafe(point,threats))continue;
                         var model=new EntityState{def=definition,position=point};
-                        if(!investment.WaterRouteSafe(boat,world.WorkPoint(model,boat),threats))continue;
-                        if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{boat.id},item=World.FishTrap,point=point}).accepted)
-                            return true;
+                        foreach(var boat in boats)
+                            if(investment.WaterRouteSafe(boat,world.WorkPoint(model,boat),threats)&&
+                                Send(new GameCommand{kind=CommandKind.Build,actors=new[]{boat.id},item=World.FishTrap,point=point}).accepted)
+                                return true;
                     }
             return false;
         }

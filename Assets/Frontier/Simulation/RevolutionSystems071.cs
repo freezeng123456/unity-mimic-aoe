@@ -12,15 +12,26 @@ namespace Frontier
         public const int BrazilVolunteerBatch=9;
         public const float BrazilVolunteerSeconds=146;
         private bool HasBrazilRevolution(int player)=>P(player)?.revolutionId==BrazilRevolution;
-        private CommandResult DisbandLandUnits(GameCommand command)
+        public static bool DedicatedFishingBoat(EntityState unit)=>unit!=null&&unit.def.kind==EntityKind.Unit&&
+            unit.def.waterborne&&unit.def.fishingBoat&&!unit.Military&&!unit.def.transportShip&&
+            unit.def.damage<=0&&unit.def.meleeDamage<=0&&unit.def.siegeDamage<=0;
+        public static bool CanDisbandUnit(EntityState unit,int player)=>unit!=null&&unit.Alive&&unit.owner==player&&
+            unit.def.kind==EntityKind.Unit&&unit.def.id!=RegentDefinition&&unit.garrisonedIn==0&&
+            (!unit.def.waterborne||DedicatedFishingBoat(unit)&&unit.occupants.Count==0&&unit.queue.Count==0);
+        private CommandResult DisbandUnits(GameCommand command)
         {
             int count=0;
             foreach(int id in command.actors)
             {
-                var unit=Get(id);if(unit==null||!unit.Alive||unit.owner!=command.player||unit.def.kind!=EntityKind.Unit||unit.def.id==RegentDefinition||unit.def.waterborne||unit.garrisonedIn!=0)continue;
-                Remove(unit);Emit("UnitDisbanded",command.player,unit.id,"Land unit dismissed without refund or combat XP",1);count++;
+                var unit=Get(id);
+                if(!CanDisbandUnit(unit,command.player))continue;
+                Remove(unit);
+                Emit("UnitDisbanded",command.player,unit.id,unit.def.waterborne?
+                    "Fishing boat retired without refund or combat XP":"Land unit dismissed without refund or combat XP",1);
+                count++;
             }
-            return count>0?CommandResult.Ok("Disbanded "+count+" land units; population released"):CommandResult.Fail("Select your living land units outside a shelter or transport");
+            return count>0?CommandResult.Ok("Disbanded "+count+" units; population released"):
+                CommandResult.Fail("Select your available land units or dedicated fishing boats");
         }
         public RevolutionDef RevolutionDefinition(int player,string choice=null)
         {

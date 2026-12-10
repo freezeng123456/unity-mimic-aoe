@@ -765,8 +765,10 @@ namespace Frontier
             if(e.def.kind==EntityKind.Unit&&!e.def.waterborne)add("BOARD SHIP",()=>game.Controls.BeginEmbark(),"Choose your troop transport. Units and ship approach a reachable loading shore.",true);
             if(e.def.id=="caravan")add("TRADE ROUTE",()=>ShowCaravanRoutes(e,0),"Choose a completed waystation. The cart loads paid cargo at a nearby town and earns coin only on arrival. Move / Stop abandons cargo without refund.",true);
             if(e.def.shieldAbility)add(e.shielded?"FOLD SHIELD":"BRACE SHIELD",()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.ToggleShield,actors=game.Controls.Selected.ToArray()});InvalidateActions();},"Changing stance takes 2 seconds. Bracing protects against ranged fire and prevents movement; moving or pursuing an attack folds the shield first.",game.World.Time>=e.shieldReadyAt);
-            if(ordinaryLandSelection)add("DISBAND",ShowDisband071,
+            if(ordinaryLandSelection)add("DISBAND",()=>ShowDisband071(false),
                 game.World.IndependenceActive?"Dismiss selected land units to release population. No refund.":"Dismiss selected land units to release population. No refund or combat XP.",e.garrisonedIn==0);
+            else if(World.DedicatedFishingBoat(e))add("RETIRE",()=>ShowDisband071(true),
+                "Retire selected fishing boats to release population. No refund.",World.CanDisbandUnit(e,game.LocalPlayerSlot));
             if(e.def.id==World.NizamFusilier)AddNizamActions(e,add);
             AddScoutingActions075(e,add);
             AddHealingActions076(e,add);

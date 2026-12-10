@@ -217,7 +217,7 @@ namespace Frontier
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
             if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization switch
             {Haudenosaunee=>SetRelayShipmentReceiver(c),Inca=>SetIncaShipmentReceiver(c),_=>SetDaimyoShipmentReceiver(c)};
-            if(c.kind==CommandKind.Disband)return DisbandLandUnits(c);
+            if(c.kind==CommandKind.Disband)return DisbandUnits(c);
             if(c.kind==CommandKind.NizamStance)return SetNizamStance(c);
             if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);
             if(c.kind==CommandKind.RavineSprint)return SprintRavine(c);

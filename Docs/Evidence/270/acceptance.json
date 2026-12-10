@@ -1,0 +1,170 @@
+{
+  "candidate": 270,
+  "baseline": "b577eb7cb8483267b9899f7fa453f73d0c1daf60",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/#AI"
+  ],
+  "editMode": {
+    "path": "Builds/FishingFleet270/edit-final.xml",
+    "sha256": "596330d34645f27180f093cb97498a6b81ef99ffb5e020188c67e784bf566b66",
+    "result": "Failed(Child)",
+    "total": 93,
+    "passed": 92,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiWaterInvestment084Tests": 23,
+      "Frontier.Tests.AllyNavalAttack251Tests": 6,
+      "Frontier.Tests.FishTrapTests": 3,
+      "Frontier.Tests.NavalBoardingQueue082Tests": 3,
+      "Frontier.Tests.NavalDeliveryTests": 6,
+      "Frontier.Tests.NavalScouting265Tests": 4,
+      "Frontier.Tests.NavalTransport065Tests": 17,
+      "Frontier.Tests.WaterEconomy063Tests": 30
+    }
+  },
+  "playMode": {
+    "path": "Builds/FishingFleet270/play-repeat.xml",
+    "sha256": "4b4dd50494405b9dbc0957253fe5ea5e271a437b3905b4087e456e42b3d01ed7",
+    "result": "Failed(Child)",
+    "total": 28,
+    "passed": 23,
+    "failed": 5,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AllyNavalAttack251InputTests": 2,
+      "Frontier.Tests.FishTrapInputTests": 2,
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.LocalizedProgression263Tests": 2,
+      "Frontier.Tests.RevolutionHud071Tests": 1,
+      "Frontier.Tests.WaterInput061Tests": 6
+    }
+  },
+  "coverage": {
+    "editMode": {
+      "Frontier.Tests.AiWaterInvestment084Tests.StrandedBoatsReleaseOnlyTheSeatsForAPaidDefenseShipAndTheDelaySurvivesRestore": "At the full 24-seat limit, the funded river fixture retires only three boats after the 45-second window, orders a Gunboat using normal payment commands, and launches it into the river. Both world and AI continuation match after cold restoration.",
+      "Frontier.Tests.AiWaterInvestment084Tests.AReachableTrapTakesPriorityOverRetirementEvenWhenTheFleetIsFull": "An actual payable fish trap is built and provides food instead of retiring the idle boats.",
+      "Frontier.Tests.AiWaterInvestment084Tests.APreviouslySeenShoalIsSurveyedBeforeFishingBoatsAreRetired": "The previously charted fish is outside vision. A valid water route receives the ordinary SurveyResource order and resumes gathering.",
+      "Frontier.Tests.AiWaterInvestment084Tests.NormalOpeningBridgeMapPaysForSurveyConstructionProductionAndActualFishing": "The Tributaries test uses the starting resources and each paid step through the first fish income.",
+      "Frontier.Tests.AiWaterInvestment084Tests.NormalEstuaryOpeningPaysForSurveyConstructionProductionAndActualFishing": "The Estuary test uses the starting resources and each paid step through the first fish income."
+    },
+    "playMode": {
+      "Frontier.Tests.FishTrapInputTests.FishingBoatRetirementCanBeCanceledAndConfirmed": "The ordinary fishing boat command opens the confirmation. Keep leaves it alive. Confirm removes only the selected boat, releasing population without refund.",
+      "Frontier.Tests.FishTrapInputTests.FishingBoatBuildButtonPlacesAVisibleWovenTrap": "The ordinary fishing boat can still operate the Fish Trap action in the world view.",
+      "Frontier.Tests.RevolutionHud071Tests.DisbandConfirmationKeepsOrDismissesOnlyTheSelectedInfantryWithoutRefundOrXpAndReplaysExactly": "The existing infantry disband confirmation and exact replay continue to pass.",
+      "Frontier.Tests.WaterInput061Tests.AChartedShoalCanBeRevisitedAndFishedFromTheWorldView": "The world-view right click uses a charted shoal and the survey order survives a cold load."
+    }
+  },
+  "shipLaunch": {
+    "report": {
+      "path": "Builds/FishingFleet270/ship-launch.xml",
+      "sha256": "c98490a3b46188a0b6f8d94364e058156eab777f83cf396645a85ee032bbaeae",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.AiWaterInvestment084Tests": 1
+      }
+    },
+    "observedTiming": "Retired 3 boats at 45.30s, paid at 45.30s, launched at 85.40s."
+  },
+  "initialBroadPlayMode": {
+    "report": {
+      "path": "Builds/FishingFleet270/play-final.xml",
+      "sha256": "9df029fb3376ec82aab886b8e2b75c1e5948b6c5da9211ac0e7b8a1061129222",
+      "result": "Failed(Child)",
+      "total": 28,
+      "passed": 23,
+      "failed": 5,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.AllyNavalAttack251InputTests": 2,
+        "Frontier.Tests.FishTrapInputTests": 2,
+        "Frontier.Tests.LanLifecycle068Tests": 10,
+        "Frontier.Tests.LocalizedProgression263Tests": 2,
+        "Frontier.Tests.RevolutionHud071Tests": 1,
+        "Frontier.Tests.WaterInput061Tests": 6
+      }
+    },
+    "otherFailures": {}
+  },
+  "focusedPlayMode": {
+    "baseline": {
+      "path": "Builds/FishingFleet270/play-baseline.xml",
+      "sha256": "f2cbe2da97ad84617e9179b032893645211224f81d67b9e2a75dced6c9087a2a",
+      "result": "Failed(Child)",
+      "total": 6,
+      "passed": 2,
+      "failed": 4,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.RevolutionHud071Tests": 2
+      }
+    },
+    "candidate": {
+      "path": "Builds/FishingFleet270/play-focused.xml",
+      "sha256": "b7efe07ef77b80a6e1b5f00654a63d54b9ca30b02774f9f99e0a4fb505b7e966",
+      "result": "Failed(Child)",
+      "total": 8,
+      "passed": 4,
+      "failed": 4,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.FishTrapInputTests": 2,
+        "Frontier.Tests.RevolutionHud071Tests": 2
+      }
+    },
+    "failures": {
+      "Frontier.Tests.RevolutionHud071Tests.ActualPaidRevolutionCountdownGeneratesContainedGlyphsAndUpdatesBeforeRealCancellation": "The production queue tile remains 47 high\n  Expected: 47.0d +/- 0.0010000000474974513d\n  But was:  31.0d",
+      "Frontier.Tests.RevolutionHud071Tests.ConvertedInfantryActualContextClickCollectsOwnCrateAndCannotGatherNaturalTree": "Expected: null\n  But was:  <Revolutionary Volunteer (Frontier.WorkerEquipment)>",
+      "Frontier.Tests.RevolutionHud071Tests.OpenHomeCityRefreshesOnTheCompletionFrameAndSelectedStableIdGetsAnArmedViewAndReplay": "Expected: not <empty>\n  But was:  <empty>",
+      "Frontier.Tests.RevolutionHud071Tests.TownPreviewPaysOnceAndActualQueueClickRefundsTheWholeRevolution": "Expected: <empty>\n  But was:  < <Frontier.ProductionJob> >"
+    }
+  },
+  "reproducedBaselineFailures": {
+    "editMode": {
+      "report": {
+        "path": "Builds/FishingFleet270/edit-baseline.xml",
+        "sha256": "15ac1831ee49611222288d05305b3c39b1056884e952fda6501bca5af7910900",
+        "result": "Failed(Child)",
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "passedByClass": {}
+      },
+      "cases": {
+        "Frontier.Tests.FishTrapTests.PreservesReadabilityOfSavesBeforeTheAdditiveRule": "System.ArgumentException : Invalid saved match: rules changed; this save needs its original game version"
+      }
+    },
+    "playMode": {
+      "report": {
+        "path": "Builds/FishingFleet270/play-baseline-wide.xml",
+        "sha256": "59983cb80be2c66859b8bb15dab5b0c9853e0915ad18ae8209f17ff1b7233f2b",
+        "result": "Failed(Child)",
+        "total": 27,
+        "passed": 22,
+        "failed": 5,
+        "skipped": 0,
+        "passedByClass": {
+          "Frontier.Tests.AllyNavalAttack251InputTests": 2,
+          "Frontier.Tests.FishTrapInputTests": 1,
+          "Frontier.Tests.LanLifecycle068Tests": 10,
+          "Frontier.Tests.LocalizedProgression263Tests": 2,
+          "Frontier.Tests.RevolutionHud071Tests": 1,
+          "Frontier.Tests.WaterInput061Tests": 6
+        }
+      },
+      "cases": {
+        "Frontier.Tests.RevolutionHud071Tests.ActualPaidRevolutionCountdownGeneratesContainedGlyphsAndUpdatesBeforeRealCancellation": "The production queue tile remains 47 high\n  Expected: 47.0d +/- 0.0010000000474974513d\n  But was:  31.0d",
+        "Frontier.Tests.RevolutionHud071Tests.ControllerSlotButtonsColdRestoreBothPoliticalQueuesAndFinishCivilianRebuilding": "System.InvalidOperationException : Sequence contains no matching element",
+        "Frontier.Tests.RevolutionHud071Tests.ConvertedInfantryActualContextClickCollectsOwnCrateAndCannotGatherNaturalTree": "Expected: null\n  But was:  <Revolutionary Volunteer (Frontier.WorkerEquipment)>",
+        "Frontier.Tests.RevolutionHud071Tests.OpenHomeCityRefreshesOnTheCompletionFrameAndSelectedStableIdGetsAnArmedViewAndReplay": "Expected: not <empty>\n  But was:  <empty>",
+        "Frontier.Tests.RevolutionHud071Tests.TownPreviewPaysOnceAndActualQueueClickRefundsTheWholeRevolution": "Expected: <empty>\n  But was:  < <Frontier.ProductionJob> >"
+      }
+    }
+  }
+}

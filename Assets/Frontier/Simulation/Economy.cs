@@ -165,6 +165,7 @@ namespace Frontier
             return false;
         }
 
+        internal const string NeedMoreHousing="Need more housing";
         public string ProductionReason(int player,EntityState b,string item,bool research=false,int count=1)
         {
             if(P(player)==null||!IsPlayerActive(player)||b==null||!b.Alive||b.owner!=player||!b.Complete||b.garrisonedIn!=0)return "Select your completed, available producer";
@@ -222,7 +223,7 @@ namespace Frontier
                 if(UnitLimitReason(player,d,count)!="")return UnitLimitReason(player,d,count);
                 string influenceReason=InfluenceOrderReason(player,b,d.id,false,count);if(influenceReason!="")return influenceReason;
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
-                if(p.usedPopulation+p.reservedPopulation+PopulationCost(player,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))return "Need more housing";
+                if(p.usedPopulation+p.reservedPopulation+PopulationCost(player,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))return NeedMoreHousing;
                 if(b.def.id==Fluyt)return FluytRecruitmentReason(b,d,count);
             }
             return "";

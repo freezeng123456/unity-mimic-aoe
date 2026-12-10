@@ -70,7 +70,7 @@ namespace Frontier
             if(text.StartsWith("HOLD")||text.Contains("SHIELD"))return BattleCommandIcon.Glyph.Shield;
             if(text.StartsWith("FOCUS")||text.Contains("SCOUT")||text.Contains("SPYGLASS"))return BattleCommandIcon.Glyph.Focus;
             if(text.StartsWith("BUILD")||text.StartsWith("DEPLOY")||text.StartsWith("REPAIR"))return BattleCommandIcon.Glyph.Hammer;
-            if(text.Contains("DISBAND")||text.Contains("CANCEL"))return BattleCommandIcon.Glyph.Cancel;
+            if(text.Contains("DISBAND")||text.Contains("RETIRE")||text.Contains("CANCEL"))return BattleCommandIcon.Glyph.Cancel;
             if(text.Contains("GARRISON")||text.Contains("SETTLEMENT"))return BattleCommandIcon.Glyph.Fort;
             if(text.Contains("SHIP")||text.Contains("BOARD")||text.Contains("UNLOAD")||text.Contains("PASSENGER"))return BattleCommandIcon.Glyph.Ship;
             if(text.Contains("GROUP")||text.Contains("BATCH"))return BattleCommandIcon.Glyph.Group;

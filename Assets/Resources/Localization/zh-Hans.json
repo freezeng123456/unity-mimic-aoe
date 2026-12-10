@@ -377,6 +377,12 @@
     {"source": "Cow", "text": "牛"},
     {"source": "Fish", "text": "鱼"},
     {"source": "Fish Trap", "text": "捕鱼笼"},
+    {"source": "RETIRE", "text": "退役"},
+    {"source": "RETIRE FISHING BOATS", "text": "退役渔船"},
+    {"source": "RETIRE BOAT", "text": "确认退役"},
+    {"source": "KEEP BOATS", "text": "保留渔船"},
+    {"source": "Retire selected fishing boats to release population. No refund.", "text": "退役选中的渔船，腾出人口名额。无退款。"},
+    {"source": "Their population is released. No resources are refunded.", "text": "腾出人口名额。无退款。"},
     {"source": "Treasure", "text": "宝藏"},
     {"source": "Treasure Guardian", "text": "宝藏守卫"},
     {"source": "Military building", "text": "军事建筑"},
@@ -1359,6 +1365,9 @@
     {"source": "Continental Militia and Sharpshooters gain 10% health and 10% attack.", "text": "大陆民兵和大陆军神射手的生命值与攻击各提高 10%。"}
   ],
   "patterns": [
+    {"source": "Retire {0} fishing boat.", "text": "退役 {0} 艘渔船。"},
+    {"source": "Retire {0} fishing boats.", "text": "退役 {0} 艘渔船。"},
+    {"source": "RETIRE {0} BOATS", "text": "退役 {0} 艘渔船"},
     {"source": "Join {0}", "text": "加入{0}"},
     {"source": "{0} / ROSTER", "text": "{0} · 参战名单"},
     {"source": "Seed {0}", "text": "地图种子 {0}"},
