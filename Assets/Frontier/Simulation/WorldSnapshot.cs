@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveCaliforniaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveGalleassRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSharedGalleonRules(previous)&&hash==RulesHash(previous))return true;
@@ -1006,7 +1007,9 @@ namespace Frontier
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
                     if(job.kind=="Train"&&IsEdibleLivestock(job.item))
                     {
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==LivestockProducer(job.item)&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&(definition.id==LivestockProducer(job.item)||job.item==BeefCattle&&definition.id==MexicanHacienda&&
+                                s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                                ValidCaliforniaTrainingPayment(rules.Entity(job.item),job))&&
                             DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,job.item)&&
                             s.players[e.owner].state.age>=rules.Entity(job.item).age,"sheepfold training");
                         LivestockCommitments(job.item)[e.owner]+=job.count;
@@ -1064,6 +1067,9 @@ namespace Frontier
                     }
                     if(job.kind=="Research"&&IsTexasArmyResearch(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasArmyResearch(rules.Tech(job.item),s.players[e.owner],definition.id,job),"Texas infantry research receipt");
+                    if(job.kind=="Train"&&job.item=="villager"&&definition.id==MexicanHacienda)
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                            ValidCaliforniaTrainingPayment(rules.Entity(job.item),job),"California Hacienda settler receipt");
                     if(job.kind=="Train"&&TexasInfantry(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasTraining(rules,s.players[e.owner],definition.id,job),"Texas infantry receipt");
                     if(job.kind=="Train"&&(definition.id==IndependenceFort||job.item=="spahi"||job.item==SettlerWagon||Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
@@ -1183,7 +1189,10 @@ namespace Frontier
                 foreach(string animal in new[]{Sheep,BeefCattle,IncaLlama})
                 {
                     int limit=rules.Entity(animal)?.trainingLimit??int.MaxValue;
-                    foreach(int committed in LivestockCommitments(animal))Require(committed<=limit,"livestock herd commitments");
+                    var committed=LivestockCommitments(animal);
+                    for(int player=0;player<count;player++)
+                        Require(committed[player]<=(animal==BeefCattle&&s.players[player].state.revolutionId==CaliforniaRevolt?
+                            CaliforniaCattleLimit:limit),"livestock herd commitments");
                 }
             Require(s.nextId>max&&s.nextId<int.MaxValue,"next entity id");
             ValidateHealingSnapshot076(rules,s);

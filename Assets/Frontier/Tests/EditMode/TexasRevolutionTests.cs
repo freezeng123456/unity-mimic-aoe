@@ -175,7 +175,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeTexas(RuleCatalog rules)
         {
-            var previous=SnapshotCodec.Clone(rules);
+            var previous=CaliforniaRevolutionTests.CatalogBeforeCalifornia(rules);
             previous.entities=previous.entities.Where(entity=>entity.requiredRevolution!=World.TexasRevolt).ToArray();
             previous.techs=previous.techs.Where(technology=>!technology.id.StartsWith("mx_texas_",StringComparison.Ordinal)).ToArray();
             previous.cards=previous.cards.Where(card=>!card.id.StartsWith("mx_texas_",StringComparison.Ordinal)).ToArray();

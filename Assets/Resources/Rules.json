@@ -38,6 +38,68 @@
   ],
   "entities": [
     {
+      "id": "mx_california_rider",
+      "name": "Californio",
+      "description": "Mounted rifleman who slows targets and screens against cavalry. Can work ranches after Ranchos.",
+      "producer": "stable",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 120
+      },
+      "hp": 180,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 6.5,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 15,
+      "siegeDamage": 10,
+      "range": 12,
+      "minRange": 2,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.2,
+      "siegeResist": 0,
+      "time": 34,
+      "population": 1,
+      "capacity": 0,
+      "age": 4,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 12,
+      "killXp": 11,
+      "canReceiveHealing": true,
+      "requiredRevolution": "rev_mexico_california",
+      "revolutionary": true,
+      "rangedBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        },
+        {
+          "tags": 1,
+          "multiplier": 0.67
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.34
+        }
+      ]
+    },
+    {
       "id": "mx_texas_volunteer",
       "name": "Texas Volunteer",
       "description": "Light line infantry raised from settlers. Can collect delivered supply crates.",
@@ -12436,6 +12498,20 @@
   ],
   "techs": [
     {
+      "id": "mx_california_ranchos_permit",
+      "name": "Ranchos",
+      "civilization": "mexico",
+      "building": "",
+      "age": 4
+    },
+    {
+      "id": "mx_california_haciendas_permit",
+      "name": "California Haciendas",
+      "civilization": "mexico",
+      "building": "",
+      "age": 4
+    },
+    {
       "id": "mx_texas_levy",
       "name": "Levy Minutemen",
       "description": "Pays for six emergency defenders. Once per player.",
@@ -20886,6 +20962,83 @@
     }
   ],
   "cards": [
+    {
+      "id": "mx_california_ranchos",
+      "name": "Ranchos",
+      "description": "Californios can harvest game and livestock or work at a completed Hacienda.",
+      "tech": "mx_california_ranchos_permit",
+      "travel": 29,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_california_gold_rush",
+      "name": "California Gold Rush",
+      "description": "Town centers muster a settler every 38 seconds when housing and a clear exit are available.",
+      "tech": "civilian_rebuilding",
+      "travel": 36,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_california_haciendas",
+      "name": "California Haciendas",
+      "description": "Raise the estate limit from one to three. Estates collect nearby supply crates.",
+      "tech": "mx_california_haciendas_permit",
+      "travel": 31,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_california_riders",
+      "name": "20 Californios",
+      "description": "Send twenty mounted riflemen. Requires twenty available population.",
+      "unit": "mx_california_rider",
+      "count": 20,
+      "travel": 42,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_california_herd",
+      "name": "Ranch Cattle",
+      "description": "Send six partly fattened cattle to supply your ranches.",
+      "unit": "beef_cattle",
+      "count": 6,
+      "travel": 32,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_california_provisions",
+      "name": "Valley Provisions",
+      "description": "Ship food and wood crates to sustain the new government.",
+      "crates": {
+        "food": 750,
+        "wood": 500
+      },
+      "travel": 36,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_california_galleons",
+      "name": "Pacific Galleons",
+      "description": "Send two armed transports that can recruit Californios from a clear shore.",
+      "unit": "galleon",
+      "count": 2,
+      "coinCost": 500,
+      "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
     {
       "id": "mx_texas_settlement",
       "name": "Settlement Charter",
@@ -30925,6 +31078,29 @@
         "mx_texas_powder",
         "mx_texas_rifle_company",
         "mx_texas_reserve"
+      ],
+      "cost": {
+        "food": 1000,
+        "wood": 1000,
+        "coin": 1000
+      }
+    },
+    {
+      "id": "rev_mexico_california",
+      "civilization": "mexico",
+      "name": "California",
+      "unit": "mx_california_rider",
+      "age": 4,
+      "time": 15,
+      "description": "Convert settlers to mounted riflemen. Work cattle at Haciendas and rebuild from the ranch or the Gold Rush shipment.",
+      "cards": [
+        "mx_california_ranchos",
+        "mx_california_gold_rush",
+        "mx_california_haciendas",
+        "mx_california_riders",
+        "mx_california_herd",
+        "mx_california_provisions",
+        "mx_california_galleons"
       ],
       "cost": {
         "food": 1000,

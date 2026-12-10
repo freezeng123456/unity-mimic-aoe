@@ -397,7 +397,7 @@ namespace Frontier
                 else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
                     selectedDetails+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
-                    selectedDetails+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
+                    selectedDetails+="\n"+w.MexicanHaciendaFoodRate(selected).ToString("0.##")+" food / second";
                 else if(selected.def.id==World.IncaRaft&&selected.owner==game.ObserverPlayer)
                     selectedDetails+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
@@ -522,7 +522,7 @@ namespace Frontier
                     if(trainingAge==int.MaxValue)continue;
                     // Automatic Ottoman settlers use their own visible timer and
                     // toggle. A second paid train button would misstate their economy.
-                    if((d.tags&Tags.Villager)!=0&&world.AutoRecruitSeconds(player)>0)continue;
+                    if((d.tags&Tags.Villager)!=0&&e.def.id!=World.MexicanHacienda&&world.AutoRecruitSeconds(player)>0)continue;
                     supportsBatch|=world.TrainingBatchSize(player,d.id)==1&&world.TrainingBatchLimit(player,d)>1;
                     var unit=d;int count=TrainingCount(unit);
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
@@ -657,7 +657,7 @@ namespace Frontier
                     add("FORT MUSTER",()=>ShowTexasMuster(e),"Assign a company to muster between paid orders.",game.CanSubmitOrders);
                 if(e.def.id=="town"&&!world.IndependenceActive&&world.RevolutionDefinition(player)!=null)
                     add(world.Players[player].civilization==World.Mexico?
-                        (world.HasTexasRevolt(player)?"TEXAS GOVERNMENT":"TEXAS REVOLT"):
+                        world.HasTexasRevolt(player)?"TEXAS GOVERNMENT":world.HasCaliforniaRevolt(player)?"CALIFORNIA GOVERNMENT":"INDUSTRIAL REVOLT":
                         world.Players[player].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":
                         world.RevolutionRetainsSettlers(player)?"REVOLUTION DETAILS":"CIVILIAN GOVERNMENT",
                         ()=>ShowRevolution071(e),world.RevolutionRetainsSettlers(player)?"Review Polish revolution routes.":
@@ -1012,7 +1012,7 @@ namespace Frontier
                 World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
                 World.UnitedStates=>"Admitting a state adds two shipments to this deck.",
                 World.Denmark=>"A completed Customs House collects coin when a rival shipment arrives.",
-                World.Mexico=>game.World.HasTexasRevolt(p.id)?"The Settlement Charter restores settler production. Frontier Forts muster companies.":game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
+                World.Mexico=>game.World.HasCaliforniaRevolt(p.id)?"Ranchos unlocks ranch work. Gold Rush restores automatic town settlers.":game.World.HasTexasRevolt(p.id)?"The Settlement Charter restores settler production. Frontier Forts muster companies.":game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
                 _=>"Earn XP to request shipments."
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
@@ -1133,7 +1133,8 @@ namespace Frontier
         {
             if(game.World.MexicanRevolt(player.id) is RegionalRevoltDef regional)return regional.name.ToUpperInvariant();
             if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&player.civilization is World.Poland or World.Mexico)
-                return route.id==World.PolishWarsawDirectorate?route.name.ToUpperInvariant():"WARSAW · "+route.name.ToUpperInvariant();
+                return player.civilization==World.Mexico||route.id==World.PolishWarsawDirectorate?
+                    route.name.ToUpperInvariant():"WARSAW · "+route.name.ToUpperInvariant();
             return HomeCityName(player);
         }
 

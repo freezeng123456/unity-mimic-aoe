@@ -206,6 +206,14 @@ namespace Frontier
             }
             if((portuguese||treaty)&&paidWorkers&&investWorkers&&!saveForAge)
                 RecruitExtraTownWorkers(own,town,workerDefinition,workerGoal);
+            if(world.HasCaliforniaRevolt(player)&&!underAttack&&
+                Find(own,World.MexicanHacienda) is EntityState ranch&&ranch.Complete&&ranch.queue.Count==0)
+            {
+                var cattle=world.Rules.Entity(World.BeefCattle);
+                if(workers.Count>=6&&world.UnitCountIncludingProduction(player,cattle.id)<6&&
+                    CanSpend(world.UnitCost(player,cattle),workerCost))
+                    Send(new GameCommand{kind=CommandKind.Train,actors=new[]{ranch.id},item=cattle.id,count=1});
+            }
             bool expandTown=!portuguese&&world.TreatyRemainingSeconds>240&&p.age>=3&&workers.Count>=24&&
                 town?.Complete==true&&own.FindAll(e=>e.def.id=="town").Count==1;
             if(expandTown&&Build(own,workers,"town"))expandTown=false;
@@ -407,12 +415,12 @@ namespace Frontier
             if(p.age>=2&&!underAttack&&!saveForAge)UseNeutralSettlement(own,routeReserve+progressReserve);
             if(japanese&&p.shipments.Count>0)
                 SetJapaneseShipmentDestination(p,own,army,economicThreats,world.Rules.Card(p.shipments[0].card));
-            bool reserveTexasShipment=p.civilization==World.Mexico&&p.politicalPhase==PoliticalPhase.Empire&&world.WorkerSourcesClosed(player);
-            if(p.shipmentTokens>(reserveTexasShipment?1:0))
+            bool reserveIndustrialRevoltShipment=p.civilization==World.Mexico&&p.politicalPhase==PoliticalPhase.Empire&&world.WorkerSourcesClosed(player);
+            if(p.shipmentTokens>(reserveIndustrialRevoltShipment?1:0))
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
-                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian||p.civilization==World.Poland||world.HasTexasRevolt(player);
+                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian||p.civilization==World.Poland||World.IsMexicanIndustrialRevolt(p.revolutionId);
                 if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
@@ -447,7 +455,9 @@ namespace Frontier
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
                     else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.BankWagon&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;
-                    if(id==World.TexasSettlementCard)score+=120;
+                    if(id is World.TexasSettlementCard or World.CaliforniaGoldRush)score+=120;
+                    if(id==World.CaliforniaRanchos&&workers.Count<=12)score+=65;
+                    if(id==World.CaliforniaHaciendas&&Find(own,World.MexicanHacienda)!=null)score+=22;
                     if(id==World.TexasFortCard&&workers.Count>=8)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;

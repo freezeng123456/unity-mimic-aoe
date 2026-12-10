@@ -176,6 +176,7 @@ namespace Frontier
                     var shooter=Get(p.source);
                     bool cord=p.splash>0&&shooter?.def.id==IncaCordThrower;
                     ApplyDamage(target,p.damage,p.kind,p.owner,p.source);
+                    if(shooter?.def.id==Californio&&p.kind==DamageKind.Ranged)ApplyMeleeSnare(shooter,target,true);
                     if(cord)BindMountedUnit(target,p);
                     if(shooter?.def.id==IncaBowman&&p.kind==DamageKind.Ranged)ApplyHillsideWound(target,p);
                     if(p.splash>0)

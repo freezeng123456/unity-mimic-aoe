@@ -63,13 +63,16 @@ namespace Frontier
         public int MinimumTrainingAge(int player,EntityDef unit,string producer)
         {
             var state=P(player);
-            return state==null?int.MaxValue:MinimumTrainingAge(Rules,state.civilization,state.technologies,unit,producer,IndependenceActive);
+            if(state==null)return int.MaxValue;
+            if(HasCaliforniaRevolt(player)&&producer==MexicanHacienda&&unit?.id is "villager" or BeefCattle)return 4;
+            return MinimumTrainingAge(Rules,state.civilization,state.technologies,unit,producer,IndependenceActive);
         }
 
         private static int MinimumTrainingAge(RuleCatalog rules,string civilization,System.Collections.Generic.ICollection<string> technologies,
             EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(unit.id==Californio)return civilization==Mexico&&CalifornioProducer(producer)?unit.age:int.MaxValue;
             if(TexasInfantry(unit.id))return civilization==Mexico&&TexasInfantryProducer(unit.id,producer)?unit.age:int.MaxValue;
             if(civilization==Mexico&&unit.id==Galleon&&producer=="dock")return int.MaxValue;
             if(unit.id==IncaCourier)return civilization==Inca&&producer is "town" or IncaTambo?2:int.MaxValue;
@@ -117,6 +120,7 @@ namespace Frontier
         }
         public int UnitLimit(int player,EntityDef definition)
         {
+            if(definition.id==BeefCattle&&HasCaliforniaRevolt(player))return CaliforniaCattleLimit;
             if(definition.id==IncaCourier)return IncaCourierLimit(Players[player].age);
             if(definition.id==IncaRaft)
                 return definition.trainingLimit+(P(player)?.technologies.Contains(IncaReedWeave)==true?IncaReedWeaveExtraRafts:0);

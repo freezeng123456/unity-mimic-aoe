@@ -19,7 +19,8 @@ namespace Frontier
                 if(actor==null)return false;
                 target=TribalMarketplaceGatherTarget(actor.owner,target);
             }
-            return GatheringDomainAllowed(actor,target)&&IsVisible(actor.owner,target)&&(target.remaining>0||Sustainable(target));
+            return (CaliforniaHaciendaWorkAllowed(actor,target)||
+                GatheringDomainAllowed(actor,target)&&(target.remaining>0||Sustainable(target)))&&IsVisible(actor.owner,target);
         }
 
         private bool GatheringDomainAllowed(EntityState actor,EntityState target)
@@ -29,7 +30,9 @@ namespace Frontier
             if(actor.def.fishingBoat)return actor.def.waterborne&&FishingTarget(target)&&target.def.waterborne&&IsWater(actor.position)&&IsWater(target.position);
             if(target.def.id=="mine"&&Players[actor.owner].civilization==Lakota)
                 return actor.Worker&&!actor.def.waterborne&&TribalMarketplaceCanWork(actor.owner,target);
-            if(actor.def.revolutionary)return RevolutionaryCanCollect(actor,target);
+            if(actor.def.revolutionary)return RevolutionaryCanCollect(actor,target)||
+                actor.def.id==Californio&&CaliforniaHasRanchos(actor.owner)&&!target.def.waterborne&&
+                (IsHunt(target)||IsEdibleLivestock(target.def.id));
             if(target.def.id=="mine"&&MonasteryAtMine(target.id) is EntityState site)
                 return site.owner==actor.owner&&!actor.def.waterborne&&(actor.Worker||site.Complete&&MonasteryGatherer(actor));
             return actor.Worker&&!actor.def.waterborne&&!target.def.waterborne&&

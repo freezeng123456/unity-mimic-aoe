@@ -75,7 +75,10 @@ namespace Frontier
                 ShowPolishRevolutions(town);
                 return;
             }
+            if(p.civilization==World.Mexico&&p.politicalPhase==PoliticalPhase.Empire)
+            {ShowMexicanIndustrialRevolts(town);return;}
             if(rule.id==World.TexasRevolt){ShowTexasGovernment(town,rule);return;}
+            if(rule.id==World.CaliforniaRevolt){ShowCaliforniaGovernment(town,rule);return;}
             bool brazil=rule.id==World.BrazilRevolution;
             var box=Modal(rule.name.ToUpperInvariant(),620);
             if(p.politicalPhase==PoliticalPhase.Empire)

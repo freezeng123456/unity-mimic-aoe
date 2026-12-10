@@ -18,9 +18,14 @@ namespace Frontier
         private RevolutionDef PreferredRoute()
         {
             var state=world.Players[player];
-            if(state.civilization!=World.Poland)
-                return state.civilization==World.Mexico&&(world.MexicanRevolt(player)!=null||!TexasHasRecoveryRoom())?
-                    null:world.RevolutionDefinition(player);
+            if(state.civilization==World.Mexico)
+            {
+                if(world.MexicanRevolt(player)!=null)return null;
+                if(state.shipmentTokens>0&&world.Entities.Exists(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id==World.MexicanHacienda))
+                    return world.RevolutionDefinition(player,World.CaliforniaRevolt);
+                return TexasHasRecoveryRoom()?world.RevolutionDefinition(player,World.TexasRevolt):null;
+            }
+            if(state.civilization!=World.Poland)return world.RevolutionDefinition(player);
             bool industrialPlan=world.MaxAge>=5&&((world.Seed^player)&2)==0;
             if(state.age>=4)
             {
@@ -95,6 +100,7 @@ namespace Frontier
                 var p=world.Players[player];
                 if(p.politicalPhase==PoliticalPhase.CivilianRebuilt)return FirstWorkerReserve;
                 if(world.HasTexasRevolt(player))return World.TexasSettlerCost;
+                if(world.HasCaliforniaRevolt(player))return new Cost();
                 if(p.politicalPhase==PoliticalPhase.Revolutionary&&world.RevolutionRetainsSettlers(player))return new Cost();
                 if(p.politicalPhase==PoliticalPhase.Revolutionary||world.WorkerSourcesClosed(player))
                 {
@@ -130,6 +136,7 @@ namespace Frontier
                 // This avoids depending on future shipment tokens or converting
                 // the last extractors with no usable coin source afterwards.
                 if(rule.id==World.TexasRevolt)return rule.cost+World.TexasSettlerCost;
+                if(rule.id==World.CaliforniaRevolt)return rule.cost+StarterWorkerCost;
                 return rule.retainSettlers?rule.cost:
                     rule.cost+(world.Rules.Tech(World.CivilianRebuildingTechnology)?.cost??new Cost())+StarterWorkerCost;
             }
@@ -138,6 +145,17 @@ namespace Frontier
         {
             if(town==null||!town.Alive||!town.Complete||town.queue.Count>0||world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return false;
             if(world.Players[player].politicalPhase==PoliticalPhase.CivilianRebuilt)return false;
+            if(world.HasCaliforniaRevolt(player))
+            {
+                if(world.Issue(new GameCommand{player=player,kind=CommandKind.Ship,item=World.CaliforniaGoldRush}).accepted)
+                    return true;
+                foreach(var site in world.Entities)
+                    if(site.Alive&&site.Complete&&site.owner==player&&site.def.id==World.MexicanHacienda&&site.queue.Count==0&&
+                        world.UnitCountIncludingProduction(player,"villager")<4&&
+                        world.Issue(new GameCommand{player=player,kind=CommandKind.Train,actors=new[]{site.id},item="villager"}).accepted)
+                        return true;
+                return false;
+            }
             if(world.HasTexasRevolt(player))
                 return TexasHasRecoveryRoom()&&world.Issue(new GameCommand{player=player,kind=CommandKind.Ship,item=World.TexasSettlementCard}).accepted;
             var reserve=Reserve;if(reserve.food+reserve.wood+reserve.coin<=0||!world.CanAfford(player,reserve))return false;

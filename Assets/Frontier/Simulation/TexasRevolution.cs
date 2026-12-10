@@ -124,21 +124,21 @@ namespace Frontier
                 state.texasMusterElapsed <= TexasMusterSeconds(state.texasMusterUnit);
         }
 
-        private static bool TexasCardDelivered(PlayerSnapshot player, string id) =>
+        private static bool PoliticalCardDelivered(PlayerSnapshot player, string id) =>
             Array.IndexOf(player.sentCards, id) >= 0 && !Array.Exists(player.shipments, job => job.card == id);
 
         private static bool ValidTexasPoliticalState(PlayerSnapshot player)
         {
             bool texas = player.state.revolutionId == TexasRevolt;
             if (texas && !string.IsNullOrEmpty(player.state.regionalRevolt)) return false;
-            if (texas && (player.state.politicalPhase == PoliticalPhase.CivilianRebuilt) != TexasCardDelivered(player, TexasSettlementCard))
+            if (texas && (player.state.politicalPhase == PoliticalPhase.CivilianRebuilt) != PoliticalCardDelivered(player, TexasSettlementCard))
                 return false;
             foreach (var tech in player.technologies)
             {
                 if (!tech.StartsWith(TexasPrefix, StringComparison.Ordinal)) continue;
                 if (!texas) return false;
-                if (tech == TexasFortDrill && !TexasCardDelivered(player, TexasFortCard)) return false;
-                if (tech == TexasArmyDrill && !TexasCardDelivered(player, TexasArmyCard)) return false;
+                if (tech == TexasFortDrill && !PoliticalCardDelivered(player, TexasFortCard)) return false;
+                if (tech == TexasArmyDrill && !PoliticalCardDelivered(player, TexasArmyCard)) return false;
                 if (IsTexasArmyResearch(tech) &&
                     Array.IndexOf(player.technologies, TexasArmyDrill) < 0) return false;
             }

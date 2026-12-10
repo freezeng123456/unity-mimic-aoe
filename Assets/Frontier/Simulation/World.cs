@@ -341,7 +341,10 @@ namespace Frontier
             if(c.order==OrderKind.Attack&&(!IsHostileTarget(c.player,target)||target.def.kind==EntityKind.Resource))return CommandResult.Fail("Choose an enemy");
             if((c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison)&&target.owner!=c.player)return CommandResult.Fail("Choose your own building");
             if(c.order==OrderKind.Manufacture&&(target.owner!=c.player||target.def.id!="workshop"||!target.Complete||!Rules.Civ(Players[c.player].civilization).manufacturing))return CommandResult.Fail("Choose your completed workshop");
-            if(c.order==OrderKind.Gather&&!(target.def.resource!=ResourceKind.None&&(target.def.kind==EntityKind.Resource||target.owner==c.player)))return CommandResult.Fail("Choose a resource");
+            if(c.order==OrderKind.Gather&&
+                !(target.def.resource!=ResourceKind.None&&(target.def.kind==EntityKind.Resource||target.owner==c.player)||
+                  target.def.id==MexicanHacienda&&target.Complete&&target.owner==c.player&&CaliforniaHasRanchos(c.player)))
+                return CommandResult.Fail("Choose a resource or an available Hacienda");
             if(c.order==OrderKind.Garrison&&(target.def.kind!=EntityKind.Building||target.def.garrison<=0||!target.Complete))return CommandResult.Fail("This building cannot garrison units");
             bool needsSlots=!targeted&&IsWaypointOrder(c.order);
             // Resolve both channels before mutating any order. Mixed selections

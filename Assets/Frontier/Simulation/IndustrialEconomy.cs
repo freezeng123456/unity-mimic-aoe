@@ -46,7 +46,8 @@ namespace Frontier
         {
             if(building==IndependenceFort)
             {
-                if(!HasTexasRevolt(player)&&(!IndependenceActive||!ClassicIndustryAvailable(player)))return "Forts require Texas or a classic civilization in Independence";
+                if(!IsMexicanIndustrialRevolt(P(player)?.revolutionId)&&(!IndependenceActive||!ClassicIndustryAvailable(player)))
+                    return "Forts require a Mexican Industrial revolt or a classic civilization in Independence";
                 int forts=0;
                 foreach(var e in Entities)
                     if(e.Alive&&e.owner==player&&e.def.id==building&&++forts>=IndependenceFortLimit)return "Fort limit reached";

@@ -101,7 +101,7 @@ namespace Frontier
             if(Fog.At(player,point)!=VisibilityState.Visible)return "Build inside current vision";
             if(id==PolishSejm&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==PolishSejm))return "Sejm limit reached";
             if(id==DanishCustomsHouse&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==DanishCustomsHouse))return "Customs House limit reached";
-            if(id==MexicanHacienda&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==MexicanHacienda))return "Hacienda limit reached";
+            if(id==MexicanHacienda&&UnitCountIncludingProduction(player,id)>=MexicanHaciendaLimit(player))return "Hacienda limit reached";
             if(id==IncaTambo)
             {
                 var roadReason=IncaTamboPlacementReason(player,point);
@@ -184,6 +184,7 @@ namespace Frontier
                 string building=ResearchBuilding(t);
                 if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
                 if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
+                if(t.id==CivilianRebuildingTechnology&&HasCaliforniaRevolt(player))return "Send California Gold Rush from the Home City";
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)
                     return "Requires completed revolution; civilian rebuilding is once-only";
                 if(t.requiresRevolution&&RevolutionRetainsSettlers(player))return "Settler sources are already open";
@@ -217,9 +218,9 @@ namespace Frontier
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
                 if(!EntityAvailable(player,d))return "Civilization requirement";
-                if((d.tags&Tags.Villager)!=0&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
+                if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
-                if((d.tags&Tags.Villager)!=0&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
+                if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
                 if(d.id==Daimyo&&DaimyoRewardPending(p))return "A Daimyo is already on the way from the Shogunate";
                 int fixedCount=TrainingBatchSize(player,d.id);
                 if(fixedCount>1&&count!=1&&count!=fixedCount)return "Train in groups of "+fixedCount;
@@ -508,8 +509,7 @@ namespace Frontier
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 else if(e.Complete&&e.def.id==IndependenceFort&&!string.IsNullOrEmpty(e.texasMusterUnit))
                     TickTexasFortMuster(e,dt);
-                if(e.Complete&&e.def.id==MexicanHacienda)
-                    Credit(e.owner,ResourceKind.Food,MexicanHaciendaFoodRate(e.owner)*dt,e.id,e.id,"HaciendaIncome");
+                if(e.Complete&&e.owner>=0&&e.def.id==MexicanHacienda)TickMexicanHacienda(e,dt);
                 if(e.Complete&&e.def.id==IncaHouse)TickIncaHouse(e,dt);
                 if(e.Complete&&e.def.id==PolishSejm)
                 {
@@ -562,6 +562,7 @@ namespace Frontier
         private void Gather(EntityState worker,UnitOrder order,float dt)
         {
             var r=Get(order.target);
+            if(worker.def.id==Californio&&r?.def.id==MexicanHacienda){WorkCaliforniaHacienda(worker,r,dt);return;}
             if(r==null||!r.Alive||(r.remaining<=0&&!Sustainable(r)))
             {
                 FlushGather(worker.id);worker.orders.Dequeue();worker.status="Resource depleted";
@@ -623,6 +624,8 @@ namespace Frontier
             {
                 "BankIncome" or "CustomsDuty"=>"Coin",
                 "HaciendaIncome" or "TerraceFoodIncome"=>"Food",
+                "HaciendaCrateIncome"=>e?.def.resource.ToString()??"Food",
+                "Gather" when Get(target)?.def.id==MexicanHacienda=>"Food",
                 "IncaTimberIncome" or "TerraceWoodIncome"=>"Wood",
                 "FeitoriaIncome"=>"Food, wood and coin",
                 "FactoryIncome"=>e?.factoryMode??"Unknown",
@@ -700,9 +703,11 @@ namespace Frontier
                 if(j.spanishAgeQuote>0)Players[b.owner].spanishTrastamaraRedeemed=true;
                 CompleteAgeAdvancement(b,age,ResolveAgeChoice(b.owner,age,j.choice));return;
             }
-            var d=TrainingOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
+            var original=Rules.Entity(j.item);
+            var d=CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)?original:TrainingOutputDefinition(b.owner,original);
+            if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
-            if(j.kind=="Train"&&(owner.civilization==Inca||TexasInfantry(j.item)||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
+            if(j.kind=="Train"&&(owner.civilization==Inca||TexasInfantry(j.item)||j.item==Californio||CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
@@ -945,7 +950,7 @@ namespace Frontier
                 Emit("FieldWorksShipmentWagonArrived",p.id,fieldReceiver.id,"Shipment delivered a Field Works Wagon",1,delivered.id);
             }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
-            if(card.id==TexasSettlementCard)CompleteCivilianRebuilding(p.id,receiver.id);
+            if(card.id is TexasSettlementCard or CaliforniaGoldRush)CompleteCivilianRebuilding(p.id,receiver.id);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);

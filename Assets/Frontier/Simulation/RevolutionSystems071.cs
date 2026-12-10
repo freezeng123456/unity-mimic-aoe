@@ -80,7 +80,7 @@ namespace Frontier
             var rule=requested??RevolutionDefinition(player);
             if(rule==null||rule.civilization!=p.civilization)return "This civilization follows its existing age routes";
             if(p.politicalPhase!=PoliticalPhase.Empire)return "Revolution is a once-only commitment";
-            if(rule.id==TexasRevolt&&!string.IsNullOrEmpty(p.regionalRevolt))return "Reunify before declaring Texas";
+            if(IsMexicanIndustrialRevolt(rule.id)&&!string.IsNullOrEmpty(p.regionalRevolt))return "Reunify before declaring "+rule.name;
             if(!RevolutionAgeAllowed(player,rule))
                 return RevolutionAge(rule)==3?"Revolution requires age III and an open age IV":"Revolution requires age IV in a five-age match";
             var soldier=Rules.Entity(rule.unit);
@@ -221,6 +221,7 @@ namespace Frontier
                 ValidateFederalStatehood(rules,saved,Require);
                 ValidateMexicanRevoltSnapshot(rules,snapshot,saved,Require);
                 Require(ValidTexasPoliticalState(saved),"Texas charter and technology receipts");
+                Require(ValidCaliforniaPoliticalState(saved),"California charter and technology receipts");
                 ValidateDanishPlayer(saved,Require);
                 var sent=new HashSet<string>();foreach(string id in saved.sentCards)
                 {
@@ -262,9 +263,12 @@ namespace Frontier
                 foreach(var entity in snapshot.entities)if(entity.state.owner==player)
                 {
                     var def=rules.Entity(entity.definition);
-                    if(brazil&&def.id=="town")
+                    if(def.id=="town"&&(brazil||completed&&rule.id==CaliforniaRevolt))
+                    {
+                        float interval=brazil?BrazilVolunteerSeconds:p.politicalPhase==PoliticalPhase.CivilianRebuilt?CaliforniaSettlerSeconds:0;
                         Require(SnapshotCodec.Finite(entity.state.autoRecruitElapsed)&&entity.state.autoRecruitElapsed>=0&&
-                            entity.state.autoRecruitElapsed<=BrazilVolunteerSeconds,"Brazilian muster clock");
+                            entity.state.autoRecruitElapsed<=interval,"revolutionary recruitment clock");
+                    }
                     if(entity.state.Alive)
                     {
                         if(def.kind==EntityKind.Unit)used+=PopulationCost(def,saved.technologies);
@@ -274,7 +278,7 @@ namespace Frontier
                         if(def.revolutionary)foreach(var order in entity.orders)
                             Require(order.kind!=OrderKind.Build&&order.kind!=OrderKind.Repair&&order.kind!=OrderKind.Manufacture,"infantry cannot perform civilian work");
                         Require(p.politicalPhase!=PoliticalPhase.Revolutionary||rule.retainSettlers||
-                            (def.tags&Tags.Villager)==0||def.waterborne,"civilian in military phase");
+                            (def.tags&Tags.Villager)==0||def.waterborne||rule.id==CaliforniaRevolt&&def.id=="villager","civilian in military phase");
                     }
                     foreach(var job in entity.queue)
                     {
@@ -285,7 +289,8 @@ namespace Frontier
                             var output=rules.Entity(job.item);
                             Require(output?.revolutionary!=true||job.kind=="Train"&&
                                 (entity.definition=="town"&&TrainablePolishLevy(output.id)||TexasInfantry(output.id)&&
-                                    ValidTexasTraining(rules,saved,entity.definition,job)),"direct revolutionary production");
+                                    ValidTexasTraining(rules,saved,entity.definition,job)||output.id==Californio&&
+                                    ValidCalifornioTraining(rules,saved,entity.definition,job)),"direct revolutionary production");
                             Require(string.IsNullOrEmpty(output?.requiredRevolution)||completed&&output.requiredRevolution==rule.id,
                                 "production belongs to selected route");
                         }
@@ -296,14 +301,14 @@ namespace Frontier
                             var queued=FindRevolution(rules,p.civilization,job.item);
                             Require(entity.state.Alive&&entity.state.Complete&&entity.definition=="town"&&!completed&&
                                 queued!=null&&p.age==RevolutionAge(queued)&&snapshot.maxAge>p.age&&
-                                (queued.id!=TexasRevolt||string.IsNullOrEmpty(p.regionalRevolt))&&
+                                (!IsMexicanIndustrialRevolt(queued.id)||string.IsNullOrEmpty(p.regionalRevolt))&&
                                 job.duration==queued.time&&job.count==1&&job.population==0&&job.paid.Equals(queued.cost)&&
                                 job.elapsed<=job.duration,"queued commitment");
                         }
                         if(job.kind=="Research"&&job.item==CivilianRebuildingTechnology)
                         {
                             rebuilds++;var tech=rules.Tech(CivilianRebuildingTechnology);
-                            Require(entity.state.Alive&&entity.state.Complete&&entity.definition==tech.building&&p.politicalPhase==PoliticalPhase.Revolutionary&&!rule.retainSettlers&&rule.id!=TexasRevolt&&
+                            Require(entity.state.Alive&&entity.state.Complete&&entity.definition==tech.building&&p.politicalPhase==PoliticalPhase.Revolutionary&&!rule.retainSettlers&&!IsMexicanIndustrialRevolt(rule.id)&&
                                 job.duration==tech.time&&job.count==1&&job.population==0&&job.paid.food==tech.cost.food&&job.paid.wood==tech.cost.wood&&job.paid.coin==tech.cost.coin&&job.elapsed<=job.duration,"rebuilding queue");
                         }
                     }

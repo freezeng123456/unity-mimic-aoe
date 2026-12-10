@@ -34,7 +34,9 @@ namespace Frontier
         private EntityDef OpeningWorkerDefinition(int player)=>Players[player].civilization==German?Rules.Entity(SettlerWagon):WorkerDefinition(player);
         public float AutoRecruitSeconds(int player)
         {
-            if(P(player)==null)return 0;
+            var state=P(player);
+            if(state==null)return 0;
+            if(state.revolutionId==CaliforniaRevolt&&state.politicalPhase==PoliticalPhase.CivilianRebuilt)return CaliforniaSettlerSeconds;
             var seconds=Rules.Civ(Players[player].civilization).autoVillagerSeconds;
             if(seconds<=0)return 0;
             foreach(var technology in Players[player].technologies)

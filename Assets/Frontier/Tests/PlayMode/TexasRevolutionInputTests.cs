@@ -62,6 +62,7 @@ namespace Frontier.Tests
             game.Controls.Focus(town.position);
             game.Controls.Select(town);
             yield return Ready();
+            yield return Click(ButtonCenter(FindButton("INDUSTRIAL REVOLT")));
             yield return Click(ButtonCenter(FindButton("TEXAS REVOLT")));
             yield return Click(ButtonCenter(FindButton("DECLARE TEXAS")));
             Assert.AreEqual(World.TexasRevolt,town.queue.Single().item);
