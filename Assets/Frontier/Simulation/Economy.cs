@@ -387,9 +387,13 @@ namespace Frontier
                 var choice=ResolveAgeChoice(c.player,p.age+1,c.choice);
                 if(choice==null)return CommandResult.Fail("Choose a valid civilization age route");
                 var a=Rules.Age(p.age+1);
+                int quote=SpanishTrastamaraQuote(c.player,a.age);
                 var paid=AgeCommitmentCost(c.player,a.age);
                 Pay(c.player,paid,b.id,(MexicanRevolt(c.player)!=null?"Reunify at age ":"Advance to age ")+a.age);
-                b.queue.Add(new ProductionJob{item=a.age.ToString(),kind="Age",paid=paid,duration=AgeAdvanceSeconds(a,choice),choice=c.choice});
+                var advancement=new ProductionJob{item=a.age.ToString(),kind="Age",paid=paid,choice=c.choice,
+                    duration=SpanishTrastamaraSeconds(AgeAdvanceSeconds(a,choice),quote),spanishAgeQuote=quote};
+                b.queue.Add(advancement);
+                if(quote>0)Emit("SpanishTrastamaraCommitted",c.player,b.id,"House of Trastámara used for the queued age",quote,a.age);
                 return CommandResult.Ok("Age advancement queued");
             }
             if(c.kind==CommandKind.Ship)
@@ -421,6 +425,7 @@ namespace Frontier
                 if(shippedUnit?.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo recruitment";
                 if(shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
+                if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(id==PortugueseRoadCharterCard&&(HasPortugueseRoadCharter(player)||PortugueseRoadCharterPending(player)))
                     return "Your team already has a road charter active or in transit";
@@ -682,6 +687,7 @@ namespace Frontier
             if(j.kind=="Age")
             {
                 int age=int.Parse(j.item);b.queue.RemoveAt(0);
+                if(j.spanishAgeQuote>0)Players[b.owner].spanishTrastamaraRedeemed=true;
                 CompleteAgeAdvancement(b,age,ResolveAgeChoice(b.owner,age,j.choice));return;
             }
             var d=TrainingOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
@@ -716,6 +722,7 @@ namespace Frontier
         {
             ReunifyMexico(site);
             var p=Players[site.owner];int previousAge=p.age;p.age=age;p.ageHistory.Add(age+" @ "+Time.ToString("0.0")+"s");
+            p.spanishAgeArrivals=0;
             PreserveNizamHealthOnAgeUp(p,previousAge);
             GrantToshoguExport(site,age);
             AwardXp(p.id,100,site.id,"Age advancement");Emit("AgeAdvanced",p.id,site.id,"Reached age "+age);
@@ -930,6 +937,7 @@ namespace Frontier
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
+            RecordSpanishAgeDelivery(p);
             Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock?cargoCount:shipment.quotedUnits);
             CollectDanishShipmentDuties(p.id);
         }

@@ -168,6 +168,8 @@ namespace Frontier
             agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance,opposingFormation,underAttack);
             var politicalReserve=revolution.Reserve;
             bool saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;
+            bool awaitingSpanishCharter=!underAttack&&p.age<world.MaxAge&&p.shipments.Count>0&&
+                p.shipments[0].card==World.SpanishTrastamaraCard&&p.shipments[0].elapsed<world.Rules.Card(World.SpanishTrastamaraCard).travel;
             if(town!=null&&town.Complete&&town.queue.Count==0)
             {
                 var next=world.Rules.Age(p.age+1);
@@ -187,7 +189,8 @@ namespace Frontier
                 {
                     saveForAge=false;
                 }
-                else if(p.age<world.MaxAge&&next!=null&&CanSpend(world.AgeCommitmentCost(player,next.age),new Cost())&&agePlan.Saving&&revolution.AllowsAgeAdvance)
+                else if(p.age<world.MaxAge&&next!=null&&CanSpend(world.AgeCommitmentCost(player,next.age),new Cost())&&agePlan.Saving&&
+                    revolution.AllowsAgeAdvance&&!awaitingSpanishCharter)
                 {
                     string choice=agePlan.ChooseBranch(underAttack,rangedRaid,
                         enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0&&(e.position-home).sqrMagnitude<34*34));
@@ -1835,6 +1838,10 @@ namespace Frontier
                     return underAttack?-30:towns==0?-30:Math.Min(72,28+towns*20);
                 case World.PortugueseRoadCharterCard:
                     return world.TradeMonopolyPosts(player)>=world.TradeMonopolyRequiredPosts?78:28;
+                case World.SpanishTrastamaraCard:
+                    if(underAttack)return -40;
+                    var spanish=world.Players[player];
+                    return (agePlan.Saving?78:54)+Math.Min(18,spanish.spanishAgeArrivals*5);
                 case World.SpanishUnctionCard:
                     if(underAttack)return -35;
                     return own.Exists(entity=>entity.def.id=="missionary")?68:soldiers>=6?46:18;

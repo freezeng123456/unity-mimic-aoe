@@ -64,6 +64,7 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old!=null)World.RemoveSpanishTrastamaraRules(old);
             if(old!=null)World.RemoveSpanishUnctionRules(old);
             if(old!=null)World.RemovePortugueseCommerceRules(old);
             if(old?.Entity(World.BankWagon)!=null)World.RemoveDutchBankingRules(old);

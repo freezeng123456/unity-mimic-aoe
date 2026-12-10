@@ -11839,6 +11839,13 @@
   ],
   "techs": [
     {
+      "id": "spanish_trastamara",
+      "name": "House of Trastámara",
+      "description": "Each shipment delivered in this Age reduces your next advancement by 80 resources and 8.5% time, counting this card. Up to 11 shipments. The offer is used when that advancement completes.",
+      "age": 2,
+      "building": ""
+    },
+    {
       "id": "spanish_unction",
       "name": "Unction",
       "description": "Mounted Missionaries boost nearby Spanish infantry and cavalry attack by 2.5% each within 18 range. Overlapping bonuses stack.",
@@ -20028,6 +20035,15 @@
     }
   ],
   "cards": [
+    {
+      "id": "card_spanish_trastamara",
+      "name": "House of Trastámara",
+      "description": "Each shipment delivered in this Age reduces your next advancement by 80 resources and 8.5% time, counting this card. Up to 11 shipments. The offer is used when that advancement completes.",
+      "civilization": "spanish",
+      "age": 2,
+      "tech": "spanish_trastamara",
+      "travel": 5
+    },
     {
       "id": "card_spanish_unction",
       "name": "Unction",

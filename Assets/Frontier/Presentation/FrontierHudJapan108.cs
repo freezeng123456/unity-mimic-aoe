@@ -10,6 +10,7 @@ namespace Frontier
         private bool homeMeiji111,mobileRecruitmentMeiji111,ageChoicesMeiji111;
         private bool mobileRecruitmentBushido112;
         private float homeCrateMultiplier112,ageChoicesCrateMultiplier112;
+        private int ageChoicesTrastamaraArrivals;
         private Transform mobileRecruitmentBox111,ageChoicesBox111;
         private int mobileRecruitmentProducer111;
 
@@ -22,7 +23,8 @@ namespace Frontier
                 mobileRecruitmentBushido112!=game.World.Players[game.LocalPlayerSlot].technologies.Contains(World.BushidoPrinciples)))
                 ShowMobileRecruitment(game.World.Get(mobileRecruitmentProducer111));
             else if(ageChoicesBox111!=null&&(ageChoicesMeiji111!=restored||
-                ageChoicesCrateMultiplier112!=game.World.ConsulateCrateMultiplier(game.LocalPlayerSlot)))
+                ageChoicesCrateMultiplier112!=game.World.ConsulateCrateMultiplier(game.LocalPlayerSlot)||
+                ageChoicesTrastamaraArrivals!=game.World.SpanishTrastamaraQuote(game.LocalPlayerSlot,game.World.Players[game.LocalPlayerSlot].age+1)))
             {
                 CloseModal();
                 ShowAgeChoices();

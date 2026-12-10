@@ -1251,7 +1251,11 @@ namespace Frontier
             ageChoicesBox111=box;ageChoicesMeiji111=world.HasMeijiRestoration(player);
             ageChoicesCrateMultiplier112=world.ConsulateCrateMultiplier(player);
             bool wonder=world.UsesWonderAges(player);
-            Label(box,world.AgeCommitmentCost(player,a.age)+(wonder?"  ·  Paid when the wonder is placed":"  ·  Paid when queued at the town center"),new Rect(25,83,800,40),22);
+            ageChoicesTrastamaraArrivals=world.SpanishTrastamaraQuote(player,a.age);
+            string payment=world.AgeCommitmentCost(player,a.age)+(wonder?"  ·  Paid when the wonder is placed":"  ·  Paid when queued at the town center");
+            if(ageChoicesTrastamaraArrivals>0)
+                payment=world.AgeCommitmentCost(player,a.age)+$" · Trastámara shipments: {ageChoicesTrastamaraArrivals}";
+            Label(box,payment,new Rect(25,83,800,40),22);
             string unavailable=world.AgeReason(player,e);
             for(int i=0;i<choices.Count;i++)
             {
@@ -1276,7 +1280,7 @@ namespace Frontier
                         if(unit==null||producer==null)continue;
                         training+="\n<color=#D1B86E>Train "+unit.name+" at "+producer.name+" from Age "+charter.age+"</color>";
                     }
-                string duration=world.AgeAdvanceSeconds(choice).ToString("0.#")+"s";
+                string duration=world.AgeAdvanceSeconds(player,choice).ToString("0.#")+"s";
                 string rewardSummary=rewards.Count==0&&training.Length==0?"No bonus reward":string.Join(" · ",rewards);
                 Button(box,choice.name.ToUpperInvariant()+"  ·  "+(wonder?"PLACE WONDER":duration)+"\n"+choice.description+"\n"+rewardSummary+training,
                     new Rect(25,145+i*139,815,128),()=>{

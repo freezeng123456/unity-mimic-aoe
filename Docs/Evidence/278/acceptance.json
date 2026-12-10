@@ -1,0 +1,101 @@
+{
+  "candidate": 278,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "05336d4d1f21243880865997688c4c65a489f48f",
+  "referenceSources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-de-update-13-4412/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-de-update-13-58326/",
+    "https://aoe3database.com/cards/house-of-trastamara"
+  ],
+  "contentRulesAdded": {
+    "techs": [
+      "spanish_trastamara"
+    ],
+    "cards": [
+      "card_spanish_trastamara"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "b8c12505daeb02eff3650eaad477ec372d5115c54dc1e8c4b0650b9a564b0935",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "d11b1464b07e57052318d0a1ef21bb23c0e37f77c1e09ddc4705f486ad7dec92",
+    "Assets/Frontier/Presentation/FrontierHudJapan108.cs": "e5ff015d88dc2f907bf2c3b9ef82259fadc3b6ac4d088cac615750c97dbe10ea",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "d561042eac6335f83260dabf40c58a7375373eacc3189ea7fb98a570192b8296",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "b29a4c572c428822f3e93866ed1a2f5cf74be7721d3f22558a86263969c6d04a",
+    "Assets/Frontier/Simulation/Economy.cs": "295222312daaa3b075244c97d0b02fcfd606948c6e1f470ffd9a5f87623ced9b",
+    "Assets/Frontier/Simulation/Model.cs": "8aa4dd1a7f0fa6ad00dd461fe9f1bed2687c1a0323333b81e473d61e83479574",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "47e0fbb4e951ca526f0b0660c47a2aaa5444364c57552e3e4861cd9beb24b148",
+    "Assets/Frontier/Simulation/Progression.cs": "63690db298149fa4bb7fb9297307c13411c587369426fab39ccb4cca4329637e",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "15df5ee1ae00add3cce59afb717688cfb7151cadc2fab4e4d3addc4b6ade831c",
+    "Assets/Frontier/Simulation/SpanishTrastamara.cs": "3dfd360e09661c9c17c3a514329dd1ceed9c8f6f602ff58b61541556ac8a8c92",
+    "Assets/Frontier/Simulation/SpanishTrastamara.cs.meta": "4109751edce6b8118f2a3ad863f7395a2cdf108669b976293e41297a2bc76d56",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "6e1c74aad0ae2213638ad2663f4587ff292e8563d3d0da863b17e5f578674dd0",
+    "Assets/Frontier/Tests/EditMode/SpanishTrastamaraTests.cs": "b505fb40f0c4d5fdb80fce85fb555a8be0b95c636587845fd5dac8b203a24d01",
+    "Assets/Frontier/Tests/EditMode/SpanishTrastamaraTests.cs.meta": "0337d4e9bdd0606ec246193b5e899d7b7b67d0b507013c01ade1ddf7c5af6879",
+    "Assets/Frontier/Tests/EditMode/SpanishUnctionTests.cs": "c652db6895e32cd1cad0e0d1b32fceca2cbd9c8a3f3d33d06f623509f96bd6a4",
+    "Assets/Frontier/Tests/PlayMode/SpanishTrastamaraInputTests.cs": "87bbaef5194323798af1cbd0dc24a3443fc960083346afa49c163634ec6da51f",
+    "Assets/Frontier/Tests/PlayMode/SpanishTrastamaraInputTests.cs.meta": "eac3fa62edc04d830f92ceddb6ced9b0560759c6320e7b603cbcd26de92463fb",
+    "Assets/Resources/Localization/zh-Hans.json": "2e18ceff327f28199aa24b5f127d3de26696cd3e85b102d913eba159979e1c72",
+    "Assets/Resources/Rules.json": "b38cc5c0d728996e6170ab19746852747abcfcd2a90c29aaac15145b94b2ba1c"
+  },
+  "editMode": {
+    "path": "Builds/SpanishTrastamara278/edit-final.xml",
+    "sha256": "eb48d5b947fb1627ea08737937af41b3e2a5384a60d4c82fbd09da416b4e6cc7",
+    "total": 115,
+    "passed": 115,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.Healing076AiTests": 19,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.MalteseRulesTests": 2,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.Spanish103Tests": 10,
+      "Frontier.Tests.SpanishTrastamaraTests": 5,
+      "Frontier.Tests.SpanishUnctionTests": 6,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/SpanishTrastamara278/play-final.xml",
+    "sha256": "f8ff174894b9eb70103f218179797757179f19ead49ad047e0c97590dccb6e56",
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.PortugueseCommerceInputTests": 1,
+      "Frontier.Tests.SpanishTrastamaraInputTests": 1,
+      "Frontier.Tests.SpanishUnctionInputTests": 1
+    }
+  },
+  "firstEditRun": {
+    "path": "Builds/SpanishTrastamara278/edit-first.xml",
+    "sha256": "6edb65f2fddc540d051938d02e3749df01ef678b2099a65b123c9dbed6ca4527",
+    "correction": "The test expected the wrong type for the deliberate save validation failure."
+  },
+  "scope": [
+    "Actual discounted purchase, a new delivery while the job is running, cold restore, cancellation with the exact paid refund, a stronger replacement quote, actual completion, and full price on the next advancement.",
+    "The charter can arrive during a standard advancement. It does not change the paid job, earlier cargo credit resets at completion, and a later delivered card is counted in its own age. A forged queue quote is rejected.",
+    "The 11-delivery limit preserves a positive duration even after one more valid delivery.",
+    "A Spanish versus French AI skirmish starts in the first age from normal resources on Frontier 314159. The Spanish AI ships the charter, commits with the ordinary payment command, and completes the Fortress age.",
+    "The 277 rules are reconstructed by removing only the two additive rules. An existing paid Spanish age queue is restored with its original receipt and earlier deck.",
+    "In Unity PlayMode the real Home City and Town Center controls send shipments and update the open age menu after the second delivery. The selected Bishop route completes at the reduced cost and duration."
+  ],
+  "featureChecks": [
+    "Frontier.Tests.SpanishTrastamaraTests.ACharterDeliveredDuringAnAgeDoesNotChangeItsReceiptOrCarryOldArrivalsForward",
+    "Frontier.Tests.SpanishTrastamaraTests.ADeliveryAtTheLimitStillLeavesAPositiveAgeDuration",
+    "Frontier.Tests.SpanishTrastamaraTests.DefaultSpanishUsesARealCharterAndPaysForFortressFromTheNormalOpening",
+    "Frontier.Tests.SpanishTrastamaraTests.DeliveriesSetTheQuoteAndARefundAllowsARevisedQuoteBeforeCompletion",
+    "Frontier.Tests.SpanishTrastamaraTests.PreviousRulesRestoreAnOrdinaryPaidAgeWithoutInventingShipmentCredit",
+    "Frontier.Tests.SpanishTrastamaraInputTests.AnOpenAgeMenuUpdatesThePriceAndProgressWhenASecondShipmentArrives"
+  ],
+  "observations": [
+    "TRASTAMARA_AI delivery=234.3s queued=688.8s completed=770.8s counted=3",
+    "TRASTAMARA_REQUOTE first=2040/91.30s replacement=1960/81.95s next=full"
+  ]
+}

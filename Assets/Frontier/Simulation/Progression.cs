@@ -171,7 +171,8 @@ namespace Frontier
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;
-        public Cost AgeCommitmentCost(int player,int age)=>AgeCommitmentCost(Rules,P(player),age);
+        public Cost AgeCommitmentCost(int player,int age)=>
+            SpanishTrastamaraCost(AgeCommitmentCost(Rules,P(player),age),SpanishTrastamaraQuote(player,age));
 
         static Cost AgeCommitmentCost(RuleCatalog rules,PlayerState player,int age)
         {

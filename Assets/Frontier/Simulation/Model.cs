@@ -141,6 +141,7 @@ namespace Frontier
     [Serializable] public class ProductionJob
     {
         public string item,kind; public int count=1,population; public Cost paid; public float elapsed,duration,paidInfluence; public string choice="";
+        public int spanishAgeQuote;
     }
     [Serializable] public class RewardJob { public Cost crates; public string unit="",technology=""; public int count; public string waiting=""; }
     [Serializable] public class ShipmentJob { public string card; public int quotedUnits; public float elapsed; public string waiting=""; }
@@ -235,6 +236,8 @@ namespace Frontier
     [Serializable] public class PlayerState : PlayerResourceState
     {
         public float xp; public bool resigned,eliminated;
+        public int spanishAgeArrivals;
+        public bool spanishTrastamaraRedeemed;
         [NonSerialized] private PlayerResourceState teamTreasurer;
         public new ref Cost resources
         {

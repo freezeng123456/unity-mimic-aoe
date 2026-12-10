@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSpanishTrastamaraRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishUnctionRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseCommerceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveDutchBankingRules(previous)&&hash==RulesHash(previous))return true;
@@ -263,6 +264,7 @@ namespace Frontier
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
             var roadCharterTeams=new HashSet<int>();
+            var spanishAgeOrders=new bool[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -303,6 +305,12 @@ namespace Frontier
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
                 if(Array.IndexOf(p.technologies,PortugueseFeitorias)>=0)
                     Require(!independence&&diplomacy.civilization==Portuguese&&rules.Tech(PortugueseFeitorias)!=null,"Feitoria income authorization");
+                bool trastamara=Array.IndexOf(p.technologies,SpanishTrastamara)>=0;
+                if(trastamara||p.state.spanishAgeArrivals!=0||p.state.spanishTrastamaraRedeemed)
+                    Require(!independence&&p.state.civilization==Spanish&&p.state.age>=2&&rules.Tech(SpanishTrastamara)!=null&&
+                        p.state.spanishAgeArrivals>=0&&p.state.spanishAgeArrivals<=SpanishTrastamaraLimit&&
+                        p.state.spanishAgeArrivals<=p.state.shipsSent&&(!p.state.spanishTrastamaraRedeemed||
+                            trastamara&&p.state.age>=3&&p.state.spanishAgeArrivals==0),"Spanish age advancement state");
                 if(Array.IndexOf(p.technologies,SpanishUnction)>=0)
                     Require(!independence&&diplomacy.civilization==Spanish&&rules.Tech(SpanishUnction)!=null,"Spanish Unction authorization");
                 if(Array.IndexOf(p.technologies,PortugueseRoadCharter)>=0)
@@ -957,6 +965,8 @@ namespace Frontier
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Remount,"Remount training");
                     if(job.kind==RegionalRevoltJob)ValidateRegionalRevoltJob(rules,s,saved,job,Require);
                     if(job.kind==DanishRequisitionJob)ValidateDanishRequisition(s,saved,job,Require);
+                    Require(job.spanishAgeQuote==0||job.kind=="Age"&&job.spanishAgeQuote>0&&job.spanishAgeQuote<=SpanishTrastamaraLimit,
+                        "Spanish age advancement receipt type");
                     if(job.kind=="Age")
                     {
                         int targetAge=int.Parse(job.item);
@@ -966,15 +976,26 @@ namespace Frontier
                         bool timingSensitive=Array.Exists(choices,c=>c!=null&&c.queueSeconds>0&&
                             (c.id==job.choice||c.age==targetAge&&c.civilization==civilization));
                         bool requiresConfiguredRoute=UsesInfluence(civilization)||civilization is UnitedStates or Mexico or Denmark;
-                        if(timingSensitive||requiresConfiguredRoute)
+                        if(civilization==Spanish)
+                        {
+                            Require(e.Alive&&e.Complete&&!spanishAgeOrders[e.owner],"Spanish age advancement producer or duplicate order");
+                            spanishAgeOrders[e.owner]=true;
+                        }
+                        if(timingSensitive||requiresConfiguredRoute||civilization==Spanish||job.spanishAgeQuote>0)
                         {
                             var ageDefinition=rules.Age(targetAge);
                             var choice=FindConfiguredAgeChoice(rules,civilization,targetAge,job.choice);
-                            Require(e.owner>=0&&definition.id=="town"&&targetAge==s.players[e.owner].state.age+1&&
+                            Require(e.owner>=0&&definition.id=="town"&&ageDefinition!=null&&targetAge<=s.maxAge&&
+                                targetAge==s.players[e.owner].state.age+1&&
                                 (choice!=null||!requiresConfiguredRoute&&(job.choice=="economic"||job.choice=="military")),"age route identity");
-                            var expected=AgeCommitmentCost(rules,s.players[e.owner].state,targetAge);
-                            Require(job.duration==AgeAdvanceSeconds(ageDefinition,choice)&&job.elapsed<=job.duration&&
-                                job.paid.Equals(expected),
+                            var owner=s.players[e.owner];
+                            if(job.spanishAgeQuote>0)
+                                Require(civilization==Spanish&&owner.state.age>=2&&!owner.state.spanishTrastamaraRedeemed&&
+                                    owner.state.politicalPhase==PoliticalPhase.Empire&&job.spanishAgeQuote<=owner.state.spanishAgeArrivals&&
+                                    Array.IndexOf(owner.technologies,SpanishTrastamara)>=0,"Spanish age advancement receipt authorization");
+                            var expected=SpanishTrastamaraCost(AgeCommitmentCost(rules,owner.state,targetAge),job.spanishAgeQuote);
+                            Require(job.duration==SpanishTrastamaraSeconds(AgeAdvanceSeconds(ageDefinition,choice),job.spanishAgeQuote)&&
+                                job.elapsed<=job.duration&&job.paid.Equals(expected),
                                 "age route payment or duration");
                         }
                     }
