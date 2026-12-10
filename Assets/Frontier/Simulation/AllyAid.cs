@@ -12,22 +12,43 @@ namespace Frontier
         public bool CanExchangeWithAlly(int player,int ally)
             =>!SharedTeamResources&&player!=ally&&IsPlayerActive(player)&&IsPlayerActive(ally)&&AreAllies(player,ally);
 
-        internal string AllyAidReason(GameCommand command)
+        private string AllyAidAvailability(int player,int ally)
         {
             if(IsMatchEnded)return "Match has ended";
             if(Paused)return "Resume before sending or requesting aid";
             if(SharedTeamResources)return "This team already shares resources";
-            if(!CanExchangeWithAlly(command.player,command.target))return "Choose an active ally";
-            var resource=(ResourceKind)command.index;
-            if(resource!=ResourceKind.Food&&resource!=ResourceKind.Wood&&resource!=ResourceKind.Coin)
-                return "Choose food, wood or coin";
+            return CanExchangeWithAlly(player,ally)?"":"Choose an active ally";
+        }
+
+        internal static bool IsAllyAidResource(ResourceKind resource)
+            =>resource==ResourceKind.Food||resource==ResourceKind.Wood||resource==ResourceKind.Coin;
+
+        private static bool AllyAidPayloadValid(GameCommand command)
+            =>SnapshotCodec.Finite(command.point)&&FormationOrderValid(command)&&!(command.actors?.Length>0);
+
+        internal string AllyAidReason(GameCommand command)
+        {
+            string unavailable=AllyAidAvailability(command.player,command.target);
+            if(unavailable!="")return unavailable;
+            if(!IsAllyAidResource((ResourceKind)command.index))return "Choose food, wood or coin";
             if(command.count<2||command.count>MaximumAllyAid)return "Choose 2 to "+MaximumAllyAid+" resources";
-            if(!SnapshotCodec.Finite(command.point)||!FormationOrderValid(command)||command.actors?.Length>0)
-                return "Aid does not target a map object";
+            if(!AllyAidPayloadValid(command))return "Aid does not target a map object";
             int donor=command.kind==CommandKind.RequestAllyAid?command.target:command.player;
             if(!string.IsNullOrEmpty(command.choice)&&command.choice!=Players[donor].age.ToString())
                 return "Transfer rate changed after advancement. Reopen Ally Aid for the new amount";
             return "";
+        }
+
+        internal string RecurringAllyAidReason(GameCommand command)
+        {
+            string unavailable=AllyAidAvailability(command.player,command.target);
+            if(unavailable!="")return unavailable;
+            if(!SupportsAiDiplomacy)return "Recurring aid is available in standard battles";
+            if(!AllyAidPayloadValid(command)||!string.IsNullOrEmpty(command.choice)||!string.IsNullOrEmpty(command.item))
+                return "Invalid recurring aid request";
+            if(command.kind==CommandKind.CancelRecurringAllyAid)return "";
+            if(!IsAllyAidResource((ResourceKind)command.index))return "Choose food, wood or coin";
+            return Players[command.target].age>=2?"":"The ally can schedule aid from Age II";
         }
 
         private CommandResult SendAllyAid(GameCommand command)

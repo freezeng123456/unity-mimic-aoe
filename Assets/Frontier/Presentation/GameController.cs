@@ -245,10 +245,14 @@ namespace Frontier
             Notify(r.reason);QuietNotice=r.accepted&&c.kind==CommandKind.Order;
             if(r.accepted&&c.kind==CommandKind.RequestAllyTactic)
                 View.Pulse(c.point,0,c.index==(int)AllyTactic.Attack);
-            else if(r.accepted&&c.kind!=CommandKind.SendAllyAid&&c.kind!=CommandKind.RequestAllyAid)
+            else if(r.accepted&&ShowsMapOrderPulse(c.kind))
                 View.Pulse(c.point,c.target,c.order==OrderKind.Attack||c.order==OrderKind.AttackMove);
             return r;
         }
+        static bool ShowsMapOrderPulse(CommandKind kind)
+            =>kind!=CommandKind.SendAllyAid&&kind!=CommandKind.RequestAllyAid&&
+                kind!=CommandKind.StartRecurringAllyAid&&kind!=CommandKind.CancelRecurringAllyAid;
+
         public bool QuietNotice {get;private set;}
         public void Notify(string text)=>Notify(text,false);
         public void Notify(string text,bool quiet) {Notice=text;QuietNotice=quiet;noticeUntil=Time.unscaledTime+4;Settings?.Captions.Hint(text);}

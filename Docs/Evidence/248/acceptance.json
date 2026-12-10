@@ -1,0 +1,31 @@
+{
+  "candidate": 248,
+  "unity": "6000.6.3f1",
+  "execution": "Unity batch tests in the independent gameplay verification project. Play Mode used synthetic Input System mouse events.",
+  "editMode": {
+    "path": "Builds/RecurringAid248/edit.xml",
+    "sha256": "1fd9f946c61f4014fff195e31e6a02739ffc25f1d144675e3eeca6c3269179b9",
+    "passed": 115,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "MissedPaymentsDoNotAccumulateAndPauseDoesNotAdvanceTheReview",
+      "RecordingReplaysAutomaticPaymentsAndCancelAtTheSameSteps",
+      "ResourceChangesKeepTheReviewTimeAndCancellationSurvivesDiskSave",
+      "SharedTreasuryRejectsRecurringAid",
+      "ValidatesAiAlliesAndRestoresOlderSnapshotsWithoutASchedule"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/RecurringAid248/play.xml",
+    "sha256": "c961b9cd0d24b09d4ade309b57b6653de843e76253b862fbe625237ea42d1fd3",
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "RequestsChangesAndCancelsRecurringAidFromTheBattleHud"
+    ]
+  },
+  "scope": "Standard team skirmish with independent stockpiles. Review skips under budget, pause preserves the next review, a later review transfers once at the actual donor-age rate, a changed resource keeps its due step, disk restore resumes payment or supports cancel, and replay verifies the same transfer and cancel.",
+  "distribution": "Local source and verification only."
+}

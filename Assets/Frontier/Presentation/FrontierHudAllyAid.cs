@@ -11,7 +11,7 @@ namespace Frontier
             return !game.IsWatching&&!game.Autoplay&&Array.Exists(world.Players,ally=>CanOpenAllyAid(ally.id));
         }
 
-        private bool CanAskAllyTactics(int ally)=>game.Guided==null&&game.World.SupportsAllyTactics&&game.Simulation?.HasAiPlayer(ally)==true;
+        private bool CanAskAllyTactics(int ally)=>game.Guided==null&&game.World.SupportsAiDiplomacy&&game.Simulation?.HasAiPlayer(ally)==true;
 
         private bool CanOpenAllyAid(int ally)
         {
@@ -32,7 +32,7 @@ namespace Frontier
             bool ask=game.Guided==null&&game.Simulation?.HasAiPlayer(recipient.id)==true;
             bool funds=!world.SharedTeamResources;
             bool tactics=CanAskAllyTactics(recipient.id);
-            var box=Modal("ALLY AID",funds?(tactics?408:356):199);
+            var box=Modal("ALLY AID",funds?(tactics?464:356):199);
             for(int i=0;i<allies.Length;i++)
             {
                 var ally=allies[i];
@@ -54,7 +54,14 @@ namespace Frontier
                 Order("ASK TO DEFEND",AllyTactic.Defend,303);
             }
             if(!funds)return;
-            var status=Label(box,"",new Rect(25,tactics?363:310,820,25),15,gold);
+            if(tactics)
+            {
+                var recurring=game.Simulation.GetRecurringAllyAid(player,recipient.id);
+                string title=recurring.HasValue?"REPEAT AID · "+recurring.Value.resource.ToString().ToUpperInvariant():"REPEAT AID";
+                Button(box,title,new Rect(25,363,260,42),()=>ShowRecurringAllyAid(recipient.id),
+                    "Ask the ally to check for surplus once per minute.");
+            }
+            var status=Label(box,"",new Rect(25,tactics?419:310,820,25),15,gold);
             void Offer(ResourceKind kind,int gross,int x,int y,bool request)
             {
                 int donorAge=request?recipient.age:world.Players[player].age;
@@ -77,6 +84,44 @@ namespace Frontier
                 if(ask){Offer(resource,100,487,y,true);Offer(resource,500,671,y,true);}
                 y+=56;
             }
+        }
+
+        private void ShowRecurringAllyAid(int ally)
+        {
+            if(!game.CanSubmitOrders||game.World.SharedTeamResources||!CanOpenAllyAid(ally)||!CanAskAllyTactics(ally))return;
+            int player=game.LocalPlayerSlot;
+            var current=game.Simulation.GetRecurringAllyAid(player,ally);
+            var donor=game.World.Players[ally];
+            var box=Modal("RECURRING AID",284);
+            string text=current.HasValue?$"Player {ally+1} · {current.Value.resource} scheduled":
+                $"Player {ally+1} · {game.Rules.Civ(donor.civilization).name}";
+            Label(box,text,new Rect(25,77,820,28),19);
+            int gross=MatchSimulation.RecurringAidAmount;
+            int arrival=World.AllyAidArrival(gross,donor.age);
+            string details=donor.age<2?"The ally can send recurring aid from Age II.":
+                $"Checks once a minute · {gross} sent from surplus · {arrival} arrives at the ally's current age";
+            Label(box,details,new Rect(25,110,820,26),16,muted);
+            var status=Label(box,"",new Rect(25,240,820,26),15,gold);
+            void Submit(CommandKind kind,ResourceKind resource=ResourceKind.None)
+            {
+                if(!game.CanSubmitOrders)return;
+                SubmitModalCommand(new GameCommand{player=player,target=ally,kind=kind,index=(int)resource},box,result=>
+                {
+                    if(result.accepted)ShowRecurringAllyAid(ally);
+                    else status.text=result.reason;
+                });
+            }
+            var resources=new[]{ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin};
+            for(int i=0;i<resources.Length;i++)
+            {
+                var resource=resources[i];
+                string title="REPEAT "+resource.ToString().ToUpperInvariant();
+                Button(box,title,new Rect(25+278*i,147,260,38),()=>Submit(CommandKind.StartRecurringAllyAid,resource),
+                    "Send if the ally can spare it after protecting its own economy.",donor.age>=2&&current?.resource!=resource);
+            }
+            Button(box,"BACK TO ALLY AID",new Rect(25,194,260,38),()=>ShowAllyAid(ally));
+            if(current.HasValue)
+                Button(box,"CANCEL RECURRING AID",new Rect(303,194,260,38),()=>Submit(CommandKind.CancelRecurringAllyAid));
         }
     }
 }

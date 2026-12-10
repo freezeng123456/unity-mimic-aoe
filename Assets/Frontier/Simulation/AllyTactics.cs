@@ -18,14 +18,14 @@ namespace Frontier
     public partial class World
     {
         internal const float AllyTacticSiteRadius=10;
-        internal bool SupportsAllyTactics=>!HasScenario&&!CommerceLeagueActive;
+        internal bool SupportsAiDiplomacy=>!HasScenario&&!CommerceLeagueActive;
         internal bool IsOnTacticMap(Vector2 point)=>SnapshotCodec.Finite(point)&&point.x>=0&&point.y>=0&&
             point.x<=Navigation.Width&&point.y<=Navigation.Height;
 
         internal string AllyTacticTarget(GameCommand command,out EntityState target)
         {
             target=null;
-            if(!SupportsAllyTactics)return "Ally tactics are available in standard battles";
+            if(!SupportsAiDiplomacy)return "Ally tactics are available in standard battles";
             if(IsMatchEnded||Paused)return "Ally orders need a running match";
             if(TreatyActive||CeasefireActive)return "The armies are standing down during the ceasefire";
             if(command.player==command.target||!IsPlayerActive(command.player)||!IsPlayerActive(command.target)||

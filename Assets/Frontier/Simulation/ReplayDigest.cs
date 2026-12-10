@@ -52,7 +52,8 @@ namespace Frontier
             string payload=JsonUtility.ToJson(new Projection{world=world,simulation=simulation,hasGuided=hasGuided,guided=hasGuided?guided:new GuidedPlaySnapshot(),eventHash=eventHash});
             // Keep existing replay anchors stable when additive options are off.
             return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]","").Replace(",\"palisadeGateOpen\":false","")
-                .Replace(",\"palisadeMasonry\":false","").Replace(",\"sharedTeamResources\":false","").Replace(",\"allyTactics\":[]",""));
+                .Replace(",\"palisadeMasonry\":false","").Replace(",\"sharedTeamResources\":false","").Replace(",\"allyTactics\":[]","")
+                .Replace(",\"recurringAllyAid\":[]",""));
         }
         public static string Compute(World world,MatchSimulation simulation,GuidedPlaySession guided=null)
         {

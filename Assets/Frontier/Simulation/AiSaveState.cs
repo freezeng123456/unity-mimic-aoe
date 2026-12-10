@@ -53,7 +53,16 @@ namespace Frontier
         public int stepCount;
         public float accumulator;
         public AiSnapshot[] controllers;
+        public RecurringAllyAidSnapshot[] recurringAllyAid;
     }
+
+    [Serializable] public struct RecurringAllyAidSnapshot
+    {
+        public int recipient,donor;
+        public ResourceKind resource;
+        public long nextReviewStep;
+    }
+
     internal static class AiSaveValidation
     {
         public static void Require(bool valid,string message)

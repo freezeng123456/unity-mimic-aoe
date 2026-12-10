@@ -7,7 +7,7 @@ namespace Frontier
     // The single scheduler for native play and diagnostics. AI commands are applied
     // in descending player-slot order, then the world advances one fixed step.
     // This preserves the native 0.2.3 dispatch order; it is not a networking guarantee.
-    public sealed class MatchSimulation
+    public sealed partial class MatchSimulation
     {
         public const float StepSeconds=.1f;
         public const int MaxStepsPerFrame=10;
@@ -36,7 +36,8 @@ namespace Frontier
         public MatchSimulationSnapshot CaptureState()
         {
             var saved=new AiSnapshot[controllers.Count];for(int i=0;i<saved.Length;i++)saved[i]=controllers[i].CaptureState();
-            return new MatchSimulationSnapshot{difficultyId=Difficulty.Id,stepCount=StepCount,accumulator=accumulator,controllers=saved};
+            return new MatchSimulationSnapshot{difficultyId=Difficulty.Id,stepCount=StepCount,accumulator=accumulator,
+                controllers=saved,recurringAllyAid=recurringAllyAid.ToArray()};
         }
         internal bool HasAiPlayer(int player)=>controllers.Exists(ai=>ai.Player==player);
 
@@ -50,7 +51,14 @@ namespace Frontier
                 return commander==null?CommandResult.Fail("Only AI allies accept battlefield requests"):
                     commander.RespondToTacticalRequest(command.player,(AllyTactic)command.index,building);
             }
-            if(command?.kind!=CommandKind.RequestAllyAid)return World.Issue(command);
+            if(command?.kind==CommandKind.StartRecurringAllyAid||command?.kind==CommandKind.CancelRecurringAllyAid)
+                return SetRecurringAllyAid(command);
+            if(command?.kind!=CommandKind.RequestAllyAid)
+            {
+                var result=World.Issue(command);
+                if(result.accepted&&command.kind==CommandKind.Resign)PruneRecurringAllyAid();
+                return result;
+            }
             string reason=World.AllyAidReason(command);
             if(reason!="")return CommandResult.Fail(reason);
             var ally=controllers.Find(ai=>ai.Player==command.target);
@@ -69,6 +77,7 @@ namespace Frontier
             // Array order in an external save cannot change the native descending dispatch contract.
             for(int id=world.Players.Length-1;id>=0;id--)
                 foreach(var saved in state.controllers)if(saved.player==id)result.controllers.Add(SkirmishAI.Restore(world,saved,result.Difficulty));
+            result.RestoreRecurringAllyAid(state.recurringAllyAid);
             return result;
         }
         public bool Step()
@@ -77,7 +86,10 @@ namespace Frontier
             BeforeStep?.Invoke();
             if(World.Paused||World.IsMatchEnded)return false;
             foreach(var controller in controllers)controller.Tick(StepSeconds);
-            World.Tick(StepSeconds);StepCount++;StepCompleted?.Invoke();StepSettled?.Invoke();return true;
+            World.Tick(StepSeconds);
+            StepCount++;
+            ReviewRecurringAllyAid();
+            StepCompleted?.Invoke();StepSettled?.Invoke();return true;
         }
         // Input is elapsed simulation time (the caller may scale autoplay).
         // Paused time is never banked. Bounded catch-up slows the game under overload.

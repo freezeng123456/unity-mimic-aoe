@@ -255,7 +255,7 @@ namespace Frontier
                 lanAwaitingState.RemoveAt(i);
                 if(!lanRequests.TryGetValue(ack.sequence,out var request))continue;
                 lanRequests.Remove(ack.sequence);lanUnconfirmed.TryGetValue(ack.sequence,out var sent);lanUnconfirmed.Remove(ack.sequence);lanConfirmedSequence=Math.Max(lanConfirmedSequence,ack.sequence);
-                if(ack.accepted&&sent?.operation==LanOperation.Command&&sent.command.kind!=CommandKind.SendAllyAid&&sent.command.kind!=CommandKind.RequestAllyAid)
+                if(ack.accepted&&sent?.operation==LanOperation.Command&&ShowsMapOrderPulse(sent.command.kind))
                     View.Pulse(sent.command.point,sent.command.target,sent.command.order==OrderKind.Attack||sent.command.order==OrderKind.AttackMove);
                 Notify(ack.reason);request.Resolve(new CommandResult{accepted=ack.accepted,reason=ack.reason});LanCommandResolved?.Invoke(ack);
                 Debug.Log("FRONTIER_LAN_RESULT peer="+ack.peerId+" sequence="+ack.sequence+" accepted="+ack.accepted+" step="+ack.appliedStep+" ordinal="+ack.ordinal+" revision="+ack.stateRevision);
