@@ -109,7 +109,8 @@ namespace Frontier
                 job.duration == unit.time && job.elapsed <= job.duration;
         }
 
-        private static bool IsTexasArmyResearch(string id) => id.StartsWith("mx_texas_imperial_", StringComparison.Ordinal);
+        private static bool IsTexasArmyResearch(string id) =>
+            id is "mx_texas_imperial_volunteers" or "mx_texas_imperial_regulars" or "mx_texas_imperial_sharpshooters";
 
         private static bool ValidTexasArmyResearch(TechDef tech, PlayerSnapshot player, string producer, ProductionJob job) =>
             player.state.revolutionId == TexasRevolt && player.state.age >= tech.age && producer == tech.building &&
@@ -151,6 +152,8 @@ namespace Frontier
                 if (TexasLeadershipResearch(tech) && (!HasRevolutionStatehood(player) ||
                     tech==TexasBrigadier && Array.IndexOf(player.technologies,TexasCadets)<0)) return false;
                 if (tech == TexasArmyDrill && !PoliticalCardDelivered(player, TexasArmyCard)) return false;
+                if (tech == TexasNavyPermit && !PoliticalCardDelivered(player, TexasNavyCard)) return false;
+                if (TexasNavyResearch(tech) && Array.IndexOf(player.technologies,TexasNavyPermit)<0) return false;
                 if (IsTexasArmyResearch(tech) &&
                     Array.IndexOf(player.technologies, TexasArmyDrill) < 0) return false;
             }

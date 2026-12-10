@@ -191,7 +191,7 @@ namespace Frontier
                 bool texasLevy=t.id==TexasLevy;
                 if(building!=b.def.id&&!(texasLevy&&TexasLevyProducer(b.def.id)))
                     return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
-                if(!ResearchFitsRevolution(player,t))return TexasLeadershipResearch(t.id)?"Requires the Texas government":"Requires the California government";
+                if(!ResearchFitsRevolution(player,t))return TexasLeadershipResearch(t.id)||TexasNavyResearch(t.id)?"Requires the Texas government":"Requires the California government";
                 if(t.id==FactoryMassProduction&&HasTexasRobberBarons(player))return "This factory produces resources only";
                 if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
                 if(t.id==CivilianRebuildingTechnology&&HasCaliforniaRevolt(player))return "Send California Gold Rush from the Home City";
@@ -456,12 +456,13 @@ namespace Frontier
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
                 if(id==TexasGonzalesCard&&TexasGunCargoCount(player)==0)return "Need a completed Town Center or Fort";
+                if(id==TexasNavyCard&&!Layout.HasWater)return "Texas Navy requires a water map";
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(id==PortugueseRoadCharterCard&&(HasPortugueseRoadCharter(player)||PortugueseRoadCharterPending(player)))
                     return "Your team already has a road charter active or in transit";
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft||IsTrainingTransport(shippedUnit?.id))
+            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id is IncaRaft or TexasIronclad||IsTrainingTransport(shippedUnit?.id))
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
@@ -1003,7 +1004,7 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock||gonzales?cargoCount:shipment.quotedUnits);
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock||gonzales||d?.id==TexasIronclad?cargoCount:shipment.quotedUnits);
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,

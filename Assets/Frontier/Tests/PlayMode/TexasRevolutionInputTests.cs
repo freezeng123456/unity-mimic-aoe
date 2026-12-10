@@ -46,6 +46,70 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator TexasNavyShipsAnIroncladAndAimsAtAShoreBuildingThroughTheHud()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.SelectedMap=MapTopology.River;
+            game.StartMatch();
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,3000,0,"Texas Navy input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            for(int i=0;i<2;i++)world.Spawn("house",0,town.position+new Vector2(-9,-12+i*7));
+            var dock=world.Spawn("dock",0,new Vector2(55,28));
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("TEXAS NAVY")));
+            Assert.AreEqual(World.TexasNavyCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasNavyCard).travel+.1f);
+            yield return Press(Key.Escape);
+            game.Controls.Select(dock);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
+            yield return Click(ButtonCenter(FindButton("Imperial Floating Batteries")));
+            Assert.AreEqual(World.TexasImperialIronclads,dock.queue.Single().item);
+            Assert.AreEqual(default(Cost),dock.queue.Single().paid);
+            world.Tick(60.1f);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("1 IRONCLAD")));
+            Assert.AreEqual(World.TexasIroncladCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasIroncladCard).travel+.1f);
+            yield return Press(Key.Escape);
+            var ship=world.Entities.Single(e=>e.Alive&&e.def.id==World.TexasIronclad);
+            Assert.IsTrue(world.IsWater(ship.position));
+            Assert.AreEqual(2175,ship.hp,.01f);
+            var target=world.Spawn("tower",1,new Vector2(88,32));
+            game.Controls.RestoreCamera(target.position,14);
+            world.Fog.Reveal(0,target.position,15);
+            game.Controls.Select(ship);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("COASTAL BOMBARDMENT")));
+            yield return new WaitForSecondsRealtime(.25f);
+            var point=ScreenPoint(target.position,world.SurfaceHeight(target.position,false));
+            AssertWorldPoint(point);
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=point});
+            yield return Ready();
+            Assert.IsTrue(game.Controls.TryIroncladBombardAim(out Vector2 aim));
+            Assert.AreEqual(target.position,aim);
+            yield return Click(point);
+            Assert.IsFalse(game.Controls.IroncladBombardMode);
+            Assert.AreEqual(target.id,world.Projectiles.Single(p=>p.ironcladBombard).target);
+            Assert.IsFalse(FindButton("COASTAL BOMBARDMENT").interactable);
+            world.Tick(2.1f);
+            Assert.AreEqual(world.MaxHp(target)-600,target.hp,.01f);
+        }
+
+        [UnityTest]
         public IEnumerator RobberBaronsAndFortifiedHaciendasUseTheNativeEconomicCommands()
         {
             game.PlayerCivilization=World.Mexico;

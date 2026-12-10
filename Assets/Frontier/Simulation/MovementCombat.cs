@@ -157,6 +157,12 @@ namespace Frontier
             for(int i=Projectiles.Count-1;i>=0;i--)
             {
                 var p=Projectiles[i];if(Time<p.hitAt)continue;
+                if(p.ironcladBombard)
+                {
+                    ResolveIroncladBombardment(p);
+                    Projectiles.RemoveAt(i);
+                    continue;
+                }
                 if(p.galleassRoundel)
                 {
                     ResolveGalleassRoundel(p);

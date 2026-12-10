@@ -86,7 +86,7 @@ namespace Frontier
             technology==CaliforniaTrail || IsCapitolIntelligence(technology);
 
         private static bool StateCapitolResearchFitsRevolt(string technology,string revolt) =>
-            TexasLeadershipResearch(technology)?revolt==TexasRevolt:
+            TexasLeadershipResearch(technology)||TexasNavyResearch(technology)?revolt==TexasRevolt:
             technology!=MountainGoldRush||revolt==CaliforniaRevolt;
 
         internal bool ResearchFitsRevolution(int player,TechDef technology) =>

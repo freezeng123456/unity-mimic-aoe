@@ -492,6 +492,12 @@ namespace Frontier
                     if(id==World.TexasMarinesCard&&(Find(own,World.TexasMinuteman)!=null||Find(own,"dock")!=null))score+=80;
                     if(id==World.TexasAlamoCard&&underAttack)score+=90;
                     if(id==World.TexasGonzalesCard)score+=28*world.ShipmentCargoCount(player,card);
+                    if(id==World.TexasNavyCard)
+                    {
+                        if(Find(own,"dock")==null||!own.Exists(ship=>ship.Alive&&ship.def.id is "frigate" or World.TexasIronclad))continue;
+                        score+=95;
+                    }
+                    if(id==World.TexasIroncladCard&&combatEnemies.Exists(enemy=>enemy.def.waterborne&&enemy.def.damage>0))score+=75;
                     if(id==World.TexasFortifiedHaciendasCard&&workers.Count>=8&&underAttack)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
@@ -585,6 +591,13 @@ namespace Frontier
                 if(World.IsTrainingTransport(producer.def.id)&&(producer.occupants.Count>0||waterEconomy.UsesTransportHull(producer.id)||
                     combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=world.RangedRange(enemy,producer)+2)))
                     continue;
+                if(producer.def.id=="dock"&&world.HasTexasNavy(player))
+                {
+                    string tech=Find(own,World.TexasIronclad)!=null&&world.ProductionReason(player,producer,World.TexasImperialIronclads,true)==""?
+                        World.TexasImperialIronclads:Find(own,"frigate")!=null&&world.ProductionReason(player,producer,World.TexasImperialFrigates,true)==""?
+                        World.TexasImperialFrigates:null;
+                    if(tech!=null&&Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=tech}).accepted)continue;
+                }
                 bool artillery=producer.def.id==artilleryBuilding;
                 if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack,trainingBias))
                     continue;

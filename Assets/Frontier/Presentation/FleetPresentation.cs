@@ -7,10 +7,11 @@ namespace Frontier
     {
         static void BuildFleetVessel(Transform root,Color team,int owner,string role)
         {
-            bool transport=role=="transport_ship",frigate=role=="frigate";
+            bool transport=role=="transport_ship",frigate=role=="frigate",ironclad=role==World.TexasIronclad;
             var rig=root.gameObject.AddComponent<UnitRig>();var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
             var hull=new ArchitecturalGeometry();var deck=new ArchitecturalGeometry();
-            float width=transport?.92f:frigate?1.08f:1.03f,length=transport?2.18f:frigate?2.52f:2.35f;
+            float width=transport?.92f:frigate?1.08f:ironclad?1.17f:1.03f;
+            float length=transport?2.18f:frigate?2.52f:ironclad?2.66f:2.35f;
             BuildRiverHull(hull,width,length,team,role);
             var cloth=ArchitecturalMaterials.Get(Surface.Cloth,team);
             if(transport)
@@ -41,6 +42,32 @@ namespace Frontier
                 var cannon=new GameObject("Frigate broadside recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(.65f,.64f,.2f);
                 var iron=new ArchitecturalGeometry();iron.Cylinder(Vector3.zero,.12f,.61f,Iron,14,Quaternion.Euler(0,0,90));iron.Create(cannon,"Frigate recoil battery");rig.Barrel=cannon;rig.ArtilleryRecoil=.10f;
             }
+            else if(ironclad)
+            {
+                var armor=ArchitecturalMaterials.Get(Surface.Metal,new Color(.29f,.30f,.28f));
+                deck.Box(new Vector3(0,.53f,-.17f),new Vector3(1.42f,.28f,2.58f),armor);
+                deck.Box(new Vector3(0,.72f,-.17f),new Vector3(1.13f,.15f,2.41f),armor);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    deck.Beam(new Vector3(side*.72f,.64f,-1.43f),new Vector3(side*.72f,.64f,1.12f),.075f,.085f,Iron);
+                    for(int i=0;i<4;i++)
+                    {
+                        float z=-1.14f+i*.65f;
+                        deck.Box(new Vector3(side*.724f,.54f,z),new Vector3(.05f,.16f,.25f),DarkWood);
+                        deck.Cylinder(new Vector3(side*.85f,.56f,z),.075f,.34f,Iron,10,Quaternion.Euler(0,0,90));
+                    }
+                }
+                deck.Cylinder(new Vector3(0,1.20f,-.43f),.19f,.98f,Iron,16);
+                deck.Cylinder(new Vector3(0,1.69f,-.43f),.24f,.09f,armor,16);
+                motion.AddCrew(deck,new Vector3(.4f,.59f,1.73f),owner,true);
+                var turret=new GameObject("Ironclad bow cannon recoil").transform;
+                turret.SetParent(root,false);turret.localPosition=new Vector3(0,.66f,1.51f);
+                var gun=new ArchitecturalGeometry();
+                gun.Cylinder(new Vector3(0,0,.19f),.14f,.88f,Iron,16,Quaternion.Euler(90,0,0));
+                gun.Create(turret,"Ironclad bow cannon");
+                rig.Barrel=turret;rig.ArtilleryRecoil=.15f;
+                motion.SetMuzzle(turret,.65f);
+            }
             else
             {
                 BuildMonitorCasemate(deck);
@@ -57,7 +84,7 @@ namespace Frontier
             deck.Quad(new Vector3(.73f,1.99f,stern),new Vector3(.73f,1.73f,stern),new Vector3(.25f,1.7f,stern),new Vector3(.25f,2.02f,stern),cloth);
             RefineFleetRole085(deck,role,cloth);
             hull.Create(root,role+" shaped hull and deck");
-            deck.CreateBoatFittings(root,role+" role fittings and crew",motion,role=="monitor"?BoatPresentationMotion.FloodingThreshold:BoatPresentationMotion.DamagedThreshold);
+            deck.CreateBoatFittings(root,role+" role fittings and crew",motion,role=="monitor"||ironclad?BoatPresentationMotion.FloodingThreshold:BoatPresentationMotion.DamagedThreshold);
             BuildWake(root,motion,length);
             motion.HullLength=length;motion.Capture();
             rig.CaptureInitialPose();

@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasNavyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasEconomyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasFortificationRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasMarinesRules(previous)&&hash==RulesHash(previous))return true;
@@ -470,6 +471,9 @@ namespace Frontier
                     (e.galleassRamReadyAt==0&&e.galleassRoundelReadyAt==0||definition.id==Galleass&&e.Alive&&e.Complete&&
                         e.owner>=0&&s.players[e.owner].state.civilization==Italian&&s.players[e.owner].state.age>=2),
                     "Galleass ability cooldown");
+                Require(SnapshotCodec.Finite(e.ironcladBombardReadyAt)&&e.ironcladBombardReadyAt>=0&&
+                    e.ironcladBombardReadyAt<=s.time+IroncladBombardCooldown+.001f&&
+                    (e.ironcladBombardReadyAt==0||definition.id==TexasIronclad&&e.Alive&&e.Complete&&e.owner>=0),"Ironclad bombardment cooldown");
                 Require(SnapshotCodec.Finite(e.ridgeJavelinReadyAt)&&e.ridgeJavelinReadyAt>=0&&e.ridgeJavelinReadyAt<=s.time+RidgeJavelinCooldown+.001f&&
                     (e.ridgeJavelinReadyAt==0||definition.id==IncaRunner&&e.owner>=0&&e.Alive&&
                         s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2),"Trail Warden javelin cooldown");
@@ -1130,6 +1134,8 @@ namespace Frontier
                             job.paidInfluence==0&&job.paid.Equals(paid)&&job.duration==technology.time&&
                             job.elapsed<=job.duration,"State Capitol research");
                     }
+                    if(job.kind=="Research"&&TexasNavyResearch(job.item))
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasNavyResearch(s.players[e.owner],rules.Tech(job.item),definition.id,job),"Texas Navy research receipt");
                     if(job.kind=="Research"&&IsTexasArmyResearch(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasArmyResearch(rules.Tech(job.item),s.players[e.owner],definition.id,job),"Texas infantry research receipt");
                     if(job.kind=="Train"&&job.item=="villager"&&definition.id==MexicanHacienda)
@@ -1379,6 +1385,7 @@ namespace Frontier
                         SnapshotCodec.Finite(projectile.baseDamage)&&projectile.baseDamage>=0&&projectile.splash==TexasNapoleonCaseSplash&&
                         projectile.siegeDamage==0&&!projectile.galleassRoundel&&!projectile.ridgeJavelin&&
                         Array.Exists(s.entities,e=>e.state.id==projectile.source&&e.definition==TexasNapoleonGun),"Napoleon Gun case shot");
+                if(projectile.ironcladBombard)ValidateIroncladBombardment(s,projectile,Require);
                 if(projectile.ridgeJavelin)ValidateRidgeJavelin(s,projectile,Require);
                 if(projectile.galleassRoundel)
                 {

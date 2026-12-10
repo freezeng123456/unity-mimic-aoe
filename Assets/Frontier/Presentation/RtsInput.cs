@@ -39,17 +39,19 @@ namespace Frontier
         public bool SpyglassMode=>spyglassExplorer!=0;
         private int ridgeJavelinWarden;
         private int galleassRamShip;
+        private int ironcladBombardShip;
         private int fieldFlagGeneral;
         private CommandKind fieldFlagCommand;
         public bool FieldFlagMode=>fieldFlagGeneral!=0;
         public bool BearFlagMode=>FieldFlagMode&&fieldFlagCommand==CommandKind.CaliforniaBearFlag;
         public bool TexasFlagMode=>FieldFlagMode&&fieldFlagCommand==CommandKind.PlantTexasFlag;
         public bool GalleassRamMode=>galleassRamShip!=0;
+        public bool IroncladBombardMode=>ironcladBombardShip!=0;
         private int tacticAlly=-1;
         private AllyTactic allyTactic;
         private bool AllyTacticMode=>tacticAlly>=0;
         public bool RidgeJavelinMode=>ridgeJavelinWarden!=0;
-        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||GalleassRamMode||FieldFlagMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode||AllyTacticMode;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||GalleassRamMode||IroncladBombardMode||FieldFlagMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode||AllyTacticMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
@@ -198,7 +200,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;galleassRamShip=0;fieldFlagGeneral=0;tacticAlly=-1;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;galleassRamShip=0;ironcladBombardShip=0;fieldFlagGeneral=0;tacticAlly=-1;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
 
         public void BeginAllyTactic(int ally,AllyTactic tactic)
         {
@@ -446,6 +448,31 @@ namespace Frontier
             game.Hud.InvalidateActions();
         }
 
+        public void BeginIroncladBombardment(int actor)
+        {
+            bool wasChoosing=IroncladBombardMode;
+            SuppressWorldInput();
+            CancelTargetMode();
+            if(!wasChoosing&&game.CanSubmitOrders&&Selected.Contains(actor)&&
+                game.World.IroncladBombardReason(LocalPlayer,game.World.Get(actor))=="")ironcladBombardShip=actor;
+            game.Hud.InvalidateActions();
+        }
+
+        private EntityState IroncladTarget(Vector2 screen)=>Pick(screen,command:true,
+            eligible:e=>e.def.kind==EntityKind.Building&&game.World.AreEnemies(LocalPlayer,e.owner));
+
+        public bool TryIroncladBombardAim(out Vector2 point)
+        {
+            point=default;
+            if(!IroncladBombardMode||Mouse.current==null||!game.CanSubmitOrders||game.Hud.ModalVisible)return false;
+            Vector2 cursor=Mouse.current.position.ReadValue();
+            if(game.Hud.BlocksWorldInput(cursor))return false;
+            var target=IroncladTarget(cursor);
+            if(game.World.IroncladBombardTargetReason(LocalPlayer,game.World.Get(ironcladBombardShip),target)!="")return false;
+            point=target.position;
+            return true;
+        }
+
         private EntityState ValidRidgeJavelinTarget(Vector2 screen)=>PickVisibleUnit(screen,target=>
             game.World.RidgeJavelinTargetReason(LocalPlayer,game.World.Get(ridgeJavelinWarden),target)=="");
 
@@ -491,7 +518,7 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode+"/"+fieldFlagGeneral+"/"+tacticAlly+"/"+allyTactic;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+ironcladBombardShip+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode+"/"+fieldFlagGeneral+"/"+tacticAlly+"/"+allyTactic;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
@@ -505,6 +532,7 @@ namespace Frontier
             else if(EmbarkMode||DockRepairMode)game.Notify("Choose a visible transport or friendly harbor in the world view");
             else if(HealMode)game.Notify("Heal: choose a visible wounded friendly or allied land unit in the world view");
             else if(GalleassRamMode)game.Notify("Choose a visible enemy ship in the world view");
+            else if(IroncladBombardMode)game.Notify("Choose a visible enemy building in the world view");
             else if(IncaConvertMode||RidgeJavelinMode)game.Notify("Choose a visible enemy soldier in the world view");
             else if(RepairMode)game.Notify("Repair: choose a visible damaged friendly target");
             else if(GarrisonMode)game.Notify("Garrison: choose a visible shelter in the world view");
@@ -521,7 +549,7 @@ namespace Frontier
             if(game==null||input==null)return;
             if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)||
                 RidgeJavelinMode&&!Selected.Contains(ridgeJavelinWarden)||GalleassRamMode&&!Selected.Contains(galleassRamShip)||
-                FieldFlagMode&&!Selected.Contains(fieldFlagGeneral)))CancelTargetMode();
+                IroncladBombardMode&&!Selected.Contains(ironcladBombardShip)||FieldFlagMode&&!Selected.Contains(fieldFlagGeneral)))CancelTargetMode();
             if(input.TakePointerReset())
             {ResetDoubleClick();game.Hud.CancelUiPointer();beganWorld=false;beganMinimap=false;Dragging=false;}
             // Only UI edges wait for newly rebuilt graphics. World commands and
@@ -716,6 +744,13 @@ namespace Frontier
                     var target=PickVisibleUnit(pointer,enemy=>game.World.GalleassRamTargetReason(LocalPlayer,ship,enemy)=="");
                     game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.GalleassRam,
                         actors=new[]{galleassRamShip},target=target?.id??0},GuardTargetResult(CancelTargetMode));
+                    beganWorld=false;return;
+                }
+                if(IroncladBombardMode)
+                {
+                    var target=IroncladTarget(pointer);
+                    game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.IroncladBombardment,
+                        actors=new[]{ironcladBombardShip},target=target?.id??0},GuardTargetResult(CancelTargetMode));
                     beganWorld=false;return;
                 }
                 if(RidgeJavelinMode)
@@ -923,14 +958,14 @@ namespace Frontier
             return groundResult;
         }
         private bool OnScreen(EntityState entity){if(!game.World.IsVisible(Observer,entity))return false;var p=game.GameCamera.WorldToViewportPoint(new Vector3(entity.position.x,game.World.SurfaceHeight(entity.position,entity.def.waterborne)+1,entity.position.y));return p.z>0&&p.x>0&&p.x<1&&p.y>0&&p.y<1;}
-        private EntityState Pick(Vector2 screen,bool command=false,bool shelter=false,bool repair=false)
+        private EntityState Pick(Vector2 screen,bool command=false,bool shelter=false,bool repair=false,System.Predicate<EntityState> eligible=null)
         {
             EntityState best=null;float score=float.MaxValue;int bestRank=int.MaxValue;var point=GroundPoint(screen);var ray=game.GameCamera.ScreenPointToRay(screen);
             bool workers=false,treasureClaimers=false;
             if(command)foreach(int id in Selected){var actor=game.World.Get(id);if(actor==null||actor.owner!=Observer||!actor.Alive||actor.garrisonedIn!=0)continue;workers|=actor.Worker;treasureClaimers|=World.CanClaimTreasure(actor);}
             foreach(var e in game.World.Entities)
             {
-                if(!game.World.IsVisible(Observer,e)||e.def.id=="trade_socket"&&game.World.TradingPostAt(e.id)!=null||
+                if(eligible!=null&&!eligible(e)||!game.World.IsVisible(Observer,e)||e.def.id=="trade_socket"&&game.World.TradingPostAt(e.id)!=null||
                     WorldView.MineCoveredByVisibleMonastery(game.World,Observer,e))continue;
                 var projected=game.GameCamera.WorldToScreenPoint(new Vector3(e.position.x,game.World.SurfaceHeight(e.position,e.def.waterborne)+(e.def.kind==EntityKind.Unit?1:0),e.position.y));if(projected.z<0)continue;
                 float d=Vector2.Distance(screen,projected);float threshold=e.def.kind==EntityKind.Unit?Mathf.Max(13,Screen.height/game.GameCamera.orthographicSize*.35f):20;

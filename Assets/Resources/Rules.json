@@ -4892,6 +4892,64 @@
       "transportCapacity": 24
     },
     {
+      "id": "mx_texas_ironclad",
+      "name": "Ironclad",
+      "description": "Armored steam warship. Carries land units and bombards a marked coastal building with a long-recharge shell.",
+      "producer": "dock",
+      "civilization": "mexico",
+      "excludedCivilizations": [],
+      "kind": 0,
+      "tags": 2048,
+      "cost": {
+        "wood": 500,
+        "coin": 600
+      },
+      "hp": 1450,
+      "radius": 1.32,
+      "width": 1,
+      "depth": 1,
+      "speed": 2.65,
+      "vision": 25,
+      "damage": 68,
+      "meleeDamage": 0,
+      "siegeDamage": 84,
+      "range": 17.5,
+      "minRange": 0,
+      "period": 2.8,
+      "windup": 0.6,
+      "projectileSpeed": 25,
+      "splash": 1.25,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.45,
+      "siegeResist": 0.18,
+      "time": 68,
+      "population": 6,
+      "capacity": 0,
+      "age": 4,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 70,
+      "killXp": 90,
+      "waterborne": true,
+      "civilian": false,
+      "repairCost": {
+        "wood": 500,
+        "coin": 600
+      },
+      "canReceiveHealing": false,
+      "requiredRevolution": "rev_mexico_texas",
+      "trainingLimit": 1,
+      "transportShip": true,
+      "transportCapacity": 36
+    },
+    {
       "id": "frigate",
       "name": "Frigate",
       "description": "Heavy fleet fighter. Durable broadside batteries excel against naval vessels. Slower and more expensive than a gunboat. Project rules P.",
@@ -12951,6 +13009,43 @@
       "attack": 1,
       "units": [
         "mx_texas_general"
+      ]
+    },
+    {
+      "id": "mx_texas_navy_permit",
+      "name": "Texas Navy",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
+    },
+    {
+      "id": "mx_texas_imperial_frigates",
+      "name": "Imperial Men-o’-War",
+      "description": "Frigates gain 50% base attack and hit points.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "dock",
+      "time": 60,
+      "requires": "mx_texas_navy_permit",
+      "attack": 0.5,
+      "health": 0.5,
+      "units": [
+        "frigate"
+      ]
+    },
+    {
+      "id": "mx_texas_imperial_ironclads",
+      "name": "Imperial Floating Batteries",
+      "description": "Ironclads gain 50% base attack and hit points.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "dock",
+      "time": 60,
+      "requires": "mx_texas_navy_permit",
+      "attack": 0.5,
+      "health": 0.5,
+      "units": [
+        "mx_texas_ironclad"
       ]
     },
     {
@@ -21644,6 +21739,28 @@
       "count": 2,
       "coinCost": 500,
       "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_navy",
+      "name": "Texas Navy",
+      "description": "Opens two free Imperial warship upgrades at Docks.",
+      "tech": "mx_texas_navy_permit",
+      "travel": 36,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_ironclad_shipment",
+      "name": "1 Ironclad",
+      "description": "Send one Ironclad to a completed harbor. Ship again when a hull slot opens.",
+      "unit": "mx_texas_ironclad",
+      "count": 1,
+      "repeatable": true,
+      "travel": 42,
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
@@ -31778,6 +31895,8 @@
         "mx_texas_marines",
         "mx_texas_alamo",
         "mx_texas_gonzales_guns",
+        "mx_texas_navy",
+        "mx_texas_ironclad_shipment",
         "mx_texas_robber_barons",
         "mx_texas_fortified_haciendas",
         "mx_texas_hacienda_wagons",

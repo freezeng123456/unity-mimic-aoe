@@ -159,7 +159,7 @@ namespace Frontier
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;e.texasFlagHealth=false;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             e.ravineSprintReadyAt=0;
             e.ridgeJavelinReadyAt=0;
-            e.galleassRamReadyAt=e.galleassRoundelReadyAt=0;
+            e.galleassRamReadyAt=e.galleassRoundelReadyAt=e.ironcladBombardReadyAt=0;
             e.texasMusterUnit="";e.texasMusterElapsed=0;
             if(IsGalleassRamming(e))e.orders.Clear();
             e.cordBindUntil=0;
@@ -234,6 +234,7 @@ namespace Frontier
             if(c.kind==CommandKind.RidgeJavelin)return LaunchRidgeJavelin(c);
             if(c.kind==CommandKind.GalleassRam)return BeginGalleassRam(c);
             if(c.kind==CommandKind.GalleassRoundel)return LaunchGalleassRoundel(c);
+            if(c.kind==CommandKind.IroncladBombardment)return LaunchIroncladBombardment(c);
             if(c.kind==CommandKind.TexasFortMuster)return SetTexasFortMuster(c);
             if(c.kind==CommandKind.CaliforniaBearFlag)return RaiseBearFlag(c);
             if(c.kind==CommandKind.PlantTexasFlag)return RaiseTexasFlag(c);

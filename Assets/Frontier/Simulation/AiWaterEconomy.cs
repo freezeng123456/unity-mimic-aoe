@@ -393,6 +393,7 @@ namespace Frontier
                     if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)continue;
                 }
                 if(boat.def.id==World.Galleass&&TryGalleassAbility(boat,enemies))continue;
+                if(boat.def.id==World.TexasIronclad&&TryIroncladBombardment(boat,enemies))continue;
                 if(trainingTransport&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
                     world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=world.RangedRange(enemy)+2)&&
                     world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;
@@ -428,6 +429,19 @@ namespace Frontier
                 }
             }
         }
+        private bool TryIroncladBombardment(EntityState ship,List<EntityState> enemies)
+        {
+            if(world.IroncladBombardReason(player,ship)!="")return false;
+            EntityState aim=null;
+            foreach(var target in enemies)
+            {
+                if(target.def.id=="dock"||world.IroncladBombardTargetReason(player,ship,target)!="")continue;
+                if(aim==null||target.def.hp>aim.def.hp)aim=target;
+            }
+            return aim!=null&&Send(new GameCommand{kind=CommandKind.IroncladBombardment,
+                actors=new[]{ship.id},target=aim.id}).accepted;
+        }
+
         private bool TryGalleassAbility(EntityState ship,List<EntityState> enemies)
         {
             float range=world.GalleassRoundelRange(player);

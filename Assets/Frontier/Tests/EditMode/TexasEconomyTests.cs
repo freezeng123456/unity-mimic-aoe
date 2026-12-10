@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveEconomyCards(RuleCatalog rules)
         {
+            TexasNavyTests.RemoveNavyCards(rules);
             static bool EconomyCard(string id)=>id is World.TexasRobberBaronsCard or World.TexasFortifiedHaciendasCard or World.TexasHaciendaWagonsCard;
             rules.cards=rules.cards.Where(card=>!EconomyCard(card.id)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.TexasRobberBaronsPermit or World.TexasFortifiedHaciendasPermit)).ToArray();

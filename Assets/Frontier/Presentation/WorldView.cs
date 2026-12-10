@@ -39,7 +39,7 @@ namespace Frontier
         private Color32[] fogPixels=new Color32[128*128];
         private float nextFog;
         private Material fogMaterial,bridgeFogMaterial,lineMaterial;
-        private LineRenderer preview,previewJetty,spyglassAim,selectionRadius,ridgeJavelinAim;
+        private LineRenderer preview,previewJetty,spyglassAim,selectionRadius,impactAim;
         private readonly LineRenderer[] spyglassRings=new LineRenderer[4];
         private readonly Vector2[] spyglassRingCenters=new Vector2[4];
         private readonly LineRenderer[] regentMarkers=new LineRenderer[4];
@@ -108,6 +108,7 @@ namespace Frontier
             treatyBorderPixels=null;treatyBorderObserver=-1;
             if(spyglassAim!=null)SetActive(spyglassAim.gameObject,false);
             if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
+            if(impactAim!=null)SetActive(impactAim.gameObject,false);
             HidePatrolRoute();
             foreach(var ring in spyglassRings)if(ring!=null)SetActive(ring.gameObject,false);
             foreach(var marker in regentMarkers)if(marker!=null)SetActive(marker.gameObject,false);
@@ -984,7 +985,7 @@ namespace Frontier
             var placement=game.Controls.CaptureBuildPlacementPreview079();
             game.Hud.RefreshOrderSummary079(placement);
             UpdateSelectionRadius(placement);
-            UpdateRidgeJavelinAim();
+            UpdateImpactAim();
             UpdatePatrolRoute();
             preview.gameObject.SetActive(placement.Active);previewJetty.gameObject.SetActive(placement.Active&&placement.BuildingId=="dock");if(!placement.Active)return;
             var d=game.Rules.Entity(placement.BuildingId);var p=placement.Point;bool valid=placement.Valid;
@@ -1003,22 +1004,25 @@ namespace Frontier
             if(corners.Length>4)
             {TintLine(previewJetty,valid?new Color(.5f,1,.35f):new Color(1,.22f,.12f));for(int i=0;i<4;i++)previewJetty.SetPosition(i,new Vector3(corners[i+4].x,game.World.Layout.WaterHeight+.2f,corners[i+4].y));}
         }
-        private void UpdateRidgeJavelinAim()
+        private void UpdateImpactAim()
         {
-            if(!game.Controls.TryRidgeJavelinAim(out var point))
+            bool bombard=game.Controls.TryIroncladBombardAim(out var point);
+            if(!bombard&&!game.Controls.TryRidgeJavelinAim(out point))
             {
-                if(ridgeJavelinAim!=null)SetActive(ridgeJavelinAim.gameObject,false);
+                if(impactAim!=null)SetActive(impactAim.gameObject,false);
                 return;
             }
-            if(ridgeJavelinAim==null)
+            string name=bombard?"Ironclad bombardment impact aim":"Ridge javelin impact aim";
+            if(impactAim==null)
             {
-                ridgeJavelinAim=NewLine("Ridge javelin impact aim",.065f);
-                ridgeJavelinAim.loop=true;
-                ridgeJavelinAim.positionCount=32;
-                TintLine(ridgeJavelinAim,new Color(1,.72f,.38f));
+                impactAim=NewLine(name,.065f);
+                impactAim.loop=true;
+                impactAim.positionCount=32;
+                TintLine(impactAim,new Color(1,.72f,.38f));
             }
-            SetActive(ridgeJavelinAim.gameObject,true);
-            SetRing(ridgeJavelinAim,point,World.RidgeJavelinRadius,false);
+            if(impactAim.name!=name)impactAim.name=name;
+            SetActive(impactAim.gameObject,true);
+            SetRing(impactAim,point,bombard?World.IroncladBombardRadius:World.RidgeJavelinRadius,false);
         }
         private void UpdateSelectionRadius(BuildPlacementPreview079 placement)
         {
