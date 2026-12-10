@@ -30,6 +30,14 @@ namespace Frontier
             return default;
         }
 
+        public TradeRouteUpgrade TradeRouteUpgradeForPlayer(int player,int tier)
+        {
+            var upgrade=TradeRouteUpgradeFor(tier);
+            return upgrade.tier!=0&&HasPortugueseRoadCharter(player)
+                ?new TradeRouteUpgrade(tier,1,upgrade.name,new Cost(),upgrade.seconds,upgrade.speedMultiplier)
+                :upgrade;
+        }
+
         public float TradeRouteSpeed
         {
             get
@@ -47,7 +55,7 @@ namespace Frontier
 
         public string TradeRouteUpgradeReason(int player,EntityState post,int tier)
         {
-            var upgrade=TradeRouteUpgradeFor(tier);
+            var upgrade=TradeRouteUpgradeForPlayer(player,tier);
             if(TradeRoute.Length<2||TradeRouteSpeed<=0||TradeSockets.Count==0)return "No active trade route";
             if(upgrade.tier==0||tier!=TradeRouteTier+1)return "Choose the next trade route upgrade";
             if(!IsPlayerActive(player)||post==null||!post.Alive||!post.Complete||post.owner!=player||
@@ -55,7 +63,7 @@ namespace Frontier
             if(P(player).age<upgrade.age)return "Requires age "+upgrade.age;
             if(TradeRouteUpgradePost!=null)return "A route upgrade is already in progress";
             if(post.queue.Count>=6)return "Production queue full";
-            if(!CanAfford(player,upgrade.cost))return "Need "+upgrade.cost;
+            if(!HasPortugueseRoadCharter(player)&&!CanAfford(player,upgrade.cost))return "Need "+upgrade.cost;
             return "";
         }
 
@@ -64,9 +72,11 @@ namespace Frontier
             var post=command.actors.Length==1?Get(command.actors[0]):null;
             string reason=TradeRouteUpgradeReason(command.player,post,command.index);
             if(reason!="")return CommandResult.Fail(reason);
-            var upgrade=TradeRouteUpgradeFor(command.index);
-            Pay(command.player,upgrade.cost,post.id,upgrade.name);
-            post.queue.Add(new ProductionJob{kind=TradeUpgradeJob,item=upgrade.name,paid=upgrade.cost,duration=upgrade.seconds});
+            var upgrade=TradeRouteUpgradeForPlayer(command.player,command.index);
+            bool chartered=HasPortugueseRoadCharter(command.player);
+            if(!chartered)Pay(command.player,upgrade.cost,post.id,upgrade.name);
+            post.queue.Add(new ProductionJob{kind=TradeUpgradeJob,item=upgrade.name,paid=upgrade.cost,duration=upgrade.seconds,
+                choice=chartered?PortugueseRoadCharter:""});
             return CommandResult.Ok(upgrade.name+" queued");
         }
 

@@ -407,6 +407,8 @@ namespace Frontier
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
                     if(id==World.BankWagonCard&&(underAttack||bankWagonPending||
                         own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player)))continue;
+                    if(id==World.PortugueseRoadCharterCard&&(underAttack||world.TradeRouteTier>=2||
+                        world.TradeSockets.Count<2||world.TradeMonopolyPosts(player)==0))continue;
                     if(commerce&&world.ShipmentUnit(player,card) is EntityDef militaryCargo&&militaryCargo.damage>0&&
                         !militaryCargo.fishingBoat&&(militaryCargo.tags&Tags.Villager)==0)continue;
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
@@ -607,7 +609,10 @@ namespace Frontier
                 ReviewLakotaPlaza(own,workers,economicThreats,supportReserve,p.age>=2&&!saveForAge&&!underAttack&&!advancing);
             if(german&&!saveForAge&&!underAttack&&p.age>=3)
                 DevelopGermanWagons(own,workers,supportReserve);
-            if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)
+            if(!underAttack&&!advancing&&world.HasPortugueseRoadCharter(player)&&
+                world.TradeMonopolyPosts(player)>=world.TradeMonopolyRequiredPosts)
+                DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
+            else if(!saveForAge&&!underAttack&&!advancing&&workers.Count>=16&&soldierCount>=6)
             {
                 bool tacticalPost=!monopoly&&InvestInTacticalAlliance(own,workers,economicThreats,supportReserve);
                 if(!tacticalPost)DevelopTradeRoute(own,workers,economicThreats,supportReserve,monopoly);
@@ -1021,8 +1026,8 @@ namespace Frontier
         private void DevelopTradeRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,Cost reserve,bool monopoly)
         {
             if(world.TradeRouteTier>=2||world.TradeSockets.Count<2)return;
-            var next=World.TradeRouteUpgradeFor(world.TradeRouteTier+1);
-            if(world.Players[player].age<next.age||!CanSpend(next.cost,reserve))return;
+            var next=world.TradeRouteUpgradeForPlayer(player,world.TradeRouteTier+1);
+            if(world.Players[player].age<next.age||!world.HasPortugueseRoadCharter(player)&&!CanSpend(next.cost,reserve))return;
             var post=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="trade_post");
             if(post==null)return;
             if(world.TradeMonopolyPosts(player)<world.TradeMonopolyRequiredPosts)
@@ -1823,6 +1828,11 @@ namespace Frontier
                     return Mathf.Min(32,4*longbows)+(enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0)?10:0);
                 case "card_coast_foundry_sawmills": return own.Exists(e=>e.Complete&&e.def.id=="factory"&&e.factoryMode=="wood")?35:-22;
                 case "river_port_flotilla_2": return underAttack?-20:12;
+                case World.PortugueseFeitoriasCard:
+                    int towns=own.FindAll(entity=>entity.def.id=="town"&&entity.Complete).Count;
+                    return underAttack?-30:towns==0?-30:Math.Min(72,28+towns*20);
+                case World.PortugueseRoadCharterCard:
+                    return world.TradeMonopolyPosts(player)>=world.TradeMonopolyRequiredPosts?78:28;
                 case "card_river_imperial_exchange": return own.FindAll(e=>e.Complete&&e.def.id=="bank").Count>=2?32:-20;
                 case "card_river_stadswacht_charter":
                     return own.Exists(e=>e.def.id=="halberdier")&&enemies.Exists(e=>(e.def.tags&Tags.Cavalry)!=0)?32:-16;

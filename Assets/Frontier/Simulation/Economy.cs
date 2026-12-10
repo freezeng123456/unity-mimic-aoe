@@ -422,6 +422,8 @@ namespace Frontier
                 if(shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
+                if(id==PortugueseRoadCharterCard&&(HasPortugueseRoadCharter(player)||PortugueseRoadCharterPending(player)))
+                    return "Your team already has a road charter active or in transit";
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
             if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft)
@@ -501,6 +503,7 @@ namespace Frontier
                 }
                 if(e.Complete&&e.def.id=="bank")
                 {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
+                if(e.def.id=="town")TickFeitoriaIncome(e,dt);
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
                 if(e.def.id==SacredCow)TickSacredCow(e,dt);
@@ -586,8 +589,11 @@ namespace Frontier
             if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");RemoveEntity(r,-1,livestock);}
         }
         private void Credit(int player,ResourceKind resource,float amount,int source,int target,string kind)
+            => Credit(player,ResourceCost(resource,amount),amount,source,target,kind);
+
+        private void Credit(int player,Cost delta,float amount,int source,int target,string kind)
         {
-            var p=P(player);Cost delta=ResourceCost(resource,amount);p.resources+=delta;if(kind=="Gather")p.gathered+=delta;else p.passiveIncome+=delta;
+            var p=P(player);p.resources+=delta;if(kind=="Gather")p.gathered+=delta;else p.passiveIncome+=delta;
             incomeKinds[source]=kind;
             if(gatherLogTarget.TryGetValue(source,out int previous)&&previous!=target)FlushGather(source);
             gatherLogTarget[source]=target;gatherLog.TryGetValue(source,out float current);gatherLog[source]=current+amount;
@@ -603,6 +609,7 @@ namespace Frontier
                 "BankIncome" or "CustomsDuty"=>"Coin",
                 "HaciendaIncome" or "TerraceFoodIncome"=>"Food",
                 "IncaTimberIncome" or "TerraceWoodIncome"=>"Wood",
+                "FeitoriaIncome"=>"Food, wood and coin",
                 "FactoryIncome"=>e?.factoryMode??"Unknown",
                 "SejmPolicyIncome"=>SejmResource(e).ToString(),
                 _=>Get(target)?.def.resource.ToString()??"Coin"

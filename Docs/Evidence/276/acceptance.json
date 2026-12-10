@@ -1,0 +1,92 @@
+{
+  "candidate": 276,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "6df3d0e41653a5f218ec0d87b4fbd806da48c992",
+  "referenceSources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-de-update-13-58326/",
+    "https://aoe3database.com/cards/team-house-of-braganca"
+  ],
+  "editMode": {
+    "path": "Builds/PortugueseCommerce276/edit-final.xml",
+    "sha256": "ff731ebfcb8311119ca4e86ca87db26e71aa91c1990ba75e0f86031f4bd5a0ff",
+    "result": "Passed",
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiTradeRoute096Tests": 2,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.PalisadeTests": 9,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.Portuguese098Tests": 3,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.ProgressionTests": 6,
+      "Frontier.Tests.TradeMonopoly094Tests": 3,
+      "Frontier.Tests.TradeRouteUpgrades096Tests": 5
+    }
+  },
+  "playMode": {
+    "path": "Builds/PortugueseCommerce276/play-commerce.xml",
+    "sha256": "482ef20e0ad3ec1932a2c21e3f58e105e1aebc585301ae26a401f8b5b3a27e80",
+    "result": "Passed",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.DutchBankWagonInputTests": 1,
+      "Frontier.Tests.PortugueseCommerceInputTests": 1
+    }
+  },
+  "firstCompile": {
+    "path": "Builds/PortugueseCommerce276/edit-first-compile.log",
+    "sha256": "8ec14962e1db3d4173369d5b6c6a3818bc2d813d7e4bc5da26be554ba60e0690",
+    "correction": "Resolve each trade socket location through its referenced world entity in both test fixtures."
+  },
+  "contentRulesAdded": {
+    "techs": [
+      "portuguese_feitorias",
+      "portuguese_road_charter"
+    ],
+    "cards": [
+      "card_portuguese_feitorias",
+      "card_portuguese_road_charter"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "aab200798e4103dd04097e55b47c29142c5c5c07e668a1dcfeea032cf71fc708",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "14d71fa22990accf5a9a8f3db5e82c4cd9acb766a5cfea4faf21d21cec8a0078",
+    "Assets/Frontier/Presentation/FrontierHudBattleSelection.cs": "38c43cb2d6fa832e13c13bd1eee26602988eddf1cc0de8e0cd77607360e25e50",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "f22a25c2d1c4a75d8fd41bc7cd989261c6a3c8213c874d42be22059828ee1a33",
+    "Assets/Frontier/Simulation/Economy.cs": "f05ff2dce198993132067b873cfc198d5ee927b67a7ab4d1c722631e800a1c29",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "e3f04b78772308a368f014d423f74ac695b80d0b67fa3bab9a6af19afa085169",
+    "Assets/Frontier/Simulation/PortugueseCommerce.cs": "654e8c03625b131c75e24d2d2a18e63a83bda7235b831c21c74fc3c5b5a1eb5b",
+    "Assets/Frontier/Simulation/PortugueseCommerce.cs.meta": "01c8cb3713fe33c4026c69e9fb69c4ef8ada18cec2199cccb61bdaf73c2beaa7",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "158e9e64e389df4b9a910376ef35d8a391771ee700ac1c0e1cd55d9a0d39023f",
+    "Assets/Frontier/Simulation/TradeRouteUpgrades096.cs": "bbf35239fa1873d1745905de4f98437f3d60e37ec88f9434f2cd427f917ce4fa",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "5299e68de153672efc758639d4faaff47919e6838ee3e80f225a21c37b6c0b7f",
+    "Assets/Frontier/Tests/EditMode/DutchBankingTests.cs": "c04b62148a178932e2ab28cd6169c865e2991b929a1a6e0fbd9a7fe99c290e69",
+    "Assets/Frontier/Tests/EditMode/PortugueseCommerceTests.cs": "1a65069ae152c96037030bd248684f771c838943de03c4a7d33b3f74fd362f3d",
+    "Assets/Frontier/Tests/EditMode/PortugueseCommerceTests.cs.meta": "1f3cdcd4b06488a37946640906784881fc0a9e6e92ba04014dd744cc22b03b3d",
+    "Assets/Frontier/Tests/PlayMode/PortugueseCommerceInputTests.cs": "07995e6a3c908c1ac578d0d196d9887683190b770e86a9302bfed7e8fdb3a64a",
+    "Assets/Frontier/Tests/PlayMode/PortugueseCommerceInputTests.cs.meta": "e62ff9d3e3aafb24e274041a91a06a0ba842fe78527d450802430752d92c4a69",
+    "Assets/Resources/Localization/zh-Hans.json": "248b0ef52c6b5718a6a9bd9b5c630a6cb459e7e4f13c42f830f7774d64b878eb",
+    "Assets/Resources/Rules.json": "7101dff76024d8003a8a23225fb0fc5f1964b05ce8d33ad6b910ca7c0f33145f"
+  },
+  "scope": {
+    "Frontier.Tests.PortugueseCommerceTests.FeitoriasScaleWithCompletedTownCentersAndStopWhenOneFalls": "One shipment through the normal command, a fully paid Commerce Age, a real covered wagon deployment, cold construction restore, actual income doubling after the second Town Center completes, and loss of the income when destroyed.",
+    "Frontier.Tests.PortugueseCommerceTests.TeamCharterAllowsAnAgeOneAllyToFinishBothFreeUpgradesAndRivalsGetDeliveries": "In a four-player capped-Age-II skirmish, the sponsor sends the team shipment and its Age I ally completes Stagecoach and Railroad without paying. The permission and pending project persist after the sponsor resigns. A rival then collects a normal coin delivery from the accelerated route.",
+    "Frontier.Tests.PortugueseCommerceTests.APreviouslyPaidUpgradeKeepsItsReceiptAndRefundWhenTheTeamCharterArrives": "A duplicate team shipment is refused in transit. A teammate receives the charter after queuing a paid upgrade, restores the paid queue, cancels it for the recorded refund, then starts the free version.",
+    "Frontier.Tests.PortugueseCommerceTests.EarlyAiUsesTheTeamCharterWhenTheTeamOwnsTheMajority(True)": "An allied Age I AI with no resources starts the ordinary Stagecoach order with majority control.",
+    "Frontier.Tests.PortugueseCommerceTests.EarlyAiUsesTheTeamCharterWhenTheTeamOwnsTheMajority(False)": "With the same charter on a minority-held route, the AI leaves the upgrade idle.",
+    "Frontier.Tests.PortugueseCommerceTests.PortugueseAiUsesFeitoriasAndASecondTownFromTheNormalOpening": "Normal Portuguese versus French opening from Age I on Frontier seed 314159. Feitorias is earned and shipped, and a second Town Center is actually deployed and completed.",
+    "Frontier.Tests.PortugueseCommerceTests.AnOrdinary275SaveRetainsItsEarlierDeckAndAQueuedPaidUpgrade": "The prior rules catalog generates the save, all earlier deck entries stay in it, and the originally paid upgrade completes after restore.",
+    "Frontier.Tests.PortugueseCommerceInputTests.HomeCityCommerceCardsShowTownIncomeAndFreeEarlyRailroad": "Through normal PlayMode inputs, send both cards, inspect town income, click the free Stagecoach and Railroad controls, and reach tier two while still in Age II."
+  },
+  "incomeObservation": "FEITORIAS_10SECONDS one=5F/2.4W/2.4C two=10F/4.8W/4.8C afterLoss=5F/2.4W/2.4C",
+  "charterObservation": "ROAD_CHARTER allyAge=1 routeTier=2 allyPaid=0 rivalCoins=40.0",
+  "normalOpening": "PORTUGUESE_OPENING charterArrived=72.2s secondTownIncome=281.0s passiveWood=50.1"
+}

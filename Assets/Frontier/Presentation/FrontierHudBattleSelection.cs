@@ -143,6 +143,12 @@ namespace Frontier
                 compactSelectionHover.SetMessage(selection.text + "\n" + compactSelectionHealth.text + "\n" + details.text);
                 return;
             }
+            if(selected.owner==game.ObserverPlayer&&world.HasFeitoriaIncome(selected))
+            {
+                details.text="Feitorias · income per second\n+0.5 food · +0.24 wood · +0.24 coin";
+                compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
+                return;
+            }
             if((selected.def.id is World.IncaCourier or World.IncaTambo)&&selected.owner==game.ObserverPlayer&&selected.Complete)
             {
                 bool isStation=selected.def.id==World.IncaTambo;

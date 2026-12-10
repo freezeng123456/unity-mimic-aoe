@@ -11839,6 +11839,22 @@
   ],
   "techs": [
     {
+      "id": "portuguese_feitorias",
+      "name": "Feitorias",
+      "description": "Every completed Town Center produces 0.5 food, 0.24 wood and 0.24 coin per second.",
+      "civilization": "portuguese",
+      "age": 1,
+      "building": ""
+    },
+    {
+      "id": "portuguese_road_charter",
+      "name": "Team Road Charter",
+      "description": "Your team can research both public trade route upgrades at no cost in any age. Every post benefits when each upgrade completes.",
+      "civilization": "portuguese",
+      "age": 2,
+      "building": ""
+    },
+    {
       "id": "river_branch_charter",
       "name": "Branch Bank Charter",
       "description": "Build one additional Bank and train up to five additional Settlers.",
@@ -20004,6 +20020,24 @@
     }
   ],
   "cards": [
+    {
+      "id": "card_portuguese_feitorias",
+      "name": "Feitorias",
+      "description": "Every completed Town Center produces 0.5 food, 0.24 wood and 0.24 coin per second.",
+      "civilization": "portuguese",
+      "age": 1,
+      "tech": "portuguese_feitorias",
+      "travel": 35
+    },
+    {
+      "id": "card_portuguese_road_charter",
+      "name": "Team Road Charter",
+      "description": "Your team can research both public trade route upgrades at no cost in any age. Every post benefits when each upgrade completes.",
+      "civilization": "portuguese",
+      "age": 2,
+      "tech": "portuguese_road_charter",
+      "travel": 35
+    },
     {
       "id": "river_bank_wagon_2",
       "name": "Bank Wagon",

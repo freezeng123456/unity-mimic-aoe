@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemovePortugueseCommerceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveDutchBankingRules(previous)&&hash==RulesHash(previous))return true;
             var addedRevolutions=Array.FindAll(previous.revolutions,route=>route.id is World.PolishHungarianUprising or World.PolishAmericanVolunteers);
             if(addedRevolutions.Length>0)
@@ -260,6 +261,7 @@ namespace Frontier
             var dojos=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
+            var roadCharterTeams=new HashSet<int>();
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -298,6 +300,14 @@ namespace Frontier
                     p.state.marketWoodPressure<=rules.market.maxPrice-rules.market.basePrice&&SnapshotCodec.Finite(p.state.marketIncome)&&
                     SnapshotCodec.Finite(p.state.marketSold)&&SnapshotCodec.Finite(p.state.marketBought),"market economy");
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
+                if(Array.IndexOf(p.technologies,PortugueseFeitorias)>=0)
+                    Require(!independence&&diplomacy.civilization==Portuguese&&rules.Tech(PortugueseFeitorias)!=null,"Feitoria income authorization");
+                if(Array.IndexOf(p.technologies,PortugueseRoadCharter)>=0)
+                {
+                    Require(!independence&&diplomacy.civilization==Portuguese&&diplomacy.age>=2&&
+                        rules.Tech(PortugueseRoadCharter)!=null,"Portuguese road charter authorization");
+                    roadCharterTeams.Add(teams[i]);
+                }
                 restoredMeiji[i]=Array.IndexOf(p.technologies,MeijiRestorationTechnology)>=0;
                 imperialMeiji[i]=Array.IndexOf(p.technologies,MeijiImperialTechnology)>=0;
                 hasBritishRangers[i]=Array.IndexOf(p.technologies,BritishRangersTechnology)>=0;
@@ -368,7 +378,8 @@ namespace Frontier
                 }
             }
             Require(s.tradeRouteTier>=0&&s.tradeRouteTier<=2&&
-                (s.tradeRouteTier==0||s.schema==WorldSnapshot.CurrentSchema&&s.maxAge>=TradeRouteUpgradeFor(s.tradeRouteTier).age),"trade route tier");
+                (s.tradeRouteTier==0||s.schema==WorldSnapshot.CurrentSchema&&
+                    (s.maxAge>=TradeRouteUpgradeFor(s.tradeRouteTier).age||roadCharterTeams.Count>0)),"trade route tier");
             EntityState upgradingTradePost=null;
             Dictionary<int,EntitySnapshot> lakotaPlazas=null;
             var livingLakotaPlazas=new HashSet<int>();
@@ -835,10 +846,13 @@ namespace Frontier
                     else if(job.kind==TradeUpgradeJob)
                     {
                         var upgrade=TradeRouteUpgradeFor(s.tradeRouteTier+1);
+                        bool chartered=job.choice==PortugueseRoadCharter;
                         Require(s.schema==WorldSnapshot.CurrentSchema&&upgradingTradePost==null&&upgrade.tier!=0&&job.item==upgrade.name&&e.owner>=0&&
                             e.Alive&&e.Complete&&definition.id=="trade_post"&&!s.players[e.owner].state.eliminated&&
-                            s.players[e.owner].state.age>=upgrade.age&&job.duration==upgrade.seconds&&job.elapsed<job.duration&&
-                            job.paid.Equals(upgrade.cost)&&job.count==1&&job.population==0,"trade route upgrade queue");
+                            job.duration==upgrade.seconds&&job.elapsed<job.duration&&job.count==1&&job.population==0&&
+                            (chartered?roadCharterTeams.Contains(teams[e.owner])&&job.paid.Equals(new Cost()):
+                                string.IsNullOrEmpty(job.choice)&&s.players[e.owner].state.age>=upgrade.age&&job.paid.Equals(upgrade.cost)),
+                            "trade route upgrade queue");
                         upgradingTradePost=e;known=true;
                     }
                     else if(job.kind==ItalianContractJob)

@@ -117,7 +117,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeDutchBanking(RuleCatalog current)
         {
-            var previous = SnapshotCodec.Clone(current);
+            var previous = PortugueseCommerceTests.CatalogBeforePortugueseCommerce(current);
             previous.entities = previous.entities.Where(entity=>entity.id!=World.BankWagon).ToArray();
             previous.techs = previous.techs.Where(technology=>technology.id!=World.DutchBranchCharter).ToArray();
             previous.cards = previous.cards.Where(card=>card.id!=World.BankWagonCard&&card.id!=World.DutchBranchCharterCard).ToArray();

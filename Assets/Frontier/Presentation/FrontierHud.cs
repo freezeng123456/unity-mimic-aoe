@@ -134,7 +134,8 @@ namespace Frontier
             if(selected?.def.id=="trade_post")
             {
                 var world=game.World;
-                key=unchecked(((key*31+world.TradeRouteTier)*31+(world.TradeRouteUpgradePost?.id??0))*31+(int)selected.tradeMode);
+                key=unchecked((((key*31+world.TradeRouteTier)*31+(world.TradeRouteUpgradePost?.id??0))*31+(int)selected.tradeMode)*31+
+                    (world.HasPortugueseRoadCharter(p.id)?1:0));
             }
             if(selected?.def.id=="explorer"&&p.civilization==World.Portuguese)
                 key=unchecked((key*31+(game.World.SpyglassCooldownRemaining(p.id)>0?1:0))*31+(game.Controls.SpyglassMode?1:0));
@@ -835,13 +836,15 @@ namespace Frontier
             if(socket!=null&&world.TradeRouteTier<2)
             {
                 int nextTier=world.TradeRouteTier+1;
-                var upgrade=World.TradeRouteUpgradeFor(nextTier);
+                var upgrade=world.TradeRouteUpgradeForPlayer(player,nextTier);
+                bool chartered=world.HasPortugueseRoadCharter(player);
                 string reason=world.TradeRouteUpgradeReason(player,post,nextTier);
-                string tooltip="Age "+upgrade.age+" · "+upgrade.seconds+"s. The route carries "+upgrade.speedMultiplier.ToString("0.0#")+
+                string terms=chartered?"Team road charter · no cost":"Age "+upgrade.age;
+                string tooltip=terms+" · "+upgrade.seconds+"s. The route carries "+upgrade.speedMultiplier.ToString("0.0#")+
                     "× as fast as the original caravan. Every trading post benefits, including opponents.";
                 if(nextTier==1)tooltip+=world.IndependenceActive?" Unlocks single-resource deliveries for everyone.":" Unlocks food, wood and coin deliveries for everyone.";
                 if(reason!="")tooltip+="\n"+reason;
-                add(upgrade.name.ToUpperInvariant()+"\n"+ShortCost(upgrade.cost),()=>{
+                add(upgrade.name.ToUpperInvariant()+"\n"+(chartered?"FREE":ShortCost(upgrade.cost)),()=>{
                     SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.UpgradeTradeRoute,actors=new[]{post.id},index=nextTier});
                     InvalidateActions();
                 },tooltip,reason=="");
