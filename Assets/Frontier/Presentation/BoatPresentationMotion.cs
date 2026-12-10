@@ -10,6 +10,10 @@ namespace Frontier
         public Transform SternOar,FishingGear,Rudder;
         public MeshRenderer Wake;
         public float HullLength=1.64f;
+        internal const float SinkingSeconds=2.45f;
+        internal const float DamagedThreshold=.70f;
+        internal const float FloodingThreshold=.35f;
+        internal static float ListSide(int entityId)=>(entityId&1)==0?1f:-1f;
         private Vector3 muzzle;
         internal bool HasMuzzle { get; private set; }
         internal bool FiresBroadside { get; private set; }
@@ -34,12 +38,12 @@ namespace Frontier
             return Quaternion.Angle(previousHeading,starboard)<=Quaternion.Angle(previousHeading,port)?starboard:port;
         }
 
-        internal Vector3 ShotOffset(Quaternion heading, Quaternion bearing)
+        internal Vector3 ShotOffset(Quaternion heading, Quaternion bearing,Quaternion hullAttitude)
         {
             var localMuzzle=muzzle;
             if(FiresBroadside&&Vector3.Dot(heading*Vector3.right,bearing*Vector3.forward)<0)
                 localMuzzle.x=-localMuzzle.x;
-            return heading*localMuzzle;
+            return heading*hullAttitude*localMuzzle;
         }
         readonly List<UnitRig> crew=new List<UnitRig>();
         Quaternion oarRotation,gearRotation,rudderRotation;
@@ -101,6 +105,29 @@ namespace Frontier
                     Wake.SetPropertyBlock(wakeProperties);
                 }
             }
+        }
+
+        internal void ApplyHullPose(Quaternion heading,AnimationPose pose,float health,float deathElapsed,float time,int id)
+        {
+            float size=Mathf.InverseLerp(1.6f,2.55f,HullLength);
+            float side=ListSide(id);
+            if(pose.state==UnitPoseState.Death)
+            {
+                float elapsed=Mathf.Clamp01(deathElapsed/SinkingSeconds);
+                float growth=Mathf.SmoothStep(0,1,elapsed);
+                float roll=side*Mathf.Lerp(74,49,size)*growth;
+                float pitch=Mathf.Lerp(15,36,size)*growth;
+                transform.localPosition=new Vector3(0,-HullLength*Mathf.Pow(elapsed,1.7f)*1.65f,0);
+                transform.rotation=heading*Quaternion.Euler(pitch,0,roll);
+                return;
+            }
+            float flooding=Mathf.SmoothStep(0,1,Mathf.InverseLerp(DamagedThreshold,.15f,health));
+            float swell=Mathf.Sin(time*1.8f+id*.73f);
+            float list=side*(flooding*Mathf.Lerp(16,12,size)+pose.hurt*5);
+            transform.localPosition=new Vector3(0,swell*.023f-flooding*HullLength*.11f,0);
+            transform.rotation=heading*Quaternion.Euler(pose.hurt*-4+swell*.9f,0,list+swell*1.4f);
+            if(Wake!=null&&Wake.enabled)
+                Wake.transform.SetPositionAndRotation(transform.parent.position,heading);
         }
     }
 }

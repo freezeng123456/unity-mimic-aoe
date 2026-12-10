@@ -1,0 +1,149 @@
+{
+  "candidate": 271,
+  "baseline": "0af9a796a25973a7038977e1f809dab31379c5ca",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-update-9476/"
+  ],
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Presentation/BoatPresentationMotion.cs": "1ca7396d5deae19112361f88fc612027009e4190c3ede582d0d79bdf39488258",
+    "Assets/Frontier/Presentation/CombatFeedback.cs": "1bd9b7e7c6756acc0d48fc9e72a759aa8ad8b3cc843cd58f0d108bed264928e1",
+    "Assets/Frontier/Presentation/WorldView.cs": "e78aae78006169574213afdd764f58d9ed96def560d8ca2c41515ade7aa454d9",
+    "Assets/Frontier/Tests/PlayMode/WaterInput061Tests.cs": "e58158d3f8edabc2a1fec67129caf1102cb9acbd5ba2ae50ae6173c279005176"
+  },
+  "playMode": {
+    "path": "Builds/NavalDamage271/play-verified.xml",
+    "sha256": "3f63834e0fe042de1e7686cdf356d32ffd11f615eecf172cd6c83d35919605dd",
+    "result": "Passed",
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.CombatPowder132Tests": 4,
+      "Frontier.Tests.CombatPresentationTests": 12,
+      "Frontier.Tests.FishTrapInputTests": 2,
+      "Frontier.Tests.NavalMissionInputTests": 10,
+      "Frontier.Tests.ProceduralMeshOwnershipTests": 2,
+      "Frontier.Tests.WaterInput061Tests": 9,
+      "Frontier.Tests.WaterPresentation061Tests": 11
+    }
+  },
+  "editMode": {
+    "path": "Builds/NavalDamage271/edit-scoped.xml",
+    "sha256": "e89086ca8779baf48116e2c29e25d434d7f1c67f7d1b711151aceef083bc8946",
+    "result": "Passed",
+    "total": 39,
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.NavalFormationTests": 6,
+      "Frontier.Tests.NavalTransport065Tests": 17,
+      "Frontier.Tests.WaterNavigation061Tests": 16
+    },
+    "allowlist": {
+      "path": "Builds/NavalDamage271/edit-allowlist.txt",
+      "sha256": "a41ce2dd4bc1f3b25d6adb7e8f90fd059be41c639a94fc84aa1a11623505cf56"
+    },
+    "mixedRiverPassage": "River maneuver: land=200; landArrived=200; ships=12; shipsArrived=12; crossed=212; simSeconds=87.5; peakPlanarStep=0.60001; peakHeightStep=0.24000; peakTickMs=973.0493"
+  },
+  "initialEditMode": {
+    "path": "Builds/NavalDamage271/edit-acceptance.xml",
+    "sha256": "7967ead0c62c9ab690c68583b810e57ed533afd88584bf6499583c4c8dff5256",
+    "result": "Failed(Child)",
+    "total": 40,
+    "passed": 39,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.NavalFormationTests": 6,
+      "Frontier.Tests.NavalTransport065Tests": 17,
+      "Frontier.Tests.WaterNavigation061Tests": 16
+    },
+    "canceledRerun": {
+      "log": "Builds/NavalDamage271/edit-parent-filter.log",
+      "sha256": "f10825af10f1c099d541b3a9210a7b9d5e006d0bd504cb25cd49ecb6b566c543",
+      "reason": "The regex matched the parameterized method node. NUnit parent matching could select both cases, so the owned test runner was stopped and replaced by a leaf-name allowlist."
+    },
+    "outOfScopeCase": {
+      "name": "Frontier.Tests.WaterNavigation061Tests.MixedArmyPassesBothWaysWhileTwelveShipsUseTheUnderpass(400)",
+      "result": "Failed",
+      "landUnitsArrived": 291,
+      "landUnits": 400,
+      "shipsArrived": 12,
+      "ships": 12,
+      "simSeconds": 240,
+      "scope": "The whole-fixture filter inadvertently included this deferred scale test. The test directly runs World simulation and does not instantiate the ship presentation. The scoped rerun excluded it."
+    }
+  },
+  "coverage": {
+    "Frontier.Tests.WaterInput061Tests.NavalCombatShowsDamageAndSinksTheShipWithFoamAndTimber": "A real frigate Attack order hits an Ottoman gunboat on Winding River Valley. The damaged and flooded renderers appear at actual health thresholds. The wreck remains after the infantry lifetime, carries four detached physics-free fragments, and is hidden with the hull when current vision is lost.",
+    "Frontier.Tests.WaterInput061Tests.PaidDockRepairClearsTheSmokeAndList": "Confirmed dock repair consumes resources, restores hit points and clears both the damage emitters and the hull list.",
+    "Frontier.Tests.WaterInput061Tests.RetiringAnUnarmedBoatClearsItWithoutASinkingEffect": "Voluntary retirement removes the vessel without naval combat spray or fragments.",
+    "Frontier.Tests.WaterInput061Tests.GunboatShotLeavesTheBarrelAndTheHitDisturbsTheWaterline": "The barrel, flash and tracer agree through the normal firing path. Impact foam sits on the waterline.",
+    "Frontier.Tests.NavalMissionInputTests.MovingFrigateUpdatesItsRenderedWakeThenStopsItOnHoldAndDeath": "Frigate wake advances with the simulation and stops at hold and removal.",
+    "Frontier.Tests.NavalMissionInputTests.MovingMonitorUpdatesItsRenderedWakeThenStopsItOnHoldAndDeath": "Monitor wake advances with the simulation and stops at hold and removal.",
+    "Frontier.Tests.NavalMissionInputTests.MovingTransportUpdatesItsRenderedWakeThenStopsItOnHoldAndDeath": "Transport wake advances with the simulation and stops at hold and removal.",
+    "Frontier.Tests.WaterNavigation061Tests.GunboatBombardsBankBuildingThenRetargetsSpecificLandSoldier": "A gunboat accepts an attack order against a specific dock, damages it, then fires on a specifically targeted pike unit.",
+    "Frontier.Tests.WaterNavigation061Tests.MixedArmyPassesBothWaysWhileTwelveShipsUseTheUnderpass(200)": "Two groups of 100 land units reach their opposite-bank goals while all 12 boats reach their routes under the bridges."
+  },
+  "capture": {
+    "map": "winding",
+    "width": 960,
+    "height": 540,
+    "attacker": "French frigate",
+    "target": "Ottoman gunboat",
+    "fixture": "Controlled actors and a fixed GameCamera, with showcase lighting and return fire disabled. Attack, hits and death use ordinary commands and simulation ticks.",
+    "testReport": {
+      "path": "Builds/NavalDamage271/play-acceptance.xml",
+      "sha256": "6f5c6ae3663606744abd44cc97b0d3cbbcdc194cb2d66bc9ebbacb1db92c80a4",
+      "result": "Passed",
+      "total": 50,
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.CombatPowder132Tests": 4,
+        "Frontier.Tests.CombatPresentationTests": 12,
+        "Frontier.Tests.FishTrapInputTests": 2,
+        "Frontier.Tests.NavalMissionInputTests": 10,
+        "Frontier.Tests.ProceduralMeshOwnershipTests": 2,
+        "Frontier.Tests.WaterInput061Tests": 9,
+        "Frontier.Tests.WaterPresentation061Tests": 11
+      }
+    },
+    "frames": [
+      {
+        "path": "Builds/NavalDamage271/AcceptanceFrames/01-intact.jpg",
+        "sha256": "f92e9defcdb5d200437a17050d67cbb78465e3cd8dca7346d940542fd4240e3b",
+        "width": 960,
+        "height": 540,
+        "bytes": 59090
+      },
+      {
+        "path": "Builds/NavalDamage271/AcceptanceFrames/02-damaged.jpg",
+        "sha256": "2f81a3aa9f9b12bedfe136cad6169f1bd15c0ab40eff35dbfe741a4a731b8285",
+        "width": 960,
+        "height": 540,
+        "bytes": 59511
+      },
+      {
+        "path": "Builds/NavalDamage271/AcceptanceFrames/03-flooding.jpg",
+        "sha256": "4712c0c6a6391329f3d78b6b5b7283bf22b7cd71be9a04d805cd47364780224b",
+        "width": 960,
+        "height": 540,
+        "bytes": 59261,
+        "showcasePath": "Docs/Showcase/naval271-flooding.jpg"
+      },
+      {
+        "path": "Builds/NavalDamage271/AcceptanceFrames/04-sinking.jpg",
+        "sha256": "dc534fa097e9d6894fab1b45118a130a46c745c6306f1f5c9b93278b437f37b6",
+        "width": 960,
+        "height": 540,
+        "bytes": 58915,
+        "showcasePath": "Docs/Showcase/naval271-sinking.jpg"
+      }
+    ]
+  }
+}

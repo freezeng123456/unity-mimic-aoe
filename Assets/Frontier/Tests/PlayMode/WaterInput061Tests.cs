@@ -1,8 +1,11 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 
 namespace Frontier.Tests
@@ -146,6 +149,146 @@ namespace Frontier.Tests
                 var result=world.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Move,
                     actors=new[]{boat.id},point=point});
                 Assert.IsTrue(result.accepted,result.reason);
+            }
+        }
+
+        [UnityTest] public IEnumerator NavalCombatShowsDamageAndSinksTheShipWithFoamAndTimber()
+        {
+            game.ReturnToMenu();
+            game.SelectedMap=MapTopology.Winding;
+            game.PlayerCivilization="france";
+            game.OpponentCivilization="ottoman";
+            game.StartMatch();
+            var world=game.World;
+            var bend=world.Layout.Channels[0].Centers.OrderByDescending(p=>p.x).First();
+            foreach(var e in world.Entities.ToArray())if(e.def.kind!=EntityKind.Building)world.Remove(e);
+            var frigate=world.Rules.Entity("frigate");
+            var gunboat=world.Rules.Entity("gunboat");
+            var attacker=SpawnHere(frigate.id,0,world.WaterNavigation.NearestWalkable(bend+new Vector2(-2,-5),frigate.radius));
+            var target=SpawnHere(gunboat.id,1,world.WaterNavigation.NearestWalkable(bend+new Vector2(1,4),gunboat.radius));
+            Assert.IsTrue(world.IsWater(attacker.position)&&world.IsWater(target.position));
+            target.attackReadyAt=world.Time+180; // Keep this controlled exchange on a single target.
+            world.Fog.Tick(world.Entities);
+            yield return Ready();
+            var model=session.GetComponentsInChildren<BoatPresentationMotion>().Single(m=>m.transform.parent.name=="Entity "+target.id).transform;
+            var feedback=game.View.GetComponentInChildren<CombatFeedback>();
+            var camera=game.GameCamera;
+            camera.transform.position=new Vector3(bend.x+15,19,bend.y-14);
+            camera.transform.LookAt(new Vector3(bend.x,0,bend.y));
+            camera.orthographicSize=9.4f;
+            float waterline=world.Layout.WaterHeight;
+            float full=world.MaxHp(target);
+            string shots=System.Environment.GetEnvironmentVariable("FRONTIER_NAVAL_DAMAGE_CAPTURE_DIR");
+            if(!string.IsNullOrWhiteSpace(shots))
+            {
+                var sun=new GameObject("Ship damage study illumination").AddComponent<Light>();
+                sun.transform.SetParent(session.transform,false);sun.type=LightType.Directional;
+                sun.color=new Color(1,.96f,.86f);sun.intensity=1.27f;sun.transform.rotation=Quaternion.Euler(47,-32,0);
+            }
+            yield return CaptureHullFrame(camera,shots,"01-intact");
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{attacker.id},
+                order=OrderKind.Attack,target=target.id}).accepted);
+            for(int i=0;i<240&&target.hp>full*.69f;i++)world.Tick(.1f);
+            yield return Ready();
+            Assert.That(target.hp/full,Is.InRange(.36f,.69f));
+            Assert.IsTrue(feedback.GetComponentsInChildren<Transform>().Any(t=>t.name=="Damaged hull smoke"));
+            yield return CaptureHullFrame(camera,shots,"02-damaged");
+
+            for(int i=0;i<240&&target.hp>full*.35f;i++)world.Tick(.1f);
+            yield return Ready();
+            Assert.IsTrue(target.Alive);
+            var critical=feedback.GetComponentsInChildren<Transform>().Single(t=>t.name=="Flooded hull smoke and foam");
+            var wash=critical.Find("Flash or impact core");
+            Assert.IsTrue(wash.GetComponent<Renderer>().enabled);
+            Assert.That(wash.position.y,Is.EqualTo(waterline+.075f).Within(.001f));
+            Assert.Less(model.position.y,waterline-.06f);
+            yield return CaptureHullFrame(camera,shots,"03-flooding");
+
+            for(int i=0;i<320&&target.Alive;i++)world.Tick(.1f);
+            Assert.IsFalse(target.Alive);
+            var death=world.Events.Single(e=>e.kind=="Death"&&e.entity==target.id);
+            Assert.AreEqual(0,death.target);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Damage"&&e.entity==attacker.id&&e.target==target.id));
+            yield return Ready();
+            for(int i=0;i<12;i++)world.Tick(.1f);
+            yield return Ready();
+            Assert.IsTrue(model.gameObject.activeInHierarchy,"The hull should remain above the water briefly after the usual infantry death lifetime.");
+            Assert.Less(model.position.y,waterline-.5f);
+            var wreck=feedback.GetComponentsInChildren<Transform>().Single(t=>t.name=="Naval wreck and foam");
+            var timbers=wreck.GetComponentsInChildren<MeshRenderer>().Where(m=>m.name=="Detached hull timber"&&m.enabled).ToArray();
+            Assert.AreEqual(4,timbers.Length);
+            Assert.IsTrue(timbers.All(t=>t.transform.parent==wreck&&t.GetComponent<Collider>()==null));
+            yield return CaptureHullFrame(camera,shots,"04-sinking");
+
+            world.Fog.RestoreState(new int[world.Fog.CaptureState().Length]);
+            yield return Ready();
+            Assert.IsFalse(model.gameObject.activeInHierarchy);
+            Assert.IsFalse(wreck.gameObject.activeInHierarchy);
+        }
+
+        [UnityTest] public IEnumerator RetiringAnUnarmedBoatClearsItWithoutASinkingEffect()
+        {
+            yield return River(new Vector2(64,27));
+            var boat=SpawnHere("fishing_boat",0,new Vector2(64,27));
+            yield return Ready();
+            var visual=session.GetComponentsInChildren<BoatPresentationMotion>().Single();
+            Assert.IsTrue(game.World.Issue(new GameCommand{player=0,kind=CommandKind.Disband,actors=new[]{boat.id}}).accepted);
+            yield return Ready();
+            Assert.IsFalse(visual.gameObject.activeInHierarchy);
+            var feedback=game.View.GetComponentInChildren<CombatFeedback>();
+            Assert.IsFalse(feedback.GetComponentsInChildren<Transform>().Any(t=>t.name=="Naval wreck and foam"));
+        }
+
+        [UnityTest] public IEnumerator PaidDockRepairClearsTheSmokeAndList()
+        {
+            yield return River(new Vector2(62,28));
+            var world=game.World;
+            var shore=world.Layout.DockSites[0][0];
+            var dock=SpawnHere("dock",0,shore);
+            Assert.IsTrue(world.FindSpawnPositions(dock,1,world.Rules.Entity("gunboat"),out var berth));
+            var boat=SpawnHere("gunboat",0,berth[0]);
+            var feedback=game.View.GetComponentInChildren<CombatFeedback>();
+            float full=world.MaxHp(boat);
+            world.Tick(.1f);
+            world.ApplyDamage(boat,full*.85f,DamageKind.Siege,-1);
+            Assert.That(boat.hp/full,Is.InRange(.10f,.25f));
+            game.Controls.Focus(boat.position);
+            game.Controls.Select(boat);
+            yield return Ready();
+            Assert.IsTrue(feedback.GetComponentsInChildren<Transform>().Any(t=>t.name=="Flooded hull smoke and foam"));
+            var motion=session.GetComponentsInChildren<BoatPresentationMotion>().Single();
+            Assert.Less(motion.transform.position.y,world.Layout.WaterHeight-.08f);
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.DockRepair,actors=new[]{boat.id},target=dock.id}).accepted);
+            for(int i=0;i<450&&boat.hp<full-.01f;i++)world.Tick(.1f);
+            yield return Ready();
+            Assert.AreEqual(full,boat.hp,.02f);
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Payment"&&e.entity==boat.id&&e.hasEconomy&&e.economy.hasRepair));
+            Assert.IsFalse(feedback.GetComponentsInChildren<Transform>().Any(t=>t.name is "Damaged hull smoke" or "Flooded hull smoke and foam"));
+            Assert.That(motion.transform.position.y,Is.EqualTo(world.Layout.WaterHeight).Within(.03f));
+        }
+
+        private static IEnumerator CaptureHullFrame(Camera camera,string directory,string name)
+        {
+            if(string.IsNullOrWhiteSpace(directory))yield break;
+            Directory.CreateDirectory(directory);
+            const int width=960,height=540;
+            var target=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32);
+            var sample=new Texture2D(width,height,TextureFormat.RGB24,false);
+            var previous=RenderTexture.active;
+            try
+            {
+                RenderPipeline.SubmitRenderRequest(camera,new UniversalRenderPipeline.SingleCameraRequest{destination=target});
+                yield return null;
+                RenderTexture.active=target;
+                sample.ReadPixels(new Rect(0,0,width,height),0,0);
+                sample.Apply();
+                File.WriteAllBytes(Path.Combine(directory,name+".jpg"),sample.EncodeToJPG(87));
+            }
+            finally
+            {
+                RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(sample);
             }
         }
     }

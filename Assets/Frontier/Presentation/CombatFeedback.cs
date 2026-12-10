@@ -10,8 +10,9 @@ namespace Frontier
         {
             public GameObject go;public Renderer renderer;public readonly MaterialPropertyBlock tint=new MaterialPropertyBlock();
             public float start,duration;public Vector3 origin,scale;
-            public int healer,patient;public bool fire,dust,heavy,navalFire,waterImpact;public float variation;public Color color;
+            public int healer,patient,markedFrame;public bool fire,dust,heavy,navalFire,waterImpact,sinking;public float variation;public Color color;
             public readonly Transform[] smoke=new Transform[3];public readonly Renderer[] smokeRenderers=new Renderer[3];
+            public MeshRenderer[] timbers;
         }
         private World world;private Transform parent;private int observer,eventCursor;
         private System.Func<int,float,Vector3?> muzzleOrigin;
@@ -19,14 +20,18 @@ namespace Frontier
         private readonly Stack<Effect> pool=new Stack<Effect>();
         private readonly Dictionary<int,float> healingShownAt=new Dictionary<int,float>();
         private readonly Dictionary<int,Effect> buildingFires=new Dictionary<int,Effect>();
+        private readonly Dictionary<int,Effect> damagedHulls=new Dictionary<int,Effect>();
+        private readonly List<int> unmarkedHulls=new List<int>();
         private readonly HashSet<int> visibleFires=new HashSet<int>();
         private readonly List<int> extinguishedFires=new List<int>();
         private Material material,smokeMaterial,foamMaterial,sprayMaterial;
         private Texture2D smokeTexture,flashTexture,foamTexture,sprayTexture;
+        private Mesh timberMesh;
         public const int Capacity=48;
         public int ActiveCount=>active.Count;
         public int PooledCount=>pool.Count;
         public int BurningBuildingCount=>buildingFires.Count;
+        private bool HasRoom=>active.Count+buildingFires.Count+damagedHulls.Count<Capacity;
         public void Bind(World value,int player,Transform effectParent,System.Func<int,float,Vector3?> fireOrigin=null)
         {
             Dispose();world=value;observer=player;parent=effectParent!=null?effectParent:transform;
@@ -44,6 +49,8 @@ namespace Frontier
             // and historic Siege feedback, never infer history from mutable entity state.
             return ev!=null&&ev.kind=="Fire"&&(ev.hasFireMode?ev.fireMelee:ev.message=="Melee");
         }
+        internal static bool IsNavalCombatDeath(World at,SimEvent ev)=>ev.kind=="Death"&&ev.target>=0&&
+            at.Get(ev.entity) is EntityState ship&&ship.def.kind==EntityKind.Unit&&ship.def.waterborne&&at.IsWater(ev.position);
         public void Tick()
         {
             if(world==null)return;
@@ -55,13 +62,18 @@ namespace Frontier
                 {Recycle(effect);active.RemoveAt(i);continue;}
                 float t=Mathf.Clamp01(elapsed/effect.duration);
                 Animate(effect,t);
+                if(effect.sinking)AnimateTimbers(effect,t);
             }
+            unmarkedHulls.Clear();
+            foreach(var mark in damagedHulls)
+                if(mark.Value.markedFrame!=Time.frameCount||!world.IsVisible(observer,world.Get(mark.Key)))unmarkedHulls.Add(mark.Key);
+            foreach(int id in unmarkedHulls){Recycle(damagedHulls[id]);damagedHulls.Remove(id);}
             UpdateBuildingFires();
             if(world.Paused)return;
             for(;eventCursor<world.Events.Count;eventCursor++)
             {
                 var ev=world.Events[eventCursor];float duration;Vector3 scale;Color color;
-                bool heavy=false,navalFire=false,waterImpact=false;
+                bool heavy=false,navalFire=false,waterImpact=false,sinking=false;
                 if(ev.kind=="Fire"&&!IsMeleeFire(ev))
                 {
                     var source=world.Get(ev.entity);
@@ -81,7 +93,18 @@ namespace Frontier
                     color=new Color(.58f,.48f,.34f);
                 }
                 else if(ev.kind=="Death")
-                {duration=.85f;scale=Vector3.one*.72f;color=new Color(.48f,.42f,.32f);}
+                {
+                    var target=world.Get(ev.entity);
+                    if(target?.def.waterborne==true&&target.def.kind==EntityKind.Unit)
+                    {
+                        if(!IsNavalCombatDeath(world,ev))continue;
+                        sinking=waterImpact=true;
+                        duration=BoatPresentationMotion.SinkingSeconds;
+                        scale=Vector3.one*Mathf.Clamp(target.def.radius,.72f,1.45f);
+                    }
+                    else{duration=.85f;scale=Vector3.one*.72f;}
+                    color=new Color(.48f,.42f,.32f);
+                }
                 else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)
                 {
                     if(!world.IsVisible(observer,world.Get(ev.entity))||!world.IsVisible(observer,world.Get(ev.target)))continue;
@@ -89,10 +112,11 @@ namespace Frontier
                     duration=.36f;scale=new Vector3(.32f,.12f,.32f);color=new Color(.77f,.88f,.72f);
                 }
                 else continue;
-                if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||active.Count+buildingFires.Count>=Capacity)continue;
-                var effect=pool.Count>0?pool.Pop():Create();effect.go.name="Pooled combat feedback";effect.start=ev.time;effect.duration=duration;effect.scale=scale;
+                if(world.Time-ev.time>=duration||!CanDisplay(world,observer,ev)||!HasRoom)continue;
+                var effect=pool.Count>0?pool.Pop():Create();effect.go.name=sinking?"Naval wreck and foam":"Pooled combat feedback";
+                effect.start=ev.time;effect.duration=duration;effect.scale=scale;
                 effect.fire=ev.kind=="Fire";effect.dust=ev.kind is "Impact" or "RidgeJavelinImpact" or "Death";effect.heavy=heavy;effect.color=color;
-                effect.navalFire=navalFire;effect.waterImpact=waterImpact;
+                effect.navalFire=navalFire;effect.waterImpact=waterImpact;effect.sinking=sinking;
                 SetEffectMaterials(effect);
                 effect.variation=Mathf.Repeat(ev.entity*.618034f+ev.position.x*.17f+ev.position.y*.23f,1);
                 effect.healer=ev.kind=="Heal"?ev.entity:0;effect.patient=ev.kind=="Heal"?ev.target:0;
@@ -119,6 +143,7 @@ namespace Frontier
                 effect.go.transform.SetParent(parent,false);effect.go.transform.position=effect.origin;
                 effect.go.transform.rotation=facing.sqrMagnitude>.0001f?Quaternion.LookRotation(facing):Quaternion.identity;
                 Animate(effect,Mathf.Clamp01((world.Time-ev.time)/duration));
+                if(sinking)AnimateTimbers(effect,Mathf.Clamp01((world.Time-ev.time)/duration));
                 effect.go.SetActive(true);active.Add(effect);
             }
         }
@@ -196,6 +221,100 @@ namespace Frontier
             effect.renderer.sharedMaterial=effect.waterImpact?foamMaterial:material;
             var cloudMaterial=effect.waterImpact?sprayMaterial:smokeMaterial;
             foreach(var renderer in effect.smokeRenderers)renderer.sharedMaterial=cloudMaterial;
+            if(effect.timbers!=null&&!effect.sinking)
+                foreach(var timber in effect.timbers)timber.enabled=false;
+        }
+
+        internal void MarkHullDamage(int id,Transform model,Vector3 waterline,float hullLength,float health)
+        {
+            if(world==null)return;
+            float side=BoatPresentationMotion.ListSide(id);
+            var deck=model.TransformPoint(new Vector3(side*hullLength*.19f,.56f,-hullLength*.24f));
+            if(world.Fog.At(observer,new Vector2(deck.x,deck.z))!=VisibilityState.Visible)return;
+            if(!damagedHulls.TryGetValue(id,out var effect))
+            {
+                if(damagedHulls.Count>=12||!HasRoom)return;
+                effect=pool.Count>0?pool.Pop():Create();
+                effect.go.transform.SetParent(parent,false);
+                effect.waterImpact=false;effect.sinking=false;
+                SetEffectMaterials(effect);
+                effect.renderer.sharedMaterial=foamMaterial;
+                effect.go.SetActive(true);damagedHulls.Add(id,effect);
+            }
+            effect.markedFrame=Time.frameCount;
+            bool critical=health<=BoatPresentationMotion.FloodingThreshold;
+            effect.go.name=critical?"Flooded hull smoke and foam":"Damaged hull smoke";
+            effect.go.transform.SetPositionAndRotation(waterline,Quaternion.identity);
+            effect.go.transform.localScale=Vector3.one;
+            effect.renderer.enabled=critical;
+            var camera=Camera.main;
+            var billboard=camera!=null?camera.transform.rotation:Quaternion.identity;
+            if(critical)
+            {
+                var foam=effect.renderer.transform;
+                foam.position=new Vector3(deck.x,waterline.y+.075f,deck.z);
+                foam.rotation=Quaternion.Euler(90,model.rotation.eulerAngles.y,0);
+                float pulse=Mathf.Sin(world.Time*4+id)*.13f;
+                foam.localScale=new Vector3(hullLength*(.68f+pulse),hullLength*(1.62f+pulse),1);
+                effect.tint.SetColor("_BaseColor",new Color(.75f,.90f,.92f,.46f+pulse));
+                effect.renderer.SetPropertyBlock(effect.tint);
+            }
+            float spread=hullLength*(critical?.73f:.48f);
+            for(int i=0;i<effect.smoke.Length;i++)
+            {
+                float time=Mathf.Repeat(world.Time*.64f+i*.333f+id*.21f,1);
+                var smoke=effect.smoke[i];smoke.gameObject.SetActive(true);
+                smoke.position=deck+new Vector3((time*.52f+i*.10f)*spread,.18f+time*spread*2.4f,time*spread*.32f);
+                smoke.rotation=billboard*Quaternion.AngleAxis(i*71+time*34,Vector3.forward);
+                smoke.localScale=Vector3.one*spread*(.52f+time*1.1f);
+                float gray=critical?.32f:.55f;
+                effect.tint.SetColor("_BaseColor",new Color(gray,gray*.96f,gray*.9f,Mathf.Sin(time*Mathf.PI)*(critical?.82f:.66f)));
+                effect.smokeRenderers[i].SetPropertyBlock(effect.tint);
+            }
+        }
+
+        private void AnimateTimbers(Effect effect,float progress)
+        {
+            if(effect.timbers==null)
+            {
+                if(timberMesh==null)
+                {
+                    timberMesh=new Mesh{name="Split hull timber"};
+                    timberMesh.vertices=new[]{new Vector3(-.09f,0,-.48f),new Vector3(.10f,0,-.52f),
+                        new Vector3(.15f,0,.32f),new Vector3(-.015f,0,.54f),new Vector3(-.14f,0,.29f),
+                        new Vector3(-.09f,-.065f,-.48f),new Vector3(.10f,-.065f,-.52f),
+                        new Vector3(.15f,-.065f,.32f),new Vector3(-.015f,-.065f,.54f),new Vector3(-.14f,-.065f,.29f)};
+                    timberMesh.triangles=new[]{0,2,1,0,3,2,0,4,3,5,6,7,5,7,8,5,8,9,
+                        0,1,6,0,6,5,1,2,7,1,7,6,2,3,8,2,8,7,3,4,9,3,9,8,4,0,5,4,5,9};
+                    timberMesh.uv=new[]{new Vector2(0,0),new Vector2(1,0),new Vector2(1,.8f),new Vector2(.48f,1),new Vector2(0,.8f),
+                        new Vector2(0,0),new Vector2(1,0),new Vector2(1,.8f),new Vector2(.48f,1),new Vector2(0,.8f)};
+                    timberMesh.RecalculateNormals();timberMesh.RecalculateTangents();
+                }
+                effect.timbers=new MeshRenderer[4];
+                var wood=ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Wood,new Color(.29f,.19f,.105f));
+                for(int i=0;i<effect.timbers.Length;i++)
+                {
+                    var debris=new GameObject("Detached hull timber");
+                    debris.transform.SetParent(effect.go.transform,false);
+                    debris.AddComponent<MeshFilter>().sharedMesh=timberMesh;
+                    var renderer=debris.AddComponent<MeshRenderer>();renderer.sharedMaterial=wood;
+                    renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                    effect.timbers[i]=renderer;
+                }
+            }
+            float thrown=Mathf.Clamp01(progress*2.25f);
+            float spread=.24f+2.4f*Mathf.Sqrt(progress);
+            for(int i=0;i<effect.timbers.Length;i++)
+            {
+                float angle=(i*.25f+effect.variation)*Mathf.PI*2;
+                var timber=effect.timbers[i];
+                timber.transform.localPosition=new Vector3(Mathf.Cos(angle)*spread,.06f+Mathf.Sin(thrown*Mathf.PI)*1.02f-
+                    Mathf.SmoothStep(0,.47f,Mathf.InverseLerp(.70f,1,progress)),Mathf.Sin(angle)*spread);
+                timber.transform.localRotation=Quaternion.Euler(Mathf.Sin(thrown*Mathf.PI)*58,angle*Mathf.Rad2Deg+progress*62,i*21*(1-thrown));
+                timber.transform.localScale=Vector3.one*(.77f+i*.18f);
+                var p=timber.transform.position;
+                timber.enabled=world.Fog.At(observer,new Vector2(p.x,p.z))==VisibilityState.Visible;
+            }
         }
 
         private void UpdateBuildingFires()
@@ -221,10 +340,10 @@ namespace Frontier
                 var target=world.Get(id);
                 if(!buildingFires.TryGetValue(id,out var effect))
                 {
-                    if(active.Count+buildingFires.Count>=Capacity)continue;
+                    if(!HasRoom)continue;
                     effect=pool.Count>0?pool.Pop():Create();
                     effect.go.name="Burning building";
-                    effect.waterImpact=false;
+                    effect.waterImpact=false;effect.sinking=false;
                     SetEffectMaterials(effect);
                     effect.go.transform.SetParent(parent,false);
                     effect.go.SetActive(true);
@@ -345,9 +464,12 @@ namespace Frontier
             foreach(var effect in active)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}active.Clear();
             foreach(var effect in buildingFires.Values)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}
             buildingFires.Clear();visibleFires.Clear();extinguishedFires.Clear();
+            foreach(var effect in damagedHulls.Values)if(effect.go!=null){effect.go.SetActive(false);Destroy(effect.go);}
+            damagedHulls.Clear();unmarkedHulls.Clear();
             while(pool.Count>0){var effect=pool.Pop();if(effect.go!=null)Destroy(effect.go);}
             if(foamMaterial!=null)Destroy(foamMaterial);if(sprayMaterial!=null)Destroy(sprayMaterial);
             if(foamTexture!=null)Destroy(foamTexture);if(sprayTexture!=null)Destroy(sprayTexture);
+            if(timberMesh!=null)Destroy(timberMesh);timberMesh=null;
             foamMaterial=null;sprayMaterial=null;foamTexture=null;sprayTexture=null;
             if(material!=null)Destroy(material);if(smokeMaterial!=null)Destroy(smokeMaterial);if(smokeTexture!=null)Destroy(smokeTexture);if(flashTexture!=null)Destroy(flashTexture);material=null;smokeMaterial=null;smokeTexture=null;flashTexture=null;world=null;eventCursor=0;healingShownAt.Clear();
         }

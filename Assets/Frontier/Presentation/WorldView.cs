@@ -392,6 +392,7 @@ namespace Frontier
         }
         private void Release(EntityVisual visual)
         {
+            if(visual.boatMotion?.Wake!=null)visual.boatMotion.Wake.enabled=false;
             visual.root.gameObject.SetActive(false);visual.root.name="Pooled "+visual.key;if(!pool.TryGetValue(visual.key,out var stack)){stack=new Stack<EntityVisual>();pool[visual.key]=stack;}
             if(visual.architecture!=null&&stack.Count>=8){Destroy(visual.root.gameObject);return;}stack.Push(visual);
         }
@@ -420,7 +421,7 @@ namespace Frontier
                 v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,barRenderer=bar.GetComponent<Renderer>(),rig=model.GetComponent<UnitRig>(),skinned=skinned,animalWalk=model.GetComponent<QuadrupedWalk>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
             }
             v.root.gameObject.SetActive(true);v.root.name="Entity "+entity.id;v.root.position=EntityPosition(entity);v.model.localScale=Vector3.one;v.model.localPosition=Vector3.zero;
-            v.firedAt=v.hurtAt=v.deathAt=-1000;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.healthBarStatus=null;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
+            v.firedAt=v.hurtAt=v.deathAt=-1000;v.navalSinking=false;v.firedMelee=false;v.pickReady=false;v.pickRootPosition=v.root.position;v.poseSeen=false;v.nextOffscreenPose=0;v.ringTintReady=false;v.healthFraction=-1;v.healthBarStatus=null;v.facing=CanShowMedicalActivity076(game.World,game.ObserverPlayer,entity)&&entity.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(entity.facing.x,0,entity.facing.y)):Quaternion.identity;if(entity.def.id=="dock"){var direction=game.World.DockWaterDirection(entity.position);v.facing=Quaternion.Euler(0,-Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,0);}
             if(v.roleMarker!=null)TintLine(v.roleMarker,game.World.AreAllies(game.ObserverPlayer,entity.owner)?new Color(.16f,.78f,.89f):new Color(.98f,.96f,.78f));
             v.model.rotation=v.facing;v.animalWalk?.ResetMotion(v.root.position,entity.id);v.rig?.RestoreInitialPose();v.rig?.ResetStride();v.skinned?.SetOwner(entity.owner);v.skinned?.ResetPlayback(game.World.Time,entity.id);
             SettlementBuildingGround.Attach(game.World,entity,v.root,v.architecture);
@@ -488,8 +489,10 @@ namespace Frontier
                 }
                 if(!show)
                 {
-                    if(!entity.Alive&&entity.def.kind==EntityKind.Unit&&world.Time-visual.deathAt<Mathf.Max(.7f,(visual.skinned?.DeathDuration??0)+.05f)&&world.Fog.At(game.ObserverPlayer,entity.position)==VisibilityState.Visible)
-                    {visual.root.gameObject.SetActive(true);visual.circle.gameObject.SetActive(false);visual.health.gameObject.SetActive(false);ApplyPose(visual,entity,world);continue;}
+                    float deathDuration=entity.def.waterborne?(visual.navalSinking?BoatPresentationMotion.SinkingSeconds:0):
+                        Mathf.Max(.7f,(visual.skinned?.DeathDuration??0)+.05f);
+                    if(!entity.Alive&&entity.def.kind==EntityKind.Unit&&world.Time-visual.deathAt<deathDuration&&world.Fog.At(game.ObserverPlayer,entity.position)==VisibilityState.Visible)
+                    {visual.root.gameObject.SetActive(true);visual.circle.gameObject.SetActive(false);visual.health.gameObject.SetActive(false);if(visual.roleMarker!=null)SetActive(visual.roleMarker.gameObject,false);ApplyPose(visual,entity,world);continue;}
                     if(!entity.Alive){Release(visual);visuals.Remove(entity.id);}else visual.root.gameObject.SetActive(false);
                     continue;
                 }
@@ -503,6 +506,7 @@ namespace Frontier
                 if(visual.deathAt>=0)
                 {
                     visual.deathAt=visual.firedAt=visual.hurtAt=-1000;
+                    visual.navalSinking=false;
                     visual.poseSeen=false;
                     visual.root.position=targetPosition;
                 }
@@ -587,6 +591,8 @@ namespace Frontier
                     if(relevant||!visual.poseSeen||Time.unscaledTime>=visual.nextOffscreenPose)
                     {int count=PoseCount(visual);ApplyPose(visual,entity,world);LastPoseApplications+=PoseCount(visual)-count;visual.poseSeen=true;visual.nextOffscreenPose=Time.unscaledTime+OffscreenPoseInterval;}
                     else LastOffscreenPoseSkips++;
+                    if(relevant&&visual.boatMotion!=null&&entity.hp<maxHp*BoatPresentationMotion.DamagedThreshold)
+                        combatFeedback.MarkHullDamage(entity.id,visual.model,visual.root.position,visual.boatMotion.HullLength,entity.hp/maxHp);
                 }
             }
             UpdateRememberedBuildings(world,game.ObserverPlayer);
@@ -631,11 +637,13 @@ namespace Frontier
             {
                 var ev=world.Events[animationEventCursor];if((ev.visibilityMask&(1<<game.ObserverPlayer))==0)continue;
                 if(ev.kind!="Fire"&&ev.kind!="Damage"&&ev.kind!="Death")continue;
+                bool sinking=ev.kind=="Death"&&CombatFeedback.IsNavalCombatDeath(world,ev);
                 int id=ev.kind=="Damage"?ev.target:ev.entity;
                 if(!visuals.TryGetValue(id,out var visual))
                 {
                     var entity=world.Get(id);
-                    if(entity==null||entity.def.kind!=EntityKind.Unit||world.Time-ev.time>=.7f||world.Fog.At(game.ObserverPlayer,entity.position)!=VisibilityState.Visible)continue;
+                    float lifetime=sinking?BoatPresentationMotion.SinkingSeconds:.7f;
+                    if(entity==null||entity.def.kind!=EntityKind.Unit||world.Time-ev.time>=lifetime||world.Fog.At(game.ObserverPlayer,entity.position)!=VisibilityState.Visible)continue;
                     visual=Acquire(entity);visuals.Add(id,visual);
                 }
                 if(ev.kind=="Fire")
@@ -646,11 +654,13 @@ namespace Frontier
                         Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y)):visual.facing;
                     if(!visual.firedMelee&&visual.boatMotion?.HasMuzzle==true)
                     {
+                        var hullAttitude=Quaternion.Inverse(visual.facing)*visual.model.rotation;
                         visual.facing=visual.boatMotion.GunneryHeading(bearing,visual.facing);
                         if(CombatFeedback.CanDisplay(world,game.ObserverPlayer,ev))
                         {
                             var waterline=new Vector3(ev.position.x,world.Layout.WaterHeight,ev.position.y);
-                            var origin=waterline+visual.boatMotion.ShotOffset(visual.facing,bearing);
+                            var origin=waterline+visual.model.localPosition+
+                                visual.boatMotion.ShotOffset(visual.facing,bearing,hullAttitude);
                             StoreMuzzleOrigin(world,ev,origin);
                         }
                     }
@@ -658,7 +668,7 @@ namespace Frontier
                     if(!visual.firedMelee&&visual.skinned?.Muzzle!=null)pendingMuzzleEvents.Add(ev);
                 }
                 else if(ev.kind=="Damage"&&ev.message!=World.HillsideWoundReason)visual.hurtAt=ev.time;
-                else if(ev.kind=="Death")visual.deathAt=ev.time;
+                else if(ev.kind=="Death"){visual.deathAt=ev.time;visual.navalSinking=sinking;}
             }
         }
         private void CaptureMuzzleOrigins(World world)
@@ -737,7 +747,12 @@ namespace Frontier
             }
             visual.rig?.ApplySprintStride(ref pose,world.Time);
             UnitAnimation.Apply(visual.rig,pose,world.Time);
-            visual.boatMotion?.Apply(pose,world.Time);
+            if(visual.boatMotion!=null)
+            {
+                visual.boatMotion.Apply(pose,world.Time);
+                visual.boatMotion.ApplyHullPose(visual.facing,pose,entity.hp/world.MaxHp(entity),world.Time-visual.deathAt,world.Time,entity.id);
+                return;
+            }
             float bob=pose.moving?Mathf.Abs(Mathf.Sin(pose.locomotionPhase))*.035f:0;
             var position=new Vector3(0,bob-pose.death*.28f,0);if(!visual.model.localPosition.Equals(position))visual.model.localPosition=position;
             var rotation=visual.facing*Quaternion.Euler(pose.hurt*-9,0,pose.death*84);if(!visual.model.rotation.Equals(rotation))visual.model.rotation=rotation;
@@ -1065,7 +1080,7 @@ namespace Frontier
             }
             bounds=default;return false;
         }
-        private class EntityVisual {public string key;public Transform root,model,health,bar;public Renderer barRenderer;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee;public HealthBarStatus? healthBarStatus;public int ringTintOwner;}
+        private class EntityVisual {public string key;public Transform root,model,health,bar;public Renderer barRenderer;public UnitRig rig;public SkinnedUnitAnimation skinned;public QuadrupedWalk animalWalk;public BoatPresentationMotion boatMotion;public ArchitectureModel architecture;public int constructionStage=-1;public Quaternion facing;public float firedAt=-1000,hurtAt=-1000,deathAt=-1000,nextOffscreenPose,healthFraction=-1;public LineRenderer circle,roleMarker;public Bounds pickBounds;public Vector3 pickScale,pickRootPosition;public bool pickReady,poseSeen,ringTintReady,firedMelee,navalSinking;public HealthBarStatus? healthBarStatus;public int ringTintOwner;}
         private sealed class MuzzleShot {public Vector3 origin;public float expiresAt;}
         private class PulseVisual {public LineRenderer line;public Vector2 point;public float time;public bool waterborne;}
     }
