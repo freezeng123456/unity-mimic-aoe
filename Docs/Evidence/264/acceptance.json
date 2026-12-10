@@ -1,0 +1,52 @@
+{
+  "candidate": 264,
+  "baseline": "2a2d30a",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoeiiide-update-43871/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "playMode": {
+    "path": "Builds/ProductionOverview264/play-verified.xml",
+    "sha256": "7bd04f70ff846bda150053fdae7e8531e49971aa8c29bcf41785f2ff967837b6",
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.ClassicCivilizationUiTests": 11,
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.LocalizedProgression263Tests": 2,
+      "Frontier.Tests.ProductionOverview264Tests": 3,
+      "Frontier.Tests.Replay067IntegrationTests": 1,
+      "Frontier.Tests.SaveLoadSessionTests": 1
+    }
+  },
+  "editMode": {
+    "path": "Builds/ProductionOverview264/edit.xml",
+    "sha256": "d0cf9d6096201610f944bd3f4f0f55561268fb87ff434543b3bd3f58535ac722",
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.Brazil099Tests": 2,
+      "Frontier.Tests.ClassicCivilizationSystemsTests": 14,
+      "Frontier.Tests.JapaneseDojo112Tests": 4,
+      "Frontier.Tests.PaidShipmentTests": 4
+    }
+  },
+  "productionOverview": {
+    "distinctActiveSources": [
+      "Barracks training",
+      "Market research",
+      "Town Center age advancement",
+      "Home City shipments"
+    ],
+    "localOwnership": "A visible opponent Stable training cavalry is absent from the local player's overview.",
+    "focusAndCancel": "Following the Barracks moves selection and camera without spending resources. The existing queue cancels the selected paid order and refunds its price.",
+    "pagination": "Seven sources paginate into five and two at 125% UI scale.",
+    "heldPointer": "Cancelling the producer's last queued job while the tile is pressed does not follow a replacement or an empty producer.",
+    "automaticRecruitment": "The existing Ottoman pause button freezes progress and the overview displays the paused state.",
+    "replayObserver": "Switching from the British Town Center queue to Dutch Market research changes the visible overview without changing the replay digest."
+  },
+  "input": "macOS batch-mode Play Mode with Unity Input System pointer and key events"
+}

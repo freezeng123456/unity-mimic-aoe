@@ -61,6 +61,7 @@ namespace Frontier.Tests
             yield return Ready();
             Assert.IsTrue(shipment.interactable);
             yield return Click(ButtonCenter(shipment));
+            yield return WaitForInteraction(()=>player.shipments.Count>0,"Sending the paid Home City shipment");
             Assert.AreEqual(0,player.resources.coin,.01f);
             Assert.AreEqual(0,player.shipmentTokens);
             Assert.AreEqual(PatrolCard,player.shipments.Single().card);
@@ -99,16 +100,26 @@ namespace Frontier.Tests
             game.Controls.Select(town);
             yield return Ready();
             yield return Click(ButtonCenter(FindButton("ADVANCE AGE")));
+            yield return WaitForInteraction(()=>game.Hud.ModalVisible,"Opening the age choice panel");
             var prince=FindButton("EXILED PRINCE");
             AssertVisible("升至时代 3");
             AssertVisible("1200 食物");
             StringAssert.Contains("流亡王子 · 80 秒",Caption(prince));
             StringAssert.Contains("无额外奖励",Caption(prince));
             yield return Click(ButtonCenter(prince));
+            yield return WaitForInteraction(()=>town.queue.Count>0,"Queuing the age choice");
             Assert.AreEqual(ExiledPrince,town.queue.Single().choice);
             Assert.AreEqual(80,town.queue.Single().duration,.01f);
             Assert.AreEqual(3800,player.resources.food,.01f);
             Assert.AreEqual(4000,player.resources.coin,.01f);
+        }
+
+        private static IEnumerator WaitForInteraction(System.Func<bool> completed, string description)
+        {
+            // Pointer edges can wait for newly rebuilt UGUI hit regions.
+            float deadline=Time.realtimeSinceStartup+1;
+            while(!completed()&&Time.realtimeSinceStartup<deadline)yield return null;
+            Assert.IsTrue(completed(),description);
         }
 
         private void SelectChinese()

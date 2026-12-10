@@ -180,6 +180,38 @@ namespace Frontier.Tests
             Assert.IsFalse(File.Exists(MatchSaveStore.SlotPath(game.SaveDirectory,3)));Unchanged(files);
         }
 
+        [UnityTest] public IEnumerator ProductionOverviewTracksTheViewedPlayerWithoutChangingReplayState()
+        {
+            var world=new World(game.Rules,314159,"coast","river",3);
+            foreach(var player in world.Players)
+                player.resources=new Cost(2000,2000,2000);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var enemyMarket=world.Spawn("market",1,world.OpeningTownPosition(1)+Vector2.up*8);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item="villager"}).accepted);
+            Assert.IsTrue(world.Issue(new GameCommand{kind=CommandKind.Research,player=1,actors=new[]{enemyMarket.id},item="survival"}).accepted);
+            var simulation=new MatchSimulation(world);
+            string path=ReplayStore.PathFor(game.ReplayDirectory,"production-overview");
+            using(var recorder=new ReplayRecorder(simulation,game.CurrentReplayIdentity(),null,"production-overview",10))
+            {
+                Steps(simulation,2);
+                ReplayStore.Write(path,recorder.Finish("manual_save"),game.Rules,game.CurrentReplayIdentity());
+            }
+            Assert.IsTrue(game.LoadReplayNow(path),game.ReplayFileError);
+            yield return null;
+            yield return null;
+            string before=ReplayDigest.Compute(game.World,game.Simulation);
+            var overview=root.GetComponentsInChildren<RectTransform>().Single(t=>t.name=="Production overview");
+            StringAssert.StartsWith("Town Center\nSettler",ProductionCaption(overview));
+            if(game.ObserverPlayer!=1)game.SetObserverPlayer(1);
+            yield return null;
+            yield return null;
+            StringAssert.StartsWith("Market\nForaging Tools",ProductionCaption(overview));
+            Assert.AreEqual(before,ReplayDigest.Compute(game.World,game.Simulation));
+
+            string ProductionCaption(RectTransform panel)=>panel.GetComponentsInChildren<Button>()
+                .Single(button=>button.name=="Production item").GetComponent<FrontierHover>().message;
+        }
+
         [UnityTest] public IEnumerator SavedFourSlotRecordingColdOpensAndControllerSeekAndObserverChangesPreserveExactSimulation()
         {
             game.SkirmishMode="teams";game.SelectedMap="generated_river";game.MatchSeed=314159;game.OpponentDifficulty="easy";game.StartMatch();

@@ -61,6 +61,7 @@ namespace Frontier
         {
             var size=CanvasSize;float width=size.x;
             LayoutBattleEconomy(width);
+            LayoutProductionOverview(width);
             var bottom=(RectTransform)gamePanel.Find("Orders and economy");bottom.anchorMin=Vector2.zero;bottom.anchorMax=new Vector2(1,0);bottom.pivot=Vector2.zero;bottom.anchoredPosition=new Vector2(10,10);bottom.sizeDelta=new Vector2(-20,208);
             LayoutCompactSelection(width);
             Position(commandFrame,342,0,316,164);Position(actionViewport,10,10,295,145);ResizeActionContent(actionPanel.GetComponentsInChildren<Button>().Length);

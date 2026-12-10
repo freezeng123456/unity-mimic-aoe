@@ -243,6 +243,7 @@ namespace Frontier
             portraits?.Clear();batchTraining=false;lastShift=false;constructionPaletteOpen=false;researchPaletteOpen=false;CloseModal();ResultVisible=false;if(menuPanel!=null){menuPanel.gameObject.SetActive(false);Destroy(menuPanel.gameObject);menuPanel=null;}if(gamePanel!=null){gamePanel.gameObject.SetActive(false);Destroy(gamePanel.gameObject);}
             gamePanel=Rect(root,"Skirmish HUD",new Rect(0,0,1600,900));Fill(gamePanel);
             BuildBattleEconomy();
+            BuildProductionOverview();
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),Color.clear,true);
             bottom.GetComponent<Image>().raycastTarget=false;
             tacticalConsole=Panel(bottom,"Tactical console",new Rect(0,8,384,200),new Color(.055f,.052f,.038f,.97f));
@@ -331,6 +332,7 @@ namespace Frontier
             RefreshObjectiveSummary(w);
             UpdateExpansionPanels();
             RefreshBattleClock((int)w.Time,idle,Mathf.CeilToInt(w.CeasefireRemainingSeconds));
+            RefreshProductionOverview();
             RefreshOrderSummary079(game.Controls.CaptureBuildPlacementPreview079());
             notice.text=game.Notice;
             RefreshBattleFeedback();
@@ -862,23 +864,7 @@ namespace Frontier
                 bool exportOrder=job.kind==World.ConsulateContingentJob||job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob||
                     job.kind==World.ConsulateResearchJob;
                 bool automatic=e.def.id==World.Dojo||e.def.id==World.SummerPalace||job.kind==World.ClanOfferingJob;
-                var original=game.Rules.Entity(job.item);
-                var output=job.kind=="Train"&&original?.id=="longbow"?
-                    game.World.TrainingOutputDefinition(e.owner,original):game.World.ModernizedOutputDefinition(e.owner,original);
-                var banner=World.GetBannerArmy(job.item);
-                string name=exportOrder?ConsulateJobName111(game.World,job)??job.item:
-                    job.kind=="Age"?"Age "+job.item:job.kind=="Revolution"?game.World.RevolutionDefinition(e.owner,job.item)?.name??job.item:
-                    job.kind==World.DanishRequisitionJob?(job.item==World.DanishTimberOrder?"Timber order":"Grain order"):
-                    job.kind==World.ItalianContractJob?World.GetItalianContract(job.item)?.Name??job.item:
-                    banner?.name??UnitDisplayName(output,game.World.Players[e.owner].civilization)??game.World.ResearchName(e.owner,game.Rules.Tech(job.item))??Array.Find(game.Rules.manufactureRecipes,r=>r.id==job.item)?.name??job.item;
-                string caption=name;
-                if(job.kind=="Age"&&int.TryParse(job.item,out int age))
-                {
-                    string choiceName=game.World.AgeChoiceName(e.owner,age,job.choice);
-                    if(!string.IsNullOrEmpty(choiceName)){caption=choiceName;name+=" · "+choiceName;}
-                }
-                float remainingWork=Mathf.Max(0,job.duration-job.elapsed);
-                if(job.kind=="Train"&&original!=null)remainingWork=game.World.TrainingSeconds(e.owner,original,remainingWork);
+                var (name,caption,output,banner,remainingWork)=DescribeProduction(game.World,e,job);
                 string remaining=remainingWork.ToString("0")+"s";
                 var queueButton=Button(queuePanel,name+(job.count>1?" ×"+job.count:"")+"\n"+remaining,new Rect(i*50,0,45,31),()=>{
                     // Production can finish while this pointer gesture is held.
