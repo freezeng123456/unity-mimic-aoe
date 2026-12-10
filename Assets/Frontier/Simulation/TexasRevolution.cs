@@ -137,6 +137,8 @@ namespace Frontier
                 return false;
             if ((Array.IndexOf(player.technologies, TexasMarinesPermit)>=0)!=PoliticalCardDelivered(player, TexasMarinesCard))
                 return false;
+            if ((Array.IndexOf(player.technologies, TexasAlamoPermit)>=0)!=PoliticalCardDelivered(player, TexasAlamoCard))
+                return false;
             foreach (var tech in player.technologies)
             {
                 if (!tech.StartsWith(TexasPrefix, StringComparison.Ordinal)) continue;

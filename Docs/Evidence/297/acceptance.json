@@ -1,0 +1,99 @@
+{
+  "candidate": 297,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "da8f5550cd7b8d770390c68c341e04bac14dcf1d",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "744863c736648d70027752211ad2beed3852a7b9f254d2494491d19e8210db66",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "121193bccf08fe3efe2fdfcb7e99466734e6aa895671ad9f9a8864c2f27c2267",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "3dae83ba8a151ee497a65345a1b314dda445f638065007c0a01563563935fb16",
+    "Assets/Frontier/Presentation/ProceduralSwedish106.cs": "bcbee705f949a17c3a2acf24b68c7d458cd7ad46df49a3797906a8aa653cad2c",
+    "Assets/Frontier/Simulation/Economy.cs": "20ecbb35a83ccc3cad68c28aa2b7973531b82bdcb9d843417d5c7ee23eae6059",
+    "Assets/Frontier/Simulation/Model.cs": "3caaf46ec5bae8cb8b5ff5ab8d20474716b3bd1f8b67ab9779c1ed2e06435791",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "bb46b6e543bded1813bee589328ca0a3f397f7f3660812244225cecaf136ac53",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "4f2913a5727f4c673ac63e5e6430a20639b5e97be879dc49d4c02584faf8429f",
+    "Assets/Frontier/Simulation/OttomanPalace.cs": "07d6ac7f22a5cce985f1f2534f85b9a30e9c280145271435c3b39cc3a481a02f",
+    "Assets/Frontier/Simulation/PolishEstates.cs": "ed781c6b637b1d38e7bfd207428b6d6e8fc1df2c5a327173d95503d4c046e45c",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "f77e4ffd1b801c915322a7165d0d6941283917c133ddd86bc4f2084f62da1dd9",
+    "Assets/Frontier/Simulation/TexasFortifications.cs": "01b91c21baaef7c1421a5c7e053e81f8917c8a3c4b9c414ae68d78d688554c4e",
+    "Assets/Frontier/Simulation/TexasFortifications.cs.meta": "4a6ecc850eafe04bd56319a340bc8c02b3ff713b8d8e149e5b1db069dbc198e3",
+    "Assets/Frontier/Simulation/TexasRevolution.cs": "d6cf788ff627592c24216df4273acc4c46db4bd590fa845e68c01ce9295d9cbe",
+    "Assets/Frontier/Simulation/World.cs": "da3c42b6e6970f967104f9b577019a3247d1772570604b5d04ed86abcb179084",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "3c175d35d96d85cd211be0660e9e3b47c5f2860868eb32e97beaa7ecb2adefad",
+    "Assets/Frontier/Tests/EditMode/TexasFortificationsTests.cs": "75f29bc9d53016d7b989674cee7575372dd54dfb2ef16a39ccd32691a06362b0",
+    "Assets/Frontier/Tests/EditMode/TexasFortificationsTests.cs.meta": "fe640f7adefa71accadc4b461fb170284079cbb42e267d0057a3c3993dd844a3",
+    "Assets/Frontier/Tests/EditMode/TexasMarinesTests.cs": "dfd3e12e0d727e6961a0a150534849e351fb97da1f36cb62a1b29d090edbc1fc",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "8a3e651dcd41e55250d8215559f525fe59492210d7259ab1c4e23856ceac98d5",
+    "Assets/Resources/Rules.json": "3d942ae1e00d7a613831dbd0f101165ae832e06ff71d54339e76ab469b570eb6"
+  },
+  "sources": [
+    "https://ageofempires.fandom.com/wiki/Texas_%28revolutionary%29",
+    "https://ageofempires.fandom.com/wiki/Fort_%28Age_of_Empires_III%29",
+    "https://aoe3database.com/cards/gonzales-guns",
+    "https://ageofempires.fandom.com/wiki/Napoleon_Gun"
+  ],
+  "editMode": {
+    "count": 139,
+    "passed": 139,
+    "localReport": "Builds/TexasFortifications297/edit.xml",
+    "sha256": "35c571e95b5f2013750ed65609555a694632a2ac34d5d7a974c089a763f0bff8",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "CaliforniaUtilityWagonTests": 4,
+      "ExplorerRecoveryTests": 4,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasCommandTests": 5,
+      "TexasFortificationsTests": 5,
+      "TexasFrontlineTests": 3,
+      "TexasMarinesTests": 4,
+      "TexasRevolutionTests": 5,
+      "TexasStatehoodTests": 3,
+      "TownLevies169Tests": 6,
+      "WaterNavigation061Tests": 3
+    },
+    "focusedChecks": [
+      "Frontier.Tests.TexasFortificationsTests.Candidate296SaveOffersBothNewShipments",
+      "Frontier.Tests.TexasFortificationsTests.GunsUseTheCompletedSitesAtArrivalAcrossRestoreAndCapacityWait",
+      "Frontier.Tests.TexasFortificationsTests.MarinesReplaceBothTheAlamoShipmentAndDefendersFromRuins",
+      "Frontier.Tests.TexasFortificationsTests.NapoleonGunBombardsAndKeepsTheCommittedCaseShotThroughRestore",
+      "Frontier.Tests.TexasFortificationsTests.TheAlamoSendsSixteenAndMustersFromCompletedHostileLosses"
+    ]
+  },
+  "playMode": {
+    "count": 54,
+    "passed": 54,
+    "localReport": "Builds/TexasFortifications297/play.xml",
+    "sha256": "b1a29c6cdaee06ec9a28ff731830373cad281fc709bf7156eec36cf99b0e20ec",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "DutchBankWagonInputTests": 1,
+      "ExpeditionRushInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 7,
+      "TradeMonopoly094UiTests": 1
+    },
+    "focusedChecks": [
+      "Frontier.Tests.TexasRevolutionInputTests.GonzalesAndTheAlamoShipThroughTheHudAndDeliverAtTheBattleSites",
+      "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput",
+      "Frontier.Tests.TexasRevolutionInputTests.OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasMarinesShipThroughTheHudAndShareLevyAvailability",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralAutomaticallyStrikesFromAnAttackMove",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralPlantsASelectableInspiringFlagWithNativeInput"
+    ]
+  }
+}

@@ -46,6 +46,51 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator GonzalesAndTheAlamoShipThroughTheHudAndDeliverAtTheBattleSites()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,4000,0,"Texas fortification input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            for(int i=0;i<4;i++)world.Spawn("house",0,town.position+new Vector2(-9,-12+i*7));
+            var fort=world.Spawn(World.IndependenceFort,0,town.position+new Vector2(16,17));
+            world.Fog.Reveal(0,town.position,28);
+            var line=Enumerable.Range(-8,17).Select(x=>town.position+new Vector2(x,13))
+                .Select(point=>world.PreviewPalisadeLine(0,point,point)).First(preview=>preview.Valid);
+            var wall=world.Spawn(line.Wall,0,line.Center(0));
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("GONZALES GUNS")));
+            Assert.AreEqual(World.TexasGonzalesCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasGonzalesCard).travel+.1f);
+            Assert.AreEqual(2,world.Entities.Count(e=>e.Alive&&e.def.id==World.TexasNapoleonGun));
+            Assert.IsTrue(world.Entities.Any(e=>e.def.id==World.TexasNapoleonGun&&Vector2.Distance(e.position,fort.position)<9));
+            yield return Press(Key.Escape);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("THE ALAMO")));
+            Assert.AreEqual(World.TexasAlamoCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasAlamoCard).travel+.1f);
+            yield return Press(Key.Escape);
+            Assert.AreEqual(16,world.Entities.Count(e=>e.Alive&&e.def.id==World.TexasMinuteman));
+            world.ApplyDamage(wall,10000,DamageKind.Siege,1);
+            yield return Ready();
+            Assert.AreEqual(17,world.Entities.Count(e=>e.Alive&&e.def.id==World.TexasMinuteman));
+            Assert.AreEqual(wall.id,world.Events.Last(e=>e.kind=="TexasAlamoMustered").entity);
+        }
+
+        [UnityTest]
         public IEnumerator TexasMarinesShipThroughTheHudAndShareLevyAvailability()
         {
             game.PlayerCivilization=World.Mexico;

@@ -44,7 +44,7 @@ namespace Frontier
             rig.MeleeWeapon.gameObject.SetActive(false);
         }
 
-        private static void LeatherCannon106(Transform root,UnitRig rig,Color team)
+        private static void LeatherCannon106(Transform root,UnitRig rig,Color team,bool bronze)
         {
             Color oak=new Color(.42f,.28f,.15f),leather=new Color(.28f,.177f,.102f);
             Color iron=new Color(.25f,.28f,.26f),copper=new Color(.63f,.44f,.25f),rope=new Color(.68f,.55f,.34f);
@@ -61,10 +61,14 @@ namespace Frontier
                 Beam(root,"Leather Cannon tapered trail",new Vector3(side*.285f,.58f,.19f),new Vector3(side*.165f,.18f,-1.02f),.126f,.15f,oak);
                 Part(root,"Leather Cannon team cheek",PrimitiveType.Cube,new Vector3(side*.355f,.46f,-.20f),new Vector3(.051f,.17f,.47f),team);
             }
-            rig.Barrel=Tube(root,"Leather Cannon leather-wrapped tube",new Vector3(0,.665f,.18f),.39f,1.35f,.065f,leather);
+            string barrelName=bronze?"Bronze field gun tube":"Leather Cannon leather-wrapped tube";
+            rig.Barrel=Tube(root,barrelName,new Vector3(0,.665f,.18f),.39f,1.35f,.065f,bronze?copper:leather);
             rig.Barrel.localRotation=Quaternion.Euler(80,0,0);
             rig.ArtilleryTravelTilt=10;rig.ArtilleryRecoil=.22f;
-            for(int i=0;i<7;i++)Tube(rig.Barrel,"Leather Cannon rope binding",new Vector3(0,-.51f+i*.16f,0),.417f,.049f,.069f,rope);
+            if(bronze)
+                Tube(rig.Barrel,"Bronze reinforce ring",new Vector3(0,-.25f,0),.43f,.10f,.070f,copper);
+            else
+                for(int i=0;i<7;i++)Tube(rig.Barrel,"Leather Cannon rope binding",new Vector3(0,-.51f+i*.16f,0),.417f,.049f,.069f,rope);
             Tube(rig.Barrel,"Leather Cannon copper muzzle",new Vector3(0,.650f,0),.405f,.132f,.073f,copper);
             Section(rig.Barrel,"Leather Cannon copper breech",new Vector3(0,-.655f,0),new Vector2(.38f,.38f),new Vector2(.34f,.34f),.105f,copper);
         }

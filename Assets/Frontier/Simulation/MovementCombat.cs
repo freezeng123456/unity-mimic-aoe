@@ -190,7 +190,8 @@ namespace Frontier
                         {
                             DamageKind splashKind=p.baseKind;
                             float raw=p.baseDamage;if(other.def.kind==EntityKind.Building&&p.siegeDamage>0){raw=p.siegeDamage;splashKind=DamageKind.Siege;}
-                            float bonus=shooter==null?1:TargetMultiplier(shooter.def,other.def,false);
+                            float bonus=p.napoleonCaseShot?TexasNapoleonCaseMultiplier(other.def):
+                                shooter==null?1:TargetMultiplier(shooter.def,other.def,false);
                             ApplyDamage(other,raw*bonus*.5f,splashKind,p.owner,p.source);
                             if(cord)BindMountedUnit(other,p);
                         }
@@ -421,13 +422,15 @@ namespace Frontier
             if(distance>range+1)return;
             BlockHealing076(e);
             bool navalVolley=TexasMarineNavalTarget(e,target);
+            bool caseShot=e.def.id==TexasNapoleonGun&&distance<TexasNapoleonCaseRange;
             DamageKind kind=navalVolley?DamageKind.Siege:melee?DamageKind.Melee:e.def.damageKind;
             float factor=AttackFactor(e,target);
-            float damage=(navalVolley?TexasMarineNavalDamage:WeaponBaseDamage(e,melee))*factor;
+            float damage=(navalVolley?TexasMarineNavalDamage:caseShot?TexasNapoleonCaseDamage:WeaponBaseDamage(e,melee))*factor;
             float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
-            float multiplier=navalVolley?TexasMarineShipBonus:TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
+            float multiplier=navalVolley?TexasMarineShipBonus:caseShot?TexasNapoleonCaseMultiplier(target.def):
+                TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
             if(kind==DamageKind.Ranged)
             {
                 if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);
@@ -465,11 +468,12 @@ namespace Frontier
             {
                 bool launched=HasGrenadeLaunchers(e);
                 float speed=e.def.projectileSpeed*(launched?1.6f:1);
-                float splash=(e.def.id==Humbaraci&&target.def.kind==EntityKind.Building)||
+                float splash=caseShot?TexasNapoleonCaseSplash:(e.def.id==Humbaraci&&target.def.kind==EntityKind.Building)||
                     (e.def.id==IncaCordThrower&&(target.def.waterborne||target.def.kind==EntityKind.Building))?0:ProjectileSplash(e);
                 Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,
                     firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/speed),
-                    damage=damage,baseDamage=baseDamage,siegeDamage=siege,baseKind=baseKind,splash=splash,kind=kind,launchedGrenade=launched,
+                    damage=damage,baseDamage=baseDamage,siegeDamage=siege,baseKind=baseKind,splash=splash,kind=kind,
+                    launchedGrenade=launched,napoleonCaseShot=caseShot,
                     incendiary=kind==DamageKind.Siege&&target.def.kind==EntityKind.Building&&(HasSiegeArchery(e)||e.def.id==IncaRaft)});
             }
             ObserveTacticShot084(e,target,kind,distance);

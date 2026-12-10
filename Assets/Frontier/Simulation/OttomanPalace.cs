@@ -35,6 +35,7 @@ namespace Frontier
         {
             if (card == null) return null;
             if (card.id == TexasSettlementCard) return Rules.Entity(card.unit);
+            if (card.id == TexasAlamoCard) return Rules.Entity(HasTexasMarines(player)?TexasMarine:TexasMinuteman);
             if (card.unit == "janissary" && HasNewOrderInfantry(player) && !card.revolutionOnly)
                 return Rules.Entity(NizamFusilier);
             return RevolutionOutputDefinition(player, Rules.Entity(card.unit));

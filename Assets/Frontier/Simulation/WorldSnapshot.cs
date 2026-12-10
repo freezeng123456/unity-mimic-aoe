@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasFortificationRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasMarinesRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasFrontlineRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasCommandRules(previous)&&hash==RulesHash(previous))return true;
@@ -1365,6 +1366,11 @@ namespace Frontier
             foreach(var projectile in s.projectiles)
             {
                 Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&(ids.Contains(projectile.target)||projectile.galleassRoundel&&projectile.target==0)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
+                if(projectile.napoleonCaseShot)
+                    Require(projectile.kind==DamageKind.Siege&&projectile.baseKind==DamageKind.Siege&&
+                        SnapshotCodec.Finite(projectile.baseDamage)&&projectile.baseDamage>=0&&projectile.splash==TexasNapoleonCaseSplash&&
+                        projectile.siegeDamage==0&&!projectile.galleassRoundel&&!projectile.ridgeJavelin&&
+                        Array.Exists(s.entities,e=>e.state.id==projectile.source&&e.definition==TexasNapoleonGun),"Napoleon Gun case shot");
                 if(projectile.ridgeJavelin)ValidateRidgeJavelin(s,projectile,Require);
                 if(projectile.galleassRoundel)
                 {

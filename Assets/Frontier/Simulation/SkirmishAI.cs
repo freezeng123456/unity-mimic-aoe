@@ -490,6 +490,8 @@ namespace Frontier
                     if(id==World.TexasFortCard&&workers.Count>=8)score+=65;
                     if(id==World.TexasBurnetCard&&Find(own,World.TexasInspiringFlag)!=null)score+=75;
                     if(id==World.TexasMarinesCard&&(Find(own,World.TexasMinuteman)!=null||Find(own,"dock")!=null))score+=80;
+                    if(id==World.TexasAlamoCard&&underAttack)score+=90;
+                    if(id==World.TexasGonzalesCard)score+=28*world.ShipmentCargoCount(player,card);
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;

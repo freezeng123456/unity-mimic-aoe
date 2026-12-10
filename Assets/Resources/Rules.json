@@ -6309,6 +6309,50 @@
       "canReceiveHealing": true
     },
     {
+      "id": "mx_texas_napoleon_gun",
+      "name": "Napoleon Gun",
+      "description": "Mobile bronze field gun. Bombards infantry and ships at distance; switches to a broad case shot inside 11.5 range.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 32832,
+      "cost": {
+        "coin": 475
+      },
+      "hp": 230,
+      "radius": 0.62,
+      "speed": 4,
+      "vision": 28,
+      "damage": 75,
+      "siegeDamage": 0,
+      "range": 23,
+      "minRange": 0,
+      "period": 3,
+      "projectileSpeed": 28,
+      "splash": 2,
+      "damageKind": 2,
+      "deploy": false,
+      "time": 45,
+      "population": 4,
+      "age": 2,
+      "batch": 2,
+      "trainXp": 45,
+      "killXp": 45,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 3
+        },
+        {
+          "tags": 2048,
+          "multiplier": 2
+        }
+      ],
+      "canReceiveHealing": true,
+      "requiredRevolution": "rev_mexico_texas",
+      "rangedResist": 0.5
+    },
+    {
       "id": "leather_cannon",
       "name": "Leather Cannon",
       "description": "Light mobile artillery that fires without setting up. Its splash is effective against infantry, but heavy cavalry can close in quickly.",
@@ -12876,6 +12920,13 @@
       "units": [
         "mx_texas_general"
       ]
+    },
+    {
+      "id": "mx_texas_alamo_permit",
+      "name": "The Alamo",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
     },
     {
       "id": "mx_texas_marines_permit",
@@ -21547,6 +21598,29 @@
       "count": 2,
       "coinCost": 500,
       "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_alamo",
+      "name": "The Alamo",
+      "description": "Sends 16 defenders. When an enemy destroys a completed building or wall, defenders rally at the ruins according to the lost structure’s value.",
+      "unit": "mx_texas_minuteman",
+      "count": 16,
+      "tech": "mx_texas_alamo_permit",
+      "travel": 40,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_gonzales_guns",
+      "name": "Gonzales Guns",
+      "description": "Deploy one Napoleon Gun at each completed Town Center and Fort when this shipment arrives.",
+      "unit": "mx_texas_napoleon_gun",
+      "count": 1,
+      "travel": 40,
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
@@ -31620,6 +31694,8 @@
         "mx_texas_statehood",
         "mx_texas_land_of_burnet",
         "mx_texas_marines",
+        "mx_texas_alamo",
+        "mx_texas_gonzales_guns",
         "mx_texas_forts",
         "mx_texas_army",
         "mx_texas_powder",

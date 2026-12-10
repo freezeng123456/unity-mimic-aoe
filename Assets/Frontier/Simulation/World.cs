@@ -186,6 +186,7 @@ namespace Frontier
             {
                 var death=incapacitated?Emit("ExplorerDowned",e.owner,e.id,e.def.name+" down"):Emit("Death",e.owner,e.id,e.def.name+" lost",0,killerOwner);
                 if(concealed)death.visibilityMask&=observed;
+                if(!incapacitated&&e.def.kind==EntityKind.Building)MusterTexasAlamo(e,killerOwner);
             }
             OnRegentRemoved(e);
         }

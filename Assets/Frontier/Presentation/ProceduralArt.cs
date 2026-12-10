@@ -157,9 +157,9 @@ namespace Frontier
                     JapaneseArtillery110(root,rig,e.def.id=="morutaru",team);
                     DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
                 }
-                if(e.def.id=="leather_cannon")
+                if(e.def.id is "leather_cannon" or World.TexasNapoleonGun)
                 {
-                    LeatherCannon106(root,rig,team);
+                    LeatherCannon106(root,rig,team,bronze:e.def.id==World.TexasNapoleonGun);
                     DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
                 }
                 if(e.def.id is "rocket" or "heavy_cannon" or "great_bombard" or "organ_gun" or "consulate_organ_gun" or World.PolishArsenalGun)

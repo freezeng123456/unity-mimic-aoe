@@ -454,6 +454,7 @@ namespace Frontier
                 if(id!=TexasSettlementCard&&shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
+                if(id==TexasGonzalesCard&&TexasGunCargoCount(player)==0)return "Need a completed Town Center or Fort";
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(id==PortugueseRoadCharterCard&&(HasPortugueseRoadCharter(player)||PortugueseRoadCharterPending(player)))
                     return "Your team already has a road charter active or in transit";
@@ -875,7 +876,16 @@ namespace Frontier
             var wagon=card.paddockWagon?Rules.Entity(PastureWagon):null;
             bool livestock=IsEdibleLivestock(d?.id);
             EntityState receiver;
-            if(livestock)
+            bool gonzales=card.id==TexasGonzalesCard;
+            if(gonzales)
+            {
+                if(!FindTexasGunLanding(p.id,d,out receiver,out unitPositions))
+                {
+                    shipment.waiting=receiver==null?"Need a completed Town Center or Fort":"Clear the exits of the Town Centers and Forts";
+                    return;
+                }
+            }
+            else if(livestock)
             {
                 if(!FindLivestockShipmentLanding(p.id,cargoCount,d,wagon,out receiver,out unitPositions,out wagonPositions))
                 {
@@ -989,7 +999,7 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock?cargoCount:shipment.quotedUnits);
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock||gonzales?cargoCount:shipment.quotedUnits);
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,

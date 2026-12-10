@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveMarines(RuleCatalog rules)
         {
+            TexasFortificationsTests.RemoveFortificationCards(rules);
             rules.cards=rules.cards.Where(card=>card.id!=World.TexasMarinesCard).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.TexasMarinesPermit).ToArray();
             rules.entities=rules.entities.Where(entity=>entity.id!=World.TexasMarine).ToArray();

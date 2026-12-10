@@ -454,6 +454,8 @@ namespace Frontier
                     float wait=w.SpyglassCooldownRemaining(p.id);
                     selectedDetails+="\nSpyglass: "+(wait>0?Mathf.CeilToInt(wait)+"s cooldown":selected.garrisonedIn==0?"READY":"Requires an unsheltered Pathfinder");
                 }
+                int defenders=selected.owner==game.ObserverPlayer?w.TexasAlamoDefenders(selected):0;
+                if(defenders>0)selectedDetails+=$"\nThe Alamo · {defenders} defenders if destroyed";
             }
             RefreshCompactSelection(selected,selectedDetails);
             if(lastShift!=game.Controls.Shift){lastShift=game.Controls.Shift;InvalidateActions();}
@@ -1124,7 +1126,7 @@ namespace Frontier
         {
             int player=game.ObserverPlayer;
             var world=game.World;
-            if(card.folwarkBonusCap<=0&&card.id is not (World.SpanishReconquistaCard or World.TexasSettlementCard))return card.count;
+            if(card.folwarkBonusCap<=0&&card.id is not (World.SpanishReconquistaCard or World.TexasSettlementCard or World.TexasGonzalesCard))return card.count;
             return world.ShipmentCargoCount(player,card,world.Players[player].shipments.Find(job=>job.card==card.id));
         }
 
@@ -1148,6 +1150,10 @@ namespace Frontier
             if(card.id==World.SpanishReconquistaCard&&HomeCityCargoCount(card)==0)summary="Unlocks the Recruitment Mission";
             if(card.id==World.TexasSettlementCard)
                 summary=HomeCityCargoCount(card)+" × "+output.name+" · Opens 70-coin settler training";
+            if(card.id==World.TexasAlamoCard)
+                summary="16 × "+output.name+" · Lost buildings and walls muster defenders";
+            if(card.id==World.TexasGonzalesCard)
+                summary=HomeCityCargoCount(card)+" × "+output.name+" · One per completed Town Center and Fort at arrival";
             if(card.paddockWagon)summary+="\n+ 1 Pasture Wagon";
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }
