@@ -21,6 +21,7 @@ namespace Frontier
         public bool muted,musicEnabled=true,environmentEnabled=true;
         public bool friendEnemyPatterns,highContrastMinimap,subtitles;
         public bool eventHints=true;
+        public string language=FrontierLocale.English;
         public HotkeyBinding[] hotkeys;
         public static PlayerSettings Defaults()=>new PlayerSettings{hotkeys=new[]{
             new HotkeyBinding(PlayerAction.AttackMove,Key.A),new HotkeyBinding(PlayerAction.Stop,Key.S),

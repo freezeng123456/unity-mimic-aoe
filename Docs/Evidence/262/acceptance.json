@@ -1,0 +1,47 @@
+{
+  "candidate": 262,
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://store.steampowered.com/app/933110/?l=english"
+  ],
+  "catalog": {
+    "language": "zh-Hans",
+    "entries": 525,
+    "patterns": 45
+  },
+  "editMode": {
+    "path": "Builds/ChineseInterface262/edit.xml",
+    "sha256": "846dd5492f70088c0bdff0fa468f4b039fa36a12415e8c158bec116dc71125d9",
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0
+  },
+  "playMode": {
+    "path": "Builds/ChineseInterface262/play-final.xml",
+    "sha256": "49ec6a56f20ace2d3b4b1fef66dceb9549187f7d5259be4ee25dbbe2334be817",
+    "passed": 18,
+    "failed": 1,
+    "skipped": 0,
+    "passingInterfaceTest": "Frontier.Tests.InterfaceLanguage262Tests.LanguageSelectionReachesFrenchOttomanBattleAndLiveArmyOrders",
+    "coverage": [
+      "English to Simplified Chinese via menu and save",
+      "CJK font on the translated menu",
+      "select France and Ottomans on the translated skirmish screen",
+      "preserve an editable deck name in its original spelling",
+      "hover food and population readouts",
+      "click localized attack move and issue a real world-position order",
+      "switch back to English from the pause menu without replacing the world"
+    ],
+    "input": "Unity Input System events through the existing controller and UGUI on macOS batch mode"
+  },
+  "baseline261": {
+    "path": "Builds/ChineseInterface262/baseline261.xml",
+    "sha256": "8f4fab4c0004e8d357cce534dd2da6794657d35adea0d9464aa75508cd18eb01",
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "commit": "7ade8ad94e0e354b55084c6502b9f478b2ee0f3d",
+    "sameExistingFailure": "Frontier.Tests.ExpansionIntegration066Tests.EnlargedUiSliderAndScrolledActionsRemainReachableThroughRealPointerGestures",
+    "message": "Enlarged worker actions must have actual overflow to exercise scrolling\n  Expected: greater than 145.0f\n  But was:  145.0f"
+  }
+}

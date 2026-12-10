@@ -18,9 +18,9 @@ namespace Frontier
         private bool CanConfigureDeck => game.InMenu && (!game.IsLan ||
             game.LanLobby?.started != true && LocalLobbySlot()?.ready != true);
 
-        private Text DeckPlanLabel(Transform parent,string value,Rect bounds,int size,Color color)
+        private Text DeckPlanLabel(Transform parent,string value,Rect bounds,int size,Color color,bool translate=true)
         {
-            var label=Label(parent,value,bounds,size,color);
+            var label=Label(parent,value,bounds,size,color,translate);
             label.supportRichText=false;
             label.verticalOverflow=VerticalWrapMode.Truncate;
             return label;
@@ -61,7 +61,7 @@ namespace Frontier
                 var plan=plans[i];
                 bool selected=string.Equals(plan.Name,selectedName,StringComparison.Ordinal);
                 var row=Panel(box,"Saved deck row "+plan.Name,new Rect(25,140+i*54,815,46),panelColor);
-                DeckPlanLabel(row,plan.Name,new Rect(12,10,340,26),19,selected?gold:ink);
+                DeckPlanLabel(row,plan.Name,new Rect(12,10,340,26),19,selected?gold:ink,translate:false);
                 DeckPlanLabel(row,plan.Cards.Count+" cards",new Rect(365,12,90,23),15,muted);
                 Button(row,selected?"SELECTED":"USE",new Rect(470,4,105,38),()=>
                 {
@@ -96,7 +96,7 @@ namespace Frontier
             void Back()=>ShowSavedDecks(editorPage,fromMenu);
             var box=Modal(replace?"REPLACE SAVED DECK":"DELETE SAVED DECK",364,Back);
             deckSetupBack=Back;
-            DeckPlanLabel(box,plan.Name,new Rect(25,82,815,37),24,gold);
+            DeckPlanLabel(box,plan.Name,new Rect(25,82,815,37),24,gold,translate:false);
             string detail=replace?"Replace its cards with the current draft?":
                 "Remove this deck from the library? The current draft will keep its cards.";
             DeckPlanLabel(box,detail,new Rect(25,137,815,62),19,ink);

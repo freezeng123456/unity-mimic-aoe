@@ -57,6 +57,30 @@ namespace Frontier.Tests
             var duplicate=service.Current;duplicate.hotkeys[1].action=duplicate.hotkeys[0].action;Assert.IsFalse(service.TryUpdate(duplicate,out _));
             CollectionAssert.AreEqual(original,File.ReadAllBytes(path));Assert.AreEqual(revision,service.Revision);
         }
+        [Test] public void InterfaceLanguageMigratesAndPersistsWithoutChangingOtherPreferences()
+        {
+            var legacy=PlayerSettings.Defaults();
+            legacy.uiScale=1.15f;
+            string oldFile=Envelope(legacy).Replace(",\"language\":\"en\"","");
+            StringAssert.DoesNotContain("\"language\"",oldFile);
+            Raw(oldFile);
+            var service=PlayerSettingsService.Load(directory);
+            Assert.AreEqual("",service.LoadError);
+            Assert.AreEqual("en",service.Current.language);
+            Assert.AreEqual(1.15f,service.Current.uiScale);
+            Assert.AreEqual(oldFile,File.ReadAllText(path));
+
+            var draft=service.Current;
+            draft.language="zh-Hans";
+            Assert.IsTrue(service.TryUpdate(draft,out string error),error);
+            Assert.AreEqual("zh-Hans",PlayerSettingsService.Load(directory).Current.language);
+            Assert.AreEqual(1.15f,PlayerSettingsService.Load(directory).Current.uiScale);
+            var persisted=File.ReadAllBytes(path);
+            draft.language="unrecognized";
+            Assert.IsFalse(service.TryUpdate(draft,out _));
+            CollectionAssert.AreEqual(persisted,File.ReadAllBytes(path));
+        }
+
         [Test] public void DefaultIdleWorkerAliasIsRetiredWithItsPrimaryKeyWhenRebound()
         {
             var service=PlayerSettingsService.Load(directory);Assert.AreEqual(PlayerAction.IdleWorker,service.Bindings.Resolve(Key.V));Assert.AreEqual(PlayerAction.IdleWorker,service.Bindings.Resolve(Key.Period));Assert.AreEqual("V / .",service.BindingLabel(PlayerAction.IdleWorker));

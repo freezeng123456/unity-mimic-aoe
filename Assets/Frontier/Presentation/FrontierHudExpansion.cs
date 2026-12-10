@@ -41,11 +41,12 @@ namespace Frontier
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
             var box=Modal("MAP & MISSION",880);
             bool beaconAvailable=preview.TryBeaconSite(out Vector2 beacon);
-            Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
+            var mapButton=Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
+            if(authored!=null)mapButton.GetComponentInChildren<FrontierInterfaceText>().SetLiteral(authored.name);
             Label(box,preview.Layout.HasLandRelief?LandReliefPresentation.Description(preview.MapId):preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
             Label(box,"SEED",new Rect(25,220,100,32),20,gold);
             var field=Rect(box,"Map seed",new Rect(130,216,210,46));field.gameObject.AddComponent<Image>().color=background;
-            var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22);
+            var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22,translate:false);
             input.textComponent=value;input.characterValidation=InputField.CharacterValidation.Integer;input.contentType=InputField.ContentType.IntegerNumber;input.characterLimit=11;input.text=game.MatchSeed.ToString();
             Button(box,"APPLY",new Rect(354,216,140,46),()=>{if(int.TryParse(input.text,out int seed)){game.MatchSeed=seed;ShowMapOptions();}else game.Notify("Enter a signed 32-bit integer seed");});
             bool commerce=World.TryCommerceLeagueRule(game.SelectedObjective,out var leagueRule);

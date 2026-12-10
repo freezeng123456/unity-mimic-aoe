@@ -102,7 +102,10 @@ namespace Frontier
             bool commerce=World.TryCommerceLeagueRule(game.SelectedObjective,out var leagueRule);
             map.texture=RenderMapPreview(preview,game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||commerce,
                 !preview.HasScenario&&(World.IsTreatyMode(game.SelectedObjective)||commerce));map.raycastTarget=false;
-            MenuButton(setup,"MAP: "+game.MapName,new Rect(970,539,380,44),()=>{game.CycleMap();ShowMenu();},selector:true);
+            var mapButton=MenuButton(setup,"MAP: "+game.MapName,new Rect(970,539,380,44),()=>{game.CycleMap();ShowMenu();},selector:true);
+            if(authored!=null)
+                mapButton.GetComponentInChildren<FrontierInterfaceText>().SetLiteral(
+                    FrontierLocale.Translate(interfaceLanguage,"Map: ")+authored.name);
             string mapSummary="Seed "+game.MatchSeed+(commerce?" · "+CommerceRuleLabel(leagueRule):"");
             Label(setup,mapSummary,new Rect(980,593,360,24),14,MenuSoftText);
             MenuButton(setup,"MAP, SEED & OBJECTIVES",new Rect(970,627,380,44),ShowMapOptions);
@@ -118,7 +121,8 @@ namespace Frontier
             MenuButton(setup,"EDIT DECK "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,new Rect(265,611,230,46),()=>ShowDeckEditor(0));
             MenuButton(setup,"SAVED DECKS",new Rect(510,611,220,46),()=>ShowSavedDecks(0,true));
             if(!string.IsNullOrEmpty(game.SelectedSavedDeckName))
-                DeckPlanLabel(setup,"Next match: "+game.SelectedSavedDeckName,new Rect(50,671,700,20),13,MenuSoftText);
+                DeckPlanLabel(setup,FrontierLocale.Translate(interfaceLanguage,"Next match: ")+game.SelectedSavedDeckName,
+                    new Rect(50,671,700,20),13,MenuSoftText,translate:false);
             string reason=DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck);
             if(reason=="")reason=game.DifficultyReason;
             if(reason=="")reason=game.RosterReason;
@@ -144,7 +148,7 @@ namespace Frontier
         private void MenuTitle(Transform parent,string text,Rect bounds,int size,Color color)
         {
             var label=Label(parent,text,bounds,size,color);
-            label.font=menuTitleFont??font;
+            label.SetLatinFont(menuTitleFont??font);
             label.fontStyle=FontStyle.Normal;
         }
 
@@ -166,15 +170,15 @@ namespace Frontier
             colors.selectedColor=new Color(1.12f,1.1f,1.02f);colors.pressedColor=new Color(.78f,.8f,.8f);
             colors.disabledColor=new Color(.46f,.43f,.37f,.82f);colors.fadeDuration=.12f;
             button.colors=colors;
-            var label=button.GetComponentInChildren<Text>();
+            var label=button.GetComponentInChildren<FrontierInterfaceText>();
             Position(label.rectTransform,primary?10:13,4,bounds.width-(primary?20:24),bounds.height-8);
             label.alignment=primary?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
             label.color=primary?new Color(.98f,.89f,.68f):MenuText;
-            label.text=System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(title.ToLowerInvariant());
-            if(title.StartsWith("AI",StringComparison.Ordinal))label.text="AI"+label.text.Substring(2);
-            if(title=="LAN CO-OP")label.text="LAN co-op";
+            string caption=System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(title.ToLowerInvariant());
+            if(title.StartsWith("AI",StringComparison.Ordinal))caption="AI"+caption.Substring(2);
+            label.text=title=="LAN CO-OP"?"LAN co-op":caption;
             label.fontStyle=primary?FontStyle.Bold:FontStyle.Normal;
-            if(navigation)label.font=menuTitleFont??font;
+            if(navigation)label.SetLatinFont(menuTitleFont??font);
             label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?16:17;
             if(selector)
             {

@@ -14,10 +14,12 @@ namespace Frontier
         public void ShowSettings(){settingsDraft=game.Settings.Current;RenderSettings(0);}
         void RenderSettings(int tab,int page=0)
         {
+            waitingBinding=PlayerAction.None;
             var box=Modal("PLAYER SETTINGS",720);bindingPage=page;
-            Button(box,"AUDIO",new Rect(25,78,258,46),()=>RenderSettings(0));
-            Button(box,"ACCESSIBILITY",new Rect(300,78,258,46),()=>RenderSettings(1));
-            Button(box,"HOTKEYS",new Rect(575,78,265,46),()=>RenderSettings(2));
+            Button(box,"AUDIO",new Rect(25,78,195,46),()=>RenderSettings(0));
+            Button(box,"ACCESSIBILITY",new Rect(232,78,195,46),()=>RenderSettings(1));
+            Button(box,"HOTKEYS",new Rect(439,78,195,46),()=>RenderSettings(2));
+            Button(box,"语言 / Language",new Rect(646,78,195,46),()=>RenderSettings(3));
             if(tab==0)
             {
                 SettingsSlider(box,"Master volume",150,settingsDraft.masterVolume,v=>settingsDraft.masterVolume=v);
@@ -38,7 +40,7 @@ namespace Frontier
                 SettingsToggle(box,"Action hints",new Rect(25,476,815,56),()=>settingsDraft.eventHints,v=>settingsDraft.eventHints=v);
                 Label(box,"Markers add distinct player shapes and friend / foe cues. Captions describe audible game events, including when sound is muted.",new Rect(25,557,815,65),17,muted);
             }
-            else
+            else if(tab==2)
             {
                 bindingPrompt=Label(box,"Click an action, then press a key. A successful rebind is saved immediately. Escape, F8–F10, digits and modifiers stay reserved.",new Rect(25,140,815,72),18,muted);
                 var actions=(PlayerAction[])Enum.GetValues(typeof(PlayerAction));int total=actions.Length-1,pages=Mathf.CeilToInt(total/8f);page=Mathf.Clamp(page,0,pages-1);bindingPage=page;
@@ -50,12 +52,27 @@ namespace Frontier
                 Button(box,"PREVIOUS",new Rect(25,550,250,50),()=>RenderSettings(2,page-1),"",page>0);
                 Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(590,550,250,50),()=>RenderSettings(2,page+1),"",page+1<pages);
             }
+            else
+            {
+                InterfaceLanguageOption(box,"English",FrontierLocale.English,153);
+                InterfaceLanguageOption(box,"简体中文",FrontierLocale.SimplifiedChinese,225);
+            }
             Button(box,"SAVE SETTINGS",new Rect(25,650,397,48),()=>
             {
                 if(game.Settings.TryUpdate(settingsDraft,out string reason)){CloseModal();if(game.InMenu)ShowMenu();else ShowPause(true);game.Notify("Player settings saved");}
                 else game.Notify("Settings not saved: "+reason);
             });
             Button(box,"BACK",new Rect(443,650,397,48),()=>{CloseModal();if(game.InMenu)ShowMenu();else ShowPause(true);});
+        }
+        void InterfaceLanguageOption(Transform box,string label,string code,float y)
+        {
+            bool selected=settingsDraft.language==code;
+            Button(box,label,new Rect(25,y,400,52),()=>
+            {
+                settingsDraft.language=code;
+                RenderSettings(3);
+            },enabled:!selected);
+            if(selected)Label(box,"✓",new Rect(396,y+11,20,24),18,gold);
         }
         void SettingsSlider(Transform parent,string name,float y,float value,Action<float> changed,float min=0,float max=1)
         {

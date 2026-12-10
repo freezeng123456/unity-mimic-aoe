@@ -19,6 +19,13 @@ namespace Frontier
         public void ApplyPreferences()
         {
             if(canvas==null)return;
+            string language=game.Options?.language??FrontierLocale.English;
+            if(interfaceLanguage!=language)
+            {
+                interfaceLanguage=language;
+                foreach(var label in root.GetComponentsInChildren<FrontierInterfaceText>(true))
+                    label.SetLanguage(language);
+            }
             canvas.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1600,900)/(game.Options?.uiScale??1);
             previousCanvasSize=CanvasSize;MarkUiLayoutDirty();InvalidateActions();
             if(menuPanel!=null)LayoutMenu();if(gamePanel!=null)LayoutGame();

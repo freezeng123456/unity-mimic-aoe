@@ -44,7 +44,7 @@ namespace Frontier
         {
             var field=Rect(parent,title,bounds);field.gameObject.AddComponent<Image>().color=panelColor;
             var input=field.gameObject.AddComponent<InputField>();
-            input.textComponent=Label(field,"",new Rect(12,7,bounds.width-24,bounds.height-14),20);
+            input.textComponent=Label(field,"",new Rect(12,7,bounds.width-24,bounds.height-14),20,translate:false);
             var hint=Label(field,title,new Rect(12,7,bounds.width-24,bounds.height-14),18,muted);
             input.placeholder=hint;input.characterLimit=numeric?5:253;
             if(numeric){input.contentType=InputField.ContentType.IntegerNumber;input.characterValidation=InputField.CharacterValidation.Integer;}

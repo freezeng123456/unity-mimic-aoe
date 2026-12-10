@@ -15,6 +15,7 @@ namespace Frontier
         private Transform actionPanel,queuePanel;
         private RectTransform minimapRect;
         private Text selection,details,notice,help,orders,clockLabel,homeTransit,homeTitle,objectiveLabel;
+        private string interfaceLanguage=FrontierLocale.English;
         public string ResourceSummary => battleEconomyRail != null ? battleResourceSummary : "";
         public string OrderSummary=>orders!=null?orders.text:"";
         public int ResourceSummaryFrame { get; private set; } = -1;
@@ -167,9 +168,14 @@ namespace Frontier
         }
         private RectTransform Panel(Transform parent,string name,Rect r,Color color,bool bottom=false)
         {var t=Rect(parent,name,r,bottom);var image=t.gameObject.AddComponent<Image>();image.color=color;return t;}
-        private Text Label(Transform parent,string text,Rect r,int size=16,Color? color=null)
+        private FrontierInterfaceText Label(Transform parent,string text,Rect r,int size=16,Color? color=null,bool translate=true)
         {
-            var t=Rect(parent,text.Length>30?text.Substring(0,30):text,r);var label=t.gameObject.AddComponent<Text>();label.font=font;foreach(char ch in text)if(ch>='\u2e80'){label.font=cjkFont??font;break;}label.fontSize=size;label.color=color??ink;label.text=text;label.raycastTarget=false;label.supportRichText=true;label.verticalOverflow=VerticalWrapMode.Overflow;return label;
+            var t=Rect(parent,text.Length>30?text.Substring(0,30):text,r);
+            var label=t.gameObject.AddComponent<FrontierInterfaceText>();
+            label.Bind(font,cjkFont,interfaceLanguage,translate);
+            label.fontSize=size;label.color=color??ink;label.text=text;label.raycastTarget=false;
+            label.supportRichText=true;label.verticalOverflow=VerticalWrapMode.Overflow;
+            return label;
         }
         private Button Button(Transform parent,string text,Rect r,Action click,string tooltip="",bool enabled=true)
         {
@@ -328,101 +334,102 @@ namespace Frontier
             RefreshBattleFeedback();
             var selected=game.Controls.FirstSelected;
             details.resizeTextForBestFit=selected?.Healer==true||World.IsShrine(selected?.def.id)||selected?.ageWonderAge>0||selected?.def.id==World.Daimyo||selected?.def.id==World.Consulate||selected?.def.id==World.Dojo||IsBannerSite113(selected?.def.id)||HasChineseWonderControls113(selected?.def.id)||selected?.def.id=="atakebune"||selected?.def.id=="fune";details.resizeTextMinSize=11;details.resizeTextMaxSize=15;
-            if(selected==null){selection.text="THE FRONTIER AWAITS";details.text=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
+            string selectedDetails;
+            if(selected==null){selection.text="THE FRONTIER AWAITS";selectedDetails=game.Autoplay||game.IsWatching?"Select objects to inspect them.\nMove the camera to follow the match.\nObservation keeps army orders read-only.":"Select units or drag a selection box.\nRight click to move, gather, build or attack.\nShift queues orders · Ctrl+0–9 saves groups.";}
             else
             {
                 string selectedName=ObjectName(w,selected);
                 selection.text=game.Controls.Selected.Count>1?game.Controls.Selected.Count+" SELECTED  ·  "+selectedName:selectedName.ToUpperInvariant();
-                details.text=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {w.WeaponRange(selected):0.#}     POP {w.PopulationCost(selected.owner,selected.def)}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
-                if(selected.Healer&&selected.owner==game.ObserverPlayer)details.text+="\n"+HealingSummary076(selected);
-                if(selected.def.canStealth&&selected.owner==game.ObserverPlayer)details.text+="\nStealth: "+(selected.stealth?(selected.revealedUntil>w.Time?"REVEALED · "+(selected.revealedUntil-w.Time).ToString("0.0")+"s":"ACTIVE · detector proximity can reveal you"):"OFF")+" · Vision "+selected.def.vision;
+                selectedDetails=$"HP {selected.hp:0}/{w.MaxHp(selected):0}     ATK {w.Attack(selected):0}     RANGE {w.WeaponRange(selected):0.#}     POP {w.PopulationCost(selected.owner,selected.def)}\n{MovementStatus084(selected)}  ·  Orders {selected.orders.Count}";
+                if(selected.Healer&&selected.owner==game.ObserverPlayer)selectedDetails+="\n"+HealingSummary076(selected);
+                if(selected.def.canStealth&&selected.owner==game.ObserverPlayer)selectedDetails+="\nStealth: "+(selected.stealth?(selected.revealedUntil>w.Time?"REVEALED · "+(selected.revealedUntil-w.Time).ToString("0.0")+"s":"ACTIVE · detector proximity can reveal you"):"OFF")+" · Vision "+selected.def.vision;
                 if(selected.def.transportShip)
                 {
                     var cargo=TransportCargoSummary079(selected);
-                    if(cargo!="")details.text+="\n"+cargo;
-                    if(selected.def.fishingBoat)details.text+="\nRight click wild fish or your fish trap to gather food.";
+                    if(cargo!="")selectedDetails+="\n"+cargo;
+                    if(selected.def.fishingBoat)selectedDetails+="\nRight click wild fish or your fish trap to gather food.";
                 }
-                else if(selected.def.id=="atakebune")details.text+="\nTrains infantry that land on a nearby clear shore.";
-                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitInterval(game.ObserverPlayer)>0)details.text+="\n"+AutoRecruitSummary(selected);
-                else if(selected.def.id=="caravan")details.text+="\n"+CaravanSummary(selected);
+                else if(selected.def.id=="atakebune")selectedDetails+="\nTrains infantry that land on a nearby clear shore.";
+                else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.AutoRecruitInterval(game.ObserverPlayer)>0)selectedDetails+="\n"+AutoRecruitSummary(selected);
+                else if(selected.def.id=="caravan")selectedDetails+="\n"+CaravanSummary(selected);
                 else if((selected.def.id=="trade_post"||selected.def.id=="trade_socket")&&w.SocketAt(selected.position)!=null)
                 {
-                    details.text+="\n"+TradeSiteSummary(w,selected);
+                    selectedDetails+="\n"+TradeSiteSummary(w,selected);
                     if(selected.owner==game.ObserverPlayer&&selected.def.id=="trade_post"&&w.PolishCharteredTrade(selected))
-                        details.text+=" · Bastion +30%";
+                        selectedDetails+=" · Bastion +30%";
                 }
-                else if(selected.def.id=="workshop")details.text+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
-                else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)details.text+="\n"+TorpSummary106(w,selected);
+                else if(selected.def.id=="workshop")selectedDetails+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
+                else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)selectedDetails+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
-                    details.text+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                    selectedDetails+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
                 else if(World.IsEdibleLivestock(selected.def.id))
                 {
                     float rate=w.LivestockFatteningRate(selected);
                     float matureFood=World.LivestockMatureFood(selected.def.id);
-                    details.text=selected.owner<0?"Unclaimed · Approach with a land unit":
+                    selectedDetails=selected.owner<0?"Unclaimed · Approach with a land unit":
                         selected.livestockHarvesting?$"{selected.remaining:0} food left · Gathering":
                         $"{selected.remaining:0}/{matureFood:0} food"+
                             (rate>0?$" · +{rate:0.##}/s":selected.remaining>=matureFood?" · Mature":"");
                 }
                 else if(selected.def.id==World.PolishFolwark&&selected.owner==game.ObserverPlayer)
-                    details.text+="\n"+selected.folwarkCharter+" charter";
+                    selectedDetails+="\n"+selected.folwarkCharter+" charter";
                 else if(selected.def.id==World.PolishPig&&selected.owner==game.ObserverPlayer)
-                    details.text+=$"\n{selected.polishPigFedSeconds/World.PolishPigMaturity:P0} grown · {World.PolishPigFood(selected)} food";
+                    selectedDetails+=$"\n{selected.polishPigFedSeconds/World.PolishPigMaturity:P0} grown · {World.PolishPigFood(selected)} food";
                 else if(selected.def.id==World.PolishSejm&&selected.owner==game.ObserverPlayer&&selected.Complete)
-                    details.text+=$"\n{World.SejmResource(selected)} · {w.SejmPolicyRate(selected.owner):0.##} / second";
+                    selectedDetails+=$"\n{World.SejmResource(selected)} · {w.SejmPolicyRate(selected.owner):0.##} / second";
                 else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
-                    details.text+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
+                    selectedDetails+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
-                    details.text+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
+                    selectedDetails+="\n"+w.MexicanHaciendaFoodRate(selected.owner).ToString("0.##")+" food / second";
                 else if(selected.def.id==World.IncaRaft&&selected.owner==game.ObserverPlayer)
-                    details.text+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
+                    selectedDetails+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
                 {
                     string reason=w.RelayShipmentReason(p.id,selected);
-                    details.text+="\n"+(w.LandShipmentRelay(p.id)==selected?"Receiving land shipments":
+                    selectedDetails+="\n"+(w.LandShipmentRelay(p.id)==selected?"Receiving land shipments":
                         reason==""?"Longhouse connected · Ready for land shipments":reason);
                 }
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.PendingAgeWonder(game.ObserverPlayer) is EntityState wonder)
-                    details.text+=$"\n{wonder.def.name} · Age {wonder.ageWonderAge} at completion\nConstruction {wonder.construction:P0}";
+                    selectedDetails+=$"\n{wonder.def.name} · Age {wonder.ageWonderAge} at completion\nConstruction {wonder.construction:P0}";
                 else if(selected.owner==game.ObserverPlayer&&selected.ageWonderAge>0&&!selected.Complete)
-                    details.text+=$"\nConstruction {selected.construction:P0} · Advances to Age {selected.ageWonderAge} when complete.\nRight click with settlers to assist.";
-                else if(World.IsShrine(selected.def.id)&&selected.owner==game.ObserverPlayer)details.text+="\n"+ShrineSummary107(w,selected);
-                else if(selected.def.id==World.GreatBuddha&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+InformersSummary108(w,p.id);
-                else if(selected.def.id==World.Daimyo&&selected.owner==game.ObserverPlayer)details.text+="\n"+DaimyoSummary108(w,selected);
-                else if(selected.def.id==World.Consulate&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+ConsulateSummary109(w,selected);
-                else if(selected.def.id==World.Dojo&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+DojoSummary112(w,selected);
-                else if(IsBannerSite113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+BannerSiteSummary113(w,selected);
-                else if(HasChineseWonderControls113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)details.text+="\n"+ChineseWonderSummary113(w,selected);
+                    selectedDetails+=$"\nConstruction {selected.construction:P0} · Advances to Age {selected.ageWonderAge} when complete.\nRight click with settlers to assist.";
+                else if(World.IsShrine(selected.def.id)&&selected.owner==game.ObserverPlayer)selectedDetails+="\n"+ShrineSummary107(w,selected);
+                else if(selected.def.id==World.GreatBuddha&&selected.owner==game.ObserverPlayer&&selected.Complete)selectedDetails+="\n"+InformersSummary108(w,p.id);
+                else if(selected.def.id==World.Daimyo&&selected.owner==game.ObserverPlayer)selectedDetails+="\n"+DaimyoSummary108(w,selected);
+                else if(selected.def.id==World.Consulate&&selected.owner==game.ObserverPlayer&&selected.Complete)selectedDetails+="\n"+ConsulateSummary109(w,selected);
+                else if(selected.def.id==World.Dojo&&selected.owner==game.ObserverPlayer&&selected.Complete)selectedDetails+="\n"+DojoSummary112(w,selected);
+                else if(IsBannerSite113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)selectedDetails+="\n"+BannerSiteSummary113(w,selected);
+                else if(HasChineseWonderControls113(selected.def.id)&&selected.owner==game.ObserverPlayer&&selected.Complete)selectedDetails+="\n"+ChineseWonderSummary113(w,selected);
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&IndianSummary117(w,selected) is string indianDetails)
-                    details.text+="\n"+indianDetails;
+                    selectedDetails+="\n"+indianDetails;
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&HausaSummary121(w,selected) is string hausaDetails)
-                    details.text+="\n"+hausaDetails;
+                    selectedDetails+="\n"+hausaDetails;
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&LakotaEconomySummary(w,selected) is string lakotaDetails)
-                    details.text+="\n"+lakotaDetails;
+                    selectedDetails+="\n"+lakotaDetails;
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&EthiopianSummary122(w,selected) is string ethiopianDetails)
-                    details.text+="\n"+ethiopianDetails;
-                else if(selected.def.id=="factory")details.text+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
-                else if(selected.def.shieldAbility)details.text+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
-                else if(selected.def.resource!=ResourceKind.None)details.text+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
+                    selectedDetails+="\n"+ethiopianDetails;
+                else if(selected.def.id=="factory")selectedDetails+="\nProduction: "+selected.factoryMode.ToUpperInvariant()+" · "+selected.factoryElapsed.ToString("0.0")+"s";
+                else if(selected.def.shieldAbility)selectedDetails+="\nShield: "+(selected.shieldReadyAt>w.Time?"CHANGING STANCE · "+(selected.shieldReadyAt-w.Time).ToString("0.0")+"s":selected.shielded?"BRACED · movement folds shield":"FOLDED · mobile");
+                else if(selected.def.resource!=ResourceKind.None)selectedDetails+=$"\n{selected.def.resource}: {(World.Sustainable(selected)?"sustainable":selected.remaining.ToString("0"))}  ·  {selected.def.gatherRate:0.##}/s per settler";
                 else if(selected.owner==game.ObserverPlayer&&selected.Complete&&World.IsIncaMilitaryShelter(selected.def.id))
-                    details.text+="\n"+IncaFortificationDetails(w,selected);
+                    selectedDetails+="\n"+IncaFortificationDetails(w,selected);
                 else if(selected.owner==game.ObserverPlayer&&selected.def.garrisonAttackLimit>0)
                 {
                     string crew=selected.def.garrisonAttackTags==Tags.Infantry?"infantry":"settlers";
-                    details.text+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing {crew} {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
+                    selectedDetails+=$"\nSheltered {selected.occupants.Count}/{selected.def.garrison} · Firing {crew} {w.GarrisonFirepowerCount(selected)}/{selected.def.garrisonAttackLimit}";
                 }
-                else if(!selected.Healer)details.text+="\n"+ObjectDescription(w,selected,w.LandmarkDescription(game.ObserverPlayer,selected));
+                else if(!selected.Healer)selectedDetails+="\n"+ObjectDescription(w,selected,w.LandmarkDescription(game.ObserverPlayer,selected));
                 if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building&&!World.IsShrine(selected.def.id)&&selected.def.id!=World.Consulate&&selected.ageWonderAge==0)
-                    details.text+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
+                    selectedDetails+="\nRally: "+(selected.rallyTarget==0?"move to flag":"gather "+selected.rallyResource+" near resource flag");
                 else if(selected.owner==game.ObserverPlayer&&w.CanRallyFromPathfinder(selected))
-                    details.text+=p.civilization=="spanish"?"\nWar Dog rally: move to flag":"\nEnvoy rally: move to flag";
+                    selectedDetails+=p.civilization=="spanish"?"\nWar Dog rally: move to flag":"\nEnvoy rally: move to flag";
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="explorer"&&p.civilization==World.Portuguese)
                 {
                     float wait=w.SpyglassCooldownRemaining(p.id);
-                    details.text+="\nSpyglass: "+(wait>0?Mathf.CeilToInt(wait)+"s cooldown":selected.garrisonedIn==0?"READY":"Requires an unsheltered Pathfinder");
+                    selectedDetails+="\nSpyglass: "+(wait>0?Mathf.CeilToInt(wait)+"s cooldown":selected.garrisonedIn==0?"READY":"Requires an unsheltered Pathfinder");
                 }
             }
-            RefreshCompactSelection(selected);
+            RefreshCompactSelection(selected,selectedDetails);
             if(lastShift!=game.Controls.Shift){lastShift=game.Controls.Shift;InvalidateActions();}
             int key=CurrentActionKey(selected);
             if((key!=actionKey||Time.unscaledTime>refreshAt)&&!(uiPointer?.IsPressed??false)&&!(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false)){actionKey=key;refreshAt=Time.unscaledTime+1;RebuildActions(selected);}
@@ -1288,9 +1295,10 @@ namespace Frontier
             if(orders==null)return;
             bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            orders.text=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
-            if(!contextLineVisible)orders.text="";
-            if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")orders.text+="\n"+reason;
+            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
+            if(!contextLineVisible)summary="";
+            if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")summary+="\n"+reason;
+            orders.text=summary;
             orders.fontSize=13;orders.resizeTextForBestFit=false;
             orders.verticalOverflow=VerticalWrapMode.Truncate;
             orders.enabled=contextLineVisible;

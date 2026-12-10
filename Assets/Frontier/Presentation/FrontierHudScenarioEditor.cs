@@ -131,7 +131,7 @@ namespace Frontier
         InputField EditorInput069(Transform parent,string title,string text,Rect rect,int limit=100)
         {
             var pane=Rect(parent,title,rect);pane.gameObject.AddComponent<Image>().color=background;
-            var input=pane.gameObject.AddComponent<InputField>();var label=Label(pane,"",new Rect(9,7,rect.width-18,rect.height-12),17);label.font=cjkFont??font;label.supportRichText=false;
+            var input=pane.gameObject.AddComponent<InputField>();var label=Label(pane,"",new Rect(9,7,rect.width-18,rect.height-12),17,translate:false);label.supportRichText=false;
             input.textComponent=label;input.characterLimit=limit;input.text=text??"";input.selectionColor=new Color(.6f,.7f,.45f,.5f);
             return input;
         }

@@ -70,20 +70,24 @@ namespace Frontier
         }
 
         // Call after the existing complete details text has been assembled.
-        private void RefreshCompactSelection(EntityState selected)
+        private void RefreshCompactSelection(EntityState selected,string description=null)
         {
             if(compactSelection==null)return;
             RefreshSelectionRoster();
             bool visible=selected!=null;
             compactSelection.gameObject.SetActive(visible);
-            if(!visible)return;
+            if(!visible)
+            {
+                if(description!=null)details.text=description;
+                return;
+            }
 
             var world=game.World;
             string name=ObjectName(world,selected);
             int count=game.Controls.Selected.Count;
             bool mixed=selectionRosterGroups.Count>1;
             selection.text=mixed?count+" SELECTED":name+(count>1?" ×"+count:"");
-            compactSelectionHover.SetMessage(selection.text+"\n"+details.text);
+            compactSelectionHover.SetMessage(selection.text+"\n"+(description??details.text));
 
             string role=selected.def.kind==EntityKind.Resource?"Resource":
                 selected.def.kind==EntityKind.Building?"Building":selected.Worker?"Worker":
@@ -111,13 +115,14 @@ namespace Frontier
             details.fontSize=14;
             if(count>1&&selectionRoster.gameObject.activeSelf)
             {
-                details.text="";
+                string rosterSummary="";
                 for(int i=0;i<Mathf.Min(2,selectionRosterGroups.Count);i++)
                 {
                     var group=selectionRosterGroups[i];
-                    details.text+=(i==0?"":" · ")+ObjectName(world,world.Get(group.firstId))+" ×"+group.count;
+                    rosterSummary+=(i==0?"":" · ")+ObjectName(world,world.Get(group.firstId))+" ×"+group.count;
                 }
-                if(selectionRosterGroups.Count>2)details.text+=" · +"+(selectionRosterGroups.Count-2)+" groups";
+                if(selectionRosterGroups.Count>2)rosterSummary+=" · +"+(selectionRosterGroups.Count-2)+" groups";
+                details.text=rosterSummary;
                 details.resizeTextForBestFit=true;details.resizeTextMinSize=11;details.resizeTextMaxSize=13;
                 compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text+
                     "\nClick a group to keep it · Shift-click to remove it");
@@ -157,12 +162,13 @@ namespace Frontier
             }
             if(selected.def.id==World.IncaHouse&&selected.owner==game.ObserverPlayer)
             {
-                details.text=selected.Complete
+                string income=selected.Complete
                     ?$"+{world.IncaHouseRate(selected):0.###} {World.IncaHouseResource(selected).ToString().ToLowerInvariant()}/s · {selected.def.capacity} housing"
                     :$"Construction {selected.construction:P0}";
                 if(selected.queue.Count>0&&selected.queue[0].item==World.IncaTerraceFestival&&
                     selected.queue[0].elapsed>=selected.queue[0].duration)
-                    details.text+="\n"+selected.status;
+                    income+="\n"+selected.status;
+                details.text=income;
                 compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
                 return;
             }

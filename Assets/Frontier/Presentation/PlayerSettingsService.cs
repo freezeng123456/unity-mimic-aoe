@@ -75,6 +75,7 @@ namespace Frontier
         {
             error="";
             if(value==null){error="Settings draft is missing";return false;}
+            if(!FrontierLocale.IsSupported(value.language)){error="Unsupported interface language";return false;}
             foreach(float volume in new[]{value.masterVolume,value.sfxVolume,value.musicVolume,value.environmentVolume})
                 if(float.IsNaN(volume)||float.IsInfinity(volume)||volume<0||volume>1){error="Volumes must be between 0 and 1";return false;}
             if(float.IsNaN(value.uiScale)||float.IsInfinity(value.uiScale)||value.uiScale<.85f||value.uiScale>1.3f){error="UI scale must be between 0.85 and 1.30";return false;}
@@ -118,6 +119,11 @@ namespace Frontier
             if(root==null||Number(root,"schemaVersion")!=1)throw new FormatException("Unsupported preferences version");
             if(!root.TryGetValue("settings",out var raw)||!(raw is Dictionary<string,object> fields))throw new FormatException("Settings object is missing");
             var value=new PlayerSettings{masterVolume=(float)Number(fields,"masterVolume"),sfxVolume=(float)Number(fields,"sfxVolume"),musicVolume=(float)Number(fields,"musicVolume"),environmentVolume=(float)Number(fields,"environmentVolume"),uiScale=(float)Number(fields,"uiScale"),muted=Boolean(fields,"muted"),musicEnabled=Boolean(fields,"musicEnabled"),environmentEnabled=Boolean(fields,"environmentEnabled"),friendEnemyPatterns=Boolean(fields,"friendEnemyPatterns"),highContrastMinimap=Boolean(fields,"highContrastMinimap"),subtitles=Boolean(fields,"subtitles"),eventHints=Boolean(fields,"eventHints")};
+            if(fields.TryGetValue("language",out var language))
+            {
+                if(!(language is string code)||!FrontierLocale.IsSupported(code))throw new FormatException("Unsupported interface language");
+                value.language=code;
+            }
             int actionCount=Enum.GetValues(typeof(PlayerAction)).Length-1;
             if(!fields.TryGetValue("hotkeys",out var keys)||!(keys is List<object> array)||
                 (array.Count!=actionCount&&array.Count!=actionCount-1))throw new FormatException("Hotkey list is invalid");
