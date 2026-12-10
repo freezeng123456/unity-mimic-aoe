@@ -32,7 +32,7 @@ namespace Frontier
             bool ask=game.Guided==null&&game.Simulation?.HasAiPlayer(recipient.id)==true;
             bool funds=!world.SharedTeamResources;
             bool tactics=CanAskAllyTactics(recipient.id);
-            var box=Modal("ALLY AID",funds?(tactics?464:356):199);
+            var box=Modal("ALLY AID",funds?(tactics?464:356):250);
             for(int i=0;i<allies.Length;i++)
             {
                 var ally=allies[i];
@@ -56,6 +56,10 @@ namespace Frontier
                 string label=focus==AllyTrainingFocus.Balanced?"ARMY FOCUS":"FOCUS · "+focus.ToString().ToUpperInvariant();
                 Button(box,label,new Rect(581,row,260,42),()=>ShowAllyTrainingFocus(recipient.id),
                     "Ask the ally to favor infantry, cavalry or artillery.");
+                var strategy=game.Simulation.GetAllyStrategy(recipient.id);
+                string strategyLabel=strategy==AllyStrategy.Balanced?"STRATEGY":"STRATEGY · "+strategy.ToString().ToUpperInvariant();
+                Button(box,strategyLabel,new Rect(funds?303:25,row+54,260,42),()=>ShowAllyStrategy(recipient.id),
+                    "Set the ally's long-term attack or defense plan.");
             }
             if(!funds)return;
             if(tactics)
@@ -88,6 +92,34 @@ namespace Frontier
                 if(ask){Offer(resource,100,487,y,true);Offer(resource,500,671,y,true);}
                 y+=56;
             }
+        }
+
+        private void ShowAllyStrategy(int ally)
+        {
+            if(!game.CanSubmitOrders||!CanOpenAllyAid(ally)||!CanAskAllyTactics(ally))return;
+            var current=game.Simulation.GetAllyStrategy(ally);
+            bool ready=game.World.Players[ally].age>=2;
+            var box=Modal("ALLY STRATEGY",248);
+            Label(box,$"Player {ally+1} · {current}",new Rect(25,77,820,28),19);
+            var status=Label(box,ready?"":"Strategy requests become available in Age II.",
+                new Rect(25,202,820,26),16,muted);
+            void Submit(AllyStrategy strategy)
+            {
+                if(!game.CanSubmitOrders)return;
+                var command=new GameCommand{player=game.LocalPlayerSlot,target=ally,kind=CommandKind.SetAllyStrategy,index=(int)strategy};
+                SubmitModalCommand(command,box,result=>
+                {
+                    if(result.accepted)ShowAllyStrategy(ally);
+                    else status.text=result.reason;
+                });
+            }
+            Button(box,"RUSH",new Rect(25,117,260,38),()=>Submit(AllyStrategy.Rush),
+                "Depart with a smaller assembled force and send smaller reinforcements.",ready&&current!=AllyStrategy.Rush);
+            Button(box,"TURTLE",new Rect(303,117,260,38),()=>Submit(AllyStrategy.Turtle),
+                "Build home defenses and keep a larger guard before sending an army.",ready&&current!=AllyStrategy.Turtle);
+            Button(box,"BALANCED STRATEGY",new Rect(581,117,260,38),()=>Submit(AllyStrategy.Balanced),
+                "Resume the ally's usual muster and guard sizes.",current!=AllyStrategy.Balanced);
+            Button(box,"BACK TO ALLY AID",new Rect(25,164,260,32),()=>ShowAllyAid(ally));
         }
 
         private void ShowAllyTrainingFocus(int ally)

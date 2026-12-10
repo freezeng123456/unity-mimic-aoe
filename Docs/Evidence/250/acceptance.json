@@ -1,0 +1,37 @@
+{
+  "candidate": 250,
+  "unity": "6000.6.3f1",
+  "execution": "Independent Unity project in batch mode with Input System pointer events for the team skirmish HUD.",
+  "editMode": {
+    "path": "Builds/AllyStrategy250/edit-final.xml",
+    "sha256": "c126200f58cb54222467bc531e59fec600a8aee9d3dce45937d8f0115323dce2",
+    "passed": 94,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AVisibleHomeRaidRecallsARushAndATreatyBlocksItsDeparture",
+      "FirstDepartureAndRetainedGuardsFollowTheRequestedStrategy(Rush,4,4,0)",
+      "FirstDepartureAndRetainedGuardsFollowTheRequestedStrategy(Balanced,4,0,0)",
+      "FirstDepartureAndRetainedGuardsFollowTheRequestedStrategy(Balanced,6,6,0)",
+      "FirstDepartureAndRetainedGuardsFollowTheRequestedStrategy(Turtle,6,0,0)",
+      "FirstDepartureAndRetainedGuardsFollowTheRequestedStrategy(Turtle,10,6,4)",
+      "RushSendsThreeWaitingReinforcementsAfterSettingAsideTwoGuards(Rush,4,7)",
+      "RushSendsThreeWaitingReinforcementsAfterSettingAsideTwoGuards(Balanced,6,6)",
+      "SavesAndReplaysKeepThePolicyAndItsExistingExpedition",
+      "StrategyRejectsExplorationAgeHumanEnemiesAndPausedCommands",
+      "TurtlePaysForAndCompletesTwoWatchtowersWhileRushUsesNoTowerBudget"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AllyStrategy250/play.xml",
+    "sha256": "27030326279ed99c676f55f1f3cc9ede0285b62ff6bc9cb7e6cd7cb907dc1490",
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "SetsAndResetsTheAlliedStrategyFromAnOrdinaryTeamMatch"
+    ]
+  },
+  "scope": "Controlled four-player team skirmishes with staged Age II units. Verified real first-wave orders and guards, subsequent reinforcements, home-raid recall, treaty hold, paid and completed defenses with supplied stockpiles, strategy switching and replay, and native-input selection.",
+  "distribution": "Local source and verification only."
+}

@@ -14,6 +14,7 @@ namespace Frontier
         public Vector2 stage,lastHome,destination;
         public int[] wave=Array.Empty<int>(),guards=Array.Empty<int>();
         public AllyTacticSnapshot[] allyTactics=Array.Empty<AllyTacticSnapshot>();
+        public AllyStrategy allyStrategy;
     }
 
     // Plans owned cohorts. Every movement, rally and shot still goes through
@@ -39,6 +40,8 @@ namespace Frontier
         const int OpposingCompanySize=6;
         EntityState OwnRegent=>Regicide?world.Regent(player):null;
         internal static int RequiredMuster(int age)=>age<=2?6:age==3?10:14;
+        internal AllyStrategy Strategy { get; set; }
+        internal AllyStrategy ActiveStrategy=>world.Players[player].age>=2?Strategy:AllyStrategy.Balanced;
         public AiArmyPhase072 Phase=>phase;
         public Vector2 Destination=>destination;
         public Vector2 RallyPoint=>hasStage?stage:Home;
@@ -178,7 +181,7 @@ namespace Frontier
         public AiArmyPlan072Snapshot CaptureState()=>new AiArmyPlan072Snapshot
         {phase=phase,initialWaveSize=initialWaveSize,anchor=anchor,hasStage=hasStage,stage=stage,lastHome=lastHome,
             destination=destination,stageNavigationVersion=stageNavigationVersion,stageSearchCursor=stageSearchCursor,reviewAt=reviewAt,wave=wave.ToArray(),guards=guards.ToArray(),
-            allyTactics=CaptureAllyTactic()};
+            allyTactics=CaptureAllyTactic(),allyStrategy=Strategy};
         public void RestoreState(AiArmyPlan072Snapshot state)
         {
             // Older saves have no cohort plan. They resume a deterministic fresh
@@ -186,7 +189,8 @@ namespace Frontier
             if(state==null)
             {
                 phase=AiArmyPhase072.Muster;initialWaveSize=anchor=stageSearchCursor=0;hasStage=false;reviewAt=0;
-                stage=lastHome=destination=Vector2.zero;stageNavigationVersion=-1;wave.Clear();guards.Clear();allyTactic=null;return;
+                stage=lastHome=destination=Vector2.zero;stageNavigationVersion=-1;wave.Clear();guards.Clear();allyTactic=null;
+                Strategy=AllyStrategy.Balanced;return;
             }
             AiSaveValidation.Require(state.schema==1&&Enum.IsDefined(typeof(AiArmyPhase072),state.phase)&&
                 state.initialWaveSize>=0&&state.initialWaveSize<=world.Rules.populationLimit&&state.anchor>=0&&state.stageNavigationVersion>=-1&&
@@ -203,10 +207,13 @@ namespace Frontier
             AiSaveValidation.Require(state.phase!=AiArmyPhase072.March||state.initialWaveSize>=3,"march without a committed wave");
             AiSaveValidation.Require(state.phase!=AiArmyPhase072.Muster||state.wave.Length==0&&state.guards.Length==0&&state.initialWaveSize==0,"muster with committed members");
             AiSaveValidation.Require(!state.hasStage||state.stageSearchCursor==0,"selected stage with deferred search");
+            AiSaveValidation.Require(Enum.IsDefined(typeof(AllyStrategy),state.allyStrategy)&&
+                (state.allyStrategy==AllyStrategy.Balanced||world.SupportsAiDiplomacy),"ally strategy");
             var savedAnchor=world.Get(state.anchor);AiSaveValidation.Require(state.anchor==0||savedAnchor!=null&&savedAnchor.owner==player&&savedAnchor.def.id=="town","army anchor");
             phase=state.phase;initialWaveSize=state.initialWaveSize;anchor=state.anchor;hasStage=state.hasStage;stage=state.stage;
             lastHome=state.lastHome;destination=state.destination;stageNavigationVersion=state.stageNavigationVersion;stageSearchCursor=state.stageSearchCursor;reviewAt=state.reviewAt;
             wave.Clear();wave.AddRange(state.wave);guards.Clear();guards.AddRange(state.guards);
+            Strategy=state.allyStrategy;
             RestoreAllyTactic(state.allyTactics);
         }
         bool InMap(Vector2 p)=>SnapshotCodec.Finite(p)&&p.x>=0&&p.y>=0&&p.x<=world.Navigation.Width&&p.y<=world.Navigation.Height;
@@ -545,10 +552,18 @@ namespace Frontier
             if(localDefense!=null&&opposingFormation>localDefense.Count)
                 localDefense.Clear();
             if(localDefense?.Count>0)DispatchTarget(localDefense,threat,water);
-            int muster=RequiredMuster(world.Players[player].age);
+            int age=world.Players[player].age;
+            var strategy=ActiveStrategy;
+            int muster=RequiredMuster(age);
+            if(strategy==AllyStrategy.Rush)muster-=age<=2?2:age==3?3:4;
+            int guardTarget=strategy==AllyStrategy.Turtle?4:2;
+            int firstMuster=muster+(strategy==AllyStrategy.Turtle?guardTarget:0);
+            if(guards.Count>guardTarget)guards.RemoveRange(guardTarget,guards.Count-guardTarget);
             var reserves=soldiers.FindAll(unit=>localDefense==null||!localDefense.Contains(unit));
             var staged=reserves.FindAll(AtStage);
             int committed=phase==AiArmyPhase072.March?wave.Count:staged.Count;
+            if(strategy!=AllyStrategy.Balanced&&phase==AiArmyPhase072.Muster&&staged.Count>=firstMuster)
+                committed=muster;
             if(!HasTransportWave&&opposingFormation>=OpposingCompanySize&&opposingFormation>committed*1.25f+1)
             {
                 wave.Clear();guards.Clear();initialWaveSize=0;
@@ -558,24 +573,25 @@ namespace Frontier
             }
             if(!stageReady&&phase!=AiArmyPhase072.March)return;
             if(stageReady)RallyProducers(own,stage);
-            bool firstMarch=phase==AiArmyPhase072.Muster&&staged.Count>=muster;
+            bool firstMarch=phase==AiArmyPhase072.Muster&&staged.Count>=firstMuster;
             if(firstMarch)
             {
                 wave.Clear();guards.Clear();for(int i=0;i<muster;i++)wave.Add(staged[i].id);
                 if(UsesLocalDefense&&world.Players[player].age>=3&&staged.Find(AiArmySiege105.IsSiegeGun) is EntityState gun&&!wave.Contains(gun.id))
                     wave[muster-1]=gun.id;
                 foreach(var soldier in staged)if(!wave.Contains(soldier.id))
-                {guards.Add(soldier.id);if(guards.Count>=2)break;}
+                {guards.Add(soldier.id);if(guards.Count>=guardTarget)break;}
                 initialWaveSize=wave.Count;ChangePhase(AiArmyPhase072.March,"Owned soldiers actually assembled for the first wave");
             }
             if(phase==AiArmyPhase072.Muster){Dispatch(reserves,OrderKind.Move,stage,water,true);return;}
             var waiting=reserves.FindAll(e=>!wave.Contains(e.id)&&!guards.Contains(e.id));
-            if(guards.Count<2)foreach(var e in waiting.FindAll(AtStage))
-            {guards.Add(e.id);if(guards.Count>=2)break;}
+            if(guards.Count<guardTarget)foreach(var e in waiting.FindAll(AtStage))
+            {guards.Add(e.id);if(guards.Count>=guardTarget)break;}
             waiting.RemoveAll(e=>guards.Contains(e.id));var ready=waiting.FindAll(AtStage);
             bool siegeReinforcement=UsesLocalDefense&&ready.Count>=3&&ready.Exists(AiArmySiege105.IsSiegeGun)&&
                 !wave.Exists(id=>world.Get(id) is EntityState unit&&AiArmySiege105.IsSiegeGun(unit));
-            if(ready.Count>=4||siegeReinforcement)
+            int reinforcementTarget=strategy==AllyStrategy.Rush?3:strategy==AllyStrategy.Turtle?5:4;
+            if(ready.Count>=reinforcementTarget||siegeReinforcement)
             {
                 foreach(var e in ready)wave.Add(e.id);initialWaveSize=Math.Max(initialWaveSize,wave.Count);
                 world.Emit("AIArmyReinforcement",player,ready[0].id,"A real assembled reinforcement cohort joins the expedition",ready.Count,0,stage);

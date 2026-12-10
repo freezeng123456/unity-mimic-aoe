@@ -35,6 +35,7 @@ namespace Frontier
         // These additions default to the original AI policy when an older recording omits them.
         static bool OptionalDiplomacyField(Type type,string key)
             =>type==typeof(AiSnapshot)&&key==nameof(AiSnapshot.trainingFocus)||
+                type==typeof(AiArmyPlan072Snapshot)&&key==nameof(AiArmyPlan072Snapshot.allyStrategy)||
                 type==typeof(MatchSimulationSnapshot)&&key==nameof(MatchSimulationSnapshot.recurringAllyAid);
 
         sealed class Reader

@@ -44,6 +44,7 @@ namespace Frontier
         public CommandResult Issue(GameCommand command)
         {
             if(command?.kind==CommandKind.SetAllyTrainingFocus)return IssueAllyTrainingFocus(command);
+            if(command?.kind==CommandKind.SetAllyStrategy)return IssueAllyStrategy(command);
             if(command?.kind==CommandKind.RequestAllyTactic)
             {
                 string invalid=World.AllyTacticTarget(command,out var building);

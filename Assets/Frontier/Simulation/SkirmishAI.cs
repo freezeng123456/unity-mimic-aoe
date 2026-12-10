@@ -357,8 +357,10 @@ namespace Frontier
             bool planSiege=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<(indian?1:2)&&
                 (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
+            var strategyDefense=!saveForAge&&!underAttack&&!advancing?StrategyDefenseNeeded(own,town):null;
+            var strategyDefenseCost=strategyDefense==null?new Cost():world.EntityCost(player,strategyDefense);
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve,trainingBias)+
-                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost());
             ChooseFactoryProduction(own,army,economyTarget,dt);
@@ -445,6 +447,8 @@ namespace Frontier
             }
             if(independenceBuilding!=null&&CanSpend(independenceReserve,defenseReserve)&&Build(own,workers,independenceBuilding.id))
                 independenceReserve=new Cost();
+            if(strategyDefense!=null)
+                DevelopStrategyDefenses(own,workers,town,strategyDefense,strategyDefenseCost,defenseReserve+independenceReserve);
             // This approved income startup remains eligible while age saving;
             // ordinary research below keeps its existing saving/defense gate.
             var ledgerPlan=continuity.Evaluate();

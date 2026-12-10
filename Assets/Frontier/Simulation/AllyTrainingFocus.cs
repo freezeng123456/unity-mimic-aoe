@@ -19,9 +19,7 @@ namespace Frontier
             var ally=controllers.Find(ai=>ai.Player==command.target);
             if(ally==null)return CommandResult.Fail("Only AI allies accept army focus requests");
             var focus=(AllyTrainingFocus)command.index;
-            if(!Enum.IsDefined(typeof(AllyTrainingFocus),focus)||command.actors?.Length>0||
-                !SnapshotCodec.Finite(command.point)||!Frontier.World.FormationOrderValid(command)||
-                !string.IsNullOrEmpty(command.item)||!string.IsNullOrEmpty(command.choice))
+            if(!Enum.IsDefined(typeof(AllyTrainingFocus),focus)||!ValidAllyPolicyPayload(command))
                 return CommandResult.Fail("Choose infantry, cavalry, artillery or balanced training");
             if(focus!=AllyTrainingFocus.Balanced&&World.Players[command.target].age<2)
                 return CommandResult.Fail("The ally can take an army focus from Age II");
