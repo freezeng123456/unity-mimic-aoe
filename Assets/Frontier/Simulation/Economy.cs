@@ -521,6 +521,7 @@ namespace Frontier
                     if(IsPalisadeGate(b.def.id)&&b.palisadeGatePolicy==PalisadeGatePolicy.Automatic)Navigation.InvalidateRoutes();
                     if(IsIncaRoadBuilding(b))InvalidateIncaRoads();
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
+                    GrantMagyarTowerReserve(b);
                     if(b.ageWonderAge>0)CompleteAgeWonder(b);
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
                     if(b.def.id==Torp)b.queue.Add(new ProductionJob{kind=TorpGardenJob,item="berry",count=1});

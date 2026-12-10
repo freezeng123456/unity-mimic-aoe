@@ -1902,6 +1902,8 @@ namespace Frontier
             if(unit.id is World.PolishFrontierArcher or World.PolishOrderFootman or World.PolishLegionLine)score=42;
             if(unit.id==World.PolishLancer)score=36;
             if(unit.id==World.PolishMarksman)score=36;
+            if(unit.id==World.PolishHonved)score=32+Math.Min(4,visible.FindAll(e=>(e.def.tags&Tags.Mercenary)!=0).Count)*6;
+            if(unit.id is World.PolishMagyarHussar or World.PolishSharpshooter or World.PolishPulaskiUhlan)score=40;
             if(unit.id=="abus")score=36;
             if(unit.id=="azap")score=24+Math.Min(4,visible.FindAll(enemy=>(enemy.def.tags&Tags.Cavalry)!=0).Count)*10;
             if(unit.id=="deli")score=25;

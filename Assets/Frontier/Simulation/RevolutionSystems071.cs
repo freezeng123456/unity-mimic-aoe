@@ -44,9 +44,9 @@ namespace Frontier
         public bool WorkerSourcesClosed(int player)
         {
             if(P(player)==null)return true;
-            if(RevolutionRetainsSettlers(player))return false;
-            if(P(player).politicalPhase==PoliticalPhase.Revolutionary)return true;
-            foreach(var e in Entities)if(e.Alive&&e.owner==player)foreach(var job in e.queue)if(job.kind=="Revolution")return true;
+            if(P(player).politicalPhase==PoliticalPhase.Revolutionary)return !RevolutionRetainsSettlers(player);
+            foreach(var e in Entities)if(e.Alive&&e.owner==player)foreach(var job in e.queue)
+                if(job.kind=="Revolution"&&RevolutionDefinition(player,job.item)?.retainSettlers!=true)return true;
             return false;
         }
         public bool CivilianWorkersEnabled(int player)=>P(player)!=null&&
@@ -123,6 +123,9 @@ namespace Frontier
             }
             int reinforcements=rule.id==BrazilRevolution?converted:rule.initialCount;
             if(reinforcements>0)p.rewards.Add(new RewardJob{unit=rule.unit,count=reinforcements});
+            if(rule.id==PolishHungarianUprising)
+                foreach(var building in Entities)
+                    if(building.Alive&&building.Complete&&building.owner==p.id)GrantMagyarTowerReserve(building);
             town.queue.RemoveAt(0);
             p.ageHistory.Add(rule.name+" @ "+Time.ToString("0.0")+"s (age "+(p.age==3?"III":"IV")+")");
             Emit("RevolutionCompleted",p.id,town.id,rule.id,converted);
@@ -267,7 +270,7 @@ namespace Frontier
                         if(job.kind=="Train"||job.kind=="Gift")
                         {
                             var output=rules.Entity(job.item);
-                            Require(output?.revolutionary!=true,"direct revolutionary production");
+                            Require(output?.revolutionary!=true||job.kind=="Train"&&entity.definition=="town"&&TrainablePolishLevy(output.id),"direct revolutionary production");
                             Require(string.IsNullOrEmpty(output?.requiredRevolution)||completed&&output.requiredRevolution==rule.id,
                                 "production belongs to selected route");
                         }

@@ -35,34 +35,36 @@ namespace Frontier
                 return;
             }
             bool industrial=player.age>=4;
-            var ids=industrial?new[]{World.PolishWarsawDirectorate}:new[]{World.PolishFrontierHost,World.PolishLivonianLeague};
-            var box=Modal("CHOOSE A REVOLUTION",industrial?388:530);
+            int age=industrial?4:3;
+            var routes=System.Array.FindAll(world.Rules.revolutions,route=>route.civilization==player.civilization&&World.RevolutionAge(route)==age);
+            float keepY=167+routes.Length*135;
+            var box=Modal("CHOOSE A REVOLUTION",keepY+74);
             string description=industrial?
-                "Remain in Age IV. Keep your settlers and use Warsaw's industrial shipments.":
-                "Remain in Age III and keep your settlers. Advance one age to pursue Warsaw's industrial route.";
+                "Remain in Age IV. Warsaw keeps its settlers. The Hungarian and American routes turn them into soldiers.":
+                "Remain in Age III and keep your settlers. Advance one age to pursue an industrial revolution.";
             Label(box,description,new Rect(25,74,815,57),18);
-            for(int index=0;index<ids.Length;index++)
+            for(int index=0;index<routes.Length;index++)
             {
-                var route=world.RevolutionDefinition(player.id,ids[index]);
+                var route=routes[index];
                 var reason=world.RevolutionReason(player.id,town,route);
-                float y=145+index*142;
+                float y=145+index*135;
+                string reinforcements=route.retainSettlers?" · "+route.initialCount+" × "+world.Rules.Entity(route.unit).name:"";
                 Label(box,route.name,new Rect(25,y,810,34),23,gold);
-                Label(box,route.description+"\n"+route.cost+" · "+route.time+"s · "+route.initialCount+
-                    " × "+world.Rules.Entity(route.unit).name+(reason==""?"":" · "+reason),
-                    new Rect(25,y+37,560,91),16);
+                Label(box,route.description+"\n"+route.cost+" · "+route.time+"s"+reinforcements+(reason==""?"":" · "+reason),
+                    new Rect(25,y+37,560,82),16);
                 Button(box,"JOIN "+route.name.ToUpperInvariant(),new Rect(606,y+36,230,62),()=>
                     SubmitModalCommand(new GameCommand{player=player.id,kind=CommandKind.Revolution,actors=new[]{town.id},
                         choice=route.id},box,result=>{if(result.accepted){CloseModal();InvalidateActions();}}),
                     reason,game.CanSubmitOrders&&reason=="");
             }
-            Button(box,"KEEP PLAYING",new Rect(443,industrial?309:451,397,55),CloseModal);
+            Button(box,"KEEP PLAYING",new Rect(443,keepY,397,55),CloseModal);
         }
 
         private void ShowRevolution071(EntityState town)
         {
             if(game.World==null||town==null)return;
             var w=game.World;var p=w.Players[game.LocalPlayerSlot];var rule=w.RevolutionDefinition(p.id);if(rule==null)return;
-            if(rule.retainSettlers)
+            if(p.civilization==World.Poland&&(p.politicalPhase==PoliticalPhase.Empire||rule.retainSettlers))
             {
                 ShowPolishRevolutions(town);
                 return;

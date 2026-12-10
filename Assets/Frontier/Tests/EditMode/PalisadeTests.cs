@@ -286,7 +286,7 @@ namespace Frontier.Tests
         {
             var world=Fixture();
             Accept(world.ConfigureMapObjective(World.ExpeditionRushMode));
-            var earlier=SnapshotCodec.Clone(world.Rules);
+            var earlier=PolishRevolutionsTests.CatalogBeforeIndustrialRoutes(world.Rules);
             earlier.techs=Array.FindAll(earlier.techs,tech=>tech.id!=World.PalisadeMasonry);
             earlier.entities=Array.FindAll(earlier.entities,entity=>!World.IsPalisade(entity.id));
             var saved=world.CaptureState();

@@ -11582,6 +11582,240 @@
         "coin": 325
       },
       "canReceiveHealing": true
+    },
+    {
+      "id": "pl_grenzer",
+      "name": "Grenzer",
+      "description": "Border infantry raised from settlers. Accurate at range and effective against treasure guardians.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_hungary",
+      "kind": 0,
+      "producer": "town",
+      "tags": 5,
+      "cost": {
+        "food": 85,
+        "coin": 30
+      },
+      "age": 4,
+      "hp": 155,
+      "radius": 0.4,
+      "speed": 4.25,
+      "vision": 21,
+      "damage": 19,
+      "meleeDamage": 8,
+      "siegeDamage": 9,
+      "range": 17,
+      "period": 3.35,
+      "windup": 0.45,
+      "population": 1,
+      "time": 25,
+      "trainXp": 7,
+      "killXp": 11,
+      "canReceiveHealing": true,
+      "damageKind": 1,
+      "projectileSpeed": 36,
+      "rangedResist": 0.14,
+      "rangedBonuses": [
+        {
+          "tags": 1024,
+          "multiplier": 2.0
+        }
+      ],
+      "revolutionary": true
+    },
+    {
+      "id": "pl_honved",
+      "name": "Honved Rifleman",
+      "description": "Rifle infantry that counters mercenaries.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_hungary",
+      "kind": 0,
+      "producer": "barracks",
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "coin": 80
+      },
+      "age": 4,
+      "hp": 150,
+      "radius": 0.4,
+      "speed": 4.25,
+      "vision": 20,
+      "damage": 24,
+      "meleeDamage": 9,
+      "siegeDamage": 11,
+      "range": 19,
+      "period": 3.6,
+      "windup": 0.46,
+      "population": 1,
+      "time": 31,
+      "trainXp": 7,
+      "killXp": 11,
+      "canReceiveHealing": true,
+      "damageKind": 1,
+      "projectileSpeed": 42,
+      "rangedResist": 0.21,
+      "rangedBonuses": [
+        {
+          "tags": 32768,
+          "multiplier": 1.8
+        }
+      ]
+    },
+    {
+      "id": "pl_magyar_hussar",
+      "name": "Magyar Hussar",
+      "description": "Heavy sabre cavalry effective against artillery. Watchtowers commit one to the Hungarian reserves.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_hungary",
+      "kind": 0,
+      "producer": "stable",
+      "tags": 24,
+      "cost": {
+        "food": 135,
+        "coin": 95
+      },
+      "age": 4,
+      "hp": 405,
+      "radius": 0.65,
+      "speed": 6.5,
+      "vision": 19,
+      "damage": 37,
+      "meleeDamage": 37,
+      "siegeDamage": 16,
+      "range": 1.2,
+      "period": 1.9,
+      "windup": 0.27,
+      "population": 3,
+      "time": 38,
+      "trainXp": 11,
+      "killXp": 17,
+      "canReceiveHealing": true,
+      "damageKind": 0,
+      "rangedResist": 0.16,
+      "meleeBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.5
+        }
+      ]
+    },
+    {
+      "id": "pl_continental_militia",
+      "name": "Continental Militia",
+      "description": "Settlers rallied as militia. Their bayonets deter cavalry.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_america",
+      "kind": 0,
+      "producer": "town",
+      "tags": 3,
+      "cost": {
+        "food": 90,
+        "coin": 25
+      },
+      "age": 4,
+      "hp": 182,
+      "radius": 0.4,
+      "speed": 4.1,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 13,
+      "siegeDamage": 12,
+      "range": 13,
+      "period": 2.85,
+      "windup": 0.32,
+      "population": 1,
+      "time": 26,
+      "trainXp": 7,
+      "killXp": 11,
+      "canReceiveHealing": true,
+      "damageKind": 1,
+      "projectileSpeed": 34,
+      "rangedResist": 0.08,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.3
+        }
+      ],
+      "revolutionary": true
+    },
+    {
+      "id": "pl_continental_sharpshooter",
+      "name": "Continental Sharpshooter",
+      "description": "Long-range rifleman who counters heavy infantry.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_america",
+      "kind": 0,
+      "producer": "barracks",
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "coin": 85
+      },
+      "age": 4,
+      "hp": 135,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 22,
+      "damage": 25,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 22,
+      "period": 4.1,
+      "windup": 0.53,
+      "population": 1,
+      "time": 33,
+      "trainXp": 7,
+      "killXp": 11,
+      "canReceiveHealing": true,
+      "damageKind": 1,
+      "projectileSpeed": 46,
+      "rangedResist": 0.22,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.9
+        }
+      ]
+    },
+    {
+      "id": "pl_pulaski_uhlan",
+      "name": "Pulaski Uhlan",
+      "description": "Fast Polish lance cavalry that excels at intercepting light infantry.",
+      "civilization": "poland",
+      "requiredRevolution": "rev_polish_america",
+      "kind": 0,
+      "producer": "stable",
+      "tags": 24,
+      "cost": {
+        "food": 110,
+        "coin": 115
+      },
+      "age": 4,
+      "hp": 295,
+      "radius": 0.64,
+      "speed": 7,
+      "vision": 21,
+      "damage": 40,
+      "meleeDamage": 40,
+      "siegeDamage": 14,
+      "range": 1.45,
+      "period": 2.05,
+      "windup": 0.25,
+      "population": 2,
+      "time": 36,
+      "trainXp": 9,
+      "killXp": 14,
+      "canReceiveHealing": true,
+      "damageKind": 0,
+      "rangedResist": 0.16,
+      "meleeBonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.6
+        }
+      ]
     }
   ],
   "techs": [
@@ -19709,6 +19943,35 @@
       ],
       "health": 0.25,
       "attack": 0.25
+    },
+    {
+      "id": "pl_hungary_border_drill",
+      "name": "Border Drill",
+      "description": "Grenzers and Honved Riflemen gain 15% attack.",
+      "building": "",
+      "civilization": "poland",
+      "age": 4,
+      "attack": 0.15,
+      "units": [
+        "pl_grenzer",
+        "pl_honved"
+      ],
+      "requiresRevolution": true
+    },
+    {
+      "id": "pl_america_continental_drill",
+      "name": "Continental Drill",
+      "description": "Continental Militia and Sharpshooters gain 10% health and 10% attack.",
+      "building": "",
+      "civilization": "poland",
+      "age": 4,
+      "health": 0.1,
+      "attack": 0.1,
+      "units": [
+        "pl_continental_militia",
+        "pl_continental_sharpshooter"
+      ],
+      "requiresRevolution": true
     }
   ],
   "cards": [
@@ -25506,6 +25769,123 @@
       },
       "travel": 44,
       "repeatable": true
+    },
+    {
+      "id": "pl_hungary_honved",
+      "name": "Honved Rifles",
+      "description": "Receive five Honved Riflemen.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "unit": "pl_honved",
+      "count": 5
+    },
+    {
+      "id": "pl_hungary_hussars",
+      "name": "Danubian Cavalry",
+      "description": "Receive three Magyar Hussars.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 39,
+      "unit": "pl_magyar_hussar",
+      "count": 3
+    },
+    {
+      "id": "pl_hungary_grenzers",
+      "name": "Border Companies",
+      "description": "Receive six Grenzers. Repeatable.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "unit": "pl_grenzer",
+      "count": 6,
+      "repeatable": true
+    },
+    {
+      "id": "pl_hungary_supplies",
+      "name": "Danubian Provisions",
+      "description": "Receive 440 food and 400 coin in crates. Repeatable.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "crates": {
+        "food": 440,
+        "coin": 400
+      },
+      "repeatable": true
+    },
+    {
+      "id": "pl_hungary_muster",
+      "name": "Border Drill",
+      "description": "Grenzers and Honved Riflemen gain 15% attack.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "tech": "pl_hungary_border_drill"
+    },
+    {
+      "id": "pl_america_rifles",
+      "name": "Continental Rifle Company",
+      "description": "Receive five Continental Sharpshooters.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 39,
+      "unit": "pl_continental_sharpshooter",
+      "count": 5
+    },
+    {
+      "id": "pl_america_legion",
+      "name": "Pulaski Cavalry Legion",
+      "description": "Receive four Pulaski Uhlans.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 38,
+      "unit": "pl_pulaski_uhlan",
+      "count": 4
+    },
+    {
+      "id": "pl_america_militia",
+      "name": "Continental Reserves",
+      "description": "Receive six Continental Militia. Repeatable.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "unit": "pl_continental_militia",
+      "count": 6,
+      "repeatable": true
+    },
+    {
+      "id": "pl_america_supplies",
+      "name": "Atlantic Stores",
+      "description": "Receive 370 food, 250 wood and 240 coin in crates. Repeatable.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "crates": {
+        "food": 370,
+        "wood": 250,
+        "coin": 240
+      },
+      "repeatable": true
+    },
+    {
+      "id": "pl_america_drill",
+      "name": "Continental Drill",
+      "description": "Continental Militia and Sharpshooters gain 10% health and 10% attack.",
+      "civilization": "poland",
+      "revolutionOnly": true,
+      "age": 4,
+      "travel": 36,
+      "tech": "pl_america_continental_drill"
     }
   ],
   "ages": [
@@ -29412,6 +29792,52 @@
       "age": 4,
       "initialCount": 4,
       "retainSettlers": true
+    },
+    {
+      "id": "rev_polish_hungary",
+      "civilization": "poland",
+      "name": "Hungarian Uprising",
+      "description": "Settlers become Grenzers. Watchtowers contribute Magyar Hussars. Recruit Honved Riflemen against mercenaries.",
+      "unit": "pl_grenzer",
+      "cards": [
+        "pl_hungary_honved",
+        "pl_hungary_hussars",
+        "pl_hungary_grenzers",
+        "pl_hungary_supplies",
+        "pl_hungary_muster"
+      ],
+      "cost": {
+        "food": 800,
+        "wood": 450,
+        "coin": 650
+      },
+      "time": 56,
+      "age": 4,
+      "initialCount": 0,
+      "retainSettlers": false
+    },
+    {
+      "id": "rev_polish_america",
+      "civilization": "poland",
+      "name": "American Volunteers",
+      "description": "Settlers become Continental Militia. Unlock long-range rifle companies and the Pulaski cavalry legion.",
+      "unit": "pl_continental_militia",
+      "cards": [
+        "pl_america_rifles",
+        "pl_america_legion",
+        "pl_america_militia",
+        "pl_america_supplies",
+        "pl_america_drill"
+      ],
+      "cost": {
+        "food": 700,
+        "wood": 600,
+        "coin": 600
+      },
+      "time": 62,
+      "age": 4,
+      "initialCount": 0,
+      "retainSettlers": false
     }
   ],
   "regionalRevolts": [

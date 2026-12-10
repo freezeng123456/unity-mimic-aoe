@@ -20,7 +20,22 @@ namespace Frontier
             var state=world.Players[player];
             if(state.civilization!=World.Poland)return world.RevolutionDefinition(player);
             bool industrialPlan=world.MaxAge>=5&&((world.Seed^player)&2)==0;
-            if(state.age>=4||industrialPlan)return world.RevolutionDefinition(player,World.PolishWarsawDirectorate);
+            if(state.age>=4)
+            {
+                int towers=0,barracks=0;
+                bool stable=false;
+                foreach(var site in world.Entities)
+                {
+                    if(!site.Alive||!site.Complete||site.owner!=player)continue;
+                    if(site.def.id=="tower")towers++;
+                    if(site.def.id=="barracks")barracks++;
+                    if(site.def.id=="stable")stable=true;
+                }
+                string choice=towers>=2?World.PolishHungarianUprising:
+                    barracks>=2&&stable?World.PolishAmericanVolunteers:World.PolishWarsawDirectorate;
+                return world.RevolutionDefinition(player,choice)??world.RevolutionDefinition(player,World.PolishWarsawDirectorate);
+            }
+            if(industrialPlan)return world.RevolutionDefinition(player,World.PolishWarsawDirectorate);
             bool hasPost=world.Entities.Exists(e=>e.owner==player&&e.Alive&&e.Complete&&e.def.id=="trade_post");
             return world.RevolutionDefinition(player,hasPost?World.PolishLivonianLeague:World.PolishFrontierHost);
         }

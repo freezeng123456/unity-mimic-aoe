@@ -102,6 +102,58 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator HungarianChoiceConvertsSettlersAndDeliversDanubianCavalry()
+        {
+            yield return IndustrialChoice(World.PolishHungarianUprising,"HUNGARIAN UPRISING",World.PolishGrenzer,
+                "DANUBIAN CAVALRY","pl_hungary_hussars",World.PolishMagyarHussar);
+        }
+
+        [UnityTest]
+        public IEnumerator AmericanChoiceConvertsSettlersAndDeliversPulaskiCavalry()
+        {
+            yield return IndustrialChoice(World.PolishAmericanVolunteers,"AMERICAN VOLUNTEERS",World.PolishContinentalMilitia,
+                "PULASKI CAVALRY LEGION","pl_america_legion",World.PolishPulaskiUhlan);
+        }
+
+        IEnumerator IndustrialChoice(string route,string title,string levy,string cardName,string card,string unit)
+        {
+            game.PlayerCivilization=World.Poland;
+            game.OpponentCivilization=World.Denmark;
+            game.StartMatch();
+            game.enabled=false;
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(2600,1800,1700);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var crew=world.Entities.Where(e=>e.owner==0&&e.Worker).ToArray();
+            game.Controls.Select(town);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("REVOLUTION")));
+            Assert.IsTrue(FindButton("JOIN WARSAW DIRECTORATE").interactable);
+            Assert.IsTrue(FindButton("JOIN HUNGARIAN UPRISING").interactable);
+            Assert.IsTrue(FindButton("JOIN AMERICAN VOLUNTEERS").interactable);
+            yield return Click(ButtonCenter(FindButton("JOIN "+title)));
+            Assert.AreEqual(route,town.queue.Single().item);
+            for(int i=0;i<650&&player.revolutionId!=route;i++)world.Tick();
+            Assert.AreEqual(route,player.revolutionId);
+            Assert.IsTrue(crew.All(e=>e.def.id==levy));
+            world.AwardXp(0,1200,town.id,"Polish industrial route review");
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith("WARSAW · "+title)));
+            yield return Click(ButtonCenter(FindButton(cardName)));
+            Assert.AreEqual(card,player.shipments.Single().card);
+            game.Hud.CloseModal();
+            for(int i=0;i<450&&player.shipments.Count>0;i++)world.Tick();
+            Assert.AreEqual(world.Rules.Card(card).count,world.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==unit));
+            game.Controls.Select(town);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("CIVILIAN GOVERNMENT")));
+            Assert.IsTrue(FindButton("REBUILD CIVILIAN GOVERNMENT").interactable);
+        }
+
+        [UnityTest]
         public IEnumerator WarsawFactoryWagonDeploysAndProducesAnArsenalGunThroughHud()
         {
             game.PlayerCivilization=World.Poland;

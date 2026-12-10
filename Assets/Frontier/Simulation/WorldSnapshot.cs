@@ -59,6 +59,22 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            var addedRevolutions=Array.FindAll(previous.revolutions,route=>route.id is World.PolishHungarianUprising or World.PolishAmericanVolunteers);
+            if(addedRevolutions.Length>0)
+            {
+                var routes=new HashSet<string>();
+                var cards=new HashSet<string>();
+                foreach(var route in addedRevolutions)
+                {
+                    routes.Add(route.id);
+                    cards.UnionWith(route.cards);
+                }
+                previous.revolutions=Array.FindAll(previous.revolutions,route=>!routes.Contains(route.id));
+                previous.entities=Array.FindAll(previous.entities,entity=>!routes.Contains(entity.requiredRevolution));
+                previous.cards=Array.FindAll(previous.cards,card=>!cards.Contains(card.id));
+                previous.techs=Array.FindAll(previous.techs,tech=>tech.id is not (World.PolishBorderDrill or World.PolishContinentalDrill));
+                if(hash==RulesHash(previous))return true;
+            }
             if(rules.Tech(World.PalisadeMasonry)!=null)
             {
                 previous.techs=Array.FindAll(previous.techs,tech=>tech.id!=World.PalisadeMasonry);

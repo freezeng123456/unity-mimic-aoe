@@ -1078,7 +1078,7 @@ namespace Frontier
         private string ActiveHomeCityName(PlayerState player)
         {
             if(game.World.MexicanRevolt(player.id) is RegionalRevoltDef regional)return regional.name.ToUpperInvariant();
-            if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&route.retainSettlers)
+            if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&player.civilization==World.Poland)
                 return route.id==World.PolishWarsawDirectorate?route.name.ToUpperInvariant():"WARSAW · "+route.name.ToUpperInvariant();
             return HomeCityName(player);
         }

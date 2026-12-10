@@ -252,7 +252,7 @@ namespace Frontier.Tests
             var world=Fixture(false);
             foreach(bool beforeFishTraps in new[]{false,true})
             {
-                var previous=SnapshotCodec.Clone(world.Rules);
+                var previous=PolishRevolutionsTests.CatalogBeforeIndustrialRoutes(world.Rules);
                 previous.techs=Array.FindAll(previous.techs,tech=>tech.id!=World.PalisadeMasonry);
                 previous.entities=Array.FindAll(previous.entities,e=>!World.IsPalisade(e.id)&&e.id!=World.FieldWorksWagon&&(!beforeFishTraps||e.id!=World.FishTrap));
                 var saved=world.CaptureState();

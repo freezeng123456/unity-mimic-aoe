@@ -1,0 +1,89 @@
+{
+  "candidate": 267,
+  "baseline": "8391087",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/civilization-deep-dive-poles/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+    "https://aoe3database.com/revolutions/hungary",
+    "https://aoe3database.com/revolutions/united-states"
+  ],
+  "editMode": {
+    "path": "Builds/PolishRevolutions267/edit-final.xml",
+    "sha256": "09b186708bbf9a96112b290e5f3ff033f1d7471f0819630fe61b9e96a08ff1ab",
+    "passed": 112,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.PalisadeTests": 9,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.Revolution071Tests": 69,
+      "Frontier.Tests.RevolutionLan071Tests": 1,
+      "Frontier.Tests.RevolutionShipment071Tests": 2
+    }
+  },
+  "playMode": {
+    "path": "Builds/PolishRevolutions267/play.xml",
+    "sha256": "03a36c0b0a7ac9972fa837465392fbf088bf1382297327f149fd1ced8ae42e1d",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.LocalizedProgression263Tests": 2,
+      "Frontier.Tests.PolishRevolutionsUiTests": 4
+    }
+  },
+  "broadFirstRun": {
+    "path": "Builds/PolishRevolutions267/edit.xml",
+    "sha256": "7250b1eeda39720b5c72e59cffdb538737280146889141597dbffdf20daeabff",
+    "passed": 140,
+    "failed": 8,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.AiRevolution071Tests": 31,
+      "Frontier.Tests.ExpeditionRushTests": 18,
+      "Frontier.Tests.PalisadeTests": 8,
+      "Frontier.Tests.PolishRevolutionsTests": 11,
+      "Frontier.Tests.Revolution071Tests": 69,
+      "Frontier.Tests.RevolutionLan071Tests": 1,
+      "Frontier.Tests.RevolutionShipment071Tests": 2
+    }
+  },
+  "reproducedAiBaselineFailures": {
+    "path": "Builds/PolishRevolutions267/baseline-ai.xml",
+    "sha256": "c469c43ae32c671d18bc05be81ab26c4764b3632956ce29347b75f81d5bff3e0",
+    "passed": 0,
+    "failed": 5,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.AiRevolution071Tests": 0
+    },
+    "cases": [
+      "Frontier.Tests.AiRevolution071Tests.ARealQueuedRevolutionClearsAnOldAgePlanImmediately",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"coast\")",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"river\")",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"france\")",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"ottoman\")"
+    ]
+  },
+  "controlledAgeFourWorlds": {
+    "rev_polish_hungary": {
+      "convertedSettlers": 6,
+      "shipment": "pl_hungary_hussars",
+      "shippedCavalry": 3,
+      "directedShotDamage": 49.7,
+      "civilianRebuiltAtSeconds": 192.2
+    },
+    "rev_polish_america": {
+      "convertedSettlers": 6,
+      "shipment": "pl_america_legion",
+      "shippedCavalry": 4,
+      "directedShotDamage": 45.5,
+      "civilianRebuiltAtSeconds": 197.2
+    }
+  },
+  "saves": "Pending commitments, military production and shipment queues, reserve waiting for housing, and the 266 rules catalog were restored.",
+  "input": "macOS Unity batch Play Mode used the normal town center, revolution selection, Home City cards and civilian rebuilding interface."
+}
