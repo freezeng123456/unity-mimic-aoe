@@ -226,7 +226,7 @@ namespace Frontier
                 string influenceReason=InfluenceOrderReason(player,b,d.id,false,count);if(influenceReason!="")return influenceReason;
                 if(!CanAfford(player,UnitCost(player,d)*count))return "Need "+(UnitCost(player,d)*count);
                 if(p.usedPopulation+p.reservedPopulation+PopulationCost(player,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))return NeedMoreHousing;
-                if(b.def.id==Fluyt)return FluytRecruitmentReason(b,d,count);
+                if(IsTrainingTransport(b.def.id))return TrainingTransportRecruitmentReason(b,d,count);
             }
             return "";
         }
@@ -373,10 +373,10 @@ namespace Frontier
                     var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=PopulationCost(c.player,d)*count;
                     float influence=PayInfluence(c.player,b.id,d.id);
                     Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop});
-                    if(b.def.id==Fluyt)
+                    if(IsTrainingTransport(b.def.id))
                     {
                         b.fireAt=-1;b.attackTarget=0;InvalidateCommandPath(b);
-                        b.status=FluytAnchored;
+                        b.status=TrainingTransportAnchored(b);
                     }
                     Emit("ProductionQueued",c.player,b.id,d.id+" ×"+count,count);
                 }
@@ -694,7 +694,7 @@ namespace Frontier
             }
             var d=TrainingOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
-            if(j.kind=="Train"&&(owner.civilization==Inca||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||b.def.id==Fluyt)&&
+            if(j.kind=="Train"&&(owner.civilization==Inca||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
@@ -704,7 +704,7 @@ namespace Frontier
                 b.status=b.def.id switch
                 {
                     Atakebune=>"Move beside a clear shore to land recruits",
-                    Fluyt=>"Shore blocked; clear the landing or cancel recruitment",
+                    Fluyt or PortugueseGalleon=>"Shore blocked; clear the landing or cancel recruitment",
                     _=>"Production exit blocked"
                 };
                 return;
@@ -717,7 +717,7 @@ namespace Frontier
                 if(j.kind=="Gift"&&b.def.id=="house")Emit("ManorWorkerProduced",b.owner,b.id,d.id,1,unit.id);
                 if(j.kind=="Train"){owner.trained++;AwardXp(b.owner,d.trainXp,b.id,"Unit trained");Emit("UnitTrained",b.owner,b.id,d.id,1,unit.id);}
             }
-            if(b.def.id is not (Daimyo or Atakebune or Fluyt))AssignProducerRally(b,produced);
+            if(b.def.id is not (Daimyo or Atakebune)&&!IsTrainingTransport(b.def.id))AssignProducerRally(b,produced);
             b.status="Ready";
         }
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)

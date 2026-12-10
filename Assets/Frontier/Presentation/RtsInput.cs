@@ -232,7 +232,7 @@ namespace Frontier
                 var unit=game.World?.Get(id);
                 if(unit?.Alive!=true||unit.owner!=LocalPlayer||unit.garrisonedIn!=0||unit.def.kind!=EntityKind.Unit)continue;
                 if(!unit.def.waterborne)return false;
-                if(World.IsFluytRecruiting(unit)||kind==OrderKind.Patrol&&!game.World.CanPatrol(unit)||
+                if(World.IsTrainingTransportRecruiting(unit)||kind==OrderKind.Patrol&&!game.World.CanPatrol(unit)||
                     kind==OrderKind.AttackMove&&unit.def.civilian&&!World.KeepsEscortCourse(choice,unit))continue;
                 ships++;
             }

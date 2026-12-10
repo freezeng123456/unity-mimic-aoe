@@ -1,0 +1,159 @@
+{
+  "candidate": 283,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "8dd99796d63a80445942219b56528f738aa66a4e",
+  "referenceSources": [
+    "https://aoe3database.com/units/galleon",
+    "https://gamewiki365.com/aoe3/entries/galleon/index.html",
+    "https://aoe3database.com/technologies/ordenanca"
+  ],
+  "additiveCatalog": {
+    "entities": [
+      "portuguese_galleon"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "15962a3410f5bd64db09e97483cee4a6b6f1af0db303f48b4a54427f539a87fa",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "0e623258ab51415bfb1eece371f7edd5887772e8aaacebaa904f15984dba6e0c",
+    "Assets/Frontier/Presentation/FrontierHudJapan108.cs": "71a35648e03bb21434d2c5eef75c44a06516a2e64eede0e1963b5729afc16933",
+    "Assets/Frontier/Presentation/ProceduralJapan110.cs": "3e19a4b3c5d0360c710261589577d8a246417f62aaee1009dcb9891fea85a3d7",
+    "Assets/Frontier/Presentation/RiverVesselHull.cs": "d440575ed1dd314b6bd025a859e013f6c39d23aaea0974bb181cf5d69be2654e",
+    "Assets/Frontier/Presentation/RtsInput.cs": "3d6945d62db47e4e07eb458e953141a01b550aabcf51f79f9bb9f420a0f2b9b3",
+    "Assets/Frontier/Presentation/WaterPresentation.cs": "df24d8bfebadb64a11e5c2c12ea74f833396430a2832350882015fff962a69aa",
+    "Assets/Frontier/Presentation/WaterPresentationGalleon.cs": "57519a806f219df4faf6ec5dee68e14294d4a5b0730ae58f12fbe466820515cc",
+    "Assets/Frontier/Presentation/WaterPresentationGalleon.cs.meta": "2cceb198917fc04815d988a116ef76fc7e18be815c289176c56f00d27a79e10d",
+    "Assets/Frontier/Simulation/AiBridgeTransport084.cs": "48d8ef4e558bd2a55ba8860dfa4db82f4d2676e2c4b96051418ab3d1d6da3fe5",
+    "Assets/Frontier/Simulation/AiNavalOperations.cs": "418107b80b3f389cc8959d192da7f01dd00479c906f94fda78863fceea213aa9",
+    "Assets/Frontier/Simulation/AiWaterEconomy.cs": "feb61231bce6941f352825273fb21cb9cb1f31e9d9f155a5691ce8c62ca71fad",
+    "Assets/Frontier/Simulation/AiWaterInvestment084.cs": "295cb41caf3f8e1424ec45ee86113859528a48bcb2cc400b867f1963f0191737",
+    "Assets/Frontier/Simulation/Economy.cs": "d4051457d33d6a92a39225caa52ee202130f515f6f63d425871daed6d43487d1",
+    "Assets/Frontier/Simulation/FormationMarch.cs": "cc30a8aca7156754d444ec890b4f449c729809c53646548c95759bba8f731112",
+    "Assets/Frontier/Simulation/JapaneseDaimyo108.cs": "aaa16002ea1a40f89d15b482d0ddf8e5b04b68cade214a3ebe0dcb017452fb04",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "b75a23f681b7ad85549d416ccd317575372b9e950a9fc5c8c8ffd4032a0d222f",
+    "Assets/Frontier/Simulation/NavalTransport.cs": "aa936edc29305a73803a7046e91de9dd40f19cc2dd7f00ce6565498a87c71e83",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "c7d8e007c53488b014a3426d75e077eb19432d6c190cf89e81ef4f36be0bc419",
+    "Assets/Frontier/Simulation/PatrolOrders.cs": "3abd7509c04a590ae0a74496b3caf1a110fc34712b590c165b789c62012dc1e6",
+    "Assets/Frontier/Simulation/Progression.cs": "880708fdbadf9112a398d51c6b35ba425d1d5176f3120e099d2af65c4176d9f7",
+    "Assets/Frontier/Simulation/Scouting075.cs": "711053d7bbb2152bd1c7da4e940284a14a00f64a5f6b57228ed0ad62c021920b",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "18c0e5a14347506027a2b352045ee2db86518d566f4737faa45093676a1964ff",
+    "Assets/Frontier/Simulation/TrainingTransports.cs": "6d888b22381c150cac891cbb0f78afa218cbfa71fd6e4fc68baed4971f2d7776",
+    "Assets/Frontier/Simulation/TrainingTransports.cs.meta": "8cc521f5bead9866bd5698c42879c16e3d9b810c8a4d2073443e78b5aabde9e8",
+    "Assets/Frontier/Simulation/WaterEconomy.cs": "e76e67a429b05a013584cd2a994a81df9a01cd9061dbaa034805b1cd6890ba8a",
+    "Assets/Frontier/Simulation/World.cs": "6beb9c0a2cc89ac90c989483f45b427f246ae82e3bd6eebfcb7d2efd768beaed",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "5fbc3eeae1a91aaadfbb538a2479e98cf7bf97fbd0a7f129887428b36f5398c0",
+    "Assets/Frontier/Tests/EditMode/PortugueseGalleonTests.cs": "566b30bed5dd95d9cf329c7682a494de5aa13f27d62724e89e324dbc4d131dde",
+    "Assets/Frontier/Tests/EditMode/PortugueseGalleonTests.cs.meta": "19ef16a241674a6fd2b71b1cb9fa42d4c04a852307e5fe6b2819b46be305e84e",
+    "Assets/Frontier/Tests/EditMode/PortugueseOrdenancaTests.cs": "114c3912e60b9d2604df57baf7847d568f76ac492859d2d4a00985357489c456",
+    "Assets/Frontier/Tests/PlayMode/DutchFluytInputTests.cs": "067440f100e918c9ffdc933394bbee98315f91bc2d049e06110bac2a2cb01e1a",
+    "Assets/Frontier/Tests/PlayMode/PortugueseGalleonInputTests.cs": "932940a12e4bde2517d0311370a80a5fc70c0972857d98c185136540a99512a6",
+    "Assets/Frontier/Tests/PlayMode/PortugueseGalleonInputTests.cs.meta": "3ed5a63ab00f0736cfe931d2d6325fb5d44cd9111786ba487924a6dcf4b7d5b2",
+    "Assets/Resources/Localization/zh-Hans.json": "ec94233e844f6e32e3a87a0a73050959a4441dba8740f31df0dc0cf77708743b",
+    "Assets/Resources/Rules.json": "a2fa84dd4d4f0b338e94e3037d1d6c70a00b5283df1f87cae14d751e13d22578"
+  },
+  "removedStagingCopies": [
+    "Assets/Frontier/Simulation/DutchFluyt.cs",
+    "Assets/Frontier/Simulation/DutchFluyt.cs.meta"
+  ],
+  "editMode": {
+    "path": "Builds/PortugueseGalleon283/edit-final.xml",
+    "sha256": "b918b6d75ad420c06349cc52dd35afb182a540ba1252cfdd8b647fa99b090ce1",
+    "total": 181,
+    "passed": 180,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiBridgeTransport084Tests": 21,
+      "Frontier.Tests.AiWaterInvestment084Tests": 23,
+      "Frontier.Tests.AllyNavalAttack251Tests": 6,
+      "Frontier.Tests.DutchFluytTests": 4,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.NavalBoardingQueue082Tests": 3,
+      "Frontier.Tests.NavalFormationTests": 6,
+      "Frontier.Tests.NavalScouting265Tests": 4,
+      "Frontier.Tests.NavalTransport065Tests": 17,
+      "Frontier.Tests.PortugueseGalleonTests": 4,
+      "Frontier.Tests.PortugueseOrdenancaTests": 5,
+      "Frontier.Tests.TransportCargo079Tests": 8,
+      "Frontier.Tests.WaterEconomy061Tests": 21,
+      "Frontier.Tests.WaterEconomy063Tests": 30,
+      "Frontier.Tests.WaterNavigation061Tests": 16
+    },
+    "outsideScopeFailures": [
+      {
+        "test": "Frontier.Tests.WaterNavigation061Tests.MixedArmyPassesBothWaysWhileTwelveShipsUseTheUnderpass(400)",
+        "reason": "109/412 did not arrive within 240 simulation seconds"
+      }
+    ]
+  },
+  "playMode": {
+    "path": "Builds/PortugueseGalleon283/play-final.xml",
+    "sha256": "aaead3487f513aeb47c79185a6b19e414ecaf3e133d12deca7fc38c7f96c6345",
+    "total": 27,
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AllyNavalAttack251InputTests": 2,
+      "Frontier.Tests.DutchFluytInputTests": 1,
+      "Frontier.Tests.PortugueseGalleonInputTests": 1,
+      "Frontier.Tests.PortugueseOrdenancaInputTests": 1,
+      "Frontier.Tests.WaterInput061Tests": 11,
+      "Frontier.Tests.WaterPresentation061Tests": 11
+    },
+    "outsideScopeFailures": []
+  },
+  "legacyConversionBaseline": {
+    "baseline": "8dd9979",
+    "sourcePredicate": "each last excluded civilization must be lakota",
+    "baselineFirstViolation": {
+      "entity": "pike",
+      "actualLastExclusion": "mexico"
+    },
+    "observedCandidateFailures": [
+      "Frontier.Tests.NeutralSaveMigration088Tests.ExistingDestinationWrongVersionOrWrongLegacyHashNeverChangesFiles",
+      "Frontier.Tests.NeutralSaveMigration088Tests.MigratesCopyOnlyAfterCheckingBothWorldsAndPreservesOriginalBytes",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsChangedPriorRuleAndInvalidOldSnapshot",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsForgedPathOrNoncanonicalMatchIdentityWithoutWritingCopy",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsScenarioAndChallengeWithoutWritingCopy"
+    ],
+    "firstBroadRun": {
+      "path": "Builds/PortugueseGalleon283/edit-with-legacy.xml",
+      "sha256": "1c6e9e650f9e4214b91565026eb670029ebedd60d59586212c65f4b1c8c7e57a"
+    }
+  },
+  "interactiveRecruitmentRegression": {
+    "path": "Builds/PortugueseGalleon283/play-before-stable-menu.xml",
+    "sha256": "b4283b59bf05935bde1fcdc4fa12f5659002056cff5f5bcbdca96b53270e7995"
+  },
+  "featureChecks": [
+    "Frontier.Tests.PortugueseGalleonTests.ATrackedCrossbowOrderBecomesARifleAfterTreatyAndReformAboard",
+    "Frontier.Tests.PortugueseGalleonTests.CommerceDockPaysForLimitedGalleonsAndLaunchesIntoNavigableWater",
+    "Frontier.Tests.PortugueseGalleonTests.ObservedShorePromptsAiToBuyGalleonAndCandidate282RemainsLoadable",
+    "Frontier.Tests.PortugueseGalleonTests.RecruitsWaitAtBlockedShoreAndCancelRestoresResourcesAndMobility",
+    "Frontier.Tests.PortugueseGalleonInputTests.GalleonRecruitsInfantryThroughTheHudAndTransportsTheSameCavalryAcrossRiver"
+  ],
+  "observations": [
+    "GALLEON_REFORM preordered_crossbow=rifle new_order=rifle time=18.9s forged_receipt=rejected",
+    "GALLEON_DOCK age=2 paid=300w300c cap=3 cargo=24 launch=water",
+    "GALLEON_AI paid=300w300c observed_shore=true previous_catalog=282_loaded",
+    "GALLEON_LANDING offshore=refused blocked=queue_held reload=valid cancel=refunded",
+    "GALLEON_NATIVE dock=135 ship=137 crossbow=138 hussar=139 bank=(73.00, 18.00)"
+  ],
+  "screenshots": [
+    {
+      "path": "Builds/PortugueseGalleon283/Screenshots/galleon-recruits-ashore.png",
+      "sha256": "51ceb1c7d3863eab03e92c4d9b9be03b94a5332926463337c243dbe1cce7b0dd",
+      "width": 960,
+      "height": 540
+    }
+  ],
+  "scope": [
+    "Paid Portuguese Age II dock queue enforces civilization, age, 300 wood and 300 coin, the shared fleet cap and a clear water launch.",
+    "The paid shore queue preserves receipts and population and inhibits movement and fire. A blocked shore can be saved and cancelled for a refund.",
+    "The actual Treaty and Church reform convert a paid crossbow order on the Galleon and reduce the training time for new rifle orders.",
+    "A controlled water economy with a visible reachable coast pays for a Galleon. Candidate 282 local saves load.",
+    "Native mouse input places paid dock and recruitment orders. The original trained Hussar boards and is unloaded on the opposite bank.",
+    "The Galleon uses project-scale stats and is currently restricted to Portugal. LAN compatibility version is 21."
+  ]
+}

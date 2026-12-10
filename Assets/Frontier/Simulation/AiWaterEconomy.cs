@@ -376,10 +376,10 @@ namespace Frontier
             foreach(var boat in own)
             {
                 if(!boat.Alive||!boat.def.waterborne||!boat.Military||IsAssignedToAllyNavalAttack(boat.id))continue;
-                bool fluyt=boat.def.id==World.Fluyt;
-                if(boat.def.transportShip&&(!fluyt||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
+                bool trainingTransport=World.IsTrainingTransport(boat.def.id);
+                if(boat.def.transportShip&&(!trainingTransport||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
                     boat.orders.Count>0&&boat.orders.Peek().kind is OrderKind.TransportBerth or OrderKind.Disembark))continue;
-                if(World.IsFluytRecruiting(boat))
+                if(World.IsTrainingTransportRecruiting(boat))
                 {
                     var head=boat.queue[0];
                     if(head.elapsed>=head.duration&&!world.FindSpawnPositions(boat,head.count,world.Rules.Entity(head.item),out _))
@@ -392,7 +392,7 @@ namespace Frontier
                     var repairDock=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="dock"&&!Threatened(e.position,enemies));
                     if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)continue;
                 }
-                if(fluyt&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
+                if(trainingTransport&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
                     world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=world.RangedRange(enemy)+2)&&
                     world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;
                 EntityState target=null;float best=float.MaxValue;

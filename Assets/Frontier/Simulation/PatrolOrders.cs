@@ -14,7 +14,7 @@ namespace Frontier
             !definition.civilian&&!definition.scout&&!definition.healer&&(definition.tags&Tags.Villager)==0&&definition.damage>0;
 
         public bool CanPatrol(EntityState unit)=>unit?.Alive==true&&unit.Complete&&unit.owner>=0&&unit.garrisonedIn==0&&
-            IsPlayerActive(unit.owner)&&PatrolUnitDefinition(unit.def)&&!IsFluytRecruiting(unit);
+            IsPlayerActive(unit.owner)&&PatrolUnitDefinition(unit.def)&&!IsTrainingTransportRecruiting(unit);
 
         private static string PatrolWaypointReason(EntityState unit,Vector2 point,bool extend)
         {

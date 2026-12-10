@@ -527,7 +527,7 @@ namespace Frontier
             foreach(var producer in own)
             {
                 if(!producer.Complete||producer.queue.Count>0||waterEconomy.IsAssignedToAllyNavalAttack(producer.id))continue;
-                if(producer.def.id==World.Fluyt&&(producer.occupants.Count>0||waterEconomy.UsesTransportHull(producer.id)||
+                if(World.IsTrainingTransport(producer.def.id)&&(producer.occupants.Count>0||waterEconomy.UsesTransportHull(producer.id)||
                     combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=world.RangedRange(enemy,producer)+2)))
                     continue;
                 bool artillery=producer.def.id==artilleryBuilding;

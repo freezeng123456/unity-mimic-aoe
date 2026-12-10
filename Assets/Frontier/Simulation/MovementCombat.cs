@@ -13,9 +13,9 @@ namespace Frontier
                 var e=Entities[i];
                 if(e.hillsideWound.pulses>0)TickHillsideWound(e);
                 if(!e.Alive||!e.Complete||e.garrisonedIn!=0||e.def.kind==EntityKind.Resource||IsEdibleLivestock(e.def.id)&&(e.owner<0||e.livestockHarvesting)||e.owner>=0&&!IsPlayerActive(e.owner))continue;
-                if(IsFluytRecruiting(e))
+                if(IsTrainingTransportRecruiting(e))
                 {
-                    if(e.queue[0].elapsed<e.queue[0].duration)e.status=FluytAnchored;
+                    if(e.queue[0].elapsed<e.queue[0].duration)e.status=TrainingTransportAnchored(e);
                     continue;
                 }
                 if(e.def.shieldAbility&&Time<e.shieldReadyAt){e.status=e.shielded?"Deploying shield":"Lowering shield";continue;}

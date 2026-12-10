@@ -6,7 +6,7 @@
 - 改革授予长矛兵和弩兵老练与近卫升级。葡萄牙弩兵改持火枪，保留原单位身份、生命比例和命令。兵营已付款的弩兵队列按原数量出产火枪手，未完成的重复升级按实付资源退款。
 - 改革后，兵营和母城均显示新兵种，在途及以后派遣的弩兵船运都送达火枪手。火枪手保持 40 食物和 40 木材的费用，训练时间降至 18.9 秒，长矛兵从 22 秒降至 15.4 秒。 [原版 8 名弩兵船运](https://aoe3database.com/cards/8-crossbowmen)
 
-当前条约提供 Ordenança 这条改革。原版的其他葡萄牙教堂特许和舰船募兵入口仍待补齐。 [原版其他教堂改革](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-14-43676/)
+当前条约提供 Ordenança 这条改革。283 补上了盖伦帆船募兵。其他葡萄牙教堂特许仍待补齐。 [283 盖伦帆船](Content-283.md) [原版其他教堂改革](https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-14-43676/)
 
 ## 验收
 

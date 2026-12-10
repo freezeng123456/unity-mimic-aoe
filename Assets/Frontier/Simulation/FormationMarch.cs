@@ -36,7 +36,7 @@ namespace Frontier
         private bool FormationRouteIsOpen(EntityState unit,Vector2 destination)
         {
             // Through traffic, detours and an ongoing attack use existing pathing.
-            if(unit.fireAt>=0||unit.shielded||Time<unit.shieldReadyAt||IsFluytRecruiting(unit)||
+            if(unit.fireAt>=0||unit.shielded||Time<unit.shieldReadyAt||IsTrainingTransportRecruiting(unit)||
                 unit.orders.Peek().kind==OrderKind.AttackMove&&unit.attackTarget!=0||
                 unit.detourUntil>Time||unit.pathAvoidsAllies||InBridgeSteeringArea084(unit))return false;
             return (unit.position-destination).sqrMagnitude<.05f*.05f||

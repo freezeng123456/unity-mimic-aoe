@@ -82,9 +82,10 @@ namespace Frontier
             {
                 if(!world.AreEnemies(player,enemy.owner)||!world.IsVisible(player,enemy))continue;
                 if(enemy.def.waterborne&&Armed(enemy)&&ThreatensWaterAsset(enemy,own,result.dockPoint))
-                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen;}
+                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen||enemy.def.id==World.PortugueseGalleon;}
                 if(enemy.def.kind==EntityKind.Building&&ReachableShoreTarget(origin,enemy,gunboat,ref budget))shoreTarget=true;
             }
+            string trainingTransport=World.TrainingTransportFor(p.civilization);
             int defenseGunboats=Mathf.Clamp(hostileFleet,0,2);
             if(Available(gunboat.id)&&Count(gunboat.id)<defenseGunboats)result.nextShip=gunboat.id;
             else if((hostileFleet>=2||heavyFleet)&&Available(heavy)&&Count(heavy)<1)result.nextShip=heavy;
@@ -92,7 +93,7 @@ namespace Frontier
             else if(result.fishingTarget>FishingFleetSize())result.nextShip=fishing.id;
             else if(p.civilization==World.Inca&&result.fish!=null&&Available(World.IncaRaft)&&Count(World.IncaRaft)==0)
                 result.nextShip=World.IncaRaft;
-            else if(shoreTarget&&Available(World.Fluyt)&&Count(World.Fluyt)<1)result.nextShip=World.Fluyt;
+            else if(shoreTarget&&Available(trainingTransport)&&Count(trainingTransport)<1)result.nextShip=trainingTransport;
             else if(shoreTarget&&Available(gunboat.id)&&Count(gunboat.id)<1)result.nextShip=gunboat.id;
             else if(shoreTarget&&Available(bombardment?.id)&&Count(bombardment.id)<1&&
                 own.Exists(e=>e.Alive&&e.owner==player&&e.Complete&&(e.def.id==gunboat.id||e.def.id==heavy)))result.nextShip=bombardment.id;

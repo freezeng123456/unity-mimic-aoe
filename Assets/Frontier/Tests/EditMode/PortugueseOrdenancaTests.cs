@@ -152,7 +152,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeOrdenanca(RuleCatalog rules)
         {
-            var old=SnapshotCodec.Clone(rules);
+            var old=PortugueseGalleonTests.CatalogBeforeGalleon(rules);
             old.entities=old.entities.Where(e=>e.id is not (World.PortugueseCrossbowman or World.PortugueseOrdinanceRifleman)).ToArray();
             old.techs=old.techs.Where(t=>t.id is not (World.PortugueseTordesillas or World.PortugueseOrdenanca or World.PortugueseCrossbowVeteran or World.PortugueseCrossbowGuard or World.PortugueseCrossbowImperial)).ToArray();
             old.cards=old.cards.Where(c=>c.id is not (World.PortugueseTordesillasCard or World.PortugueseCrossbowShipment)).ToArray();

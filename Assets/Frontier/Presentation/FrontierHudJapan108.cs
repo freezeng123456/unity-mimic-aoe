@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +9,7 @@ namespace Frontier
     {
         private Text homeDestination108;
         private bool homeMeiji111,mobileRecruitmentMeiji111,ageChoicesMeiji111;
-        private bool mobileRecruitmentBushido112;
+        private bool mobileRecruitmentBushido112,mobileRecruitmentOrdenanca;
         private float homeCrateMultiplier112,ageChoicesCrateMultiplier112;
         private int ageChoicesTrastamaraArrivals;
         private Transform mobileRecruitmentBox111,ageChoicesBox111;
@@ -20,7 +21,8 @@ namespace Frontier
                 (uiPointer?.IsPressed??false)||(UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed??false))return;
             bool restored=game.World.HasMeijiRestoration(game.LocalPlayerSlot);
             if(mobileRecruitmentBox111!=null&&(mobileRecruitmentMeiji111!=restored||
-                mobileRecruitmentBushido112!=game.World.Players[game.LocalPlayerSlot].technologies.Contains(World.BushidoPrinciples)))
+                mobileRecruitmentBushido112!=game.World.Players[game.LocalPlayerSlot].technologies.Contains(World.BushidoPrinciples)||
+                mobileRecruitmentOrdenanca!=game.World.HasPortugueseOrdenanca(game.LocalPlayerSlot)))
                 ShowMobileRecruitment(game.World.Get(mobileRecruitmentProducer111));
             else if(ageChoicesBox111!=null&&(ageChoicesMeiji111!=restored||
                 ageChoicesCrateMultiplier112!=game.World.ConsulateCrateMultiplier(game.LocalPlayerSlot)||
@@ -96,28 +98,47 @@ namespace Frontier
             var box=Modal(producer.def.name.ToUpperInvariant()+" · FIELD RECRUITMENT",footer+85);
             mobileRecruitmentBox111=box;mobileRecruitmentProducer111=producer.id;mobileRecruitmentMeiji111=world.HasMeijiRestoration(player);
             mobileRecruitmentBushido112=world.Players[player].technologies.Contains(World.BushidoPrinciples);
-            string briefing=producer.def.id==World.Fluyt
+            mobileRecruitmentOrdenanca=world.HasPortugueseOrdenanca(player);
+            string briefing=World.IsTrainingTransport(producer.def.id)
                 ?"Stop beside a visible clear shore. Cancel recruitment to sail before the queue finishes."
                 :producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
                 :"Paid recruits appear in open ground beside the Daimyo.";
             Label(box,briefing,new Rect(25,78,820,43),20,muted);
+            var refreshRows=new List<Action<EntityState>>(units.Length);
             int row=0;
             foreach(var unit in units)
             {
                 int age=world.MinimumTrainingAge(player,unit,producer.def.id);
                 int count=batchTraining?world.TrainingBatchLimit(player,unit):1;
                 string reason=world.ProductionReason(player,producer,unit.id,false,count);
-                Button(box,$"{unit.name} ×{count} · AGE {age}\n{ShortCost(world.UnitCost(player,unit)*count)} · {unit.population*count} POP\n{(reason==""?unit.description:reason)}",
-                    new Rect(25+(row%2)*414,125+(row/2)*113,400,104),()=>{
-                        SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.Train,actors=new[]{producer.id},
-                            item=unit.id,count=count},box,_=>ShowMobileRecruitment(world.Get(producer.id)));
-                    },unit.description,reason=="");
+                string Caption(string availability)=>
+                    $"{unit.name} ×{count} · AGE {age}\n{ShortCost(world.UnitCost(player,unit)*count)} · {unit.population*count} POP\n{(availability==""?unit.description:availability)}";
+                var button=Button(box,Caption(reason),new Rect(25+(row%2)*414,125+(row/2)*113,400,104),()=>{
+                    SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.Train,actors=new[]{producer.id},
+                        item=unit.id,count=count},box,_=>RefreshRows());
+                },unit.description,reason=="");
+                var label=button.GetComponentInChildren<FrontierInterfaceText>();
+                refreshRows.Add(current=>
+                {
+                    string availability=world.ProductionReason(player,current,unit.id,false,count);
+                    string caption=Caption(availability);
+                    button.interactable=availability=="";
+                    button.name=caption;
+                    label.text=caption;
+                });
                 row++;
             }
             Button(box,batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",new Rect(25,footer,220,53),()=>{
                 batchTraining=!batchTraining;ShowMobileRecruitment(producer);
             },"Choose one unit or the allowed batch per order.");
             Button(box,"BACK TO FIELD",new Rect(634,footer,200,53),CloseModal);
+
+            void RefreshRows()
+            {
+                var current=world.Get(producer.id);
+                if(current==null||!current.Alive||current.owner!=player){CloseModal();return;}
+                foreach(var refresh in refreshRows)refresh(current);
+            }
         }
     }
 }

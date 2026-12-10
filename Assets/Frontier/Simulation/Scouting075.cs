@@ -12,7 +12,7 @@ namespace Frontier
 
         public bool CanScout(EntityState actor)=>actor!=null&&actor.Alive&&actor.Complete&&actor.owner>=0&&
             IsPlayerActive(actor.owner)&&actor.garrisonedIn==0&&ScoutUnitDefinition(actor.def)&&
-            (!actor.def.waterborne||actor.occupants.Count==0&&!IsFluytRecruiting(actor));
+            (!actor.def.waterborne||actor.occupants.Count==0&&!IsTrainingTransportRecruiting(actor));
 
         bool HasOtherSurvivingUnit075(EntityState actor)
         {

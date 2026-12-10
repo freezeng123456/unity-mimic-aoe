@@ -92,7 +92,10 @@ namespace Frontier.Tests
             Assert.AreEqual(60, infantryFood);
             Assert.AreEqual(40, infantryWood);
             Cost beforeHussar = player.resources;
-            yield return Click(ButtonCenter(FindButton("Hussar ×1")));
+            yield return new WaitForSecondsRealtime(.25f);
+            var hussarButton = FindButton("Hussar ×1");
+            Assert.IsTrue(hussarButton.interactable, hussarButton.name);
+            yield return Click(ButtonCenter(hussarButton));
             CollectionAssert.AreEqual(new[] { "pike", "hussar" }, ship.queue.Select(job => job.item));
             float cavalryFood = beforeHussar.food - player.resources.food, cavalryCoin = beforeHussar.coin - player.resources.coin;
             Assert.AreEqual(120, cavalryFood);

@@ -300,8 +300,9 @@ namespace Frontier
                 "Choose ground for soldiers or open water for warships":"Select mobile units that can perform this order");
             if(c.order is not (OrderKind.Stop or OrderKind.Hold))
             {
-                actors.RemoveAll(IsFluytRecruiting);
-                if(actors.Count==0)return CommandResult.Fail(FluytAnchored+"; cancel recruitment to sail");
+                var first=actors[0];
+                actors.RemoveAll(IsTrainingTransportRecruiting);
+                if(actors.Count==0)return CommandResult.Fail(TrainingTransportAnchored(first)+"; cancel recruitment to sail");
             }
             if(fleetFormation&&(actors.Count<2||actors.Exists(unit=>!unit.def.waterborne)))
                 return CommandResult.Fail("Select at least two ships for this fleet formation");

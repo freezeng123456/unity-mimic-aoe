@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemovePortugueseGalleonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseOrdenancaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishPapalGuardRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishCrossbowRules(previous)&&hash==RulesHash(previous))return true;
@@ -923,7 +924,7 @@ namespace Frontier
                     if(job.kind=="Train"&&job.item is PortugueseCrossbowman or PortugueseOrdinanceRifleman)
                     {
                         var recruit=rules.Entity(job.item);
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==recruit.producer&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&(definition.id==recruit.producer||definition.id==PortugueseGalleon)&&
                             s.players[e.owner].state.civilization==Portuguese&&s.players[e.owner].state.age>=recruit.age&&
                             (job.item!=PortugueseOrdinanceRifleman||Array.IndexOf(s.players[e.owner].technologies,PortugueseOrdenanca)>=0)&&
                             job.count<=recruit.batch&&job.population==job.count&&job.paidInfluence==0&&
@@ -1069,20 +1070,21 @@ namespace Frontier
                             "Settler Wagon training receipt");
                         if(!s.hasScenarioDocument)settlerWagons[e.owner]+=job.count;
                     }
-                    if(definition.id==Fluyt||job.kind=="Train"&&job.item==Fluyt)
+                    bool shipRecruitment=IsTrainingTransport(definition.id);
+                    if(shipRecruitment||job.kind=="Train"&&IsTrainingTransport(job.item))
                     {
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&job.kind=="Train","Fluyt production owner and job");
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&job.kind=="Train","Training transport production owner and job");
                         var owner=s.players[e.owner];
                         var recruit=rules.Entity(job.item);
-                        bool aboard=definition.id==Fluyt;
-                        Require(owner.state.civilization=="river"&&recruit!=null&&
-                            (aboard?FluytCanTrain(recruit)&&saved.orders.Length==0&&e.fireAt<0:definition.id=="dock")&&
+                        Require(recruit!=null&&
+                            TrainingTransportFor(owner.state.civilization)==(shipRecruitment?definition.id:job.item)&&
+                            (shipRecruitment?saved.orders.Length==0&&e.fireAt<0:definition.id=="dock")&&
                             owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,recruit,definition.id,independence)&&
                             job.count<=recruit.batch&&job.population==job.count*recruit.population&&
                             job.paid.Equals(recruit.cost*job.count)&&job.duration==recruit.time&&job.elapsed<=job.duration,
-                            "Fluyt training receipt");
+                            "Training transport receipt");
                     }
-                    if(definition.id!=Fluyt&&(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog))
+                    if(!shipRecruitment&&(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog))
                     {
                         var recruit=rules.Entity(job.item);
                         bool japaneseMobileProducer=definition.id==Daimyo||definition.id==Atakebune;
