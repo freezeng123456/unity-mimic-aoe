@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemovePortugueseOrdenancaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishPapalGuardRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishCrossbowRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishReconquistaRules(previous)&&hash==RulesHash(previous))return true;
@@ -261,6 +262,7 @@ namespace Frontier
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
             var pendingSpanishInfantryResearch=new HashSet<(int,string)>();
+            var pendingPortugueseInfantryResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
             var pendingTownLevies=new HashSet<(int,string)>();
             var italianContracts=new HashSet<int>();
@@ -373,6 +375,7 @@ namespace Frontier
                     }
                 }
                 Require(ValidPapalGuardTechnologies(p),"Spanish Papal Guard technology prerequisites");
+                Require(ValidPortugueseOrdenancaPlayer(rules,p),"Portuguese Ordenança prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
@@ -910,6 +913,22 @@ namespace Frontier
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
                             ValidSpanishInfantryResearchReceipt(rules.Tech(job.item),s.players[e.owner],job)&&
                             pendingSpanishInfantryResearch.Add((e.owner,job.item)),"Spanish infantry research receipt");
+                    if(job.kind=="Research"&&PortugueseInfantryResearch(job.item))
+                    {
+                        var reform=rules.Tech(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==reform.building&&
+                            ValidPortugueseInfantryResearchReceipt(reform,s.players[e.owner],job)&&
+                            pendingPortugueseInfantryResearch.Add((e.owner,job.item)),"Portuguese infantry research receipt");
+                    }
+                    if(job.kind=="Train"&&job.item is PortugueseCrossbowman or PortugueseOrdinanceRifleman)
+                    {
+                        var recruit=rules.Entity(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==recruit.producer&&
+                            s.players[e.owner].state.civilization==Portuguese&&s.players[e.owner].state.age>=recruit.age&&
+                            (job.item!=PortugueseOrdinanceRifleman||Array.IndexOf(s.players[e.owner].technologies,PortugueseOrdenanca)>=0)&&
+                            job.count<=recruit.batch&&job.population==job.count&&job.paidInfluence==0&&
+                            job.paid.Equals(recruit.cost*job.count)&&job.duration==recruit.time,"Portuguese infantry training receipt");
+                    }
                     if(job.kind=="Research"&&IsBritishChurchResearch(job.item))
                     {
                         var reform=rules.Tech(job.item);

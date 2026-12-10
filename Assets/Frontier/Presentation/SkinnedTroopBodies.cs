@@ -44,7 +44,7 @@ namespace Frontier
                 World.IncaRunner or World.IncaCourier or World.IncaGuard or World.IncaWallCrew or World.IncaSlinger or World.IncaRavineRunner or World.IncaCordThrower or World.IncaMaulguard=>"lakota_club_warrior",
                 World.AmericanSurveyor=>"explorer",
                 World.AmericanRegular=>"musketeer",
-                World.AmericanRifleman or World.SpanishCrossbowman=>"skirmisher",
+                World.AmericanRifleman or World.SpanishCrossbowman or World.PortugueseCrossbowman or World.PortugueseOrdinanceRifleman=>"skirmisher",
                 World.AmericanDragoon or World.SpanishConquistador=>"dragoon",
                 World.MexicanSurveyor=>"explorer",
                 World.MexicanGuard=>"musketeer",

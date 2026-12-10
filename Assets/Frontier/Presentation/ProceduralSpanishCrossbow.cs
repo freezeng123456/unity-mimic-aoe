@@ -4,12 +4,12 @@ namespace Frontier
 {
     public static partial class ProceduralArt
     {
-        private static void SpanishCrossbow(UnitRig rig)
+        private static void TillerCrossbow(UnitRig rig,bool portuguese)
         {
-            var walnut = new Color(.31f,.18f,.10f);
+            var walnut = portuguese ? new Color(.36f,.23f,.13f) : new Color(.31f,.18f,.10f);
             var steel = new Color(.37f,.40f,.42f);
             var wire = new Color(.78f,.67f,.43f);
-            var weapon = rig.Weapon = Pivot(rig.WeaponPivot,"Spanish tiller crossbow",Vector3.zero);
+            var weapon = rig.Weapon = Pivot(rig.WeaponPivot,portuguese?"Portuguese tiller crossbow":"Spanish tiller crossbow",Vector3.zero);
             var stock = Pivot(weapon,"Stock axis",Vector3.zero);
             stock.localRotation = Quaternion.Euler(90,0,0);
             ChinaShape113(stock,"Carved walnut tiller",walnut,

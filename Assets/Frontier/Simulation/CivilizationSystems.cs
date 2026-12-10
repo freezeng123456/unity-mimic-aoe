@@ -18,6 +18,8 @@ namespace Frontier
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&
                 (definition.id!=NizamFusilier||HasNewOrderInfantry(player))&&
                 (definition.id!="longbow"||!HasBritishRangers(player))&&
+                (definition.id!=PortugueseCrossbowman||!HasPortugueseOrdenanca(player))&&
+                (definition.id!=PortugueseOrdinanceRifleman||HasPortugueseOrdenanca(player))&&
                 (definition.id!=BritishTavern&&definition.id!=BlackWatchHighlander||HasBlackWatch(player))&&
                 (definition.id is not (SpanishRecruitmentMission or SpanishConquistador)||HasSpanishReconquista(player))&&
                 MeijiUnitAvailable(player,definition)&&

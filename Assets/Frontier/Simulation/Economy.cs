@@ -192,7 +192,7 @@ namespace Frontier
                 if(PapalCrossbowResearch(t.id)&&!HasSpanishPapalGuard(player))return "Requires The Papal Guard";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
-                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
+                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
                 {
@@ -1000,6 +1000,7 @@ namespace Frontier
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
+            if(id==PortugueseOrdenanca&&HasPortugueseOrdenanca(player))CompletePortugueseOrdenanca(p);
             if(p.civilization=="coast"&&IsBritishChurchResearch(id))CompleteBritishChurchReform(p,id);
             if(p.civilization=="ottoman"&&IsPalaceResearch(id))CompleteOttomanPalaceReform(p,id);
         }
@@ -1014,7 +1015,7 @@ namespace Frontier
         {
             float speed=CivilizationFactor(player,t=>Applies(t,unit)?t.trainSpeed:0)*RegionalTrainingRate(player,unit);
             if(unit.healer)speed*=HealerTrainingSpeed076(player,unit);
-            return speed*LakotaHarvestTrainingFactor(player,unit)/OttomanTrainingTimeFactor(player,unit);
+            return speed*LakotaHarvestTrainingFactor(player,unit)/(OttomanTrainingTimeFactor(player,unit)*PortugueseInfantryTrainingTimeFactor(player,unit));
         }
         public float TrainingSeconds(int player,EntityDef unit,float work)=>
             work/TrainingProgressRate(player,unit);

@@ -323,6 +323,10 @@ namespace Frontier
                     CanSpend(world.EntityCost(player,tavern),workerReserve+progressReserve))
                     Build(own,workers,tavern.id);
             }
+            if(portuguese&&p.age>=4&&!underAttack&&!saveForAge&&world.HasPortugueseTordesillas(player)&&
+                !world.HasPortugueseOrdenanca(player)&&Find(own,"church")==null&&
+                CanSpend(world.EntityCost(player,world.Rules.Entity("church")),workerReserve+progressReserve))
+                Build(own,workers,"church");
             if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
             if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack,trainingBias);
             if(world.HasPolishLivonianLeague(player)&&!underAttack&&Find(own,World.PolishCharterBastion)==null&&
@@ -1858,6 +1862,11 @@ namespace Frontier
                 case World.PortugueseFeitoriasCard:
                     int towns=own.FindAll(entity=>entity.def.id=="town"&&entity.Complete).Count;
                     return underAttack?-30:towns==0?-30:Math.Min(72,28+towns*20);
+                case World.PortugueseTordesillasCard:
+                    if(world.Players[player].age<3||underAttack)return -32;
+                    return 24+Math.Min(42,world.UnitCountIncludingProduction(player,World.PortugueseCrossbowman)*7);
+                case World.PortugueseCrossbowShipment:
+                    return world.HasPortugueseOrdenanca(player)?32:enemies.Exists(e=>(e.def.tags&Tags.HeavyInfantry)!=0)?20:4;
                 case World.PortugueseRoadCharterCard:
                     return world.TradeMonopolyPosts(player)>=world.TradeMonopolyRequiredPosts?78:28;
                 case World.SpanishReconquistaCard:
@@ -1980,7 +1989,8 @@ namespace Frontier
                 (enemy.def.tags&Tags.Artillery)!=0).Count)*9;
             if(unit.id=="cassador")score=30;
             if(unit.id=="rodelero"||unit.id=="lancer")score=30;
-            if(unit.id==World.SpanishCrossbowman)score=37;
+            if(unit.id is World.SpanishCrossbowman or World.PortugueseCrossbowman)score=37;
+            if(unit.id==World.PortugueseOrdinanceRifleman)score=42;
             if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
             if(unit.id=="ashigaru")score=35;
             if(unit.id=="yumi"||unit.id=="samurai"||unit.id=="naginata")score=30;

@@ -1136,7 +1136,7 @@ namespace Frontier
                 GrenadeKit(rig);
                 if(e.def.id==World.Humbaraci)EquipHumbaraciMortar(rig);
             }
-            else if(e.def.id==World.SpanishCrossbowman)SpanishCrossbow(rig);
+            else if(e.def.id is World.SpanishCrossbowman or World.PortugueseCrossbowman)TillerCrossbow(rig,e.def.id==World.PortugueseCrossbowman);
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id is World.AztecSapper or World.IncaWallCrew)
             {
@@ -1255,9 +1255,10 @@ namespace Frontier
             {
                 bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon"||e.def.id=="lakota_rifle_rider";
                 bool longRifle=e.def.id==World.AmericanRifleman;
-                string firearm=horse?(carbine?"Short carbine":"Dragoon musket"):longRifle?"Long rifle":e.def.id==World.BritishRanger?"Rifle":"Musket";
+                bool ordinance=e.def.id==World.PortugueseOrdinanceRifleman;
+                string firearm=horse?(carbine?"Short carbine":"Dragoon musket"):longRifle?"Long rifle":ordinance?"Ordenança flintlock":e.def.id==World.BritishRanger?"Rifle":"Musket";
                 rig.Weapon=Pivot(rig.WeaponPivot,firearm,Vector3.zero);
-                float length=longRifle?1.30f:carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
+                float length=longRifle?1.30f:ordinance?1.11f:carbine?.78f:e.def.id=="convoy_gunner"?.62f:e.def.id=="dragoon"||e.def.id=="cassador"||e.def.id=="meiji_rifleman"?1.12f:.96f;
                 Part(rig.Weapon,"Wooden stock",PrimitiveType.Cube,new Vector3(0,0,-.14f),new Vector3(.14f,.17f,.58f),wood);
                 Part(rig.Weapon,"Gun barrel",PrimitiveType.Cylinder,new Vector3(0,.065f,length*.5f),new Vector3(.075f,length*.5f,.075f),iron).transform.localRotation=Quaternion.Euler(90,0,0);
                 Part(rig.Weapon,"Gun lock",PrimitiveType.Cube,new Vector3(.085f,.06f,.08f),new Vector3(.08f,.10f,.16f),new Color(.62f,.55f,.34f));

@@ -1,0 +1,142 @@
+{
+  "candidate": 282,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "40ea6e27dd2117201d589b6b5b8ef8a701fb21fd",
+  "referenceSources": [
+    "https://aoe3database.com/cards/treaty-of-tordesillas",
+    "https://aoe3database.com/technologies/ordenanca",
+    "https://aoe3database.com/cards/8-crossbowmen",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-15-30007/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "additiveCatalog": {
+    "entities": [
+      "portuguese_crossbowman",
+      "portuguese_ordinance_rifleman"
+    ],
+    "techs": [
+      "portuguese_tordesillas",
+      "portuguese_ordenanca",
+      "portuguese_veteran_crossbowmen",
+      "portuguese_order_besteiros",
+      "portuguese_imperial_besteiros"
+    ],
+    "cards": [
+      "card_portuguese_tordesillas",
+      "portuguese_crossbowmen_2"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "a57857a6e6ec9f892e07c34cbe2571d87e068466d3ffbf52a6274c6b93d61a89",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "a93cf41b8cdb591aede5d4a32e2f46fb44e952d6f5d3cd62bd7293fcd50633f1",
+    "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs": "8364d04dd8a4bd6371b24a8b6880b4b0cc6a0f409a4c6af06d821eea1ced4010",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "256b83c62a7fc44087157a54179e7871cdfa3a7770f28fff92568d136105575f",
+    "Assets/Frontier/Presentation/ProceduralJapanese107.cs": "17a937b9cf61bf3b4eb7fa215f37f6abb2d420bcdb45f9079f246bb14422a2f4",
+    "Assets/Frontier/Presentation/ProceduralSpanishCrossbow.cs": "48b84f659f1eca251c7c7faf458c39258e83c33f5074071c7e24d8a7488c3291",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "9d4f99c625ff220bec5d53d84b19d3e61bf8ab8d3ec7aeb9cbaf7af2746adf23",
+    "Assets/Frontier/Presentation/WorldView.cs": "553a44d8dae50ed63523316b27f49e3fc71f70adad9ec730fa33feadddb5b523",
+    "Assets/Frontier/Simulation/BritishRangers.cs": "41000cd960aea20f2d20013899d88d7cc8afe68a83ef18aa38c03131b0338d0d",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "caf7df4dc0af3bf87286ae2e693ef0e2375317890473b1771dd26d7e8ad55891",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "dc484b295ca7a0fa12bd5e0d82554f9e5b87ca06ae4611c5f66acc7632be8830",
+    "Assets/Frontier/Simulation/Economy.cs": "7f7def6ad714b9cfa3039bb5ab1f2a60418bd71c4886423bed3cb312bf83deb6",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "f05d0d88f28dfb2e82f74cd9e99f5fb2a1b61f9499d3183e257ddd3e10c3aeab",
+    "Assets/Frontier/Simulation/PortugueseOrdenanca.cs": "6d91922ff0756342e8a7e2a0e0d8c6d933cc5cb7cadebf5ed45e3d347e5fab34",
+    "Assets/Frontier/Simulation/PortugueseOrdenanca.cs.meta": "b96bd1536b369b1bdca63039f7d0eb3336dff78370e6a7d0052003f93b6214f8",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "428723c9fe2254e7d5b51b96de7ebbbd8f04276e6435adac19bec683b2e098c8",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "1b9a50d4350ab392fab363a0bc5de1ec1d832e0d4db6b6f91afde3e117406ff5",
+    "Assets/Frontier/Tests/EditMode/PortugueseOrdenancaTests.cs": "ffa8db34566a3877fa6045832ed010943cd9f0159c1fbea5d523448cfc692803",
+    "Assets/Frontier/Tests/EditMode/PortugueseOrdenancaTests.cs.meta": "e556dd5fcd02d50db27fcefd24e601cf425ca54d35c35b33d148d546f85898e3",
+    "Assets/Frontier/Tests/EditMode/SpanishPapalGuardTests.cs": "9a592def7e4a1de82f149a5f90b26ce0acbbeb1e0bdb9def9438ca8a94eff16f",
+    "Assets/Frontier/Tests/PlayMode/PortugueseOrdenancaInputTests.cs": "f2d85eb415e74cf7e7b929c0fb6074e9ae61953f64125c406974add3d8cf9297",
+    "Assets/Frontier/Tests/PlayMode/PortugueseOrdenancaInputTests.cs.meta": "b1cbde3af7007a6455b65660ed62f53d62696a15bdfab763b00ad560a3e43e56",
+    "Assets/Frontier/Tests/PlayMode/ResearchPaletteUiTests.cs": "54c71b5eb3bfc3d9e9221c467eefb27df30ae187f8cb46a0676535f107abadd6",
+    "Assets/Resources/Localization/zh-Hans.json": "d2bd4c87395176c5a47d491f0cf354dee972b664bf6437d73c8421e9fa2c79af",
+    "Assets/Resources/Rules.json": "add7788e92701c7fd485a6776f0c8f9ce6ca7ee7a0dab916cfaf1bd6e12bee18"
+  },
+  "editMode": {
+    "path": "Builds/PortugueseOrdenanca282/edit-final.xml",
+    "sha256": "5021a2a83d193d30103ca456756d1e91bcb5597e2f7ee3784653c47029d75f3c",
+    "total": 142,
+    "passed": 142,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.ContentExpansionRulesTests": 5,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.Healing076AiTests": 19,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.MalteseRulesTests": 2,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.PortugueseOrdenancaTests": 5,
+      "Frontier.Tests.Spanish103Tests": 10,
+      "Frontier.Tests.SpanishCrossbowmenTests": 6,
+      "Frontier.Tests.SpanishPapalGuardTests": 5,
+      "Frontier.Tests.SpanishReconquistaTests": 6,
+      "Frontier.Tests.SpanishTrastamaraTests": 5,
+      "Frontier.Tests.SpanishUnctionTests": 6,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/PortugueseOrdenanca282/play-final.xml",
+    "sha256": "c18ba7b5af28947f372257d5cb493d3c42175067a8e0498c5691ef36ff285654",
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.PortugueseCommerceInputTests": 1,
+      "Frontier.Tests.PortugueseOrdenancaInputTests": 1,
+      "Frontier.Tests.ResearchPaletteUiTests": 7,
+      "Frontier.Tests.SpanishCrossbowmenInputTests": 1,
+      "Frontier.Tests.SpanishPapalGuardInputTests": 1,
+      "Frontier.Tests.SpanishReconquistaInputTests": 1,
+      "Frontier.Tests.SpanishTrastamaraInputTests": 1,
+      "Frontier.Tests.SpanishUnctionInputTests": 1
+    }
+  },
+  "nativeInputTraceBeforeRepair": {
+    "path": "Builds/PortugueseOrdenanca282/play-trace-before-fix.xml",
+    "sha256": "bec18c4f94618d8e46fda6ba6188de1d9589bb52ed2e8db7623c89ed6f71ef33"
+  },
+  "knownExcludedEditModeTests": {
+    "previousEvidence": {
+      "path": "Docs/Evidence/281/acceptance.json",
+      "sha256": "cc67bff0d85aac505e96c3ab7fd2c678bd0f30a0df906f155f510e6e2f55aa48"
+    },
+    "testNames": [
+      "Frontier.Tests.ContentExpansionRulesTests.EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets",
+      "Frontier.Tests.ContentExpansionRulesTests.EveryAdvancementOffersValidFactionSpecificChoices",
+      "Frontier.Tests.ContentExpansionRulesTests.ExpandedCardRewardsAreDefinedAndAvailableInTheirRequiredEra"
+    ]
+  },
+  "featureChecks": [
+    "Frontier.Tests.PortugueseOrdenancaTests.CommerceCrossbowsUseTheBarracksAndThreeCivilizationsStayDistinct",
+    "Frontier.Tests.PortugueseOrdenancaTests.PaidReformModernizesTheSameUnitsOrdersQueuesAndCargo",
+    "Frontier.Tests.PortugueseOrdenancaTests.ReformedRiflesDealDoubleDamageToHeavyInfantryInActualCombat",
+    "Frontier.Tests.PortugueseOrdenancaTests.ReformRefundsOverlappingPaidResearchAndDoesNotRepeat",
+    "Frontier.Tests.PortugueseOrdenancaTests.TechnologyDeckAndAiCanUseReformAndEarlierCatalogSavesLoad",
+    "Frontier.Tests.PortugueseOrdenancaInputTests.HomeCityAndChurchModernizeTheVisibleSameSoldierAndBarracks"
+  ],
+  "observations": [
+    "ORDENANCA_CONVERT live=1 carried_hp=80/160 queue=1 shipment=8 price=40f40w pike=15.4s rifle=18.9s",
+    "ORDENANCA_DAMAGE crossbow=20.00 rifle=51.20 heavy_cavalry=15.36",
+    "ORDENANCA_REFUND wood=200 coin=200 imperial_hp=210",
+    "ORDENANCA_AI completed=115.8s converted=5",
+    "ORDENANCA_NATIVE shipment=retitled church=paid figure=converted rifle=trained"
+  ],
+  "scope": [
+    "Portuguese Commerce Barracks queues paid Crossbowmen. Spanish, Portuguese, and Japanese Consulate units have separate availability.",
+    "A real Treaty shipment and 2,000 food Church bill gate the Industrial reform. Restoration rejects a forged free research bill.",
+    "The same soldier retains identity, half health and patrol route as rifles replace crossbows. A paid Barracks job and a shipment already in transit both land as riflemen without a new charge.",
+    "The Guard pike and rifle research and 30 percent time reduction are applied exactly once. Superseded paid Veteran work is refunded; Imperial is still a separately paid Barracks upgrade.",
+    "Actual firing against French Musketeer and Hussar measures the intended specialist role.",
+    "A standard AI in a controlled Industrial start uses the full military deck, ships the Treaty, builds its Church and pays for rearmament.",
+    "Unity mouse input reads the Church prerequisite, pays, refreshes a Home City modal that remains open during completion and trains and visibly re-equips the unit at the Barracks.",
+    "281 local saves are accepted. LAN rules protocol is 20."
+  ]
+}

@@ -187,7 +187,7 @@ namespace Frontier
             if(traceInput){var trace=t.gameObject.AddComponent<FrontierUiTrace>();trace.game=game;}
             button.onClick.AddListener(()=>
             {
-                if(traceInput)Debug.LogFormat(LogType.Log,LogOption.NoStacktrace,null,"FRONTIER_UI action={0} world={1:F3} frame={2}",t.name.Replace('\n',' '),game.World?.Time??0,Time.frameCount);
+                if(traceInput)Debug.LogFormat(LogType.Log,LogOption.NoStacktrace,null,"FRONTIER_UI action={0} world={1:F3} frame={2}",text.Replace('\n',' '),game.World?.Time??0,Time.frameCount);
                 // UGUI owns this complete pointer gesture. Ordinary HUD actions
                 // must not swallow the next distinct world click. Preserve the
                 // transition barrier for buttons inside a modal, before click
@@ -958,6 +958,7 @@ namespace Frontier
             homeFederalAge=p.civilization is World.UnitedStates or World.Mexico?p.age:0;
             homeRegionalRevolt=p.regionalRevolt;
             homeBritishRangers=game.World.HasBritishRangers(p.id);
+            homePortugueseOrdenanca=game.World.HasPortugueseOrdenanca(p.id);
             homeNizam=game.World.HasNewOrderInfantry(p.id);homeTopcu=p.technologies.Contains(World.TopcuCorpsTechnology);
             cards.Sort((a,b)=>{var left=game.Rules.Card(a);var right=game.Rules.Card(b);int era=left.age.CompareTo(right.age);return era!=0?era:string.CompareOrdinal(game.World.ShipmentName(p.id,left),game.World.ShipmentName(p.id,right));});
             homeCrateMultiplier112=game.World.ConsulateCrateMultiplier(p.id);
@@ -1229,7 +1230,7 @@ namespace Frontier
             if(homeTransit==null||game.World==null)return;var p=game.World.Players[game.ObserverPlayer];
             if(homeFederalAge!=(p.civilization is World.UnitedStates or World.Mexico?p.age:0)||homeRegionalRevolt!=p.regionalRevolt||
                 homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
-                homeBritishRangers!=game.World.HasBritishRangers(p.id)||
+                homeBritishRangers!=game.World.HasBritishRangers(p.id)||homePortugueseOrdenanca!=game.World.HasPortugueseOrdenanca(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
             homeTitle.text=ActiveHomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");

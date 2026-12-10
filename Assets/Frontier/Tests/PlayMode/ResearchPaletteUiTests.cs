@@ -129,6 +129,7 @@ namespace Frontier.Tests
                 Assert.IsTrue(Commands().Any(b=>b.name.StartsWith(world.Rules.Entity(building).name)));
             Assert.IsFalse(Commands().Any(b=>b.name.StartsWith("Town Center")));
             yield return Press(Key.Escape);
+            yield return new WaitForSecondsRealtime(.25f);
 
             yield return Open(foundry);
             var research=Research(World.IncendiaryGrenadesTechnology);

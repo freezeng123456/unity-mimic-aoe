@@ -5118,6 +5118,146 @@
       ]
     },
     {
+      "id": "portuguese_crossbowman",
+      "name": "Crossbowman",
+      "description": "Portuguese foot archer. Ordenança exchanges crossbows for rifles.",
+      "producer": "barracks",
+      "civilization": "portuguese",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 40,
+        "wood": 40
+      },
+      "hp": 100,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 20,
+      "damage": 16,
+      "meleeDamage": 7,
+      "siegeDamage": 8,
+      "range": 16,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.4,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "time": 27,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 8,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.25
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.6
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.6
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.25
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.75
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.75
+        }
+      ]
+    },
+    {
+      "id": "portuguese_ordinance_rifleman",
+      "name": "Ordinance Rifleman",
+      "description": "Reformed Portuguese foot rifleman. Deals double damage to heavy infantry and is vulnerable to close cavalry.",
+      "producer": "barracks",
+      "civilization": "portuguese",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 40,
+        "wood": 40
+      },
+      "hp": 100,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 20,
+      "damage": 16,
+      "meleeDamage": 7,
+      "siegeDamage": 8,
+      "range": 16,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.4,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "time": 27,
+      "population": 1,
+      "age": 4,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 8,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.6
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.2
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.6
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.75
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.75
+        }
+      ]
+    },
+    {
       "id": "lancer",
       "name": "Lancer",
       "description": "Heavy cavalry with a powerful single-target lance attack against infantry. Its ordinary strike is weaker against cavalry and buildings.",
@@ -12068,6 +12208,87 @@
       "civilization": "portuguese",
       "age": 2,
       "building": ""
+    },
+    {
+      "id": "portuguese_tordesillas",
+      "name": "Treaty of Tordesillas",
+      "description": "Unlocks Ordenança at the Church in Age IV.",
+      "building": "",
+      "civilization": "portuguese",
+      "age": 2
+    },
+    {
+      "id": "portuguese_ordenanca",
+      "name": "Ordenança",
+      "description": "Grants Veteran and Guard upgrades to Pikemen and Crossbowmen. Replaces Crossbowmen with Ordinance Riflemen and cuts their and Pikemen’s training time by 30%.",
+      "building": "church",
+      "civilization": "portuguese",
+      "age": 4,
+      "cost": {
+        "food": 2000
+      },
+      "time": 15,
+      "requires": "portuguese_tordesillas"
+    },
+    {
+      "id": "portuguese_veteran_crossbowmen",
+      "name": "Veteran Crossbowmen",
+      "description": "Portuguese Crossbowmen and Ordinance Riflemen gain 20% base health and attack.",
+      "building": "barracks",
+      "civilization": "portuguese",
+      "age": 3,
+      "cost": {
+        "wood": 200,
+        "coin": 200
+      },
+      "time": 40,
+      "requires": "",
+      "units": [
+        "portuguese_crossbowman",
+        "portuguese_ordinance_rifleman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
+    },
+    {
+      "id": "portuguese_order_besteiros",
+      "name": "Order Besteiros",
+      "description": "Portuguese Crossbowmen and Ordinance Riflemen gain 40% base health and attack.",
+      "building": "barracks",
+      "civilization": "portuguese",
+      "age": 4,
+      "cost": {
+        "wood": 750,
+        "coin": 750
+      },
+      "time": 45,
+      "requires": "portuguese_veteran_crossbowmen",
+      "units": [
+        "portuguese_crossbowman",
+        "portuguese_ordinance_rifleman"
+      ],
+      "health": 0.4,
+      "attack": 0.4
+    },
+    {
+      "id": "portuguese_imperial_besteiros",
+      "name": "Imperial Order Besteiros",
+      "description": "Portuguese Crossbowmen and Ordinance Riflemen gain 50% base health and attack.",
+      "building": "barracks",
+      "civilization": "portuguese",
+      "age": 5,
+      "cost": {
+        "wood": 1500,
+        "coin": 1500
+      },
+      "time": 70,
+      "requires": "portuguese_order_besteiros",
+      "units": [
+        "portuguese_crossbowman",
+        "portuguese_ordinance_rifleman"
+      ],
+      "health": 0.5,
+      "attack": 0.5
     },
     {
       "id": "river_branch_charter",
@@ -20280,6 +20501,25 @@
       "civilization": "portuguese",
       "age": 2,
       "tech": "portuguese_road_charter",
+      "travel": 35
+    },
+    {
+      "id": "card_portuguese_tordesillas",
+      "name": "Treaty of Tordesillas",
+      "description": "Unlocks Ordenança at the Church in Age IV.",
+      "tech": "portuguese_tordesillas",
+      "civilization": "portuguese",
+      "age": 2,
+      "travel": 35
+    },
+    {
+      "id": "portuguese_crossbowmen_2",
+      "name": "8 Crossbowmen",
+      "description": "Send eight Crossbowmen. After Ordenança this shipment delivers eight Ordinance Riflemen.",
+      "unit": "portuguese_crossbowman",
+      "count": 8,
+      "civilization": "portuguese",
+      "age": 2,
       "travel": 35
     },
     {

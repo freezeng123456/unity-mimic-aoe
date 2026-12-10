@@ -98,7 +98,7 @@ namespace Frontier
                     id=="ottoman_cavalry_archers_3"||id=="russia_cavalry_archers_3"||
                     id==World.SovnyaCard||id==World.ServiceRetinuesCard||
                     id=="card_ottoman_flight_archery"||id=="card_ottoman_akincis"||
-                    id=="spanish_battery_3"||id=="card_spanish_caballeros"||id==World.SpanishCrossbowCompany||
+                    id=="spanish_battery_3"||id=="card_spanish_caballeros"||id==World.SpanishCrossbowCompany||id==World.PortugueseCrossbowShipment||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||
                     id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3"||id=="japanese_genbukan_dojo_3";
@@ -121,7 +121,7 @@ namespace Frontier
             {
                 case "coast":return id=="settlers"||id=="card_coast_manor_frames"||id=="coast_bow_patrol";
                 case "river":return id=="bankers"||id=="river_coin"||id=="reserve_carabineer"||id==World.BankWagonCard;
-                case World.Portuguese:return id==World.PortugueseFeitoriasCard||id=="portuguese_settlers_1"||id=="portuguese_cassador_company_3";
+                case World.Portuguese:return id==World.PortugueseFeitoriasCard||id==World.PortugueseTordesillasCard||id=="portuguese_settlers_1"||id=="portuguese_cassador_company_3";
                 case "france":return id=="france_coureurs_1"||id=="card_france_hunting_parties"||id=="france_cuirassiers_3";
                 case "ottoman":return id=="ottoman_settlers_1"||id=="card_ottoman_millet_support"||id=="ottoman_janissaries_2"||id=="ottoman_abus_2";
                 case World.Spanish:return id=="spanish_settlers_1"||id=="spanish_rodelero_company_2"||id==World.SpanishUnctionCard||

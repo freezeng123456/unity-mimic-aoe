@@ -22,16 +22,19 @@ namespace Frontier
                 ? Rules.Entity(BritishRanger)
                 : RevolutionOutputDefinition(player, original);
 
-        public EntityDef ModernizedOutputDefinition(int player, EntityDef original) =>
-            original?.id == "longbow" && HasBritishRangers(player)
-                ? Rules.Entity(BritishRanger)
-                : original?.id=="villager"&&P(player)?.civilization=="ottoman"
-                    ? WorkerDefinition(player) : MeijiOutputDefinition(player, original);
+        public EntityDef ModernizedOutputDefinition(int player, EntityDef original)
+        {
+            if(original?.id=="longbow"&&HasBritishRangers(player))return Rules.Entity(BritishRanger);
+            if(original?.id=="villager"&&P(player)?.civilization=="ottoman")return WorkerDefinition(player);
+            if(original?.id==PortugueseCrossbowman&&HasPortugueseOrdenanca(player))return Rules.Entity(PortugueseOrdinanceRifleman);
+            return MeijiOutputDefinition(player,original);
+        }
 
         public string ShipmentName(int player, CardDef card)
         {
             if (card.unit == "janissary" && !card.revolutionOnly && HasNewOrderInfantry(player))
                 return card.count + " Nizam Fusiliers";
+            if (card.id == PortugueseCrossbowShipment && HasPortugueseOrdenanca(player)) return "8 Ordinance Riflemen";
             if (!HasBritishRangers(player)) return card.name;
             if (card.id == "card_coast_yeomen") return "Baker Rifles";
             if (card.id == SiegeArcheryCard) return "Ranger Combat";
@@ -83,6 +86,9 @@ namespace Frontier
         }
 
         void RefundSupersededBritishResearch(PlayerState player, string first, string second = null)
+            => RefundSupersededResearch(player,"Ranger reform granted",first,second);
+
+        private void RefundSupersededResearch(PlayerState player,string reason,params string[] granted)
         {
             foreach (var entity in Entities)
             {
@@ -90,9 +96,9 @@ namespace Frontier
                 for (int i = entity.queue.Count - 1; i >= 0; i--)
                 {
                     var order = entity.queue[i];
-                    if (order.kind != "Research" || order.item != first && order.item != second) continue;
+                    if (order.kind != "Research" || System.Array.IndexOf(granted,order.item)<0) continue;
                     entity.queue.RemoveAt(i);
-                    Refund(player.id, order.paid, entity.id, "Ranger reform granted " + ResearchName(player.id, Rules.Tech(order.item)));
+                    Refund(player.id, order.paid, entity.id, reason + " " + ResearchName(player.id, Rules.Tech(order.item)));
                 }
             }
         }
