@@ -203,6 +203,13 @@ namespace Frontier
                     var nock=new Vector3(grip.x,grip.y,grip.z+rig.BowUpperTip.z-.32f*draw);
                     Arm(rig,false,nock-new Vector3(0,RiderHeight(rig),0));
                 }
+                else if(rig.CrossbowGuide!=null)
+                {
+                    var grip=new Vector3(.11f,1.24f,.34f-.025f*recoil);
+                    Arm(rig,false,grip);
+                    Arm(rig,true,grip+new Vector3(0,-.027f,.31f));
+                    WeaponRotation(rig,Quaternion.identity);
+                }
                 else if(rig.SlingThrow)
                 {
                     bool releasing=pose.state==UnitPoseState.Fire;
@@ -237,6 +244,13 @@ namespace Frontier
                 float load=Mathf.Sin(pose.actionPhase*Mathf.PI*4);
                 if(pose.melee){Arm(rig,false,new Vector3(.24f,1.05f,.3f));WeaponRotation(rig,Quaternion.Euler(pose.polearm?12:25,0,0));}
                 else if(pose.bow){Arm(rig,true,new Vector3(-.22f,1.1f,.35f));Arm(rig,false,new Vector3(-.12f,1.15f,.14f));WeaponRotation(rig,Quaternion.Euler(0,0,-12));}
+                else if(rig.CrossbowGuide!=null)
+                {
+                    float draw=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.66f,pose.actionPhase));
+                    Arm(rig,false,new Vector3(.24f,1.01f,.32f));
+                    Arm(rig,true,Vector3.Lerp(new Vector3(-.10f,.81f,.63f),new Vector3(.15f,1.02f,.26f),draw));
+                    WeaponRotation(rig,Quaternion.Euler(32,-13,0));
+                }
                 else{Arm(rig,false,new Vector3(.2f,.96f,.35f));Arm(rig,true,new Vector3(.17f,1.36f+load*.12f,.4f));WeaponRotation(rig,Quaternion.Euler(-65,0,0));}
             }
             else if(mounted)
@@ -250,6 +264,12 @@ namespace Frontier
                 else Arm(rig,true,new Vector3(-.2f,1.04f,.45f));
                 Arm(rig,false,new Vector3(.24f,1.10f,.26f));
                 WeaponRotation(rig,pose.polearm?Quaternion.Euler(29,0,-8):pose.melee?Quaternion.Euler(15,0,-16):Quaternion.Euler(-28,0,0));
+            }
+            else if(rig.CrossbowGuide!=null)
+            {
+                Arm(rig,false,new Vector3(.23f,1.03f+stride*.035f,.28f));
+                Arm(rig,true,new Vector3(-.13f,1.07f+stride*.035f,.42f));
+                WeaponRotation(rig,Quaternion.Euler(8,-54,-4));
             }
             else if(rig.RavineStride&&pose.moving)
             {
@@ -281,7 +301,14 @@ namespace Frontier
             if(rig.BowStringUpper!=null)
             {
                 Vector3 nock=new Vector3(0,0,rig.BowUpperTip.z);
-                if(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire)nock=rig.Weapon.InverseTransformPoint(rig.TroopPose?.RightGrip??rig.RightHand.position);
+                if(rig.CrossbowGuide!=null)
+                {
+                    float drawn=pose.state==UnitPoseState.Fire?0:pose.reloading?
+                        Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,.66f,pose.actionPhase)):1;
+                    nock=new Vector3(0,.084f,Mathf.Lerp(.364f,-.10f,drawn));
+                }
+                else if(pose.state==UnitPoseState.PreparingAttack||pose.state==UnitPoseState.Fire)
+                    nock=rig.Weapon.InverseTransformPoint(rig.TroopPose?.RightGrip??rig.RightHand.position);
                 StringSegment(rig.BowStringUpper,rig.BowUpperTip,nock);
                 StringSegment(rig.BowStringLower,rig.BowLowerTip,nock);
             }

@@ -665,7 +665,7 @@ namespace Frontier
                         }
                     }
                     else visual.facing=bearing;
-                    if(!visual.firedMelee&&visual.skinned?.Muzzle!=null)pendingMuzzleEvents.Add(ev);
+                    if(!visual.firedMelee&&(visual.rig?.CrossbowGuide!=null||visual.skinned?.Muzzle!=null))pendingMuzzleEvents.Add(ev);
                 }
                 else if(ev.kind=="Damage"&&ev.message!=World.HillsideWoundReason)visual.hurtAt=ev.time;
                 else if(ev.kind=="Death"){visual.deathAt=ev.time;visual.navalSinking=sinking;}
@@ -680,13 +680,15 @@ namespace Frontier
             {
                 var key=(ev.entity,ev.time);
                 if(muzzleShots.ContainsKey(key)||!CombatFeedback.CanDisplay(world,game.ObserverPlayer,ev)||
-                    !visuals.TryGetValue(ev.entity,out var visual)||visual.skinned?.Muzzle==null||!visual.root.gameObject.activeInHierarchy)continue;
+                    !visuals.TryGetValue(ev.entity,out var visual)||!visual.root.gameObject.activeInHierarchy)continue;
+                var launchPoint=visual.rig?.CrossbowGuide??visual.skinned?.Muzzle;
+                if(launchPoint==null)continue;
                 var entity=world.Get(ev.entity);if(entity==null)continue;
                 // A fresh shot also samples offscreen bones. Preserve the event's ground
                 // position and facing; later movement must never drag this shot's origin.
                 int count=PoseCount(visual);ApplyPose(visual,entity,world);LastPoseApplications+=PoseCount(visual)-count;
                 var facing=ev.facing.sqrMagnitude>.001f?Quaternion.LookRotation(new Vector3(ev.facing.x,0,ev.facing.y)):visual.facing;
-                var offset=Quaternion.Inverse(visual.model.rotation)*(visual.skinned.Muzzle.position-visual.root.position);
+                var offset=Quaternion.Inverse(visual.model.rotation)*(launchPoint.position-visual.root.position);
                 var origin=new Vector3(ev.position.x,world.SurfaceHeight(ev.position,entity.def.waterborne),ev.position.y)+facing*offset;
                 StoreMuzzleOrigin(world,ev,origin);
             }
@@ -896,12 +898,12 @@ namespace Frontier
                 }
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
                 bool jet=sourceId=="flamethrower",javelin=p.ridgeJavelin||ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
-                bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin;
+                bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin,bolt=sourceId==World.SpanishCrossbowman;
                 bool woundArrow=sourceId==World.IncaBowman&&p.kind==DamageKind.Ranged;
                 float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.ridgeJavelin?1.7f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
-                float trail=jet?1.45f:javelin?1.16f:arrow?.75f:naval?1.15f:stone?.13f:p.splash>0?.65f:.4f;
+                float trail=jet?1.45f:javelin?1.16f:bolt?.46f:arrow?.75f:naval?1.15f:stone?.13f:p.splash>0?.65f:.4f;
                 if(naval)trail=Mathf.Clamp(Vector3.Dot(pos-start,direction),0,trail);
                 Vector3 tail=pos-direction*trail;
                 if(world.Fog.At(game.ObserverPlayer,new Vector2(pos.x,pos.z))!=VisibilityState.Visible||world.Fog.At(game.ObserverPlayer,new Vector2(tail.x,tail.z))!=VisibilityState.Visible)continue;
@@ -910,8 +912,9 @@ namespace Frontier
                 line.SetPosition(0,tail);line.SetPosition(1,pos);
                 if(arrow)
                 {
-                    Vector3 side=Vector3.Cross(direction,Vector3.up).normalized*.12f;
-                    line.SetPosition(2,pos-direction*.2f+side);line.SetPosition(3,pos);line.SetPosition(4,pos-direction*.2f-side);
+                    Vector3 side=Vector3.Cross(direction,Vector3.up).normalized*(bolt?.075f:.12f);
+                    Vector3 headBase=pos-direction*(bolt?.13f:.2f);
+                    line.SetPosition(2,headBase+side);line.SetPosition(3,pos);line.SetPosition(4,headBase-side);
                 }
                 TintLine(line,incendiary||jet?new Color(1,.48f,.16f):stone?new Color(.82f,.80f,.74f):javelin?new Color(.83f,.75f,.56f):
                     woundArrow?new Color(.73f,.83f,.43f):arrow?new Color(.74f,.57f,.34f):new Color(1,.83f,.4f));

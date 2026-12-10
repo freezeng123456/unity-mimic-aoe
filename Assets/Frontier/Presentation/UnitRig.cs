@@ -14,6 +14,7 @@ namespace Frontier
         internal Transform LeftShoulderKit,RightShoulderKit;
         internal UnitRig RidingCrew;
         public Transform BowStringUpper,BowStringLower;
+        internal Transform CrossbowGuide;
         public Vector3 BowUpperTip=new Vector3(0,.88f,-.24f),BowLowerTip=new Vector3(0,-.88f,-.24f);
         public Transform ScoutBody;
         public Transform HealerBody,HealerBook;

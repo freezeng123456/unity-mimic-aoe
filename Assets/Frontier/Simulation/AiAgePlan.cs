@@ -101,7 +101,7 @@ namespace Frontier
                 preferred=world.Players[player].age switch
                 {
                     1=>underAttack||world.CanAfford(player,world.Rules.Entity("barracks").cost)?"logistician":"quartermaster",
-                    2=>underAttack?"lancer_captain":"bishop",
+                    2=>enemyHeavyInfantry?"adventurer":underAttack?"lancer_captain":"bishop",
                     3=>underAttack?"master_of_horse":"trade_consul",
                     _=>underAttack?"imperial_tercios":"royal_treasury"
                 };

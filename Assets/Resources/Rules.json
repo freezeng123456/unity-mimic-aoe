@@ -5048,6 +5048,76 @@
       ]
     },
     {
+      "id": "spanish_crossbowman",
+      "name": "Crossbowman",
+      "description": "Early foot archer. Strong against heavy infantry and ranged cavalry, vulnerable to charging cavalry.",
+      "producer": "barracks",
+      "civilization": "spanish",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 40,
+        "wood": 40
+      },
+      "hp": 100,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 20,
+      "damage": 16,
+      "meleeDamage": 7,
+      "siegeDamage": 8,
+      "range": 16,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.4,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "time": 27,
+      "population": 1,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 8,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.25
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.6
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.6
+        }
+      ],
+      "meleeBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.25
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.75
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 4,
+          "multiplier": 0.75
+        }
+      ]
+    },
+    {
       "id": "lancer",
       "name": "Lancer",
       "description": "Heavy cavalry with a powerful single-target lance attack against infantry. Its ordinary strike is weaker against cavalry and buildings.",
@@ -11902,10 +11972,28 @@
     {
       "id": "spanish_reconquista",
       "name": "Reconquista",
-      "description": "For every 3 Pikemen or Rodeleros lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
+      "description": "For every 3 Pikemen, Rodeleros or Crossbowmen lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
       "age": 2,
       "building": "",
       "civilization": "spanish"
+    },
+    {
+      "id": "spanish_veteran_crossbowmen",
+      "name": "Veteran Crossbowmen",
+      "description": "Crossbowmen gain 20% base health and attack.",
+      "building": "barracks",
+      "civilization": "spanish",
+      "age": 3,
+      "cost": {
+        "wood": 200,
+        "coin": 200
+      },
+      "time": 40,
+      "units": [
+        "spanish_crossbowman"
+      ],
+      "health": 0.2,
+      "attack": 0.2
     },
     {
       "id": "spanish_trastamara",
@@ -16318,13 +16406,14 @@
     {
       "id": "spanish_tercio_drill",
       "name": "Tercio Drill",
-      "description": "Pikemen and Rodeleros gain 18% base health and 10% base attack.",
+      "description": "Pikemen, Rodeleros and Crossbowmen gain 18% base health and 10% base attack.",
       "building": "",
       "civilization": "spanish",
       "age": 3,
       "units": [
         "pike",
-        "rodelero"
+        "rodelero",
+        "spanish_crossbowman"
       ],
       "health": 0.18,
       "attack": 0.1
@@ -20107,7 +20196,7 @@
     {
       "id": "card_spanish_reconquista",
       "name": "Reconquista",
-      "description": "For every 3 Pikemen or Rodeleros lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
+      "description": "For every 3 Pikemen, Rodeleros or Crossbowmen lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
       "civilization": "spanish",
       "age": 2,
       "unit": "spanish_conquistador",
@@ -22765,7 +22854,7 @@
     {
       "id": "card_spanish_tercio_drill",
       "name": "Tercio Drill",
-      "description": "Pikemen and Rodeleros gain 18% base health and 10% base attack.",
+      "description": "Pikemen, Rodeleros and Crossbowmen gain 18% base health and 10% base attack.",
       "age": 3,
       "civilization": "spanish",
       "tech": "spanish_tercio_drill"
@@ -27758,6 +27847,17 @@
       "tech": "",
       "unit": "lancer",
       "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "spanish_adventurer_3",
+      "name": "Adventurer",
+      "description": "Receive eight Crossbowmen.",
+      "civilization": "spanish",
+      "age": 3,
+      "tech": "",
+      "unit": "spanish_crossbowman",
+      "count": 8,
       "crates": {}
     },
     {

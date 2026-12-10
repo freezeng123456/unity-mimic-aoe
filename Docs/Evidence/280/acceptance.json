@@ -1,0 +1,149 @@
+{
+  "candidate": 280,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "9d27cef9235a08dba5f2c079c9b96daabe508e98",
+  "referenceSources": [
+    "https://aoe3database.com/units/crossbowman",
+    "https://aoe3database.com/technologies/the-adventurer",
+    "https://aoe3database.com/upgrades",
+    "https://aoe3database.com/cards/reconquista",
+    "https://aoe3database.com/cards/archaic-infantry-combat"
+  ],
+  "contentRulesAdded": {
+    "entities": [
+      "spanish_crossbowman"
+    ],
+    "techs": [
+      "spanish_veteran_crossbowmen"
+    ],
+    "ageChoices": [
+      "spanish_adventurer_3"
+    ]
+  },
+  "priorDefinitionsUpdated": {
+    "techs": {
+      "spanish_tercio_drill": [
+        "description",
+        "units"
+      ],
+      "spanish_reconquista": [
+        "description"
+      ]
+    },
+    "cards": {
+      "card_spanish_tercio_drill": [
+        "description"
+      ],
+      "card_spanish_reconquista": [
+        "description"
+      ]
+    }
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "0ac1a6d2a34ddee2d38d28de3ec4a42147fc3119cdefe483fc298375fbac65f4",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "f7c55126a8f16ee9b1849caee8fe92ff49f9206661abcfa6c193957ed2dd1343",
+    "Assets/Frontier/Presentation/ProceduralJapanese107.cs": "505c27aabf44b20c4f80854b6bdb97e2a70159c27b06c37bb322eb203b64fc10",
+    "Assets/Frontier/Presentation/ProceduralSpanishCrossbow.cs": "8b4b4ebe1a8df1f67111a15c85cc5facc5465466209fa6ae7c9b772739968e65",
+    "Assets/Frontier/Presentation/ProceduralSpanishCrossbow.cs.meta": "9cbf72b3e9ad51ed0d309ddd66f6e54a320d391c47e9e4380ea4511ecb62612e",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "f5bd85bcaae9221e94a3673c7abad06c6ac0c5cc7f04f69eedd312bb53aeb1c0",
+    "Assets/Frontier/Presentation/UnitAnimation.cs": "f677c32034e8c88a91fa5fd76742a0993cdd012c0074d030b9c404094ea4af8a",
+    "Assets/Frontier/Presentation/UnitRig.cs": "b41e53ee800da09f5f1e82046b59e836d5d7a8c6e9817db7dd8cf3cfe3397f8f",
+    "Assets/Frontier/Presentation/WorldView.cs": "25f87828711fcf9ba8254beff46751eeb9c0e8e17fb11a5741b560b8aebeb63c",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "2be1488a8c66ea8ba953f5353b02970c4b03e51544cc94c0f2e1de8bc5e2898e",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "7b0e45a99a9e7e71f58c4e31fc4913c4e03c91913b384ecd196ad7abcb629a21",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "80cc681672b227aaec3de6fa1fa5e0b37266006ec81a468a6631e248aeb10562",
+    "Assets/Frontier/Simulation/SpanishCrossbowmen.cs": "2f6560bd725fca4e00f77053c0bb28f5bb3a2588efd19543745bb3c415208cb7",
+    "Assets/Frontier/Simulation/SpanishCrossbowmen.cs.meta": "01e77a7b0da34eb6351a64e0c1faa28d9655acccd0452cde6692f42259bbe002",
+    "Assets/Frontier/Simulation/SpanishReconquista.cs": "4973cdadb0b7ea5d894fada384aec26bb5ae05ce21b7755dfe886c1e6c7fc92a",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "997abb59a4f7d8e4e1e2d8de26dc3ff1c8ac5df1426decf8fbef7d4c3a13101c",
+    "Assets/Frontier/Tests/EditMode/Spanish103Tests.cs": "0e02e42c29ff3fb882137caa1117a904c532d0645cf731aa3446c72ac5f66953",
+    "Assets/Frontier/Tests/EditMode/SpanishCrossbowmenTests.cs": "dd8e8f3deacb3d52cff3d8ce54b969c825dbe605d1602602cdcd66d92a5cb931",
+    "Assets/Frontier/Tests/EditMode/SpanishCrossbowmenTests.cs.meta": "3e889743f2fa730c0e1cbff4e8e484f120acd4a8f7e62ca8378597ed1318cfa3",
+    "Assets/Frontier/Tests/EditMode/SpanishReconquistaTests.cs": "ffe20679070967fd8b0e34488d897c0a59df7deeee71ccda498f1798483ca55b",
+    "Assets/Frontier/Tests/PlayMode/SpanishCrossbowmenInputTests.cs": "5537732a9a886c90bdec09c536a3c8ca8c234e303a8655f3c6a379f4195a7df8",
+    "Assets/Frontier/Tests/PlayMode/SpanishCrossbowmenInputTests.cs.meta": "3b93d3ef12ca9d06bd30ba2ebc3b0c481e6c76c62f00d9772657dbc8a74eab3a",
+    "Assets/Resources/Localization/zh-Hans.json": "f2a4a79bf6abc84796dbb0fa388f670f88bbcc910f746cd8db74670c6fc8d085",
+    "Assets/Resources/Rules.json": "6ac60b40afa35a7bfd243d7a29c2bf6fa11eb8e217cca6a51c926bd2ad7065b4"
+  },
+  "editMode": {
+    "path": "Builds/SpanishCrossbowmen280/edit-final.xml",
+    "sha256": "1b68dfe62a448549bb58e4fef451b7bb9728f1473de48847dace5c2b1008c953",
+    "total": 127,
+    "passed": 127,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.Healing076AiTests": 19,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.MalteseRulesTests": 2,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.Spanish103Tests": 10,
+      "Frontier.Tests.SpanishCrossbowmenTests": 6,
+      "Frontier.Tests.SpanishReconquistaTests": 6,
+      "Frontier.Tests.SpanishTrastamaraTests": 5,
+      "Frontier.Tests.SpanishUnctionTests": 6,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/SpanishCrossbowmen280/play-final.xml",
+    "sha256": "18d53dcdea269db6af5dff276f5d28def5233a27d59a50c9e53bc75445b94644",
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.PortugueseCommerceInputTests": 1,
+      "Frontier.Tests.ScoutingPresentation075Tests": 6,
+      "Frontier.Tests.SkinnedUnitMuzzle134Tests": 5,
+      "Frontier.Tests.SpanishCrossbowmenInputTests": 1,
+      "Frontier.Tests.SpanishReconquistaInputTests": 1,
+      "Frontier.Tests.SpanishTrastamaraInputTests": 1,
+      "Frontier.Tests.SpanishUnctionInputTests": 1
+    }
+  },
+  "knownBaselinePlayModeFailure": {
+    "name": "Frontier.Tests.ScoutingPresentation075Tests.ExistingEngineerStillRendersRepairToolsAndApronWithoutChangingSimulationState",
+    "message": "Required silhouette geometry is missing\n  Expected: not null\n  But was:  null",
+    "baselineReport": {
+      "path": "Builds/SpanishCrossbowmen280/play-engineer-baseline.xml",
+      "sha256": "cb3a10232eeeb416fb73bb3bdec21fb01d656aa9f2232b94dc7f09e3024bb87d"
+    },
+    "candidateReportBeforeExclusion": {
+      "path": "Builds/SpanishCrossbowmen280/play-with-scouting.xml",
+      "sha256": "eeee77ac29e30fa2a5ecc4a34eb5747bbb93953f810d412c167b5fd5ba2c6b97"
+    }
+  },
+  "featureChecks": [
+    "Frontier.Tests.SpanishCrossbowmenTests.AdventurerDeliversEightThenBarracksAndTercioDrillImproveTheFieldedUnit",
+    "Frontier.Tests.SpanishCrossbowmenTests.BoltsCounterHeavyInfantryAndRangedCavalryButLoseDamageAgainstHeavyCavalry",
+    "Frontier.Tests.SpanishCrossbowmenTests.ReconquistaCountsEnemyKillsOfCrossbowsAndPreservesOldSaves",
+    "Frontier.Tests.SpanishCrossbowmenTests.SpanishAgePlanChoosesAdventurerAgainstObservedHeavyInfantry",
+    "Frontier.Tests.SpanishCrossbowmenTests.SpanishBarracksTakesPaymentAndTrainsOnceCommerceIsReached",
+    "Frontier.Tests.SpanishCrossbowmenTests.StandardAiPaysForCrossbowsFromTheNormalSpanishFrenchOpening",
+    "Frontier.Tests.SpanishCrossbowmenInputTests.BarracksButtonTrainsSkinnedCrossbowmanAndRightClickReleasesABolt"
+  ],
+  "scope": [
+    "Commerce Age training uses the original Barracks and pays 40 food and 40 wood, requires one population slot, and completes after 27 seconds.",
+    "Actual specified attacks against French musketeers, hussars and dragoons verify distinct damage and projectile travel.",
+    "Spanish Adventurer pays for the normal Fortress advancement and delivers eight crossbowmen. Veteran research and the existing Tercio Drill affect existing and future units.",
+    "Reconquista counts enemy-caused crossbow losses, ignores self-attributed removals, and keeps working from restored saves.",
+    "A normal Spanish-French opening produces paid crossbowmen with the standard AI, which can also choose the Adventurer against observed heavy infantry.",
+    "Unity InputSystem navigation trains from the Barracks UI, verifies the skinned model and unique weapon, and then targets and hits an enemy with the visible bolt.",
+    "Older local catalogs and LAN validation were tested. The new synchronized rules require LAN protocol 18."
+  ],
+  "observations": [
+    "CROSSBOW_FORTRESS reward=8 veteran=120hp drill=138hp upgraded_new=1",
+    "CROSSBOW_DAMAGE musketeer=20.0 hussar=9.6 dragoon=24.0",
+    "CROSSBOW_RECONQUISTA enemy_losses=3 friendly_losses_ignored=1 riders=1",
+    "CROSSBOW_PAID food=40 wood=40 trained=27.0s",
+    "CROSSBOW_NATURAL queued=266.4s first_trained=293.4s",
+    "CROSSBOW_NATIVE barracks=paid skinned=1 targeted=1 released=1 reloaded=1 hit=20",
+    "RECONQUISTA_NATURAL losses=8 dispatched=494.4s delivered=532.5s riders=2"
+  ]
+}

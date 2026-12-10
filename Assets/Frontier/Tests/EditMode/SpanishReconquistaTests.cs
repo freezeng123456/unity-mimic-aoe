@@ -132,7 +132,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeSpanishReconquista(RuleCatalog rules)
         {
-            var older=SnapshotCodec.Clone(rules);
+            var older=SpanishCrossbowmenTests.CatalogBeforeSpanishCrossbowmen(rules);
             older.techs=older.techs.Where(t=>t.id!=World.SpanishReconquista).ToArray();
             older.cards=older.cards.Where(c=>c.id!=World.SpanishReconquistaCard).ToArray();
             older.entities=older.entities.Where(e=>e.id is not (World.SpanishConquistador or World.SpanishRecruitmentMission)).ToArray();

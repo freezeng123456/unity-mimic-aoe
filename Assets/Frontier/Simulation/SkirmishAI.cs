@@ -1978,6 +1978,7 @@ namespace Frontier
                 (enemy.def.tags&Tags.Artillery)!=0).Count)*9;
             if(unit.id=="cassador")score=30;
             if(unit.id=="rodelero"||unit.id=="lancer")score=30;
+            if(unit.id==World.SpanishCrossbowman)score=37;
             if(unit.id=="carolean"||unit.id=="leather_cannon")score=36;
             if(unit.id=="ashigaru")score=35;
             if(unit.id=="yumi"||unit.id=="samurai"||unit.id=="naginata")score=30;

@@ -13,7 +13,7 @@ namespace Frontier.Tests
         private const string Match = "spanish103-match", Epoch = "spanish103-epoch";
 
         [Test]
-        public void SpainHasDistinctValidDecksAndTwoAgeRoutesPerAge()
+        public void SpainHasDistinctValidDecksAndAuthoredAgeRoutes()
         {
             var world = Start();
             var rules = world.Rules;
@@ -44,7 +44,10 @@ namespace Frontier.Tests
             for (int age = 2; age <= 5; age++)
             {
                 var choices = world.AgeChoices(0, age);
-                Assert.AreEqual(2, choices.Count);
+                if (age == 3)
+                    CollectionAssert.AreEquivalent(new[] { "spanish_bishop_3", "spanish_lancer_captain_3", World.SpanishAdventurer },
+                        choices.Select(choice => choice.id));
+                else Assert.AreEqual(2, choices.Count);
                 Assert.IsTrue(choices.All(choice => choice.civilization == Spain && choice.age == age));
             }
         }

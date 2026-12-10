@@ -1136,6 +1136,7 @@ namespace Frontier
                 GrenadeKit(rig);
                 if(e.def.id==World.Humbaraci)EquipHumbaraciMortar(rig);
             }
+            else if(e.def.id==World.SpanishCrossbowman)SpanishCrossbow(rig);
             else if(e.def.id=="consulate_besteiro")Crossbow109(rig,wood,iron);
             else if(e.def.id is World.AztecSapper or World.IncaWallCrew)
             {

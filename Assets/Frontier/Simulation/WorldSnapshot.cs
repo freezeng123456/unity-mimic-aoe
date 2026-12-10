@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSpanishCrossbowRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishReconquistaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishTrastamaraRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishUnctionRules(previous)&&hash==RulesHash(previous))return true;

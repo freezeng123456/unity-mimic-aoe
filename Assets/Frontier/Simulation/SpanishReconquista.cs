@@ -23,7 +23,7 @@ namespace Frontier
 
         private void RecordReconquistaLoss(EntityState victim, int attacker)
         {
-            if (victim.def.id is not ("pike" or "rodelero") || !AreEnemies(victim.owner, attacker)) return;
+            if (victim.def.id is not ("pike" or "rodelero" or SpanishCrossbowman) || !AreEnemies(victim.owner, attacker)) return;
             var state = P(victim.owner);
             if (state?.civilization != Spanish || IndependenceActive || Rules.Tech(SpanishReconquista) == null ||
                 state.sentCards.Contains(SpanishReconquistaCard)) return;
