@@ -6,25 +6,32 @@ namespace Frontier
 {
     public static class AiMarket073
     {
-        // Sell a bounded surplus only when ordinary safe sources cannot cover
-        // an actual coin obligation. Paid queues are already out of the wallet.
-        public static bool TryRelieve(World world,int player,List<EntityState> own,AiResourceContinuity072.Plan plan,Cost obligations)
+        // A recovery sale can fund a replacement source in stages. With safe
+        // income, trade only when the quoted sales close the age-up coin gap.
+        public static bool TryRelieve(World world,int player,List<EntityState> own,AiResourceContinuity072.Plan plan,Cost obligations,
+            Cost readyAge=default)
         {
-            if(plan==null||(!plan.NeedsCoin&&!plan.CoinChannelNeeded)||world.Players[player].age<2)return false;
+            if(plan==null||world.Players[player].age<2)return false;
+            var p=world.Players[player];
+            bool recovery=plan.NeedsCoin||plan.CoinChannelNeeded;
+            bool bridgeAge=!recovery&&p.age>=3&&readyAge.coin>p.resources.coin+.001f&&
+                p.resources.food>=readyAge.food+200&&p.resources.wood>=readyAge.wood;
+            if(!recovery&&!bridgeAge)return false;
             var market=own.Find(e=>e.Alive&&e.Complete&&e.owner==player&&e.def.id=="market");
             if(market==null)return false;
-            var p=world.Players[player];var reserve=plan.ProtectedReserve(obligations);
+            var reserve=plan.ProtectedReserve(obligations);
             // Keep food for another defensive training cycle, even if no age is pending.
-            reserve.food=Mathf.Max(reserve.food,400);
+            reserve.food=Mathf.Max(reserve.food,(bridgeAge?readyAge.food:0)+400);
             // Keep a house and a replacement food source payable when selling
             // wood. Core recovery and age obligations may require a larger sum.
             reserve.wood=Mathf.Max(reserve.wood,
-                world.EntityCost(player,world.HousingDefinition(player)).wood+
+                (bridgeAge?readyAge.wood:0)+world.EntityCost(player,world.HousingDefinition(player)).wood+
                 world.EntityCost(player,world.FoodFieldDefinition(player)).wood);
-            float goal=Mathf.Max(plan.CoinDemand,reserve.coin);
+            float goal=Mathf.Max(bridgeAge?readyAge.coin:plan.CoinDemand,reserve.coin);
             // A funded age can still leave an unpaid trade dependency short.
             // CoinChannelNeeded keeps that source gap eligible until both fit.
             if(p.resources.coin+.001f>=goal)return false;
+            if(bridgeAge)return TryBridgeAge(world,player,market,reserve,goal);
             int chosen=0;int maximum=world.Rules.market?.maxLots??0;
             ResourceKind selected=ResourceKind.None;
             float largestSurplus=0;
@@ -37,14 +44,48 @@ namespace Frontier
                 {
                     var quote=world.QuoteMarket(player,market,resource,false,lots);
                     if(!quote.Allowed||!AiResourceContinuity072.CanSpend(world,player,quote.Paid,reserve))break;
-                    payable=lots;if(p.resources.coin+quote.Received.coin+.001f>=goal)break;
+                    payable=lots;
+                    if(p.resources.coin+quote.Received.coin+.001f>=goal)break;
                 }
                 if(payable==0)continue;
                 selected=resource;chosen=payable;largestSurplus=surplus;
             }
             if(chosen==0)return false;
-            return world.Issue(new GameCommand{player=player,kind=CommandKind.Market,actors=new[]{market.id},
-                item=selected==ResourceKind.Food?"food":"wood",index=0,count=chosen}).accepted;
+            return Sell(world,player,market,selected,chosen);
         }
+
+        private static bool TryBridgeAge(World world,int player,EntityState market,Cost reserve,float goal)
+        {
+            int max=world.Rules.market?.maxLots??0;
+            var food=new MarketQuote[max+1];var wood=new MarketQuote[max+1];
+            food[0]=wood[0]=new MarketQuote();
+            for(int i=1;i<=max;i++)
+            {
+                food[i]=world.QuoteMarket(player,market,ResourceKind.Food,false,i);
+                wood[i]=world.QuoteMarket(player,market,ResourceKind.Wood,false,i);
+            }
+            var p=world.Players[player];
+            // Food and wood have independent prices. Check the combined debit
+            // before choosing the fewest lots that fund an actual commitment.
+            for(int lots=1;lots<=max*2;lots++)
+            {
+                for(int f=Math.Max(0,lots-max);f<=Math.Min(lots,max);f++)
+                {
+                    int w=lots-f;
+                    if(f>0&&!food[f].Allowed||w>0&&!wood[w].Allowed||
+                        p.resources.coin+food[f].Coin+wood[w].Coin+.001f<goal)continue;
+                    Cost sold=food[f].Paid+wood[w].Paid;
+                    if(!AiResourceContinuity072.CanSpend(world,player,sold,reserve)||!world.TeamAgeBudgetAllows(player,sold))continue;
+                    if(f>0&&!Sell(world,player,market,ResourceKind.Food,f))return false;
+                    if(w>0&&!Sell(world,player,market,ResourceKind.Wood,w))return f>0;
+                    world.Emit("AIStrategy",player,market.id,"Funded age coin with a market surplus");
+                    return true;
+                }
+            }
+            return false;
+        }
+        private static bool Sell(World world,int player,EntityState market,ResourceKind resource,int lots)
+            =>world.Issue(new GameCommand{player=player,kind=CommandKind.Market,actors=new[]{market.id},
+                item=resource==ResourceKind.Food?"food":"wood",index=0,count=lots}).accepted;
     }
 }

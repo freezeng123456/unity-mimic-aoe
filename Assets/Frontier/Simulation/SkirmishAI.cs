@@ -164,7 +164,7 @@ namespace Frontier
                 !fundOpeningInfantry&&(!underAttack||soldierCount>=6||workers.Count<12);
             int raiders=combatEnemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
             int gatheringWorkforce=workers.Count+(german?Mathf.FloorToInt(workers.FindAll(e=>e.def.id==World.SettlerWagon).Count*.8f):0);
-            agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance,opposingFormation);
+            agePlan.Tick(town,gatheringWorkforce,soldierCount,raiders,advancing,revolution.AllowsAgeAdvance,opposingFormation,underAttack);
             var politicalReserve=revolution.Reserve;
             bool saveForAge=agePlan.Saving||politicalReserve.food+politicalReserve.wood+politicalReserve.coin>0;
             if(town!=null&&town.Complete&&town.queue.Count==0)
@@ -242,7 +242,8 @@ namespace Frontier
                     if(World.IsPalaceResearch(reward.technology))
                         housingMargin=Math.Max(housingMargin,reward.count*world.PopulationCost(player,world.Rules.Entity(reward.unit)));
             var recovery=continuity.Evaluate();
-            if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve))
+            Cost readyAge=p.age>=3&&!underAttack&&town?.Complete==true&&town.queue.Count==0?agePlan.Reserve:default;
+            if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve,readyAge))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
             if(recovery.CoreBuilding!=""&&recovery.CoreBuilding!="town")Build(own,workers,recovery.CoreBuilding);
             string housing=world.HousingDefinition(player).id;

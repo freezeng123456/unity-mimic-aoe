@@ -1,0 +1,303 @@
+{
+  "candidate": 268,
+  "baseline": "2f26b2dcb7624551ee66d338179e9b5aa8edcb00",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "editMode": {
+    "path": "Builds/AgeAdvance268/edit-release.xml",
+    "sha256": "4d31533885484d685cee93bb0c2c8eef4de988ea7611d23fc180b0fc1b606dda",
+    "passed": 83,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiRevolution071Tests": 9,
+      "Frontier.Tests.Market073Tests": 32,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9,
+      "Frontier.Tests.Treaty100Tests": 9
+    }
+  },
+  "fullAiRegression": {
+    "path": "Builds/AgeAdvance268/edit-full.xml",
+    "sha256": "58cfd80cbd744b050cf9cb8356415009fbdc86d99889c81665e03f75bc1e314d",
+    "passed": 110,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiRevolution071Tests": 36,
+      "Frontier.Tests.Market073Tests": 32,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9,
+      "Frontier.Tests.Treaty100Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/AgeAdvance268/play-release.xml",
+    "sha256": "bc3a7ca0b843dd5dfed4e27199372b3fed0e41a48b8b49524466ece4f6c4eae7",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.TeamAgeBudget252InputTests": 1
+    }
+  },
+  "previouslyFailingCasesPassing": {
+    "olderBaseline": {
+      "path": "Builds/PolishRevolutions267/baseline-ai.xml",
+      "sha256": "c469c43ae32c671d18bc05be81ab26c4764b3632956ce29347b75f81d5bff3e0",
+      "passed": 0,
+      "failed": 5,
+      "skipped": 0,
+      "passedByClass": {}
+    },
+    "cases": [
+      "Frontier.Tests.AiRevolution071Tests.ARealQueuedRevolutionClearsAnOldAgePlanImmediately",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"coast\")",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"france\")",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"ottoman\")",
+      "Frontier.Tests.AiRevolution071Tests.PreparedEmpireRoutePaysAndCompletesAgeVWithoutRevolution(\"river\")"
+    ]
+  },
+  "controlledCoverage": [
+    "Eight defenders can fund Age V safely in coast, river, france and ottoman.",
+    "An active revolution clears the old age plan.",
+    "The 20-second defense delay survives a cold restore.",
+    "The age plan may combine valid food and wood sales, rejects partial funding and protects the team budget.",
+    "A late-age market bridge reaches payment through regular AI commands."
+  ],
+  "normalSkirmish": {
+    "entryPoint": "Frontier.Editor.StrategyAudit.Run",
+    "map": "Default Frontier land map",
+    "seed": 314159,
+    "difficulty": "standard",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "decks": [
+      "military",
+      "military"
+    ],
+    "maxAge": 5,
+    "limitSeconds": 1800,
+    "baseline": {
+      "resultPath": "Builds/AgeAdvance268/baseline-frontier/result.json",
+      "result": {
+        "objective": "elimination",
+        "aiDifficulty": "standard",
+        "objectiveStatus": "inactive",
+        "objectiveReason": "",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": -1,
+        "age0": 4,
+        "age1": 3,
+        "events": 104802,
+        "score0": 0,
+        "score1": 0,
+        "seconds": 1800.007568359375,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "snapshotsPath": "Builds/AgeAdvance268/baseline-frontier/snapshots.jsonl",
+      "snapshotsSha256": "b253929e3ea89c4b45daf36c06bd7be8018b02f8856f5c96e039603007b0a20d",
+      "eventPath": "Builds/AgeAdvance268/baseline-frontier/events.jsonl.gz",
+      "eventUncompressedSha256": "320a5717f0b9cac16f3ead21f6f0005cfcde26105bed3710899b169b72eb181f",
+      "eventLines": 104802,
+      "ages": [
+        {
+          "time": 121.19872283935547,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Advance to age 2: 800 F / 0 W / 0 C"
+        },
+        {
+          "time": 136.7991485595703,
+          "player": 1,
+          "kind": "Payment",
+          "message": "Advance to age 2: 800 F / 0 W / 0 C"
+        },
+        {
+          "time": 211.30369567871094,
+          "player": 0,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 2"
+        },
+        {
+          "time": 226.90464782714844,
+          "player": 1,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 2"
+        },
+        {
+          "time": 572.4072875976562,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Advance to age 3: 1200 F / 0 W / 1000 C"
+        },
+        {
+          "time": 682.4804077148438,
+          "player": 0,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 3"
+        },
+        {
+          "time": 694.7774047851562,
+          "player": 1,
+          "kind": "Payment",
+          "message": "Advance to age 3: 1200 F / 0 W / 1000 C"
+        },
+        {
+          "time": 804.8505249023438,
+          "player": 1,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 3"
+        },
+        {
+          "time": 1529.7735595703125,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Advance to age 4: 2000 F / 0 W / 1200 C"
+        },
+        {
+          "time": 1659.841796875,
+          "player": 0,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 4"
+        }
+      ]
+    },
+    "candidate": {
+      "resultPath": "Builds/AgeAdvance268/release-frontier/result.json",
+      "result": {
+        "objective": "elimination",
+        "aiDifficulty": "standard",
+        "objectiveStatus": "inactive",
+        "objectiveReason": "",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": -1,
+        "age0": 4,
+        "age1": 3,
+        "events": 104802,
+        "score0": 0,
+        "score1": 0,
+        "seconds": 1800.007568359375,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "snapshotsPath": "Builds/AgeAdvance268/release-frontier/snapshots.jsonl",
+      "snapshotsSha256": "b253929e3ea89c4b45daf36c06bd7be8018b02f8856f5c96e039603007b0a20d",
+      "eventPath": "Builds/AgeAdvance268/release-frontier/events.jsonl.gz",
+      "eventUncompressedSha256": "320a5717f0b9cac16f3ead21f6f0005cfcde26105bed3710899b169b72eb181f",
+      "eventLines": 104802,
+      "ages": [
+        {
+          "time": 121.19872283935547,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Advance to age 2: 800 F / 0 W / 0 C"
+        },
+        {
+          "time": 136.7991485595703,
+          "player": 1,
+          "kind": "Payment",
+          "message": "Advance to age 2: 800 F / 0 W / 0 C"
+        },
+        {
+          "time": 211.30369567871094,
+          "player": 0,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 2"
+        },
+        {
+          "time": 226.90464782714844,
+          "player": 1,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 2"
+        },
+        {
+          "time": 572.4072875976562,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Advance to age 3: 1200 F / 0 W / 1000 C"
+        },
+        {
+          "time": 682.4804077148438,
+          "player": 0,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 3"
+        },
+        {
+          "time": 694.7774047851562,
+          "player": 1,
+          "kind": "Payment",
+          "message": "Advance to age 3: 1200 F / 0 W / 1000 C"
+        },
+        {
+          "time": 804.8505249023438,
+          "player": 1,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 3"
+        },
+        {
+          "time": 1529.7735595703125,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Advance to age 4: 2000 F / 0 W / 1200 C"
+        },
+        {
+          "time": 1659.841796875,
+          "player": 0,
+          "kind": "AgeAdvanced",
+          "message": "Reached age 4"
+        }
+      ]
+    },
+    "eventsAndEconomySnapshotsMatch": true,
+    "ottomanAgeFourReservePausedAtSeconds": [
+      991.1050415039062,
+      1117.0743408203125,
+      1268.2374267578125,
+      1482.9849853515625,
+      1662.9410400390625
+    ],
+    "ottomanFinalResources": {
+      "food": 3965.806884765625,
+      "wood": 3167.423828125,
+      "coin": 350.5279235839844
+    },
+    "scope": "One ordinary opening and seed. This verifies no outcome or timing regression in this fixture, and does not establish an Ottoman age-up improvement or cross-civilization balance."
+  },
+  "discardedEarlyMarketVariant": {
+    "firstDifferentEvent": {
+      "line": 18216,
+      "baseline": {
+        "time": 562.8096313476562,
+        "player": 0,
+        "kind": "Payment",
+        "message": "Pikeman \u00d71: 60 F / 40 W / 0 C"
+      },
+      "intermediate": {
+        "time": 562.8096313476562,
+        "player": 0,
+        "kind": "Payment",
+        "message": "Sell 100 Food for 70 C: 100 F / 0 W / 0 C"
+      }
+    },
+    "franceAgeThreeAtSeconds": 674.0824584960938,
+    "winner": 1,
+    "endedAtSeconds": 886.7305297851562,
+    "eventsPath": "Builds/AgeAdvance268/candidate-final-frontier/events.jsonl.gz",
+    "eventUncompressedSha256": "a3d79ddcdd50fd4bf3a997471e2124662deda9bd9acaf8a38c97e7a4f88364b3"
+  }
+}

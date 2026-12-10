@@ -55,6 +55,49 @@ namespace Frontier.Tests
             plan.Tick(town,30,9,0,false,opposingFormation:0);
             Assert.IsTrue(plan.Saving);
         }
+        [Test] public void FullyFundedQuietIndustryCanAdvanceWithAViableSmallerEconomy()
+        {
+            world.Players[0].age=4;
+            var plan=new AiAgePlan(world,0);
+            var cost=world.AgeCommitmentCost(0,5);
+            world.Players[0].resources=new Cost(cost.food-1,cost.wood,cost.coin);
+            plan.Tick(town,24,8,0,false);
+            Assert.IsFalse(plan.Saving,"A smaller economy still needs the full commitment available");
+            world.Players[0].resources=cost;
+            plan.Tick(town,22,8,0,false);
+            Assert.IsFalse(plan.Saving,"Protect an economy below its recovery threshold");
+            plan.Tick(town,24,7,0,false);
+            Assert.IsFalse(plan.Saving,"The standing guard still matters");
+            plan.Tick(town,24,8,0,false,opposingFormation:13);
+            Assert.IsFalse(plan.Saving,"A superior visible formation takes priority");
+            plan.Tick(town,24,8,0,false);
+            Assert.AreEqual(5,plan.TargetAge);
+            Assert.AreEqual(cost,plan.Reserve);
+        }
+
+        [Test] public void TownThreatRaisesTheGuardRequirementAndColdRestoreRetainsTheSafetyDelay()
+        {
+            world.Players[0].age=4;
+            world.Players[0].resources=world.AgeCommitmentCost(0,5);
+            var plan=new AiAgePlan(world,0);
+            plan.Tick(town,38,8,0,false);
+            Assert.IsTrue(plan.Saving);
+            plan.Tick(town,38,8,0,false,underAttack:true);
+            Assert.IsFalse(plan.Saving,"An attack on the town can require the budget even without a counted land formation");
+
+            var snapshot=SnapshotCodec.Clone(world.CaptureState());
+            var restoredWorld=World.Restore(world.Rules,snapshot);
+            var restored=new AiAgePlan(restoredWorld,0);
+            restored.RestoreState(SnapshotCodec.Clone(plan.CaptureState()));
+            for(int i=0;i<190;i++)restoredWorld.Tick(.1f);
+            restored.Tick(restoredWorld.Get(town.id),38,8,0,false);
+            Assert.IsFalse(restored.Saving);
+            for(int i=0;i<12;i++)restoredWorld.Tick(.1f);
+            restored.Tick(restoredWorld.Get(town.id),38,8,0,false);
+            Assert.IsTrue(restored.Saving);
+            Assert.AreEqual(5,restored.TargetAge);
+        }
+
         [Test] public void StalledSavingsExitAfterOneHundredFiftySimulationSeconds()
         {
             var plan = new AiAgePlan(world, 0); plan.Tick(town, 12, 0, 0, false); Assert.IsTrue(plan.Saving);

@@ -23,35 +23,48 @@ namespace Frontier
                 SnapshotCodec.Finite(state.bestCoverage)&&state.bestCoverage>=0&&state.bestCoverage<=3.001f,"age plan clocks or coverage");
             TargetAge=state.targetAge;saving=state.saving;retryAt=state.retryAt;resumeAt=state.resumeAt;progressAt=state.progressAt;bestCoverage=state.bestCoverage;
         }
-        public void Tick(EntityState town,int workers,int soldiers,int visibleRaiders,bool advancing,bool allowAdvance=true,int opposingFormation=0)
+        public void Tick(EntityState town,int workers,int soldiers,int visibleRaiders,bool advancing,bool allowAdvance=true,int opposingFormation=0,
+            bool underAttack=false)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
             var p=world.Players[player];
             if(!allowAdvance||p.politicalPhase!=PoliticalPhase.Empire||world.WorkerSourcesClosed(player))
             {if(TargetAge>0)End(town,"Political commitment replaces age savings",0);return;}
             bool protectedDevelopment=world.CommerceLeagueActive||world.TreatyRemainingSeconds>SkirmishAI.TreatyMobilizationSeconds;
-            int defenseFloor=protectedDevelopment||p.age<3?0:AiArmyPlan072.RequiredMuster(p.age)-2;
+            bool defenseContact=underAttack||visibleRaiders>=3||opposingFormation>=4;
+            const int fieldGuard=8;
+            // The army muster controls when to launch an offensive. A smaller
+            // standing guard can fund advancement while the settlement is safe.
+            int defenseFloor=protectedDevelopment||p.age<3?0:
+                defenseContact?Math.Max(fieldGuard,AiArmyPlan072.RequiredMuster(p.age)-2):fieldGuard;
+            bool outnumbered=!protectedDevelopment&&p.age>=3&&defenseContact&&
+                Math.Max(visibleRaiders,opposingFormation)>soldiers+2;
+            bool needsDefense=soldiers<defenseFloor||outnumbered||visibleRaiders>0&&soldiers<4;
             if(world.TreatyActive&&!protectedDevelopment&&p.age>=2&&soldiers<AiArmyPlan072.RequiredMuster(p.age))
             {
                 if(TargetAge>0)End(town,"Treaty ending; fund the field army",0);
                 return;
             }
             int required=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?20:p.age==3?30:38);
+            float recoveryFloor=Math.Min(required,Math.Max(6,required*.6f));
             if(TargetAge>0)
             {
                 if(advancing||p.age>=TargetAge){End(town,"Age study queued or completed",0);return;}
-                if(town==null||!town.Alive||workers<Math.Max(6,required*.6f))
+                if(town==null||!town.Alive||workers<recoveryFloor)
                 {End(town,"Rebuild town or workforce before advancing",30);return;}
             }
             if(TargetAge==0)
             {
                 if(world.Time<retryAt||advancing||p.age>=world.MaxAge||town==null||!town.Alive||!town.Complete||
-                    workers<required||!protectedDevelopment&&p.age>1&&soldiers<Math.Max(8,defenseFloor))return;
+                    needsDefense||!protectedDevelopment&&p.age>1&&soldiers<fieldGuard)return;
+                // Trade or industry can already have funded the next age. Keep a
+                // viable workforce, but don't delay payment to train excess workers.
+                if(workers<required&&(p.age<3||defenseContact||workers<recoveryFloor||
+                    !world.CanAfford(player,world.AgeCommitmentCost(player,p.age+1))))return;
                 TargetAge=p.age+1;saving=true;progressAt=world.Time;resumeAt=world.Time;bestCoverage=Coverage();
                 Log(town,"Saving for age "+TargetAge);
             }
-            bool rebuildDefense=soldiers<defenseFloor||!protectedDevelopment&&p.age>=3&&opposingFormation>=4&&opposingFormation>soldiers+2;
-            if(rebuildDefense||visibleRaiders>0&&soldiers<4)
+            if(needsDefense)
             {
                 if(saving)Log(town,"Pause age "+TargetAge+" savings to defend");
                 saving=false;resumeAt=world.Time+20;progressAt=world.Time;return;

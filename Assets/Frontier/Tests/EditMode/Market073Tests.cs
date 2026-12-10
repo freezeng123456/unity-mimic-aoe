@@ -194,18 +194,24 @@ namespace Frontier.Tests
             Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,new Cost(800,100,0)));
             Assert.AreEqual(before,State());
         }
-        [Test] public void IntegratedAgePlanTradesExcessWoodAndPaysForAdvanceThroughNormalCommands()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void IntegratedAgePlanTradesExcessWoodAndPaysForAdvanceThroughNormalCommands(bool exhaustMines)
         {
-            foreach(var e in world.Entities.Where(e=>e.def.resource==ResourceKind.Coin))e.remaining=0;
-            for(int i=0;i<14;i++)world.Spawn("yoruk",0,new Vector2(22+i%4,22+i/4));
+            if(exhaustMines)foreach(var e in world.Entities.Where(e=>e.def.resource==ResourceKind.Coin))e.remaining=0;
+            P.age=exhaustMines?2:3;
+            for(int i=0;i<(exhaustMines?14:24);i++)world.Spawn("yoruk",0,new Vector2(22+i%6,22+i/6));
             for(int i=0;i<8;i++)world.Spawn("janissary",0,new Vector2(30+i,30));
-            var ageCost=world.Rules.Age(3).cost;
-            P.resources=new Cost(ageCost.food,2500,ageCost.coin-250);P.populationCap=200;
+            int nextAge=P.age+1;
+            var ageCost=world.Rules.Age(nextAge).cost;
+            P.resources=new Cost(ageCost.food+(exhaustMines?0:400),2500,ageCost.coin-250);P.populationCap=200;
+            var forecast=new AiResourceContinuity072(world,0).Evaluate();
+            Assert.AreEqual(exhaustMines,forecast.NeedsCoin,"Only the exhausted-mine fixture needs economy recovery");
             var sim=new MatchSimulation(world,0);
             Assert.IsTrue(sim.Step());
-            Assert.Greater(P.marketSold.wood,0,"A normal review must bridge blocked coin with actual excess wood");
+            Assert.Greater(P.marketSold.wood,0,"A normal review must fund the remaining coin with actual excess wood");
             Assert.AreEqual(0,P.marketSold.food,"Food committed to the age must be preserved");
-            Assert.IsTrue(world.Events.Any(e=>e.player==0&&e.kind=="AIStrategy"&&e.message=="Saving for age 3"),
+            Assert.IsTrue(world.Events.Any(e=>e.player==0&&e.kind=="AIStrategy"&&e.message=="Saving for age "+nextAge),
                 "The controlled fixture must start a real age plan; workers="+world.Entities.Count(e=>e.Alive&&e.owner==0&&e.Worker));
             var restoredWorld=World.Restore(world.Rules,JsonUtility.FromJson<WorldSnapshot>(State()));
             var restored=MatchSimulation.Restore(restoredWorld,SnapshotCodec.Clone(sim.CaptureState()));
@@ -216,6 +222,39 @@ namespace Frontier.Tests
             Assert.AreEqual(State(),JsonUtility.ToJson(restoredWorld.CaptureState()));
             Assert.AreEqual(JsonUtility.ToJson(sim.CaptureState()),JsonUtility.ToJson(restored.CaptureState()));
         }
+        [Test] public void OptionalAgeBridgeDoesNotSellIfQuotedBatchesCannotFundTheCommitment()
+        {
+            P.age=3;
+            var age=world.Rules.Age(4).cost;
+            P.resources=new Cost(age.food+700,2400,age.coin-700);
+            var own=world.Entities.Where(e=>e.Alive&&e.owner==0).ToList();
+            var plan=new AiResourceContinuity072.Plan();
+            string before=State();
+            Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,age,age));
+            Assert.AreEqual(before,State());
+            P.resources=new Cost(age.food-1,2400,age.coin-250);
+            before=State();
+            Assert.IsFalse(AiMarket073.TryRelieve(world,0,own,plan,age,age));
+            Assert.AreEqual(before,State());
+        }
+
+        [Test] public void AgeBridgeCombinesFoodAndWoodQuotesWithoutTouchingProtectedFunds()
+        {
+            P.age=3;
+            var age=world.Rules.Age(4).cost;
+            P.resources=new Cost(age.food+700,1100,age.coin-435);
+            var own=world.Entities.Where(e=>e.Alive&&e.owner==0).ToList();
+            var protectedGoods=new Cost(0,500,0);
+            var plan=new AiResourceContinuity072.Plan{Reserve=protectedGoods};
+            Assert.IsTrue(AiMarket073.TryRelieve(world,0,own,plan,age,age));
+            Assert.Greater(P.marketSold.food,0);
+            Assert.Greater(P.marketSold.wood,0);
+            Assert.GreaterOrEqual(P.resources.food,age.food+400);
+            Assert.GreaterOrEqual(P.resources.wood,protectedGoods.wood);
+            Assert.GreaterOrEqual(P.resources.coin,age.coin);
+            Assert.AreEqual(2,world.Events.Count(e=>e.kind=="MarketTrade"));
+        }
+
         [Test] public void IntegratedAiIssuesPaidMarketCommandAndColdContinuationIsIdentical()
         {
             foreach(var e in world.Entities.Where(e=>e.def.resource==ResourceKind.Coin))e.remaining=0;
