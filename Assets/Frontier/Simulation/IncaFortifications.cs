@@ -47,6 +47,7 @@ namespace Frontier
                 building.def.kind!=EntityKind.Building||building.def.garrison<=0||building.owner!=unit.owner)return false;
             return building.def.id switch
             {
+                MexicanHacienda=>(unit.def.tags&Tags.Villager)!=0,
                 IncaTambo=>CanShelterInTambo(unit.def),
                 LakotaCommunityPlaza=>CanAttendLakotaCeremony(unit.def),
                 IncaPlaza=>CanAttendIncaCeremony(unit,building),

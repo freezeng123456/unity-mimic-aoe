@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasEconomyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasFortificationRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasMarinesRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasFrontlineRules(previous)&&hash==RulesHash(previous))return true;
@@ -656,6 +657,10 @@ namespace Frontier
                 if(StateCapitolAsset(definition.id)&&e.Alive)
                     Require(e.owner>=0&&HasRevolutionStatehood(s.players[e.owner])&&
                         (definition.id!=CaliforniaCapitol||++stateCapitols[e.owner]<=1),"State Capitol asset ownership and limit");
+                if(definition.id==TexasHaciendaWagon&&e.Alive&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&s.players[e.owner].state.revolutionId==TexasRevolt&&
+                        (Array.IndexOf(s.players[e.owner].sentCards,TexasHaciendaWagonsCard)>=0||
+                         PoliticalCardDelivered(s.players[e.owner],TexasFortifiedHaciendasCard)),"Texas Hacienda Wagon ownership");
                 if(definition.id==Dojo&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3&&
                         ++dojos[e.owner]<=DojoLimit&&(e.Complete||e.wagonFoundation),"Dojo ownership, foundation or limit");
@@ -695,7 +700,9 @@ namespace Frontier
                 ValidatePolishSite(s,e,definition.id,Require);
                 Require(SnapshotCodec.Finite(e.factoryElapsed)&&e.factoryElapsed>=0,"factory progress");
                 Require(ValidTexasFortMuster(e,definition.id,e.owner>=0?s.players[e.owner]:null),"Texas Fort muster");
-                if(saved.definition=="factory")Require(e.factoryMode=="food"||e.factoryMode=="wood"||e.factoryMode=="coin"||e.factoryMode=="artillery","factory mode");
+                if(saved.definition=="factory")
+                    Require(e.factoryMode is "food" or "wood" or "coin"||e.factoryMode=="artillery"&&
+                        (e.owner<0||Array.IndexOf(s.players[e.owner].technologies,TexasRobberBaronsPermit)<0),"factory mode");
                 // Clearing a completed/working path deliberately retains its old
                 // cursor; it is reset when a new path is assigned. This is a legal
                 // boundary state and must be preserved by an exact checkpoint.
@@ -758,7 +765,8 @@ namespace Frontier
                             order.target==0&&SpyglassMapPoint(order.point)&&
                             (definition.id==CaliforniaProspector?s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
                                 s.players[e.owner].state.politicalPhase==PoliticalPhase.CivilianRebuilt:
-                                HasRevolutionStatehood(s.players[e.owner])),"Statehood wagon deployment");
+                                definition.id==TexasHaciendaWagon?s.players[e.owner].state.revolutionId==TexasRevolt:
+                                HasRevolutionStatehood(s.players[e.owner])),"Construction wagon deployment");
                     }
                     if(IsPatrolOrder(order.kind))
                     {

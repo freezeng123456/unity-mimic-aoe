@@ -7,7 +7,7 @@ namespace Frontier
     public partial class World
     {
         public const int FactoryLimit=2, IndependenceFortLimit=2;
-        public const string IndependenceFort="fort";
+        public const string IndependenceFort="fort",FactoryMassProduction="factory_mass_production";
         public static readonly Cost IndependenceFactoryCost=new Cost(0,750,500);
         public const string Portuguese="portuguese",CoveredWagon="covered_wagon";
 
@@ -15,7 +15,7 @@ namespace Frontier
         {
             var p=P(player);if(p==null)return false;
             return p.civilization=="coast"||p.civilization=="river"||p.civilization=="france"||p.civilization=="ottoman"||
-                HasPolishWarsawDirectorate(player)||p.civilization==Portuguese||p.civilization==Spanish||p.civilization==German||p.civilization==Swedish||p.civilization==Russian||UsesInfluence(p.civilization);
+                HasPolishWarsawDirectorate(player)||HasTexasRobberBarons(player)||p.civilization==Portuguese||p.civilization==Spanish||p.civilization==German||p.civilization==Swedish||p.civilization==Russian||UsesInfluence(p.civilization);
         }
 
         private int LivingIndustry(int player,bool wagons)
@@ -30,7 +30,8 @@ namespace Frontier
         public string IndustrialShipmentReason(int player,CardDef card,bool arriving=false)
         {
             if(card==null||card.unit!="factory_wagon")return "";
-            if(!ClassicIndustryAvailable(player))return "Factory shipments require a classic civilization";
+            if(!ClassicIndustryAvailable(player)&&!(card.id==TexasRobberBaronsCard&&HasTexasRevolt(player)))
+                return "Factory shipments require industrial access";
             if(card.count!=1)return "Factory shipments must contain one wagon";
             int used=LivingIndustry(player,true);
             foreach(var shipment in Players[player].shipments)
@@ -85,7 +86,7 @@ namespace Frontier
                     {
                         var otherProject=Rules.Entity(CaliforniaWagonProject(wagon.def.id));
                         if(otherProject!=null&&BuildingFootprintsOverlap(definition,point,otherProject,order.point,2))
-                            return "Another California wagon is deploying to this site";
+                            return "Another construction wagon is deploying to this site";
                         continue;
                     }
                     if(order.kind==kind&&BuildingFootprintsOverlap(definition,point,definition,order.point,2))
@@ -104,6 +105,8 @@ namespace Frontier
             if(command.kind==CommandKind.FactoryMode)
             {
                 if(!ValidFactoryMode(command.item)){result=CommandResult.Fail("Choose food, wood, coin or artillery");return true;}
+                if(command.item=="artillery"&&FactoryArtilleryDefinition(command.player)==null)
+                {result=CommandResult.Fail("This factory produces resources only");return true;}
                 var factories=new List<EntityState>();
                 if(command.actors!=null)foreach(int id in command.actors)
                 {
@@ -315,7 +318,7 @@ namespace Frontier
 
         public EntityDef FactoryArtilleryDefinition(int player)
         {
-            if(!ClassicIndustryAvailable(player))return null;
+            if(!ClassicIndustryAvailable(player)||HasTexasRobberBarons(player))return null;
             if(HasPolishWarsawDirectorate(player))return Rules.Entity(PolishArsenalGun);
             string civilization=Players[player].civilization;
             return Rules.Entity(civilization=="coast"?"rocket":civilization=="ottoman"?"great_bombard":"heavy_cannon");

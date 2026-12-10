@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveFortificationCards(RuleCatalog rules)
         {
+            TexasEconomyTests.RemoveEconomyCards(rules);
             rules.cards=rules.cards.Where(card=>card.id is not (World.TexasAlamoCard or World.TexasGonzalesCard)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.TexasAlamoPermit).ToArray();
             rules.entities=rules.entities.Where(unit=>unit.id!=World.TexasNapoleonGun).ToArray();

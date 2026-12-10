@@ -192,6 +192,7 @@ namespace Frontier
                 if(building!=b.def.id&&!(texasLevy&&TexasLevyProducer(b.def.id)))
                     return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
                 if(!ResearchFitsRevolution(player,t))return TexasLeadershipResearch(t.id)?"Requires the Texas government":"Requires the California government";
+                if(t.id==FactoryMassProduction&&HasTexasRobberBarons(player))return "This factory produces resources only";
                 if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
                 if(t.id==CivilianRebuildingTechnology&&HasCaliforniaRevolt(player))return "Send California Gold Rush from the Home City";
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)
@@ -469,6 +470,8 @@ namespace Frontier
             {if(!Layout.HasWater)return "Naval shipment needs water";if(FindNavalReceiver(player)==null)return "Build a completed harbor for this shipment";}
             string industrialReason=IndustrialShipmentReason(player,card);
             if(industrialReason!="")return industrialReason;
+            string haciendaReason=TexasHaciendaShipmentReason(player,card);
+            if(haciendaReason!="")return haciendaReason;
             var price=ShipmentPrice(card);
             if(price.food<0||price.wood<0||price.coin<0)return "Invalid shipment cost";
             if(price.food>0&&!(p.resources.food>=price.food)||price.wood>0&&!(p.resources.wood>=price.wood)||
@@ -870,6 +873,7 @@ namespace Frontier
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
+            var hacienda=TexasHaciendaShipmentReason(p.id,card,true);if(hacienda!=""){shipment.waiting=hacienda;return;}
             int cargoCount=ShipmentCargoCount(p.id,card,shipment);
             var d=(card.id is SpanishReconquistaCard or TexasSettlementCard)&&cargoCount==0?null:ShipmentUnit(p.id,card);
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
@@ -1060,6 +1064,7 @@ namespace Frontier
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
+            if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
             if(id==PortugueseOrdenanca&&HasPortugueseOrdenanca(player))CompletePortugueseOrdenanca(p);
             if(id==GalleassSopracomito&&p.civilization==Italian)ApplyGalleassSopracomito(player);
@@ -1098,15 +1103,16 @@ namespace Frontier
             return count;
         }
         public float Attack(EntityState e)
-            =>WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
-        float AttackFactor(EntityState e,EntityState target=null)
+            =>e.def.id==MexicanHacienda&&!HasTexasFortifiedHaciendas(e.owner)?0:
+                WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
+        float AttackFactor(EntityState e,EntityState target=null,bool includeGarrison=true)
         {
             float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
             if(e.Military&&SupportedByBearFlag(e)||(e.Military||e.def.id==TexasGeneral)&&SupportedByTexasFlag(e))factor+=.10f;
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);
-            return factor*SpanishUnctionAttackFactor(e)*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
+            return factor*SpanishUnctionAttackFactor(e)*(includeGarrison&&e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
         }
         public float Speed(EntityState e)
         {

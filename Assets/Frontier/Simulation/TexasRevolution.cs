@@ -144,6 +144,8 @@ namespace Frontier
                 if (!tech.StartsWith(TexasPrefix, StringComparison.Ordinal)) continue;
                 if (!texas) return false;
                 if (tech == TexasFortDrill && !PoliticalCardDelivered(player, TexasFortCard)) return false;
+                if (tech == TexasRobberBaronsPermit && !PoliticalCardDelivered(player, TexasRobberBaronsCard)) return false;
+                if (tech == TexasFortifiedHaciendasPermit && !PoliticalCardDelivered(player, TexasFortifiedHaciendasCard)) return false;
                 if (tech == TexasStatehoodPermit && !PoliticalCardDelivered(player, TexasStatehoodCard)) return false;
                 if (tech == TexasBurnetPermit && !PoliticalCardDelivered(player, TexasBurnetCard)) return false;
                 if (TexasLeadershipResearch(tech) && (!HasRevolutionStatehood(player) ||

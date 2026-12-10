@@ -110,7 +110,7 @@ namespace Frontier
             CaliforniaCapitolWagon => CaliforniaCapitol,
             CaliforniaProspector => "mine",
             CaliforniaTownWagon => "town",
-            CaliforniaEstateWagon => MexicanHacienda,
+            CaliforniaEstateWagon or TexasHaciendaWagon => MexicanHacienda,
             CaliforniaTradingPostWagon => "trade_post",
             CaliforniaOutpostWagon => "tower",
             _ => null
@@ -126,7 +126,8 @@ namespace Frontier
             actor?.Alive==true && actor.Complete && actor.garrisonedIn==0 && project!=null &&
             CaliforniaWagonProject(actor.def.id)==project &&
             (actor.def.id==CaliforniaProspector ? HasCaliforniaRevolt(actor.owner) &&
-                P(actor.owner).politicalPhase==PoliticalPhase.CivilianRebuilt : HasRevolutionStatehood(actor.owner));
+                P(actor.owner).politicalPhase==PoliticalPhase.CivilianRebuilt :
+                actor.def.id==TexasHaciendaWagon?HasTexasRevolt(actor.owner):HasRevolutionStatehood(actor.owner));
 
         public string CaliforniaWagonDeploymentReason(int player,Vector2 point,int wagonId)
         {
@@ -156,7 +157,7 @@ namespace Frontier
             var foundation=Spawn(project,owner,site,false);
             foundation.wagonFoundation=true;
             foundation.status=foundation.def.name+" under construction";
-            Emit("CaliforniaFoundationStarted",owner,foundation.id,foundation.def.name,1,wagon.id,site);
+            Emit(wagon.def.id==TexasHaciendaWagon?"TexasHaciendaFoundationStarted":"CaliforniaFoundationStarted",owner,foundation.id,foundation.def.name,1,wagon.id,site);
         }
 
         private static bool ValidCapitolTraining(PlayerSnapshot player,EntityDef unit,ProductionJob job) =>

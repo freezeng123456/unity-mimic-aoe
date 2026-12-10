@@ -39,6 +39,7 @@ namespace Frontier
             foreach(var technology in game.Rules.techs)
                 if(technology.levyCount==0&&technology.id!=World.IncaTerraceFestival&&world.ResearchBuilding(technology)==producer.def.id&&
                     world.ResearchFitsRevolution(player.id,technology)&&
+                    (technology.id!=World.FactoryMassProduction||!world.HasTexasRobberBarons(player.id))&&
                     (!technology.requiresRevolution||player.politicalPhase!=PoliticalPhase.Empire&&
                         !world.RevolutionRetainsSettlers(player.id))&&
                     (string.IsNullOrEmpty(technology.civilization)||technology.civilization==player.civilization))choices.Add(technology);

@@ -46,6 +46,62 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator RobberBaronsAndFortifiedHaciendasUseTheNativeEconomicCommands()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,3000,0,"Texas economy input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("FORTIFIED HACIENDAS")));
+            Assert.AreEqual(World.TexasFortifiedHaciendasCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasFortifiedHaciendasCard).travel+.1f);
+            yield return Press(Key.Escape);
+            var estateWagon=world.Entities.Single(e=>e.Alive&&e.def.id==World.TexasHaciendaWagon);
+            game.Controls.Select(estateWagon);
+            yield return Ready();
+            Assert.IsTrue(FindButton("DEPLOY HACIENDA").interactable);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("ROBBER BARONS")));
+            Assert.AreEqual(World.TexasRobberBaronsCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasRobberBaronsCard).travel+.1f);
+            yield return Press(Key.Escape);
+            var factoryWagon=world.Entities.Single(e=>e.Alive&&e.def.id=="factory_wagon");
+            var site=Enumerable.Range(-11,23).SelectMany(y=>Enumerable.Range(-11,23)
+                .Select(x=>town.position+new Vector2(x,y))).OrderBy(p=>(p-factoryWagon.position).sqrMagnitude)
+                .First(p=>world.CanBuild(0,"factory",p)=="");
+            game.Controls.RestoreCamera(site,14);
+            game.Controls.Select(factoryWagon);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("BUILD FACTORY")));
+            var pointer=ScreenPoint(site);
+            AssertWorldPoint(pointer);
+            yield return Click(pointer);
+            Assert.AreEqual(OrderKind.DeployFactory,factoryWagon.orders.Single().kind);
+            for(int i=0;i<500&&factoryWagon.Alive;i++)world.Tick(.1f);
+            var factory=world.Entities.Single(e=>e.Alive&&e.def.id=="factory");
+            world.Tick(factory.def.time+.1f);
+            Assert.IsTrue(factory.Complete);
+            game.Controls.Select(factory);
+            yield return Ready();
+            Assert.IsFalse(session.GetComponentsInChildren<Button>().Any(b=>b.name.StartsWith("ARTILLERY")));
+            yield return Click(ButtonCenter(FindButton("COIN")));
+            Assert.AreEqual("coin",factory.factoryMode);
+        }
+
+        [UnityTest]
         public IEnumerator GonzalesAndTheAlamoShipThroughTheHudAndDeliverAtTheBattleSites()
         {
             game.PlayerCivilization=World.Mexico;

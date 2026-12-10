@@ -406,7 +406,11 @@ namespace Frontier
                 else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
                     selectedDetails+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
+                {
                     selectedDetails+="\n"+w.MexicanHaciendaFoodRate(selected).ToString("0.##")+" food / second";
+                    if(w.HasTexasFortifiedHaciendas(selected.owner))
+                        selectedDetails+=$"\n{w.GarrisonFirepowerCount(selected)}/{selected.def.garrison} firing crew · {w.Attack(selected):0} land attack";
+                }
                 else if(selected.def.id==World.IncaRaft&&selected.owner==game.ObserverPlayer)
                     selectedDetails+=$"\n{w.RangedRange(selected):0.#} range · Right-click fish to net them or an enemy to fire";
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
@@ -563,6 +567,7 @@ namespace Frontier
                 {
                     string chosen=mode;
                     var artillery=chosen=="artillery"?world.FactoryArtilleryDefinition(player):null;
+                    if(chosen=="artillery"&&artillery==null)continue;
                     string tip=artillery==null?"Produce "+chosen+". Research pauses production.":
                         artillery.name+" · "+world.FactoryArtillerySeconds(player).ToString("0.#")+"s · "+
                         world.PopulationCost(player,artillery)+" population. Switching modes resets progress.";

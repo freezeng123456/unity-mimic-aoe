@@ -137,6 +137,31 @@
       "trainingLimit": 1
     },
     {
+      "id": "mx_texas_hacienda_wagon",
+      "name": "Hacienda Wagon",
+      "description": "Build a Hacienda within the estate limit.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "mx_hacienda"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_texas",
+      "constructionRequires": "",
+      "cost": {},
+      "trainingLimit": 0
+    },
+    {
       "id": "mx_california_estate_wagon",
       "name": "Hacienda Wagon",
       "description": "Build a Hacienda within the estate limit.",
@@ -11757,7 +11782,7 @@
     {
       "id": "mx_hacienda",
       "name": "Hacienda",
-      "description": "One estate per player. Produces 0.55 food per second. Agrarian revolts increase its income.",
+      "description": "Ranch estate that produces food and shelters settlers. Fortified Haciendas opens its weapons.",
       "civilization": "mexico",
       "producer": "",
       "kind": 1,
@@ -11774,7 +11799,14 @@
       "age": 2,
       "time": 44,
       "buildXp": 24,
-      "killXp": 30
+      "killXp": 30,
+      "garrison": 20,
+      "garrisonAttackLimit": 20,
+      "damage": 5,
+      "damageKind": 1,
+      "range": 24,
+      "period": 3,
+      "projectileSpeed": 34
     },
     {
       "id": "mx_surveyor",
@@ -12920,6 +12952,20 @@
       "units": [
         "mx_texas_general"
       ]
+    },
+    {
+      "id": "mx_texas_robber_barons_permit",
+      "name": "Robber Barons",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
+    },
+    {
+      "id": "mx_texas_fortified_haciendas_permit",
+      "name": "Fortified Haciendas",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
     },
     {
       "id": "mx_texas_alamo_permit",
@@ -21598,6 +21644,42 @@
       "count": 2,
       "coinCost": 500,
       "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_robber_barons",
+      "name": "Robber Barons",
+      "description": "Sends a Factory Wagon. Factories produce food, wood or coin.",
+      "unit": "factory_wagon",
+      "count": 1,
+      "tech": "mx_texas_robber_barons_permit",
+      "travel": 40,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_fortified_haciendas",
+      "name": "Fortified Haciendas",
+      "description": "Sends one Hacienda Wagon. Sheltered settlers fire on land units and operate a longer-range anti-ship cannon.",
+      "unit": "mx_texas_hacienda_wagon",
+      "count": 1,
+      "tech": "mx_texas_fortified_haciendas_permit",
+      "travel": 40,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_hacienda_wagons",
+      "name": "2 Hacienda Wagons",
+      "description": "Sends two wagons to establish ranch estates. Available repeatedly within the Hacienda limit.",
+      "unit": "mx_texas_hacienda_wagon",
+      "count": 2,
+      "repeatable": true,
+      "travel": 40,
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
@@ -31696,6 +31778,9 @@
         "mx_texas_marines",
         "mx_texas_alamo",
         "mx_texas_gonzales_guns",
+        "mx_texas_robber_barons",
+        "mx_texas_fortified_haciendas",
+        "mx_texas_hacienda_wagons",
         "mx_texas_forts",
         "mx_texas_army",
         "mx_texas_powder",

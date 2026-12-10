@@ -27,7 +27,7 @@ namespace Frontier
             producer is "town" or "stable" or IndependenceFort or Galleon;
 
         public int MexicanHaciendaLimit(int player) =>
-            HasCaliforniaRevolt(player) && Players[player].technologies.Contains(HaciendasPermit) ? 3 : 1;
+            HasTexasRevolt(player)?TexasHaciendaLimit:HasCaliforniaRevolt(player)&&Players[player].technologies.Contains(HaciendasPermit)?3:1;
 
         private bool CaliforniaHasRanchos(int player) =>
             HasCaliforniaRevolt(player) && Players[player].technologies.Contains(RanchosPermit);

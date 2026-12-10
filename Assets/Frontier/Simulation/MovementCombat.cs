@@ -218,6 +218,7 @@ namespace Frontier
         public float RangedRange(EntityState actor,EntityState target=null)
         {
             if(TexasMarineNavalTarget(actor,target))return TexasMarineNavalRange;
+            if(TexasHaciendaNavalTarget(actor,target))return TexasHaciendaNavalRange;
             float range=actor.def.id==NizamFusilier&&actor.hold?18:actor.def.range;
             if(target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0)return SiegeRange(actor);
             if(HasGrenadeLaunchers(actor))range+=2;
@@ -267,8 +268,7 @@ namespace Frontier
         private EntityState FindEnemy(EntityState e)
         {
             EntityState result=null;float best=float.MaxValue;
-            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?
-                (e.def.id==TexasMarine?TexasMarineNavalRange:Mathf.Max(RangedRange(e),SiegeRange(e)))+5:MobileAttackScanRange(e);
+            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?StationaryAttackScanRange(e):MobileAttackScanRange(e);
             foreach(var target in Nearby(e.position,vision))
             {
                 if((target.owner<0&&!Guardian(target))||!IsHostileTarget(e.owner,target)||target.def.kind==EntityKind.Resource||!Observes075(e,target))continue;
@@ -399,7 +399,19 @@ namespace Frontier
             int insertion=newBucket.FindIndex(other=>other.id>unit.id);
             if(insertion<0)newBucket.Add(unit);else newBucket.Insert(insertion,unit);
         }
+        private float StationaryAttackScanRange(EntityState actor)
+        {
+            float range=actor.def.id switch
+            {
+                TexasMarine=>TexasMarineNavalRange,
+                MexicanHacienda when HasTexasFortifiedHaciendas(actor.owner)=>TexasHaciendaNavalRange,
+                _=>Mathf.Max(RangedRange(actor),SiegeRange(actor))
+            };
+            return range+5;
+        }
+
         private bool HasFirepower(EntityState e)=>e.def.damage>0&&
+            (e.def.id!=MexicanHacienda||HasTexasFortifiedHaciendas(e.owner))&&
             (e.def.garrisonAttackLimit<=0||e.def.id==IncaRidgeCitadel||GarrisonFirepowerCount(e)>0);
         private void TryAttack(EntityState e,EntityState target,bool melee)
         {
@@ -423,9 +435,12 @@ namespace Frontier
             BlockHealing076(e);
             bool navalVolley=TexasMarineNavalTarget(e,target);
             bool caseShot=e.def.id==TexasNapoleonGun&&distance<TexasNapoleonCaseRange;
-            DamageKind kind=navalVolley?DamageKind.Siege:melee?DamageKind.Melee:e.def.damageKind;
-            float factor=AttackFactor(e,target);
-            float damage=(navalVolley?TexasMarineNavalDamage:caseShot?TexasNapoleonCaseDamage:WeaponBaseDamage(e,melee))*factor;
+            bool haciendaVolley=TexasHaciendaNavalTarget(e,target);
+            DamageKind kind=navalVolley||haciendaVolley?DamageKind.Siege:melee?DamageKind.Melee:e.def.damageKind;
+            float factor=AttackFactor(e,target,includeGarrison:!haciendaVolley);
+            float weaponDamage=haciendaVolley?TexasHaciendaNavalDamage:navalVolley?TexasMarineNavalDamage:
+                caseShot?TexasNapoleonCaseDamage:WeaponBaseDamage(e,melee);
+            float damage=weaponDamage*factor;
             float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
@@ -468,7 +483,7 @@ namespace Frontier
             {
                 bool launched=HasGrenadeLaunchers(e);
                 float speed=e.def.projectileSpeed*(launched?1.6f:1);
-                float splash=caseShot?TexasNapoleonCaseSplash:(e.def.id==Humbaraci&&target.def.kind==EntityKind.Building)||
+                float splash=haciendaVolley?2:caseShot?TexasNapoleonCaseSplash:(e.def.id==Humbaraci&&target.def.kind==EntityKind.Building)||
                     (e.def.id==IncaCordThrower&&(target.def.waterborne||target.def.kind==EntityKind.Building))?0:ProjectileSplash(e);
                 Projectiles.Add(new ProjectileState{source=e.id,target=target.id,owner=e.owner,start=e.position,end=target.position,
                     firedAt=Time,hitAt=Time+Mathf.Max(.08f,Vector2.Distance(e.position,target.position)/speed),

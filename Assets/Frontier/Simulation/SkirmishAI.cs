@@ -154,7 +154,7 @@ namespace Frontier
             var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             if(p.civilization=="river"&&!underAttack)DeployBankWagon(own,town,economicThreats);
-            if(town?.Complete==true&&(world.HasCaliforniaRevolt(player)||world.HasRevolutionStatehood(player))&&!underAttack)
+            if(town?.Complete==true&&(world.HasCaliforniaRevolt(player)||world.HasTexasRevolt(player))&&!underAttack)
                 PlaceCaliforniaWagon(own,town,combatEnemies);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
@@ -492,10 +492,11 @@ namespace Frontier
                     if(id==World.TexasMarinesCard&&(Find(own,World.TexasMinuteman)!=null||Find(own,"dock")!=null))score+=80;
                     if(id==World.TexasAlamoCard&&underAttack)score+=90;
                     if(id==World.TexasGonzalesCard)score+=28*world.ShipmentCargoCount(player,card);
+                    if(id==World.TexasFortifiedHaciendasCard&&workers.Count>=8&&underAttack)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
-                    if(card.unit=="factory_wagon"&&p.age>=4&&world.ClassicIndustryAvailable(player))
+                    if(card.unit=="factory_wagon"&&p.age>=4&&(world.ClassicIndustryAvailable(player)||id==World.TexasRobberBaronsCard))
                     {
                         int industry=own.FindAll(e=>e.Alive&&(e.def.id=="factory"||e.def.id=="factory_wagon")).Count;
                         foreach(var pending in p.shipments)if(world.Rules.Card(pending.card)?.unit=="factory_wagon")industry++;
@@ -911,7 +912,8 @@ namespace Frontier
         }
         private void ChooseFactoryProduction(List<EntityState> own,List<EntityState> army,Cost target,float dt)
         {
-            var artillery=world.FactoryArtilleryDefinition(player);if(artillery==null||world.Players[player].age<4)return;
+            if(!world.ClassicIndustryAvailable(player)||world.Players[player].age<4)return;
+            var artillery=world.FactoryArtilleryDefinition(player);
             var factories=own.FindAll(e=>e.def.id=="factory"&&e.Complete&&e.garrisonedIn==0);
             factories.Sort((a,b)=>a.id.CompareTo(b.id));if(factories.Count==0)return;
             var p=world.Players[player];var resources=p.resources;
@@ -920,15 +922,15 @@ namespace Frontier
             if(target.coin-resources.coin>deficit)resource="coin";
             // Housing must not wait behind food or the next age's savings while a ready gun holds its progress.
             if(continuity.Evaluate().NeedsWood)resource="wood";
-            if(p.populationCap-p.usedPopulation-p.reservedPopulation<world.PopulationCost(player,artillery)&&p.populationCap<world.Rules.populationLimit&&
+            if(artillery!=null&&p.populationCap-p.usedPopulation-p.reservedPopulation<world.PopulationCost(player,artillery)&&p.populationCap<world.Rules.populationLimit&&
                 resources.wood<world.EntityCost(player,world.HousingDefinition(player)).wood)resource="wood";
             int guards=army.FindAll(e=>e.Complete&&e.garrisonedIn==0&&!e.def.civilian&&(e.def.tags&(Tags.Explorer|Tags.Artillery))==0).Count;
-            int guns=own.FindAll(e=>e.def.id==artillery.id).Count;
-            Vector2 rally=world.Navigation.NearestWalkable(armyPlan.RallyPoint,artillery.radius);
+            int guns=artillery==null?0:own.FindAll(e=>e.def.id==artillery.id).Count;
+            Vector2 rally=artillery==null?Vector2.zero:world.Navigation.NearestWalkable(armyPlan.RallyPoint,artillery.radius);
             for(int i=0;i<factories.Count;i++)
             {
                 var factory=factories[i];if(factory.queue.Count>0)continue;
-                string wanted=i>0&&guards>=6&&guns<2?"artillery":resource;
+                string wanted=artillery!=null&&i>0&&guards>=6&&guns<2?"artillery":resource;
                 if(factory.factoryMode=="artillery"&&wanted!="artillery"&&factory.factoryElapsed>0)
                 {
                     bool justProduced=false;
