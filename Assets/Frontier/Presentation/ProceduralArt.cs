@@ -72,6 +72,7 @@ namespace Frontier
             if(WaterPresentation.TryBuildEntity(root,e,team,civilization))return root;
             if(e.def.kind==EntityKind.Resource||World.IsEdibleLivestock(e.def.id)||e.def.id==World.IncaRidgeworksTrain)
             {Resource(root,e,mapId);return root;}
+            if(e.def.id==World.CaliforniaStandard){BuildBearFlagStandard(root,team);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age,artVariant=="irrigated",artVariant=="masonry");return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);
@@ -93,6 +94,12 @@ namespace Frontier
             {
                 PolishManorPig(root,rig,team);
                 DetailedUnits.BakeAuthored(root,rig);
+                rig.CaptureInitialPose();
+                return root;
+            }
+            if(e.def.id==World.CaliforniaGrizzly)
+            {
+                DetailedEnvironment.BuildCaliforniaGrizzly(root,rig);
                 rig.CaptureInitialPose();
                 return root;
             }

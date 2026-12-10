@@ -1,0 +1,79 @@
+{
+  "candidate": 289,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "31f354e282953a9d3a30b1e063aa254678595d73",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "58f229a956bb87d0d8be5c6d5503e723eb6006dfa5d5eef2f3475dd2f32cf413",
+    "Assets/Frontier/Presentation/CaliforniaBearFlagArt.cs": "4216469f298b9d66ff27343f7b7ab7ddb19d99b0314dd768aa42f9e4cc79f616",
+    "Assets/Frontier/Presentation/CaliforniaBearFlagArt.cs.meta": "7204d513088cf0cd6898fb6bb4e2af2af4e3c0b1b3401015cc799a1d7660ffed",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "bae13b44b01a0296da703ea39e4fecc8484da891788f537d8608b4b17b917edc",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "d2a21d4bc669ea0a54f3cd3333314b2b0cace0dee0efae7b8365f600a62ad9be",
+    "Assets/Frontier/Presentation/RtsInput.cs": "ac5ea00698d62488fe6c425253bff415f87b5fbe045325edc4645504ecac480b",
+    "Assets/Frontier/Presentation/WorldView.cs": "0e3116737abae603f6e2f90f915dac6dabfa1968fe39a81455279b3aeea7ac23",
+    "Assets/Frontier/Simulation/CaliforniaBearFlag.cs": "93e9048a347d53af932db66fecac894c1c61bc445d302b825b345dcf2f7a9a8a",
+    "Assets/Frontier/Simulation/CaliforniaBearFlag.cs.meta": "4e51416e2d8dddf29c4e268b154e3b35d547a95cc35724c0699c476acd39b1c6",
+    "Assets/Frontier/Simulation/CaliforniaRevolution.cs": "53ab1887d03eb2150860ed2680524eb4c8ca5afb5781d9f2fbf94824faef41ed",
+    "Assets/Frontier/Simulation/Economy.cs": "1f64c1b1c43fcf2cbd9098b83237ddbc96113dcdbb34feb1ca1b5dd8d944cbcc",
+    "Assets/Frontier/Simulation/Model.cs": "cab7734fba0d9f9390be152b070cbbfc76b81a07136678542e50a9d890efdad9",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "73d0574f5b4cc60de90b6df77ae3b48f13ff13cef9b6d608693a5eeb57ec27f2",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "bb9b3bd7dc538030b364f9caf642713b3b73367bb5699418a614d30303c4886a",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "f1299327f446c5fe5dc45f4d2a3777091dea9dac08e6dffd0fa53bc4027aadf3",
+    "Assets/Frontier/Simulation/TrainingTransports.cs": "45dfaddb82776a137a4f59988892e65bcd68709e3333fa6ed4b8426c36fdf87a",
+    "Assets/Frontier/Simulation/World.cs": "76e63560ac6691d44eac8bb255218591342a3887a6d1fb9d3fd55df05d613689",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "a758ef3b032a4189024ceae08411f263540f1c80c0128850964ce399c68f66c1",
+    "Assets/Frontier/Tests/EditMode/CaliforniaBearFlagTests.cs": "405c924aceda2ac12affd7d2fa1f10ef223fe4f003d84cb2c70ca668925cbf34",
+    "Assets/Frontier/Tests/EditMode/CaliforniaBearFlagTests.cs.meta": "baae8949ae7c075a6c6416baff3da36c48f50d45da2d9172a9806f294026b969",
+    "Assets/Frontier/Tests/EditMode/CaliforniaRevolutionTests.cs": "cf8e9a6c47c07906f3544a206d2654035a2afc0e5c6d0ec3df86cb1b152e65dd",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaBearFlagInputTests.cs": "e27aa2e44d0d6a6cae611c2de0b2ee0bb4dbc2fdb9fe5b362d55eb3d2197d5f3",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaBearFlagInputTests.cs.meta": "cbc58f8d108610d7b0b9d55590866f7b1049924bb5b48907b503be4fbeed262c",
+    "Assets/Resources/Localization/zh-Hans.json": "5477cb02041e05e1558396b5a73c92e25427f017f7578620648ec16da288345e",
+    "Assets/Resources/Rules.json": "7e1c39cf9120a3d6a630c3d7eb4ac3585763b0958323fee85675ac54c7472bdd"
+  },
+  "sources": [
+    "https://ageofempires.fandom.com/wiki/California_%28revolutionary%29",
+    "https://ageofempires.fandom.com/wiki/General_%28Age_of_Empires_III%29"
+  ],
+  "editMode": {
+    "count": 102,
+    "passed": 102,
+    "localReport": "Builds/CaliforniaBearFlag289/edit.xml",
+    "sha256": "e88a6a54a8ab45a5dc717ce0b4fe1db8f2370f23d43042e622d13e7f6e5a15f8",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "ItalianGalleassTests": 7,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasRevolutionTests": 5
+    },
+    "bearFlagChecks": [
+      "Frontier.Tests.CaliforniaBearFlagTests.FailedPopulationCheckKeepsTheFlagAndForgedDeploymentIsRejected",
+      "Frontier.Tests.CaliforniaBearFlagTests.PaidSecondMobilizationConvertsCurrentWorkersAndKeepsTheGoldRush",
+      "Frontier.Tests.CaliforniaBearFlagTests.PlantingIsAtomicAndRechargesWhileAlliedLandTroopsReceiveSupport",
+      "Frontier.Tests.CaliforniaBearFlagTests.SecondPlantingReplacesTheFlagAndBoostsOnlyNearbyConstructionAndTraining"
+    ]
+  },
+  "playMode": {
+    "count": 38,
+    "passed": 38,
+    "localReport": "Builds/CaliforniaBearFlag289/play.xml",
+    "sha256": "704bd4e5b0ac605fc81edc4c1ad10734323a3ab32347e71bc290dec268078d25",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 2
+    },
+    "bearFlagChecks": [
+      "Frontier.Tests.CaliforniaBearFlagInputTests.TheHomeCityCardUnlocksRealGroundPlacementAndArticulatedGrizzlies"
+    ]
+  }
+}

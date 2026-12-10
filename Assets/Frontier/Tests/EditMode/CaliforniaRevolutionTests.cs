@@ -25,8 +25,8 @@ namespace Frontier.Tests
         {
             var previous=SnapshotCodec.Clone(rules);
             var route=previous.revolutions.Single(r=>r.id==World.CaliforniaRevolt);
-            previous.entities=previous.entities.Where(e=>e.id!=route.unit).ToArray();
-            previous.techs=previous.techs.Where(t=>t.id!="mx_california_ranchos_permit"&&t.id!="mx_california_haciendas_permit").ToArray();
+            previous.entities=previous.entities.Where(e=>e.requiredRevolution!=route.id).ToArray();
+            previous.techs=previous.techs.Where(t=>t.id!="mx_california_ranchos_permit"&&t.id!="mx_california_haciendas_permit"&&t.id!=World.CaliforniaBearFlagPermit).ToArray();
             previous.cards=previous.cards.Where(c=>!route.cards.Contains(c.id)).ToArray();
             previous.revolutions=previous.revolutions.Where(r=>r.id!=route.id).ToArray();
             return previous;

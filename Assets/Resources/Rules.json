@@ -38,6 +38,60 @@
   ],
   "entities": [
     {
+      "id": "mx_california_grizzly",
+      "name": "California Grizzly",
+      "description": "A close-range companion of the Bear Flag. Fills two population and is ineffective against artillery.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "cost": {},
+      "hp": 355,
+      "radius": 0.56,
+      "speed": 5.5,
+      "vision": 15,
+      "damage": 22,
+      "meleeDamage": 22,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "period": 1.35,
+      "projectileSpeed": 0,
+      "time": 0,
+      "population": 2,
+      "age": 4,
+      "batch": 1,
+      "trainXp": 3,
+      "killXp": 8,
+      "canReceiveHealing": true,
+      "trainingLimit": 12,
+      "meleeBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 0.1
+        }
+      ],
+      "requiredRevolution": "rev_mexico_california",
+      "meleeResist": 0.15,
+      "bonuses": []
+    },
+    {
+      "id": "mx_california_standard",
+      "name": "Bear Flag",
+      "description": "Field standard. Nearby allies attack, build and train faster.",
+      "kind": 1,
+      "population": 0,
+      "tags": 256,
+      "hp": 165,
+      "radius": 0.23,
+      "width": 0.34,
+      "depth": 0.34,
+      "vision": 18,
+      "age": 4,
+      "producer": "",
+      "civilization": "mexico",
+      "requiredRevolution": "rev_mexico_california"
+    },
+    {
       "id": "mx_california_rider",
       "name": "Californio",
       "description": "Mounted rifleman who slows targets and screens against cavalry. Can work ranches after Ranchos.",
@@ -12498,6 +12552,13 @@
   ],
   "techs": [
     {
+      "id": "mx_california_bear_flag_permit",
+      "name": "Bear Flag Revolt",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
+    },
+    {
       "id": "mx_california_ranchos_permit",
       "name": "Ranchos",
       "civilization": "mexico",
@@ -20962,6 +21023,17 @@
     }
   ],
   "cards": [
+    {
+      "id": "mx_california_bear_flag",
+      "name": "Bear Flag Revolt",
+      "description": "Mobilize all current land settlers as Californios. The General can then plant the standard and summon six grizzlies.",
+      "tech": "mx_california_bear_flag_permit",
+      "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "coinCost": 1000,
+      "revolutionOnly": true
+    },
     {
       "id": "mx_california_ranchos",
       "name": "Ranchos",
@@ -31100,7 +31172,8 @@
         "mx_california_riders",
         "mx_california_herd",
         "mx_california_provisions",
-        "mx_california_galleons"
+        "mx_california_galleons",
+        "mx_california_bear_flag"
       ],
       "cost": {
         "food": 1000,

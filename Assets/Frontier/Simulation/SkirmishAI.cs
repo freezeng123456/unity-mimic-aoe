@@ -206,6 +206,15 @@ namespace Frontier
             }
             if((portuguese||treaty)&&paidWorkers&&investWorkers&&!saveForAge)
                 RecruitExtraTownWorkers(own,town,workerDefinition,workerGoal);
+            if(trainArmy&&world.HasBearFlag(player)&&Find(own,World.MexicanSurveyor) is EntityState general&&
+                world.BearFlagReason(player,general)=="")
+            {
+                var threat=combatEnemies.Find(enemy=>enemy.Military&&!enemy.def.waterborne&&
+                    (enemy.position-general.position).sqrMagnitude<=22*22);
+                if(threat!=null)
+                    Send(new GameCommand{kind=CommandKind.CaliforniaBearFlag,actors=new[]{general.id},
+                        point=general.position+(general.position-threat.position).normalized*3});
+            }
             if(world.HasCaliforniaRevolt(player)&&!underAttack&&
                 Find(own,World.MexicanHacienda) is EntityState ranch&&ranch.Complete&&ranch.queue.Count==0)
             {
@@ -457,6 +466,11 @@ namespace Frontier
                     else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.BankWagon&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;
                     if(id is World.TexasSettlementCard or World.CaliforniaGoldRush)score+=120;
                     if(id==World.CaliforniaRanchos&&workers.Count<=12)score+=65;
+                    if(id==World.CaliforniaBearFlagCard)
+                    {
+                        if(p.politicalPhase!=PoliticalPhase.CivilianRebuilt||workers.Count<18||p.resources.food-shipmentPrice.food<600)continue;
+                        if(underAttack||trainArmy)score+=144;
+                    }
                     if(id==World.CaliforniaHaciendas&&Find(own,World.MexicanHacienda)!=null)score+=22;
                     if(id==World.TexasFortCard&&workers.Count>=8)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;

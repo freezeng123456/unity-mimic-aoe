@@ -129,6 +129,7 @@ namespace Frontier
                 if (!california) return false;
                 if (permit == RanchosPermit && !PoliticalCardDelivered(player, CaliforniaRanchos)) return false;
                 if (permit == HaciendasPermit && !PoliticalCardDelivered(player, CaliforniaHaciendas)) return false;
+                if (permit == CaliforniaBearFlagPermit && !PoliticalCardDelivered(player, CaliforniaBearFlagCard)) return false;
             }
             return true;
         }

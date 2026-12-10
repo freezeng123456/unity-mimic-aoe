@@ -39,12 +39,14 @@ namespace Frontier
         public bool SpyglassMode=>spyglassExplorer!=0;
         private int ridgeJavelinWarden;
         private int galleassRamShip;
+        private int bearFlagGeneral;
+        public bool BearFlagMode=>bearFlagGeneral!=0;
         public bool GalleassRamMode=>galleassRamShip!=0;
         private int tacticAlly=-1;
         private AllyTactic allyTactic;
         private bool AllyTacticMode=>tacticAlly>=0;
         public bool RidgeJavelinMode=>ridgeJavelinWarden!=0;
-        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||GalleassRamMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode||AllyTacticMode;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||GalleassRamMode||BearFlagMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode||AllyTacticMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
@@ -190,7 +192,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;galleassRamShip=0;tacticAlly=-1;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;galleassRamShip=0;bearFlagGeneral=0;tacticAlly=-1;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
 
         public void BeginAllyTactic(int ally,AllyTactic tactic)
         {
@@ -303,6 +305,20 @@ namespace Frontier
         }
 
         public void BeginAttackMove(){if(!game.CanSubmitOrders){CancelTargetMode();return;}if(!HasCombatSelection){game.Notify("Select units with weapons before attacking");return;}CancelTargetMode();AttackMode=true;game.Notify("Attack move: choose a destination",true);}
+        public void BeginBearFlag(int actor)
+        {
+            if(BearFlagMode){CancelTargetMode();return;}
+            if(!game.CanSubmitOrders||!Selected.Contains(actor))return;
+            string reason=game.World.BearFlagReason(LocalPlayer,game.World.Get(actor));
+            if(reason!=""){game.Notify(reason);return;}
+            SuppressWorldInput();CancelTargetMode();bearFlagGeneral=actor;
+            game.Notify("Bear Flag: choose nearby clear field ground.",true);
+        }
+        private void SubmitBearFlag(Vector2 point)
+        {
+            game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.CaliforniaBearFlag,
+                actors=new[]{bearFlagGeneral},point=point},GuardTargetResult(CancelTargetMode));
+        }
         public void BeginSpyglass(int actor)
         {
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
@@ -463,12 +479,13 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode+"/"+tacticAlly+"/"+allyTactic;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode+"/"+bearFlagGeneral+"/"+tacticAlly+"/"+allyTactic;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
             ResetDoubleClick();if(!game.CanSubmitOrders){CancelTargetMode();if(!right)Focus(point);return;}
             if(SpyglassMode){if(right)CancelTargetMode();else SubmitSpyglass(point,true);return;}
+            if(BearFlagMode){if(right)CancelTargetMode();else SubmitBearFlag(point);return;}
             if(AllyTacticMode){if(right)CancelTargetMode();else SubmitAllyTactic(point);return;}
             if(right)ContextOrder(point,null,append);
             else if(EnvoyRallyMode)SubmitEnvoyRally(point);
@@ -491,7 +508,8 @@ namespace Frontier
         {
             if(game==null||input==null)return;
             if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)||
-                RidgeJavelinMode&&!Selected.Contains(ridgeJavelinWarden)||GalleassRamMode&&!Selected.Contains(galleassRamShip)))CancelTargetMode();
+                RidgeJavelinMode&&!Selected.Contains(ridgeJavelinWarden)||GalleassRamMode&&!Selected.Contains(galleassRamShip)||
+                BearFlagMode&&!Selected.Contains(bearFlagGeneral)))CancelTargetMode();
             if(input.TakePointerReset())
             {ResetDoubleClick();game.Hud.CancelUiPointer();beganWorld=false;beganMinimap=false;Dragging=false;}
             // Only UI edges wait for newly rebuilt graphics. World commands and
@@ -653,6 +671,7 @@ namespace Frontier
                     beganWorld=false;return;
                 }
                 if(SpyglassMode){SubmitSpyglass(point,false);beganWorld=false;return;}
+                if(BearFlagMode){SubmitBearFlag(point);beganWorld=false;return;}
                 if(EnvoyRallyMode){SubmitEnvoyRally(point);beganWorld=false;return;}
                 if(PatrolMode){SubmitPatrolWaypoint(point,edge.shift);beganWorld=false;return;}
                 if(AttackMode){var target=Pick(pointer,true);IssueOrder(target!=null&&(game.World.AreEnemies(LocalPlayer,target.owner)||World.Guardian(target))?OrderKind.Attack:OrderKind.AttackMove,point,target?.id??0,edge.shift,CancelTargetMode);beganWorld=false;return;}

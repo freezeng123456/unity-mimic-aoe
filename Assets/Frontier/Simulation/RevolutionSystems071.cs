@@ -121,18 +121,7 @@ namespace Frontier
             if(p.politicalPhase!=PoliticalPhase.Empire||!RevolutionAgeAllowed(town.owner,rule))
                 throw new InvalidOperationException("Invalid revolution completion");
             var soldier=Rules.Entity(rule.unit);p.politicalPhase=PoliticalPhase.Revolutionary;p.revolutionId=rule.id;p.revolutionAt=Time;
-            int converted=0;
-            if(!rule.retainSettlers)foreach(var unit in Entities)
-            {
-                if(!unit.Alive||unit.owner!=p.id||!unit.Worker||unit.def.waterborne)continue;
-                float ratio=Mathf.Clamp01(unit.hp/MaxHp(unit));
-                FlushGather(unit.id);unit.orders.Clear();InvalidateCommandPath(unit);pendingFineRecoveries.Remove(unit.id);
-                unit.work=default;unit.fireAt=-1;unit.attackTarget=0;unit.hold=false;unit.forceMelee=false;unit.shielded=false;
-                // The catalogue contract keeps population and physical radius
-                // equal, so cargo, shelter and groups keep their existing IDs.
-                unit.def=soldier;unit.hp=MaxHp(unit)*ratio;unit.status="Revolutionary";converted++;
-                Emit("WorkerConverted",p.id,unit.id,rule.unit,1);
-            }
+            int converted=rule.retainSettlers?0:ConvertLandSettlers(p.id,soldier);
             int reinforcements=rule.id==BrazilRevolution?converted:rule.initialCount;
             if(reinforcements>0)p.rewards.Add(new RewardJob{unit=rule.unit,count=reinforcements});
             if(rule.id==PolishHungarianUprising)
@@ -141,6 +130,22 @@ namespace Frontier
             town.queue.RemoveAt(0);
             p.ageHistory.Add(rule.name+" @ "+Time.ToString("0.0")+"s (age "+(p.age==3?"III":"IV")+")");
             Emit("RevolutionCompleted",p.id,town.id,rule.id,converted);
+        }
+        private int ConvertLandSettlers(int player,EntityDef soldier)
+        {
+            int converted=0;
+            foreach(var unit in Entities)
+            {
+                if(!unit.Alive||unit.owner!=player||!unit.Worker||unit.def.waterborne)continue;
+                float ratio=Mathf.Clamp01(unit.hp/MaxHp(unit));
+                FlushGather(unit.id);unit.orders.Clear();InvalidateCommandPath(unit);pendingFineRecoveries.Remove(unit.id);
+                unit.work=default;unit.fireAt=-1;unit.attackTarget=0;unit.hold=false;unit.forceMelee=false;unit.shielded=false;
+                // The catalogue contract keeps population and physical radius
+                // equal, so cargo, shelter and groups keep their existing IDs.
+                unit.def=soldier;unit.hp=MaxHp(unit)*ratio;unit.status="Revolutionary";converted++;
+                Emit("WorkerConverted",player,unit.id,soldier.id,1);
+            }
+            return converted;
         }
         private void CompleteCivilianRebuilding(int player,int town)
         {

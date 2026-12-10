@@ -59,7 +59,7 @@ namespace Frontier
         private bool CanConstructDefinition(EntityState actor,EntityDef building)
         {
             return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&
-                P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&
+                P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&building.id!=CaliforniaStandard&&
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
                 (building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
@@ -510,6 +510,7 @@ namespace Frontier
                 else if(e.Complete&&e.def.id==IndependenceFort&&!string.IsNullOrEmpty(e.texasMusterUnit))
                     TickTexasFortMuster(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==MexicanHacienda)TickMexicanHacienda(e,dt);
+                if(e.Complete&&e.def.id==CaliforniaStandard)TickBearFlag(e);
                 if(e.Complete&&e.def.id==IncaHouse)TickIncaHouse(e,dt);
                 if(e.Complete&&e.def.id==PolishSejm)
                 {
@@ -539,6 +540,7 @@ namespace Frontier
                 float crewRate=normal+.5f*yoruks;
                 float leadRate=normal>0?1:.5f;
                 float speed=.5f*(crewRate+leadRate)*CivilizationFactor(b.owner,t=>t.buildSpeed);
+                if(SupportedByBearFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
                 if(b.Complete)
@@ -675,7 +677,12 @@ namespace Frontier
             if(j.kind=="Train")
             {
                 var trained=Rules.Entity(j.item);
-                if(trained!=null)dt*=TrainingProgressRate(b.owner,trained);
+                if(trained!=null)
+                {
+                    dt*=TrainingProgressRate(b.owner,trained);
+                    if(!trained.civilian&&(trained.tags&(Tags.Infantry|Tags.Cavalry|Tags.Artillery))!=0&&SupportedByBearFlag(b))
+                        dt*=1.25f;
+                }
             }
             j.elapsed=Mathf.Min(j.duration,j.elapsed+dt);if(j.elapsed<j.duration)return;
             if(j.kind==ConsulateContingentJob){DeliverConsulateContingent(b,j);return;}
@@ -951,6 +958,7 @@ namespace Frontier
             }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(card.id is TexasSettlementCard or CaliforniaGoldRush)CompleteCivilianRebuilding(p.id,receiver.id);
+            if(card.id==CaliforniaBearFlagCard)CompleteBearFlagMobilization(p,receiver);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);
@@ -1055,6 +1063,7 @@ namespace Frontier
         float AttackFactor(EntityState e,EntityState target=null)
         {
             float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
+            if(e.Military&&SupportedByBearFlag(e))factor+=.10f;
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);

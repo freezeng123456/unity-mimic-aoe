@@ -41,7 +41,12 @@ namespace Frontier
              civilization == "ottoman" && unit.id is "abus" or Humbaraci);
 
         internal static Cost ShipmentPrice(CardDef card) =>
-            card.id is CapturedGalleonsCommerce or CapturedGalleonsFortress ? new Cost(300, 300, 0) : new Cost(0, 0, card.coinCost);
+            card.id switch
+            {
+                CapturedGalleonsCommerce or CapturedGalleonsFortress => new Cost(300,300,0),
+                CaliforniaBearFlagCard => new Cost(1000,1000,card.coinCost),
+                _ => new Cost(0,0,card.coinCost)
+            };
 
         private int TrainingShipsInTransit(int player, string definition, ShipmentJob arriving)
         {

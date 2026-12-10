@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveBearFlagRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveGalleassRules(previous)&&hash==RulesHash(previous))return true;
@@ -1200,6 +1201,7 @@ namespace Frontier
             ValidateLakotaCeremonyRoster(s,rules,lakotaPlazas);
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
+            ValidateBearFlagSnapshot(s);
             ValidateLandShipmentReceivers(s);
             for(int i=0;i<count;i++)
             {
