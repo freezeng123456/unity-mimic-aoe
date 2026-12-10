@@ -1,0 +1,105 @@
+{
+  "candidate": 277,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "6e84ff16e6faa97c8ace895680df491e6f20596a",
+  "referenceSources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-de-update-13-4412/",
+    "https://staging.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-61213/",
+    "https://aoe3database.com/cards/unction"
+  ],
+  "contentRulesAdded": {
+    "techs": [
+      "spanish_unction"
+    ],
+    "cards": [
+      "card_spanish_unction"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "a7bea2e4348e7fff3812f28ea41f678fac4991ea2a881cd02e2da72d74e88aa4",
+    "Assets/Frontier/Presentation/FrontierHudBattleSelection.cs": "641f68c35c18cbf47a032374b6fca433a3d5a8c7de4d6a99533dca8bc6daafdd",
+    "Assets/Frontier/Presentation/WorldView.cs": "7d047a08bbfe8b4dc4b346c867582174f51284da97c94be505645d4e9a1419ca",
+    "Assets/Frontier/Simulation/AiMedicalSupport076.cs": "a96c2ed791342165ee1965d2c2269d4c4a2660d794f5daa02bda883b8b8f3609",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "1bf62d18c0d0701f836e613eb23ea8217bd4527a18d119e943ef359da2c0bb63",
+    "Assets/Frontier/Simulation/Economy.cs": "2729641ac30d41cc20e6c217de3d99600ec2b15ab50e3b951383c9e0fb48145d",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "84162424f7846e0bd5b23810ee478edb440b31b60058f754d88612f33d392c15",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "f31c5783ba199b7efd0a452664b86fe85f0ab2cb94379c5f5f1541a9715c3eba",
+    "Assets/Frontier/Simulation/SpanishUnction.cs": "fd20fe03efca0a7a4946dea268ec1dd59ec75801c626a8f1238cc0d79cd6fd5b",
+    "Assets/Frontier/Simulation/SpanishUnction.cs.meta": "ac3ab97841d6c4551279688ab54e50379d9f4eca228ca59aa56bed2f7e5d7b55",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "36246c109d4d510eaecf149ebb4f6e4660c3534af17595aa40185cebf5b3901d",
+    "Assets/Frontier/Tests/EditMode/PortugueseCommerceTests.cs": "2276f7364d1ae565aa562effc51df0c56ec49e803052ec253cf5e4e3b4d99f53",
+    "Assets/Frontier/Tests/EditMode/SpanishUnctionTests.cs": "1d64c0f21ae722f66305d02c557c92a7652e62f882c67f5e9bb7e30626ddbc96",
+    "Assets/Frontier/Tests/EditMode/SpanishUnctionTests.cs.meta": "729fb704c20c4fd81227c10a6d1bf6f0efb7d8c13956665b3078f74a9c8749de",
+    "Assets/Frontier/Tests/PlayMode/SpanishUnctionInputTests.cs": "c5523606cfb5e6c7e8c0dffbb5ca9ed8707d90af112e5c3826aabd5ae33cfb04",
+    "Assets/Frontier/Tests/PlayMode/SpanishUnctionInputTests.cs.meta": "7497a6e402b19fbdd38407ff1121e493a5f701aa230bbf2655d8c82ec3bdc533",
+    "Assets/Resources/Localization/zh-Hans.json": "40b178eb95cdd3bf7f5d5c49a0f617b96caaa2f94e0eda80b417ebf027ea0123",
+    "Assets/Resources/Rules.json": "0ab9fb28ba3c9e1fc0204bad3743a58ab0db6a4d05723f9d2a3ee954c458c2df"
+  },
+  "editMode": {
+    "path": "Builds/SpanishUnction277/edit-final.xml",
+    "sha256": "7d65577095908092d9550d112de706289bbbb6ba68ff9ac1bbe35f8a0e57b128",
+    "total": 138,
+    "passed": 138,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.BeaconHoldTests": 10,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.Healing076AiTests": 19,
+      "Frontier.Tests.Healing076CoreTests": 28,
+      "Frontier.Tests.Healing076ReplicationTests": 9,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.PalisadeTests": 9,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.Spanish103Tests": 10,
+      "Frontier.Tests.SpanishUnctionTests": 6
+    }
+  },
+  "playMode": {
+    "path": "Builds/SpanishUnction277/play-unction.xml",
+    "sha256": "47ca5878b98f66d5e73b694db3ddd369663a357aa06e67a59a6b763213d61ae6",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.PortugueseCommerceInputTests": 1,
+      "Frontier.Tests.SpanishUnctionInputTests": 1
+    }
+  },
+  "initialEditRun": {
+    "path": "Builds/SpanishUnction277/edit-first.xml",
+    "sha256": "f2e6a5301357a27dfffc6f0647033b1e608574b51479e1dba0294f4f6baa4467",
+    "result": "137 passed, the controlled escort fixture required an explored corridor away from neutral guardians"
+  },
+  "initialPlayRun": {
+    "path": "Builds/SpanishUnction277/play-first.xml",
+    "sha256": "76d4ff74361035de367378fb101f474cb4687d5d4ae22de7d8813daed3f62ae1",
+    "result": "The scene needed to wait for the Home City pointer suppression window before right-clicking"
+  },
+  "scope": [
+    "The Age I shipment actually arrives and gates the aura. The local stack boosts own infantry and cavalry but leaves artillery, a same-team player and a distant unit unchanged.",
+    "Actual targeted musketeer projectile and Rodelero melee damage use the live two-source stack.",
+    "Garrison and loss remove individual sources. World restore preserves the remaining source and a pre-277 rule save preserves its deck and attack.",
+    "A controlled committed wave on an explored route receives coverage after the AI issues ordinary movement to its missionary. The wave keeps its orders and a cold restore reproduces coverage.",
+    "Normal Spanish versus French AI opening on Frontier seed 314159 produces the Unction shipment, paid missionary queue and a first escort order.",
+    "Unity PlayMode uses the regular Home City key, card click and right-click movement, validates the selection radius, and observes the infantry bonus label appear and then disappear."
+  ],
+  "featureChecks": [
+    "Frontier.Tests.SpanishUnctionTests.DefaultSpanishAiShipsTheCardAndPaysForMissionariesFromANormalOpening",
+    "Frontier.Tests.SpanishUnctionTests.EarlierDeckAndUntouchedAttackLoadWithTheCurrentCatalog",
+    "Frontier.Tests.SpanishUnctionTests.MarchingAiRepositionsAMissionaryWithoutTakingTheArmyOutOfItsOwnOrders",
+    "Frontier.Tests.SpanishUnctionTests.RealHitDamageUsesTheLocalStack(\"musketeer\",6.0f)",
+    "Frontier.Tests.SpanishUnctionTests.RealHitDamageUsesTheLocalStack(\"rodelero\",1.2f)",
+    "Frontier.Tests.SpanishUnctionTests.ShipmentActivatesOnlySpanishFieldTroopsAndGarrisonOrLossEndsTheBonus",
+    "Frontier.Tests.SpanishUnctionInputTests.HomeCityUnctionShowsTheLiveRadiusAndUpdatesTheInfantrySelection"
+  ],
+  "observations": [
+    "UNCTION_NATURAL card=131.0s training=360.0s escort=758.4s",
+    "UNCTION_AI_ESCORT arrival=1.60s covered=6",
+    "UNCTION_HIT musketeer base=24.000 withTwo=25.215",
+    "UNCTION_HIT rodelero base=12.000 withTwo=12.608"
+  ]
+}

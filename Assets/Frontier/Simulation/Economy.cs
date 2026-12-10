@@ -1032,7 +1032,7 @@ namespace Frontier
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);
-            return factor*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
+            return factor*SpanishUnctionAttackFactor(e)*(e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
         }
         public float Speed(EntityState e)
         {

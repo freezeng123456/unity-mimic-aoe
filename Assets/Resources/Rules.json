@@ -11839,6 +11839,14 @@
   ],
   "techs": [
     {
+      "id": "spanish_unction",
+      "name": "Unction",
+      "description": "Mounted Missionaries boost nearby Spanish infantry and cavalry attack by 2.5% each within 18 range. Overlapping bonuses stack.",
+      "civilization": "spanish",
+      "age": 1,
+      "building": ""
+    },
+    {
       "id": "portuguese_feitorias",
       "name": "Feitorias",
       "description": "Every completed Town Center produces 0.5 food, 0.24 wood and 0.24 coin per second.",
@@ -20020,6 +20028,15 @@
     }
   ],
   "cards": [
+    {
+      "id": "card_spanish_unction",
+      "name": "Unction",
+      "description": "Mounted Missionaries boost nearby Spanish infantry and cavalry attack by 2.5% each within 18 range. Overlapping bonuses stack.",
+      "civilization": "spanish",
+      "age": 1,
+      "tech": "spanish_unction",
+      "travel": 35
+    },
     {
       "id": "card_portuguese_feitorias",
       "name": "Feitorias",

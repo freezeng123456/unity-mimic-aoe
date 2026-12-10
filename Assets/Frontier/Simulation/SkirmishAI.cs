@@ -624,7 +624,9 @@ namespace Frontier
                 if(medicalBuilding!=null&&CanSpend(world.EntityCost(player,medicalBuilding),supportReserve))Build(own,workers,medicalBuilding.id);
             }
             medicalSupport.TryInvest(own,workers.Count,soldierCount,supportReserve,investMedical);
-            medicalSupport.ReviewSupport(own,army,economicThreats,home);
+            var supportingMarch=!hostilitiesPaused&&!underAttack&&armyPlan.Phase==AiArmyPhase072.March&&world.HasSpanishUnction(player)
+                ?armyPlan.WaveMembers:null;
+            medicalSupport.ReviewSupport(own,army,economicThreats,home,supportingMarch);
             // Support scouting spends only after military queues and research,
             // so an Envoy cannot consume the first available skirmisher budget.
             ReviewScouts075(own,workers,economicThreats,progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve,!saveForAge&&!underAttack&&workers.Count>=12);
@@ -1833,6 +1835,9 @@ namespace Frontier
                     return underAttack?-30:towns==0?-30:Math.Min(72,28+towns*20);
                 case World.PortugueseRoadCharterCard:
                     return world.TradeMonopolyPosts(player)>=world.TradeMonopolyRequiredPosts?78:28;
+                case World.SpanishUnctionCard:
+                    if(underAttack)return -35;
+                    return own.Exists(entity=>entity.def.id=="missionary")?68:soldiers>=6?46:18;
                 case "card_river_imperial_exchange": return own.FindAll(e=>e.Complete&&e.def.id=="bank").Count>=2?32:-20;
                 case "card_river_stadswacht_charter":
                     return own.Exists(e=>e.def.id=="halberdier")&&enemies.Exists(e=>(e.def.tags&Tags.Cavalry)!=0)?32:-16;

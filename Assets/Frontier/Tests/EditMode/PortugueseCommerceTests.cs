@@ -168,7 +168,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforePortugueseCommerce(RuleCatalog current)
         {
-            var older=SnapshotCodec.Clone(current);
+            var older=SpanishUnctionTests.CatalogBeforeSpanishUnction(current);
             older.techs=older.techs.Where(tech=>tech.id is not (World.PortugueseFeitorias or World.PortugueseRoadCharter)).ToArray();
             older.cards=older.cards.Where(card=>card.id is not (World.PortugueseFeitoriasCard or World.PortugueseRoadCharterCard)).ToArray();
             return older;

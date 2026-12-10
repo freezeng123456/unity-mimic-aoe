@@ -34,10 +34,15 @@ namespace Frontier
         bool CoolingDown(int id)=>cooldowns.Exists(r=>r.id==id&&world.Time<r.retryAt);
         void CleanCooldowns()=>cooldowns.RemoveAll(r=>r.retryAt<=world.Time||!PatientRole(world.Get(r.id)));
         int DoctorCount()=>UnitId==""?0:world.UnitCountIncludingProduction(player,UnitId);
+        int EscortDemand(int soldiers)=>world.HasSpanishUnction(player)&&soldiers>=6?(soldiers>=12?2:1):0;
         float Deficit(List<EntityState> own)
         {float missing=0;foreach(var e in own)if(Patient(e))missing+=Mathf.Max(0,world.MaxHp(e)-e.hp);return missing;}
         public bool HasInvestmentDemand(List<EntityState> own,int workers,int soldiers)
-        {return UnitId!=""&&world.Players[player].age>=2&&workers>=12&&soldiers>=6&&Deficit(own)>=100&&DoctorCount()==0;}
+        {
+            if(UnitId==""||world.Players[player].age<2||workers<12||soldiers<6)return false;
+            int wanted=Math.Max(EscortDemand(soldiers),Deficit(own)>=100?1:0);
+            return DoctorCount()<wanted;
+        }
         public bool NeedsBuilding(List<EntityState> own,int workers,int soldiers)=>HasInvestmentDemand(own,workers,soldiers)&&
             !own.Exists(e=>e.Alive&&e.def.id==Building);
         public bool YieldNoncriticalMosqueResearch(List<EntityState> own,int workers,int soldiers)=>Building=="mosque"&&
@@ -52,6 +57,7 @@ namespace Frontier
         {
             if(!allowed||world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player)||UnitId==""||world.Players[player].age<2||workers<12||soldiers<6)return;
             float missing=Deficit(own);int count=DoctorCount();int wanted=missing>=250&&soldiers>=20?2:missing>=100?1:0;
+            wanted=Math.Max(wanted,EscortDemand(soldiers));
             if(wanted==0)return;
             var producer=own.Find(e=>e.Alive&&e.Complete&&e.owner==player&&e.garrisonedIn==0&&e.def.id==Building&&e.queue.Count==0);
             if(producer==null)return;
@@ -190,7 +196,7 @@ namespace Frontier
         bool ExpectedOrder(EntityState patient,AiMedicalRecovery076Snapshot r)=>r.waiting?
             patient.hold&&patient.orders.Count==0:patient.orders.Count==0||patient.orders.Count==1&&patient.orders.Peek().kind==OrderKind.Move&&
                 (patient.orders.Peek().point-r.point).sqrMagnitude<.01f;
-        public void ReviewSupport(List<EntityState> own,List<EntityState> army,List<EntityState> visible,Vector2 home)
+        public void ReviewSupport(List<EntityState> own,List<EntityState> army,List<EntityState> visible,Vector2 home,int[] marching=null)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player)||world.Time<reviewAt)return;
             reviewAt=world.Time+ReviewSeconds;CleanCooldowns();
@@ -198,6 +204,8 @@ namespace Frontier
                 (e.orders.Count==0||e.orders.Peek().kind!=OrderKind.Convert)&&
                 (e.def.id!=World.Abun||e.orders.Count==0||e.orders.Peek().kind!=OrderKind.Gather));
             doctors.Sort((a,b)=>a.id.CompareTo(b.id));
+            if(marching!=null&&marching.Length>=4&&doctors.Count>0)
+                EscortSpanishArmy(own,army,doctors,visible,home,marching);
             bool ready=SelectStation(own,doctors,visible,home);
             for(int i=recovering.Count-1;i>=0;i--)
             {
@@ -284,5 +292,51 @@ namespace Frontier
         }
         CommandResult Send(GameCommand c)
         {c.player=player;var result=world.Issue(c);if(result.accepted)continuity.InvalidateSourceSurvey();return result;}
+
+        void EscortSpanishArmy(List<EntityState> own,List<EntityState> army,List<EntityState> doctors,List<EntityState> visible,
+            Vector2 home,int[] marching)
+        {
+            var formation=army.FindAll(unit=>World.SpanishUnctionRecipient(unit)&&!IsRecovering(unit.id)&&Array.IndexOf(marching,unit.id)>=0);
+            if(formation.Count<4)return;
+            Vector2 center=Vector2.zero;
+            foreach(var soldier in formation)center+=soldier.position;
+            center/=formation.Count;
+            Vector2 rear=(home-center).normalized;
+            if(rear.sqrMagnitude<.5f)return;
+            Vector2 sideways=new Vector2(-rear.y,rear.x);
+            int reserve=recovering.Count>0||Deficit(own)>=100?1:0;
+            int limit=Math.Min(formation.Count>=10?2:1,doctors.Count-reserve);
+            if(limit<=0)return;
+
+            var candidates=doctors.FindAll(unit=>world.SpanishUnctionSource(unit)&&!unit.hold&&
+                (unit.orders.Count==0||unit.orders.Count==1&&unit.orders.Peek().kind==OrderKind.Move));
+            candidates.Sort((a,b)=>{
+                int order=(a.position-center).sqrMagnitude.CompareTo((b.position-center).sqrMagnitude);
+                return order!=0?order:a.id.CompareTo(b.id);
+            });
+            var assigned=new List<Vector2>(2);
+            foreach(var doctor in candidates)
+            {
+                for(int index=0;index<6;index++)
+                {
+                    float offset=index%3==0?0:index%3==1?3.2f:-3.2f;
+                    Vector2 point=center+rear*(index<3?9:13)+sideways*offset;
+                    if(assigned.Exists(other=>(other-point).sqrMagnitude<4)||
+                        formation.FindAll(soldier=>(soldier.position-point).sqrMagnitude<=World.SpanishUnctionRadius*World.SpanishUnctionRadius).Count<4||
+                        !AiResourceContinuity072.Safe(world,player,point,visible)||!Route(doctor,point,visible))continue;
+                    if((doctor.position-point).sqrMagnitude>4&&
+                        (doctor.orders.Count==0||(doctor.orders.Peek().point-point).sqrMagnitude>4))
+                    {
+                        if(!Send(new GameCommand{kind=CommandKind.Order,actors=new[]{doctor.id},order=OrderKind.Move,point=point}).accepted)
+                            continue;
+                        world.Emit("AIMissionaryEscort",player,doctor.id,"Missionary moving behind the field army",0,0,point);
+                    }
+                    assigned.Add(point);
+                    doctors.Remove(doctor);
+                    break;
+                }
+                if(assigned.Count>=limit)return;
+            }
+        }
     }
 }

@@ -216,6 +216,15 @@ namespace Frontier
                 if(selected.owner==game.ObserverPlayer&&selected.def.kind==EntityKind.Building&&selected.def.garrison>0)
                     stats=$"Sheltered {selected.occupants.Count}/{selected.def.garrison}";
                 string status=selected.Complete?MovementStatus084(selected):$"Construction {selected.construction:P0}";
+                if(selected.owner==game.ObserverPlayer)
+                {
+                    if(world.SpanishUnctionSource(selected))status+=" · Unction";
+                    else
+                    {
+                        float unction=world.SpanishUnctionAttackFactor(selected)-1;
+                        if(unction>0)status+=$" · Unction +{unction*100:0.#}%";
+                    }
+                }
                 if(selected.def.id==World.NizamFusilier)status=NizamStanceLabel(world,selected)+" · "+status;
                 if(selected.def.id==World.IncaRavineRunner&&selected.owner==game.ObserverPlayer)
                 {

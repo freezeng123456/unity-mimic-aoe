@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSpanishUnctionRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseCommerceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveDutchBankingRules(previous)&&hash==RulesHash(previous))return true;
             var addedRevolutions=Array.FindAll(previous.revolutions,route=>route.id is World.PolishHungarianUprising or World.PolishAmericanVolunteers);
@@ -302,6 +303,8 @@ namespace Frontier
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
                 if(Array.IndexOf(p.technologies,PortugueseFeitorias)>=0)
                     Require(!independence&&diplomacy.civilization==Portuguese&&rules.Tech(PortugueseFeitorias)!=null,"Feitoria income authorization");
+                if(Array.IndexOf(p.technologies,SpanishUnction)>=0)
+                    Require(!independence&&diplomacy.civilization==Spanish&&rules.Tech(SpanishUnction)!=null,"Spanish Unction authorization");
                 if(Array.IndexOf(p.technologies,PortugueseRoadCharter)>=0)
                 {
                     Require(!independence&&diplomacy.civilization==Portuguese&&diplomacy.age>=2&&

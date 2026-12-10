@@ -1012,8 +1012,9 @@ namespace Frontier
             string id=placement.Active?placement.BuildingId:selected?.owner==game.ObserverPlayer?selected.def.id:null;
             bool shrine=World.IsShrine(id);
             bool daimyo=id==World.Daimyo&&game.World.IsDaimyo(selected);
+            bool unction=id=="missionary"&&game.World.SpanishUnctionSource(selected);
             bool karni=id==World.KarniMata, sacred=id==World.SacredField, mansabdar=id==World.SepoyMansabdar;
-            if(!shrine&&!daimyo&&!karni&&!sacred&&!mansabdar&&id!=World.Torp)
+            if(!shrine&&!daimyo&&!unction&&!karni&&!sacred&&!mansabdar&&id!=World.Torp)
             {
                 if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
                 return;
@@ -1029,15 +1030,17 @@ namespace Frontier
                 World.SacredField=>"Sacred Field grazing radius",
                 World.SepoyMansabdar=>"Mansabdar command radius",
                 World.Daimyo=>"Daimyo command radius",
+                "missionary"=>"Unction support radius",
                 World.Torp=>"Torp collection radius",
                 _=>"Shrine collection radius"
             };
             if(selectionRadius.name!=ringName)selectionRadius.name=ringName;
-            TintLine(selectionRadius,daimyo||mansabdar?new Color(.79f,.67f,1f):shrine||karni||sacred?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
+            TintLine(selectionRadius,daimyo||mansabdar||unction?new Color(.79f,.67f,1f):shrine||karni||sacred?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
             float radius=id switch
             {
                 World.KarniMata=>World.KarniGatherRadius, World.SacredField=>World.SacredFieldRadius,
                 World.SepoyMansabdar=>World.MansabdarRadius, World.Daimyo=>World.DaimyoAuraRadius,
+                "missionary"=>World.SpanishUnctionRadius,
                 World.Torp=>World.TorpCollectionRadius, _=>World.ShrineRadius
             };
             SetRing(selectionRadius,placement.Active?placement.Point:selected.position,radius,false);
