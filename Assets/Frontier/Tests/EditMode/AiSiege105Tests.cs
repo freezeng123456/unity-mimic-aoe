@@ -19,9 +19,10 @@ namespace Frontier.Tests
             private readonly AiRevolution071 revolution;
             private readonly AiCivilizationEconomy civilization;
 
-            public Arena(string objective = "elimination", Vector2? origin = null, string map = MapTopology.Frontier)
+            public Arena(string objective = "elimination", Vector2? origin = null, string map = MapTopology.Frontier,
+                string playerCivilization = "coast", string rivalCivilization = "coast")
             {
-                World = new World(Catalog.Load(), 314159, "coast", "coast", 5, map);
+                World = new World(Catalog.Load(), 314159, playerCivilization, rivalCivilization, 5, map);
                 Assert.IsTrue(World.ConfigureMapObjective(objective).accepted);
                 World.Players[0].age = 3;
                 foreach (var guard in World.Entities.Where(Frontier.World.Guardian).ToArray()) World.Remove(guard);
@@ -572,6 +573,149 @@ namespace Frontier.Tests
 
             Assert.IsTrue(Targeting(arena.Gun, objective));
             Assert.IsFalse(Targeting(arena.Gun, tower));
+        }
+
+        [Test]
+        public void AssembledSiegeDetachmentCanBreakTheCountdownWithoutWaitingForAFullArmy()
+        {
+            var arena = new Arena(World.TradeMonopolyMode);
+            var world = arena.World;
+            var party = AssembleTradeDetachment(arena, 4);
+            Assert.AreEqual(AiArmyPhase072.Muster, arena.Plan.Phase);
+            Assert.IsFalse(world.Events.Any(e => e.kind == "AITradeMonopolyResponse"));
+
+            var (nearest, exposed) = StartRivalMonopoly(arena);
+            Vector2 start = arena.Gun.position;
+            float countdownStarted = world.Time;
+            arena.TickUntil(() => world.Events.Any(e => e.kind == "AITradeMonopolyResponse"), 12);
+            var dispatch = world.Events.Single(e => e.kind == "AITradeMonopolyResponse");
+            Assert.AreEqual(arena.Gun.id, dispatch.entity);
+            Assert.AreEqual(exposed.id, dispatch.target, "The vulnerable trade post takes priority over the one near the opening town");
+            Assert.AreEqual(AiArmyPhase072.March, arena.Plan.Phase);
+            CollectionAssert.AreEquivalent(party.Select(unit => unit.id), arena.Plan.WaveMembers);
+            Assert.IsTrue(party.All(unit => Targeting(unit, exposed)), "The detachment receives actual Attack orders");
+
+            arena.ReloadArmyPlan();
+            arena.TickUntil(() => world.Events.Any(e => e.kind == "MapTradeMonopolyBroken"), 210);
+            var broken = world.Events.Single(e => e.kind == "MapTradeMonopolyBroken");
+            Assert.IsTrue(Hit(world, arena.Gun, exposed), "The cannon fires on the post before the countdown stops");
+            Assert.Greater((arena.Gun.position - start).sqrMagnitude, 1, "The cannon physically leaves the muster point");
+            Assert.IsFalse(exposed.Alive);
+            Assert.IsTrue(nearest.Alive);
+            Assert.AreEqual(-1, world.MapObjective.player);
+            Assert.IsFalse(world.IsMatchEnded);
+            Assert.AreEqual(-1, World.Restore(world.Rules, world.CaptureState()).MapObjective.player);
+
+            arena.TickUntil(() => arena.Plan.Phase == AiArmyPhase072.Muster, 12);
+            Assert.IsEmpty(arena.Plan.WaveMembers);
+            Assert.IsTrue(arena.Gun.orders.Count == 0 || arena.Gun.orders.Peek().kind == OrderKind.Move);
+            TestContext.WriteLine($"TRADE_RELIEF dispatched={dispatch.time - countdownStarted:F2}s broken={broken.time - countdownStarted:F2}s " +
+                $"gunTravel={Vector2.Distance(start, arena.Gun.position):F2} actors={party.Length}");
+        }
+
+        [Test]
+        public void ActiveMonopolyDoesNotSendAnUnescortedCannon()
+        {
+            var arena = new Arena(World.TradeMonopolyMode);
+            var party = AssembleTradeDetachment(arena, 3);
+            var posts = StartRivalMonopoly(arena);
+            for (int i = 0; i < 140; i++)
+            {
+                arena.Review();
+                arena.World.Tick(MatchSimulation.StepSeconds);
+            }
+            Assert.AreEqual(AiArmyPhase072.Muster, arena.Plan.Phase);
+            Assert.IsFalse(arena.World.Events.Any(e => e.kind == "AITradeMonopolyResponse"));
+            Assert.IsFalse(party.Any(unit => Targeting(unit, posts.nearest) || Targeting(unit, posts.exposed)));
+        }
+
+        [Test]
+        public void TradeCountdownDoesNotPullTheDetachmentAwayFromAnAttackOnItsTown()
+        {
+            var arena = new Arena(World.TradeMonopolyMode);
+            AssembleTradeDetachment(arena, 4);
+            StartRivalMonopoly(arena);
+            var town = arena.World.Entities.Single(e => e.Alive && e.owner == 0 && e.def.id == "town");
+            var raider = arena.World.Spawn("musketeer", 1, arena.OpenUnitPoint("musketeer", arena.Plan.Home + Vector2.right * 12));
+            arena.World.Fog.Tick(arena.World.Entities);
+            arena.World.Fog.Reveal(1, town.position, 8);
+            var attack = arena.World.Issue(new GameCommand
+            {
+                player = 1, kind = CommandKind.Order, actors = new[] { raider.id }, order = OrderKind.Attack, target = town.id
+            });
+            Assert.IsTrue(attack.accepted, attack.reason);
+            Assert.IsTrue(arena.World.IsVisible(0, raider));
+            arena.ReloadArmyPlan(reviewNow: true);
+            arena.Review();
+            Assert.AreEqual(AiArmyPhase072.Defend, arena.Plan.Phase);
+            Assert.IsFalse(arena.World.Events.Any(e => e.kind == "AITradeMonopolyResponse"));
+        }
+
+        [Test]
+        public void ScheduledFrenchAiBreaksTheOttomanCountdownAfterColdRestore()
+        {
+            var arena = new Arena(World.TradeMonopolyMode, map: MapTopology.Winding,
+                playerCivilization: "france", rivalCivilization: "ottoman");
+            var world = arena.World;
+            AssembleTradeDetachment(arena, 4);
+            var posts = StartRivalMonopoly(arena);
+            world.Players[0].resources = default;
+            var simulation = new MatchSimulation(world, 0);
+            float started = world.Time;
+            for (int i = 0; i < 400 && !world.Events.Any(e => e.kind == "AITradeMonopolyResponse"); i++)
+                simulation.Step();
+            var dispatch = world.Events.Single(e => e.kind == "AITradeMonopolyResponse");
+            var targeted = world.Get(dispatch.target);
+            Assert.That(dispatch.target, Is.EqualTo(posts.nearest.id).Or.EqualTo(posts.exposed.id));
+
+            var savedWorld = JsonUtility.FromJson<WorldSnapshot>(JsonUtility.ToJson(world.CaptureState()));
+            var savedSimulation = JsonUtility.FromJson<MatchSimulationSnapshot>(JsonUtility.ToJson(simulation.CaptureState()));
+            var coldWorld = World.Restore(world.Rules, savedWorld);
+            var cold = MatchSimulation.Restore(coldWorld, savedSimulation);
+            for (int i = 0; i < 2100 && world.MapObjective.player >= 0 && coldWorld.MapObjective.player >= 0; i++)
+            {
+                Assert.IsTrue(simulation.Step());
+                Assert.IsTrue(cold.Step());
+            }
+            var broken = world.Events.Single(e => e.kind == "MapTradeMonopolyBroken");
+            var coldBroken = coldWorld.Events.Single(e => e.kind == "MapTradeMonopolyBroken");
+            Assert.AreEqual(broken.time, coldBroken.time);
+            Assert.IsTrue(Hit(world, arena.Gun, targeted));
+            Assert.IsTrue(Hit(coldWorld, coldWorld.Get(arena.Gun.id), coldWorld.Get(targeted.id)));
+            Assert.IsFalse(targeted.Alive);
+            Assert.IsFalse(coldWorld.Get(targeted.id).Alive);
+            Assert.AreEqual(-1, world.MapObjective.player);
+            Assert.AreEqual(-1, coldWorld.MapObjective.player);
+            TestContext.WriteLine($"TRADE_RELIEF_WINDING dispatched={dispatch.time - started:F2}s broken={broken.time - started:F2}s " +
+                $"restoreBroken={coldBroken.time - started:F2}s");
+        }
+
+        private static EntityState[] AssembleTradeDetachment(Arena arena, int escortCount)
+        {
+            foreach (var surplus in arena.Screens.Skip(escortCount)) arena.World.Remove(surplus);
+            var party = arena.Screens.Take(escortCount).Prepend(arena.Gun).ToArray();
+            arena.Plan.RestoreState(null);
+            arena.Review();
+            arena.TickUntil(() => party.All(unit => unit.hold && Vector2.Distance(unit.position, arena.Plan.RallyPoint) < 10), 80);
+            return party;
+        }
+
+        private static (EntityState nearest, EntityState exposed) StartRivalMonopoly(Arena arena)
+        {
+            var world = arena.World;
+            var points = world.TradeSockets.Select(socket => world.Get(socket.entity).position)
+                .OrderBy(position => (position - world.OpeningTownPosition(0)).sqrMagnitude).Take(2).ToArray();
+            var nearest = world.Spawn("trade_post", 1, points[0]);
+            var exposed = world.Spawn("trade_post", 1, points[1]);
+            exposed.hp = world.MaxHp(exposed) * .20f;
+            arena.Scout(nearest);
+            arena.Scout(exposed);
+            Assert.AreEqual(2, world.TradeMonopolyPosts(1));
+            world.Players[1].age = 4;
+            world.Players[1].resources = World.TradeMonopolyCost;
+            Assert.IsTrue(world.Issue(new GameCommand { player = 1, kind = CommandKind.StartTradeMonopoly }).accepted);
+            Assert.AreSame(nearest, world.AiTradeMonopolyTarget(0));
+            return (nearest, exposed);
         }
 
         [Test]

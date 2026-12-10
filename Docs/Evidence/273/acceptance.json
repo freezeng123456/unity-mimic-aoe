@@ -1,0 +1,161 @@
+{
+  "candidate": 273,
+  "baselineCommit": "5f04a78f8f3a8584fd5cce94c1e28592dc9dfaea",
+  "unity": "6000.6.3f1",
+  "comparativeSource": "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/#AI",
+  "editMode": {
+    "path": "Builds/TradeRelief273/edit-final.xml",
+    "sha256": "19908ef55f5ab19454e37359e63c57a2b186b904e33d720b57be9a74161fb010",
+    "result": "Passed",
+    "total": 93,
+    "passed": 93,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiArmyHome074Tests": 17,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiArmyStage073Tests": 8,
+      "Frontier.Tests.AiSiege105Tests": 23,
+      "Frontier.Tests.AllyTactics247Tests": 4,
+      "Frontier.Tests.BeaconHoldTests": 7,
+      "Frontier.Tests.Regicide101Tests": 7,
+      "Frontier.Tests.TradeMonopoly094Tests": 3,
+      "Frontier.Tests.Treaty100Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/TradeRelief273/play-objective.xml",
+    "sha256": "7f5135448f3ac6a6b55d87f7891e2eb1de9132ed940a4ba97c3a20ba56d021ec",
+    "result": "Passed",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.TradeMonopoly094UiTests": 1
+    }
+  },
+  "initialEditMode": {
+    "path": "Builds/TradeRelief273/edit-broad.xml",
+    "sha256": "239e8ad41789445dbaa7a42b1f6240da6274de8deaf8313dab5d6521832af2da",
+    "result": "Failed(Child)",
+    "total": 92,
+    "passed": 91,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiArmyHome074Tests": 17,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiArmyStage073Tests": 8,
+      "Frontier.Tests.AiSiege105Tests": 21,
+      "Frontier.Tests.AllyTactics247Tests": 4,
+      "Frontier.Tests.BeaconHoldTests": 7,
+      "Frontier.Tests.Regicide101Tests": 7,
+      "Frontier.Tests.TradeMonopoly094Tests": 3,
+      "Frontier.Tests.Treaty100Tests": 9
+    },
+    "failedCase": {
+      "name": "Frontier.Tests.AiSiege105Tests.ScheduledFrenchAiBreaksTheOttomanCountdownAfterColdRestore",
+      "message": "Expected: 149\n  But was:  148",
+      "correction": "The Winding fixture now asserts actual destruction of the chosen claimant post on both paths. The Frontier fixture separately verifies preference for the exposed farther post."
+    }
+  },
+  "defenseFixtureEditMode": {
+    "path": "Builds/TradeRelief273/edit-before-defense-fixture.xml",
+    "sha256": "b84214a8762a57abf85b5ab255d937d24834172ef06c7ab35743cbc556bc0e2c",
+    "result": "Failed(Child)",
+    "total": 93,
+    "passed": 92,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiArmyHome074Tests": 17,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiArmyStage073Tests": 8,
+      "Frontier.Tests.AiSiege105Tests": 22,
+      "Frontier.Tests.AllyTactics247Tests": 4,
+      "Frontier.Tests.BeaconHoldTests": 7,
+      "Frontier.Tests.Regicide101Tests": 7,
+      "Frontier.Tests.TradeMonopoly094Tests": 3,
+      "Frontier.Tests.Treaty100Tests": 9
+    },
+    "failedCase": {
+      "name": "Frontier.Tests.AiSiege105Tests.TradeCountdownDoesNotPullTheDetachmentAwayFromAnAttackOnItsTown",
+      "message": "Expected siege condition by 26.2s\n  Expected: True\n  But was:  False",
+      "correction": "Give the raider an accepted Attack order against the town and review while the raider is visibly present, so the fixture tests the same live threat as the planner."
+    }
+  },
+  "raiderVisionFixtureEditMode": {
+    "path": "Builds/TradeRelief273/edit-before-raider-vision.xml",
+    "sha256": "3cce2d9e53b6ae8dc8e1e136da32ccc279566c75c4f549edc2b60f6f888005ca",
+    "result": "Failed(Child)",
+    "total": 93,
+    "passed": 92,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiArmyHome074Tests": 17,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiArmyStage073Tests": 8,
+      "Frontier.Tests.AiSiege105Tests": 22,
+      "Frontier.Tests.AllyTactics247Tests": 4,
+      "Frontier.Tests.BeaconHoldTests": 7,
+      "Frontier.Tests.Regicide101Tests": 7,
+      "Frontier.Tests.TradeMonopoly094Tests": 3,
+      "Frontier.Tests.Treaty100Tests": 9
+    },
+    "failedCase": {
+      "name": "Frontier.Tests.AiSiege105Tests.TradeCountdownDoesNotPullTheDetachmentAwayFromAnAttackOnItsTown",
+      "message": "Expected: True\n  But was:  False",
+      "correction": "Update both sides\u2019 vision before issuing the enemy attack. Verify the command is accepted before asking the defender to review."
+    }
+  },
+  "defenseFocusedEditMode": {
+    "path": "Builds/TradeRelief273/edit-defense-focused.xml",
+    "sha256": "748ed56c8f7258b1d624d171f96f201097223550861e7504df7d76a3ed42680e",
+    "result": "Passed",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiSiege105Tests": 1
+    }
+  },
+  "baselineFrontier": {
+    "path": "Builds/TradeRelief273/edit-baseline.xml",
+    "sha256": "e84073b8b33fd8933c1ab8de2586a0d560051c721adf59623ec6b974bc3a80a5",
+    "result": "Passed",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiSiege105Tests": 1
+    },
+    "observationFixtureDiff": {
+      "path": "Builds/TradeRelief273/baseline-fixture.diff",
+      "sha256": "79cc5695649b610ee3ee9d6007a0b731835fe2618f3cef75a6001f82a482f85c"
+    },
+    "observation": "TRADE_RELIEF_BASELINE winner=1 time=300.01s phase=Muster postAlive=True"
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Simulation/AiArmyPlan072.cs": "7b8ca3099b6219c3e15966ad059dac8605c2b9134d441c3d37e3ec68ab8aec4b",
+    "Assets/Frontier/Simulation/AiArmySiege105.cs": "84d586307058175e6ce915fbcf2074505d63fac21d5bbe761484c6a67757f381",
+    "Assets/Frontier/Simulation/AiTradeMonopoly.cs": "0e91590e8656b081e249d9a3aa3a518bd566a2d9118e7b78cc33280ee2639a55",
+    "Assets/Frontier/Simulation/AiTradeMonopoly.cs.meta": "c26c3de8a5118a844f997923a732e569962903bb31a8c6c9c75a95bef55c9129",
+    "Assets/Frontier/Simulation/TradeMonopoly094.cs": "b62e13f1d1bd0e7d256c6f9607ab01d4b281f8fdc5e2b08ed0f548ba6a90f414",
+    "Assets/Frontier/Tests/EditMode/AiSiege105Tests.cs": "55bdc86782260fbc3a03339f84a9b79fb9e7f4c8bcbe1f4063c0d76f96356294"
+  },
+  "coverage": {
+    "Frontier.Tests.AiSiege105Tests.AssembledSiegeDetachmentCanBreakTheCountdownWithoutWaitingForAFullArmy": "Five physically assembled units receive actual Attack commands. The cannon moves, hits the exposed post, and destroys it. The majority countdown breaks and the detachment resumes muster.",
+    "Frontier.Tests.AiSiege105Tests.ScheduledFrenchAiBreaksTheOttomanCountdownAfterColdRestore": "The French automated player runs through MatchSimulation. Its normal orders break the Ottoman countdown in Winding River Valley, on both the continuously running and JSON-restored match.",
+    "Frontier.Tests.AiSiege105Tests.ActiveMonopolyDoesNotSendAnUnescortedCannon": "A cannon with three escorts stays in muster.",
+    "Frontier.Tests.AiSiege105Tests.TradeCountdownDoesNotPullTheDetachmentAwayFromAnAttackOnItsTown": "A visible military attack near the town takes precedence over the countdown response.",
+    "Frontier.Tests.AiSiege105Tests.ActiveEnemyTradeMonopolyKeepsItsVisiblePostAsThePriority": "An already committed ordinary army continues to prioritize a visible claimant post over unrelated siege targets.",
+    "Frontier.Tests.TradeMonopoly094UiTests.MenuAndMatchButtonsStartThePaidPublicCountdown": "Normal skirmish settings and match controls still expose the paid public countdown."
+  },
+  "frontierObservation": "TRADE_RELIEF dispatched=6.90s broken=24.20s gunTravel=21.50 actors=5",
+  "windingObservation": "TRADE_RELIEF_WINDING dispatched=0.00s broken=47.70s restoreBroken=47.70s",
+  "scope": "Controlled skirmish fixtures with an assembled cannon detachment and an active paid countdown. Frontier compares identical starting units and posts. Winding exercises the ordinary AI scheduler and a cold restore."
+}

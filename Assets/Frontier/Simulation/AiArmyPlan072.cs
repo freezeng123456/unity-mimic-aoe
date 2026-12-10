@@ -9,7 +9,7 @@ namespace Frontier
     {
         public int schema=1,initialWaveSize,anchor,stageNavigationVersion=-1,stageSearchCursor;
         public AiArmyPhase072 phase;
-        public bool hasStage;
+        public bool hasStage,tradeRelief;
         public float reviewAt;
         public Vector2 stage,lastHome,destination;
         public int[] wave=Array.Empty<int>(),guards=Array.Empty<int>();
@@ -27,7 +27,7 @@ namespace Frontier
         readonly World world;readonly int player;readonly AiDifficultyProfile difficulty;
         readonly List<int> wave=new List<int>(),guards=new List<int>();
         AiArmyPhase072 phase;int initialWaveSize,anchor,stageNavigationVersion=-1;
-        bool hasStage;float reviewAt;Vector2 stage,lastHome,destination;int stageSearchCursor;
+        bool hasStage,tradeRelief;float reviewAt;Vector2 stage,lastHome,destination;int stageSearchCursor;
         const int StagePositions=65,StageCandidates=StagePositions*2,StagePathBudget=6;
         public AiArmyPlan072(World world,int player,AiDifficultyProfile difficulty)
         {this.world=world??throw new ArgumentNullException(nameof(world));this.player=player;this.difficulty=difficulty??throw new ArgumentNullException(nameof(difficulty));}
@@ -182,7 +182,7 @@ namespace Frontier
             return chosen;
         }
         public AiArmyPlan072Snapshot CaptureState()=>new AiArmyPlan072Snapshot
-        {phase=phase,initialWaveSize=initialWaveSize,anchor=anchor,hasStage=hasStage,stage=stage,lastHome=lastHome,
+        {phase=phase,initialWaveSize=initialWaveSize,anchor=anchor,hasStage=hasStage,tradeRelief=tradeRelief,stage=stage,lastHome=lastHome,
             destination=destination,stageNavigationVersion=stageNavigationVersion,stageSearchCursor=stageSearchCursor,reviewAt=reviewAt,wave=wave.ToArray(),guards=guards.ToArray(),
             allyTactics=CaptureAllyTactic(),allyStrategy=Strategy,siegeBreachTarget=siegeBreachTarget,
             siegeBreachUntil=siegeBreachUntil,siegeBreachParty=siegeBreachParty.ToArray()};
@@ -192,7 +192,7 @@ namespace Frontier
             // muster rather than guessing expedition members from hidden targets.
             if(state==null)
             {
-                phase=AiArmyPhase072.Muster;initialWaveSize=anchor=stageSearchCursor=0;hasStage=false;reviewAt=0;
+                phase=AiArmyPhase072.Muster;initialWaveSize=anchor=stageSearchCursor=0;hasStage=tradeRelief=false;reviewAt=0;
                 stage=lastHome=destination=Vector2.zero;stageNavigationVersion=-1;wave.Clear();guards.Clear();allyTactic=null;
                 Strategy=AllyStrategy.Balanced;ClearSiegeBreach();return;
             }
@@ -210,11 +210,12 @@ namespace Frontier
             }
             AiSaveValidation.Require(state.phase!=AiArmyPhase072.March||state.initialWaveSize>=3,"march without a committed wave");
             AiSaveValidation.Require(state.phase!=AiArmyPhase072.Muster||state.wave.Length==0&&state.guards.Length==0&&state.initialWaveSize==0,"muster with committed members");
+            AiSaveValidation.Require(!state.tradeRelief||state.phase==AiArmyPhase072.March&&world.MapObjective.mode==World.TradeMonopolyMode,"trade relief without a trade march");
             AiSaveValidation.Require(!state.hasStage||state.stageSearchCursor==0,"selected stage with deferred search");
             AiSaveValidation.Require(Enum.IsDefined(typeof(AllyStrategy),state.allyStrategy)&&
                 (state.allyStrategy==AllyStrategy.Balanced||world.SupportsAiDiplomacy),"ally strategy");
             var savedAnchor=world.Get(state.anchor);AiSaveValidation.Require(state.anchor==0||savedAnchor!=null&&savedAnchor.owner==player&&savedAnchor.def.id=="town","army anchor");
-            phase=state.phase;initialWaveSize=state.initialWaveSize;anchor=state.anchor;hasStage=state.hasStage;stage=state.stage;
+            phase=state.phase;initialWaveSize=state.initialWaveSize;anchor=state.anchor;hasStage=state.hasStage;tradeRelief=state.tradeRelief;stage=state.stage;
             lastHome=state.lastHome;destination=state.destination;stageNavigationVersion=state.stageNavigationVersion;stageSearchCursor=state.stageSearchCursor;reviewAt=state.reviewAt;
             wave.Clear();wave.AddRange(state.wave);guards.Clear();guards.AddRange(state.guards);
             Strategy=state.allyStrategy;
@@ -286,7 +287,7 @@ namespace Frontier
             return length<=14;
         }
         void ChangePhase(AiArmyPhase072 next,string reason)
-        {if(phase==next)return;ClearSiegeBreach();phase=next;world.Emit("AIArmyPhase",player,0,reason,wave.Count,0,hasStage?stage:Home);}
+        {if(phase==next)return;ClearSiegeBreach();phase=next;if(next!=AiArmyPhase072.March)tradeRelief=false;world.Emit("AIArmyPhase",player,0,reason,wave.Count,0,hasStage?stage:Home);}
         void RallyProducers(List<EntityState> own,Vector2 point)
         {
             foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||
@@ -546,6 +547,8 @@ namespace Frontier
                 return;
             }
             if(phase==AiArmyPhase072.Defend){wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Visible raid cleared; assemble again");}
+            if(tradeRelief&&!world.EnemyTradeMonopolyActive(player))
+            {wave.Clear();guards.Clear();initialWaveSize=0;ChangePhase(AiArmyPhase072.Muster,"Trade Monopoly threat ended; rejoin the army");}
             if(world.Players[player].civilization==World.Inca&&world.Players[player].age>=3&&threat==null)
             {
                 int kept=0;
@@ -586,6 +589,11 @@ namespace Frontier
             if(!stageReady&&phase!=AiArmyPhase072.March)return;
             if(stageReady)RallyProducers(own,stage);
             bool firstMarch=phase==AiArmyPhase072.Muster&&staged.Count>=firstMuster;
+            if(phase==AiArmyPhase072.Muster&&!firstMarch&&TryDispatchTradeRelief(staged,visibleEnemies))
+            {
+                Dispatch(reserves.FindAll(unit=>!wave.Contains(unit.id)),OrderKind.Move,stage,water,true);
+                return;
+            }
             if(firstMarch)
             {
                 wave.Clear();guards.Clear();for(int i=0;i<muster;i++)wave.Add(staged[i].id);
@@ -611,12 +619,12 @@ namespace Frontier
             destination=rememberedOrOpeningDestination;
             var marching=soldiers.FindAll(e=>wave.Contains(e.id));
             if(!hasKnownTarget)search.TryDestination(marching,out destination);
-            // A visible military raid already returned above; objectives never
-            // override defense or manufacture a departure before true muster.
+            // Base defense has already taken priority. A trade response can
+            // depart with its own assembled siege detachment.
             var priorityTarget=Regicide
                 ?visibleEnemies.Find(e=>e.def.id==World.RegentDefinition&&IsActiveRival(e)&&world.IsVisible(player,e)&&
                     marching.Exists(unit=>CanPursueTarget(unit,e)))
-                :world.AiTradeMonopolyTarget(player);
+                :(tradeRelief?TradeReliefPost(marching,visibleEnemies,out _):null)??world.AiTradeMonopolyTarget(player);
             if(priorityTarget!=null)
             {
                 ClearSiegeBreach();

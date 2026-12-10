@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Frontier
@@ -104,20 +105,32 @@ namespace Frontier
             }
         }
 
-        public EntityState AiTradeMonopolyTarget(int player)
+        internal bool EnemyTradeMonopolyActive(int player)
         {
             var state = MapObjective;
-            if (!IsPlayerActive(player) || state.mode != TradeMonopolyMode || state.status != "active" ||
-                state.player < 0 || !AreEnemies(player, state.player)) return null;
+            return IsPlayerActive(player) && state.mode == TradeMonopolyMode && state.status == "active" &&
+                state.player >= 0 && AreEnemies(player, state.player);
+        }
 
-            var origin = OpeningTownPosition(player);
-            EntityState target = null;
-            float distance = float.MaxValue;
+        internal IEnumerable<EntityState> VisibleTradeMonopolyPosts(int player)
+        {
+            if (!EnemyTradeMonopolyActive(player)) yield break;
             foreach (var socket in TradeSockets)
             {
                 var post = TradingPostAt(socket.entity);
-                if (post == null || !post.Complete || !IsPlayerActive(post.owner) || !AreAllies(state.player, post.owner) ||
-                    !IsVisible(player, post)) continue;
+                if (post != null && post.Complete && IsPlayerActive(post.owner) && AreAllies(MapObjective.player, post.owner) &&
+                    IsVisible(player, post)) yield return post;
+            }
+        }
+
+        public EntityState AiTradeMonopolyTarget(int player)
+        {
+            if (!EnemyTradeMonopolyActive(player)) return null;
+            var origin = OpeningTownPosition(player);
+            EntityState target = null;
+            float distance = float.MaxValue;
+            foreach (var post in VisibleTradeMonopolyPosts(player))
+            {
                 float candidate = (post.position - origin).sqrMagnitude;
                 if (candidate >= distance) continue;
                 target = post;

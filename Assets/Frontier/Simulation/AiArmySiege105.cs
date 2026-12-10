@@ -147,7 +147,7 @@ namespace Frontier
                 world.Navigation.IsWalkable(point,commandRadius);
         }
 
-        static bool TryFiringPoint(World world,EntityState gun,EntityState building,ref int routes,out Vector2 point)
+        internal static bool TryFiringPoint(World world,EntityState gun,EntityState building,ref int routes,out Vector2 point)
         {
             point=gun.position;
             if(InRange(gun,world.EdgeDistance(gun,building)))return true;
