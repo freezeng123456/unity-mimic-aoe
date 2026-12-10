@@ -53,7 +53,7 @@ namespace Frontier
             // Keep existing replay anchors stable when additive options are off.
             return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]","").Replace(",\"palisadeGateOpen\":false","")
                 .Replace(",\"palisadeMasonry\":false","").Replace(",\"sharedTeamResources\":false","").Replace(",\"allyTactics\":[]","")
-                .Replace(",\"recurringAllyAid\":[]",""));
+                .Replace(",\"recurringAllyAid\":[]","").Replace(",\"trainingFocus\":0",""));
         }
         public static string Compute(World world,MatchSimulation simulation,GuidedPlaySession guided=null)
         {

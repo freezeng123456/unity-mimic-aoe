@@ -46,6 +46,7 @@ namespace Frontier
         public AiCivilizationEconomySnapshot civilizationEconomy;
         public AiArmyPlan072Snapshot armyPlan;
         public AiMedicalSupport076Snapshot medicalSupport;
+        public AllyTrainingFocus trainingFocus;
     }
     [Serializable] public sealed class MatchSimulationSnapshot
     {

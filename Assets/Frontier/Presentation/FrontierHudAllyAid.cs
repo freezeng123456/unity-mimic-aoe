@@ -52,6 +52,10 @@ namespace Frontier
                 }
                 Order("ASK TO ATTACK",AllyTactic.Attack,25);
                 Order("ASK TO DEFEND",AllyTactic.Defend,303);
+                var focus=game.Simulation.GetAllyTrainingFocus(recipient.id);
+                string label=focus==AllyTrainingFocus.Balanced?"ARMY FOCUS":"FOCUS · "+focus.ToString().ToUpperInvariant();
+                Button(box,label,new Rect(581,row,260,42),()=>ShowAllyTrainingFocus(recipient.id),
+                    "Ask the ally to favor infantry, cavalry or artillery.");
             }
             if(!funds)return;
             if(tactics)
@@ -84,6 +88,39 @@ namespace Frontier
                 if(ask){Offer(resource,100,487,y,true);Offer(resource,500,671,y,true);}
                 y+=56;
             }
+        }
+
+        private void ShowAllyTrainingFocus(int ally)
+        {
+            if(!game.CanSubmitOrders||!CanOpenAllyAid(ally)||!CanAskAllyTactics(ally))return;
+            var current=game.Simulation.GetAllyTrainingFocus(ally);
+            var player=game.World.Players[ally];
+            var box=Modal("ARMY FOCUS",284);
+            Label(box,$"Player {ally+1} · {current}",new Rect(25,77,820,28),19);
+            string instructions=player.age<2?"Army focus becomes available in Age II.":
+                "The ally favors this branch when it can afford it and adapts to threats.";
+            Label(box,instructions,new Rect(25,110,820,26),16,muted);
+            var status=Label(box,"",new Rect(25,240,820,26),15,gold);
+            void Submit(AllyTrainingFocus focus)
+            {
+                if(!game.CanSubmitOrders)return;
+                var command=new GameCommand{player=game.LocalPlayerSlot,target=ally,kind=CommandKind.SetAllyTrainingFocus,index=(int)focus};
+                SubmitModalCommand(command,box,result=>
+                {
+                    if(result.accepted)ShowAllyTrainingFocus(ally);
+                    else status.text=result.reason;
+                });
+            }
+            var branches=new[]{AllyTrainingFocus.Infantry,AllyTrainingFocus.Cavalry,AllyTrainingFocus.Artillery};
+            for(int i=0;i<branches.Length;i++)
+            {
+                var branch=branches[i];
+                Button(box,branch.ToString().ToUpperInvariant(),new Rect(25+278*i,147,260,38),()=>Submit(branch),
+                    "Prioritize the branch through normal production.",player.age>=2&&branch!=current);
+            }
+            Button(box,"BACK TO ALLY AID",new Rect(25,194,260,38),()=>ShowAllyAid(ally));
+            if(current!=AllyTrainingFocus.Balanced)
+                Button(box,"BALANCED TRAINING",new Rect(303,194,260,38),()=>Submit(AllyTrainingFocus.Balanced));
         }
 
         private void ShowRecurringAllyAid(int ally)

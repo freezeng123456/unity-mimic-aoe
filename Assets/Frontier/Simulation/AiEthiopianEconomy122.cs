@@ -95,7 +95,7 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{site.id},item=World.EthiopianMiningHymns}).accepted;
         }
 
-        private bool TryRecruitEthiopianPalace(EntityState palace,List<EntityState> visible,bool emergency)
+        private bool TryRecruitEthiopianPalace(EntityState palace,List<EntityState> visible,bool emergency,AllyTrainingFocus focus)
         {
             var p=world.Players[player];
             var mortar=world.Rules.Entity(World.SebastopolMortar);
@@ -108,7 +108,7 @@ namespace Frontier
             foreach(var item in new[]{World.EthiopianPortugueseMusketeer,World.EthiopianSomaliJavelin,World.SebastopolMortar})
             {
                 if(world.ProductionReason(player,palace,item)!="")continue;
-                float candidate=CounterScore(world.Rules.Entity(item),visible);
+                float candidate=ArmyTrainingScore(world.Rules.Entity(item),visible,focus);
                 if(item==mortar.id)candidate+=visible.FindAll(e=>e.def.kind==EntityKind.Building).Count*6;
                 if(candidate>score){score=candidate;best=item;}
             }

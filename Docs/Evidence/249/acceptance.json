@@ -1,0 +1,36 @@
+{
+  "candidate": 249,
+  "unity": "6000.6.3f1",
+  "execution": "Independent Unity project in batch mode. Play Mode drove the team skirmish setup and HUD with Input System pointer events.",
+  "editMode": {
+    "path": "Builds/AllyTraining249/edit-final.xml",
+    "sha256": "442b0b7dfeb3e15c8b9f917b02b48a2677247d7e850a05707e4bcee7315e41be",
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AgeLockedArtilleryFallsBackToNormalProductionAndEmptyTreasuryBlocksTraining",
+      "AHomeRaidAndAnAlreadyHeavyCavalryArmyBothUseTheUsualRecruitment",
+      "ChineseBannersUseTheirActualCompositionForTheFocus(Infantry,False)",
+      "ChineseBannersUseTheirActualCompositionForTheFocus(Cavalry,True)",
+      "CompatibleReplayWithoutTheDiplomacyFieldsKeepsBalancedTraining",
+      "DiskSaveAndReplayRetainFocusAndReplayTheSamePaidQueues",
+      "FocusSwitchesAndClearsAndCannotCommandAHumanEnemyOrExplorationAlly",
+      "SelectedBranchGetsPriorityAndCompletesPaidProduction(Infantry,\"barracks\",Infantry)",
+      "SelectedBranchGetsPriorityAndCompletesPaidProduction(Cavalry,\"stable\",Cavalry)",
+      "SelectedBranchGetsPriorityAndCompletesPaidProduction(Artillery,\"foundry\",Artillery)"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AllyTraining249/play.xml",
+    "sha256": "8b49f2ccfb339b6197f34f797ebcd12a65104de148b43b6af30356ab0effb87f",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "ArmyFocusCanBeChangedAndClearedFromTheSharedResourcesHud"
+    ]
+  },
+  "scope": "Controlled four-player team skirmishes verified paid infantry, cavalry and artillery queues, actual completion, affordability and age fallback, domestic defense and already-heavy army fallback, Chinese banner selection, focus changes, save and file-backed replay persistence, previously compatible recordings with omitted diplomacy fields, and shared-resource HUD interaction.",
+  "distribution": "Local source and verification only."
+}

@@ -251,7 +251,7 @@ namespace Frontier
         }
         static bool ShowsMapOrderPulse(CommandKind kind)
             =>kind!=CommandKind.SendAllyAid&&kind!=CommandKind.RequestAllyAid&&
-                kind!=CommandKind.StartRecurringAllyAid&&kind!=CommandKind.CancelRecurringAllyAid;
+                kind!=CommandKind.StartRecurringAllyAid&&kind!=CommandKind.CancelRecurringAllyAid&&kind!=CommandKind.SetAllyTrainingFocus;
 
         public bool QuietNotice {get;private set;}
         public void Notify(string text)=>Notify(text,false);

@@ -86,7 +86,7 @@ namespace Frontier
             }
         }
 
-        private bool TryRecruitHausaPalace(EntityState palace,List<EntityState> enemies,bool underAttack)
+        private bool TryRecruitHausaPalace(EntityState palace,List<EntityState> enemies,bool underAttack,AllyTrainingFocus focus)
         {
             var state=world.Players[player];
             int available=Mathf.Min(state.populationCap,world.Rules.populationLimit)-state.usedPopulation-state.reservedPopulation;
@@ -107,7 +107,7 @@ namespace Frontier
             {
                 if(world.ProductionReason(player,palace,id)!="")continue;
                 var unit=world.Rules.Entity(id);
-                float candidate=CounterScore(unit,enemies);
+                float candidate=ArmyTrainingScore(unit,enemies,focus);
                 if(id==World.HausaCannon)
                     candidate+=6*Mathf.Min(4,enemies.FindAll(enemy=>enemy.def.kind==EntityKind.Building).Count);
                 if(candidate<=score)continue;

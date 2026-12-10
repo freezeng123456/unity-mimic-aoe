@@ -41,7 +41,8 @@ namespace Frontier
             return new AiSnapshot{player=player,thinkAt=thinkAt,armyAt=armyAt,expedition=expedition,expeditionSize=expeditionSize,
                 searchingLastReview=searchingLastReview,rotation=rotation,buildSerial=buildSerial,memory=remembered.ToArray(),
                 armyPlan=armyPlan.CaptureState(),agePlan=agePlan.CaptureState(),workforce=workforce.CaptureState(),search=search.CaptureState(),
-                waterEconomy=waterEconomy.CaptureState(),civilizationEconomy=civilizationEconomy.CaptureState(),medicalSupport=medicalSupport.CaptureState()};
+                waterEconomy=waterEconomy.CaptureState(),civilizationEconomy=civilizationEconomy.CaptureState(),medicalSupport=medicalSupport.CaptureState(),
+                trainingFocus=TrainingFocus};
         }
         internal static SkirmishAI Restore(World world,AiSnapshot state,AiDifficultyProfile difficulty)
         {
@@ -50,6 +51,8 @@ namespace Frontier
             AiSaveValidation.Require(AiSaveValidation.Clock(state.thinkAt)&&state.thinkAt<=difficulty.DecisionSeconds+MatchSimulation.StepSeconds&&
                 AiSaveValidation.Clock(state.armyAt)&&state.expeditionSize>=0&&state.rotation>=0&&state.buildSerial>=0,"controller clocks or army state");
             AiSaveValidation.Require(state.memory!=null&&state.memory.Length<100000,"enemy memory");
+            AiSaveValidation.Require(Enum.IsDefined(typeof(AllyTrainingFocus),state.trainingFocus)&&
+                (state.trainingFocus==AllyTrainingFocus.Balanced||world.SupportsAiDiplomacy),"ally training focus");
             var result=new SkirmishAI(world,state.player,difficulty);var ids=new HashSet<int>();
             foreach(var item in state.memory)
             {
@@ -61,6 +64,7 @@ namespace Frontier
             result.waterEconomy.RestoreState(state.waterEconomy);result.civilizationEconomy.RestoreState(state.civilizationEconomy);
             result.medicalSupport.RestoreState(state.medicalSupport);
             result.waterEconomy.ValidateBridgeState();
+            result.SetTrainingFocus(state.trainingFocus);
             foreach(int id in result.medicalSupport.RecoveryMembers)
                 AiSaveValidation.Require(Array.IndexOf(result.armyPlan.WaveMembers,id)<0&&Array.IndexOf(result.armyPlan.GuardMembers,id)<0,"medical and army cohort overlap");
             result.thinkAt=state.thinkAt;result.armyAt=state.armyAt;result.expedition=state.expedition;result.expeditionSize=state.expeditionSize;
@@ -140,6 +144,7 @@ namespace Frontier
             int workerBatch=world.TrainingBatchSize(player,workerDefinition.id);
             var workerCost=world.UnitCost(player,workerDefinition)*workerBatch;
             bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies,out int opposingFormation);
+            var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
@@ -281,7 +286,10 @@ namespace Frontier
                     Find(own,World.PolishFolwark)==null&&CanSpend(world.EntityCost(player,world.Rules.Entity(World.PolishFolwark)),workerReserve))
                     Build(own,workers,World.PolishFolwark);
                 else if(!fundOpeningInfantry&&Find(own,"market")==null)Build(own,workers,"market");
-                else if(!commerce&&!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&workers.Count>=16)Build(own,workers,cavalryBuilding);
+                else if(!commerce&&!fundOpeningInfantry&&!chinese&&Find(own,cavalryBuilding)==null&&
+                    (workers.Count>=16||trainingBias==AllyTrainingFocus.Cavalry&&workers.Count>=12&&!saveForAge&&
+                    CanSpend(world.EntityCost(player,world.Rules.Entity(cavalryBuilding)),workerReserve+progressReserve)))
+                    Build(own,workers,cavalryBuilding);
                 else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(!saveForAge&&!underAttack&&workers.Count>=12&&world.MayRaiseSheep(player)&&
@@ -303,7 +311,7 @@ namespace Frontier
                     Build(own,workers,tavern.id);
             }
             if(japanese&&p.age>=3)DevelopDojo(own,combatEnemies,economicThreats);
-            if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack);
+            if(chinese)DevelopChineseWonders(own,army,combatEnemies,recovery,underAttack,trainingBias);
             if(world.HasPolishLivonianLeague(player)&&!underAttack&&Find(own,World.PolishCharterBastion)==null&&
                 CanSpend(world.EntityCost(player,world.Rules.Entity(World.PolishCharterBastion)),workerReserve))
             {
@@ -349,7 +357,7 @@ namespace Frontier
             bool planSiege=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<(indian?1:2)&&
                 (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
-            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve)+
+            var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve,trainingBias)+
                 continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost());
@@ -446,7 +454,15 @@ namespace Frontier
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
             if(commerce)FundLeagueSurplus(Find(own,"market"),workerReserve+progressReserve+bankReserve+waterReserve);
-            int Priority(EntityState e)=>rangedRaid&&e.def.id==cavalryBuilding||chinese&&e.def.id==infantryBuilding?0:
+            string focusedProducer=trainingBias switch
+            {
+                AllyTrainingFocus.Infantry=>infantryBuilding,
+                AllyTrainingFocus.Cavalry=>chinese?infantryBuilding:cavalryBuilding,
+                AllyTrainingFocus.Artillery=>artilleryBuilding,
+                _=>null
+            };
+            int Priority(EntityState e)=>e.def.id==focusedProducer?-1:
+                rangedRaid&&e.def.id==cavalryBuilding||chinese&&e.def.id==infantryBuilding?0:
                 e.def.id==artilleryBuilding&&(!indian||p.age>=3)?1:2;
             own.Sort((a,b)=>Priority(a).CompareTo(Priority(b)));
             foreach(var producer in own)
@@ -456,10 +472,10 @@ namespace Frontier
                     combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=world.RangedRange(enemy,producer)+2)))
                     continue;
                 bool artillery=producer.def.id==artilleryBuilding;
-                if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack))
+                if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack,trainingBias))
                     continue;
                 if(ethiopian&&producer.def.id==World.EthiopianPalace&&trainArmy&&
-                    TryRecruitEthiopianPalace(producer,enemies,underAttack&&soldierCount<8))continue;
+                    TryRecruitEthiopianPalace(producer,enemies,underAttack&&soldierCount<8,trainingBias))continue;
                 if(ethiopian&&producer.def.id==World.MountainMonastery&&
                     DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
                 if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
@@ -467,7 +483,7 @@ namespace Frontier
                 if(chinese&&(artillery||producer.def.id==infantryBuilding)&&trainArmy&&(!saveForAge||underAttack))
                 {
                     var reserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+independenceReserve+waterReserve;
-                    var banner=BestChineseBanner(producer,enemies,reserve,requireReady:true);
+                    var banner=BestChineseBanner(producer,enemies,reserve,requireReady:true,focus:trainingBias);
                     if(banner!=null&&Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=banner.id}).accepted)
                     {rotation++;continue;}
                 }
@@ -480,7 +496,7 @@ namespace Frontier
                     string preferred=p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeUnit:"cannon";
                     choices.Sort((a,b)=>(a.id==preferred?0:1).CompareTo(b.id==preferred?0:1));
                 }
-                else choices.Sort((a,b)=>CounterScore(b,enemies).CompareTo(CounterScore(a,enemies)));
+                else choices.Sort((a,b)=>ArmyTrainingScore(b,enemies,trainingBias).CompareTo(ArmyTrainingScore(a,enemies,trainingBias)));
                 if(trainArmy&&p.age>=2&&(!saveForAge||underAttack))for(int i=0;i<choices.Count;i++)
                 {
                     var d=choices[i];
@@ -488,6 +504,7 @@ namespace Frontier
                     if(world.ProductionReason(player,producer,d.id,count:minimum)!="")continue;
                     bool reinforceRunners=incaGunRaid&&d.id==World.IncaRavineRunner;
                     int intendedBatch=reinforceRunners?3:japanese&&p.technologies.Contains(World.BushidoPrinciples)?4:p.age>=3?2:1;
+                    if(!reinforceRunners&&MatchesTrainingFocus(d,trainingBias))intendedBatch++;
                     int batch=Math.Max(minimum,Math.Min(world.TrainingBatchLimit(player,d),intendedBatch));bool queued=false;
                     for(int n=batch;n>=minimum;n--)
                     {
@@ -1061,7 +1078,8 @@ namespace Frontier
             return false;
         }
         // Savings are inferred from actual next commands and rule costs, never awarded.
-        private Cost EconomyTarget(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool save,bool recruit,bool firstBank,bool trainArmy,bool expandTown,Cost politicalReserve)
+        private Cost EconomyTarget(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool save,bool recruit,
+            bool firstBank,bool trainArmy,bool expandTown,Cost politicalReserve,AllyTrainingFocus focus)
         {
             var p=world.Players[player];Cost target=new Cost();
             var settler=world.WorkerDefinition(player);
@@ -1086,7 +1104,7 @@ namespace Frontier
                 if(producer.def.kind!=EntityKind.Building||producer.def.id=="town")continue;
                 if(chinese&&(producer.def.id==infantry||producer.def.id==artillery))
                 {
-                    var banner=BestChineseBanner(producer,visible,new Cost());
+                    var banner=BestChineseBanner(producer,visible,focus:focus);
                     if(banner!=null)target+=banner.cost*(60/banner.seconds);
                     continue;
                 }
@@ -1094,7 +1112,7 @@ namespace Frontier
                 foreach(var d in world.Rules.entities)
                 {
                     if(d.kind!=EntityKind.Unit||d.civilian||d.scout||d.healer||d.waterborne||(d.tags&Tags.Villager)!=0||world.MinimumTrainingAge(player,d,producer.def.id)>p.age||!world.EntityAvailable(player,d))continue;
-                    float value=CounterScore(d,visible);if(value>score){score=value;candidate=d;}
+                    float value=ArmyTrainingScore(d,visible,focus);if(value>score){score=value;candidate=d;}
                 }
                 if(candidate!=null)target+=ProductionForecast(candidate);
             }
@@ -1221,7 +1239,8 @@ namespace Frontier
                 if(selected!=null)Send(new GameCommand{kind=CommandKind.DojoMode,actors=new[]{dojo.id},item=selected});
             }
         }
-        private BannerArmyDef BestChineseBanner(EntityState producer,List<EntityState> enemies,Cost reserve=default,bool requireReady=false)
+        private BannerArmyDef BestChineseBanner(EntityState producer,List<EntityState> enemies,Cost reserve=default,bool requireReady=false,
+            AllyTrainingFocus focus=AllyTrainingFocus.Balanced)
         {
             bool palace=producer.def.id==World.SummerPalace;
             int age=world.Players[player].age;
@@ -1235,7 +1254,7 @@ namespace Frontier
                 int troops=0;
                 foreach(var member in banner.units)
                 {
-                    value+=CounterScore(world.Rules.Entity(member.unit),enemies)*member.count;
+                    value+=ArmyTrainingScore(world.Rules.Entity(member.unit),enemies,focus)*member.count;
                     troops+=member.count;
                 }
                 float score=value/troops+banner.age*3-(palace?banner.palaceSeconds*.025f:banner.seconds*.1f);
@@ -1244,7 +1263,7 @@ namespace Frontier
             return best;
         }
         private void DevelopChineseWonders(List<EntityState> own,List<EntityState> army,List<EntityState> enemies,
-            AiResourceContinuity072.Plan supply,bool underAttack)
+            AiResourceContinuity072.Plan supply,bool underAttack,AllyTrainingFocus focus)
         {
             var palace=Find(own,World.SummerPalace);
             if(palace?.Complete==true)
@@ -1252,7 +1271,7 @@ namespace Frontier
                 var current=World.SummerPalaceBannerJob(palace);
                 if(current==null||current.elapsed<=MatchSimulation.StepSeconds||World.SummerPalaceBannerPaused(palace))
                 {
-                    var banner=BestChineseBanner(palace,enemies);
+                    var banner=BestChineseBanner(palace,enemies,focus:focus);
                     if(banner!=null&&(current?.item!=banner.id||World.SummerPalaceBannerPaused(palace))&&
                         world.SummerPalaceModeReason(player,palace,banner.id)=="")
                         Send(new GameCommand{kind=CommandKind.SummerPalaceMode,actors=new[]{palace.id},item=banner.id});
