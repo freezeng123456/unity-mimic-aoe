@@ -1,0 +1,125 @@
+{
+  "candidate": 285,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "ebe37369c52d345d9123297f4a8ecdb9d7aeb3a2",
+  "lanProtocol": 23,
+  "references": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+    "https://gamewiki365.com/aoe3/entries/galleass/index.html",
+    "https://aoe3database.com/cards/sopracomito",
+    "https://aoe3database.com/cards/roundel-attack"
+  ],
+  "catalogAdditions": {
+    "entities": [
+      "italian_galleass"
+    ],
+    "techs": [
+      "italian_galleass_sopracomito",
+      "italian_galleass_roundel_drill"
+    ],
+    "cards": [
+      "italian_galleass_2",
+      "italian_galleass_repeat_3",
+      "italian_galleass_pair_3",
+      "italian_galleass_squadron_4",
+      "card_italian_galleass_sopracomito",
+      "card_italian_galleass_roundel_drill"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "99c70f311ae59efb7c604a6031768491d5c014e42bd981ec93390ff2a87debe1",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "c3bb8e8a11899e8382a10c923de650fe2ee11f789b65bf830429b9079ae60335",
+    "Assets/Frontier/Presentation/FrontierHudBattleCommands.cs": "2f557f5f0a024d5b64978c9c11b7cfdfee7280003f77eed5349911877c18d7a9",
+    "Assets/Frontier/Presentation/ProceduralJapan110.cs": "3323a0d1ee998b30dc84678b3fcdbb8493261ccb93a5b11aaa9dbb14cf82a1d2",
+    "Assets/Frontier/Presentation/RiverVesselHull.cs": "b03f35a74f473241045c3fe565f389ec7e95fb9361d0859dc8e7ad38b1871673",
+    "Assets/Frontier/Presentation/RtsInput.cs": "ab1fd72dd9abcba9c072157bd75dde6b0e633a52bb708689052b079dec4aecc8",
+    "Assets/Frontier/Presentation/WaterPresentation.cs": "423ee552bf14a79dd3be57226b9c6719c424e4918e684189092c8501acd4b474",
+    "Assets/Frontier/Presentation/WaterPresentationGalleass.cs": "41cb642e3752bf73e3230615095195eeb671fdc808079ba80fe11b56f28bca0e",
+    "Assets/Frontier/Presentation/WaterPresentationGalleass.cs.meta": "190ade076f52cd234b2ce4436511fbdbcd9abf28dac9a7f40e987783b5c0ee8e",
+    "Assets/Frontier/Presentation/WorldView.cs": "1ecaf5535e9cd3a7ec02d4c12323a6af4cb117bb9ad6e5d8ca3f598153d5245c",
+    "Assets/Frontier/Simulation/AiWaterEconomy.cs": "94b63a1a67d6cfbf9895559d6ad1db2f98c963e52c0bfe1cc2fd28976aa657b8",
+    "Assets/Frontier/Simulation/AiWaterInvestment084.cs": "953f1211fe90550e7092b5e99fb43e18b577bcb3c86a83c3feefe84f0cd0407f",
+    "Assets/Frontier/Simulation/Economy.cs": "56cbc5c5986b89b14d435def8d6175a1ca888058e133dfff950ac5d4bfef2633",
+    "Assets/Frontier/Simulation/IndiaTaj118.cs": "2e9f27d68017d4e9b37800e1fe4d76fd59cdcfb869677a8af28e97cac9fafa09",
+    "Assets/Frontier/Simulation/ItalianGalleass.cs": "6d9f914e54dddd3a23773147283cc9abdd247f72816b314a070d9817ab4370d9",
+    "Assets/Frontier/Simulation/ItalianGalleass.cs.meta": "4ca1cf13bcbde3e5a7fecc83a87e8414b72bbce87aebec028ac77a999e1009f5",
+    "Assets/Frontier/Simulation/Model.cs": "961299207d371d10ee5372f944e82f433c137e7a3b546aaaf9e75a5e0e3be4c0",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "4a9175838c45aca7518635175f613b9217b7cb103d6ccc3749716144c550622a",
+    "Assets/Frontier/Simulation/NavalTransport.cs": "70ba50d34dfea8579c352cc858c6a8e85ec726d9d0aabce198ed014abdb6fa3f",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "6d80e8ff24a66c3ff6598df9fd9eb09c4c8f369301b8916d67bfc447eb05730b",
+    "Assets/Frontier/Simulation/Progression.cs": "ab989192f0c0ed59e2c934f6f56cc5eeaef4dd87811d063d6432d95b7881b41b",
+    "Assets/Frontier/Simulation/TrainingTransports.cs": "f6e5725f03890fda937eccdad0ac56d5b877dc9ca165f4f0dd481b1963541f8e",
+    "Assets/Frontier/Simulation/World.cs": "26fbc5a7f6dfa25ec363139bc34af0be6013fb32cbc825cdfa676dc27b633086",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "42466dc8410ed66ff0d41d6d281ec15cb10c5dfe261a76566d9caae2c46b2504",
+    "Assets/Frontier/Tests/EditMode/ItalianGalleassTests.cs": "f20edfb36e9d4da175739e3aafed8c4bd186a802bd5d35b403b47618f952012f",
+    "Assets/Frontier/Tests/EditMode/ItalianGalleassTests.cs.meta": "503afdac861bffe64ca6c3fa10e4e1a5d3de0da349d2cd7b84208f974f3e2a21",
+    "Assets/Frontier/Tests/EditMode/SharedGalleonTests.cs": "9373a56d9cbbf013f86b2163bea1f57151efee7c5650576e3d443e5100828c73",
+    "Assets/Frontier/Tests/PlayMode/ItalianGalleassInputTests.cs": "505b42c890a8ca1dd9c915322c9ac076f19faa6ebaf1e327475cb9fac2a499fe",
+    "Assets/Frontier/Tests/PlayMode/ItalianGalleassInputTests.cs.meta": "c986d942a81deba74a4a21a1fee482ef11515dbc424f1427af9ee02d54129f1b",
+    "Assets/Resources/Localization/zh-Hans.json": "14a7fdb76e95846454ac38537a955f2f65081782502ebbb6685414cb36185f7b",
+    "Assets/Resources/Rules.json": "b8b6f38b301d518809832682be4677e9cbb2ae1f180ae6a0335f317be7b32394"
+  },
+  "editMode": {
+    "localReport": "Builds/ItalianGalleass285/edit.xml",
+    "sha256": "5ee396b48905b7d65fbcbfdf1debb15cfe53b60aebf3ed6096168799255a9254",
+    "total": 87,
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiWaterInvestment084Tests": 23,
+      "Frontier.Tests.DutchFluytTests": 4,
+      "Frontier.Tests.IndianCeasefire118Tests": 4,
+      "Frontier.Tests.ItalianGalleassTests": 7,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.NavalBoardingQueue082Tests": 3,
+      "Frontier.Tests.NavalDeliveryTests": 6,
+      "Frontier.Tests.PortugueseGalleonTests": 4,
+      "Frontier.Tests.SharedGalleonTests": 16,
+      "Frontier.Tests.TransportCargo079Tests": 8
+    }
+  },
+  "playMode": {
+    "localReport": "Builds/ItalianGalleass285/play.xml",
+    "sha256": "db772455fa6fcab7b0e779500a5335b0948d4d263fdf3448d446551cf77aabda",
+    "total": 27,
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.DutchFluytInputTests": 1,
+      "Frontier.Tests.ItalianGalleassInputTests": 1,
+      "Frontier.Tests.PortugueseGalleonInputTests": 1,
+      "Frontier.Tests.SharedGalleonInputTests": 2,
+      "Frontier.Tests.WaterInput061Tests": 11,
+      "Frontier.Tests.WaterPresentation061Tests": 11
+    }
+  },
+  "featureChecks": [
+    "Frontier.Tests.ItalianGalleassTests.Catalog284SaveOpensWithTheExpandedRulesAndForeignDockCannotTrainGalleass",
+    "Frontier.Tests.ItalianGalleassTests.DockAndShipmentsShareTheLimitAndRecruitItalianInfantryAtShore",
+    "Frontier.Tests.ItalianGalleassTests.FleetAiChoosesRamForASingleNearbyThreatAndRoundelForTwo(1)",
+    "Frontier.Tests.ItalianGalleassTests.FleetAiChoosesRamForASingleNearbyThreatAndRoundelForTwo(2)",
+    "Frontier.Tests.ItalianGalleassTests.RamPursuesOnlyHostileShipsAndStartsCooldownOnImpact",
+    "Frontier.Tests.ItalianGalleassTests.RamSailsAroundAnObstructedWaterLaneBeforeStriking",
+    "Frontier.Tests.ItalianGalleassTests.RoundelIsGroundTargetedAndBothUpgradesApplyAfterShipment",
+    "Frontier.Tests.ItalianGalleassInputTests.NativeMouseTargetsAHostileHullAndFiresRoundelFromTheSameSelection"
+  ],
+  "observations": [
+    "GALLEASS_MIGRATION candidate284=accepted foreign_dock=denied",
+    "GALLEASS_PRODUCTION ageII=400w400c ageIII_pair=500c cap=3 army=Italian_Billman",
+    "GALLEASS_AI visible_ships=1 choice=ram",
+    "GALLEASS_AI visible_ships=2 choice=roundel",
+    "GALLEASS_RAM travelled=6.89 cooldown=60 damage=220.0",
+    "GALLEASS_CLEARANCE lateral_detour=2.00 struck_after_clear_line=true",
+    "GALLEASS_ROUNDEL shots=16 saved_midflight ground_hit=1 moved_target=0 friendly_damage=0 upgraded=55/25/30s",
+    "GALLEASS_NATIVE selected=134 ram_target=135 roundel_shots=16 separate_cooldowns=true"
+  ],
+  "preview": {
+    "localPath": "Builds/ItalianGalleass285/italian-galleass-roundel.jpg",
+    "bytes": 59115,
+    "sha256": "9bba856019820edf85ced2361f57309fc862c9360682d97bd5b1b735b9f26d77"
+  },
+  "testScope": "The 400-unit bridge scenario and direct conversion of 0.25 legacy saves were deferred. No standalone package was built."
+}

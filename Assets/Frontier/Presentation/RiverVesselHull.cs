@@ -14,6 +14,7 @@ namespace Frontier
                 "gunboat" => (.43f, .02f, .07f, .11f, .40f),
                 "transport_ship" => (.18f, .32f, .10f, .12f, .43f),
                 "frigate" => (.37f, .18f, .24f, .17f, .47f),
+                World.Galleass => (.48f, .12f, .20f, .13f, .42f),
                 World.Galleon => (.45f, .18f, .35f, .21f, .56f),
                 _ => (.09f, .28f, .022f, .034f, .345f)
             };

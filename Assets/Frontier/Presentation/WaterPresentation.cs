@@ -134,6 +134,7 @@ namespace Frontier
                 case World.IncaRaft:BuildIncaRaft(root,team,entity.owner);return true;
                 case "transport_ship":case "frigate":case "monitor":BuildFleetVessel(root,team,entity.owner,entity.def.id);return true;
                 case World.Fluyt:BuildFluyt(root,team);return true;
+                case World.Galleass:BuildGalleass(root,team,entity.owner);return true;
                 case World.Galleon:case World.PortugueseGalleon:BuildGalleon(root,team,entity.owner);return true;
                 case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.owner,entity.def.id);return true;
                 case "fish":BuildFish(root);return true;

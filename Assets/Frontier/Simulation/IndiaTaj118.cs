@@ -49,11 +49,12 @@ namespace Frontier
             taj.nextEconomyLog = Time + CeasefireCooldown;
             ceasefireCaster = taj.owner;
             ceasefireUntil = CeasefireExpiry(taj.nextEconomyLog);
-            Projectiles.RemoveAll(projectile => IsRivalCeasefirePair(projectile.owner, Get(projectile.target)));
+            Projectiles.RemoveAll(projectile => projectile.galleassRoundel || IsRivalCeasefirePair(projectile.owner, Get(projectile.target)));
             burningArrows.RemoveAll(fire => IsRivalCeasefirePair(fire.owner, Get(fire.target)));
             foreach (var actor in Entities)
             {
                 if(actor.hillsideWound.pulses>0&&IsRivalCeasefirePair(actor.hillsideWound.owner,actor))actor.hillsideWound=default;
+                if (IsGalleassRamming(actor)) FinishGalleassRam(actor,"Ram cancelled");
                 if (!actor.Alive || !IsRivalCeasefirePair(actor.owner, Get(actor.attackTarget))) continue;
                 actor.fireAt = -1;
                 actor.attackTarget = 0;

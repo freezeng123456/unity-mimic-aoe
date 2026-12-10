@@ -435,7 +435,7 @@ namespace Frontier
                     return "Your team already has a road charter active or in transit";
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft||IsGalleon(shippedUnit?.id))
+            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft||IsTrainingTransport(shippedUnit?.id))
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
@@ -709,7 +709,7 @@ namespace Frontier
                 b.status=b.def.id switch
                 {
                     Atakebune=>"Move beside a clear shore to land recruits",
-                    Fluyt or Galleon or PortugueseGalleon=>"Shore blocked; clear the landing or cancel recruitment",
+                    Fluyt or Galleon or PortugueseGalleon or Galleass=>"Shore blocked; clear the landing or cancel recruitment",
                     _=>"Production exit blocked"
                 };
                 return;
@@ -1006,6 +1006,7 @@ namespace Frontier
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
             if(id==PortugueseOrdenanca&&HasPortugueseOrdenanca(player))CompletePortugueseOrdenanca(p);
+            if(id==GalleassSopracomito&&p.civilization==Italian)ApplyGalleassSopracomito(player);
             if(p.civilization=="coast"&&IsBritishChurchResearch(id))CompleteBritishChurchReform(p,id);
             if(p.civilization=="ottoman"&&IsPalaceResearch(id))CompleteOttomanPalaceReform(p,id);
         }

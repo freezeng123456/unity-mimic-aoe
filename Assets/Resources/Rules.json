@@ -38,6 +38,51 @@
   ],
   "entities": [
     {
+      "id": "italian_galleass",
+      "name": "Galleass",
+      "description": "Italian oared warship with a bow cannon, a 16-shot roundel and a ram. Carries 24 population and recruits troops beside a clear shore.",
+      "producer": "dock",
+      "civilization": "italian",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "civilian": false,
+      "damageKind": 1,
+      "width": 1,
+      "depth": 1,
+      "batch": 1,
+      "canReceiveHealing": false,
+      "cost": {
+        "wood": 400,
+        "coin": 400
+      },
+      "repairCost": {
+        "wood": 400,
+        "coin": 400
+      },
+      "hp": 1240,
+      "radius": 1.22,
+      "speed": 2.65,
+      "vision": 26,
+      "damage": 35,
+      "siegeDamage": 48,
+      "range": 16.5,
+      "period": 2.8,
+      "windup": 0.5,
+      "projectileSpeed": 24,
+      "splash": 1.1,
+      "time": 64,
+      "population": 5,
+      "age": 2,
+      "trainXp": 42,
+      "killXp": 72,
+      "rangedResist": 0.34,
+      "siegeResist": 0.18,
+      "trainingLimit": 3,
+      "transportShip": true,
+      "transportCapacity": 24
+    },
+    {
       "id": "bank_wagon",
       "name": "Bank Wagon",
       "description": "Deploys into a Bank on clear land. Counts against the normal Bank limit.",
@@ -12200,6 +12245,31 @@
   ],
   "techs": [
     {
+      "id": "italian_galleass_sopracomito",
+      "name": "Sopracomito",
+      "description": "Galleasses sail 15% faster and recharge Ram and Roundel twice as fast.",
+      "age": 2,
+      "speed": 0.15,
+      "civilization": "italian",
+      "building": "",
+      "units": [
+        "italian_galleass"
+      ]
+    },
+    {
+      "id": "italian_galleass_roundel_drill",
+      "name": "Roundel Drill",
+      "description": "Improves the damage and range of the Galleass cannon and Roundel.",
+      "age": 3,
+      "attack": 0.25,
+      "rangedRange": 3,
+      "civilization": "italian",
+      "building": "",
+      "units": [
+        "italian_galleass"
+      ]
+    },
+    {
       "id": "spanish_reconquista",
       "name": "Reconquista",
       "description": "For every 3 Pikemen, Rodeleros or Crossbowmen lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
@@ -20547,6 +20617,66 @@
     }
   ],
   "cards": [
+    {
+      "id": "italian_galleass_2",
+      "name": "1 Galleass",
+      "description": "Delivers Galleasses to a completed harbor. Requires housing and clear launch water.",
+      "age": 2,
+      "count": 1,
+      "civilization": "italian",
+      "unit": "italian_galleass",
+      "travel": 45
+    },
+    {
+      "id": "italian_galleass_repeat_3",
+      "name": "1 Galleass (Repeatable)",
+      "description": "A repeatable Galleass delivery to a completed harbor.",
+      "age": 3,
+      "count": 1,
+      "repeatable": true,
+      "civilization": "italian",
+      "unit": "italian_galleass",
+      "travel": 45
+    },
+    {
+      "id": "italian_galleass_pair_3",
+      "name": "2 Galleasses",
+      "description": "Delivers Galleasses to a completed harbor. Requires housing and clear launch water.",
+      "age": 3,
+      "count": 2,
+      "coinCost": 500,
+      "civilization": "italian",
+      "unit": "italian_galleass",
+      "travel": 45
+    },
+    {
+      "id": "italian_galleass_squadron_4",
+      "name": "3 Galleasses",
+      "description": "Delivers Galleasses to a completed harbor. Requires housing and clear launch water.",
+      "age": 4,
+      "count": 3,
+      "civilization": "italian",
+      "unit": "italian_galleass",
+      "travel": 45
+    },
+    {
+      "id": "card_italian_galleass_sopracomito",
+      "name": "Sopracomito",
+      "description": "Galleasses sail 15% faster and recharge Ram and Roundel twice as fast.",
+      "age": 2,
+      "civilization": "italian",
+      "tech": "italian_galleass_sopracomito",
+      "travel": 35
+    },
+    {
+      "id": "card_italian_galleass_roundel_drill",
+      "name": "Roundel Drill",
+      "description": "Improves the damage and range of the Galleass cannon and Roundel.",
+      "age": 3,
+      "civilization": "italian",
+      "tech": "italian_galleass_roundel_drill",
+      "travel": 35
+    },
     {
       "id": "card_spanish_reconquista",
       "name": "Reconquista",

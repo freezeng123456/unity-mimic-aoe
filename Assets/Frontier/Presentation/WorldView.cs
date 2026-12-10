@@ -884,8 +884,13 @@ namespace Frontier
                 float muzzle=ProceduralArt.AuthoredMuzzleHeight(sourceId,sourceId is "gunboat" or World.DanishCutter?.83f:
                     sourceId==World.IncaRidgeCitadel?2.82f:1.25f);
                 Vector3 start=new Vector3(p.start.x,world.SurfaceHeight(p.start,source?.def.waterborne??false)+muzzle,p.start.y);
-                start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
+                if(!p.galleassRoundel)start=ResolveMuzzleOrigin(p.source,p.firedAt)??start;
                 Vector3 finish=new Vector3(end.x,world.SurfaceHeight(end,!p.ridgeJavelin&&target?.def.waterborne==true)+(p.ridgeJavelin?.12f:.8f),end.y);
+                if(p.galleassRoundel)
+                {
+                    start.y=MapTopology.WaterHeight+.58f;
+                    start+=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(finish-start,Vector3.up)*.40f,.72f);
+                }
                 if(sourceId==World.IncaRaft)
                 {
                     DrawRaftVolley(world,start,finish,t,ref used);
@@ -900,7 +905,7 @@ namespace Frontier
                 bool jet=sourceId=="flamethrower",javelin=p.ridgeJavelin||ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin,bolt=sourceId is World.SpanishCrossbowman or World.PortugueseCrossbowman;
                 bool woundArrow=sourceId==World.IncaBowman&&p.kind==DamageKind.Ranged;
-                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.ridgeJavelin?1.7f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
+                float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.ridgeJavelin?1.7f:p.galleassRoundel?.45f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;
                 Vector3 pos=Vector3.Lerp(start,finish,t);pos.y+=Mathf.Sin(t*Mathf.PI)*arc;
                 Vector3 direction=(finish-start).normalized;
                 float trail=jet?1.45f:javelin?1.16f:bolt?.46f:arrow?.75f:naval?1.15f:stone?.13f:p.splash>0?.65f:.4f;

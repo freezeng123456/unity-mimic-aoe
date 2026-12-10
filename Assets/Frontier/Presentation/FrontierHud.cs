@@ -162,6 +162,13 @@ namespace Frontier
                 key=unchecked((key*31+(game.Controls.IncaConvertMode?1:0))*31+(selected.incaConvertReadyAt>game.World.Time?1:0));
             if(selected?.def.id==World.IncaRunner)
                 key=unchecked((key*31+(game.Controls.RidgeJavelinMode?1:0))*31+(selected.ridgeJavelinReadyAt>game.World.Time?1:0));
+            if(selected?.def.id==World.Galleass)
+            {
+                var world=game.World;
+                key=unchecked(key*31+(game.Controls.GalleassRamMode?1:0));
+                key=unchecked(key*31+world.GalleassAbilityReason(p.id,selected,false).GetHashCode());
+                key=unchecked(key*31+world.GalleassAbilityReason(p.id,selected,true).GetHashCode());
+            }
             return unchecked((key*31+(game.CanSubmitOrders?1:0))*31+(game.Controls.HealMode?1:0));
         }
         private RectTransform Rect(Transform parent,string name,Rect r,bool bottom=false)
@@ -760,6 +767,19 @@ namespace Frontier
                 "Pay for Japanese infantry. Move beside a clear shore to land them when training is complete.",e.Complete&&e.garrisonedIn==0);
             if(World.IsTrainingTransport(e.def.id))add("RECRUIT TROOPS",()=>ShowMobileRecruitment(e),
                 "Stop at a visible clear shore. The "+e.def.name+" stays anchored until its recruits land or their orders are cancelled.",e.Complete&&e.garrisonedIn==0);
+            if(e.def.id==World.Galleass)
+            {
+                int player=game.LocalPlayerSlot;
+                string ram=game.World.GalleassAbilityReason(player,e,false);
+                string roundel=game.World.GalleassAbilityReason(player,e,true);
+                string recharge=game.World.GalleassAbilityRecharge(player).ToString("0")+"s";
+                add(game.Controls.GalleassRamMode?"CANCEL RAM":"RAM",()=>game.Controls.BeginGalleassRam(e.id),
+                    FrontierLocale.Translate(interfaceLanguage,"Sail into contact with a hostile ship.")+" "+recharge+" "+FrontierLocale.Translate(interfaceLanguage,ram),
+                    game.CanSubmitOrders&&(game.Controls.GalleassRamMode||ram==""));
+                add("ROUNDEL",()=>SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.GalleassRoundel,
+                    actors=new[]{e.id}}),FrontierLocale.Translate(interfaceLanguage,"Fire 16 shots around the ship.")+" "+recharge+" "+FrontierLocale.Translate(interfaceLanguage,roundel),
+                    game.CanSubmitOrders&&roundel=="");
+            }
             bool ordinaryLandSelection=e.def.kind==EntityKind.Unit&&!e.def.waterborne&&
                 (e.def.id!=World.RegentDefinition||game.Controls.HasOrdinaryLandUnitSelection());
             if(ordinaryLandSelection)add("GARRISON [G]",()=>game.Controls.BeginGarrison(),"Choose a completed friendly shelter, including a damaged one. Capacity is checked on arrival.",true);
@@ -1165,6 +1185,8 @@ namespace Frontier
                 return "Build Fune to fish and ferry troops, Atakebune to land new infantry, and Tekkousen for shore bombardment. Ships repair at a paid berth.";
             if(entity.def.id=="dock"&&entity.owner>=0&&world.Players[entity.owner].civilization=="river")
                 return "Build the Fluyt from Age II. It carries land troops and trains infantry and cavalry at a visible clear shore.";
+            if(entity.def.id=="dock"&&entity.owner>=0&&world.Players[entity.owner].civilization==World.Italian)
+                return "Build the Age II Galleass to carry and recruit troops. Its ram pursues ships and its roundel covers all directions.";
             if(entity.def.id=="dock"&&entity.owner>=0&&World.IsGalleon(World.TrainingTransportFor(world.Players[entity.owner].civilization)))
                 return world.Players[entity.owner].civilization==World.Mexico
                     ?"Receive Captured Galleons at a completed harbor, then recruit infantry or cavalry beside a visible clear shore."
@@ -1311,9 +1333,9 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;
-            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.GalleassRamMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
+            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.GalleassRamMode?"Ram · Choose enemy ship":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
             if(!contextLineVisible)summary="";
             if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")summary+="\n"+reason;
             orders.text=summary;

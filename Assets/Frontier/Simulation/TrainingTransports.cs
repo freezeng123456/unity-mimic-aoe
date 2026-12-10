@@ -15,6 +15,7 @@ namespace Frontier
         {
             "river" => Fluyt,
             Portuguese => PortugueseGalleon,
+            Italian => Galleass,
             "coast" or "france" or "ottoman" or Spanish or German or Swedish or Indian or Russian or
                 "malta" or Denmark or Poland or Mexico => Galleon,
             _ => ""
@@ -22,7 +23,7 @@ namespace Frontier
 
         internal static bool IsGalleon(string definition) => definition is Galleon or PortugueseGalleon;
 
-        internal static bool IsTrainingTransport(string definition) => definition == Fluyt || IsGalleon(definition);
+        internal static bool IsTrainingTransport(string definition) => definition is Fluyt or Galleass || IsGalleon(definition);
 
         internal static bool IsTrainingTransportRecruiting(EntityState ship) =>
             ship != null && IsTrainingTransport(ship.def.id) && ship.queue.Count > 0;
@@ -42,7 +43,7 @@ namespace Frontier
         internal static Cost ShipmentPrice(CardDef card) =>
             card.id is CapturedGalleonsCommerce or CapturedGalleonsFortress ? new Cost(300, 300, 0) : new Cost(0, 0, card.coinCost);
 
-        private int GalleonsInTransit(int player, string definition, ShipmentJob arriving)
+        private int TrainingShipsInTransit(int player, string definition, ShipmentJob arriving)
         {
             int count = 0;
             foreach (var shipment in Players[player].shipments)

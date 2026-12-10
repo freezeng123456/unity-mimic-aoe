@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveGalleassRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSharedGalleonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseGalleonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseOrdenancaRules(previous)&&hash==RulesHash(previous))return true;
@@ -446,6 +447,10 @@ namespace Frontier
                     Require(!beforeFishTraps&&e.owner>=0&&savedLayout.IsWater(e.position),"fish trap location or rule catalog");
                 Require(SnapshotCodec.Finite(e.ravineSprintReadyAt)&&e.ravineSprintReadyAt>=0&&e.ravineSprintReadyAt<=s.time+RavineSprintCooldown+.001f&&
                     (e.ravineSprintReadyAt==0||definition.id==IncaRavineRunner&&e.owner>=0&&e.Alive),"Ravine Runner sprint");
+                Require(ValidGalleassCooldown(e.galleassRamReadyAt,s.time)&&ValidGalleassCooldown(e.galleassRoundelReadyAt,s.time)&&
+                    (e.galleassRamReadyAt==0&&e.galleassRoundelReadyAt==0||definition.id==Galleass&&e.Alive&&e.Complete&&
+                        e.owner>=0&&s.players[e.owner].state.civilization==Italian&&s.players[e.owner].state.age>=2),
+                    "Galleass ability cooldown");
                 Require(SnapshotCodec.Finite(e.ridgeJavelinReadyAt)&&e.ridgeJavelinReadyAt>=0&&e.ridgeJavelinReadyAt<=s.time+RidgeJavelinCooldown+.001f&&
                     (e.ridgeJavelinReadyAt==0||definition.id==IncaRunner&&e.owner>=0&&e.Alive&&
                         s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2),"Trail Warden javelin cooldown");
@@ -701,6 +706,7 @@ namespace Frontier
                     if(order.bridgeTransitIndex>0)
                         Require(definition.kind==EntityKind.Unit&&!definition.waterborne&&e.garrisonedIn==0&&ReferenceEquals(order,saved.orders[0])&&
                             order.kind!=OrderKind.Stop&&order.kind!=OrderKind.Hold&&savedLayout.Bridges[order.bridgeTransitIndex-1].Approach(e.position),"bridge transit actor or position");
+                    if(order.kind==OrderKind.GalleassRam)ValidateGalleassRam(s,rules,saved,order,Require);
                     if(order.kind==OrderKind.DeployTown)Require(definition.id==CoveredWagon&&e.owner>=0&&
                         s.players[e.owner].state.civilization==Portuguese&&order.target==0,"covered wagon deployment");
                     if(order.kind==OrderKind.DeployDojo)Require(definition.id==DojoRickshaw&&e.owner>=0&&
@@ -1285,8 +1291,13 @@ namespace Frontier
             foreach(int value in s.visibility)Require(value>=0&&value<=2,"visibility cell");
             foreach(var projectile in s.projectiles)
             {
-                Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&ids.Contains(projectile.target)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
+                Require(projectile!=null&&projectile.owner>=-1&&projectile.owner<count&&(ids.Contains(projectile.target)||projectile.galleassRoundel&&projectile.target==0)&&ids.Contains(projectile.source)&&SnapshotCodec.Finite(projectile.hitAt)&&SnapshotCodec.Finite(projectile.damage)&&projectile.damage>=0,"projectile state");
                 if(projectile.ridgeJavelin)ValidateRidgeJavelin(s,projectile,Require);
+                if(projectile.galleassRoundel)
+                {
+                    Require(!activeCeasefire,"Galleass roundel during ceasefire");
+                    ValidateGalleassRoundel(s,projectile,Require);
+                }
             }
             ValidateSiegeArcherySnapshot(rules,s,teams,Require);
             ValidateHillsideWounds(s,teams,activeCeasefire,treaty&&objective.status=="active"&&s.time<TreatyDuration(objective.mode),Require);

@@ -386,12 +386,13 @@ namespace Frontier
                         Send(new GameCommand{kind=CommandKind.CancelQueue,actors=new[]{boat.id},index=0});
                     continue;
                 }
-                if(boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.DockRepair)continue;
+                if(World.IsGalleassRamming(boat)||boat.orders.Count>0&&boat.orders.Peek().kind==OrderKind.DockRepair)continue;
                 if(boat.hp<world.MaxHp(boat)*.45f&&AiResourceContinuity072.MayRepair(world,player,boat))
                 {
                     var repairDock=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="dock"&&!Threatened(e.position,enemies));
                     if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)continue;
                 }
+                if(boat.def.id==World.Galleass&&TryGalleassAbility(boat,enemies))continue;
                 if(trainingTransport&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
                     world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=world.RangedRange(enemy)+2)&&
                     world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;
@@ -426,6 +427,24 @@ namespace Frontier
                     if(farthest>4)Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.AttackMove,point=patrol});
                 }
             }
+        }
+        private bool TryGalleassAbility(EntityState ship,List<EntityState> enemies)
+        {
+            float range=world.GalleassRoundelRange(player);
+            int nearbyShips=0;
+            EntityState ramTarget=null;
+            foreach(var enemy in enemies)
+            {
+                if(!enemy.Alive||!enemy.def.waterborne||!world.IsVisible(player,enemy))continue;
+                if((enemy.position-ship.position).sqrMagnitude<=range*range)nearbyShips++;
+                if(enemy.def.damage>0&&world.EdgeDistance(ship,enemy)<=6&&
+                    (ramTarget==null||world.EdgeDistance(ship,enemy)<world.EdgeDistance(ship,ramTarget)))
+                    ramTarget=enemy;
+            }
+            if(nearbyShips>=2&&world.GalleassAbilityReason(player,ship,true)==""&&
+                Send(new GameCommand{kind=CommandKind.GalleassRoundel,actors=new[]{ship.id}}).accepted)return true;
+            return ramTarget!=null&&world.GalleassRamTargetReason(player,ship,ramTarget)==""&&
+                Send(new GameCommand{kind=CommandKind.GalleassRam,actors=new[]{ship.id},target=ramTarget.id}).accepted;
         }
         private bool CanSpend(Cost cost,Cost reserve)
         {

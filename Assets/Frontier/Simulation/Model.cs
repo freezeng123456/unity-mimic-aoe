@@ -9,8 +9,8 @@ namespace Frontier
     public enum DamageKind { Melee, Ranged, Siege }
     public enum MovementFormation { Automatic, Line, Loose, Column, Flank, Square, Ring }
     [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192, SiegeTrooper=16384, Mercenary=32768 }
-    public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo, SurveyResource, DeployPasture, Convert, DeployRidgeCitadel, DeployFieldDefense, DeployFieldMarket, Patrol, PatrolOrigin, DeployFieldWorks, DeployBank }
-    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract, RegionalRevolt, DanishRequisition, FolwarkCharter, ProcessPolishPig, IncaCeremony, RavineSprint, RidgeJavelin, RansomExplorer, FundCommerceContract, BuildPalisadeLine, ConvertPalisadeGate, TogglePalisadeGate, SendAllyAid, RequestAllyAid, RequestAllyTactic, StartRecurringAllyAid, CancelRecurringAllyAid, SetAllyTrainingFocus, SetAllyStrategy, SetTeamAgeBudget, SetPalisadeGatePolicy }
+    public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo, SurveyResource, DeployPasture, Convert, DeployRidgeCitadel, DeployFieldDefense, DeployFieldMarket, Patrol, PatrolOrigin, DeployFieldWorks, DeployBank, GalleassRam }
+    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract, RegionalRevolt, DanishRequisition, FolwarkCharter, ProcessPolishPig, IncaCeremony, RavineSprint, RidgeJavelin, RansomExplorer, FundCommerceContract, BuildPalisadeLine, ConvertPalisadeGate, TogglePalisadeGate, SendAllyAid, RequestAllyAid, RequestAllyTactic, StartRecurringAllyAid, CancelRecurringAllyAid, SetAllyTrainingFocus, SetAllyStrategy, SetTeamAgeBudget, SetPalisadeGatePolicy, GalleassRam, GalleassRoundel }
     public enum PoliticalPhase { Empire, Revolutionary, CivilianRebuilt }
     [Serializable] public struct Cost
     {
@@ -181,6 +181,7 @@ namespace Frontier
         public float incaHealerWork,incaConvertReadyAt;
         public float ravineSprintReadyAt;
         public float ridgeJavelinReadyAt;
+        public float galleassRamReadyAt,galleassRoundelReadyAt;
         public float explorerRecoverAt;
         public float cordBindUntil;
         public float meleeSnareUntil;
@@ -311,7 +312,7 @@ namespace Frontier
     [Serializable] public class ProjectileState
     {
         public float baseDamage,siegeDamage; public DamageKind baseKind;
-        public bool incendiary,launchedGrenade,ridgeJavelin;
+        public bool incendiary,launchedGrenade,ridgeJavelin,galleassRoundel;
         public int source,target,owner; public Vector2 start,end; public float firedAt,hitAt,damage,splash; public DamageKind kind;
     }
 }

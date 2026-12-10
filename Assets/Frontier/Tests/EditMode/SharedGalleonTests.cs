@@ -191,7 +191,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeSharedGalleon(RuleCatalog rules)
         {
-            var old = SnapshotCodec.Clone(rules);
+            var old = ItalianGalleassTests.CatalogBeforeGalleass(rules);
             old.entities = old.entities.Where(e => e.id != World.Galleon).ToArray();
             old.cards = old.cards.Where(c => c.unit != World.Galleon && c.unit != World.PortugueseGalleon).ToArray();
             return old;

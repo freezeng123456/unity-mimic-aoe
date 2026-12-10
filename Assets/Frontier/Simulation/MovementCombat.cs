@@ -44,6 +44,7 @@ namespace Frontier
                 if(order!=null&&order.kind==OrderKind.Convert){TickIncaConversion(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.SurveyResource){TickResourceSurvey(e,order,dt);continue;}
+                if(order?.kind==OrderKind.GalleassRam){TickGalleassRam(e,order,dt);continue;}
                 if(order!=null&&TickNavalTransportOrder(e,order,dt))continue;
                 if(order!=null&&(IsFieldWorksOrder(order.kind)||order.kind is OrderKind.DeployFactory or OrderKind.DeployTown or OrderKind.DeployDojo or OrderKind.DeployPasture or OrderKind.DeployRidgeCitadel or OrderKind.DeployBank))
                 {TickWagonDeployment(e,order,dt);continue;}
@@ -156,6 +157,12 @@ namespace Frontier
             for(int i=Projectiles.Count-1;i>=0;i--)
             {
                 var p=Projectiles[i];if(Time<p.hitAt)continue;
+                if(p.galleassRoundel)
+                {
+                    ResolveGalleassRoundel(p);
+                    Projectiles.RemoveAt(i);
+                    continue;
+                }
                 if(p.ridgeJavelin)
                 {
                     ResolveRidgeJavelin(p);

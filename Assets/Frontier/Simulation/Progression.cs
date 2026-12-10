@@ -170,7 +170,7 @@ namespace Frontier
             int limit=UnitLimit(player,definition);
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);
-            if(IsGalleon(definition.id))count+=GalleonsInTransit(player,definition.id,arriving);
+            if(IsTrainingTransport(definition.id))count+=TrainingShipsInTransit(player,definition.id,arriving);
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;

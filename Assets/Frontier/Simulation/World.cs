@@ -158,6 +158,8 @@ namespace Frontier
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             e.ravineSprintReadyAt=0;
             e.ridgeJavelinReadyAt=0;
+            e.galleassRamReadyAt=e.galleassRoundelReadyAt=0;
+            if(IsGalleassRamming(e))e.orders.Clear();
             e.cordBindUntil=0;
             e.meleeSnareUntil=0;
             e.hillsideWound=default;
@@ -226,6 +228,8 @@ namespace Frontier
             if(c.kind==CommandKind.NizamAssault)return UseNizamAssault(c);
             if(c.kind==CommandKind.RavineSprint)return SprintRavine(c);
             if(c.kind==CommandKind.RidgeJavelin)return LaunchRidgeJavelin(c);
+            if(c.kind==CommandKind.GalleassRam)return BeginGalleassRam(c);
+            if(c.kind==CommandKind.GalleassRoundel)return LaunchGalleassRoundel(c);
             if(c.kind==CommandKind.RansomExplorer)return RansomExplorer(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2&&!NizamAssaultActive(e)){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}
@@ -270,6 +274,7 @@ namespace Frontier
             if(!System.Enum.IsDefined(typeof(OrderKind),c.order))return CommandResult.Fail("Invalid order");
             if(c.order==OrderKind.Heal)return IssueHealOrders076(c);
             if(c.order==OrderKind.Convert)return IssueIncaConversion(c);
+            if(c.order==OrderKind.GalleassRam)return CommandResult.Fail("Use the Galleass ram command");
             if(c.order==OrderKind.PatrolOrigin)return CommandResult.Fail("Use Patrol to set a route");
             bool patrol=c.order==OrderKind.Patrol;
             bool fleetFormation=IsNavalFormation(c.formation);
