@@ -111,6 +111,7 @@ namespace Frontier
                 int state=(actor.stealth?1:0)+(actor.stealthReadyAt>game.World.Time?2:0)+
                     (actor.orders.Count>0&&actor.orders.Peek().kind==OrderKind.Scout?4:0)+(actor.autoHeal?8:0);
                 if(game.World.CanSprintRavine(actor,game.LocalPlayerSlot))state+=16;
+                if(actor.def.waterborne&&game.World.CanScout(actor))state+=32;
                 unchecked{key=key*31+state;}
             }
             // Arrival and release change the Ungarrison count and availability.

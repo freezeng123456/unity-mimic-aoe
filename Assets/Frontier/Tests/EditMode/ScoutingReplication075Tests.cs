@@ -132,6 +132,30 @@ namespace Frontier.Tests
             public void Dispose()=>recorder.Dispose();
         }
 
+        [Test] public void NavalScoutCommandSurvivesLanReplicaColdRestoreAndReplay()
+        {
+            var world=Prepared();
+            var gunboat=world.Rules.Entity("gunboat");
+            var scout=world.Spawn(gunboat.id,2,world.WaterNavigation.NearestWalkable(new Vector2(64,22),gunboat.radius));
+            world.Fog.Tick(world.Entities);
+            using var session=new Session(world);
+            session.Send(Order(scout,OrderKind.Scout),"remote");
+            Step(session.simulation,8);
+            var leg=scout.orders.Peek();
+            Assert.IsTrue(leg.hasResolvedPoint);
+            Assert.IsTrue(world.WaterNavigation.IsWalkable(leg.resolvedPoint,gunboat.radius));
+            session.Publish();
+            var early=new Checkpoint(session.simulation);
+            var cold=ColdSimulation(session.simulation);
+            Step(session.simulation,48);
+            Step(cold,48);
+            var later=new Checkpoint(session.simulation);
+            later.Check(cold);
+            Assert.AreEqual(OrderKind.Scout,cold.World.Get(scout.id).orders.Peek().kind);
+            session.Publish();
+            CheckColdReplay(session,early,later);
+        }
+
         static MatchSimulation ColdSimulation(MatchSimulation original)
         {
             var coldWorld=World.Restore(original.World.Rules,JsonUtility.FromJson<WorldSnapshot>(State(original.World)));

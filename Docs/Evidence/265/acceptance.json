@@ -1,0 +1,74 @@
+{
+  "candidate": 265,
+  "baseline": "064ede7",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "lanProtocol": 11,
+  "editMode": {
+    "path": "Builds/NavalScouting265/edit-full.xml",
+    "sha256": "79680768092890f583246c27af5012deae7b55c627a562b12efe3511f329766c",
+    "passed": 69,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.NavalFormationTests": 6,
+      "Frontier.Tests.NavalScouting265Tests": 4,
+      "Frontier.Tests.Scouting075Tests": 30,
+      "Frontier.Tests.ScoutingCoordination239Tests": 3,
+      "Frontier.Tests.ScoutingReplication075Tests": 16,
+      "Frontier.Tests.ScoutingThreat075Tests": 6
+    }
+  },
+  "playMode": {
+    "path": "Builds/NavalScouting265/play.xml",
+    "sha256": "f8f39b5774ccf06f1201bd8c4b7743883333f9342b1076d0d5470d144af0e32f",
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.ScoutingCoordinationInputTests": 2,
+      "Frontier.Tests.ScoutingInput075Tests": 6
+    }
+  },
+  "waterExploration": {
+    "seed": 314159,
+    "simulationSeconds": 22,
+    "maps": {
+      "winding": {
+        "start": [
+          59.0,
+          17.0
+        ],
+        "reached": [
+          68.91,
+          87.09
+        ],
+        "newWaterCells": 1170
+      },
+      "estuary": {
+        "start": [
+          60.0,
+          25.0
+        ],
+        "reached": [
+          70.0,
+          53.92
+        ],
+        "newWaterCells": 561
+      }
+    }
+  },
+  "retreat": {
+    "map": "river",
+    "enemy": "frigate",
+    "retreatToPreviouslyExploredWater": true,
+    "distanceGainAfterTwoSeconds": 7.2,
+    "hiddenFrigateCausesRetreat": false
+  },
+  "manualInput": "macOS Unity batch Play Mode, action button and right-click using Unity Input System; the minimap pixel was checked before and after manual control.",
+  "replication": "Remote player two issues the scout order through LAN authority. Wire replication, independent continuation after a cold restore, and replay seeks match the authoritative checkpoints."
+}

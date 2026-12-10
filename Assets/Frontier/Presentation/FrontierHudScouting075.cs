@@ -22,7 +22,7 @@ namespace Frontier
                     game.Controls.CancelTargetMode();
                     SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Order,actors=scouts.ToArray(),order=allScouting?OrderKind.Stop:OrderKind.Scout,append=!allScouting&&game.Controls.Shift});
                     InvalidateActions();
-                },"Explore reachable ground and spread out from allied scouts. The minimap marks the selected scout's next destination. Hold Shift to queue.",true);
+                },"Explore reachable terrain or water and spread out from allied scouts in the same movement channel. The minimap marks the next destination. Hold Shift to queue.",true);
             if(stealthUnit!=null)
             {
                 string reason=w.StealthReason(game.LocalPlayerSlot,stealthUnit);

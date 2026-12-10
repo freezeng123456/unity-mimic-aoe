@@ -7,9 +7,12 @@ namespace Frontier
     {
         const float ScoutReviewSeconds075=1.2f;
         const float ScoutDetectorMargin075=1.5f;
+        private static bool ScoutUnitDefinition(EntityDef definition)=>definition.kind==EntityKind.Unit&&
+            (definition.waterborne?PatrolUnitDefinition(definition):definition.scout||(definition.tags&Tags.Explorer)!=0);
+
         public bool CanScout(EntityState actor)=>actor!=null&&actor.Alive&&actor.Complete&&actor.owner>=0&&
-            IsPlayerActive(actor.owner)&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
-            (actor.Scout||(actor.def.tags&Tags.Explorer)!=0);
+            IsPlayerActive(actor.owner)&&actor.garrisonedIn==0&&ScoutUnitDefinition(actor.def)&&
+            (!actor.def.waterborne||actor.occupants.Count==0&&!IsFluytRecruiting(actor));
 
         bool HasOtherSurvivingUnit075(EntityState actor)
         {
@@ -123,7 +126,12 @@ namespace Frontier
                     float range=ScoutDetectionRange075(enemy);
                     if(range>0)threats.Add(new ScoutThreat075(enemy,range+ScoutDetectorMargin075));
                 }
-                else if(HasFirepower(enemy))threats.Add(new ScoutThreat075(enemy,ScoutWeaponHazard075(enemy)));
+                else if(HasFirepower(enemy)&&(!actor.def.waterborne||CanAttackTarget(enemy,actor)))
+                {
+                    float hazard=actor.def.waterborne?
+                        Mathf.Max(8,RangedRange(enemy,actor)+enemy.def.radius+actor.def.radius+2):ScoutWeaponHazard075(enemy);
+                    threats.Add(new ScoutThreat075(enemy,hazard));
+                }
             }
             return threats;
         }
@@ -165,9 +173,10 @@ namespace Frontier
         }
         bool ScoutRouteSafe075(EntityState actor,Vector2 goal,List<ScoutThreat075> threats)
         {
-            if(!Navigation.IsWalkable(goal,actor.def.radius)||ScoutClearance075(actor.position,threats)<0||ScoutClearance075(goal,threats)<0)return false;
-            if(Navigation.ClearLine(actor.position,goal,actor.def.radius))return ScoutSegmentSafe075(actor.position,goal,threats);
-            var path=Navigation.FindPath(actor.position,goal,actor.def.radius);
+            var navigation=NavigationFor(actor.def);
+            if(!navigation.IsWalkable(goal,actor.def.radius)||ScoutClearance075(actor.position,threats)<0||ScoutClearance075(goal,threats)<0)return false;
+            if(navigation.ClearLine(actor.position,goal,actor.def.radius))return ScoutSegmentSafe075(actor.position,goal,threats);
+            var path=navigation.FindPath(actor.position,goal,actor.def.radius);
             if(path.Count<2||(path[0]-actor.position).sqrMagnitude>.001f||(path[path.Count-1]-goal).sqrMagnitude>.001f)return false;
             for(int i=1;i<path.Count;i++)if(!ScoutSegmentSafe075(path[i-1],path[i],threats))return false;
             return true;
@@ -185,10 +194,15 @@ namespace Frontier
             goal=actor.position;float current=ScoutClearance075(actor.position,threats),best=current+.5f;
             // An emergency escape must be a genuinely clear local leg. It may
             // begin inside weapon reach; every threat distance must not shrink.
-            for(int ring=1;ring<=2;ring++)for(int direction=0;direction<16;direction++)
+            var navigation=NavigationFor(actor.def);
+            // A short escape leg can fit around a bend where a full land-sized leg hits a bank.
+            int firstRing=actor.def.waterborne?0:1;
+            for(int ring=firstRing;ring<=2;ring++)for(int direction=0;direction<16;direction++)
             {
-                float angle=direction*Mathf.PI/8;var point=actor.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(ring*7);
-                if(Fog.At(actor.owner,point)==VisibilityState.Unexplored||!Navigation.IsWalkable(point,actor.def.radius)||!Navigation.ClearLine(actor.position,point,actor.def.radius))continue;
+                float angle=direction*Mathf.PI/8,distance=ring==0?3.5f:ring*7;
+                var point=actor.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*distance;
+                if(Fog.At(actor.owner,point)==VisibilityState.Unexplored||!navigation.IsWalkable(point,actor.def.radius)||
+                    !navigation.ClearLine(actor.position,point,actor.def.radius))continue;
                 bool away=true;foreach(var threat in threats)if(Vector2.Dot(actor.position-threat.point,point-actor.position)<-.001f){away=false;break;}
                 float score=ScoutClearance075(point,threats);if(away&&score>best){best=score;goal=point;}
             }
@@ -208,7 +222,8 @@ namespace Frontier
             var targets=new List<ScoutReservation075>();
             foreach(var scout in Entities)
             {
-                if(scout.id==actor.id||!AreAllies(actor.owner,scout.owner)||scout.orders.Count==0||!CanScout(scout))continue;
+                if(scout.id==actor.id||scout.def.waterborne!=actor.def.waterborne||!AreAllies(actor.owner,scout.owner)||
+                    scout.orders.Count==0||!CanScout(scout))continue;
                 var leg=scout.orders.Peek();
                 if(leg.kind!=OrderKind.Scout||!leg.hasResolvedPoint||leg.scoutRetreat)continue;
                 float spacing=Mathf.Clamp((VisionRange(actor)+VisionRange(scout))*.55f,10,24);
@@ -237,13 +252,14 @@ namespace Frontier
             List<ScoutReservation075> reservations,bool allowSharedSector,out Vector2 goal)
         {
             goal=actor.position;var candidates=new List<ScoutCandidate075>();int cursor=(int)order.elapsed;
+            var navigation=NavigationFor(actor.def);
             // The fog grid identifies the frontier. Visible hazards and
             // allied destinations guide the choice of a reachable sector.
             for(int i=0;i<1024;i++)
             {
                 int index=(cursor+i)%1024;var point=new Vector2(2+(index%32)*4,2+(index/32)*4);
-                if(Fog.At(actor.owner,point)!=VisibilityState.Unexplored||!Navigation.IsWalkable(point,actor.def.radius)||
-                    Layout.RequiresTransport&&Layout.LandRegion(actor.position)!=Layout.LandRegion(point))continue;
+                if(Fog.At(actor.owner,point)!=VisibilityState.Unexplored||!navigation.IsWalkable(point,actor.def.radius)||
+                    !actor.def.waterborne&&Layout.RequiresTransport&&Layout.LandRegion(actor.position)!=Layout.LandRegion(point))continue;
                 bool frontier=false;
                 for(int d=0;d<4;d++)
                 {var near=point+(d==0?Vector2.right:d==1?Vector2.left:d==2?Vector2.up:Vector2.down)*4;if(Fog.At(actor.owner,near)!=VisibilityState.Unexplored){frontier=true;break;}}
@@ -285,7 +301,7 @@ namespace Frontier
         {
             order.resolvedPoint=goal;
             order.hasResolvedPoint=true;
-            order.destinationVersion=Navigation.Version;
+            order.destinationVersion=NavigationFor(actor.def).Version;
             order.scoutRetreat=retreat;
             InvalidateCommandPath(actor);
         }
@@ -306,7 +322,7 @@ namespace Frontier
                 if(actor.orders.Count>1){actor.orders.Dequeue();actor.status="Scout leg complete";return;}
                 order.destinationRetryAt=Time;
             }
-            if(Time>=order.destinationRetryAt||order.hasResolvedPoint&&order.destinationVersion!=Navigation.Version)
+            if(Time>=order.destinationRetryAt||order.hasResolvedPoint&&order.destinationVersion!=NavigationFor(actor.def).Version)
             {
                 order.destinationRetryAt=Time+ScoutReviewSeconds075;var threats=VisibleScoutThreats075(actor);
                 if(ScoutClearance075(actor.position,threats)<0)

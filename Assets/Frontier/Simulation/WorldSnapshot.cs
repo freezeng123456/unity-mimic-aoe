@@ -677,7 +677,7 @@ namespace Frontier
                     if(definition.id==RegentDefinition)Require(order.kind!=OrderKind.Garrison,"Regent cannot garrison a building");
                     Require(!order.scoutRetreat||order.kind==OrderKind.Scout&&order.hasResolvedPoint,"scout retreat destination");
                     if(order.kind==OrderKind.Scout)
-                        Require((definition.scout||(definition.tags&Tags.Explorer)!=0)&&definition.kind==EntityKind.Unit&&!definition.waterborne&&order.target==0&&order.elapsed>=0&&order.elapsed<=1024&&order.elapsed==Mathf.Floor(order.elapsed),"scouting order capability or cursor");
+                        Require(ScoutUnitDefinition(definition)&&order.target==0&&order.elapsed>=0&&order.elapsed<=1024&&order.elapsed==Mathf.Floor(order.elapsed),"scouting order capability or cursor");
                 }
                 Require(patrolCount==0||patrolCount>=2&&patrolCount<=MaxPatrolWaypoints&&patrolOrigins==1,"patrol route");
 
