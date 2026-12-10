@@ -372,12 +372,16 @@ namespace Frontier
                         {
                             Require(SpyglassMapPoint(cell)&&!savedLayout.IsWater(cell),"palisade cell");
                             int index=(int)cell.x+(int)cell.y*128;
-                            Require(s.landNavigation.blocked[index]!=e.palisadeGateOpen&&
-                                s.waterNavigation.blocked[index]!=e.palisadeGateOpen,"palisade obstacle");
+                            bool blocked=!GateClearsPublicRoute(e);
+                            Require(s.landNavigation.blocked[index]==blocked&&s.waterNavigation.blocked[index]==blocked,"palisade obstacle");
                         }
                     }
                 }
-                Require(!e.palisadeGateOpen||IsPalisadeGate(definition.id)&&e.Alive&&e.Complete,"open gate identity");
+                Require(e.palisadeGatePolicy==PalisadeGatePolicy.Manual||
+                    (e.palisadeGatePolicy is PalisadeGatePolicy.Automatic or PalisadeGatePolicy.Locked)&&
+                    IsPalisadeGate(definition.id)&&e.Alive&&e.Complete,"gate policy");
+                Require(!e.palisadeGateOpen||IsPalisadeGate(definition.id)&&e.Alive&&e.Complete&&
+                    e.palisadeGatePolicy!=PalisadeGatePolicy.Locked,"open gate identity");
                 if(definition.id==FieldWorksWagon)
                     Require(expedition&&e.owner>=0&&e.Complete,"Field Works Wagon identity");
                 if(definition.id==FishTrap)

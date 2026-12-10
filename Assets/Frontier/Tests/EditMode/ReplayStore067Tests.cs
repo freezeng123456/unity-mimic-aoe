@@ -65,6 +65,41 @@ namespace Frontier.Tests
             Assert.AreEqual(40,entry.EndStep);Assert.AreEqual("codec-match",entry.MatchId);Assert.AreEqual("river",entry.MapId);Assert.AreEqual(2,entry.PlayerCount);
             Assert.IsFalse(entry.MatchEnded,"A closed segment from an active match is not a whole-match result");Assert.IsFalse(entry.Incomplete);Assert.Greater(entry.DurationSeconds,0);
         }
+        [Test] public void GatePolicyRoundTripsAndLegacyRecordsCanOmitItsDefault()
+        {
+            string legacy=JsonUtility.ToJson(Fixture()).Replace(",\"palisadeGatePolicy\":0","");
+            Plain(legacy);
+            var legacyDocument=Read();
+            using(var replay=new ReplaySession(rules,legacyDocument,identity))
+                Assert.IsTrue(replay.Seek(replay.EndStep),replay.Error);
+
+            var world=new World(rules,314159,"france","ottoman",5);
+            world.Players[0].resources=new Cost(1000,1000,1000);
+            world.Fog.Reveal(0,new Vector2(64,64),128);
+            var line=Enumerable.Range(0,10).Select(i=>new Vector2(44+i*4,60))
+                .Select(point=>world.PreviewPalisadeLine(0,point,point)).First(preview=>preview.Valid);
+            var wall=world.Spawn(line.Wall,0,line.Center(0));
+            var simulation=new MatchSimulation(world,1);
+            using(var recorder=new ReplayRecorder(simulation,identity,segmentId:"codec-fixture",matchId:"codec-match"))
+            {
+                var converted=recorder.Issue(new GameCommand{player=0,kind=CommandKind.ConvertPalisadeGate,
+                    actors=new[]{wall.id},index=(int)PalisadeGatePolicy.Automatic});
+                Assert.IsTrue(converted.accepted,converted.reason);
+                Assert.IsTrue(simulation.Step());
+                var locked=recorder.Issue(new GameCommand{player=0,kind=CommandKind.SetPalisadeGatePolicy,
+                    actors=new[]{wall.id},index=(int)PalisadeGatePolicy.Locked});
+                Assert.IsTrue(locked.accepted,locked.reason);
+                Assert.IsTrue(simulation.Step());
+                ReplayStore.Write(path,recorder.Finish(),rules,identity);
+            }
+            using(var replay=new ReplaySession(rules,Read(),identity))
+            {
+                Assert.IsTrue(replay.Seek(replay.EndStep),replay.Error);
+                Assert.IsTrue(replay.Verified,replay.Error);
+                Assert.AreEqual(PalisadeGatePolicy.Locked,replay.World.Get(wall.id).palisadeGatePolicy);
+            }
+        }
+
         [Test] public void RejectedUnknownCommandEnumsAndNullInputFlagsSurviveStrictStorage()
         {
             var document=Fixture(invalidCommand:true);ReplayStore.Write(path,document,rules,identity);var loaded=Read();

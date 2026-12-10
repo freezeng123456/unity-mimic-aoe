@@ -162,8 +162,8 @@ namespace Frontier
             e.meleeSnareUntil=0;
             e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
-            if(e.def.kind==EntityKind.Building&&!e.palisadeGateOpen)SetBuildingObstacle(e,false);
-            e.palisadeGateOpen=false;
+            if(e.def.kind==EntityKind.Building&&!GateClearsPublicRoute(e))SetBuildingObstacle(e,false);
+            e.palisadeGateOpen=false;e.palisadeGatePolicy=PalisadeGatePolicy.Manual;
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);
             if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
@@ -211,6 +211,7 @@ namespace Frontier
             if(c.kind==CommandKind.BuildPalisadeLine)return BuildPalisadeLine(c);
             if(c.kind==CommandKind.ConvertPalisadeGate)return ConvertPalisadeGate(c);
             if(c.kind==CommandKind.TogglePalisadeGate)return TogglePalisadeGate(c);
+            if(c.kind==CommandKind.SetPalisadeGatePolicy)return SetPalisadeGatePolicy(c);
             if(c.kind==CommandKind.Resign)return ResignPlayer(c.player);
             if(c.kind==CommandKind.SetShipmentReceiver)return Players[c.player].civilization switch
             {Haudenosaunee=>SetRelayShipmentReceiver(c),Inca=>SetIncaShipmentReceiver(c),_=>SetDaimyoShipmentReceiver(c)};
@@ -451,7 +452,8 @@ namespace Frontier
                 TickWildlife(dt);
                 RebuildSpatial();
                 MaintainStealth075();
-                var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);
+                var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);TickAutomaticPalisadeGates();
+                LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);
                 TickTransportCargo();
                 TickLivestock(dt);
                 MaintainStealth075();

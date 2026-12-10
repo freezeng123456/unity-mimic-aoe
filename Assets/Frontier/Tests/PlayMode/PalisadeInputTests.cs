@@ -11,7 +11,7 @@ namespace Frontier.Tests
     public sealed class PalisadeInputTests : NativeInputFixture
     {
         [UnityTest]
-        public IEnumerator BuildMenuPlacesThreeSegmentsAndTheGateButtonOpensTheVisiblePassage()
+        public IEnumerator BuildMenuPlacesThreeSegmentsAndAnAutomaticGateWithLockControls()
         {
             var world=game.World;
             world.Players[0].resources.wood=500;
@@ -51,16 +51,33 @@ namespace Frontier.Tests
             yield return Ready();
             yield return Click(ButtonCenter(FindButton("BUILD GATE")));
             Assert.IsTrue(World.IsPalisadeGate(centerWall.def.id),game.Notice);
+            Assert.AreEqual(PalisadeGatePolicy.Automatic,centerWall.palisadeGatePolicy);
+            var pike=SpawnHere("pike",0,centerWall.position+Vector2.down*5);
+            var destination=centerWall.position+Vector2.up*5;
+            game.Controls.Select(pike);
             yield return Ready();
-            yield return Click(ButtonCenter(FindButton("OPEN GATE")));
-            Assert.IsTrue(centerWall.palisadeGateOpen,game.Notice);
-            Assert.IsTrue(world.Navigation.IsWalkable(centerWall.position,.4f));
+            var destinationPixel=ScreenPoint(destination,world.SurfaceHeight(destination));
+            AssertWorldPoint(destinationPixel);
+            yield return Click(destinationPixel,MouseButton.Right);
+            for(int i=0;i<120&&!centerWall.palisadeGateOpen;i++)world.Tick(.1f);
+            Assert.IsTrue(centerWall.palisadeGateOpen,pike.status);
+            Assert.IsFalse(world.Navigation.IsWalkable(centerWall.position,.4f));
             yield return Ready();
             var leaf=session.GetComponentsInChildren<Transform>().Single(t=>t.name=="Left gate leaf");
             Assert.Greater(Quaternion.Angle(leaf.localRotation,Quaternion.identity),80);
-            yield return Click(ButtonCenter(FindButton("CLOSE GATE")));
+            for(int i=0;i<120&&Vector2.Distance(pike.position,destination)>.3f;i++)world.Tick(.1f);
+            Assert.Less(Vector2.Distance(pike.position,destination),.3f,pike.status);
             Assert.IsFalse(centerWall.palisadeGateOpen);
-            Assert.IsFalse(world.Navigation.IsWalkable(centerWall.position,.4f));
+
+            game.Controls.Select(centerWall);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("LOCK GATE")));
+            Assert.AreEqual(PalisadeGatePolicy.Locked,centerWall.palisadeGatePolicy,game.Notice);
+            Assert.IsFalse(world.NavigationFor(pike).IsWalkable(centerWall.position,.4f));
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("AUTO GATE")));
+            Assert.AreEqual(PalisadeGatePolicy.Automatic,centerWall.palisadeGatePolicy,game.Notice);
+            Assert.IsTrue(world.NavigationFor(pike).IsWalkable(centerWall.position,.4f));
         }
     }
 }

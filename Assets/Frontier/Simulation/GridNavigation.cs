@@ -9,6 +9,8 @@ namespace Frontier
         public readonly int Width,Height;
         public int Version {get;private set;}=1;
         private ulong restoreGeneration;
+        internal ulong RestoreGeneration=>restoreGeneration;
+        internal void InvalidateRoutes()=>Version++;
         private readonly bool[] blocked,terrainBlocked;
         private readonly float[] costs;
         private readonly int[] parents,visited,closed;

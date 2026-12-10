@@ -324,8 +324,11 @@ namespace Frontier.Tests
             var connection=Private<LanConnection>(client,"lanClient");connection.Dispose();Assert.IsFalse(connection.Connected);
             // Keep the client controller disabled and never pump it again:
             // the host must offer Resume without waiting for a reconnection.
-            host.PumpLan();yield return PumpUntil(()=>!host.IsLanConnected,"Host did not observe the actual peer disconnect",true,false);
-            Assert.AreEqual("Ally disconnected · waiting to reconnect",host.LanConnectionText);
+            const string disconnected="Ally disconnected · waiting to reconnect";
+            // The socket closes on a worker thread. The menu state is ready
+            // only after the next host pump has observed that change.
+            yield return PumpUntil(()=>!host.IsLanConnected&&host.LanConnectionText==disconnected,
+                "Host did not observe the actual peer disconnect",true,false);
             Assert.IsTrue(host.World.Paused);Assert.IsFalse(host.CanSubmitOrders);Assert.AreEqual(0,host.LanPendingCount);
             int step=host.Simulation.StepCount;float time=host.World.Time;
             foreach(var canvas in hostRoot.GetComponentsInChildren<Canvas>(true))canvas.gameObject.SetActive(true);

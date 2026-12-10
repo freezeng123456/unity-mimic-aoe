@@ -61,7 +61,12 @@ namespace Frontier
         public readonly GridNavigation WaterNavigation;
         public readonly Vector2[] TradeRoute;
         public GridNavigation NavigationFor(EntityDef definition)=>definition!=null&&definition.waterborne?WaterNavigation:Navigation;
-        public GridNavigation NavigationFor(EntityState entity)=>NavigationFor(entity?.def);
+        public GridNavigation NavigationFor(EntityState entity)
+        {
+            var navigation=NavigationFor(entity?.def);
+            return navigation==Navigation&&entity?.def.kind==EntityKind.Unit&&entity.owner>=0&&entity.owner<Players.Length
+                ?LandNavigationForTeam(Players[entity.owner].team):navigation;
+        }
         public bool IsWater(Vector2 point)=>Layout.IsWater(point);
         public bool IsBridge(Vector2 point)=>Layout.IsBridge(point);
         public bool IsBridgeApproach(Vector2 point)=>Layout.IsBridgeApproach(point);

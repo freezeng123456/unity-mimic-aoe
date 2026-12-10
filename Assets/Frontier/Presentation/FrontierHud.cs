@@ -124,7 +124,7 @@ namespace Frontier
             }
             if(p.civilization==World.Mexico)key=unchecked(key*31+(p.regionalRevolt?.GetHashCode()??0));
             if(World.IsPalisadeGate(selected?.def.id))
-                key=unchecked(key*31+(selected.palisadeGateOpen?1:0));
+                key=unchecked((key*31+(selected.palisadeGateOpen?1:0))*31+(int)selected.palisadeGatePolicy);
             if(World.IsPalisadeWall(selected?.def.id)&&selected.owner==game.LocalPlayerSlot)
                 key=unchecked(key*31+(game.World.PalisadeGateConversionReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.PolishFolwark)key=unchecked(key*31+(int)selected.folwarkCharter);
@@ -572,13 +572,22 @@ namespace Frontier
                 if(World.IsPalisadeWall(e.def.id))
                 {
                     string reason=game.World.PalisadeGateConversionReason(e.owner,e);
-                    add("BUILD GATE",()=>SubmitUiCommand(new GameCommand{player=e.owner,kind=CommandKind.ConvertPalisadeGate,actors=new[]{e.id}}),
-                        reason==""?"Turn this segment into a gate · "+ShortCost(World.PalisadeGateCost):reason,reason=="");
+                    add("BUILD GATE",()=>SubmitUiCommand(new GameCommand{player=e.owner,kind=CommandKind.ConvertPalisadeGate,
+                        actors=new[]{e.id},index=(int)PalisadeGatePolicy.Automatic}),
+                        reason==""?"Build a gate that opens for allies · "+ShortCost(World.PalisadeGateCost):reason,reason=="");
                 }
                 else if(World.IsPalisadeGate(e.def.id))
-                    add(e.palisadeGateOpen?"CLOSE GATE":"OPEN GATE",()=>SubmitUiCommand(new GameCommand
-                        {player=e.owner,kind=CommandKind.TogglePalisadeGate,actors=new[]{e.id}}),
-                        e.palisadeGateOpen?"Close the gate when the opening is clear.":"Units on both sides can pass while the gate is open.",true);
+                {
+                    bool automatic=e.palisadeGatePolicy==PalisadeGatePolicy.Automatic;
+                    var policy=automatic?PalisadeGatePolicy.Locked:PalisadeGatePolicy.Automatic;
+                    add(automatic?"LOCK GATE":"AUTO GATE",()=>SubmitUiCommand(new GameCommand
+                        {player=e.owner,kind=CommandKind.SetPalisadeGatePolicy,actors=new[]{e.id},index=(int)policy}),
+                        automatic?"Close the gate when the opening is clear.":"Open on approach for your team.",true);
+                    if(e.palisadeGatePolicy==PalisadeGatePolicy.Manual)
+                        add(e.palisadeGateOpen?"CLOSE GATE":"OPEN GATE",()=>SubmitUiCommand(new GameCommand
+                            {player=e.owner,kind=CommandKind.TogglePalisadeGate,actors=new[]{e.id}}),
+                            e.palisadeGateOpen?"Close the gate when the opening is clear.":"Units on both sides can pass while the gate is open.",true);
+                }
                 if(e.def.id=="market")
                 {
                     add("RESOURCE EXCHANGE",()=>ShowMarket073(e),"Buy or sell food and wood for coin. Quotes change after each lot and are shared by your markets.",game.CanSubmitOrders);

@@ -1,0 +1,45 @@
+{
+  "candidate": 257,
+  "unity": "6000.6.3f1",
+  "lanProtocol": 8,
+  "sources": [
+    "https://ageofempires.fandom.com/wiki/Gate_%28Age_of_Empires_III%29"
+  ],
+  "editMode": {
+    "path": "Builds/AutomaticGates257/edit-verified.xml",
+    "sha256": "d073157bb2fe389473c56075b3648a92dd84414a769654ccef329cec6e157fc9",
+    "passed": 99,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AutomaticGateAdmitsTeammatesAndBlocksEnemiesWhileOpen(True)",
+      "AutomaticGateAdmitsTeammatesAndBlocksEnemiesWhileOpen(False)",
+      "GatePassageCanBeOpenedRestoredClosedAndBreached",
+      "LanDeltaSynchronizesTheGateLeafAndRebuildsAlliedRoutesAfterLocking",
+      "GatePolicyRoundTripsAndLegacyRecordsCanOmitItsDefault"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AutomaticGates257/play-verified.xml",
+    "sha256": "d3912f47c2342a3d77bce662dabb4017ed6b9e1694afb406494bd36f65c2ccd4",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "DisconnectedHostCanResumeTheSharedPauseThroughItsActualMenu",
+      "BuildMenuPlacesThreeSegmentsAndAnAutomaticGateWithLockControls"
+    ]
+  },
+  "simulation": {
+    "orientations": [
+      "east-west",
+      "north-south"
+    ],
+    "teammateEnteredAndExited": true,
+    "enemyMoveBlockedWhileOpen": true,
+    "occupiedLockRejected": true,
+    "cannonDestroyedAutomaticGate": true,
+    "enemyMovedThroughTheBreach": true,
+    "wallSegmentsBesideBreachStillBlocked": true
+  }
+}

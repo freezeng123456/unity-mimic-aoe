@@ -241,7 +241,7 @@ namespace Frontier
 
         private bool CanStationaryAutoTarget(EntityState actor,EntityState target)
         {
-            if(actor.stealth||target.palisadeGateOpen)return false;
+            if(actor.stealth||GateClearsPublicRoute(target))return false;
             if(!CanAttackTarget(actor,target)||!PatrolTargetInReach(actor,target))return false;
             if(IsPalisade(target.def.id)&&actor.orders.Count>0&&actor.orders.Peek().kind==OrderKind.AttackMove&&
                 !PalisadeBlocksSegment(target,actor.position,actor.orders.Peek().point,actor.def.radius,out _))return false;

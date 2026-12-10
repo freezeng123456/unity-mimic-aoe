@@ -37,7 +37,13 @@ namespace Frontier
         internal static bool PalisadeBlocksSegment(EntityState wall,Vector2 from,Vector2 to,float radius,out float entry)
         {
             entry=0;
-            if(!wall.Alive||wall.palisadeGateOpen||!IsPalisade(wall.def.id))return false;
+            if(!wall.Alive||GateClearsPublicRoute(wall)||!IsPalisade(wall.def.id))return false;
+            return IntersectsPalisade(wall,from,to,radius,out entry);
+        }
+
+        private static bool IntersectsPalisade(EntityState wall,Vector2 from,Vector2 to,float radius,out float entry)
+        {
+            entry=0;
             Vector2 origin=from-wall.position,delta=to-from;
             float exit=1;
             return ClipPalisadeAxis(origin.x,delta.x,wall.def.width*.5f+radius,ref entry,ref exit)&&
@@ -162,9 +168,13 @@ namespace Frontier
             if(reason!="")return CommandResult.Fail(reason);
             string gateId=wall.def.id==PalisadeWall?PalisadeGate:PalisadeGateNorth;
             float healthFraction=wall.hp/MaxHp(wall);
+            var policy=(PalisadeGatePolicy)command.index;
+            if(policy!=PalisadeGatePolicy.Manual&&policy!=PalisadeGatePolicy.Automatic)return CommandResult.Fail("Invalid gate policy");
             Pay(command.player,PalisadeGateCost,wall.id,"Palisade gate conversion");
             wall.def=Rules.Entity(gateId);
             wall.hp=Mathf.Max(1,MaxHp(wall)*healthFraction);
+            wall.palisadeGatePolicy=policy;
+            if(policy==PalisadeGatePolicy.Automatic)Navigation.InvalidateRoutes();
             Emit("PalisadeGateConverted",command.player,wall.id,"Palisade gate ready");
             return CommandResult.Ok("Palisade gate ready");
         }
@@ -173,7 +183,12 @@ namespace Frontier
         {
             if(!IsPlayerActive(player)||gate?.Alive!=true||gate.owner!=player||!gate.Complete||!IsPalisadeGate(gate.def.id))
                 return "Select your completed palisade gate";
-            if(!gate.palisadeGateOpen)return "";
+            if(gate.palisadeGatePolicy!=PalisadeGatePolicy.Manual)return "Use the gate controls to lock or enable automatic passage";
+            return gate.palisadeGateOpen?GateClosingReason(gate):"";
+        }
+
+        private string GateClosingReason(EntityState gate)
+        {
             var cells=new List<Vector2>(BuildingFootprintCells(gate.def,gate.position));
             foreach(var actor in Entities)
                 if(actor.Alive&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&!actor.def.waterborne&&
