@@ -8,6 +8,7 @@ namespace Frontier
     // Own accounts and currently visible resources/threats are its only inputs.
     public sealed class AiWorkforce
     {
+        internal const int WorkersPerSource=8;
         private readonly World world;
         private readonly int player;
         private float rebalanceAt;
@@ -24,10 +25,10 @@ namespace Frontier
             available.Clear();resources.Clear();assigned.Clear();
         }
         public bool HasSafeSource(ResourceKind kind)=>resources.Exists(e=>e.def.resource==kind);
-        public void Assign(List<EntityState> workers,Cost target,List<EntityState> visibleEnemies,
+        public (int missingCoinPlaces,float coinPerMinute) Assign(List<EntityState> workers,Cost target,List<EntityState> visibleEnemies,
             EntityState preferredCoinMine=null,int minimumMineWorkers=0)
         {
-            if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
+            if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return default;
             available.Clear();resources.Clear();assigned.Clear();var current=new int[4];
             foreach(var worker in workers)
             {
@@ -43,7 +44,7 @@ namespace Frontier
                 if(resource==null||!resource.Alive)continue;
                 current[(int)resource.def.resource]++;
             }
-            if(available.Count==0)return;
+            if(available.Count==0)return default;
             var routes=new AiGatherRoutes074(world,player,visibleEnemies);
             foreach(var resource in world.Entities)
             {
@@ -56,14 +57,21 @@ namespace Frontier
             if(resources.Exists(source=>source.def.resource==ResourceKind.Food&&!World.IsEdibleLivestock(source.def.id)))
                 resources.RemoveAll(source=>World.IsEdibleLivestock(source.def.id)&&!source.livestockHarvesting&&
                     source.remaining<World.LivestockMatureFood(source.def.id)*.80f);
-            var rate=new float[4];
+            var rate=new float[4];int coinPlaces=0;float coinPerMinute=0;
             foreach(var resource in resources)
             {
                 // Short-lived crates are collected opportunistically, not used to
                 // predict sustained extraction rates for the whole workforce.
                 if(resource.def.id.StartsWith("crate_"))continue;
                 int kind=(int)resource.def.resource;
-                rate[kind]=Mathf.Max(rate[kind],world.GatherRate(available[0],resource));
+                float gatherRate=world.GatherRate(available[0],resource);
+                rate[kind]=Mathf.Max(rate[kind],gatherRate);
+                if(resource.def.resource==ResourceKind.Coin)
+                {
+                    coinPlaces+=WorkersPerSource;
+                    float fullMinute=gatherRate*WorkersPerSource*60;
+                    coinPerMinute+=World.Sustainable(resource)?fullMinute:Mathf.Min(fullMinute,resource.remaining);
+                }
             }
             var p=world.Players[player];int banks=0;
             foreach(var entity in world.Entities)if(entity.Alive&&entity.owner==player&&entity.def.id=="bank"&&entity.Complete)banks++;
@@ -126,7 +134,7 @@ namespace Frontier
                 if(!fillMine)foreach(var resource in resources)
                 {
                     assigned.TryGetValue(resource.id,out int count);if(previous==resource)count--;
-                    if(count>=8)continue;
+                    if(count>=WorkersPerSource)continue;
                     float distance=(resource.position-worker.position).sqrMagnitude;
                     float score=distance+(resource.def.resource==(ResourceKind)kind?0:4000)+count*25;
                     if(resource.def.id.StartsWith("crate_")&&distance<24*24)score-=4500;
@@ -146,6 +154,7 @@ namespace Frontier
                 if(order!=null)changes++;
                 current[(int)best.def.resource]++;assigned.TryGetValue(best.id,out int old);assigned[best.id]=old+1;
             }
+            return (Math.Max(0,wantedCounts[(int)ResourceKind.Coin]-coinPlaces),coinPerMinute);
         }
         private bool SeekShelter(EntityState worker,List<EntityState> visibleEnemies,AiGatherRoutes074 routes)
         {

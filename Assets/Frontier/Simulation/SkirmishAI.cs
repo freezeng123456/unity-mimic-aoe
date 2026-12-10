@@ -379,10 +379,10 @@ namespace Frontier
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost())+world.TeamAgeGatheringTarget(player);
             ChooseFactoryProduction(own,army,economyTarget,dt);
-            workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
+            var coinCapacity=workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
             if(ethiopian)AssignEthiopianAbun(own,workingMine,ethiopianRoutes);
             revolution.CollectCrates(army,economicThreats);
-            EnsureSustainableEconomy(own,workers,p);
+            EnsureSustainableEconomy(own,workers,p,underAttack,coinCapacity);
             if(continuity.Evaluate().TradeBootstrap||p.age>=2&&!underAttack&&!saveForAge&&workers.Count>=16)
                 InvestInRoute(own,workers,economicThreats,monopoly);
             foreach(var post in own)if(post.def.id=="trade_post"&&post.Complete&&world.CanSelectTradeResources(player))
@@ -1177,16 +1177,32 @@ namespace Frontier
             }
             return false;
         }
-        private void EnsureSustainableEconomy(List<EntityState> ownEconomy,List<EntityState> workers,PlayerState p)
+        private void EnsureSustainableEconomy(List<EntityState> ownEconomy,List<EntityState> workers,PlayerState p,
+            bool underAttack,(int missingCoinPlaces,float coinPerMinute) coinCapacity)
         {
             bool foodAvailable=workforce.HasSafeSource(ResourceKind.Food);
             string foodField=world.FoodFieldDefinition(player).id;
             int farmCount=ownEconomy.FindAll(e=>e.def.id==foodField).Count;
             if(p.age>=2&&(!foodAvailable||p.age>=3&&farmCount<Math.Max(1,workers.Count/16)))
                 Build(ownEconomy,workers,foodField);
-            bool coinAvailable=workforce.HasSafeSource(ResourceKind.Coin);
-            if(p.age>=3&&!coinAvailable&&world.CanAfford(player,world.EntityCost(player,world.Rules.Entity("estate")))&&
-                continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
+            if(p.age<3)return;
+            var estateCost=world.EntityCost(player,world.Rules.Entity("estate"));
+            if(!world.CanAfford(player,estateCost))return;
+            if(!workforce.HasSafeSource(ResourceKind.Coin))
+            {
+                if(continuity.Evaluate().NeedsCoin)Build(ownEconomy,workers,"estate");
+                return;
+            }
+            if(underAttack||!agePlan.Saving||coinCapacity.missingCoinPlaces<AiWorkforce.WorkersPerSource/2)return;
+            // Even at full staffing, existing safe sources must come up short.
+            var supply=continuity.Evaluate();
+            if(supply.TownAtRisk||p.resources.coin+coinCapacity.coinPerMinute+supply.CoinForecast60>=agePlan.Reserve.coin)return;
+            var reserves=agePlan.Reserve+world.EntityCost(player,world.HousingDefinition(player))+
+                world.EntityCost(player,world.Rules.Entity(foodField));
+            if(!AiResourceContinuity072.CanSpend(world,player,estateCost,supply.ProtectedReserve(reserves,"estate")))return;
+            if(Build(ownEconomy,workers,"estate"))
+                world.Emit("AIStrategy",player,ownEconomy.FindLast(e=>e.Alive&&!e.Complete&&e.def.id=="estate")?.id??0,
+                    "Expanding coin income for age "+agePlan.TargetAge);
         }
         private void DevelopConsulate(PlayerState state,List<EntityState> own,List<EntityState> workers,List<EntityState> enemies,
             AiResourceContinuity072.Plan supply,bool underAttack,bool savingForAge)

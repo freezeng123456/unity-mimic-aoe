@@ -39,6 +39,56 @@ namespace Frontier.Tests
             Assert.AreEqual(JsonUtility.ToJson(a.CaptureState()),JsonUtility.ToJson(b.CaptureState()),"Full cold controller and scheduler state");
         }
 
+        [TestCase(1800,300,true)]
+        [TestCase(520,300,false)]
+        [TestCase(1800,1080,false)]
+        public void LateAgeAddsCoinCapacityOnlyWhenIncomeIsShortAndWoodCanBeSpared(int wood,int coin,bool expands)
+        {
+            var w=new World(Catalog.Load(),43,"ottoman","coast",5);
+            var p=w.Players[0];p.age=3;
+            var openingDeck=p.deck.ToArray();
+            RemoveResourceFixture(w);
+            p.deck.Clear();
+            p.deck.AddRange(openingDeck);
+            p.sentCards.Clear();
+            var town=Own(w).Single(e=>e.def.id=="town");
+            Vector2 home=town.position;
+            var originalEstate=w.Spawn("estate",0,home+new Vector2(0,9));
+            var worker=w.WorkerDefinition(0);
+            for(int i=0;i<26;i++)w.Spawn(worker.id,0,home+new Vector2(-7+i%7,-6-i/7));
+            for(int i=0;i<8;i++)w.Spawn("janissary",0,home+new Vector2(2+i,-11));
+            for(int i=0;i<6;i++)w.Spawn("house",0,home+new Vector2(-10+4*i,17));
+            w.Spawn("barracks",0,home+new Vector2(18,-4));
+            w.Spawn("stable",0,home+new Vector2(21,6));
+            w.Spawn("foundry",0,home+new Vector2(-13,8));
+            w.Spawn("market",0,home+new Vector2(-10,-11));
+            w.Spawn(w.FoodFieldDefinition(0).id,0,home+new Vector2(9,-17));
+            w.Spawn(w.FoodFieldDefinition(0).id,0,home+new Vector2(18,-16));
+            w.Fog.Tick(w.Entities);
+            p.resources=new Cost(w.AgeCommitmentCost(0,4).food,wood,coin);
+            var routes=new AiGatherRoutes074(w,0,Enemies(w));
+            Assert.IsTrue(Workers(w).Any(e=>routes.CanGather(e,originalEstate)),"The first Estate must genuinely be workable");
+            int first=w.Events.Count;
+            var sim=new MatchSimulation(w,0);
+            Assert.IsTrue(sim.Step());
+            Assert.IsTrue(w.Events.Any(e=>e.player==0&&e.kind=="AIStrategy"&&e.message=="Saving for age 4"));
+            var extra=Own(w).SingleOrDefault(e=>e.def.id=="estate"&&e!=originalEstate);
+            Assert.AreEqual(expands,extra!=null,string.Join("; ",w.Events.Skip(first)
+                .Where(e=>e.player==0&&e.kind is "Payment" or "AIStrategy").Select(e=>e.message)));
+            if(extra==null)return;
+
+            Assert.IsTrue(w.Events.Skip(first).Any(e=>e.player==0&&e.entity==extra.id&&e.kind=="AIStrategy"&&
+                e.message=="Expanding coin income for age 4"));
+            Assert.IsTrue(w.Events.Skip(first).Any(e=>e.player==0&&e.kind=="Payment"&&e.message.StartsWith("Foundation Coin Estate")&&
+                Mathf.Abs(e.economy.requestedDelta.wood+500)<.001f));
+            var restored=Cold(sim);
+            for(int i=0;i<15;i++){Assert.IsTrue(sim.Step());Assert.IsTrue(restored.Step());}
+            Equal(sim,restored);
+            Until(sim,()=>w.Events.Any(e=>e.player==0&&e.kind=="Gather"&&e.target==extra.id&&e.amount>0),125,
+                "Ordinary builders must complete the paid Estate and workers must earn spendable coin from it");
+            Assert.IsTrue(extra.Complete);
+        }
+
         [Test] public void EnemyDestroyedTownUsesRealFactoryWoodToPayExactly500AndColdRestoresThroughConstructionAndGather()
         {
             // Controlled Industrial economy with an existing completed factory.

@@ -1,0 +1,305 @@
+{
+  "candidate": 269,
+  "baseline": "6d99e210d11c1886b1e17bc5bf9698140af9a125",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/#AI"
+  ],
+  "editMode": {
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "path": "Builds/CoinCapacity269/edit-final.xml",
+    "sha256": "ce682b88bfb80e4a903a6432f1a1fb833d90091c8cb9fde64798314e2348be9f",
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.AiResourceContinuity072Tests": 22,
+      "Frontier.Tests.AiRevolution071Tests": 4,
+      "Frontier.Tests.AiWorkforceTests": 4,
+      "Frontier.Tests.Market073Tests": 32,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9
+    }
+  },
+  "playMode": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "path": "Builds/CoinCapacity269/play-final.xml",
+    "sha256": "e9b6feb32657e5f94013b6da6b773eb99ffbf7066e50a8bebdaeb26a47b94888",
+    "passedByClass": {
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.TeamAgeBudget252InputTests": 1
+    }
+  },
+  "normalSkirmish": {
+    "entryPoint": "Frontier.Editor.StrategyAudit.Run",
+    "map": "Frontier",
+    "seed": 314159,
+    "difficulty": "standard",
+    "civilizations": [
+      "france",
+      "ottoman"
+    ],
+    "decks": [
+      "military",
+      "military"
+    ],
+    "limitSeconds": 1800,
+    "maxAge": 5,
+    "baseline": {
+      "resultPath": "Builds/AgeAdvance268/release-frontier/result.json",
+      "result": {
+        "objective": "elimination",
+        "aiDifficulty": "standard",
+        "objectiveStatus": "inactive",
+        "objectiveReason": "",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": -1,
+        "age0": 4,
+        "age1": 3,
+        "events": 104802,
+        "score0": 0,
+        "score1": 0,
+        "seconds": 1800.007568359375,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "eventPath": "Builds/AgeAdvance268/release-frontier/events.jsonl.gz",
+      "eventUncompressedSha256": "320a5717f0b9cac16f3ead21f6f0005cfcde26105bed3710899b169b72eb181f",
+      "snapshotsPath": "Builds/AgeAdvance268/release-frontier/snapshots.jsonl",
+      "snapshotsSha256": "b253929e3ea89c4b45daf36c06bd7be8018b02f8856f5c96e039603007b0a20d",
+      "finalPlayers": [
+        {
+          "player": 0,
+          "workers": 35,
+          "army": 15,
+          "coin": 8,
+          "age": 4,
+          "resources": {
+            "food": 217.52932739257812,
+            "wood": 3821.043212890625,
+            "coin": 81.66001892089844
+          },
+          "queued": "Train:coureurx1;Train:skirmisherx1;Research:deep_miningx1;Train:cannonx1"
+        },
+        {
+          "player": 1,
+          "workers": 59,
+          "army": 28,
+          "coin": 8,
+          "age": 3,
+          "resources": {
+            "food": 3965.806884765625,
+            "wood": 3167.423828125,
+            "coin": 350.5279235839844
+          },
+          "queued": ""
+        }
+      ]
+    },
+    "candidate": {
+      "resultPath": "Builds/CoinCapacity269/final-france-ottoman/result.json",
+      "result": {
+        "objective": "elimination",
+        "aiDifficulty": "standard",
+        "objectiveStatus": "inactive",
+        "objectiveReason": "",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": -1,
+        "age0": 3,
+        "age1": 4,
+        "events": 104028,
+        "score0": 0,
+        "score1": 0,
+        "seconds": 1800.007568359375,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "eventPath": "Builds/CoinCapacity269/final-france-ottoman/events.jsonl.gz",
+      "eventUncompressedSha256": "ad3c7eb5c7d94d9d7faea3d82d5044cbac957feba46c2d38ded5c58bf74dbde2",
+      "snapshotsPath": "Builds/CoinCapacity269/final-france-ottoman/snapshots.jsonl",
+      "snapshotsSha256": "4a93451d0ea4775f3c2cc2af42f70d3d0075cb1386c8a598cf67034bc2b060ad",
+      "finalPlayers": [
+        {
+          "player": 0,
+          "workers": 34,
+          "army": 7,
+          "coin": 16,
+          "age": 3,
+          "resources": {
+            "food": 681.7378540039062,
+            "wood": 124.06428527832031,
+            "coin": 77.6180648803711
+          },
+          "queued": "Age:4x1;Train:hussarx1;Train:skirmisherx2;Research:cargo_ledgersx1"
+        },
+        {
+          "player": 1,
+          "workers": 57,
+          "army": 33,
+          "coin": 16,
+          "age": 4,
+          "resources": {
+            "food": 1127.7880859375,
+            "wood": 1655.2974853515625,
+            "coin": 547.5682983398438
+          },
+          "queued": ""
+        }
+      ]
+    },
+    "firstDifferentEvent": {
+      "line": 67050,
+      "baseline": {
+        "time": 1387.0084228515625,
+        "player": 0,
+        "entity": 185,
+        "target": 0,
+        "kind": "RallyAssigned",
+        "message": "Automatic rally destination",
+        "amount": 0.0
+      },
+      "candidate": {
+        "time": 1387.0084228515625,
+        "player": 1,
+        "entity": 405,
+        "target": 0,
+        "kind": "Payment",
+        "message": "Foundation Coin Estate: 0 F / 500 W / 0 C",
+        "amount": 0.0
+      }
+    },
+    "metrics": {
+      "baseline": {
+        "ottomanCoinGatheredMinutes25To30": 1242.1034729480743,
+        "ottomanGatheredBySource": {
+          "335": 1242.1034729480743
+        },
+        "ageFourPayments": [
+          {
+            "time": 1529.7735595703125,
+            "player": 0,
+            "entity": 1,
+            "target": 0,
+            "kind": "Payment",
+            "message": "Advance to age 4: 2000 F / 0 W / 1200 C",
+            "amount": 0.0
+          }
+        ],
+        "ageFourCompletions": [
+          {
+            "time": 1659.841796875,
+            "player": 0,
+            "entity": 1,
+            "target": 0,
+            "kind": "AgeAdvanced",
+            "message": "Reached age 4",
+            "amount": 0.0
+          }
+        ],
+        "estatePlans": [],
+        "estateCompletions": [],
+        "lateMarketTrades": [],
+        "ottomanNewEstateCoinCollectedBeforeAgePayment": 0
+      },
+      "candidate": {
+        "ottomanCoinGatheredMinutes25To30": 1948.17195475474,
+        "ottomanGatheredBySource": {
+          "335": 1271.3309942483902,
+          "406": 613.0777471475303,
+          "109": 63.763213358819485
+        },
+        "ageFourPayments": [
+          {
+            "time": 1493.7823486328125,
+            "player": 1,
+            "entity": 52,
+            "target": 0,
+            "kind": "Payment",
+            "message": "Advance to age 4: 2000 F / 0 W / 1200 C",
+            "amount": 0.0
+          },
+          {
+            "time": 1674.9381103515625,
+            "player": 0,
+            "entity": 1,
+            "target": 0,
+            "kind": "Payment",
+            "message": "Advance to age 4: 2000 F / 0 W / 1200 C",
+            "amount": 0.0
+          }
+        ],
+        "ageFourCompletions": [
+          {
+            "time": 1623.8505859375,
+            "player": 1,
+            "entity": 52,
+            "target": 0,
+            "kind": "AgeAdvanced",
+            "message": "Reached age 4",
+            "amount": 0.0
+          }
+        ],
+        "estatePlans": [
+          {
+            "time": 1387.0084228515625,
+            "player": 1,
+            "entity": 406,
+            "target": 0,
+            "kind": "AIStrategy",
+            "message": "Expanding coin income for age 4",
+            "amount": 0.0
+          },
+          {
+            "time": 1417.0010986328125,
+            "player": 0,
+            "entity": 413,
+            "target": 0,
+            "kind": "AIStrategy",
+            "message": "Expanding coin income for age 4",
+            "amount": 0.0
+          }
+        ],
+        "estateCompletions": [
+          {
+            "time": 1439.5955810546875,
+            "player": 1,
+            "entity": 406,
+            "target": 0,
+            "kind": "BuildingComplete",
+            "message": "Coin Estate ready",
+            "amount": 0.0
+          },
+          {
+            "time": 1467.288818359375,
+            "player": 0,
+            "entity": 413,
+            "target": 0,
+            "kind": "BuildingComplete",
+            "message": "Coin Estate ready",
+            "amount": 0.0
+          }
+        ],
+        "lateMarketTrades": [
+          {
+            "time": 1492.5826416015625,
+            "player": 1,
+            "entity": 169,
+            "target": 0,
+            "kind": "MarketTrade",
+            "message": "Sell 300 Wood for 201 C",
+            "amount": 0.0
+          }
+        ],
+        "ottomanNewEstateCoinCollectedBeforeAgePayment": 51.33599892631173
+      }
+    },
+    "scope": "One standard opening per source revision on the same land map and seed. Both players use the tested AI."
+  }
+}
