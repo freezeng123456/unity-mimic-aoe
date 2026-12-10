@@ -28,6 +28,7 @@ namespace Frontier
         public MatchSimulation(World world,int[] automatedPlayers,string difficultyId)
         {
             World=world??throw new ArgumentNullException(nameof(world));
+            CoordinatesTeamAgeBudgets=world.SupportsTeamAgeBudget;
             Difficulty=AiDifficultyProfile.From(world.Rules,difficultyId);
             var controlled=new HashSet<int>(automatedPlayers??Array.Empty<int>());
             foreach(int id in controlled)if(id<0||id>=world.Players.Length)throw new ArgumentOutOfRangeException(nameof(automatedPlayers));
@@ -37,12 +38,14 @@ namespace Frontier
         {
             var saved=new AiSnapshot[controllers.Count];for(int i=0;i<saved.Length;i++)saved[i]=controllers[i].CaptureState();
             return new MatchSimulationSnapshot{difficultyId=Difficulty.Id,stepCount=StepCount,accumulator=accumulator,
-                controllers=saved,recurringAllyAid=recurringAllyAid.ToArray()};
+                controllers=saved,recurringAllyAid=recurringAllyAid.ToArray(),coordinatesTeamAgeBudgets=CoordinatesTeamAgeBudgets,
+                teamAgeBudgets=teamAgeBudgets.Count==0?Array.Empty<TeamAgeBudgetSnapshot>():teamAgeBudgets.FindAll(IsActiveTeamAgeBudget).ToArray()};
         }
         internal bool HasAiPlayer(int player)=>controllers.Exists(ai=>ai.Player==player);
 
         public CommandResult Issue(GameCommand command)
         {
+            if(command?.kind==CommandKind.SetTeamAgeBudget)return SetTeamAgeBudget(command);
             if(command?.kind==CommandKind.SetAllyTrainingFocus)return IssueAllyTrainingFocus(command);
             if(command?.kind==CommandKind.SetAllyStrategy)return IssueAllyStrategy(command);
             if(command?.kind==CommandKind.RequestAllyTactic)
@@ -66,7 +69,11 @@ namespace Frontier
             if(command?.kind!=CommandKind.RequestAllyAid)
             {
                 var result=World.Issue(command);
-                if(result.accepted&&command.kind==CommandKind.Resign)PruneRecurringAllyAid();
+                if(result.accepted)
+                {
+                    if(command.kind==CommandKind.Resign)PruneRecurringAllyAid();
+                    if(teamAgeBudgets.Count>0)PruneTeamAgeBudgets();
+                }
                 return result;
             }
             string reason=World.AllyAidReason(command);
@@ -88,6 +95,7 @@ namespace Frontier
             for(int id=world.Players.Length-1;id>=0;id--)
                 foreach(var saved in state.controllers)if(saved.player==id)result.controllers.Add(SkirmishAI.Restore(world,saved,result.Difficulty));
             result.RestoreRecurringAllyAid(state.recurringAllyAid);
+            result.RestoreTeamAgeBudgets(state);
             return result;
         }
         public bool Step()
@@ -95,8 +103,9 @@ namespace Frontier
             if(World.Paused||World.IsMatchEnded)return false;
             BeforeStep?.Invoke();
             if(World.Paused||World.IsMatchEnded)return false;
-            foreach(var controller in controllers)controller.Tick(StepSeconds);
+            foreach(var controller in controllers)TickWithTeamAgeBudget(controller);
             World.Tick(StepSeconds);
+            if(teamAgeBudgets.Count>0)PruneTeamAgeBudgets();
             StepCount++;
             ReviewRecurringAllyAid();
             StepCompleted?.Invoke();StepSettled?.Invoke();return true;

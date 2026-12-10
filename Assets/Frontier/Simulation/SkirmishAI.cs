@@ -10,6 +10,8 @@ namespace Frontier
         private readonly World world;
         private readonly int player;
         internal int Player=>player;
+        internal int TeamAgeBudgetTarget=>agePlan.Saving?agePlan.TargetAge:0;
+        internal bool ReviewsAfter(float dt)=>thinkAt<=dt;
         private Vector2 home=>armyPlan.Home;
         private Vector2 enemyStart=>world.OpeningTownPosition(world.FirstEnemyPlayer(player));
         private readonly Dictionary<int,Vector2> memory=new Dictionary<int,Vector2>();
@@ -114,6 +116,8 @@ namespace Frontier
             int soldierCount=army.FindAll(e=>(e.def.tags&Tags.Explorer)==0).Count;
             bool trainArmy=!commerce&&(!developing||soldierCount<6);
             var p=world.Players[player];var town=Find(own,"town");bool advancing=false;
+            if(town==null&&workers.Count>0||town?.Complete==true&&workers.Count==0)
+                world.LetAiSpendForTeamEmergency(player);
             bool portuguese=p.civilization==World.Portuguese;
             bool german=p.civilization==World.German;
             bool swedish=p.civilization==World.Swedish;
@@ -144,6 +148,7 @@ namespace Frontier
             int workerBatch=world.TrainingBatchSize(player,workerDefinition.id);
             var workerCost=world.UnitCost(player,workerDefinition)*workerBatch;
             bool underAttack=armyPlan.HasImmediateThreat(own,combatEnemies,out int opposingFormation);
+            if(underAttack)world.LetAiSpendForTeamEmergency(player);
             var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
@@ -362,7 +367,7 @@ namespace Frontier
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve,trainingBias)+
                 continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
-                (hausa?HausaHerdForecast(own,saveForAge):new Cost());
+                (hausa?HausaHerdForecast(own,saveForAge):new Cost())+world.TeamAgeGatheringTarget(player);
             ChooseFactoryProduction(own,army,economyTarget,dt);
             workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
             if(ethiopian)AssignEthiopianAbun(own,workingMine,ethiopianRoutes);

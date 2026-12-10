@@ -207,6 +207,7 @@ namespace Frontier
             if(c.kind==CommandKind.RequestAllyTactic)return CommandResult.Fail("Battlefield requests need an AI ally");
             if(c.kind==CommandKind.SetAllyTrainingFocus)return CommandResult.Fail("Army focus needs an AI ally");
             if(c.kind==CommandKind.SetAllyStrategy)return CommandResult.Fail("Ally strategy needs an AI ally");
+            if(c.kind==CommandKind.SetTeamAgeBudget)return CommandResult.Fail("Team age budget needs the match scheduler");
             if(c.kind==CommandKind.BuildPalisadeLine)return BuildPalisadeLine(c);
             if(c.kind==CommandKind.ConvertPalisadeGate)return ConvertPalisadeGate(c);
             if(c.kind==CommandKind.TogglePalisadeGate)return TogglePalisadeGate(c);

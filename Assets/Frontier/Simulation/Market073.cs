@@ -43,6 +43,7 @@ namespace Frontier
             else if(Paused)q.Reason="Resume before exchanging resources";
             else if(!SnapshotCodec.Finite(p.resources)||p.resources.food<q.Paid.food||p.resources.wood<q.Paid.wood||p.resources.coin<q.Paid.coin)
                 q.Reason="Need "+q.Paid;
+            else if(!TeamAgeBudgetAllows(player,q.Paid))q.Reason="Team funds are reserved for an age";
             else
             {
                 // Reject float saturation rather than generating goods without a real debit.

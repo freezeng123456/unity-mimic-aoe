@@ -27,7 +27,7 @@ namespace Frontier
         }
         public bool CanAfford(int player,Cost cost)
         {
-            var p=P(player);return p!=null&&IsPlayerActive(player)&&cost.food>=0&&cost.wood>=0&&cost.coin>=0&&p.resources.food+.001f>=cost.food&&p.resources.wood+.001f>=cost.wood&&p.resources.coin+.001f>=cost.coin;
+            var p=P(player);return p!=null&&IsPlayerActive(player)&&cost.food>=0&&cost.wood>=0&&cost.coin>=0&&p.resources.food+.001f>=cost.food&&p.resources.wood+.001f>=cost.wood&&p.resources.coin+.001f>=cost.coin&&TeamAgeBudgetAllows(player,cost);
         }
         public Cost UnitCost(int player,EntityDef d)
         {

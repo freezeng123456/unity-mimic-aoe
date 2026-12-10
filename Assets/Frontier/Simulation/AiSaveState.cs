@@ -60,6 +60,8 @@ namespace Frontier
         public float accumulator;
         public AiSnapshot[] controllers;
         public RecurringAllyAidSnapshot[] recurringAllyAid;
+        public bool coordinatesTeamAgeBudgets;
+        public TeamAgeBudgetSnapshot[] teamAgeBudgets;
     }
 
     [Serializable] public struct RecurringAllyAidSnapshot

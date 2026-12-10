@@ -61,6 +61,9 @@ namespace Frontier
                 string strategyLabel=strategy==AllyStrategy.Balanced?"STRATEGY":"STRATEGY · "+strategy.ToString().ToUpperInvariant();
                 Button(box,strategyLabel,new Rect(funds?303:25,row+54,260,42),()=>ShowAllyStrategy(recipient.id),
                     "Set the ally's long-term attack or defense plan.");
+                if(!funds&&game.Simulation.CanRequestTeamAgeBudget(player))
+                    Button(box,"TEAM BUDGET",new Rect(303,row+54,260,42),()=>ShowTeamAgeBudget(recipient.id),
+                        "Ask AI allies to save shared funds for the next age.");
             }
             if(!funds)return;
             if(tactics)
@@ -93,6 +96,43 @@ namespace Frontier
                 if(ask){Offer(resource,100,487,y,true);Offer(resource,500,671,y,true);}
                 y+=56;
             }
+        }
+
+        private void ShowTeamAgeBudget(int ally)
+        {
+            int player=game.LocalPlayerSlot;
+            var match=game.Simulation;
+            if(!game.CanSubmitOrders||!CanOpenAllyAid(ally)||match?.CanRequestTeamAgeBudget(player)!=true)return;
+            var world=match.World;
+            var budget=match.GetTeamAgeBudget(player);
+            bool own=budget.HasValue&&budget.Value.player==player;
+            bool teammateReserved=budget.HasValue&&budget.Value.expiresAt>0&&!own;
+            bool canReserve=!own&&!teammateReserved&&world.CanPlanTeamAgeBudget(player);
+            var box=Modal("TEAM BUDGET",258);
+            string plan=budget.HasValue
+                ?$"Player {budget.Value.player+1} · Age {budget.Value.age} · {world.AgeCommitmentCost(budget.Value.player,budget.Value.age)}"
+                :"No age funds reserved";
+            Label(box,plan,new Rect(25,77,820,28),19);
+            string detail=own?"AI allies save for your upgrade for up to two minutes.":
+                canReserve?$"Your Age {world.Players[player].age+1} · {world.AgeCommitmentCost(player,world.Players[player].age+1)}":
+                teammateReserved?"A teammate has reserved the next age budget.":"Requires a completed town center and an available age.";
+            var status=Label(box,detail,new Rect(25,110,820,26),16,muted);
+            void Submit(bool reserve)
+            {
+                if(!game.CanSubmitOrders)return;
+                SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.SetTeamAgeBudget,index=reserve?1:0},
+                    box,result=>
+                    {
+                        if(result.accepted)ShowTeamAgeBudget(ally);
+                        else status.text=result.reason;
+                    });
+            }
+            if(own)
+                Button(box,"RELEASE AGE FUNDS",new Rect(25,151,260,42),()=>Submit(false));
+            else
+                Button(box,"RESERVE FOR NEXT AGE",new Rect(25,151,260,42),()=>Submit(true),
+                    "Allies spend surplus normally and can still respond to a raid.",canReserve);
+            Button(box,"BACK TO ALLY AID",new Rect(25,207,260,32),()=>ShowAllyAid(ally));
         }
 
         private void ShowAllyStrategy(int ally)

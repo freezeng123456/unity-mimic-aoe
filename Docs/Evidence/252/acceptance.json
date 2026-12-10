@@ -1,0 +1,35 @@
+{
+  "candidate": 252,
+  "unity": "6000.6.3f1",
+  "execution": "Independent Unity test project in batch mode. Play Mode used Input System pointer events to open the shared-resources skirmish and reserve and release funds.",
+  "editMode": {
+    "path": "Builds/TeamAgeBudget252/edit-final.xml",
+    "sha256": "416295923ed4536abbb18cda4e8d8ce8db9aa8ef273d0ce562964625c63411d3",
+    "passed": 147,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AiKeepsTrainingFromSurplusWhileTheAgeIsReserved",
+      "AnAiAllyCanPayForACavalryCounterDuringAVisibleBowRaid",
+      "AnAiAllyCanReplaceItsLostWorkforceDuringAReservation",
+      "ARequestExpiresInGameTimeAndRequiresARealAiAlly",
+      "ARunningReservationSurvivesSaveAndFileBackedReplay",
+      "AutomaticSavingsRespectTheEarlierAiPlanOnlyInNewMatches(True)",
+      "AutomaticSavingsRespectTheEarlierAiPlanOnlyInNewMatches(False)",
+      "LegacySharedReplayWithoutBudgetFieldsKeepsExistingSpending",
+      "ReservingPreventsAnAiWorkerPurchaseThenFundsTheActualAge"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/TeamAgeBudget252/play.xml",
+    "sha256": "ba798dca161506d7870653bf4ac69301800c912ced2e0a676eb44cf03ec4cc41",
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "ReserveAndReleaseTheNextAgeFromTheTeamBudgetMenu"
+    ]
+  },
+  "scope": "Matched four-player river openings verified actual worker purchases and a paid age queue, spending surplus, emergency worker and cavalry recruitment, AI-to-AI priority, expiry, saved state, and new and legacy file-backed replays. Play Mode verified the ordinary skirmish and ally aid entry points.",
+  "distribution": "Local source and verification only."
+}
