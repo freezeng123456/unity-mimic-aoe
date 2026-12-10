@@ -42,7 +42,10 @@ namespace Frontier
             for(int i=0;i<7;i++)
             {
                 float z=-1.51f+i*.49f;
-                deck.Beam(new Vector3(-.84f,.405f,z),new Vector3(.84f,.405f,z),.078f,.046f,Rope);
+                var a=new Vector3(-.84f,.405f,z);
+                var b=new Vector3(.84f,.405f,z);
+                if(i==2||i==3)BreakBoatBeam(deck,a,b,.078f,.046f,Rope,Vector3.up*.10f);
+                else deck.Beam(a,b,.078f,.046f,Rope);
             }
             foreach(int side in new[]{-1,1})
             {
@@ -56,8 +59,8 @@ namespace Frontier
                 var a=new Vector3(lo,1.29f,-.20f);var b=new Vector3(hi,1.29f,-.20f);
                 var c=new Vector3(hi,1.41f,-1.06f);var d=new Vector3(lo,1.41f,-1.06f);
                 var cloth=i==2?stripe:i%2==1?red:weave;
-                deck.Quad(a,b,c,d,cloth);
-                deck.Quad(d,c,b,a,cloth);
+                if(i==1||i==2)AddBreakablePanel(deck,a,b,c,d,cloth);
+                else ClothPanel(deck,a,b,c,d,cloth);
                 deck.Beam(a,d,.027f,.031f,Rope);
             }
             motion.AddCrew(deck,new Vector3(-.33f,.43f,.79f),owner,false,"inca_hillside_bow");
@@ -77,7 +80,7 @@ namespace Frontier
             oarMesh.Box(new Vector3(.16f,-.43f,-.75f),new Vector3(.16f,.36f,.048f),PaleWood,Quaternion.Euler(56,0,0));
             oarMesh.Create(oar,"Stern oar and paddle");motion.SternOar=oar;
             hull.Create(root,"Twin lashed reed pontoons");
-            deck.Create(root,"Andean reed raft fittings canopy and firing deck");
+            deck.CreateBoatFittings(root,"Andean reed raft fittings canopy and firing deck",motion,BoatPresentationMotion.DamagedThreshold);
             motion.SetMuzzle(new Vector3(0,1.08f,1.18f));
             BuildWake(root,motion,2.03f);motion.HullLength=2.03f;motion.Capture();
         }

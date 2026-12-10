@@ -1,0 +1,199 @@
+{
+  "candidate": 272,
+  "baseline": "d886a21ebc738efe5031e7e0fe67f8c4398370de",
+  "unity": "6000.6.3f1",
+  "comparativeSource": "https://www.ggmania.com/?smsid=age-of-empires-iii-q-amp-a-17659",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Presentation/ArchitecturalGeometry.cs": "f48adcdf8f97e341c450d9d219de1664b1a2c974b65751904e1008073328f559",
+    "Assets/Frontier/Presentation/BoatPresentationMotion.cs": "a2ad50ef2cf87a1c0f94f9942e9193b87c51bf1b0f658fe8a76516e1ea55662a",
+    "Assets/Frontier/Presentation/FleetPresentation.cs": "e0ac50e9153623150027c3c99cce42373a7d9b6f6c21d3c8d7cda1ba1e396a87",
+    "Assets/Frontier/Presentation/WaterPresentation.cs": "bcfa44443eaf043e24255a81e47a1c1468caf878416b1b35c842ff83ae382d16",
+    "Assets/Frontier/Presentation/WaterPresentationFleet085.cs": "e4c0adb544f66352bdf4d97a27ea4c8fb0e87c2d3a619af3a1ae43d6e1c980d8",
+    "Assets/Frontier/Presentation/WaterPresentationFluyt.cs": "7b62da8c01bfa3f4dded129ff396f2b2add61958804b2a681f533c34833571ca",
+    "Assets/Frontier/Presentation/WaterPresentationInca.cs": "c223a14ba58ddc0288031afc7d957d7cbe57bb9551e195991bd2e05f9a87987a",
+    "Assets/Frontier/Presentation/WaterPresentationJapan110.cs": "e9ea5296d663bb56b4d24a66a821e7c360992a6af048d9edf66b6c45f62650af",
+    "Assets/Frontier/Tests/PlayMode/WaterInput061Tests.cs": "e4d0f4b9efc42e87f29a766ac412d15ff54f9d86c03d428792c53bdb8684f30e"
+  },
+  "playMode": {
+    "path": "Builds/NavalFittings272/play-final.xml",
+    "sha256": "c4d6e6a54a6b456a98d1807cd905dd31f196569900520ec1d357d659526ea515",
+    "result": "Failed(Child)",
+    "total": 66,
+    "passed": 65,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.CombatPowder132Tests": 4,
+      "Frontier.Tests.CombatPresentationTests": 12,
+      "Frontier.Tests.FishTrapInputTests": 2,
+      "Frontier.Tests.HarborSilhouette080Tests": 13,
+      "Frontier.Tests.NavalMissionInputTests": 10,
+      "Frontier.Tests.ProceduralMeshOwnershipTests": 2,
+      "Frontier.Tests.WaterInput061Tests": 11,
+      "Frontier.Tests.WaterPresentation061Tests": 11
+    },
+    "failedCase": {
+      "name": "Frontier.Tests.DutchFluytInputTests.PaidFluytRecruitsWithNativeInputAndFerriesTheSameCavalryAcrossTheRiver",
+      "message": "Expected is <System.String[2]>, actual is <System.Linq.Enumerable+SelectListIterator`2[Frontier.ProductionJob,System.String]>\n  Values differ at index [1]"
+    }
+  },
+  "initialPlayMode": {
+    "path": "Builds/NavalFittings272/play-focused.xml",
+    "sha256": "7518396a4ee0720b799c789c4812d490dfee24e58fd7aca30c0b807cc8ec532a",
+    "result": "Failed(Child)",
+    "total": 4,
+    "passed": 2,
+    "failed": 2,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.WaterInput061Tests": 2
+    },
+    "failedCases": {
+      "NormalNavalFireCutsAnOpenHoleThroughTheFrigateCanvas": "Expected: in range (0.36,0.69)\n  But was:  0.783333361f",
+      "VesselFittingsUseHealthThresholdsAndReuseTheSameRenderers": "System.NullReferenceException : Object reference not set to an instance of an object"
+    },
+    "followup": "The focused fixture used a path lookup for a Fluyt name that includes a slash, and stopped the actual gunboat exchange before the target reached the structural damage threshold. The final run uses the explicit fitting mesh name and allows the battle to continue to that threshold."
+  },
+  "earlierBroadPlayMode": {
+    "path": "Builds/NavalFittings272/play-acceptance.xml",
+    "sha256": "aab86234c5ff650617654a2ccefcae358b9f4e67288211727baf023424513e38",
+    "result": "Failed(Child)",
+    "total": 66,
+    "passed": 65,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.CombatPowder132Tests": 4,
+      "Frontier.Tests.CombatPresentationTests": 12,
+      "Frontier.Tests.FishTrapInputTests": 2,
+      "Frontier.Tests.HarborSilhouette080Tests": 13,
+      "Frontier.Tests.NavalMissionInputTests": 10,
+      "Frontier.Tests.ProceduralMeshOwnershipTests": 2,
+      "Frontier.Tests.WaterInput061Tests": 11,
+      "Frontier.Tests.WaterPresentation061Tests": 11
+    },
+    "failedCase": {
+      "name": "Frontier.Tests.DutchFluytInputTests.PaidFluytRecruitsWithNativeInputAndFerriesTheSameCavalryAcrossTheRiver",
+      "message": "Expected is <System.String[2]>, actual is <System.Linq.Enumerable+SelectListIterator`2[Frontier.ProductionJob,System.String]>\n  Values differ at index [1]"
+    }
+  },
+  "fluytRecruitment": {
+    "note": "The same native recruitment queue assertion fails in the full candidate and baseline runs. On its own, the test pays for ordinary UI recruitment and ferries the same newly trained Hussar on both versions.",
+    "currentAlone": {
+      "path": "Builds/NavalFittings272/current-fluyt-alone.xml",
+      "sha256": "6ebad93dae27968aaf8f51932a4bcd82808b076c915740c7fec0bd4baf0f54d8",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.DutchFluytInputTests": 1
+      }
+    },
+    "baselineAlone": {
+      "path": "Builds/NavalFittings272/baseline-fluyt.xml",
+      "sha256": "cbb1b9f964f28ef37a5014c5638272746bb6c6c068a27211494afdb0a54a4180",
+      "result": "Passed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.DutchFluytInputTests": 1
+      }
+    },
+    "baselinePrefix": {
+      "path": "Builds/NavalFittings272/baseline-fluyt-prefix.xml",
+      "sha256": "1a586250d83a3471192924720dfe6b085a1f9a0484ab42e6e5043ce64bb22eaf",
+      "result": "Passed",
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.CombatPowder132Tests": 4,
+        "Frontier.Tests.CombatPresentationTests": 12,
+        "Frontier.Tests.DutchFluytInputTests": 1
+      }
+    },
+    "currentFullTrace": {
+      "path": "Builds/NavalFittings272/trace-current.xml",
+      "sha256": "61a0887f7bfa258f3016a6f99c6cf949348fc8379e615871057fe07bbeb3f233",
+      "result": "Passed",
+      "total": 66,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.CombatPowder132Tests": 4,
+        "Frontier.Tests.CombatPresentationTests": 12,
+        "Frontier.Tests.DutchFluytInputTests": 1,
+        "Frontier.Tests.FishTrapInputTests": 2,
+        "Frontier.Tests.HarborSilhouette080Tests": 13,
+        "Frontier.Tests.NavalMissionInputTests": 10,
+        "Frontier.Tests.ProceduralMeshOwnershipTests": 2,
+        "Frontier.Tests.WaterInput061Tests": 11,
+        "Frontier.Tests.WaterPresentation061Tests": 11
+      }
+    },
+    "baselineFullTrace": {
+      "path": "Builds/NavalFittings272/trace-baseline.xml",
+      "sha256": "64fa411d6ed231113a3fc82088d9042d347d619413cab96c271cbf29285a2405",
+      "result": "Failed(Child)",
+      "total": 64,
+      "passed": 63,
+      "failed": 1,
+      "skipped": 0,
+      "passedByClass": {
+        "Frontier.Tests.CombatPowder132Tests": 4,
+        "Frontier.Tests.CombatPresentationTests": 12,
+        "Frontier.Tests.FishTrapInputTests": 2,
+        "Frontier.Tests.HarborSilhouette080Tests": 13,
+        "Frontier.Tests.NavalMissionInputTests": 10,
+        "Frontier.Tests.ProceduralMeshOwnershipTests": 2,
+        "Frontier.Tests.WaterInput061Tests": 9,
+        "Frontier.Tests.WaterPresentation061Tests": 11
+      },
+      "failedCase": {
+        "name": "Frontier.Tests.DutchFluytInputTests.PaidFluytRecruitsWithNativeInputAndFerriesTheSameCavalryAcrossTheRiver",
+        "message": "Expected is <System.String[2]>, actual is <System.Linq.Enumerable+SelectListIterator`2[Frontier.ProductionJob,System.String]>\n  Values differ at index [1]"
+      }
+    }
+  },
+  "coverage": {
+    "Frontier.Tests.WaterInput061Tests.VesselFittingsUseHealthThresholdsAndReuseTheSameRenderers": "All 11 playable vessel designs enter their intended damage states in WorldView. The Fluyt opens its canvas before splintering its cargo hatch. Renderer counts and mesh identities stay constant, and reusing a retired view for a newly spawned gunboat restores the intact fittings.",
+    "Frontier.Tests.WaterInput061Tests.NormalNavalFireCutsAnOpenHoleThroughTheFrigateCanvas": "An actual Ottoman gunboat Attack order damages the French frigate. A ray through the damaged mainsail has no fabric triangles in its path, while a neighboring ray still hits the intact sail edge.",
+    "Frontier.Tests.WaterInput061Tests.PaidDockRepairClearsTheSmokeAndList": "Paid dock repair restores the intact cockpit indices on the same mesh. Smoke clears and the hull straightens.",
+    "Frontier.Tests.WaterInput061Tests.NavalCombatShowsDamageAndSinksTheShipWithFoamAndTimber": "A normal combat loss still produces flooded hull foam, timed sinking, timber fragments and the usual current-vision boundary.",
+    "Frontier.Tests.HarborSilhouette080Tests.EveryVesselPosePhaseRetainsRulesAndBridgeClearance(\"fishing_boat\",6,0.63f,1.64f,0.65f)": "The existing geometry suite checks the frigate and fellow river vessels against the renderer and vertex budgets and bridge clearance in sampled poses.",
+    "Frontier.Tests.HarborSilhouette080Tests.EveryVesselPosePhaseRetainsRulesAndBridgeClearance(\"gunboat\",6,0.76f,1.92f,0.9f)": "The existing geometry suite checks the frigate and fellow river vessels against the renderer and vertex budgets and bridge clearance in sampled poses.",
+    "Frontier.Tests.HarborSilhouette080Tests.EveryVesselPosePhaseRetainsRulesAndBridgeClearance(\"transport_ship\",3,0.92f,2.18f,1.05f)": "The existing geometry suite checks the frigate and fellow river vessels against the renderer and vertex budgets and bridge clearance in sampled poses.",
+    "Frontier.Tests.HarborSilhouette080Tests.EveryVesselPosePhaseRetainsRulesAndBridgeClearance(\"frigate\",4,1.08f,2.52f,1.25f)": "The existing geometry suite checks the frigate and fellow river vessels against the renderer and vertex budgets and bridge clearance in sampled poses.",
+    "Frontier.Tests.HarborSilhouette080Tests.EveryVesselPosePhaseRetainsRulesAndBridgeClearance(\"monitor\",4,1.03f,2.35f,1.2f)": "The existing geometry suite checks the frigate and fellow river vessels against the renderer and vertex budgets and bridge clearance in sampled poses."
+  },
+  "capture": {
+    "map": "winding",
+    "attacker": "Ottoman gunboat",
+    "target": "French frigate",
+    "fixture": "Controlled exchange with matched camera angle relative to the frigate, supplemental lighting and suppressed return fire. A normal attack order and live hits trigger the change.",
+    "frames": [
+      {
+        "path": "Builds/NavalFittings272/FinalFrames/01-frigate-intact.jpg",
+        "showcasePath": "Docs/Showcase/naval272-frigate-intact.jpg",
+        "sha256": "53b0d88f055351e7ab60a5bd7f3c2fc3609d92173f2f044a6c82490c668a93ec",
+        "width": 960,
+        "height": 540,
+        "bytes": 46437
+      },
+      {
+        "path": "Builds/NavalFittings272/FinalFrames/02-frigate-torn-canvas.jpg",
+        "showcasePath": "Docs/Showcase/naval272-frigate-torn.jpg",
+        "sha256": "b61b38682ead0c2f763a97cf9c83afd1d92c84baf0bf293b7a03546c7b37ba9d",
+        "width": 960,
+        "height": 540,
+        "bytes": 60983
+      }
+    ]
+  }
+}

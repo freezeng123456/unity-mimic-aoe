@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -249,6 +250,9 @@ namespace Frontier.Tests
             var boat=SpawnHere("gunboat",0,berth[0]);
             var feedback=game.View.GetComponentInChildren<CombatFeedback>();
             float full=world.MaxHp(boat);
+            yield return Ready();
+            var fittings=BoatModel(boat).Find("Gunboat carriage lockers flag and ammunition").GetComponent<MeshFilter>().sharedMesh;
+            var intact=fittings.triangles;
             world.Tick(.1f);
             world.ApplyDamage(boat,full*.85f,DamageKind.Siege,-1);
             Assert.That(boat.hp/full,Is.InRange(.10f,.25f));
@@ -258,6 +262,7 @@ namespace Frontier.Tests
             Assert.IsTrue(feedback.GetComponentsInChildren<Transform>().Any(t=>t.name=="Flooded hull smoke and foam"));
             var motion=session.GetComponentsInChildren<BoatPresentationMotion>().Single();
             Assert.Less(motion.transform.position.y,world.Layout.WaterHeight-.08f);
+            Assert.IsFalse(intact.SequenceEqual(fittings.triangles),"The heavy gunboat damage opens the actual cockpit fittings");
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.DockRepair,actors=new[]{boat.id},target=dock.id}).accepted);
             for(int i=0;i<450&&boat.hp<full-.01f;i++)world.Tick(.1f);
             yield return Ready();
@@ -265,6 +270,137 @@ namespace Frontier.Tests
             Assert.IsTrue(world.Events.Any(e=>e.kind=="Payment"&&e.entity==boat.id&&e.hasEconomy&&e.economy.hasRepair));
             Assert.IsFalse(feedback.GetComponentsInChildren<Transform>().Any(t=>t.name is "Damaged hull smoke" or "Flooded hull smoke and foam"));
             Assert.That(motion.transform.position.y,Is.EqualTo(world.Layout.WaterHeight).Within(.03f));
+            CollectionAssert.AreEqual(intact,fittings.triangles,"Paid repair restores the intact index buffer on the same mesh");
+        }
+
+        [UnityTest] public IEnumerator VesselFittingsUseHealthThresholdsAndReuseTheSameRenderers()
+        {
+            yield return River(new Vector2(64,30));
+            var world=game.World;
+            var roles=new[]{"fishing_boat","gunboat",World.DanishCutter,World.IncaRaft,"transport_ship","frigate",
+                "monitor",World.Fluyt,"fune","atakebune","tekkousen"};
+            var deckFittings=new[]{"Fishing launch canopy net barrels and oars","Gunboat carriage lockers flag and ammunition",
+                "Gunboat carriage lockers flag and ammunition","Andean reed raft fittings canopy and firing deck","transport_ship role fittings and crew",
+                "frigate role fittings and crew","monitor role fittings and crew","Fluyt / cargo deck, gunports and stern gallery",
+                "fune fittings and crew","atakebune fittings and crew","tekkousen fittings and crew"};
+            var early=new HashSet<string>{"fishing_boat",World.IncaRaft,"transport_ship","frigate","fune"};
+            var fleet=roles.Select((role,i)=>SpawnHere(role,0,new Vector2(i%2==0?61:67,12+(i/2)*6))).ToArray();
+            foreach(var boat in fleet)game.Controls.Selected.Add(boat.id);
+            yield return Ready();
+            var models=fleet.Select(BoatModel).ToArray();
+            Mesh Fittings(Transform model,string name)=>model.GetComponentsInChildren<MeshFilter>().Single(f=>f.name==name).sharedMesh;
+            var meshes=models.Select((model,i)=>Fittings(model,deckFittings[i])).ToArray();
+            var intact=meshes.Select(mesh=>mesh.triangles).ToArray();
+            var counts=models.Select(model=>model.GetComponentsInChildren<MeshRenderer>().Length).ToArray();
+            var fluyt=Fittings(models[7],"Fluyt / three masts and canvas rigging");
+            var fluytIntact=fluyt.triangles;
+            world.Tick(.1f);
+            foreach(var boat in fleet)world.ApplyDamage(boat,world.MaxHp(boat)*.45f/(1-boat.def.siegeResist),DamageKind.Siege,-1);
+            yield return Ready();
+            for(int i=0;i<fleet.Length;i++)
+                Assert.AreEqual(early.Contains(roles[i]),!intact[i].SequenceEqual(meshes[i].triangles),roles[i]);
+            Assert.IsFalse(fluytIntact.SequenceEqual(fluyt.triangles),"Fluyt sails tear before its cargo hatch breaks");
+
+            foreach(var boat in fleet)world.ApplyDamage(boat,world.MaxHp(boat)*.38f/(1-boat.def.siegeResist),DamageKind.Siege,-1);
+            yield return Ready();
+            for(int i=0;i<fleet.Length;i++)
+            {
+                Assert.IsTrue(fleet[i].Alive,roles[i]);
+                Assert.IsFalse(intact[i].SequenceEqual(meshes[i].triangles),roles[i]);
+                Assert.AreSame(meshes[i],Fittings(models[i],deckFittings[i]));
+                Assert.AreEqual(counts[i],models[i].GetComponentsInChildren<MeshRenderer>().Length,roles[i]);
+                Assert.IsEmpty(models[i].GetComponentsInChildren<Collider>(),roles[i]);
+            }
+            world.Remove(fleet[1]);
+            yield return Ready();
+            var replacement=SpawnHere("gunboat",0,new Vector2(67,12));
+            yield return Ready();
+            Assert.AreSame(models[1],BoatModel(replacement),"The ordinary view pool reused the critically damaged gunboat model");
+            CollectionAssert.AreEqual(intact[1],meshes[1].triangles);
+        }
+
+        [UnityTest] public IEnumerator NormalNavalFireCutsAnOpenHoleThroughTheFrigateCanvas()
+        {
+            game.ReturnToMenu();
+            game.SelectedMap=MapTopology.Winding;
+            game.PlayerCivilization="ottoman";
+            game.OpponentCivilization="france";
+            game.StartMatch();
+            var world=game.World;
+            var bend=world.Layout.Channels[0].Centers.OrderByDescending(p=>p.x).First();
+            foreach(var e in world.Entities.ToArray())if(e.def.kind!=EntityKind.Building)world.Remove(e);
+            var gunboat=world.Rules.Entity("gunboat");
+            var frigate=world.Rules.Entity("frigate");
+            var attacker=SpawnHere(gunboat.id,0,world.WaterNavigation.NearestWalkable(bend+new Vector2(-2,-5),gunboat.radius));
+            var target=SpawnHere(frigate.id,1,world.WaterNavigation.NearestWalkable(bend+new Vector2(1,4),frigate.radius));
+            target.attackReadyAt=world.Time+180;
+            world.Fog.Tick(world.Entities);
+            game.Controls.Focus(target.position);
+            yield return Ready();
+            var model=BoatModel(target);
+            var filter=model.Find("frigate role fittings and crew").GetComponent<MeshFilter>();
+            var mats=filter.GetComponent<MeshRenderer>().sharedMaterials;
+            var canvas=ArchitecturalMaterials.Get(ArchitecturalMaterials.Surface.Cloth,new Color(.84f,.80f,.66f));
+            int clothSlot=System.Array.IndexOf(mats,canvas);
+            Assert.GreaterOrEqual(clothSlot,0);
+            var middle=new Vector2(0,1.38f);
+            var edge=new Vector2(.58f,1.38f);
+            Assert.IsTrue(CanvasAcross(filter.sharedMesh,clothSlot,middle));
+            Assert.IsTrue(CanvasAcross(filter.sharedMesh,clothSlot,edge));
+
+            var camera=game.GameCamera;
+            string shots=System.Environment.GetEnvironmentVariable("FRONTIER_NAVAL_FITTINGS_CAPTURE_DIR");
+            if(!string.IsNullOrWhiteSpace(shots))
+            {
+                var sun=new GameObject("Ship fittings study illumination").AddComponent<Light>();
+                sun.transform.SetParent(session.transform,false);sun.type=LightType.Directional;
+                sun.color=new Color(1,.96f,.86f);sun.intensity=1.27f;sun.transform.rotation=Quaternion.Euler(47,-32,0);
+            }
+            FrameCanvas();
+            yield return CaptureHullFrame(camera,shots,"01-frigate-intact");
+            Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{attacker.id},
+                order=OrderKind.Attack,target=target.id}).accepted);
+            float full=world.MaxHp(target);
+            for(int i=0;i<1200&&target.hp>full*.69f;i++)world.Tick(.1f);
+            yield return Ready();
+            Assert.That(target.hp/full,Is.InRange(.36f,.69f));
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="Damage"&&e.entity==attacker.id&&e.target==target.id));
+            Assert.IsFalse(CanvasAcross(filter.sharedMesh,clothSlot,middle),"A formerly solid sail ray passes through the perforation");
+            Assert.IsTrue(CanvasAcross(filter.sharedMesh,clothSlot,edge),"Canvas outside the cut remains in place");
+            FrameCanvas();
+            yield return CaptureHullFrame(camera,shots,"02-frigate-torn-canvas");
+
+            void FrameCanvas()
+            {
+                var position=new Vector3(target.position.x,world.Layout.WaterHeight,target.position.y);
+                camera.transform.position=position+model.rotation*new Vector3(3.1f,5.6f,9.4f);
+                camera.transform.LookAt(position+Vector3.up*.6f);
+                camera.orthographicSize=4.9f;
+            }
+        }
+
+        Transform BoatModel(EntityState boat)=>session.transform.Find("Simulation Entity Views/Entity "+boat.id)
+            .GetComponentInChildren<BoatPresentationMotion>().transform;
+
+        static bool CanvasAcross(Mesh mesh,int clothSlot,Vector2 point)
+        {
+            var vertices=mesh.vertices;
+            var triangles=mesh.GetTriangles(clothSlot);
+            for(int i=0;i<triangles.Length;i+=3)
+            {
+                var a=vertices[triangles[i]];
+                var b=vertices[triangles[i+1]]-a;
+                var c=vertices[triangles[i+2]]-a;
+                var p=point-(Vector2)a;
+                float det=b.x*c.y-b.y*c.x;
+                if(Mathf.Abs(det)<.00001f)continue;
+                float u=(p.x*c.y-p.y*c.x)/det;
+                float v=(b.x*p.y-b.y*p.x)/det;
+                if(u<-.00001f||v<-.00001f||u+v>1.00001f)continue;
+                float z=a.z+b.z*u+c.z*v;
+                if(z>-.60f&&z<.35f)return true; // Isolate the lower mainsail from the bow and mizzen.
+            }
+            return false;
         }
 
         private static IEnumerator CaptureHullFrame(Camera camera,string directory,string name)

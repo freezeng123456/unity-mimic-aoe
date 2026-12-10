@@ -205,9 +205,8 @@ namespace Frontier
                 {
                     var back=new Vector3(side*.51f,.67f,-1.14f);
                     var front=new Vector3(side*.51f,.75f,-.16f);
-                    cargo.Quad(back-Vector3.up*.24f,back,front,front-Vector3.up*.24f,Wood);
-                    cargo.Quad(front-Vector3.up*.24f,front,back,back-Vector3.up*.24f,Wood);
-                    cargo.Beam(back,front,.070f,.060f,PaleWood);
+                    AddBreakablePanel(cargo,back-Vector3.up*.24f,back,front,front-Vector3.up*.24f,Wood);
+                    BreakBoatBeam(cargo,back,front,.070f,.060f,PaleWood,Vector3.down*.105f);
                 }
                 cargo.Box(new Vector3(0,.57f,.75f),new Vector3(.72f,.25f,.57f),DarkWood);
                 foreach(float x in new[]{-.39f,.39f})cargo.Cylinder(new Vector3(x,.58f,.71f),.13f,.08f,Iron,12,Quaternion.Euler(0,0,90));
@@ -226,7 +225,8 @@ namespace Frontier
                     var rail=ArchitecturalMaterials.Get(Surface.Wood,new Color(.62f,.33f,.24f));
                     foreach(float side in new[]{-1f,1f})
                     {
-                        cargo.Beam(new Vector3(side*.61f,.49f,-1.38f),new Vector3(side*.63f,.54f,.86f),.077f,.041f,rail);
+                        BreakBoatBeam(cargo,new Vector3(side*.61f,.49f,-1.38f),new Vector3(side*.63f,.54f,.86f),
+                            .077f,.041f,rail,Vector3.down*.15f);
                         cargo.Beam(new Vector3(side*.63f,.54f,.86f),new Vector3(side*.24f,.55f,1.97f),.068f,.038f,rail);
                     }
                     cargo.Box(new Vector3(0,.64f,-1.53f),new Vector3(.83f,.10f,.33f),PaleWood);
@@ -256,7 +256,9 @@ namespace Frontier
             cargo.Cylinder(new Vector3(.23f,1.14f,-1.11f),.025f,1.58f,DarkWood,10);
             cargo.Quad(new Vector3(.23f,1.94f,-1.11f),new Vector3(.23f,1.64f,-1.11f),new Vector3(.65f,1.67f,-1.11f),new Vector3(.72f,1.89f,-1.11f),cloth);
             cargo.Quad(new Vector3(.72f,1.89f,-1.11f),new Vector3(.65f,1.67f,-1.11f),new Vector3(.23f,1.64f,-1.11f),new Vector3(.23f,1.94f,-1.11f),cloth);
-            hull.Create(root,cutter?"Patrol cutter shallow hull and deck":gunboat?"Gunboat planked hull and deck":"Fishing launch planked hull and deck");cargo.Create(root,gunboat?"Gunboat carriage lockers flag and ammunition":"Fishing launch canopy net barrels and oars");
+            hull.Create(root,cutter?"Patrol cutter shallow hull and deck":gunboat?"Gunboat planked hull and deck":"Fishing launch planked hull and deck");
+            cargo.CreateBoatFittings(root,gunboat?"Gunboat carriage lockers flag and ammunition":"Fishing launch canopy net barrels and oars",motion,
+                gunboat?BoatPresentationMotion.FloodingThreshold:BoatPresentationMotion.DamagedThreshold);
             var sternOar=new GameObject("Stern sculling oar pivot").transform;sternOar.SetParent(root,false);sternOar.localPosition=new Vector3(0,.58f,-length*.68f);
             var propulsion=new ArchitecturalGeometry();
             propulsion.Beam(new Vector3(0,.33f,.24f),new Vector3(0,-.42f,-.26f),.034f,.034f,PaleWood);

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,9 +13,41 @@ namespace Frontier
         readonly List<Vector3> vertices=new List<Vector3>(),normals=new List<Vector3>();
         readonly List<Vector2> uv=new List<Vector2>();
         readonly List<Material> materials=new List<Material>();readonly List<List<int>> indices=new List<List<int>>();
+        List<List<int>> damagedIndices;
+        bool intactOnly, damagedOnly;
         public int VertexCount=>vertices.Count;
-        List<int> Triangles(Material material)
-        {int i=materials.IndexOf(material);if(i<0){i=materials.Count;materials.Add(material);indices.Add(new List<int>());}return indices[i];}
+        void AddTriangles(Material material,int[] triangles,int offset)
+        {
+            int submesh=materials.IndexOf(material);
+            if(submesh<0)
+            {
+                submesh=materials.Count;
+                materials.Add(material);
+                indices.Add(new List<int>());
+                damagedIndices?.Add(new List<int>());
+            }
+            foreach(int index in triangles)
+            {
+                if(!damagedOnly)indices[submesh].Add(offset+index);
+                if(!intactOnly&&damagedIndices!=null)damagedIndices[submesh].Add(offset+index);
+            }
+        }
+        // Both surfaces share a vertex buffer and a renderer. Only their active
+        // triangle indices change when a vessel crosses the appearance threshold.
+        internal void AddDamageAlternative(Action intact,Action damaged)
+        {
+            if(damagedIndices==null)
+            {
+                damagedIndices=new List<List<int>>();
+                foreach(var submesh in indices)damagedIndices.Add(new List<int>(submesh));
+            }
+            intactOnly=true;
+            intact();
+            intactOnly=false;
+            damagedOnly=true;
+            damaged();
+            damagedOnly=false;
+        }
         public void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Material material,float uvScale=1)
         {
             int n=vertices.Count;var normal=Vector3.Cross(b-a,c-a);
@@ -21,19 +55,20 @@ namespace Frontier
             normal=normal.normalized;vertices.AddRange(new[]{a,b,c,d});normals.AddRange(new[]{normal,normal,normal,normal});
             float w=Vector3.Distance(a,d)*uvScale,h=Vector3.Distance(a,b)*uvScale;
             uv.AddRange(new[]{Vector2.zero,new Vector2(0,h),new Vector2(w,h),new Vector2(w,0)});
-            Triangles(material).AddRange(new[]{n,n+1,n+2,n,n+2,n+3});
+            AddTriangles(material,QuadIndices,n);
         }
         public void Triangle(Vector3 a,Vector3 b,Vector3 c,Material material)
         {
             int n=vertices.Count;var normal=Vector3.Cross(b-a,c-a).normalized;vertices.AddRange(new[]{a,b,c});normals.AddRange(new[]{normal,normal,normal});
-            uv.AddRange(new[]{new Vector2(a.x,a.y),new Vector2(b.x,b.y),new Vector2(c.x,c.y)});Triangles(material).AddRange(new[]{n,n+1,n+2});
+            uv.AddRange(new[]{new Vector2(a.x,a.y),new Vector2(b.x,b.y),new Vector2(c.x,c.y)});AddTriangles(material,TriangleIndices,n);
         }
+        static readonly int[] QuadIndices={0,1,2,0,2,3};
+        static readonly int[] TriangleIndices={0,1,2};
         public void AddSurface(Vector3[] points,Vector3[] surfaceNormals,Vector2[] textureCoordinates,int[] surfaceTriangles,Material material)
         {
             int offset=vertices.Count;
             vertices.AddRange(points);normals.AddRange(surfaceNormals);uv.AddRange(textureCoordinates);
-            var triangles=Triangles(material);
-            foreach(int index in surfaceTriangles)triangles.Add(offset+index);
+            AddTriangles(material,surfaceTriangles,offset);
         }
         public void Box(Vector3 center,Vector3 size,Material material,Quaternion? rotation=null)
         {
@@ -78,6 +113,23 @@ namespace Frontier
             for(int i=0;i<materials.Count;i++)mesh.SetTriangles(indices[i],i);mesh.RecalculateBounds();mesh.RecalculateTangents();
             go.AddComponent<MeshFilter>().sharedMesh=mesh;var renderer=go.AddComponent<MeshRenderer>();renderer.sharedMaterials=materials.ToArray();
             renderer.shadowCastingMode=ShadowCastingMode.On;renderer.receiveShadows=true;go.AddComponent<ProceduralMeshLifetime>().OwnedMesh=mesh;return go.transform;
+        }
+        internal Transform CreateBoatFittings(Transform parent,string name,BoatPresentationMotion motion,float threshold)
+        {
+            var section=Create(parent,name);
+            if(damagedIndices!=null)
+            {
+                var intact=new int[indices.Count][];
+                var damaged=new int[indices.Count][];
+                for(int i=0;i<indices.Count;i++)
+                {
+                    if(indices[i].SequenceEqual(damagedIndices[i]))continue;
+                    intact[i]=indices[i].ToArray();
+                    damaged[i]=damagedIndices[i].ToArray();
+                }
+                motion.RegisterFittings(section.GetComponent<MeshFilter>().sharedMesh,intact,damaged,threshold);
+            }
+            return section;
         }
     }
 }

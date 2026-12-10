@@ -31,9 +31,16 @@ namespace Frontier
                     var lowerRight=sailBottom+new Vector3(b,0,0);
                     var upperLeft=sailTop+new Vector3(a*.92f,0,0);
                     var upperRight=sailTop+new Vector3(b*.92f,0,0);
-                    deck.Quad(lowerLeft,upperLeft,upperRight,lowerRight,i==1?cloth:Canvas);
-                    deck.Quad(lowerRight,upperRight,upperLeft,lowerLeft,i==1?cloth:Canvas);
-                    deck.Beam(lowerLeft,upperLeft,.027f,.027f,Rope);
+                    if(i==2)
+                    {
+                        AddBreakablePanel(deck,lowerLeft,upperLeft,upperRight,lowerRight,Canvas);
+                        BreakBoatBeam(deck,lowerLeft,upperLeft,.027f,.027f,Rope,Vector3.forward*.075f);
+                    }
+                    else
+                    {
+                        ClothPanel(deck,lowerLeft,upperLeft,upperRight,lowerRight,i==1?cloth:Canvas);
+                        deck.Beam(lowerLeft,upperLeft,.027f,.027f,Rope);
+                    }
                 }
                 deck.Beam(sailTop+Vector3.left*.56f,sailTop+Vector3.right*.56f,.045f,.045f,Wood);
                 deck.Box(new Vector3(0,.39f,.73f),new Vector3(.71f,.12f,.96f),PaleWood);
@@ -73,7 +80,8 @@ namespace Frontier
                         deck.Box(new Vector3(side*(cabinWidth*.5f+.018f),cabinY+.05f,z),new Vector3(.057f,.19f,.22f),DarkWood);
                         if(armored)deck.Cylinder(new Vector3(side*(cabinWidth*.53f+.12f),cabinY+.04f,z),.085f,.49f,Iron,12,Quaternion.Euler(0,0,90));
                     }
-                    deck.Beam(new Vector3(side*width*.63f,.52f,.31f),new Vector3(side*width*.44f,.52f,length*.73f),.095f,.09f,lacquer);
+                    BreakBoatBeam(deck,new Vector3(side*width*.63f,.52f,.31f),new Vector3(side*width*.44f,.52f,length*.73f),
+                        .095f,.09f,lacquer,Vector3.down*.12f);
                 }
                 if(armored)
                 {
@@ -85,7 +93,12 @@ namespace Frontier
                         new Vector2(.20f,.55f),new Vector2(.25f,.65f),new Vector2(.15f,.65f),new Vector2(.14f,.38f)},Iron,16);
                     bore.Create(gun,"Tekkousen open heavy bore");rig.Barrel=gun;rig.ArtilleryRecoil=.16f;rig.ArtilleryTravelTilt=0;
                     motion.SetMuzzle(gun,.65f);
-                    deck.Box(new Vector3(0,1.31f,-.64f),new Vector3(.74f,.16f,.68f),PaleWood);
+                    var hatch=new Vector3(0,1.31f,-.64f);
+                    deck.AddDamageAlternative(()=>deck.Box(hatch,new Vector3(.74f,.16f,.68f),PaleWood),()=>
+                    {
+                        deck.Box(hatch+new Vector3(-.23f,.08f,-.05f),new Vector3(.32f,.16f,.62f),PaleWood,Quaternion.Euler(8,7,-29));
+                        deck.Box(hatch+new Vector3(.28f,.035f,.10f),new Vector3(.27f,.14f,.58f),DarkWood,Quaternion.Euler(-8,22,12));
+                    });
                 }
                 else
                 {
@@ -103,7 +116,8 @@ namespace Frontier
                 if(armored)JapaneseSashimono110(deck,new Vector3(.49f,.40f+wallHeight,-.79f),cloth,brass);
             }
             hull.Create(root,role+" plank-built hull");
-            deck.Create(root,role+" fittings and crew");
+            deck.CreateBoatFittings(root,role+" fittings and crew",motion,
+                fune?BoatPresentationMotion.DamagedThreshold:BoatPresentationMotion.FloodingThreshold);
             BuildWake(root,motion,length);motion.HullLength=length;motion.Capture();rig.CaptureInitialPose();
         }
 
@@ -114,8 +128,7 @@ namespace Frontier
             deck.Beam(top,top+Vector3.right*.43f,.043f,.043f,brass);
             var left=top+Vector3.down*.59f;
             var right=left+new Vector3(.40f,.055f,.05f);
-            deck.Quad(left,top,top+Vector3.right*.40f,right,cloth);
-            deck.Quad(right,top+Vector3.right*.40f,top,left,cloth);
+            AddBreakablePanel(deck,left,top,top+Vector3.right*.40f,right,cloth);
         }
     }
 }

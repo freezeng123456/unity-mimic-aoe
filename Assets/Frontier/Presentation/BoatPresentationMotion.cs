@@ -46,10 +46,36 @@ namespace Frontier
             return heading*hullAttitude*localMuzzle;
         }
         readonly List<UnitRig> crew=new List<UnitRig>();
+        readonly List<FittingMesh> fittings=new List<FittingMesh>();
+        sealed class FittingMesh
+        {
+            internal Mesh Mesh;
+            internal int[][] Intact,Damaged;
+            internal float Threshold;
+            internal bool ShowingDamage;
+        }
         Quaternion oarRotation,gearRotation,rudderRotation;
         Vector3 gearPosition;
         MaterialPropertyBlock wakeProperties;
         static readonly int Phase=Shader.PropertyToID("_Phase");
+        internal void RegisterFittings(Mesh mesh,int[][] intact,int[][] damaged,float threshold)
+        {
+            fittings.Add(new FittingMesh{Mesh=mesh,Intact=intact,Damaged=damaged,Threshold=threshold});
+        }
+
+        void ApplyFittingDamage(float health,bool sinking)
+        {
+            foreach(var fitting in fittings)
+            {
+                bool showDamage=sinking||health<=fitting.Threshold;
+                if(showDamage==fitting.ShowingDamage)continue;
+                var triangles=showDamage?fitting.Damaged:fitting.Intact;
+                for(int i=0;i<triangles.Length;i++)
+                    if(triangles[i]!=null)fitting.Mesh.SetTriangles(triangles[i],i,false);
+                fitting.Mesh.RecalculateTangents();
+                fitting.ShowingDamage=showDamage;
+            }
+        }
         internal void AddCrew(ArchitecturalGeometry fittings,Vector3 station,int owner,bool seated,string bodyId="deck_sailor")
         {
             var sailor=ProceduralArt.AddDeckCrew(transform,station,owner,seated,bodyId);
@@ -111,7 +137,9 @@ namespace Frontier
         {
             float size=Mathf.InverseLerp(1.6f,2.55f,HullLength);
             float side=ListSide(id);
-            if(pose.state==UnitPoseState.Death)
+            bool sinking=pose.state==UnitPoseState.Death;
+            ApplyFittingDamage(health,sinking);
+            if(sinking)
             {
                 float elapsed=Mathf.Clamp01(deathElapsed/SinkingSeconds);
                 float growth=Mathf.SmoothStep(0,1,elapsed);

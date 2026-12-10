@@ -69,7 +69,13 @@ namespace Frontier
             }
             deck.Box(new Vector3(0, .61f, -.29f), new Vector3(.69f, .125f, .70f), carvedOak);
             for (int plank = 0; plank < 6; plank++)
-                deck.Box(new Vector3(0, .68f, -.59f + plank * .12f), new Vector3(.64f, .037f, .068f), PaleWood);
+            {
+                var slat = new Vector3(0, .68f, -.59f + plank * .12f);
+                if (plank == 3)
+                    BreakBoatBeam(deck, slat + Vector3.left * .32f, slat + Vector3.right * .32f, .037f, .068f, PaleWood, Vector3.up * .08f);
+                else
+                    deck.Box(slat, new Vector3(.64f, .037f, .068f), PaleWood);
+            }
             Barrel(deck, new Vector3(-.36f, .60f, 1.31f), .11f, .26f);
             Barrel(deck, new Vector3(.32f, .60f, 1.40f), .10f, .25f);
             deck.Beam(new Vector3(0, .58f, 1.94f), new Vector3(0, 1.09f, 2.75f), .076f, .076f, carvedOak);
@@ -105,7 +111,7 @@ namespace Frontier
                         Mathf.Lerp(top - .105f, foot, height) + height * .075f * span * span, z + bend);
                 }
                 const int panels = 8;
-                for (int i = 0; i < panels; i++)
+                void SailStrip(int i)
                 {
                     float left = (i / (float)panels) * 2 - 1, right = ((i + 1f) / panels) * 2 - 1;
                     foreach (var band in new[] { 0f, .46f })
@@ -118,18 +124,23 @@ namespace Frontier
                         sails.Quad(d, c, b, a, cloth);
                     }
                 }
+                for (int i = 0; i < panels; i++)
+                    if (i < 2 || i >= 6) SailStrip(i);
+                sails.AddDamageAlternative(() => { for (int i = 2; i < 6; i++) SailStrip(i); },
+                    () => CutPanelOpening(sails, (u, v) => Panel(u - .5f, v), Canvas));
                 foreach (int side in new[] { -1, 1 })
                 {
                     var tie = new Vector3(side * .68f, .67f, z - .46f);
                     sails.Beam(new Vector3(0, top - .01f, z), tie, .016f, .016f, Rope);
-                    sails.Beam(Panel(side, 1), tie, .016f, .016f, Rope);
+                    if(side < 0) BreakBoatBeam(sails, Panel(side, 1), tie, .016f, .016f, Rope, Vector3.down * .17f);
+                    else sails.Beam(Panel(side, 1), tie, .016f, .016f, Rope);
                 }
             }
 
-            hull.Create(root, "Fluyt / pear-shaped planked hull");
-            deck.Create(root, "Fluyt / cargo deck, gunports and stern gallery");
-            sails.Create(root, "Fluyt / three masts and canvas rigging");
             var motion = root.gameObject.AddComponent<BoatPresentationMotion>();
+            hull.Create(root, "Fluyt / pear-shaped planked hull");
+            deck.CreateBoatFittings(root, "Fluyt / cargo deck, gunports and stern gallery", motion, BoatPresentationMotion.FloodingThreshold);
+            sails.CreateBoatFittings(root, "Fluyt / three masts and canvas rigging", motion, BoatPresentationMotion.DamagedThreshold);
             motion.HullLength = length;
             motion.SetMuzzle(new Vector3(.817f + .26f * .5f, .49f, .04f), true);
             BuildWake(root, motion, length);
