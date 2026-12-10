@@ -33,7 +33,8 @@ namespace Frontier
         public bool AttackMode;
         public bool PatrolMode {get;private set;}
         private bool addingPatrolWaypoints;
-        public MovementFormation Formation {get;private set;}
+        private MovementFormation formation;
+        public MovementFormation Formation=>World.IsNavalFormation(formation)&&!CanChooseNavalFormation?MovementFormation.Automatic:formation;
         private int spyglassExplorer;
         public bool SpyglassMode=>spyglassExplorer!=0;
         private int ridgeJavelinWarden;
@@ -98,7 +99,7 @@ namespace Frontier
             ResetSelection();if(members==null||game.World==null)return;
             foreach(int id in members){var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner>=-1&&e.owner<game.World.Players.Length&&game.World.IsVisible(Observer,e)&&!Selected.Contains(id))Selected.Add(id);}game.Hud?.InvalidateActions();
         }
-        public void ResetSelection(){CancelTargetMode();Formation=MovementFormation.Automatic;Selected.Clear();groups.Clear();Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
+        public void ResetSelection(){CancelTargetMode();formation=MovementFormation.Automatic;Selected.Clear();groups.Clear();Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
         private void UpdateCamera()
         {
             if(game.GameCamera==null)return;
@@ -221,20 +222,43 @@ namespace Frontier
                 return false;
             }
         }
+        internal bool CanChooseNavalFormation=>NavalFormationApplies(OrderKind.Move,formation);
+        private bool NavalFormationApplies(OrderKind kind,MovementFormation choice)
+        {
+            int ships=0;
+            foreach(int id in Selected)
+            {
+                var unit=game.World?.Get(id);
+                if(unit?.Alive!=true||unit.owner!=LocalPlayer||unit.garrisonedIn!=0||unit.def.kind!=EntityKind.Unit)continue;
+                if(!unit.def.waterborne)return false;
+                if(World.IsFluytRecruiting(unit)||kind==OrderKind.Patrol&&!game.World.CanPatrol(unit)||
+                    kind==OrderKind.AttackMove&&unit.def.civilian&&!World.KeepsEscortCourse(choice,unit))continue;
+                ships++;
+            }
+            return ships>=2;
+        }
         public void CycleFormation()
         {
             if(!game.CanSubmitOrders||!HasFormationSelection)return;
-            Formation=Formation switch
+            formation=Formation switch
             {
                 MovementFormation.Automatic=>MovementFormation.Line,
                 MovementFormation.Line=>MovementFormation.Loose,
                 MovementFormation.Loose=>MovementFormation.Column,
+                MovementFormation.Column when CanChooseNavalFormation=>MovementFormation.Flank,
+                MovementFormation.Flank=>MovementFormation.Square,
+                MovementFormation.Square=>MovementFormation.Ring,
                 _=>MovementFormation.Automatic
             };
             game.Hud.InvalidateActions();
         }
-        private MovementFormation FormationFor(OrderKind kind)=>
-            kind is OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol?Formation:MovementFormation.Automatic;
+        private MovementFormation FormationFor(OrderKind kind)
+        {
+            if(kind is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol))return MovementFormation.Automatic;
+            var choice=Formation;
+            return World.IsNavalFormation(choice)&&kind!=OrderKind.Move&&!NavalFormationApplies(kind,choice)
+                ?MovementFormation.Automatic:choice;
+        }
         public bool HasCombatSelection=>Selected.Exists(id=>{var e=game.World?.Get(id);return e!=null&&e.Alive&&e.owner==LocalPlayer&&e.garrisonedIn==0&&e.def.kind==EntityKind.Unit&&!e.def.civilian&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0);});
         public bool HasPatrolSelection=>game?.World!=null&&Selected.Exists(id=>
         {

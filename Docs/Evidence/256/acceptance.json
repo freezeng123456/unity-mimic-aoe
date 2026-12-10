@@ -1,0 +1,70 @@
+{
+  "candidate": 256,
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-baseline-update/"
+  ],
+  "editMode": {
+    "path": "Builds/NavalFormations256/edit-final.xml",
+    "sha256": "1b0388c37a028338256bb6e128062dbfef85b3b283357c311ea190ac56f9016b",
+    "passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "ALoadedArmedTransportSailsInsideItsRingAndKeepsItsCourse",
+      "ASeaFormationCannotReplaceOrdersOnAMixedSelection",
+      "AWideRingUsesAColumnInTheNarrowRiver",
+      "FleetsPhysicallyReachTheirWingsAndSquareCorners(Flank)",
+      "FleetsPhysicallyReachTheirWingsAndSquareCorners(Square)",
+      "ShellsHitAnEnemyWhileTheCivilianTransportContinues"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/NavalFormations256/play.xml",
+    "sha256": "73ab4332f2146de20ed90916c0767d15c91b9c643ea85f60a7ec9af2f9463d46",
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "CompactFormationToggleChangesMouseMoveAndAttackMoveSlots",
+      "FleetControlsOfferNavalPatternsAndDoNotCarryThemOntoLand"
+    ]
+  },
+  "normalFleetAttackMoveInputRepeat": {
+    "path": "Builds/NavalFormations256/fleet-input.xml",
+    "sha256": "3af7d7ae52770e3da0abffda37b59f0e6f52fe64d172eb8c12bf817cda505ae8",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "CompactFormationToggleChangesMouseMoveAndAttackMoveSlots",
+      "FleetControlsOfferNavalPatternsAndDoNotCarryThemOntoLand"
+    ]
+  },
+  "sailing": {
+    "estuaryFlank": {
+      "shipsArrived": 4,
+      "seconds": 6.0
+    },
+    "estuarySquare": {
+      "shipsArrived": 4,
+      "seconds": 6.4
+    },
+    "estuaryRing": {
+      "shipsArrived": 5,
+      "tripSeconds": 8.3,
+      "passengersAboard": 1
+    },
+    "riverColumnFallback": {
+      "shipsArrived": 8,
+      "seconds": 16.6
+    }
+  },
+  "escortCombat": {
+    "enemyDamage": 40.0,
+    "transportProgressTowardDestinationMapUnits": 3.2
+  },
+  "scope": "Controlled sailing in the Estuary and River; actual embarkation, hostile damage, fallback in a narrow channel, ordinary fleet and land input, file-backed playback, and loopback or full/delta LAN checks. The initial invocation including the deferred scale tests was stopped and excluded from acceptance.",
+  "lanProtocol": 7,
+  "distribution": "Local source and verification only."
+}

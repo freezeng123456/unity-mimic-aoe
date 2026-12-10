@@ -626,8 +626,10 @@ namespace Frontier
                     {
                         Require(order.formationGroup>0&&order.formationGroup<s.nextFormationGroup&&definition.kind==EntityKind.Unit&&
                             e.owner>=0&&(order.kind is OrderKind.Move or OrderKind.AttackMove),"formation travel order");
-                        var group=(e.owner,definition.waterborne,order.kind);
-                        if(formationGroups.TryGetValue(order.formationGroup,out var previous))Require(group==previous,"formation travel group");
+                        var group=(player:e.owner,water:definition.waterborne,kind:order.kind);
+                        if(formationGroups.TryGetValue(order.formationGroup,out var previous))
+                            Require(group.player==previous.player&&group.water==previous.water&&
+                                (group.water||group.kind==previous.kind),"formation travel group");
                         else formationGroups.Add(order.formationGroup,group);
                     }
                     Require(order.bridgeTransitIndex>=0&&order.bridgeTransitIndex<=savedLayout.Bridges.Length&&

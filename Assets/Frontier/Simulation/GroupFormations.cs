@@ -8,11 +8,11 @@ namespace Frontier
         internal static bool FormationOrderValid(GameCommand command)
         {
             if(command.formation==MovementFormation.Automatic)return true;
-            return (command.formation is MovementFormation.Line or MovementFormation.Loose or MovementFormation.Column)&&
+            return ((command.formation is MovementFormation.Line or MovementFormation.Loose or MovementFormation.Column)||IsNavalFormation(command.formation))&&
                 command.kind==CommandKind.Order&&(command.order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol);
         }
 
-        private bool TryShapedFormation(GameCommand command,List<EntityState> actors,List<int> indices,
+        private bool TryShapedFormation(GameCommand command,MovementFormation formation,List<EntityState> actors,List<int> indices,
             GridNavigation navigation,float baseSpacing,Vector2[] destinations)
         {
             // Resolve an entire layout in one channel before the caller changes
@@ -31,10 +31,12 @@ namespace Frontier
             Vector2 forward=center-average/indices.Count;
             forward=forward.sqrMagnitude>.04f?forward.normalized:Vector2.up;
             Vector2 side=new Vector2(forward.y,-forward.x);
+            if(IsNavalFormation(formation))
+                return TryNavalFormation(formation,actors,indices,navigation,center,forward,side,baseSpacing,radius,origins,destinations);
 
-            int columns=FormationColumns(command.formation,indices.Count);
+            int columns=FormationColumns(formation,indices.Count);
             int rows=(indices.Count+columns-1)/columns;
-            float spacing=command.formation==MovementFormation.Loose?baseSpacing*1.85f:baseSpacing;
+            float spacing=formation==MovementFormation.Loose?baseSpacing*1.85f:baseSpacing;
             var layout=new Vector2[indices.Count];
             // A slight shift can preserve a complete formation at a wall or
             // map edge. Every slot stays connected to the destination's ground.
@@ -42,7 +44,7 @@ namespace Frontier
             bool fits=false;
             foreach(var shift in shifts)
             {
-                if(!FillFormation(command.formation,navigation,center,center+shift,forward,side,
+                if(!FillFormation(formation,navigation,center,center+shift,forward,side,
                     columns,rows,spacing,radius,layout))continue;
                 fits=true;
                 break;

@@ -11,6 +11,47 @@ namespace Frontier.Tests
     public sealed class GroupFormationInputTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator FleetControlsOfferNavalPatternsAndDoNotCarryThemOntoLand()
+        {
+            game.ReturnToMenu();
+            game.SelectedMap=MapTopology.Estuary;
+            game.StartMatch();
+            var world=game.World;
+            var target=new Vector2(61,113);
+            game.Controls.Focus(target);
+            var ships=Enumerable.Range(0,4).Select(i=>SpawnHere("gunboat",0,
+                world.WaterNavigation.NearestWalkable(new Vector2(52+3.1f*i,105),1))).ToArray();
+            foreach(var ship in ships)game.Controls.Select(ship,true);
+            var transport=SpawnHere("transport_ship",0,world.WaterNavigation.NearestWalkable(new Vector2(61,101),1.1f));
+            game.Controls.Select(transport,true);
+            yield return Ready();
+            foreach(string label in new[]{"AUTOMATIC","LINE","LOOSE","COLUMN","FLANK","SQUARE"})
+                yield return Click(ButtonCenter(FindButton("FORMATION: "+label)));
+            Assert.AreEqual(MovementFormation.Ring,game.Controls.Formation);
+            var point=ScreenPoint(target,world.SurfaceHeight(target));
+            AssertWorldPoint(point);
+            yield return Click(point,MouseButton.Right);
+            Assert.IsTrue(ships.All(ship=>ship.orders.Peek().kind==OrderKind.Move));
+            Assert.IsTrue(ships.All(ship=>Vector2.Distance(ship.orders.Peek().point,target)>3));
+            Assert.AreEqual(1,ships.Select(ship=>ship.orders.Peek().formationGroup).Distinct().Count());
+            Assert.That(Vector2.Distance(transport.orders.Peek().point,target),Is.LessThan(.5f));
+
+            yield return Press(Key.A);
+            Assert.IsTrue(game.Controls.AttackMode);
+            yield return Click(point);
+            Assert.IsTrue(ships.All(ship=>ship.orders.Peek().kind==OrderKind.AttackMove));
+            Assert.AreEqual(OrderKind.Move,transport.orders.Peek().kind);
+            Assert.AreEqual(ships[0].orders.Peek().formationGroup,transport.orders.Peek().formationGroup);
+
+            game.Controls.Select(SpawnHere("pike",0,new Vector2(25,25)));
+            game.Controls.Select(SpawnHere("pike",0,new Vector2(28,25)),true);
+            yield return Ready();
+            Assert.AreEqual(MovementFormation.Automatic,game.Controls.Formation);
+            yield return Click(ButtonCenter(FindButton("FORMATION: AUTOMATIC")));
+            Assert.AreEqual(MovementFormation.Line,game.Controls.Formation);
+        }
+
+        [UnityTest]
         public IEnumerator CompactFormationToggleChangesMouseMoveAndAttackMoveSlots()
         {
             var world=game.World;

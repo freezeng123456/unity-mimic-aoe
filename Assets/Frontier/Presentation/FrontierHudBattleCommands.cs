@@ -62,6 +62,9 @@ namespace Frontier
                     MovementFormation.Line=>BattleCommandIcon.Glyph.LineFormation,
                     MovementFormation.Loose=>BattleCommandIcon.Glyph.LooseFormation,
                     MovementFormation.Column=>BattleCommandIcon.Glyph.ColumnFormation,
+                    MovementFormation.Flank=>BattleCommandIcon.Glyph.FlankFormation,
+                    MovementFormation.Square=>BattleCommandIcon.Glyph.SquareFormation,
+                    MovementFormation.Ring=>BattleCommandIcon.Glyph.RingFormation,
                     _=>BattleCommandIcon.Glyph.Group
                 };
             if(text.StartsWith("HOLD")||text.Contains("SHIELD"))return BattleCommandIcon.Glyph.Shield;
@@ -110,7 +113,7 @@ namespace Frontier
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class BattleCommandIcon : MaskableGraphic
     {
-        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next,LineFormation,LooseFormation,ColumnFormation,Patrol }
+        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next,LineFormation,LooseFormation,ColumnFormation,Patrol,FlankFormation,SquareFormation,RingFormation }
         public Glyph Symbol;
         private VertexHelper mesh;
         private Color? drawingTint;
@@ -142,6 +145,15 @@ namespace Frontier
                 case Glyph.ColumnFormation:
                     for(int i=0;i<4;i++)Quad(13,3+i*7,6,5);
                     break;
+                case Glyph.FlankFormation:
+                    for(int i=0;i<3;i++){Quad(4+2*i,5+8*i,4,5);Quad(24-2*i,5+8*i,4,5);}
+                    break;
+                case Glyph.SquareFormation:
+                    for(int i=0;i<2;i++)for(int j=0;j<2;j++)Quad(6+14*i,6+14*j,5,5);
+                    Quad(14,14,4,4);
+                    break;
+                case Glyph.RingFormation:
+                    Ring(16,16,10,2);Quad(14,14,4,4);break;
                 case Glyph.Info: Ring(16,16,13,1.8f);Quad(14,7,4,13);Quad(14,23,4,4);break;
                 case Glyph.Sword: Poly(8,8,23,29,28,30,28,25,11,6);Line(5,13,17,3,3);Line(4,3,9,8,3);break;
                 case Glyph.Rifle: Line(6,7,27,27,3);Line(6,6,13,11,6);Line(13,14,18,10,2);break;

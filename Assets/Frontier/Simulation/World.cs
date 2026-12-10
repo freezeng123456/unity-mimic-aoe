@@ -265,6 +265,7 @@ namespace Frontier
             if(c.order==OrderKind.Convert)return IssueIncaConversion(c);
             if(c.order==OrderKind.PatrolOrigin)return CommandResult.Fail("Use Patrol to set a route");
             bool patrol=c.order==OrderKind.Patrol;
+            bool fleetFormation=IsNavalFormation(c.formation);
             if(patrol&&(c.target!=0||!SpyglassMapPoint(c.point)))return CommandResult.Fail("Choose a patrol waypoint on the map");
             bool waterPatrol=patrol&&IsWater(c.point)&&!Layout.IsBridge(c.point);
             if(c.order==OrderKind.Scout&&c.target!=0)return CommandResult.Fail("Scout orders do not target an entity");
@@ -281,7 +282,8 @@ namespace Frontier
                 var e=Get(id);
                 if(e==null||!e.Alive||e.owner!=c.player||e.def.kind!=EntityKind.Unit||e.garrisonedIn!=0||!included.Add(id))continue;
                 if(patrol&&(!CanPatrol(e)||e.def.waterborne!=waterPatrol))continue;
-                if(c.formation!=MovementFormation.Automatic&&c.order==OrderKind.AttackMove&&e.def.civilian)continue;
+                if(c.formation!=MovementFormation.Automatic&&c.order==OrderKind.AttackMove&&e.def.civilian&&
+                    !KeepsEscortCourse(c.formation,e))continue;
                 actors.Add(e);
             }
             actors.RemoveAll(e=>IsEdibleLivestock(e.def.id)&&(e.livestockHarvesting||
@@ -293,6 +295,8 @@ namespace Frontier
                 actors.RemoveAll(IsFluytRecruiting);
                 if(actors.Count==0)return CommandResult.Fail(FluytAnchored+"; cancel recruitment to sail");
             }
+            if(fleetFormation&&(actors.Count<2||actors.Exists(unit=>!unit.def.waterborne)))
+                return CommandResult.Fail("Select at least two ships for this fleet formation");
             ResourceSighting survey=default;
             if(c.order==OrderKind.SurveyResource&&
                 (!Players[c.player].resourceSightings.TryGetValue(c.target,out survey)||
@@ -328,6 +332,7 @@ namespace Frontier
             // keep independent spacing and cannot partially accept a failed move.
             var slots=needsSlots?new Vector2[actors.Count]:null;
             var formationGroups=needsSlots&&!patrol&&c.formation!=MovementFormation.Automatic&&nextFormationGroup>0?new int[2]:null;
+            string fleetFallback="";
             if(needsSlots)
             {
                 for(int domain=0;domain<2;domain++)
@@ -338,10 +343,20 @@ namespace Frontier
                     if(indices.Count==0)continue;
                     var navigation=domain==1?WaterNavigation:Navigation;
                     if(c.formation!=MovementFormation.Automatic&&indices.Count>1&&
-                        TryShapedFormation(c,actors,indices,navigation,domainSpacing,slots))
+                        TryShapedFormation(c,c.formation,actors,indices,navigation,domainSpacing,slots))
                     {
                         if(formationGroups!=null)formationGroups[domain]=1;
                         continue;
+                    }
+                    if(fleetFormation)
+                    {
+                        if(TryShapedFormation(c,MovementFormation.Column,actors,indices,navigation,domainSpacing,slots))
+                        {
+                            if(formationGroups!=null)formationGroups[domain]=1;
+                            fleetFallback=" · Column in narrow water";
+                            continue;
+                        }
+                        fleetFallback=" · Dispersed in narrow water";
                     }
                     var points=navigation.FormationSlots(c.point,indices.Count,domainSpacing);
                     if(points.Count<indices.Count)return CommandResult.Fail("No room for this formation in its movement channel");
@@ -363,6 +378,7 @@ namespace Frontier
             for(int i=0;i<actors.Count;i++)
             {
                 var e=actors[i];if(c.order==OrderKind.Claim&&!CanClaimTreasure(e))continue;
+                var orderKind=c.order==OrderKind.AttackMove&&KeepsEscortCourse(c.formation,e)?OrderKind.Move:c.order;
                 if(c.order==OrderKind.Scout&&!CanScout(e))continue;
                 if(c.order==OrderKind.SurveyResource&&!CanSurveyResource(e,survey))continue;
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
@@ -371,8 +387,8 @@ namespace Frontier
                 if(c.order==OrderKind.Garrison&&!CanUseShelter(e,target))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
-                if(e.def.civilian&&(c.order==OrderKind.Attack||c.order==OrderKind.AttackMove))continue;
-                if(patrol||c.order==OrderKind.Attack||c.order==OrderKind.AttackMove||c.order==OrderKind.Build||c.order==OrderKind.Claim)BreakStealth075(e);
+                if(e.def.civilian&&(orderKind==OrderKind.Attack||orderKind==OrderKind.AttackMove))continue;
+                if(patrol||orderKind==OrderKind.Attack||orderKind==OrderKind.AttackMove||c.order==OrderKind.Build||c.order==OrderKind.Claim)BreakStealth075(e);
                 CancelCaravan(e,"Manual order");
                 if(e.shielded&&c.order!=OrderKind.Hold&&c.order!=OrderKind.Attack){e.shielded=false;e.shieldReadyAt=Time+2;}
                 var previous=e.orders.Count>0?e.orders.Peek():null;
@@ -384,12 +400,12 @@ namespace Frontier
                     continue;
                 }
                 bool append=c.append&&!patrol&&c.order!=OrderKind.Stop&&c.order!=OrderKind.Hold;
-                bool sameTravel=!append&&SameTravelIntent(previous,c.order,requested,c.target);
+                bool sameTravel=!append&&SameTravelIntent(previous,orderKind,requested,c.target);
                 if(!append)
                 {
                     ClearHealing076(e);
                     if(c.order==OrderKind.Stop)e.autoHeal=false;
-                    bool keepPreparation=sameTravel&&(c.order==OrderKind.AttackMove||c.order==OrderKind.Attack&&e.attackTarget==c.target);
+                    bool keepPreparation=sameTravel&&(orderKind==OrderKind.AttackMove||orderKind==OrderKind.Attack&&e.attackTarget==c.target);
                     e.orders.Clear();
                     if(!sameTravel)InvalidateCommandPath(e);
                     if(!keepPreparation){e.fireAt=-1;e.attackTarget=0;}
@@ -398,16 +414,16 @@ namespace Frontier
                 else
                 {
                     e.hold=false;
-                    var order=sameTravel?previous:new UnitOrder(c.order,requested,c.order==OrderKind.Scout?0:c.target);
+                    var order=sameTravel?previous:new UnitOrder(orderKind,requested,c.order==OrderKind.Scout?0:c.target);
                     order.formationGroup=formationGroups==null?0:formationGroups[e.def.waterborne?1:0];
                     e.orders.Enqueue(order);
                     if(patrol)e.orders.Enqueue(new UnitOrder(OrderKind.PatrolOrigin,e.position));
-                    e.status=c.order.ToString();
+                    e.status=orderKind.ToString();
                 }
                 accepted++;
             }
             if(accepted==0)return CommandResult.Fail("No selected unit can perform that order");
-            Emit("Command",c.player,actors[0].id,c.order+" ×"+accepted,accepted,c.target);return CommandResult.Ok(c.order+" order accepted");
+            Emit("Command",c.player,actors[0].id,c.order+" ×"+accepted,accepted,c.target);return CommandResult.Ok(c.order+" order accepted"+fleetFallback);
         }
         private static bool SameTravelIntent(UnitOrder previous,OrderKind kind,Vector2 point,int target)
         {
