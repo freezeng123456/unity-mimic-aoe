@@ -146,6 +146,7 @@ namespace Frontier.Tests
         {
             var rules=Catalog.Load();
             var previous=SnapshotCodec.Clone(rules);
+            CaliforniaUtilityWagonTests.RemoveUtilityWagons(previous);
             previous.techs=previous.techs.Where(t=>t.id is not (World.CaliforniaSpies or World.CaliforniaBlockade)).ToArray();
             var original=CapitolMatch(previous);
             var imported=World.Restore(rules,original.CaptureState());

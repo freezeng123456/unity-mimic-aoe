@@ -13,7 +13,7 @@ namespace Frontier
             var p=P(player);return p!=null&&definition!=null&&(!definition.revolutionary||p.politicalPhase!=PoliticalPhase.Empire)&&
                 (string.IsNullOrEmpty(definition.requiredRevolution)||p.revolutionId==definition.requiredRevolution)&&
                 (definition.id!=FieldWorksWagon||ExpeditionRushActive)&&
-                (definition.id!=CaliforniaCapitol||HasCaliforniaStatehood(player))&&
+                (definition.id!=CaliforniaCapitol&&!CaliforniaCapitolTrainable(definition.id)||HasCaliforniaStatehood(player))&&
                 (definition.id!=IndependenceFort||IsMexicanIndustrialRevolt(p.revolutionId)||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (!HasTexasRevolt(player)||definition.id is not (MexicanGuard or MexicanRifleman))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&

@@ -134,7 +134,7 @@ namespace Frontier.Tests
             var current=Catalog.Load();
             var old=SnapshotCodec.Clone(current);
             string[] projects={World.CaliforniaCapitol,World.CaliforniaCapitolWagon,World.CaliforniaProspector,
-                World.CaliforniaTownWagon,World.CaliforniaEstateWagon};
+                World.CaliforniaTownWagon,World.CaliforniaEstateWagon,World.CaliforniaTradingPostWagon,World.CaliforniaOutpostWagon};
             old.entities=old.entities.Where(e=>!projects.Contains(e.id)).ToArray();
             old.techs=old.techs.Where(t=>t.id is not (World.CaliforniaStatehoodPermit or World.CaliforniaTrail or World.MountainGoldRush or
                 World.CaliforniaBlockade or World.CaliforniaSpies)).ToArray();

@@ -176,6 +176,9 @@ namespace Frontier
                 if(WorkerCountIncludingProduction(player)+count>workers)return definition.name+" limit reached ("+workers+")";
                 if(definition.trainingLimit<=0)return "";
             }
+            if(definition.id==CaliforniaOutpostWagon)
+                return UnitCountIncludingProduction(player,"tower")+UnitCountIncludingProduction(player,definition.id)+count>CaliforniaOutpostLimit
+                    ?"Watchtower and wagon limit reached ("+CaliforniaOutpostLimit+")":"";
             int limit=UnitLimit(player,definition);
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);

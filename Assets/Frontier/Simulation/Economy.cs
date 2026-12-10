@@ -556,7 +556,9 @@ namespace Frontier
                 int yoruks=IndependenceActive?pair.Value.yoruk:Mathf.Min(8-normal,pair.Value.yoruk);
                 float crewRate=normal+.5f*yoruks;
                 float leadRate=normal>0?1:.5f;
-                float speed=.5f*(crewRate+leadRate)*CivilizationFactor(b.owner,t=>t.buildSpeed);
+                float speed=.5f*(crewRate+leadRate);
+                if(b.wagonFoundation&&b.def.id=="trade_post")speed+=2;
+                speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
                 if(SupportedByBearFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);

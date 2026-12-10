@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveCaliforniaUtilityWagonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCapitolIntelligenceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaStatehoodRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveBearFlagRules(previous)&&hash==RulesHash(previous))return true;
@@ -652,7 +653,11 @@ namespace Frontier
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
                      definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)||
-                     (definition.id is CaliforniaCapitol or "town" or MexicanHacienda)&&
+                     (definition.id is CaliforniaCapitol or "town" or MexicanHacienda ||
+                         definition.id=="tower"&&rules.Entity(CaliforniaOutpostWagon)!=null ||
+                         definition.id=="trade_post"&&rules.Entity(CaliforniaTradingPostWagon)!=null&&
+                             Array.Exists(s.entities,site=>site.definition=="trade_socket"&&
+                                 site.state.position==e.position&&Array.Exists(s.sockets,socket=>socket.entity==site.state.id)))&&
                          s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
                          Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0||
                      definition.id=="bank"&&s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&rules.Entity(BankWagon)!=null||

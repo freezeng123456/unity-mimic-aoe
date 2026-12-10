@@ -133,6 +133,65 @@ namespace Frontier.Tests
             Assert.IsTrue(labels.Any(label=>label.Contains(World.BlockadeShipmentReason)));
         }
 
+        [UnityTest]
+        public IEnumerator StateCapitolTrainsAndDeploysTradingAndOutpostWagonsThroughTheHud()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            world.Players[0].age=4;
+            world.Players[0].resources=new Cost(12000,12000,12000);
+            world.AwardXp(0,4000,0,"Utility Wagon input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.CaliforniaRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+            var statehood=world.Issue(new GameCommand{kind=CommandKind.Ship,item=World.CaliforniaStatehoodCard});
+            Assert.IsTrue(statehood.accepted,statehood.reason);
+            world.Tick(world.Rules.Card(World.CaliforniaStatehoodCard).travel+.1f);
+            var capitol=world.Spawn(World.CaliforniaCapitol,0,town.position+new Vector2(8,4));
+            var socket=world.TradeSockets.Select(site=>world.Get(site.entity)).OrderBy(site=>(site.position-town.position).sqrMagnitude)
+                .First(site=>
+                {
+                    world.Fog.Reveal(0,site.position,12);
+                    return world.CanBuild(0,"trade_post",site.position)=="";
+                });
+            yield return Deploy(World.CaliforniaTradingPostWagon,"Trading Post Wagon","DEPLOY TRADING POST",socket.position);
+            Assert.IsTrue(world.TradingPostAt(socket.id)?.wagonFoundation==true);
+            yield return Deploy(World.CaliforniaOutpostWagon,"Outpost Wagon","DEPLOY WATCHTOWER",null);
+            Assert.IsTrue(world.Entities.Any(e=>e.owner==0&&e.def.id=="tower"&&e.wagonFoundation));
+
+            IEnumerator Deploy(string unit,string trainButton,string buildButton,Vector2? fixedSite)
+            {
+                game.Controls.Select(capitol);
+                yield return Ready();
+                yield return Click(ButtonCenter(FindButton(trainButton)));
+                Assert.AreEqual(unit,capitol.queue.Single().item);
+                world.Tick(10.1f);
+                var wagon=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==unit);
+                var location=fixedSite??Site(world,town,wagon);
+                if(fixedSite.HasValue)world.Fog.Reveal(0,location,12);
+                game.Controls.Select(wagon);
+                game.Controls.Focus(location);
+                yield return new WaitForSecondsRealtime(.25f);
+                yield return Ready();
+                yield return Click(ButtonCenter(FindButton(buildButton)));
+                var screen=ScreenPoint(location,world.SurfaceHeight(location,false));
+                AssertWorldPoint(screen);
+                InputSystem.QueueStateEvent(mouse,new MouseState{position=screen});
+                yield return Ready();
+                var preview=game.Controls.CaptureBuildPlacementPreview079();
+                Assert.IsTrue(preview.Active&&preview.Valid,preview.Reason);
+                yield return Click(screen);
+                Assert.AreEqual(OrderKind.DeployCaliforniaWagon,wagon.orders.Single().kind);
+                for(int i=0;i<650&&wagon.Alive;i++)world.Tick(.1f);
+                Assert.IsFalse(wagon.Alive,wagon.status);
+                yield return Ready();
+            }
+        }
+
         private static Vector2 Site(World world,EntityState town,EntityState wagon)
         {
             world.Fog.Reveal(0,town.position,24);

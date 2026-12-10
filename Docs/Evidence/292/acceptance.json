@@ -1,0 +1,84 @@
+{
+  "candidate": 292,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "0e5217365049107dc441d107d366fed1d7d13812",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "7dff87caf2bbfdc0c24d20bbb540f17c7317419d8cdf578a1298a7105ee8340d",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "45685adbcad4ecbb96aa473e4ea06201edcc422bcd9b7dd6cfcc7a9fee975de5",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs": "95a2b4f1624310f0cecdaadebdf9ed3c577bb69095cc668660e03eca8e92ced6",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "2438e3793b05ee7c253cff67baec8915fea315d725065ca204f4862cc6b273be",
+    "Assets/Frontier/Simulation/Economy.cs": "3ea7d46678506e828893196c1e75114abf343b7dbabd00b30698b177a02ed540",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "de505d46102451bb70bb25f525dcd5d0fb65226c3a66d247eab47cfa5aa98f60",
+    "Assets/Frontier/Simulation/Progression.cs": "2856c64e198bca49c70b06aef9cea6adff8fcc669523c22b40bb85bdfeeceaf8",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "24609685a88fe8f25946c36ded0645e998aafd46b598c5094fb8d705bbb025b0",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "3574098298b682781e090454e12f47563af9316621a3b72ed6e0a7e825485a16",
+    "Assets/Frontier/Tests/EditMode/CaliforniaCapitolResearchTests.cs": "3f83a6b0aa6a6ed0516c9dceb0007b5632505afde2ca5a0e4fd2122379dc57d0",
+    "Assets/Frontier/Tests/EditMode/CaliforniaStatehoodTests.cs": "627ed4f0c96ec721d71516cb8f9fa7ee9abec7b94bcb3df5aab6f73ffabf1b9b",
+    "Assets/Frontier/Tests/EditMode/CaliforniaUtilityWagonTests.cs": "d4084c7fbf68149da8cbba0e55d3b17ffa81a60f40da1db6e574aa2d52a0b955",
+    "Assets/Frontier/Tests/EditMode/CaliforniaUtilityWagonTests.cs.meta": "fa64578d359070f03fa13345a8e33da50d76cee1cd46964106c0262d362f525a",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaStatehoodInputTests.cs": "a9a5ea803a42e07538e5bf9623d58fe10f554b935979c70923bd39f1ea37634f",
+    "Assets/Resources/Rules.json": "5785fa532aae854b22b2fa3f768904ccdc003b3719da5e4d4110123a0a6e2f7c"
+  },
+  "sources": [
+    "https://aoe3database.com/cards/california-statehood",
+    "https://ageofempires.fandom.com/wiki/State_Capitol",
+    "https://ageofempires.fandom.com/wiki/Trading_Post_Wagon",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "editMode": {
+    "count": 136,
+    "passed": 136,
+    "localReport": "Builds/CaliforniaUtilityWagons292/edit.xml",
+    "sha256": "a028054960dd9b815a54b19d1e1722c6ee3601aaa310f892184312c51caa2496",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "CaliforniaUtilityWagonTests": 4,
+      "ExpeditionRushTests": 19,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Portuguese098Tests": 3,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasRevolutionTests": 5,
+      "TradeMonopoly094Tests": 3,
+      "TradeRouteUpgrades096Tests": 5
+    },
+    "wagonChecks": [
+      "Frontier.Tests.CaliforniaUtilityWagonTests.AiCommitsAPaidTradingWagonToAVisibleRouteSite",
+      "Frontier.Tests.CaliforniaUtilityWagonTests.OutpostWagonReservesTheLastWatchtowerSlotThroughTrainingAndDeployment",
+      "Frontier.Tests.CaliforniaUtilityWagonTests.PreviousStatehoodSaveCanCommissionBothNewWagons",
+      "Frontier.Tests.CaliforniaUtilityWagonTests.TradingPostWagonLocksItsSocketAndResumesItsRouteAndFoundationAfterReload"
+    ]
+  },
+  "playMode": {
+    "count": 49,
+    "passed": 49,
+    "localReport": "Builds/CaliforniaUtilityWagons292/play.xml",
+    "sha256": "fe5dea597275c3a9b99cf4a9c63991965e3fde4d569786b8bd60fba4a89bf0a2",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "DutchBankWagonInputTests": 1,
+      "ExpeditionRushInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 2,
+      "TradeMonopoly094UiTests": 1
+    },
+    "wagonChecks": [
+      "Frontier.Tests.CaliforniaStatehoodInputTests.EnemyBlockadeDisablesTheHomeCityAndLabelsTheHeldShipment",
+      "Frontier.Tests.CaliforniaStatehoodInputTests.GoldRushAndStatehoodShipWagonsThatDeployThroughNativeGroundClicks",
+      "Frontier.Tests.CaliforniaStatehoodInputTests.StateCapitolTrainsAndDeploysTradingAndOutpostWagonsThroughTheHud"
+    ]
+  }
+}

@@ -155,7 +155,7 @@ namespace Frontier
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             if(p.civilization=="river"&&!underAttack)DeployBankWagon(own,town,economicThreats);
             if(town?.Complete==true&&world.HasCaliforniaRevolt(player)&&!underAttack)
-                PlaceCaliforniaWagon(own,town);
+                PlaceCaliforniaWagon(own,town,combatEnemies);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&world.RangedRange(e)>=16&&(e.position-home).sqrMagnitude<40*40);
@@ -549,6 +549,8 @@ namespace Frontier
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
             if(commerce)FundLeagueSurplus(Find(own,"market"),workerReserve+progressReserve+bankReserve+waterReserve);
+            if(!underAttack&&world.HasCaliforniaStatehood(player))
+                CommissionCaliforniaUtilityWagon(own,combatEnemies,defenseReserve+independenceReserve);
             string focusedProducer=trainingBias switch
             {
                 AllyTrainingFocus.Infantry=>infantryBuilding,
@@ -1430,9 +1432,50 @@ namespace Frontier
                     healing+=Mathf.Clamp(world.MaxHp(unit)-unit.hp,0,100);
             if(healing>=(underAttack?85:160))Send(new GameCommand{kind=CommandKind.TempleTranscendence,actors=new[]{temple.id}});
         }
-        private void PlaceCaliforniaWagon(List<EntityState> own,EntityState town)
+        private EntityState CaliforniaWagonTradeSite(Vector2 origin,List<EntityState> visible)
         {
-            var wagon=own.Find(e=>e.Alive&&e.Complete&&e.orders.Count==0&&e.garrisonedIn==0&&
+            EntityState best=null;
+            float distance=float.PositiveInfinity;
+            int region=world.Layout.LandRegion(origin);
+            foreach(var socket in world.TradeSockets)
+            {
+                var site=world.Get(socket.entity);
+                if(site==null||!world.IsVisible(player,site)||world.Layout.LandRegion(site.position)!=region||
+                    world.CanBuild(player,"trade_post",site.position,true)!=""||
+                    !AiResourceContinuity072.Safe(world,player,site.position,visible))continue;
+                float candidate=(site.position-origin).sqrMagnitude;
+                if(candidate>=distance)continue;
+                best=site;
+                distance=candidate;
+            }
+            return best;
+        }
+
+        private void CommissionCaliforniaUtilityWagon(List<EntityState> own,List<EntityState> visible,Cost reserve)
+        {
+            var capitol=own.Find(e=>e.Alive&&e.Complete&&e.def.id==World.CaliforniaCapitol&&e.queue.Count==0);
+            if(capitol==null)return;
+            string unit=null;
+            if(!own.Exists(e=>e.Alive&&e.def.id is "trade_post" or World.CaliforniaTradingPostWagon)&&
+                CaliforniaWagonTradeSite(capitol.position,visible)!=null)
+                unit=World.CaliforniaTradingPostWagon;
+            else if(!own.Exists(e=>e.Alive&&e.def.id is "tower" or World.CaliforniaOutpostWagon))
+                unit=World.CaliforniaOutpostWagon;
+            if(unit==null||world.ProductionReason(player,capitol,unit)!=""||
+                !CanSpend(world.UnitCost(player,world.Rules.Entity(unit)),reserve))return;
+            Send(new GameCommand{kind=CommandKind.Train,actors=new[]{capitol.id},item=unit});
+        }
+
+        private void PlaceCaliforniaWagon(List<EntityState> own,EntityState town,List<EntityState> visible)
+        {
+            bool Available(EntityState unit)=>unit.Alive&&unit.Complete&&unit.garrisonedIn==0&&
+                (unit.orders.Count==0||unit.orders.Count==1&&unit.orders.Peek().kind==OrderKind.Move&&
+                    unit.def.id is World.CaliforniaTradingPostWagon or World.CaliforniaOutpostWagon);
+            var tradeWagon=own.Find(e=>Available(e)&&e.def.id==World.CaliforniaTradingPostWagon);
+            if(tradeWagon!=null&&CaliforniaWagonTradeSite(tradeWagon.position,visible) is EntityState socket&&
+                Send(new GameCommand{kind=CommandKind.Build,actors=new[]{tradeWagon.id},item="trade_post",point=socket.position}).accepted)
+                return;
+            var wagon=own.Find(e=>Available(e)&&e.def.id!=World.CaliforniaTradingPostWagon&&
                 World.CaliforniaWagonProject(e.def.id)!=null);
             if(wagon==null)return;
             string project=World.CaliforniaWagonProject(wagon.def.id);

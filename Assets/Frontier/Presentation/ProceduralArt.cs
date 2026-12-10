@@ -118,6 +118,8 @@ namespace Frontier
             if(World.CaliforniaWagonProject(e.def.id)!=null)
             {
                 if(e.def.id==World.CaliforniaProspector)FactoryWagon(root,rig,team,World.BankWagon);
+                else if(e.def.id is World.CaliforniaOutpostWagon or World.CaliforniaTradingPostWagon)
+                    FactoryWagon(root,rig,team,e.def.id);
                 else CoveredWagon098(root,rig,team);
                 DetailedUnits.BakeAuthored(root,rig);
                 rig.CaptureInitialPose();
@@ -919,7 +921,21 @@ namespace Frontier
             }
             rig.CartWheels=wheels.ToArray();
             foreach(float x in new[]{-.42f,.42f})Beam(root,"Wagon drawbar",new Vector3(x,.66f,.48f),new Vector3(x,.44f,1.28f),.075f,.09f,wood);
-            if(wagon==World.PastureWagon)
+            if(wagon==World.CaliforniaTradingPostWagon)
+            {
+                Color oak=new Color(.54f,.37f,.21f);
+                foreach(float x in new[]{-.31f,.31f})
+                {
+                    Part(root,"Trade barrel staves",PrimitiveType.Cylinder,new Vector3(x,.98f,-.47f),new Vector3(.42f,.29f,.42f),oak);
+                    foreach(float y in new[]{.80f,1.16f})
+                        Tube(root,"Barrel iron hoop",new Vector3(x,y,-.47f),.44f,.047f,.035f,iron);
+                }
+                Part(root,"Tied provisions crate",PrimitiveType.Cube,new Vector3(0,.92f,.31f),new Vector3(1.02f,.34f,.50f),canvas);
+                Beam(root,"Trade wagon cargo strap",new Vector3(-.55f,1.11f,.31f),new Vector3(.55f,1.11f,.31f),.038f,.065f,wood);
+                Part(root,"Trade Wagon tailboard",PrimitiveType.Cube,new Vector3(0,.82f,-.89f),new Vector3(1.19f,.15f,.055f),team);
+                return;
+            }
+            if(wagon is World.PastureWagon or World.CaliforniaOutpostWagon)
             {
                 Color paleOak=new Color(.59f,.42f,.24f);
                 foreach(float x in new[]{-.42f,-.14f,.14f,.42f})

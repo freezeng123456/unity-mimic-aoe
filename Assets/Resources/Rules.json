@@ -164,6 +164,58 @@
       "trainingLimit": 1
     },
     {
+      "id": "mx_california_trade_post_wagon",
+      "name": "Trading Post Wagon",
+      "description": "Builds a Trading Post on an open route site using its own materials.",
+      "producer": "mx_california_capitol",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "trade_post"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_california",
+      "constructionRequires": "",
+      "cost": {
+        "wood": 200
+      }
+    },
+    {
+      "id": "mx_california_outpost_wagon",
+      "name": "Outpost Wagon",
+      "description": "Builds a Watchtower on clear land using its own materials.",
+      "producer": "mx_california_capitol",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "tower"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_california",
+      "constructionRequires": "",
+      "cost": {
+        "wood": 250
+      }
+    },
+    {
       "id": "mx_california_grizzly",
       "name": "California Grizzly",
       "description": "A close-range companion of the Bear Flag. Fills two population and is ineffective against artillery.",
@@ -12702,7 +12754,9 @@
         "mx_california_capitol_wagon",
         "mx_california_prospector",
         "mx_california_town_wagon",
-        "mx_california_estate_wagon"
+        "mx_california_estate_wagon",
+        "mx_california_trade_post_wagon",
+        "mx_california_outpost_wagon"
       ]
     },
     {

@@ -12,6 +12,9 @@ namespace Frontier
         public const string CaliforniaProspector = "mx_california_prospector";
         public const string CaliforniaTownWagon = "mx_california_town_wagon";
         public const string CaliforniaEstateWagon = "mx_california_estate_wagon";
+        public const string CaliforniaTradingPostWagon = "mx_california_trade_post_wagon";
+        public const string CaliforniaOutpostWagon = "mx_california_outpost_wagon";
+        public const int CaliforniaOutpostLimit = 7;
         public const string CaliforniaTrail = "mx_california_trail";
         public const string MountainGoldRush = "mx_california_mountain_gold";
         public const string CaliforniaBlockade = "mx_california_blockade";
@@ -66,10 +69,13 @@ namespace Frontier
             CaliforniaProspector => "mine",
             CaliforniaTownWagon => "town",
             CaliforniaEstateWagon => MexicanHacienda,
+            CaliforniaTradingPostWagon => "trade_post",
+            CaliforniaOutpostWagon => "tower",
             _ => null
         };
 
-        private static bool CaliforniaCapitolTrainable(string unit) => unit is CaliforniaTownWagon or CaliforniaEstateWagon;
+        private static bool CaliforniaCapitolTrainable(string unit) =>
+            unit is CaliforniaTownWagon or CaliforniaEstateWagon or CaliforniaTradingPostWagon or CaliforniaOutpostWagon;
 
         private static Cost CaliforniaWagonCost(EntityDef wagon,bool trail) =>
             trail ? wagon.cost * .75f : wagon.cost;
@@ -86,6 +92,8 @@ namespace Frontier
             string project=CaliforniaWagonProject(wagon?.def.id);
             if(wagon?.owner!=player||!CaliforniaWagonCanDeploy(wagon,project))
                 return "Select your available California wagon";
+            if(project=="tower"&&UnitCountIncludingProduction(player,"tower")>=CaliforniaOutpostLimit)
+                return "Watchtower limit reached ("+CaliforniaOutpostLimit+")";
             string reason=CanBuild(player,project,point,true);
             return reason!=""?reason:WagonSiteReservationReason(player,point,wagonId,project,OrderKind.DeployCaliforniaWagon);
         }
@@ -115,6 +123,15 @@ namespace Frontier
             job.elapsed<=job.duration &&
             (job.paid.Equals(unit.cost) || Array.IndexOf(player.technologies,CaliforniaTrail)>=0 &&
                 job.paid.Equals(CaliforniaWagonCost(unit,true)));
+
+        internal static bool RemoveCaliforniaUtilityWagonRules(RuleCatalog rules)
+        {
+            if(rules.Entity(CaliforniaOutpostWagon)==null)return false;
+            rules.entities=Array.FindAll(rules.entities,unit=>unit.id is not (CaliforniaTradingPostWagon or CaliforniaOutpostWagon));
+            var trail=rules.Tech(CaliforniaTrail);
+            trail.units=Array.FindAll(trail.units,unit=>unit is not (CaliforniaTradingPostWagon or CaliforniaOutpostWagon));
+            return true;
+        }
 
         internal static bool RemoveCaliforniaStatehoodRules(RuleCatalog rules)
         {
