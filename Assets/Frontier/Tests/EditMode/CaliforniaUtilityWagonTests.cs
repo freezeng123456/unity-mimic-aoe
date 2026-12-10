@@ -129,6 +129,7 @@ namespace Frontier.Tests
         {
             var rules=Catalog.Load();
             var old=SnapshotCodec.Clone(rules);
+            TexasStatehoodTests.RemoveStatehoodCard(old);
             RemoveUtilityWagons(old);
             var world=World.Restore(rules,Statehood(old).CaptureState());
             Accept(world.Issue(Train(Capitol(world),World.CaliforniaTradingPostWagon)));

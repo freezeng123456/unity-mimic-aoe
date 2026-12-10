@@ -15,6 +15,8 @@ namespace Frontier
         public const string TexasSettlementCard = "mx_texas_settlement";
         public const string TexasFortCard = "mx_texas_forts";
         public const string TexasArmyCard = "mx_texas_army";
+        public const string TexasStatehoodCard = "mx_texas_statehood";
+        public const string TexasStatehoodPermit = "mx_texas_statehood_permit";
         public const string TexasFortDrill = "mx_texas_fort_drill";
         public const string TexasArmyDrill = "mx_texas_army_drill";
         public static readonly Cost TexasSettlerCost = new Cost(0, 0, 70);
@@ -138,6 +140,7 @@ namespace Frontier
                 if (!tech.StartsWith(TexasPrefix, StringComparison.Ordinal)) continue;
                 if (!texas) return false;
                 if (tech == TexasFortDrill && !PoliticalCardDelivered(player, TexasFortCard)) return false;
+                if (tech == TexasStatehoodPermit && !PoliticalCardDelivered(player, TexasStatehoodCard)) return false;
                 if (tech == TexasArmyDrill && !PoliticalCardDelivered(player, TexasArmyCard)) return false;
                 if (IsTexasArmyResearch(tech) &&
                     Array.IndexOf(player.technologies, TexasArmyDrill) < 0) return false;

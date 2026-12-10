@@ -154,7 +154,7 @@ namespace Frontier
             var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             if(p.civilization=="river"&&!underAttack)DeployBankWagon(own,town,economicThreats);
-            if(town?.Complete==true&&world.HasCaliforniaRevolt(player)&&!underAttack)
+            if(town?.Complete==true&&(world.HasCaliforniaRevolt(player)||world.HasRevolutionStatehood(player))&&!underAttack)
                 PlaceCaliforniaWagon(own,town,combatEnemies);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
@@ -474,7 +474,8 @@ namespace Frontier
                         if(underAttack||trainArmy)score+=144;
                     }
                     if(id==World.CaliforniaHaciendas&&Find(own,World.MexicanHacienda)!=null)score+=22;
-                    if(id==World.CaliforniaStatehoodCard&&workers.Count>=12)score+=48;
+                    if(id==World.CaliforniaStatehoodCard&&workers.Count>=12 ||
+                        id==World.TexasStatehoodCard&&!underAttack&&p.politicalPhase==PoliticalPhase.CivilianRebuilt)score+=48;
                     if(id==World.TexasFortCard&&workers.Count>=8)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
@@ -549,7 +550,7 @@ namespace Frontier
                 CanSpend(ledgerTech.cost,new Cost(),ledgerTech.id))
                 Send(new GameCommand{kind=CommandKind.Research,actors=new[]{ledgerPost.id},item=ledgerTech.id});
             if(commerce)FundLeagueSurplus(Find(own,"market"),workerReserve+progressReserve+bankReserve+waterReserve);
-            if(!underAttack&&world.HasCaliforniaStatehood(player))
+            if(!underAttack&&world.HasRevolutionStatehood(player))
                 CommissionCaliforniaUtilityWagon(own,combatEnemies,defenseReserve+independenceReserve);
             string focusedProducer=trainingBias switch
             {

@@ -133,6 +133,7 @@ namespace Frontier.Tests
         {
             var current=Catalog.Load();
             var old=SnapshotCodec.Clone(current);
+            TexasStatehoodTests.RemoveStatehoodCard(old);
             string[] projects={World.CaliforniaCapitol,World.CaliforniaCapitolWagon,World.CaliforniaProspector,
                 World.CaliforniaTownWagon,World.CaliforniaEstateWagon,World.CaliforniaTradingPostWagon,World.CaliforniaOutpostWagon};
             old.entities=old.entities.Where(e=>!projects.Contains(e.id)).ToArray();

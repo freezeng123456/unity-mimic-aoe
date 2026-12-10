@@ -24,6 +24,7 @@ namespace Frontier.Tests
         internal static RuleCatalog CatalogBeforeCalifornia(RuleCatalog rules)
         {
             var previous=SnapshotCodec.Clone(rules);
+            TexasStatehoodTests.RemoveStatehoodCard(previous);
             var route=previous.revolutions.Single(r=>r.id==World.CaliforniaRevolt);
             previous.entities=previous.entities.Where(e=>e.requiredRevolution!=route.id).ToArray();
             previous.techs=previous.techs.Where(t=>t.id is not (World.CaliforniaStatehoodPermit or World.CaliforniaTrail or World.MountainGoldRush or

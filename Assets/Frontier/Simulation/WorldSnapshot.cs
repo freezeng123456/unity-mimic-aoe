@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasStatehoodRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaUtilityWagonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCapitolIntelligenceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaStatehoodRules(previous)&&hash==RulesHash(previous))return true;
@@ -639,10 +640,9 @@ namespace Frontier
                 if(e.prospectedMine)
                     Require(definition.id=="mine"&&e.owner==-1&&e.Complete&&e.remaining>=0&&e.remaining<=ProspectedGold,
                         "prospected gold seam");
-                if(definition.id==CaliforniaCapitol&&e.Alive)
-                    Require(e.owner>=0&&s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
-                        Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0&&
-                        ++stateCapitols[e.owner]<=1,"California State Capitol ownership and limit");
+                if(StateCapitolAsset(definition.id)&&e.Alive)
+                    Require(e.owner>=0&&HasRevolutionStatehood(s.players[e.owner])&&
+                        (definition.id!=CaliforniaCapitol||++stateCapitols[e.owner]<=1),"State Capitol asset ownership and limit");
                 if(definition.id==Dojo&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3&&
                         ++dojos[e.owner]<=DojoLimit&&(e.Complete||e.wagonFoundation),"Dojo ownership, foundation or limit");
@@ -658,8 +658,7 @@ namespace Frontier
                          definition.id=="trade_post"&&rules.Entity(CaliforniaTradingPostWagon)!=null&&
                              Array.Exists(s.entities,site=>site.definition=="trade_socket"&&
                                  site.state.position==e.position&&Array.Exists(s.sockets,socket=>socket.entity==site.state.id)))&&
-                         s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
-                         Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0||
+                         HasRevolutionStatehood(s.players[e.owner])||
                      definition.id=="bank"&&s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&rules.Entity(BankWagon)!=null||
                      expedition&&IsFieldWorksProject(rules,s.players[e.owner].state.civilization,definition.id)&&
                         s.players[e.owner].state.age>=FieldWorksAge(rules,s.players[e.owner].state.civilization,definition)),
@@ -743,9 +742,10 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployCaliforniaWagon)
                     {
                         Require(CaliforniaWagonProject(definition.id)!=null&&e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
-                            s.players[e.owner].state.revolutionId==CaliforniaRevolt&&order.target==0&&SpyglassMapPoint(order.point)&&
-                            (definition.id==CaliforniaProspector?s.players[e.owner].state.politicalPhase==PoliticalPhase.CivilianRebuilt:
-                                Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0),"California wagon deployment");
+                            order.target==0&&SpyglassMapPoint(order.point)&&
+                            (definition.id==CaliforniaProspector?s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                                s.players[e.owner].state.politicalPhase==PoliticalPhase.CivilianRebuilt:
+                                HasRevolutionStatehood(s.players[e.owner])),"Statehood wagon deployment");
                     }
                     if(IsPatrolOrder(order.kind))
                     {
@@ -1101,11 +1101,11 @@ namespace Frontier
                         var technology=rules.Tech(job.item);
                         var paid=IsCapitolIntelligence(job.item)?CapitolIntelligenceCost(job.item,job.capitolEnemyUnitQuote):technology.cost;
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
-                            s.players[e.owner].state.revolutionId==CaliforniaRevolt&&s.players[e.owner].state.age>=technology.age&&
-                            Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0&&
+                            s.players[e.owner].state.age>=technology.age&&HasRevolutionStatehood(s.players[e.owner])&&
+                            (job.item!=MountainGoldRush||s.players[e.owner].state.revolutionId==CaliforniaRevolt)&&
                             Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&job.count==1&&job.population==0&&
                             job.paidInfluence==0&&job.paid.Equals(paid)&&job.duration==technology.time&&
-                            job.elapsed<=job.duration,"California State Capitol research");
+                            job.elapsed<=job.duration,"State Capitol research");
                     }
                     if(job.kind=="Research"&&IsTexasArmyResearch(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasArmyResearch(rules.Tech(job.item),s.players[e.owner],definition.id,job),"Texas infantry research receipt");

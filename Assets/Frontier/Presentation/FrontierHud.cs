@@ -1028,7 +1028,7 @@ namespace Frontier
                 World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
                 World.UnitedStates=>"Admitting a state adds two shipments to this deck.",
                 World.Denmark=>"A completed Customs House collects coin when a rival shipment arrives.",
-                World.Mexico=>game.World.HasCaliforniaRevolt(p.id)?"Ranchos unlocks ranch work. Gold Rush restores automatic town settlers.":game.World.HasTexasRevolt(p.id)?"The Settlement Charter restores settler production. Frontier Forts muster companies.":game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
+                World.Mexico=>game.World.HasCaliforniaRevolt(p.id)?"Ranchos unlocks ranch work. Gold Rush restores automatic town settlers.":game.World.HasTexasRevolt(p.id)?"The Settlement Charter restores settlers. Texas Statehood opens the State Capitol.":game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
                 _=>"Earn XP to request shipments."
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);

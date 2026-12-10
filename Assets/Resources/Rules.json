@@ -12730,6 +12730,13 @@
   ],
   "techs": [
     {
+      "id": "mx_texas_statehood_permit",
+      "name": "Texas Statehood",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
+    },
+    {
       "id": "mx_california_statehood_permit",
       "name": "California Statehood",
       "age": 4,
@@ -21372,6 +21379,18 @@
       "count": 2,
       "coinCost": 500,
       "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_statehood",
+      "name": "Texas Statehood",
+      "description": "Sends a State Capitol Wagon. The Capitol trains frontier wagons and can research Santa Fe Trail, Blockade and Spies.",
+      "unit": "mx_california_capitol_wagon",
+      "count": 1,
+      "tech": "mx_texas_statehood_permit",
+      "travel": 41,
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
@@ -31410,6 +31429,7 @@
       "description": "Convert land settlers to Volunteers. Raise Minutemen, recruit three infantry companies and rebuild through the Settlement Charter.",
       "cards": [
         "mx_texas_settlement",
+        "mx_texas_statehood",
         "mx_texas_forts",
         "mx_texas_army",
         "mx_texas_powder",

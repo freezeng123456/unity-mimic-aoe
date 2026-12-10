@@ -189,6 +189,7 @@ namespace Frontier
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
                 string building=ResearchBuilding(t);
                 if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
+                if(!ResearchFitsRevolution(player,t))return "Requires the California government";
                 if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
                 if(t.id==CivilianRebuildingTechnology&&HasCaliforniaRevolt(player))return "Send California Gold Rush from the Home City";
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)
@@ -199,8 +200,10 @@ namespace Frontier
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(PapalCrossbowResearch(t.id)&&!HasSpanishPapalGuard(player))return "Requires The Papal Guard";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
-                if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
-                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
+                string prerequisite=ResearchPrerequisite(player,t);
+                if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
+                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                        ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
                 {
@@ -257,7 +260,7 @@ namespace Frontier
                         return BeginWagonDeployment(c,wagon,c.item,c.item=="market"?OrderKind.DeployFieldMarket:
                             c.item==FieldWorksDefense(c.player)?OrderKind.DeployFieldDefense:OrderKind.DeployFieldWorks);
                 }
-            if(c.kind==CommandKind.Build&&HasCaliforniaRevolt(c.player))
+            if(c.kind==CommandKind.Build&&IsMexicanIndustrialRevolt(p.revolutionId))
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
                     var wagon=Get(actor);

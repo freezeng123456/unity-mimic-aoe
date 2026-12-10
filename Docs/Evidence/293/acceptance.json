@@ -1,0 +1,91 @@
+{
+  "candidate": 293,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "dced94464b26ce8bb8e613ad3b963d4d597bf493",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "5be0b0620c6a77df5b361d34833d285e4d2a2b2d3d355f5c90011ee5785f0dd0",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "1b1062035f2dbefab713e35b70f4ca22b59362e2ffc45c25ace9f935287459b4",
+    "Assets/Frontier/Presentation/FrontierHudResearchPalette.cs": "6dc1475757a39734b1a22d3389f8f422201c42a2012e1e0b1b8e9e9e2f0399d6",
+    "Assets/Frontier/Simulation/BritishRangers.cs": "2cc50a7f1f55a33b3bd46dde5a99a3951975d805fa31fc639fc25237e6c9c86d",
+    "Assets/Frontier/Simulation/CaliforniaRevolution.cs": "bef5b6081001f0299b75de1a24bf98ee55960a7b17b6405abf4508aeeaf6792a",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs": "94c582ff136f6ba02eed7839c4286623813b8555701387df8da7517b8207608a",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "629039da12845a6d76bce8f0bb8879e42a9d61954d00a19577dd2d5e55513d83",
+    "Assets/Frontier/Simulation/Economy.cs": "83472cbbc8c8ee2d2bf30e2f8ad696a9902882c15da5c32089bc21d1d8342239",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "123df435d97f5ac2cb4b234a8dea2d3518f404b160a5392fa212fa91b0a39ddc",
+    "Assets/Frontier/Simulation/Progression.cs": "302ad79b87933b1252058b5cbeca18635155e3028496c20c0431d0de2b6a3f31",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "699040dc79d33d0a374af3c9bf91fcc617f9ccc6d5e45fdc1f3088be92df8199",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "19fa89a567bf5317f25788b7461d508c43900ea5656cdc48a9acd41880c93654",
+    "Assets/Frontier/Simulation/TexasRevolution.cs": "ee363d7b38bf19e1fe1c7436f89a585aec4346014ef1ca2c5bc659f42c4dc08c",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "646296195096f0abe7b6b0b838c5924e3be5addae356b9de9f3801623de06d64",
+    "Assets/Frontier/Tests/EditMode/CaliforniaCapitolResearchTests.cs": "7defc50a3fe3f4e3ba51c8f9051a28e5e39ba179a76405117a43cc586a46953b",
+    "Assets/Frontier/Tests/EditMode/CaliforniaRevolutionTests.cs": "bb74c282b9e6b753bce069f6796764308a2e30e2eb24c8192c88910497fa7c39",
+    "Assets/Frontier/Tests/EditMode/CaliforniaStatehoodTests.cs": "2928167d7dc667dcd3644bc60770b5e481767f285e5dc034ed01e4bb5a5bcdbb",
+    "Assets/Frontier/Tests/EditMode/CaliforniaUtilityWagonTests.cs": "4013b2fee611b364da765f6f5586ab56f193ce986d9e25692e103129dd110f10",
+    "Assets/Frontier/Tests/EditMode/TexasStatehoodTests.cs": "89edbb8f1c68d6142bbd65d9f08f06b27da54dafc9fa774ae78c4322b7e18866",
+    "Assets/Frontier/Tests/EditMode/TexasStatehoodTests.cs.meta": "eae045c6c565da3e8f5574c264c99ad36f9de9188f7209ce69d4065ed04efb65",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaStatehoodInputTests.cs": "dfbc87c0fc07ad8700d51c387f5cb4e33eb4552ea496588cd5d11b2373fa137f",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "065fd4a73e4dfc262ee593c37d9b9e49ae651f864fe25cb942449088232d3e8e",
+    "Assets/Resources/Rules.json": "1f5445d44f6ed7fdb584e5d63664f11f5bf52a5408a9a3893bbf88c772925e4a"
+  },
+  "sources": [
+    "https://aoe3database.com/cards/texas-statehood",
+    "https://aoe3database.com/technologies/oregon-trail",
+    "https://ageofempires.fandom.com/wiki/Texas_%28revolutionary%29"
+  ],
+  "editMode": {
+    "count": 139,
+    "passed": 139,
+    "localReport": "Builds/TexasStatehood293/edit.xml",
+    "sha256": "c08458c47ed5710b5e2dec4d7e0790d3b78703c7474dcbc994bbd3273c95534d",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "CaliforniaUtilityWagonTests": 4,
+      "ExpeditionRushTests": 19,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Portuguese098Tests": 3,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasRevolutionTests": 5,
+      "TexasStatehoodTests": 3,
+      "TradeMonopoly094Tests": 3,
+      "TradeRouteUpgrades096Tests": 5
+    },
+    "statehoodChecks": [
+      "Frontier.Tests.TexasStatehoodTests.OlderTexasSavesLoadAndForgedStatehoodPermitsAreRejected",
+      "Frontier.Tests.TexasStatehoodTests.TexasResearchUsesLiveEnemyPricingAndSharedBlockadeAndSightRules",
+      "Frontier.Tests.TexasStatehoodTests.ThePaidShipmentAndCapitolConstructionSurviveReloadBeforeCivilianRecovery"
+    ]
+  },
+  "playMode": {
+    "count": 50,
+    "passed": 50,
+    "localReport": "Builds/TexasStatehood293/play.xml",
+    "sha256": "35ce9cc055dd7e4f756c4bc989a68397c46e151d20ffb745b96aa8eccccdefa5",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "DutchBankWagonInputTests": 1,
+      "ExpeditionRushInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 3,
+      "TradeMonopoly094UiTests": 1
+    },
+    "statehoodChecks": [
+      "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput",
+      "Frontier.Tests.TexasRevolutionInputTests.OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud"
+    ]
+  }
+}

@@ -45,6 +45,7 @@ namespace Frontier
         public string ResearchName(int player, TechDef technology)
         {
             if (technology == null) return null;
+            if (technology.id==CaliforniaTrail && HasTexasRevolt(player)) return "Santa Fe Trail";
             if (P(player)?.civilization == Spanish && Rules.Tech(SpanishPapalGuard) != null)
             {
                 if (technology.id == GuardPike) return "Tercio";

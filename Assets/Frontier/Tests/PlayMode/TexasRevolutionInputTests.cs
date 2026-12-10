@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -42,6 +43,65 @@ namespace Frontier.Tests
             string[] PreviewedCards()=>session.GetComponentsInChildren<RectTransform>()
                 .Where(card=>card.name.StartsWith("Preview "))
                 .Select(card=>card.name.Substring("Preview ".Length)).ToArray();
+        }
+
+        [UnityTest]
+        public IEnumerator TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,3000,0,"Texas Statehood input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("TEXAS STATEHOOD")));
+            Assert.AreEqual(World.TexasStatehoodCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasStatehoodCard).travel+.1f);
+            yield return Press(Key.Escape);
+            var wagon=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.CaliforniaCapitolWagon);
+            var site=CaliforniaStatehoodInputTests.Site(world,town,wagon);
+            game.Controls.Select(wagon);
+            game.Controls.Focus(site);
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("DEPLOY STATE CAPITOL")));
+            var screen=ScreenPoint(site,world.SurfaceHeight(site,false));
+            AssertWorldPoint(screen);
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=screen});
+            yield return Ready();
+            var preview=game.Controls.CaptureBuildPlacementPreview079();
+            Assert.IsTrue(preview.Active&&preview.Valid,preview.Reason);
+            yield return Click(screen);
+            Assert.AreEqual(OrderKind.DeployCaliforniaWagon,wagon.orders.Single().kind);
+            for(int i=0;i<400&&wagon.Alive;i++)world.Tick(.1f);
+            Assert.IsFalse(wagon.Alive,wagon.status);
+            world.Tick(world.Rules.Entity(World.CaliforniaCapitol).time+.1f);
+            var capitol=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.CaliforniaCapitol);
+            Assert.IsTrue(capitol.Complete);
+
+            game.Controls.Select(capitol);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
+            Assert.IsTrue(FindButton("Blockade").interactable);
+            Assert.IsTrue(FindButton("Spies").interactable);
+            Assert.IsFalse(session.GetComponentsInChildren<Button>().Any(b=>b.name.StartsWith("Mountain State Gold Rush")));
+            var trail=FindButton("Santa Fe Trail");
+            Assert.IsTrue(trail.interactable);
+            yield return Click(ButtonCenter(trail));
+            Assert.AreEqual(new Cost(0,1000,0),capitol.queue.Single().paid);
+            world.Tick(10.1f);
+            Assert.AreEqual(new Cost(0,150,0),world.UnitCost(0,world.Rules.Entity(World.CaliforniaTradingPostWagon)));
+            Assert.IsTrue(world.WorkerSourcesClosed(0));
         }
 
         [UnityTest]

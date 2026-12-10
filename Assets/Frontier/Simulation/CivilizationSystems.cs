@@ -11,9 +11,9 @@ namespace Frontier
         public bool EntityAvailable(int player,EntityDef definition)
         {
             var p=P(player);return p!=null&&definition!=null&&(!definition.revolutionary||p.politicalPhase!=PoliticalPhase.Empire)&&
-                (string.IsNullOrEmpty(definition.requiredRevolution)||p.revolutionId==definition.requiredRevolution)&&
+                EntityMatchesRevolution(definition,p.revolutionId)&&
                 (definition.id!=FieldWorksWagon||ExpeditionRushActive)&&
-                (definition.id!=CaliforniaCapitol&&!CaliforniaCapitolTrainable(definition.id)||HasCaliforniaStatehood(player))&&
+                (!StateCapitolAsset(definition.id)||HasRevolutionStatehood(player))&&
                 (definition.id!=IndependenceFort||IsMexicanIndustrialRevolt(p.revolutionId)||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (!HasTexasRevolt(player)||definition.id is not (MexicanGuard or MexicanRifleman))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&

@@ -38,6 +38,7 @@ namespace Frontier
             var world=game.World;var player=world.Players[game.LocalPlayerSlot];var choices=new List<TechDef>();
             foreach(var technology in game.Rules.techs)
                 if(technology.levyCount==0&&technology.id!=World.IncaTerraceFestival&&world.ResearchBuilding(technology)==producer.def.id&&
+                    world.ResearchFitsRevolution(player.id,technology)&&
                     (!technology.requiresRevolution||player.politicalPhase!=PoliticalPhase.Empire&&
                         !world.RevolutionRetainsSettlers(player.id))&&
                     (string.IsNullOrEmpty(technology.civilization)||technology.civilization==player.civilization))choices.Add(technology);
@@ -72,12 +73,12 @@ namespace Frontier
                 float seconds=world.ResearchSeconds(technology,player);
                 string tooltip=price+" · "+seconds.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
-                if(!string.IsNullOrEmpty(technology.requires))
+                string prerequisite=world.ResearchPrerequisite(player,technology);
+                if(!string.IsNullOrEmpty(prerequisite))
                 {
-                    string prerequisite=world.ResearchName(player,game.Rules.Tech(technology.requires))??technology.requires;
-                    string requirement="Requires "+prerequisite;
+                    string requirement="Requires "+(world.ResearchName(player,game.Rules.Tech(prerequisite))??prerequisite);
                     tooltip+="\n"+requirement;
-                    if(reason!=""&&reason!=requirement&&reason!="Requires "+technology.requires)tooltip+="\n"+reason;
+                    if(reason!=""&&reason!=requirement&&reason!="Requires "+prerequisite)tooltip+="\n"+reason;
                 }
                 else if(reason!="")tooltip+="\n"+reason;
                 AddCompactCommand(i,name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="");

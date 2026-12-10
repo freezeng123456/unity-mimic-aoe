@@ -127,13 +127,17 @@ namespace Frontier
             foreach (var permit in player.technologies)
             {
                 if (!permit.StartsWith(CaliforniaPrefix, StringComparison.Ordinal)) continue;
+                if (SharedCapitolResearch(permit))
+                {
+                    if (!HasRevolutionStatehood(player)) return false;
+                    continue;
+                }
                 if (!california) return false;
                 if (permit == RanchosPermit && !PoliticalCardDelivered(player, CaliforniaRanchos)) return false;
                 if (permit == HaciendasPermit && !PoliticalCardDelivered(player, CaliforniaHaciendas)) return false;
                 if (permit == CaliforniaBearFlagPermit && !PoliticalCardDelivered(player, CaliforniaBearFlagCard)) return false;
                 if (permit == CaliforniaStatehoodPermit && !PoliticalCardDelivered(player, CaliforniaStatehoodCard)) return false;
-                if ((permit is CaliforniaTrail or MountainGoldRush || IsCapitolIntelligence(permit)) &&
-                    Array.IndexOf(player.technologies,CaliforniaStatehoodPermit)<0)
+                if (permit==MountainGoldRush && !HasRevolutionStatehood(player))
                     return false;
             }
             return true;

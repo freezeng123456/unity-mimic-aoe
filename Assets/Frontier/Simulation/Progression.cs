@@ -74,7 +74,8 @@ namespace Frontier
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
             if(CaliforniaCapitolTrainable(unit.id))
-                return civilization==Mexico&&producer==CaliforniaCapitol&&technologies.Contains(CaliforniaStatehoodPermit)?4:int.MaxValue;
+                return civilization==Mexico&&producer==CaliforniaCapitol&&
+                    (technologies.Contains(CaliforniaStatehoodPermit)||technologies.Contains(TexasStatehoodPermit))?4:int.MaxValue;
             if(unit.id==Californio)return civilization==Mexico&&CalifornioProducer(producer)?unit.age:int.MaxValue;
             if(TexasInfantry(unit.id))return civilization==Mexico&&TexasInfantryProducer(unit.id,producer)?unit.age:int.MaxValue;
             if(civilization==Mexico&&unit.id==Galleon&&producer=="dock")return int.MaxValue;

@@ -60,8 +60,46 @@ namespace Frontier
         private const string PreviousGoldRushDescription =
             "Town centers muster a settler every 38 seconds when housing and a clear exit are available.";
 
-        public bool HasCaliforniaStatehood(int player) => HasCaliforniaRevolt(player) &&
-            Players[player].technologies.Contains(CaliforniaStatehoodPermit);
+        private static string StatehoodPermit(string revolt) => revolt switch
+        {
+            CaliforniaRevolt=>CaliforniaStatehoodPermit,
+            TexasRevolt=>TexasStatehoodPermit,
+            _=>null
+        };
+
+        public bool HasCaliforniaStatehood(int player) => HasCaliforniaRevolt(player) && HasRevolutionStatehood(player);
+
+        internal bool HasRevolutionStatehood(int player) => P(player) is PlayerState state &&
+            StatehoodPermit(state.revolutionId) is string permit && state.technologies.Contains(permit);
+
+        private static bool HasRevolutionStatehood(PlayerSnapshot player) =>
+            StatehoodPermit(player.state.revolutionId) is string permit && Array.IndexOf(player.technologies,permit)>=0;
+
+        private static bool StateCapitolAsset(string unit) =>
+            unit is CaliforniaCapitol or CaliforniaCapitolWagon || CaliforniaCapitolTrainable(unit);
+
+        private static bool EntityMatchesRevolution(EntityDef definition,string revolt) =>
+            string.IsNullOrEmpty(definition?.requiredRevolution) || definition.requiredRevolution==revolt ||
+            revolt==TexasRevolt && StateCapitolAsset(definition.id);
+
+        private static bool SharedCapitolResearch(string technology) =>
+            technology==CaliforniaTrail || IsCapitolIntelligence(technology);
+
+        internal bool ResearchFitsRevolution(int player,TechDef technology) =>
+            technology.id!=MountainGoldRush || HasCaliforniaRevolt(player);
+
+        internal string ResearchPrerequisite(int player,TechDef technology) =>
+            SharedCapitolResearch(technology.id) && HasTexasRevolt(player) ? TexasStatehoodPermit : technology.requires;
+
+        internal static bool RemoveTexasStatehoodRules(RuleCatalog rules)
+        {
+            if(rules.Card(TexasStatehoodCard)==null)return false;
+            rules.cards=Array.FindAll(rules.cards,card=>card.id!=TexasStatehoodCard);
+            rules.techs=Array.FindAll(rules.techs,tech=>tech.id!=TexasStatehoodPermit);
+            var route=Array.Find(rules.revolutions,revolution=>revolution.id==TexasRevolt);
+            route.cards=Array.FindAll(route.cards,card=>card!=TexasStatehoodCard);
+            return true;
+        }
 
         public static string CaliforniaWagonProject(string wagon) => wagon switch
         {
@@ -84,14 +122,14 @@ namespace Frontier
             actor?.Alive==true && actor.Complete && actor.garrisonedIn==0 && project!=null &&
             CaliforniaWagonProject(actor.def.id)==project &&
             (actor.def.id==CaliforniaProspector ? HasCaliforniaRevolt(actor.owner) &&
-                P(actor.owner).politicalPhase==PoliticalPhase.CivilianRebuilt : HasCaliforniaStatehood(actor.owner));
+                P(actor.owner).politicalPhase==PoliticalPhase.CivilianRebuilt : HasRevolutionStatehood(actor.owner));
 
         public string CaliforniaWagonDeploymentReason(int player,Vector2 point,int wagonId)
         {
             var wagon=Get(wagonId);
             string project=CaliforniaWagonProject(wagon?.def.id);
             if(wagon?.owner!=player||!CaliforniaWagonCanDeploy(wagon,project))
-                return "Select your available California wagon";
+                return "Select your available construction wagon";
             if(project=="tower"&&UnitCountIncludingProduction(player,"tower")>=CaliforniaOutpostLimit)
                 return "Watchtower limit reached ("+CaliforniaOutpostLimit+")";
             string reason=CanBuild(player,project,point,true);
@@ -118,7 +156,7 @@ namespace Frontier
         }
 
         private static bool ValidCapitolTraining(PlayerSnapshot player,EntityDef unit,ProductionJob job) =>
-            player.state.revolutionId==CaliforniaRevolt && Array.IndexOf(player.technologies,CaliforniaStatehoodPermit)>=0 &&
+            HasRevolutionStatehood(player) &&
             job.count==1 && job.population==0 && job.paidInfluence==0 && job.duration==unit.time &&
             job.elapsed<=job.duration &&
             (job.paid.Equals(unit.cost) || Array.IndexOf(player.technologies,CaliforniaTrail)>=0 &&

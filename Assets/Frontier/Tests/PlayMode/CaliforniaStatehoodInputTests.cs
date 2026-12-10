@@ -192,7 +192,7 @@ namespace Frontier.Tests
             }
         }
 
-        private static Vector2 Site(World world,EntityState town,EntityState wagon)
+        internal static Vector2 Site(World world,EntityState town,EntityState wagon)
         {
             world.Fog.Reveal(0,town.position,24);
             string project=World.CaliforniaWagonProject(wagon.def.id);

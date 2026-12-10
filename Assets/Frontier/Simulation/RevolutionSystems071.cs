@@ -258,7 +258,7 @@ namespace Frontier
                 {
                     Require(reward!=null,"missing reward");
                     var unit=rules.Entity(reward.unit);
-                    Require(string.IsNullOrEmpty(unit?.requiredRevolution)||completed&&unit.requiredRevolution==rule.id,
+                    Require(EntityMatchesRevolution(unit,completed?rule.id:null),
                         "reinforcement belongs to selected route");
                     if(unit?.revolutionary!=true)continue;
                     Require(brazil&&!pendingBrazilReinforcement&&reward.unit==rule.unit&&reward.count>0&&
@@ -279,7 +279,7 @@ namespace Frontier
                     {
                         if(def.kind==EntityKind.Unit)used+=PopulationCost(def,saved.technologies);
                         Require(!def.revolutionary||completed&&(def.id!=BrazilVolunteer||brazil),"soldier without completed revolution");
-                        Require(string.IsNullOrEmpty(def.requiredRevolution)||completed&&def.requiredRevolution==rule.id,
+                        Require(EntityMatchesRevolution(def,completed?rule.id:null),
                             "entity belongs to selected route");
                         if(def.revolutionary)foreach(var order in entity.orders)
                             Require(order.kind!=OrderKind.Build&&order.kind!=OrderKind.Repair&&order.kind!=OrderKind.Manufacture,"infantry cannot perform civilian work");
@@ -297,7 +297,7 @@ namespace Frontier
                                 (entity.definition=="town"&&TrainablePolishLevy(output.id)||TexasInfantry(output.id)&&
                                     ValidTexasTraining(rules,saved,entity.definition,job)||output.id==Californio&&
                                     ValidCalifornioTraining(rules,saved,entity.definition,job)),"direct revolutionary production");
-                            Require(string.IsNullOrEmpty(output?.requiredRevolution)||completed&&output.requiredRevolution==rule.id,
+                            Require(EntityMatchesRevolution(output,completed?rule.id:null),
                                 "production belongs to selected route");
                         }
                         if(job.kind is "Age" or "Revolution" or RegionalRevoltJob)commitments++;
