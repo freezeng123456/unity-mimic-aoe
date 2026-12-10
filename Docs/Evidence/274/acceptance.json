@@ -1,0 +1,99 @@
+{
+  "candidate": 274,
+  "baselineCommit": "16dbca6176eda35cb88ffab3d9056be106696565",
+  "unity": "6000.6.3f1",
+  "comparativeSource": "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/#AI",
+  "editMode": {
+    "path": "Builds/BeaconTactics274/edit-final.xml",
+    "sha256": "a03fdff7a5c045829d85b83376fc726406eae771f36de375b3a52e0b45bf26d5",
+    "result": "Passed",
+    "total": 96,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiArmyHome074Tests": 17,
+      "Frontier.Tests.AiArmyPlan072Tests": 15,
+      "Frontier.Tests.AiArmyStage073Tests": 8,
+      "Frontier.Tests.AiSiege105Tests": 23,
+      "Frontier.Tests.AllyTactics247Tests": 4,
+      "Frontier.Tests.BeaconHoldTests": 10,
+      "Frontier.Tests.Regicide101Tests": 7,
+      "Frontier.Tests.TradeMonopoly094Tests": 3,
+      "Frontier.Tests.Treaty100Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/BeaconTactics274/play-objective.xml",
+    "sha256": "2809c65ebd0d747ed9b2c8c518550ff9219446b1a25ed2430d4e912d48c6ba28",
+    "result": "Passed",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.BeaconHoldInputTests": 1,
+      "Frontier.Tests.TradeMonopoly094UiTests": 1
+    }
+  },
+  "priorEditMode": {
+    "path": "Builds/BeaconTactics274/edit-initial.xml",
+    "sha256": "72185649b177413fc59e96eb87f40084b2e6cc58319417c424cdb3622efa390c",
+    "result": "Failed(Child)",
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.BeaconHoldTests": 1
+    },
+    "failedCase": {
+      "name": "Frontier.Tests.BeaconHoldTests.WoundedGuardHandsOverOnlyAfterHealthyReinforcementsReachAnAlliedBeacon",
+      "message": "The beacon position must change before the timeout\n  Expected: True\n  But was:  False",
+      "correction": "Move the screening troops and their opponents to one flank so the reserves are actually outside when ordered to relieve the wounded guard."
+    }
+  },
+  "baseline": {
+    "path": "Builds/BeaconTactics274/edit-baseline.xml",
+    "sha256": "68983f42bb45d920ffba56d2b606d307993d2f3b0b5915d8ff6e00df2fd48b37",
+    "result": "Passed",
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.BeaconHoldTests": 2
+    },
+    "observationFixtureDiff": {
+      "path": "Builds/BeaconTactics274/baseline-fixture.diff",
+      "sha256": "041b4e0395f530fed841f031ca928d62a6cd94019a1b70430b625aa877170f2e"
+    },
+    "lateContest": "BEACON_BASELINE_LATE winner=1 after=4.00s contested=False rivalClock=300.00s",
+    "retreat": "BEACON_BASELINE_SURVIVORS droppedAt=0.50s owner=-1 clock=0.00s ended=False",
+    "normalOpening": {
+      "path": "Builds/TradeRelief273/edit-final.log",
+      "sha256": "e0c591000f963fdf345d561703d72c022fdf71195ca8c127fadf1cbd9bab2af1",
+      "observation": "BEACON_AI center=(60.00, 80.00) first=P1@79.3s contest=362.2s"
+    }
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Simulation/AiArmyPlan072.cs": "4fe6d3b0c5f7e606e13b6dd9ed5f16c5f04ad4b13ce80233189a7a6d06653524",
+    "Assets/Frontier/Simulation/AiBeaconHold.cs": "03caec007e41f4c7f399aa61c4a46a4943b1ebbfa28ac3d4349e96f7554a25a8",
+    "Assets/Frontier/Simulation/AiBeaconHold.cs.meta": "a25b968eb0675b0f94ee87da9df3748e30207ee6757c590c871f4c5cd5f41095",
+    "Assets/Frontier/Simulation/BeaconHold.cs": "896b2eb326b0de0f5fa337b5b19dcbd35d9126aa07b9a96e7f354d35a6a234bb",
+    "Assets/Frontier/Tests/EditMode/BeaconHoldTests.cs": "6a1db7f719afdaf0ef37b27b40835ec2736f1b190768fd9079e0ba7de2fa7b81"
+  },
+  "coverage": {
+    "Frontier.Tests.BeaconHoldTests.ContestDetachmentCrossesTheRingBeforeTheRivalClockExpires": "Two soldiers receive ordinary Move orders and physically enter the Winding capture ring to pause a rival countdown.",
+    "Frontier.Tests.BeaconHoldTests.SurvivorsKeepTheWinningClockWhileTheAiMustersAgain": "After four losses, the AI returns to Muster. Two surviving pikes hold their real positions, preserve control, and win.",
+    "Frontier.Tests.BeaconHoldTests.WoundedGuardHandsOverOnlyAfterHealthyReinforcementsReachAnAlliedBeacon": "An allied team retains the same objective clock and a reserve reaches the capture circle before its wounded guard is released. A cold restore produces the same handoff.",
+    "Frontier.Tests.BeaconHoldTests.FrenchAndOttomanAiReachTheBeaconFromAnUnmodifiedOpening": "French and Ottoman AI play from the standard Frontier opening until both arrive and contest.",
+    "Frontier.Tests.BeaconHoldInputTests.MissionMenuStartsBeaconModeAndHudShowsTheOccupyingTeam": "PlayMode starts the mode through the normal setup menu and reads the in-match clock and the team-colored minimap marker.",
+    "Frontier.Tests.TradeMonopoly094UiTests.MenuAndMatchButtonsStartThePaidPublicCountdown": "The unrelated Trade Monopoly mode is selectable and continues to start its countdown through the normal match controls."
+  },
+  "lateContest": "BEACON_LATE_CONTEST after=1.50s rivalClock=297.40s",
+  "guardRelief": "BEACON_GUARD_RELIEF replacementTravel=7.20s clock=26.50s",
+  "survivorVictory": "BEACON_SURVIVORS winner=0 after=4.00s",
+  "normalOpening": "BEACON_AI center=(60.00, 80.00) first=P1@79.3s contest=372.9s",
+  "scope": "Two controlled old/new objective comparisons and a scheduled allied handoff with cold restore. One normal-start French and Ottoman AI fixture. PlayMode input and rendering are exercised through the normal game controls."
+}

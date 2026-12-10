@@ -603,7 +603,12 @@ namespace Frontier
                 {guards.Add(soldier.id);if(guards.Count>=guardTarget)break;}
                 initialWaveSize=wave.Count;ChangePhase(AiArmyPhase072.March,"Owned soldiers actually assembled for the first wave");
             }
-            if(phase==AiArmyPhase072.Muster){Dispatch(reserves,OrderKind.Move,stage,water,true);return;}
+            if(phase==AiArmyPhase072.Muster)
+            {
+                KeepBeaconGarrison(reserves,BeaconGuardCount);
+                Dispatch(reserves,OrderKind.Move,stage,water,true);
+                return;
+            }
             var waiting=reserves.FindAll(e=>!wave.Contains(e.id)&&!guards.Contains(e.id));
             if(guards.Count<guardTarget)foreach(var e in waiting.FindAll(AtStage))
             {guards.Add(e.id);if(guards.Count>=guardTarget)break;}
@@ -635,7 +640,9 @@ namespace Frontier
             {
                 ClearSiegeBreach();
                 destination=objective;
-                Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
+                if(world.MapObjective.mode==World.BeaconHoldMode)
+                    DispatchBeaconArmy(marching,visibleEnemies,water,objective,firstMarch);
+                else Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
             }
             else if(!DispatchSiegeBreach(marching,visibleEnemies,destination))
             {
@@ -651,7 +658,18 @@ namespace Frontier
                     Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
                 }
             }
-            if(stageReady)Dispatch(reserves.FindAll(e=>!wave.Contains(e.id)),OrderKind.Move,stage,water,true);
+            if(stageReady)
+            {
+                var regrouping=reserves.FindAll(e=>!wave.Contains(e.id));
+                if(OwnsBeacon)
+                {
+                    // A new wave must physically relieve the surviving garrison.
+                    int posted=marching.FindAll(unit=>unit.hold&&world.CanContestBeacon(unit)&&
+                        HealthyBeaconGuard(unit)&&InBeaconCircle(unit,BeaconGuardRadius)).Count;
+                    KeepBeaconGarrison(regrouping,BeaconGuardCount-posted);
+                }
+                Dispatch(regrouping,OrderKind.Move,stage,water,true);
+            }
         }
         CommandResult Send(GameCommand c){c.player=player;return world.Issue(c);}
     }

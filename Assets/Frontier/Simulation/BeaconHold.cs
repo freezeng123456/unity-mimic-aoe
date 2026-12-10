@@ -113,8 +113,7 @@ namespace Frontier
             bool contested=false;
             foreach(var unit in Nearby(state.center,BeaconRadius))
             {
-                if(!unit.Complete||unit.garrisonedIn!=0||!unit.Military||unit.def.waterborne||
-                    unit.def.damage<=0||!IsPlayerActive(unit.owner))continue;
+                if(!CanContestBeacon(unit))continue;
                 present|=1<<unit.owner;
                 if(first<0)first=unit.owner;
                 else if(!AreAllies(first,unit.owner))contested=true;
@@ -148,6 +147,9 @@ namespace Frontier
                 FinishMapObjective(holder,"Signal beacon held");
             }
         }
+
+        internal bool CanContestBeacon(EntityState unit) => unit.Alive&&unit.Complete&&unit.garrisonedIn==0&&
+            unit.Military&&!unit.def.waterborne&&unit.def.damage>0&&IsPlayerActive(unit.owner);
 
         private static bool ValidBeaconSnapshot(MapObjectiveState state,MapLayout layout,int winner,int[] teams)
         {
