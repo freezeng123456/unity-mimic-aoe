@@ -1,0 +1,135 @@
+{
+  "candidate": 266,
+  "baseline": "7ed5c76",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoeiii-de-empire-wars/"
+  ],
+  "lanProtocol": 12,
+  "baselineEditMode": {
+    "path": "Builds/ExpeditionRush266/baseline.xml",
+    "sha256": "ba46d4d0a5f89e7ffa5002555d91b0b651f4b995e22f5c3cc75aecefb048a238",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.ExpeditionRushTests": 8
+    }
+  },
+  "playMode": {
+    "path": "Builds/ExpeditionRush266/play.xml",
+    "sha256": "d49173f0120972b853e965c4f625a47441f85f2e4f8c8e5ca2806b3dc0d11691",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.ExpeditionRushInputTests": 2,
+      "Frontier.Tests.LanLifecycle068Tests": 10,
+      "Frontier.Tests.LocalizedProgression263Tests": 2
+    }
+  },
+  "editMode": {
+    "path": "Builds/ExpeditionRush266/edit.xml",
+    "sha256": "a0117fd484ff78831aa0f467eb992374a254f70f978a2452adcb3025cc053d43",
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.IndustrialEconomy064Tests": 19,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.PalisadeTests": 9,
+      "Frontier.Tests.TeamResources245Tests": 5
+    }
+  },
+  "wagonRegression": {
+    "path": "Builds/ExpeditionRush266/wagons.xml",
+    "sha256": "d14984c644d5ca16516a815fc18c7c0be3fad735f9b955faf2334e53e60ce3a1",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.IncaFortificationTests": 6,
+      "Frontier.Tests.JapaneseDojo112Tests": 4,
+      "Frontier.Tests.Portuguese098Tests": 3,
+      "Frontier.Tests.WildlifeTests": 6
+    }
+  },
+  "openingSamples": {
+    "france": {
+      "workers": 9,
+      "food": 1020,
+      "wood": 300,
+      "coin": 100
+    },
+    "ottoman": {
+      "workers": 9,
+      "food": 900,
+      "wood": 330,
+      "coin": 100
+    },
+    "german": {
+      "workers": 5,
+      "food": 1000,
+      "wood": 250,
+      "coin": 275
+    },
+    "russia": {
+      "workers": 12,
+      "food": 1150,
+      "wood": 300,
+      "coin": 100
+    },
+    "indian": {
+      "workers": 10,
+      "food": 925,
+      "wood": 400,
+      "coin": 100
+    }
+  },
+  "groupedMapOpenings": {
+    "civilizations": 26,
+    "mapRotation": [
+      "frontier",
+      "winding",
+      "estuary"
+    ],
+    "seed": 314159,
+    "teamTreasuryAndColdRestore": true
+  },
+  "aiOpening": {
+    "map": "frontier",
+    "seed": 314159,
+    "difficulty": "standard",
+    "results": {
+      "france": {
+        "firstWagonBarracksFoundationSeconds": 2.0,
+        "firstUnitTrainedAtSeconds": 174.8,
+        "unit": "musketeer"
+      },
+      "ottoman": {
+        "firstWagonBarracksFoundationSeconds": 3.7,
+        "firstUnitTrainedAtSeconds": 177.5,
+        "unit": "azap"
+      }
+    }
+  },
+  "construction": {
+    "coldRestoredProjects": [
+      "tower",
+      "blockhouse",
+      "market",
+      "barracks",
+      "war_academy",
+      "dock"
+    ],
+    "checks": [
+      "reserved footprint",
+      "project ownership and age",
+      "unit training age",
+      "invalid deployment identity",
+      "split naval and land shipment with a wagon"
+    ]
+  },
+  "input": "macOS Unity batch Play Mode with mouse and keyboard events through the Skirmish setup and normal construction palette"
+}

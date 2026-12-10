@@ -579,7 +579,8 @@ namespace Frontier
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
                      definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)||
-                     expedition&&(definition.id=="market"||definition.id==FieldWorksDefenseFor(s.players[e.owner].state.civilization))),
+                     expedition&&IsFieldWorksProject(rules,s.players[e.owner].state.civilization,definition.id)&&
+                        s.players[e.owner].state.age>=FieldWorksAge(rules,s.players[e.owner].state.civilization,definition)),
                     "wagon foundation");
                 Require(SnapshotCodec.Finite(e.stealthReadyAt)&&e.stealthReadyAt>=0&&SnapshotCodec.Finite(e.revealedUntil)&&e.revealedUntil>=0,"stealth timers");
                 Require(!e.stealth||(definition.canStealth&&definition.scout&&definition.kind==EntityKind.Unit&&!definition.waterborne&&e.owner>=0&&e.Alive&&e.Complete&&e.garrisonedIn==0),"stealth capability or actor state");
@@ -660,9 +661,15 @@ namespace Frontier
                         patrolCount++;
                         if(order.kind==OrderKind.PatrolOrigin)patrolOrigins++;
                     }
-                    if(order.kind is OrderKind.DeployFieldDefense or OrderKind.DeployFieldMarket)
-                        Require(expedition&&definition.id==FieldWorksWagon&&e.Alive&&e.owner>=0&&order.target==0&&
+                    if(IsFieldWorksOrder(order.kind))
+                    {
+                        Require(expedition&&definition.id==FieldWorksWagon&&e.Alive&&e.Complete&&e.owner>=0&&
                             SpyglassMapPoint(order.point),"Field Works Wagon deployment");
+                        var owner=s.players[e.owner].state;
+                        string project=FieldWorksProject(owner.civilization,order.kind,order.target);
+                        Require(project!=null&&IsFieldWorksProject(rules,owner.civilization,project)&&
+                            owner.age>=FieldWorksAge(rules,owner.civilization,rules.Entity(project)),"Field Works Wagon project or age");
+                    }
                     if(order.kind==OrderKind.DeployRidgeCitadel)Require(definition.id==IncaRidgeworksTrain&&e.Alive&&
                         e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3&&
                         order.target==0&&SpyglassMapPoint(order.point),"Ridgeworks deployment");

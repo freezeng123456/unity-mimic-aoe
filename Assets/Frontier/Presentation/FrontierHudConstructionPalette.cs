@@ -99,7 +99,7 @@ namespace Frontier
                 bool deployPasture=definition.id==World.Sheepfold&&pastureWagon;
                 bool deployRidge=definition.id==World.IncaRidgeCitadel&&ridgeTrain;
                 bool deployField=fieldWagon&&world.IsFieldWorksBuilding(player,definition.id);
-                if(deployField)age=1;
+                if(deployField)age=world.FieldWorksAge(player,definition);
                 bool free=deployTown||deployDojo||deployFactory||deployPasture||deployRidge||deployField;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);

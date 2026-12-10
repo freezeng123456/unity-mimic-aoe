@@ -31,7 +31,7 @@ namespace Frontier.Tests
             var rush=Fixture();
             for(int player=0;player<2;player++)
             {
-                Assert.AreEqual(normal.Players[player].usedPopulation,rush.Players[player].usedPopulation);
+                Assert.AreEqual(normal.Players[player].usedPopulation+3,rush.Players[player].usedPopulation);
                 Assert.IsFalse(rush.IsWater(Wagon(rush,player).position));
                 Assert.GreaterOrEqual(rush.Players[player].resources.food,rush.AgeCommitmentCost(player,2).food);
                 Assert.AreEqual(normal.ShipmentXpThreshold(player)*.75f,rush.ShipmentXpThreshold(player),.001f);
@@ -45,16 +45,73 @@ namespace Frontier.Tests
             Assert.AreEqual("ended",World.Restore(rush.Rules,rush.CaptureState()).MapObjective.status);
         }
 
+        [TestCase("france","coureur",9)]
+        [TestCase("ottoman","yoruk",9)]
+        [TestCase("german","settler_wagon",5)]
+        [TestCase("russia","villager",12)]
+        [TestCase("indian","indian_villager",10)]
+        public void CivilizationOpeningUsesItsOwnWorkersAndEnoughFundsToAdvance(string civilization,string worker,int count)
+        {
+            var rush=Fixture(first:civilization);
+            var crew=rush.Entities.Where(e=>e.owner==0&&e.def.id==worker).ToArray();
+            Assert.AreEqual(count,crew.Length);
+            Assert.That(rush.Players[0].usedPopulation,Is.LessThan(rush.Players[0].populationCap));
+            Assert.AreEqual(crew.Length,crew.Select(e=>e.position).Distinct().Count());
+            Assert.IsTrue(crew.All(e=>rush.Navigation.IsWalkable(e.position,e.def.radius)));
+            Cost supplies=rush.Players[0].resources;
+            Assert.IsTrue(rush.CanAfford(0,rush.AgeCommitmentCost(0,2)));
+            var cold=World.Restore(rush.Rules,rush.CaptureState());
+            Assert.AreEqual(supplies,cold.Players[0].resources);
+            Assert.AreEqual(count,cold.Entities.Count(e=>e.owner==0&&e.def.id==worker));
+            Debug.Log($"RUSH_OPENING civ={civilization} workers={count} food={supplies.food} wood={supplies.wood} coin={supplies.coin}");
+        }
+
+        [Test] public void AllCivilizationsFitTheirOpeningOnGroupedMaps()
+        {
+            var rules=Catalog.Load();
+            string[] maps={MapTopology.Frontier,MapTopology.Winding,MapTopology.Estuary};
+            for(int first=0;first<rules.civs.Length;first+=4)
+            {
+                var roster=rules.civs.Skip(first).Take(4).Select(civ=>civ.id).ToArray();
+                var teams=new[]{0,1,0,1}.Take(roster.Length).ToArray();
+                var world=new World(rules,314159,roster,teams,5,maps[(first/4)%maps.Length]);
+                var originalWorkers=world.Players.Select(p=>world.Entities.Count(e=>e.owner==p.id&&e.Worker)).ToArray();
+                Accept(world.ConfigureMapObjective(World.ExpeditionRushMode));
+                foreach(var player in world.Players)
+                {
+                    int workers=world.Entities.Count(e=>e.owner==player.id&&e.Worker);
+                    Assert.Greater(workers,originalWorkers[player.id],player.civilization);
+                    Assert.That(player.usedPopulation,Is.LessThanOrEqualTo(player.populationCap),player.civilization);
+                    Assert.IsTrue(world.CanAfford(player.id,world.AgeCommitmentCost(player.id,2)),player.civilization);
+                    Assert.IsFalse(world.IsWater(Wagon(world,player.id).position));
+                }
+                var balances=world.Players.Select(p=>p.resources).ToArray();
+                world.EnableTeamResources();
+                foreach(var player in world.Players)
+                {
+                    Cost expected=new Cost();
+                    for(int i=0;i<teams.Length;i++)if(teams[i]==player.team)expected+=balances[i];
+                    Assert.AreEqual(expected,player.resources);
+                }
+                Assert.IsTrue(World.Restore(world.Rules,world.CaptureState()).ExpeditionRushActive);
+            }
+        }
+
         [TestCase("france","tower")]
         [TestCase("russia","blockhouse")]
         [TestCase("france","market")]
+        [TestCase("france","barracks")]
+        [TestCase("chinese","war_academy")]
+        [TestCase("france","dock")]
         public void WagonWalksToFreeFoundationAndSurvivesPendingDeploymentSave(string civilization,string building)
         {
-            var world=Fixture(first:civilization);
+            var world=Fixture(first:civilization,map:building=="dock"?MapTopology.Winding:MapTopology.Frontier);
             var wagon=Wagon(world,0);
             var town=Town(world,0);
-            var point=Enumerable.Range(0,32).Select(i=>i*Mathf.PI/8).Select(angle=>
-                world.BuildPoint(0,building,town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*13))
+            var candidates=building=="dock"?world.Layout.DockSites[0].AsEnumerable():Enumerable.Range(0,32).Select(i=>i*Mathf.PI/8)
+                .Select(angle=>town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*13);
+            if(building=="dock")foreach(var shore in world.Layout.DockSites[0])world.Fog.Reveal(0,shore,8);
+            var point=candidates.Select(site=>world.BuildPoint(0,building,site))
                 .First(site=>world.FieldWorksDeploymentReason(0,site,wagon.id,building)=="");
             var build=new GameCommand{kind=CommandKind.Build,player=0,actors=new[]{wagon.id},item=building,point=point};
             var resources=world.Players[0].resources;
@@ -63,13 +120,69 @@ namespace Frontier.Tests
             Assert.IsTrue(wagon.Alive);
             Assert.IsFalse(Occurred(world,"FieldWorksFoundationStarted"));
             var cold=World.Restore(world.Rules,world.CaptureState());
-            StepUntil(cold,()=>Occurred(cold,"FieldWorksFoundationStarted"),45);
+            if(wagon.orders.Peek().kind==OrderKind.DeployFieldWorks)
+            {
+                var bad=world.CaptureState();
+                bad.entities.Single(e=>e.state.id==wagon.id).orders[0].target=int.MaxValue;
+                Assert.Throws<ArgumentException>(()=>World.Restore(world.Rules,bad));
+            }
+            StepUntil(cold,()=>Occurred(cold,"FieldWorksFoundationStarted"),65);
             Assert.IsFalse(cold.Get(wagon.id).Alive);
             var foundation=cold.Entities.Single(e=>e.owner==0&&e.def.id==building&&e.position==point);
             Assert.IsTrue(foundation.wagonFoundation);
             Assert.AreEqual(resources,cold.Players[0].resources);
             var savedFoundation=World.Restore(world.Rules,cold.CaptureState());
             StepUntil(savedFoundation,()=>savedFoundation.Get(foundation.id).Complete,90);
+            if(building=="barracks")
+            {
+                var train=new GameCommand{kind=CommandKind.Train,player=0,actors=new[]{foundation.id},item="musketeer"};
+                Assert.IsFalse(savedFoundation.Issue(train).accepted,"An early barracks must obey the unit age.");
+                var producer=Town(savedFoundation,0);
+                Accept(savedFoundation.Issue(new GameCommand{kind=CommandKind.AdvanceAge,player=0,actors=new[]{producer.id},
+                    choice=savedFoundation.AgeChoices(0,2)[0].id}));
+                StepUntil(savedFoundation,()=>savedFoundation.Players[0].age==2,150);
+                Accept(savedFoundation.Issue(train));
+                StepUntil(savedFoundation,()=>savedFoundation.Events.Any(e=>e.kind=="UnitTrained"&&e.entity==foundation.id&&e.message=="musketeer"),90);
+            }
+        }
+
+        [Test] public void WagonCannotDeployPrematureFoundryOrReservedFootprint()
+        {
+            var world=Fixture();
+            var wagon=Wagon(world,0);
+            var town=Town(world,0);
+            var point=Enumerable.Range(0,16).Select(i=>i*Mathf.PI/8).Select(angle=>
+                world.BuildPoint(0,"barracks",town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*14))
+                .First(site=>world.FieldWorksDeploymentReason(0,site,wagon.id,"barracks")=="");
+            Assert.AreEqual("Requires age 2",world.FieldWorksDeploymentReason(0,point,wagon.id,"foundry"));
+            Assert.IsFalse(world.CanConstruct(wagon,"bank"));
+            Assert.IsFalse(world.CanConstruct(wagon,"town"));
+            Assert.IsFalse(world.CanConstruct(wagon,"house"));
+            var other=world.Spawn(World.FieldWorksWagon,0,wagon.position);
+            Accept(world.Issue(new GameCommand{kind=CommandKind.Build,player=0,actors=new[]{wagon.id},item="barracks",point=point}));
+            StringAssert.Contains("Another Field Works Wagon",world.FieldWorksDeploymentReason(0,point,other.id,"market"));
+            Assert.IsFalse(world.Issue(new GameCommand{kind=CommandKind.Order,player=0,actors=new[]{other.id},order=OrderKind.DeployFieldWorks,point=point}).accepted);
+        }
+
+        [Test] public void AiUsesOpeningWagonForAProductionBuilding()
+        {
+            var world=Fixture();
+            var match=new MatchSimulation(world,0,1);
+            for(int step=0;step<1800&&!world.IsMatchEnded;step++)
+            {
+                match.Step();
+                if(world.Events.Any(e=>e.kind=="FieldWorksFoundationStarted"&&e.player==0)&&
+                    world.Events.Any(e=>e.kind=="FieldWorksFoundationStarted"&&e.player==1)&&
+                    world.Events.Any(e=>e.kind=="UnitTrained"&&e.player==0&&world.Get(e.entity)?.def.id=="barracks")&&
+                    world.Events.Any(e=>e.kind=="UnitTrained"&&e.player==1&&world.Get(e.entity)?.def.id=="barracks"))break;
+            }
+            foreach(int player in new[]{0,1})
+            {
+                var built=world.Events.First(e=>e.kind=="FieldWorksFoundationStarted"&&e.player==player);
+                Assert.AreEqual("barracks",world.Get(built.entity)?.def.id);
+                var trained=world.Events.First(e=>e.kind=="UnitTrained"&&e.player==player&&e.entity==built.entity);
+                Debug.Log($"RUSH_AI civ={world.Players[player].civilization} foundation={built.time:F1} trained={trained.time:F1} unit={trained.message}");
+            }
         }
 
         [Test] public void CommerceAddsExactlyOneExtraTokenAndAgeWagon()

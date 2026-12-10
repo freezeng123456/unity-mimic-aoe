@@ -74,7 +74,7 @@ namespace Frontier
                     :id==World.RegicideMode?"Protect your Regent. A player falls when their Regent dies. The last team with a Regent wins."
                     :id==World.IndependenceMode?"Build an economy without Home City shipments. Settlers gather faster, and trade routes provide food, wood and coin from the start."
                     :id==World.CommerceLeagueMode?"Earn points through production, milestones and market contracts. The truce lasts for the full match."
-                    :id==World.ExpeditionRushMode?"Begin with age-up supplies. Faster shipments and each age advancement bring a Field Works Wagon."
+                    :id==World.ExpeditionRushMode?"Start with extra workers and supplies for your civilization. Faster shipments and age-ups deliver construction wagons."
                     :id==World.BeaconHoldMode?"Hold the beacon for five minutes with land troops. Enemy troops contest the clock."
                     :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
                 bool selected=game.SelectedObjective==id||commerce&&id==World.CommerceLeagueMode;

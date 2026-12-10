@@ -1483,23 +1483,33 @@ namespace Frontier
             if(town?.Complete!=true)return;
             var wagon=own.Find(actor=>actor.def.id==World.FieldWorksWagon&&actor.garrisonedIn==0&&actor.orders.Count==0);
             if(wagon==null||own.Exists(actor=>actor.def.id==World.FieldWorksWagon&&actor.orders.Count>0&&
-                actor.orders.Peek().kind is OrderKind.DeployFieldDefense or OrderKind.DeployFieldMarket))return;
+                World.IsFieldWorksOrder(actor.orders.Peek().kind)))return;
+            var state=world.Players[player];
             string defense=world.FieldWorksDefense(player);
             int defenses=own.FindAll(site=>site.def.id==defense).Count;
-            string building=defenses==0||underAttack&&defenses<3?defense:Find(own,"market")==null?"market":defenses<2?defense:null;
-            if(building==null)return;
-            Vector2 facing=(new Vector2(64,64)-town.position).normalized;
-            if(building=="market")facing=-facing;
-            float angle=Mathf.Atan2(facing.y,facing.x);
+            var projects=new List<string>();
+            if(underAttack&&defenses<3)projects.Add(defense);
+            string infantry=InfantryBuilding(state);
+            foreach(string project in new[]{infantry,"market",CavalryBuilding(state),ArtilleryBuilding(state)})
+                if(!projects.Contains(project)&&Find(own,project)==null)projects.Add(project);
+            if(defenses<2&&!projects.Contains(defense))projects.Add(defense);
             var routes=new AiGatherRoutes074(world,player,threats);
-            for(int i=0;i<16;i++)
+            foreach(string building in projects)
             {
-                int offset=(i+1)/2*(i%2==0?-1:1);
-                float direction=angle+offset*Mathf.PI/8;
-                Vector2 point=world.BuildPoint(player,building,town.position+
-                    new Vector2(Mathf.Cos(direction),Mathf.Sin(direction))*(building=="market"?10:15));
-                if(world.FieldWorksDeploymentReason(player,point,wagon.id,building)!=""||!routes.OrdinaryPathSafe(wagon,point))continue;
-                if(Send(new GameCommand{kind=CommandKind.Build,item=building,actors=new[]{wagon.id},point=point}).accepted)return;
+                var definition=world.Rules.Entity(building);
+                if(definition==null||!world.CanConstruct(wagon,building)||state.age<world.FieldWorksAge(player,definition))continue;
+                Vector2 facing=(new Vector2(64,64)-town.position).normalized;
+                if(building=="market")facing=-facing;
+                float angle=Mathf.Atan2(facing.y,facing.x);
+                for(int i=0;i<16;i++)
+                {
+                    int offset=(i+1)/2*(i%2==0?-1:1);
+                    float direction=angle+offset*Mathf.PI/8;
+                    Vector2 point=world.BuildPoint(player,building,town.position+
+                        new Vector2(Mathf.Cos(direction),Mathf.Sin(direction))*(building=="market"?10:15));
+                    if(world.FieldWorksDeploymentReason(player,point,wagon.id,building)!=""||!routes.OrdinaryPathSafe(wagon,point))continue;
+                    if(Send(new GameCommand{kind=CommandKind.Build,item=building,actors=new[]{wagon.id},point=point}).accepted)return;
+                }
             }
         }
         private static string InfantryBuilding(PlayerState p)=>p.civilization switch

@@ -475,6 +475,7 @@ namespace Frontier
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
                 else if(e.def.id==World.FieldWorksWagon)
                 {
+                    add("BUILD [B]",ShowBuildMenu,"Choose a building the wagon can deploy at no resource cost.",true);
                     foreach(string building in new[]{game.World.FieldWorksDefense(e.owner),"market"})
                     {
                         var definition=game.Rules.Entity(building);

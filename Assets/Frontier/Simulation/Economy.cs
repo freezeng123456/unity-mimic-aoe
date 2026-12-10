@@ -63,7 +63,8 @@ namespace Frontier
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
                 (building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
-                    !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
+                    !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.def.id==FieldWorksWagon?IsFieldWorksBuilding(actor.owner,building.id):
+                        actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
 
@@ -241,7 +242,8 @@ namespace Frontier
                 {
                     var wagon=Get(actor);
                     if(wagon?.def.id==FieldWorksWagon&&wagon.owner==c.player)
-                        return BeginWagonDeployment(c,wagon,c.item,c.item=="market"?OrderKind.DeployFieldMarket:OrderKind.DeployFieldDefense);
+                        return BeginWagonDeployment(c,wagon,c.item,c.item=="market"?OrderKind.DeployFieldMarket:
+                            c.item==FieldWorksDefense(c.player)?OrderKind.DeployFieldDefense:OrderKind.DeployFieldWorks);
                 }
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
             if(c.kind==CommandKind.Build&&c.item==Sheepfold)

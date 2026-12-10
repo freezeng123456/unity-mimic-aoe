@@ -204,7 +204,7 @@ namespace Frontier
             }
             else if(id==ExpeditionRushMode)
             {
-                if(!TryFieldWorksStarts(out var starts))return CommandResult.Fail("No clear Field Works Wagon start for each player");
+                if(!TryFieldWorksStarts(out var starts))return CommandResult.Fail("No clear Expedition Rush opening for each player");
                 state.player=-1;state.nextProgressAt=0;
                 ApplyExpeditionOpening(starts);
             }
