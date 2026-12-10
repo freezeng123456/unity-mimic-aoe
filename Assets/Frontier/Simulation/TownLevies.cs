@@ -18,16 +18,17 @@ namespace Frontier
         public static bool HasEuropeanTownLevy(string civilization)=>
             civilization is "coast" or "river" or "france" or "ottoman" or Portuguese or Spanish or German or "swedish" or Russian;
 
-        private static bool TownLevyAvailable(string civilization,TechDef technology)=>
-            HasEuropeanTownLevy(civilization)&&
+        private static bool TownLevyAvailable(string civilization,string revolution,TechDef technology)=>
+            revolution==TexasRevolt?technology.id==TexasLevy:technology.id!=TexasLevy&&HasEuropeanTownLevy(civilization)&&
             (technology.id!=TownConscription||civilization!="ottoman")&&
             (technology.id!=OttomanCityLevy||civilization=="ottoman");
 
-        public EntityDef TownLevyUnit(int player)=>Rules.Entity(P(player)?.civilization=="ottoman"?Bashibozuk:Militiaman);
+        public EntityDef TownLevyUnit(int player)=>Rules.Entity(HasTexasRevolt(player)?TexasMinuteman:P(player)?.civilization=="ottoman"?Bashibozuk:Militiaman);
 
         public IEnumerable<TechDef> TownLevyOptions(int player)
         {
             var owner=P(player);
+            if(HasTexasRevolt(player)){yield return Rules.Tech(TexasLevy);yield break;}
             if(owner==null||!HasEuropeanTownLevy(owner.civilization))yield break;
             yield return Rules.Tech(TownLevy);
             var second=Rules.Tech(owner.civilization=="ottoman"?OttomanCityLevy:TownConscription);
@@ -37,7 +38,7 @@ namespace Frontier
         string TownLevyReason(int player,TechDef technology)
         {
             var owner=P(player);
-            if(!TownLevyAvailable(owner.civilization,technology))return "No levy available for this civilization";
+            if(!TownLevyAvailable(owner.civilization,owner.revolutionId,technology))return "No levy available for this civilization";
             var unit=TownLevyUnit(player);
             if(owner.usedPopulation+owner.reservedPopulation+PopulationCost(player,unit)*technology.levyCount>
                 Mathf.Min(owner.populationCap,Rules.populationLimit))return "Need more housing for the levy";
@@ -71,8 +72,9 @@ namespace Frontier
         {
             var technology=rules.Tech(job.item);
             var civilization=player.state.civilization;
-            var unit=rules.Entity(civilization=="ottoman"?Bashibozuk:Militiaman);
-            return TownLevyAvailable(civilization,technology)&&player.state.age>=technology.age&&
+            var revolution=player.state.revolutionId;
+            var unit=rules.Entity(revolution==TexasRevolt?TexasMinuteman:civilization=="ottoman"?Bashibozuk:Militiaman);
+            return TownLevyAvailable(civilization,revolution,technology)&&player.state.age>=technology.age&&
                 Array.IndexOf(player.technologies,technology.id)<0&&
                 (string.IsNullOrEmpty(technology.requires)||Array.IndexOf(player.technologies,technology.requires)>=0)&&
                 job.count==technology.levyCount&&job.population==unit.population*job.count&&

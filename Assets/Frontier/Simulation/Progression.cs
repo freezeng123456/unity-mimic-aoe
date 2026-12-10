@@ -8,6 +8,7 @@ namespace Frontier
         {
             var civ=Rules.Civ(Players[player].civilization);
             if(civ.id==Russian&&definition.id=="villager")return RussianSettlerCost;
+            if(definition.id=="villager"&&HasTexasRevolt(player))return TexasSettlerCost;
             if((definition.tags&Tags.Villager)!=0&&civ.coinVillager)return new Cost(0,0,100);
             if(IndependenceActive&&definition.id=="factory")return IndependenceFactoryCost*(civ.id=="coast"?.6f:1);
             var cost=definition.id=="house"?civ.houseCost:definition.cost;
@@ -69,6 +70,7 @@ namespace Frontier
             EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(TexasInfantry(unit.id))return civilization==Mexico&&TexasInfantryProducer(unit.id,producer)?unit.age:int.MaxValue;
             if(civilization==Mexico&&unit.id==Galleon&&producer=="dock")return int.MaxValue;
             if(unit.id==IncaCourier)return civilization==Inca&&producer is "town" or IncaTambo?2:int.MaxValue;
             if(civilization==Inca&&producer==IncaRidgeCitadel&&unit.id is IncaGuard or IncaBowman or IncaSlinger or IncaRavineRunner or IncaCordThrower or IncaMaulguard)return 3;

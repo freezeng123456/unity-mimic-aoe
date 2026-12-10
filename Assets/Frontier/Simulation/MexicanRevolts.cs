@@ -34,6 +34,7 @@ namespace Frontier
             var state=P(player);
             if(state?.civilization!=Mexico||route==null)return "Choose a Mexican regional revolt";
             if(IndependenceActive)return "Regional revolts are unavailable in Independence";
+            if(state.politicalPhase!=PoliticalPhase.Empire)return "This revolution is permanent";
             if(!IsPlayerActive(player)||IsMatchEnded||Paused)return "Resume a live match";
             if(town==null||town.owner!=player||!town.Alive||!town.Complete||town.def.id!="town")return "Select your completed town center";
             if(!string.IsNullOrEmpty(state.regionalRevolt))return "Reunify before choosing another revolt";

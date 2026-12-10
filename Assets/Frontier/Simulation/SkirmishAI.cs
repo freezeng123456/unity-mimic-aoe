@@ -363,7 +363,7 @@ namespace Frontier
             // repeatedly spending its wood before water construction could start.
             var waterReserve=riverInvestment&&!saveForAge&&!underAttack?waterEconomy.Forecast(own,false):new Cost();
             var independenceBuilding=!saveForAge&&!underAttack&&!advancing&&workers.Count>=20&&soldierCount>=8
-                ?IndependenceConstructionTarget(own,workers.Count,soldierCount):null;
+                ?SpecialMilitaryConstructionTarget(own,workers.Count,soldierCount):null;
             var independenceReserve=independenceBuilding==null?new Cost():world.EntityCost(player,independenceBuilding);
             // Protect the first siege purchase so repeated infantry or camel
             // orders cannot spend its budget while the economy is gathering it.
@@ -388,6 +388,11 @@ namespace Frontier
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost())+world.TeamAgeGatheringTarget(player);
             ChooseFactoryProduction(own,army,economyTarget,dt);
+            if(world.HasTexasFortDrill(player))
+                foreach(var fort in own)
+                    if(fort.def.id==World.IndependenceFort&&fort.Complete&&string.IsNullOrEmpty(fort.texasMusterUnit))
+                        Send(new GameCommand{kind=CommandKind.TexasFortMuster,actors=new[]{fort.id},
+                            item=rangedRaid?World.TexasSharpshooter:World.TexasRegular});
             var coinCapacity=workforce.Assign(workers,economyTarget,economicThreats,workingMine,p.age==1?1:p.age==2?2:3);
             if(ethiopian)AssignEthiopianAbun(own,workingMine,ethiopianRoutes);
             revolution.CollectCrates(army,economicThreats);
@@ -402,11 +407,12 @@ namespace Frontier
             if(p.age>=2&&!underAttack&&!saveForAge)UseNeutralSettlement(own,routeReserve+progressReserve);
             if(japanese&&p.shipments.Count>0)
                 SetJapaneseShipmentDestination(p,own,army,economicThreats,world.Rules.Card(p.shipments[0].card));
-            if(p.shipmentTokens>0)
+            bool reserveTexasShipment=p.civilization==World.Mexico&&p.politicalPhase==PoliticalPhase.Empire&&world.WorkerSourcesClosed(player);
+            if(p.shipmentTokens>(reserveTexasShipment?1:0))
             {
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
-                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian||p.civilization==World.Poland;
+                bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian||p.civilization==World.Poland||world.HasTexasRevolt(player);
                 if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
@@ -441,6 +447,8 @@ namespace Frontier
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
                     else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.BankWagon&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;
+                    if(id==World.TexasSettlementCard)score+=120;
+                    if(id==World.TexasFortCard&&workers.Count>=8)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
@@ -842,8 +850,10 @@ namespace Frontier
                 }
             }
         }
-        private EntityDef IndependenceConstructionTarget(List<EntityState> own,int workers,int soldiers)
+        private EntityDef SpecialMilitaryConstructionTarget(List<EntityState> own,int workers,int soldiers)
         {
+            if(world.HasTexasFortDrill(player)&&workers>=8&&Find(own,World.IndependenceFort)==null)
+                return world.Rules.Entity(World.IndependenceFort);
             if(!world.IndependenceActive||!world.ClassicIndustryAvailable(player))return null;
             int age=world.Players[player].age;
             if(age>=4&&!Unfinished(own,"factory"))

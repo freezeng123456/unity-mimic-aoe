@@ -1,0 +1,141 @@
+{
+  "candidate": 286,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "f0f4e1d73b8f2a717a00b4c14f9ec5d59f4ec5ab",
+  "lanProtocol": 24,
+  "references": [
+    "https://www.ageofempires.com/news/introducing-new-mexico-civilization-aoeiii_de/",
+    "https://aoe3database.com/revolutions/texas",
+    "https://aoe3database.com/cards/old-three-hundred",
+    "https://aoe3database.com/cards/texas-army"
+  ],
+  "catalogAdditions": {
+    "entities": [
+      "mx_texas_volunteer",
+      "mx_texas_regular",
+      "mx_texas_sharpshooter",
+      "mx_texas_minuteman"
+    ],
+    "techs": [
+      "mx_texas_levy",
+      "mx_texas_fort_drill",
+      "mx_texas_army_drill",
+      "mx_texas_imperial_volunteers",
+      "mx_texas_imperial_regulars",
+      "mx_texas_imperial_sharpshooters"
+    ],
+    "cards": [
+      "mx_texas_settlement",
+      "mx_texas_forts",
+      "mx_texas_army",
+      "mx_texas_powder",
+      "mx_texas_rifle_company",
+      "mx_texas_reserve"
+    ],
+    "revolutions": [
+      "rev_mexico_texas"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "1cdf2958ada7b3bf50e2b0d9163aa3ceaf52d7e50636a1b029043690d07f8155",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "2601f7c58c3ae762a3932341e341fa07093618c1d4e89bcb3166a35b6eceabca",
+    "Assets/Frontier/Presentation/FrontierHudMexicanRevolts.cs": "46898a16fbbf44f601879e8e539db1dbf12ee71cae6921f7106b966741ad883c",
+    "Assets/Frontier/Presentation/FrontierHudRevolution071.cs": "1823d391891bbf36b70dfd88524301d96d996a0b1dc0c3fceddb2aae348b338d",
+    "Assets/Frontier/Presentation/FrontierHudTexas.cs": "1c9e15fcaad6e127bf4719e5306e797b90f804177d03b021d83023f8b9c434f1",
+    "Assets/Frontier/Presentation/FrontierHudTexas.cs.meta": "bf576f8315aecb2f4d76cb0e92edcf7d67f948cd30ffac2c998326b5653c73d9",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "57ca361c2460ef4a099fd8b073d3724e08bb7a3962bdcd08cd8e6274d5939f4a",
+    "Assets/Frontier/Simulation/AiRevolution071.cs": "785b847a4de42ae2066f61ccf23585377ab8591e0a355a78a432ae640884b4a2",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "f63335362b625ecf2813cd43c31cfd184ddcdae797a5bc487c69761f30994a3a",
+    "Assets/Frontier/Simulation/Economy.cs": "5886e79f6a35a47f8f60efd5acc9be18b7bab068d8229a2f261800ceb2dc9e70",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "f140da72ac5e69bd60fca3647b244f08e1c30352cc97ddbaad49b3ee88258d90",
+    "Assets/Frontier/Simulation/MexicanRevolts.cs": "b1c798fd60cea2bf183eafde4e57dcfff554bdecf9d03f921ef80559c0a9d8da",
+    "Assets/Frontier/Simulation/Model.cs": "28ee62a4b1729284fe682bbe18be72c60c221ab818e4c3c3d42d7409453bfd53",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "c80599a52ff94d66fe75b73d4c432c9b50de3dc2801442d7ae1b28f6419ae881",
+    "Assets/Frontier/Simulation/OttomanPalace.cs": "c64689e4fc1f3061536e4bd81507484adbe7bd5a4d107567cac76d23f46acd47",
+    "Assets/Frontier/Simulation/PolishEstates.cs": "3f1c1afe0f83b9e7c767fc37fa7b3f336648ca185a892e9f1356a6c79b46c254",
+    "Assets/Frontier/Simulation/Progression.cs": "9064160bcb46eaade1617b2ac907ec6c650ddb31a7ae26f8159e5be6e2a1dc32",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "2af2c2aeb864bea498cdb33902914d7e5d14d0a7e37dbf6a156fe91899dee55d",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "1f36e59b930314c64577390cc4e4863877e5db173b72413a8e2a3747f66c1a1e",
+    "Assets/Frontier/Simulation/TexasRevolution.cs": "40694f4d57ede22bd9687eb1b90ea9e99a78ed18b60878e4454d572148eae8fd",
+    "Assets/Frontier/Simulation/TexasRevolution.cs.meta": "ffab00d37ad0728a08e2c08efa65e80211de229f86412ff3829681ee0243aff3",
+    "Assets/Frontier/Simulation/TownLevies.cs": "a20580b768b222e3b1d56e4a4a29e26fa23198d4bf7d7a22cddafc74360cc478",
+    "Assets/Frontier/Simulation/World.cs": "f42b34990ff5b515bef83d2d975257dbbb3976f7a51abe7540b92da2877f6115",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "662a74b0adfce8535e8f386665783a7dd0954a99c87ae59dc842c1a981401fc0",
+    "Assets/Frontier/Tests/EditMode/ItalianGalleassTests.cs": "1d78ccfe0fbf3defebfe51fd31573f656d76745b55c88c91cf84f762d39bac68",
+    "Assets/Frontier/Tests/EditMode/TexasRevolutionTests.cs": "72042cf72fbddfb714cbc2ed47e40a16160f30328fd0e2746da12b905ae1d795",
+    "Assets/Frontier/Tests/EditMode/TexasRevolutionTests.cs.meta": "00647902d4efbed28287f7830b1985413e661615ac59c7b71884f650b5e80d8d",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "c1020f92dc6f1009a84443307cf2f6ffaeb3b96beb47f678d29e15dce8db34e8",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs.meta": "9ee59fab9dad9d9092fbe3bc981cc51d406f64b0b06c041c31d7138b48d5c80f",
+    "Assets/Resources/Localization/zh-Hans.json": "333923a9612b349c9ed4cda785b18b13ab1e2e2edc8f9d0f9befb1b0b018bfde",
+    "Assets/Resources/Rules.json": "575f4b00909e080c80859e7bbded66ed3a458f8affd04d4709d92845e0dff02b"
+  },
+  "editMode": {
+    "localReport": "Builds/TexasRevolution286/edit.xml",
+    "sha256": "68e11323f66a5a5816a10b8601c0ebaec1759c6c70d26b1f31436d2224c38a48",
+    "total": 156,
+    "passed": 156,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiRevolution071Tests": 36,
+      "Frontier.Tests.ItalianGalleassTests": 7,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.MexicanRevoltsTests": 4,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.Revolution071Tests": 69,
+      "Frontier.Tests.RevolutionLan071Tests": 1,
+      "Frontier.Tests.RevolutionShipment071Tests": 2,
+      "Frontier.Tests.SharedGalleonTests": 16,
+      "Frontier.Tests.TexasRevolutionTests": 5
+    }
+  },
+  "playMode": {
+    "localReport": "Builds/TexasRevolution286/play.xml",
+    "sha256": "00b6e86506ffdc55f0dd248feae6a86c0b98e6ee19a926aa42b2c96327b96b05",
+    "total": 12,
+    "passed": 8,
+    "failed": 4,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.MexicanRevoltsUiTests": 1,
+      "Frontier.Tests.PolishRevolutionsUiTests": 4,
+      "Frontier.Tests.RevolutionHud071Tests": 6,
+      "Frontier.Tests.TexasRevolutionInputTests": 1
+    }
+  },
+  "legacyHudBaseline": {
+    "localReport": "Builds/TexasRevolution286/play-baseline.xml",
+    "sha256": "4daa938c02e3ac6a6b8c0ddaab3f11a2aa23ce643e012d432b6ce57e404b9705",
+    "total": 6,
+    "passed": 2,
+    "failed": 4,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.RevolutionHud071Tests": 6
+    }
+  },
+  "identicalLegacyFailures": [
+    "Frontier.Tests.RevolutionHud071Tests.ActualPaidRevolutionCountdownGeneratesContainedGlyphsAndUpdatesBeforeRealCancellation",
+    "Frontier.Tests.RevolutionHud071Tests.ConvertedInfantryActualContextClickCollectsOwnCrateAndCannotGatherNaturalTree",
+    "Frontier.Tests.RevolutionHud071Tests.OpenHomeCityRefreshesOnTheCompletionFrameAndSelectedStableIdGetsAnArmedViewAndReplay",
+    "Frontier.Tests.RevolutionHud071Tests.TownPreviewPaysOnceAndActualQueueClickRefundsTheWholeRevolution"
+  ],
+  "nativeTexasAndRegionalOrPolishCasesPassed": 6,
+  "featureChecks": [
+    "Frontier.Tests.TexasRevolutionTests.FortUsesItsPaidQueueFirstAndMustersAfterAColdSave",
+    "Frontier.Tests.TexasRevolutionTests.MinutemenAndArmyResearchUseSeparatePaidEntitlements",
+    "Frontier.Tests.TexasRevolutionTests.PaidCommitmentConvertsSettlersAndLocksTheIndustrialAge",
+    "Frontier.Tests.TexasRevolutionTests.SettlementShipmentFreezesItsManifestAndRestoresCoinPaidWorkers",
+    "Frontier.Tests.TexasRevolutionTests.TexasBlocksRegionalOverlapAndKeepsThePriorCatalogLoadable",
+    "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput"
+  ],
+  "observations": [
+    "TEXAS_FORT paid_build=1 paid_sharpshooter=1 cold_muster=2_regulars spent_on_muster=0",
+    "TEXAS_ORDERS minutemen=6 declining_health=true army_charter=500c regular_upgrade=124s",
+    "TEXAS_TRANSITION converted=6 population=6 age=4 cancellation=refunded",
+    "TEXAS_SETTLEMENT quoted=5 delivered=5 next_settler=70c",
+    "TEXAS_COMPAT candidate285=accepted reversible_routes=6 regional_overlap=denied",
+    "TEXAS_NATIVE settlers=5 fort=145 regular_company=2 age=4"
+  ],
+  "testScope": "Five-age Texas route, project-specific balance, compact source and test reports. No standalone package was built."
+}

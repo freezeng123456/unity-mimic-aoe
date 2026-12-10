@@ -38,6 +38,197 @@
   ],
   "entities": [
     {
+      "id": "mx_texas_volunteer",
+      "name": "Texas Volunteer",
+      "description": "Light line infantry raised from settlers. Can collect delivered supply crates.",
+      "civilization": "mexico",
+      "requiredRevolution": "rev_mexico_texas",
+      "kind": 0,
+      "producer": "town",
+      "tags": 3,
+      "cost": {
+        "food": 62
+      },
+      "age": 4,
+      "hp": 166,
+      "radius": 0.4,
+      "speed": 4.25,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 11,
+      "siegeDamage": 12,
+      "range": 14.5,
+      "period": 2.85,
+      "windup": 0.32,
+      "population": 1,
+      "time": 24,
+      "trainXp": 7,
+      "killXp": 11,
+      "canReceiveHealing": true,
+      "damageKind": 1,
+      "projectileSpeed": 34,
+      "rangedResist": 0.1,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.3
+        }
+      ],
+      "revolutionary": true
+    },
+    {
+      "id": "mx_texas_regular",
+      "name": "Texas Regular",
+      "description": "Armored line infantry with a strong anti-cavalry bayonet.",
+      "producer": "barracks",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 62,
+        "coin": 48
+      },
+      "hp": 232,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 28,
+      "meleeDamage": 21,
+      "siegeDamage": 15,
+      "range": 13,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.15,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 4,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        }
+      ],
+      "requiredRevolution": "rev_mexico_texas"
+    },
+    {
+      "id": "mx_texas_sharpshooter",
+      "name": "Texas Sharpshooter",
+      "description": "Long-range rifleman who targets heavy infantry and mounted skirmishers.",
+      "producer": "barracks",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 65,
+        "coin": 70
+      },
+      "hp": 153,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.55,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 20.5,
+      "minRange": 0,
+      "period": 3.25,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.25,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 1,
+      "capacity": 0,
+      "age": 4,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 6,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2.25
+        },
+        {
+          "tags": 32,
+          "multiplier": 2.7
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.72
+        }
+      ],
+      "requiredRevolution": "rev_mexico_texas"
+    },
+    {
+      "kind": 0,
+      "tags": 1,
+      "radius": 0.4,
+      "damageKind": 1,
+      "range": 12,
+      "siegeRange": 6,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.35,
+      "projectileSpeed": 34,
+      "siegeDamage": 5,
+      "population": 1,
+      "age": 4,
+      "meleeResist": 0.2,
+      "killXp": 0,
+      "id": "mx_texas_minuteman",
+      "name": "Texas Minuteman",
+      "description": "Emergency defender raised at the town center. Health falls over time.",
+      "hp": 220,
+      "speed": 4,
+      "vision": 15,
+      "damage": 28,
+      "meleeDamage": 13,
+      "healthDecay": 0.02,
+      "bonuses": [
+        {
+          "tags": 16384,
+          "multiplier": 2
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.25
+        }
+      ],
+      "civilization": "mexico",
+      "requiredRevolution": "rev_mexico_texas"
+    },
+    {
       "id": "italian_galleass",
       "name": "Galleass",
       "description": "Italian oared warship with a bow cannon, a 16-shot roundel and a ram. Carries 24 population and recruits troops beside a clear shore.",
@@ -12245,6 +12436,84 @@
   ],
   "techs": [
     {
+      "id": "mx_texas_levy",
+      "name": "Levy Minutemen",
+      "description": "Pays for six emergency defenders. Once per player.",
+      "civilization": "mexico",
+      "building": "town",
+      "age": 4,
+      "cost": {
+        "food": 150,
+        "coin": 150
+      },
+      "time": 5,
+      "levyCount": 6
+    },
+    {
+      "id": "mx_texas_fort_drill",
+      "name": "Frontier Forts",
+      "description": "Allows Forts to muster an assigned infantry company over time.",
+      "civilization": "mexico",
+      "building": "",
+      "age": 4
+    },
+    {
+      "id": "mx_texas_army_drill",
+      "name": "Texas Army",
+      "description": "Unlocks three slow infantry upgrades at the barracks.",
+      "civilization": "mexico",
+      "building": "",
+      "age": 4
+    },
+    {
+      "id": "mx_texas_imperial_volunteers",
+      "name": "Veteran Volunteer Company",
+      "description": "Improves this company\u2019s health and damage by 30%.",
+      "civilization": "mexico",
+      "building": "barracks",
+      "age": 4,
+      "requires": "mx_texas_army_drill",
+      "cost": {},
+      "time": 104,
+      "units": [
+        "mx_texas_volunteer"
+      ],
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "mx_texas_imperial_regulars",
+      "name": "Veteran Regular Company",
+      "description": "Improves this company\u2019s health and damage by 30%.",
+      "civilization": "mexico",
+      "building": "barracks",
+      "age": 4,
+      "requires": "mx_texas_army_drill",
+      "cost": {},
+      "time": 124,
+      "units": [
+        "mx_texas_regular"
+      ],
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
+      "id": "mx_texas_imperial_sharpshooters",
+      "name": "Veteran Rifle Company",
+      "description": "Improves this company\u2019s health and damage by 30%.",
+      "civilization": "mexico",
+      "building": "barracks",
+      "age": 4,
+      "requires": "mx_texas_army_drill",
+      "cost": {},
+      "time": 132,
+      "units": [
+        "mx_texas_sharpshooter"
+      ],
+      "attack": 0.3,
+      "health": 0.3
+    },
+    {
       "id": "italian_galleass_sopracomito",
       "name": "Sopracomito",
       "description": "Galleasses sail 15% faster and recharge Ram and Roundel twice as fast.",
@@ -20617,6 +20886,75 @@
     }
   ],
   "cards": [
+    {
+      "id": "mx_texas_settlement",
+      "name": "Settlement Charter",
+      "description": "Send one settler per completed building counted at dispatch, up to 24. Restores town-center settlers at 70 coin.",
+      "tech": "civilian_rebuilding",
+      "unit": "villager",
+      "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_forts",
+      "name": "Frontier Forts",
+      "description": "Assign each completed Fort an automatic company of Volunteers, Regulars or Sharpshooters.",
+      "tech": "mx_texas_fort_drill",
+      "travel": 31,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_army",
+      "name": "Texas Army",
+      "description": "Opens three infantry upgrades with long research times and no additional resource cost.",
+      "tech": "mx_texas_army_drill",
+      "coinCost": 500,
+      "travel": 35,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_powder",
+      "name": "Frontier Supply Train",
+      "description": "Deliver food, wood and coin crates for the new government.",
+      "crates": {
+        "food": 400,
+        "wood": 500,
+        "coin": 500
+      },
+      "travel": 35,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_rifle_company",
+      "name": "Border Rifle Company",
+      "description": "Send six Sharpshooters to screen the infantry line.",
+      "unit": "mx_texas_sharpshooter",
+      "count": 6,
+      "travel": 35,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_reserve",
+      "name": "Volunteer Reserve",
+      "description": "Send eight Volunteers. This shipment can be repeated.",
+      "unit": "mx_texas_volunteer",
+      "count": 8,
+      "travel": 42,
+      "repeatable": true,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
     {
       "id": "italian_galleass_2",
       "name": "1 Galleass",
@@ -30572,6 +30910,28 @@
     }
   ],
   "revolutions": [
+    {
+      "id": "rev_mexico_texas",
+      "civilization": "mexico",
+      "name": "Texas",
+      "unit": "mx_texas_volunteer",
+      "age": 4,
+      "time": 15,
+      "description": "Convert land settlers to Volunteers. Raise Minutemen, recruit three infantry companies and rebuild through the Settlement Charter.",
+      "cards": [
+        "mx_texas_settlement",
+        "mx_texas_forts",
+        "mx_texas_army",
+        "mx_texas_powder",
+        "mx_texas_rifle_company",
+        "mx_texas_reserve"
+      ],
+      "cost": {
+        "food": 1000,
+        "wood": 1000,
+        "coin": 1000
+      }
+    },
     {
       "id": "rev_coast",
       "civilization": "coast",

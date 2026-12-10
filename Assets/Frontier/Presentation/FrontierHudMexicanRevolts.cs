@@ -8,7 +8,7 @@ namespace Frontier
         private bool MexicanRevoltMenuAvailable(World world,int player)
         {
             var state=world.Players[player];
-            return state.civilization==World.Mexico&&!world.IndependenceActive&&state.age>=2&&
+            return state.civilization==World.Mexico&&state.politicalPhase==PoliticalPhase.Empire&&!world.IndependenceActive&&state.age>=2&&
                 state.age<world.MaxAge&&world.MexicanRevolt(player)==null;
         }
 

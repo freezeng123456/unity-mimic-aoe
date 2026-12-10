@@ -196,7 +196,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeGalleass(RuleCatalog rules)
         {
-            var previous=SnapshotCodec.Clone(rules);
+            var previous=TexasRevolutionTests.CatalogBeforeTexas(rules);
             previous.entities=previous.entities.Where(e=>e.id!=World.Galleass).ToArray();
             previous.techs=previous.techs.Where(t=>t.id!=World.GalleassSopracomito&&t.id!=World.GalleassRoundelDrill).ToArray();
             previous.cards=previous.cards.Where(c=>c.unit!=World.Galleass&&c.tech!=World.GalleassSopracomito&&c.tech!=World.GalleassRoundelDrill).ToArray();

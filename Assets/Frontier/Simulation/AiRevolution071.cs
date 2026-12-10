@@ -18,7 +18,9 @@ namespace Frontier
         private RevolutionDef PreferredRoute()
         {
             var state=world.Players[player];
-            if(state.civilization!=World.Poland)return world.RevolutionDefinition(player);
+            if(state.civilization!=World.Poland)
+                return state.civilization==World.Mexico&&(world.MexicanRevolt(player)!=null||!TexasHasRecoveryRoom())?
+                    null:world.RevolutionDefinition(player);
             bool industrialPlan=world.MaxAge>=5&&((world.Seed^player)&2)==0;
             if(state.age>=4)
             {
@@ -38,6 +40,15 @@ namespace Frontier
             if(industrialPlan)return world.RevolutionDefinition(player,World.PolishWarsawDirectorate);
             bool hasPost=world.Entities.Exists(e=>e.owner==player&&e.Alive&&e.Complete&&e.def.id=="trade_post");
             return world.RevolutionDefinition(player,hasPost?World.PolishLivonianLeague:World.PolishFrontierHost);
+        }
+
+        private bool TexasHasRecoveryRoom()
+        {
+            var state=world.Players[player];
+            var settlement=world.Rules.Card(World.TexasSettlementCard);
+            return settlement!=null&&state.shipmentTokens>0&&
+                world.ShipmentPopulation(player,settlement)<=Mathf.Min(state.populationCap,world.Rules.populationLimit)-
+                    state.usedPopulation-state.reservedPopulation;
         }
 
         public bool AllowsAgeAdvance=>world.Players[player].politicalPhase==PoliticalPhase.Empire&&!world.WorkerSourcesClosed(player)&&
@@ -83,6 +94,7 @@ namespace Frontier
             {
                 var p=world.Players[player];
                 if(p.politicalPhase==PoliticalPhase.CivilianRebuilt)return FirstWorkerReserve;
+                if(world.HasTexasRevolt(player))return World.TexasSettlerCost;
                 if(p.politicalPhase==PoliticalPhase.Revolutionary&&world.RevolutionRetainsSettlers(player))return new Cost();
                 if(p.politicalPhase==PoliticalPhase.Revolutionary||world.WorkerSourcesClosed(player))
                 {
@@ -117,6 +129,7 @@ namespace Frontier
                 // Pay the revolution only after its civilian recovery is funded.
                 // This avoids depending on future shipment tokens or converting
                 // the last extractors with no usable coin source afterwards.
+                if(rule.id==World.TexasRevolt)return rule.cost+World.TexasSettlerCost;
                 return rule.retainSettlers?rule.cost:
                     rule.cost+(world.Rules.Tech(World.CivilianRebuildingTechnology)?.cost??new Cost())+StarterWorkerCost;
             }
@@ -125,6 +138,8 @@ namespace Frontier
         {
             if(town==null||!town.Alive||!town.Complete||town.queue.Count>0||world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return false;
             if(world.Players[player].politicalPhase==PoliticalPhase.CivilianRebuilt)return false;
+            if(world.HasTexasRevolt(player))
+                return TexasHasRecoveryRoom()&&world.Issue(new GameCommand{player=player,kind=CommandKind.Ship,item=World.TexasSettlementCard}).accepted;
             var reserve=Reserve;if(reserve.food+reserve.wood+reserve.coin<=0||!world.CanAfford(player,reserve))return false;
             bool rebuilding=world.Players[player].politicalPhase==PoliticalPhase.Revolutionary;
             if(rebuilding)

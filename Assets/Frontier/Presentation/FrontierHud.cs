@@ -649,8 +649,12 @@ namespace Frontier
                         SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{e.id},item=levy.id});InvalidateActions();
                     },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="");
                 }
+                if(e.def.id==World.IndependenceFort&&world.HasTexasFortDrill(player))
+                    add("FORT MUSTER",()=>ShowTexasMuster(e),"Assign a company to muster between paid orders.",game.CanSubmitOrders);
                 if(e.def.id=="town"&&!world.IndependenceActive&&world.RevolutionDefinition(player)!=null)
-                    add(world.Players[player].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":
+                    add(world.Players[player].civilization==World.Mexico?
+                        (world.HasTexasRevolt(player)?"TEXAS GOVERNMENT":"TEXAS REVOLT"):
+                        world.Players[player].politicalPhase==PoliticalPhase.Empire?"REVOLUTION":
                         world.RevolutionRetainsSettlers(player)?"REVOLUTION DETAILS":"CIVILIAN GOVERNMENT",
                         ()=>ShowRevolution071(e),world.RevolutionRetainsSettlers(player)?"Review Polish revolution routes.":
                             "Review the paid age IV commitment and civilian rebuilding.",true);
@@ -1000,7 +1004,7 @@ namespace Frontier
                 World.Haudenosaunee=>"Route troops and supplies to a linked Relay Storehouse.",
                 World.UnitedStates=>"Admitting a state adds two shipments to this deck.",
                 World.Denmark=>"A completed Customs House collects coin when a rival shipment arrives.",
-                World.Mexico=>game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
+                World.Mexico=>game.World.HasTexasRevolt(p.id)?"The Settlement Charter restores settler production. Frontier Forts muster companies.":game.World.MexicanRevolt(p.id)!=null?"Reunify to restore the Mexico City deck.":"Statehood adds two shipments to this deck.",
                 _=>"Earn XP to request shipments."
             };
             var deckHelp=Label(box,xpTip+" Hover a card for details.",new Rect(25,70,825,42),14,muted);
@@ -1072,7 +1076,7 @@ namespace Frontier
         {
             int player=game.ObserverPlayer;
             var world=game.World;
-            if(card.folwarkBonusCap<=0&&card.id!=World.SpanishReconquistaCard)return card.count;
+            if(card.folwarkBonusCap<=0&&card.id is not (World.SpanishReconquistaCard or World.TexasSettlementCard))return card.count;
             return world.ShipmentCargoCount(player,card,world.Players[player].shipments.Find(job=>job.card==card.id));
         }
 
@@ -1094,6 +1098,8 @@ namespace Frontier
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+price;
             if(card.id==World.SpanishReconquistaCard&&HomeCityCargoCount(card)==0)summary="Unlocks the Recruitment Mission";
+            if(card.id==World.TexasSettlementCard)
+                summary=HomeCityCargoCount(card)+" × "+output.name+" · Opens 70-coin settler training";
             if(card.paddockWagon)summary+="\n+ 1 Pasture Wagon";
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }
@@ -1117,7 +1123,7 @@ namespace Frontier
         private string ActiveHomeCityName(PlayerState player)
         {
             if(game.World.MexicanRevolt(player.id) is RegionalRevoltDef regional)return regional.name.ToUpperInvariant();
-            if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&player.civilization==World.Poland)
+            if(player.politicalPhase!=PoliticalPhase.Empire&&game.World.RevolutionDefinition(player.id) is RevolutionDef route&&player.civilization is World.Poland or World.Mexico)
                 return route.id==World.PolishWarsawDirectorate?route.name.ToUpperInvariant():"WARSAW · "+route.name.ToUpperInvariant();
             return HomeCityName(player);
         }

@@ -159,6 +159,7 @@ namespace Frontier
             e.ravineSprintReadyAt=0;
             e.ridgeJavelinReadyAt=0;
             e.galleassRamReadyAt=e.galleassRoundelReadyAt=0;
+            e.texasMusterUnit="";e.texasMusterElapsed=0;
             if(IsGalleassRamming(e))e.orders.Clear();
             e.cordBindUntil=0;
             e.meleeSnareUntil=0;
@@ -230,6 +231,7 @@ namespace Frontier
             if(c.kind==CommandKind.RidgeJavelin)return LaunchRidgeJavelin(c);
             if(c.kind==CommandKind.GalleassRam)return BeginGalleassRam(c);
             if(c.kind==CommandKind.GalleassRoundel)return LaunchGalleassRoundel(c);
+            if(c.kind==CommandKind.TexasFortMuster)return SetTexasFortMuster(c);
             if(c.kind==CommandKind.RansomExplorer)return RansomExplorer(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2&&!NizamAssaultActive(e)){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}

@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveGalleassRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSharedGalleonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseGalleonRules(previous)&&hash==RulesHash(previous))return true;
@@ -661,6 +662,7 @@ namespace Frontier
                             e.work.time>=0&&e.work.time<=s.time),"Court Priestess identity or rite");
                 ValidatePolishSite(s,e,definition.id,Require);
                 Require(SnapshotCodec.Finite(e.factoryElapsed)&&e.factoryElapsed>=0,"factory progress");
+                Require(ValidTexasFortMuster(e,definition.id,e.owner>=0?s.players[e.owner]:null),"Texas Fort muster");
                 if(saved.definition=="factory")Require(e.factoryMode=="food"||e.factoryMode=="wood"||e.factoryMode=="coin"||e.factoryMode=="artillery","factory mode");
                 // Clearing a completed/working path deliberately retains its old
                 // cursor; it is reset when a new path is assigned. This is a legal
@@ -1060,6 +1062,10 @@ namespace Frontier
                             job.population==rules.Entity(SpanishConquistador).population*job.count,"Spanish Reconquista production access");
                         spanishRiders[e.owner]+=job.count;
                     }
+                    if(job.kind=="Research"&&IsTexasArmyResearch(job.item))
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasArmyResearch(rules.Tech(job.item),s.players[e.owner],definition.id,job),"Texas infantry research receipt");
+                    if(job.kind=="Train"&&TexasInfantry(job.item))
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasTraining(rules,s.players[e.owner],definition.id,job),"Texas infantry receipt");
                     if(job.kind=="Train"&&(definition.id==IndependenceFort||job.item=="spahi"||job.item==SettlerWagon||Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
                         charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id)))
                     {

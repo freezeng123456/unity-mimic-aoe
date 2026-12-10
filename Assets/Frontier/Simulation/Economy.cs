@@ -183,6 +183,7 @@ namespace Frontier
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
                 string building=ResearchBuilding(t);
                 if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
+                if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)
                     return "Requires completed revolution; civilian rebuilding is once-only";
                 if(t.requiresRevolution&&RevolutionRetainsSettlers(player))return "Settler sources are already open";
@@ -406,7 +407,7 @@ namespace Frontier
                 var price=ShipmentPrice(card);
                 if(!price.Equals(default(Cost)))Pay(c.player,price,0,"Shipment "+card.name+" ("+card.id+")");
                 string shipmentName=ShipmentName(c.player,card);
-                int quote=card.folwarkBonusCap>0||card.id==SpanishReconquistaCard?ShipmentCargoCount(c.player,card):0;
+                int quote=card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
@@ -427,7 +428,7 @@ namespace Frontier
                 if(ValidateDeck(player,p.deck)!="")return ("Invalid deck");
                 var shippedUnit=Rules.Entity(card.unit);
                 if(shippedUnit?.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo recruitment";
-                if(shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
+                if(id!=TexasSettlementCard&&shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
@@ -505,6 +506,8 @@ namespace Frontier
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
+                else if(e.Complete&&e.def.id==IndependenceFort&&!string.IsNullOrEmpty(e.texasMusterUnit))
+                    TickTexasFortMuster(e,dt);
                 if(e.Complete&&e.def.id==MexicanHacienda)
                     Credit(e.owner,ResourceKind.Food,MexicanHaciendaFoodRate(e.owner)*dt,e.id,e.id,"HaciendaIncome");
                 if(e.Complete&&e.def.id==IncaHouse)TickIncaHouse(e,dt);
@@ -699,7 +702,7 @@ namespace Frontier
             }
             var d=TrainingOutputDefinition(b.owner,Rules.Entity(j.item));if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
-            if(j.kind=="Train"&&(owner.civilization==Inca||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
+            if(j.kind=="Train"&&(owner.civilization==Inca||TexasInfantry(j.item)||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
@@ -828,7 +831,7 @@ namespace Frontier
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
             int cargoCount=ShipmentCargoCount(p.id,card,shipment);
-            var d=card.id==SpanishReconquistaCard&&cargoCount==0?null:ShipmentUnit(p.id,card);
+            var d=(card.id is SpanishReconquistaCard or TexasSettlementCard)&&cargoCount==0?null:ShipmentUnit(p.id,card);
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
             var wagon=card.paddockWagon?Rules.Entity(PastureWagon):null;
             bool livestock=IsEdibleLivestock(d?.id);
@@ -942,6 +945,7 @@ namespace Frontier
                 Emit("FieldWorksShipmentWagonArrived",p.id,fieldReceiver.id,"Shipment delivered a Field Works Wagon",1,delivered.id);
             }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
+            if(card.id==TexasSettlementCard)CompleteCivilianRebuilding(p.id,receiver.id);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);

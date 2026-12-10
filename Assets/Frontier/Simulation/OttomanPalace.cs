@@ -34,6 +34,7 @@ namespace Frontier
         public EntityDef ShipmentUnit(int player, CardDef card)
         {
             if (card == null) return null;
+            if (card.id == TexasSettlementCard) return Rules.Entity(card.unit);
             if (card.unit == "janissary" && HasNewOrderInfantry(player) && !card.revolutionOnly)
                 return Rules.Entity(NizamFusilier);
             return RevolutionOutputDefinition(player, Rules.Entity(card.unit));

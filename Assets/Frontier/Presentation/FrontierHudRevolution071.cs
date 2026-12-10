@@ -75,6 +75,7 @@ namespace Frontier
                 ShowPolishRevolutions(town);
                 return;
             }
+            if(rule.id==World.TexasRevolt){ShowTexasGovernment(town,rule);return;}
             bool brazil=rule.id==World.BrazilRevolution;
             var box=Modal(rule.name.ToUpperInvariant(),620);
             if(p.politicalPhase==PoliticalPhase.Empire)
