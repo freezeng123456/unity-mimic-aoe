@@ -115,6 +115,14 @@ namespace Frontier
                 return FinishSpecialist(root,rig,e,team,troopBody);
             }
             if(e.Healer){MedicalFigure076(root,rig,e,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
+            if(World.CaliforniaWagonProject(e.def.id)!=null)
+            {
+                if(e.def.id==World.CaliforniaProspector)FactoryWagon(root,rig,team,World.BankWagon);
+                else CoveredWagon098(root,rig,team);
+                DetailedUnits.BakeAuthored(root,rig);
+                rig.CaptureInitialPose();
+                return root;
+            }
             if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon)
             {
                 if(e.def.id is "covered_wagon" or World.FieldWorksWagon)CoveredWagon098(root,rig,team);

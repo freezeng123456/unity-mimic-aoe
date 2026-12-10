@@ -288,6 +288,7 @@ namespace Frontier
             if(c.order==OrderKind.DeployDojo)return CommandResult.Fail("Use Build Dojo with a Dojo Rickshaw");
             if(c.order==OrderKind.DeployPasture)return CommandResult.Fail("Use the Pasture Wagon's Sheepfold command");
             if(c.order==OrderKind.DeployBank)return CommandResult.Fail("Use the Bank Wagon's construction command");
+            if(c.order==OrderKind.DeployCaliforniaWagon)return CommandResult.Fail("Use the wagon's placement command");
             if(IsFieldWorksOrder(c.order))return CommandResult.Fail("Use the Field Works Wagon construction command");
             if(c.order==OrderKind.DeployRidgeCitadel)return CommandResult.Fail("Use Deploy Ridge Citadel with a Ridgeworks Pack Train");
             if(c.order==OrderKind.Embark||c.order==OrderKind.Disembark||c.order==OrderKind.TransportBerth||c.order==OrderKind.DockRepair)return CommandResult.Fail("Use the transport or harbor command");

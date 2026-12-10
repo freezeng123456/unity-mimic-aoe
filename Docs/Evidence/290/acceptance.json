@@ -1,0 +1,87 @@
+{
+  "candidate": 290,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "b764a8e1b5e72ab619519aedc98315d033f1b66f",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "7ca15a6dfceaa9a888357cd7253c54804325b0068afc1358ddb2e4e90a9f1791",
+    "Assets/Frontier/Presentation/BuildPlacementPreview079.cs": "e077b5179630d7d693a3adb7856a95866370b7fe8746c30a0ef0eea0112654bc",
+    "Assets/Frontier/Presentation/DetailedArchitecture.cs": "4eb38c4a18da0c5d38da6c045dfcb0fd43fa04a1de96964e565272d5940dcbb3",
+    "Assets/Frontier/Presentation/DetailedArchitectureCalifornia.cs": "77cb5daa1b4b4021184e57760a5f74773a07cdcd7b7eafd8a7ec2ae3c08e2cde",
+    "Assets/Frontier/Presentation/DetailedArchitectureCalifornia.cs.meta": "377b503fe015b205cce74dbf0aff6e59d7607991d2084c3f69df34b685c91d13",
+    "Assets/Frontier/Presentation/DetailedEnvironment.cs": "3b03ca739bfa555d2d4af4482ce93fd949c544d99b3c0d38be65917c2e11f96a",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "1582050971a77f40c123e5cb944103d33908135e083938cabb349b3ec568525e",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "d90edb753c6ac2760a5476bd9ae166e91783d46e5ab3fdc620cdec6f4efd4aa4",
+    "Assets/Frontier/Presentation/RtsInput.cs": "4031eea256866a97900eccaa22517a6a5282f3317b0bf0bff4cefc2a9d2ea60a",
+    "Assets/Frontier/Simulation/CaliforniaRevolution.cs": "2acaa926053db77c77f3143be511ee5ce2df9456af753f87e5abbbcf1de83f86",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs": "30e4d4c1de85c6221106255d0d61561a8558b4fcbc87dc607dea4332a49ab828",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs.meta": "1b18d6ba5200b56188357945e544a7b45d6bea48f1253301e89b45d1cca7e23c",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "999b3b9f4e086b1a5bf2fb0aa0d7ba0edffca69ef8a976c5f2e758128345e297",
+    "Assets/Frontier/Simulation/Economy.cs": "f8dddd68b03f32664024903ace6d92eed170ff71ad9e144d0d7b1fc4e535cc85",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "ed715ebce3dd60626f8760c4d6e8c366014cefa21a6b8efd14195cb270bf74fa",
+    "Assets/Frontier/Simulation/Model.cs": "535e1fc3f1729c3160c05ab92ee939771868d387ce9d052f4710d315a928acda",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "74a9df4763c1b128c28e24ebfd16d0330c8b09621ebb41b1b965e54d83a9215d",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "1cd735ca4166705dfd2f6d41f2afdda9e3f7f1fb1d72be7549432a14da95854a",
+    "Assets/Frontier/Simulation/Progression.cs": "2f859f4b1c819e3311580c6fb5c8c495bf0bf650b177c9a6b5bdc7bd415d512d",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "30607be861cd6fe99fa05a963004790a9192e033725f4d2fe991ed3df36ba41d",
+    "Assets/Frontier/Simulation/World.cs": "4c73670accca098bce9264d9ff2e2c6ed0e2e5006ff6738dec592183055c9582",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "08b5c6e9fbe8c1849018ea7f5857fb88742dd23467e932259f5d9cf48e2ba597",
+    "Assets/Frontier/Tests/EditMode/CaliforniaRevolutionTests.cs": "7520af4ad250b654b4c455362e7041feeefda2c02faa41a3322aa1edcd4c497b",
+    "Assets/Frontier/Tests/EditMode/CaliforniaStatehoodTests.cs": "70ec3fac4d8cc3a1b91e3d30acb31f015e9147d9f0f5052b277c658591f7e434",
+    "Assets/Frontier/Tests/EditMode/CaliforniaStatehoodTests.cs.meta": "948de759eca8621d72179b7f8fd5eb6feac686e54bc750d3769b306a4de03de3",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaStatehoodInputTests.cs": "9b08d685aa8d72f9b3204a812e722310537c780601e14bb19af8bc563df061b2",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaStatehoodInputTests.cs.meta": "a11682e51e0909b7f9b5bec28e26403f8a2899eeef1e3cf2f75e48d4d34df350",
+    "Assets/Resources/Localization/zh-Hans.json": "aa4904f142d66deeceaccf01e41b6a120fc6f70e32e7d10f9d041ba774707681",
+    "Assets/Resources/Rules.json": "8d40428aaa319da579dab4e2b5d7d8bea8381982c08165c6da60ce221f0a0c8b"
+  },
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-introducing-the-us-civ/",
+    "https://aoe3database.com/cards/california-statehood",
+    "https://aoe3database.com/technologies/oregon-trail",
+    "https://aoe3database.com/technologies/mountain-state-gold-rush"
+  ],
+  "editMode": {
+    "count": 105,
+    "passed": 105,
+    "localReport": "Builds/CaliforniaStatehood290/edit.xml",
+    "sha256": "9feb2a32ada4a4aa58ba19f8613ddaacc29f3698a18b6057f1d5182c50010793",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "ItalianGalleassTests": 7,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasRevolutionTests": 5
+    },
+    "statehoodChecks": [
+      "Frontier.Tests.CaliforniaStatehoodTests.GoldRushSuppliesOneWagonAndOpensANeutralMineAfterReload",
+      "Frontier.Tests.CaliforniaStatehoodTests.StateCapitolResearchAndBothWagonsUseTheOrdinaryPaidQueues",
+      "Frontier.Tests.CaliforniaStatehoodTests.ThePreviousGoldRushSaveDoesNotGenerateASecondShipment"
+    ]
+  },
+  "playMode": {
+    "count": 40,
+    "passed": 40,
+    "localReport": "Builds/CaliforniaStatehood290/play.xml",
+    "sha256": "7ccf96901c25ad2c5d5d2d28a1511e1e7ed5faa6600b2df93ae1734f15a7d18b",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 1,
+      "DutchBankWagonInputTests": 1,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 2
+    },
+    "statehoodChecks": [
+      "Frontier.Tests.CaliforniaStatehoodInputTests.GoldRushAndStatehoodShipWagonsThatDeployThroughNativeGroundClicks"
+    ]
+  }
+}

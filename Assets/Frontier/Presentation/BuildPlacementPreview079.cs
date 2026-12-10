@@ -26,8 +26,14 @@ namespace Frontier
         {
             if(world==null||string.IsNullOrEmpty(id)||!SnapshotCodec.Finite(hover))return default;
             var definition=world?.Rules.Entity(id);
-            if(world==null||player<0||player>=world.Players.Length||definition==null||definition.kind!=EntityKind.Building)return default;
+            bool california=World.CaliforniaWagonProject(world.Get(wagonId)?.def.id)==id;
+            if(player<0||player>=world.Players.Length||definition==null||definition.kind!=EntityKind.Building&&!california)return default;
             var point=world.BuildPoint(player,id,hover);
+            if(california)
+            {
+                string name=id=="mine"?"Prospected Gold Mine":definition.name;
+                return new BuildPlacementPreview079(id,name,point,world.CaliforniaWagonDeploymentReason(player,point,wagonId));
+            }
             string reason=id switch
             {
                 "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),

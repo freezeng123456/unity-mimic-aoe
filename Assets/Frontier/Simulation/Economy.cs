@@ -31,6 +31,8 @@ namespace Frontier
         }
         public Cost UnitCost(int player,EntityDef d)
         {
+            if(CaliforniaCapitolTrainable(d.id))
+                return CaliforniaWagonCost(d,P(player)?.technologies.Contains(CaliforniaTrail)==true);
             var cost=EntityCost(player,d);
             if(P(player)?.civilization!="ottoman")return cost;
             var technologies=Players[player].technologies;
@@ -44,10 +46,11 @@ namespace Frontier
             actor!=null&&(actor.Worker||actor.def.constructs?.Length>0&&
                 (string.IsNullOrEmpty(actor.def.constructionRequires)||
                     P(actor.owner)?.technologies.Contains(actor.def.constructionRequires)==true));
-        public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
+        public bool CanConstruct(EntityState actor,string buildingId)=>CaliforniaWagonProject(actor?.def.id)!=null?
+            CaliforniaWagonCanDeploy(actor,buildingId):!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon)return false;
+            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon)return false;
             if(IsPalisadeGate(foundation.def.id))
                 return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
                     foundation.palisadeGatePolicy==PalisadeGatePolicy.Automatic&&
@@ -71,7 +74,9 @@ namespace Frontier
         internal string CanBuild(int player,string id,Vector2 point,bool costCovered,bool ageWonder=false,bool fieldWorks=false)
         {
             var p=P(player);var d=Rules.Entity(id);
-            if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";
+            if(p==null||d==null||d.kind!=EntityKind.Building&&
+                !(costCovered&&id=="mine"&&HasCaliforniaRevolt(player)&&p.politicalPhase==PoliticalPhase.CivilianRebuilt))
+                return "Unknown building";
             if(IsPalisadeGate(id))return "Convert a completed palisade into a gate";
             if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
             if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
@@ -102,6 +107,7 @@ namespace Frontier
             if(id==PolishSejm&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==PolishSejm))return "Sejm limit reached";
             if(id==DanishCustomsHouse&&Entities.Exists(e=>e.Alive&&e.owner==player&&e.def.id==DanishCustomsHouse))return "Customs House limit reached";
             if(id==MexicanHacienda&&UnitCountIncludingProduction(player,id)>=MexicanHaciendaLimit(player))return "Hacienda limit reached";
+            if(id==CaliforniaCapitol&&UnitCountIncludingProduction(player,id)>0)return "State Capitol limit reached";
             if(id==IncaTambo)
             {
                 var roadReason=IncaTamboPlacementReason(player,point);
@@ -250,6 +256,13 @@ namespace Frontier
                     if(wagon?.def.id==FieldWorksWagon&&wagon.owner==c.player)
                         return BeginWagonDeployment(c,wagon,c.item,c.item=="market"?OrderKind.DeployFieldMarket:
                             c.item==FieldWorksDefense(c.player)?OrderKind.DeployFieldDefense:OrderKind.DeployFieldWorks);
+                }
+            if(c.kind==CommandKind.Build&&HasCaliforniaRevolt(c.player))
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var wagon=Get(actor);
+                    if(wagon?.owner==c.player&&CaliforniaWagonCanDeploy(wagon,c.item))
+                        return BeginWagonDeployment(c,wagon,c.item,OrderKind.DeployCaliforniaWagon);
                 }
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
             if(c.kind==CommandKind.Build&&c.item=="bank")

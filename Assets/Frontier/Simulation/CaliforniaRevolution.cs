@@ -97,7 +97,8 @@ namespace Frontier
                     crate = candidate;
             if (crate == null) return;
 
-            float amount = Mathf.Min(crate.remaining, 3 * dt);
+            float rate=crate.def.resource==ResourceKind.Coin&&Players[estate.owner].technologies.Contains(MountainGoldRush)?4.2f:3;
+            float amount = Mathf.Min(crate.remaining, rate * dt);
             crate.remaining -= amount;
             Credit(estate.owner, crate.def.resource, amount, crate.id, estate.id, "HaciendaCrateIncome");
             if (crate.remaining <= 0)
@@ -130,6 +131,9 @@ namespace Frontier
                 if (permit == RanchosPermit && !PoliticalCardDelivered(player, CaliforniaRanchos)) return false;
                 if (permit == HaciendasPermit && !PoliticalCardDelivered(player, CaliforniaHaciendas)) return false;
                 if (permit == CaliforniaBearFlagPermit && !PoliticalCardDelivered(player, CaliforniaBearFlagCard)) return false;
+                if (permit == CaliforniaStatehoodPermit && !PoliticalCardDelivered(player, CaliforniaStatehoodCard)) return false;
+                if (permit is CaliforniaTrail or MountainGoldRush && Array.IndexOf(player.technologies,CaliforniaStatehoodPermit)<0)
+                    return false;
             }
             return true;
         }

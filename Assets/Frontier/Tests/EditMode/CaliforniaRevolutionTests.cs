@@ -6,9 +6,9 @@ namespace Frontier.Tests
 {
     public sealed class CaliforniaRevolutionTests
     {
-        private static World Opening(string map=MapTopology.Frontier)
+        internal static World Opening(string map=MapTopology.Frontier,RuleCatalog rules=null)
         {
-            var world = new World(Catalog.Load(), 314159, World.Mexico, "france", 5,map);
+            var world = new World(rules??Catalog.Load(), 314159, World.Mexico, "france", 5,map);
             var player = world.Players[0];
             player.age = 4;
             player.resources = new Cost(6500,6500,6500);
@@ -18,7 +18,7 @@ namespace Frontier.Tests
             return world;
         }
 
-        private static EntityState Town(World world) =>
+        internal static EntityState Town(World world) =>
             world.Entities.Single(e => e.owner == 0 && e.def.id == "town");
 
         internal static RuleCatalog CatalogBeforeCalifornia(RuleCatalog rules)
@@ -26,20 +26,21 @@ namespace Frontier.Tests
             var previous=SnapshotCodec.Clone(rules);
             var route=previous.revolutions.Single(r=>r.id==World.CaliforniaRevolt);
             previous.entities=previous.entities.Where(e=>e.requiredRevolution!=route.id).ToArray();
-            previous.techs=previous.techs.Where(t=>t.id!="mx_california_ranchos_permit"&&t.id!="mx_california_haciendas_permit"&&t.id!=World.CaliforniaBearFlagPermit).ToArray();
+            previous.techs=previous.techs.Where(t=>t.id is not (World.CaliforniaStatehoodPermit or World.CaliforniaTrail or World.MountainGoldRush))
+                .Where(t=>t.id!="mx_california_ranchos_permit"&&t.id!="mx_california_haciendas_permit"&&t.id!=World.CaliforniaBearFlagPermit).ToArray();
             previous.cards=previous.cards.Where(c=>!route.cards.Contains(c.id)).ToArray();
             previous.revolutions=previous.revolutions.Where(r=>r.id!=route.id).ToArray();
             return previous;
         }
 
-        private static World Reload(World world) => World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
+        internal static World Reload(World world) => World.Restore(world.Rules,SnapshotCodec.Clone(world.CaptureState()));
         private static void Accept(CommandResult result) => Assert.IsTrue(result.accepted,result.reason);
         private static GameCommand Train(EntityState site,string unit) =>
             new GameCommand { kind=CommandKind.Train,actors=new[]{site.id},item=unit };
-        private static GameCommand Declare(EntityState town) =>
+        internal static GameCommand Declare(EntityState town) =>
             new GameCommand { kind=CommandKind.Revolution,actors=new[]{town.id},choice=World.CaliforniaRevolt };
 
-        private static void Deliver(World world,string id)
+        internal static void Deliver(World world,string id)
         {
             Accept(world.Issue(new GameCommand { kind=CommandKind.Ship,item=id }));
             world.Tick(world.Rules.Card(id).travel+.1f);

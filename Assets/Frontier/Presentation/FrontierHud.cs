@@ -481,7 +481,13 @@ namespace Frontier
                         game.Controls.CanChooseNavalFormation?"Fleet options include Flank, Square and Ring. Ring keeps support ships on course during attack-move.":
                         game.World.FormationMarchEnabled?"Cycle Automatic, Line, Loose and Column. Formed groups match pace on open ground.":
                             "Cycle Automatic, Line, Loose and Column. Applies to move and attack-move destinations.",true);
-                if(e.def.id=="covered_wagon")add("DEPLOY TOWN CENTER",()=>game.Controls.BeginBuild("town"),
+                if(World.CaliforniaWagonProject(e.def.id) is string californiaProject)
+                    add(californiaProject=="mine"?"OPEN GOLD MINE":"DEPLOY "+game.Rules.Entity(californiaProject).name.ToUpperInvariant(),
+                        ()=>game.Controls.BeginBuildFromCommand(californiaProject),
+                        californiaProject=="mine"?"Open a neutral seam with 5,000 coin on visible land.":
+                            "The wagon travels to the site and provides construction materials.",
+                        game.World.CanConstruct(e,californiaProject));
+                else if(e.def.id=="covered_wagon")add("DEPLOY TOWN CENTER",()=>game.Controls.BeginBuild("town"),
                     "Choose a clear site in current vision. The wagon is consumed when the Town Center is founded, with no resource cost.",game.World.CanConstruct(e,"town"));
                 else if(e.def.id==World.DojoRickshaw)add("DEPLOY DOJO [B]",()=>game.Controls.BeginBuild(World.Dojo),
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));

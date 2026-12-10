@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveCaliforniaStatehoodRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveBearFlagRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasRules(previous)&&hash==RulesHash(previous))return true;
@@ -273,6 +274,7 @@ namespace Frontier
             var pendingTownLevies=new HashSet<(int,string)>();
             var italianContracts=new HashSet<int>();
             var dojos=new int[count];
+            var stateCapitols=new int[count];
             var restoredMeiji=new bool[count];var imperialMeiji=new bool[count];var hasBritishRangers=new bool[count];
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
             var roadCharterTeams=new HashSet<int>();
@@ -632,6 +634,13 @@ namespace Frontier
                 }
                 if(independence&&definition.id=="trade_post")
                     Require(Enum.IsDefined(typeof(ResourceKind),e.tradeMode)&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
+                if(e.prospectedMine)
+                    Require(definition.id=="mine"&&e.owner==-1&&e.Complete&&e.remaining>=0&&e.remaining<=ProspectedGold,
+                        "prospected gold seam");
+                if(definition.id==CaliforniaCapitol&&e.Alive)
+                    Require(e.owner>=0&&s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                        Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0&&
+                        ++stateCapitols[e.owner]<=1,"California State Capitol ownership and limit");
                 if(definition.id==Dojo&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3&&
                         ++dojos[e.owner]<=DojoLimit&&(e.Complete||e.wagonFoundation),"Dojo ownership, foundation or limit");
@@ -642,6 +651,9 @@ namespace Frontier
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
                      definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)||
+                     (definition.id is CaliforniaCapitol or "town" or MexicanHacienda)&&
+                         s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                         Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0||
                      definition.id=="bank"&&s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&rules.Entity(BankWagon)!=null||
                      expedition&&IsFieldWorksProject(rules,s.players[e.owner].state.civilization,definition.id)&&
                         s.players[e.owner].state.age>=FieldWorksAge(rules,s.players[e.owner].state.civilization,definition)),
@@ -722,6 +734,13 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployBank)Require(definition.id==BankWagon&&e.Alive&&e.Complete&&e.garrisonedIn==0&&e.owner>=0&&
                         s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&order.target==0&&SpyglassMapPoint(order.point),
                         "Bank Wagon deployment");
+                    if(order.kind==OrderKind.DeployCaliforniaWagon)
+                    {
+                        Require(CaliforniaWagonProject(definition.id)!=null&&e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
+                            s.players[e.owner].state.revolutionId==CaliforniaRevolt&&order.target==0&&SpyglassMapPoint(order.point)&&
+                            (definition.id==CaliforniaProspector?s.players[e.owner].state.politicalPhase==PoliticalPhase.CivilianRebuilt:
+                                Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0),"California wagon deployment");
+                    }
                     if(IsPatrolOrder(order.kind))
                     {
                         Require(e.owner>=0&&e.garrisonedIn==0&&e.Complete&&PatrolUnitDefinition(definition)&&
@@ -1065,6 +1084,19 @@ namespace Frontier
                         Require(e.Alive&&e.Complete&&e.owner>=0&&definition.id==SpanishRecruitmentMission&&
                             job.population==rules.Entity(SpanishConquistador).population*job.count,"Spanish Reconquista production access");
                         spanishRiders[e.owner]+=job.count;
+                    }
+                    if(job.kind=="Train"&&CaliforniaCapitolTrainable(job.item))
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
+                            ValidCapitolTraining(s.players[e.owner],rules.Entity(job.item),job),"California wagon production");
+                    if(job.kind=="Research"&&job.item is CaliforniaTrail or MountainGoldRush)
+                    {
+                        var technology=rules.Tech(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
+                            s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                            Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0&&
+                            Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&job.count==1&&job.population==0&&
+                            job.paidInfluence==0&&job.paid.Equals(technology.cost)&&job.duration==technology.time&&
+                            job.elapsed<=job.duration,"California State Capitol research");
                     }
                     if(job.kind=="Research"&&IsTexasArmyResearch(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&ValidTexasArmyResearch(rules.Tech(job.item),s.players[e.owner],definition.id,job),"Texas infantry research receipt");

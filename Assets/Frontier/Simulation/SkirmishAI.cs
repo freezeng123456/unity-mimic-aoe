@@ -154,6 +154,8 @@ namespace Frontier
             var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             if(p.civilization=="river"&&!underAttack)DeployBankWagon(own,town,economicThreats);
+            if(town?.Complete==true&&world.HasCaliforniaRevolt(player)&&!underAttack)
+                PlaceCaliforniaWagon(own,town);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&world.RangedRange(e)>=16&&(e.position-home).sqrMagnitude<40*40);
@@ -472,6 +474,7 @@ namespace Frontier
                         if(underAttack||trainArmy)score+=144;
                     }
                     if(id==World.CaliforniaHaciendas&&Find(own,World.MexicanHacienda)!=null)score+=22;
+                    if(id==World.CaliforniaStatehoodCard&&workers.Count>=12)score+=48;
                     if(id==World.TexasFortCard&&workers.Count>=8)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
@@ -1427,6 +1430,21 @@ namespace Frontier
                     healing+=Mathf.Clamp(world.MaxHp(unit)-unit.hp,0,100);
             if(healing>=(underAttack?85:160))Send(new GameCommand{kind=CommandKind.TempleTranscendence,actors=new[]{temple.id}});
         }
+        private void PlaceCaliforniaWagon(List<EntityState> own,EntityState town)
+        {
+            var wagon=own.Find(e=>e.Alive&&e.Complete&&e.orders.Count==0&&e.garrisonedIn==0&&
+                World.CaliforniaWagonProject(e.def.id)!=null);
+            if(wagon==null)return;
+            string project=World.CaliforniaWagonProject(wagon.def.id);
+            for(int ring=0;ring<3;ring++)for(int direction=0;direction<12;direction++)
+            {
+                float angle=direction*Mathf.PI/6;
+                var point=world.BuildPoint(player,project,town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(9+ring*4));
+                if(world.CaliforniaWagonDeploymentReason(player,point,wagon.id)!="")continue;
+                if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{wagon.id},item=project,point=point}).accepted)return;
+            }
+        }
+
         private void SetJapaneseShipmentDestination(PlayerState state,List<EntityState> own,List<EntityState> army,
             List<EntityState> threats,CardDef card)
         {

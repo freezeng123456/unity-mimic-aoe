@@ -229,6 +229,7 @@ namespace Frontier
                     case World.HaudLodge:
                     case World.HaudYard: HaudBarkHall();break;
                     case World.AmericanArmory: FederalArmory();break;
+                    case World.CaliforniaCapitol: CaliforniaStateCapitol();break;
                     case World.DanishCustomsHouse: DanishCustomsHall();break;
                     case World.DanishRoundChurch: DanishFortifiedRoundChurch();break;
                     case World.MexicanHacienda: MexicanHacienda();break;

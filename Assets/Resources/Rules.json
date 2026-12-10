@@ -38,6 +38,132 @@
   ],
   "entities": [
     {
+      "id": "mx_california_capitol",
+      "name": "State Capitol",
+      "description": "A late-game civic building for California construction wagons and economic research.",
+      "producer": "",
+      "kind": 1,
+      "civilization": "mexico",
+      "requiredRevolution": "rev_mexico_california",
+      "tags": 256,
+      "cost": {
+        "wood": 300
+      },
+      "hp": 2500,
+      "width": 5.4,
+      "depth": 4.5,
+      "radius": 0.4,
+      "vision": 20,
+      "age": 4,
+      "time": 50,
+      "buildXp": 30,
+      "killXp": 40
+    },
+    {
+      "id": "mx_california_capitol_wagon",
+      "name": "State Capitol Wagon",
+      "description": "Deploy a State Capitol without paying for construction materials.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "mx_california_capitol"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_california",
+      "constructionRequires": "",
+      "cost": {},
+      "trainingLimit": 1
+    },
+    {
+      "id": "mx_california_prospector",
+      "name": "Gold Prospector Wagon",
+      "description": "Open one neutral gold seam containing 5,000 coin.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "mine"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_california",
+      "constructionRequires": "",
+      "cost": {},
+      "trainingLimit": 1
+    },
+    {
+      "id": "mx_california_town_wagon",
+      "name": "Frontier Covered Wagon",
+      "description": "Build a Town Center on clear land.",
+      "producer": "mx_california_capitol",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "town"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_california",
+      "constructionRequires": "",
+      "cost": {
+        "wood": 500
+      },
+      "trainingLimit": 1
+    },
+    {
+      "id": "mx_california_estate_wagon",
+      "name": "Hacienda Wagon",
+      "description": "Build a Hacienda within the estate limit.",
+      "producer": "mx_california_capitol",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 0,
+      "civilian": true,
+      "constructs": [
+        "mx_hacienda"
+      ],
+      "hp": 250,
+      "radius": 0.65,
+      "speed": 3.5,
+      "vision": 16,
+      "time": 10,
+      "population": 0,
+      "age": 4,
+      "killXp": 25,
+      "requiredRevolution": "rev_mexico_california",
+      "constructionRequires": "",
+      "cost": {
+        "wood": 300
+      },
+      "trainingLimit": 1
+    },
+    {
       "id": "mx_california_grizzly",
       "name": "California Grizzly",
       "description": "A close-range companion of the Bear Flag. Fills two population and is ineffective against artillery.",
@@ -12552,6 +12678,51 @@
   ],
   "techs": [
     {
+      "id": "mx_california_statehood_permit",
+      "name": "California Statehood",
+      "age": 4,
+      "civilization": "mexico",
+      "building": ""
+    },
+    {
+      "id": "mx_california_trail",
+      "name": "California Trail",
+      "description": "Construction wagons gain 25% speed and hit points. Trained wagons cost 25% less.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "mx_california_capitol",
+      "requires": "mx_california_statehood_permit",
+      "cost": {
+        "wood": 1000
+      },
+      "time": 10,
+      "speed": 0.25,
+      "health": 0.25,
+      "units": [
+        "mx_california_capitol_wagon",
+        "mx_california_prospector",
+        "mx_california_town_wagon",
+        "mx_california_estate_wagon"
+      ]
+    },
+    {
+      "id": "mx_california_mountain_gold",
+      "name": "Mountain State Gold Rush",
+      "description": "Settlers gather coin 40% faster. Haciendas collect coin crates faster.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "mx_california_capitol",
+      "requires": "mx_california_statehood_permit",
+      "cost": {
+        "food": 1000,
+        "wood": 1000
+      },
+      "time": 30,
+      "gather": 0.4,
+      "tags": 128,
+      "resource": 3
+    },
+    {
       "id": "mx_california_bear_flag_permit",
       "name": "Bear Flag Revolt",
       "age": 4,
@@ -21024,6 +21195,18 @@
   ],
   "cards": [
     {
+      "id": "mx_california_statehood",
+      "name": "California Statehood",
+      "description": "Send a State Capitol Wagon. Opens additional construction wagons and two economic technologies.",
+      "civilization": "mexico",
+      "age": 4,
+      "unit": "mx_california_capitol_wagon",
+      "count": 1,
+      "tech": "mx_california_statehood_permit",
+      "travel": 41,
+      "revolutionOnly": true
+    },
+    {
       "id": "mx_california_bear_flag",
       "name": "Bear Flag Revolt",
       "description": "Mobilize all current land settlers as Californios. The General can then plant the standard and summon six grizzlies.",
@@ -21047,7 +21230,9 @@
     {
       "id": "mx_california_gold_rush",
       "name": "California Gold Rush",
-      "description": "Town centers muster a settler every 38 seconds when housing and a clear exit are available.",
+      "description": "Send a Gold Prospector Wagon. Town centers muster a settler every 38 seconds when housing and a clear exit are available.",
+      "unit": "mx_california_prospector",
+      "count": 1,
       "tech": "civilian_rebuilding",
       "travel": 36,
       "civilization": "mexico",
@@ -31173,7 +31358,8 @@
         "mx_california_herd",
         "mx_california_provisions",
         "mx_california_galleons",
-        "mx_california_bear_flag"
+        "mx_california_bear_flag",
+        "mx_california_statehood"
       ],
       "cost": {
         "food": 1000,

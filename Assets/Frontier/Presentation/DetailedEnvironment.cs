@@ -26,7 +26,8 @@ namespace Frontier
             =>mapId==MapTopology.Sahel&&entity?.def?.kind==EntityKind.Resource&&(entity.def.id=="tree"||entity.def.id=="deer");
 
         internal static string ResourceName(EntityState entity,string mapId)
-            =>UsesSahelModel(entity,mapId)?entity.def.id=="tree"?"Acacia":"Gazelle Herd":entity.def.name;
+            =>entity.prospectedMine?"Prospected Gold Mine":
+                UsesSahelModel(entity,mapId)?entity.def.id=="tree"?"Acacia":"Gazelle Herd":entity.def.name;
 
         public static bool TryBuild(Transform root, EntityState entity,string mapId=null)
         {
@@ -59,7 +60,7 @@ namespace Frontier
                 default: Crate(model, id); break;
             }
             model.Flush();
-            if (id == "mine") FinishMineSurfaces(root);
+            if (id == "mine") FinishMineSurfaces(root,entity.prospectedMine);
             return true;
         }
 
@@ -85,7 +86,7 @@ namespace Frontier
             }
         }
 
-        private static void FinishMineSurfaces(Transform root)
+        private static void FinishMineSurfaces(Transform root,bool prospected)
         {
             Apply(MineStone, RockSurfaceArt.Finish.Slate, true);
             Apply(MineShadow, RockSurfaceArt.Finish.Shale, true);
@@ -96,7 +97,8 @@ namespace Frontier
                 var layer = root.Find(name);
                 if (layer == null) return;
                 if (bedded) RockSurfaceArt.ProjectBeds(layer.GetComponent<MeshFilter>().sharedMesh);
-                layer.GetComponent<MeshRenderer>().sharedMaterial = RockSurfaceArt.MaterialFor(finish);
+                layer.GetComponent<MeshRenderer>().sharedMaterial = prospected&&name==MineQuartz?
+                    ProceduralArt.Mat(new Color(.72f,.54f,.23f)):RockSurfaceArt.MaterialFor(finish);
             }
         }
 

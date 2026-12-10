@@ -175,6 +175,9 @@ namespace Frontier
                 return palisadePreview;
             }
             if(WonderPlacement)return BuildPlacementPreview079.EvaluateWonder(world,LocalPlayer,BuildingToPlace,ageWonderTown,ageWonderChoice,hover);
+            int californiaWagon=Selected.Find(id=>World.CaliforniaWagonProject(world.Get(id)?.def.id)==BuildingToPlace&&
+                world.CanConstruct(world.Get(id),BuildingToPlace));
+            if(californiaWagon>0)return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,californiaWagon);
             string wagonDefinition=BuildingToPlace switch
             {
                 "town"=>World.CoveredWagon,
