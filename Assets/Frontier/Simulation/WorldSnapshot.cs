@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSpanishReconquistaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishTrastamaraRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishUnctionRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseCommerceRules(previous)&&hash==RulesHash(previous))return true;
@@ -265,6 +266,8 @@ namespace Frontier
             var restoringMeiji=new bool[count];var researchingImperialMeiji=new bool[count];
             var roadCharterTeams=new HashSet<int>();
             var spanishAgeOrders=new bool[count];
+            var spanishMissions=new bool[count];
+            var spanishRiders=new int[count];
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
@@ -305,6 +308,10 @@ namespace Frontier
                 Require(p.technologies!=null&&p.sentCards!=null&&p.deck!=null&&p.ageHistory!=null&&p.rewards!=null&&p.shipments!=null&&p.enemyMemory!=null,"player collections");
                 if(Array.IndexOf(p.technologies,PortugueseFeitorias)>=0)
                     Require(!independence&&diplomacy.civilization==Portuguese&&rules.Tech(PortugueseFeitorias)!=null,"Feitoria income authorization");
+                if(p.state.spanishReconquistaLosses!=0||Array.IndexOf(p.technologies,SpanishReconquista)>=0)
+                    Require(!independence&&p.state.civilization==Spanish&&rules.Tech(SpanishReconquista)!=null&&
+                        p.state.spanishReconquistaLosses>=0&&p.state.spanishReconquistaLosses<=ReconquistaShipmentLimit*ReconquistaLossesPerRider&&
+                        p.state.spanishReconquistaLosses<=p.state.losses,"Spanish Reconquista credit");
                 bool trastamara=Array.IndexOf(p.technologies,SpanishTrastamara)>=0;
                 if(trastamara||p.state.spanishAgeArrivals!=0||p.state.spanishTrastamaraRedeemed)
                     Require(!independence&&p.state.civilization==Spanish&&p.state.age>=2&&rules.Tech(SpanishTrastamara)!=null&&
@@ -731,6 +738,18 @@ namespace Frontier
                 }
                 Require(patrolCount==0||patrolCount>=2&&patrolCount<=MaxPatrolWaypoints&&patrolOrigins==1,"patrol route");
 
+                if(e.Alive&&definition.id is (SpanishRecruitmentMission or SpanishConquistador))
+                {
+                    Require(!independence&&e.owner>=0&&s.players[e.owner].state.civilization==Spanish&&
+                        s.players[e.owner].state.age>=2&&Array.IndexOf(s.players[e.owner].technologies,SpanishReconquista)>=0,
+                        "Spanish Reconquista entity access");
+                    if(definition.id==SpanishRecruitmentMission)
+                    {
+                        Require(!spanishMissions[e.owner],"Spanish Recruitment Mission limit");
+                        spanishMissions[e.owner]=true;
+                    }
+                    else spanishRiders[e.owner]++;
+                }
                 bool clanOfferingQueued=false;
                 foreach(var job in saved.queue)
                 {
@@ -999,6 +1018,12 @@ namespace Frontier
                                 "age route payment or duration");
                         }
                     }
+                    if(job.kind=="Train"&&job.item==SpanishConquistador)
+                    {
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&definition.id==SpanishRecruitmentMission&&
+                            job.population==rules.Entity(SpanishConquistador).population*job.count,"Spanish Reconquista production access");
+                        spanishRiders[e.owner]+=job.count;
+                    }
                     if(job.kind=="Train"&&(definition.id==IndependenceFort||job.item=="spahi"||job.item==SettlerWagon||Array.Exists(rules.productionCharters??Array.Empty<ProductionCharterDef>(),
                         charter=>charter!=null&&charter.unit==job.item&&charter.producer==definition.id)))
                     {
@@ -1130,6 +1155,7 @@ namespace Frontier
             {
                 var p=s.players[i].state;
                 Require(incaCouriers[i]<=IncaCourierLimit(p.age),"Inca Road Courier commitments");
+                if(spanishRiders[i]>0)Require(spanishRiders[i]<=rules.Entity(SpanishConquistador).trainingLimit,"Spanish Reconquista unit limit");
                 Require((completedConsulates[i]||string.IsNullOrEmpty(p.consulateRelation)&&string.IsNullOrEmpty(p.consulatePendingRelation))&&
                     (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
                 Require(bannerPopulation[i]==0||bannerPopulation[i]<=p.reservedPopulation,"Banner Army reserved housing");

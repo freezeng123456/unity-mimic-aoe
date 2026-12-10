@@ -1,0 +1,117 @@
+{
+  "candidate": 279,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "5c3d6a72f9d82e689e8f3c2f3f44c37294523c79",
+  "referenceSources": [
+    "https://aoe3database.com/cards/reconquista",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18806-0/"
+  ],
+  "contentRulesAdded": {
+    "entities": [
+      "spanish_conquistador",
+      "spanish_recruitment_mission"
+    ],
+    "techs": [
+      "spanish_reconquista"
+    ],
+    "cards": [
+      "card_spanish_reconquista"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "8c25e8c55ad1ddcb1443605f7345592e465c7a2eadbeaa2868df5851ae44c021",
+    "Assets/Frontier/Presentation/DetailedArchitecture.cs": "19bc2baa56372212941efb3cd569ed79757e0bac1c54cb45bb47de22ba8fa07c",
+    "Assets/Frontier/Presentation/DetailedArchitecture103.cs": "56182ee717242892715d6c6c61f5992f543d09b262a13b82c7501aac955a5e35",
+    "Assets/Frontier/Presentation/DetailedUnitsCavalry132.cs": "d0b486940c1efc8c15f3b99dfb96b02c18fa65a774d89b64387ecfc74cfa8b2a",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "b33b0cdefc75d57be9f5598e453e4faa045fc572688da4c25292a7fd18dab1ff",
+    "Assets/Frontier/Presentation/FrontierHudConstructionPalette.cs": "2c72e17d4571b667050d581ae5e26f3214669e1d32aed85a82e03df122547da4",
+    "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs": "476a84070b497ccc6633b9b7ba0d033beb5004ea7872c5cbc0f2ec1098872619",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "70a8e7f61d46a875cb9f0caab28498317e2f510278e8701ff2617b9cb7d223e5",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "a38a924e467502c80a0211f4916aa013335bb4599bf2a07ff8fc1a168bd7281e",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "7adfaf9a2b248f97e8e6ecffd93a1664e790487a25dba83aefe30014816fd6c8",
+    "Assets/Frontier/Simulation/Economy.cs": "7f2a8c442bd8c41d0dd0b89eaf0bfc1f197154508cb393daf1b47f171f8b978d",
+    "Assets/Frontier/Simulation/Model.cs": "bbb32bdfa3c248f29656719b17cdb0dc743ecb598abae6a747f014ee456a36f9",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "86e5ede0a0c9f239ce073fddf28f56ae2b5788c9a9e8f57898d5b1afa72386d3",
+    "Assets/Frontier/Simulation/PolishEstates.cs": "272faf347cfe47e3c5c3e6c14335cebcf1d3372266cab8c22077c19d2d0a812f",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "127ae9ff5b2189d95d5c5c5219819e6f46c319c2ce144274395bf5ad25f236ef",
+    "Assets/Frontier/Simulation/SpanishReconquista.cs": "b321d9d2a0e7b065f39d1ae1d3a01bbf515a099cbd353c4448f653f1ac51372d",
+    "Assets/Frontier/Simulation/SpanishReconquista.cs.meta": "7eef8d5a96fdbbba89e2ef5130e17aec539f7cffd07351962f2bb745502a7d7c",
+    "Assets/Frontier/Simulation/World.cs": "0a2e9903f26da95892b8ab3b09e38b8e13e27b3c4b5df4d578b90c6bbb23de7f",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "21b80f8b5c4cdf144a49a181216600f183332c3015d4a07963b2c01321629186",
+    "Assets/Frontier/Tests/EditMode/SpanishReconquistaTests.cs": "d2a982839f23008b16c3f609e4d796dea5c4d97ea108cacbc5679c53f3bbd6e6",
+    "Assets/Frontier/Tests/EditMode/SpanishReconquistaTests.cs.meta": "14dc5c75a9148146454922d43949e2a0cfda5f747b3f0415d2fef4a77af40e6b",
+    "Assets/Frontier/Tests/EditMode/SpanishTrastamaraTests.cs": "8e4ce6ee8e657d74b2854aad1edb624ffcadf850719702964b4eab5ad60ad48b",
+    "Assets/Frontier/Tests/PlayMode/SpanishReconquistaInputTests.cs": "f1444fd4020c7e385e06ede7198681c7a78db94e7a91f4d6dee1ebc3095297b1",
+    "Assets/Frontier/Tests/PlayMode/SpanishReconquistaInputTests.cs.meta": "6bde4b6514fa7d1301d3504202022aada3244acd8caa5cdac45aa554d3b77595",
+    "Assets/Resources/Localization/zh-Hans.json": "16e3352957fbfc9f2dcae409cfd5be2b1b14d588c67fe6f4897499e281877457",
+    "Assets/Resources/Rules.json": "6773007a070b73e3307789edcf42be557ab789161afbfdfdb74affe498c2dc9b"
+  },
+  "editMode": {
+    "path": "Builds/SpanishReconquista279/edit-final.xml",
+    "sha256": "d7e33c16c5c27e701e692dab07366c63194250100017e50dacbb1a6319441363",
+    "total": 121,
+    "passed": 121,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.Healing076AiTests": 19,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.MalteseRulesTests": 2,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.Spanish103Tests": 10,
+      "Frontier.Tests.SpanishReconquistaTests": 6,
+      "Frontier.Tests.SpanishTrastamaraTests": 5,
+      "Frontier.Tests.SpanishUnctionTests": 6,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9
+    }
+  },
+  "playMode": {
+    "path": "Builds/SpanishReconquista279/play-final.xml",
+    "sha256": "74feea6333636bc79ae3f3ca3f8963726f647691cdbf4598fab074dd96ed5cb0",
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.PortugueseCommerceInputTests": 1,
+      "Frontier.Tests.SpanishReconquistaInputTests": 1,
+      "Frontier.Tests.SpanishTrastamaraInputTests": 1,
+      "Frontier.Tests.SpanishUnctionInputTests": 1
+    }
+  },
+  "initialPlayRun": {
+    "path": "Builds/SpanishReconquista279/play-first.xml",
+    "sha256": "e917085c22778ba9460bb1d6e576759194c32219a75d7d11b9d8a56b30734925",
+    "correction": "Use the exact title-cased command IDs in the test fixture."
+  },
+  "featureChecks": [
+    "Frontier.Tests.SpanishReconquistaTests.APreReconquistaOrdinarySaveKeepsItsDeckAndUnits",
+    "Frontier.Tests.SpanishReconquistaTests.EnemyArchaicLossesSetCargoAtDispatchAndAMissionTrainsPaidRiders",
+    "Frontier.Tests.SpanishReconquistaTests.RealMountedGunfireCountersCavalry",
+    "Frontier.Tests.SpanishReconquistaTests.StandardAiRespondsToRecentLossesAndPaysToTrainAReplacement",
+    "Frontier.Tests.SpanishReconquistaTests.StandardSpanishAndFrenchOpeningUsesReconquistaAfterRealCombat",
+    "Frontier.Tests.SpanishReconquistaTests.ZeroCargoStillUnlocksTheMissionAndThirtyLossesCapTheShipment",
+    "Frontier.Tests.SpanishReconquistaInputTests.HomeCityQuotesTheRidersAndTheRecruitmentMissionCanBeBuiltAndUsed"
+  ],
+  "scope": [
+    "Six qualifying enemy losses quote two cavalry. Self or uncredited deaths and gunpowder infantry leave the quote unchanged. Dispatch freezes it, the cold save retains the cargo, and a forged quantity is rejected.",
+    "A zero-cargo shipment still unlocks paid recruitment. Thirty or more qualifying losses cap the shipment at ten and the unit limit is twenty.",
+    "Players can issue and pay for a new Recruitment Mission and train a two-population cavalry unit there. A real enemy-cavalry hit deals triple the comparable infantry hit.",
+    "A controlled standard-AI response to six qualifying losses dispatches the card, builds the Mission with ordinary authority, and pays to train a rider.",
+    "Standard Spanish and French AI build up forces and fight in a normal opening on Frontier seed 314159. Reconquista arrives after qualifying losses.",
+    "Real Unity input covers loading the pair through the Home City, finding the skinned horse and rider, building the distinct production site, and issuing paid recruitment.",
+    "The previous catalog is reconstructed by removing the four additive definitions and verified to restore the earlier deck."
+  ],
+  "observations": [
+    "RECONQUISTA_CARGO losses=6 shipped=2 paid=80 F / 0 W / 80 C fielded=3",
+    "RECONQUISTA_DAMAGE infantry=18.0 cavalry=54.0",
+    "RECONQUISTA_AI delivered=38.1s trained=104.2s",
+    "RECONQUISTA_NATURAL losses=9 dispatched=795.6s delivered=833.6s riders=3"
+  ]
+}

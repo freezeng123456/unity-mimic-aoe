@@ -407,6 +407,9 @@ namespace Frontier
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(id==World.IncaRavineCompany&&!incaGunRaid&&p.age<4)continue;
+                    if(id==World.SpanishReconquistaCard&&(world.ReconquistaCargo(player)<2&&
+                        !enemies.Exists(unit=>(unit.def.tags&Tags.Cavalry)!=0)||
+                        world.ShipmentPopulation(player,world.Rules.Card(id))>room))continue;
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
                     if(id==World.BankWagonCard&&(underAttack||bankWagonPending||
                         own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player)))continue;
@@ -627,6 +630,23 @@ namespace Frontier
                 if(medicalBuilding!=null&&CanSpend(world.EntityCost(player,medicalBuilding),supportReserve))Build(own,workers,medicalBuilding.id);
             }
             medicalSupport.TryInvest(own,workers.Count,soldierCount,supportReserve,investMedical);
+            if(!saveForAge&&!underAttack&&workers.Count>=12&&world.HasSpanishReconquista(player)&&
+                (world.ReconquistaCargo(player)>=2||enemies.Exists(unit=>(unit.def.tags&Tags.Cavalry)!=0)))
+            {
+                var mission=Find(own,World.SpanishRecruitmentMission);
+                var rider=world.Rules.Entity(World.SpanishConquistador);
+                if(world.UnitCountIncludingProduction(player,rider.id)<4)
+                {
+                    if(mission==null)
+                    {
+                        var definition=world.Rules.Entity(World.SpanishRecruitmentMission);
+                        if(CanSpend(world.EntityCost(player,definition),supportReserve))Build(own,workers,definition.id);
+                    }
+                    else if(mission.Complete&&mission.queue.Count==0&&CanSpend(world.UnitCost(player,rider),supportReserve)&&
+                        world.ProductionReason(player,mission,rider.id,count:1)=="")
+                        Send(new GameCommand{kind=CommandKind.Train,actors=new[]{mission.id},item=rider.id,count=1});
+                }
+            }
             var supportingMarch=!hostilitiesPaused&&!underAttack&&armyPlan.Phase==AiArmyPhase072.March&&world.HasSpanishUnction(player)
                 ?armyPlan.WaveMembers:null;
             medicalSupport.ReviewSupport(own,army,economicThreats,home,supportingMarch);
@@ -1838,6 +1858,8 @@ namespace Frontier
                     return underAttack?-30:towns==0?-30:Math.Min(72,28+towns*20);
                 case World.PortugueseRoadCharterCard:
                     return world.TradeMonopolyPosts(player)>=world.TradeMonopolyRequiredPosts?78:28;
+                case World.SpanishReconquistaCard:
+                    return world.ReconquistaCargo(player)*12+(enemies.Exists(unit=>(unit.def.tags&Tags.Cavalry)!=0)?35:16);
                 case World.SpanishTrastamaraCard:
                     if(underAttack)return -40;
                     var spanish=world.Players[player];

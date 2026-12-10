@@ -236,7 +236,7 @@ namespace Frontier
     [Serializable] public class PlayerState : PlayerResourceState
     {
         public float xp; public bool resigned,eliminated;
-        public int spanishAgeArrivals;
+        public int spanishAgeArrivals,spanishReconquistaLosses;
         public bool spanishTrastamaraRedeemed;
         [NonSerialized] private PlayerResourceState teamTreasurer;
         public new ref Cost resources

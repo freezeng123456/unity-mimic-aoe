@@ -85,6 +85,7 @@ namespace Frontier
             if(id==IncaHouse&&UnitCountIncludingProduction(player,IncaHouse)>=IncaHouseLimit)
                 return "Terrace House limit reached ("+IncaHouseLimit+")";
             string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
+            if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
             if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
                 return "Tavern limit reached";
             if(!ageWonder&&!fieldWorks&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -402,7 +403,7 @@ namespace Frontier
                 var card=Rules.Card(c.item);
                 if(card.coinCost>0)Pay(c.player,new Cost(0,0,card.coinCost),0,"Shipment "+card.name+" ("+card.id+")");
                 string shipmentName=ShipmentName(c.player,card);
-                int quote=card.folwarkBonusCap>0?ShipmentCargoCount(c.player,card):0;
+                int quote=card.folwarkBonusCap>0||card.id==SpanishReconquistaCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
@@ -820,8 +821,8 @@ namespace Frontier
         private void Deliver(PlayerState p,ShipmentJob shipment,CardDef card)
         {
             var industry=IndustrialShipmentReason(p.id,card,true);if(industry!=""){shipment.waiting=industry;return;}
-            var d=ShipmentUnit(p.id,card);
             int cargoCount=ShipmentCargoCount(p.id,card,shipment);
+            var d=card.id==SpanishReconquistaCard&&cargoCount==0?null:ShipmentUnit(p.id,card);
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
             var wagon=card.paddockWagon?Rules.Entity(PastureWagon):null;
             bool livestock=IsEdibleLivestock(d?.id);

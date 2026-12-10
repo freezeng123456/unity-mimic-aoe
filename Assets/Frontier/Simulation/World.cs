@@ -168,7 +168,11 @@ namespace Frontier
             e.palisadeGateOpen=false;e.palisadeGatePolicy=PalisadeGatePolicy.Manual;
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);
-            if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)Players[e.owner].losses++;
+            if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)
+            {
+                Players[e.owner].losses++;
+                RecordReconquistaLoss(e,killerOwner);
+            }
             if(!incapacitated&&killerOwner>=0&&killerOwner<Players.Length&&IsHostileTarget(killerOwner,e)&&e.def.kind!=EntityKind.Resource)
             {if(Guardian(e))Players[killerOwner].guardiansDefeated++;else Players[killerOwner].kills++;AwardXp(killerOwner,e.def.killXp,e.id,"Combat bounty");}
             bool removedTransport=HandleTransportRemoval(e,killerOwner);

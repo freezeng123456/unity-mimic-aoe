@@ -138,7 +138,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeSpanishTrastamara(RuleCatalog rules)
         {
-            var older=SnapshotCodec.Clone(rules);
+            var older=SpanishReconquistaTests.CatalogBeforeSpanishReconquista(rules);
             older.techs=older.techs.Where(t=>t.id!=World.SpanishTrastamara).ToArray();
             older.cards=older.cards.Where(c=>c.id!=World.SpanishTrastamaraCard).ToArray();
             return older;

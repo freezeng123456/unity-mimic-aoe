@@ -55,6 +55,23 @@ namespace Frontier
                 Flag(new Vector3(w*.67f,2.82f,-d*.37f));
             }
 
+            void SpanishRecruitmentMission279()
+            {
+                var lodge=new Vector3(0,0,d*.31f);
+                Hall(lodge,w*.85f,d*.53f,1.85f,false);
+                Arcade(new Vector3(0,.23f,-d*.24f),w*1.66f,d*.34f,1.36f,3);
+                var yard=new ArchitecturalGeometry();
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float x=side*w*.66f;
+                    yard.Beam(new Vector3(x,.25f,-d*.78f),new Vector3(x,.96f,-d*.78f),.13f,.13f,wood);
+                    yard.Beam(new Vector3(x,.25f,-d*.46f),new Vector3(x,.96f,-d*.46f),.13f,.13f,wood);
+                    yard.Beam(new Vector3(x,.83f,-d*.86f),new Vector3(x,.83f,-d*.38f),.095f,.11f,wood);
+                }
+                Feature(yard,"Recruitment Mission hitching rails",1);
+                Flag(new Vector3(w*.75f,2.55f,d*.18f));
+            }
+
             void SpanishHouseGrille103(Vector3 hall,float halfWidth,float halfDepth,float height)
             {
                 float y=.23f+height*.61f,z=-halfDepth-.044f;

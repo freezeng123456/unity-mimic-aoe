@@ -125,7 +125,7 @@ namespace Frontier
                 case "france":return id=="france_coureurs_1"||id=="card_france_hunting_parties"||id=="france_cuirassiers_3";
                 case "ottoman":return id=="ottoman_settlers_1"||id=="card_ottoman_millet_support"||id=="ottoman_janissaries_2"||id=="ottoman_abus_2";
                 case World.Spanish:return id=="spanish_settlers_1"||id=="spanish_rodelero_company_2"||id==World.SpanishUnctionCard||
-                    id=="spanish_lancer_company_3"||id=="card_spanish_gold"||id==World.SpanishTrastamaraCard;
+                    id=="spanish_lancer_company_3"||id=="card_spanish_gold"||id==World.SpanishTrastamaraCard||id==World.SpanishReconquistaCard;
                 case World.German:return id=="german_settler_wagons_1"||id=="german_uhlan_patrol_2"||
                     id=="german_war_wagon_column_3"||id=="card_german_germantown_farmers";
                 case World.Swedish:return id=="swedish_settlers_1"||id=="swedish_carolean_company_2"||

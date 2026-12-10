@@ -162,7 +162,11 @@ namespace Frontier
             visual.stateBand.gameObject.SetActive(!sharedXpLock&&!ordinaryReady);
             if(visual.quantity!=null)
             {
-                if(card.folwarkBonusCap>0)visual.quantity.text="×"+HomeCityCargoCount(card);
+                if(card.folwarkBonusCap>0||card.id==World.SpanishReconquistaCard)
+                {
+                    int cargo=HomeCityCargoCount(card);
+                    visual.quantity.text=cargo>0?"×"+cargo:"";
+                }
                 float size=((RectTransform)visual.button.transform).sizeDelta.y;
                 Position(visual.quantity.rectTransform,4,size-(visual.stateBand.gameObject.activeSelf?36:22),size-8,18);
             }

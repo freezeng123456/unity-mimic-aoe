@@ -45,7 +45,7 @@ namespace Frontier
                 World.AmericanSurveyor=>"explorer",
                 World.AmericanRegular=>"musketeer",
                 World.AmericanRifleman=>"skirmisher",
-                World.AmericanDragoon=>"dragoon",
+                World.AmericanDragoon or World.SpanishConquistador=>"dragoon",
                 World.MexicanSurveyor=>"explorer",
                 World.MexicanGuard=>"musketeer",
                 World.MexicanRifleman=>"skirmisher",

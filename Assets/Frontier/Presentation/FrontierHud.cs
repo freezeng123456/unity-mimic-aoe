@@ -1026,6 +1026,7 @@ namespace Frontier
             var unit=game.Rules.Entity(card.unit);
             if(unit!=null)
             {
+                if(card.id==World.SpanishReconquistaCard)return "Up to 10 Conquistadors · Recruitment Mission";
                 if(card.folwarkBonusCap>0)return card.count+"–"+(card.count+card.folwarkBonusCap)+" × "+unit.name+price;
                 return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population"+price;
             }
@@ -1044,7 +1045,7 @@ namespace Frontier
         {
             int player=game.ObserverPlayer;
             var world=game.World;
-            if(card.folwarkBonusCap<=0)return card.count;
+            if(card.folwarkBonusCap<=0&&card.id!=World.SpanishReconquistaCard)return card.count;
             return world.ShipmentCargoCount(player,card,world.Players[player].shipments.Find(job=>job.card==card.id));
         }
 
@@ -1056,7 +1057,7 @@ namespace Frontier
             var output=game.World.ShipmentUnit(game.ObserverPlayer,card);
             if(homeBritishRangers&&card.id==World.SiegeArcheryCard)summary="Rangers gain 15% base attack and health.";
             if(homeBritishRangers&&card.id=="card_coast_yeomen")summary="Rangers gain 4 range and +0.25× against Heavy Infantry.";
-            if(output!=null&&(output!=original||card.folwarkBonusCap>0||
+            if(output!=null&&(output!=original||card.folwarkBonusCap>0||card.id==World.SpanishReconquistaCard||
                 game.World.PopulationCost(game.ObserverPlayer,output)!=output.population))
             {
                 int count=HomeCityCargoCount(card);
@@ -1066,6 +1067,7 @@ namespace Frontier
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+
                     (card.coinCost>0?" · "+card.coinCost+" coin":"");
+            if(card.id==World.SpanishReconquistaCard&&HomeCityCargoCount(card)==0)summary="Unlocks the Recruitment Mission";
             if(card.paddockWagon)summary+="\n+ 1 Pasture Wagon";
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
         }

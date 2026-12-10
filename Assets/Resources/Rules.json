@@ -4946,6 +4946,67 @@
       ]
     },
     {
+      "id": "spanish_conquistador",
+      "name": "Conquistador",
+      "description": "Mounted arquebusier that counters cavalry. The Recruitment Mission can field up to 20 including current riders.",
+      "civilization": "spanish",
+      "producer": "spanish_recruitment_mission",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 80,
+        "coin": 80
+      },
+      "hp": 180,
+      "radius": 0.62,
+      "speed": 6.25,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 10,
+      "siegeDamage": 7,
+      "range": 13,
+      "period": 2.75,
+      "windup": 0.36,
+      "projectileSpeed": 30,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "time": 31,
+      "population": 2,
+      "age": 2,
+      "batch": 5,
+      "trainingLimit": 20,
+      "trainXp": 8,
+      "killXp": 16,
+      "canReceiveHealing": true,
+      "rangedBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
+      "id": "spanish_recruitment_mission",
+      "name": "Recruitment Mission",
+      "description": "Trains mounted arquebusiers once Reconquista is delivered. Limit one mission.",
+      "civilization": "spanish",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 150
+      },
+      "hp": 1250,
+      "width": 3.8,
+      "depth": 4.0,
+      "speed": 0,
+      "vision": 17,
+      "time": 31,
+      "population": 0,
+      "age": 2,
+      "buildXp": 22,
+      "killXp": 22
+    },
+    {
       "id": "rodelero",
       "name": "Rodelero",
       "description": "Fast sword-and-buckler infantry. Chases cavalry and artillery, with strong melee resistance. Pikemen deliver more damage against cavalry in a stand-up fight.",
@@ -11838,6 +11899,14 @@
     }
   ],
   "techs": [
+    {
+      "id": "spanish_reconquista",
+      "name": "Reconquista",
+      "description": "For every 3 Pikemen or Rodeleros lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
+      "age": 2,
+      "building": "",
+      "civilization": "spanish"
+    },
     {
       "id": "spanish_trastamara",
       "name": "House of Trastámara",
@@ -20035,6 +20104,16 @@
     }
   ],
   "cards": [
+    {
+      "id": "card_spanish_reconquista",
+      "name": "Reconquista",
+      "description": "For every 3 Pikemen or Rodeleros lost to enemies, receive one mounted arquebusier, up to 10. Unlocks the Recruitment Mission even with no losses.",
+      "civilization": "spanish",
+      "age": 2,
+      "unit": "spanish_conquistador",
+      "tech": "spanish_reconquista",
+      "travel": 38
+    },
     {
       "id": "card_spanish_trastamara",
       "name": "House of Trastámara",

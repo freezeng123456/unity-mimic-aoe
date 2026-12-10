@@ -201,6 +201,7 @@ namespace Frontier
                     case "tower_of_victory": IndiaTower117();break;
                     case "taj_mahal": TajMahal118();break;
                     case "stable": if(french)FrenchStable();else Stable();break;
+                    case World.SpanishRecruitmentMission: SpanishRecruitmentMission279();break;
                     case "foundry": if(french)FrenchFoundry();else Foundry();break;
                     case "market": if(DutchSettlementBuilding)DutchMarket();else if(BritishSettlementBuilding)BritishMarket();else if(french)FrenchMarket();else if(Russian)RussianMarket120();else Market();break;
                     case "blockhouse": RussianBlockhouse120();break;
