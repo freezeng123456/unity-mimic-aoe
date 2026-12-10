@@ -24,7 +24,7 @@ namespace Frontier
             gateRoutesCurrent.Clear();
             automaticGates.Clear();
             foreach(var gate in Entities)
-                if(gate.Alive&&gate.palisadeGatePolicy==PalisadeGatePolicy.Automatic)automaticGates.Add(gate);
+                if(gate.Alive&&gate.Complete&&gate.palisadeGatePolicy==PalisadeGatePolicy.Automatic)automaticGates.Add(gate);
         }
 
         private GridNavigation LandNavigationForTeam(int team)

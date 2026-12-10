@@ -361,10 +361,13 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                bool gate=IsPalisadeGate(definition.id);
                 if(IsPalisade(definition.id))
                 {
-                    Require(!beforePalisades&&e.owner>=0&&PalisadeAligned(definition,e.position)&&SpyglassMapPoint(e.position)&&
-                        (!IsPalisadeGate(definition.id)||e.Complete),"palisade identity");
+                    Require(!beforePalisades&&e.owner>=0&&PalisadeAligned(definition,e.position)&&SpyglassMapPoint(e.position),"palisade identity");
+                    if(gate&&!e.Complete)
+                        Require(e.paidConstruction.wood>=PalisadeGateCost.wood&&(!e.Alive||e.palisadeGatePolicy==PalisadeGatePolicy.Automatic),
+                            "gate foundation");
                     if(e.Alive)
                     {
                         Require(s.landNavigation?.blocked?.Length==16384&&s.waterNavigation?.blocked?.Length==16384,"palisade navigation");
@@ -377,10 +380,9 @@ namespace Frontier
                         }
                     }
                 }
-                Require(e.palisadeGatePolicy==PalisadeGatePolicy.Manual||
-                    (e.palisadeGatePolicy is PalisadeGatePolicy.Automatic or PalisadeGatePolicy.Locked)&&
-                    IsPalisadeGate(definition.id)&&e.Alive&&e.Complete,"gate policy");
-                Require(!e.palisadeGateOpen||IsPalisadeGate(definition.id)&&e.Alive&&e.Complete&&
+                Require(e.palisadeGatePolicy==PalisadeGatePolicy.Manual||gate&&e.Alive&&
+                    (e.palisadeGatePolicy==PalisadeGatePolicy.Automatic||e.palisadeGatePolicy==PalisadeGatePolicy.Locked&&e.Complete),"gate policy");
+                Require(!e.palisadeGateOpen||gate&&e.Alive&&e.Complete&&
                     e.palisadeGatePolicy!=PalisadeGatePolicy.Locked,"open gate identity");
                 if(definition.id==FieldWorksWagon)
                     Require(expedition&&e.owner>=0&&e.Complete,"Field Works Wagon identity");

@@ -1,0 +1,57 @@
+{
+  "candidate": 259,
+  "unity": "6000.6.3f1",
+  "lanProtocol": 9,
+  "sources": [
+    "https://www.ageofempires.com/news/aoeiiide-update-43871/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "editMode": {
+    "path": "Builds/TownPalisade259/edit.xml",
+    "sha256": "d8b0bca1ee7dd8e4de6c4b7ebd72cf14da8c172acbe88bd047ac80c34bf0d575",
+    "passed": 144,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "CancellingAnUnfinishedGateUsesItsActualPaymentAndTheDeadFoundationCanBeRestored",
+      "GatedLinePaysUpfrontAndKeepsTheOpeningClosedUntilItsSavedFoundationFinishes",
+      "StandardResourceAiCompletesAGatedDefenseThatDelaysAnEnemyApproach(\"frontier\")",
+      "StandardResourceAiCompletesAGatedDefenseThatDelaysAnEnemyApproach(\"river\")",
+      "CivilianAiCanPlanGatheringAndMasonryBeyondItsAutomaticGate"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/TownPalisade259/play.xml",
+    "sha256": "7015ea10cfcc2aa36d7795d6530936e29d1539db3ac69b0acbc764e42dba19b3",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "DisconnectedHostCanResumeTheSharedPauseThroughItsActualMenu",
+      "BuildMenuPlacesThreeSegmentsAndAnAutomaticGateWithLockControls"
+    ]
+  },
+  "standardResourceMatches": {
+    "frontier": {
+      "foundationOrderedSeconds": 405.6,
+      "allSegmentsCompletedSeconds": 438.2,
+      "friendlyPathLength": 8.0,
+      "enemyPathLength": 16.32,
+      "enemyWaypoints": 4
+    },
+    "river": {
+      "foundationOrderedSeconds": 594.0,
+      "allSegmentsCompletedSeconds": 629.6,
+      "friendlyPathLength": 8.0,
+      "enemyPathLength": 16.32,
+      "enemyWaypoints": 4
+    }
+  },
+  "unfinishedGate": {
+    "fullyPaidOnPlacement": true,
+    "closedInSaveAndLanReplica": true,
+    "resumedAndCompleted": true,
+    "civilianTraversedCompletedGate": true,
+    "cancellationRefundVerified": true
+  }
+}

@@ -48,6 +48,10 @@ namespace Frontier
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
             if(foundation==null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon)return false;
+            if(IsPalisadeGate(foundation.def.id))
+                return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
+                    foundation.palisadeGatePolicy==PalisadeGatePolicy.Automatic&&
+                    CanConstructDefinition(actor,Rules.Entity(PalisadeWallForGate(foundation.def.id)));
             if(!IsAgeWonder(foundation.def.id))return CanConstructDefinition(actor,foundation.def);
             return foundation.Alive&&!foundation.Complete&&foundation.ageWonderAge>0&&actor?.owner==foundation.owner&&
                 CanConstructWonder(actor,foundation.def);
@@ -512,6 +516,7 @@ namespace Frontier
                 if(b.Complete)
                 {
                     b.wagonFoundation=false;
+                    if(IsPalisadeGate(b.def.id)&&b.palisadeGatePolicy==PalisadeGatePolicy.Automatic)Navigation.InvalidateRoutes();
                     if(IsIncaRoadBuilding(b))InvalidateIncaRoads();
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
                     if(b.ageWonderAge>0)CompleteAgeWonder(b);

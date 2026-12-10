@@ -77,7 +77,7 @@ namespace Frontier
             return CheckPalisadeLine(player,start,heading,segments);
         }
 
-        private PalisadeLine CheckPalisadeLine(int player,Vector2 start,string heading,int count)
+        internal PalisadeLine CheckPalisadeLine(int player,Vector2 start,string heading,int count,int gateSegment=0,bool costCovered=false)
         {
             Vector2 direction=PalisadeAxis(heading);
             if(direction==Vector2.zero||count<1||count>PalisadeLineLimit||!SpyglassMapPoint(start))
@@ -88,19 +88,21 @@ namespace Frontier
             var definition=Rules.Entity(wall);
             if(definition==null||!IsPlayerActive(player))
                 return new PalisadeLine(start,direction,0,wall,heading,"Palisade building is unavailable",default);
-            Cost cost=EntityCost(player,definition)*count;
+            if(gateSegment<0||gateSegment>count||gateSegment>0&&Rules.Entity(PalisadeGateForWall(wall))==null)
+                return new PalisadeLine(start,direction,count,wall,heading,"Invalid gate segment",default);
+            Cost cost=EntityCost(player,definition)*count+(gateSegment>0?PalisadeGateCost:new Cost());
             var line=new PalisadeLine(start,direction,count,wall,heading,"",cost);
             for(int segment=0;segment<count;segment++)
             {
                 string reason=CanBuild(player,wall,line.Center(segment),costCovered:true);
                 if(reason!="")return new PalisadeLine(start,direction,count,wall,heading,"Segment "+(segment+1)+" · "+reason,cost);
             }
-            return CanAfford(player,cost)?line:new PalisadeLine(start,direction,count,wall,heading,"Need "+cost,cost);
+            return costCovered||CanAfford(player,cost)?line:new PalisadeLine(start,direction,count,wall,heading,"Need "+cost,cost);
         }
 
         private CommandResult BuildPalisadeLine(GameCommand command)
         {
-            var line=CheckPalisadeLine(command.player,command.point,command.choice,command.count);
+            var line=CheckPalisadeLine(command.player,command.point,command.choice,command.count,command.index);
             if(!line.Valid)return CommandResult.Fail(line.Reason);
             var workers=new List<EntityState>();
             foreach(int id in command.actors)
@@ -122,8 +124,10 @@ namespace Frontier
             }
             for(int segment=0;segment<line.Count;segment++)
             {
-                var foundation=Spawn(line.Wall,command.player,line.Center(segment),false);
-                foundation.paidConstruction=segmentCost;
+                bool gate=segment+1==command.index;
+                var foundation=Spawn(gate?PalisadeGateForWall(line.Wall):line.Wall,command.player,line.Center(segment),false);
+                foundation.paidConstruction=segmentCost+(gate?PalisadeGateCost:new Cost());
+                if(gate)foundation.palisadeGatePolicy=PalisadeGatePolicy.Automatic;
                 workers[segment%crews].orders.Enqueue(new UnitOrder(OrderKind.Build,foundation.position,foundation.id));
             }
             Emit("PalisadeLineOrdered",command.player,workers[0].id,"Palisade line",line.Count,0,line.Start);
@@ -152,11 +156,14 @@ namespace Frontier
             return "";
         }
 
+        private static string PalisadeGateForWall(string wall)=>wall==PalisadeWall?PalisadeGate:PalisadeGateNorth;
+        private static string PalisadeWallForGate(string gate)=>gate==PalisadeGate?PalisadeWall:PalisadeWallNorth;
+
         public string PalisadeGateConversionReason(int player,EntityState wall)
         {
             if(!IsPlayerActive(player)||wall?.Alive!=true||wall.owner!=player||!wall.Complete||!IsPalisadeWall(wall.def.id))
                 return "Select a completed palisade segment";
-            string gateId=wall.def.id==PalisadeWall?PalisadeGate:PalisadeGateNorth;
+            string gateId=PalisadeGateForWall(wall.def.id);
             if(Rules.Entity(gateId)==null)return "Palisade gates are unavailable";
             return CanAfford(player,PalisadeGateCost)?"":"Need "+PalisadeGateCost;
         }
@@ -166,7 +173,7 @@ namespace Frontier
             var wall=command.actors.Length==1?Get(command.actors[0]):null;
             string reason=PalisadeGateConversionReason(command.player,wall);
             if(reason!="")return CommandResult.Fail(reason);
-            string gateId=wall.def.id==PalisadeWall?PalisadeGate:PalisadeGateNorth;
+            string gateId=PalisadeGateForWall(wall.def.id);
             float healthFraction=wall.hp/MaxHp(wall);
             var policy=(PalisadeGatePolicy)command.index;
             if(policy!=PalisadeGatePolicy.Manual&&policy!=PalisadeGatePolicy.Automatic)return CommandResult.Fail("Invalid gate policy");

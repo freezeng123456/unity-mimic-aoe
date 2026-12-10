@@ -367,8 +367,11 @@ namespace Frontier
             var harborDefense=trainArmy&&!saveForAge&&!advancing&&!underAttack&&gatheringWorkforce>=10&&soldierCount>=4
                 ?PlanHarborDefense(own,town,economicThreats):default;
             var harborDefenseCost=harborDefense.definition==null?new Cost():world.EntityCost(player,harborDefense.definition);
+            var landDefense=!commerce&&p.age>=2&&!saveForAge&&!advancing&&!underAttack&&gatheringWorkforce>=12&&soldierCount>=6&&
+                armyPlan.ActiveStrategy!=AllyStrategy.Rush&&(soldierCount>=10||raiders>0||treaty||armyPlan.ActiveStrategy==AllyStrategy.Turtle)
+                ?PlanTownPalisade(own,town,combatEnemies,economicThreats):default;
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve,trainingBias)+
-                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+harborDefenseCost+
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+harborDefenseCost+landDefense.line.Cost+
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost())+world.TeamAgeGatheringTarget(player);
             ChooseFactoryProduction(own,army,economyTarget,dt);
@@ -466,6 +469,12 @@ namespace Frontier
                     world.Emit("AIHarborDefense",player,defense.id,"Defending the harbor from shore",1,harborDefense.dock.id,defense.position);
                 }
                 else defenseReserve+=harborDefenseCost;
+            }
+            if(landDefense.line.Valid)
+            {
+                if(CanSpend(landDefense.line.Cost,defenseReserve+independenceReserve))
+                    BuildTownPalisade(town,landDefense.line,landDefense.outward,workers,economicThreats);
+                else defenseReserve+=landDefense.line.Cost;
             }
             // This approved income startup remains eligible while age saving;
             // ordinary research below keeps its existing saving/defense gate.
