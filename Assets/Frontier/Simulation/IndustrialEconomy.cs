@@ -82,6 +82,7 @@ namespace Frontier
                     }
                     if(order.kind==kind&&BuildingFootprintsOverlap(definition,point,definition,order.point,2))
                         return building==IncaRidgeCitadel?"Another Ridgeworks Pack Train is deploying to this site":
+                            building=="bank"?"Another Bank Wagon is deploying to this site":
                             building==Dojo?"Another Dojo Rickshaw is deploying to this site":
                             "Another "+(building=="factory"?"factory":building==Sheepfold?"pasture":"covered")+" wagon is deploying to this site";
                 }
@@ -139,7 +140,7 @@ namespace Frontier
         {
             bool town=kind==OrderKind.DeployTown,dojo=kind==OrderKind.DeployDojo;
             bool pasture=kind==OrderKind.DeployPasture,ridge=kind==OrderKind.DeployRidgeCitadel;
-            bool field=IsFieldWorksOrder(kind);
+            bool field=IsFieldWorksOrder(kind),bank=kind==OrderKind.DeployBank;
             command.point=BuildPoint(command.player,building,command.point);
             string reason=field?FieldWorksDeploymentReason(command.player,command.point,wagon.id,building):
                 WagonDeploymentReason(command.player,command.point,wagon.id,kind);
@@ -148,14 +149,19 @@ namespace Frontier
             if(direction.sqrMagnitude<.5f)direction=Vector2.right;
             float reach=Mathf.Max(definition.width,definition.depth)*.5f+wagon.def.radius+1.5f;
             Vector2 approach=Navigation.NearestWalkable(command.point+direction*reach,wagon.def.radius);
-            if(!ridge&&!field&&(!Navigation.IsWalkable(approach,wagon.def.radius)||
+            if(!ridge&&!field&&!bank&&(!Navigation.IsWalkable(approach,wagon.def.radius)||
                 BuildingFootprintDistance(definition,command.point,approach)<=wagon.def.radius+.25f))
                 return CommandResult.Fail(dojo?"No safe Dojo Rickshaw approach":"No safe "+(town?"covered":pasture?"pasture":"factory")+" wagon approach");
-            if(!command.append||field){wagon.orders.Clear();InvalidateCommandPath(wagon);}
+            if(!command.append||field||bank){wagon.orders.Clear();InvalidateCommandPath(wagon);}
             wagon.hold=false;wagon.fireAt=-1;wagon.attackTarget=0;
             int project=kind==OrderKind.DeployFieldWorks?Array.IndexOf(FieldWorksProjects,building)+1:0;
-            wagon.orders.Enqueue(new UnitOrder(kind,command.point,project){resolvedPoint=approach,hasResolvedPoint=!ridge&&!field||SafeWagonApproach(wagon,command.point,approach,definition)});
+            wagon.orders.Enqueue(new UnitOrder(kind,command.point,project){resolvedPoint=approach,hasResolvedPoint=!ridge&&!field&&!bank||SafeWagonApproach(wagon,command.point,approach,definition)});
             wagon.status="Moving";
+            if(bank)
+            {
+                Emit("BankDeploymentOrdered",command.player,wagon.id,definition.name,0,0,command.point);
+                return CommandResult.Ok("Bank Wagon moving to construction site");
+            }
             string name=ridge?"Ridge Citadel":dojo?"Dojo":town?"Town center":pasture?"Sheepfold":"Factory";
             if(field)
             {
@@ -169,6 +175,7 @@ namespace Frontier
 
         private string WagonDeploymentReason(int player,Vector2 point,int wagonId,OrderKind kind)
         {
+            if(kind==OrderKind.DeployBank)return BankWagonDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployDojo)return DojoRickshawDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployTown)return CoveredWagonDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployPasture)return PastureWagonDeploymentReason(player,point,wagonId);
@@ -182,12 +189,12 @@ namespace Frontier
         {
             bool town=order.kind==OrderKind.DeployTown,dojo=order.kind==OrderKind.DeployDojo;
             bool pasture=order.kind==OrderKind.DeployPasture,ridge=order.kind==OrderKind.DeployRidgeCitadel;
-            bool field=IsFieldWorksOrder(order.kind);
-            string building=field?FieldWorksProject(P(wagon.owner)?.civilization,order.kind,order.target):ridge?IncaRidgeCitadel:dojo?Dojo:town?"town":pasture?Sheepfold:"factory";
-            string name=ridge?"Ridge Citadel":dojo?"Dojo":town?"Town center":pasture?"Sheepfold":"Factory";
-            if(wagon.def.id!=(field?FieldWorksWagon:ridge?IncaRidgeworksTrain:dojo?DojoRickshaw:town?CoveredWagon:pasture?PastureWagon:"factory_wagon")||
+            bool field=IsFieldWorksOrder(order.kind),bank=order.kind==OrderKind.DeployBank;
+            string building=field?FieldWorksProject(P(wagon.owner)?.civilization,order.kind,order.target):bank?"bank":ridge?IncaRidgeCitadel:dojo?Dojo:town?"town":pasture?Sheepfold:"factory";
+            string name=bank?"Bank":ridge?"Ridge Citadel":dojo?"Dojo":town?"Town center":pasture?"Sheepfold":"Factory";
+            if(wagon.def.id!=(field?FieldWorksWagon:bank?BankWagon:ridge?IncaRidgeworksTrain:dojo?DojoRickshaw:town?CoveredWagon:pasture?PastureWagon:"factory_wagon")||
                 (field?(!ExpeditionRushActive||!CanConstruct(wagon,building)):ridge?!CanConstruct(wagon,building):dojo?P(wagon.owner)?.civilization!=Japanese:town?P(wagon.owner)?.civilization!=Portuguese:
-                    pasture?!CanConstruct(wagon,Sheepfold):!ClassicIndustryAvailable(wagon.owner)))
+                    pasture||bank?!CanConstruct(wagon,building):!ClassicIndustryAvailable(wagon.owner)))
             {wagon.orders.Dequeue();return;}
             var definition=Rules.Entity(building);
             if(field)name=definition.name;
@@ -199,12 +206,12 @@ namespace Frontier
                 WagonDeploymentReason(wagon.owner,order.point,wagon.id,order.kind);
             if(reason!=""){wagon.status=name+" deployment waiting: "+reason;order.elapsed=Time+.5f;return;}
             var foundation=Spawn(building,wagon.owner,order.point,false);
-            foundation.wagonFoundation=field||town||dojo||pasture||ridge;foundation.status=name+" under construction";
+            foundation.wagonFoundation=field||town||dojo||pasture||ridge||bank;foundation.status=name+" under construction";
             if(foundation.wagonFoundation){wagon.orders.Clear();RemoveEntity(wagon,-1,true);}
             else Remove(wagon);
-            if(field)
+            if(field||bank)
             {
-                Emit("FieldWorksFoundationStarted",foundation.owner,foundation.id,definition.name,1,wagon.id,foundation.position);
+                Emit(bank?"BankFoundationStarted":"FieldWorksFoundationStarted",foundation.owner,foundation.id,definition.name,1,wagon.id,foundation.position);
                 return;
             }
             Emit(ridge?"RidgeFoundationStarted":dojo?"DojoFoundationStarted":town?"TownFoundationStarted":pasture?"PastureFoundationStarted":"FactoryFoundationStarted",foundation.owner,foundation.id,
@@ -244,7 +251,7 @@ namespace Frontier
                 float angle=k*Mathf.PI*2/32;
                 var direction=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
                 float distance=reach;
-                if(order.kind==OrderKind.DeployRidgeCitadel||order.kind==OrderKind.DeployFieldWorks)
+                if(order.kind is OrderKind.DeployRidgeCitadel or OrderKind.DeployFieldWorks or OrderKind.DeployBank)
                 {
                     // Use the actual construction perimeter for the new projects,
                     // including the dock's rotated footprint.

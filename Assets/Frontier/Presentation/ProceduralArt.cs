@@ -108,10 +108,10 @@ namespace Frontier
                 return FinishSpecialist(root,rig,e,team,troopBody);
             }
             if(e.Healer){MedicalFigure076(root,rig,e,team);DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;}
-            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon)
+            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon)
             {
                 if(e.def.id is "covered_wagon" or World.FieldWorksWagon)CoveredWagon098(root,rig,team);
-                else FactoryWagon(root,rig,team,e.def.id==World.PastureWagon);
+                else FactoryWagon(root,rig,team,e.def.id);
                 DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
             }
             if(e.def.id=="caravan"||e.def.id=="objective_cart"){CargoCaravan(root,rig,team);DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;}
@@ -891,7 +891,7 @@ namespace Frontier
             rig.LeftWheel=wheels[0];rig.RightWheel=wheels[1];
             Part(root,"Team carriage panel",PrimitiveType.Cube,new Vector3(0,mortar?.46f:.75f,-.67f),new Vector3(.92f,.22f,.14f),team);
         }
-        private static void FactoryWagon(Transform root,UnitRig rig,Color team,bool pasture=false)
+        private static void FactoryWagon(Transform root,UnitRig rig,Color team,string wagon)
         {
             Color wood=new Color(.34f,.23f,.15f),iron=new Color(.20f,.23f,.24f),canvas=new Color(.77f,.72f,.59f);
             rig.Carriage=Part(root,"Factory wagon flatbed",PrimitiveType.Cube,new Vector3(0,.67f,0),new Vector3(1.30f,.19f,1.80f),wood).transform;
@@ -905,7 +905,7 @@ namespace Frontier
             }
             rig.CartWheels=wheels.ToArray();
             foreach(float x in new[]{-.42f,.42f})Beam(root,"Wagon drawbar",new Vector3(x,.66f,.48f),new Vector3(x,.44f,1.28f),.075f,.09f,wood);
-            if(pasture)
+            if(wagon==World.PastureWagon)
             {
                 Color paleOak=new Color(.59f,.42f,.24f);
                 foreach(float x in new[]{-.42f,-.14f,.14f,.42f})
@@ -915,6 +915,20 @@ namespace Frontier
                 }
                 foreach(float z in new[]{-.53f,.23f})Part(root,"Leather cargo tie",PrimitiveType.Cube,new Vector3(0,1.10f,z),new Vector3(1.03f,.026f,.092f),iron);
                 Part(root,"Pasture Wagon tailboard",PrimitiveType.Cube,new Vector3(0,.86f,-.86f),new Vector3(1.21f,.29f,.065f),team);
+                return;
+            }
+            if(wagon==World.BankWagon)
+            {
+                Color oak=new Color(.42f,.28f,.16f), brass=new Color(.72f,.53f,.24f);
+                var chest=Part(root,"Bank cargo chest",PrimitiveType.Cube,new Vector3(0,.99f,-.17f),new Vector3(1.10f,.49f,1.12f),oak).transform;
+                Part(root,"Bank chest lid",PrimitiveType.Cube,new Vector3(0,1.27f,-.17f),new Vector3(1.16f,.11f,1.19f),oak);
+                foreach(float x in new[]{-.37f,.37f})
+                {
+                    Part(chest,"Chest lid strap",PrimitiveType.Cube,new Vector3(x/1.10f,.70f,0),new Vector3(.068f,.039f,1.08f),iron);
+                    Part(root,"Chest front strap",PrimitiveType.Cube,new Vector3(x,1.01f,-.75f),new Vector3(.075f,.47f,.045f),iron);
+                }
+                Part(root,"Brass chest lock",PrimitiveType.Cube,new Vector3(0,1.12f,-.78f),new Vector3(.15f,.14f,.05f),brass);
+                Part(root,"Bank Wagon tailboard",PrimitiveType.Cube,new Vector3(0,.84f,-.85f),new Vector3(1.20f,.14f,.07f),team);
                 return;
             }
             Part(root,"Crated factory machinery",PrimitiveType.Cube,new Vector3(0,1.05f,-.18f),new Vector3(1.1f,.62f,1.08f),canvas);

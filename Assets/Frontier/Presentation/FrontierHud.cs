@@ -473,6 +473,10 @@ namespace Frontier
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
+                else if(e.def.id==World.BankWagon)
+                    AddCompactCommand(n++,"DEPLOY BANK",()=>game.Controls.BeginBuildFromCommand("bank"),
+                        "Choose a clear site in current vision. The Bank Wagon provides the construction materials.",game.World.CanConstruct(e,"bank"),
+                        portraitEntity:game.Rules.Entity("bank"));
                 else if(e.def.id==World.FieldWorksWagon)
                 {
                     add("BUILD [B]",ShowBuildMenu,"Choose a building the wagon can deploy at no resource cost.",true);

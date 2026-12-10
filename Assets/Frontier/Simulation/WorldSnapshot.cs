@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveDutchBankingRules(previous)&&hash==RulesHash(previous))return true;
             var addedRevolutions=Array.FindAll(previous.revolutions,route=>route.id is World.PolishHungarianUprising or World.PolishAmericanVolunteers);
             if(addedRevolutions.Length>0)
             {
@@ -595,6 +596,7 @@ namespace Frontier
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
                      definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)||
+                     definition.id=="bank"&&s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&rules.Entity(BankWagon)!=null||
                      expedition&&IsFieldWorksProject(rules,s.players[e.owner].state.civilization,definition.id)&&
                         s.players[e.owner].state.age>=FieldWorksAge(rules,s.players[e.owner].state.civilization,definition)),
                     "wagon foundation");
@@ -669,6 +671,9 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployPasture)Require(definition.id==PastureWagon&&e.owner>=0&&
                         DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
                         "Pasture Wagon deployment");
+                    if(order.kind==OrderKind.DeployBank)Require(definition.id==BankWagon&&e.Alive&&e.Complete&&e.garrisonedIn==0&&e.owner>=0&&
+                        s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&order.target==0&&SpyglassMapPoint(order.point),
+                        "Bank Wagon deployment");
                     if(IsPatrolOrder(order.kind))
                     {
                         Require(e.owner>=0&&e.garrisonedIn==0&&e.Complete&&PatrolUnitDefinition(definition)&&

@@ -64,6 +64,7 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
+            if(old?.Entity(World.BankWagon)!=null)World.RemoveDutchBankingRules(old);
             if(old?.neutralAllies!=null)
             {
                 old.neutralAllies=old.neutralAllies.Where(ally=>ally.id!="somali_caravans"&&ally.id!="berber_caravans").ToArray();

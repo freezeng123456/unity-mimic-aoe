@@ -33,6 +33,7 @@ namespace Frontier
                 "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),
                 World.Dojo when wagonId>0=>world.DojoRickshawDeploymentReason(player,point,wagonId),
                 World.Sheepfold when wagonId>0=>world.PastureWagonDeploymentReason(player,point,wagonId),
+                "bank" when world.Get(wagonId)?.def.id==World.BankWagon=>world.BankWagonDeploymentReason(player,point,wagonId),
                 World.IncaRidgeCitadel when wagonId>0=>world.RidgeworksDeploymentReason(player,point,wagonId),
                 _ when wagonId>0&&world.IsFieldWorksBuilding(player,id)=>world.FieldWorksDeploymentReason(player,point,wagonId,id),
                 _=>world.CanBuild(player,id,point)

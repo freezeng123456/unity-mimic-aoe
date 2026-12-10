@@ -153,6 +153,7 @@ namespace Frontier
             if(underAttack)world.LetAiSpendForTeamEmergency(player);
             var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
+            if(p.civilization=="river"&&!underAttack)DeployBankWagon(own,town,economicThreats);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
                 !e.def.waterborne&&(e.position-home).sqrMagnitude<39*39);
             bool rangedRaid=combatEnemies.Exists(e=>(e.def.tags&Tags.Infantry)!=0&&world.RangedRange(e)>=16&&(e.position-home).sqrMagnitude<40*40);
@@ -222,7 +223,8 @@ namespace Frontier
                 (workingMine!=null||monasterySite==null&&p.influence>=115);
             string ethiopianBuilding=needPalace?World.EthiopianPalace:monasterySite!=null?World.MountainMonastery:"";
             Cost ethiopianReserve=ethiopianBuilding==""?new Cost():world.EntityCost(player,world.Rules.Entity(ethiopianBuilding));
-            bool firstBank=p.age>=2&&world.CountingHouseLimit(player)>0&&Find(own,"bank")==null&&!saveForAge&&!underAttack;
+            bool bankWagonPending=p.civilization=="river"&&BankWagonPending(own);
+            bool firstBank=p.age>=2&&world.CountingHouseLimit(player)>0&&Find(own,"bank")==null&&!bankWagonPending&&!saveForAge&&!underAttack;
             Cost bankReserve=firstBank?world.EntityCost(player,world.Rules.Entity("bank")):new Cost();
             string specialBuilding=civilizationEconomy.Building;
             bool firstSpecial=specialBuilding!=""&&p.age>=world.UnitAge(player,world.Rules.Entity(specialBuilding))&&Find(own,specialBuilding)==null&&!saveForAge&&!underAttack;
@@ -245,7 +247,7 @@ namespace Frontier
             Cost readyAge=p.age>=3&&!underAttack&&town?.Complete==true&&town.queue.Count==0?agePlan.Reserve:default;
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve,readyAge))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
-            if(recovery.CoreBuilding!=""&&recovery.CoreBuilding!="town")Build(own,workers,recovery.CoreBuilding);
+            if(recovery.CoreBuilding!=""&&recovery.CoreBuilding!="town"&&!(bankWagonPending&&recovery.CoreBuilding=="bank"))Build(own,workers,recovery.CoreBuilding);
             string housing=world.HousingDefinition(player).id;
             if(p.civilization==World.Lakota&&!underAttack&&!saveForAge)
                 InvestInLakotaHunt(own,workers,workerReserve+(p.age>=2&&Find(own,infantryBuilding)==null?
@@ -298,7 +300,7 @@ namespace Frontier
                     (workers.Count>=16||trainingBias==AllyTrainingFocus.Cavalry&&workers.Count>=12&&!saveForAge&&
                     CanSpend(world.EntityCost(player,world.Rules.Entity(cavalryBuilding)),workerReserve+progressReserve)))
                     Build(own,workers,cavalryBuilding);
-                else if(world.CountingHouseLimit(player)>0&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
+                else if(world.CountingHouseLimit(player)>0&&!bankWagonPending&&!saveForAge&&!underAttack&&own.FindAll(x=>x.def.id=="bank").Count<
                     Math.Min(world.CountingHouseLimit(player),p.age+(p.technologies.Contains("river_imperial_exchange")?1:0)))Build(own,workers,"bank");
                 if(!saveForAge&&!underAttack&&workers.Count>=12&&world.MayRaiseSheep(player)&&
                     !own.Exists(world.IsLivestockPaddock)&&!own.Exists(e=>e.def.id is World.Sheepfold or World.PastureWagon)&&
@@ -403,6 +405,8 @@ namespace Frontier
                 {
                     if(id==World.IncaRavineCompany&&!incaGunRaid&&p.age<4)continue;
                     if(world.ShipmentReason(player,id)!="")continue;var card=world.Rules.Card(id);
+                    if(id==World.BankWagonCard&&(underAttack||bankWagonPending||
+                        own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player)))continue;
                     if(commerce&&world.ShipmentUnit(player,card) is EntityDef militaryCargo&&militaryCargo.damage>0&&
                         !militaryCargo.fishingBoat&&(militaryCargo.tags&Tags.Villager)==0)continue;
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
@@ -423,7 +427,9 @@ namespace Frontier
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
-                    else if(!string.IsNullOrEmpty(card.unit)&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;
+                    else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.BankWagon&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;
+                    if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
+                    if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;
                     if(card.tech=="bank_charter"&&world.CountingHouseLimit(player)>0)score+=15;
                     if(card.unit=="factory_wagon"&&p.age>=4&&world.ClassicIndustryAvailable(player))
                     {

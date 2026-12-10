@@ -38,6 +38,25 @@
   ],
   "entities": [
     {
+      "id": "bank_wagon",
+      "name": "Bank Wagon",
+      "description": "Deploys into a Bank on clear land. Counts against the normal Bank limit.",
+      "civilization": "river",
+      "kind": 0,
+      "age": 2,
+      "hp": 180,
+      "radius": 0.68,
+      "speed": 3.4,
+      "vision": 13,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "constructs": [
+        "bank"
+      ],
+      "killXp": 25
+    },
+    {
       "id": "yoruk",
       "name": "Yörük",
       "description": "Ottoman worker who arrives free at each Town Center. Builds Town Centers at half rate. Mosque research improves recruitment speed and raises the worker limit.",
@@ -11820,6 +11839,16 @@
   ],
   "techs": [
     {
+      "id": "river_branch_charter",
+      "name": "Branch Bank Charter",
+      "description": "Build one additional Bank and train up to five additional Settlers.",
+      "civilization": "river",
+      "age": 1,
+      "building": "",
+      "bankLimit": 1,
+      "villagerLimit": 5
+    },
+    {
       "id": "palisade_masonry",
       "name": "Stone Curtain",
       "description": "Reinforce existing and future walls and gates with masonry. Their maximum health doubles.",
@@ -19975,6 +20004,25 @@
     }
   ],
   "cards": [
+    {
+      "id": "river_bank_wagon_2",
+      "name": "Bank Wagon",
+      "description": "Delivers one Bank Wagon. Deploy it to build a Bank without spending food or wood. Normal Bank limit applies.",
+      "civilization": "river",
+      "age": 2,
+      "count": 1,
+      "unit": "bank_wagon",
+      "travel": 35
+    },
+    {
+      "id": "card_river_branch_charter",
+      "name": "Branch Bank Charter",
+      "description": "Build one additional Bank and train up to five additional Settlers.",
+      "civilization": "river",
+      "age": 1,
+      "tech": "river_branch_charter",
+      "travel": 35
+    },
     {
       "id": "card_drovers_passage",
       "name": "Drovers' Passage",

@@ -47,7 +47,7 @@ namespace Frontier
         public bool CanConstruct(EntityState actor,string buildingId)=>!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon)return false;
+            if(foundation==null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon)return false;
             if(IsPalisadeGate(foundation.def.id))
                 return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
                     foundation.palisadeGatePolicy==PalisadeGatePolicy.Automatic&&
@@ -247,6 +247,13 @@ namespace Frontier
                             c.item==FieldWorksDefense(c.player)?OrderKind.DeployFieldDefense:OrderKind.DeployFieldWorks);
                 }
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
+            if(c.kind==CommandKind.Build&&c.item=="bank")
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var wagon=Get(actor);
+                    if(wagon?.def.id==BankWagon&&wagon.owner==c.player&&CanConstruct(wagon,"bank"))
+                        return BeginWagonDeployment(c,wagon,"bank",OrderKind.DeployBank);
+                }
             if(c.kind==CommandKind.Build&&c.item==Sheepfold)
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
@@ -322,7 +329,7 @@ namespace Frontier
             {
                 if(b==null||!b.Alive||b.owner!=c.player||b.def.kind!=EntityKind.Building)return CommandResult.Fail("Select your building");
                 if(b.Complete)return CommandResult.Fail("Only unfinished construction can be refunded");
-                if(b.wagonFoundation&&(b.def.id==IncaRidgeCitadel||ExpeditionRushActive&&IsFieldWorksBuilding(b.owner,b.def.id)))
+                if(b.wagonFoundation&&(b.def.id is IncaRidgeCitadel or "bank"||ExpeditionRushActive&&IsFieldWorksBuilding(b.owner,b.def.id)))
                 {Remove(b);return CommandResult.Ok(b.def.name+" construction cancelled");}
                 Refund(c.player,b.paidConstruction*Rules.constructionRefund,b.id,"Construction cancellation");Remove(b);return CommandResult.Ok("Construction cancelled; 75% refunded");
             }

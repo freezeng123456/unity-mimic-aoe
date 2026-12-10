@@ -354,7 +354,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeIndustrialRoutes(RuleCatalog current)
         {
-            var old=SnapshotCodec.Clone(current);
+            var old=DutchBankingTests.CatalogBeforeDutchBanking(current);
             var routes=new[]{World.PolishHungarianUprising,World.PolishAmericanVolunteers};
             var newCards=old.revolutions.Where(r=>routes.Contains(r.id)).SelectMany(r=>r.cards).ToArray();
             old.revolutions=old.revolutions.Where(r=>!routes.Contains(r.id)).ToArray();

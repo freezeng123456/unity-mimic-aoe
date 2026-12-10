@@ -1,0 +1,143 @@
+{
+  "candidate": 275,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "0fe1d3927cbb98a8b13f4c1380560f3704c41df1",
+  "references": [
+    "https://www.ageofempires.com/news/aoe3de-update-20322/",
+    "https://aoe3database.com/cards/bank-wagon"
+  ],
+  "editMode": {
+    "path": "Builds/DutchBanking275/edit-final.xml",
+    "sha256": "098b3535e30563eea47a6edfffef2c0c76fe5c933dbd30cdda458182c81ec61f",
+    "result": "Passed",
+    "total": 119,
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.ClassicCivilizationRulesTests": 8,
+      "Frontier.Tests.ClassicCivilizationSystemsTests": 14,
+      "Frontier.Tests.ClassicShipment091Tests": 16,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.IndustrialEconomy064Tests": 19,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.PalisadeTests": 9,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.ProgressionTests": 6,
+      "Frontier.Tests.SavedDeckLibraryTests": 3,
+      "Frontier.Tests.ShipmentTests": 4
+    }
+  },
+  "playMode": {
+    "path": "Builds/DutchBanking275/play-bank.xml",
+    "sha256": "650a73d8a75b823c2f86bba012217d6b5a3517425ec0195469e61d8f90030097",
+    "result": "Passed",
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.DutchBankWagonInputTests": 1,
+      "Frontier.Tests.ExpeditionRushInputTests": 2
+    }
+  },
+  "firstCompile": {
+    "path": "Builds/DutchBanking275/edit-initial.log",
+    "sha256": "dbb70c9a67bd720d031c93c9d7274d1b6367d860352a28f045108fe11c5405e6",
+    "correction": "Use public site validation in the separate NUnit test assembly and construct the previous fixture from a cloned catalog."
+  },
+  "priorFixtureRun": {
+    "path": "Builds/DutchBanking275/edit-focused.xml",
+    "sha256": "883f3430a2b0c5b342641777ddccf4793cc6742a6cf9f6c5dadfe578a2bcfb80",
+    "result": "Failed(Child)",
+    "total": 4,
+    "passed": 3,
+    "failed": 1,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.DutchBankingTests": 3
+    },
+    "correction": "Generate the previous Rules fixture from a cloned catalog before removing the additions. The cached catalog is shared across tests."
+  },
+  "legacyFixtureRun": {
+    "path": "Builds/DutchBanking275/edit-before-legacy-fixture.xml",
+    "sha256": "61f61de1d4279a43182152919c5659eff61ba086c7ceb1bd4b5b3c2530e7caba",
+    "result": "Failed(Child)",
+    "total": 119,
+    "passed": 116,
+    "failed": 3,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.ClassicCivilizationRulesTests": 8,
+      "Frontier.Tests.ClassicCivilizationSystemsTests": 14,
+      "Frontier.Tests.ClassicShipment091Tests": 16,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 18,
+      "Frontier.Tests.IndustrialEconomy064Tests": 19,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.PalisadeTests": 8,
+      "Frontier.Tests.PolishRevolutionsTests": 11,
+      "Frontier.Tests.ProgressionTests": 6,
+      "Frontier.Tests.SavedDeckLibraryTests": 3,
+      "Frontier.Tests.ShipmentTests": 4
+    },
+    "failedCases": [
+      "Frontier.Tests.ExpeditionRushTests.CompatibleEarlierRuleCatalogsRestoreOrdinaryMatches",
+      "Frontier.Tests.PalisadeTests.RulesFromBeforePalisadesStillRestoreExpeditionRush",
+      "Frontier.Tests.PolishRevolutionsTests.WarsawSaveWithEarlierCatalogStillRestores"
+    ],
+    "correction": "Historical catalog fixtures now remove the newer Dutch banking additions before removing the earlier Polish routes and other old additions."
+  },
+  "catalogAdditions": {
+    "entities": [
+      "bank_wagon"
+    ],
+    "techs": [
+      "river_branch_charter"
+    ],
+    "cards": [
+      "river_bank_wagon_2",
+      "card_river_branch_charter"
+    ]
+  },
+  "unchangedEarlierDefinitions": true,
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "f84fdd35c9cb9298f4766b63058839167c11af40dafe934be61b10013e1b966e",
+    "Assets/Frontier/Presentation/BuildPlacementPreview079.cs": "f2b2f523bf6707077f298390161596f9952688dadd7433144a934880a42be845",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "f291096328ba18ed7ad57d00fe5755844423b49336e7a90460595a1abb437d2c",
+    "Assets/Frontier/Presentation/FrontierHudConstructionPalette.cs": "f6ae7501ac3831af813799c462d366948ff49c2d00c0432d874703ee48ecfde1",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "58d8157c382a4ec9856fe89f784655014f07ac1540993697275375866affb0a8",
+    "Assets/Frontier/Presentation/RtsInput.cs": "642216be83f400f3fef3aced429413f455aed056ba9869ab0e429b35c1b42dc9",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "6674952c420815d2b1f49cffa42a8d41fd864a0cca7e062d2924a2663f939870",
+    "Assets/Frontier/Simulation/DutchBanking.cs": "7025b244059ea1d9ddc863dcbf15c4a2939118bf94867b275ee03aebb95135c9",
+    "Assets/Frontier/Simulation/DutchBanking.cs.meta": "8fc981264714a9150cbfa8986c6c81bf5fdb1a840d8dd0563bb1713dda9bb278",
+    "Assets/Frontier/Simulation/Economy.cs": "e8cc974d135eb27261e3b218abf3e413975d14972169e114d5f8fa1bef4b2e99",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "5ee4b2267f67bac17acb8a07164ffd4f9c236c2abbfd5ae271b743e3ecab2b24",
+    "Assets/Frontier/Simulation/Model.cs": "d9b745af6a0cd90706053b3f685832d0f94064347a66acfd392a319cbaab46d7",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "05b0d8a423540aa9c43122df96fb5883f4ba8309ee39b1f793dc4115795bdbf1",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "a438a3f3f022a9e709888a1826f5fae1c2b718a5f4fb012c5acc89d1e99c87eb",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "7b3f9a13c1dc560540f821be796ef6855a8c8e5f80e4c20bc5f6674a023eed96",
+    "Assets/Frontier/Simulation/World.cs": "e0d2e85007b639d79acca7654109c3feaa82919f867f29cfd8854cf25aaccac7",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "5958552d4c7e7822c1fa8692c0c841ee2f66ca8bee7f499868af4e769d3fe6ce",
+    "Assets/Frontier/Tests/EditMode/DutchBankingTests.cs": "b4e29a36fa311ab5d12adf2e34232ba23c64a5975b6f42d0eb434a9ad61c8abd",
+    "Assets/Frontier/Tests/EditMode/DutchBankingTests.cs.meta": "ad04438698a96038b308dbe57cdce0e02db638bae5b8dfc3ef92310576c50818",
+    "Assets/Frontier/Tests/EditMode/PolishRevolutionsTests.cs": "e7489da87cf5227d58f4341b046b7a99c00e89ff8698c65a0832f129076d4f1b",
+    "Assets/Frontier/Tests/PlayMode/DutchBankWagonInputTests.cs": "9e7bf8beab612dcd6fcb81a849492e409b99cba0a98344d1763218dd955f4e61",
+    "Assets/Frontier/Tests/PlayMode/DutchBankWagonInputTests.cs.meta": "adf0a1aa6bf6adcfb640f63a2dd24ecb5e39e4b5601b48e8b942b42ea9335420",
+    "Assets/Resources/Localization/zh-Hans.json": "45652167ed21e1c90239689039d36bc60233a3e8166ed531280f79a44a3fa189",
+    "Assets/Resources/Rules.json": "19827f210e6cf8cfe1a133beedffbf8f28d3ec028291e43612e20917cfb1ca7d"
+  },
+  "coverage": {
+    "Frontier.Tests.DutchBankingTests.ShippedWagonDeploysForFreeAndProducesCoinAfterTwoColdRestores": "Age II public shipment with one token, real wagon movement, two serialized snapshot restores, a zero-cost foundation, then actual Bank coin income.",
+    "Frontier.Tests.DutchBankingTests.BranchCharterArrivesInAgeOneAndOpensTheFifthBankAndFiveWorkerPlaces": "Age I charter uses one shipment opportunity. Delivery enables five more workers and a fifth ordinarily paid Bank. Unfinished foundations also count toward the Bank cap.",
+    "Frontier.Tests.DutchBankingTests.ExistingOrdinarySaveStillLoadsWithItsOriginalDeckAndAllowsPaidBanks": "An ordinary snapshot made with the immediately older catalog and the older default deck resumes with the same cap and pays for a Bank normally.",
+    "Frontier.Tests.DutchBankingTests.DutchAiKeepsTheShipmentForTroopsWhenItsTownIsUnderAttack": "A visible attack on the Town Center uses a shipment opportunity on skirmishers even when Bank Wagon is available.",
+    "Frontier.Tests.DutchBankingTests.DefaultDutchAiDispatchesAndUsesTheBankWagonFromTheNormalOpening": "The Dutch AI starts at Age I alongside French AI on Frontier seed 314159, dispatches the regular shipment, sends the wagon to a safe site and completes the Bank.",
+    "Frontier.Tests.DutchBankWagonInputTests.HomeCityCardAndBankWagonUseTheOrdinaryBuildControls": "Use the Home City card and the normal construction palette in PlayMode, place the Bank from the map, and receive actual coin income."
+  },
+  "coinObservation": "BANK_WAGON paidFood=0 paidWood=0 bankIncome10s=25.00",
+  "charterObservation": "DUTCH_CHARTER bankLimit=4->5 workerLimit=50->55",
+  "naturalOpening": "DUTCH_AI_BANK sent=207.6s ordered=243.6s founded=246.9s built=293.9s",
+  "scope": "One natural skirmish opening and controlled shipment, bank income, save restoration, and defense fixtures. PlayMode verifies live UI actions. Placement, historical catalog restoration, and protocol checks use the established regression suites."
+}

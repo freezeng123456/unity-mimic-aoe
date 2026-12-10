@@ -176,6 +176,7 @@ namespace Frontier
                 "town"=>World.CoveredWagon,
                 World.Dojo=>World.DojoRickshaw,
                 World.Sheepfold=>World.PastureWagon,
+                "bank" when Selected.Exists(id=>world.Get(id)?.def.id==World.BankWagon)=>World.BankWagon,
                 World.IncaRidgeCitadel=>World.IncaRidgeworksTrain,
                 _ when world.ExpeditionRushActive&&world.IsFieldWorksBuilding(LocalPlayer,BuildingToPlace)=>World.FieldWorksWagon,
                 _=>null
@@ -632,6 +633,7 @@ namespace Frontier
                         append=append&&BuildingToPlace!=World.Dojo&&
                             !(game.World.IsFieldWorksBuilding(LocalPlayer,BuildingToPlace)&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.FieldWorksWagon))&&
                             !(BuildingToPlace==World.Sheepfold&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.PastureWagon))&&
+                            !(BuildingToPlace=="bank"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.BankWagon))&&
                             !(BuildingToPlace==World.IncaRidgeCitadel&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.IncaRidgeworksTrain));
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     }

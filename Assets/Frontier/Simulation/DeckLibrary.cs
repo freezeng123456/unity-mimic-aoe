@@ -82,7 +82,7 @@ namespace Frontier
         {
             switch(preset)
             {
-                case "economy": return id=="card_coast_provincial_mints"||id=="river_port_flotilla_2"||
+                case "economy": return id=="card_coast_provincial_mints"||id=="river_port_flotilla_2"||id==World.DutchBranchCharterCard||
                     id=="card_river_imperial_exchange"||id=="france_royal_watch_2"||
                     id=="spanish_road_provisions_1"||id=="card_spanish_marvelous_year"||
                     id=="german_frontier_timbers_1"||id=="german_guild_settler_wagons_2"||
@@ -119,7 +119,7 @@ namespace Frontier
             switch(civilization)
             {
                 case "coast":return id=="settlers"||id=="card_coast_manor_frames"||id=="coast_bow_patrol";
-                case "river":return id=="bankers"||id=="river_coin"||id=="reserve_carabineer";
+                case "river":return id=="bankers"||id=="river_coin"||id=="reserve_carabineer"||id==World.BankWagonCard;
                 case "france":return id=="france_coureurs_1"||id=="card_france_hunting_parties"||id=="france_cuirassiers_3";
                 case "ottoman":return id=="ottoman_settlers_1"||id=="card_ottoman_millet_support"||id=="ottoman_janissaries_2"||id=="ottoman_abus_2";
                 case World.Spanish:return id=="spanish_settlers_1"||id=="spanish_rodelero_company_2"||

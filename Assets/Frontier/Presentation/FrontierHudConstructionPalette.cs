@@ -85,6 +85,8 @@ namespace Frontier
             var world=game.World;int player=game.LocalPlayerSlot;
             bool pastureWagon=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
                 actor.def.id==World.PastureWagon&&actor.owner==player&&world.CanConstruct(actor,World.Sheepfold));
+            bool bankWagon=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
+                actor.def.id==World.BankWagon&&actor.owner==player&&world.CanConstruct(actor,"bank"));
             bool ridgeTrain=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
                 actor.def.id==World.IncaRidgeworksTrain&&actor.owner==player&&world.CanConstruct(actor,World.IncaRidgeCitadel));
             bool fieldWagon=world.ExpeditionRushActive&&game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
@@ -97,18 +99,19 @@ namespace Frontier
                 bool deployDojo=definition.id==World.Dojo;
                 bool deployFactory=definition.id=="factory"&&wagon&&!world.IndependenceActive;
                 bool deployPasture=definition.id==World.Sheepfold&&pastureWagon;
+                bool deployBank=definition.id=="bank"&&bankWagon;
                 bool deployRidge=definition.id==World.IncaRidgeCitadel&&ridgeTrain;
                 bool deployField=fieldWagon&&world.IsFieldWorksBuilding(player,definition.id);
                 if(deployField)age=world.FieldWorksAge(player,definition);
-                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployRidge||deployField;
+                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployBank||deployRidge||deployField;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
                 if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
-                string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":"";
+                string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":deployBank?"Bank Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+definition.time+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
-                string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":definition.name;
+                string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":deployBank?"DEPLOY BANK":definition.name;
                 if(definition.id==World.PalisadeWall)
                     description="Choose a start and end for a straight line. "+ShortCost(cost)+" per segment.";
                 AddCompactCommand(i,title,()=>
