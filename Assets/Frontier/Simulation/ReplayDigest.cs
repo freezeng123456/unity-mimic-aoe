@@ -55,7 +55,7 @@ namespace Frontier
                 .Replace(",\"palisadeMasonry\":false","").Replace(",\"sharedTeamResources\":false","").Replace(",\"allyTactics\":[]","")
                 .Replace(",\"recurringAllyAid\":[]","").Replace(",\"trainingFocus\":0","").Replace(",\"allyStrategy\":0","")
                 .Replace(",\"allyNavalAttacks\":[]","").Replace(",\"coordinatesTeamAgeBudgets\":false","")
-                .Replace(",\"teamAgeBudgets\":[]",""));
+                .Replace(",\"teamAgeBudgets\":[]","").Replace(",\"commerceMilestoneTimes\":[]",""));
         }
         public static string Compute(World world,MatchSimulation simulation,GuidedPlaySession guided=null)
         {

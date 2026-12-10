@@ -1,0 +1,122 @@
+{
+  "candidate": 254,
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/ageiiide-tycoon-mode/"
+  ],
+  "editMode": {
+    "path": "Builds/CommerceMilestones254/edit.xml",
+    "sha256": "ef3cd4b794f0e995c8de59570cc7b1da168d2240c40a008ed3a278c17465d320",
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "ActualGatheringProducesScoreWithoutCountingOpeningStockOrUncollectedCrates",
+      "AFirstPlaceFoodFinishUsesTheBestTierStillOpen(180.0f,500)",
+      "AFirstPlaceFoodFinishUsesTheBestTierStillOpen(180.5f,250)",
+      "AFirstPlaceFoodFinishUsesTheBestTierStillOpen(285.5f,125)",
+      "AFirstPlaceFoodFinishUsesTheBestTierStillOpen(390.5f,0)",
+      "AScoreTieContinuesUntilAPaidContractBreaksItAndReplaysTheResult",
+      "ConfiguredClockDeterminesVictoryAfterAFreshRestore(10)",
+      "ConfiguredClockDeterminesVictoryAfterAFreshRestore(30)",
+      "ConfiguredClockDeterminesVictoryAfterAFreshRestore(60)",
+      "ContractDebitsOnceAndItsQuoteRecoversAfterColdRestore",
+      "DeadlineUsesPerSeatTeamScoresAndCanDraw",
+      "EarlyVictoryRequiresFinalAgeAndAContinuousLead",
+      "LegacyReplaysStillAwardTheirFirstPrizeAfterTheNewDeadline",
+      "PublishedPresetsAreAvailableAndUnknownRulesAreRejected",
+      "RealGatheringCompletesARankedChallengeDuringFileBackedReplay",
+      "SameStepMilestonesShareFirstPlaceAndAreSettledOnlyOnce",
+      "TiedFirstPlacesSkipSecondAndLeaveOneThirdPlace",
+      "TruceBlocksDirectAndAutomaticEnemyAttacksAndKeepsOtherModesSeparate"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/CommerceMilestones254/play.xml",
+    "sha256": "1bdda0ab86e3b58a4e81c96d89e0c60540aface769bab418a7699bfd0cff2059",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "ChallengesAreVisibleFromTheOpeningWithoutAMarket",
+      "MenuStartsLeagueAndMarketButtonSpendsStockForPoints",
+      "NewTimedRuleStartsWithTheSelectedClock",
+      "ScoreRuleShowsTheGoalDuringPlay",
+      "AuthoritativeCommerceRuleAndScoreVictoryReachTheRemoteClient"
+    ]
+  },
+  "normalAiMatch": {
+    "setup": "Same Frontier map, seed 314159, economy decks, standard AI and age cap V as candidate 253. 10,000-point victory.",
+    "result": {
+      "objective": "commerce_score_10000",
+      "aiDifficulty": "standard",
+      "objectiveStatus": "won",
+      "objectiveReason": "Commerce League score target reached",
+      "aiDecisionSeconds": 1.2000000476837158,
+      "aiArmySeconds": 7.0,
+      "seed": 314159,
+      "winner": 0,
+      "age0": 3,
+      "age1": 2,
+      "events": 24941,
+      "score0": 10081,
+      "score1": 6288,
+      "seconds": 756.0624389648438,
+      "civilization0": "france",
+      "civilization1": "ottoman",
+      "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+    },
+    "resultPath": "Builds/CommerceMilestones254/commerce_score_10000/result.json",
+    "resultSha256": "8615894cfc15774d069387bbe2ddd9810bcc47b928c8f5af69ec947a39df53d9",
+    "eventsPath": "Builds/CommerceMilestones254/commerce_score_10000/events.jsonl",
+    "eventsSha256": "2c3ac0b49f94266df59a37cc3ee58acde7fa6350bb9b5f7ee1e98a8fe1912ac4",
+    "snapshotsPath": "Builds/CommerceMilestones254/commerce_score_10000/snapshots.jsonl",
+    "snapshotsSha256": "c3aa7bef1cf62bda1b7cad0ce31682587ed7bf91e5f297f67554fe9b251bd43a",
+    "rankedPrizes": [
+      {
+        "player": 0,
+        "resource": "Food",
+        "seconds": 141.39942932128906,
+        "place": 1,
+        "points": 500
+      },
+      {
+        "player": 1,
+        "resource": "Food",
+        "seconds": 191.00245666503906,
+        "place": 2,
+        "points": 250
+      },
+      {
+        "player": 1,
+        "resource": "Wood",
+        "seconds": 282.00799560546875,
+        "place": 1,
+        "points": 250
+      },
+      {
+        "player": 0,
+        "resource": "Wood",
+        "seconds": 294.208740234375,
+        "place": 2,
+        "points": 250
+      },
+      {
+        "player": 0,
+        "resource": "Coin",
+        "seconds": 476.3198547363281,
+        "place": 1,
+        "points": 250
+      }
+    ],
+    "ottomanCoinByGameEnd": 1208.6044921875
+  },
+  "comparison": {
+    "baseline": "Docs/Evidence/253/acceptance.json",
+    "baselineResultSha256": "6093356147c65d883bfe77a37f7a2ad999c452611b601e8e32ba82194d8e43ec",
+    "baselineDurationSeconds": 752.1633911132812
+  },
+  "scope": "Controlled ranking and deadline boundaries, actual gathering and file-backed replay, legacy replay, opening-age challenge panel, LAN loopback milestone synchronization, one complete natural score-target fixture.",
+  "lanProtocol": 5,
+  "distribution": "Local source and verification only."
+}

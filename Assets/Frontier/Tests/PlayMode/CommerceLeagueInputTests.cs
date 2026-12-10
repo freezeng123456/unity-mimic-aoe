@@ -9,6 +9,23 @@ namespace Frontier.Tests
 {
     public sealed class CommerceLeagueInputTests : NativeInputFixture
     {
+        [UnityTest] public IEnumerator ChallengesAreVisibleFromTheOpeningWithoutAMarket()
+        {
+            yield return StartWithRule("10 MINUTES");
+            Assert.AreEqual(1,game.World.Players[0].age);
+            Assert.IsFalse(game.World.Entities.Any(e=>e.owner==0&&e.def.id=="market"));
+            yield return Click(ButtonCenter(FindButton("ECONOMY CHALLENGES")));
+            bool Shows(string text)=>session.GetComponentsInChildren<Text>().Any(label=>label.text.Contains(text));
+            Assert.IsTrue(Shows("500 pts by 3:00"));
+            Assert.IsTrue(Shows("125 pts by 10:00"));
+            Assert.IsTrue(Shows("Up to 500 pts"));
+            game.World.Players[0].gathered=new Cost(1200,0,0);
+            Assert.IsTrue(game.Simulation.Step());
+            yield return Ready();
+            Assert.IsTrue(Shows("Place 1 · +500 pts"));
+            yield return Click(ButtonCenter(FindButton("DONE")));
+        }
+
         [UnityTest] public IEnumerator NewTimedRuleStartsWithTheSelectedClock()
         {
             yield return StartWithRule("10 MINUTES");

@@ -1075,6 +1075,7 @@ namespace Frontier
                     Require(!contender.eliminated&&!contender.resigned,"Commerce League standing");
                 }
                 if(objective.reason==CommerceScoreResult)Require(CommerceScoreWinnerValid(s,league),"Commerce League score winner");
+                Require(CommerceMilestonesMatchProduction(s),"Commerce League milestone production");
             }
             bool treaty=IsTreatyMode(objective.mode);
             bool regicide=objective.mode==RegicideMode;

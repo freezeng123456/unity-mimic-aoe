@@ -257,6 +257,7 @@ namespace Frontier
             objectiveLabel=Label(gamePanel,"",new Rect(22,122,770,74),17,gold);objectiveLabel.raycastTarget=false;
             if(game.World.HasScenario)objectiveLabel.font=cjkFont??font;
             AddTradeMonopolyHud();
+            AddCommerceChallengesHud();
             var cameraHelp=Label(gamePanel,"",new Rect(840,80,735,54),15,muted);cameraHelp.gameObject.name="Camera help";
             notice=Label(battleSelectionConsole,"",new Rect(12,166,634,32),13,gold);
             notice.gameObject.name="Command feedback";
@@ -305,7 +306,7 @@ namespace Frontier
         }
         private void Update()
         {
-            UpdateScenarioEditor069();CaptureBinding();UpdateResponsiveLayout();RefreshReplayHud();RefreshLanHud();RefreshMarket073();RefreshCommerceContracts();uiPointer?.Move(UnityEngine.InputSystem.Mouse.current?.position.ReadValue()??Vector2.zero);
+            UpdateScenarioEditor069();CaptureBinding();UpdateResponsiveLayout();RefreshReplayHud();RefreshLanHud();RefreshMarket073();RefreshCommerceContracts();RefreshCommerceChallenges();uiPointer?.Move(UnityEngine.InputSystem.Mouse.current?.position.ReadValue()??Vector2.zero);
             if(game.InMenu||game.World==null||gamePanel==null)return;
             RefreshRaidAlertHud090();
             RefreshProgressionHud();
@@ -919,7 +920,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseCommerceContracts();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseCommercePanels();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowGroups()
         {
             var box=Modal("CONTROL GROUPS",620);

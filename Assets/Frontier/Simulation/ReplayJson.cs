@@ -32,13 +32,14 @@ namespace Frontier
                 Shapes.Add(type,shape);return shape;
             }
         }
-        // These additions default to the original AI policy when an older recording omits them.
-        static bool OptionalDiplomacyField(Type type,string key)
+        // Older recordings can omit policy fields that default to the original behavior.
+        static bool OptionalPolicyField(Type type,string key)
             =>type==typeof(AiSnapshot)&&key==nameof(AiSnapshot.trainingFocus)||
                 type==typeof(AiArmyPlan072Snapshot)&&key==nameof(AiArmyPlan072Snapshot.allyStrategy)||
                 type==typeof(AiWaterEconomySnapshot)&&key==nameof(AiWaterEconomySnapshot.allyNavalAttacks)||
                 type==typeof(MatchSimulationSnapshot)&&(key==nameof(MatchSimulationSnapshot.recurringAllyAid)||
-                    key==nameof(MatchSimulationSnapshot.coordinatesTeamAgeBudgets)||key==nameof(MatchSimulationSnapshot.teamAgeBudgets));
+                    key==nameof(MatchSimulationSnapshot.coordinatesTeamAgeBudgets)||key==nameof(MatchSimulationSnapshot.teamAgeBudgets))||
+                type==typeof(MapObjectiveState)&&key==nameof(MapObjectiveState.commerceMilestoneTimes);
 
         sealed class Reader
         {
@@ -88,7 +89,7 @@ namespace Frontier
                 if(depth==0&&rootRequired!=null)
                 {foreach(string key in rootRequired)if(!seen.Contains(key))throw new FormatException("Missing replay field: "+key);}
                 else foreach(string key in shape.Keys)
-                    if(!seen.Contains(key)&&!OptionalDiplomacyField(type,key))throw new FormatException("Missing replay field: "+key);
+                    if(!seen.Contains(key)&&!OptionalPolicyField(type,key))throw new FormatException("Missing replay field: "+key);
             }
             string String(bool key)
             {

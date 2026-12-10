@@ -189,6 +189,7 @@ namespace Frontier.Tests
             }
             var market=Market(world,0);
             world.Players[0].resources=new Cost(400,0,0);
+            world.Tick(.1f);
             world.Time=World.CommerceLeagueSeconds+5;
             world.Tick(.1f);
             Assert.IsTrue(world.TreatyActive);
@@ -220,6 +221,108 @@ namespace Frontier.Tests
                 Assert.AreEqual(mode,replay.World.MapObjective.mode);
                 Assert.AreEqual(0,replay.World.Winner);
                 Assert.AreEqual(ReplayDigest.Compute(world,match),ReplayDigest.Compute(replay.World,replay.Simulation));
+            }
+            finally{File.Delete(path);}
+        }
+
+        [TestCase(180f,500)]
+        [TestCase(180.5f,250)]
+        [TestCase(285.5f,125)]
+        [TestCase(390.5f,0)]
+        public void AFirstPlaceFoodFinishUsesTheBestTierStillOpen(float finish,int expected)
+        {
+            var world=Fixture();
+            world.Time=finish-.5f;
+            world.Players[0].gathered=new Cost(World.CommerceMilestoneTarget(ResourceKind.Food),0,0);
+            world.Tick(.5f);
+            Assert.AreEqual(expected,world.CommerceMilestoneAward(0,ResourceKind.Food));
+            Assert.AreEqual(expected>0?1:0,world.CommerceMilestonePlace(0,ResourceKind.Food));
+            Assert.AreEqual(expected>0?finish:0,world.CommerceMilestoneTime(0,ResourceKind.Food));
+            Assert.AreEqual(300+expected,world.CommercePlayerScore(0));
+        }
+
+        [Test] public void TiedFirstPlacesSkipSecondAndLeaveOneThirdPlace()
+        {
+            var world=new World(Catalog.Load(),314159,new[]{"france","ottoman","portuguese","coast"},
+                new[]{0,1,0,1},3,MapTopology.GeneratedRiver);
+            Accept(world.ConfigureMapObjective(World.CommerceLeagueMode));
+            for(int player=0;player<2;player++)world.Players[player].gathered=new Cost(0,900,0);
+            world.Tick(.1f);
+            for(int player=0;player<2;player++)
+            {
+                Assert.AreEqual(1,world.CommerceMilestonePlace(player,ResourceKind.Wood));
+                Assert.AreEqual(500,world.CommerceMilestoneAward(player,ResourceKind.Wood));
+            }
+            world=World.Restore(world.Rules,world.CaptureState());
+            world.Players[2].gathered=new Cost(0,900,0);
+            world.Tick(.1f);
+            Assert.AreEqual(3,world.CommerceMilestonePlace(2,ResourceKind.Wood));
+            Assert.AreEqual(125,world.CommerceMilestoneAward(2,ResourceKind.Wood));
+            world.Players[3].gathered=new Cost(0,900,0);
+            world.Tick(.1f);
+            Assert.AreEqual(0,world.CommerceMilestoneAward(3,ResourceKind.Wood));
+            Assert.AreEqual(3,world.Events.Count(e=>e.kind=="CommerceMilestone"));
+            var invalid=world.CaptureState();
+            invalid.mapObjective.commerceLedgers[2].milestoneAwards=new Cost(0,500,0);
+            Assert.Throws<ArgumentException>(()=>World.Restore(world.Rules,invalid));
+        }
+
+        [Test] public void RealGatheringCompletesARankedChallengeDuringFileBackedReplay()
+        {
+            var world=Fixture();
+            var worker=world.Entities.First(e=>e.Alive&&e.owner==0&&e.Worker);
+            var crate=world.Entities.First(e=>e.Alive&&e.owner==0&&e.def.id=="crate_food");
+            world.Fog.Reveal(0,crate.position,10);
+            world.Players[0].gathered=new Cost(1190,0,0);
+            var match=new MatchSimulation(world);
+            var identity=ReplayIdentity.Create(world.Rules,"0.25.0","commerce-milestone","commerce-milestone-test-engine");
+            using var recorder=new ReplayRecorder(match,identity,segmentId:"commerce-milestone-254",anchorInterval:20);
+            Accept(recorder.Issue(new GameCommand{player=0,kind=CommandKind.Order,order=OrderKind.Gather,
+                actors=new[]{worker.id},target=crate.id}));
+            for(int i=0;i<350&&world.CommerceMilestoneAward(0,ResourceKind.Food)==0;i++)Assert.IsTrue(match.Step());
+            Assert.AreEqual(500,world.CommerceMilestoneAward(0,ResourceKind.Food));
+            float time=world.CommerceMilestoneTime(0,ResourceKind.Food);
+            Assert.Greater(time,0);
+            Assert.AreEqual(time,World.Restore(world.Rules,world.CaptureState()).CommerceMilestoneTime(0,ResourceKind.Food));
+            string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".replay.json");
+            try
+            {
+                ReplayStore.Write(path,recorder.Capture(),world.Rules,identity);
+                using var replay=new ReplaySession(world.Rules,ReplayStore.Read(path,world.Rules,identity),identity);
+                replay.Advance(match.StepCount+1);
+                Assert.IsTrue(replay.Verified,replay.Error);
+                Assert.AreEqual(time,replay.World.CommerceMilestoneTime(0,ResourceKind.Food));
+                Assert.AreEqual(ReplayDigest.Compute(world,match),ReplayDigest.Compute(replay.World,replay.Simulation));
+            }
+            finally{File.Delete(path);}
+        }
+
+        [Test] public void LegacyReplaysStillAwardTheirFirstPrizeAfterTheNewDeadline()
+        {
+            var world=Fixture();
+            var old=world.CaptureState();
+            old.mapObjective.commerceMilestoneTimes=Array.Empty<float>();
+            world=World.Restore(world.Rules,old);
+            world.Time=500;
+            world.Tick(.1f);
+            world.Players[0].gathered=new Cost(1200,0,0);
+            var match=new MatchSimulation(world);
+            var identity=ReplayIdentity.Create(world.Rules,"0.25.0","legacy-commerce-awards","commerce-milestone-test-engine");
+            using var recorder=new ReplayRecorder(match,identity,segmentId:"legacy-commerce-awards");
+            Assert.IsTrue(match.Step());
+            Assert.AreEqual(World.CommerceFirstAward,world.CommerceMilestoneAward(0,ResourceKind.Food));
+
+            string payload=JsonUtility.ToJson(recorder.Capture()).Replace(",\"commerceMilestoneTimes\":[]","");
+            StringAssert.DoesNotContain("\"commerceMilestoneTimes\"",payload);
+            string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".replay.json");
+            try
+            {
+                File.WriteAllText(path,JsonUtility.ToJson(new SaveEnvelope{schema=1,payload=payload,sha256=SnapshotCodec.Hash(payload)}));
+                using var replay=new ReplaySession(world.Rules,ReplayStore.Read(path,world.Rules,identity),identity);
+                replay.Advance(2);
+                Assert.IsTrue(replay.Verified,replay.Error);
+                Assert.IsFalse(replay.World.RankedCommerceMilestones);
+                Assert.AreEqual(World.CommerceFirstAward,replay.World.CommerceMilestoneAward(0,ResourceKind.Food));
             }
             finally{File.Delete(path);}
         }

@@ -18,6 +18,7 @@ namespace Frontier
         public float elapsed,progress,enemyProgress,nextProgressAt;
         public bool contested,moving;
         public CommerceLedger[] commerceLedgers=Array.Empty<CommerceLedger>();
+        public float[] commerceMilestoneTimes=Array.Empty<float>();
     }
     public partial class World
     {
@@ -199,6 +200,7 @@ namespace Frontier
             {
                 state.player=-1;state.nextProgressAt=0;
                 state.commerceLedgers=Array.ConvertAll(Players,_=>new CommerceLedger());
+                state.commerceMilestoneTimes=new float[Players.Length*CommerceResources.Length];
             }
             else if(id==ExpeditionRushMode)
             {
@@ -395,7 +397,8 @@ namespace Frontier
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
             teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
             if(TryCommerceLeagueRule(state.mode,out var league)){Require(ValidCommerceObjective(state,teams.Length,winner,league));return;}
-            Require(state.commerceLedgers==null||state.commerceLedgers.Length==0);
+            Require((state.commerceLedgers==null||state.commerceLedgers.Length==0)&&
+                (state.commerceMilestoneTimes==null||state.commerceMilestoneTimes.Length==0));
             if(state.mode==RegicideMode||state.mode==IndependenceMode||state.mode==ExpeditionRushMode)
             {
                 Require(ObjectiveDefinition(rules,state.mode)!=null&&

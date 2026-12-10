@@ -126,6 +126,11 @@ namespace Frontier
 
         private void SettleCommerceMilestones()
         {
+            if(RankedCommerceMilestones)
+            {
+                SettleRankedCommerceMilestones();
+                return;
+            }
             foreach(var resource in CommerceResources)
             {
                 bool claimed=false;
@@ -137,10 +142,15 @@ namespace Frontier
                     var ledger=MapObjective.commerceLedgers[player.id];
                     if(!IsPlayerActive(player.id)||CommerceResource(ledger.milestoneAwards,resource)>0||
                         CommerceMilestoneProgress(player.id,resource)<CommerceMilestoneTarget(resource))continue;
-                    ledger.milestoneAwards+=ResourceCost(resource,award);
-                    PublicObjectiveEvent("CommerceMilestone",player.id,resource+" production milestone",award);
+                    AwardCommerceMilestone(player.id,resource,award);
                 }
             }
+        }
+
+        private void AwardCommerceMilestone(int player,ResourceKind resource,int amount)
+        {
+            MapObjective.commerceLedgers[player].milestoneAwards+=ResourceCost(resource,amount);
+            PublicObjectiveEvent("CommerceMilestone",player,resource+" production milestone",amount);
         }
 
         private int CommerceStanding(out int score)
@@ -223,8 +233,11 @@ namespace Frontier
                 !SnapshotCodec.Finite(state.elapsed)||state.elapsed<0||state.elapsed>rule.Deadline||
                 !SnapshotCodec.Finite(state.progress)||state.progress<0||state.progress>CommerceLeadSeconds||
                 state.player < -1||state.player>=players)return false;
-            foreach(var ledger in state.commerceLedgers)
+            bool ranked=state.commerceMilestoneTimes?.Length>0;
+            if(ranked&&state.commerceMilestoneTimes.Length!=players*CommerceResources.Length)return false;
+            for(int player=0;player<players;player++)
             {
+                var ledger=state.commerceLedgers[player];
                 if(ledger==null||ledger.contractsFunded<0||ledger.contractScore<(long)ledger.contractsFunded*CommerceContractMinimum||
                     ledger.contractScore>(long)ledger.contractsFunded*CommerceContractMaximum)return false;
                 foreach(var resource in CommerceResources)
@@ -232,7 +245,9 @@ namespace Frontier
                     float award=CommerceResource(ledger.milestoneAwards,resource);
                     float debt=CommerceResource(ledger.contractDebt,resource);
                     float clock=CommerceResource(ledger.lastFunding,resource);
-                    if((award!=0&&award!=CommerceFirstAward&&award!=CommerceFinishAward)||
+                    bool validAward=ranked?ValidRankedCommerceMilestone(state,player,resource,award):
+                        award==0||award==CommerceFirstAward||award==CommerceFinishAward;
+                    if(!validAward||
                         !SnapshotCodec.Finite(debt)||debt<0||debt>CommerceContractMaximum-CommerceContractMinimum+.001f||
                         !SnapshotCodec.Finite(clock)||clock<0||clock>state.elapsed+.001f)return false;
                 }

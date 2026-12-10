@@ -163,6 +163,8 @@ namespace Frontier.Tests
             yield return PumpUntil(()=>client.World.IsMatchEnded,"The score victory did not reach the remote client");
             Assert.AreEqual(0,client.World.Winner);
             Assert.AreEqual("Commerce League score target reached",client.World.MapObjective.reason);
+            Assert.AreEqual(1,client.World.CommerceMilestonePlace(0,ResourceKind.Food));
+            Assert.AreEqual(host.World.CommerceMilestoneTime(0,ResourceKind.Food),client.World.CommerceMilestoneTime(0,ResourceKind.Food));
         }
 
         [UnityTest] public IEnumerator SharedResourcesChoiceAndWalletReachTheRemoteClient()

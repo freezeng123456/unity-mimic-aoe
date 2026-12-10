@@ -8,6 +8,7 @@ namespace Frontier
         private static readonly ResourceKind[] leagueSupplies={ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin};
         private readonly Button[] leagueButtons=new Button[3];
         private readonly Text[] leagueProgress=new Text[3];
+        private readonly Text[] challengeProgress=new Text[3];
         private Transform leagueBox;
         private World leagueWorld;
         private int leagueMarket;
@@ -68,13 +69,71 @@ namespace Frontier
             RefreshCommerceContracts();
         }
 
-        private void CloseCommerceContracts()
+        private void AddCommerceChallengesHud()
+        {
+            if(game.World.RankedCommerceMilestones)
+                Button(gamePanel,"ECONOMY CHALLENGES",new Rect(22,181,177,32),ShowCommerceChallenges,
+                    "Review your production, available prizes and deadlines.");
+        }
+
+        private static string CommerceClock(int seconds)=>$"{seconds/60}:{seconds%60:00}";
+
+        private void ShowCommerceChallenges()
+        {
+            var world=game.World;
+            if(world?.RankedCommerceMilestones!=true)return;
+            var box=Modal("ECONOMY CHALLENGES",410);
+            leagueWorld=world;
+            for(int i=0;i<leagueSupplies.Length;i++)
+            {
+                var resource=leagueSupplies[i];
+                int y=74+89*i;
+                Label(box,$"{resource} production · {World.CommerceMilestoneTarget(resource):N0} target",new Rect(25,y,795,26),20,gold);
+                string Tier(int place)=>$"{World.CommerceMilestonePrize(place)} pts by {CommerceClock(World.CommerceMilestoneDeadline(resource,place))}";
+                Label(box,Tier(1)+"   ·   "+Tier(2)+"   ·   "+Tier(3),new Rect(25,y+27,795,24),15,muted);
+                challengeProgress[i]=Label(box,"",new Rect(25,y+52,795,26),17,ink);
+            }
+            Button(box,"DONE",new Rect(605,351,210,42),CloseModal);
+            RefreshCommerceChallenges();
+        }
+
+        private void RefreshCommerceChallenges()
+        {
+            if(challengeProgress[0]==null)return;
+            var world=game.World;
+            if(!ReferenceEquals(world,leagueWorld)){CloseModal();return;}
+            int player=game.ObserverPlayer;
+            for(int i=0;i<leagueSupplies.Length;i++)
+            {
+                var resource=leagueSupplies[i];
+                int target=World.CommerceMilestoneTarget(resource);
+                int progress=Mathf.Min(target,world.CommerceMilestoneProgress(player,resource));
+                int place=world.CommerceMilestonePlace(player,resource);
+                string status;
+                if(place>0)
+                {
+                    int finished=Mathf.FloorToInt(world.CommerceMilestoneTime(player,resource));
+                    status=$"Place {place} · +{world.CommerceMilestoneAward(player,resource)} pts · {CommerceClock(finished)}";
+                }
+                else
+                {
+                    int tier=world.OpenCommerceMilestoneTier(resource);
+                    int seconds=tier>0?Mathf.CeilToInt(World.CommerceMilestoneDeadline(resource,tier)-world.MapObjective.elapsed):0;
+                    status=tier>0?$"Up to {World.CommerceMilestonePrize(tier)} pts · {CommerceClock(seconds)} left":"Prizes closed";
+                }
+                string details=$"{progress:N0} / {target:N0} · {status}";
+                if(challengeProgress[i].text!=details)challengeProgress[i].text=details;
+            }
+        }
+
+        private void CloseCommercePanels()
         {
             leagueBox=null;
             leagueWorld=null;
             leagueMarket=0;
             System.Array.Clear(leagueButtons,0,leagueButtons.Length);
             System.Array.Clear(leagueProgress,0,leagueProgress.Length);
+            System.Array.Clear(challengeProgress,0,challengeProgress.Length);
         }
 
         private void RefreshCommerceContracts()
