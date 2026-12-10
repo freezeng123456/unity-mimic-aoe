@@ -5,7 +5,7 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        private static void BuildPortugueseGalleon(Transform root, Color team, int owner)
+        private static void BuildGalleon(Transform root, Color team, int owner)
         {
             const float length = 2.58f;
             var hull = new ArchitecturalGeometry();
@@ -17,7 +17,7 @@ namespace Frontier
             var glass = ArchitecturalMaterials.Get(Surface.Glass, new Color(.16f, .24f, .24f));
             var pennant = ArchitecturalMaterials.Get(Surface.Cloth, team);
 
-            BuildRiverHull(hull, 1.1f, length, team, World.PortugueseGalleon);
+            BuildRiverHull(hull, 1.1f, length, team, World.Galleon);
             // The raised sterncastle and broad double square rigs separate this silhouette from the Fluyt.
             deck.Box(new Vector3(0, .74f, -1.71f), new Vector3(1.27f, .49f, .92f), DarkWood);
             deck.Box(new Vector3(0, 1.01f, -1.85f), new Vector3(1.12f, .14f, .71f), Wood);

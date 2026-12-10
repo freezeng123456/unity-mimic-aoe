@@ -15,6 +15,7 @@ namespace Frontier
                 (definition.id!=FieldWorksWagon||ExpeditionRushActive)&&
                 (definition.id!=IndependenceFort||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
+                (definition.id!=Galleon||TrainingTransportFor(p.civilization)==Galleon)&&
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&
                 (definition.id!=NizamFusilier||HasNewOrderInfantry(player))&&
                 (definition.id!="longbow"||!HasBritishRangers(player))&&

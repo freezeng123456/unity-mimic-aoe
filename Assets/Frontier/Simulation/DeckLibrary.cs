@@ -8,6 +8,7 @@ namespace Frontier
         {
             var entity=rules.Entity(id);if(entity==null)return false;
             if(!string.IsNullOrEmpty(entity.civilization)&&entity.civilization!=civilization)return false;
+            if(id==World.Galleon&&World.TrainingTransportFor(civilization)!=World.Galleon)return false;
             return entity.excludedCivilizations==null||Array.IndexOf(entity.excludedCivilizations,civilization)<0;
         }
         public static bool CardAllowed(RuleCatalog rules,string civilization,CardDef card)

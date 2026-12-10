@@ -4179,6 +4179,51 @@
       "transportCapacity": 24
     },
     {
+      "id": "galleon",
+      "name": "Galleon",
+      "description": "Armed transport for 24 population. Moor beside a clear visible shore to recruit your infantry and cavalry. The ship stays in place and suspends fire while training.",
+      "producer": "dock",
+      "civilization": "",
+      "kind": 0,
+      "tags": 2048,
+      "waterborne": true,
+      "civilian": false,
+      "damageKind": 1,
+      "width": 1,
+      "depth": 1,
+      "batch": 1,
+      "canReceiveHealing": false,
+      "cost": {
+        "wood": 300,
+        "coin": 300
+      },
+      "repairCost": {
+        "wood": 300,
+        "coin": 300
+      },
+      "hp": 1040,
+      "radius": 1.18,
+      "speed": 2.95,
+      "vision": 24,
+      "damage": 40,
+      "siegeDamage": 48,
+      "range": 13.5,
+      "period": 3.25,
+      "windup": 0.5,
+      "projectileSpeed": 24,
+      "splash": 0.8,
+      "time": 54,
+      "population": 4,
+      "age": 2,
+      "trainXp": 32,
+      "killXp": 56,
+      "rangedResist": 0.3,
+      "siegeResist": 0.16,
+      "trainingLimit": 3,
+      "transportShip": true,
+      "transportCapacity": 24
+    },
+    {
       "id": "frigate",
       "name": "Frigate",
       "description": "Heavy fleet fighter. Durable broadside batteries excel against naval vessels. Slower and more expensive than a gunboat. Project rules P.",
@@ -22537,6 +22582,126 @@
       "unit": "tekkousen",
       "count": 1,
       "travel": 51
+    },
+    {
+      "id": "naval_galleon_coast",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "coast",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_france",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "france",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_ottoman",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "ottoman",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_portuguese",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "portuguese",
+      "age": 2,
+      "unit": "portuguese_galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_russia",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "russia",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_spanish",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "spanish",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_swedish",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "swedish",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_malta",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "malta",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_poland",
+      "name": "1 Galleon",
+      "description": "Deliver a Galleon to a completed harbor. Requires four population and a clear water launch.",
+      "civilization": "poland",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "naval_galleon_german",
+      "name": "1 Galleon + 2 Uhlans",
+      "description": "Deliver a Galleon to a completed harbor and two Uhlans to your land shipment receiver.",
+      "civilization": "german",
+      "age": 2,
+      "unit": "galleon",
+      "count": 1,
+      "travel": 45
+    },
+    {
+      "id": "mexico_captured_galleons_2",
+      "name": "2 Captured Galleons",
+      "description": "Pay 300 food and 300 wood for captured training ships. Delivery requires a completed harbor, housing and a clear water launch.",
+      "civilization": "mexico",
+      "age": 2,
+      "unit": "galleon",
+      "count": 2,
+      "travel": 45
+    },
+    {
+      "id": "mexico_captured_galleons_3",
+      "name": "3 Captured Galleons",
+      "description": "Pay 300 food and 300 wood for captured training ships. Delivery requires a completed harbor, housing and a clear water launch.",
+      "civilization": "mexico",
+      "age": 3,
+      "unit": "galleon",
+      "count": 3,
+      "travel": 45
     },
     {
       "id": "naval_transport",

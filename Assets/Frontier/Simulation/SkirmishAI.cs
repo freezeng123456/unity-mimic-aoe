@@ -423,9 +423,10 @@ namespace Frontier
                         !militaryCargo.fishingBoat&&(militaryCargo.tags&Tags.Villager)==0)continue;
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
                     if(shipmentPopulation>0&&shipmentPopulation>room)continue;
-                    if(card.coinCost>0)
+                    var shipmentPrice=World.ShipmentPrice(card);
+                    if(!shipmentPrice.Equals(default(Cost)))
                     {
-                        if(!CanSpend(new Cost(0,0,card.coinCost),workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
+                        if(!CanSpend(shipmentPrice,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
                         var unit=world.ShipmentUnit(player,card);
                         if(unit!=null&&world.PopulationCost(player,unit)*world.ShipmentCargoCount(player,card)>p.populationCap-p.usedPopulation-p.reservedPopulation)continue;
                         if(card.id=="river_port_flotilla_2")
@@ -436,7 +437,7 @@ namespace Frontier
                     }
                     float score=card.repeatable?0:8;score+=card.age*2;
                     if(card.folwarkBonusCap>0)score+=8*(world.ShipmentCargoCount(player,card)-card.count);
-                    score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-card.coinCost*.025f;
+                    score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-(shipmentPrice.food+shipmentPrice.wood+shipmentPrice.coin)*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
                     else if(!string.IsNullOrEmpty(card.unit)&&card.unit!=World.BankWagon&&!World.IsEdibleLivestock(card.unit)&&soldierCount<12)score+=15;

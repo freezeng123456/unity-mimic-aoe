@@ -69,6 +69,7 @@ namespace Frontier
             EntityDef unit,string producer,bool independence=false)
         {
             if(unit==null||unit.kind!=EntityKind.Unit||string.IsNullOrEmpty(producer))return int.MaxValue;
+            if(civilization==Mexico&&unit.id==Galleon&&producer=="dock")return int.MaxValue;
             if(unit.id==IncaCourier)return civilization==Inca&&producer is "town" or IncaTambo?2:int.MaxValue;
             if(civilization==Inca&&producer==IncaRidgeCitadel&&unit.id is IncaGuard or IncaBowman or IncaSlinger or IncaRavineRunner or IncaCordThrower or IncaMaulguard)return 3;
             if(civilization=="coast"&&producer=="barracks"&&unit.id=="longbow"&&
@@ -169,6 +170,7 @@ namespace Frontier
             int limit=UnitLimit(player,definition);
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);
+            if(IsGalleon(definition.id))count+=GalleonsInTransit(player,definition.id,arriving);
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;

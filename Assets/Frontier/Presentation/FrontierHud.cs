@@ -1021,9 +1021,15 @@ namespace Frontier
             if(t.autoVillagerSecondsSaved>0)parts.Add("Yörük arrival −"+t.autoVillagerSecondsSaved.ToString("0.#")+"s");
             return string.Join(", ",parts);
         }
+        private string ShipmentPriceSuffix(CardDef card)
+        {
+            var price=World.ShipmentPrice(card);
+            return price.Equals(default(Cost))?"":" · "+(price.food==0&&price.wood==0?price.coin+" coin":ShortCost(price));
+        }
+
         private string CardSummary(CardDef card)
         {
-            string price=card.coinCost>0?"  ·  "+card.coinCost+" coin":"";
+            string price=ShipmentPriceSuffix(card);
             var unit=game.Rules.Entity(card.unit);
             if(unit!=null)
             {
@@ -1054,6 +1060,7 @@ namespace Frontier
         {
             int escorts=game.World.ShipmentEscortCount(game.ObserverPlayer,card);
             string summary=CardSummary(card);
+            string price=ShipmentPriceSuffix(card);
             var original=game.Rules.Entity(card.unit);
             var output=game.World.ShipmentUnit(game.ObserverPlayer,card);
             if(homeBritishRangers&&card.id==World.SiegeArcheryCard)summary="Rangers gain 15% base attack and health.";
@@ -1062,12 +1069,10 @@ namespace Frontier
                 game.World.PopulationCost(game.ObserverPlayer,output)!=output.population))
             {
                 int count=HomeCityCargoCount(card);
-                summary=count+" × "+output.name+" · "+(count*game.World.PopulationCost(game.ObserverPlayer,output))+" population"+
-                    (card.coinCost>0?" · "+card.coinCost+" coin":"");
+                summary=count+" × "+output.name+" · "+(count*game.World.PopulationCost(game.ObserverPlayer,output))+" population"+price;
             }
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
-                summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+
-                    (card.coinCost>0?" · "+card.coinCost+" coin":"");
+                summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+price;
             if(card.id==World.SpanishReconquistaCard&&HomeCityCargoCount(card)==0)summary="Unlocks the Recruitment Mission";
             if(card.paddockWagon)summary+="\n+ 1 Pasture Wagon";
             return escorts>0?summary+"\n+"+escorts+" Uhlans escort  ·  "+game.World.ShipmentPopulation(game.ObserverPlayer,card)+" population total":summary;
@@ -1160,8 +1165,10 @@ namespace Frontier
                 return "Build Fune to fish and ferry troops, Atakebune to land new infantry, and Tekkousen for shore bombardment. Ships repair at a paid berth.";
             if(entity.def.id=="dock"&&entity.owner>=0&&world.Players[entity.owner].civilization=="river")
                 return "Build the Fluyt from Age II. It carries land troops and trains infantry and cavalry at a visible clear shore.";
-            if(entity.def.id=="dock"&&entity.owner>=0&&world.Players[entity.owner].civilization==World.Portuguese)
-                return "Build the Age II Galleon to ferry an army and recruit infantry or cavalry beside a visible clear shore.";
+            if(entity.def.id=="dock"&&entity.owner>=0&&World.IsGalleon(World.TrainingTransportFor(world.Players[entity.owner].civilization)))
+                return world.Players[entity.owner].civilization==World.Mexico
+                    ?"Receive Captured Galleons at a completed harbor, then recruit infantry or cavalry beside a visible clear shore."
+                    :"Build the Age II Galleon to ferry an army and recruit infantry or cavalry beside a visible clear shore.";
             return ModeDescription(world,entity.def,original);
         }
         private static string ModeDescription(World world,EntityDef definition,string original)

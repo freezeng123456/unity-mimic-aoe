@@ -173,7 +173,7 @@ namespace Frontier
             if(b.def.id==SummerPalace)return "Choose an automatic Summer Palace formation";
             if(!research&&GetBannerArmy(item)!=null)return BannerArmyReason(player,b,item);
             if(!research&&IsBannerProducer(b.def.id))return "Recruit a complete Banner Army";
-            bool mobileProducer=b.def.kind==EntityKind.Unit&&!research&&CanTrainFromMobileProducer(b.def,Rules.Entity(item));
+            bool mobileProducer=b.def.kind==EntityKind.Unit&&!research&&CanTrainFromMobileProducer(b.def,Rules.Entity(item),P(player).civilization);
             if(b.def.kind!=EntityKind.Building&&!mobileProducer)return "Select a completed production building";
             var p=P(player);
             if(!research&&b.def.id=="factory")return "Use factory artillery mode";
@@ -211,6 +211,7 @@ namespace Frontier
                 if((d.id is PolishBorderHorse or PolishFrontierArcher)&&b.folwarkCharter!=FolwarkCharter.Remount)return "Requires Remount charter";
                 if(d.id==PolishPig&&b.folwarkCharter!=FolwarkCharter.Pasture)return "Requires Pasture charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
+                if(d.id==Galleon&&p.civilization==Mexico&&b.def.id=="dock")return "Request Captured Galleons from the Home City";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
@@ -402,7 +403,8 @@ namespace Frontier
             {
                 string reason=ShipmentReason(c.player,c.item);if(reason!="")return CommandResult.Fail(reason);
                 var card=Rules.Card(c.item);
-                if(card.coinCost>0)Pay(c.player,new Cost(0,0,card.coinCost),0,"Shipment "+card.name+" ("+card.id+")");
+                var price=ShipmentPrice(card);
+                if(!price.Equals(default(Cost)))Pay(c.player,price,0,"Shipment "+card.name+" ("+card.id+")");
                 string shipmentName=ShipmentName(c.player,card);
                 int quote=card.folwarkBonusCap>0||card.id==SpanishReconquistaCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
@@ -433,7 +435,7 @@ namespace Frontier
                     return "Your team already has a road charter active or in transit";
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft)
+            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft||IsGalleon(shippedUnit?.id))
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
@@ -442,8 +444,11 @@ namespace Frontier
             {if(!Layout.HasWater)return "Naval shipment needs water";if(FindNavalReceiver(player)==null)return "Build a completed harbor for this shipment";}
             string industrialReason=IndustrialShipmentReason(player,card);
             if(industrialReason!="")return industrialReason;
-            if(card.coinCost<0)return "Invalid shipment cost";
-            if(card.coinCost>0&&!(p.resources.coin>=card.coinCost))return "Need "+card.coinCost+" coin for this shipment";
+            var price=ShipmentPrice(card);
+            if(price.food<0||price.wood<0||price.coin<0)return "Invalid shipment cost";
+            if(price.food>0&&!(p.resources.food>=price.food)||price.wood>0&&!(p.resources.wood>=price.wood)||
+                price.coin>0&&!(p.resources.coin>=price.coin))
+                return "Need "+(price.food==0&&price.wood==0?price.coin+" coin":price.ToString())+" for this shipment";
             return "";
         }
         private void AddBuilder(EntityState building,bool yorukTownBuilder=false)
@@ -704,7 +709,7 @@ namespace Frontier
                 b.status=b.def.id switch
                 {
                     Atakebune=>"Move beside a clear shore to land recruits",
-                    Fluyt or PortugueseGalleon=>"Shore blocked; clear the landing or cancel recruitment",
+                    Fluyt or Galleon or PortugueseGalleon=>"Shore blocked; clear the landing or cancel recruitment",
                     _=>"Production exit blocked"
                 };
                 return;

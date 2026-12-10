@@ -47,11 +47,13 @@ namespace Frontier.Tests
             Assert.AreEqual(eventCount, world.Events.Count);
         }
 
-        [Test]
-        public void PaidShipmentDebitsOnceBeforeTransitAndArrivesAfterHousingOpens()
+        [TestCase(30f, 45f)]
+        [TestCase(-.0005f, -.0005f)]
+        public void PaidShipmentDebitsOnceBeforeTransitAndArrivesAfterHousingOpens(float food, float wood)
         {
             var world = Prepare(100, 100);
             var player = world.Players[0];
+            player.resources = new Cost(food, wood, 100);
             var card = world.Rules.Card(CardId);
             player.populationCap = player.usedPopulation;
             int eventCount = world.Events.Count;
@@ -61,7 +63,7 @@ namespace Frontier.Tests
             var accepted = Ship(world);
             Assert.IsTrue(accepted.accepted, accepted.reason);
             Assert.AreEqual(1, player.shipmentTokens);
-            Assert.AreEqual(new Cost(30, 45, 0), player.resources);
+            Assert.AreEqual(new Cost(food, wood, 0), player.resources);
             Assert.AreEqual(100, player.spent.coin);
             Assert.AreEqual("Payment", world.Events[eventCount].kind);
             StringAssert.Contains(CardId, world.Events[eventCount].message);

@@ -82,7 +82,7 @@ namespace Frontier
             {
                 if(!world.AreEnemies(player,enemy.owner)||!world.IsVisible(player,enemy))continue;
                 if(enemy.def.waterborne&&Armed(enemy)&&ThreatensWaterAsset(enemy,own,result.dockPoint))
-                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen||enemy.def.id==World.PortugueseGalleon;}
+                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen||World.IsGalleon(enemy.def.id);}
                 if(enemy.def.kind==EntityKind.Building&&ReachableShoreTarget(origin,enemy,gunboat,ref budget))shoreTarget=true;
             }
             string trainingTransport=World.TrainingTransportFor(p.civilization);
@@ -124,7 +124,7 @@ namespace Frontier
             }
             return food;
         }
-        bool Available(string id){var d=world.Rules.Entity(id);return d!=null&&world.EntityAvailable(player,d)&&world.UnitAge(player,d)<=world.Players[player].age;}
+        bool Available(string id){var d=world.Rules.Entity(id);return d!=null&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,"dock")<=world.Players[player].age;}
         int Count(string id)=>world.UnitCountIncludingProduction(player,id);
         internal int FishingFleetSize()
         {

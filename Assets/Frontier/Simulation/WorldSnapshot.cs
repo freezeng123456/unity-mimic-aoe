@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSharedGalleonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseGalleonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemovePortugueseOrdenancaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishPapalGuardRules(previous)&&hash==RulesHash(previous))return true;
@@ -951,7 +952,7 @@ namespace Frontier
                     if(job.kind=="Train"&&job.item==NizamFusilier)
                     {
                         var recruit=rules.Entity(NizamFusilier);
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id is "barracks" or Galleon&&
                             s.players[e.owner].state.civilization=="ottoman"&&s.players[e.owner].state.age>=recruit.age&&
                             Array.IndexOf(s.players[e.owner].technologies,NewOrderInfantryTechnology)>=0&&
                             job.count<=recruit.batch&&job.population==job.count&&ValidOttomanTrainingPayment(recruit,job,s.players[e.owner].technologies),
@@ -960,13 +961,13 @@ namespace Frontier
                     if(job.kind=="Train"&&job.item is "janissary" or "azap" or Humbaraci)
                     {
                         var recruit=rules.Entity(job.item);
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==recruit.producer&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&(definition.id==recruit.producer||definition.id==Galleon)&&
                             s.players[e.owner].state.civilization=="ottoman"&&s.players[e.owner].state.age>=recruit.age&&
                             job.count<=recruit.batch&&job.population==job.count*recruit.population&&
                             ValidOttomanTrainingPayment(recruit,job,s.players[e.owner].technologies),"Ottoman training receipt");
                     }
                     if(job.kind=="Train"&&job.item==BritishRanger)
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id is "barracks" or Galleon&&
                             (hasBritishRangers[e.owner]||Array.IndexOf(s.players[e.owner].technologies,QueensRangersTechnology)>=0)&&
                             job.count<=rules.Entity(BritishRanger).batch&&job.population==job.count&&
                             job.paid.Equals(rules.Entity(BritishRanger).cost*job.count),"Ranger training receipt");
@@ -1079,16 +1080,14 @@ namespace Frontier
                         Require(recruit!=null&&
                             TrainingTransportFor(owner.state.civilization)==(shipRecruitment?definition.id:job.item)&&
                             (shipRecruitment?saved.orders.Length==0&&e.fireAt<0:definition.id=="dock")&&
-                            owner.state.age>=MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,recruit,definition.id,independence)&&
-                            job.count<=recruit.batch&&job.population==job.count*recruit.population&&
-                            job.paid.Equals(recruit.cost*job.count)&&job.duration==recruit.time&&job.elapsed<=job.duration,
+                            ValidTrainingTransportReceipt(rules,owner,definition.id,recruit,job,independence),
                             "Training transport receipt");
                     }
                     if(!shipRecruitment&&(definition.kind==EntityKind.Unit||job.kind=="Train"&&job.item==WarDog))
                     {
                         var recruit=rules.Entity(job.item);
                         bool japaneseMobileProducer=definition.id==Daimyo||definition.id==Atakebune;
-                        Require(e.Alive&&e.Complete&&e.owner>=0&&job.kind=="Train"&&CanTrainFromMobileProducer(definition,recruit)&&
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&job.kind=="Train"&&CanTrainFromMobileProducer(definition,recruit,s.players[e.owner].state.civilization)&&
                             s.players[e.owner].state.civilization==recruit.civilization&&
                             (japaneseMobileProducer?job.count<=TrainingBatchLimit(recruit,Array.IndexOf(s.players[e.owner].technologies,BushidoPrinciples)>=0):job.count==1)&&
                             job.population==job.count*recruit.population,
@@ -1131,7 +1130,7 @@ namespace Frontier
                         int batchCount=FixedTrainingBatch(Russian,job.item);
                         Cost cost=job.item=="villager"?RussianSettlerCost:unit.cost;
                         Require(e.Alive&&e.Complete&&e.owner>=0&&s.players[e.owner].state.civilization==Russian&&
-                            definition.id==unit.producer&&s.players[e.owner].state.age>=UnitAge(rules,Russian,unit)&&
+                            (definition.id==unit.producer||definition.id==Galleon)&&s.players[e.owner].state.age>=UnitAge(rules,Russian,unit)&&
                             job.count==batchCount&&job.population==unit.population*batchCount&&job.paid.Equals(cost*batchCount)&&
                             job.duration==TrainingDuration(Russian,unit)&&job.elapsed<=job.duration,"Russian training batch receipt");
                         russianBatchPopulation[e.owner]+=job.population;

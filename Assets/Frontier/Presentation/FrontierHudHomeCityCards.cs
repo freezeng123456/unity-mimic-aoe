@@ -137,7 +137,7 @@ namespace Frontier
                 text+="\n"+tech.description;
             text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+(card.travel/game.World.ShipmentTravelRate(game.ObserverPlayer)).ToString("0")+"s transit";
             if(game.World.ExpeditionRushActive)text+=" · Field Works Wagon included";
-            text+="\nCost: 1 shipment opportunity"+(card.coinCost>0?" + "+card.coinCost+" coin":"");
+            text+="\nCost: 1 shipment opportunity"+ShipmentPriceSuffix(card);
             foreach(var shipment in game.World.Players[game.ObserverPlayer].shipments)
                 if(shipment.card==card.id){text+="\nIn transit"+(shipment.waiting!=""?": "+shipment.waiting:"");break;}
             text+="\n"+(game.IsWatching?"Watching this player's deck":reason!=""?reason:"Click to send this shipment");
@@ -152,13 +152,15 @@ namespace Frontier
             int uses=game.World.ShipmentUsesRemaining(player.id,card);
             string state=transit?(available?"IN TRANSIT · READY":"IN TRANSIT"):uses==0?"SENT":available?"READY":
                 card.age>player.age?"LOCKED · AGE "+HomeCityAge131(card.age):player.shipmentTokens<=0?"LOCKED · EARN XP":"LOCKED";
-            if(available&&card.coinCost>0&&!transit)state+=" · "+card.coinCost+" C";
+            var price=World.ShipmentPrice(card);
+            bool paid=!price.Equals(default(Cost));
+            if(available&&paid&&!transit)state+=" · "+ShortCost(price);
             if(available&&uses==int.MaxValue&&!transit)state+=" · REPEATABLE";
             visual.state.text=state;
             // The header already shows the shared shipment opportunity count.
             // Individual cards still explain age locks, costs and transit.
             bool sharedXpLock=!transit&&uses>0&&card.age<=player.age&&player.shipmentTokens<=0;
-            bool ordinaryReady=available&&!transit&&card.coinCost<=0&&uses!=int.MaxValue;
+            bool ordinaryReady=available&&!transit&&!paid&&uses!=int.MaxValue;
             visual.stateBand.gameObject.SetActive(!sharedXpLock&&!ordinaryReady);
             if(visual.quantity!=null)
             {

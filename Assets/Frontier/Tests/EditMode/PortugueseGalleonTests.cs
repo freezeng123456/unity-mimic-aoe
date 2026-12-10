@@ -145,7 +145,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeGalleon(RuleCatalog rules)
         {
-            var old = SnapshotCodec.Clone(rules);
+            var old = SharedGalleonTests.CatalogBeforeSharedGalleon(rules);
             old.entities = old.entities.Where(e => e.id != World.PortugueseGalleon).ToArray();
             return old;
         }

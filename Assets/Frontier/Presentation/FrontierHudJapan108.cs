@@ -9,7 +9,7 @@ namespace Frontier
     {
         private Text homeDestination108;
         private bool homeMeiji111,mobileRecruitmentMeiji111,ageChoicesMeiji111;
-        private bool mobileRecruitmentBushido112,mobileRecruitmentOrdenanca;
+        private bool mobileRecruitmentBushido112,mobileRecruitmentOrdenanca,mobileRecruitmentRangers,mobileRecruitmentNizam;
         private float homeCrateMultiplier112,ageChoicesCrateMultiplier112;
         private int ageChoicesTrastamaraArrivals;
         private Transform mobileRecruitmentBox111,ageChoicesBox111;
@@ -22,7 +22,9 @@ namespace Frontier
             bool restored=game.World.HasMeijiRestoration(game.LocalPlayerSlot);
             if(mobileRecruitmentBox111!=null&&(mobileRecruitmentMeiji111!=restored||
                 mobileRecruitmentBushido112!=game.World.Players[game.LocalPlayerSlot].technologies.Contains(World.BushidoPrinciples)||
-                mobileRecruitmentOrdenanca!=game.World.HasPortugueseOrdenanca(game.LocalPlayerSlot)))
+                mobileRecruitmentOrdenanca!=game.World.HasPortugueseOrdenanca(game.LocalPlayerSlot)||
+                mobileRecruitmentRangers!=game.World.CanTrainBritishRangers(game.LocalPlayerSlot)||
+                mobileRecruitmentNizam!=game.World.HasNewOrderInfantry(game.LocalPlayerSlot)))
                 ShowMobileRecruitment(game.World.Get(mobileRecruitmentProducer111));
             else if(ageChoicesBox111!=null&&(ageChoicesMeiji111!=restored||
                 ageChoicesCrateMultiplier112!=game.World.ConsulateCrateMultiplier(game.LocalPlayerSlot)||
@@ -99,6 +101,8 @@ namespace Frontier
             mobileRecruitmentBox111=box;mobileRecruitmentProducer111=producer.id;mobileRecruitmentMeiji111=world.HasMeijiRestoration(player);
             mobileRecruitmentBushido112=world.Players[player].technologies.Contains(World.BushidoPrinciples);
             mobileRecruitmentOrdenanca=world.HasPortugueseOrdenanca(player);
+            mobileRecruitmentRangers=world.CanTrainBritishRangers(player);
+            mobileRecruitmentNizam=world.HasNewOrderInfantry(player);
             string briefing=World.IsTrainingTransport(producer.def.id)
                 ?"Stop beside a visible clear shore. Cancel recruitment to sail before the queue finishes."
                 :producer.def.waterborne?"Recruits wait until the ship approaches a clear land shore."
@@ -109,7 +113,8 @@ namespace Frontier
             foreach(var unit in units)
             {
                 int age=world.MinimumTrainingAge(player,unit,producer.def.id);
-                int count=batchTraining?world.TrainingBatchLimit(player,unit):1;
+                int fixedCount=world.TrainingBatchSize(player,unit.id);
+                int count=fixedCount>1?fixedCount:batchTraining?world.TrainingBatchLimit(player,unit):1;
                 string reason=world.ProductionReason(player,producer,unit.id,false,count);
                 string Caption(string availability)=>
                     $"{unit.name} ×{count} · AGE {age}\n{ShortCost(world.UnitCost(player,unit)*count)} · {unit.population*count} POP\n{(availability==""?unit.description:availability)}";
@@ -128,9 +133,10 @@ namespace Frontier
                 });
                 row++;
             }
-            Button(box,batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",new Rect(25,footer,220,53),()=>{
-                batchTraining=!batchTraining;ShowMobileRecruitment(producer);
-            },"Choose one unit or the allowed batch per order.");
+            if(Array.Exists(units,unit=>world.TrainingBatchSize(player,unit.id)==1&&world.TrainingBatchLimit(player,unit)>1))
+                Button(box,batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",new Rect(25,footer,220,53),()=>{
+                    batchTraining=!batchTraining;ShowMobileRecruitment(producer);
+                },"Choose one unit or the allowed batch per order.");
             Button(box,"BACK TO FIELD",new Rect(634,footer,200,53),CloseModal);
 
             void RefreshRows()
