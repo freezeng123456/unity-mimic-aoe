@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveBurnet(RuleCatalog rules)
         {
+            TexasMarinesTests.RemoveMarines(rules);
             rules.cards=rules.cards.Where(card=>card.id!=World.TexasBurnetCard).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.TexasBurnetPermit).ToArray();
             var route=rules.revolutions.Single(revolt=>revolt.id==World.TexasRevolt);

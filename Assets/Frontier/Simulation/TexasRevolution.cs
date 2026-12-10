@@ -135,6 +135,8 @@ namespace Frontier
             if (texas && !string.IsNullOrEmpty(player.state.regionalRevolt)) return false;
             if (texas && (player.state.politicalPhase == PoliticalPhase.CivilianRebuilt) != PoliticalCardDelivered(player, TexasSettlementCard))
                 return false;
+            if ((Array.IndexOf(player.technologies, TexasMarinesPermit)>=0)!=PoliticalCardDelivered(player, TexasMarinesCard))
+                return false;
             foreach (var tech in player.technologies)
             {
                 if (!tech.StartsWith(TexasPrefix, StringComparison.Ordinal)) continue;

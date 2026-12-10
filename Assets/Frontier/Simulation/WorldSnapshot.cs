@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasMarinesRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasFrontlineRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasCommandRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasStatehoodRules(previous)&&hash==RulesHash(previous))return true;
@@ -303,6 +304,9 @@ namespace Frontier
                             Require(p.state.resources.Equals(s.players[ally].state.resources),"team resource balances disagree");
                 Require(SnapshotCodec.Finite(p.state.influence)&&p.state.influence>=0&&p.state.influence<=InfluenceLimit&&
                     (UsesInfluence(p.state.civilization)||p.state.influence==0),"Influence balance");
+                float levyReadyAt=p.state.texasLevyReadyAt;
+                Require(SnapshotCodec.Finite(levyReadyAt)&&levyReadyAt>=0&&levyReadyAt<=s.time+TexasLevyCooldown+.01f&&
+                    (levyReadyAt==0||p.state.revolutionId==TexasRevolt&&Array.IndexOf(p.technologies,TexasLevy)>=0),"Texas levy cooldown");
                 var diplomacy=p.state;
                 bool activeRelation=!string.IsNullOrEmpty(diplomacy.consulateRelation);
                 bool pendingRelation=!string.IsNullOrEmpty(diplomacy.consulatePendingRelation);
@@ -645,6 +649,9 @@ namespace Frontier
                 if(e.prospectedMine)
                     Require(definition.id=="mine"&&e.owner==-1&&e.Complete&&e.remaining>=0&&e.remaining<=ProspectedGold,
                         "prospected gold seam");
+                if(!s.hasScenarioDocument&&definition.id==TexasMarine&&e.Alive)
+                    Require(e.owner>=0&&s.players[e.owner].state.revolutionId==TexasRevolt&&
+                        Array.IndexOf(s.players[e.owner].technologies,TexasMarinesPermit)>=0,"Texian Marine ownership");
                 if(StateCapitolAsset(definition.id)&&e.Alive)
                     Require(e.owner>=0&&HasRevolutionStatehood(s.players[e.owner])&&
                         (definition.id!=CaliforniaCapitol||++stateCapitols[e.owner]<=1),"State Capitol asset ownership and limit");
@@ -982,8 +989,9 @@ namespace Frontier
                             pendingBritishChurchResearch.Add((e.owner,reform.id)),"British church research receipt");
                     }
                     if(job.kind=="Research"&&rules.Tech(job.item)?.levyCount>0)
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="town"&&
-                            ValidTownLevyReceipt(rules,s.players[e.owner],job)&&pendingTownLevies.Add((e.owner,job.item)),
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&
+                            (job.item==TexasLevy?TexasLevyProducer(definition.id):definition.id=="town")&&
+                            ValidTownLevyReceipt(rules,s.players[e.owner],job,s.time)&&pendingTownLevies.Add((e.owner,job.item)),
                             "Town levy receipt");
                     if(job.kind=="Research"&&IsPalaceResearch(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="mosque"&&

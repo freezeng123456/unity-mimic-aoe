@@ -262,7 +262,7 @@ namespace Frontier
             copy.teamTreasurer=null;
             return copy;
         }
-        public PoliticalPhase politicalPhase; public string revolutionId=""; public float revolutionAt,civilianRebuiltAt;
+        public PoliticalPhase politicalPhase; public string revolutionId=""; public float revolutionAt,civilianRebuiltAt,texasLevyReadyAt;
         public readonly HashSet<string> technologies=new HashSet<string>();
         public readonly HashSet<string> sentCards=new HashSet<string>(); public readonly List<string> deck=new List<string>();
         public readonly List<RewardJob> rewards=new List<RewardJob>();

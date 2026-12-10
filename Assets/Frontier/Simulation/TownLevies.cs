@@ -14,6 +14,12 @@ namespace Frontier
         public const string OttomanCityLevy="ottoman_city_levy";
         public const string OttomanCityDefenseCard="card_ottoman_city_defense";
         public const string TownMilitiaCard="card_town_militia";
+        public const float TexasLevyCooldown=160f;
+
+        public static bool TexasLevyProducer(string building)=>building is "town" or "tower" or IndependenceFort;
+
+        public float TexasLevyCooldownRemaining(int player)=>
+            HasTexasRevolt(player)?Mathf.Max(0,P(player).texasLevyReadyAt-Time):0;
 
         public static bool HasEuropeanTownLevy(string civilization)=>
             civilization is "coast" or "river" or "france" or "ottoman" or Portuguese or Spanish or German or "swedish" or Russian;
@@ -23,7 +29,8 @@ namespace Frontier
             (technology.id!=TownConscription||civilization!="ottoman")&&
             (technology.id!=OttomanCityLevy||civilization=="ottoman");
 
-        public EntityDef TownLevyUnit(int player)=>Rules.Entity(HasTexasRevolt(player)?TexasMinuteman:P(player)?.civilization=="ottoman"?Bashibozuk:Militiaman);
+        public EntityDef TownLevyUnit(int player)=>Rules.Entity(HasTexasMarines(player)?TexasMarine:
+            HasTexasRevolt(player)?TexasMinuteman:P(player)?.civilization=="ottoman"?Bashibozuk:Militiaman);
 
         public IEnumerable<TechDef> TownLevyOptions(int player)
         {
@@ -39,43 +46,53 @@ namespace Frontier
         {
             var owner=P(player);
             if(!TownLevyAvailable(owner.civilization,owner.revolutionId,technology))return "No levy available for this civilization";
+            if(technology.id==TexasLevy)
+            {
+                float remaining=TexasLevyCooldownRemaining(player);
+                if(remaining>0)return $"Levy recharging · {Mathf.CeilToInt(remaining)}s";
+            }
             var unit=TownLevyUnit(player);
             if(owner.usedPopulation+owner.reservedPopulation+PopulationCost(player,unit)*technology.levyCount>
                 Mathf.Min(owner.populationCap,Rules.populationLimit))return "Need more housing for the levy";
             return "";
         }
 
-        bool TryDeliverTownLevy(EntityState town,ProductionJob job,TechDef technology)
+        bool TryDeliverTownLevy(EntityState producer,ProductionJob job,TechDef technology)
         {
-            var owner=P(town.owner);
-            var unit=TownLevyUnit(town.owner);
+            var owner=P(producer.owner);
+            var unit=TownLevyUnit(producer.owner);
             if(owner.usedPopulation+job.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {
-                town.status="Levy waiting for housing";
+                producer.status="Levy waiting for housing";
                 return false;
             }
-            if(!FindSpawnPositions(town,job.count,unit,out var positions))
+            if(!FindSpawnPositions(producer,job.count,unit,out var positions))
             {
-                town.status="Town Center exit blocked";
+                producer.status=producer.def.name+" exit blocked";
                 return false;
             }
             owner.reservedPopulation=Mathf.Max(0,owner.reservedPopulation-job.population);
             var defenders=new List<EntityState>(job.count);
-            foreach(var position in positions)defenders.Add(Spawn(unit.id,town.owner,position));
-            AssignProducerRally(town,defenders);
-            town.status="Levy ready";
-            Emit("TownLevyMustered",town.owner,town.id,unit.id,technology.levyCount,defenders[0].id);
+            foreach(var position in positions)defenders.Add(Spawn(unit.id,producer.owner,position));
+            AssignProducerRally(producer,defenders);
+            if(technology.id==TexasLevy)
+            {
+                owner.texasLevyReadyAt=Time+TexasLevyCooldown;
+                if(unit.trainXp>0)AwardXp(producer.owner,unit.trainXp*defenders.Count,producer.id,"Texian Marines recruited");
+            }
+            producer.status="Levy ready";
+            Emit("TownLevyMustered",producer.owner,producer.id,unit.id,technology.levyCount,defenders[0].id);
             return true;
         }
 
-        private static bool ValidTownLevyReceipt(RuleCatalog rules,PlayerSnapshot player,ProductionJob job)
+        private static bool ValidTownLevyReceipt(RuleCatalog rules,PlayerSnapshot player,ProductionJob job,float time)
         {
             var technology=rules.Tech(job.item);
             var civilization=player.state.civilization;
             var revolution=player.state.revolutionId;
             var unit=rules.Entity(revolution==TexasRevolt?TexasMinuteman:civilization=="ottoman"?Bashibozuk:Militiaman);
             return TownLevyAvailable(civilization,revolution,technology)&&player.state.age>=technology.age&&
-                Array.IndexOf(player.technologies,technology.id)<0&&
+                (technology.id==TexasLevy?player.state.texasLevyReadyAt<=time:Array.IndexOf(player.technologies,technology.id)<0)&&
                 (string.IsNullOrEmpty(technology.requires)||Array.IndexOf(player.technologies,technology.requires)>=0)&&
                 job.count==technology.levyCount&&job.population==unit.population*job.count&&
                 job.paid.Equals(technology.cost)&&job.duration==technology.time&&job.elapsed<=job.duration;

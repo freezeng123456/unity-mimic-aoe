@@ -569,7 +569,7 @@
       "killXp": 0,
       "id": "mx_texas_minuteman",
       "name": "Texas Minuteman",
-      "description": "Emergency defender raised at the town center. Health falls over time.",
+      "description": "Emergency defender summoned at Town Centers, Outposts and Forts. Health falls over time.",
       "hp": 220,
       "speed": 4,
       "vision": 15,
@@ -588,6 +588,52 @@
       ],
       "civilization": "mexico",
       "requiredRevolution": "rev_mexico_texas"
+    },
+    {
+      "kind": 0,
+      "tags": 1,
+      "radius": 0.4,
+      "damageKind": 1,
+      "range": 12,
+      "siegeRange": 6,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "windup": 0.35,
+      "projectileSpeed": 34,
+      "siegeDamage": 41.25,
+      "population": 1,
+      "age": 4,
+      "meleeResist": 0.2,
+      "killXp": 14,
+      "id": "mx_texas_marine",
+      "name": "Texian Marine",
+      "description": "Permanent infantry. Fires on ships at range 20, counters artillery and deals heavy siege damage.",
+      "hp": 220,
+      "speed": 4,
+      "vision": 23,
+      "damage": 28,
+      "meleeDamage": 13,
+      "healthDecay": 0,
+      "bonuses": [
+        {
+          "tags": 16384,
+          "multiplier": 2
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.25
+        }
+      ],
+      "civilization": "mexico",
+      "requiredRevolution": "rev_mexico_texas",
+      "trainXp": 14,
+      "canReceiveHealing": false,
+      "rangedBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 2
+        }
+      ]
     },
     {
       "id": "italian_galleass",
@@ -12832,6 +12878,18 @@
       ]
     },
     {
+      "id": "mx_texas_marines_permit",
+      "name": "Texas Marines",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "",
+      "health": 0.5,
+      "attack": 0.5,
+      "units": [
+        "mx_texas_marine"
+      ]
+    },
+    {
       "id": "mx_texas_burnet_permit",
       "name": "Land of Burnet",
       "description": "Doubles the Inspiring Flag radius and grants allied land units 10% more hit points while inside it.",
@@ -12943,7 +13001,7 @@
     {
       "id": "mx_texas_levy",
       "name": "Levy Minutemen",
-      "description": "Pays for six emergency defenders. Once per player.",
+      "description": "Pays for six defenders at a Town Center, Outpost or Fort. These buildings share a 160-second cooldown.",
       "civilization": "mexico",
       "building": "town",
       "age": 4,
@@ -21489,6 +21547,16 @@
       "count": 2,
       "coinCost": 500,
       "travel": 38,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
+      "id": "mx_texas_marines",
+      "name": "Texas Marines",
+      "description": "Upgrades current Minutemen and future levies to permanent Imperial Texian Marines with long-range fire against ships.",
+      "tech": "mx_texas_marines_permit",
+      "travel": 35,
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
@@ -31551,6 +31619,7 @@
         "mx_texas_settlement",
         "mx_texas_statehood",
         "mx_texas_land_of_burnet",
+        "mx_texas_marines",
         "mx_texas_forts",
         "mx_texas_army",
         "mx_texas_powder",

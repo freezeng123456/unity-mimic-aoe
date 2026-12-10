@@ -46,6 +46,48 @@ namespace Frontier.Tests
         }
 
         [UnityTest]
+        public IEnumerator TexasMarinesShipThroughTheHudAndShareLevyAvailability()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,3000,0,"Texas Marines input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var outpost=world.Spawn("tower",0,town.position+new Vector2(12,12));
+            var fort=world.Spawn(World.IndependenceFort,0,town.position+new Vector2(0,17));
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("TEXAS MARINES")));
+            Assert.AreEqual(World.TexasMarinesCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasMarinesCard).travel+.1f);
+            yield return Press(Key.Escape);
+
+            game.Controls.Select(outpost);
+            yield return Ready();
+            var muster=FindButton("Levy Marines");
+            Assert.IsTrue(muster.interactable);
+            yield return Click(ButtonCenter(muster));
+            Assert.AreEqual(World.TexasLevy,outpost.queue.Single().item);
+            world.Tick(5.1f);
+            Assert.AreEqual(6,world.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==World.TexasMarine));
+
+            game.Controls.Select(fort);
+            yield return Ready();
+            Assert.IsFalse(FindButton("Levy Marines").interactable);
+            world.Tick(World.TexasLevyCooldown+.1f);
+            yield return Ready();
+            Assert.IsTrue(FindButton("Levy Marines").interactable);
+        }
+
+        [UnityTest]
         public IEnumerator TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud()
         {
             game.PlayerCivilization=World.Mexico;

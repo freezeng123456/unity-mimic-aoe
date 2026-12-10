@@ -1,0 +1,92 @@
+{
+  "candidate": 296,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "da6e365f5903aab99dc106b6f967487a61c31ac4",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "1ea1160dcd2b5a250e7f75e4c4f687e76b33c7cd8567897df7566a7af48131d2",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "5af03bafcad690ca366a1c5a7b7f02cf64414ac3ba272f9dbc8bdcd049f0c330",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "90ec3c13398928397d018fd864b187066a69702268b5d0c23cb3728809b6c2c6",
+    "Assets/Frontier/Simulation/Economy.cs": "a0236ffb9d3931c84949c4f1f74dfcb7366bcf711ca4e628d5b82b485790091c",
+    "Assets/Frontier/Simulation/Model.cs": "8a9c95ff847278e50da3d57265c51b0f1943ad302419a970b1ab08aa7f4621e1",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "9cd4fc97d0b47b54ef1467202ccf97d8844689582ee03d96d157d5c219c54241",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "e98d6a6a69598a6f49341ee5c325d3bec1378d861980303e67d1f1c90a5f40aa",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "0917ca768d4ace0335846ddc10aed32416a77a6bd6c6e43f128860d3d152d815",
+    "Assets/Frontier/Simulation/TexasMarines.cs": "6788d190ae4829c97b3f30b5986308bddd3de8a9509448b0326e0aad25d7fc1d",
+    "Assets/Frontier/Simulation/TexasMarines.cs.meta": "5c7672a81ff8f69cc7834dd39437f8b679d8b6947d9f67e73dc74ce8ba2ed8bd",
+    "Assets/Frontier/Simulation/TexasRevolution.cs": "124dcc83cd6559978b4f8ce77b3a2243aee3ab32891a645cf032d6f9893ac117",
+    "Assets/Frontier/Simulation/TownLevies.cs": "bcaadcc999c822196b3f5df4e3edc7671bdf7cbdd19a2aee4458ea3e2050ec8d",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "06bfa122a84827822ae3e19bc1f1d32418356101f324e995732c35f9ba68609a",
+    "Assets/Frontier/Tests/EditMode/TexasFrontlineTests.cs": "0b1374ed52ea63940a9d17a7494d18b582c111aa97af5d96eb6da6ef4040581c",
+    "Assets/Frontier/Tests/EditMode/TexasMarinesTests.cs": "e1987a5a7e51e3f1c9d4a5f3a0b72e0fcf251d4e2785327c70589e06c77e99a1",
+    "Assets/Frontier/Tests/EditMode/TexasMarinesTests.cs.meta": "62380d50dd63754dca492828375d60007dbab61a270e240533c61494ec431df3",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "a327afdf9a125f1f43b954d92abcaede1f2a9e0a734aa6248a1185b3cdc64805",
+    "Assets/Resources/Rules.json": "e3509c9236a5cb8876eada4a3e897deb22b8a0191aa72977b37e51f9c7ca09c9"
+  },
+  "sources": [
+    "https://aoe3database.com/cards/texas-marines",
+    "https://aoe3database.com/units/minuteman",
+    "https://ageofempires.fandom.com/wiki/Minuteman"
+  ],
+  "editMode": {
+    "count": 134,
+    "passed": 134,
+    "localReport": "Builds/TexasMarines296/edit.xml",
+    "sha256": "691e0904053bbc3651e41d503f9fdb2ebb2aa4830ae28670d1f6c0624ca2f4fe",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "CaliforniaUtilityWagonTests": 4,
+      "ExplorerRecoveryTests": 4,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasCommandTests": 5,
+      "TexasFrontlineTests": 3,
+      "TexasMarinesTests": 4,
+      "TexasRevolutionTests": 5,
+      "TexasStatehoodTests": 3,
+      "TownLevies169Tests": 6,
+      "WaterNavigation061Tests": 3
+    },
+    "focusedChecks": [
+      "Frontier.Tests.TexasMarinesTests.Candidate295SaveCanSendTheNewShipment",
+      "Frontier.Tests.TexasMarinesTests.HoldingMarineFiresFromLandBeyondOrdinaryMusketRange",
+      "Frontier.Tests.TexasMarinesTests.OutpostAndFortShareAPaidLevyAndPersistTheCooldown",
+      "Frontier.Tests.TexasMarinesTests.ShipmentConvertsExistingMinutemenAndAffectsAPendingLevy"
+    ]
+  },
+  "playMode": {
+    "count": 53,
+    "passed": 53,
+    "localReport": "Builds/TexasMarines296/play.xml",
+    "sha256": "930a1873b107452c9a95fd1b53a5773dae5eddc0f2ae2e1c6105b4b8e583486d",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "DutchBankWagonInputTests": 1,
+      "ExpeditionRushInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 6,
+      "TradeMonopoly094UiTests": 1
+    },
+    "focusedChecks": [
+      "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput",
+      "Frontier.Tests.TexasRevolutionInputTests.OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasMarinesShipThroughTheHudAndShareLevyAvailability",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralAutomaticallyStrikesFromAnAttackMove",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralPlantsASelectableInspiringFlagWithNativeInput"
+    ]
+  }
+}

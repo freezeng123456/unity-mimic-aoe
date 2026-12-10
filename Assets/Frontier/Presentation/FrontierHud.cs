@@ -141,6 +141,8 @@ namespace Frontier
                 key=unchecked((key*31+(game.World.SpyglassCooldownRemaining(p.id)>0?1:0))*31+(game.Controls.SpyglassMode?1:0));
             if(selected?.def.id==World.MexicanSurveyor)
                 key=unchecked((key*31+(game.Controls.BearFlagMode?1:0))*31+game.World.BearFlagReason(p.id,selected).GetHashCode());
+            if(World.TexasLevyProducer(selected?.def.id)&&selected.owner==game.LocalPlayerSlot&&game.World.HasTexasRevolt(p.id))
+                key=unchecked(key*31+Mathf.CeilToInt(game.World.TexasLevyCooldownRemaining(p.id)));
             if(selected?.def.id==World.TexasGeneral)
             {
                 key=unchecked((key*31+(game.Controls.TexasFlagMode?1:0))*31+game.World.TexasFlagReason(p.id,selected).GetHashCode());
@@ -665,11 +667,13 @@ namespace Frontier
                     if(MexicanRevoltMenuAvailable(world,player))
                         add("REGIONAL REVOLT",()=>ShowMexicanRevolts(e),"Choose a regional deck while staying in this age.",game.CanSubmitOrders);
                 }
-                if(e.def.id=="town")foreach(var levy in world.TownLevyOptions(player))
+                if(e.def.id=="town"||World.TexasLevyProducer(e.def.id)&&world.HasTexasRevolt(player))
+                foreach(var levy in world.TownLevyOptions(player))
                 {
                     var unit=world.TownLevyUnit(player);
                     string reason=world.ProductionReason(player,e,levy.id,research:true);
-                    add(levy.name+" ×"+levy.levyCount+"\n"+ShortCost(world.ResearchCost(levy,player)),()=>{
+                    string levyName=unit.id==World.TexasMarine?"Levy Marines":levy.name;
+                    add(levyName+" ×"+levy.levyCount+"\n"+ShortCost(world.ResearchCost(levy,player)),()=>{
                         SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{e.id},item=levy.id});InvalidateActions();
                     },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="");
                 }

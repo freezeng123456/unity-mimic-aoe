@@ -188,7 +188,9 @@ namespace Frontier
             {
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
                 string building=ResearchBuilding(t);
-                if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
+                bool texasLevy=t.id==TexasLevy;
+                if(building!=b.def.id&&!(texasLevy&&TexasLevyProducer(b.def.id)))
+                    return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
                 if(!ResearchFitsRevolution(player,t))return TexasLeadershipResearch(t.id)?"Requires the Texas government":"Requires the California government";
                 if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
                 if(t.id==CivilianRebuildingTechnology&&HasCaliforniaRevolt(player))return "Send California Gold Rush from the Home City";
@@ -199,7 +201,7 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(PapalCrossbowResearch(t.id)&&!HasSpanishPapalGuard(player))return "Requires The Papal Guard";
-                if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
+                if((!texasLevy&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
                     return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
@@ -1047,6 +1049,7 @@ namespace Frontier
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
+            if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
             if(id==PortugueseOrdenanca&&HasPortugueseOrdenanca(player))CompletePortugueseOrdenanca(p);
             if(id==GalleassSopracomito&&p.civilization==Italian)ApplyGalleassSopracomito(player);

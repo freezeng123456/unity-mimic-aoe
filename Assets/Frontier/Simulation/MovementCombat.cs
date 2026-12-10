@@ -216,6 +216,7 @@ namespace Frontier
         }
         public float RangedRange(EntityState actor,EntityState target=null)
         {
+            if(TexasMarineNavalTarget(actor,target))return TexasMarineNavalRange;
             float range=actor.def.id==NizamFusilier&&actor.hold?18:actor.def.range;
             if(target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0)return SiegeRange(actor);
             if(HasGrenadeLaunchers(actor))range+=2;
@@ -265,7 +266,8 @@ namespace Frontier
         private EntityState FindEnemy(EntityState e)
         {
             EntityState result=null;float best=float.MaxValue;
-            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?Mathf.Max(RangedRange(e),SiegeRange(e))+5:MobileAttackScanRange(e);
+            float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?
+                (e.def.id==TexasMarine?TexasMarineNavalRange:Mathf.Max(RangedRange(e),SiegeRange(e)))+5:MobileAttackScanRange(e);
             foreach(var target in Nearby(e.position,vision))
             {
                 if((target.owner<0&&!Guardian(target))||!IsHostileTarget(e.owner,target)||target.def.kind==EntityKind.Resource||!Observes075(e,target))continue;
@@ -418,12 +420,14 @@ namespace Frontier
             if(distance<MinimumWeaponRange(e,target)){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
             if(distance>range+1)return;
             BlockHealing076(e);
-            DamageKind kind=melee?DamageKind.Melee:e.def.damageKind;
+            bool navalVolley=TexasMarineNavalTarget(e,target);
+            DamageKind kind=navalVolley?DamageKind.Siege:melee?DamageKind.Melee:e.def.damageKind;
             float factor=AttackFactor(e,target);
-            float damage=WeaponBaseDamage(e,melee)*factor;float baseDamage=damage;DamageKind baseKind=kind;
+            float damage=(navalVolley?TexasMarineNavalDamage:WeaponBaseDamage(e,melee))*factor;
+            float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
-            float multiplier=TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
+            float multiplier=navalVolley?TexasMarineShipBonus:TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
             if(kind==DamageKind.Ranged)
             {
                 if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);
