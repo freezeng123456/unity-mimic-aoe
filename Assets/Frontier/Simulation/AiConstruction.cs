@@ -33,7 +33,7 @@ namespace Frontier
             {
                 if(!worker.Alive||worker.orders.Count!=1||worker.orders.Peek().kind!=OrderKind.Repair||
                     worker.orders.Peek().target!=town.id)continue;
-                if(safeTown&&SafeApproach(worker))assigned++;
+                if(safeTown&&SafeWorkApproach(world,routes,worker,town,OrderKind.Repair))assigned++;
                 else world.Issue(new GameCommand{player=player,kind=CommandKind.Order,actors=new[]{worker.id},order=OrderKind.Stop});
             }
             if(!safeTown||assigned>=2||town.hp>world.MaxHp(town)*.72f||
@@ -47,21 +47,21 @@ namespace Frontier
             });
             foreach(var worker in candidates)
             {
-                if(!SafeApproach(worker))continue;
+                if(!SafeWorkApproach(world,routes,worker,town,OrderKind.Repair))continue;
                 var result=world.Issue(new GameCommand{player=player,kind=CommandKind.Order,
                     actors=new[]{worker.id},order=OrderKind.Repair,target=town.id});
                 if(result.accepted&&++assigned>=2)break;
             }
 
-            bool SafeApproach(EntityState worker)
-            {
-                if(worker.garrisonedIn!=0||!routes.PointSafe(worker.position))return false;
-                bool adjacent=world.EdgeDistance(worker,town)<=1.35f;
-                var stand=adjacent?worker.position:world.WorkPoint(town,worker);
-                if(!adjacent&&!routes.OrdinaryPathSafe(worker,stand))return false;
-                return !world.TryPreferredWorkContact(worker,town,OrderKind.Repair,stand,out var contact)||
-                    routes.SegmentSafe(stand,contact);
-            }
+        }
+
+        internal static bool SafeWorkApproach(World world,AiGatherRoutes074 routes,EntityState worker,EntityState target,OrderKind work)
+        {
+            if(worker.garrisonedIn!=0||!routes.PointSafe(worker.position)||!routes.PointSafe(target.position))return false;
+            bool adjacent=world.EdgeDistance(worker,target)<=1.35f;
+            var stand=adjacent?worker.position:world.WorkPoint(target,worker);
+            if(!adjacent&&!routes.OrdinaryPathSafe(worker,stand))return false;
+            return !world.TryPreferredWorkContact(worker,target,work,stand,out var contact)||routes.SegmentSafe(stand,contact);
         }
 
         public void ResumeOne(List<EntityState> own,List<EntityState> workers,List<EntityState> visibleEnemies)

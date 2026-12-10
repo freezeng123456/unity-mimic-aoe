@@ -362,6 +362,7 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
                 bool gate=IsPalisadeGate(definition.id);
+                Require(!e.palisadeBreached||e.dead&&e.Complete&&e.owner>=0&&IsPalisade(definition.id),"breached palisade");
                 if(IsPalisade(definition.id))
                 {
                     Require(!beforePalisades&&e.owner>=0&&PalisadeAligned(definition,e.position)&&SpyglassMapPoint(e.position),"palisade identity");

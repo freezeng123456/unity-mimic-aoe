@@ -192,6 +192,7 @@ namespace Frontier
         public bool wagonFoundation;
         public bool palisadeGateOpen;
         public PalisadeGatePolicy palisadeGatePolicy;
+        public bool palisadeBreached;
         public bool hausaUniversityXp;
         public float hausaCattleAge;
         public int monasteryMine,monasteryMode;

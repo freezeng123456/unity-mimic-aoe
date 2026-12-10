@@ -14,7 +14,7 @@ namespace Frontier
             foreach(var site in own)
             {
                 if(!World.IsPalisade(site.def.id)||(site.position-town.position).sqrMagnitude>24*24)continue;
-                if(World.IsPalisadeGate(site.def.id)||++nearbyWalls>=3)return default;
+                if(!site.Complete||World.IsPalisadeGate(site.def.id)||++nearbyWalls>=3)return default;
             }
 
             Vector2 facing=(enemyStart-town.position).normalized;

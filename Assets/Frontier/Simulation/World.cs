@@ -163,6 +163,8 @@ namespace Frontier
             e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
             if(e.def.kind==EntityKind.Building&&!GateClearsPublicRoute(e))SetBuildingObstacle(e,false);
+            e.palisadeBreached=e.Complete&&AreEnemies(killerOwner,e.owner)&&
+                (IsPalisadeWall(e.def.id)||IsPalisadeGate(e.def.id)&&e.palisadeGatePolicy==PalisadeGatePolicy.Automatic);
             e.palisadeGateOpen=false;e.palisadeGatePolicy=PalisadeGatePolicy.Manual;
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);

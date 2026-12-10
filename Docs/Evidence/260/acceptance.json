@@ -1,0 +1,52 @@
+{
+  "candidate": 260,
+  "unity": "6000.6.3f1",
+  "lanProtocol": 10,
+  "sources": [
+    "https://www.ageofempires.com/news/aoeiiide-update-43871/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/"
+  ],
+  "editMode": {
+    "path": "Builds/PalisadeRecovery260/edit.xml",
+    "sha256": "da79e9cf321ed01f288c3b329e934b1ab310b70ff7d5fc3cac3f6e09184d0e64",
+    "passed": 147,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AiPaysToRestoreTwoCombatBreachesAfterTheThreatClearsEvenFromAnEventlessSave",
+      "AiRepairsAStandingWallWithWoodAndStopsWhenAnEnemyApproaches",
+      "VoluntaryDemolitionDoesNotCreateAnAiRebuild",
+      "StandardResourceAiCompletesAGatedDefenseThatDelaysAnEnemyApproach(\"frontier\")",
+      "StandardResourceAiCompletesAGatedDefenseThatDelaysAnEnemyApproach(\"river\")",
+      "GatePolicyRoundTripsAndLegacyRecordsCanOmitItsDefault"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/PalisadeRecovery260/play.xml",
+    "sha256": "13566654716248a8853a43f81c8936a52034dafbfda069db819e172a3a895c59",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "DisconnectedHostCanResumeTheSharedPauseThroughItsActualMenu",
+      "BuildMenuPlacesThreeSegmentsAndAnAutomaticGateWithLockControls"
+    ]
+  },
+  "combatBreach": {
+    "realCannonAttack": true,
+    "gapOpened": true,
+    "waitedForTheThreatToClear": true,
+    "retainedAcrossEventlessSaveAndLanSnapshot": true,
+    "builderStoppedWhenThreatReturned": true,
+    "gateRebuiltWood": 75.0,
+    "wallRebuiltWood": 20.0,
+    "gateOrderedSeconds": 74.4,
+    "wallOrderedSeconds": 111.6,
+    "friendlyWorkerTraversedRebuiltGate": true,
+    "enemyDirectRouteBlockedAgain": true
+  },
+  "standingWall": {
+    "paidRepairIncreasedHealth": true,
+    "repairStoppedWithVisibleThreat": true
+  }
+}

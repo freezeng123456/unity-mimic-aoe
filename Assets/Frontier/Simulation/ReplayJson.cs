@@ -41,7 +41,7 @@ namespace Frontier
                     key==nameof(MatchSimulationSnapshot.coordinatesTeamAgeBudgets)||key==nameof(MatchSimulationSnapshot.teamAgeBudgets))||
                 type==typeof(MapObjectiveState)&&key==nameof(MapObjectiveState.commerceMilestoneTimes)||
                 type==typeof(WorldSnapshot)&&key==nameof(WorldSnapshot.nextFormationGroup)||
-                type==typeof(EntityState)&&key==nameof(EntityState.palisadeGatePolicy)||
+                type==typeof(EntityState)&&(key==nameof(EntityState.palisadeGatePolicy)||key==nameof(EntityState.palisadeBreached))||
                 type==typeof(UnitOrder)&&key==nameof(UnitOrder.formationGroup);
 
         sealed class Reader

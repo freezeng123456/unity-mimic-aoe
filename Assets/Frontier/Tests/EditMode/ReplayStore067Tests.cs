@@ -67,7 +67,7 @@ namespace Frontier.Tests
         }
         [Test] public void GatePolicyRoundTripsAndLegacyRecordsCanOmitItsDefault()
         {
-            string legacy=JsonUtility.ToJson(Fixture()).Replace(",\"palisadeGatePolicy\":0","");
+            string legacy=JsonUtility.ToJson(Fixture()).Replace(",\"palisadeGatePolicy\":0","").Replace(",\"palisadeBreached\":false","");
             Plain(legacy);
             var legacyDocument=Read();
             using(var replay=new ReplaySession(rules,legacyDocument,identity))
