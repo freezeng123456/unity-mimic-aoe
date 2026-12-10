@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSpanishPapalGuardRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishCrossbowRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishReconquistaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSpanishTrastamaraRules(previous)&&hash==RulesHash(previous))return true;
@@ -259,6 +260,7 @@ namespace Frontier
             var tribalMarketplaceClaims=new HashSet<int>();
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
+            var pendingSpanishInfantryResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
             var pendingTownLevies=new HashSet<(int,string)>();
             var italianContracts=new HashSet<int>();
@@ -370,6 +372,7 @@ namespace Frontier
                         committedRafts[i]+=card.count;
                     }
                 }
+                Require(ValidPapalGuardTechnologies(p),"Spanish Papal Guard technology prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
@@ -902,6 +905,11 @@ namespace Frontier
                     if(IsBannerProducer(definition.id))Require(job.kind!="Train","Use a Banner Army instead of individual training");
                     if(job.kind=="Research")Require(!IsMeijiResearch(job.item)&&GetConsulateResearchOrder(job.item)==null,
                         "Export research must be commissioned at a Consulate");
+                    if(job.kind=="Research"&&(PapalCrossbowResearch(job.item)||e.owner>=0&&
+                        SpanishTercioResearch(rules,s.players[e.owner].state.civilization,job.item)))
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
+                            ValidSpanishInfantryResearchReceipt(rules.Tech(job.item),s.players[e.owner],job)&&
+                            pendingSpanishInfantryResearch.Add((e.owner,job.item)),"Spanish infantry research receipt");
                     if(job.kind=="Research"&&IsBritishChurchResearch(job.item))
                     {
                         var reform=rules.Tech(job.item);

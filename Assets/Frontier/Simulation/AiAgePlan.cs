@@ -102,7 +102,10 @@ namespace Frontier
                 {
                     1=>underAttack||world.CanAfford(player,world.Rules.Entity("barracks").cost)?"logistician":"quartermaster",
                     2=>enemyHeavyInfantry?"adventurer":underAttack?"lancer_captain":"bishop",
-                    3=>underAttack?"master_of_horse":"trade_consul",
+                    3=>world.Rules.Tech(World.SpanishPapalGuard)!=null&&
+                        world.UnitCountIncludingProduction(player,World.SpanishCrossbowman)>=4&&
+                        world.UnitCountIncludingProduction(player,"pike")+world.UnitCountIncludingProduction(player,World.SpanishCrossbowman)>=8
+                            ?"papal_guard":underAttack?"master_of_horse":"trade_consul",
                     _=>underAttack?"imperial_tercios":"royal_treasury"
                 };
             if(civ==World.German)
@@ -195,7 +198,8 @@ namespace Frontier
             };
             foreach(var choice in choices)
             {
-                if(string.IsNullOrEmpty(choice.wonder)&&world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
+                if(choice.id!=World.SpanishPapalGuardAge&&string.IsNullOrEmpty(choice.wonder)&&
+                    world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
                 {
                     if(!underAttack&&CanFundEarlyProduction(civ,choice.age))return choice.id;
                     continue;

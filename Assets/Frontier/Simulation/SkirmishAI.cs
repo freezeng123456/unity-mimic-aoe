@@ -535,6 +535,8 @@ namespace Frontier
                     DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
                 if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
                     TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;
+                if(producer.def.id=="barracks"&&world.HasSpanishPapalGuard(player)&&(!underAttack||soldierCount>=8)&&
+                    TryResearchSpanishGuard(producer,defenseReserve+independenceReserve))continue;
                 if(chinese&&(artillery||producer.def.id==infantryBuilding)&&trainArmy&&(!saveForAge||underAttack))
                 {
                     var reserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve+independenceReserve+waterReserve;

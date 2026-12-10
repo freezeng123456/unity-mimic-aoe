@@ -189,6 +189,7 @@ namespace Frontier
                 if(p.age<t.age)return "Requires age "+t.age;
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
+                if(PapalCrossbowResearch(t.id)&&!HasSpanishPapalGuard(player))return "Requires The Papal Guard";
                 if(p.technologies.Contains(item)||TechnologyQueued(player,item))return "Already completed or queued";
                 if(!string.IsNullOrEmpty(t.requires)&&!p.technologies.Contains(t.requires))
                     return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology?ResearchName(player,Rules.Tech(t.requires))??t.requires:t.requires);
@@ -363,7 +364,7 @@ namespace Frontier
                     int population=festival?PopulationCost(c.player,WorkerDefinition(c.player))*count:
                         t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player))*count:0;
                     p.reservedPopulation+=population;
-                    b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=t.time,
+                    b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=ResearchSeconds(t,c.player),
                         count=count,population=population});
                     if(festival)Emit("IncaFestivalQueued",c.player,b.id,t.name,count);
                 }
@@ -1021,7 +1022,7 @@ namespace Frontier
             technology!=null&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
-        {float factor=1+NizamAgeBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
+        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
         public int GarrisonFirepowerCount(EntityState building)
         {
             int count=0;
@@ -1037,7 +1038,7 @@ namespace Frontier
             =>WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
         float AttackFactor(EntityState e,EntityState target=null)
         {
-            float factor=1+NizamAgeBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
+            float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);

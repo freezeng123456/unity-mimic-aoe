@@ -98,7 +98,7 @@ namespace Frontier
                     id=="ottoman_cavalry_archers_3"||id=="russia_cavalry_archers_3"||
                     id==World.SovnyaCard||id==World.ServiceRetinuesCard||
                     id=="card_ottoman_flight_archery"||id=="card_ottoman_akincis"||
-                    id=="spanish_battery_3"||id=="card_spanish_caballeros"||
+                    id=="spanish_battery_3"||id=="card_spanish_caballeros"||id==World.SpanishCrossbowCompany||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||
                     id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3"||id=="japanese_genbukan_dojo_3";

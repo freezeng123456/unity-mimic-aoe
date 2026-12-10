@@ -63,11 +63,14 @@ namespace Frontier
                 string reason=pendingResearch.Contains(ResearchPendingKey(technology.id))?"Awaiting host confirmation":world.ProductionReason(player,producer,technology.id,true);
                 string description=world.IndependenceActive&&technology.id=="ottoman_spahi_horses"?"Fort-trained Spahi gain 15% base health.":technology.description;
                 string name=world.ResearchName(player,technology);
-                if(name!=technology.name)description="Improves current, queued and future Rangers.";
+                if(name=="Tercio")description="Pikemen gain 40% base health and attack.";
+                else if(world.CanTrainBritishRangers(player)&&name!=technology.name)description="Improves current, queued and future Rangers.";
                 int influence=world.InfluenceCost(technology.id);
                 string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology,player));
-                string summary=TechSummary(technology);
-                string tooltip=price+" · "+technology.time.ToString("0.#")+"s research\nAge "+technology.age+
+                if(string.IsNullOrEmpty(price))price="Free";
+                string summary=name=="Tercio"?"":TechSummary(technology);
+                float seconds=world.ResearchSeconds(technology,player);
+                string tooltip=price+" · "+seconds.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
                 if(!string.IsNullOrEmpty(technology.requires))
                 {

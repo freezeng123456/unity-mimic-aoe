@@ -1,0 +1,141 @@
+{
+  "candidate": 281,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "d8944eb1507ad0eba77a33d42071c529b7faceb2",
+  "referenceSources": [
+    "https://aoe3database.com/technologies/the-papal-guard-depoliticianpapalguardspanish",
+    "https://www.ageofempires.com/news/aoe3de-update-13088/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+    "https://aoe3database.com/upgrades",
+    "https://aoe3database.com/cards/24-crossbowmen"
+  ],
+  "additiveCatalog": {
+    "techs": [
+      "spanish_papal_guard",
+      "spanish_guard_crossbowmen",
+      "spanish_imperial_crossbowmen"
+    ],
+    "cards": [
+      "spanish_crossbow_company_4"
+    ],
+    "ageChoices": [
+      "spanish_papal_guard_4"
+    ]
+  },
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "1cc21d3713dbadf96c9b690b0eb8f4a0b24d040ebf9beecf971400eee5b2b2eb",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "9641580ce2a920ee14b3db043d6b7c0ccdabc4c713baaed13f63f33259187508",
+    "Assets/Frontier/Presentation/FrontierHudResearchPalette.cs": "5dfdfce9f84ae770725026a257f2595c0d545b7b4fdc268a4cdd7f921b471494",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "522cf75ebc465d557ba67979b3fbe7523bdd4ddfaa9c12a527a610828cd56a2b",
+    "Assets/Frontier/Simulation/BritishRangers.cs": "3a097bc4b1de0f76167fb61b2da728c96998634000726d079909042f1dd1872a",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "c937cc28f3b7fe68a90e3d364ab18f6ca07b5c71fd0536a7949ca4a98ce72373",
+    "Assets/Frontier/Simulation/Economy.cs": "31a3ab61ad0d41c856d9fbf93beb7acd2d9a5ba416ab602427620188bb7f4f49",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "4568b974b488d4dd92a7967c9e6f56135b7459ae53c1589db2c99e2673692b92",
+    "Assets/Frontier/Simulation/Progression.cs": "d3b59134592aa603054ff7c4d74660c95856108f5d9e37ae8b668b862c8c584f",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "a3014a116404271c8eca2560b48b00e39953cfc9223f84c9ddaea6520ae715e5",
+    "Assets/Frontier/Simulation/SpanishPapalGuard.cs": "2166a8db371665f6aab1555a3fd31242379aa457c6cbdea9a2329bdf7c930a86",
+    "Assets/Frontier/Simulation/SpanishPapalGuard.cs.meta": "c8683f3d55979473fcf71546c3d24594985a1e8ba50dc01e4ce6475fc625a138",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "a691607b60e3a60b69b7d1c0b43c1c2cd4f5f657c442ebb960a3289624c642b2",
+    "Assets/Frontier/Tests/EditMode/Spanish103Tests.cs": "cb161566e66a3e8afc47e066ec90ef842b4e1c79fbfb2706e929d7a4c6994aa7",
+    "Assets/Frontier/Tests/EditMode/SpanishCrossbowmenTests.cs": "ce9ff3390bb4e84f57d4d3a7d7e0e3f5a1f101d60e9ea87cf4f097951bfa4a19",
+    "Assets/Frontier/Tests/EditMode/SpanishPapalGuardTests.cs": "b9ad12f4b79f173550c4e0e5f6db86755ff92184204ebddb3c06c6b9bd721df6",
+    "Assets/Frontier/Tests/EditMode/SpanishPapalGuardTests.cs.meta": "9a9bac1a7dbe67cd32bc3ea6f0f6cfabfd5c1d1f42e50ba7681793841a495d80",
+    "Assets/Frontier/Tests/PlayMode/SpanishPapalGuardInputTests.cs": "f269e6eb162b589a18ad27f920fc2f3f17e6b1c7bbd48e666bc58b2fdb21b5b0",
+    "Assets/Frontier/Tests/PlayMode/SpanishPapalGuardInputTests.cs.meta": "53a80c0f9ac4561a918e0658fbe8e3a33b38df290c6fa1487a166c790cc9d9da",
+    "Assets/Resources/Localization/zh-Hans.json": "6ed49511c94ab7a32c30436ce6a62adca52a12d922d08674316c48eb9afbe7a3",
+    "Assets/Resources/Rules.json": "d5c095332fa3841f522e2d5da0c4e9e12b1d0d84022e193816abc8832dc42c97"
+  },
+  "editMode": {
+    "path": "Builds/SpanishPapalGuard281/edit-final.xml",
+    "sha256": "9b18b7beecd55ccbff6401e7caac25d87a39fab31521d5f4bb26cbee40cdc1ee",
+    "total": 140,
+    "passed": 137,
+    "failed": 3,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.AiAgePlanTests": 9,
+      "Frontier.Tests.ContentExpansionRulesTests": 5,
+      "Frontier.Tests.DutchBankingTests": 5,
+      "Frontier.Tests.ExpeditionRushTests": 19,
+      "Frontier.Tests.Healing076AiTests": 19,
+      "Frontier.Tests.LanReplication068Tests": 8,
+      "Frontier.Tests.LanWire068Tests": 4,
+      "Frontier.Tests.MalteseRulesTests": 2,
+      "Frontier.Tests.PolishRevolutionsTests": 12,
+      "Frontier.Tests.PortugueseCommerceTests": 7,
+      "Frontier.Tests.Spanish103Tests": 10,
+      "Frontier.Tests.SpanishCrossbowmenTests": 6,
+      "Frontier.Tests.SpanishPapalGuardTests": 5,
+      "Frontier.Tests.SpanishReconquistaTests": 6,
+      "Frontier.Tests.SpanishTrastamaraTests": 5,
+      "Frontier.Tests.SpanishUnctionTests": 6,
+      "Frontier.Tests.TeamAgeBudget252Tests": 9
+    }
+  },
+  "editModeBaselineRecheck": {
+    "baselineReport": {
+      "path": "Builds/SpanishPapalGuard281/edit-content-baseline.xml",
+      "sha256": "6364006b194ca4cf652abd3814a86d0b25720f00977629691d5eab46bbee4b70"
+    },
+    "alreadyFailingChecks": [
+      "Frontier.Tests.ContentExpansionRulesTests.EachCivilizationHasASubstantialLegalPoolAndDistinctCompletePresets",
+      "Frontier.Tests.ContentExpansionRulesTests.EveryAdvancementOffersValidFactionSpecificChoices",
+      "Frontier.Tests.ContentExpansionRulesTests.ExpandedCardRewardsAreDefinedAndAvailableInTheirRequiredEra"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/SpanishPapalGuard281/play-final.xml",
+    "sha256": "f2651625d37155835feaef8fc0b255d5b6fc5ae7428b071c14b7943fbac06768",
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "Frontier.Tests.PortugueseCommerceInputTests": 1,
+      "Frontier.Tests.ResearchPaletteUiTests": 7,
+      "Frontier.Tests.SpanishCrossbowmenInputTests": 1,
+      "Frontier.Tests.SpanishPapalGuardInputTests": 1,
+      "Frontier.Tests.SpanishReconquistaInputTests": 1,
+      "Frontier.Tests.SpanishTrastamaraInputTests": 1,
+      "Frontier.Tests.SpanishUnctionInputTests": 1
+    }
+  },
+  "playModeRecheck": {
+    "firstRunFailures": {
+      "Frontier.Tests.ResearchPaletteUiTests.OttomanMilitaryCardsUnlockFieldConstructionAndFoundryResearch": "Expected: True\n  But was:  False"
+    },
+    "firstCandidateRun": {
+      "path": "Builds/SpanishPapalGuard281/play-first.xml",
+      "sha256": "6ee708be4a8c18182c60c3be0b117668e5d3612ca996a29ef8a8d6e424cc5000"
+    },
+    "baselineRetest": {
+      "path": "Builds/SpanishPapalGuard281/play-ottoman-baseline.xml",
+      "sha256": "0f6c964b3be3dc8d488a9234dba74a1ce192ebcebada55979a14fee05af48498"
+    },
+    "finalCandidateSuitePassed": true
+  },
+  "featureChecks": [
+    "Frontier.Tests.SpanishPapalGuardTests.AiUpgradesAnExistingMixedForceThroughItsOwnOrders",
+    "Frontier.Tests.SpanishPapalGuardTests.FormerPikeResearchKeepsItsPaidOrderAndCanBeRefunded",
+    "Frontier.Tests.SpanishPapalGuardTests.IndustrialShipmentAddsTwentyFourArchersThroughTheMilitaryDeck",
+    "Frontier.Tests.SpanishPapalGuardTests.PaidIndustrialAgeUnlocksSeparateWorkAndPreservesReceiptsAcrossSave",
+    "Frontier.Tests.SpanishPapalGuardTests.PapalChoiceAndVeteranTrainingGateBothCrossbowRanks",
+    "Frontier.Tests.SpanishPapalGuardInputTests.TownCenterChoiceAndBarracksShowRealGuardPricesAndRanks"
+  ],
+  "observations": [
+    "PAPAL_AI guard_crossbows=126.2s tercio=106.2s",
+    "PAPAL_SHIPMENT arrived=24 guard_hp=150",
+    "PAPAL_INDUSTRIAL age=90s crossbow=0w/0c hp=150 tercio=300w/300c time=15s hp=288",
+    "PAPAL_IMPERIAL wood=1500 coin=1500 hp=200 attack=32 policy=required",
+    "PAPAL_NATIVE choice=90s guard=free tercio=300w300c ranks=2"
+  ],
+  "scope": [
+    "Pay the real Town Center age bill, restore the in-progress age choice and finish Industrial at the authored duration.",
+    "Free Guard Crossbowmen and discounted Tercio still occupy the Barracks queue. Rejection, cancellation, duplicate protection and original refunds are exercised.",
+    "Fortress prerequisites, the alternative Industrial governor, Imperial Barracks pricing, crossbow rank HP, and a forged policy entitling an upgrade are covered.",
+    "A 280 paid pike order loads under 281 and retains its original receipt and research duration.",
+    "A real Industrial shipment from the Spanish military deck yields 24 crossbowmen with the researched guard rank.",
+    "In a controlled Fortress opening under standard treaty rules, the AI chooses the Papal Guard and researches both Guard Crossbowmen and Tercio using its normal decisions.",
+    "Unity InputSystem checks both alternative Industrial choices, selecting The Papal Guard, real Barracks quotes and the changed names in the selection HUD."
+  ]
+}

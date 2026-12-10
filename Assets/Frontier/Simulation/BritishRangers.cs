@@ -42,6 +42,11 @@ namespace Frontier
         public string ResearchName(int player, TechDef technology)
         {
             if (technology == null) return null;
+            if (P(player)?.civilization == Spanish && Rules.Tech(SpanishPapalGuard) != null)
+            {
+                if (technology.id == GuardPike) return "Tercio";
+                if (technology.id == "imperial_pike") return "Imperial Tercio";
+            }
             if (!CanTrainBritishRangers(player)) return technology.name;
             return technology.id switch
             {

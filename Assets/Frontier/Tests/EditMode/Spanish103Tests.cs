@@ -47,6 +47,9 @@ namespace Frontier.Tests
                 if (age == 3)
                     CollectionAssert.AreEquivalent(new[] { "spanish_bishop_3", "spanish_lancer_captain_3", World.SpanishAdventurer },
                         choices.Select(choice => choice.id));
+                else if (age == 4)
+                    CollectionAssert.AreEquivalent(new[] { "spanish_trade_consul_4", "spanish_master_of_horse_4", World.SpanishPapalGuardAge },
+                        choices.Select(choice => choice.id));
                 else Assert.AreEqual(2, choices.Count);
                 Assert.IsTrue(choices.All(choice => choice.civilization == Spain && choice.age == age));
             }

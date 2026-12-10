@@ -31,6 +31,7 @@ namespace Frontier
             =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.building:technology.building;
         public Cost ResearchCost(TechDef technology,int player=-1)
             =>IndependenceActive&&IndependenceResearch.TryGetValue(technology.id,out var rule)?rule.cost:
+                SpanishTercioResearch(Rules,P(player)?.civilization,technology.id)?SpanishTercioCost(P(player).technologies):
                 MosqueResearchCost(technology,P(player)?.technologies.Contains(MosqueConstructionTechnology)==true);
         public int CountingHouseLimit(int player)
         {

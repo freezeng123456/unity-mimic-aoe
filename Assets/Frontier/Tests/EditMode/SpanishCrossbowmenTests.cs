@@ -135,7 +135,7 @@ namespace Frontier.Tests
 
         internal static RuleCatalog CatalogBeforeSpanishCrossbowmen(RuleCatalog rules)
         {
-            var older=SnapshotCodec.Clone(rules);
+            var older=SpanishPapalGuardTests.CatalogBeforeSpanishPapalGuard(rules);
             older.entities=older.entities.Where(e=>e.id!=World.SpanishCrossbowman).ToArray();
             older.techs=older.techs.Where(t=>t.id!=World.SpanishVeteranCrossbowmen).ToArray();
             older.ageChoices=older.ageChoices.Where(a=>a.id!=World.SpanishAdventurer).ToArray();

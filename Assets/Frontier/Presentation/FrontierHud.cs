@@ -517,7 +517,7 @@ namespace Frontier
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
                     int influence=world.InfluenceCost(d.id)*count;
                     string cost=influence>0?$"{influence:0} INFLUENCE":ShortCost(world.UnitCost(player,d)*count);
-                    add(UnitDisplayName(d,world.Players[player].civilization)+(count>1?" ×"+count:"")+"\n"+cost,()=>{
+                    add((World.SpanishInfantryRankName(d,world.Players[player])??UnitDisplayName(d,world.Players[player].civilization))+(count>1?" ×"+count:"")+"\n"+cost,()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
                     },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+world.TrainingSeconds(player,d,world.TrainingDuration(player,d)).ToString("0.#")+"s."+
@@ -1082,6 +1082,8 @@ namespace Frontier
             if(world.IndependenceActive&&entity.def.id=="treasure_xp")return "Supply Cache";
             if(World.IsPalisade(entity.def.id)&&world.HasPalisadeMasonry(entity.owner))
                 return World.IsPalisadeGate(entity.def.id)?"Stone Gate":"Stone Wall";
+            string rank=entity.owner>=0?World.SpanishInfantryRankName(entity.def,world.Players[entity.owner]):null;
+            if(rank!=null)return rank;
             if(entity.owner>=0&&IsDutchMerchant(entity.def,world.Players[entity.owner].civilization))
                 return UnitDisplayName(entity.def,world.Players[entity.owner].civilization);
             return DetailedEnvironment.ResourceName(entity,world.MapId);

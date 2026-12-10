@@ -11996,6 +11996,49 @@
       "attack": 0.2
     },
     {
+      "id": "spanish_papal_guard",
+      "name": "The Papal Guard",
+      "description": "Unlocks free Guard Crossbowmen research and Imperial Crossbowmen. Tercio research costs 300 wood and 300 coin.",
+      "age": 4,
+      "building": "",
+      "civilization": "spanish"
+    },
+    {
+      "id": "spanish_guard_crossbowmen",
+      "name": "Guard Crossbowmen",
+      "description": "Crossbowmen gain 30% base health and attack. Requires The Papal Guard.",
+      "age": 4,
+      "building": "barracks",
+      "civilization": "spanish",
+      "cost": {},
+      "time": 35,
+      "requires": "spanish_veteran_crossbowmen",
+      "units": [
+        "spanish_crossbowman"
+      ],
+      "health": 0.3,
+      "attack": 0.3
+    },
+    {
+      "id": "spanish_imperial_crossbowmen",
+      "name": "Imperial Crossbowmen",
+      "description": "Crossbowmen gain 50% base health and attack. Requires The Papal Guard.",
+      "age": 5,
+      "building": "barracks",
+      "civilization": "spanish",
+      "cost": {
+        "wood": 1500,
+        "coin": 1500
+      },
+      "time": 70,
+      "requires": "spanish_guard_crossbowmen",
+      "units": [
+        "spanish_crossbowman"
+      ],
+      "health": 0.5,
+      "attack": 0.5
+    },
+    {
       "id": "spanish_trastamara",
       "name": "House of Trastámara",
       "description": "Each shipment delivered in this Age reduces your next advancement by 80 resources and 8.5% time, counting this card. Up to 11 shipments. The offer is used when that advancement completes.",
@@ -22884,6 +22927,16 @@
       "tech": "spanish_fleet_ordinance"
     },
     {
+      "id": "spanish_crossbow_company_4",
+      "name": "24 Crossbowmen",
+      "description": "Send twenty-four Crossbowmen to reinforce your army.",
+      "civilization": "spanish",
+      "age": 4,
+      "unit": "spanish_crossbowman",
+      "count": 24,
+      "travel": 45
+    },
+    {
       "id": "spanish_royal_lancers_5",
       "name": "Royal Lancers",
       "description": "Receive six Lancers.",
@@ -27884,6 +27937,18 @@
       "unit": "lancer",
       "count": 4,
       "crates": {}
+    },
+    {
+      "id": "spanish_papal_guard_4",
+      "name": "The Papal Guard",
+      "description": "Unlock Guard and Imperial Crossbowmen, and reduce the cost of Tercio research.",
+      "civilization": "spanish",
+      "age": 4,
+      "tech": "spanish_papal_guard",
+      "unit": "",
+      "count": 0,
+      "crates": {},
+      "queueSeconds": 90
     },
     {
       "id": "spanish_royal_treasury_5",
