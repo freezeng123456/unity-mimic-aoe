@@ -1,0 +1,57 @@
+{
+  "candidate": 261,
+  "unity": "6000.6.3f1",
+  "lanProtocol": 10,
+  "sources": [
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+    "https://www.ageofempires.com/news/aoeiiide-update-43871/"
+  ],
+  "editMode": {
+    "uniquePassed": 153,
+    "broadRun": {
+      "path": "Builds/SiegeBreach261/edit.xml",
+      "sha256": "f4168e606ae781c8a4d011788ecaa2911b5d600a6ddb7ab4a3ed1aaaa5b6827e",
+      "passed": 152,
+      "failed": 1,
+      "skipped": 0
+    },
+    "finalReplayAndSiegeRerun": {
+      "path": "Builds/SiegeBreach261/edit-final.xml",
+      "sha256": "699a0a2dba76a9e14d1965efdeed7755af8a15017f2e12a5f7aecd8fe96b962e",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0
+    },
+    "correctedReplayDefault": "The zero breach deadline is omitted for older replay digests whether Unity writes 0 or 0.0."
+  },
+  "playMode": {
+    "path": "Builds/SiegeBreach261/play.xml",
+    "sha256": "438fd04185a71f244a6c89eac12e0ed82fbffd678d102c17eac8926bffb6e9ea",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0
+  },
+  "baseline260": {
+    "run": {
+      "path": "Builds/SiegeBreach261/baseline260.xml",
+      "sha256": "9f0fc85c612aacca2a4b06bfe2d961908d17495efd98c9f6638b977d3ad1c15c",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "secondsAfterBreach": 20.0,
+    "unitsCrossed": 0,
+    "cannonX": 32.0,
+    "gateX": 46.0
+  },
+  "candidate261": {
+    "secondsAfterAssaultOrder": 7.1,
+    "unitsCrossed": 3,
+    "cannonX": 32.0,
+    "gateX": 46.0,
+    "escortsRemainingNearCannonAtLeast": 2,
+    "cannonContinuedEngagingTower": true,
+    "partySurvivesEventlessSave": true,
+    "replacementGateCancelsAssault": true
+  }
+}

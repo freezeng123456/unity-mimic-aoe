@@ -15,6 +15,9 @@ namespace Frontier
         public int[] wave=Array.Empty<int>(),guards=Array.Empty<int>();
         public AllyTacticSnapshot[] allyTactics=Array.Empty<AllyTacticSnapshot>();
         public AllyStrategy allyStrategy;
+        public int siegeBreachTarget;
+        public float siegeBreachUntil;
+        public int[] siegeBreachParty=Array.Empty<int>();
     }
 
     // Plans owned cohorts. Every movement, rally and shot still goes through
@@ -181,7 +184,8 @@ namespace Frontier
         public AiArmyPlan072Snapshot CaptureState()=>new AiArmyPlan072Snapshot
         {phase=phase,initialWaveSize=initialWaveSize,anchor=anchor,hasStage=hasStage,stage=stage,lastHome=lastHome,
             destination=destination,stageNavigationVersion=stageNavigationVersion,stageSearchCursor=stageSearchCursor,reviewAt=reviewAt,wave=wave.ToArray(),guards=guards.ToArray(),
-            allyTactics=CaptureAllyTactic(),allyStrategy=Strategy};
+            allyTactics=CaptureAllyTactic(),allyStrategy=Strategy,siegeBreachTarget=siegeBreachTarget,
+            siegeBreachUntil=siegeBreachUntil,siegeBreachParty=siegeBreachParty.ToArray()};
         public void RestoreState(AiArmyPlan072Snapshot state)
         {
             // Older saves have no cohort plan. They resume a deterministic fresh
@@ -190,7 +194,7 @@ namespace Frontier
             {
                 phase=AiArmyPhase072.Muster;initialWaveSize=anchor=stageSearchCursor=0;hasStage=false;reviewAt=0;
                 stage=lastHome=destination=Vector2.zero;stageNavigationVersion=-1;wave.Clear();guards.Clear();allyTactic=null;
-                Strategy=AllyStrategy.Balanced;return;
+                Strategy=AllyStrategy.Balanced;ClearSiegeBreach();return;
             }
             AiSaveValidation.Require(state.schema==1&&Enum.IsDefined(typeof(AiArmyPhase072),state.phase)&&
                 state.initialWaveSize>=0&&state.initialWaveSize<=world.Rules.populationLimit&&state.anchor>=0&&state.stageNavigationVersion>=-1&&
@@ -215,6 +219,7 @@ namespace Frontier
             wave.Clear();wave.AddRange(state.wave);guards.Clear();guards.AddRange(state.guards);
             Strategy=state.allyStrategy;
             RestoreAllyTactic(state.allyTactics);
+            RestoreSiegeBreach(state);
         }
         bool InMap(Vector2 p)=>SnapshotCodec.Finite(p)&&p.x>=0&&p.y>=0&&p.x<=world.Navigation.Width&&p.y<=world.Navigation.Height;
         bool Reachable(Vector2 from,Vector2 to,float radius,ref int budget,out bool deferred)
@@ -281,7 +286,7 @@ namespace Frontier
             return length<=14;
         }
         void ChangePhase(AiArmyPhase072 next,string reason)
-        {if(phase==next)return;phase=next;world.Emit("AIArmyPhase",player,0,reason,wave.Count,0,hasStage?stage:Home);}
+        {if(phase==next)return;ClearSiegeBreach();phase=next;world.Emit("AIArmyPhase",player,0,reason,wave.Count,0,hasStage?stage:Home);}
         void RallyProducers(List<EntityState> own,Vector2 point)
         {
             foreach(var e in own)if(e.Alive&&e.Complete&&(e.def.id=="barracks"||e.def.id=="stable"||e.def.id=="foundry"||e.def.id==World.JapaneseCastle||
@@ -467,7 +472,11 @@ namespace Frontier
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
             // Recovery admission takes effect even between scheduled strategic
             // reviews, so a save never puts one unit in both cohorts.
-            if(medical!=null){wave.RemoveAll(medical.IsRecovering);guards.RemoveAll(medical.IsRecovering);}
+            if(medical!=null)
+            {
+                wave.RemoveAll(medical.IsRecovering);guards.RemoveAll(medical.IsRecovering);
+                siegeBreachParty.RemoveAll(id=>!wave.Contains(id));
+            }
             if(world.Time<reviewAt)return;
             reviewAt=world.Time+difficulty.ArmySeconds;
             var soldiers=new List<EntityState>();
@@ -486,6 +495,7 @@ namespace Frontier
             // Real Embark/aboard ownership survives availability filtering. It is
             // not combat loss and receives no competing land dispatch.
             wave.RemoveAll(id=>!available.Contains(id)&&!TransportOwns(id));guards.RemoveAll(id=>!available.Contains(id));
+            siegeBreachParty.RemoveAll(id=>!available.Contains(id));
             search.ObserveStart(soldiers);
             // An observed weapon can invalidate yesterday's assembly point even
             // while the army must defend immediately. Correct production rally
@@ -493,6 +503,7 @@ namespace Frontier
             bool stageReady=SelectStage(own,soldiers,visibleEnemies);
             if(world.TreatyActive)
             {
+                ClearSiegeBreach();
                 FinishAllyTactic("Ally support ended with the treaty");
                 if(stageReady)
                 {
@@ -524,6 +535,7 @@ namespace Frontier
             }
             if(ReviewAllyTactic(soldiers,visibleEnemies,water))
             {
+                ClearSiegeBreach();
                 if(stageReady)RallyProducers(own,stage);
                 Dispatch(soldiers,OrderKind.Move,stageReady?stage:Home,water,stageReady);
                 return;
@@ -607,20 +619,30 @@ namespace Frontier
                 :world.AiTradeMonopolyTarget(player);
             if(priorityTarget!=null)
             {
+                ClearSiegeBreach();
                 destination=priorityTarget.position;
                 DispatchTarget(marching,priorityTarget,water);
             }
             else if(world.TryAiObjectiveDestination(player,out var objective))
             {
+                ClearSiegeBreach();
                 destination=objective;
                 Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
             }
-            else if(AiArmySiege105.TryDispatch(world,player,marching,visibleEnemies,Send,out var siegeTarget,destination))
-                destination=siegeTarget;
-            // The first departure must issue a real command even when an island
-            // maps its far-bank goal to a nearby waiting point. Later reviews
-            // retain the normal idle-distance guard instead of repeating it.
-            else Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
+            else if(!DispatchSiegeBreach(marching,visibleEnemies,destination))
+            {
+                if(AiArmySiege105.TryDispatch(world,player,marching,visibleEnemies,Send,out var siegeTarget,destination))
+                {
+                    RememberSiegeBreach(siegeTarget);
+                    destination=siegeTarget.position;
+                }
+                else
+                {
+                    ClearSiegeBreach();
+                    // The first departure must issue a real command even on an island.
+                    Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
+                }
+            }
             if(stageReady)Dispatch(reserves.FindAll(e=>!wave.Contains(e.id)),OrderKind.Move,stage,water,true);
         }
         CommandResult Send(GameCommand c){c.player=player;return world.Issue(c);}

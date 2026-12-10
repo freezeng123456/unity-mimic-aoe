@@ -35,7 +35,9 @@ namespace Frontier
         // Older recordings can omit policy fields that default to the original behavior.
         static bool OptionalPolicyField(Type type,string key)
             =>type==typeof(AiSnapshot)&&key==nameof(AiSnapshot.trainingFocus)||
-                type==typeof(AiArmyPlan072Snapshot)&&key==nameof(AiArmyPlan072Snapshot.allyStrategy)||
+                type==typeof(AiArmyPlan072Snapshot)&&(key==nameof(AiArmyPlan072Snapshot.allyStrategy)||
+                    key==nameof(AiArmyPlan072Snapshot.siegeBreachTarget)||key==nameof(AiArmyPlan072Snapshot.siegeBreachUntil)||
+                    key==nameof(AiArmyPlan072Snapshot.siegeBreachParty))||
                 type==typeof(AiWaterEconomySnapshot)&&key==nameof(AiWaterEconomySnapshot.allyNavalAttacks)||
                 type==typeof(MatchSimulationSnapshot)&&(key==nameof(MatchSimulationSnapshot.recurringAllyAid)||
                     key==nameof(MatchSimulationSnapshot.coordinatesTeamAgeBudgets)||key==nameof(MatchSimulationSnapshot.teamAgeBudgets))||

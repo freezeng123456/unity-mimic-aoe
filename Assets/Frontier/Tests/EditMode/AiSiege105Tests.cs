@@ -11,7 +11,7 @@ namespace Frontier.Tests
         private sealed class Arena
         {
             public readonly World World;
-            public readonly AiArmyPlan072 Plan;
+            public AiArmyPlan072 Plan {get;private set;}
             public readonly EntityState Gun;
             public readonly EntityState[] Screens;
             private readonly AiSearchPlan search;
@@ -53,6 +53,14 @@ namespace Frontier.Tests
                     phase = AiArmyPhase072.March, initialWaveSize = ids.Length, wave = ids,
                     destination = World.OpeningTownPosition(1)
                 };
+            }
+
+            public void ReloadArmyPlan(bool reviewNow=false)
+            {
+                var checkpoint=JsonUtility.FromJson<AiArmyPlan072Snapshot>(JsonUtility.ToJson(Plan.CaptureState()));
+                if(reviewNow)checkpoint.reviewAt=0;
+                Plan=new AiArmyPlan072(World,0,AiDifficultyProfile.From(World.Rules,"standard"));
+                Plan.RestoreState(checkpoint);
             }
 
             public Vector2 OpenUnitPoint(string definition, Vector2 near)
@@ -160,6 +168,85 @@ namespace Frontier.Tests
                 world.Tick(MatchSimulation.StepSeconds);
             }
             Assert.IsTrue(arena.Screens.Any(unit=>unit.Alive&&unit.position.x>48),"Normal march must use the breach");
+        }
+
+        [Test]
+        public void RealBreachSendsADetachmentThroughWhileCannonAndEscortsRemainOutside()
+        {
+            var arena=new Arena(origin:new Vector2(32,59.5f));
+            var world=arena.World;
+            var tower=arena.Building("tower",new Vector2(53,65));
+            var gate=WaitForBreachParty(arena,out var destination,out var assault);
+            Assert.GreaterOrEqual(assault.Length,2);
+            Assert.AreEqual(3,assault.Length);
+            Assert.IsTrue(assault.All(id=>world.Get(id).orders.Any(order=>order.kind==OrderKind.Move&&order.point.x>gate.position.x)));
+            Assert.Less(arena.Gun.position.x,gate.position.x);
+            var checkpoint=new MatchSimulation(world,0).CaptureState();
+            checkpoint.controllers.Single().armyPlan=arena.Plan.CaptureState();
+            var cold=World.Restore(world.Rules,world.CaptureState(false));
+            var resumed=MatchSimulation.Restore(cold,SnapshotCodec.Clone(checkpoint));
+            CollectionAssert.AreEqual(assault,resumed.CaptureState().controllers.Single().armyPlan.siegeBreachParty,
+                "An eventless save preserves which units are crossing the opening");
+            arena.ReloadArmyPlan();
+            CollectionAssert.AreEqual(assault,arena.Plan.CaptureState().siegeBreachParty);
+            float openedAt=world.Time;
+            for(int i=0;i<200&&!assault.All(id=>world.Get(id).position.x>gate.position.x+2.2f)&&!world.IsMatchEnded;i++)
+            {
+                world.Fog.Reveal(0,gate.position,23);
+                arena.ReviewTowards(destination);
+                world.Tick(.1f);
+            }
+            Assert.IsTrue(assault.All(id=>world.Get(id).Alive&&world.Get(id).position.x>gate.position.x+2.2f));
+            Assert.IsTrue(world.Events.Any(e=>e.kind=="AttackPrepared"&&e.entity==arena.Gun.id&&e.target==tower.id&&e.time>=openedAt-.1f));
+            Assert.Less(arena.Gun.position.x,gate.position.x);
+            Assert.GreaterOrEqual(arena.Screens.Count(e=>e.Alive&&!assault.Contains(e.id)&&e.position.x<gate.position.x&&
+                Vector2.Distance(e.position,arena.Gun.position)<=11),2);
+            TestContext.WriteLine($"Combat breach report: {assault.Length} units crossed, {(world.Time-openedAt):F1}s after assault order, cannon x={arena.Gun.position.x:F1}, gate x={gate.position.x:F1}.");
+        }
+
+        [Test]
+        public void RebuiltGateCancelsTheBreachAssignmentBeforeInfantryCanWalkIntoIt()
+        {
+            var arena=new Arena(origin:new Vector2(32,59.5f));
+            var world=arena.World;
+            var gate=WaitForBreachParty(arena,out var destination,out var assault);
+            world.Players[1].resources=new Cost(1000,1000,1000);
+            world.Fog.Reveal(1,gate.position,18);
+            var worker=world.Spawn(world.WorkerDefinition(1).id,1,arena.OpenUnitPoint(world.WorkerDefinition(1).id,gate.position+Vector2.right*6));
+            var rebuild=world.Issue(new GameCommand{player=1,kind=CommandKind.BuildPalisadeLine,choice="north",count=1,index=1,
+                point=gate.position-Vector2.up*1.5f,actors=new[]{worker.id}});
+            Assert.IsTrue(rebuild.accepted,rebuild.reason);
+            var replacement=world.Entities.Last(e=>e.Alive&&World.IsPalisadeGate(e.def.id));
+            Assert.IsFalse(replacement.Complete);
+            Assert.IsFalse(world.Navigation.ClearLine(gate.position-Vector2.right*3,gate.position+Vector2.right*3,.45f));
+            arena.ReloadArmyPlan(reviewNow:true);
+            arena.ReviewTowards(destination);
+            Assert.IsEmpty(arena.Plan.CaptureState().siegeBreachParty);
+            Assert.IsTrue(assault.All(id=>world.Get(id).orders.All(order=>order.kind!=OrderKind.Move||order.point.x<=gate.position.x)));
+            Assert.IsTrue(Targeting(arena.Gun,replacement),"Siege replans against a visible foundation closing its route");
+        }
+
+        private static EntityState WaitForBreachParty(Arena arena,out Vector2 destination,out int[] assault)
+        {
+            var world=arena.World;
+            destination=new Vector2(60,59.5f);
+            var walls=Enumerable.Range(0,12).Select(i=>world.Spawn(i==6?World.PalisadeGateNorth:World.PalisadeWallNorth,
+                1,new Vector2(46,35.5f+i*4))).ToArray();
+            var gate=walls[6];
+            gate.hp=90;
+            int steps=0;
+            for(;steps<420&&!world.Events.Any(e=>e.kind=="AISiegeBreachAssault"&&e.target==gate.id)&&!world.IsMatchEnded;steps++)
+            {
+                world.Fog.Reveal(0,gate.position,23);
+                arena.ReviewTowards(destination);
+                world.Tick(.1f);
+            }
+            Assert.Greater(world.Events.Count(e=>e.kind=="AttackPrepared"&&e.entity==arena.Gun.id&&e.target==gate.id),0);
+            Assert.IsFalse(gate.Alive);
+            Assert.IsTrue(walls.Where(piece=>piece.id!=gate.id).All(piece=>piece.Alive));
+            assault=arena.Plan.CaptureState().siegeBreachParty;
+            Assert.IsNotEmpty(assault);
+            return gate;
         }
 
         [Test]

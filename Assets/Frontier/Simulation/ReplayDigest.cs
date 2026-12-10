@@ -54,6 +54,7 @@ namespace Frontier
             return SnapshotCodec.Hash(payload.Replace(",\"commerceLedgers\":[]","").Replace(",\"palisadeGateOpen\":false","").Replace(",\"palisadeGatePolicy\":0","").Replace(",\"palisadeBreached\":false","")
                 .Replace(",\"palisadeMasonry\":false","").Replace(",\"sharedTeamResources\":false","").Replace(",\"allyTactics\":[]","")
                 .Replace(",\"recurringAllyAid\":[]","").Replace(",\"trainingFocus\":0","").Replace(",\"allyStrategy\":0","")
+                .Replace(",\"siegeBreachTarget\":0","").Replace(",\"siegeBreachUntil\":0.0,",",").Replace(",\"siegeBreachUntil\":0,",",").Replace(",\"siegeBreachParty\":[]","")
                 .Replace(",\"allyNavalAttacks\":[]","").Replace(",\"coordinatesTeamAgeBudgets\":false","")
                 .Replace(",\"teamAgeBudgets\":[]","").Replace(",\"commerceMilestoneTimes\":[]","")
                 .Replace(",\"nextFormationGroup\":0","").Replace(",\"formationGroup\":0",""));

@@ -15,9 +15,9 @@ namespace Frontier
             (unit.def.tags&Tags.Artillery)!=0&&unit.def.siegeDamage>=50&&unit.def.range>=10;
 
         internal static bool TryDispatch(World world,int player,List<EntityState> marching,List<EntityState> visibleEnemies,
-            Func<GameCommand,CommandResult> send,out Vector2 siegeTarget,Vector2? marchDestination=null)
+            Func<GameCommand,CommandResult> send,out EntityState siegeTarget,Vector2? marchDestination=null)
         {
-            siegeTarget=Vector2.zero;
+            siegeTarget=null;
             if(world.TreatyActive||marching.Count==0)return false;
             var guns=marching.FindAll(IsSiegeGun);
             if(guns.Count==0)return false;
@@ -48,7 +48,7 @@ namespace Frontier
                     if(world.EdgeDistance(gun,target)<=TargetReach&&world.CanAttackTarget(gun,target)&&
                         TryFiringPoint(world,gun,target,ref routes,out point)){lead=gun;break;}
                 if(lead==null)continue;
-                siegeTarget=target.position;
+                siegeTarget=target;
                 Dispatch(world,player,marching,visibleEnemies,guns,lead,target,point,ref routes,send);
                 return true;
             }
@@ -237,7 +237,19 @@ namespace Frontier
             }
         }
 
-        static bool Order(EntityState unit,OrderKind order,Vector2 point,int target,Func<GameCommand,CommandResult> send)
+        internal static void HoldBreachSupport(World world,int player,List<EntityState> support,EntityState lead,
+            List<EntityState> visibleEnemies,Func<GameCommand,CommandResult> send)
+        {
+            var threat=LocalThreat(world,player,lead,visibleEnemies);
+            foreach(var unit in support)
+            {
+                if(!IsSiegeGun(unit)&&threat!=null&&world.CanAttackTarget(unit,threat)&&NearbyScreen(world,unit,lead))
+                    Order(unit,OrderKind.Attack,threat.position,threat.id,send);
+                else Order(unit,OrderKind.Hold,unit.position,0,send);
+            }
+        }
+
+        internal static bool Order(EntityState unit,OrderKind order,Vector2 point,int target,Func<GameCommand,CommandResult> send)
         {
             if(order==OrderKind.Hold&&unit.hold)return false;
             var current=unit.orders.Count>0?unit.orders.Peek():null;
