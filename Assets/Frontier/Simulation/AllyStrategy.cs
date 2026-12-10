@@ -43,7 +43,8 @@ namespace Frontier
         {
             if(town?.Complete!=true||armyPlan.ActiveStrategy!=AllyStrategy.Turtle)return null;
             string building=world.FieldWorksDefense(player);
-            var defenses=own.FindAll(site=>site.def.id==building);
+            // A battery covering a distant harbor does not cover the town.
+            var defenses=own.FindAll(site=>site.def.id==building&&(site.position-town.position).sqrMagnitude<=26*26);
             return defenses.Count>=2||defenses.Exists(site=>!site.Complete)?null:world.Rules.Entity(building);
         }
 

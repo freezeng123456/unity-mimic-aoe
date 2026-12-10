@@ -1,0 +1,81 @@
+{
+  "candidate": 258,
+  "unity": "6000.6.3f1",
+  "source": "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+  "editMode": {
+    "uniquePassed": 201,
+    "broadRun": {
+      "path": "Builds/HarborDefense258/edit.xml",
+      "sha256": "0d229bb1ee6f15d2dcfc6ef8c3839dbe5736c4b75cff1760ed7bfbdb62c7a100",
+      "passed": 196,
+      "failed": 1,
+      "skipped": 0
+    },
+    "finalFishEconomyRerun": {
+      "path": "Builds/HarborDefense258/fish-final.xml",
+      "sha256": "03ba1f076b5542713f3498bd84e22a9b5cf515cce9168a9b7cbc8e8947c02d6d",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "source257Reproduction": {
+      "path": "Builds/HarborDefense258/baseline257.xml",
+      "sha256": "753054c6cef306899015ec66cf571fb7041bfa435f3742fc6b23184498583ea3",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "fixtureCorrections": {
+      "unseenWildFish": "Require no training or orders targeting unseen fish. A visible, owned fish trap can be built.",
+      "legacyFishTrapRules": "Remove later fortification rules from the simulated pre-fish-trap catalog."
+    }
+  },
+  "playMode": {
+    "path": "Builds/HarborDefense258/play.xml",
+    "sha256": "9254e1feabed1ed331f9a08d19be110e0ee298902e090d9ea6dd8004ea514ee3",
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0
+  },
+  "standardStartingEconomy": {
+    "river": {
+      "dockCompletedSeconds": 335.4,
+      "firstFishingIncomeSeconds": 361.9,
+      "batteryOrderedSeconds": 626.4,
+      "batteryCompletedSeconds": 671.0
+    },
+    "estuary": {
+      "dockCompletedSeconds": 569.7,
+      "firstFishingIncomeSeconds": 595.5,
+      "batteryOrderedSeconds": 675.6,
+      "batteryCompletedSeconds": 714.0
+    }
+  },
+  "shoreGunfire": [
+    {
+      "civilization": "france",
+      "map": "river",
+      "battery": "tower",
+      "position": [
+        52.0,
+        23.0
+      ],
+      "completedSeconds": 41.2,
+      "damageToGunboat": 25.0,
+      "workerReachedLandApproach": true
+    },
+    {
+      "civilization": "russia",
+      "map": "winding",
+      "battery": "blockhouse",
+      "position": [
+        38.0,
+        32.0
+      ],
+      "completedSeconds": 90.0,
+      "damageToGunboat": 20.0,
+      "workerReachedLandApproach": true
+    }
+  ],
+  "gateCase": "CivilianAiCanPlanGatheringAndMasonryBeyondItsAutomaticGate"
+}

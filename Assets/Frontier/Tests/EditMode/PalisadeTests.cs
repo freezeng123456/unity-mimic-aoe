@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -183,6 +184,32 @@ namespace Frontier.Tests
             Until(restored,()=>Vector2.Distance(enemy.position,to+along*1.2f)<.3f);
             Assert.IsFalse(restored.Navigation.IsWalkable(walls[0].position,.4f));
             Assert.IsFalse(restored.Navigation.IsWalkable(walls[2].position,.4f));
+        }
+
+        [Test] public void CivilianAiCanPlanGatheringAndMasonryBeyondItsAutomaticGate()
+        {
+            var world=Fixture();
+            var line=FindLine(world);
+            var wall=world.Spawn(line.Wall,0,line.Center(1));
+            for(int x=0;x<128;x++)
+                if(Mathf.Abs(x-wall.position.x)>1.5f)world.Navigation.SetBlocked(new Vector2(x,wall.position.y),0,true);
+            var worker=world.Spawn(world.WorkerDefinition(0).id,0,wall.position+Vector2.down*5);
+            var troops=new List<EntityState>();
+            var crew=new List<EntityState>{worker};
+            var routes=new AiGatherRoutes074(world,0,troops);
+            var site=Vector2Int.RoundToInt(wall.position+Vector2.up*5);
+            var tower=world.Rules.Entity("tower");
+            Assert.IsFalse(routes.OrdinaryPathSafe(worker,site));
+            Assert.IsFalse(AiResourceContinuity072.TryConstructionWorker(world,0,tower,site,crew,troops,out _));
+            Accept(world.Issue(new GameCommand{player=0,kind=CommandKind.ConvertPalisadeGate,actors=new[]{wall.id},
+                index=(int)PalisadeGatePolicy.Automatic}));
+            Assert.IsTrue(routes.OrdinaryPathSafe(worker,site));
+            Assert.IsTrue(AiResourceContinuity072.TryConstructionWorker(world,0,tower,site,crew,troops,out var builder));
+            Assert.AreSame(worker,builder);
+            world.Players[0].age=2;
+            Accept(world.Issue(new GameCommand{player=0,kind=CommandKind.Build,actors=new[]{worker.id},item=tower.id,point=site}));
+            var foundation=world.Entities.Last(entity=>entity.def==tower);
+            Until(world,()=>foundation.Complete,800);
         }
 
         [Test] public void LanDeltaSynchronizesTheGateLeafAndRebuildsAlliedRoutesAfterLocking()

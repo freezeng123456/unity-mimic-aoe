@@ -313,6 +313,7 @@ namespace Frontier
             for(int candidate=0;candidate<Math.Min(6,candidates.Count);candidate++)
             {
                 var worker=candidates[candidate];
+                var navigation=world.NavigationFor(worker);
                 if(threatenedPaths)
                 {
                     // A filtered alternate route is not the route commanded by
@@ -320,10 +321,10 @@ namespace Frontier
                     // locally, without changing the live navigation or accounts.
                     if(prospective==null)
                     {
-                        if(existing!=null)prospective=world.Navigation;
+                        if(existing!=null)prospective=navigation;
                         else
                         {
-                            var state=world.Navigation.CaptureState();prospective=new GridNavigation(state.width,state.height);prospective.RestoreState(state);
+                            var state=navigation.CaptureState();prospective=new GridNavigation(state.width,state.height);prospective.RestoreState(state);
                             foreach(var cell in world.BuildingFootprintCells(definition,point))prospective.SetBlocked(cell,0,true);
                         }
                     }
@@ -361,14 +362,14 @@ namespace Frontier
                 for(int n=0;n<8;n++)
                 {
                     float angle=initial+n*Mathf.PI/4;Vector2 approach=point+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*reach;
-                    if(!world.Navigation.IsWalkable(approach,worker.def.radius)||!Safe(world,player,approach,visible)||
+                    if(!navigation.IsWalkable(approach,worker.def.radius)||!Safe(world,player,approach,visible)||
                         world.BuildingFootprintDistance(definition,point,approach)>worker.def.radius+1.5f)continue;
                     bool Clear(Vector2 p)=>world.BuildingFootprintDistance(definition,point,p)>worker.def.radius+.15f&&Safe(world,player,p,visible);
                     bool Segment(Vector2 a,Vector2 b)
                     {int count=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(a,b)*2));for(int i=0;i<=count;i++)if(!Clear(Vector2.Lerp(a,b,(float)i/count)))return false;return true;}
-                    if(world.Navigation.ClearLine(worker.position,approach,worker.def.radius)&&Segment(worker.position,approach))
+                    if(navigation.ClearLine(worker.position,approach,worker.def.radius)&&Segment(worker.position,approach))
                     {selected=worker;return true;}
-                    var path=world.Navigation.FindPath(worker.position,approach,worker.def.radius,Clear,Segment);
+                    var path=navigation.FindPath(worker.position,approach,worker.def.radius,Clear,Segment);
                     if(path.Count>=2&&(path[path.Count-1]-approach).sqrMagnitude<.01f){selected=worker;return true;}
                 }
             }

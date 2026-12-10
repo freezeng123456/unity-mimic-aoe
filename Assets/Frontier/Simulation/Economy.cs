@@ -63,7 +63,7 @@ namespace Frontier
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
 
-        private string CanBuild(int player,string id,Vector2 point,bool costCovered,bool ageWonder=false,bool fieldWorks=false)
+        internal string CanBuild(int player,string id,Vector2 point,bool costCovered,bool ageWonder=false,bool fieldWorks=false)
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building)return "Unknown building";

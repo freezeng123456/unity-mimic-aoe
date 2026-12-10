@@ -364,8 +364,11 @@ namespace Frontier
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
             var strategyDefense=!saveForAge&&!underAttack&&!advancing?StrategyDefenseNeeded(own,town):null;
             var strategyDefenseCost=strategyDefense==null?new Cost():world.EntityCost(player,strategyDefense);
+            var harborDefense=trainArmy&&!saveForAge&&!advancing&&!underAttack&&gatheringWorkforce>=10&&soldierCount>=4
+                ?PlanHarborDefense(own,town,economicThreats):default;
+            var harborDefenseCost=harborDefense.definition==null?new Cost():world.EntityCost(player,harborDefense.definition);
             var economyTarget=EconomyTarget(own,workers,enemies,saveForAge,investWorkers,firstBank,trainArmy,expandTown,politicalReserve,trainingBias)+
-                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+
+                continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+harborDefenseCost+
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost())+world.TeamAgeGatheringTarget(player);
             ChooseFactoryProduction(own,army,economyTarget,dt);
@@ -454,6 +457,16 @@ namespace Frontier
                 independenceReserve=new Cost();
             if(strategyDefense!=null)
                 DevelopStrategyDefenses(own,workers,town,strategyDefense,strategyDefenseCost,defenseReserve+independenceReserve);
+            if(harborDefense.definition!=null)
+            {
+                if(CanSpend(harborDefenseCost,defenseReserve+independenceReserve)&&
+                    Build(own,workers,harborDefense.definition.id,plannedSites:harborDefense.sites))
+                {
+                    var defense=own.FindLast(site=>site.def==harborDefense.definition);
+                    world.Emit("AIHarborDefense",player,defense.id,"Defending the harbor from shore",1,harborDefense.dock.id,defense.position);
+                }
+                else defenseReserve+=harborDefenseCost;
+            }
             // This approved income startup remains eligible while age saving;
             // ordinary research below keeps its existing saving/defense gate.
             var ledgerPlan=continuity.Evaluate();
@@ -1351,7 +1364,8 @@ namespace Frontier
             }
             return false;
         }
-        private bool Build(List<EntityState> own,List<EntityState> workers,string id,float minimumSiteValue=0,Func<Vector2,bool> eligibleSite=null)
+        private bool Build(List<EntityState> own,List<EntityState> workers,string id,float minimumSiteValue=0,
+            Func<Vector2,bool> eligibleSite=null,IEnumerable<Vector2> plannedSites=null)
         {
             if(Unfinished(own,id)||workers.Count==0)return false;
             var definition=world.Rules.Entity(id);var cost=world.EntityCost(player,definition);
@@ -1368,6 +1382,12 @@ namespace Frontier
                 ?new List<(Vector2 point,float value)>():null;
             bool recoveryTown=id=="town"&&(plan.TownRecovery||plan.TownAtRisk);
             var threatenedTown=plan.TownAtRisk?Find(own,"town"):null;
+            if(plannedSites!=null)
+            {
+                foreach(var point in plannedSites)
+                    if(world.CanBuild(player,id,point)==""&&TryPlace(point))return true;
+                return false;
+            }
             if(recoveryTown&&TryTownSite())return true;
             for(int ring=0;ring<4;ring++)for(int n=0;n<20;n++)
             {

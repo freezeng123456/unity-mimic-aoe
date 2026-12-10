@@ -89,7 +89,9 @@ namespace Frontier.Tests
         {
             var rules=Catalog.Load();
             var previous=SnapshotCodec.Clone(rules);
-            previous.entities=previous.entities.Where(definition=>definition.id!=World.FishTrap).ToArray();
+            previous.techs=previous.techs.Where(technology=>technology.id!=World.PalisadeMasonry).ToArray();
+            previous.entities=previous.entities.Where(definition=>definition.id!=World.FishTrap&&
+                definition.id!=World.FieldWorksWagon&&!World.IsPalisade(definition.id)).ToArray();
             var older=new World(previous,314159,"france","ottoman",5,MapTopology.River);
             older.Tick();
             var restored=World.Restore(rules,older.CaptureState());

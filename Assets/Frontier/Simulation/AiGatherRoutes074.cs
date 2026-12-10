@@ -86,7 +86,7 @@ namespace Frontier
         }
         public bool OrdinaryPathSafe(EntityState worker,Vector2 goal)
         {
-            var navigation=world.Navigation;
+            var navigation=world.NavigationFor(worker);
             if(!PointSafe(worker.position)||!PointSafe(goal)||!navigation.IsWalkable(worker.position,worker.def.radius)||
                 !navigation.IsWalkable(goal,worker.def.radius))return false;
             if(navigation.ClearLine(worker.position,goal,worker.def.radius))return SegmentSafe(worker.position,goal);

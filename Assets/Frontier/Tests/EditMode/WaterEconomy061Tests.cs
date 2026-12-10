@@ -265,7 +265,16 @@ namespace Frontier.Tests
             foreach(var other in world.Entities.Where(e=>e.def.id=="fish"&&e!=fish).ToArray())world.Remove(other);
             Assert.IsFalse(world.IsVisible(0,fish));var ai=new AiWaterEconomy(world,0);
             ai.Tick(new List<EntityState>{dock,boat},new List<EntityState>(),new List<EntityState>(),new Cost(),false,false);
-            Assert.IsFalse(dock.queue.Any(job=>job.item=="fishing_boat"));Assert.IsEmpty(boat.orders);
+            Assert.IsFalse(dock.queue.Any(job=>job.item=="fishing_boat"));
+            foreach(var order in boat.orders)
+            {
+                Assert.AreEqual(OrderKind.Build,order.kind,"The boat must not sail to or gather the unseen fish");
+                var target=world.Get(order.target);
+                Assert.IsNotNull(target);
+                Assert.AreEqual(World.FishTrap,target.def.id,"Building a local fish trap requires no knowledge of wild fish");
+                Assert.AreEqual(boat.owner,target.owner);
+                Assert.IsTrue(world.IsVisible(boat.owner,target));
+            }
         }
         [Test] public void ExhaustedFishDoNotPreventPaidGunboatReplacement()
         {
