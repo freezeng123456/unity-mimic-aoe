@@ -9,6 +9,36 @@ namespace Frontier.Tests
 {
     public sealed class CommerceLeagueInputTests : NativeInputFixture
     {
+        [UnityTest] public IEnumerator NewTimedRuleStartsWithTheSelectedClock()
+        {
+            yield return StartWithRule("10 MINUTES");
+            Assert.IsTrue(game.World.CommerceLeagueActive);
+            Assert.That(game.World.TreatyRemainingSeconds,Is.InRange(590f,600f));
+            Assert.AreEqual("commerce_time_10",game.World.MapObjective.mode);
+        }
+
+        [UnityTest] public IEnumerator ScoreRuleShowsTheGoalDuringPlay()
+        {
+            yield return StartWithRule("10,000 POINTS");
+            Assert.AreEqual("commerce_score_10000",game.World.MapObjective.mode);
+            Assert.IsTrue(game.World.TreatyActive);
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(label=>label.text.Contains("10,000 pts to win")));
+        }
+
+        IEnumerator StartWithRule(string label)
+        {
+            game.ReturnToMenu();
+            game.SelectedMap=MapTopology.Frontier;
+            yield return OpenSkirmishSetup();
+            yield return Click(ButtonCenter(FindButton("MAP, SEED & OBJECTIVES")));
+            yield return Click(ButtonCenter(FindButton(World.CommerceLeagueName)));
+            yield return Click(ButtonCenter(FindButton("COMMERCE RULES")));
+            yield return Click(ButtonCenter(FindButton(label)));
+            yield return Click(ButtonCenter(FindButton("DONE")));
+            yield return BeginSkirmishFromMenu();
+            yield return Ready();
+        }
+
         [UnityTest]
         public IEnumerator MenuStartsLeagueAndMarketButtonSpendsStockForPoints()
         {

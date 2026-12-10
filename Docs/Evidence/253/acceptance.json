@@ -1,0 +1,95 @@
+{
+  "candidate": 253,
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/ageiiide-tycoon-mode/"
+  ],
+  "editMode": {
+    "path": "Builds/CommerceRules253/edit-final.xml",
+    "sha256": "f2bd933bdfef29892ec4bb4fd7b71dddb59a1e39c1533cc5561ce53e54099f80",
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "ActualGatheringProducesScoreWithoutCountingOpeningStockOrUncollectedCrates",
+      "AScoreTieContinuesUntilAPaidContractBreaksItAndReplaysTheResult",
+      "ConfiguredClockDeterminesVictoryAfterAFreshRestore(10)",
+      "ConfiguredClockDeterminesVictoryAfterAFreshRestore(30)",
+      "ConfiguredClockDeterminesVictoryAfterAFreshRestore(60)",
+      "ContractDebitsOnceAndItsQuoteRecoversAfterColdRestore",
+      "DeadlineUsesPerSeatTeamScoresAndCanDraw",
+      "EarlyVictoryRequiresFinalAgeAndAContinuousLead",
+      "PublishedPresetsAreAvailableAndUnknownRulesAreRejected",
+      "SameStepMilestonesShareFirstPlaceAndAreSettledOnlyOnce",
+      "TruceBlocksDirectAndAutomaticEnemyAttacksAndKeepsOtherModesSeparate"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/CommerceRules253/play.xml",
+    "sha256": "7b8ea3928ebda71fc887a15ad5e8ed6140aa6405c8778d7642ce3b9fcef48b21",
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "MenuStartsLeagueAndMarketButtonSpendsStockForPoints",
+      "NewTimedRuleStartsWithTheSelectedClock",
+      "ScoreRuleShowsTheGoalDuringPlay",
+      "AuthoritativeCommerceRuleAndScoreVictoryReachTheRemoteClient"
+    ]
+  },
+  "normalAiMatchSetup": "Frontier, France versus Ottomans, economy decks, standard AI, starting age I, cap V, seed 314159.",
+  "naturalAiMatches": [
+    {
+      "result": {
+        "objective": "commerce_time_10",
+        "aiDifficulty": "standard",
+        "objectiveStatus": "won",
+        "objectiveReason": "Commerce League time limit",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": 0,
+        "age0": 2,
+        "age1": 2,
+        "events": 18203,
+        "score0": 7481,
+        "score1": 5431,
+        "seconds": 600.0005493164062,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "resultPath": "Builds/CommerceRules253/commerce_time_10/result.json",
+      "resultSha256": "cf1acd65314119b55d65bdcf6c88dc7f7d18b14c2d8c8b30b84e7c032a0de5b8",
+      "eventsPath": "Builds/CommerceRules253/commerce_time_10/events.jsonl",
+      "eventsSha256": "598f3ccde773398f95fdd779b5e25b0eb0d763a201b39e9a24a1acc9e5db9d01"
+    },
+    {
+      "result": {
+        "objective": "commerce_score_10000",
+        "aiDifficulty": "standard",
+        "objectiveStatus": "won",
+        "objectiveReason": "Commerce League score target reached",
+        "aiDecisionSeconds": 1.2000000476837158,
+        "aiArmySeconds": 7.0,
+        "seed": 314159,
+        "winner": 0,
+        "age0": 3,
+        "age1": 2,
+        "events": 24758,
+        "score0": 10013,
+        "score1": 6513,
+        "seconds": 752.1633911132812,
+        "civilization0": "france",
+        "civilization1": "ottoman",
+        "scope": "Headless simulation audit; not native player input, visuals, audio, or performance acceptance"
+      },
+      "resultPath": "Builds/CommerceRules253/commerce_score_10000/result.json",
+      "resultSha256": "6093356147c65d883bfe77a37f7a2ad999c452611b601e8e32ba82194d8e43ec",
+      "eventsPath": "Builds/CommerceRules253/commerce_score_10000/events.jsonl",
+      "eventsSha256": "5b3017a214f4c9349d534d3aee448cba162ea4f4c5960eb698fcfb166450691d"
+    }
+  ],
+  "scope": "Existing team-averaged points, original timed rule, controlled deadline and simultaneous score cases, contract accounting, cold restore, file-backed replay, ordinary interface clicks, and loopback LAN readiness and terminal state. Two standard AI matches reached the new timed and score win conditions from normal openings.",
+  "distribution": "Local source and verification only."
+}

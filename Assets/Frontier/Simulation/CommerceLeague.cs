@@ -20,9 +20,10 @@ namespace Frontier
         private const float CommerceRecoveryPerSecond=1.1f;
         private const string CommerceDeadlineResult="Commerce League time limit";
         private const string CommerceLeadResult="Commerce League lead secured";
+        private const string CommerceScoreResult="Commerce League score target reached";
         private static readonly ResourceKind[] CommerceResources={ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin};
 
-        public bool CommerceLeagueActive=>MapObjective.mode==CommerceLeagueMode;
+        public bool CommerceLeagueActive=>TryCommerceLeagueRule(MapObjective.mode,out _);
         public static string CommerceContractItem(ResourceKind resource)=>resource switch
         {ResourceKind.Food=>"food",ResourceKind.Wood=>"wood",ResourceKind.Coin=>"coin",_=>""};
 
@@ -59,16 +60,20 @@ namespace Frontier
         public int CommercePlayerScore(int player)=>
             CommerceLeagueActive&&P(player)!=null?CommercePlayerScore(Players[player],MapObjective.commerceLedgers[player]):0;
 
-        public int CommerceTeamScore(int team)
+        public int CommerceTeamScore(int team)=>CommerceLeagueActive?CommerceTeamScore(Players,MapObjective.commerceLedgers,team):0;
+
+        private static int CommerceTeamScore(PlayerState[] players,CommerceLedger[] ledgers,int team)
         {
-            if(!CommerceLeagueActive)return 0;
             int total=0,members=0;
-            foreach(var player in Players)
+            for(int i=0;i<players.Length;i++)
+            {
+                var player=players[i];
                 if(player.team==team)
                 {
                     members++;
-                    if(IsPlayerActive(player.id))total+=CommercePlayerScore(player.id);
+                    if(!player.eliminated&&!player.resigned)total+=CommercePlayerScore(player,ledgers[i]);
                 }
+            }
             return members==0?0:total/members;
         }
 
@@ -138,9 +143,10 @@ namespace Frontier
             }
         }
 
-        private int CommerceStanding(bool requireLead)
+        private int CommerceStanding(out int score)
         {
-            int top=-1,score=-1;
+            int top=-1;
+            score=-1;
             bool tied=false;
             int seenTeams=0;
             foreach(var player in Players)
@@ -152,21 +158,32 @@ namespace Frontier
                 if(teamScore>score){top=player.id;score=teamScore;tied=false;}
                 else if(teamScore==score)tied=true;
             }
-            if(tied||top<0)return -2;
-            if(!requireLead)return top;
-            if(score-CommerceRivalScore(top)<CommerceRequiredLead)return -1;
+            return tied||top<0?-2:top;
+        }
+
+        private int CommerceLeadContender(int leader,int score)
+        {
+            if(leader<0||score-CommerceRivalScore(leader)<CommerceRequiredLead)return -1;
             foreach(var ally in Players)
-                if(IsPlayerActive(ally.id)&&AreAllies(top,ally.id)&&ally.age==MaxAge)return top;
+                if(IsPlayerActive(ally.id)&&AreAllies(leader,ally.id)&&ally.age==MaxAge)return leader;
             return -1;
         }
 
         private void TickCommerceLeague(float dt)
         {
             var state=MapObjective;
-            state.elapsed=Mathf.Min(Time,CommerceLeagueSeconds);
+            TryCommerceLeagueRule(state.mode,out var rule);
+            state.elapsed=Mathf.Min(Time,rule.Deadline);
             SettleCommerceMilestones();
 
-            int contender=CommerceStanding(requireLead:true);
+            int leader=CommerceStanding(out int score);
+            if(rule.ScoreTarget>0&&leader>=0&&score>=rule.ScoreTarget)
+            {
+                FinishCommerceLeague(leader,CommerceScoreResult);
+                return;
+            }
+
+            int contender=CommerceLeadContender(leader,score);
             if(contender<0)
             {
                 if(state.player>=0)PublicObjectiveEvent("CommerceLeadLost",state.player,"Economic lead interrupted");
@@ -184,7 +201,7 @@ namespace Frontier
                 state.player=contender;
                 if(state.progress>=CommerceLeadSeconds){FinishCommerceLeague(contender,CommerceLeadResult);return;}
             }
-            if(state.elapsed>=CommerceLeagueSeconds)FinishCommerceLeague(CommerceStanding(requireLead:false),CommerceDeadlineResult);
+            if(state.elapsed>=rule.Deadline)FinishCommerceLeague(leader,CommerceDeadlineResult);
         }
 
         private void FinishCommerceLeague(int winner,string reason)
@@ -198,12 +215,12 @@ namespace Frontier
             PublicObjectiveEvent("MatchEnded",winner,reason);
         }
 
-        private static bool ValidCommerceObjective(MapObjectiveState state,int players,int winner)
+        private static bool ValidCommerceObjective(MapObjectiveState state,int players,int winner,CommerceLeagueRule rule)
         {
             if(state.commerceLedgers?.Length!=players||state.target!=0||state.escort!=0||state.waypoint!=0||
                 state.enemyPlayer!=-1||state.route.Length!=0||state.center!=Vector2.zero||
                 state.enemyProgress!=0||state.nextProgressAt!=0||state.contested||state.moving||
-                !SnapshotCodec.Finite(state.elapsed)||state.elapsed<0||state.elapsed>CommerceLeagueSeconds||
+                !SnapshotCodec.Finite(state.elapsed)||state.elapsed<0||state.elapsed>rule.Deadline||
                 !SnapshotCodec.Finite(state.progress)||state.progress<0||state.progress>CommerceLeadSeconds||
                 state.player < -1||state.player>=players)return false;
             foreach(var ledger in state.commerceLedgers)
@@ -222,14 +239,29 @@ namespace Frontier
             }
 
             if(state.status=="active")
-                return winner==-1&&state.reason==""&&state.elapsed<CommerceLeagueSeconds&&state.progress<CommerceLeadSeconds&&
+                return winner==-1&&state.reason==""&&state.elapsed<rule.Deadline&&state.progress<CommerceLeadSeconds&&
                     (state.player>=0||state.progress==0);
             if(state.reason==CommerceLeadResult)
                 return state.status=="won"&&winner>=0&&state.player==winner&&state.progress==CommerceLeadSeconds;
             if(state.reason==CommerceDeadlineResult)
-                return state.elapsed==CommerceLeagueSeconds&&state.progress==0&&
+                return rule.Minutes>0&&state.elapsed==rule.Deadline&&state.progress==0&&
                     (winner>=0?state.status=="won"&&state.player==winner:winner==-2&&state.status=="ended"&&state.player==-1);
+            if(state.reason==CommerceScoreResult)
+                return rule.ScoreTarget>0&&state.status=="won"&&winner>=0&&state.player==winner&&state.progress==0;
             return state.status=="ended"&&winner!=-1&&state.reason=="Elimination or resignation"&&state.player==-1&&state.progress==0;
+        }
+
+        private static bool CommerceScoreWinnerValid(WorldSnapshot snapshot,CommerceLeagueRule rule)
+        {
+            var players=Array.ConvertAll(snapshot.players,saved=>saved.state);
+            var ledgers=snapshot.mapObjective.commerceLedgers;
+            int winningTeam=players[snapshot.winner].team;
+            int score=CommerceTeamScore(players,ledgers,winningTeam);
+            if(score<rule.ScoreTarget)return false;
+            foreach(var rival in players)
+                if(rival.team!=winningTeam&&!rival.eliminated&&!rival.resigned&&
+                    CommerceTeamScore(players,ledgers,rival.team)>=score)return false;
+            return true;
         }
     }
 }

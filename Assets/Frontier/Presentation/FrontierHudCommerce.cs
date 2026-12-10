@@ -12,6 +12,36 @@ namespace Frontier
         private World leagueWorld;
         private int leagueMarket;
 
+        private static string CommerceRuleLabel(CommerceLeagueRule rule)
+            =>rule.ScoreTarget>0?$"{rule.ScoreTarget:N0} points to win":$"{rule.Minutes} minutes · Highest score wins";
+
+        private void ShowCommerceLeagueRules()
+        {
+            var box=Modal("COMMERCE LEAGUE RULES",360,ShowMapOptions);
+            Label(box,"Time limit",new Rect(25,72,810,30),18,gold);
+            Label(box,"Score target",new Rect(25,165,810,30),18,gold);
+            int timed=0,scored=0;
+            foreach(var rule in World.CommerceLeagueRules)
+            {
+                bool score=rule.ScoreTarget>0;
+                int slot=score?scored++:timed++;
+                Rect rect=score?new Rect(25+270*(slot%3),202+47*(slot/3),254,40):
+                    new Rect(25+163*slot,107,153,40);
+                string label=score?$"{rule.ScoreTarget:N0} POINTS":$"{rule.Minutes} MINUTES";
+                bool selected=game.SelectedObjective==rule.Id;
+                Button(box,(selected?"[SELECTED] ":"")+label,rect,()=>
+                {
+                    if(game.SelectedObjective!=rule.Id)
+                    {
+                        game.SelectedObjective=rule.Id;
+                        game.NotifyLanScenarioChanged();
+                    }
+                    ShowMapOptions();
+                },CommerceRuleLabel(rule));
+            }
+            Button(box,"BACK TO MAP",new Rect(25,310,255,34),ShowMapOptions);
+        }
+
         private void ShowCommerceContracts(EntityState market)
         {
             if(!game.CanSubmitOrders||!game.World.CommerceLeagueActive)return;
@@ -80,7 +110,6 @@ namespace Frontier
             int score=world.CommerceTeamScore(world.Players[player].team);
             if(world.IsMatchEnded)return "COMMERCE LEAGUE · "+score+" points";
             int rival=world.CommerceRivalScore(player);
-            int seconds=Mathf.CeilToInt(world.TreatyRemainingSeconds);
             var objective=world.MapObjective;
             string scoreLine="COMMERCE LEAGUE · "+score+" / "+rival+" pts";
             if(objective.player>=0)
@@ -88,6 +117,11 @@ namespace Frontier
                 string leader=world.AreAllies(player,objective.player)?"Your team":"Rival team";
                 return scoreLine+"\n"+leader+" leads · "+Mathf.CeilToInt(World.CommerceLeadSeconds-objective.progress)+"s to win";
             }
+            World.TryCommerceLeagueRule(objective.mode,out var rule);
+            if(rule.ScoreTarget>0)
+                return scoreLine+"\n"+(score==rival&&score>=rule.ScoreTarget?"Tied at the target · Take the lead":
+                    rule.ScoreTarget.ToString("N0")+" pts to win · Truce active");
+            int seconds=Mathf.CeilToInt(world.TreatyRemainingSeconds);
             return scoreLine+"\n"+(seconds/60)+":"+(seconds%60).ToString("00")+" left · Truce active";
         }
     }

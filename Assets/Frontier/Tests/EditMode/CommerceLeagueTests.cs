@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,10 +8,10 @@ namespace Frontier.Tests
 {
     public sealed class CommerceLeagueTests
     {
-        static World Fixture(int cap=3)
+        static World Fixture(int cap=3,string mode=World.CommerceLeagueMode)
         {
             var world=new World(Catalog.Load(),314159,"france","ottoman",cap);
-            Accept(world.ConfigureMapObjective(World.CommerceLeagueMode));
+            Accept(world.ConfigureMapObjective(mode));
             return world;
         }
 
@@ -140,6 +141,87 @@ namespace Frontier.Tests
             tied.Tick(.5f);
             Assert.AreEqual(-2,tied.Winner);
             Assert.IsTrue(tied.TreatyActive,"The truce must include the terminal tick");
+        }
+
+        [Test] public void PublishedPresetsAreAvailableAndUnknownRulesAreRejected()
+        {
+            CollectionAssert.AreEqual(new[]{10,20,30,40,60},World.CommerceLeagueRules.Where(rule=>rule.Minutes>0).Select(rule=>rule.Minutes));
+            CollectionAssert.AreEqual(new[]{10000,30000,100000,250000,500000,750000},
+                World.CommerceLeagueRules.Where(rule=>rule.ScoreTarget>0).Select(rule=>rule.ScoreTarget));
+            var ordinary=new World(Catalog.Load());
+            foreach(var rule in World.CommerceLeagueRules)
+                Assert.AreEqual("",ordinary.MapObjectiveAvailability(rule.Id),rule.Id);
+            Assert.IsFalse(ordinary.ConfigureMapObjective("commerce_score_0").accepted);
+            Assert.IsFalse(ordinary.ConfigureMapObjective("commerce_time_12").accepted);
+            Assert.AreEqual("elimination",ordinary.MapObjective.mode);
+        }
+
+        [TestCase(10)]
+        [TestCase(30)]
+        [TestCase(60)]
+        public void ConfiguredClockDeterminesVictoryAfterAFreshRestore(int minutes)
+        {
+            string mode=World.CommerceLeagueRules.Single(rule=>rule.Minutes==minutes).Id;
+            var world=Fixture(mode:mode);
+            int deadline=minutes*60;
+            world.Players[0].gathered=new Cost(1500,0,0);
+            world.Time=deadline-1;
+            world.Tick(.5f);
+            Assert.IsFalse(world.IsMatchEnded);
+            Assert.AreEqual(.5f,world.TreatyRemainingSeconds);
+            var restored=World.Restore(world.Rules,world.CaptureState());
+            Assert.AreEqual(mode,restored.MapObjective.mode);
+            restored.Tick(.5f);
+            Assert.AreEqual(0,restored.Winner);
+            Assert.AreEqual(deadline,restored.MapObjective.elapsed);
+            Assert.AreEqual("Commerce League time limit",restored.MapObjective.reason);
+        }
+
+        [Test] public void AScoreTieContinuesUntilAPaidContractBreaksItAndReplaysTheResult()
+        {
+            const int target=10000;
+            string mode=World.CommerceLeagueRules.Single(rule=>rule.ScoreTarget==target).Id;
+            var world=Fixture(mode:mode);
+            foreach(var player in world.Players)
+            {
+                player.age=2;
+                player.gathered=new Cost((target-400-World.CommerceFirstAward)*4,0,0);
+            }
+            var market=Market(world,0);
+            world.Players[0].resources=new Cost(400,0,0);
+            world.Time=World.CommerceLeagueSeconds+5;
+            world.Tick(.1f);
+            Assert.IsTrue(world.TreatyActive);
+            Assert.IsTrue(float.IsPositiveInfinity(world.TreatyRemainingSeconds));
+            Assert.IsFalse(world.IsMatchEnded);
+            Assert.AreEqual(target,world.CommerceTeamScore(0));
+            Assert.AreEqual(target,world.CommerceTeamScore(1));
+
+            var match=new MatchSimulation(world);
+            var identity=ReplayIdentity.Create(world.Rules,"0.25.0","league-preset-test","league-preset-test-engine");
+            using var recorder=new ReplayRecorder(match,identity,segmentId:"league-preset-253");
+            Accept(recorder.Issue(new GameCommand{player=0,kind=CommandKind.FundCommerceContract,actors=new[]{market.id},item="food"}));
+            Assert.AreEqual(0,world.Players[0].resources.food);
+            Assert.IsTrue(match.Step());
+            Assert.AreEqual(0,world.Winner);
+            Assert.AreEqual("Commerce League score target reached",world.MapObjective.reason);
+            var save=world.CaptureState();
+            Assert.AreEqual(0,World.Restore(world.Rules,save).Winner);
+            save.players[0].state.gathered=default;
+            Assert.Throws<ArgumentException>(()=>World.Restore(world.Rules,save));
+
+            string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".replay.json");
+            try
+            {
+                ReplayStore.Write(path,recorder.Capture(),world.Rules,identity);
+                using var replay=new ReplaySession(world.Rules,ReplayStore.Read(path,world.Rules,identity),identity);
+                replay.Advance(5);
+                Assert.IsTrue(replay.Verified,replay.Error);
+                Assert.AreEqual(mode,replay.World.MapObjective.mode);
+                Assert.AreEqual(0,replay.World.Winner);
+                Assert.AreEqual(ReplayDigest.Compute(world,match),ReplayDigest.Compute(replay.World,replay.Simulation));
+            }
+            finally{File.Delete(path);}
         }
     }
 }

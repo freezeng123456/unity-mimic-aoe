@@ -99,10 +99,12 @@ namespace Frontier
             var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):
                 new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
             var map=Rect(setup,"Setup terrain preview",new Rect(980,166,360,360)).gameObject.AddComponent<RawImage>();
-            map.texture=RenderMapPreview(preview,game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode,
-                !preview.HasScenario&&World.IsTreatyMode(game.SelectedObjective));map.raycastTarget=false;
+            bool commerce=World.TryCommerceLeagueRule(game.SelectedObjective,out var leagueRule);
+            map.texture=RenderMapPreview(preview,game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||commerce,
+                !preview.HasScenario&&(World.IsTreatyMode(game.SelectedObjective)||commerce));map.raycastTarget=false;
             MenuButton(setup,"MAP: "+game.MapName,new Rect(970,539,380,44),()=>{game.CycleMap();ShowMenu();},selector:true);
-            Label(setup,"Seed "+game.MatchSeed,new Rect(980,593,360,24),14,MenuSoftText);
+            string mapSummary="Seed "+game.MatchSeed+(commerce?" · "+CommerceRuleLabel(leagueRule):"");
+            Label(setup,mapSummary,new Rect(980,593,360,24),14,MenuSoftText);
             MenuButton(setup,"MAP, SEED & OBJECTIVES",new Rect(970,627,380,44),ShowMapOptions);
 
             MenuLine(setup,new Rect(48,555,780,1),MenuStroke);

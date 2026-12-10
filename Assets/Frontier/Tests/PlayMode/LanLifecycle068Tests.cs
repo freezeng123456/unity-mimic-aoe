@@ -89,7 +89,7 @@ namespace Frontier.Tests
             {if(pumpHost)host.PumpLan();if(pumpClient)client.PumpLan();yield return null;}
             Assert.IsTrue(condition(),reason+"; host: "+host.LanConnectionText+"; client: "+client.LanConnectionText);yield return Ready();
         }
-        IEnumerator StartRemoteMatch(bool useSavedDecks = false, bool useTeamResources = false)
+        IEnumerator StartRemoteMatch(bool useSavedDecks = false, bool useTeamResources = false, string commerceRule = null)
         {
             host.SkirmishMode="teams";host.SelectedMap=MapTopology.Frontier;host.SelectedObjective="elimination";host.OpponentDifficulty="easy";
             client.PlayerCivilization="france";client.DeckPreset="economy";client.ResetDeckPreset();
@@ -109,6 +109,18 @@ namespace Frontier.Tests
             yield return PumpUntil(()=>host.LanLobby.slots[0].ready&&host.LanLobby.slots[RemotePlayer].ready&&client.LanLobby.slots[0].ready&&client.LanLobby.slots[RemotePlayer].ready,"Both players did not become ready");
             Assert.AreEqual("Both players ready · start co-op",host.LanConnectionText);
             Assert.AreEqual("Both players ready · waiting for host to start",client.LanConnectionText);
+            if(commerceRule!=null)
+            {
+                client.SetLanReady(true);
+                host.SelectedObjective=commerceRule;
+                host.NotifyLanScenarioChanged();
+                yield return PumpUntil(()=>client.LanLobby.objective==commerceRule,"Selected Commerce League rule did not reach the client");
+                Assert.IsFalse(host.LanLobby.slots[RemotePlayer].ready,"Readiness for the old objective must not approve the new rules");
+                Assert.IsFalse(client.LanLobby.slots[0].ready);
+                host.SetLanReady(true);
+                client.SetLanReady(true);
+                yield return PumpUntil(()=>host.LanLobby.slots[0].ready&&host.LanLobby.slots[RemotePlayer].ready,"Updated league rules were not confirmed");
+            }
             if (useTeamResources)
             {
                 host.ToggleLanTeamResources();
@@ -138,6 +150,21 @@ namespace Frontier.Tests
             host.World.Players[RemotePlayer].resources=new Cost(3000,3000,3000);
             yield return PumpUntil(()=>client.World.Players[RemotePlayer].resources.food==3000&&client.LanStateRevision==host.LanStateRevision,"Opening funds and revision did not synchronize");
         }
+        [UnityTest] public IEnumerator AuthoritativeCommerceRuleAndScoreVictoryReachTheRemoteClient()
+        {
+            const string mode="commerce_score_10000";
+            yield return StartRemoteMatch(commerceRule:mode);
+            Assert.AreEqual(mode,host.World.MapObjective.mode);
+            Assert.AreEqual(mode,client.World.MapObjective.mode);
+            Assert.IsTrue(client.World.CommerceLeagueActive&&client.World.TreatyActive);
+            host.World.Players[0].gathered=new Cost(85000,0,0);
+            Assert.IsTrue(host.Simulation.Step());
+            Assert.AreEqual(0,host.World.Winner);
+            yield return PumpUntil(()=>client.World.IsMatchEnded,"The score victory did not reach the remote client");
+            Assert.AreEqual(0,client.World.Winner);
+            Assert.AreEqual("Commerce League score target reached",client.World.MapObjective.reason);
+        }
+
         [UnityTest] public IEnumerator SharedResourcesChoiceAndWalletReachTheRemoteClient()
         {
             yield return StartRemoteMatch(useTeamResources:true);

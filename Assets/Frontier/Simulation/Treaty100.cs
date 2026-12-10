@@ -21,7 +21,7 @@ namespace Frontier
 
         public bool TreatyActive=>CommerceLeagueActive||TreatyRemainingSeconds>0;
         public float TreatyRemainingSeconds=>MapObjective.status=="active"
-            ?Mathf.Max(0,(CommerceLeagueActive?CommerceLeagueSeconds:TreatyDuration(MapObjective.mode))-Time):0;
+            ?Mathf.Max(0,(TryCommerceLeagueRule(MapObjective.mode,out var league)?league.Deadline:TreatyDuration(MapObjective.mode))-Time):0;
 
         public bool TreatyBuildZoneContains(int player,Vector2 point)
         {

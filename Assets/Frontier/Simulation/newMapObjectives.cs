@@ -29,7 +29,8 @@ namespace Frontier
         public MapObjectiveDef ObjectiveDefinition(string id)=>ObjectiveDefinition(Rules,id);
         public static MapObjectiveDef ObjectiveDefinition(RuleCatalog rules,string id)
         {
-            if(id==CommerceLeagueMode)return new MapObjectiveDef{id=id,name=CommerceLeagueName,deadline=CommerceLeagueSeconds,holdSeconds=CommerceLeadSeconds};
+            if(TryCommerceLeagueRule(id,out var league))return new MapObjectiveDef{id=id,name=CommerceLeagueName,
+                deadline=league.Minutes*60,holdSeconds=CommerceLeadSeconds};
             if(id==ExpeditionRushMode)return new MapObjectiveDef{id=id,name=ExpeditionRushName};
             if(id==BeaconHoldMode)return new MapObjectiveDef{id=id,name=BeaconHoldName,holdSeconds=BeaconHoldSeconds,radius=BeaconRadius};
             return Array.Find(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),d=>d.id==id);
@@ -149,7 +150,7 @@ namespace Frontier
             if(id=="elimination")return "";
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
             if(id==BeaconHoldMode)return TryBeaconSite(out _)?"":"No open beacon site with a land route from every start";
-            if(id==CommerceLeagueMode)return HasScenario?"Commerce League is available on standard maps":MaxAge<2?"Commerce League requires an age cap of II or higher":"";
+            if(TryCommerceLeagueRule(id,out _))return HasScenario?"Commerce League is available on standard maps":MaxAge<2?"Commerce League requires an age cap of II or higher":"";
             if(id==ExpeditionRushMode)return ExpeditionOpeningReason();
             if(id==IndependenceMode)return HasScenario?"Independence is available on standard maps":"";
             if(id==RegicideMode)return HasScenario?"Regicide is available on standard maps":TryRegentStarts(out _)?"":"No legal Regent start for each player";
@@ -194,7 +195,7 @@ namespace Frontier
                     return CommandResult.Fail("Independence must be chosen before shipments or political commitments");
                 state.player=-1;state.nextProgressAt=0;CreditIndependenceOpening();
             }
-            else if(id==CommerceLeagueMode)
+            else if(TryCommerceLeagueRule(id,out _))
             {
                 state.player=-1;state.nextProgressAt=0;
                 state.commerceLedgers=Array.ConvertAll(Players,_=>new CommerceLedger());
@@ -393,7 +394,7 @@ namespace Frontier
         {
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved map objective");}
             teams??=new[]{0,1};Require(state!=null&&state.route!=null&&winner>=-2&&winner<teams.Length);
-            if(state.mode==CommerceLeagueMode){Require(ValidCommerceObjective(state,teams.Length,winner));return;}
+            if(TryCommerceLeagueRule(state.mode,out var league)){Require(ValidCommerceObjective(state,teams.Length,winner,league));return;}
             Require(state.commerceLedgers==null||state.commerceLedgers.Length==0);
             if(state.mode==RegicideMode||state.mode==IndependenceMode||state.mode==ExpeditionRushMode)
             {

@@ -80,6 +80,7 @@ namespace Frontier
         public bool ready,sharedTeamResources;
         public string civilization="";
         public string scenarioHash="";
+        public string objective="";
         public string[] deck=Array.Empty<string>();
     }
     [Serializable] public sealed class LanFullState

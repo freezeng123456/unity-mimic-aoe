@@ -108,8 +108,8 @@ namespace Frontier
                 ApplyLanScenarioConfiguration(selected);
             }
             var state=new LanReady{ready=ready,civilization=PlayerCivilization,deck=SelectedDeck.ToArray(),scenarioHash=LanLobby.scenarioHash,
-                sharedTeamResources=LanLobby.sharedTeamResources};
-            if(IsLanHost){InstallLanReady(LanLobby.slots[0],state);LanLobby.difficulty=OpponentDifficulty;LanLobby.maxAge=AgeLimit;LanLobby.objective=LanLobby.hasScenarioDocument?"elimination":SelectedObjective;BroadcastLanLobby();}
+                sharedTeamResources=LanLobby.sharedTeamResources,objective=LanLobby.objective};
+            if(IsLanHost){InstallLanReady(LanLobby.slots[0],state);LanLobby.difficulty=OpponentDifficulty;LanLobby.maxAge=AgeLimit;BroadcastLanLobby();}
             else if(lanWelcomeReceived&&lanClient?.Connected==true)SendLan(lanClient,"ready",state);
         }
         void InstallLanReady(LanLobbySlot slot,LanReady state)
@@ -118,7 +118,9 @@ namespace Frontier
             string reason=DeckLibrary.Validate(Rules,state.civilization,state.deck);
             if(reason!="")throw new ArgumentException(reason);
             if(state.ready&&state.scenarioHash!=LanLobby.scenarioHash)throw new ArgumentException("Ready belongs to a different scenario; review the map and ready again");
-            slot.ready=state.ready&&state.sharedTeamResources==LanLobby.sharedTeamResources;
+            bool reviewedObjective=state.objective==LanLobby.objective||
+                string.IsNullOrEmpty(state.objective)&&(!World.TryCommerceLeagueRule(LanLobby.objective,out _)||LanLobby.objective==World.CommerceLeagueMode);
+            slot.ready=state.ready&&reviewedObjective&&state.sharedTeamResources==LanLobby.sharedTeamResources;
             slot.civilization=state.civilization;slot.deck=(string[])state.deck.Clone();slot.scenarioHash=slot.ready?state.scenarioHash:"";
         }
         public void ToggleLanTeamResources()
@@ -139,11 +141,12 @@ namespace Frontier
         void ApplyLanScenarioConfiguration(ScenarioDocument authored)
         {
             string hash=authored==null?"":ScenarioCodec.ContentHash(authored);
-            if(LanLobby.hasScenarioDocument!=(authored!=null)||LanLobby.scenarioHash!=hash)
+            string objective=authored==null?SelectedObjective:"elimination";
+            if(LanLobby.hasScenarioDocument!=(authored!=null)||LanLobby.scenarioHash!=hash||LanLobby.objective!=objective)
                 foreach(var slot in LanLobby.slots)if(slot.human){slot.ready=false;slot.scenarioHash="";}
             LanLobby.hasScenarioDocument=authored!=null;LanLobby.scenarioDocument=authored==null?null:ScenarioCodec.Clone(authored);LanLobby.scenarioHash=hash;
             LanLobby.mapId=authored==null?SelectedMap:MapTopology.Scenario;LanLobby.seed=authored==null?MatchSeed:authored.seed;
-            LanLobby.objective=authored==null?SelectedObjective:"elimination";
+            LanLobby.objective=objective;
         }
         void ValidateLanLobbyScenario(LanLobbyState lobby)
         {
@@ -160,7 +163,8 @@ namespace Frontier
         {
             ValidateLanLobbyScenario(lobby);
             if(World!=null&&lobby.started&&(World.HasScenario!=lobby.hasScenarioDocument||World.ScenarioHash!=lobby.scenarioHash||
-                World.SharedTeamResources!=lobby.sharedTeamResources))throw new ArgumentException("Host changed the running match settings");
+                World.SharedTeamResources!=lobby.sharedTeamResources||World.MapObjective.mode!=lobby.objective))
+                throw new ArgumentException("Host changed the running match settings");
             LanLobby=SnapshotCodec.Clone(lobby);selectedScenario069=lobby.hasScenarioDocument?ScenarioCodec.Clone(lobby.scenarioDocument):null;
             SelectedMap=lobby.mapId;MatchSeed=lobby.seed;
         }
@@ -187,7 +191,7 @@ namespace Frontier
             {
                 ValidateLanLobbyScenario(LanLobby);
                 if((SelectedScenario==null?"":ScenarioCodec.ContentHash(SelectedScenario))!=LanLobby.scenarioHash)throw new ArgumentException("Scenario changed; review the map and ready again");
-                var civs=new string[4];for(int i=0;i<4;i++){civs[i]=LanLobby.slots[i].civilization;InstallLanReady(LanLobby.slots[i],new LanReady{ready=LanLobby.slots[i].ready,civilization=civs[i],deck=LanLobby.slots[i].deck,scenarioHash=LanLobby.slots[i].human?LanLobby.slots[i].scenarioHash:LanLobby.scenarioHash,sharedTeamResources=LanLobby.sharedTeamResources});}
+                var civs=new string[4];for(int i=0;i<4;i++){civs[i]=LanLobby.slots[i].civilization;InstallLanReady(LanLobby.slots[i],new LanReady{ready=LanLobby.slots[i].ready,civilization=civs[i],deck=LanLobby.slots[i].deck,scenarioHash=LanLobby.slots[i].human?LanLobby.slots[i].scenarioHash:LanLobby.scenarioHash,sharedTeamResources=LanLobby.sharedTeamResources,objective=LanLobby.objective});}
                 var next=LanLobby.hasScenarioDocument?new World(Rules,LanLobby.scenarioDocument,civs,new[]{0,1,0,1},LanLobby.maxAge):new World(Rules,LanLobby.seed,civs,new[]{0,1,0,1},LanLobby.maxAge,LanLobby.mapId);
                 var objective=next.ConfigureMapObjective(LanLobby.objective);if(!objective.accepted)throw new ArgumentException(objective.reason);
                 if(LanLobby.sharedTeamResources)next.EnableTeamResources();

@@ -146,6 +146,7 @@ namespace Frontier
                 var lobby=game.LanLobby;var local=LocalLobbySlot();bool configuring=local?.ready!=true&&!lobby.started;
                 string mode=World.ObjectiveDefinition(game.Rules,lobby.objective)?.name;
                 if(lobby.objective==World.IndependenceMode)mode+=" · Shipments disabled";
+                if(World.TryCommerceLeagueRule(lobby.objective,out var league))mode+=" · "+CommerceRuleLabel(league);
                 lanConfiguration.text=MapTopology.Name(lobby.mapId)+" · seed "+lobby.seed+" · age limit "+lobby.maxAge+"\nAI: "+(game.Rules.Difficulty(lobby.difficulty)?.name??lobby.difficulty)+" · P1 and P3 cooperate"+
                     (string.IsNullOrEmpty(mode)?"":"\n"+mode);
                 var roster=new StringBuilder();
