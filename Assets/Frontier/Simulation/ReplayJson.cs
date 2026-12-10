@@ -39,7 +39,9 @@ namespace Frontier
                 type==typeof(AiWaterEconomySnapshot)&&key==nameof(AiWaterEconomySnapshot.allyNavalAttacks)||
                 type==typeof(MatchSimulationSnapshot)&&(key==nameof(MatchSimulationSnapshot.recurringAllyAid)||
                     key==nameof(MatchSimulationSnapshot.coordinatesTeamAgeBudgets)||key==nameof(MatchSimulationSnapshot.teamAgeBudgets))||
-                type==typeof(MapObjectiveState)&&key==nameof(MapObjectiveState.commerceMilestoneTimes);
+                type==typeof(MapObjectiveState)&&key==nameof(MapObjectiveState.commerceMilestoneTimes)||
+                type==typeof(WorldSnapshot)&&key==nameof(WorldSnapshot.nextFormationGroup)||
+                type==typeof(UnitOrder)&&key==nameof(UnitOrder.formationGroup);
 
         sealed class Reader
         {

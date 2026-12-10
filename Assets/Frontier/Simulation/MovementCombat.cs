@@ -86,7 +86,7 @@ namespace Frontier
                 if(order!=null&&order.kind==OrderKind.Move)
                 {
                     if(!ResolveMoveDestination(e,order,out var destination)){e.path.Clear();e.status="Destination occupied; waiting";continue;}
-                    MoveTowardsTarget(e,destination,dt);
+                    MoveTowardsTarget(e,destination,dt,formationOrder:order);
                     // Park near the assigned slot so arrival drift cannot close the
                     // passage that formation spacing reserved between parked units.
                     if((e.position-destination).sqrMagnitude<.05f*.05f)
@@ -142,7 +142,7 @@ namespace Frontier
                 if(order!=null&&(order.kind==OrderKind.AttackMove||IsPatrolOrder(order.kind)))
                 {
                     if(!ResolveMoveDestination(e,order,out var destination)){e.path.Clear();e.status="Destination occupied; waiting";continue;}
-                    MoveTowardsTarget(e,destination,dt);
+                    MoveTowardsTarget(e,destination,dt,formationOrder:order);
                     if((e.position-destination).sqrMagnitude<1.5f)
                     {
                         if(IsPatrolOrder(order.kind))AdvancePatrol(e,order);
@@ -272,11 +272,11 @@ namespace Frontier
             }
             return result;
         }
-        private void MoveTowardsTarget(EntityState e,Vector2 goal,float dt,float retargetDistanceSquared=4)
+        private void MoveTowardsTarget(EntityState e,Vector2 goal,float dt,float retargetDistanceSquared=4,UnitOrder formationOrder=null)
         {
-            long start=System.Diagnostics.Stopwatch.GetTimestamp();MoveCore(e,goal,dt,retargetDistanceSquared);LastNavigationMs+=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-start)*1000.0/System.Diagnostics.Stopwatch.Frequency);
+            long start=System.Diagnostics.Stopwatch.GetTimestamp();MoveCore(e,goal,dt,retargetDistanceSquared,formationOrder);LastNavigationMs+=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-start)*1000.0/System.Diagnostics.Stopwatch.Frequency);
         }
-        private void MoveCore(EntityState e,Vector2 goal,float dt,float retargetDistanceSquared)
+        private void MoveCore(EntityState e,Vector2 goal,float dt,float retargetDistanceSquared,UnitOrder formationOrder)
         {
             if(e.def.kind!=EntityKind.Unit||e.shielded||Time<e.shieldReadyAt)return;
             var navigation=NavigationFor(e);e.isDeployed=false;e.deployUntil=0;
@@ -352,7 +352,9 @@ namespace Frontier
             // waypoint. Take the next visible leg instead of orbiting an occupied corner.
             while(e.pathIndex<e.path.Count-1&&MovementLineFree(e,e.position,e.path[e.pathIndex+1])&&(!e.pathAvoidsAllies||AllySegmentFree(e,e.position,e.path[e.pathIndex+1]))){e.pathIndex++;waypoint=e.path[e.pathIndex];to=waypoint-e.position;}
             CommitBridgeTransit082(e,requestedGoal);
-            Vector2 velocity=ChooseVelocity(e,to,goal,dt);float maxStep=Speed(e)*dt;
+            float speed=Speed(e);
+            if(goal==requestedGoal)speed=FormationTravelSpeed(e,formationOrder,requestedGoal,speed);
+            Vector2 velocity=ChooseSteeringVelocity084(e,to,dt,speed);float maxStep=speed*dt;
             Vector2 move=Vector2.ClampMagnitude(velocity*dt,maxStep),candidate=e.position+move;
             bool walked=false;
             if(MovementLineFree(e,e.position,candidate)&&AllyMovementSegmentFree(e,e.position,candidate)){CommitMovementPosition(e,candidate);walked=true;}
@@ -385,10 +387,6 @@ namespace Frontier
             // during movement so cold restoration preserves neighbor scans.
             int insertion=newBucket.FindIndex(other=>other.id>unit.id);
             if(insertion<0)newBucket.Add(unit);else newBucket.Insert(insertion,unit);
-        }
-        private Vector2 ChooseVelocity(EntityState e,Vector2 to,Vector2 goal,float dt)
-        {
-            return ChooseSteeringVelocity084(e,to,goal,dt);
         }
         private bool HasFirepower(EntityState e)=>e.def.damage>0&&
             (e.def.garrisonAttackLimit<=0||e.def.id==IncaRidgeCitadel||GarrisonFirepowerCount(e)>0);

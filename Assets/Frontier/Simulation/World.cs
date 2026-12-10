@@ -327,6 +327,7 @@ namespace Frontier
             // Resolve both channels before mutating any order. Mixed selections
             // keep independent spacing and cannot partially accept a failed move.
             var slots=needsSlots?new Vector2[actors.Count]:null;
+            var formationGroups=needsSlots&&!patrol&&c.formation!=MovementFormation.Automatic&&nextFormationGroup>0?new int[2]:null;
             if(needsSlots)
             {
                 for(int domain=0;domain<2;domain++)
@@ -337,7 +338,11 @@ namespace Frontier
                     if(indices.Count==0)continue;
                     var navigation=domain==1?WaterNavigation:Navigation;
                     if(c.formation!=MovementFormation.Automatic&&indices.Count>1&&
-                        TryShapedFormation(c,actors,indices,navigation,domainSpacing,slots))continue;
+                        TryShapedFormation(c,actors,indices,navigation,domainSpacing,slots))
+                    {
+                        if(formationGroups!=null)formationGroups[domain]=1;
+                        continue;
+                    }
                     var points=navigation.FormationSlots(c.point,indices.Count,domainSpacing);
                     if(points.Count<indices.Count)return CommandResult.Fail("No room for this formation in its movement channel");
                     for(int i=0;i<indices.Count;i++)slots[indices[i]]=points[i];
@@ -350,6 +355,10 @@ namespace Frontier
                     string reason=PatrolWaypointReason(unit,slots[i],c.append&&unit.orders.Count>0&&IsPatrolOrder(unit.orders.Peek().kind));
                     if(reason!="")return CommandResult.Fail(reason);
                 }
+            if(formationGroups!=null)
+                for(int domain=0;domain<formationGroups.Length;domain++)
+                    if(formationGroups[domain]!=0)
+                        formationGroups[domain]=nextFormationGroup<int.MaxValue?nextFormationGroup++:0;
             int accepted=0;
             for(int i=0;i<actors.Count;i++)
             {
@@ -389,7 +398,9 @@ namespace Frontier
                 else
                 {
                     e.hold=false;
-                    e.orders.Enqueue(sameTravel?previous:new UnitOrder(c.order,requested,c.order==OrderKind.Scout?0:c.target));
+                    var order=sameTravel?previous:new UnitOrder(c.order,requested,c.order==OrderKind.Scout?0:c.target);
+                    order.formationGroup=formationGroups==null?0:formationGroups[e.def.waterborne?1:0];
+                    e.orders.Enqueue(order);
                     if(patrol)e.orders.Enqueue(new UnitOrder(OrderKind.PatrolOrigin,e.position));
                     e.status=c.order.ToString();
                 }

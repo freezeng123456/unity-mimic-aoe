@@ -27,6 +27,8 @@ namespace Frontier.Tests
             AssertWorldPoint(screen);
             yield return Click(screen,MouseButton.Right);
             Assert.IsTrue(army.All(e=>e.orders.Peek().kind==OrderKind.Move));
+            Assert.Greater(army[0].orders.Peek().formationGroup,0);
+            Assert.AreEqual(1,army.Select(e=>e.orders.Peek().formationGroup).Distinct().Count());
             var line=army.Select(e=>e.orders.Peek().point).ToArray();
             Assert.That(line.Max(p=>p.x)-line.Min(p=>p.x),Is.GreaterThan(5));
             Assert.That(line.Max(p=>p.y)-line.Min(p=>p.y),Is.LessThan(.8f));
@@ -37,6 +39,7 @@ namespace Frontier.Tests
             Assert.IsTrue(game.Controls.AttackMode);
             yield return Click(screen);
             Assert.IsTrue(army.All(e=>e.orders.Peek().kind==OrderKind.AttackMove));
+            Assert.Greater(army[0].orders.Peek().formationGroup,0);
             var loose=army.Select(e=>e.orders.Peek().point).ToArray();
             for(int i=0;i<loose.Length;i++)
                 for(int j=i+1;j<loose.Length;j++)

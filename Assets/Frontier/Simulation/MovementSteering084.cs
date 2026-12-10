@@ -31,11 +31,13 @@ namespace Frontier
         // dt, random state or unsaved simulator affects a cold continuation.
         private void BeginSteeringFrame084(float dt)
         {
-            steeringFrame084.Clear();foreach(var bin in steeringBins084)bin?.Clear();
+            formationMarches.Clear();steeringFrame084.Clear();foreach(var bin in steeringBins084)bin?.Clear();
             steeringMaxSpeed084=steeringMaxRadius084=0;
             foreach(var actor in Entities)
             {
                 if(!actor.Alive||actor.garrisonedIn!=0||actor.def.kind!=EntityKind.Unit)continue;
+                float speed=Speed(actor);
+                ObserveFormationMarch(actor,speed);
                 Vector2 intent=SteeringIntent084(actor);
                 var observation=new SteeringObservation084{id=actor.id,owner=actor.owner,waterborne=actor.def.waterborne,
                     neighbor=new SteeringNeighbor084{id=actor.id,position=SteeringVector(actor.position),intent=SteeringVector(intent),
@@ -45,7 +47,7 @@ namespace Frontier
                 int index=steeringFrame084.Count;steeringFrame084.Add(observation);
                 int x=Mathf.Clamp(Mathf.FloorToInt(actor.position.x/8),0,15),y=Mathf.Clamp(Mathf.FloorToInt(actor.position.y/8),0,15),cell=x+y*16;
                 if(steeringBins084[cell]==null)steeringBins084[cell]=new List<int>(8);steeringBins084[cell].Add(index);
-                steeringMaxSpeed084=Mathf.Max(steeringMaxSpeed084,Speed(actor));steeringMaxRadius084=Mathf.Max(steeringMaxRadius084,actor.def.radius);
+                steeringMaxSpeed084=Mathf.Max(steeringMaxSpeed084,speed);steeringMaxRadius084=Mathf.Max(steeringMaxRadius084,actor.def.radius);
             }
             steeringFrameTime084=Time;steeringFrameReady084=true;
             if(steeringAdmissible084==null)steeringAdmissible084=SteeringStepAdmissible084;
@@ -204,12 +206,12 @@ namespace Frontier
             if(!MovementLineFree(unit,unit.position,candidate)||!AllyMovementSegmentFree(unit,unit.position,candidate))return false;
             velocity=forward*speed;return true;
         }
-        private Vector2 ChooseSteeringVelocity084(EntityState actor,Vector2 to,Vector2 goal,float dt)
+        private Vector2 ChooseSteeringVelocity084(EntityState actor,Vector2 to,float dt,float maxSpeed)
         {
             if(dt<=0||to.sqrMagnitude<1e-12f)return Vector2.zero;
-            if(!InBridgeSteeringArea084(actor))return ChooseLegacyVelocity084(actor,to,goal,dt);
+            if(!InBridgeSteeringArea084(actor))return ChooseLegacyVelocity084(actor,to,dt,maxSpeed);
             if(!steeringFrameReady084||steeringFrameTime084!=Time)BeginSteeringFrame084(dt);
-            float speed=Mathf.Min(Speed(actor),to.magnitude/Mathf.Max(.001f,dt));Vector2 forward=to.normalized,preferred=forward*speed;
+            float speed=Mathf.Min(maxSpeed,to.magnitude/Mathf.Max(.001f,dt));Vector2 forward=to.normalized,preferred=forward*speed;
             // A velocity is only preferred until this visible waypoint. Predicting
             // it through the next turn or endpoint invents future collisions with
             // bodies the saved route will go around on a later leg.
@@ -240,10 +242,10 @@ namespace Frontier
         // Preserve the previously accepted non-bridge navigation behavior.
         private readonly List<EntityState> legacySteeringNeighbors084=new List<EntityState>(24);
         private static readonly float[] legacySteeringAngles084={0,30,-30,60,-60,90,-90,120,-120,180};
-        private Vector2 ChooseLegacyVelocity084(EntityState e,Vector2 to,Vector2 goal,float dt)
+        private Vector2 ChooseLegacyVelocity084(EntityState e,Vector2 to,float dt,float maxSpeed)
         {
             var navigation=NavigationFor(e);
-            float speed=Mathf.Min(Speed(e),to.magnitude/Mathf.Max(.001f,dt));Vector2 forward=to.normalized;
+            float speed=Mathf.Min(maxSpeed,to.magnitude/Mathf.Max(.001f,dt));Vector2 forward=to.normalized;
             // Follow an exact recovery corridor when it has an unoccupied next step.
             // Lateral steering must not bend that corridor back into a parked ally.
             if(TryBridgeConvoyVelocity082(e,forward,speed,dt,out var convoyVelocity))return convoyVelocity;

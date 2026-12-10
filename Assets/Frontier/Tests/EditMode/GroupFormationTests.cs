@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,6 +8,115 @@ namespace Frontier.Tests
 {
     public sealed class GroupFormationTests
     {
+        [Test]
+        public void CavalryAndArtilleryMaintainTheirLineDuringTheMarchAndAfterLoading()
+        {
+            var world=OpenField(MapTopology.Frontier);
+            var center=FieldCenter(world);
+            var types=new[]{"hussar","pike","cannon"};
+            var units=types.Select((type,i)=>world.Spawn(type,0,center+new Vector2((i-1)*3.5f,-13))).ToArray();
+            var old=world.CaptureState();
+            old.nextFormationGroup=0;
+            var control=World.Restore(world.Rules,old);
+            var uncontrolled=units.Select(unit=>control.Get(unit.id)).ToArray();
+            var destination=center+Vector2.up*10;
+            var before=LanProjection.Full(world,"formation","epoch",1,0);
+            var replica=new LanReplica(world.Rules);
+            replica.Install(before);
+            Accept(world.Issue(Travel(units,destination,MovementFormation.Line)));
+            Accept(control.Issue(Travel(uncontrolled,destination,MovementFormation.Line)));
+            Assert.AreEqual(1,units.Select(e=>e.orders.Peek().formationGroup).Distinct().Count());
+            Assert.Greater(units[0].orders.Peek().formationGroup,0);
+            for(int i=0;i<24;i++){world.Tick();control.Tick();}
+
+            float Spread(EntityState[] group)=>group.Max(unit=>unit.position.y)-group.Min(unit=>unit.position.y);
+            float paced=Spread(units),unpaced=Spread(uncontrolled);
+            Assert.Less(paced,1.5f,"The movement order must keep the row together before arrival");
+            Assert.Greater(unpaced,4f,"The control must actually separate under the same move");
+            Assert.That(units.All(e=>e.position.y>center.y-11&&e.orders.Count>0));
+            Debug.Log($"FORMATION_MARCH depth_after_2.4s paced={paced:F2} legacy={unpaced:F2}");
+
+            var current=LanProjection.Full(world,"formation","epoch",2,24);
+            Assert.IsTrue(replica.Apply(LanProjection.Delta(before,current,world.Events)),replica.Error);
+            Assert.AreEqual(world.CaptureState().nextFormationGroup,replica.World.CaptureState().nextFormationGroup);
+            foreach(var unit in units)
+            {
+                var remote=replica.World.Get(unit.id);
+                Assert.AreEqual(unit.orders.Peek().formationGroup,remote.orders.Peek().formationGroup);
+                Assert.AreEqual(unit.position,remote.position);
+            }
+
+            var resumed=World.Restore(world.Rules,world.CaptureState());
+            int arrival=0;
+            for(int i=0;i<240&&units.Any(unit=>unit.orders.Count>0);i++)
+            {world.Tick();resumed.Tick();arrival++;}
+            Assert.IsFalse(units.Any(unit=>unit.orders.Count>0));
+            foreach(var unit in units)Assert.AreEqual(unit.position,resumed.Get(unit.id).position);
+            Assert.AreEqual(world.Time,resumed.Time);
+            Debug.Log($"FORMATION_MARCH all_arrived_s={world.Time:F2} remaining_steps_from_restore={arrival}");
+        }
+
+        [Test]
+        public void NewOrdersDetachAUnitAndReleaseTheRemainingTroopsFromItsPace()
+        {
+            var world=OpenField(MapTopology.Frontier);
+            var center=FieldCenter(world);
+            var horse=world.Spawn("hussar",0,center+new Vector2(-4,-13));
+            var cannon=world.Spawn("cannon",0,center+new Vector2(4,-13));
+            Accept(world.Issue(Travel(new[]{horse,cannon},center+Vector2.up*10,MovementFormation.Line)));
+            for(int i=0;i<16;i++)world.Tick();
+            float terrain=horse.position.y;
+            int group=horse.orders.Peek().formationGroup;
+            Accept(world.Issue(Travel(new[]{cannon},cannon.position,MovementFormation.Automatic)));
+            Assert.AreEqual(0,cannon.orders.Peek().formationGroup);
+            Assert.AreEqual(group,horse.orders.Peek().formationGroup);
+            for(int i=0;i<10;i++)world.Tick();
+            Assert.Greater(horse.position.y-terrain,world.Speed(cannon)+1);
+        }
+
+        [Test]
+        public void AFormationContinuesDeterministicallyInNewAndLegacyReplayFiles()
+        {
+            foreach(bool legacy in new[]{false,true})
+            {
+                var world=OpenField(MapTopology.Frontier);
+                var center=FieldCenter(world);
+                var horse=world.Spawn("hussar",0,center+new Vector2(-3,-12));
+                var cannon=world.Spawn("cannon",0,center+new Vector2(3,-12));
+                int[] ids={horse.id,cannon.id};
+                if(legacy)
+                {
+                    var earlier=world.CaptureState();
+                    earlier.nextFormationGroup=0;
+                    world=World.Restore(world.Rules,earlier);
+                }
+                var match=new MatchSimulation(world);
+                var identity=ReplayIdentity.Create(world.Rules,"0.25.0","formation-march","formation-march-test-engine");
+                using var recorder=new ReplayRecorder(match,identity,segmentId:"formation-march-255",anchorInterval:20);
+                Accept(recorder.Issue(Travel(ids.Select(world.Get).ToArray(),center+Vector2.up*10,MovementFormation.Line)));
+                for(int i=0;i<26;i++)Assert.IsTrue(match.Step());
+                string file=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".replay.json");
+                try
+                {
+                    if(legacy)
+                    {
+                        string payload=JsonUtility.ToJson(recorder.Capture()).Replace(",\"nextFormationGroup\":0","")
+                            .Replace(",\"formationGroup\":0","");
+                        StringAssert.DoesNotContain("\"nextFormationGroup\"",payload);
+                        StringAssert.DoesNotContain("\"formationGroup\"",payload);
+                        File.WriteAllText(file,JsonUtility.ToJson(new SaveEnvelope{schema=1,payload=payload,sha256=SnapshotCodec.Hash(payload)}));
+                    }
+                    else ReplayStore.Write(file,recorder.Capture(),world.Rules,identity);
+                    using var replay=new ReplaySession(world.Rules,ReplayStore.Read(file,world.Rules,identity),identity);
+                    replay.Advance(27);
+                    Assert.IsTrue(replay.Verified,replay.Error);
+                    Assert.AreEqual(legacy,replay.World.CaptureState().nextFormationGroup==0);
+                    Assert.AreEqual(ReplayDigest.Compute(world,match),ReplayDigest.Compute(replay.World,replay.Simulation));
+                }
+                finally{File.Delete(file);}
+            }
+        }
+
         [Test]
         public void LooseFormationReducesHitsFromTheSameCannonShot()
         {
@@ -17,16 +127,19 @@ namespace Frontier.Tests
             Debug.Log($"FORMATION_SPLASH line={line} loose={loose}");
         }
 
-        [Test]
-        public void ColumnTakesLandUnitsAcrossTheRotatedWindingBridge()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ColumnTakesLandUnitsAcrossTheRotatedWindingBridge(bool mixed)
         {
             var world=OpenField(MapTopology.Winding);
             var bridge=world.Layout.Bridges[0];
             Vector2 along=bridge.Direction;
             var start=bridge.Center-along*(bridge.HalfLength+5);
-            var end=bridge.Center+along*(bridge.HalfLength+bridge.RampLength+13);
-            var soldiers=Enumerable.Range(0,5).Select(i=>
-                world.Spawn("pike",0,world.Navigation.NearestWalkable(start-along*i*1.9f,.8f))).ToArray();
+            var end=bridge.Center+along*(bridge.HalfLength+bridge.RampLength+(mixed?20:13));
+            string[] roster=mixed?new[]{"hussar","pike","pike","hussar","cannon"}:
+                new[]{"pike","pike","pike","pike","pike"};
+            var soldiers=roster.Select((type,i)=>
+                world.Spawn(type,0,world.Navigation.NearestWalkable(start-along*i*(mixed?3:1.9f),.8f))).ToArray();
             Accept(world.Issue(Travel(soldiers,end,MovementFormation.Column)));
             var slots=soldiers.Select(e=>e.orders.Peek().point).ToArray();
             var side=new Vector2(-along.y,along.x);
@@ -43,6 +156,7 @@ namespace Frontier.Tests
             }
             Assert.AreEqual(soldiers.Length,onBridge.Count);
             Assert.IsTrue(soldiers.All(e=>e.orders.Count==0&&Vector2.Dot(e.position-bridge.Center,along)>bridge.HalfLength));
+            Debug.Log($"FORMATION_BRIDGE mixed={mixed} crossed={onBridge.Count} all_arrived_s={world.Time:F2}");
         }
 
         [Test]

@@ -452,7 +452,8 @@ namespace Frontier
                 add("HOLD [J]",()=>game.Controls.IssueOrder(OrderKind.Hold,Vector2.zero),"Defend this position without chasing.",true);
                 if(game.Controls.HasFormationSelection)
                     add("FORMATION: "+game.Controls.Formation.ToString().ToUpperInvariant(),game.Controls.CycleFormation,
-                        "Cycle Automatic, Line, Loose and Column. Applies to move and attack-move destinations.",true);
+                        game.World.FormationMarchEnabled?"Cycle Automatic, Line, Loose and Column. Formed groups match pace on open ground.":
+                            "Cycle Automatic, Line, Loose and Column. Applies to move and attack-move destinations.",true);
                 if(e.def.id=="covered_wagon")add("DEPLOY TOWN CENTER",()=>game.Controls.BeginBuild("town"),
                     "Choose a clear site in current vision. The wagon is consumed when the Town Center is founded, with no resource cost.",game.World.CanConstruct(e,"town"));
                 else if(e.def.id==World.DojoRickshaw)add("DEPLOY DOJO [B]",()=>game.Controls.BeginBuild(World.Dojo),

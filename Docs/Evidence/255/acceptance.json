@@ -1,0 +1,75 @@
+{
+  "candidate": 255,
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoeiiide-update-43871/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-15-59076/"
+  ],
+  "editMode": {
+    "path": "Builds/FormationMarch255/edit-final.xml",
+    "sha256": "322624f8ee504555b2d1ab262f070568a37588ebecf051d62b02d8632d788ecf",
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AFormationContinuesDeterministicallyInNewAndLegacyReplayFiles",
+      "AppendedLineTurnsRelativeToTheFirstOrderAndKeepsItsSlotsAfterRestore",
+      "CavalryAndArtilleryMaintainTheirLineDuringTheMarchAndAfterLoading",
+      "ColumnTakesLandUnitsAcrossTheRotatedWindingBridge(False)",
+      "ColumnTakesLandUnitsAcrossTheRotatedWindingBridge(True)",
+      "LanAndRecordingPreserveTheFormationAndRejectAChangedRetry",
+      "LooseFormationReducesHitsFromTheSameCannonShot",
+      "NavalLineResolvesInTheWaterChannel",
+      "NewOrdersDetachAUnitAndReleaseTheRemainingTroopsFromItsPace"
+    ]
+  },
+  "patrolEditMode": {
+    "path": "Builds/FormationMarch255/patrol.xml",
+    "sha256": "2e78456a20ec490a896dd825ea3156bf453237483f0142b70071dcaf416ca5cc",
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "FormationPatrolAssignsSeparateOriginAndDestinationPerSoldier",
+      "MultiWaypointPatrolReturnsToOriginAndRestartsAcrossSave",
+      "NavalPatrolUsesWaterAndMixedSelectionOnlyOrdersCompatibleActors",
+      "PatrolLeavesEnemiesOutsideItsRouteForAnExplicitAttack",
+      "PatrolReengagesOnTheReturnLegAndResumesAfterCombat",
+      "QueuedMoveTakesOverAfterCurrentPatrolLeg"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/FormationMarch255/play.xml",
+    "sha256": "267fd10582b623222845c43f3b37bf97d7de0e203858848f339445b8957f0190",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "CompactFormationToggleChangesMouseMoveAndAttackMoveSlots"
+    ]
+  },
+  "sameFieldComparison": {
+    "map": "Frontier",
+    "units": [
+      "Hussar",
+      "Pikeman",
+      "Cannon"
+    ],
+    "order": "Line formation move",
+    "sampleSeconds": 2.4,
+    "legacyDepthMapUnits": 8.4,
+    "pacedDepthMapUnits": 0.26,
+    "allArrivedSeconds": 9.2
+  },
+  "bridgeCrossing": {
+    "map": "Winding River",
+    "order": "Column formation move",
+    "unitsCrossed": 5,
+    "allArrivedSeconds": 19.7
+  },
+  "measurementLog": "Builds/FormationMarch255/edit-final.log",
+  "measurementLogSha256": "8b3fe6f8a2b1b14a089770c1ae70e388122b4b3f11b02cdf10bdb3a9cbaf4727",
+  "scope": "Actual open terrain and rotated bridge movement, detach on replacement orders, LAN full state and delta with group identity, cold continuation, new and legacy file-backed replays, and normal UI for move and attack move.",
+  "lanProtocol": 6,
+  "distribution": "Local source and verification only."
+}

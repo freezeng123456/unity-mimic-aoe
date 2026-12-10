@@ -32,6 +32,7 @@ namespace Frontier
     {
         public const int CurrentSchema=6;
         public int schema=CurrentSchema,seed,maxAge,winner,nextId,caravanWaypoint,caravanDirection,tradeRouteTier;
+        public int nextFormationGroup;
         public string rulesHash,mapId;public float time,fogAt,nextEvacuation;public bool paused;
         public PlayerSnapshot[] players;public EntitySnapshot[] entities;
         public SimEvent[] events;public ProjectileState[] projectiles;public Vector3[] terrainObstacles;
@@ -96,7 +97,7 @@ namespace Frontier
         {
             var snapshot=new WorldSnapshot{rulesHash=SnapshotCodec.RulesHash(Rules),seed=Seed,maxAge=MaxAge,mapId=MapId,
                 hasScenarioDocument=HasScenario,scenarioHash=ScenarioHash,scenarioDocument=HasScenario?scenarioDocument:null,scenarioState=ScenarioState,
-                winner=Winner,time=Time,paused=Paused,nextId=nextId,fogAt=fogAt,nextEvacuation=nextEvacuation,sharedTeamResources=SharedTeamResources,
+                winner=Winner,time=Time,paused=Paused,nextId=nextId,nextFormationGroup=nextFormationGroup,fogAt=fogAt,nextEvacuation=nextEvacuation,sharedTeamResources=SharedTeamResources,
                 players=new PlayerSnapshot[Players.Length],entities=new EntitySnapshot[Entities.Count],events=includeEvents?Events.ToArray():Array.Empty<SimEvent>(),
                 projectiles=Projectiles.ToArray(),terrainObstacles=TerrainObstacles.ToArray(),landNavigation=Navigation.CaptureState(),
                 waterNavigation=WaterNavigation.CaptureState(),visibility=Fog.CaptureState(),caravanPosition=CaravanPosition,
@@ -172,6 +173,7 @@ namespace Frontier
             }
             world.Navigation.RestoreState(s.landNavigation);world.WaterNavigation.RestoreState(s.waterNavigation);world.Fog.RestoreState(s.visibility);
             world.Time=s.time;world.Paused=s.paused;world.Winner=s.winner;world.nextId=s.nextId;world.fogAt=s.fogAt;
+            world.nextFormationGroup=s.nextFormationGroup;
             world.Events.AddRange(s.events);world.Projectiles.AddRange(s.projectiles);
             world.burningArrows.AddRange(s.burningArrows??Array.Empty<BurningArrowState>());
             foreach(var item in s.sockets)world.TradeSockets.Add(new TradeSocketState{entity=item.entity,waypoint=item.waypoint});
@@ -202,6 +204,7 @@ namespace Frontier
             }
             else Require(string.IsNullOrEmpty(s.scenarioHash)&&(s.scenarioDocument==null||string.IsNullOrEmpty(s.scenarioDocument.id))&&(s.scenarioState==null||string.IsNullOrEmpty(s.scenarioState.documentHash)),"unexpected scenario identity");
             Require(SnapshotCodec.Finite(s.time)&&s.time>=0&&SnapshotCodec.Finite(s.fogAt)&&SnapshotCodec.Finite(s.nextEvacuation),"clock");
+            Require(s.nextFormationGroup>=0,"formation group sequence");
             int count=s.players?.Length??0;
             Require(count>=2&&count<=4&&(s.schema!=2||count==2)&&s.winner>=-2&&s.winner<count&&s.entities!=null&&s.entities.Length<100000,"players or entities");
             MapLayout savedLayout=s.hasScenarioDocument?ScenarioCompiler.Compile(s.scenarioDocument,rules,count):MapLayout.Create(s.mapId,s.seed,count);
@@ -215,6 +218,7 @@ namespace Frontier
             bool independence=s.mapObjective?.mode==IndependenceMode;
             if(independence)Require(!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema,"Independence requires a standard map");
             var ids=new HashSet<int>();int max=0;
+            var formationGroups=new Dictionary<int,(int player,bool water,OrderKind kind)>();
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];var brahmins=new int[count];
             var committedSheep=new int[count];
             var committedCattle=new int[count];
@@ -618,6 +622,14 @@ namespace Frontier
                 foreach(var order in saved.orders)
                 {
                     Require(order!=null&&Enum.IsDefined(typeof(OrderKind),order.kind)&&SnapshotCodec.Finite(order.point)&&SnapshotCodec.Finite(order.elapsed)&&(!order.hasResolvedPoint||SnapshotCodec.Finite(order.resolvedPoint)),"order");
+                    if(order.formationGroup!=0)
+                    {
+                        Require(order.formationGroup>0&&order.formationGroup<s.nextFormationGroup&&definition.kind==EntityKind.Unit&&
+                            e.owner>=0&&(order.kind is OrderKind.Move or OrderKind.AttackMove),"formation travel order");
+                        var group=(e.owner,definition.waterborne,order.kind);
+                        if(formationGroups.TryGetValue(order.formationGroup,out var previous))Require(group==previous,"formation travel group");
+                        else formationGroups.Add(order.formationGroup,group);
+                    }
                     Require(order.bridgeTransitIndex>=0&&order.bridgeTransitIndex<=savedLayout.Bridges.Length&&
                         (order.bridgeTransitIndex==0?order.bridgeTransitDirection==0:order.bridgeTransitDirection==1||order.bridgeTransitDirection==-1),"bridge transit identity");
                     if(order.bridgeTransitIndex>0)
