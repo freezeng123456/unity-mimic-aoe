@@ -39,11 +39,11 @@ namespace Frontier
             return CommandResult.Ok("Informers is revealing enemy sight");
         }
 
-        private void RevealInformersVision(int player)
+        private void RevealEnemyVision(int player)
         {
             foreach(var enemy in Entities)
                 if(AreEnemies(player,enemy.owner)&&IsPlayerActive(enemy.owner)&&Visibility.ProvidesVision(enemy))
-                    Fog.Reveal(player,enemy.position,Mathf.CeilToInt(enemy.def.vision));
+                    Fog.Reveal(player,enemy.position,Mathf.CeilToInt(VisionRange(enemy)));
         }
     }
 }

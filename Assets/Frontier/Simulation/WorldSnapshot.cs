@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveCapitolIntelligenceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaStatehoodRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveBearFlagRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaRules(previous)&&hash==RulesHash(previous))return true;
@@ -1047,6 +1048,8 @@ namespace Frontier
                     if(job.kind==DanishRequisitionJob)ValidateDanishRequisition(s,saved,job,Require);
                     Require(job.spanishAgeQuote==0||job.kind=="Age"&&job.spanishAgeQuote>0&&job.spanishAgeQuote<=SpanishTrastamaraLimit,
                         "Spanish age advancement receipt type");
+                    Require(job.capitolEnemyUnitQuote==0||job.kind=="Research"&&IsCapitolIntelligence(job.item)&&
+                        job.capitolEnemyUnitQuote>0&&job.capitolEnemyUnitQuote<s.nextId,"State Capitol enemy unit quote");
                     if(job.kind=="Age")
                     {
                         int targetAge=int.Parse(job.item);
@@ -1088,14 +1091,15 @@ namespace Frontier
                     if(job.kind=="Train"&&CaliforniaCapitolTrainable(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
                             ValidCapitolTraining(s.players[e.owner],rules.Entity(job.item),job),"California wagon production");
-                    if(job.kind=="Research"&&job.item is CaliforniaTrail or MountainGoldRush)
+                    if(job.kind=="Research"&&(job.item is CaliforniaTrail or MountainGoldRush || IsCapitolIntelligence(job.item)))
                     {
                         var technology=rules.Tech(job.item);
+                        var paid=IsCapitolIntelligence(job.item)?CapitolIntelligenceCost(job.item,job.capitolEnemyUnitQuote):technology.cost;
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
-                            s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
+                            s.players[e.owner].state.revolutionId==CaliforniaRevolt&&s.players[e.owner].state.age>=technology.age&&
                             Array.IndexOf(s.players[e.owner].technologies,CaliforniaStatehoodPermit)>=0&&
                             Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&job.count==1&&job.population==0&&
-                            job.paidInfluence==0&&job.paid.Equals(technology.cost)&&job.duration==technology.time&&
+                            job.paidInfluence==0&&job.paid.Equals(paid)&&job.duration==technology.time&&
                             job.elapsed<=job.duration,"California State Capitol research");
                     }
                     if(job.kind=="Research"&&IsTexasArmyResearch(job.item))

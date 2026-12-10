@@ -136,7 +136,8 @@ namespace Frontier.Tests
             string[] projects={World.CaliforniaCapitol,World.CaliforniaCapitolWagon,World.CaliforniaProspector,
                 World.CaliforniaTownWagon,World.CaliforniaEstateWagon};
             old.entities=old.entities.Where(e=>!projects.Contains(e.id)).ToArray();
-            old.techs=old.techs.Where(t=>t.id is not (World.CaliforniaStatehoodPermit or World.CaliforniaTrail or World.MountainGoldRush)).ToArray();
+            old.techs=old.techs.Where(t=>t.id is not (World.CaliforniaStatehoodPermit or World.CaliforniaTrail or World.MountainGoldRush or
+                World.CaliforniaBlockade or World.CaliforniaSpies)).ToArray();
             old.cards=old.cards.Where(c=>c.id!=World.CaliforniaStatehoodCard).ToArray();
             var route=old.revolutions.Single(r=>r.id==World.CaliforniaRevolt);
             route.cards=route.cards.Where(c=>c!=World.CaliforniaStatehoodCard).ToArray();

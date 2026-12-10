@@ -372,7 +372,10 @@ namespace Frontier
                 bool research=c.kind==CommandKind.Research;string reason=ProductionReason(c.player,b,c.item,research,c.count);if(reason!="")return CommandResult.Fail(reason);
                 if(research)
                 {
-                    var t=Rules.Tech(c.item);var cost=ResearchCost(t,c.player);
+                    var t=Rules.Tech(c.item);
+                    bool capitolIntelligence=IsCapitolIntelligence(t.id);
+                    int enemyUnitQuote=capitolIntelligence?CapitolEnemyUnitCount(c.player):0;
+                    var cost=capitolIntelligence?CapitolIntelligenceCost(t.id,enemyUnitQuote):ResearchCost(t,c.player);
                     float influence=PayInfluence(c.player,b.id,t.id);
                     Pay(c.player,cost,b.id,t.name);
                     bool festival=t.id==IncaTerraceFestival;
@@ -381,7 +384,7 @@ namespace Frontier
                         t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player))*count:0;
                     p.reservedPopulation+=population;
                     b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=ResearchSeconds(t,c.player),
-                        count=count,population=population});
+                        count=count,population=population,capitolEnemyUnitQuote=enemyUnitQuote});
                     if(festival)Emit("IncaFestivalQueued",c.player,b.id,t.name,count);
                 }
                 else
@@ -439,6 +442,7 @@ namespace Frontier
                     ?(regional==null?p.deck.Contains(id)||FederalCardUnlocked(p,card,p.technologies):Array.IndexOf(regional.cards,id)>=0)
                     :Array.IndexOf(RevolutionDefinition(player)?.cards??Array.Empty<string>(),id)>=0;
                 if(card==null||!active)return "Card not in this active deck";
+                if(IsShipmentBlockaded(player))return BlockadeShipmentReason;
                 if(ValidateDeck(player,p.deck)!="")return ("Invalid deck");
                 var shippedUnit=Rules.Entity(card.unit);
                 if(shippedUnit?.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo recruitment";
@@ -710,7 +714,9 @@ namespace Frontier
                 if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
                 ApplyTechnology(b.owner,j.item);
                 if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
-                b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));return;
+                b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));
+                if(j.item==CaliforniaSpies)RefreshWorldVisibility();
+                return;
             }
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
             if(j.kind==ItalianContractJob){SettleItalianContract(b,j);return;}

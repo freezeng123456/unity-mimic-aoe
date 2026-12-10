@@ -65,7 +65,7 @@ namespace Frontier
             for(int source=0;source<Players.Length;source++)
             {
                 if(TryGetSpyglass(source,source,out var point))Fog.Reveal(source,point,SpyglassRadius);
-                if(InformersActiveRemaining(source)>0)RevealInformersVision(source);
+                if(InformersActiveRemaining(source)>0||HasCapitolSpies(source))RevealEnemyVision(source);
             }
             RecordLandmarkDiscoveries();
             RefreshBuildingSightings();

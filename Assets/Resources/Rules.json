@@ -12723,6 +12723,32 @@
       "resource": 3
     },
     {
+      "id": "mx_california_blockade",
+      "name": "Blockade",
+      "description": "Enemy Home City shipments cannot leave or arrive while your side maintains this blockade. Costs 100 coin per enemy unit.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "mx_california_capitol",
+      "requires": "mx_california_statehood_permit",
+      "cost": {
+        "coin": 100
+      },
+      "time": 1
+    },
+    {
+      "id": "mx_california_spies",
+      "name": "Spies",
+      "description": "Share the current line of sight of enemy units and buildings with your team. Costs 75 coin per enemy unit.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "mx_california_capitol",
+      "requires": "mx_california_statehood_permit",
+      "cost": {
+        "coin": 75
+      },
+      "time": 1
+    },
+    {
       "id": "mx_california_bear_flag_permit",
       "name": "Bear Flag Revolt",
       "age": 4,

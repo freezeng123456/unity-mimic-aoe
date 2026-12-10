@@ -291,7 +291,8 @@ namespace Frontier
             if(shipments.Count>6)productionTooltip.Append('\n').Append(shipments.Count-6).Append(" more shipments");
             productionTooltip.Append("\nOpen Home City");
             UpdateProductionTile(tile,null,BattleCommandIcon.Glyph.Ship,player.id,shipments.Count-1,
-                first.elapsed,duration,Mathf.Max(0,duration-first.elapsed)/rate,first.waiting,productionTooltip.ToString());
+                first.elapsed,duration,Mathf.Max(0,duration-first.elapsed)/rate,
+                world.IsShipmentBlockaded(player.id)?World.BlockadeShipmentReason:first.waiting,productionTooltip.ToString());
         }
 
         private void UpdateProductionTile(ProductionTile tile,EntityDef output,BattleCommandIcon.Glyph glyph,int owner,int pending,

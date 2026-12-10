@@ -1296,7 +1296,8 @@ namespace Frontier
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||homePortugueseOrdenanca!=game.World.HasPortugueseOrdenanca(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
-            homeTitle.text=ActiveHomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+(game.IsWatching?" · READ-ONLY":"");
+            homeTitle.text=ActiveHomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+
+                (game.World.IsShipmentBlockaded(p.id)?" · BLOCKADED":"")+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
             for(int i=0;i<homeButtons.Count;i++)
             {

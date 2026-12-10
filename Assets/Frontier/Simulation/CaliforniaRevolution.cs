@@ -132,7 +132,8 @@ namespace Frontier
                 if (permit == HaciendasPermit && !PoliticalCardDelivered(player, CaliforniaHaciendas)) return false;
                 if (permit == CaliforniaBearFlagPermit && !PoliticalCardDelivered(player, CaliforniaBearFlagCard)) return false;
                 if (permit == CaliforniaStatehoodPermit && !PoliticalCardDelivered(player, CaliforniaStatehoodCard)) return false;
-                if (permit is CaliforniaTrail or MountainGoldRush && Array.IndexOf(player.technologies,CaliforniaStatehoodPermit)<0)
+                if ((permit is CaliforniaTrail or MountainGoldRush || IsCapitolIntelligence(permit)) &&
+                    Array.IndexOf(player.technologies,CaliforniaStatehoodPermit)<0)
                     return false;
             }
             return true;

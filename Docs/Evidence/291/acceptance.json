@@ -1,0 +1,85 @@
+{
+  "candidate": 291,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "bfb1749797e03fe9cc28e73715998a0e038d8efb",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "7bad312601e27824e22a46c92f5f75ca56fcd6f4634de7a1bb71e1cf6e3ac9db",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "2a8038b2cdc2d03b5daec5cb333bd984a6c0c3deda2312b77c98f108d2d99cc6",
+    "Assets/Frontier/Presentation/FrontierHudConsulate109.cs": "341415999883635546b3b692ea713169bf48580d3ce915b2abb21f8159fcbf3d",
+    "Assets/Frontier/Presentation/FrontierHudProductionOverview.cs": "b9e94d691b006a285c91d609915bd6fac7470712a35deaafed3f68262beb6165",
+    "Assets/Frontier/Simulation/CaliforniaRevolution.cs": "c6c16359babb9686119896ac1f73d3ca21374dd2b96b0cba396ca5c873d6724b",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs": "91e1ed99daf0a98d2cd4056b37a90e93a41e52b8fdbd109dd2e77a2e0735129d",
+    "Assets/Frontier/Simulation/Economy.cs": "239fcd6cc9353f92bd1c81ae76e8849809a21973df8fafa1d75b8876e0e92dbc",
+    "Assets/Frontier/Simulation/JapanInformers108.cs": "8fe53a3c2932b8af7ac4d462df2633490ed04405e138535ce9b26e6e4fabc2f3",
+    "Assets/Frontier/Simulation/Model.cs": "e59c96818deee1b8e1a70fae15fb3ee097c882cdee08a8f0746b4920dc9ceaf4",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "a53dd86c305ff5c9aa6d94dc0d5bc9588120cef70e57e490da61d3aa2363f903",
+    "Assets/Frontier/Simulation/Progression.cs": "806824d981350235591382f660e3141fccab317978b040bd0c56a1b9b98b7ff9",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "79ed4f4167f9b3c9fcc3a5abed3aa1c2438ef2af718465677881d30cbead2805",
+    "Assets/Frontier/Simulation/Spyglass099.cs": "25eab8b8710049bf81e09b35416ec3fcb0c0d7b8c7fde77dfe9c934c5bed5f0c",
+    "Assets/Frontier/Simulation/Teams.cs": "91fa5256372ddd9faf99027d584e1323b77bb81ed785b2584a0180695aee3fed",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "dc7061149a5be3e0136aa3ba5ffec2db01a139515278996a731b40596f115912",
+    "Assets/Frontier/Tests/EditMode/CaliforniaCapitolResearchTests.cs": "a30341ab91b968e5996289079c9a6d2f187da35a9e25afc8af4e76eed5af2bc3",
+    "Assets/Frontier/Tests/EditMode/CaliforniaCapitolResearchTests.cs.meta": "6c4b9de779dbc127932e1d5524c95332394e8c16883a680a95935ac6e5120110",
+    "Assets/Frontier/Tests/EditMode/CaliforniaRevolutionTests.cs": "40c689a743a6d730bb09aacd865c496b4d035356e82ce57fee3f6e1b801aa1f5",
+    "Assets/Frontier/Tests/EditMode/CaliforniaStatehoodTests.cs": "895098be66e1242acdecdbc226b59d4d28aee9a21e83c4a95d9378fc618369c3",
+    "Assets/Frontier/Tests/PlayMode/CaliforniaStatehoodInputTests.cs": "448827b611fbafcc0d5ddc079c39ae966d1bc842fc1de45b665ec62b3e71c92b",
+    "Assets/Resources/Rules.json": "b3527da8985d7b534f9fae5d40e7e0fd66f02878b320cf787030a5d7105a72e0"
+  },
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-introducing-the-us-civ/",
+    "https://aoe3database.com/cards/california-statehood",
+    "https://gamewiki365.com/aoe3/entries/blockade/index.html",
+    "https://aoe3database.com/technologies/spies",
+    "https://ageofempires.fandom.com/wiki/California_%28revolutionary%29"
+  ],
+  "editMode": {
+    "count": 115,
+    "passed": 115,
+    "localReport": "Builds/CaliforniaCapitolResearch291/edit.xml",
+    "sha256": "15e3fdc94beb78af3e078096132ab7fd2bf6ab1545e78267e1df08610a8e477f",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "ItalianGalleassTests": 7,
+      "JapanInformers108Tests": 3,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "Spyglass099Tests": 3,
+      "TexasRevolutionTests": 5
+    },
+    "capitolChecks": [
+      "Frontier.Tests.CaliforniaCapitolResearchTests.BlockadePausesEnemyOnlyAndResumesTheSameShipmentAfterTheResearcherResigns",
+      "Frontier.Tests.CaliforniaCapitolResearchTests.PreviousStatehoodRulesRestoreAndAllowTheNewResearch",
+      "Frontier.Tests.CaliforniaCapitolResearchTests.QuotesCountHostileUnitsAndPaymentsSurviveQueueReloadAndCancellation",
+      "Frontier.Tests.CaliforniaCapitolResearchTests.SpiesSharesLiveEnemySightWithoutRevealingAllTerrainAndStopsOnResignation"
+    ]
+  },
+  "playMode": {
+    "count": 41,
+    "passed": 41,
+    "localReport": "Builds/CaliforniaCapitolResearch291/play.xml",
+    "sha256": "aab643b9790ec7f0b8949b114c2654d363ed64dacb7b363ed13e15fd19905a49",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 2,
+      "DutchBankWagonInputTests": 1,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 2
+    },
+    "capitolChecks": [
+      "Frontier.Tests.CaliforniaStatehoodInputTests.EnemyBlockadeDisablesTheHomeCityAndLabelsTheHeldShipment",
+      "Frontier.Tests.CaliforniaStatehoodInputTests.GoldRushAndStatehoodShipWagonsThatDeployThroughNativeGroundClicks"
+    ]
+  }
+}

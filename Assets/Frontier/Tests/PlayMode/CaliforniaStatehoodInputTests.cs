@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Frontier.Tests
 {
@@ -35,6 +36,27 @@ namespace Frontier.Tests
             world.Tick(51);
             Assert.IsTrue(capitol.Complete);
             Assert.AreEqual("",world.ProductionReason(0,capitol,World.CaliforniaTrail,true));
+
+            game.Controls.Select(capitol);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
+            Assert.IsTrue(game.Hud.IsResearchPaletteOpen);
+            var spies=FindButton("Spies");
+            Assert.IsTrue(spies.interactable);
+            var paid=world.ResearchCost(world.Rules.Tech(World.CaliforniaSpies),0);
+            yield return Click(ButtonCenter(spies));
+            Assert.AreEqual(World.CaliforniaSpies,capitol.queue.Single().item);
+            Assert.AreEqual(paid,capitol.queue.Single().paid);
+            world.Tick(1.1f);
+            Assert.IsTrue(player.technologies.Contains(World.CaliforniaSpies));
+
+            yield return Ready();
+            var blockade=FindButton("Blockade");
+            Assert.IsTrue(blockade.interactable);
+            yield return Click(ButtonCenter(blockade));
+            Assert.AreEqual(World.CaliforniaBlockade,capitol.queue.Single().item);
+            world.Tick(1.1f);
+            Assert.IsTrue(world.IsShipmentBlockaded(1));
 
             IEnumerator ShipAndDeploy(string card,string unit,string shipmentButton,string orderButton)
             {
@@ -67,6 +89,48 @@ namespace Frontier.Tests
                 Assert.IsFalse(wagon.Alive,wagon.status);
                 yield return Ready();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyBlockadeDisablesTheHomeCityAndLabelsTheHeldShipment()
+        {
+            game.PlayerCivilization="france";
+            game.OpponentCivilization=World.Mexico;
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            world.Players[1].age=4;
+            world.Players[1].resources=new Cost(12000,12000,12000);
+            world.AwardXp(1,4000,0,"Enemy Statehood input");
+            world.AwardXp(0,1000,0,"Shipment input");
+            var enemyTown=world.Entities.Single(e=>e.owner==1&&e.def.id=="town");
+            var declaration=world.Issue(new GameCommand{player=1,kind=CommandKind.Revolution,
+                choice=World.CaliforniaRevolt,actors=new[]{enemyTown.id}});
+            Assert.IsTrue(declaration.accepted,declaration.reason);
+            world.Tick(15.1f);
+            var statehood=world.Issue(new GameCommand{player=1,kind=CommandKind.Ship,item=World.CaliforniaStatehoodCard});
+            Assert.IsTrue(statehood.accepted,statehood.reason);
+            world.Tick(world.Rules.Card(World.CaliforniaStatehoodCard).travel+.1f);
+            var capitol=world.Spawn(World.CaliforniaCapitol,1,enemyTown.position+new Vector2(10,0));
+            var cards=world.ActiveShipmentCards(0).Where(id=>world.ShipmentReason(0,id)==""&&
+                world.Rules.Card(id).travel>=8).Take(2).Select(world.Rules.Card).ToArray();
+            Assert.AreEqual(2,cards.Length);
+            string cardButton(CardDef card)=>world.ShipmentName(0,card).ToUpperInvariant()+"  ·  AGE ";
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton(cardButton(cards[0]))));
+            Assert.AreEqual(cards[0].id,world.Players[0].shipments.Single().card);
+            Assert.IsTrue(FindButton(cardButton(cards[1])).interactable);
+
+            var research=world.Issue(new GameCommand{player=1,kind=CommandKind.Research,
+                actors=new[]{capitol.id},item=World.CaliforniaBlockade});
+            Assert.IsTrue(research.accepted,research.reason);
+            world.Tick(1.1f);
+            yield return Ready();
+            Assert.IsFalse(FindButton(cardButton(cards[1])).interactable);
+            var labels=session.GetComponentsInChildren<Text>().Where(t=>t.isActiveAndEnabled).Select(t=>t.text);
+            Assert.IsTrue(labels.Any(label=>label.Contains("BLOCKADED")));
+            Assert.IsTrue(labels.Any(label=>label.Contains(World.BlockadeShipmentReason)));
         }
 
         private static Vector2 Site(World world,EntityState town,EntityState wagon)

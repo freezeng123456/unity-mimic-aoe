@@ -175,6 +175,7 @@ namespace Frontier
 
         private void TickPoliticalShipments(PlayerState player,float dt)
         {
+            if(IsShipmentBlockaded(player.id))return;
             dt*=ShipmentTravelRate(player.id);
             var head=player.shipments[0];var card=Rules.Card(head.card);
             head.elapsed=Mathf.Min(card.travel,head.elapsed+dt);if(head.elapsed>=card.travel)Deliver(player,head,card);

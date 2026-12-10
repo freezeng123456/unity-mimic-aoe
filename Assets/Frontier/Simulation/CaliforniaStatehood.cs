@@ -14,6 +14,44 @@ namespace Frontier
         public const string CaliforniaEstateWagon = "mx_california_estate_wagon";
         public const string CaliforniaTrail = "mx_california_trail";
         public const string MountainGoldRush = "mx_california_mountain_gold";
+        public const string CaliforniaBlockade = "mx_california_blockade";
+        public const string CaliforniaSpies = "mx_california_spies";
+        public const string BlockadeShipmentReason = "Held by an enemy blockade";
+
+        private static bool IsCapitolIntelligence(string technology) =>
+            technology is CaliforniaBlockade or CaliforniaSpies;
+
+        private int CapitolEnemyUnitCount(int player)
+        {
+            int count=0;
+            if (!IsPlayerActive(player)) return count;
+            foreach (var unit in Entities)
+                if (unit.Alive && unit.def.kind==EntityKind.Unit && AreEnemies(player,unit.owner) && IsPlayerActive(unit.owner))
+                    count++;
+            return count;
+        }
+
+        private static Cost CapitolIntelligenceCost(string technology,int enemies) =>
+            new Cost(0,0,(technology==CaliforniaBlockade?100f:75f)*enemies);
+
+        private bool HasCapitolSpies(int player) =>
+            IsPlayerActive(player) && Players[player].technologies.Contains(CaliforniaSpies);
+
+        public bool IsShipmentBlockaded(int player)
+        {
+            if (!IsPlayerActive(player)) return false;
+            foreach (var source in Players)
+                if (AreEnemies(player,source.id) && IsPlayerActive(source.id) && source.technologies.Contains(CaliforniaBlockade))
+                    return true;
+            return false;
+        }
+
+        internal static bool RemoveCapitolIntelligenceRules(RuleCatalog rules)
+        {
+            if (rules.Tech(CaliforniaBlockade)==null) return false;
+            rules.techs=Array.FindAll(rules.techs,tech=>!IsCapitolIntelligence(tech.id));
+            return true;
+        }
         public const float ProspectedGold = 5000;
 
         private const string PreviousGoldRushDescription =

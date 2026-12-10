@@ -141,7 +141,7 @@ namespace Frontier
     [Serializable] public class ProductionJob
     {
         public string item,kind; public int count=1,population; public Cost paid; public float elapsed,duration,paidInfluence; public string choice="";
-        public int spanishAgeQuote;
+        public int spanishAgeQuote,capitolEnemyUnitQuote;
     }
     [Serializable] public class RewardJob { public Cost crates; public string unit="",technology=""; public int count; public string waiting=""; }
     [Serializable] public class ShipmentJob { public string card; public int quotedUnits; public float elapsed; public string waiting=""; }
