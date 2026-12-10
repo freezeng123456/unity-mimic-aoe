@@ -1046,6 +1046,7 @@ namespace Frontier
             var ratios=new Dictionary<int,float>();foreach(var e in Entities)if(e.Alive&&e.owner==player)ratios[e.id]=e.hp/MaxHp(e);
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
+            if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
             if(id==PortugueseOrdenanca&&HasPortugueseOrdenanca(player))CompletePortugueseOrdenanca(p);
             if(id==GalleassSopracomito&&p.civilization==Italian)ApplyGalleassSopracomito(player);
@@ -1071,7 +1072,7 @@ namespace Frontier
             technology!=null&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
-        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor;}
+        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}
         public int GarrisonFirepowerCount(EntityState building)
         {
             int count=0;

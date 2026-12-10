@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveLeadershipRules(RuleCatalog rules)
         {
+            TexasFrontlineTests.RemoveBurnet(rules);
             rules.entities=rules.entities.Where(e=>e.id is not (World.TexasGeneral or World.TexasInspiringFlag)).ToArray();
             rules.techs=rules.techs.Where(t=>t.id is not (World.TexasCadets or World.TexasBrigadier)).ToArray();
         }

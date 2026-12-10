@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Frontier
@@ -60,6 +61,7 @@ namespace Frontier
             foreach(var flag in Entities)
                 if(flag.Alive&&flag.owner==command.player&&flag.def.id==TexasInspiringFlag)Remove(flag);
             var placed=Spawn(TexasInspiringFlag,command.player,command.point);
+            RefreshTexasFlagHealth();
             general.texasFlagReadyAt=Time+TexasFlagCooldown;
             Emit("TexasFlagRaised",command.player,general.id,placed.def.name,0,placed.id,placed.position);
             return CommandResult.Ok("Inspiring Flag planted");
@@ -85,18 +87,23 @@ namespace Frontier
                 if(AreAllies(unit.owner,player.id)&&HasTexasRevolt(player.id)&&IsPlayerActive(player.id))
                 {alliedTexas=true;break;}
             if(!alliedTexas)return false;
-            var candidates=resolvingTick?Nearby(unit.position,TexasFlagRadius):Entities;
+            var candidates=resolvingTick?Nearby(unit.position,TexasBurnetRadius):Entities;
             foreach(var flag in candidates)
-                if(flag.Alive&&flag.def.id==TexasInspiringFlag&&AreAllies(flag.owner,unit.owner)&&IsPlayerActive(flag.owner)&&
-                    (flag.position-unit.position).sqrMagnitude<=TexasFlagRadius*TexasFlagRadius&&
-                    DryResourceConnection(flag.position,unit.position))return true;
+                if(flag.Alive&&flag.def.id==TexasInspiringFlag&&IsPlayerActive(flag.owner)&&TexasFlagCovers(flag,unit))return true;
             return false;
         }
 
-        private static void ValidateTexasCommandSnapshot(WorldSnapshot snapshot,Action<bool,string> Require)
+        private static void ValidateTexasCommandSnapshot(RuleCatalog rules,WorldSnapshot snapshot,MapLayout layout,Action<bool,string> Require)
         {
             var generals=new int[snapshot.players.Length];
             var flags=new int[snapshot.players.Length];
+            var burnet=new List<EntitySnapshot>();
+            foreach(var candidate in snapshot.entities)
+                if(candidate.definition==TexasInspiringFlag&&candidate.state.Alive&&candidate.state.owner>=0&&
+                    !snapshot.players[candidate.state.owner].state.eliminated&&
+                    !snapshot.players[candidate.state.owner].state.resigned&&
+                    Array.IndexOf(snapshot.players[candidate.state.owner].technologies,TexasBurnetPermit)>=0)
+                    burnet.Add(candidate);
             foreach(var saved in snapshot.entities)
             {
                 var state=saved.state;
@@ -104,6 +111,19 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(state.texasFlagReadyAt)&&state.texasFlagReadyAt>=0&&
                     state.texasFlagReadyAt<=snapshot.time+TexasFlagCooldown+.01f&&
                     (state.texasFlagReadyAt==0||saved.definition==TexasGeneral&&texas),"Texas flag cooldown");
+                Require(SnapshotCodec.Finite(state.texasSaberReadyAt)&&state.texasSaberReadyAt>=0&&
+                    state.texasSaberReadyAt<=snapshot.time+TexasSaberCooldown+.01f&&
+                    (state.texasSaberReadyAt==0||saved.definition==TexasGeneral&&texas),"Texas saber cooldown");
+                if(state.texasFlagHealth)
+                {
+                    var unit=rules.Entity(saved.definition);
+                    Require(state.Alive&&state.owner>=0&&state.garrisonedIn==0&&unit.kind==EntityKind.Unit&&!unit.waterborne&&
+                        !snapshot.players[state.owner].state.eliminated&&!snapshot.players[state.owner].state.resigned&&
+                        snapshot.schema>=3&&burnet.Exists(flag=>snapshot.teams[state.owner]==snapshot.teams[flag.state.owner]&&
+                            (state.position-flag.state.position).sqrMagnitude<=TexasBurnetRadius*TexasBurnetRadius&&
+                            TexasFlagLandCorridor(layout,flag.state.position,state.position)),
+                        "Land of Burnet hit point aura");
+                }
                 if(saved.definition==TexasGeneral&&(state.Alive||state.ExplorerDowned))
                     Require(texas&&state.Complete&&++generals[state.owner]<=1,"Texas General ownership and limit");
                 if(saved.definition==TexasInspiringFlag&&state.Alive)

@@ -636,6 +636,12 @@ namespace Frontier
             for(;animationEventCursor<world.Events.Count;animationEventCursor++)
             {
                 var ev=world.Events[animationEventCursor];if((ev.visibilityMask&(1<<game.ObserverPlayer))==0)continue;
+                if(ev.kind=="TexasSaberStrike")
+                {
+                    if(world.Time-ev.time<.32f&&world.Fog.At(game.ObserverPlayer,ev.position)==VisibilityState.Visible)
+                        Pulse(ev.position,ev.target,true);
+                    continue;
+                }
                 if(ev.kind!="Fire"&&ev.kind!="Damage"&&ev.kind!="Death")continue;
                 bool sinking=ev.kind=="Death"&&CombatFeedback.IsNavalCombatDeath(world,ev);
                 int id=ev.kind=="Damage"?ev.target:ev.entity;
@@ -1052,7 +1058,7 @@ namespace Frontier
                 World.SepoyMansabdar=>World.MansabdarRadius, World.Daimyo=>World.DaimyoAuraRadius,
                 "missionary"=>World.SpanishUnctionRadius,
                 World.Torp=>World.TorpCollectionRadius, World.CaliforniaStandard=>World.BearFlagRadius,
-                World.TexasInspiringFlag=>World.TexasFlagRadius, _=>World.ShrineRadius
+                World.TexasInspiringFlag=>game.World.TexasFlagSupportRadius(selected?.owner??game.ObserverPlayer), _=>World.ShrineRadius
             };
             SetRing(selectionRadius,placement.Active?placement.Point:selected.position,radius,false);
             SetActive(selectionRadius.gameObject,true);

@@ -174,7 +174,8 @@ namespace Frontier
         public float healingReviewAt,healingBlockedUntil;
         public float autoRecruitElapsed;
         public bool prospectedMine;
-        public float bearFlagReadyAt,texasFlagReadyAt;
+        public float bearFlagReadyAt,texasFlagReadyAt,texasSaberReadyAt;
+        public bool texasFlagHealth;
         public bool autoRecruitPaused;
         public LakotaCeremonyMode lakotaCeremony;
         public IncaCeremonyMode incaCeremony;

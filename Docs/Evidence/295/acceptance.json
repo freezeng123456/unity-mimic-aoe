@@ -1,0 +1,94 @@
+{
+  "candidate": 295,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "deda8896f5d7358e4734d88f07a825fa8fa984f3",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "25e2252e06d498a42b4942eee1937697141fef2f91ca8b3fd79ea2fab81d2fa1",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "94ceb4a69d29493d7c7ae3695feef2c9de3c7f936211c2ec017bc440c5c57bb3",
+    "Assets/Frontier/Presentation/WorldView.cs": "3f50dc8c9ef7a05739a8c74a373c73d8d22eb2b558badaa5d5f33664fcbc5765",
+    "Assets/Frontier/Simulation/Economy.cs": "d4ddd7a6123c5aec56739fbc395787610ed72d05b1506fe403fa9c17d812186f",
+    "Assets/Frontier/Simulation/Model.cs": "2e03c8592f29561dc86d27a8dfe9ffb77917d75bb65e9529cfe76ab1ff60f813",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "ff88bb0c5bb0b21a08e1de5a96b587ab9a6dcb06583556cd1f1c8f4e678139e6",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "c0dffda9a550c8f1003e9f4d99429c85d89d912dc73f058840f995d3ef597434",
+    "Assets/Frontier/Simulation/OttomanMilitarySchools.cs": "3c8326a67b58616272e403c7eb46f2e1fefe2524218df6bd0e088755d65727b1",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "e71232e8ecaef7f6a603e6f46373e0a5287b1fefed28b485bb9685c5234ee094",
+    "Assets/Frontier/Simulation/Teams.cs": "aabe3816d7edf19c25600d823b4fb4ce580efcce36ea3e7f9feaa2d3e603158e",
+    "Assets/Frontier/Simulation/TexasCommand.cs": "cd0c354582c1f919ddaab5f0ea7a1297ab5d3582a45752f62bb2eb819a4a5b34",
+    "Assets/Frontier/Simulation/TexasFrontline.cs": "30c3c463b39734e39b1461ceca8c8af30751144dee7ad66c787d78d999c1a06d",
+    "Assets/Frontier/Simulation/TexasFrontline.cs.meta": "74bdfde55b76b1ba1fd400329b596c4323c68d7af0dce413ad32d7169ea8c95f",
+    "Assets/Frontier/Simulation/TexasRevolution.cs": "987a6ebeb5739baf327e3bcd449a70514c9e1f55bc95fa9f2cb219c6b2fb774f",
+    "Assets/Frontier/Simulation/World.cs": "a696bd3c8589b02e1554d63404bdfc542abdb7a5ae7e1faabdf8898aabbc9e5a",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "0db85ea2d4f682a1a129bb9dbbd67c9a840961728c09cd057ac6eb4fdd8f04c9",
+    "Assets/Frontier/Tests/EditMode/TexasCommandTests.cs": "048ca8ffab4819f1390ddceec5fe6080a80de54132880fca30637c7e1b5f8989",
+    "Assets/Frontier/Tests/EditMode/TexasFrontlineTests.cs": "7ace596d17395d25b374107a0d99948288606a84e9884b352e03f604aebad275",
+    "Assets/Frontier/Tests/EditMode/TexasFrontlineTests.cs.meta": "288aa8414e4806ebde9505238094883cb5e151defda0977b36d14606106bb2a3",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "08b3c7d3ad976895d9876a1444723ce3f3ee4490736e587675e15d6aa8f14add",
+    "Assets/Resources/Rules.json": "4c095cb7ede5dc5d8b9d86c8c86c4c982a39d5927a1b202ea37482a2af5bfbac"
+  },
+  "sources": [
+    "https://aoe3database.com/cards/land-of-burnet",
+    "https://ageofempires.fandom.com/wiki/Inspiring_Flag",
+    "https://gamewiki365.com/aoe3/entries/general/index.html"
+  ],
+  "editMode": {
+    "count": 151,
+    "passed": 151,
+    "localReport": "Builds/TexasFrontline295/edit.xml",
+    "sha256": "02b9ba97f3ebbe9c84f43b19bbfe5bb3d3cd5bfc0062836e42836c59a74d4585",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "CaliforniaUtilityWagonTests": 4,
+      "ExpeditionRushTests": 19,
+      "ExplorerRecoveryTests": 4,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Portuguese098Tests": 3,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasCommandTests": 5,
+      "TexasFrontlineTests": 3,
+      "TexasRevolutionTests": 5,
+      "TexasStatehoodTests": 3,
+      "TradeMonopoly094Tests": 3,
+      "TradeRouteUpgrades096Tests": 5
+    },
+    "frontlineChecks": [
+      "Frontier.Tests.TexasFrontlineTests.BurnetUpgradesAnExistingFlagAndNeverHealsByCrossingTheBoundary",
+      "Frontier.Tests.TexasFrontlineTests.ChargedSaberUsesTheNormalAttackAndKeepsItsCooldownAcrossReload",
+      "Frontier.Tests.TexasFrontlineTests.PreviousTexasMatchesGainTheCardAndAReadySaber"
+    ]
+  },
+  "playMode": {
+    "count": 52,
+    "passed": 52,
+    "localReport": "Builds/TexasFrontline295/play.xml",
+    "sha256": "586c3c91eb3ef853692c0422277b059a899b1e9841d200dea7cf42b83215fa90",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "DutchBankWagonInputTests": 1,
+      "ExpeditionRushInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 5,
+      "TradeMonopoly094UiTests": 1
+    },
+    "frontlineChecks": [
+      "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput",
+      "Frontier.Tests.TexasRevolutionInputTests.OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralAutomaticallyStrikesFromAnAttackMove",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralPlantsASelectableInspiringFlagWithNativeInput"
+    ]
+  }
+}

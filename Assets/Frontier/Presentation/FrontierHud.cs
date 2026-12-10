@@ -142,7 +142,10 @@ namespace Frontier
             if(selected?.def.id==World.MexicanSurveyor)
                 key=unchecked((key*31+(game.Controls.BearFlagMode?1:0))*31+game.World.BearFlagReason(p.id,selected).GetHashCode());
             if(selected?.def.id==World.TexasGeneral)
+            {
                 key=unchecked((key*31+(game.Controls.TexasFlagMode?1:0))*31+game.World.TexasFlagReason(p.id,selected).GetHashCode());
+                key=unchecked(key*31+Mathf.CeilToInt(game.World.TexasSaberCooldownRemaining(selected)));
+            }
             if(World.IsShrine(selected?.def.id))key=unchecked(key*31+(int)game.World.ShrineOutputResource(selected));
             if(selected?.def.id==World.GreatBuddha)
                 key=unchecked(key*31+(game.World.InformersReason(p.id,selected)==""?1:0));
@@ -473,7 +476,14 @@ namespace Frontier
             if(researchPaletteOpen&&RebuildResearchPalette(e))return;
             if(e.def.kind==EntityKind.Unit)
             {
-                add("ATTACK MOVE [A]",()=>game.Controls.BeginAttackMove(),"Selected armed units attack enemies encountered while travelling.",game.Controls.HasCombatSelection);
+                string attackHint="Selected armed units attack enemies encountered while travelling.";
+                if(e.def.id==World.TexasGeneral)
+                {
+                    int recovery=Mathf.CeilToInt(game.World.TexasSaberCooldownRemaining(e));
+                    attackHint+=recovery>0?" Saber Strike recharges in "+recovery+"s.":
+                        " Saber Strike is ready for the next close-range hit against a unit.";
+                }
+                add("ATTACK MOVE [A]",()=>game.Controls.BeginAttackMove(),attackHint,game.Controls.HasCombatSelection);
                 if(game.Controls.HasPatrolSelection)
                     add("PATROL [P]",game.Controls.BeginPatrol,"Patrol a loop and engage nearby threats. Shift-click adds waypoints.",true);
                 add("STOP [S]",()=>game.Controls.IssueOrder(OrderKind.Stop,Vector2.zero),"Stop orders. Attack cooldown continues.",true);

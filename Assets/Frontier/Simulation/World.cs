@@ -135,7 +135,8 @@ namespace Frontier
             Entities.Add(e);byId[e.id]=e;
             if(d.kind==EntityKind.Building)SetBuildingObstacle(e,true);
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
-            OnEntitySpawned(e);e.hp=complete?MaxHp(e):Mathf.Max(1,MaxHp(e)*.05f);
+            OnEntitySpawned(e);e.texasFlagHealth=StartsWithBurnetHealth(e);
+            e.hp=complete?MaxHp(e):Mathf.Max(1,MaxHp(e)*.05f);
             Emit("Spawn",owner,e.id,d.name);
             return e;
         }
@@ -155,7 +156,7 @@ namespace Frontier
         {
             if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
-            e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
+            e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;e.texasFlagHealth=false;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             e.ravineSprintReadyAt=0;
             e.ridgeJavelinReadyAt=0;
             e.galleassRamReadyAt=e.galleassRoundelReadyAt=0;
@@ -171,6 +172,7 @@ namespace Frontier
             e.palisadeGateOpen=false;e.palisadeGatePolicy=PalisadeGatePolicy.Manual;
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntityRemoved(e);
+            if(e.def.id==TexasInspiringFlag)RefreshTexasFlagHealth();
             if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)
             {
                 Players[e.owner].losses++;
@@ -482,6 +484,7 @@ namespace Frontier
                 float tradeSpeed=TradeRouteSpeed;
                 sw.Restart();TickEconomy(dt);TickLandmarks(dt,tradeSpeed);TickNeutralAllies(dt);TickMapObjectives(dt);scenarioRuntime?.Tick(dt);LastEconomyMs=(float)sw.Elapsed.TotalMilliseconds;
                 if(Mathf.FloorToInt(Time*2)!=Mathf.FloorToInt(previousTime*2))TickExplorerRescues();
+                RefreshTexasFlagHealth();
                 if(Time>=fogAt){fogAt=Time+.4f;RefreshWorldVisibility();}
                 else RefreshBuildingSightings();
             }

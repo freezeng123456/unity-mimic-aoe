@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasFrontlineRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasCommandRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasStatehoodRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaUtilityWagonRules(previous)&&hash==RulesHash(previous))return true;
@@ -1248,7 +1249,7 @@ namespace Frontier
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
             ValidateBearFlagSnapshot(s);
-            ValidateTexasCommandSnapshot(s,Require);
+            ValidateTexasCommandSnapshot(rules,s,savedLayout,Require);
             ValidateLandShipmentReceivers(s);
             for(int i=0;i<count;i++)
             {

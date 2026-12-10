@@ -126,6 +126,7 @@ namespace Frontier.Tests
             var world=game.World;
             world.Players[0].age=4;
             world.Players[0].resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,3000,0,"Texas flag shipment input");
             var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
             int scout=world.Entities.Single(e=>e.owner==0&&e.def.id==World.MexicanSurveyor).id;
             var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
@@ -158,7 +159,53 @@ namespace Frontier.Tests
             Assert.IsFalse(FindButton("PLANT INSPIRING FLAG").interactable);
             game.Controls.Select(flag);
             yield return Ready();
-            Assert.IsTrue(session.GetComponentsInChildren<LineRenderer>().Any(r=>r.name=="Inspiring Flag support radius"));
+            var ring=session.GetComponentsInChildren<LineRenderer>().Single(r=>r.name=="Inspiring Flag support radius");
+            Assert.That(Vector3.Distance(ring.GetPosition(0),new Vector3(flag.position.x,ring.GetPosition(0).y,flag.position.y)),
+                Is.EqualTo(World.TexasFlagRadius).Within(.05f));
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            yield return Click(ButtonCenter(FindButton("LAND OF BURNET")));
+            Assert.AreEqual(World.TexasBurnetCard,world.Players[0].shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasBurnetCard).travel+.1f);
+            yield return Press(Key.Escape);
+            game.Controls.Select(flag);
+            yield return Ready();
+            Assert.That(Vector3.Distance(ring.GetPosition(0),new Vector3(flag.position.x,ring.GetPosition(0).y,flag.position.y)),
+                Is.EqualTo(World.TexasBurnetRadius).Within(.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator TheTexasGeneralAutomaticallyStrikesFromAnAttackMove()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            world.Players[0].age=4;
+            world.Players[0].resources=new Cost(6500,6500,6500);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+            var general=world.Entities.Single(e=>e.owner==0&&e.def.id==World.TexasGeneral);
+            general.position=world.Navigation.NearestWalkable(new Vector2(56,86),general.def.radius);
+            var target=world.Spawn("pike",1,general.position+new Vector2(2.8f,0));
+            world.Spawn(world.WorkerDefinition(1).id,1,target.position+new Vector2(0,1.5f));
+            world.Fog.Reveal(0,target.position,17);
+            game.Controls.Select(general);
+            game.Controls.Focus(target.position);
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Ready();
+            yield return Press(Key.A);
+            Assert.IsTrue(game.Controls.AttackMode);
+            var screen=ScreenPoint(target.position,world.SurfaceHeight(target.position,false));
+            AssertWorldPoint(screen);
+            yield return Click(screen);
+            Assert.IsTrue(general.orders.Single().kind is OrderKind.Attack or OrderKind.AttackMove);
+            for(int i=0;i<45&&!world.Events.Any(e=>e.kind=="TexasSaberStrike");i++)world.Tick(.1f);
+            Assert.That(world.Events.Count(e=>e.kind=="TexasSaberStrike"&&e.entity==general.id),Is.EqualTo(1));
+            Assert.Greater(world.TexasSaberCooldownRemaining(general),0);
         }
 
         [UnityTest]

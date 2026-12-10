@@ -430,7 +430,9 @@ namespace Frontier
                 multiplier+=RangedBonusAddition(e,target.def.tags);
             }
             damage*=multiplier;
-            if(melee||e.def.projectileSpeed<=0)
+            if(kind==DamageKind.Melee&&TexasSaberReady(e,target))
+                damage=FireTexasSaber(e,target);
+            else if(melee||e.def.projectileSpeed<=0)
             {
                 var impact=target.position;
                 bool charge=PolishLanceReady(e,target,kind);
