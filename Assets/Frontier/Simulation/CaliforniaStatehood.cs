@@ -85,8 +85,12 @@ namespace Frontier
         private static bool SharedCapitolResearch(string technology) =>
             technology==CaliforniaTrail || IsCapitolIntelligence(technology);
 
+        private static bool StateCapitolResearchFitsRevolt(string technology,string revolt) =>
+            TexasLeadershipResearch(technology)?revolt==TexasRevolt:
+            technology!=MountainGoldRush||revolt==CaliforniaRevolt;
+
         internal bool ResearchFitsRevolution(int player,TechDef technology) =>
-            technology.id!=MountainGoldRush || HasCaliforniaRevolt(player);
+            StateCapitolResearchFitsRevolt(technology.id,P(player)?.revolutionId);
 
         internal string ResearchPrerequisite(int player,TechDef technology) =>
             SharedCapitolResearch(technology.id) && HasTexasRevolt(player) ? TexasStatehoodPermit : technology.requires;

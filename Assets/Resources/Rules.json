@@ -253,6 +253,73 @@
       "bonuses": []
     },
     {
+      "id": "mx_texas_general",
+      "name": "Texas General",
+      "description": "Mounted revolutionary commander. Fights with a saber and plants one Inspiring Flag.",
+      "producer": "",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 520,
+      "cost": {
+        "food": 0,
+        "wood": 0,
+        "coin": 0
+      },
+      "hp": 500,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 5.0,
+      "vision": 25,
+      "damage": 18,
+      "meleeDamage": 18,
+      "siegeDamage": 12,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0.1,
+      "siegeResist": 0,
+      "time": 20,
+      "population": 0,
+      "capacity": 0,
+      "age": 4,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 0,
+      "killXp": 20,
+      "detectionRange": 8,
+      "canReceiveHealing": true,
+      "requiredRevolution": "rev_mexico_texas",
+      "trainingLimit": 1
+    },
+    {
+      "id": "mx_texas_inspiring_flag",
+      "name": "Inspiring Flag",
+      "description": "Nearby allies attack, build and train military units faster. Enemy troops can overrun it.",
+      "kind": 1,
+      "population": 0,
+      "tags": 256,
+      "hp": 165,
+      "radius": 0.23,
+      "width": 0.34,
+      "depth": 0.34,
+      "vision": 18,
+      "age": 4,
+      "producer": "",
+      "civilization": "mexico",
+      "requiredRevolution": "rev_mexico_texas"
+    },
+    {
       "id": "mx_california_standard",
       "name": "Bear Flag",
       "description": "Field standard. Nearby allies attack, build and train faster.",
@@ -12729,6 +12796,41 @@
     }
   ],
   "techs": [
+    {
+      "id": "mx_texas_cadets",
+      "name": "Cadets",
+      "description": "The Texas General gains 1,000 maximum hit points.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "mx_california_capitol",
+      "requires": "mx_texas_statehood_permit",
+      "cost": {
+        "food": 1500
+      },
+      "time": 30,
+      "health": 2,
+      "units": [
+        "mx_texas_general"
+      ]
+    },
+    {
+      "id": "mx_texas_brigadier",
+      "name": "Brigadier General",
+      "description": "The Texas General gains another 1,000 maximum hit points and 100% base attack.",
+      "age": 4,
+      "civilization": "mexico",
+      "building": "mx_california_capitol",
+      "requires": "mx_texas_cadets",
+      "cost": {
+        "food": 1000
+      },
+      "time": 30,
+      "health": 2,
+      "attack": 1,
+      "units": [
+        "mx_texas_general"
+      ]
+    },
     {
       "id": "mx_texas_statehood_permit",
       "name": "Texas Statehood",

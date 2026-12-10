@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveStatehoodCard(RuleCatalog rules)
         {
+            TexasCommandTests.RemoveLeadershipRules(rules);
             rules.cards=rules.cards.Where(card=>card.id!=World.TexasStatehoodCard).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.TexasStatehoodPermit).ToArray();
             var route=rules.revolutions.Single(item=>item.id==World.TexasRevolt);

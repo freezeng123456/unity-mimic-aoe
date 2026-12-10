@@ -141,6 +141,8 @@ namespace Frontier
                 if (!texas) return false;
                 if (tech == TexasFortDrill && !PoliticalCardDelivered(player, TexasFortCard)) return false;
                 if (tech == TexasStatehoodPermit && !PoliticalCardDelivered(player, TexasStatehoodCard)) return false;
+                if (TexasLeadershipResearch(tech) && (!HasRevolutionStatehood(player) ||
+                    tech==TexasBrigadier && Array.IndexOf(player.technologies,TexasCadets)<0)) return false;
                 if (tech == TexasArmyDrill && !PoliticalCardDelivered(player, TexasArmyCard)) return false;
                 if (IsTexasArmyResearch(tech) &&
                     Array.IndexOf(player.technologies, TexasArmyDrill) < 0) return false;

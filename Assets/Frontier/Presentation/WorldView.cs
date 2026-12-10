@@ -1022,7 +1022,7 @@ namespace Frontier
             bool daimyo=id==World.Daimyo&&game.World.IsDaimyo(selected);
             bool unction=id=="missionary"&&game.World.SpanishUnctionSource(selected);
             bool karni=id==World.KarniMata, sacred=id==World.SacredField, mansabdar=id==World.SepoyMansabdar;
-            if(!shrine&&!daimyo&&!unction&&!karni&&!sacred&&!mansabdar&&id is not (World.Torp or World.CaliforniaStandard))
+            if(!shrine&&!daimyo&&!unction&&!karni&&!sacred&&!mansabdar&&id is not (World.Torp or World.CaliforniaStandard or World.TexasInspiringFlag))
             {
                 if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
                 return;
@@ -1041,6 +1041,7 @@ namespace Frontier
                 "missionary"=>"Unction support radius",
                 World.Torp=>"Torp collection radius",
                 World.CaliforniaStandard=>"Bear Flag support radius",
+                World.TexasInspiringFlag=>"Inspiring Flag support radius",
                 _=>"Shrine collection radius"
             };
             if(selectionRadius.name!=ringName)selectionRadius.name=ringName;
@@ -1050,7 +1051,8 @@ namespace Frontier
                 World.KarniMata=>World.KarniGatherRadius, World.SacredField=>World.SacredFieldRadius,
                 World.SepoyMansabdar=>World.MansabdarRadius, World.Daimyo=>World.DaimyoAuraRadius,
                 "missionary"=>World.SpanishUnctionRadius,
-                World.Torp=>World.TorpCollectionRadius, World.CaliforniaStandard=>World.BearFlagRadius, _=>World.ShrineRadius
+                World.Torp=>World.TorpCollectionRadius, World.CaliforniaStandard=>World.BearFlagRadius,
+                World.TexasInspiringFlag=>World.TexasFlagRadius, _=>World.ShrineRadius
             };
             SetRing(selectionRadius,placement.Active?placement.Point:selected.position,radius,false);
             SetActive(selectionRadius.gameObject,true);

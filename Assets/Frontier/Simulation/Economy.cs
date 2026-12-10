@@ -62,7 +62,7 @@ namespace Frontier
         private bool CanConstructDefinition(EntityState actor,EntityDef building)
         {
             return actor!=null&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&actor.def.kind==EntityKind.Unit&&
-                P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&building.id!=CaliforniaStandard&&
+                P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&building.id is not (CaliforniaStandard or TexasInspiringFlag)&&
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
                 (building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
@@ -189,7 +189,7 @@ namespace Frontier
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
                 string building=ResearchBuilding(t);
                 if(building!=b.def.id)return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
-                if(!ResearchFitsRevolution(player,t))return "Requires the California government";
+                if(!ResearchFitsRevolution(player,t))return TexasLeadershipResearch(t.id)?"Requires the Texas government":"Requires the California government";
                 if(t.id==CivilianRebuildingTechnology&&HasTexasRevolt(player))return "Send the Settlement Charter from the Home City";
                 if(t.id==CivilianRebuildingTechnology&&HasCaliforniaRevolt(player))return "Send California Gold Rush from the Home City";
                 if(t.requiresRevolution&&p.politicalPhase!=PoliticalPhase.Revolutionary)
@@ -531,6 +531,7 @@ namespace Frontier
                     TickTexasFortMuster(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==MexicanHacienda)TickMexicanHacienda(e,dt);
                 if(e.Complete&&e.def.id==CaliforniaStandard)TickBearFlag(e);
+                if(e.Complete&&e.def.id==TexasInspiringFlag)TickTexasFlag(e);
                 if(e.Complete&&e.def.id==IncaHouse)TickIncaHouse(e,dt);
                 if(e.Complete&&e.def.id==PolishSejm)
                 {
@@ -562,7 +563,7 @@ namespace Frontier
                 float speed=.5f*(crewRate+leadRate);
                 if(b.wagonFoundation&&b.def.id=="trade_post")speed+=2;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
-                if(SupportedByBearFlag(b))speed*=1.5f;
+                if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
                 if(b.Complete)
@@ -702,7 +703,7 @@ namespace Frontier
                 if(trained!=null)
                 {
                     dt*=TrainingProgressRate(b.owner,trained);
-                    if(!trained.civilian&&(trained.tags&(Tags.Infantry|Tags.Cavalry|Tags.Artillery))!=0&&SupportedByBearFlag(b))
+                    if(!trained.civilian&&(trained.tags&(Tags.Infantry|Tags.Cavalry|Tags.Artillery))!=0&&(SupportedByBearFlag(b)||SupportedByTexasFlag(b)))
                         dt*=1.25f;
                 }
             }
@@ -1087,7 +1088,7 @@ namespace Frontier
         float AttackFactor(EntityState e,EntityState target=null)
         {
             float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
-            if(e.Military&&SupportedByBearFlag(e))factor+=.10f;
+            if(e.Military&&SupportedByBearFlag(e)||(e.Military||e.def.id==TexasGeneral)&&SupportedByTexasFlag(e))factor+=.10f;
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);

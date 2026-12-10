@@ -233,6 +233,7 @@ namespace Frontier
             if(c.kind==CommandKind.GalleassRoundel)return LaunchGalleassRoundel(c);
             if(c.kind==CommandKind.TexasFortMuster)return SetTexasFortMuster(c);
             if(c.kind==CommandKind.CaliforniaBearFlag)return RaiseBearFlag(c);
+            if(c.kind==CommandKind.PlantTexasFlag)return RaiseTexasFlag(c);
             if(c.kind==CommandKind.RansomExplorer)return RansomExplorer(c);
             if(c.kind==CommandKind.ToggleMode)
             {int n=0;foreach(int id in c.actors){var e=Get(id);if(e!=null&&e.Alive&&e.owner==c.player&&e.def.meleeDamage>0&&RangedRange(e)>2&&!NizamAssaultActive(e)){e.forceMelee=!e.forceMelee;n++;}}return n>0?CommandResult.Ok("Combat mode changed"):CommandResult.Fail("No mode-switching units selected");}

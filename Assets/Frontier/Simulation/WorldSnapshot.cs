@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasCommandRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasStatehoodRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCaliforniaUtilityWagonRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveCapitolIntelligenceRules(previous)&&hash==RulesHash(previous))return true;
@@ -222,6 +223,9 @@ namespace Frontier
             foreach(var item in s.incomes){world.gatherLog[item.source]=item.amount;world.gatherLogTarget[item.source]=item.target;world.incomeKinds[item.source]=item.kind;}
             world.RestoreNeutralAllies(s.neutralAllies);world.RestoreMapObjective(s.mapObjective);world.RestoreCeasefire();
             if(world.HasScenario)world.RestoreScenarioState(s.scenarioState);
+            if(rules.Entity(TexasGeneral)!=null&&Array.Exists(world.Players,p=>world.HasTexasRevolt(p.id))&&
+                s.rulesHash!=SnapshotCodec.RulesHash(rules))
+                foreach(var p in world.Players)if(world.HasTexasRevolt(p.id))world.ConvertTexasGeneral(p.id,false);
             world.RebuildSpatial();return world;
         }
         public static void ValidateSnapshot(RuleCatalog rules,WorldSnapshot s)
@@ -465,7 +469,7 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(e.explorerRecoverAt)&&e.explorerRecoverAt>=0&&
                     e.explorerRecoverAt<=s.time+ExplorerRecoveryDelay+.001f&&
                     (e.explorerRecoverAt==0||!s.hasScenarioDocument&&e.ExplorerDowned&&e.hp==0&&e.Complete&&e.owner>=0&&
-                        definition.id==OpeningScoutDefinition(s.players[e.owner].state.civilization)&&e.garrisonedIn==0&&
+                        RecoverableExplorer(definition.id,s.players[e.owner].state)&&e.garrisonedIn==0&&
                         saved.orders?.Length==0&&saved.path?.Length==0),"downed explorer");
                 Require(SnapshotCodec.Finite(e.cordBindUntil)&&e.cordBindUntil>=0&&e.cordBindUntil<=s.time+CordBindDuration+.001f&&
                     (e.cordBindUntil==0||e.Alive&&IsCordBindTarget(definition)),"weighted cord bind");
@@ -1096,13 +1100,14 @@ namespace Frontier
                     if(job.kind=="Train"&&CaliforniaCapitolTrainable(job.item))
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
                             ValidCapitolTraining(s.players[e.owner],rules.Entity(job.item),job),"California wagon production");
-                    if(job.kind=="Research"&&(job.item is CaliforniaTrail or MountainGoldRush || IsCapitolIntelligence(job.item)))
+                    if(job.kind=="Research"&&(job.item is CaliforniaTrail or MountainGoldRush || IsCapitolIntelligence(job.item)||TexasLeadershipResearch(job.item)))
                     {
                         var technology=rules.Tech(job.item);
                         var paid=IsCapitolIntelligence(job.item)?CapitolIntelligenceCost(job.item,job.capitolEnemyUnitQuote):technology.cost;
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id==CaliforniaCapitol&&
                             s.players[e.owner].state.age>=technology.age&&HasRevolutionStatehood(s.players[e.owner])&&
-                            (job.item!=MountainGoldRush||s.players[e.owner].state.revolutionId==CaliforniaRevolt)&&
+                            StateCapitolResearchFitsRevolt(job.item,s.players[e.owner].state.revolutionId)&&
+                            (job.item!=TexasBrigadier||Array.IndexOf(s.players[e.owner].technologies,TexasCadets)>=0)&&
                             Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&job.count==1&&job.population==0&&
                             job.paidInfluence==0&&job.paid.Equals(paid)&&job.duration==technology.time&&
                             job.elapsed<=job.duration,"State Capitol research");
@@ -1243,6 +1248,7 @@ namespace Frontier
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
             ValidateRevolutionSnapshot(rules,s);
             ValidateBearFlagSnapshot(s);
+            ValidateTexasCommandSnapshot(s,Require);
             ValidateLandShipmentReceivers(s);
             for(int i=0;i<count;i++)
             {

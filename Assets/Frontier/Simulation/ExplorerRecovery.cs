@@ -9,10 +9,13 @@ namespace Frontier
         private const float ExplorerRescueRange = 6;
         private const float ExplorerDangerRange = 9;
 
+        private static bool RecoverableExplorer(string definition,PlayerState player) =>
+            definition==OpeningScoutDefinition(player.civilization) || definition==TexasGeneral&&player.revolutionId==TexasRevolt;
+
         private bool TryDownExplorer(EntityState explorer)
         {
             if(HasScenario||!explorer.Complete||!IsPlayerActive(explorer.owner)||
-                explorer.def.id!=OpeningScoutDefinition(explorer.owner))return false;
+                !RecoverableExplorer(explorer.def.id,Players[explorer.owner]))return false;
 
             // Keep this entity for recovery, but release its vision, orders and population.
             explorer.explorerRecoverAt=Time+ExplorerRecoveryDelay;

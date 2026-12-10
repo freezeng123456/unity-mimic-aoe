@@ -141,6 +141,8 @@ namespace Frontier
                 key=unchecked((key*31+(game.World.SpyglassCooldownRemaining(p.id)>0?1:0))*31+(game.Controls.SpyglassMode?1:0));
             if(selected?.def.id==World.MexicanSurveyor)
                 key=unchecked((key*31+(game.Controls.BearFlagMode?1:0))*31+game.World.BearFlagReason(p.id,selected).GetHashCode());
+            if(selected?.def.id==World.TexasGeneral)
+                key=unchecked((key*31+(game.Controls.TexasFlagMode?1:0))*31+game.World.TexasFlagReason(p.id,selected).GetHashCode());
             if(World.IsShrine(selected?.def.id))key=unchecked(key*31+(int)game.World.ShrineOutputResource(selected));
             if(selected?.def.id==World.GreatBuddha)
                 key=unchecked(key*31+(game.World.InformersReason(p.id,selected)==""?1:0));
@@ -775,6 +777,13 @@ namespace Frontier
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
             if(e.def.id==World.IncaCourier)AddIncaDeliveryAction(e,add);
+            if(e.def.id==World.TexasGeneral)
+            {
+                string reason=game.World.TexasFlagReason(e.owner,e);
+                add(game.Controls.TexasFlagMode?"CANCEL FLAG":"PLANT INSPIRING FLAG",()=>game.Controls.BeginTexasFlag(e.id),
+                    "Allied troops attack 10% harder. Nearby construction and military training are faster. "+reason,
+                    game.CanSubmitOrders&&(game.Controls.TexasFlagMode||reason==""));
+            }
             if(e.def.id==World.MexicanSurveyor&&game.World.HasBearFlag(e.owner))
             {
                 string reason=game.World.BearFlagReason(e.owner,e);
@@ -1366,9 +1375,9 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;
-            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.GalleassRamMode||game.Controls.BearFlagMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.GalleassRamMode||game.Controls.FieldFlagMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.BearFlagMode?"Bear Flag: choose nearby clear field ground.":game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.GalleassRamMode?"Ram · Choose enemy ship":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
+            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.TexasFlagMode?"Inspiring Flag · Choose nearby clear land":game.Controls.BearFlagMode?"Bear Flag: choose nearby clear field ground.":game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.GalleassRamMode?"Ram · Choose enemy ship":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
             if(!contextLineVisible)summary="";
             if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")summary+="\n"+reason;
             orders.text=summary;

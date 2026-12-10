@@ -102,6 +102,63 @@ namespace Frontier.Tests
             world.Tick(10.1f);
             Assert.AreEqual(new Cost(0,150,0),world.UnitCost(0,world.Rules.Entity(World.CaliforniaTradingPostWagon)));
             Assert.IsTrue(world.WorkerSourcesClosed(0));
+
+            yield return Ready();
+            Assert.IsFalse(FindButton("Brigadier General").interactable);
+            yield return Click(ButtonCenter(FindButton("Cadets")));
+            Assert.AreEqual(World.TexasCadets,capitol.queue.Single().item);
+            world.Tick(30.1f);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("Brigadier General")));
+            Assert.AreEqual(World.TexasBrigadier,capitol.queue.Single().item);
+            world.Tick(30.1f);
+            var commander=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.TexasGeneral);
+            Assert.AreEqual(2500,world.MaxHp(commander));
+        }
+
+        [UnityTest]
+        public IEnumerator TheTexasGeneralPlantsASelectableInspiringFlagWithNativeInput()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.StartMatch();
+            var world=game.World;
+            world.Players[0].age=4;
+            world.Players[0].resources=new Cost(6500,6500,6500);
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            int scout=world.Entities.Single(e=>e.owner==0&&e.def.id==World.MexicanSurveyor).id;
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+            var commander=world.Get(scout);
+            Assert.AreEqual(World.TexasGeneral,commander.def.id);
+            world.Fog.Reveal(0,commander.position,21);
+            var site=Enumerable.Range(0,160).Select(i=>
+            {
+                float angle=(i%32)*Mathf.PI/16;
+                return commander.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(7+i/32*2);
+            }).First(p=>world.TexasFlagTargetReason(0,commander,p)=="");
+            game.Controls.Select(commander);
+            game.Controls.Focus(site);
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("PLANT INSPIRING FLAG")));
+            Assert.IsTrue(game.Controls.TexasFlagMode);
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Ready();
+            var screen=ScreenPoint(site,world.SurfaceHeight(site,false));
+            AssertWorldPoint(screen);
+            var ground=game.Controls.GroundPoint(screen);
+            Assert.AreEqual("",world.TexasFlagTargetReason(0,commander,ground));
+            yield return Click(screen);
+            Assert.IsFalse(game.Controls.TexasFlagMode,game.Notice);
+            var flag=world.Entities.Single(e=>e.Alive&&e.owner==0&&e.def.id==World.TexasInspiringFlag);
+            Assert.That(Vector2.Distance(site,flag.position),Is.LessThan(1f));
+            Assert.IsFalse(FindButton("PLANT INSPIRING FLAG").interactable);
+            game.Controls.Select(flag);
+            yield return Ready();
+            Assert.IsTrue(session.GetComponentsInChildren<LineRenderer>().Any(r=>r.name=="Inspiring Flag support radius"));
         }
 
         [UnityTest]

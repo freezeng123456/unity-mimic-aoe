@@ -59,6 +59,7 @@ namespace Frontier
             {
                 if(e.hillsideWound.pulses>0&&(e.owner==player||e.hillsideWound.owner==player))e.hillsideWound=default;
                 if(e.owner!=player)continue;
+                if(e.Alive&&e.def.id==TexasInspiringFlag)Remove(e);
                 ClearHealing076(e);e.autoHeal=false;ClearPatientHealingLinks076(e);e.orders.Clear();e.path.Clear();e.fireAt=-1;e.attackTarget=0;e.status="Eliminated";
                 if(e.def.id=="trade_post")e.queue.RemoveAll(job=>job.kind==TradeUpgradeJob);
             }
@@ -84,7 +85,8 @@ namespace Frontier
             for(int player=0;player<Players.Length;player++)if((!HasScenario||scenarioDocument.enableElimination)&&IsPlayerActive(player))
             {
                 bool remains=false;
-                foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.def.kind!=EntityKind.Resource&&!IsEdibleLivestock(e.def.id)){remains=true;break;}
+                foreach(var e in Entities)if(e.Alive&&e.owner==player&&e.def.kind!=EntityKind.Resource&&e.def.id!=TexasInspiringFlag&&
+                        !IsEdibleLivestock(e.def.id)){remains=true;break;}
                 if(!remains)EliminatePlayer(player,"All units and buildings eliminated");
             }
             int representative=-1;var surviving=new HashSet<int>();

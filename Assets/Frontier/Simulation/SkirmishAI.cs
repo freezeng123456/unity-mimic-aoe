@@ -217,6 +217,17 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.CaliforniaBearFlag,actors=new[]{general.id},
                         point=general.position+(general.position-threat.position).normalized*3});
             }
+            if(trainArmy&&Find(own,World.TexasGeneral) is EntityState commander&&world.TexasFlagReason(player,commander)=="")
+            {
+                var threat=combatEnemies.Find(enemy=>enemy.Military&&!enemy.def.waterborne&&
+                    (enemy.position-commander.position).sqrMagnitude<=22*22);
+                if(threat!=null)
+                {
+                    Vector2 point=commander.position+(commander.position-threat.position).normalized*4;
+                    if(world.TexasFlagTargetReason(player,commander,point)=="")
+                        Send(new GameCommand{kind=CommandKind.PlantTexasFlag,actors=new[]{commander.id},point=point});
+                }
+            }
             if(world.HasCaliforniaRevolt(player)&&!underAttack&&
                 Find(own,World.MexicanHacienda) is EntityState ranch&&ranch.Complete&&ranch.queue.Count==0)
             {

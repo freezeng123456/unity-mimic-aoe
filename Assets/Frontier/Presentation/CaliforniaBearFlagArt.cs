@@ -78,16 +78,16 @@ namespace Frontier
 
     public static partial class ProceduralArt
     {
-        private static void BuildBearFlagStandard(Transform root,Color team)
+        private static void BuildFieldStandard(Transform root,Color team,bool texas)
         {
             Beam(root,"Field standard pole",Vector3.zero,new Vector3(0,2.75f,0),.055f,.045f,new Color(.28f,.173f,.094f));
             Beam(root,"Standard crossbar",new Vector3(-.16f,2.54f,0),new Vector3(1.02f,2.54f,0),.036f,.03f,new Color(.30f,.21f,.13f));
             Part(root,"Field standard finial",PrimitiveType.Sphere,new Vector3(0,2.77f,0),new Vector3(.13f,.13f,.13f),new Color(.75f,.52f,.23f));
             // The project flag uses its own pennant colors and loose folds.
-            var cloth=new Mesh {name="Bear Flag folded cloth"};
+            var cloth=new Mesh {name=texas?"Texas field standard cloth":"Bear Flag folded cloth"};
             var vertices=new Vector3[36];
-            Color cream=new Color(.79f,.71f,.54f);
-            Color border=Color.Lerp(new Color(.56f,.18f,.125f),team,.34f);
+            Color cream=texas?new Color(.34f,.49f,.64f):new Color(.79f,.71f,.54f);
+            Color border=Color.Lerp(texas?new Color(.75f,.59f,.31f):new Color(.56f,.18f,.125f),team,.34f);
             for(int x=0;x<6;x++)
             {
                 float t=x/5f;

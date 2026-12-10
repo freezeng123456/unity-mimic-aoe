@@ -72,7 +72,8 @@ namespace Frontier
             if(WaterPresentation.TryBuildEntity(root,e,team,civilization))return root;
             if(e.def.kind==EntityKind.Resource||World.IsEdibleLivestock(e.def.id)||e.def.id==World.IncaRidgeworksTrain)
             {Resource(root,e,mapId);return root;}
-            if(e.def.id==World.CaliforniaStandard){BuildBearFlagStandard(root,team);return root;}
+            if(e.def.id is World.CaliforniaStandard or World.TexasInspiringFlag)
+            {BuildFieldStandard(root,team,e.def.id==World.TexasInspiringFlag);return root;}
             if(e.def.kind==EntityKind.Building){DetailedArchitecture.Build(root,e,team,civilization,age,artVariant=="irrigated",artVariant=="masonry");return root;}
             var rig=root.gameObject.AddComponent<UnitRig>();
             var troopBody=SkinnedTroopBodies.Resolve(e.def.id,civilization,artVariant);
@@ -201,7 +202,7 @@ namespace Frontier
             if(e.def.id=="azap")coat=new Color(.27f,.38f,.29f);
             if(e.def.id=="deli")coat=new Color(.30f,.23f,.39f);
             if(e.def.id=="humbaraci")coat=new Color(.30f,.22f,.15f);
-            if(e.def.id=="carolean")coat=new Color(.10f,.22f,.43f);
+            if(e.def.id is "carolean" or World.TexasGeneral)coat=new Color(.10f,.22f,.43f);
             if(e.def.id=="consulate_tercio"||e.def.id=="consulate_garrochista")coat=new Color(.64f,.25f,.17f);
             if(e.def.id=="consulate_blue_guard"||e.def.id=="consulate_ruyter")coat=new Color(.16f,.27f,.47f);
             if(e.def.id=="consulate_besteiro")coat=new Color(.48f,.34f,.23f);
@@ -1262,7 +1263,7 @@ namespace Frontier
                 Part(rig.Weapon,"Basket sword guard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.31f,.13f,.19f),new Color(.62f,.53f,.31f));
                 Part(rig.Weapon,"Leather sword grip",PrimitiveType.Cylinder,new Vector3(0,-.13f,0),new Vector3(.07f,.15f,.07f),wood);
             }
-            else if(e.def.id=="hussar"||e.def.id=="outrider"||e.def.id=="spahi"||e.def.id=="deli")
+            else if(e.def.id is "hussar" or "outrider" or "spahi" or "deli" or World.TexasGeneral)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Hussar sabre",Vector3.zero);
                 var outline=new[]{new Vector2(-.055f,.08f),new Vector2(.065f,.08f),new Vector2(.07f,.75f),new Vector2(.20f,1.15f),new Vector2(.07f,1.05f),new Vector2(-.055f,.77f)};

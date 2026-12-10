@@ -121,6 +121,7 @@ namespace Frontier
             if(p.politicalPhase!=PoliticalPhase.Empire||!RevolutionAgeAllowed(town.owner,rule))
                 throw new InvalidOperationException("Invalid revolution completion");
             var soldier=Rules.Entity(rule.unit);p.politicalPhase=PoliticalPhase.Revolutionary;p.revolutionId=rule.id;p.revolutionAt=Time;
+            if(rule.id==TexasRevolt)ConvertTexasGeneral(p.id,true);
             int converted=rule.retainSettlers?0:ConvertLandSettlers(p.id,soldier);
             int reinforcements=rule.id==BrazilRevolution?converted:rule.initialCount;
             if(reinforcements>0)p.rewards.Add(new RewardJob{unit=rule.unit,count=reinforcements});

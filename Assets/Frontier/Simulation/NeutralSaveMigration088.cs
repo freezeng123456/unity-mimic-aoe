@@ -64,7 +64,7 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
-            if(old!=null){World.RemoveTexasStatehoodRules(old);World.RemoveCaliforniaUtilityWagonRules(old);World.RemoveCapitolIntelligenceRules(old);World.RemoveCaliforniaStatehoodRules(old);World.RemoveBearFlagRules(old);World.RemoveCaliforniaRules(old);World.RemoveTexasRules(old);}
+            if(old!=null){World.RemoveTexasCommandRules(old);World.RemoveTexasStatehoodRules(old);World.RemoveCaliforniaUtilityWagonRules(old);World.RemoveCapitolIntelligenceRules(old);World.RemoveCaliforniaStatehoodRules(old);World.RemoveBearFlagRules(old);World.RemoveCaliforniaRules(old);World.RemoveTexasRules(old);}
             if(old!=null)World.RemoveGalleassRules(old);
             if(old!=null)World.RemoveSharedGalleonRules(old);
             if(old!=null)World.RemovePortugueseGalleonRules(old);

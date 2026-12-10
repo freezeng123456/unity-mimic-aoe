@@ -48,7 +48,7 @@ namespace Frontier
                 Fog.At(command.player,point)!=VisibilityState.Visible || !Navigation.IsWalkable(point,.45f) ||
                 !DryResourceConnection(general.position,point) || PositionOccupied(point,.45f) ||
                 Entities.Exists(e=>e.Alive&&e.def.id=="town"&&(e.position-point).sqrMagnitude<8*8) ||
-                EnemyNearBearFlag(command.player,point))
+                EnemyNearFieldStandard(command.player,point))
                 return CommandResult.Fail("Choose clear nearby field ground away from town centers and enemies");
 
             var site = new EntityState { def=standard, owner=command.player, position=point };
@@ -69,7 +69,7 @@ namespace Frontier
             return CommandResult.Ok("Bear Flag raised");
         }
 
-        private bool EnemyNearBearFlag(int owner,Vector2 point)
+        private bool EnemyNearFieldStandard(int owner,Vector2 point)
         {
             var candidates = resolvingTick ? Nearby(point,BearFlagEnemyRadius) : Entities;
             foreach (var enemy in candidates)
@@ -81,7 +81,7 @@ namespace Frontier
 
         private void TickBearFlag(EntityState flag)
         {
-            if (!EnemyNearBearFlag(flag.owner,flag.position)) return;
+            if (!EnemyNearFieldStandard(flag.owner,flag.position)) return;
             Remove(flag);
             Emit("BearFlagLost",flag.owner,flag.id,"Enemy troops overran the standard");
         }

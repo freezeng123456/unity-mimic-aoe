@@ -1,0 +1,99 @@
+{
+  "candidate": 294,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "49f08680ab2b73fa580102e84bc6891726dc7d08",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "6a805eb5d8d29bf88bc927095c9a21b96a930f96a1b2f7ddab33ca216662675a",
+    "Assets/Frontier/Presentation/CaliforniaBearFlagArt.cs": "fcdaa275790fb87d1915ad130920d24ca31bafb739175194365fa3da0354f1b7",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "9bf4ca144e409b35db3a7bc1db07e71c3436e772f04b4b8c6b30d752ab5031ce",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "cd173f25581ec90cf60e57fd810c368aad622486890d2709441f84f0d245ffce",
+    "Assets/Frontier/Presentation/RtsInput.cs": "f6c3fa0cc0c6a61a1404a09072217d31b5c6c42cd7585c151716c94eeb26bfe0",
+    "Assets/Frontier/Presentation/WorldView.cs": "4ef5f36cd68ab629624d9f56d205c42a8c1a79f61528c236321912dbc2400832",
+    "Assets/Frontier/Simulation/CaliforniaBearFlag.cs": "31c859c9d31d2b332448fd107a5f0b6e70d6e7c9b7edfda6090e10260e42abef",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs": "8511494ed1364fbf34e13c313e701c99cc635ecc10ed185548a93128f65ef71b",
+    "Assets/Frontier/Simulation/Economy.cs": "bca2b4696f0af24d78563ea94240fd6bb410154cab730850321458f0a0b73669",
+    "Assets/Frontier/Simulation/ExplorerRecovery.cs": "185adf476c1c8277b5affbdd99bf1b542d319519202c0b5e1e42cbbbb39ca8fd",
+    "Assets/Frontier/Simulation/Model.cs": "9825ae62dea3d11767a1cd1b2452f18910124c46731f995b68c2cff77d31f98e",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "a4c40965428c03b20bc4e99793d1a66f788475424f54ca30ae47f91f0e7085f5",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "cadf33692ff628c568bd9661cf41bdc216454b5d220325f76221a9a91cbddb6c",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "0e1160ea7fe51f040a6f1afd64293857cf648e7dd580841de47dfb47e93d1a3c",
+    "Assets/Frontier/Simulation/Teams.cs": "36b4014d71f7670f42868a64f40e2d1d5333980b0b6769a5330aa906d87a2d89",
+    "Assets/Frontier/Simulation/TexasCommand.cs": "801c1fa0672df80662eec43b05ed6e96b23c522b16fab708f8ce2f1d74779bb1",
+    "Assets/Frontier/Simulation/TexasCommand.cs.meta": "453982567be845241db6ba7b161290413b672ad00af2c17c0c39d6c0a190e28c",
+    "Assets/Frontier/Simulation/TexasRevolution.cs": "8c3b848ee2dcbad2c9e222aac55320cd5b4301a4d03c53bf8cd86a25a2bada05",
+    "Assets/Frontier/Simulation/World.cs": "34dd23eb279f1a8910d4a5094f686af0eba96401c234fa9ab267619745ac5eae",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "b9786cda47f8ded69042ed5e6534e0bd457e3b7b7ab5c8683851718b13fa3e74",
+    "Assets/Frontier/Tests/EditMode/TexasCommandTests.cs": "7f66d2c382843adb92bfcd4bbc36960c187fdc471b3ee1946e8dd72af0c807e9",
+    "Assets/Frontier/Tests/EditMode/TexasCommandTests.cs.meta": "facc9400f60eac362523da684b54fac360796d1ff21dbd26d5d680122227a61d",
+    "Assets/Frontier/Tests/EditMode/TexasStatehoodTests.cs": "6cc5e705e067d4c9d9bae82dac986b966572fd331f2afb43b2f1e0a55e2546dd",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "94c25da610eadae78765b9994b1b5f90adfa0d5d91eca53e74ecc570a10ab222",
+    "Assets/Resources/Rules.json": "a42dc64d46f125200785592ef186734f6b6b9c2c03d21fd9f65a2323137248c7"
+  },
+  "sources": [
+    "https://www.ageofempires.com/news/introducing-new-mexico-civilization-aoeiii_de/",
+    "https://aoe3database.com/technologies/cadets",
+    "https://aoe3database.com/technologies/brigadier-general",
+    "https://ageofempires.fandom.com/wiki/Inspiring_Flag"
+  ],
+  "editMode": {
+    "count": 148,
+    "passed": 148,
+    "localReport": "Builds/TexasCommand294/edit.xml",
+    "sha256": "4f68ab96c89ecc2693b3da12c18480343f49da2274ec5aa6123c5674f0d21950",
+    "passedByClass": {
+      "CaliforniaBearFlagTests": 4,
+      "CaliforniaCapitolResearchTests": 4,
+      "CaliforniaRevolutionTests": 6,
+      "CaliforniaStatehoodTests": 3,
+      "CaliforniaUtilityWagonTests": 4,
+      "ExpeditionRushTests": 19,
+      "ExplorerRecoveryTests": 4,
+      "LanWire068Tests": 4,
+      "MexicanRevoltsTests": 4,
+      "Portuguese098Tests": 3,
+      "Revolution071Tests": 69,
+      "RevolutionLan071Tests": 1,
+      "RevolutionShipment071Tests": 2,
+      "TexasCommandTests": 5,
+      "TexasRevolutionTests": 5,
+      "TexasStatehoodTests": 3,
+      "TradeMonopoly094Tests": 3,
+      "TradeRouteUpgrades096Tests": 5
+    },
+    "commandChecks": [
+      "Frontier.Tests.TexasCommandTests.AFlagByItselfCannotKeepItsPlayerInTheMatch",
+      "Frontier.Tests.TexasCommandTests.AFlagSupportsAlliedCombatConstructionAndTrainingAndCanBeOverrun",
+      "Frontier.Tests.TexasCommandTests.APreviousTexasSaveUpgradesTheExistingScoutWithoutGrantingResearch",
+      "Frontier.Tests.TexasCommandTests.CadetsAndBrigadierArePaidInOrderAndOnlyUpgradeTheGeneral",
+      "Frontier.Tests.TexasCommandTests.TheSameScoutBecomesARecoverableMountedGeneralAndKeepsHisWounds"
+    ]
+  },
+  "playMode": {
+    "count": 51,
+    "passed": 51,
+    "localReport": "Builds/TexasCommand294/play.xml",
+    "sha256": "33a3d55a3d1fe0630bf4946deb557359728161b723e80186aa3ebcc963d39321",
+    "passedByClass": {
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "DutchBankWagonInputTests": 1,
+      "ExpeditionRushInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 4,
+      "TradeMonopoly094UiTests": 1
+    },
+    "commandChecks": [
+      "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput",
+      "Frontier.Tests.TexasRevolutionInputTests.OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft",
+      "Frontier.Tests.TexasRevolutionInputTests.TexasStatehoodShipsAndDeploysTheCapitolAndResearchesSantaFeThroughTheHud",
+      "Frontier.Tests.TexasRevolutionInputTests.TheTexasGeneralPlantsASelectableInspiringFlagWithNativeInput"
+    ]
+  }
+}
