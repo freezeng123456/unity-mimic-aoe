@@ -2,12 +2,48 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Frontier.Tests
 {
     public sealed class TexasRevolutionInputTests : NativeInputFixture
     {
+        [UnityTest]
+        public IEnumerator OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft()
+        {
+            game.ReturnToMenu();
+            game.SetRosterCivilization(0,World.Mexico);
+            game.Hud.ShowMenu();
+            yield return Ready();
+            yield return OpenSkirmishSetup();
+            string[] opening=game.SelectedDeck.ToArray();
+
+            yield return Click(ButtonCenter(FindButton("EDIT DECK")));
+            yield return Click(ButtonCenter(FindButton("REVOLUTION DECKS")));
+            yield return Click(ButtonCenter(FindButton("TEXAS · AGE 4")));
+            var texas=game.Rules.revolutions.Single(route=>route.id==World.TexasRevolt);
+            CollectionAssert.AreEquivalent(texas.cards,PreviewedCards());
+            Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(label=>label.text.Contains("24 settlers")));
+            Assert.IsFalse(session.GetComponentsInChildren<Button>().Any(button=>button.name.StartsWith("[ADD]")));
+            CollectionAssert.AreEqual(opening,game.SelectedDeck);
+
+            yield return Press(Key.Escape);
+            yield return Click(ButtonCenter(FindButton("SIERRA COUNCIL · AGE 2")));
+            var sierra=game.Rules.regionalRevolts.Single(route=>route.id=="mx_sierra_council");
+            CollectionAssert.AreEquivalent(sierra.cards,PreviewedCards());
+            yield return Click(ButtonCenter(FindButton("BACK TO REVOLUTIONS")));
+            yield return Click(ButtonCenter(FindButton("BACK TO DECK")));
+            CollectionAssert.AreEqual(opening,game.SelectedDeck);
+            Assert.IsTrue(FindButton("REVOLUTION DECKS").isActiveAndEnabled);
+            TestContext.WriteLine($"TEXAS_DECK_PREVIEW permanent={texas.cards.Length} regional={sierra.cards.Length} opening={opening.Length}");
+
+            string[] PreviewedCards()=>session.GetComponentsInChildren<RectTransform>()
+                .Where(card=>card.name.StartsWith("Preview "))
+                .Select(card=>card.name.Substring("Preview ".Length)).ToArray();
+        }
+
         [UnityTest]
         public IEnumerator MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput()
         {
@@ -38,7 +74,12 @@ namespace Frontier.Tests
 
             game.Hud.ShowHomeCity();
             yield return Ready();
-            yield return Click(ButtonCenter(FindButton("SETTLEMENT CHARTER")));
+            var charter=FindButton("SETTLEMENT CHARTER");
+            Assert.IsTrue(charter.GetComponentsInChildren<Text>().Any(label=>label.text=="×5"));
+            world.Spawn("house",0,town.position+new Vector2(-8,15));
+            yield return Ready();
+            Assert.IsTrue(charter.GetComponentsInChildren<Text>().Any(label=>label.text=="×6"));
+            yield return Click(ButtonCenter(charter));
             Assert.AreEqual(World.TexasSettlementCard,player.shipments.Single().card);
             int settlers=player.shipments.Single().quotedUnits;
             world.Tick(world.Rules.Card(World.TexasSettlementCard).travel+.1f);
@@ -61,6 +102,23 @@ namespace Frontier.Tests
             yield return Click(ButtonCenter(FindButton("FORT MUSTER")));
             yield return Click(ButtonCenter(FindButton("Texas Regular ×2")));
             Assert.AreEqual(World.TexasRegular,fort.texasMusterUnit);
+
+            game.Controls.Select(town);
+            yield return new WaitForSecondsRealtime(.24f);
+            yield return Ready();
+            var musterTile=session.GetComponentsInChildren<Button>().Single(button=>button.name=="Production item"&&
+                button.GetComponent<FrontierHover>().message.Contains("Texas Regular ×2"));
+            StringAssert.Contains("78s",musterTile.GetComponent<FrontierHover>().message);
+            yield return Click(ButtonCenter(musterTile));
+            Assert.AreEqual(fort.id,game.Controls.FirstSelected?.id);
+
+            var paid=world.Issue(new GameCommand{kind=CommandKind.Train,actors=new[]{fort.id},item=World.TexasSharpshooter,count=1});
+            Assert.IsTrue(paid.accepted,paid.reason);
+            yield return new WaitForSecondsRealtime(.24f);
+            yield return Ready();
+            StringAssert.Contains("Texas Regular ×2 · Paused for paid orders",musterTile.GetComponent<FrontierHover>().message);
+            world.Tick(fort.queue.Single().duration+.1f);
+            Assert.AreEqual(0,fort.texasMusterElapsed);
             world.Tick(World.TexasMusterSeconds(World.TexasRegular)+.1f);
             Assert.AreEqual(2,world.Entities.Count(e=>e.owner==0&&e.Alive&&e.def.id==World.TexasRegular));
             Assert.AreEqual(4,player.age);

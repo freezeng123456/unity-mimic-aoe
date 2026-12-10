@@ -24,6 +24,10 @@ namespace Frontier
             AddPick(rig);
             var hammer=Root(rig.WeaponPivot,WorkerTool.Hammer);Handle(hammer,.52f);
             ProceduralArt.Part(hammer,"Hammer head",PrimitiveType.Cube,new Vector3(0,.31f,0),new Vector3(.38f,.19f,.17f),Steel);
+            InitializeSupplyOnly(rig);
+        }
+        public void InitializeSupplyOnly(UnitRig rig)
+        {
             basket=Root(rig.LeftHand,WorkerTool.Basket);
             // Open octagonal body: four rings form outer and inner walls and rim.
             var vertices=new List<Vector3>();var triangles=new List<int>();

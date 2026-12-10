@@ -235,6 +235,12 @@ namespace Frontier
             AddHumanoidJoints(root,rig,horse,riderY,troopBody==null?coat:null);
             if(skinnedExplorer)EquipExplorerStaff(rig);
             else Equip(e,rig,horse);
+            if(e.def.revolutionary)
+            {
+                rig.SupplyCollectorWeapon=rig.Weapon;
+                rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
+                rig.WorkerEquipment.InitializeSupplyOnly(rig);
+            }
             if(e.def.id==World.CavalryArcher&&civilization==World.Russian)
                 AddSovnyaSidearm(rig,true);
             if(!string.IsNullOrEmpty(e.def.constructionRequires)||e.def.id=="malta_warden")
@@ -288,7 +294,6 @@ namespace Frontier
                 return root;
             }
             if(e.def.id==World.PolishLancer)WingedLancerHarness(root,rig,riderY);
-            if(e.def.revolutionary)rig.SupplyCollectorWeapon=rig.Weapon;
             ExpansionEquipment(root,e,rig,team,riderY);
             ClassicEquipment(root,e,rig,team,riderY);
             SpanishEquipment103(root,e.def.id,rig,team,riderY);
@@ -457,12 +462,6 @@ namespace Frontier
                     new Vector3(.23f,.88f,.20f),.11f,.04f,new Color(.78f,.71f,.54f));
                 Section(rig.TorsoKit,"Leather cartridge case",new Vector3(.24f,.94f,-.13f),
                     new Vector2(.19f,.13f),new Vector2(.21f,.14f),.22f,new Color(.29f,.20f,.12f));
-            }
-            if(entity.def.revolutionary)
-            {
-                rig.SupplyCollectorWeapon=rig.Weapon;
-                rig.WorkerEquipment=rig.gameObject.AddComponent<WorkerEquipment>();
-                rig.WorkerEquipment.Initialize(rig);
             }
             if(unit is not ("cuirassier" or "rodelero" or "lancer" or "doppelsoldner" or "uhlan" or "carolean" or "cassador" or World.BrazilVolunteer))
                 return;

@@ -152,7 +152,7 @@ namespace Frontier
         {
             if(e==null||!e.Alive||!e.Complete||e.def.id==World.Torp)return false;
             return e.queue.Count>0||e.def.id=="town"&&automaticRecruitment||
-                e.def.id=="factory"&&e.factoryMode=="artillery";
+                e.def.id=="factory"&&e.factoryMode=="artillery"||World.TexasMusterCount(e.texasMusterUnit)>0;
         }
 
         private void FollowProduction(int producerId)
@@ -188,9 +188,7 @@ namespace Frontier
                 var job=queue[0];
                 var description=DescribeProduction(world,producer,job);
                 output=description.output;
-                glyph=job.kind=="Age"||job.kind=="Revolution"||job.kind==World.RegionalRevoltJob?BattleCommandIcon.Glyph.Age:
-                    job.kind=="Research"&&world.Rules.Tech(job.item) is TechDef technology?ResearchSymbol(technology):
-                    description.banner!=null?BattleCommandIcon.Glyph.Group:BattleCommandIcon.Glyph.Hammer;
+                glyph=ProductionJobIcon(world,job,description.banner);
                 elapsed=job.elapsed;duration=job.duration;remaining=description.remaining;
                 if(World.DojoPaused(producer))state="Paused by player";
                 else if(producer.def.id=="workshop"&&(job.kind is "Train" or "Manufacture")&&world.AssignedArtisans(producer)==0)
@@ -209,12 +207,23 @@ namespace Frontier
                     productionTooltip.Append('\n');
                     AppendRecruitment(world,producer,out _,out _,out _,out _);
                 }
+                if(World.TexasMusterCount(producer.texasMusterUnit)>0)
+                {
+                    productionTooltip.Append('\n');
+                    AppendTexasMuster(world,producer,true,out _,out _,out _,out _);
+                }
             }
             else if(automatic)
             {
                 AppendRecruitment(world,producer,out output,out elapsed,out duration,out state);
                 remaining=Mathf.Max(0,duration-elapsed);
                 glyph=BattleCommandIcon.Glyph.Person;
+            }
+            else if(World.TexasMusterCount(producer.texasMusterUnit)>0)
+            {
+                AppendTexasMuster(world,producer,false,out output,out elapsed,out duration,out state);
+                remaining=Mathf.Max(0,duration-elapsed);
+                glyph=BattleCommandIcon.Glyph.Group;
             }
             else
             {
@@ -239,6 +248,23 @@ namespace Frontier
             state=world.AutoRecruitReason(producer);
             AppendProductionJob(recruit?.name??"Automatic recruitment",world.AutoRecruitBatch(producer.owner),
                 Mathf.Max(0,duration-elapsed),state);
+        }
+
+        private void AppendTexasMuster(World world,EntityState fort,bool paidQueue,out EntityDef recruit,out float elapsed,out float duration,out string state)
+        {
+            recruit=world.Rules.Entity(fort.texasMusterUnit);
+            elapsed=fort.texasMusterElapsed;
+            duration=World.TexasMusterSeconds(fort.texasMusterUnit);
+            state=paidQueue?"Paused for paid orders":elapsed>=duration?fort.status:"";
+            AppendProductionJob(recruit.name,World.TexasMusterCount(recruit.id),Mathf.Max(0,duration-elapsed),state);
+        }
+
+        private BattleCommandIcon.Glyph ProductionJobIcon(World world,ProductionJob job,BannerArmyDef banner,
+            BattleCommandIcon.Glyph fallback=BattleCommandIcon.Glyph.Hammer)
+        {
+            if(job.kind is "Age" or "Revolution" or World.RegionalRevoltJob)return BattleCommandIcon.Glyph.Age;
+            if(job.kind=="Research"&&world.Rules.Tech(job.item) is TechDef technology)return ResearchSymbol(technology);
+            return banner!=null?BattleCommandIcon.Glyph.Group:fallback;
         }
 
         private void AppendProductionJob(string name,int count,float remaining,string state)

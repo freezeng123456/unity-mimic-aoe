@@ -164,7 +164,7 @@ namespace Frontier
             visual.stateBand.gameObject.SetActive(!sharedXpLock&&!ordinaryReady);
             if(visual.quantity!=null)
             {
-                if(card.folwarkBonusCap>0||card.id==World.SpanishReconquistaCard)
+                if(card.folwarkBonusCap>0||card.id is World.SpanishReconquistaCard or World.TexasSettlementCard)
                 {
                     int cargo=HomeCityCargoCount(card);
                     visual.quantity.text=cargo>0?"×"+cargo:"";

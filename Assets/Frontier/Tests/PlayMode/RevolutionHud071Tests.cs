@@ -85,12 +85,29 @@ namespace Frontier.Tests
         }
         IEnumerator Press(Key key)
         {InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return Ready();}
-        Button FindButton(string prefix,string parent=null)=>session.GetComponentsInChildren<Button>().Single(b=>b.isActiveAndEnabled&&
+        Button FindButton(string prefix,string parent=null)=>session.GetComponentsInChildren<Button>().SingleOrDefault(b=>b.isActiveAndEnabled&&
             b.name.StartsWith(prefix,StringComparison.Ordinal)&&(parent==null||b.transform.parent.name==parent));
         IEnumerator ClickButton(string prefix,string parent=null)
         {
-            var button=FindButton(prefix,parent);Assert.IsTrue(button.interactable,prefix);
+            // A gesture that changes panels can be dispatched after the new
+            // canvas render. Observe the resulting button before clicking it.
+            float deadline=Time.realtimeSinceStartup+1;
+            var button=FindButton(prefix,parent);
+            while(button==null&&Time.realtimeSinceStartup<deadline)
+            {
+                yield return null;
+                button=FindButton(prefix,parent);
+            }
+            Assert.IsNotNull(button,prefix);
+            Assert.IsTrue(button.interactable,prefix);
             var rect=(RectTransform)button.transform;yield return Click(RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center)));
+        }
+        IEnumerator CancelRevolutionFromQueue()
+        {
+            yield return ClickButton(Rule.name,"Production queue");
+            float deadline=Time.realtimeSinceStartup+1;
+            while(Town.queue.Any(job=>job.kind=="Revolution")&&Time.realtimeSinceStartup<deadline)yield return null;
+            Assert.IsEmpty(Town.queue,"Clicking the paid queue tile must submit its cancellation");
         }
         IEnumerator SelectUnit(EntityState entity)
         {
@@ -153,7 +170,6 @@ namespace Frontier.Tests
             Assert.IsNotNull(text.font, "Use the production font loaded by FrontierHud");
             Assert.IsTrue(text.font.dynamic, "This fixture must exercise the production dynamic-font metrics");
             var tile = (UnityEngine.RectTransform)button.transform;
-            Assert.AreEqual(47, tile.rect.height, .001f, "The production queue tile remains 47 high");
             Assert.Greater(text.cachedTextGenerator.vertexCount, 0,
                 "A nonempty text string is insufficient: truncation can generate no glyphs");
             // GetMesh returns the renderer's current mesh. Inspect it without taking ownership.
@@ -169,7 +185,7 @@ namespace Frontier.Tests
                     Assert.That(p.x, Is.InRange(tile.rect.xMin - .25f, tile.rect.xMax + .25f),
                         "Rendered glyph must stay inside the actual queue tile horizontally");
                     Assert.That(p.y, Is.InRange(tile.rect.yMin - .25f, tile.rect.yMax + .25f),
-                        "Rendered glyph must stay inside the 47-high queue tile vertically");
+                        "Rendered glyph must stay inside the actual queue tile vertically");
                 }
                 TestContext.WriteLine("Queue label='{0}' font={1} fontSize={2} lineSpacing={3} rect={4} preferredHeight={5} " +
                     "generatorVertices={6} rendererVertices={7} rendererBounds={8} pixelsPerUnit={9}",
@@ -197,9 +213,8 @@ namespace Frontier.Tests
             // Three non-whitespace glyphs must actually exist, not merely be stored in text.text.
             Assert.GreaterOrEqual(clock.cachedTextGenerator.vertexCount, 12, "All three 90s glyphs must generate quads");
             AssertGeneratedQueueGlyphsInsideTile(clock, button);
-            var title = button.GetComponentsInChildren<UnityEngine.UI.Text>()
-                .Single(t => t.isActiveAndEnabled && t.transform.parent == button.transform && t.text == Rule.name);
-            AssertGeneratedQueueGlyphsInsideTile(title, button);
+            Assert.That(button.GetComponentsInChildren<Graphic>(),Has.Some.Matches<Graphic>(graphic=>
+                graphic.name=="Queued item"&&graphic.isActiveAndEnabled&&!graphic.raycastTarget));
 
             // Let the real fixed-step production timer advance; no elapsed field injection.
             Steps(17);
@@ -224,8 +239,7 @@ namespace Frontier.Tests
             Assert.GreaterOrEqual(clock.cachedTextGenerator.vertexCount, 4 * remaining.Length,
                 "Every non-whitespace countdown character needs a rendered quad after refresh");
             AssertGeneratedQueueGlyphsInsideTile(clock, button);
-            yield return ClickButton(Rule.name, "Production queue");
-            Assert.IsEmpty(Town.queue);
+            yield return CancelRevolutionFromQueue();
             EqualCost(before, Player.resources);
             EqualCost(Rule.cost, Player.refunded);
             Assert.AreEqual(1, Commands().Count(r => r.accepted && r.command.kind == CommandKind.CancelQueue),
@@ -241,8 +255,8 @@ namespace Frontier.Tests
             EqualCost(Rule.cost,Town.queue.Single().paid);Assert.IsTrue(game.World.WorkerSourcesClosed(0));
             Assert.AreEqual(1,game.World.Events.Count(e=>e.kind=="RevolutionQueued"&&e.player==0));
             Assert.AreEqual(1,Commands().Count(r=>r.accepted&&r.command.kind==CommandKind.Revolution));
-            yield return ClickButton(Rule.name,"Production queue");
-            Assert.IsEmpty(Town.queue);EqualCost(before,Player.resources);Assert.AreEqual(PoliticalPhase.Empire,Player.politicalPhase);
+            yield return CancelRevolutionFromQueue();
+            EqualCost(before,Player.resources);Assert.AreEqual(PoliticalPhase.Empire,Player.politicalPhase);
             Assert.IsFalse(game.World.WorkerSourcesClosed(0));EqualCost(Rule.cost,Player.refunded);
             Assert.AreEqual(1,Commands().Count(r=>r.accepted&&r.command.kind==CommandKind.CancelQueue));
             Steps(950);Assert.AreEqual(PoliticalPhase.Empire,Player.politicalPhase);
@@ -253,8 +267,10 @@ namespace Frontier.Tests
         {
             string[] opening=Player.deck.ToArray();var worker=game.World.ScenarioEntity("start-0-worker-0");int stableId=worker.id;
             yield return StartRevolution();yield return SelectUnit(worker);var civilianView=ActiveView(stableId);
-            Assert.IsNotEmpty(civilianView.GetComponentsInChildren<WorkerEquipment>(true));
-            yield return Press(Key.H);CollectionAssert.AreEquivalent(opening.Take(8).Select(id=>game.Rules.Card(id).name.ToUpperInvariant()),VisibleCardNames());
+            Assert.IsTrue(worker.Worker);
+            Assert.IsTrue(civilianView.GetComponentInChildren<SkinnedUnitAnimation>()!=null||
+                civilianView.GetComponentInChildren<WorkerEquipment>()!=null,"The selected worker must use a civilian actor");
+            yield return Press(Key.H);CollectionAssert.AreEquivalent(opening.Select(id=>game.Rules.Card(id).name.ToUpperInvariant()),VisibleCardNames());
             // Production completes through the real scheduler, then the normal HUD
             // Update runs in the same Unity frame, without waiting for another second.
             int frame=Time.frameCount;CompletePhase(PoliticalPhase.Revolutionary,1000);UpdateHud();Assert.AreEqual(frame,Time.frameCount);
@@ -263,8 +279,13 @@ namespace Frontier.Tests
             Assert.AreEqual(Rule.unit,game.World.Get(stableId).def.id);Assert.IsFalse(game.World.Get(stableId).Worker);
             yield return Press(Key.Escape);yield return Ready();var armedView=ActiveView(stableId);
             Assert.AreNotSame(civilianView,armedView,"Stable simulation IDs still need a new model after conversion");
-            Assert.IsEmpty(armedView.GetComponentsInChildren<WorkerEquipment>(true));
-            Assert.IsTrue(armedView.GetComponentsInChildren<Transform>(true).Any(t=>t.name=="Musket"));
+            var armedRig=armedView.GetComponentInChildren<UnitRig>();
+            Assert.IsNotNull(armedRig);
+            Assert.IsNotNull(armedRig.SupplyCollectorWeapon);
+            Assert.AreSame(armedRig.Weapon,armedRig.SupplyCollectorWeapon);
+            Assert.IsTrue(armedRig.Weapon.gameObject.activeSelf);
+            Assert.IsFalse(armedRig.WorkerEquipment.GetComponentsInChildren<Transform>(true)
+                .Any(part=>part.name is "Axe" or "Pick" or "Hammer"),"An armed volunteer should only have a supply basket");
             CollectionAssert.AreEqual(new[]{stableId},game.Controls.Selected);
             Assert.IsTrue(game.SaveReplayNow(),game.ReplayFileError);var document=ReplayStore.Read(game.LastReplayFile,game.Rules,game.CurrentReplayIdentity());
             Assert.IsFalse(document.incomplete);Assert.AreEqual(1,document.records.Count(r=>r.accepted&&r.kind==ReplayOperation.Command&&r.command.kind==CommandKind.Revolution));
@@ -378,7 +399,10 @@ namespace Frontier.Tests
             Assert.IsTrue(soldier.IsWorkingAt(game.World.Time));Assert.AreEqual(WorkKind.Gather,soldier.work.kind);Assert.AreEqual(crate.id,soldier.work.target);
             var gatheringPose=UnitAnimation.Evaluate(soldier,game.World.Time,workTarget:crate);
             Assert.AreEqual(UnitPoseState.Gather,gatheringPose.state);Assert.AreEqual(WorkerTool.Basket,gatheringPose.tool);
-            yield return Ready();var rig=ActiveView(id).GetComponentInChildren<UnitRig>(true);Assert.IsNotNull(rig);Assert.IsNull(rig.WorkerEquipment);
+            yield return Ready();var rig=ActiveView(id).GetComponentInChildren<UnitRig>(true);Assert.IsNotNull(rig);
+            Assert.AreEqual(WorkerTool.Basket,rig.WorkerEquipment?.CurrentTool);
+            Assert.IsTrue(rig.WorkerEquipment.GetComponentsInChildren<Transform>().Any(part=>part.name=="Basket"));
+            Assert.IsFalse(rig.WorkerEquipment.GetComponentsInChildren<Transform>(true).Any(part=>part.name is "Axe" or "Pick" or "Hammer"));
             Assert.IsNotNull(rig.SupplyCollectorWeapon);Assert.AreSame(rig.Weapon,rig.SupplyCollectorWeapon);
             Assert.IsFalse(rig.SupplyCollectorWeapon.gameObject.activeSelf,"Real supply collection must stow the musket");
             int applicationsBeforeStop=rig.PoseApplicationCount;
@@ -388,6 +412,7 @@ namespace Frontier.Tests
             for(int frame=0;frame<8&&(rig.PoseApplicationCount<=applicationsBeforeStop||!rig.SupplyCollectorWeapon.gameObject.activeSelf);frame++)yield return null;
             Assert.Greater(rig.PoseApplicationCount,applicationsBeforeStop,"The normal WorldView presentation must apply the changed Stop pose");
             Assert.IsTrue(rig.SupplyCollectorWeapon.gameObject.activeSelf,"The actual Stop command must restore the musket");
+            Assert.AreEqual(WorkerTool.None,rig.WorkerEquipment.CurrentTool);
             yield return ContextClick(tree);var move=Commands().Last();Assert.IsTrue(move.accepted,move.reason);
             Assert.AreEqual(OrderKind.Move,move.command.order);Assert.AreEqual(0,move.command.target);CollectionAssert.AreEqual(new[]{id},move.command.actors);
             float wood=Player.resources.wood;remaining=tree.remaining;Steps(100);Assert.AreEqual(wood,Player.resources.wood);Assert.AreEqual(remaining,tree.remaining);

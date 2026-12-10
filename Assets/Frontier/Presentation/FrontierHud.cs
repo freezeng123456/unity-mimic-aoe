@@ -237,8 +237,12 @@ namespace Frontier
             string name=game.SelectedSavedDeckName;
             string draft=string.IsNullOrEmpty(name)?FrontierLocale.Translate(interfaceLanguage,"Current draft"):
                 FrontierLocale.Translate(interfaceLanguage,"Saved deck: ")+name;
+            bool revolutionPreview=HasRevolutionDeckPreview();
             DeckPlanLabel(box,draft+" · "+FrontierLocale.Translate(interfaceLanguage,"Edit cards for the next match"),
-                new Rect(25,65,820,28),18,muted,translate:false);
+                new Rect(25,65,revolutionPreview?575:820,28),18,muted,translate:false);
+            if(revolutionPreview)
+                Button(box,"REVOLUTION DECKS",new Rect(616,64,224,34),()=>ShowRevolutionDecks(page),
+                    "Browse this civilization's revolution cards before the match.");
             Label(box,DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck),new Rect(25,100,820,35),18,gold);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
             {var c=cards[page*8+i];bool chosen=game.SelectedDeck.Contains(c.id);Button(box,(chosen?"[IN DECK] ":"[ADD] ")+c.name+" · AGE "+c.age+"\n"+CardSummary(c),new Rect(25+(i%2)*414,145+(i/2)*112,400,100),()=>{if(CanConfigureDeck)game.ToggleDeckCard(c.id);ShowDeckEditor(page);},c.description);}
@@ -915,10 +919,14 @@ namespace Frontier
                 var title=queueButton.GetComponentInChildren<Text>();title.text=caption+(job.count>1?" ×"+job.count:"");
                 title.enabled=false;
                 queueButton.GetComponent<Image>().color=new Color(.19f,.16f,.105f);
-                var icon=Rect(queueButton.transform,"Queued item",new Rect(13,1,19,19)).gameObject.AddComponent<BattleCommandIcon>();
-                icon.raycastTarget=false;icon.Symbol=CommandSymbol(name);icon.color=gold;
-                if(output!=null)BindEntityPortrait(AddEntityPortrait(queueButton.transform,new Rect(12,0,21,21),icon),output,e.owner);
-                var clock=Label(queueButton.transform,remaining,new Rect(0,16,45,16),10);clock.alignment=TextAnchor.MiddleCenter;
+                var icon=Rect(queueButton.transform,"Queued item",new Rect(3,6,16,16)).gameObject.AddComponent<BattleCommandIcon>();
+                icon.raycastTarget=false;icon.Symbol=ProductionJobIcon(game.World,job,banner,CommandSymbol(name));icon.color=gold;
+                if(output!=null)BindEntityPortrait(AddEntityPortrait(queueButton.transform,new Rect(1,4,20,20),icon),output,e.owner);
+                var clock=Label(queueButton.transform,remaining,new Rect(20,3,23,22),10);
+                clock.alignment=TextAnchor.MiddleCenter;
+                clock.resizeTextForBestFit=true;
+                clock.resizeTextMinSize=8;
+                clock.resizeTextMaxSize=10;
                 clock.verticalOverflow=VerticalWrapMode.Truncate;
                 var progress=Panel(queueButton.transform,"Training progress",new Rect(0,29,45*Mathf.Clamp01(job.elapsed/Mathf.Max(.01f,job.duration)),2),gold);
                 progress.GetComponent<Image>().raycastTarget=false;
@@ -1058,6 +1066,7 @@ namespace Frontier
             if(unit!=null)
             {
                 if(card.id==World.SpanishReconquistaCard)return "Up to 10 Conquistadors · Recruitment Mission";
+                if(card.id==World.TexasSettlementCard)return "Up to 24 settlers · Opens 70-coin settler training";
                 if(card.folwarkBonusCap>0)return card.count+"–"+(card.count+card.folwarkBonusCap)+" × "+unit.name+price;
                 return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population"+price;
             }

@@ -1,0 +1,50 @@
+{
+  "candidate": 287,
+  "unity": "6000.6.3f1",
+  "baselineCommit": "f57b9baeb7f6be587e792cea060b2ff6339c6191",
+  "reference": "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-19-18309/",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Presentation/FrontierHud.cs": "3d29b27aae63309fa4b8a126552341fe730c0cd8741dfd61627f1ed73e14d2c3",
+    "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs": "342347a32fd14f9f60938871b5529ff5730ad89f66c137f43c7a7f64ba84b7d2",
+    "Assets/Frontier/Presentation/FrontierHudProductionOverview.cs": "4de7b6e841502446d983a4a4897eefe548305856010bcd3e7264c0f5c3eb8eaf",
+    "Assets/Frontier/Presentation/FrontierHudRevolutionDecks.cs": "645e924d11da36c40f40e28d7e59648e0ec2dc2731809cd7af666495925deebe",
+    "Assets/Frontier/Presentation/FrontierHudRevolutionDecks.cs.meta": "f107ce19d195e223016a0ae9e7c4947d4b357208f790e58db02b4c8605ff29f0",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "7373b819f7fede2cb8a7ca4929ca34996fb3b11732c7711370c5d8499b752b2b",
+    "Assets/Frontier/Presentation/UnitAnimation.cs": "e4fff78a468e93cbf233ff563633bcfd32edc663992296e76c2b92994d0fbab1",
+    "Assets/Frontier/Presentation/WorkerEquipment.cs": "bad785619e7a2ed56e0deec4be7e4ee254c104a16b8d2616ffbd682b4e838e7d",
+    "Assets/Frontier/Tests/PlayMode/RevolutionHud071Tests.cs": "7fbc5d2c2c6ad684a912313e279a2a49ace01e5d03d7cd45926108adea2f7ca5",
+    "Assets/Frontier/Tests/PlayMode/TexasRevolutionInputTests.cs": "51f4d2004de1fb45661d64a82f29e19f1f2d38ecfd1d30a4eeb586be4c20e104",
+    "Assets/Resources/Localization/zh-Hans.json": "b7ccfed7249eb388f60de9826f16bdd69e36801d17d318ba768db1c2f7f60295"
+  },
+  "playMode": {
+    "localReport": "Builds/RevolutionPresentation287/play.xml",
+    "sha256": "d2f41dd1ea41c0e5928b30fbf9c88ae07bf3293dfa0cd439e1bd967fc74e9b58",
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "passedByClass": {
+      "MexicanRevoltsUiTests": 1,
+      "OrderedInputTests": 19,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 2
+    }
+  },
+  "featureChecks": [
+    "Frontier.Tests.RevolutionHud071Tests.ActualPaidRevolutionCountdownGeneratesContainedGlyphsAndUpdatesBeforeRealCancellation",
+    "Frontier.Tests.RevolutionHud071Tests.ConvertedInfantryActualContextClickCollectsOwnCrateAndCannotGatherNaturalTree",
+    "Frontier.Tests.RevolutionHud071Tests.OpenHomeCityRefreshesOnTheCompletionFrameAndSelectedStableIdGetsAnArmedViewAndReplay",
+    "Frontier.Tests.RevolutionHud071Tests.TownPreviewPaysOnceAndActualQueueClickRefundsTheWholeRevolution",
+    "Frontier.Tests.TexasRevolutionInputTests.MexicoDeclaresTexasAndChoosesAFortCompanyThroughNativeInput",
+    "Frontier.Tests.TexasRevolutionInputTests.OpeningDeckEditorPreviewsTexasAndSierraWithoutChangingTheDraft"
+  ],
+  "observations": [
+    "Queue label='90s' font=NotoSans-Regular fontSize=10 lineSpacing=1 rect=(x:0.00, y:-22.00, width:23.00, height:22.00) preferredHeight=12.5 generatorVertices=12 rendererVertices=12 rendererBounds=Center: (12.50, -12.50, 0.00), Extents: (10.00, 7.50, 0.00) pixelsPerUnit=0.4",
+    "Queue label='88s' font=NotoSans-Regular fontSize=10 lineSpacing=1 rect=(x:0.00, y:-22.00, width:23.00, height:22.00) preferredHeight=12.5 generatorVertices=12 rendererVertices=12 rendererBounds=Center: (12.50, -12.50, 0.00), Extents: (10.00, 7.50, 0.00) pixelsPerUnit=0.4",
+    "TEXAS_NATIVE settlers=6 fort=147 regular_company=2 age=4",
+    "TEXAS_DECK_PREVIEW permanent=6 regional=3 opening=25"
+  ]
+}

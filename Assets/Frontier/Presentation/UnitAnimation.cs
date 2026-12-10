@@ -75,11 +75,12 @@ namespace Frontier
             rig.WorkerEquipment?.Show(pose.tool);
             SetActive(rig.RepairWeapon,pose.tool==WorkerTool.None);
             SetActive(rig.WorkerFirearm,pose.tool==WorkerTool.None);
-            SetActive(rig.SupplyCollectorWeapon,pose.state!=UnitPoseState.Gather);
+            bool collectingSupplies=rig.SupplyCollectorWeapon!=null&&pose.state==UnitPoseState.Gather;
+            SetActive(rig.SupplyCollectorWeapon,!collectingSupplies);
             SetActive(rig.HealerBook,pose.state!=UnitPoseState.Gather);
             if(rig.MeleeWeapon!=null)
             {
-                bool combatEquipment=pose.tool==WorkerTool.None||rig.ConstructionToolGrip==null;
+                bool combatEquipment=!collectingSupplies&&(pose.tool==WorkerTool.None||rig.ConstructionToolGrip==null);
                 SetActive(rig.Weapon,combatEquipment&&!pose.melee&&!pose.grenadeLauncher);
                 SetActive(rig.MeleeWeapon,combatEquipment&&pose.melee);
                 SetActive(rig.GrenadeLauncher,combatEquipment&&!pose.melee&&pose.grenadeLauncher);
