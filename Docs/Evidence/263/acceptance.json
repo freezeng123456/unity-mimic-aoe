@@ -1,0 +1,75 @@
+{
+  "candidate": 263,
+  "baseline": "e54dd29",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-inside-overview/"
+  ],
+  "catalog": {
+    "language": "zh-Hans",
+    "entries": 1284,
+    "patterns": 91,
+    "civilizations": [
+      "coast",
+      "river",
+      "france",
+      "ottoman"
+    ],
+    "includesSharedDefinitions": true,
+    "namesAndDescriptions": {
+      "cards": 169,
+      "techs": 206,
+      "ageChoices": 51
+    }
+  },
+  "playMode": {
+    "path": "Builds/ChineseProgression263/play-verified.xml",
+    "sha256": "b1d24984064d783037266b06a0eca18cb34d11c3af35603a5b5e8675cb7037a5",
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.HomeCityUiTests": 19,
+      "Frontier.Tests.InterfaceLanguage262Tests": 1,
+      "Frontier.Tests.LocalizedProgression263Tests": 2,
+      "Frontier.Tests.ResearchPaletteUiTests": 7,
+      "Frontier.Tests.SavedDeckLibraryUiTests": 1
+    }
+  },
+  "editMode": {
+    "path": "Builds/ChineseProgression263/edit.xml",
+    "sha256": "aace18abd85c540998464fa7bb9d3dcb9975a710addcdebb01808f810d481fe0",
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "testClasses": {
+      "Frontier.Tests.ClassicShipment091Tests": 16,
+      "Frontier.Tests.PaidShipmentTests": 4,
+      "Frontier.Tests.PlayerSettings066Tests": 10,
+      "Frontier.Tests.SavedDeckLibraryTests": 3
+    }
+  },
+  "actualCommands": {
+    "paidShipment": {
+      "item": "france_lancer_patrol_2",
+      "disabledAtCoin": 119,
+      "coinSpent": 120,
+      "shipmentOpportunitiesSpent": 1,
+      "displayedTransitSeconds": 45
+    },
+    "marketResearch": {
+      "item": "survival",
+      "queued": true,
+      "woodSpent": 75,
+      "displayedResearchSeconds": 30
+    },
+    "fastAgeChoice": {
+      "choice": "france_exiled_prince_3",
+      "queued": true,
+      "foodSpent": 1200,
+      "coinSpent": 1000,
+      "queuedDurationSeconds": 80
+    }
+  },
+  "input": "macOS Unity Play Mode batch run using Input System pointer and key events"
+}

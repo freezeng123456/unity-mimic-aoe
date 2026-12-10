@@ -6,7 +6,7 @@
 
 1. 克隆仓库，用 Unity Hub 打开项目目录，选择 Unity **6000.6.3f1**。
 2. 打开 `Assets/Frontier/Scenes/FrontierSkirmish.unity` 并在编辑器运行；源码和项目设置在仓库中，Unity 包管理器可能需要网络获取依赖。
-3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。本地源码候选为 262，macOS 预览包为 247。较早客户端可从对应 ZIP 恢复。 [262 简体中文界面](Content-262.md) · [261 攻城破口突入](Content-261.md) · [260 AI 修补城防破口](Content-260.md) · [259 AI 城镇栅栏防线](Content-259.md) · [258 AI 码头布防](Content-258.md) · [257 友军自动城门](Content-257.md) · [256 舰队队形](Content-256.md) · [255 开阔地编队行军](Content-255.md) · [254 限时生产挑战](Content-254.md) · [253 商业联赛时限与目标分数](Content-253.md) · [252 组队升时代预算](Content-252.md) · [251 水面选点进攻](Content-251.md) · [250 盟友攻守策略](Content-250.md) · [247 请求 AI 盟友攻守](Content-247.md)
+3. `Builds/`、`Library/`、`Logs/` 和用户设置不纳入 Git。本地源码候选为 263，macOS 预览包为 247。较早客户端可从对应 ZIP 恢复。 [263 母城、研究与升代](Content-263.md) · [262 简体中文界面](Content-262.md) · [261 攻城破口突入](Content-261.md) · [260 AI 修补城防破口](Content-260.md) · [259 AI 城镇栅栏防线](Content-259.md) · [258 AI 码头布防](Content-258.md) · [257 友军自动城门](Content-257.md) · [256 舰队队形](Content-256.md) · [255 开阔地编队行军](Content-255.md) · [254 限时生产挑战](Content-254.md) · [253 商业联赛时限与目标分数](Content-253.md) · [252 组队升时代预算](Content-252.md) · [251 水面选点进攻](Content-251.md) · [250 盟友攻守策略](Content-250.md) · [247 请求 AI 盟友攻守](Content-247.md)
 
 自动验收使用独立工程副本和数据目录，通过 Unity 批处理运行。需要目视走查时使用独立测试实例，保留玩家正在操作的窗口与焦点。
 

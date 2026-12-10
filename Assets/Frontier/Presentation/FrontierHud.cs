@@ -226,8 +226,10 @@ namespace Frontier
             var box=Modal("DECK · "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity,690);
             deckSetupBack=ShowMenu;
             string name=game.SelectedSavedDeckName;
-            string draft=string.IsNullOrEmpty(name)?"Current draft":"Saved deck: "+name;
-            DeckPlanLabel(box,draft+" · Edit cards for the next match",new Rect(25,65,820,28),18,muted);
+            string draft=string.IsNullOrEmpty(name)?FrontierLocale.Translate(interfaceLanguage,"Current draft"):
+                FrontierLocale.Translate(interfaceLanguage,"Saved deck: ")+name;
+            DeckPlanLabel(box,draft+" · "+FrontierLocale.Translate(interfaceLanguage,"Edit cards for the next match"),
+                new Rect(25,65,820,28),18,muted,translate:false);
             Label(box,DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck),new Rect(25,100,820,35),18,gold);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
             {var c=cards[page*8+i];bool chosen=game.SelectedDeck.Contains(c.id);Button(box,(chosen?"[IN DECK] ":"[ADD] ")+c.name+" · AGE "+c.age+"\n"+CardSummary(c),new Rect(25+(i%2)*414,145+(i/2)*112,400,100),()=>{if(CanConfigureDeck)game.ToggleDeckCard(c.id);ShowDeckEditor(page);},c.description);}
@@ -990,8 +992,7 @@ namespace Frontier
             int rows=Mathf.Max(1,Mathf.CeilToInt(cards.Count/5f));
             BuildHomeCityCardDetails(box);
             for(int i=0;i<cards.Count;i++)AddHomeCityCard131(box,game.Rules.Card(cards[i]),i,rows);
-            string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"    ";
-            homeTransit=Label(box,p.shipments.Count==0?"":"IN TRANSIT  "+queue,new Rect(515,540,330,130),14,gold);
+            homeTransit=Label(box,"",new Rect(515,540,330,130),14,gold);
             homeTransit.resizeTextForBestFit=true;homeTransit.resizeTextMinSize=11;homeTransit.resizeTextMaxSize=14;
             homeTransit.verticalOverflow=VerticalWrapMode.Truncate;
             UpdateHomeCity();
@@ -1239,9 +1240,9 @@ namespace Frontier
                 homeReasons[i]=reason;
                 RefreshHomeCityCard131(i,c,reason);
             }
-            string queue="";foreach(var s in p.shipments)queue+=ShipmentEta109(game.World,p.id,s)+"  ";
-            foreach(var reward in p.rewards)queue+=game.World.RewardSourceName(reward)+": "+reward.waiting+"  ";
-            homeTransit.text=queue==""?"":"IN TRANSIT  "+queue;
+            string queue="";foreach(var s in p.shipments)queue+="\n"+ShipmentEta109(game.World,p.id,s," · ");
+            foreach(var reward in p.rewards)queue+="\n"+game.World.RewardSourceName(reward)+": "+reward.waiting;
+            homeTransit.text=queue==""?"":"IN TRANSIT"+queue;
         }
         public void ShowAgeChoices()
         {
@@ -1285,7 +1286,9 @@ namespace Frontier
                         if(wonder){CloseModal();game.Controls.BeginAgeWonder(e.id,choice);}
                         else SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});
                     },
-                    (wonder?"Place the foundation in sight. Nearby available settlers are assigned automatically. ":"Advances in "+duration+". ")+(rewards.Count>0||training.Length>0?"Rewards apply when the age completes. ":"No bonus reward. ")+unavailable,unavailable=="");
+                    (wonder?"Place the foundation in sight. Nearby available settlers are assigned automatically.":"Advances in "+duration+".")+"\n"+
+                    (rewards.Count>0||training.Length>0?"Rewards apply when the age completes.":"No bonus reward.")+
+                    (unavailable==""?"":"\n"+unavailable),unavailable=="");
             }
         }
         // WorldView also passes its exact outline snapshot after camera/input

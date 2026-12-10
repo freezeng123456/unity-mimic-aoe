@@ -26,18 +26,23 @@ namespace Frontier
         private sealed class TextPattern
         {
             internal readonly Regex expression;
+            internal readonly string prefix;
             internal readonly string translation;
             internal readonly int arguments;
+            internal readonly int literalLength;
 
             internal TextPattern(Entry entry)
             {
                 translation = entry.text;
+                int marker = entry.source.IndexOf('{');
+                prefix = marker < 0 ? entry.source : entry.source.Substring(0, marker);
                 string pattern = Regex.Escape(entry.source);
                 while (pattern.Contains(@"\{" + arguments + "}"))
                 {
                     pattern = pattern.Replace(@"\{" + arguments + "}", "(.+?)");
                     arguments++;
                 }
+                literalLength = entry.source.Length - 3 * arguments;
                 expression = new Regex("^" + pattern + "$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
             }
         }
@@ -45,7 +50,10 @@ namespace Frontier
         private static readonly Dictionary<string, string> Chinese = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly List<TextPattern> Patterns = new List<TextPattern>();
         private static bool loaded;
-        private static readonly string[] Separators = { "\n", " · ", " ×", ": " };
+        private static readonly string[] Separators = { "\n", " · ", " ×", ": ", ", " };
+        private static readonly Regex ResourceCosts = new Regex(@"^\d+(?:[.,]\d+)?\s*[FWC](?:\s+(?:/\s*)?\d+(?:[.,]\d+)?\s*[FWC])*$");
+        private static readonly Regex ResourceToken = new Regex(@"(\d+(?:[.,]\d+)?)\s*([FWC])");
+        private static readonly Regex Seconds = new Regex(@"^\d+(?:[.,]\d+)?s$");
 
         internal static bool IsSupported(string language) => language == English || language == SimplifiedChinese;
 
@@ -60,6 +68,8 @@ namespace Frontier
                 var catalog = JsonUtility.FromJson<Catalog>(asset.text);
                 foreach (var entry in catalog.entries) Chinese.Add(entry.source, entry.text);
                 foreach (var entry in catalog.patterns) Patterns.Add(new TextPattern(entry));
+                // An exact reason such as an unaffordable shipment takes precedence over "Need {0}".
+                Patterns.Sort((a,b)=>b.literalLength.CompareTo(a.literalLength));
             }
             return TranslateParts(source);
         }
@@ -67,6 +77,8 @@ namespace Frontier
         private static string TranslateParts(string source)
         {
             if (Chinese.TryGetValue(source, out var translated)) return translated;
+            source = source.Trim(' ', '\t');
+            if (Chinese.TryGetValue(source, out translated)) return translated;
 
             if (source.StartsWith("<b>", StringComparison.Ordinal) && source.EndsWith("</b>", StringComparison.Ordinal))
                 return "<b>" + TranslateParts(source.Substring(3, source.Length - 7)) + "</b>";
@@ -78,15 +90,34 @@ namespace Frontier
             }
 
             // The compact HUD concatenates independent fields and includes rich-text tooltip headings.
-            if (source.Length == 0 || char.IsDigit(source[0]) && source.IndexOf(' ') < 0) return source;
+            if (source.Length == 0) return source;
+            if (char.IsDigit(source[0]))
+            {
+                if (Seconds.IsMatch(source)) return source.Substring(0, source.Length - 1) + " 秒";
+                if (ResourceCosts.IsMatch(source))
+                {
+                    var costs = new List<string>();
+                    foreach (Match cost in ResourceToken.Matches(source))
+                        costs.Add(cost.Groups[1].Value + " " + (cost.Groups[2].Value switch
+                        {
+                            "F" => "食物",
+                            "W" => "木材",
+                            _ => "钱币"
+                        }));
+                    return string.Join(" / ", costs);
+                }
+                if (source.IndexOf(' ') < 0) return source;
+            }
             foreach (string separator in Separators)
             {
                 int at = source.IndexOf(separator, StringComparison.Ordinal);
                 if (at < 0) continue;
-                if (separator == ": " && !Chinese.ContainsKey(source.Substring(0, at))) continue;
-                string left = TranslateParts(source.Substring(0, at));
+                string before = source.Substring(0, at);
+                string left = TranslateParts(before);
                 string right = TranslateParts(source.Substring(at + separator.Length));
-                return left + (separator == ": " && left != source.Substring(0, at) ? "：" : separator) + right;
+                return left + (separator == ": " && left != before ? "：" :
+                    separator == ", " && (left != before || right != source.Substring(at + separator.Length)) ? "、" :
+                    separator) + right;
             }
 
             int key = source.LastIndexOf(" [", StringComparison.Ordinal);
@@ -94,9 +125,14 @@ namespace Frontier
                 return TranslateParts(source.Substring(0, key).TrimEnd()) + source.Substring(key);
             if (source.StartsWith("[SELECTED] ", StringComparison.OrdinalIgnoreCase))
                 return "已选 · " + TranslateParts(source.Substring(11));
+            if (source.StartsWith("[IN DECK] ", StringComparison.OrdinalIgnoreCase))
+                return "已加入 · " + TranslateParts(source.Substring(10));
+            if (source.StartsWith("[ADD] ", StringComparison.OrdinalIgnoreCase))
+                return "加入 · " + TranslateParts(source.Substring(6));
 
             foreach (var candidate in Patterns)
             {
+                if (!source.StartsWith(candidate.prefix, StringComparison.OrdinalIgnoreCase)) continue;
                 var match = candidate.expression.Match(source);
                 if (!match.Success) continue;
                 var values = new object[candidate.arguments];

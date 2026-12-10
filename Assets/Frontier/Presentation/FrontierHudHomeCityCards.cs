@@ -126,9 +126,15 @@ namespace Frontier
                 text+="\n+1 per completed Folwark, up to "+card.folwarkBonusCap+". Cargo is fixed at dispatch.";
             var state=game.Rules.Tech(card.statehood);
             if(state!=null)text+="\nUnlocked by "+state.name;
+            bool upgradedArchers=homeBritishRangers&&(card.id==World.SiegeArcheryCard||card.id=="card_coast_yeomen");
             var tech=game.Rules.Tech(card.tech);
-            if(tech!=null&&!(homeBritishRangers&&(card.id==World.SiegeArcheryCard||card.id=="card_coast_yeomen"))&&
-                !string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))text+="\n"+tech.description;
+            var originalUnit=game.Rules.Entity(card.unit);
+            bool cargoChanged=originalUnit!=game.World.ShipmentUnit(game.ObserverPlayer,card)||
+                originalUnit==null&&tech==null&&homeCrateMultiplier112!=1;
+            if(!upgradedArchers&&!cargoChanged&&!string.IsNullOrEmpty(card.description)&&!text.Contains(card.description))
+                text+="\n"+card.description;
+            if(tech!=null&&!upgradedArchers&&!string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))
+                text+="\n"+tech.description;
             text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+(card.travel/game.World.ShipmentTravelRate(game.ObserverPlayer)).ToString("0")+"s transit";
             if(game.World.ExpeditionRushActive)text+=" · Field Works Wagon included";
             text+="\nCost: 1 shipment opportunity"+(card.coinCost>0?" + "+card.coinCost+" coin":"");
@@ -182,6 +188,7 @@ namespace Frontier
             homeCardDetailsTitle.resizeTextForBestFit=true;homeCardDetailsTitle.resizeTextMinSize=16;homeCardDetailsTitle.resizeTextMaxSize=22;
             homeCardDetailsTitle.verticalOverflow=VerticalWrapMode.Truncate;
             homeCardDetailsBody=Label(homeCardDetails,"",new Rect(0,66,330,304),14,ink);
+            homeCardDetailsBody.resizeTextForBestFit=true;homeCardDetailsBody.resizeTextMinSize=11;homeCardDetailsBody.resizeTextMaxSize=14;
             homeCardDetailsBody.verticalOverflow=VerticalWrapMode.Truncate;
         }
 

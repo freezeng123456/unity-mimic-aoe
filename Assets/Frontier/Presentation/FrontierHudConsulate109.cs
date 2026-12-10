@@ -17,7 +17,7 @@ namespace Frontier
         private readonly List<(Button button,Text label,Func<string,string> caption,Func<string> reason)> consulateButtons109
             =new List<(Button,Text,Func<string,string>,Func<string>)>();
 
-        private static string ShipmentEta109(World world,int player,ShipmentJob shipment)
+        private static string ShipmentEta109(World world,int player,ShipmentJob shipment,string separator=" ")
         {
             var card=world.Rules.Card(shipment.card);
             var original=world.Rules.Entity(card.unit);
@@ -25,7 +25,7 @@ namespace Frontier
             string name=output!=original&&output!=null?output.name+" ×"+card.count:world.ShipmentName(player,card);
             if(shipment.quotedUnits>0)name+=" ×"+shipment.quotedUnits;
             float remaining=Mathf.Max(0,card.travel-shipment.elapsed)/world.ShipmentTravelRate(player);
-            return name+" "+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");
+            return name+separator+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");
         }
 
         private static string ConsulateStatus109(World world,int player)

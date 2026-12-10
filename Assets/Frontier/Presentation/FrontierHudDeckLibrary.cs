@@ -42,10 +42,11 @@ namespace Frontier
             var box=Modal("SAVED DECKS",713,Back);
             deckSetupBack=Back;
             string civilizationName=game.Rules.Civ(civilization).name;
-            string draft=string.IsNullOrEmpty(selectedName)?"Current draft":"Selected: "+selectedName;
-            DeckPlanLabel(box,civilizationName+" · "+plans.Count+"/"+SavedDeckLibrary.CapacityPerCivilization+
-                " saved · "+draft+" · "+game.SelectedDeck.Count+"/"+game.Rules.deckCapacity+" cards",
-                new Rect(25,71,815,27),18,muted);
+            string draft=string.IsNullOrEmpty(selectedName)?FrontierLocale.Translate(interfaceLanguage,"Current draft"):
+                FrontierLocale.Translate(interfaceLanguage,"Selected: ")+selectedName;
+            string saved=FrontierLocale.Translate(interfaceLanguage,civilizationName+" · "+plans.Count+"/"+SavedDeckLibrary.CapacityPerCivilization+" saved");
+            string cards=FrontierLocale.Translate(interfaceLanguage,game.SelectedDeck.Count+"/"+game.Rules.deckCapacity+" cards");
+            DeckPlanLabel(box,saved+" · "+draft+" · "+cards,new Rect(25,71,815,27),18,muted,translate:false);
             DeckPlanLabel(box,"USE selects a deck for the next match. Editing cards changes the draft until you save.",
                 new Rect(25,104,815,26),17,muted);
 

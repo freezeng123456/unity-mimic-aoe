@@ -69,8 +69,14 @@ namespace Frontier
                 string summary=TechSummary(technology);
                 string tooltip=price+" · "+technology.time.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
-                if(!string.IsNullOrEmpty(technology.requires))tooltip+="\nRequires "+(world.ResearchName(player,game.Rules.Tech(technology.requires))??technology.requires);
-                if(reason!="")tooltip+="\n"+reason;
+                if(!string.IsNullOrEmpty(technology.requires))
+                {
+                    string prerequisite=world.ResearchName(player,game.Rules.Tech(technology.requires))??technology.requires;
+                    string requirement="Requires "+prerequisite;
+                    tooltip+="\n"+requirement;
+                    if(reason!=""&&reason!=requirement&&reason!="Requires "+technology.requires)tooltip+="\n"+reason;
+                }
+                else if(reason!="")tooltip+="\n"+reason;
                 AddCompactCommand(i,name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="");
             }
             AddCompactCommand(pages==1?17:15,"BACK [Esc]",()=>CloseResearchPalette(),"Return to building commands.",true);
