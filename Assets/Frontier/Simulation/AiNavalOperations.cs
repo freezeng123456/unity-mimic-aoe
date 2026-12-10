@@ -66,7 +66,7 @@ namespace Frontier
             if(!world.Layout.RequiresTransport)return world.Layout.HasWater&&world.Players[player].age>=2&&bridge!=null&&bridge.Tick(own,visibleEnemies,underAttack);
             if(!NeedsTransport)return false;
             var ship=world.Get(shipId);
-            if(world.NavalTransportReason(player,ship)!="")
+            if(!own.Contains(ship)||world.NavalTransportReason(player,ship)!="")
             {
                 ship=own.Find(e=>e.Alive&&e.def.transportShip&&e.garrisonedIn==0&&!World.IsFluytRecruiting(e));
                 shipId=ship?.id??0;phase=0;passengers.Clear();landingAttempts=0;

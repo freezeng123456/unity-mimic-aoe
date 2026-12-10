@@ -47,6 +47,14 @@ namespace Frontier
             if(command?.kind==CommandKind.SetAllyStrategy)return IssueAllyStrategy(command);
             if(command?.kind==CommandKind.RequestAllyTactic)
             {
+                if(command.index==(int)AllyTactic.NavalAttack)
+                {
+                    string invalidNaval=World.AllyNavalAttackReason(command);
+                    if(invalidNaval!="")return CommandResult.Fail(invalidNaval);
+                    var admiral=controllers.Find(ai=>ai.Player==command.target);
+                    return admiral==null?CommandResult.Fail("Only AI allies accept battlefield requests"):
+                        admiral.RespondToNavalAttack(command.player,command.point);
+                }
                 string invalid=World.AllyTacticTarget(command,out var building);
                 if(invalid!="")return CommandResult.Fail(invalid);
                 var commander=controllers.Find(ai=>ai.Player==command.target);

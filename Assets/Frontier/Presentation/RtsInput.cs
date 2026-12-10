@@ -195,14 +195,16 @@ namespace Frontier
             suppressUntil=0;
             CancelTargetMode();
             tacticAlly=ally;allyTactic=tactic;
-            game.Notify(tactic==AllyTactic.Attack?"Mark an enemy building to attack.":"Mark an allied building to defend.",true);
+            game.Notify(tactic==AllyTactic.Defend?"Mark an allied building to defend.":
+                game.World.Layout.HasWater?"Mark an enemy building or charted water to attack.":"Mark an enemy building to attack.",true);
         }
 
         private void SubmitAllyTactic(Vector2 point)
         {
             if(!game.CanSubmitOrders){CancelTargetMode();return;}
+            var tactic=allyTactic==AllyTactic.Attack&&game.World.IsAllyNavalSite(point)?AllyTactic.NavalAttack:allyTactic;
             game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.RequestAllyTactic,
-                target=tacticAlly,index=(int)allyTactic,point=point},GuardTargetResult(CancelTargetMode));
+                target=tacticAlly,index=(int)tactic,point=point},GuardTargetResult(CancelTargetMode));
         }
         public bool HasFormationSelection
         {

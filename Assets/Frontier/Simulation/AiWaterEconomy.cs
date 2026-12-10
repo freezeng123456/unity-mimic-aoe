@@ -6,7 +6,7 @@ namespace Frontier
 {
     // The river economy has no alternate resource ledger or privileged spawns.
     // Infrastructure, recruitment and targeting all go through human commands.
-    public sealed class AiWaterEconomy
+    public sealed partial class AiWaterEconomy
     {
         private readonly World world;
         private readonly int player;
@@ -20,12 +20,14 @@ namespace Frontier
         public void BindBridgeArmy(AiArmyPlan072 army,AiRevolution071 revolution,AiMedicalSupport076 medical)=>navalOperations.BindBridgeArmy(army,revolution,medical);
         public void ValidateBridgeState()=>navalOperations.ValidateBridgeState();
         internal bool UsesTransportHull(int id)=>navalOperations.UsesTransportHull(id);
-        public AiWaterEconomySnapshot CaptureState()=>new AiWaterEconomySnapshot{surveyor=surveyor,patrolAt=patrolAt,navalOperations=navalOperations.CaptureState()};
+        public AiWaterEconomySnapshot CaptureState()=>new AiWaterEconomySnapshot{surveyor=surveyor,patrolAt=patrolAt,
+            navalOperations=navalOperations.CaptureState(),allyNavalAttacks=CaptureAllyNavalAttack()};
         public void RestoreState(AiWaterEconomySnapshot state)
         {
             // A surveyor may have died since the last decision; the next normal survey validates it.
             AiSaveValidation.Require(state!=null&&state.surveyor>=0&&AiSaveValidation.Clock(state.patrolAt),"water economy state");
             surveyor=state.surveyor;patrolAt=state.patrolAt;navalOperations.RestoreState(state.navalOperations);
+            RestoreAllyNavalAttack(state.allyNavalAttacks);
         }
         public Vector2 LandArmyDestination(EntityState unit,Vector2 destination)
         {
@@ -81,7 +83,12 @@ namespace Frontier
         {
             if(!world.Layout.HasWater||world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return;
             var safety=economicThreats??visibleEnemies;
-            if(!world.TreatyActive)navalOperations.Tick(own,visibleEnemies,underAttack);
+            ReviewAllyNavalAttack(visibleEnemies);
+            if(!world.TreatyActive)
+            {
+                var available=allyNavalAttack==null?own:own.FindAll(e=>!IsAssignedToAllyNavalAttack(e.id));
+                navalOperations.Tick(available,visibleEnemies,underAttack);
+            }
             AssignFishing(own,safety);
             if(!world.TreatyActive)CommandFleet(own,visibleEnemies);
             if(world.Players[player].age<2||saving||underAttack)return;
@@ -178,7 +185,7 @@ namespace Frontier
         {
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.fishingBoat||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
+                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
                     (boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||boat.orders.Count>0&&
                         (boat.orders.Peek().kind==OrderKind.TransportBerth||boat.orders.Peek().kind==OrderKind.Disembark)))continue;
                 AssignFishingUnit(boat,own,enemies);
@@ -271,7 +278,7 @@ namespace Frontier
             if(world.Time<patrolAt)return;patrolAt=world.Time+5;
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.waterborne||!boat.Military)continue;
+                if(!boat.Alive||!boat.def.waterborne||!boat.Military||IsAssignedToAllyNavalAttack(boat.id))continue;
                 bool fluyt=boat.def.id==World.Fluyt;
                 if(boat.def.transportShip&&(!fluyt||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
                     boat.orders.Count>0&&boat.orders.Peek().kind is OrderKind.TransportBerth or OrderKind.Disembark))continue;

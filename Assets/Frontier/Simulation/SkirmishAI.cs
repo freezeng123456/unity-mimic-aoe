@@ -471,7 +471,7 @@ namespace Frontier
             own.Sort((a,b)=>Priority(a).CompareTo(Priority(b)));
             foreach(var producer in own)
             {
-                if(!producer.Complete||producer.queue.Count>0)continue;
+                if(!producer.Complete||producer.queue.Count>0||waterEconomy.IsAssignedToAllyNavalAttack(producer.id))continue;
                 if(producer.def.id==World.Fluyt&&(producer.occupants.Count>0||waterEconomy.UsesTransportHull(producer.id)||
                     combatEnemies.Exists(enemy=>enemy.def.damage>0&&world.CanAttackTarget(enemy,producer)&&world.EdgeDistance(producer,enemy)<=world.RangedRange(enemy,producer)+2)))
                     continue;
@@ -1806,6 +1806,9 @@ namespace Frontier
 
         internal CommandResult RespondToTacticalRequest(int requester,AllyTactic tactic,EntityState building)
             =>armyPlan.AcceptAllyTactic(requester,tactic,building,medicalSupport,revolution);
+
+        internal CommandResult RespondToNavalAttack(int requester,Vector2 point)
+            =>waterEconomy.AcceptAllyNavalAttack(requester,point);
 
         internal CommandResult RespondToAidRequest(int recipient,ResourceKind resource,int amount)
         {

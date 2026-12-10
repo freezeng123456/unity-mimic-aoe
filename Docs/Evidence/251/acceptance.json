@@ -1,0 +1,33 @@
+{
+  "candidate": 251,
+  "unity": "6000.6.3f1",
+  "execution": "Independent Unity project in batch mode. Play Mode used Input System pointer events with the battlefield and minimap.",
+  "editMode": {
+    "path": "Builds/AllyNaval251/edit.xml",
+    "sha256": "b0a006185b43087e47aabc3d901df93e45f0bf123c51d7d85d9e9af52ae07fc9",
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "AStoredSortieReplaysItsShipsAndWaterStations",
+      "NavalAssistanceReleasesItsShipsAfterTheReviewWindow",
+      "ShipsSailIntoTheMarkedSectorAndDamageARealTarget(\"gunboat\",64)",
+      "ShipsSailIntoTheMarkedSectorAndDamageARealTarget(\"dock\",73)",
+      "UnchartedWaterAndDisconnectedOrUnarmedFleetsCannotStartAnAttack",
+      "WarshipWithPassengersContinuesItsTransportInsteadOfJoiningTheAttack"
+    ]
+  },
+  "playMode": {
+    "path": "Builds/AllyNaval251/play.xml",
+    "sha256": "b54802423b5c8daa111b2fe67ec8fff3a571f0672ae20bf9e93d5209b0f4e66a",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "focusedCases": [
+      "WaterMarkerInTheWorldStartsANavalAttack",
+      "WaterMarkerOnTheMinimapStartsANavalAttack"
+    ]
+  },
+  "scope": "Controlled four-player river skirmishes verified real movement and damage to an enemy ship and dock, uncharted and disconnected-water rejection, pending sortie exclusion of a loaded Fluyt, expiry, save and file-backed replay, and both normal targeting surfaces.",
+  "distribution": "Local source and verification only."
+}

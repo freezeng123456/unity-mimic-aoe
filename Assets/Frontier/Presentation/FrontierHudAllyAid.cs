@@ -48,7 +48,8 @@ namespace Frontier
                     {
                         CloseModal();
                         game.Controls.BeginAllyTactic(recipient.id,tactic);
-                    },tactic==AllyTactic.Attack?"Mark a visible enemy building on the map.":"Mark a friendly building for the ally to defend.");
+                    },tactic==AllyTactic.Defend?"Mark a friendly building for the ally to defend.":
+                        world.Layout.HasWater?"Mark a visible enemy building or charted water.":"Mark a visible enemy building on the map.");
                 }
                 Order("ASK TO ATTACK",AllyTactic.Attack,25);
                 Order("ASK TO DEFEND",AllyTactic.Defend,303);

@@ -36,6 +36,7 @@ namespace Frontier
         static bool OptionalDiplomacyField(Type type,string key)
             =>type==typeof(AiSnapshot)&&key==nameof(AiSnapshot.trainingFocus)||
                 type==typeof(AiArmyPlan072Snapshot)&&key==nameof(AiArmyPlan072Snapshot.allyStrategy)||
+                type==typeof(AiWaterEconomySnapshot)&&key==nameof(AiWaterEconomySnapshot.allyNavalAttacks)||
                 type==typeof(MatchSimulationSnapshot)&&key==nameof(MatchSimulationSnapshot.recurringAllyAid);
 
         sealed class Reader

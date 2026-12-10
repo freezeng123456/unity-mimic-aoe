@@ -179,10 +179,12 @@ namespace Frontier.Tests
             using var recorder=new ReplayRecorder(match,identity,segmentId:"army-focus-legacy");
             Assert.IsTrue(match.Step());
             string json=JsonUtility.ToJson(recorder.Capture());
-            string legacy=json.Replace(",\"trainingFocus\":0","").Replace(",\"recurringAllyAid\":[]","").Replace(",\"allyStrategy\":0","");
+            string legacy=json.Replace(",\"trainingFocus\":0","").Replace(",\"recurringAllyAid\":[]","").Replace(",\"allyStrategy\":0","")
+                .Replace(",\"allyNavalAttacks\":[]","");
             StringAssert.DoesNotContain("\"trainingFocus\"",legacy);
             StringAssert.DoesNotContain("\"recurringAllyAid\"",legacy);
             StringAssert.DoesNotContain("\"allyStrategy\"",legacy);
+            StringAssert.DoesNotContain("\"allyNavalAttacks\"",legacy);
             string path=Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".replay.json");
             try
             {

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Frontier
 {
-    public enum AllyTactic { Attack=1, Defend=2 }
+    public enum AllyTactic { Attack=1, Defend=2, NavalAttack=3 }
 
     [Serializable] public sealed class AllyTacticSnapshot
     {
@@ -22,14 +22,21 @@ namespace Frontier
         internal bool IsOnTacticMap(Vector2 point)=>SnapshotCodec.Finite(point)&&point.x>=0&&point.y>=0&&
             point.x<=Navigation.Width&&point.y<=Navigation.Height;
 
-        internal string AllyTacticTarget(GameCommand command,out EntityState target)
+        private string AllyTacticAvailability(GameCommand command)
         {
-            target=null;
             if(!SupportsAiDiplomacy)return "Ally tactics are available in standard battles";
             if(IsMatchEnded||Paused)return "Ally orders need a running match";
             if(TreatyActive||CeasefireActive)return "The armies are standing down during the ceasefire";
             if(command.player==command.target||!IsPlayerActive(command.player)||!IsPlayerActive(command.target)||
                 !AreAllies(command.player,command.target))return "Choose an active ally";
+            return "";
+        }
+
+        internal string AllyTacticTarget(GameCommand command,out EntityState target)
+        {
+            target=null;
+            string reason=AllyTacticAvailability(command);
+            if(reason!="")return reason;
             var tactic=(AllyTactic)command.index;
             if(tactic!=AllyTactic.Attack&&tactic!=AllyTactic.Defend||!IsOnTacticMap(command.point)||
                 !FormationOrderValid(command)||command.actors?.Length>0)return "Choose a valid battlefield location";
@@ -158,7 +165,7 @@ namespace Frontier
             allyTactic=null;
             if(saved==null||saved.Length==0)return;
             var item=saved[0];
-            AiSaveValidation.Require(saved.Length==1&&item!=null&&Enum.IsDefined(typeof(AllyTactic),item.tactic)&&
+            AiSaveValidation.Require(saved.Length==1&&item!=null&&(item.tactic==AllyTactic.Attack||item.tactic==AllyTactic.Defend)&&
                 item.requester!=player&&world.AreAllies(player,item.requester)&&item.building>0&&world.IsOnTacticMap(item.position)&&
                 AiSaveValidation.Clock(item.endsAt)&&item.endsAt<=world.Time+SupportSeconds+.01f&&item.squad!=null&&
                 item.squad.Length>=MinimumSupport&&item.squad.Length<=MaximumSupport,"ally tactic");

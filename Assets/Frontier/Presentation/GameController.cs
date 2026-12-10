@@ -244,7 +244,7 @@ namespace Frontier
             var r=Recorder!=null?Recorder.Issue(c):Guided==null?Simulation.Issue(c):Guided.Issue(c);
             Notify(r.reason);QuietNotice=r.accepted&&c.kind==CommandKind.Order;
             if(r.accepted&&c.kind==CommandKind.RequestAllyTactic)
-                View.Pulse(c.point,0,c.index==(int)AllyTactic.Attack);
+                View.Pulse(c.point,0,c.index==(int)AllyTactic.Attack||c.index==(int)AllyTactic.NavalAttack);
             else if(r.accepted&&ShowsMapOrderPulse(c.kind))
                 View.Pulse(c.point,c.target,c.order==OrderKind.Attack||c.order==OrderKind.AttackMove);
             return r;
@@ -334,7 +334,7 @@ namespace Frontier
                 var ev=World.Events[audioCursor++];Settings.Captions.OnEvent(World,ObserverPlayer,ev);Audio.OnEvent(ev);
                 if(ev.kind=="Damage")View.ObserveRaidDamage090(ev);
                 if(ev.player==ObserverPlayer && (ev.kind=="ShipmentArrived"||ev.kind=="AgeAdvanced"||ev.kind=="ResourceDepleted"||
-                    ev.kind=="TreasureClaimed"||ev.kind=="AllyAidReceived"||ev.kind=="AllyTacticEnded"))Notify(ev.message);
+                    ev.kind=="TreasureClaimed"||ev.kind=="AllyAidReceived"||ev.kind=="AllyTacticEnded"||ev.kind=="AllyNavalAttackEnded"))Notify(ev.message);
             }
             Audio.TickActivity();
             if(!IsWatching&&Guided!=null)

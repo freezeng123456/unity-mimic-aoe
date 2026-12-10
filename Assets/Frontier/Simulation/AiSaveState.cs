@@ -20,7 +20,12 @@ namespace Frontier
         public float selectedAt;
     }
     [Serializable] public sealed class AiWaterEconomySnapshot
-    { public int surveyor;public float patrolAt;public AiNavalOperationsSnapshot navalOperations; }
+    {
+        public int surveyor;
+        public float patrolAt;
+        public AiNavalOperationsSnapshot navalOperations;
+        public AllyNavalAttackSnapshot[] allyNavalAttacks;
+    }
     [Serializable] public sealed class AiCivilizationEconomySnapshot
     { public float manufactureAt; }
     [Serializable] public sealed class AiMedicalRecovery076Snapshot
