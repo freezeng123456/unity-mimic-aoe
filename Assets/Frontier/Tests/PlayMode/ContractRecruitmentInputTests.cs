@@ -65,7 +65,7 @@ namespace Frontier.Tests
             var graphic=ProceduralArt.BuildEntity(hired,session.transform,"france",3);
             Assert.IsNotEmpty(graphic.GetComponentsInChildren<SkinnedMeshRenderer>());
 
-            foreach(var definition in world.Rules.entities.Where(unit=>World.IsContractTroop(unit.id)&&unit.id!=World.RhineFieldGun))
+            foreach(var definition in world.Rules.entities.Where(unit=>World.IsContractTroop(unit.id)&&(unit.tags&Tags.Artillery)==0))
             {
                 var preview=new EntityState{def=definition,owner=0,hp=definition.hp,construction=1};
                 var model=ProceduralArt.BuildEntity(preview,session.transform,"france",3);

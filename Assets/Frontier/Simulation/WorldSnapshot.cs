@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveRegionalContractRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveContractRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMexicanCoastalRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveEarlyFederalFleetRules(previous)&&hash==RulesHash(previous))return true;
@@ -277,7 +278,7 @@ namespace Frontier
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var incaHouses=new int[count];var incaFestivals=new bool[count];
-            var contractHouses=new int[count];var savedContracts=DrawPublicContracts(s.seed,s.mapId);
+            var contractHouses=new int[count];var embassies=new int[count];var savedContracts=DrawPublicContracts(s.seed,s.mapId);
             var incaTambos=new int[count];var incaCouriers=new int[count];
             var bannerPopulation=new int[count];
             var russianBatchPopulation=new int[count];
@@ -568,9 +569,11 @@ namespace Frontier
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==BlackWatchHighlander)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization=="coast"&&
                         Array.IndexOf(s.players[e.owner].technologies,BlackWatchTechnology)>=0,"Black Watch before reform");
-                if(!s.hasScenarioDocument&&e.Alive&&IsContractHouse(definition.id))
-                    Require(e.owner>=0&&ContractHouseFor(s.players[e.owner].state.civilization)==definition.id&&
-                        s.players[e.owner].state.age>=definition.age&&++contractHouses[e.owner]<=1,"contract house ownership or limit");
+                if(!s.hasScenarioDocument&&e.Alive&&ContractBuildingLimit(definition.id)>0)
+                    Require(e.owner>=0&&s.players[e.owner].state.age>=definition.age&&
+                        (definition.id==NativeEmbassy?++embassies[e.owner]<=ContractBuildingLimit(definition.id):
+                            ContractHouseFor(s.players[e.owner].state.civilization)==definition.id&&
+                            ++contractHouses[e.owner]<=ContractBuildingLimit(definition.id)),"contract house ownership or limit");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&hasBritishRangers[e.owner])
                     Require(definition.id!="longbow","Longbowman after Rangers shipment");
                 if(definition.id==Consulate&&e.Alive)
@@ -1021,6 +1024,13 @@ namespace Frontier
                         Require(e.owner>=0&&e.Alive&&e.Complete&&definition.id=="barracks"&&
                             ValidSpanishInfantryResearchReceipt(rules.Tech(job.item),s.players[e.owner],job)&&
                             pendingSpanishInfantryResearch.Add((e.owner,job.item)),"Spanish infantry research receipt");
+                    if(job.kind=="Research"&&job.item==EmbassyArmsTrade)
+                    {
+                        var tech=rules.Tech(EmbassyArmsTrade);
+                        Require(e.owner>=0&&e.Complete&&e.Alive&&definition.id==NativeEmbassy&&
+                            HasTribalEmbassy(s.players[e.owner].state.civilization)&&s.players[e.owner].state.age>=tech.age&&
+                            job.paid.Equals(tech.cost)&&job.duration==tech.time&&job.population==0,"embassy arms trade receipt");
+                    }
                     if(job.kind=="Research"&&PortugueseInfantryResearch(job.item))
                     {
                         var reform=rules.Tech(job.item);
@@ -1106,7 +1116,8 @@ namespace Frontier
                         var contract=rules.Entity(job.item);
                         Require(e.owner>=0&&e.Alive&&e.Complete&&IsContractHouse(definition.id)&&
                             ContractHouseFor(s.players[e.owner].state.civilization)==definition.id&&
-                            IsListedContract(job.item,definition.id,s.mapId,savedContracts)&&
+                            IsListedContract(job.item,definition.id,s.mapId,savedContracts,
+                                Array.IndexOf(s.players[e.owner].technologies,EmbassyArmsTrade)>=0)&&
                             s.players[e.owner].state.age>=contract.age&&job.count<=contract.batch&&
                             job.paid.Equals(contract.cost*job.count)&&job.population==contract.population*job.count&&
                             job.duration==contract.time&&job.elapsed<=job.duration,"contract training receipt");

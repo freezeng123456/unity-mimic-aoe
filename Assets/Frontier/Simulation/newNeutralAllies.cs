@@ -20,6 +20,8 @@ namespace Frontier
         public Cost paid;
         public float elapsed,duration;
         public int population;
+        // Zero keeps the original settlement post as the delivery point.
+        public int receiver;
     }
     [Serializable] public sealed class NeutralAllianceState
     {
@@ -126,7 +128,7 @@ namespace Frontier
                     (!militaryOnly||e.Military)&&(e.position-point).sqrMagnitude<=radius*radius)return true;
             return false;
         }
-        public string NeutralCommandReason(int player,int site,CommandKind kind,string item="")
+        public string NeutralCommandReason(int player,int site,CommandKind kind,string item="",int embassy=0)
         {
             if(player<0||player>=Players.Length)return "Invalid player";
             if(IsMatchEnded)return "Match has ended";
@@ -134,8 +136,19 @@ namespace Frontier
             if(Paused)return "Resume the match first";
             var state=NeutralAt(site);var d=state==null?null:NeutralDefinition(state.id);var anchor=Get(site);
             if(d==null||anchor==null||!anchor.Alive)return "Unknown neutral settlement";
-            if(!IsVisible(player,anchor))return "Neutral settlement is not currently visible";
-            if(!NeutralPresence(player,anchor.position,d.controlRadius))return "Bring a land unit to contact the settlement";
+            if(embassy!=0)
+            {
+                if(kind!=CommandKind.NeutralRecruit||!ValidRecruitingEmbassy(player,Get(embassy)))
+                    return "Select your completed Native Embassy";
+                if(!ActiveEmbassyTreaty(player,state))return "Requires an active settlement alliance";
+                if(NeutralAllies.Exists(ally=>ally.jobs.Count>0&&ally.jobs[0].receiver==embassy))
+                    return "This embassy already awaits an allied recruit";
+            }
+            else
+            {
+                if(!IsVisible(player,anchor))return "Neutral settlement is not currently visible";
+                if(!NeutralPresence(player,anchor.position,d.controlRadius))return "Bring a land unit to contact the settlement";
+            }
             var post=TradingPostAt(site);
             if(post==null||post.owner!=player||!post.Complete)return "Build your trading post at this settlement";
             if(HostileNeutralPresence(player,anchor.position,d.controlRadius))return "Settlement is contested";
@@ -180,7 +193,14 @@ namespace Frontier
             if(command==null)return CommandResult.Fail("Missing command");
             if(command.kind!=CommandKind.NeutralAlliance&&command.kind!=CommandKind.NeutralRecruit&&command.kind!=CommandKind.NeutralResearch)return CommandResult.Fail("Unknown neutral service");
             if(command.count!=1)return CommandResult.Fail("Recruit one allied unit at a time");
-            string reason=NeutralCommandReason(command.player,command.target,command.kind,command.item);if(reason!="")return CommandResult.Fail(reason);
+            int embassy=0;
+            if(command.kind==CommandKind.NeutralRecruit&&command.actors?.Length>0)
+            {
+                if(command.actors.Length!=1||command.actors[0]<=0)return CommandResult.Fail("Select one Native Embassy");
+                embassy=command.actors[0];
+            }
+            string reason=NeutralCommandReason(command.player,command.target,command.kind,command.item,embassy);
+            if(reason!="")return CommandResult.Fail(reason);
             var state=NeutralAt(command.target);var d=NeutralDefinition(state.id);var post=TradingPostAt(state.site);int player=command.player;
             if(command.kind==CommandKind.NeutralAlliance)
             {
@@ -190,9 +210,10 @@ namespace Frontier
             }
             else if(command.kind==CommandKind.NeutralRecruit)
             {
-                var unit=Rules.Entity(string.IsNullOrEmpty(command.item)?d.unit:command.item);Cost cost=UnitCost(player,unit);Pay(player,cost,state.site,d.name+" recruitment");
+                var unit=Rules.Entity(string.IsNullOrEmpty(command.item)?d.unit:command.item);Cost cost=UnitCost(player,unit);
+                Pay(player,cost,embassy==0?state.site:embassy,d.name+" recruitment",state.site);
                 Players[player].reservedPopulation+=unit.population;
-                state.jobs.Add(new NeutralJobState{kind="Train",item=unit.id,paid=cost,duration=unit.time,population=unit.population});
+                state.jobs.Add(new NeutralJobState{kind="Train",item=unit.id,paid=cost,duration=unit.time,population=unit.population,receiver=embassy});
                 var queued=Emit("NeutralRecruitQueued",player,state.site,unit.id,unit.population);queued.hasPopulation=true;queued.population=PopulationSnapshot.From(Players[player]);
             }
             else
@@ -221,6 +242,8 @@ namespace Frontier
                 var d=NeutralDefinition(state.id);var anchor=Get(state.site);var post=Get(state.post);
                 if(!IsPlayerActive(player)||anchor==null||!anchor.Alive||post==null||!post.Alive||post.owner!=player||!post.Complete)
                 {LoseNeutralAlliance(state,"Trading post lost");continue;}
+                if(state.jobs.Count>0&&state.jobs[0].receiver!=0&&!ValidRecruitingEmbassy(player,Get(state.jobs[0].receiver)))
+                    CancelEmbassyArrival(state,state.jobs[0]);
                 bool friendly=NeutralPresence(player,anchor.position,d.controlRadius);
                 bool hostile=HostileNeutralPresence(player,anchor.position,d.controlRadius);
                 if(state.contested!=hostile){state.contested=hostile;Emit("NeutralContest",player,state.site,hostile?"Hostile troops contest the settlement":"Settlement secure");}
@@ -242,10 +265,12 @@ namespace Frontier
                 {
                     var unit=Rules.Entity(job.item);
                     if(UnitLimitReason(player,unit,1)!=""||Players[player].usedPopulation+Players[player].reservedPopulation>Mathf.Min(Players[player].populationCap,Rules.populationLimit))continue;
-                    if(!FindSpawnPositions(post,1,unit,out var positions))continue;
+                    var receiver=job.receiver==0?post:Get(job.receiver);
+                    if(!FindSpawnPositions(receiver,1,unit,out var positions))continue;
                     state.jobs.RemoveAt(0);Players[player].reservedPopulation=Mathf.Max(0,Players[player].reservedPopulation-job.population);
                     var created=Spawn(unit.id,player,positions[0]);Players[player].trained++;AwardXp(player,unit.trainXp,state.site,"Allied unit recruited");
-                    Emit("NeutralRecruitComplete",player,state.site,unit.id,1,created.id);
+                    if(job.receiver!=0)AssignProducerRally(receiver,new List<EntityState>{created});
+                    Emit("NeutralRecruitComplete",player,state.site,unit.id,1,created.id,created.position);
                 }
             }
         }
@@ -259,7 +284,7 @@ namespace Frontier
             void Require(bool valid){if(!valid)throw new ArgumentException("Invalid saved neutral alliances");}
             var defs=scenario==null?NeutralSettlementsForMap(rules,map).ToArray():rules.neutralAllies??Array.Empty<NeutralAllyDef>();
             Require(states!=null&&states.Length==(scenario==null?defs.Length:scenario.neutralBindings.Length));
-            var ids=new HashSet<string>();var sites=new HashSet<int>();var reserved=new int[players.Length];
+            var ids=new HashSet<string>();var sites=new HashSet<int>();var receivers=new HashSet<int>();var reserved=new int[players.Length];
             EntitySnapshot Find(int id)=>Array.Find(entities,e=>e.state.id==id);
             foreach(var state in states)
             {
@@ -281,6 +306,14 @@ namespace Frontier
                 {
                     Require(job!=null&&state.owner>=0&&SnapshotCodec.Finite(job.elapsed)&&job.elapsed>=0&&SnapshotCodec.Finite(job.duration)&&job.duration>=0&&job.elapsed<=job.duration+.001f&&SnapshotCodec.Finite(job.paid)&&job.paid.food>=0&&job.paid.wood>=0&&job.paid.coin>=0);
                     Require(job.kind=="Train"?NeutralOffers(d,CommandKind.NeutralRecruit,job.item)&&rules.Entity(job.item)!=null&&job.population==rules.Entity(job.item).population:job.kind=="Research"&&NeutralOffers(d,CommandKind.NeutralResearch,job.item)&&rules.Tech(job.item)!=null&&job.population==0);
+                    if(job.receiver!=0)
+                    {
+                        var embassy=Find(job.receiver);
+                        Require(job.kind=="Train"&&embassy?.definition==NativeEmbassy&&
+                            embassy.state.owner==player&&embassy.state.Alive&&embassy.state.Complete&&receivers.Add(job.receiver));
+                        var unit=rules.Entity(job.item);
+                        Require(job.duration==unit.time&&job.paid.Equals(unit.cost)&&players[player].state.age>=unit.age);
+                    }
                     reserved[player]+=job.population;
                 }
             }

@@ -1,0 +1,99 @@
+{
+  "candidate": 305,
+  "baselineCommit": "134c924356b473bbbc2921be02452b5656503c68",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "2ac5db98e9c885085871b642af2e38c1933d7a9503f1b802cf5d68560baa3374",
+    "Assets/Frontier/Presentation/DetailedArchitecture.cs": "d13263158778e8ed1867931c68685568de095480b02b906a36db6f87971ccb67",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "c89637d9be3297b2c55c91c649ced2eedf4a85481b0a99d281dd300b8852f887",
+    "Assets/Frontier/Presentation/FrontierHudConstructionPalette.cs": "72339aafa3cd2816a192e3a6ee87b25eff95697adb04168882c3a83613ab6b13",
+    "Assets/Frontier/Presentation/FrontierHudExpansion.cs": "77052af168e284cb4107f4bf624c3e51cbd665304ba40f7221bf2a89841bb56d",
+    "Assets/Frontier/Presentation/FrontierHudResearchPalette.cs": "ff0cafb6a6e14e40161ec11d3ba097127acbd6dd7287de314486c9acfa00ece3",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "50c4d7d3d020746caa72eeae841f1592756d95418b851bed63788ef1f764c921",
+    "Assets/Frontier/Presentation/ProceduralJapanese107.cs": "0810693507fb9f0ee6e8cd5230ca8073a81807d9145f8ad181a40a1947c60813",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "2f2540dd9a0e3b84ae91e4aef5222f982b9d706224a91b076befd18b6419eacd",
+    "Assets/Frontier/Presentation/UnitAnimation.cs": "aa0542cd78a9dc9a77b9f6feefd261e4dd50557e4b56e5ebc3cf326012241133",
+    "Assets/Frontier/Simulation/AiCivilizationEconomy.cs": "44e011eaa15bfa232db3173539496a0f82d0271178273ccc64c1284718ff8ee4",
+    "Assets/Frontier/Simulation/ContractRecruitment.cs": "5da10cb955431d088aea0ac98b897ed9d7a09832fdc1a8592469d9c78d902887",
+    "Assets/Frontier/Simulation/Economy.cs": "d83cae849fb0cee6a01964852820c018d617c83a554d5a8d0bbf7b88bd816783",
+    "Assets/Frontier/Simulation/ItalianTradeContracts.cs": "919bcca97d0aa28fcad5d237d84bf98a43d12bd92dc2981142de0fc2a176ecc5",
+    "Assets/Frontier/Simulation/NativeEmbassy.cs": "f80df942b8b68ce230334f607963ecbb4ce3b24a2e11bf5931a7de7af9e4200b",
+    "Assets/Frontier/Simulation/NativeEmbassy.cs.meta": "34e3d218cb157eb32f689cb3894b7fdbf32aecae87a2ecdd5dbf9aabf82ec62d",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "b5bb2710d9acdfec011c8cdbe453733fc8e4876af86928a9e3d1a3fa713b4329",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "1fb847f8a3eeeb6889f09e11ca7f8fedc959d8fed2bbd8b1b8e378facb1e8094",
+    "Assets/Frontier/Simulation/World.cs": "50c729aebe93890433221da24135268a5429c96611354a4f66e237a7db9ea22b",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "725e2c77afd5d79d0a3ab73a71450d5356a18c0eb7260f6f22524cdc1ba136de",
+    "Assets/Frontier/Simulation/newNeutralAllies.cs": "e6512efc2b39152a3837cb2668482d34364df288002c267d2b5469053e0922a7",
+    "Assets/Frontier/Tests/EditMode/ContractRecruitmentTests.cs": "1238c54b8bb49b65c7d304c342002a2cdf25747cdaa5c199025c877e3c701a1b",
+    "Assets/Frontier/Tests/EditMode/RegionalRecruitmentTests.cs": "8906a09020aeb0e818fd3dbfccbdb19c13b9960f63a9924ca90f0a4831463db7",
+    "Assets/Frontier/Tests/EditMode/RegionalRecruitmentTests.cs.meta": "819e24b9f760862487fdd43da0c04da36d25f55151e20797fe5ee4c814d9bfc6",
+    "Assets/Frontier/Tests/PlayMode/ContractRecruitmentInputTests.cs": "ec8e133762613300fe05800e4775c0b7fefecdbcbb70a1130cf07ff5a7048e4a",
+    "Assets/Frontier/Tests/PlayMode/ItalianSkirmishTests.cs": "a73d8b58c0f107f8ea06f97709b63ba468170ccb0cc0fc8b45520764d30fb75b",
+    "Assets/Frontier/Tests/PlayMode/RegionalRecruitmentInputTests.cs": "8e58ff3ced6f8a103d6d120723951c4d2a8330772a8f8923142ebed8efdfca7c",
+    "Assets/Frontier/Tests/PlayMode/RegionalRecruitmentInputTests.cs.meta": "b2ca857453c7e4de138cabe86de3a306e8ecf68496e6417425b5d1e2edfd18d0",
+    "Assets/Resources/Rules.json": "2b08737b7f0c35d304816eb75efafe47a080a798ccd46ce46d59cac67344be6c"
+  },
+  "sources": [
+    "https://www.ageofempires.com/news/explore-newest-civs-in-aoe-iii-de-italians-and-maltese/",
+    "https://gamewiki365.com/aoe3/entries/monastery/index.html",
+    "https://gamewiki365.com/aoe3/entries/native-embassy/index.html",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-13-12327/"
+  ],
+  "editMode": {
+    "candidate": {
+      "count": 122,
+      "passed": 117,
+      "sha256": "06f2464cfb30955b3e2c584d7ce799490691f28570583de068d0a9d4d342b736",
+      "localPath": "Builds/RegionalRecruitment305/edit.xml"
+    },
+    "baselineRecheck": {
+      "count": 5,
+      "passed": 0,
+      "sha256": "b4717452a6d139b35d8cc864ca8608613da5baf25cbce7b25e7059cf98e56bc0",
+      "localPath": "Builds/RegionalRecruitment305/baseline-edit.xml"
+    },
+    "reproducedBaselineFailures": [
+      "Frontier.Tests.NeutralSaveMigration088Tests.ExistingDestinationWrongVersionOrWrongLegacyHashNeverChangesFiles",
+      "Frontier.Tests.NeutralSaveMigration088Tests.MigratesCopyOnlyAfterCheckingBothWorldsAndPreservesOriginalBytes",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsChangedPriorRuleAndInvalidOldSnapshot",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsForgedPathOrNoncanonicalMatchIdentityWithoutWritingCopy",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsScenarioAndChallengeWithoutWritingCopy"
+    ]
+  },
+  "playMode": {
+    "candidate": {
+      "count": 94,
+      "passed": 91,
+      "sha256": "14e2050fedbe59ad29ea550c0a37e836f468753fa0ce8e83607dc090b7562e4c",
+      "localPath": "Builds/RegionalRecruitment305/play.xml"
+    },
+    "baselineRecheck": {
+      "count": 3,
+      "passed": 0,
+      "sha256": "8ac433c4ae892e7a7502e57fde5890fd8c1f1ac3cfa0a87b9a58c49c7282110c",
+      "localPath": "Builds/RegionalRecruitment305/baseline-play.xml"
+    },
+    "reproducedBaselineFailures": [
+      "Frontier.Tests.NeutralAlly089RenderTests.SixAlliedUnitsInTwoTeamColoursRenderActualRigAtlas",
+      "Frontier.Tests.NeutralSaveUi088Tests.LegacyOrdinarySaveMustBeCopiedToEmptySlotBeforeLoad",
+      "Frontier.Tests.NeutralSaveUi088Tests.UnsupportedLegacyScenarioIsNotOfferedAndStaleDestinationIsNeverOverwritten"
+    ],
+    "controlledRenderRecheck": {
+      "count": 1,
+      "passed": 0,
+      "sha256": "3828451546d7f9196efa4d3d3d934d26c67a8862014d840ec5ca2d59085096d9",
+      "localPath": "Builds/RegionalRecruitment305/play-ally-configured.xml",
+      "baseline": {
+        "count": 1,
+        "passed": 0,
+        "sha256": "d91d0bae1a289a917d70ebec9817c6a0dd130c75bfefb5b54e20104315a10426",
+        "localPath": "Builds/RegionalRecruitment305/baseline-ally-configured.xml"
+      },
+      "sameFailureMessage": {
+        "Frontier.Tests.NeutralAlly089RenderTests.SixAlliedUnitsInTwoTeamColoursRenderActualRigAtlas": "  ally_river_guard must have its faction silhouette\n  Expected: True\n  But was:  False\n"
+      }
+    },
+    "passedAcrossRuns": 91
+  },
+  "legacyMigrationFailure": "Neutral migration: unexpected Lakota availability"
+}

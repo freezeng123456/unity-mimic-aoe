@@ -75,8 +75,13 @@ namespace Frontier.Tests
             Assert.AreEqual(food-190,player.resources.food,.01f);
             Assert.AreEqual(coin,player.resources.coin,.01f);
             Assert.IsFalse(FindButton("Export timber").interactable);
+            var contractUnit=world.ContractRoster(0).First();
+            yield return Click(ButtonCenter(FindButton(contractUnit.name)));
+            Assert.AreEqual(contractUnit.id,loggia.queue[0].item);
+            Assert.AreEqual("grain_cargo",loggia.queue[1].item);
             StepUntil(()=>loggia.queue.Count==0,47);
-            Assert.AreEqual(coin+145,player.resources.coin,.01f);
+            Assert.AreEqual(coin-contractUnit.cost.coin+145,player.resources.coin,.01f);
+            Assert.IsTrue(world.Entities.Any(e=>e.owner==0&&e.def.id==contractUnit.id));
 
             var barracksPoint=BuildSite("barracks",town.position+Vector2.up*10);
             var result=world.Issue(new GameCommand{kind=CommandKind.Build,item="barracks",point=barracksPoint,

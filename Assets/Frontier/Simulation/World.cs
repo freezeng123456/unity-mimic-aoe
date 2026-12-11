@@ -173,6 +173,7 @@ namespace Frontier
                 (IsPalisadeWall(e.def.id)||IsPalisadeGate(e.def.id)&&e.palisadeGatePolicy==PalisadeGatePolicy.Automatic);
             e.palisadeGateOpen=false;e.palisadeGatePolicy=PalisadeGatePolicy.Manual;
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
+            if(e.def.id==NativeEmbassy)ReleaseEmbassyRecruitment(e);
             OnEntityRemoved(e);
             if(e.def.id==TexasInspiringFlag)RefreshTexasFlagHealth();
             if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)

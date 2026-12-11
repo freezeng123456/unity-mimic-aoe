@@ -11,9 +11,9 @@ namespace Frontier
         private Button tradeMonopolyStart;
         private Text transportCargoHeading079,transportCargoPassengers079;
         private int transportCargoShip079=-1,transportCargoModalGeneration079=-1;
-        private int neutralModalSite=-1;private string neutralModalSignature="";
+        private int neutralModalSite=-1,neutralModalEmbassy;private string neutralModalSignature="";
         private int neutralServiceSite=-1,neutralRecruitPage,neutralResearchPage;
-        private string NeutralSignature(int site)
+        private string NeutralSignature(int site,int embassy)
         {
             var world=game.World;var state=world?.NeutralAt(site);if(state==null)return "";
             var player=world.Players[game.ObserverPlayer];var definition=world.NeutralDefinition(state.id);
@@ -28,14 +28,15 @@ namespace Frontier
                 .Append('/').Append(player.age).Append('/').Append(game.CanSubmitOrders);
             // Query the same authority that enables each button, so visibility,
             // contact, post destruction, contest and other eligibility changes refresh it.
-            signature.Append('|').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,CommandKind.NeutralAlliance));
-            foreach(var kind in new[]{CommandKind.NeutralRecruit,CommandKind.NeutralResearch})
-                foreach(var id in World.NeutralOptions(definition,kind))
-                    signature.Append('|').Append(id).Append(':').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,kind,id));
+            if(embassy==0)signature.Append('|').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,CommandKind.NeutralAlliance));
+            foreach(var id in World.NeutralOptions(definition,CommandKind.NeutralRecruit))
+                signature.Append('|').Append(id).Append(':').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,CommandKind.NeutralRecruit,id,embassy));
+            if(embassy==0)foreach(var id in World.NeutralOptions(definition,CommandKind.NeutralResearch))
+                signature.Append('|').Append(id).Append(':').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,CommandKind.NeutralResearch,id));
             return signature.ToString();
         }
         private void UpdateExpansionPanels()
-        {RefreshTransportCargo079();if(neutralModalSite>=0&&ModalVisible&&!(uiPointer?.IsPressed??false)&&neutralModalSignature!=NeutralSignature(neutralModalSite))ShowNeutralSettlement(neutralModalSite);}
+        {RefreshTransportCargo079();if(neutralModalSite>=0&&ModalVisible&&!(uiPointer?.IsPressed??false)&&neutralModalSignature!=NeutralSignature(neutralModalSite,neutralModalEmbassy))ShowNeutralSettlement(neutralModalSite,neutralModalEmbassy);}
         private void ShowMapOptions()
         {
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
@@ -242,26 +243,33 @@ namespace Frontier
                 if(i!=team&&total[i]>0)rivals+=(rivals==""?"":" · ")+$"T{i+1}  {surviving[i]}/{total[i]}";
             return summary+"\nRival Regents · "+rivals;
         }
-        private void ShowNeutralSettlement(int site)
+        private void ShowNeutralSettlement(int site,int embassy=0)
         {
             var world=game.World;var state=world.NeutralAt(site);if(state==null)return;var d=world.NeutralDefinition(state.id);
             if(neutralServiceSite!=site){neutralServiceSite=site;neutralRecruitPage=0;neutralResearchPage=0;}
             var units=World.NeutralOptions(d,CommandKind.NeutralRecruit);
-            var techs=World.NeutralOptions(d,CommandKind.NeutralResearch);
+            var techs=embassy==0?World.NeutralOptions(d,CommandKind.NeutralResearch):Array.Empty<string>();
             int unitPages=Mathf.Max(1,(units.Length+1)/2),techPages=Mathf.Max(1,(techs.Length+1)/2);
             neutralRecruitPage=Mathf.Clamp(neutralRecruitPage,0,unitPages-1);
             neutralResearchPage=Mathf.Clamp(neutralResearchPage,0,techPages-1);
             var box=Modal(d.name.ToUpperInvariant(),560);
-            neutralModalSite=site;neutralModalSignature=NeutralSignature(site);
-            Label(box,"Treaty: "+(state.owner<0?state.claimant<0?"unclaimed":"negotiating":"player "+(state.owner+1))+" · "+(state.contested?"contested":"open")+(state.owner==game.ObserverPlayer&&state.jobs.Count>0?" · Service "+Mathf.Max(0,state.jobs[0].duration-state.jobs[0].elapsed).ToString("0")+"s":"")+"\nBuild your trading post and keep a land unit nearby. Enemy troops contest service.",new Rect(25,82,780,90),18,muted);
+            neutralModalSite=site;neutralModalEmbassy=embassy;neutralModalSignature=NeutralSignature(site,embassy);
+            string instructions=embassy==0?"Build your trading post and keep a land unit nearby. Enemy troops contest service.":
+                "Recruits arrive at your Native Embassy while the treaty remains active.";
+            Label(box,"Treaty: "+(state.owner<0?state.claimant<0?"unclaimed":"negotiating":"player "+(state.owner+1))+" · "+(state.contested?"contested":"open")+
+                (state.owner==game.ObserverPlayer&&state.jobs.Count>0?" · Service "+Mathf.Max(0,state.jobs[0].duration-state.jobs[0].elapsed).ToString("0")+"s":"")+
+                "\n"+instructions,new Rect(25,82,780,90),18,muted);
             void Service(CommandKind kind,string item,string title,string description,Rect bounds)
             {
-                string reason=world.NeutralCommandReason(game.LocalPlayerSlot,site,kind,item);
-                Button(box,title,bounds,()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=kind,target=site,item=item},box,r=>ShowNeutralSettlement(site));},description+"\n"+reason,game.CanSubmitOrders&&reason=="");
+                string reason=world.NeutralCommandReason(game.LocalPlayerSlot,site,kind,item,embassy);
+                Button(box,title,bounds,()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=kind,target=site,item=item,
+                    actors=embassy==0?Array.Empty<int>():new[]{embassy}},box,r=>ShowNeutralSettlement(site,embassy)),
+                    description+"\n"+reason,game.CanSubmitOrders&&reason=="");
             }
-            Service(CommandKind.NeutralAlliance,"","NEGOTIATE · "+ShortCost(d.allianceCost),"Paid treaty; enemy presence pauses or disrupts service.",new Rect(25,185,780,60));
+            if(embassy==0)Service(CommandKind.NeutralAlliance,"","NEGOTIATE · "+ShortCost(d.allianceCost),
+                "Paid treaty; enemy presence pauses or disrupts service.",new Rect(25,185,780,60));
             Label(box,"RECRUIT "+(neutralRecruitPage+1)+"/"+unitPages,new Rect(25,260,380,30),18,gold);
-            Label(box,"RESEARCH "+(neutralResearchPage+1)+"/"+techPages,new Rect(425,260,380,30),18,gold);
+            if(embassy==0)Label(box,"RESEARCH "+(neutralResearchPage+1)+"/"+techPages,new Rect(425,260,380,30),18,gold);
             for(int row=0;row<2;row++)
             {
                 int i=neutralRecruitPage*2+row;if(i>=units.Length)break;
@@ -276,13 +284,13 @@ namespace Frontier
             }
             if(unitPages>1)
             {
-                Button(box,"PREV RECRUIT",new Rect(25,458,180,48),()=>{neutralRecruitPage--;ShowNeutralSettlement(site);},"Previous recruits",neutralRecruitPage>0);
-                Button(box,"NEXT RECRUIT",new Rect(225,458,180,48),()=>{neutralRecruitPage++;ShowNeutralSettlement(site);},"More recruits",neutralRecruitPage+1<unitPages);
+                Button(box,"PREV RECRUIT",new Rect(25,458,180,48),()=>{neutralRecruitPage--;ShowNeutralSettlement(site,embassy);},"Previous recruits",neutralRecruitPage>0);
+                Button(box,"NEXT RECRUIT",new Rect(225,458,180,48),()=>{neutralRecruitPage++;ShowNeutralSettlement(site,embassy);},"More recruits",neutralRecruitPage+1<unitPages);
             }
             if(techPages>1)
             {
-                Button(box,"PREV RESEARCH",new Rect(425,458,180,48),()=>{neutralResearchPage--;ShowNeutralSettlement(site);},"Previous research",neutralResearchPage>0);
-                Button(box,"NEXT RESEARCH",new Rect(625,458,180,48),()=>{neutralResearchPage++;ShowNeutralSettlement(site);},"More research",neutralResearchPage+1<techPages);
+                Button(box,"PREV RESEARCH",new Rect(425,458,180,48),()=>{neutralResearchPage--;ShowNeutralSettlement(site,embassy);},"Previous research",neutralResearchPage>0);
+                Button(box,"NEXT RESEARCH",new Rect(625,458,180,48),()=>{neutralResearchPage++;ShowNeutralSettlement(site,embassy);},"More research",neutralResearchPage+1<techPages);
             }
         }
         private void ShowTransportCargo(EntityState ship)

@@ -13672,6 +13672,238 @@
           "multiplier": 1.6
         }
       ]
+    },
+    {
+      "id": "asian_recruitment_monastery",
+      "name": "Monastery",
+      "description": "Accumulates experience while complete. Hire local defenders in Age II and professional companies in later ages.",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 225
+      },
+      "hp": 2550,
+      "width": 4.4,
+      "depth": 4.1,
+      "vision": 12,
+      "time": 27,
+      "age": 1,
+      "population": 0,
+      "buildXp": 35,
+      "killXp": 35
+    },
+    {
+      "id": "native_embassy",
+      "name": "Native Embassy",
+      "description": "Call allied warriors to this building through an active settlement treaty. Tribal civilizations can commission an Arms Trade charter here.",
+      "kind": 1,
+      "tags": 256,
+      "cost": {
+        "wood": 120
+      },
+      "hp": 2100,
+      "width": 4.3,
+      "depth": 3.8,
+      "vision": 12,
+      "time": 27,
+      "age": 2,
+      "population": 0,
+      "buildXp": 35,
+      "killXp": 35
+    },
+    {
+      "id": "contract_pass_spearman",
+      "name": "Pass Spearman",
+      "description": "An irregular infantry guard familiar with mountain crossings. Its spear is effective against mounted troops.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "coin": 90
+      },
+      "hp": 162,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.45,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 19,
+      "siegeDamage": 12,
+      "range": 1,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 29,
+      "population": 2,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "contract_pass_horse_archer",
+      "name": "Pass Horse Archer",
+      "description": "A mounted irregular that uses a bow to screen the main force against heavy cavalry.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "coin": 145
+      },
+      "hp": 208,
+      "radius": 0.65,
+      "width": 1,
+      "depth": 1,
+      "speed": 5.7,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 12,
+      "siegeDamage": 16,
+      "range": 13,
+      "minRange": 0,
+      "period": 2.6,
+      "windup": 0.35,
+      "projectileSpeed": 21,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 36,
+      "population": 3,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 2.1
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 10,
+      "killXp": 20,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "contract_seafarer_firelock",
+      "name": "Seafarer Firelock",
+      "description": "A coastal guard whose firearm punishes heavy infantry approaching the landing.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "coin": 105
+      },
+      "hp": 149,
+      "radius": 0.4,
+      "speed": 4,
+      "vision": 18,
+      "damage": 22,
+      "meleeDamage": 15,
+      "siegeDamage": 9,
+      "range": 13,
+      "period": 3,
+      "damageKind": 1,
+      "time": 32,
+      "population": 2,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 5,
+      "killXp": 8,
+      "meleeBonuses": [],
+      "canReceiveHealing": true,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.5
+        }
+      ]
+    },
+    {
+      "id": "contract_captured_mortar",
+      "name": "Captured Siege Mortar",
+      "description": "A long-range siege piece with a close-range burst. Use it behind a screen of allied infantry.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 64,
+      "cost": {
+        "coin": 440
+      },
+      "hp": 240,
+      "radius": 0.75,
+      "width": 1,
+      "depth": 1,
+      "speed": 2.35,
+      "vision": 30,
+      "damage": 29,
+      "meleeDamage": 0,
+      "siegeDamage": 255,
+      "range": 22,
+      "minRange": 4,
+      "period": 6.4,
+      "windup": 0.87,
+      "projectileSpeed": 23,
+      "splash": 2.75,
+      "damageKind": 2,
+      "meleeResist": 0,
+      "rangedResist": 0.55,
+      "siegeResist": 0,
+      "time": 49,
+      "population": 6,
+      "capacity": 0,
+      "age": 4,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": true,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2
+        },
+        {
+          "tags": 3,
+          "multiplier": 2
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 17,
+      "killXp": 31,
+      "canReceiveHealing": true,
+      "siegeRange": 35
     }
   ],
   "techs": [
@@ -22364,6 +22596,17 @@
         "pl_continental_sharpshooter"
       ],
       "requiresRevolution": true
+    },
+    {
+      "id": "embassy_arms_trade",
+      "name": "Arms Trade Charter",
+      "description": "Authorizes the embassy to hire frontier irregulars and train Captured Siege Mortars in Age IV.",
+      "building": "native_embassy",
+      "age": 2,
+      "time": 34,
+      "cost": {
+        "coin": 700
+      }
     }
   ],
   "cards": [

@@ -117,7 +117,7 @@ namespace Frontier
         }
         void TradeAtLoggia(List<EntityState> own,Cost reserve)
         {
-            var loggia=own.Find(entity=>entity.def.id==World.ItalianLoggia&&entity.Alive&&entity.Complete&&entity.queue.Count==0);
+            var loggia=own.Find(entity=>entity.def.id==World.ItalianLoggia&&entity.Alive&&entity.Complete);
             if(loggia==null)return;
             var resources=world.Players[player].resources;
             string trade=resources.wood<250&&resources.coin>reserve.coin+400?"yard_timber":

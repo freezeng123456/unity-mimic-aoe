@@ -220,6 +220,8 @@ namespace Frontier
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
                     case World.BritishTavern: Tavern(false);break;
                     case World.Saloon: Tavern(true);break;
+                    case World.AsianMonastery: RecruitmentMonastery();break;
+                    case World.NativeEmbassy: EmbassyHall();break;
                     case "malta_relief_hall": MalteseReliefHall();break;
                     case World.ItalianLoggia: ItalianMerchantLoggia();break;
                     case World.AztecChinampa: AztecRaisedBeds();break;
@@ -745,6 +747,47 @@ namespace Frontier
                 crane.Lathe(p+new Vector3(-.68f,.74f,0),new[]{new Vector2(.09f,0),new Vector2(.09f,.10f)},iron,12);Feature(crane,"Workshop loading crane",1);
                 for(int n=0;n<4;n++)detail.Box(new Vector3(w*.56f,.28f+n*.13f,-d*.63f),new Vector3(.78f,.105f,.30f),wood);
                 Wheel(new Vector3(-w*.58f,.60f,-d*.62f),.32f);Flag(new Vector3(-w*.74f,2.66f,d*.48f));
+            }
+            void RecruitmentMonastery()
+            {
+                if(Chinese)
+                {
+                    ChinaHall113(new Vector3(0,0,d*.1f),w*.91f,d*.81f,2.02f,facade,roofMat,trim,.78f);
+                    ChinaHall113(new Vector3(0,1.8f,d*.23f),w*.56f,d*.47f,1.18f,facade,roofMat,trim,.55f);
+                }
+                else
+                {
+                    Hall(new Vector3(0,0,d*.16f),w*.87f,d*.76f,2.25f,true);
+                    if(Japanese)Hall(new Vector3(0,1.94f,d*.23f),w*.54f,d*.47f,1.04f,true);
+                    else
+                    {
+                        for(int level=0;level<4;level++)
+                            detail.Box(new Vector3(0,2.7f+level*.22f,d*.2f),
+                                new Vector3(w*(1.15f-level*.20f),.19f,d*(.85f-level*.13f)),trim);
+                        detail.Cylinder(new Vector3(0,3.51f,d*.2f),.10f,.39f,brass,12);
+                    }
+                }
+                float approach=-d*.82f;
+                detail.Box(new Vector3(0,.12f,approach),new Vector3(w*.92f,.18f,d*.49f),stone);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    detail.Cylinder(new Vector3(side*w*.50f,.56f,approach),.10f,.63f,stone,10);
+                    detail.Box(new Vector3(side*w*.50f,.88f,approach),new Vector3(.34f,.18f,.34f),trim);
+                }
+            }
+            void EmbassyHall()
+            {
+                Hall(new Vector3(0,0,d*.18f),w*.89f,d*.69f,1.91f,true);
+                float porch=-d*.65f;
+                detail.Box(new Vector3(0,.10f,porch),new Vector3(w*1.30f,.16f,d*.52f),wood);
+                detail.Box(new Vector3(0,1.98f,porch),new Vector3(w*1.32f,.11f,d*.54f),canvas);
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*w*.59f;
+                    detail.Beam(new Vector3(x,.18f,porch-d*.24f),new Vector3(x,1.95f,porch-d*.24f),.12f,.12f,wood);
+                    detail.Box(new Vector3(side*w*.42f,.33f,porch),new Vector3(w*.30f,.12f,.30f),wood);
+                }
+                Flag(new Vector3(w*.77f,2.36f,porch));
             }
             void Tavern(bool saloon)
             {

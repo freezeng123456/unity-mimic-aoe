@@ -92,6 +92,7 @@ namespace Frontier
                 return "Terrace House limit reached ("+IncaHouseLimit+")";
             string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
             if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
+            if(id==NativeEmbassy&&!MayFoundNativeEmbassy(player))return "Secure a settlement alliance before building a Native Embassy";
             string contractLimit=ContractHouseLimitReason(player,id);
             if(contractLimit!="")return contractLimit;
             if(!ageWonder&&!fieldWorks&&!(earlyDock&&id=="dock")&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -188,6 +189,7 @@ namespace Frontier
             if(research)
             {
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
+                if(t.id==EmbassyArmsTrade&&!HasTribalEmbassy(p.civilization))return "Requires a native civilization";
                 string building=ResearchBuilding(t);
                 bool texasLevy=t.id==TexasLevy;
                 if(building!=b.def.id&&!(texasLevy&&TexasLevyProducer(b.def.id)))
@@ -232,7 +234,9 @@ namespace Frontier
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
-                if(!EntityAvailable(player,d))return IsContractTroop(d.id)?"Not on this match’s contract roster":"Civilization requirement";
+                if(IsContractTroop(d.id)&&b.def.id==NativeEmbassy&&!p.technologies.Contains(EmbassyArmsTrade))
+                    return "Requires the Arms Trade charter";
+                if(!EntityAvailable(player,d))return IsContractTroop(d.id)?"Not on this match's contract roster":"Civilization requirement";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
@@ -412,7 +416,10 @@ namespace Frontier
                 {
                     var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=PopulationCost(c.player,d)*count;
                     float influence=PayInfluence(c.player,b.id,d.id);
-                    Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;b.queue.Add(new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop});
+                    Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;
+                    var job=new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop};
+                    int contract=b.def.id==ItalianLoggia?b.queue.FindIndex(order=>order.kind==ItalianContractJob):-1;
+                    if(contract>=0)b.queue.Insert(contract,job);else b.queue.Add(job);
                     if(IsTrainingTransport(b.def.id))
                     {
                         b.fireAt=-1;b.attackTarget=0;InvalidateCommandPath(b);
@@ -551,6 +558,8 @@ namespace Frontier
                 }
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
+                if(e.Complete&&e.owner>=0&&e.def.id==AsianMonastery)AwardXp(e.owner,.7f*dt,e.id,"Monastery study",quiet:true);
+                if(e.Complete&&e.owner>=0&&e.def.id==ItalianLoggia)TickItalianTradeContract(e,dt);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
                 else if(e.Complete&&e.def.id==IndependenceFort&&!string.IsNullOrEmpty(e.texasMusterUnit))
                     TickTexasFortMuster(e,dt);
@@ -715,6 +724,7 @@ namespace Frontier
         private void TickProduction(EntityState b,float dt)
         {
             var j=b.queue[0];
+            if(j.kind==ItalianContractJob)return;
             if(j.kind==DojoDrillJobKind){TickDojoDrill(b,j,dt);return;}
             if(j.kind==BannerArmyJob||j.kind==SummerPalaceArmyJob){TickBannerArmy(b,j,dt);return;}
             if(j.kind==TorpGardenJob)
@@ -756,7 +766,6 @@ namespace Frontier
                 return;
             }
             if(j.kind==TradeUpgradeJob){CompleteTradeRouteUpgrade(b,j);return;}
-            if(j.kind==ItalianContractJob){SettleItalianContract(b,j);return;}
             if(j.kind=="Revolution"){CompleteRevolution(b,j);return;}
             if(j.kind==RegionalRevoltJob){CompleteRegionalRevolt(b,j);return;}
             if(j.kind==DanishRequisitionJob){DeliverDanishRequisition(b,j);return;}
@@ -770,7 +779,7 @@ namespace Frontier
             var d=CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)?original:TrainingOutputDefinition(b.owner,original);
             if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
-            if(j.kind=="Train"&&(owner.civilization==Inca||TexasInfantry(j.item)||j.item==Californio||CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
+            if(j.kind=="Train"&&(owner.civilization==Inca||TexasInfantry(j.item)||j.item==Californio||CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)||IsContractTroop(j.item)||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&
                 owner.usedPopulation+j.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
@@ -1066,13 +1075,13 @@ namespace Frontier
                 sameDryLand:receiver.def.id is HaudRelay or PolishFolwark or IncaTambo or IncaCourier))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
-        public void AwardXp(int player,float amount,int entity,string reason)
+        public void AwardXp(int player,float amount,int entity,string reason,bool quiet=false)
         {
             var p=P(player);if(p==null||amount<=0||IndependenceActive)return;
             if(p.technologies.Contains("japanese_torii_blessing"))amount*=1.25f;
             if(HasMeijiRestoration(player))amount*=MeijiXpRate;
             p.xp+=amount;
-            if(reason!="Gathering")Emit("Experience",player,entity,reason,amount);
+            if(!quiet&&reason!="Gathering")Emit("Experience",player,entity,reason,amount);
             float threshold=ShipmentXpThreshold(player);
             while(p.xp+1e-4f>=threshold)
             {

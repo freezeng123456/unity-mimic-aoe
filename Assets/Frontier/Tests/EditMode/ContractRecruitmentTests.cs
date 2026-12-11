@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveCurrentContracts(RuleCatalog rules)
         {
+            RegionalRecruitmentTests.RemoveRegionalRules(rules);
             rules.entities=rules.entities.Where(entity=>entity.id!=World.Saloon&&!World.IsContractTroop(entity.id)).ToArray();
             var tavern=rules.Entity(World.BritishTavern);
             tavern.civilization="coast";
@@ -46,7 +47,7 @@ namespace Frontier.Tests
             CollectionAssert.AreEqual(Offers(world,0),Offers(Reload(world),0));
             Assert.IsTrue(Enumerable.Range(20,6).Any(seed=>
                 !Offers(Open(map:MapTopology.Estuary,seed:seed),0).SequenceEqual(Offers(world,0))));
-            Assert.IsEmpty(Offers(Open("japanese"),0));
+            Assert.IsEmpty(Offers(Open("wayfarer"),0));
         }
 
         [Test]

@@ -409,7 +409,10 @@ namespace Frontier
                 bool britishReform=p.technologies.Contains(World.BlackWatchTechnology);
                 bool canHire=p.age>=3&&world.ContractRoster(player).Any(unit=>unit.age>=3&&unit.age<=p.age&&
                     CanSpend(world.EntityCost(player,contractHouse)+world.UnitCost(player,unit),reserve));
-                if((canHire||britishReform)&&CanSpend(world.EntityCost(player,contractHouse),reserve))
+                var arms=world.Rules.Tech(World.EmbassyArmsTrade);
+                bool nativeBudget=contractHouse.id==World.NativeEmbassy&&p.age>=3&&arms!=null&&
+                    (p.technologies.Contains(arms.id)||CanSpend(world.EntityCost(player,contractHouse)+arms.cost,reserve));
+                if((canHire||britishReform||nativeBudget)&&CanSpend(world.EntityCost(player,contractHouse),reserve))
                     Build(own,workers,contractHouse.id);
             }
             var strategyDefense=!saveForAge&&!underAttack&&!advancing?StrategyDefenseNeeded(own,town):null;
@@ -627,6 +630,13 @@ namespace Frontier
                         World.TexasImperialFrigates:null;
                     if(tech!=null&&Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=tech}).accepted)continue;
                 }
+                if(producer.def.id==World.NativeEmbassy&&trainArmy&&!saveForAge&&!underAttack)
+                {
+                    var arms=world.Rules.Tech(World.EmbassyArmsTrade);
+                    if(arms!=null&&world.ProductionReason(player,producer,arms.id,true)==""&&
+                        CanSpend(arms.cost,defenseReserve+independenceReserve+progressReserve+siegeReserve+waterReserve)&&
+                        Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=arms.id}).accepted)continue;
+                }
                 bool artillery=producer.def.id==artilleryBuilding;
                 if(hausa&&producer.def.id==World.HausaPalace&&trainArmy&&TryRecruitHausaPalace(producer,enemies,underAttack,trainingBias))
                     continue;
@@ -822,9 +832,11 @@ namespace Frontier
         }
         private void UseNeutralSettlement(List<EntityState> own,Cost reserve)
         {
+            var embassy=own.Find(entity=>entity.def.id==World.NativeEmbassy&&entity.Alive&&entity.Complete);
             foreach(var state in world.NeutralAllies)
             {
-                var site=world.Get(state.site);if(!world.IsVisible(player,site))continue;
+                var site=world.Get(state.site);
+                if(!world.IsVisible(player,site)&&!(embassy!=null&&world.ActiveEmbassyTreaty(player,state)))continue;
                 var definition=world.NeutralDefinition(state.id);
                 if(world.NeutralCommandReason(player,state.site,CommandKind.NeutralAlliance)==""&&CanSpend(definition.allianceCost,reserve))
                 {Send(new GameCommand{kind=CommandKind.NeutralAlliance,target=state.site});return;}
@@ -851,14 +863,21 @@ namespace Frontier
                 if(total>=5)continue;
                 // Prefer the least numerous available ally so new options are
                 // actually used; equal counts retain the declared option order.
-                string choice=null;int fewest=int.MaxValue;
+                string choice=null;int fewest=int.MaxValue,receiver=0;
                 foreach(string id in units)
                 {
-                    var unit=world.Rules.Entity(id);if(unit==null||counts[id]>=fewest)continue;
-                    if(world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id)!=""||!CanSpend(world.UnitCost(player,unit),reserve))continue;
-                    choice=id;fewest=counts[id];
+                    var unit=world.Rules.Entity(id);if(unit==null||counts[id]>=fewest||!CanSpend(world.UnitCost(player,unit),reserve))continue;
+                    int destination=embassy?.id??0;
+                    if(destination!=0&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id,destination)!="")destination=0;
+                    if(destination==0&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id)!="")continue;
+                    choice=id;fewest=counts[id];receiver=destination;
                 }
-                if(choice!=null){Send(new GameCommand{kind=CommandKind.NeutralRecruit,target=state.site,item=choice});return;}
+                if(choice!=null)
+                {
+                    Send(new GameCommand{kind=CommandKind.NeutralRecruit,target=state.site,item=choice,
+                        actors=receiver==0?Array.Empty<int>():new[]{receiver}});
+                    return;
+                }
             }
         }
         private void ForgetMemory(int id)

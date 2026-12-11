@@ -63,7 +63,7 @@ namespace Frontier
                 world.EntityAvailable(player,definition)&&definition.id!=World.PalisadeWallNorth&&(definition.id!="dock"||world.Layout.HasWater)&&
                 (definition.id=="factory"&&factoryWagon||CanBuildWithSelection(definition.id)));
             int featuredCount=0;
-            foreach(string id in new[]{World.PalisadeWall,World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.IncaReserveHall,World.IncaRidgeCitadel,World.Sheepfold,World.SpanishRecruitmentMission,World.BritishTavern,World.Saloon})
+            foreach(string id in new[]{World.PalisadeWall,World.Torp,World.Shrine,World.Consulate,World.Dojo,World.ChineseVillage,World.WarAcademy,World.ChineseCastle,World.IncaHouse,World.IncaPlaza,World.IncaReserveHall,World.IncaRidgeCitadel,World.Sheepfold,World.SpanishRecruitmentMission,World.BritishTavern,World.Saloon,World.ItalianLoggia,World.AsianMonastery,World.NativeEmbassy})
             {
                 int index=Array.FindIndex(buildings,definition=>definition.id==id);if(index<0)continue;
                 var featured=buildings[index];
@@ -112,11 +112,13 @@ namespace Frontier
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
                 if(reason=="")reason=world.ContractHouseLimitReason(player,definition.id);
+                if(reason==""&&definition.id==World.NativeEmbassy&&!world.MayFoundNativeEmbassy(player))
+                    reason="Requires an active settlement alliance";
                 if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
                 string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":deployBank?"Bank Wagon":deployDock?"Dock Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+(deployDock?definition.time*.5f:definition.time)+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
-                if(World.IsContractHouse(definition.id))
+                if(World.IsContractHouse(definition.id)&&World.ContractHouseFor(world.Players[player].civilization)==definition.id)
                     foreach(var unit in world.ContractRoster(player))
                         description+="\n"+unit.name+" · "+ShortCost(world.UnitCost(player,unit))+" · Age "+unit.age;
                 string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":deployBank?"DEPLOY BANK":deployDock?"DEPLOY DOCK":definition.name;

@@ -52,7 +52,8 @@ namespace Frontier
             if(loggia==null||Get(loggia.id)!=loggia||!loggia.Alive||!loggia.Complete||
                 loggia.owner!=player||loggia.def.id!=ItalianLoggia)return "Select your completed Mercantile Loggia";
             if(contract==null)return "Choose an available trade contract";
-            if(loggia.queue.Count>0||Entities.Exists(entity=>entity.Alive&&entity.owner==player&&
+            if(loggia.queue.Count>=6)return "Production queue full";
+            if(Entities.Exists(entity=>entity.Alive&&entity.owner==player&&
                 entity.def.id==ItalianLoggia&&entity.queue.Exists(job=>job.kind==ItalianContractJob)))
                 return "Only one contract can be active";
             if(!CanAfford(player,contract.Cost))return "Need "+contract.Cost;
@@ -76,6 +77,14 @@ namespace Frontier
             return CommandResult.Ok("Trade contract paid");
         }
 
+        void TickItalianTradeContract(EntityState loggia,float dt)
+        {
+            var job=loggia.queue.Find(order=>order.kind==ItalianContractJob);
+            if(job==null)return;
+            job.elapsed=Math.Min(job.duration,job.elapsed+dt);
+            if(job.elapsed>=job.duration)SettleItalianContract(loggia,job);
+        }
+
         void SettleItalianContract(EntityState loggia,ProductionJob job)
         {
             var contract=GetItalianContract(job.item);
@@ -91,7 +100,7 @@ namespace Frontier
             }
             owner.resources=after;
             owner.tradeIncome+=delivery;
-            loggia.queue.RemoveAt(0);
+            loggia.queue.Remove(job);
             loggia.status="Trade contract delivered";
             RecordTransaction("ItalianContractDelivered",owner,loggia.id,0,
                 contract.Name+(bonus?" · Trade post premium":""),delivery,before);

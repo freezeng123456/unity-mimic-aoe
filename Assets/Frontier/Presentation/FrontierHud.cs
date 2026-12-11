@@ -132,6 +132,9 @@ namespace Frontier
                 key=unchecked(key*31+(game.World.PalisadeGateConversionReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.PolishFolwark)key=unchecked(key*31+(int)selected.folwarkCharter);
             if(selected?.def.id is World.PolishSejm or World.IncaHouse)key=unchecked(key*31+(int)selected.tradeMode);
+            if(selected?.def.id==World.NativeEmbassy)
+                foreach(var treaty in game.World.NeutralAllies)
+                    key=unchecked(key*31+(game.World.ActiveEmbassyTreaty(p.id,treaty)?treaty.site:0));
             if(selected?.def.id=="trade_post")
             {
                 var world=game.World;
@@ -782,6 +785,11 @@ namespace Frontier
                             ShortCost(World.DanishRequisitionCrates(order,age))+" arrives after "+World.DanishSupplySeconds+"s. "+reason,
                             game.CanSubmitOrders&&reason=="");
                     }
+                if(e.def.id==World.NativeEmbassy)
+                    foreach(var treaty in world.NeutralAllies)
+                        if(world.ActiveEmbassyTreaty(player,treaty))
+                            add("ALLIES · "+world.NeutralDefinition(treaty.id).name,()=>ShowNeutralSettlement(treaty.site,e.id),
+                                "Recruit this treaty's allies at this embassy.",true);
                 if(e.def.id==World.ItalianLoggia)
                     foreach(var contract in World.ItalianContracts)
                     {
@@ -1042,7 +1050,7 @@ namespace Frontier
             CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
             var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
         }
-        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseCommercePanels();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
+        public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseCommercePanels();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalEmbassy=0;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowGroups()
         {
             var box=Modal("CONTROL GROUPS",620);
