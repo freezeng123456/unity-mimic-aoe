@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveEarlyFederalFleetRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAmericanSteamFleetRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasSteamerRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasNavyRules(previous)&&hash==RulesHash(previous))return true;
@@ -395,6 +396,10 @@ namespace Frontier
                         Require(!independence&&route&&p.state.age>=card.age&&Array.IndexOf(p.sentCards,card.id)>=0&&
                             shipment.elapsed>=0&&Array.FindAll(p.shipments,job=>job?.card==card.id).Length==1,"Paired fleet shipment");
                     }
+                    if(card.id==FederalSloopsCard)
+                        Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
+                            Array.IndexOf(p.deck,card.id)>=0&&Array.IndexOf(p.sentCards,card.id)>=0&&shipment.elapsed>=0&&
+                            Array.FindAll(p.shipments,job=>job?.card==card.id).Length==1,"Federal Sloops shipment");
                     if(IsEdibleLivestock(card.unit))
                     {
                         Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
@@ -488,6 +493,10 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(e.ironcladBombardReadyAt)&&e.ironcladBombardReadyAt>=0&&
                     e.ironcladBombardReadyAt<=s.time+IroncladBombardCooldown+.001f&&
                     (e.ironcladBombardReadyAt==0||IsIronclad(definition.id)&&e.Alive&&e.Complete&&e.owner>=0),"Ironclad bombardment cooldown");
+                Require(SnapshotCodec.Finite(e.sloopBroadsideReadyAt)&&e.sloopBroadsideReadyAt>=0&&
+                    e.sloopBroadsideReadyAt<=s.time+SloopBroadsideCooldown+.001f&&
+                    (e.sloopBroadsideReadyAt==0||definition.id==FederalSloop&&e.Alive&&e.Complete&&e.owner>=0&&
+                        HasFederalSloops(s.players[e.owner].state.civilization)), "Sloop broadside cooldown");
                 Require(SnapshotCodec.Finite(e.fullSteamReadyAt)&&e.fullSteamReadyAt>=0&&
                     e.fullSteamReadyAt<=s.time+FullSteamCooldown+.001f&&
                     (e.fullSteamReadyAt==0||IsSteamer(definition.id)&&e.Alive&&e.Complete&&e.owner>=0&&

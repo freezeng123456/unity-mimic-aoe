@@ -50,11 +50,15 @@ namespace Frontier
 
         private static bool TexasNavyResearch(string id)=>id is TexasImperialFrigates or TexasImperialIronclads;
 
-        private int IroncladsInTransit(int player,string definition,ShipmentJob arriving)
+        private int NavalHullsInTransit(int player,string definition,ShipmentJob arriving)
         {
             int count=0;
             foreach(var shipment in P(player).shipments)
-                if(shipment!=arriving&&Rules.Card(shipment.card)?.unit==definition)count++;
+            {
+                if(shipment==arriving)continue;
+                var card=Rules.Card(shipment.card);
+                if(card?.unit==definition)count+=card.count;
+            }
             return count;
         }
 

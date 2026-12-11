@@ -11,6 +11,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveAmericanFleet(RuleCatalog rules)
         {
+            EarlyFederalFleetTests.RemoveEarlyFleet(rules);
             rules.entities=rules.entities.Where(unit=>unit.id is not (World.AmericanSteamer or World.AmericanIronclad)).ToArray();
             rules.cards=rules.cards.Where(card=>card.id is not (World.MississippiSteamersCard or World.AmericanDualFleetCard)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.MississippiSteamers).ToArray();

@@ -43,7 +43,7 @@ namespace Frontier
                 var building=Get(id);
                 if(!Eligible(building))continue;
                 if(building.def.kind==EntityKind.Unit&&target!=null)return CommandResult.Fail("Pathfinder recruits rally to terrain");
-                if(target!=null&&(building.def.id=="dock")!=target.def.waterborne)return CommandResult.Fail("Docks rally to fish; land buildings rally to land resources");
+                if(target!=null&&(building.def.id=="dock")!=target.def.waterborne)return CommandResult.Fail("Docks rally to water resources; land buildings rally to land resources");
             }
             int count=0;
             foreach(int id in command.actors)

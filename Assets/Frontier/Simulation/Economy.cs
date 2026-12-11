@@ -66,7 +66,7 @@ namespace Frontier
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
                 (IsSteamer(actor.def.id)?building.id=="dock"&&IsWater(actor.position)&&!IsTrainingTransportRecruiting(actor):
-                 building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
+                 building.id==FishTrap?actor.def.id!=FederalSloop&&actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
                     !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.def.id==FieldWorksWagon?IsFieldWorksBuilding(actor.owner,building.id):
                         actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
         }
@@ -468,7 +468,7 @@ namespace Frontier
                     return "Your team already has a road charter active or in transit";
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft||IsIronclad(shippedUnit?.id)||IsTrainingTransport(shippedUnit?.id))
+            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id is IncaRaft or FederalSloop||IsIronclad(shippedUnit?.id)||IsTrainingTransport(shippedUnit?.id))
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
@@ -619,6 +619,11 @@ namespace Frontier
             {
                 if(!TribalMarketplaceHasRoom(workplace,worker,r.id))
                 {worker.status="Waiting for a Tribal Marketplace work position";return;}
+            }
+            else if(r.def.id==HumpbackWhale)
+            {
+                if(!HasWhaleWorkSlot(worker,r))
+                {worker.status="Waiting for a whale fishing position";return;}
             }
             else
             {
@@ -1032,7 +1037,7 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||IsIronclad(d?.id)?cargoCount:shipment.quotedUnits));
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop?cargoCount:shipment.quotedUnits));
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,

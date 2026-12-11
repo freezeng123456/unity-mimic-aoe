@@ -37,6 +37,6 @@ namespace Frontier
             return path.Count>0&&(path[path.Count-1]-approach).sqrMagnitude<.01f;
         }
 
-        internal static bool FishingTarget(EntityState resource)=>resource?.def.id is "fish" or FishTrap;
+        internal static bool FishingTarget(EntityState resource)=>resource?.def.id is "fish" or FishTrap or HumpbackWhale;
     }
 }

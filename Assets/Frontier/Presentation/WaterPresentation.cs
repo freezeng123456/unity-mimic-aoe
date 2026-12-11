@@ -137,6 +137,8 @@ namespace Frontier
                 case World.Galleass:BuildGalleass(root,team,entity.owner);return true;
                 case World.Galleon:case World.PortugueseGalleon:BuildGalleon(root,team,entity.owner);return true;
                 case "fune":case "atakebune":case "tekkousen":BuildJapaneseVessel110(root,team,entity.owner,entity.def.id);return true;
+                case World.FederalSloop:BuildFederalSloop(root,team,entity.owner);return true;
+                case World.HumpbackWhale:BuildHumpbackWhale(root);return true;
                 case "fish":BuildFish(root);return true;
                 case World.FishTrap:BuildFishTrap(root,team);return true;
                 default:return false;

@@ -191,10 +191,11 @@ namespace Frontier
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);
             if(IsTrainingTransport(definition.id))count+=TrainingShipsInTransit(player,definition.id,arriving);
-            if(IsIronclad(definition.id))count+=IroncladsInTransit(player,definition.id,arriving);
+            if(IsIronclad(definition.id)||definition.id==FederalSloop)count+=NavalHullsInTransit(player,definition.id,arriving);
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
-        public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;
+        public static bool Sustainable(EntityState resource)=>resource!=null&&
+            (resource.def.id==HumpbackWhale||resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None);
         public Cost AgeCommitmentCost(int player,int age)=>
             SpanishTrastamaraCost(AgeCommitmentCost(Rules,P(player),age),SpanishTrastamaraQuote(player,age));
 

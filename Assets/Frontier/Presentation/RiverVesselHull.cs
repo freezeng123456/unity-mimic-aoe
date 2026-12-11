@@ -12,6 +12,7 @@ namespace Frontier
             {
                 "fishing_boat" => (.29f, .08f, .08f, .13f, .38f),
                 "gunboat" => (.43f, .02f, .07f, .11f, .40f),
+                World.FederalSloop => (.49f, .12f, .25f, .19f, .45f),
                 "transport_ship" => (.18f, .32f, .10f, .12f, .43f),
                 "frigate" => (.37f, .18f, .24f, .17f, .47f),
                 World.TexasIronclad or World.AmericanIronclad => (.22f, .35f, .08f, .045f, .40f),

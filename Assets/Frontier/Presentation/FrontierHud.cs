@@ -172,6 +172,9 @@ namespace Frontier
                 key=unchecked((key*31+(game.Controls.IncaConvertMode?1:0))*31+(selected.incaConvertReadyAt>game.World.Time?1:0));
             if(selected?.def.id==World.IncaRunner)
                 key=unchecked((key*31+(game.Controls.RidgeJavelinMode?1:0))*31+(selected.ridgeJavelinReadyAt>game.World.Time?1:0));
+            if(selected?.def.id==World.FederalSloop)
+                key=unchecked((key*31+(game.Controls.SloopBroadsideMode?1:0))*31+
+                    game.World.SloopBroadsideReason(p.id,selected).GetHashCode());
             if(World.IsIronclad(selected?.def.id))
                 key=unchecked((key*31+(game.Controls.IroncladBombardMode?1:0))*31+
                     (game.World.IroncladBombardCooldownRemaining(selected)>0?1:0));
@@ -842,6 +845,13 @@ namespace Frontier
                 add("FULL STEAM",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FullSteam,
                     actors=game.Controls.Selected.ToArray()}),"Move 40% faster for 8s. Recharges in 40s. Ships stay anchored while recruiting.",
                     game.CanSubmitOrders&&game.Controls.Selected.Exists(id=>game.World.CanUseFullSteam(game.LocalPlayerSlot,game.World.Get(id))));
+            if(e.def.id==World.FederalSloop)
+            {
+                string reason=game.World.SloopBroadsideReason(e.owner,e);
+                add(game.Controls.SloopBroadsideMode?"CANCEL BROADSIDE":"BROADSIDE",()=>game.Controls.BeginSloopBroadside(e.id),
+                    $"Fire three shots at a visible enemy ship or artillery unit within {World.SloopBroadsideRange:0} range. {World.SloopBroadsideCooldown:0}s recharge. "+reason,
+                    game.CanSubmitOrders&&(game.Controls.SloopBroadsideMode||reason==""));
+            }
             if(World.IsIronclad(e.def.id))
             {
                 string reason=game.World.IroncladBombardReason(e.owner,e);
@@ -1417,9 +1427,9 @@ namespace Frontier
         public void RefreshOrderSummary079(BuildPlacementPreview079 placement)
         {
             if(orders==null)return;
-            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.GalleassRamMode||game.Controls.IroncladBombardMode||game.Controls.FieldFlagMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
+            bool choosingTarget=game.Controls.SpyglassMode||game.Controls.EnvoyRallyMode||game.Controls.EmbarkMode||game.Controls.DisembarkMode||game.Controls.DockRepairMode||game.Controls.HealMode||game.Controls.IncaConvertMode||game.Controls.RidgeJavelinMode||game.Controls.GalleassRamMode||game.Controls.IroncladBombardMode||game.Controls.SloopBroadsideMode||game.Controls.FieldFlagMode||game.Controls.RepairMode||game.Controls.GarrisonMode||game.Controls.AttackMode||game.Controls.PatrolMode;
             contextLineVisible=!game.Autoplay&&!game.IsWatching&&(placement.Active||choosingTarget);
-            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.TexasFlagMode?"Inspiring Flag · Choose nearby clear land":game.Controls.BearFlagMode?"Bear Flag: choose nearby clear field ground.":game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.GalleassRamMode?"Ram · Choose enemy ship":game.Controls.IroncladBombardMode?"Bombardment · Choose enemy building":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
+            string summary=placement.Active?placement.Label:DynamicBindingLabel(game.Controls.TexasFlagMode?"Inspiring Flag · Choose nearby clear land":game.Controls.BearFlagMode?"Bear Flag: choose nearby clear field ground.":game.Controls.SpyglassMode?"Spyglass · Choose position":game.Controls.EnvoyRallyMode?"Rally · Choose position":game.Controls.EmbarkMode?"Board · Choose transport":game.Controls.DisembarkMode?"Unload · Choose shore":game.Controls.DockRepairMode?"Harbor repair · Choose dock":game.Controls.HealMode?"Heal · Choose wounded ally":game.Controls.IncaConvertMode?"Convert · Choose enemy soldier":game.Controls.GalleassRamMode?"Ram · Choose enemy ship":game.Controls.IroncladBombardMode?"Bombardment · Choose enemy building":game.Controls.SloopBroadsideMode?"Broadside · Choose ship or artillery":game.Controls.RidgeJavelinMode?"Javelin · Choose enemy soldier":game.Controls.RepairMode?"Repair [R] · Choose target":game.Controls.GarrisonMode?"Garrison [G] · Choose shelter":game.Controls.AttackMode?"Attack move · Click destination":game.Controls.PatrolMode?"Patrol · Click finish / Shift-click add":"");
             if(!contextLineVisible)summary="";
             if(game.Controls.TrySpyglassAimPoint(out _,out string reason)&&reason!="")summary+="\n"+reason;
             orders.text=summary;

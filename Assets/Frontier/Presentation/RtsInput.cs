@@ -39,19 +39,21 @@ namespace Frontier
         public bool SpyglassMode=>spyglassExplorer!=0;
         private int ridgeJavelinWarden;
         private int galleassRamShip;
-        private int ironcladBombardShip;
+        private int aimedNavalShip;
+        private CommandKind aimedNavalCommand;
         private int fieldFlagGeneral;
         private CommandKind fieldFlagCommand;
         public bool FieldFlagMode=>fieldFlagGeneral!=0;
         public bool BearFlagMode=>FieldFlagMode&&fieldFlagCommand==CommandKind.CaliforniaBearFlag;
         public bool TexasFlagMode=>FieldFlagMode&&fieldFlagCommand==CommandKind.PlantTexasFlag;
         public bool GalleassRamMode=>galleassRamShip!=0;
-        public bool IroncladBombardMode=>ironcladBombardShip!=0;
+        public bool IroncladBombardMode=>aimedNavalShip!=0&&aimedNavalCommand==CommandKind.IroncladBombardment;
+        public bool SloopBroadsideMode=>aimedNavalShip!=0&&aimedNavalCommand==CommandKind.SloopBroadside;
         private int tacticAlly=-1;
         private AllyTactic allyTactic;
         private bool AllyTacticMode=>tacticAlly>=0;
         public bool RidgeJavelinMode=>ridgeJavelinWarden!=0;
-        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||GalleassRamMode||IroncladBombardMode||FieldFlagMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode||AllyTacticMode;
+        private bool HasTargetMode=>BuildingToPlace!=""||AttackMode||PatrolMode||GarrisonMode||RepairMode||HealMode||IncaConvertMode||RidgeJavelinMode||GalleassRamMode||aimedNavalShip!=0||FieldFlagMode||EmbarkMode||DisembarkMode||DockRepairMode||EnvoyRallyMode||SpyglassMode||AllyTacticMode;
         public bool GarrisonMode;
         public bool RepairMode;
         public bool HealMode;
@@ -200,7 +202,7 @@ namespace Frontier
             });
             return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,wagon);
         }
-        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;galleassRamShip=0;ironcladBombardShip=0;fieldFlagGeneral=0;tacticAlly=-1;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
+        public void CancelTargetMode(){targetGeneration++;ResetDoubleClick();spyglassExplorer=0;ridgeJavelinWarden=0;galleassRamShip=0;aimedNavalShip=0;aimedNavalCommand=default;fieldFlagGeneral=0;tacticAlly=-1;BuildingToPlace="";palisadeStart=null;palisadePreviewRefreshAt=0;ageWonderChoice="";ageWonderTown=0;AttackMode=false;PatrolMode=false;addingPatrolWaypoints=false;GarrisonMode=false;RepairMode=false;HealMode=false;IncaConvertMode=false;EmbarkMode=false;DisembarkMode=false;DockRepairMode=false;EnvoyRallyMode=false;}
 
         public void BeginAllyTactic(int ally,AllyTactic tactic)
         {
@@ -448,18 +450,28 @@ namespace Frontier
             game.Hud.InvalidateActions();
         }
 
-        public void BeginIroncladBombardment(int actor)
+        public void BeginIroncladBombardment(int actor)=>BeginNavalShot(actor,CommandKind.IroncladBombardment);
+        public void BeginSloopBroadside(int actor)=>BeginNavalShot(actor,CommandKind.SloopBroadside);
+
+        private void BeginNavalShot(int actor,CommandKind command)
         {
-            bool wasChoosing=IroncladBombardMode;
+            bool wasChoosing=aimedNavalShip!=0&&aimedNavalCommand==command;
             SuppressWorldInput();
             CancelTargetMode();
-            if(!wasChoosing&&game.CanSubmitOrders&&Selected.Contains(actor)&&
-                game.World.IroncladBombardReason(LocalPlayer,game.World.Get(actor))=="")ironcladBombardShip=actor;
+            if(!wasChoosing&&game.CanSubmitOrders&&Selected.Contains(actor))
+            {
+                var ship=game.World.Get(actor);
+                string reason=command==CommandKind.SloopBroadside?game.World.SloopBroadsideReason(LocalPlayer,ship):
+                    game.World.IroncladBombardReason(LocalPlayer,ship);
+                if(reason==""){aimedNavalShip=actor;aimedNavalCommand=command;}
+            }
             game.Hud.InvalidateActions();
         }
 
-        private EntityState IroncladTarget(Vector2 screen)=>Pick(screen,command:true,
-            eligible:e=>e.def.kind==EntityKind.Building&&game.World.AreEnemies(LocalPlayer,e.owner));
+        private EntityState NavalShotTarget(Vector2 screen)=>Pick(screen,command:true,
+            eligible:e=>game.World.AreEnemies(LocalPlayer,e.owner)&&(SloopBroadsideMode?
+                e.def.kind==EntityKind.Unit&&(e.def.waterborne||(e.def.tags&Tags.Artillery)!=0):
+                e.def.kind==EntityKind.Building));
 
         public bool TryIroncladBombardAim(out Vector2 point)
         {
@@ -467,8 +479,8 @@ namespace Frontier
             if(!IroncladBombardMode||Mouse.current==null||!game.CanSubmitOrders||game.Hud.ModalVisible)return false;
             Vector2 cursor=Mouse.current.position.ReadValue();
             if(game.Hud.BlocksWorldInput(cursor))return false;
-            var target=IroncladTarget(cursor);
-            if(game.World.IroncladBombardTargetReason(LocalPlayer,game.World.Get(ironcladBombardShip),target)!="")return false;
+            var target=NavalShotTarget(cursor);
+            if(game.World.IroncladBombardTargetReason(LocalPlayer,game.World.Get(aimedNavalShip),target)!="")return false;
             point=target.position;
             return true;
         }
@@ -518,7 +530,7 @@ namespace Frontier
                 accepted?.Invoke();
             };
         }
-        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+ironcladBombardShip+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode+"/"+fieldFlagGeneral+"/"+tacticAlly+"/"+allyTactic;
+        private string TargetSignature()=>BuildingToPlace+"/"+ageWonderChoice+"/"+AttackMode+"/"+PatrolMode+"/"+GarrisonMode+"/"+RepairMode+"/"+HealMode+"/"+IncaConvertMode+"/"+ridgeJavelinWarden+"/"+aimedNavalShip+"/"+aimedNavalCommand+"/"+EmbarkMode+"/"+DisembarkMode+"/"+DockRepairMode+"/"+EnvoyRallyMode+"/"+SpyglassMode+"/"+fieldFlagGeneral+"/"+tacticAlly+"/"+allyTactic;
         public void MinimapOrder(Vector2 point,bool right)=>MinimapOrder(point,right,Shift);
         private void MinimapOrder(Vector2 point,bool right,bool append)
         {
@@ -532,6 +544,7 @@ namespace Frontier
             else if(EmbarkMode||DockRepairMode)game.Notify("Choose a visible transport or friendly harbor in the world view");
             else if(HealMode)game.Notify("Heal: choose a visible wounded friendly or allied land unit in the world view");
             else if(GalleassRamMode)game.Notify("Choose a visible enemy ship in the world view");
+            else if(SloopBroadsideMode)game.Notify("Choose a visible enemy ship or artillery unit");
             else if(IroncladBombardMode)game.Notify("Choose a visible enemy building in the world view");
             else if(IncaConvertMode||RidgeJavelinMode)game.Notify("Choose a visible enemy soldier in the world view");
             else if(RepairMode)game.Notify("Repair: choose a visible damaged friendly target");
@@ -549,7 +562,7 @@ namespace Frontier
             if(game==null||input==null)return;
             if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)||
                 RidgeJavelinMode&&!Selected.Contains(ridgeJavelinWarden)||GalleassRamMode&&!Selected.Contains(galleassRamShip)||
-                IroncladBombardMode&&!Selected.Contains(ironcladBombardShip)||FieldFlagMode&&!Selected.Contains(fieldFlagGeneral)))CancelTargetMode();
+                aimedNavalShip!=0&&!Selected.Contains(aimedNavalShip)||FieldFlagMode&&!Selected.Contains(fieldFlagGeneral)))CancelTargetMode();
             if(input.TakePointerReset())
             {ResetDoubleClick();game.Hud.CancelUiPointer();beganWorld=false;beganMinimap=false;Dragging=false;}
             // Only UI edges wait for newly rebuilt graphics. World commands and
@@ -746,11 +759,11 @@ namespace Frontier
                         actors=new[]{galleassRamShip},target=target?.id??0},GuardTargetResult(CancelTargetMode));
                     beganWorld=false;return;
                 }
-                if(IroncladBombardMode)
+                if(aimedNavalShip!=0)
                 {
-                    var target=IroncladTarget(pointer);
-                    game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.IroncladBombardment,
-                        actors=new[]{ironcladBombardShip},target=target?.id??0},GuardTargetResult(CancelTargetMode));
+                    var target=NavalShotTarget(pointer);
+                    game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=aimedNavalCommand,
+                        actors=new[]{aimedNavalShip},target=target?.id??0},GuardTargetResult(CancelTargetMode));
                     beganWorld=false;return;
                 }
                 if(RidgeJavelinMode)

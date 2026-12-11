@@ -206,7 +206,8 @@ namespace Frontier
             }
             if(selected.def.resource!=ResourceKind.None)
             {
-                string remaining=World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";
+                string remaining=selected.def.id==World.HumpbackWhale?"Sustainable coin · 4 fishing positions":
+                    World.Sustainable(selected)?"Sustainable":selected.remaining.ToString("0")+" remaining";
                 details.text=selected.def.resource+" · "+remaining+$"\nGather {selected.def.gatherRate:0.##}/s per settler";
             }
             else

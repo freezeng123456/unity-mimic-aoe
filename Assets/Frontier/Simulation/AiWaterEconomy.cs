@@ -142,7 +142,8 @@ namespace Frontier
                 ResetFishingRetirement();
                 if(reason!="")return;
             }
-            if(next==fishing?.id&&plan.fish!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=plan.fish.id});
+            var gatheringSite=plan.fish??plan.whale;
+            if(next==fishing?.id&&gatheringSite!=null)Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{dock.id},target=gatheringSite.id});
             Send(new GameCommand{kind=CommandKind.Train,actors=new[]{dock.id},item=next});
         }
 
@@ -275,7 +276,7 @@ namespace Frontier
         {
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||World.IsSteamer(boat.def.id)||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
+                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||World.IsSteamer(boat.def.id)||boat.def.id==World.FederalSloop||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
                     (boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||boat.orders.Count>0&&
                         (boat.orders.Peek().kind==OrderKind.TransportBerth||boat.orders.Peek().kind==OrderKind.Disembark)))continue;
                 AssignFishingUnit(boat,own,enemies);
@@ -331,7 +332,9 @@ namespace Frontier
             bool gathering=order?.kind==OrderKind.Gather;
             var current=gathering?world.Get(boat.orders.Peek().target):null;
             if(current!=null&&investment.FishingRouteSafe(boat,current,enemies))return true;
-            var fish=investment.NearestFish(boat,enemies,out _,out _);
+            var fish=world.Players[player].resources.coin<150?investment.NearestWhale(boat,enemies):null;
+            fish??=investment.NearestFish(boat,enemies,out _,out _);
+            fish??=investment.NearestWhale(boat,enemies);
             if(fish!=null)
                 return Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Gather,target=fish.id}).accepted;
             if(!gathering&&!Threatened(boat.position,enemies))return false;
@@ -377,7 +380,7 @@ namespace Frontier
             {
                 if(!boat.Alive||!boat.def.waterborne||!boat.Military||IsAssignedToAllyNavalAttack(boat.id))continue;
                 bool trainingTransport=World.IsTrainingTransport(boat.def.id);
-                bool armedTransport=trainingTransport||World.IsIronclad(boat.def.id);
+                bool armedTransport=trainingTransport||World.IsIronclad(boat.def.id)||boat.def.id==World.FederalSloop;
                 if(boat.def.transportShip&&(!armedTransport||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
                     boat.orders.Count>0&&boat.orders.Peek().kind is OrderKind.TransportBerth or OrderKind.Disembark))continue;
                 if(World.IsTrainingTransportRecruiting(boat))
@@ -400,6 +403,12 @@ namespace Frontier
                 }
                 if(boat.def.id==World.Galleass&&TryGalleassAbility(boat,enemies))continue;
                 if(World.IsIronclad(boat.def.id)&&TryIroncladBombardment(boat,enemies))continue;
+                if(boat.def.id==World.FederalSloop&&world.SloopBroadsideReason(player,boat)=="")
+                {
+                    var victim=enemies.Find(enemy=>world.SloopBroadsideTargetReason(player,boat,enemy)=="");
+                    if(victim!=null&&Send(new GameCommand{kind=CommandKind.SloopBroadside,actors=new[]{boat.id},target=victim.id}).accepted)
+                        continue;
+                }
                 if(trainingTransport&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
                     world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=world.RangedRange(enemy)+2)&&
                     world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;
@@ -419,7 +428,7 @@ namespace Frontier
                     if(boat.orders.Count==0||boat.orders.Peek().kind!=OrderKind.Attack||boat.orders.Peek().target!=target.id)
                         Send(new GameCommand{kind=CommandKind.Order,actors=new[]{boat.id},order=OrderKind.Attack,target=target.id});
                 }
-                else if(boat.def.id==World.IncaRaft&&AssignFishingUnit(boat,own,enemies))continue;
+                else if((boat.def.id is World.IncaRaft or World.FederalSloop)&&AssignFishingUnit(boat,own,enemies))continue;
                 else if(boat.orders.Count==0)
                 {
                     // Follow authored channel points, including branch heads

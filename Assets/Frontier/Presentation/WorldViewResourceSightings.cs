@@ -28,7 +28,7 @@ namespace Frontier
                     TintRememberedGeometry(ProceduralArt.BuildEntity(entity,root,mapId:world.MapId));
                     rememberedResources.Add(site.id,root);
                 }
-                var position=new Vector3(site.position.x,world.SurfaceHeight(site.position,site.definition=="fish"),site.position.y);
+                var position=new Vector3(site.position.x,world.SurfaceHeight(site.position,site.definition is "fish" or World.HumpbackWhale),site.position.y);
                 if(root.position!=position)root.position=position;
             }
             staleResourceViews.Clear();
@@ -62,10 +62,11 @@ namespace Frontier
                 "mine"=>new Color32(224,193,112,255),
                 "trade_socket"=>new Color32(224,163,97,255),
                 "fish"=>new Color32(117,199,218,255),
+                World.HumpbackWhale=>new Color32(231,208,126,255),
                 _=>new Color32(204,148,109,255)
             };
             if(remembered)color=Color32.Lerp(Hidden,color,.65f);
-            Diamond(mapPixels,position,color,definition is "mine" or "trade_socket"?3:2);
+            Diamond(mapPixels,position,color,definition is "mine" or "trade_socket" or World.HumpbackWhale?3:2);
         }
     }
 }

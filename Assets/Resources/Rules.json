@@ -4280,6 +4280,48 @@
       "canReceiveHealing": false
     },
     {
+      "id": "federal_sloop",
+      "name": "Sloop",
+      "description": "Fast armed scout and transport. Fishes or gathers coin from whales and fires a charged broadside at enemy ships or artillery.",
+      "producer": "dock",
+      "kind": 0,
+      "tags": 2048,
+      "cost": {
+        "wood": 200,
+        "coin": 200
+      },
+      "hp": 560,
+      "radius": 0.86,
+      "speed": 4.2,
+      "vision": 28,
+      "damage": 26,
+      "siegeDamage": 30,
+      "range": 12,
+      "period": 2.9,
+      "windup": 0.42,
+      "projectileSpeed": 24,
+      "damageKind": 1,
+      "rangedResist": 0.23,
+      "siegeResist": 0.1,
+      "time": 40,
+      "population": 3,
+      "age": 2,
+      "batch": 1,
+      "gatherMultiplier": 0.78,
+      "trainXp": 35,
+      "killXp": 52,
+      "waterborne": true,
+      "fishingBoat": true,
+      "repairCost": {
+        "wood": 200,
+        "coin": 200
+      },
+      "canReceiveHealing": false,
+      "trainingLimit": 5,
+      "transportShip": true,
+      "transportCapacity": 12
+    },
+    {
       "id": "gunboat",
       "name": "Gunboat",
       "description": "Armed river vessel. Can bombard visible enemy vessels, soldiers and riverbank buildings while remaining on the water.",
@@ -4337,6 +4379,20 @@
         "coin": 100
       },
       "canReceiveHealing": false
+    },
+    {
+      "id": "humpback_whale",
+      "name": "Humpback Whale",
+      "description": "Sustainable offshore coin. Up to four fishing vessels may work one whale at a time.",
+      "kind": 2,
+      "tags": 0,
+      "hp": 100,
+      "radius": 1.65,
+      "vision": 0,
+      "waterborne": true,
+      "resource": 3,
+      "amount": 1,
+      "gatherRate": 0.5
     },
     {
       "id": "fish",
@@ -21938,6 +21994,15 @@
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
+    },
+    {
+      "id": "federal_two_sloops",
+      "name": "2 Sloops",
+      "description": "Send two Sloops to your completed harbor. The first five hulls include units ordered at Docks and shipments in transit.",
+      "age": 2,
+      "unit": "federal_sloop",
+      "count": 2,
+      "travel": 38
     },
     {
       "id": "usa_paired_steam_fleet",

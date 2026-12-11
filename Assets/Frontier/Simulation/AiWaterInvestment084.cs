@@ -14,7 +14,7 @@ namespace Frontier
             public Vector2 dockPoint;
             public int dockId,fishingTarget;
             public float reachableFish,foodDeficit;
-            public EntityState fish;
+            public EntityState fish,whale;
             public string nextShip="";
             public Cost cost;
         }
@@ -76,6 +76,11 @@ namespace Frontier
                 int finite=rate>0?Mathf.FloorToInt(available/(rate*MinimumFishingSeconds)):0;
                 if(supply>0&&finite>0)
                     result.fishingTarget=Mathf.Min(4,finite,Math.Max(1,Mathf.CeilToInt(result.foodDeficit/supply)));
+            }
+            if(result.fish==null&&p.resources.coin<150)
+            {
+                result.whale=NearestWhale(vessel,dangers);
+                if(result.whale!=null)result.fishingTarget=2;
             }
             int hostileFleet=0;bool heavyFleet=false,shoreTarget=false;
             if(!world.TreatyActive)foreach(var enemy in world.Entities)
@@ -287,11 +292,18 @@ namespace Frontier
         {
             int budget=2;return FindFish(boat,dangers,ref budget,out available,out trip);
         }
-        EntityState FindFish(EntityState boat,List<EntityState> dangers,ref int budget,out float available,out float trip)
+        public EntityState NearestWhale(EntityState boat,List<EntityState> dangers)
+        {
+            int budget=2;
+            return FindFish(boat,dangers,ref budget,out _,out _,ResourceKind.Coin);
+        }
+        EntityState FindFish(EntityState boat,List<EntityState> dangers,ref int budget,out float available,out float trip,
+            ResourceKind resource=ResourceKind.Food)
         {
             available=0;trip=float.MaxValue;var candidates=new List<EntityState>();
             foreach(var fish in world.Entities)
-                if(World.FishingTarget(fish)&&world.GatherableResource(player,fish)&&PointSafe(fish.position,dangers))candidates.Add(fish);
+                if(World.FishingTarget(fish)&&fish.def.resource==resource&&world.GatherableResource(player,fish)&&PointSafe(fish.position,dangers)&&
+                    (resource!=ResourceKind.Coin||world.WhaleWorkAvailable(fish,player,boat)))candidates.Add(fish);
             candidates.Sort((a,b)=>{
                 int rank=(a.def.id==World.FishTrap).CompareTo(b.def.id==World.FishTrap);
                 if(rank!=0)return rank;
@@ -303,7 +315,7 @@ namespace Frontier
             {
                 var fish=candidates[i];var goal=world.WorkPoint(fish,boat);var arrival=new EntityState{def=boat.def,position=goal};
                 if(world.EdgeDistance(arrival,fish)>1.5f||!Route(boat.position,goal,boat.def.radius,dangers,ref budget,out float distance))continue;
-                available+=fish.def.id==World.FishTrap?world.GatherRate(boat,fish)*FoodWindow:fish.remaining;
+                available+=World.Sustainable(fish)?world.GatherRate(boat,fish)*FoodWindow:fish.remaining;
                 if(result==null||result.def.id==fish.def.id&&(distance<trip||distance==trip&&fish.id<result.id))
                 {result=fish;trip=distance;}
             }

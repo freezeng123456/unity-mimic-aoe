@@ -210,6 +210,7 @@ namespace Frontier
                     Require(!definition.revolutionary,"revolution troops are obtained through the paid match commitment");
                     Require(Point(p.position)&&Owner(p.owner,players,true)&&Number(p.remaining,-1,1000000)&&(p.remaining==-1||p.remaining>=0),"placement position/owner/remaining");
                     Require(resources?p.complete:true,"resources must be complete");
+                    Require(p.definition!=World.HumpbackWhale||p.owner==-1,"whales are neutral resources");
                     Require(!resources||!string.IsNullOrEmpty(definition.id),"resource definition");
                     if(definition.kind==EntityKind.Unit)initialUnits.Add(p.id,definition);
                 }

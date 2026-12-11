@@ -17,7 +17,7 @@ namespace Frontier
         private readonly List<int> expiredResourceSightings=new List<int>();
 
         internal static bool ChartedResource(string definition)
-            =>definition is "mine" or "fish" or "trade_socket" ||
+            =>definition is "mine" or "fish" or HumpbackWhale or "trade_socket" ||
               !string.IsNullOrEmpty(definition)&&definition.StartsWith("treasure_",StringComparison.Ordinal);
 
         public IEnumerable<ResourceSighting> ResourcesLastSeenBy(int observer)
@@ -42,7 +42,7 @@ namespace Frontier
             foreach(var entity in Entities)
             {
                 if(entity.owner!=-1||entity.def.kind!=EntityKind.Resource||!entity.Alive||!ChartedResource(entity.def.id))continue;
-                if(entity.def.resource!=ResourceKind.None&&entity.remaining<=0)continue;
+                if(entity.def.resource!=ResourceKind.None&&entity.remaining<=0&&!Sustainable(entity))continue;
                 var sighting=new ResourceSighting{id=entity.id,definition=entity.def.id,position=entity.position};
                 foreach(var observer in Players)
                     if(IsVisible(observer.id,entity))observer.resourceSightings[entity.id]=sighting;
@@ -57,7 +57,7 @@ namespace Frontier
             float distance=2.2f*2.2f;
             foreach(var candidate in player.resourceSightings.Values)
             {
-                if(candidate.definition is not ("mine" or "fish"))continue;
+                if(candidate.definition is not ("mine" or "fish" or HumpbackWhale))continue;
                 float delta=(candidate.position-point).sqrMagnitude;
                 if(delta>distance||delta==distance&&site.id!=0&&candidate.id>site.id)continue;
                 var visibility=Fog.At(observer,candidate.position);
@@ -72,7 +72,7 @@ namespace Frontier
         public static bool CanSurveyResource(EntityState actor,ResourceSighting site)
             =>actor!=null&&actor.Alive&&actor.garrisonedIn==0&&
                 (site.definition=="mine"&&actor.Worker&&!actor.def.waterborne||
-                    site.definition=="fish"&&actor.def.fishingBoat&&actor.def.waterborne);
+                    site.definition is "fish" or HumpbackWhale&&actor.def.fishingBoat&&actor.def.waterborne);
 
         private void TickResourceSurvey(EntityState actor,UnitOrder order,float dt)
         {

@@ -9,6 +9,7 @@ namespace Frontier
             var entity=rules.Entity(id);if(entity==null)return false;
             if(!string.IsNullOrEmpty(entity.civilization)&&entity.civilization!=civilization)return false;
             if(id==World.Galleon&&World.TrainingTransportFor(civilization)!=World.Galleon)return false;
+            if(id==World.FederalSloop&&!World.HasFederalSloops(civilization))return false;
             return entity.excludedCivilizations==null||Array.IndexOf(entity.excludedCivilizations,civilization)<0;
         }
         public static bool CardAllowed(RuleCatalog rules,string civilization,CardDef card)
@@ -102,7 +103,7 @@ namespace Frontier
                     id=="spanish_battery_3"||id=="card_spanish_caballeros"||id==World.SpanishCrossbowCompany||id==World.PortugueseCrossbowShipment||
                     id=="german_doppelsoldner_company_2"||id=="german_heavy_battery_4"||
                     id=="swedish_leather_battery_3"||id=="swedish_royal_caroleans_5"||
-                    id==World.AmericanDualFleetCard||id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3"||id=="japanese_genbukan_dojo_3";
+                    id==World.FederalSloopsCard||id==World.AmericanDualFleetCard||id=="japanese_flaming_arrow_battery_3"||id=="japanese_yabusame_patrol_3"||id=="japanese_genbukan_dojo_3";
                 case "technology": return id==World.GloriousRevolutionCard||id==World.BritishRangersCard||id==World.SiegeArcheryCard||id=="card_coast_yeomen"||id=="card_coast_foundry_sawmills"||id=="card_river_stadswacht_charter"||
                     id=="card_france_remount_depots"||id=="ottoman_field_imams_4"||id=="card_ottoman_siege_establishment"||
                     id==World.PalaceIntrigueCard||id==World.MosqueConstructionCard||

@@ -206,7 +206,7 @@ namespace Frontier
             }
             foreach(var b in doc.bridges){var normal=new Vector2(-b.direction.y,b.direction.x);Line(b.center-b.direction*(b.halfLength+b.rampLength),b.center+b.direction*(b.halfLength+b.rampLength),new Color32(195,164,89,255),Mathf.CeilToInt(b.halfWidth));Line(b.center-normal*b.halfWidth,b.center+normal*b.halfWidth,Color.white);}
             for(int i=1;i<doc.tradeRoute.Length;i++)Line(doc.tradeRoute[i-1],doc.tradeRoute[i],new Color32(203,176,130,255),0);
-            foreach(var e in doc.resources)Dot(e.position,e.definition=="fish"?new Color32(144,222,236,255):e.definition=="mine"?new Color32(235,191,74,255):new Color32(145,174,106,255),1);
+            foreach(var e in doc.resources)Dot(e.position,e.definition=="fish"?new Color32(144,222,236,255):e.definition==World.HumpbackWhale?new Color32(231,208,126,255):e.definition=="mine"?new Color32(235,191,74,255):new Color32(145,174,106,255),1);
             foreach(var e in doc.objects)Dot(e.position,e.owner<0?Color.gray:ProceduralArt.OwnerColor(e.owner),2);
             foreach(var socket in doc.tradeSockets)Dot(socket.position,new Color32(255,241,206,255),2);
             foreach(var treasure in doc.treasures)Dot(treasure.position,new Color32(238,170,90,255),2);
