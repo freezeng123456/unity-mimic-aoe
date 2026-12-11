@@ -11,6 +11,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveSteamer(RuleCatalog rules)
         {
+            FederalSteamFleetTests.RemoveAmericanFleet(rules);
             rules.entities=rules.entities.Where(unit=>unit.id!=World.TexasSteamer).ToArray();
             rules.cards=rules.cards.Where(card=>card.id!=World.TexasDualFleetCard).ToArray();
             var texas=rules.revolutions.Single(route=>route.id==World.TexasRevolt);

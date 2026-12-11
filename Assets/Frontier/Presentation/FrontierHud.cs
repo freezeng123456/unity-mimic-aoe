@@ -112,6 +112,7 @@ namespace Frontier
                     (actor.orders.Count>0&&actor.orders.Peek().kind==OrderKind.Scout?4:0)+(actor.autoHeal?8:0);
                 if(game.World.CanSprintRavine(actor,game.LocalPlayerSlot))state+=16;
                 if(actor.def.waterborne&&game.World.CanScout(actor))state+=32;
+                if(game.World.CanUseFullSteam(game.LocalPlayerSlot,actor))state+=64;
                 unchecked{key=key*31+state;}
             }
             // Arrival and release change the Ungarrison count and availability.
@@ -171,7 +172,7 @@ namespace Frontier
                 key=unchecked((key*31+(game.Controls.IncaConvertMode?1:0))*31+(selected.incaConvertReadyAt>game.World.Time?1:0));
             if(selected?.def.id==World.IncaRunner)
                 key=unchecked((key*31+(game.Controls.RidgeJavelinMode?1:0))*31+(selected.ridgeJavelinReadyAt>game.World.Time?1:0));
-            if(selected?.def.id==World.TexasIronclad)
+            if(World.IsIronclad(selected?.def.id))
                 key=unchecked((key*31+(game.Controls.IroncladBombardMode?1:0))*31+
                     (game.World.IroncladBombardCooldownRemaining(selected)>0?1:0));
             if(selected?.def.id==World.Galleass)
@@ -837,7 +838,11 @@ namespace Frontier
                     actors=new[]{e.id}}),FrontierLocale.Translate(interfaceLanguage,"Fire 16 shots around the ship.")+" "+recharge+" "+FrontierLocale.Translate(interfaceLanguage,roundel),
                     game.CanSubmitOrders&&roundel=="");
             }
-            if(e.def.id==World.TexasIronclad)
+            if(game.Controls.Selected.Exists(id=>World.IsSteamer(game.World.Get(id)?.def.id)))
+                add("FULL STEAM",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FullSteam,
+                    actors=game.Controls.Selected.ToArray()}),"Move 40% faster for 8s. Recharges in 40s. Ships stay anchored while recruiting.",
+                    game.CanSubmitOrders&&game.Controls.Selected.Exists(id=>game.World.CanUseFullSteam(game.LocalPlayerSlot,game.World.Get(id))));
+            if(World.IsIronclad(e.def.id))
             {
                 string reason=game.World.IroncladBombardReason(e.owner,e);
                 add(game.Controls.IroncladBombardMode?"CANCEL BOMBARDMENT":"COASTAL BOMBARDMENT",()=>game.Controls.BeginIroncladBombardment(e.id),
@@ -1119,8 +1124,8 @@ namespace Frontier
         {
             string price=ShipmentPriceSuffix(card);
             var unit=game.Rules.Entity(card.unit);
-            if(card.id==World.TexasDualFleetCard)
-                return "1 Ironclad + 1 Steamer · "+(unit.population+game.Rules.Entity(World.TexasSteamer).population)+" population";
+            if(World.PairedFleetSteamer(card.id) is string secondShip)
+                return "1 Ironclad + 1 Steamer · "+(unit.population+game.Rules.Entity(secondShip).population)+" population";
             if(unit!=null)
             {
                 if(card.id==World.SpanishReconquistaCard)return "Up to 10 Conquistadors · Recruitment Mission";

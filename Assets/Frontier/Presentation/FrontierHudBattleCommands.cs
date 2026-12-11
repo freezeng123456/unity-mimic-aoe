@@ -73,7 +73,8 @@ namespace Frontier
             if(text.Contains("DISBAND")||text.Contains("RETIRE")||text.Contains("CANCEL"))return BattleCommandIcon.Glyph.Cancel;
             if(text.Contains("GARRISON")||text.Contains("SETTLEMENT"))return BattleCommandIcon.Glyph.Fort;
             if(text=="RAM")return BattleCommandIcon.Glyph.Attack;
-            if(text=="ROUNDEL")return BattleCommandIcon.Glyph.Cannon;
+            if(text=="ROUNDEL"||text=="COASTAL BOMBARDMENT")return BattleCommandIcon.Glyph.Cannon;
+            if(text=="FULL STEAM")return BattleCommandIcon.Glyph.Ship;
             if(text.Contains("SHIP")||text.Contains("BOARD")||text.Contains("UNLOAD")||text.Contains("PASSENGER"))return BattleCommandIcon.Glyph.Ship;
             if(text.Contains("GROUP")||text.Contains("BATCH"))return BattleCommandIcon.Glyph.Group;
             if(text.StartsWith("PALISADE")||text.EndsWith(" GATE",StringComparison.Ordinal))return BattleCommandIcon.Glyph.Fort;

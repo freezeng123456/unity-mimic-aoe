@@ -7,7 +7,7 @@ namespace Frontier
     {
         static void BuildFleetVessel(Transform root,Color team,int owner,string role)
         {
-            bool transport=role=="transport_ship",frigate=role=="frigate",ironclad=role==World.TexasIronclad;
+            bool transport=role=="transport_ship",frigate=role=="frigate",ironclad=World.IsIronclad(role);
             var rig=root.gameObject.AddComponent<UnitRig>();var motion=root.gameObject.AddComponent<BoatPresentationMotion>();
             var hull=new ArchitecturalGeometry();var deck=new ArchitecturalGeometry();
             float width=transport?.92f:frigate?1.08f:ironclad?1.17f:1.03f;
@@ -42,7 +42,7 @@ namespace Frontier
                 var cannon=new GameObject("Frigate broadside recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(.65f,.64f,.2f);
                 var iron=new ArchitecturalGeometry();iron.Cylinder(Vector3.zero,.12f,.61f,Iron,14,Quaternion.Euler(0,0,90));iron.Create(cannon,"Frigate recoil battery");rig.Barrel=cannon;rig.ArtilleryRecoil=.10f;
             }
-            else if(role==World.TexasSteamer)
+            else if(World.IsSteamer(role))
             {
                 var ivory=ArchitecturalMaterials.Get(Surface.Wood,new Color(.76f,.68f,.53f));
                 deck.Box(new Vector3(0,.66f,-.56f),new Vector3(1.36f,.56f,1.38f),ivory);

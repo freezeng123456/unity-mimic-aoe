@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveAmericanSteamFleetRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasSteamerRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasNavyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasEconomyRules(previous)&&hash==RulesHash(previous))return true;
@@ -385,10 +386,15 @@ namespace Frontier
                 {
                     var card=rules.Card(shipment?.card);
                     Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
-                    if(card.id==TexasDualFleetCard)
-                        Require(!independence&&p.state.revolutionId==TexasRevolt&&p.state.politicalPhase!=PoliticalPhase.Empire&&
-                            p.state.age>=card.age&&Array.IndexOf(p.sentCards,card.id)>=0&&shipment.elapsed>=0&&
-                            Array.FindAll(p.shipments,job=>job?.card==card.id).Length==1,"Texas paired fleet shipment");
+                    if(PairedFleetSteamer(card.id)!=null)
+                    {
+                        bool route=card.id==TexasDualFleetCard
+                            ?p.state.revolutionId==TexasRevolt&&p.state.politicalPhase!=PoliticalPhase.Empire
+                            :p.state.civilization==UnitedStates&&p.state.politicalPhase==PoliticalPhase.Empire&&
+                                Array.IndexOf(p.deck,card.id)>=0;
+                        Require(!independence&&route&&p.state.age>=card.age&&Array.IndexOf(p.sentCards,card.id)>=0&&
+                            shipment.elapsed>=0&&Array.FindAll(p.shipments,job=>job?.card==card.id).Length==1,"Paired fleet shipment");
+                    }
                     if(IsEdibleLivestock(card.unit))
                     {
                         Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
@@ -402,6 +408,9 @@ namespace Frontier
                         committedRafts[i]+=card.count;
                     }
                 }
+                if(Array.IndexOf(p.technologies,MississippiSteamers)>=0)
+                    Require(!independence&&p.state.civilization==UnitedStates&&p.state.age>=3&&
+                        PoliticalCardDelivered(p,MississippiSteamersCard), "Mississippi Steamers charter");
                 Require(ValidPapalGuardTechnologies(p),"Spanish Papal Guard technology prerequisites");
                 Require(ValidPortugueseOrdenancaPlayer(rules,p),"Portuguese Ordenança prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
@@ -478,7 +487,11 @@ namespace Frontier
                     "Galleass ability cooldown");
                 Require(SnapshotCodec.Finite(e.ironcladBombardReadyAt)&&e.ironcladBombardReadyAt>=0&&
                     e.ironcladBombardReadyAt<=s.time+IroncladBombardCooldown+.001f&&
-                    (e.ironcladBombardReadyAt==0||definition.id==TexasIronclad&&e.Alive&&e.Complete&&e.owner>=0),"Ironclad bombardment cooldown");
+                    (e.ironcladBombardReadyAt==0||IsIronclad(definition.id)&&e.Alive&&e.Complete&&e.owner>=0),"Ironclad bombardment cooldown");
+                Require(SnapshotCodec.Finite(e.fullSteamReadyAt)&&e.fullSteamReadyAt>=0&&
+                    e.fullSteamReadyAt<=s.time+FullSteamCooldown+.001f&&
+                    (e.fullSteamReadyAt==0||IsSteamer(definition.id)&&e.Alive&&e.Complete&&e.owner>=0&&
+                        ValidTrainingTransportOwner(s.players[e.owner],definition.id)), "Steamer ability cooldown");
                 Require(SnapshotCodec.Finite(e.ridgeJavelinReadyAt)&&e.ridgeJavelinReadyAt>=0&&e.ridgeJavelinReadyAt<=s.time+RidgeJavelinCooldown+.001f&&
                     (e.ridgeJavelinReadyAt==0||definition.id==IncaRunner&&e.owner>=0&&e.Alive&&
                         s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2),"Trail Warden javelin cooldown");

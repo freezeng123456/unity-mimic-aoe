@@ -497,9 +497,17 @@ namespace Frontier
                         if(Find(own,"dock")==null||!own.Exists(ship=>ship.Alive&&ship.def.id is "frigate" or World.TexasIronclad))continue;
                         score+=95;
                     }
-                    if((id is World.TexasIroncladCard or World.TexasDualFleetCard)&&
-                        combatEnemies.Exists(enemy=>enemy.def.waterborne&&enemy.def.damage>0))score+=75;
-                    if(id==World.TexasDualFleetCard)score+=40;
+                    if(World.IsIronclad(card.unit)&&combatEnemies.Exists(enemy=>enemy.def.waterborne&&enemy.def.damage>0))score+=75;
+                    if(World.PairedFleetSteamer(id)!=null)
+                    {
+                        if(world.ShipmentPopulation(player,card)>room)continue;
+                        score+=40;
+                    }
+                    if(id==World.MississippiSteamersCard)
+                    {
+                        if(!own.Exists(ship=>ship.Alive&&ship.def.id==World.AmericanSteamer))continue;
+                        score+=70;
+                    }
                     if(id==World.TexasFortifiedHaciendasCard&&workers.Count>=8&&underAttack)score+=65;
                     if(id==World.BankWagonCard)score+=Find(own,"bank")==null?85:64;
                     if(id==World.DutchBranchCharterCard&&own.FindAll(unit=>unit.def.id=="bank").Count>=world.CountingHouseLimit(player))score+=45;

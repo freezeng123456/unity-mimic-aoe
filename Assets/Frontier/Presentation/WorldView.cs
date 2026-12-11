@@ -758,7 +758,7 @@ namespace Frontier
             UnitAnimation.Apply(visual.rig,pose,world.Time);
             if(visual.boatMotion!=null)
             {
-                visual.boatMotion.Apply(pose,world.Time);
+                visual.boatMotion.Apply(pose,world.Time,World.FullSteamActive(entity,world.Time));
                 visual.boatMotion.ApplyHullPose(visual.facing,pose,entity.hp/world.MaxHp(entity),world.Time-visual.deathAt,world.Time,entity.id);
                 return;
             }

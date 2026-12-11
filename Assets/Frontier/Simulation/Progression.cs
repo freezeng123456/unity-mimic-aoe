@@ -92,6 +92,9 @@ namespace Frontier
                 return civilization==Mexico&&TrainingTransportCanTrain(civilization,unit)
                     ?Math.Max(4,MinimumTrainingAge(rules,civilization,technologies,unit,unit.producer,independence))
                     :int.MaxValue;
+            if(producer==AmericanSteamer)
+                return civilization==UnitedStates&&unit.id is AmericanRegular or AmericanRifleman or AmericanDragoon
+                    ?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(IsTrainingTransport(producer))
                 return producer==TrainingTransportFor(civilization)&&TrainingTransportCanTrain(civilization,unit)
                     ?Math.Max(2,MinimumTrainingAge(rules,civilization,technologies,unit,unit.producer,independence))
@@ -188,7 +191,7 @@ namespace Frontier
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);
             if(IsTrainingTransport(definition.id))count+=TrainingShipsInTransit(player,definition.id,arriving);
-            if(definition.id==TexasIronclad)count+=IroncladsInTransit(player,arriving);
+            if(IsIronclad(definition.id))count+=IroncladsInTransit(player,definition.id,arriving);
             return UnitCountIncludingProduction(player,definition.id)+count>limit?definition.name+" limit reached ("+limit+")":"";
         }
         public static bool Sustainable(EntityState resource)=>resource!=null&&resource.def.kind==EntityKind.Building&&resource.def.resource!=ResourceKind.None;

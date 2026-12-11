@@ -65,7 +65,7 @@ namespace Frontier
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&building.id is not (CaliforniaStandard or TexasInspiringFlag)&&
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
-                (actor.def.id==TexasSteamer?building.id=="dock"&&IsWater(actor.position)&&!IsTrainingTransportRecruiting(actor):
+                (IsSteamer(actor.def.id)?building.id=="dock"&&IsWater(actor.position)&&!IsTrainingTransportRecruiting(actor):
                  building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
                     !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.def.id==FieldWorksWagon?IsFieldWorksBuilding(actor.owner,building.id):
                         actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
@@ -329,7 +329,7 @@ namespace Frontier
                 }
                 if(c.item=="dock")
                 {
-                    workers.RemoveAll(ship=>ship.def.id==TexasSteamer&&!TrySteamerDockApproach(ship,d,c.point,out _));
+                    workers.RemoveAll(ship=>IsSteamer(ship.def.id)&&!CanReachSteamerDockSite(ship,d,c.point));
                     if(workers.Count==0)return CommandResult.Fail("No selected Steamer can reach the quay from the water");
                 }
                 var cost=EntityCost(c.player,d);Pay(c.player,cost,workers[0].id,"Foundation "+d.name);
@@ -462,13 +462,13 @@ namespace Frontier
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
                 if(id==TexasGonzalesCard&&TexasGunCargoCount(player)==0)return "Need a completed Town Center or Fort";
-                if(id==TexasNavyCard&&!Layout.HasWater)return "Texas Navy requires a water map";
+                if(id is TexasNavyCard or MississippiSteamersCard&&!Layout.HasWater)return "This naval charter requires a water map";
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(id==PortugueseRoadCharterCard&&(HasPortugueseRoadCharter(player)||PortugueseRoadCharterPending(player)))
                     return "Your team already has a road charter active or in transit";
                 if(p.shipmentTokens<=0)return ("Earn XP for a shipment opportunity");
                 if(!string.IsNullOrEmpty(card.tech)&&(p.technologies.Contains(card.tech)||TechnologyQueued(player,card.tech)))return ("This technology is already active or pending");
-            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id is IncaRaft or TexasIronclad||IsTrainingTransport(shippedUnit?.id))
+            if(IsEdibleLivestock(shippedUnit?.id)||shippedUnit?.id==IncaRaft||IsIronclad(shippedUnit?.id)||IsTrainingTransport(shippedUnit?.id))
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
@@ -1032,7 +1032,7 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||d?.id==TexasIronclad?cargoCount:shipment.quotedUnits));
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||IsIronclad(d?.id)?cargoCount:shipment.quotedUnits));
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
@@ -1092,6 +1092,7 @@ namespace Frontier
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
+            if(id==MississippiSteamers)RefreshWorldVisibility();
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
@@ -1150,7 +1151,7 @@ namespace Frontier
             float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
             return (e.def.speed*factor+burst)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
                 CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e)*
-                CombatMovementFactor(e);
+                CombatMovementFactor(e)*(FullSteamActive(e,Time)?FullSteamSpeedFactor:1);
         }
         public float GatherRate(EntityState worker,EntityState resource)
         {

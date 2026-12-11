@@ -99,6 +99,8 @@ namespace Frontier
                     if(Threatened(shore,visibleEnemies)){landingIndex++;landingAttempts++;continue;}
                     var result=Send(new GameCommand{kind=CommandKind.Disembark,actors=new[]{ship.id},point=shore});
                     if(!result.accepted){landingIndex++;landingAttempts++;continue;}
+                    if(underAttack&&world.CanUseFullSteam(player,ship))
+                        Send(new GameCommand{kind=CommandKind.FullSteam,actors=new[]{ship.id}});
                     passengers.Clear();passengers.AddRange(ship.occupants);phase=2;return true;
                 }
                 retryAt=world.Time+5;return true;

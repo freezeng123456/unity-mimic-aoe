@@ -12,6 +12,55 @@ namespace Frontier.Tests
     public sealed class AmericanStatehoodUiTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator FederalFleetShipmentAndFullSteamWorkThroughTheNativeHud()
+        {
+            game.PlayerCivilization=World.UnitedStates;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.SelectedMap=MapTopology.River;
+            game.StartMatch();
+            game.enabled=false;
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(4500,4500,4500);
+            player.deck.Clear();
+            player.deck.Add(World.AmericanDualFleetCard);
+            player.deck.Add(World.MississippiSteamersCard);
+            world.AwardXp(0,3000,0,"Federal fleet input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            for(int i=0;i<2;i++)world.Spawn("house",0,town.position+new Vector2(-9,-12+i*7));
+            world.Spawn("dock",0,new Vector2(55,28));
+            yield return Ready();
+
+            game.Hud.ShowHomeCity();
+            yield return Ready();
+            var pair=FindButton("1 IRONCLAD + 1 STEAMER");
+            Assert.IsTrue(pair.name.Contains("10 population"));
+            yield return Click(ButtonCenter(pair));
+            Assert.AreEqual(World.AmericanDualFleetCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.AmericanDualFleetCard).travel+.1f);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("MISSISSIPPI STEAMERS")));
+            Assert.AreEqual(World.MississippiSteamersCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.MississippiSteamersCard).travel+.1f);
+            game.Hud.CloseModal();
+            var ship=world.Entities.Single(e=>e.Alive&&e.def.id==World.AmericanSteamer);
+            Assert.IsTrue(world.Entities.Any(e=>e.Alive&&e.def.id==World.AmericanIronclad));
+            Assert.AreEqual(ship.def.hp*1.35f,ship.hp,.001f);
+            game.Controls.Select(ship);
+            yield return Ready();
+            float speed=world.Speed(ship);
+            yield return Click(ButtonCenter(FindButton("FULL STEAM")));
+            Assert.IsTrue(World.FullSteamActive(ship,world.Time));
+            Assert.AreEqual(speed*1.4f,world.Speed(ship),.001f);
+            Assert.IsFalse(FindButton("FULL STEAM").interactable);
+            world.Tick(World.FullSteamCooldown+.1f);
+            yield return Ready();
+            Assert.IsTrue(FindButton("FULL STEAM").interactable);
+        }
+
+        [UnityTest]
         public IEnumerator StatehoodRevealsItsTwoPhiladelphiaCardsAndThePlayerCanSendOne()
         {
             game.ReturnToMenu();

@@ -63,7 +63,7 @@ namespace Frontier
                 (card.crates.food>0||card.crates.wood>0||card.crates.coin>0);
             if(unit!=null||resource)
             {
-                string amount=card.id==World.TexasDualFleetCard?"2 SHIPS":
+                string amount=World.PairedFleetSteamer(card.id)!=null?"2 SHIPS":
                     unit!=null?"×"+HomeCityCargoCount(card):ShortCost(card.crates*homeCrateMultiplier112);
                 visual.quantity=Label(button.transform,amount,new Rect(4,height-22,height-8,18),15,ink);
                 visual.quantity.fontStyle=FontStyle.Bold;visual.quantity.alignment=TextAnchor.LowerRight;

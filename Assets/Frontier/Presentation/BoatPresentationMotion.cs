@@ -94,7 +94,7 @@ namespace Frontier
             if(Rudder!=null)rudderRotation=Rudder.localRotation;
             wakeProperties=new MaterialPropertyBlock();
         }
-        public void Apply(AnimationPose pose,float simulationTime)
+        public void Apply(AnimationPose pose,float simulationTime,bool fullSteam=false)
         {
             float stroke=Mathf.Sin(pose.locomotionPhase);
             if(SternOar!=null)SternOar.localRotation=oarRotation*Quaternion.Euler(pose.moving?stroke*10:0,pose.moving?Mathf.Cos(pose.locomotionPhase)*9:0,0);
@@ -127,6 +127,7 @@ namespace Frontier
                 Wake.enabled=show;
                 if(show)
                 {
+                    Wake.transform.localScale=fullSteam?new Vector3(1.12f,1,1.3f):Vector3.one;
                     wakeProperties.SetFloat(Phase,simulationTime);
                     Wake.SetPropertyBlock(wakeProperties);
                 }

@@ -232,6 +232,12 @@ namespace Frontier
                     if(World.RavineSprintActive(selected,world.Time))status="Sprinting · "+status;
                     else if(remaining>0)status+=" · Sprint "+Mathf.CeilToInt(remaining)+"s";
                 }
+                if(World.IsSteamer(selected.def.id)&&selected.owner==game.ObserverPlayer)
+                {
+                    float remaining=selected.fullSteamReadyAt-world.Time;
+                    if(World.FullSteamActive(selected,world.Time))status="Full Steam · "+status;
+                    else if(remaining>0)status+=" · Full Steam "+Mathf.CeilToInt(remaining)+"s";
+                }
                 if(selected.def.kind==EntityKind.Building&&world.IsSiegeBurning(selected))status+=" · Burning";
                 if(selected.hillsideWound.pulses>0)status+=" · Arrow wound";
                 if(selected.def.id==World.IncaRunner&&selected.owner==game.ObserverPlayer&&world.Players[selected.owner].age>=2)

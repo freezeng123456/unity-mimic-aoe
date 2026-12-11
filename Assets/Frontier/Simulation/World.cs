@@ -158,6 +158,7 @@ namespace Frontier
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;e.texasFlagHealth=false;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             e.ravineSprintReadyAt=0;
+            e.fullSteamReadyAt=0;
             e.ridgeJavelinReadyAt=0;
             e.galleassRamReadyAt=e.galleassRoundelReadyAt=e.ironcladBombardReadyAt=0;
             e.texasMusterUnit="";e.texasMusterElapsed=0;
@@ -234,6 +235,7 @@ namespace Frontier
             if(c.kind==CommandKind.RidgeJavelin)return LaunchRidgeJavelin(c);
             if(c.kind==CommandKind.GalleassRam)return BeginGalleassRam(c);
             if(c.kind==CommandKind.GalleassRoundel)return LaunchGalleassRoundel(c);
+            if(c.kind==CommandKind.FullSteam)return EngageFullSteam(c);
             if(c.kind==CommandKind.IroncladBombardment)return LaunchIroncladBombardment(c);
             if(c.kind==CommandKind.TexasFortMuster)return SetTexasFortMuster(c);
             if(c.kind==CommandKind.CaliforniaBearFlag)return RaiseBearFlag(c);
@@ -409,7 +411,7 @@ namespace Frontier
                 if(c.order==OrderKind.SurveyResource&&!CanSurveyResource(e,survey))continue;
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
                 if(c.order==OrderKind.Build&&(!CanConstruct(e,target)||
-                    e.def.id==TexasSteamer&&!TrySteamerDockApproach(e,target.def,target.position,out _)))continue;
+                    IsSteamer(e.def.id)&&!CanReachSteamerDockSite(e,target.def,target.position)))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Garrison&&!CanUseShelter(e,target))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
@@ -512,11 +514,7 @@ namespace Frontier
         public Vector2 WorkPoint(EntityState target,EntityState worker)
         {
             var delta=worker.position-target.position;if(delta.sqrMagnitude<.01f)delta=Vector2.right;
-            if(target.def.id=="dock"&&worker.def.id==TexasSteamer)
-            {
-                Vector2 direction=DockWaterDirection(target.position);
-                return target.position+direction*(DockQuayLength+worker.def.radius+.7f);
-            }
+            if(target.def.id=="dock"&&IsSteamer(worker.def.id))return SteamerDockBerth(worker,target.position);
             if(IsIncaMilitaryShelter(target.def.id)||IsPalisade(target.def.id))
             {
                 Vector2 surface=WorkContactSurface(target,worker.position);

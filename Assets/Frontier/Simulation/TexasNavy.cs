@@ -24,14 +24,12 @@ namespace Frontier
         }
 
         private EntityDef AdditionalNavalCargo(CardDef card)=>
-            card.id==TexasDualFleetCard?Rules.Entity(TexasSteamer):null;
+            PairedFleetSteamer(card.id) is string definition?Rules.Entity(definition):null;
 
-        private bool TrySteamerDockApproach(EntityState ship,EntityDef dock,Vector2 point,out Vector2 berth)
+        private bool CanReachSteamerDockSite(EntityState ship,EntityDef dock,Vector2 point)
         {
-            berth=point;
-            var direction=DockWaterDirection(point);
-            if(direction==Vector2.zero||!IsWater(ship.position))return false;
-            berth=point+direction*(DockQuayLength+ship.def.radius+.7f);
+            var berth=SteamerDockBerth(ship,point);
+            if(berth==point||!IsWater(ship.position))return false;
             if(!WaterNavigation.IsWalkable(berth,ship.def.radius)||
                 BuildingFootprintDistance(dock,point,berth)>ship.def.radius+1.35f)return false;
             if((ship.position-berth).sqrMagnitude<.01f)return true;
@@ -39,6 +37,9 @@ namespace Frontier
             var route=WaterNavigation.FindPath(ship.position,berth,ship.def.radius,ClearOfQuay);
             return route.Count>0&&(route[route.Count-1]-berth).sqrMagnitude<.01f;
         }
+        private Vector2 SteamerDockBerth(EntityState ship,Vector2 dock)=>
+            dock+DockWaterDirection(dock)*(DockQuayLength+ship.def.radius+.7f);
+
         public const string TexasImperialFrigates="mx_texas_imperial_frigates";
         public const string TexasImperialIronclads="mx_texas_imperial_ironclads";
         public const float IroncladBombardRange=38,IroncladBombardRadius=3,IroncladBombardCooldown=60;
@@ -49,20 +50,20 @@ namespace Frontier
 
         private static bool TexasNavyResearch(string id)=>id is TexasImperialFrigates or TexasImperialIronclads;
 
-        private int IroncladsInTransit(int player,ShipmentJob arriving)
+        private int IroncladsInTransit(int player,string definition,ShipmentJob arriving)
         {
             int count=0;
             foreach(var shipment in P(player).shipments)
-                if(shipment!=arriving&&shipment.card is TexasIroncladCard or TexasDualFleetCard)count++;
+                if(shipment!=arriving&&Rules.Card(shipment.card)?.unit==definition)count++;
             return count;
         }
 
         public float IroncladBombardCooldownRemaining(EntityState ship)=>
-            ship?.def.id==TexasIronclad?Mathf.Max(0,ship.ironcladBombardReadyAt-Time):0;
+            IsIronclad(ship?.def.id)?Mathf.Max(0,ship.ironcladBombardReadyAt-Time):0;
 
         public string IroncladBombardReason(int player,EntityState ship)
         {
-            if(ship?.def.id!=TexasIronclad||ship.owner!=player||!ship.Alive||!ship.Complete||!IsWater(ship.position))
+            if(!IsIronclad(ship?.def.id)||ship.owner!=player||!ship.Alive||!ship.Complete||!IsWater(ship.position))
                 return "Select your Ironclad in navigable water";
             if(ship.orders.Count>0&&ship.orders.Peek().kind is OrderKind.Disembark or OrderKind.TransportBerth or OrderKind.DockRepair)
                 return "Finish the current harbor maneuver";
@@ -133,7 +134,7 @@ namespace Frontier
         {
             var source=Array.Find(snapshot.entities,entry=>entry.state.id==shell.source);
             var target=Array.Find(snapshot.entities,entry=>entry.state.id==shell.target);
-            require(source?.definition==TexasIronclad&&target?.state!=null&&shell.owner>=0&&
+            require(IsIronclad(source?.definition)&&target?.state!=null&&shell.owner>=0&&
                 shell.kind==DamageKind.Siege&&shell.baseKind==DamageKind.Siege&&shell.baseDamage==shell.damage&&
                 shell.damage>0&&shell.siegeDamage==0&&shell.splash==IroncladBombardRadius&&
                 !shell.ridgeJavelin&&!shell.galleassRoundel&&!shell.napoleonCaseShot&&!shell.incendiary&&!shell.launchedGrenade&&

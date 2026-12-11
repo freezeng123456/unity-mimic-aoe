@@ -7,15 +7,15 @@ namespace Frontier
     {
         static void BuildRiverHull(ArchitecturalGeometry geometry, float width, float length, Color team, string role)
         {
-            bool ironclad = role is "monitor" or World.TexasIronclad;
+            bool ironclad = role=="monitor"||World.IsIronclad(role);
             var (bowTaper, sternFullness, sternLift, bowLift, freeboard) = role switch
             {
                 "fishing_boat" => (.29f, .08f, .08f, .13f, .38f),
                 "gunboat" => (.43f, .02f, .07f, .11f, .40f),
                 "transport_ship" => (.18f, .32f, .10f, .12f, .43f),
                 "frigate" => (.37f, .18f, .24f, .17f, .47f),
-                World.TexasIronclad => (.22f, .35f, .08f, .045f, .40f),
-                World.TexasSteamer => (.28f, .35f, .11f, .12f, .47f),
+                World.TexasIronclad or World.AmericanIronclad => (.22f, .35f, .08f, .045f, .40f),
+                World.TexasSteamer or World.AmericanSteamer => (.28f, .35f, .11f, .12f, .47f),
                 World.Galleass => (.48f, .12f, .20f, .13f, .42f),
                 World.Galleon => (.45f, .18f, .35f, .21f, .56f),
                 _ => (.09f, .28f, .022f, .034f, .345f)
@@ -27,7 +27,7 @@ namespace Frontier
                 "fishing_boat" => ArchitecturalMaterials.Get(Surface.Wood, new Color(.52f, .40f, .23f)),
                 "gunboat" => DarkWood,
                 "frigate" => Wood,
-                "monitor" or World.TexasIronclad => Iron,
+                "monitor" or World.TexasIronclad or World.AmericanIronclad => Iron,
                 _ => PaleWood
             };
             var finishes = new[] { DarkWood, Wood, ironclad ? Iron : Wood, belt, upper };

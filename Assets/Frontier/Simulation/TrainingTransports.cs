@@ -15,6 +15,7 @@ namespace Frontier
         {
             "river" => Fluyt,
             Portuguese => PortugueseGalleon,
+            UnitedStates => AmericanSteamer,
             Italian => Galleass,
             "coast" or "france" or "ottoman" or Spanish or German or Swedish or Indian or Russian or
                 "malta" or Denmark or Poland or Mexico => Galleon,
@@ -23,7 +24,7 @@ namespace Frontier
 
         internal static bool IsGalleon(string definition) => definition is Galleon or PortugueseGalleon;
 
-        internal static bool IsTrainingTransport(string definition) => definition is Fluyt or Galleass or TexasSteamer || IsGalleon(definition);
+        internal static bool IsTrainingTransport(string definition) => definition is Fluyt or Galleass || IsSteamer(definition) || IsGalleon(definition);
 
         internal static bool IsTrainingTransportRecruiting(EntityState ship) =>
             ship != null && IsTrainingTransport(ship.def.id) && ship.queue.Count > 0;
@@ -56,7 +57,7 @@ namespace Frontier
                 if (shipment == arriving) continue;
                 var card = Rules.Card(shipment.card);
                 if (card?.unit == definition) count += card.count;
-                if (definition==TexasSteamer&&card?.id==TexasDualFleetCard) count++;
+                if (PairedFleetSteamer(card?.id)==definition) count++;
             }
             return count;
         }

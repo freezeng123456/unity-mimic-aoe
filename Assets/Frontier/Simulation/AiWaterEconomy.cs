@@ -275,7 +275,7 @@ namespace Frontier
         {
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||boat.def.id==World.TexasSteamer||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
+                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||World.IsSteamer(boat.def.id)||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
                     (boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||boat.orders.Count>0&&
                         (boat.orders.Peek().kind==OrderKind.TransportBerth||boat.orders.Peek().kind==OrderKind.Disembark)))continue;
                 AssignFishingUnit(boat,own,enemies);
@@ -377,7 +377,8 @@ namespace Frontier
             {
                 if(!boat.Alive||!boat.def.waterborne||!boat.Military||IsAssignedToAllyNavalAttack(boat.id))continue;
                 bool trainingTransport=World.IsTrainingTransport(boat.def.id);
-                if(boat.def.transportShip&&(!trainingTransport||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
+                bool armedTransport=trainingTransport||World.IsIronclad(boat.def.id);
+                if(boat.def.transportShip&&(!armedTransport||boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||
                     boat.orders.Count>0&&boat.orders.Peek().kind is OrderKind.TransportBerth or OrderKind.Disembark))continue;
                 if(World.IsTrainingTransportRecruiting(boat))
                 {
@@ -390,10 +391,15 @@ namespace Frontier
                 if(boat.hp<world.MaxHp(boat)*.45f&&AiResourceContinuity072.MayRepair(world,player,boat))
                 {
                     var repairDock=own.Find(e=>e.Alive&&e.Complete&&e.def.id=="dock"&&!Threatened(e.position,enemies));
-                    if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)continue;
+                    if(repairDock!=null&&Send(new GameCommand{kind=CommandKind.DockRepair,actors=new[]{boat.id},target=repairDock.id}).accepted)
+                    {
+                        if(world.CanUseFullSteam(player,boat)&&Threatened(boat.position,enemies))
+                            Send(new GameCommand{kind=CommandKind.FullSteam,actors=new[]{boat.id}});
+                        continue;
+                    }
                 }
                 if(boat.def.id==World.Galleass&&TryGalleassAbility(boat,enemies))continue;
-                if(boat.def.id==World.TexasIronclad&&TryIroncladBombardment(boat,enemies))continue;
+                if(World.IsIronclad(boat.def.id)&&TryIroncladBombardment(boat,enemies))continue;
                 if(trainingTransport&&boat.orders.Count==0&&!enemies.Exists(enemy=>enemy.def.damage>0&&
                     world.CanAttackTarget(enemy,boat)&&world.EdgeDistance(enemy,boat)<=world.RangedRange(enemy)+2)&&
                     world.FindSpawnPositions(boat,1,world.Rules.Entity("pike"),out _))continue;

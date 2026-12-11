@@ -4892,6 +4892,59 @@
       "transportCapacity": 24
     },
     {
+      "id": "usa_steamer",
+      "name": "Steamer",
+      "description": "Armed paddle steamer. Uses Full Steam to sprint, carries land troops, recruits beside shore, fishes and builds Docks.",
+      "producer": "dock",
+      "civilization": "usa",
+      "kind": 0,
+      "tags": 2048,
+      "cost": {
+        "wood": 250,
+        "coin": 650
+      },
+      "hp": 1200,
+      "radius": 1.14,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.35,
+      "vision": 24,
+      "damage": 45,
+      "meleeDamage": 0,
+      "siegeDamage": 52,
+      "range": 15.5,
+      "period": 2.55,
+      "windup": 0.5,
+      "projectileSpeed": 25,
+      "splash": 0.9,
+      "damageKind": 1,
+      "rangedResist": 0.35,
+      "siegeResist": 0.16,
+      "time": 43,
+      "population": 4,
+      "age": 3,
+      "batch": 1,
+      "bonuses": [],
+      "gatherMultiplier": 0.85,
+      "buildXp": 0,
+      "trainXp": 54,
+      "killXp": 70,
+      "waterborne": true,
+      "civilian": false,
+      "fishingBoat": true,
+      "constructs": [
+        "dock"
+      ],
+      "repairCost": {
+        "wood": 250,
+        "coin": 650
+      },
+      "canReceiveHealing": false,
+      "trainingLimit": 3,
+      "transportShip": true,
+      "transportCapacity": 24
+    },
+    {
       "id": "mx_texas_steamer",
       "name": "Steamer",
       "description": "Armed paddle steamer. Carries troops, recruits near visible shores, gathers fish and builds Docks from the water.",
@@ -4944,6 +4997,63 @@
       "trainingLimit": 3,
       "transportShip": true,
       "transportCapacity": 24
+    },
+    {
+      "id": "usa_ironclad",
+      "name": "Ironclad",
+      "description": "Armored steam warship. Carries land units and bombards a marked coastal building with a long-recharge shell.",
+      "producer": "dock",
+      "civilization": "usa",
+      "excludedCivilizations": [],
+      "kind": 0,
+      "tags": 2048,
+      "cost": {
+        "wood": 500,
+        "coin": 600
+      },
+      "hp": 1450,
+      "radius": 1.32,
+      "width": 1,
+      "depth": 1,
+      "speed": 2.65,
+      "vision": 25,
+      "damage": 68,
+      "meleeDamage": 0,
+      "siegeDamage": 84,
+      "range": 17.5,
+      "minRange": 0,
+      "period": 2.8,
+      "windup": 0.6,
+      "projectileSpeed": 25,
+      "splash": 1.25,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.45,
+      "siegeResist": 0.18,
+      "time": 68,
+      "population": 6,
+      "capacity": 0,
+      "age": 4,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 70,
+      "killXp": 90,
+      "waterborne": true,
+      "civilian": false,
+      "repairCost": {
+        "wood": 500,
+        "coin": 600
+      },
+      "canReceiveHealing": false,
+      "trainingLimit": 1,
+      "transportShip": true,
+      "transportCapacity": 36
     },
     {
       "id": "mx_texas_ironclad",
@@ -13063,6 +13173,19 @@
       "attack": 1,
       "units": [
         "mx_texas_general"
+      ]
+    },
+    {
+      "id": "usa_mississippi_steamers_upgrade",
+      "name": "Mississippi Steamers",
+      "description": "Federal Steamers gain 35% base health and attack, plus 2 range and line of sight.",
+      "civilization": "usa",
+      "age": 3,
+      "health": 0.35,
+      "attack": 0.35,
+      "rangedRange": 2,
+      "units": [
+        "usa_steamer"
       ]
     },
     {
@@ -21798,6 +21921,15 @@
       "revolutionOnly": true
     },
     {
+      "id": "usa_mississippi_steamers",
+      "name": "Mississippi Steamers",
+      "description": "Federal Steamers gain 35% base health and attack, plus 2 range and line of sight.",
+      "civilization": "usa",
+      "age": 3,
+      "tech": "usa_mississippi_steamers_upgrade",
+      "travel": 36
+    },
+    {
       "id": "mx_texas_navy",
       "name": "Texas Navy",
       "description": "Opens two free Imperial warship upgrades at Docks.",
@@ -21806,6 +21938,16 @@
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
+    },
+    {
+      "id": "usa_paired_steam_fleet",
+      "name": "1 Ironclad + 1 Steamer",
+      "description": "Send one Ironclad and one Steamer together to a completed harbor.",
+      "civilization": "usa",
+      "age": 4,
+      "unit": "usa_ironclad",
+      "count": 1,
+      "travel": 43
     },
     {
       "id": "mx_texas_dual_fleet",
