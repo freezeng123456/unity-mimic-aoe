@@ -8,10 +8,10 @@ namespace Frontier
 
         private static bool UsesWorkContact(EntityState worker, EntityState target, OrderKind order)
         {
-            if (!worker.Worker || worker.def.waterborne) return false;
+            if (worker.def.waterborne || (!worker.Worker&&worker.def.id!=FulaniArcher)) return false;
             if (order == OrderKind.Gather)
                 return target.def.id is "tree" or "mine" or "berry";
-            return (order == OrderKind.Build || order == OrderKind.Repair) &&
+            return worker.Worker&&(order == OrderKind.Build || order == OrderKind.Repair) &&
                 (target.def.id is "house" or "town" || IsPalisade(target.def.id));
         }
 

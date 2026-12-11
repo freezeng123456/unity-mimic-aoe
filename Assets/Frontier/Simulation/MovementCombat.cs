@@ -24,7 +24,7 @@ namespace Frontier
                 {e.attackTarget=0;e.fireAt=-1;e.orders.Clear();MoveTowardsTarget(e,e.origin,dt);continue;}
                 if(e.fireAt>=0)
                 {
-                    if(Time>=e.fireAt){Fire(e);e.fireAt=-1;}
+                    if(Time>=e.fireAt){Fire(e);e.fireAt=-1;e.fulaniLongShot=false;}
                     else
                     {
                         // Keep physical contact during a mobile melee windup.
@@ -222,7 +222,10 @@ namespace Frontier
             }
             return true;
         }
-        public float RangedRange(EntityState actor,EntityState target=null)
+        public float RangedRange(EntityState actor,EntityState target=null)=>
+            ShortRangedRange(actor,target)+(target?.def.kind!=EntityKind.Building&&HasFulaniMigrations(actor)?FulaniLongRangeAddition:0);
+
+        private float ShortRangedRange(EntityState actor,EntityState target=null)
         {
             if(TexasMarineNavalTarget(actor,target))return TexasMarineNavalRange;
             if(TexasHaciendaNavalTarget(actor,target))return TexasHaciendaNavalRange;
@@ -426,6 +429,7 @@ namespace Frontier
             BreakStealth075(e);
             BlockHealing076(e);
             float windup=WeaponWindup(e,melee);
+            e.fulaniLongShot=UsesFulaniLongShot(e,melee,target);
             e.shotMelee=melee;e.attackTarget=target.id;e.fireAt=Time+Mathf.Max(.1f,windup);
             e.attackReadyAt=Time+Mathf.Max(WeaponPeriod(e,melee,target),windup+.1f);e.status="Preparing attack";
             Emit("AttackPrepared",e.owner,e.id,"Attack prepared",0,target.id);
@@ -433,11 +437,13 @@ namespace Frontier
         private void Fire(EntityState e)
         {
             var target=Get(e.attackTarget);if(target==null||!target.Alive||!Observes075(e,target)||target.garrisonedIn!=0||!HasFirepower(e)||!CanAttackTarget(e,target))return;
-            bool melee=e.shotMelee&&e.def.meleeDamage>0&&e.def.waterborne==target.def.waterborne;float range=melee?1.5f:RangedRange(e,target);
+            bool melee=e.shotMelee&&e.def.meleeDamage>0&&e.def.waterborne==target.def.waterborne;
+            bool longShot=!melee&&e.fulaniLongShot;
+            float range=melee?1.5f:longShot?RangedRange(e,target):ShortRangedRange(e,target);
             float distance=WeaponDistance(e,target);
             // A target can cross the inner boundary while the weapon is preparing.
             // Abort only this pending shot; the already committed reload stays spent.
-            if(distance<MinimumWeaponRange(e,target,melee)){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
+            if(distance<(longShot?ShortRangedRange(e,target):MinimumWeaponRange(e,target,melee))){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
             if(distance>range+1)return;
             BlockHealing076(e);
             bool navalVolley=TexasMarineNavalTarget(e,target);
@@ -446,7 +452,7 @@ namespace Frontier
             DamageKind kind=navalVolley||haciendaVolley?DamageKind.Siege:melee?DamageKind.Melee:e.def.damageKind;
             float factor=AttackFactor(e,target,includeGarrison:!haciendaVolley);
             float weaponDamage=haciendaVolley?TexasHaciendaNavalDamage:navalVolley?TexasMarineNavalDamage:
-                caseShot?TexasNapoleonCaseDamage:WeaponBaseDamage(e,melee);
+                caseShot?TexasNapoleonCaseDamage:longShot?FulaniLongRangeDamage:WeaponBaseDamage(e,melee);
             float damage=weaponDamage*factor;
             float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);

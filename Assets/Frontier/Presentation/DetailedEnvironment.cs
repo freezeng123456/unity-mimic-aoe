@@ -51,6 +51,7 @@ namespace Frontier
                     if(UsesSahelModel(entity,mapId))Gazelle(model,entity.id);else Deer(model,entity.id);
                     break;
                 case World.Sheep: SheepModel(model,entity.owner); break;
+                case World.FulaniGoat: SheepModel(model,entity.owner,goat:true); break;
                 case World.BeefCattle: CattleModel(model,entity.owner); break;
                 case World.IncaLlama: LlamaModel(model,entity.owner); break;
                 case World.IncaRidgeworksTrain: LlamaModel(model,entity.owner,packed:true); break;

@@ -24,20 +24,25 @@ namespace Frontier
                 return;
             }
 
-            var cow=world.HausaCattleForSale(player,site);
-            for(int i=0;i<2;i++)
+            AddSale(World.HausaZebu,"Zebu");
+            if(world.HasFulaniAlliance(player))AddSale(World.FulaniGoat,"Goat");
+
+            void AddSale(string species,string name)
             {
-                int mode=i;
-                bool wood=mode==1;
-                string resource=wood?"WOOD":"COIN";
-                int amount=world.HausaCattleSaleValue(cow,wood);
-                add("SELL ZEBU\n"+(cow==null?resource:amount+" "+resource),()=>{
-                    if(cow!=null)SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.HausaSellCattle,
-                        actors=new[]{site.id},target=cow.id,index=mode});
-                    InvalidateActions();
-                },cow==null?"Bring an owned Zebu within 12 units on the same bank.":
-                    "Sell the oldest nearby Zebu. Keeping it near this market produces Influence and raises its price over time.",
-                    game.CanSubmitOrders&&cow!=null);
+                var animal=world.HausaCattleForSale(player,site,species);
+                for(int mode=0;mode<2;mode++)
+                {
+                    int output=mode;
+                    string resource=output==1?"WOOD":"COIN";
+                    int amount=world.HausaCattleSaleValue(animal,output==1);
+                    add("SELL "+name.ToUpperInvariant()+"\n"+(animal==null?resource:amount+" "+resource),()=>{
+                        if(animal!=null)SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.HausaSellCattle,
+                            actors=new[]{site.id},target=animal.id,index=output});
+                        InvalidateActions();
+                    },animal==null?"Bring an owned "+name+" within 12 units on the same bank.":
+                        "Sell the most mature nearby "+name+". Keeping it near the market earns Influence.",
+                        game.CanSubmitOrders&&animal!=null);
+                }
             }
         }
 

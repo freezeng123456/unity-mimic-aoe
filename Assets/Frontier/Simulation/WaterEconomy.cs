@@ -37,6 +37,7 @@ namespace Frontier
                 (IsHunt(target)||IsEdibleLivestock(target.def.id));
             if(target.def.id=="mine"&&MonasteryAtMine(target.id) is EntityState site)
                 return site.owner==actor.owner&&!actor.def.waterborne&&(actor.Worker||site.Complete&&MonasteryGatherer(actor));
+            if(actor.def.id==FulaniArcher)return FulaniCanGather(actor,target);
             return actor.Worker&&!actor.def.waterborne&&!target.def.waterborne&&
                 (Players[actor.owner].civilization!=Japanese||!IsHunt(target));
         }

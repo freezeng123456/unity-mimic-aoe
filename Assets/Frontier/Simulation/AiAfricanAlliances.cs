@@ -93,6 +93,11 @@ namespace Frontier
                 if(world.SonghaiPayout(player,World.TimbuktuChronicle)>650&&Research(World.TimbuktuChronicle))return true;
                 if(world.SonghaiPayout(player,World.MansaMusaEpic)>500&&leader.resources.coin<1500&&Research(World.MansaMusaEpic))return true;
             }
+            if(producer.def.id==World.HausaUniversity&&world.HasFulaniAlliance(player))
+            {
+                if(workers>=12&&Research(World.GerewolFestival))return true;
+                if(world.UnitCountIncludingProduction(player,World.FulaniArcher)>=5&&Research(World.FulaniMigrations))return true;
+            }
             if(producer.def.id==World.HausaUniversity&&world.HasYorubaAlliance(player))
             {
                 int riders=world.UnitCountIncludingProduction(player,World.YorubaEsoRider);

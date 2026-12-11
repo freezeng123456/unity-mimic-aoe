@@ -160,9 +160,9 @@ namespace Frontier
             }
         }
 
-        private static void SheepModel(Model model,int owner)
+        private static void SheepModel(Model model,int owner,bool goat=false)
         {
-            var cream=model.Layer("Ivory fleece",new Color(.81f,.77f,.66f));
+            var cream=model.Layer(goat?"Short goat coat":"Ivory fleece",goat?new Color(.62f,.43f,.29f):new Color(.81f,.77f,.66f));
             var white=model.Layer("Raised wool",new Color(.88f,.86f,.76f));
             var shade=model.Layer("Warm fleece shadow",new Color(.63f,.58f,.49f));
             var charcoal=model.Layer("Dark face and ears",new Color(.23f,.22f,.20f));
@@ -173,7 +173,7 @@ namespace Frontier
                 new Section(new Vector3(0,.61f,-.10f),.309f,.28f),
                 new Section(new Vector3(0,.62f,.20f),.278f,.255f),
                 new Section(new Vector3(0,.66f,.40f),.144f,.182f)},14);
-            for(int i=0;i<15;i++)
+            for(int i=0;!goat&&i<15;i++)
             {
                 float angle=i*2.39996f;
                 var position=new Vector3(Mathf.Cos(angle)*model.Range(.18f,.23f),
@@ -186,7 +186,19 @@ namespace Frontier
                 new Section(new Vector3(0,.78f,.58f),.103f,.113f),
                 new Section(new Vector3(0,.70f,.72f),.071f,.067f)},12);
             dark.Ovoid(new Vector3(0,.708f,.735f),new Vector3(.069f,.04f,.028f),10,6);
-            white.Ovoid(new Vector3(0,.885f,.495f),new Vector3(.115f,.085f,.128f),10,6);
+            if(goat)
+            {
+                var horn=model.Layer("Swept goat horns",new Color(.77f,.69f,.54f));
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var basePoint=new Vector3(side*.077f,.88f,.51f);
+                    var bend=new Vector3(side*.11f,1.04f,.40f);
+                    horn.Tube(basePoint,bend,.036f,.024f,8);
+                    horn.Tube(bend,new Vector3(side*.13f,1.18f,.27f),.024f,.006f,8);
+                }
+                shade.Tube(new Vector3(0,.693f,.668f),new Vector3(0,.52f,.714f),.052f,.017f,8);
+            }
+            else white.Ovoid(new Vector3(0,.885f,.495f),new Vector3(.115f,.085f,.128f),10,6);
             shade.Tube(new Vector3(0,.63f,-.43f),new Vector3(0,.48f,-.54f),.065f,.034f,8);
             if(owner>=0)
                 model.Layer("Flock collar",ProceduralArt.OwnerColor(owner)).LoftZ(new[]{

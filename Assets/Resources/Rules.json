@@ -11234,7 +11234,7 @@
     {
       "id": "fulani_archer",
       "name": "Fulani Archer",
-      "description": "Fast-firing light archer that punishes heavy infantry and ranged cavalry. Protect it from charging cavalry.",
+      "description": "Light archer that counters heavy infantry and harvests owned livestock. Fulani Migrations adds wood gathering and a long-range shot.",
       "producer": "barracks",
       "civilization": "hausa",
       "kind": 0,
@@ -11251,11 +11251,12 @@
       "age": 2,
       "population": 1,
       "batch": 5,
-      "damage": 13,
+      "damage": 9,
       "meleeDamage": 6,
       "siegeDamage": 7,
-      "range": 15,
-      "period": 2.15,
+      "siegeRange": 6,
+      "range": 17,
+      "period": 1.5,
       "windup": 0.32,
       "projectileSpeed": 28,
       "damageKind": 1,
@@ -15405,6 +15406,31 @@
           "multiplier": 0.25
         }
       ]
+    },
+    {
+      "id": "hausa_fulani_goat",
+      "name": "Goat",
+      "description": "Fattens near a Livestock Market. Gather for food, keep for Influence or sell for wood or coin.",
+      "producer": "hausa_livestock_market",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 0,
+      "cost": {
+        "food": 100
+      },
+      "age": 3,
+      "hp": 45,
+      "radius": 0.34,
+      "speed": 3.15,
+      "vision": 4,
+      "time": 10,
+      "population": 0,
+      "batch": 1,
+      "civilian": true,
+      "resource": 1,
+      "amount": 50,
+      "gatherRate": 1.15,
+      "trainingLimit": 30
     }
   ],
   "techs": [
@@ -24529,6 +24555,36 @@
       "age": 4,
       "requires": "hausa_yoruba_charter",
       "time": 40,
+      "cost": {}
+    },
+    {
+      "id": "hausa_fulani_charter",
+      "name": "Fulani Alliance",
+      "description": "Raise goats and unlock Fulani Migrations and Gerewol Festival.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 3
+    },
+    {
+      "id": "hausa_fulani_migrations",
+      "name": "Fulani Migrations",
+      "description": "Fulani Archers gain 2 vision, a long-range shot and the ability to gather wood from trees.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 3,
+      "time": 30,
+      "requires": "hausa_fulani_charter",
+      "cost": {}
+    },
+    {
+      "id": "hausa_gerewol_festival",
+      "name": "Gerewol Festival",
+      "description": "Newly trained land villagers award Influence instead of XP.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 3,
+      "time": 5,
+      "requires": "hausa_fulani_charter",
       "cost": {}
     }
   ],
@@ -34439,7 +34495,7 @@
     },
     {
       "id": "hausa_fulani_alliance_2",
-      "name": "Fulani Alliance",
+      "name": "Fulani Bow Guard",
       "description": "Receive four Fulani Archers to defend the frontier.",
       "civilization": "hausa",
       "age": 2,
@@ -35446,6 +35502,39 @@
       "tech": "hausa_yoruba_imperial_charter",
       "unit": "",
       "count": 0,
+      "crates": {}
+    },
+    {
+      "id": "hausa_fulani_alliance_3",
+      "name": "Fulani Alliance",
+      "description": "Each delivered goat starts with 120 food.",
+      "civilization": "hausa",
+      "age": 3,
+      "tech": "hausa_fulani_charter",
+      "unit": "hausa_fulani_goat",
+      "count": 7,
+      "crates": {}
+    },
+    {
+      "id": "hausa_fulani_alliance_4",
+      "name": "Fulani Alliance",
+      "description": "Each delivered goat starts with 120 food.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "hausa_fulani_charter",
+      "unit": "hausa_fulani_goat",
+      "count": 9,
+      "crates": {}
+    },
+    {
+      "id": "hausa_fulani_alliance_5",
+      "name": "Fulani Alliance",
+      "description": "Each delivered goat starts with 120 food.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "hausa_fulani_charter",
+      "unit": "hausa_fulani_goat",
+      "count": 18,
       "crates": {}
     }
   ],

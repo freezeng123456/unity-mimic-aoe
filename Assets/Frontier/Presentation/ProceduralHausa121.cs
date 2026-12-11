@@ -96,6 +96,12 @@ namespace Frontier
             {
                 HausaQuiver121(figure);
                 Equip(entity,rig,false);
+                if(id==World.FulaniArcher)
+                {
+                    rig.WorkerEquipment=root.gameObject.AddComponent<WorkerEquipment>();
+                    rig.WorkerEquipment.InitializeGathering(rig);
+                    rig.SupplyCollectorWeapon=rig.Weapon;
+                }
                 return true;
             }
             if(localWorker||localScout)

@@ -22,6 +22,7 @@ namespace Frontier
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&
                 (definition.id!=RotaryCamel||p.technologies.Contains(ArabAlliance))&&
                 (!YorubaUnit(definition.id)||HasYorubaAlliance(player))&&
+                (definition.id!=FulaniGoat||HasFulaniAlliance(player))&&
                 (definition.id!=NizamFusilier||HasNewOrderInfantry(player))&&
                 (definition.id!="longbow"||!HasBritishRangers(player))&&
                 (definition.id!=PortugueseCrossbowman||!HasPortugueseOrdenanca(player))&&

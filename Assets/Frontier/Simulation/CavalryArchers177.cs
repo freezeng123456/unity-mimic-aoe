@@ -20,6 +20,7 @@ namespace Frontier
             float period = AttackInterval(unit.def, melee);
             if(!melee && unit.def.id == "azap" && HasFlightArchery(unit))period-=.25f;
             if (YorubaUnit(unit.def.id))period=YorubaWeaponPeriod(unit,melee,target,period);
+            if (UsesFulaniLongShot(unit,melee,target))period=3;
             return !melee&&GriotIntimidated(unit)?period/.6f:period;
         }
     }

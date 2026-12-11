@@ -57,6 +57,7 @@ namespace Frontier
         {
             string id when SonghaiAgeChoice(id)=>technologies.Contains(SonghaiCharter),
             _ when YorubaAllianceTech(choice?.tech)=>technologies.Contains(YorubaCharter),
+            _ when choice?.tech==FulaniCharter=>technologies.Contains(FulaniCharter),
             "hausa_akan_alliance_3"=>technologies.Contains(AkanCharter),
             "hausa_berber_alliance_3"=>technologies.Contains(BerberCharter),
             "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),

@@ -38,6 +38,8 @@ namespace Frontier
             YorubaLegionary or YorubaEsoRider=>new InfluenceOrder(Hausa,HausaPalace,160,YorubaCharter),
             YorubaWrestling=>new InfluenceOrder(Hausa,HausaUniversity,540,YorubaCharter,true),
             YorubaTwins=>new InfluenceOrder(Hausa,HausaUniversity,1500,YorubaCharter,true),
+            FulaniMigrations=>new InfluenceOrder(Hausa,HausaUniversity,1000,FulaniCharter,true),
+            GerewolFestival=>new InfluenceOrder(Hausa,HausaUniversity,75,FulaniCharter,true),
             MoroccanDrill=>new InfluenceOrder(Hausa,HausaUniversity,150,MoroccanCharter,true),
             JesuitSchools=>new InfluenceOrder(Ethiopian,MountainMonastery,150,JesuitCharter,true),
             PortuguesePowder=>new InfluenceOrder(Ethiopian,MountainMonastery,160,PortugueseCharter,true),

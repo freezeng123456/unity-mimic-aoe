@@ -217,7 +217,7 @@ namespace Frontier
                 if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -545,10 +545,10 @@ namespace Frontier
                 if(e.def.healthDecay>0)TickLevyHealth(e,dt);
                 if(e.garrisonedIn!=0)continue;
                 if(e.def.id==BlackWatchHighlander)RegenerateBlackWatch(e,dt);
-                if((e.Worker||e.def.id==Abun||e.def.repairArtillery||e.def.fishingBoat||e.def.revolutionary||e.def.constructs!=null&&e.def.constructs.Length>0)&&e.orders.Count>0)
+                if((e.Worker||e.def.id is Abun or FulaniArcher||e.def.repairArtillery||e.def.fishingBoat||e.def.revolutionary||e.def.constructs!=null&&e.def.constructs.Length>0)&&e.orders.Count>0)
                 {
                     var o=e.orders.Peek();var target=Get(o.target);
-                    if(o.kind==OrderKind.Gather&&(e.Worker||e.def.id==Abun||e.def.fishingBoat||e.def.revolutionary))Gather(e,o,dt);
+                    if(o.kind==OrderKind.Gather&&(e.Worker||e.def.id is Abun or FulaniArcher||e.def.fishingBoat||e.def.revolutionary))Gather(e,o,dt);
                     else if(o.kind==OrderKind.Manufacture&&e.Worker)
                     {
                         if(target==null||!target.Alive||!target.Complete){e.orders.Dequeue();e.status="Workshop lost";continue;}
@@ -603,7 +603,7 @@ namespace Frontier
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
                 if(e.def.id==SacredCow)TickSacredCow(e,dt);
                 if(e.def.id==PolishPig)TickPolishPig(e,dt);
-                if(e.def.id is HausaUniversity or HausaZebu)TickHausaSite(e,dt);
+                if(e.def.id is HausaUniversity or HausaZebu or FulaniGoat)TickHausaSite(e,dt);
                 if(e.def.id==LakotaCommunityPlaza)TickLakotaCeremony(e,dt);
                 if(e.def.id==IncaPlaza)TickIncaCeremony(e,dt);
                 if(e.Complete&&(e.def.id==PorcelainTower||e.def.id==ConfucianAcademy)&&IsPlayerActive(e.owner))
@@ -677,7 +677,7 @@ namespace Frontier
                 float radius=workplace==r?3.2f:Mathf.Max(workplace.def.width,workplace.def.depth)*.71f+2;
                 int atPoint=0;
                 foreach(var e in Nearby(r.position,radius))
-                    if((e.Worker||e.def.id==Abun||e.def.fishingBoat||e.def.revolutionary)&&e.orders.Count>0&&
+                    if((e.Worker||e.def.id is Abun or FulaniArcher||e.def.fishingBoat||e.def.revolutionary)&&e.orders.Count>0&&
                         e.orders.Peek().kind==OrderKind.Gather&&e.orders.Peek().target==r.id&&e.id<worker.id&&
                         (r.def.id!="mine"||P(e.owner)?.civilization!=Lakota))atPoint++;
                 if(atPoint>=8){worker.status="Waiting for a work position";return;}
@@ -834,7 +834,7 @@ namespace Frontier
             {
                 var unit=Spawn(d.id,b.owner,point);produced.Add(unit);
                 if(j.kind=="Gift"&&b.def.id=="house")Emit("ManorWorkerProduced",b.owner,b.id,d.id,1,unit.id);
-                if(j.kind=="Train"){owner.trained++;AwardXp(b.owner,d.trainXp,b.id,"Unit trained");Emit("UnitTrained",b.owner,b.id,d.id,1,unit.id);}
+                if(j.kind=="Train"){owner.trained++;AwardTrainBounty(b,d);Emit("UnitTrained",b.owner,b.id,d.id,1,unit.id);}
             }
             if(b.def.id is not (Daimyo or Atakebune)&&!IsTrainingTransport(b.def.id))AssignProducerRally(b,produced);
             b.status="Ready";
@@ -903,7 +903,7 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];
-            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward))return;
+            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward))return;
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
@@ -1297,6 +1297,8 @@ namespace Frontier
         }
         public float GatherRate(EntityState worker,EntityState resource)
         {
+            if(worker.def.id==FulaniArcher&&resource.def.id=="tree")
+                return HasFulaniMigrations(worker)?.125f:0;
             var player=Players[worker.owner];float factor=1;
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
             if(player.technologies.Contains(SomaliCoinage)&&

@@ -157,7 +157,7 @@ namespace Frontier
         public float hp,construction=1,remaining,attackReadyAt,fireAt=-1,deployUntil,scanAt,stuckFor,pathRetryAt;
         public Vector2 recoveryProgressPosition;public float recoveryProgressAt;
         public Vector2 progressGoal,detour;public float progressDistance=float.MaxValue,progressAt,detourUntil;
-        public Vector2 pathGoal; public bool isDeployed,shotMelee; public float nextEconomyLog; public Cost paidConstruction;
+        public Vector2 pathGoal; public bool isDeployed,shotMelee,fulaniLongShot; public float nextEconomyLog; public Cost paidConstruction;
         public int ageWonderAge;
         public bool livestockHarvesting;
         public string ageWonderChoice="";

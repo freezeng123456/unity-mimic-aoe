@@ -21,8 +21,9 @@ namespace Frontier.Tests
             var palace=world.Spawn(World.HausaPalace,0,town.position+new Vector2(11,4));
             game.Controls.Select(town);yield return Ready();
             yield return Click(ButtonCenter(FindButton("ADVANCE AGE")));
-            var more=session.GetComponentsInChildren<UnityEngine.UI.Button>().SingleOrDefault(b=>b.name=="MORE ALLIANCES");
-            if(more!=null)yield return Click(ButtonCenter(more));
+            var visible=session.GetComponentsInChildren<UnityEngine.UI.Button>();
+            if(!visible.Any(button=>button.name.StartsWith("YORUBA ALLIANCE")))
+                yield return Click(ButtonCenter(FindButton("MORE ALLIANCES")));
             var alliance=FindButton("YORUBA ALLIANCE");
             StringAssert.Contains("1000 Influence in collectible tokens",alliance.name);
             yield return Click(ButtonCenter(alliance));

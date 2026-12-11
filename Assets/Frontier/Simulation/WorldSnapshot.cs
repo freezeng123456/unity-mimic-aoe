@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveFulaniRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveYorubaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSonghaiRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaExpansionRules(previous)&&hash==RulesHash(previous))return true;
@@ -283,9 +284,16 @@ namespace Frontier
             var warDogs=new int[count];var settlerWagons=new int[count];var daimyos=new int[count];var brahmins=new int[count];
             var committedSheep=new int[count];
             var committedCattle=new int[count];
+            var committedGoats=new int[count];
             var committedLlamas=new int[count];
             var committedRafts=new int[count];
-            int[] LivestockCommitments(string id)=>id==Sheep?committedSheep:id==IncaLlama?committedLlamas:committedCattle;
+            int[] LivestockCommitments(string id)=>id switch
+            {
+                Sheep=>committedSheep,
+                IncaLlama=>committedLlamas,
+                FulaniGoat=>committedGoats,
+                _=>committedCattle
+            };
             var pendingAgeWonders=new bool[count];var completedWonderAges=new int[count];var usedUniqueWonders=new int[count];
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
@@ -300,6 +308,7 @@ namespace Frontier
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
             var pendingYorubaResearch=new HashSet<(int,string)>();
+            var pendingFulaniResearch=new HashSet<(int,string)>();
             var pendingSpanishInfantryResearch=new HashSet<(int,string)>();
             var pendingPortugueseInfantryResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
@@ -497,6 +506,8 @@ namespace Frontier
                 var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
+                    if(technology==FulaniCharter||FulaniResearch(technology))
+                        Require(rules.Tech(technology)!=null&&ValidFulaniOwner(p),"Fulani technology ownership");
                     if(YorubaAllianceTech(technology)||YorubaResearch(technology))
                         Require(ValidYorubaTechnology(rules,p,technology),"Yoruba technology ownership");
                     if(IsColonialCharter(technology))
@@ -509,7 +520,7 @@ namespace Frontier
                         Require((technology!=BerberaSeaport||!independence)&&ValidSomaliResearchOwner(rules,p,technology,savedLayout.HasWater),
                             "Somali economy research");
                 }
-                int monasteryRewards=0;
+                int monasteryRewards=0,fulaniRewards=0;
                 foreach(var reward in p.rewards)
                 {
                     if(!string.IsNullOrEmpty(reward?.technology))
@@ -521,6 +532,13 @@ namespace Frontier
                             reward.crates.Equals(new Cost())&&string.IsNullOrEmpty(reward.shipmentSource)&&
                             reward.shipmentSender==0,
                             "Banza Bakwai builder reward");
+                    if(reward?.unit==FulaniGoat)
+                    {
+                        Require(rules.Entity(FulaniGoat)!=null&&ValidFulaniReward(p,reward)&&++fulaniRewards==1&&
+                            string.IsNullOrEmpty(reward.technology)&&string.IsNullOrEmpty(reward.shipmentSource)&&
+                            reward.crates.Equals(new Cost()),"Fulani herd reward");
+                        committedGoats[i]+=reward.count;
+                    }
                     if(reward?.unit==KingdomBuilder)Require(reward.technology==BanzaBakwai,"Kingdom Builder reward source");
                     if(reward?.technology==BerberaSeaport)
                         Require(!independence&&savedLayout.HasWater&&Array.IndexOf(p.technologies,BerberaSeaport)>=0&&
@@ -656,12 +674,18 @@ namespace Frontier
                 if(e.Alive&&definition.id==IncaTambo&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=2&&
                         ++incaTambos[e.owner]<=IncaTamboLimit,"Inca Tambo ownership or limit");
+                Require(!e.fulaniLongShot||definition.id==FulaniArcher&&e.owner>=0&&
+                    Array.IndexOf(s.players[e.owner].technologies,FulaniMigrations)>=0,"Fulani long shot");
                 if(IsEdibleLivestock(definition.id))
                 {
                     Require(e.remaining>=0&&e.remaining<=LivestockMatureFood(definition.id)&&
                         (e.garrisonedIn==0||definition.id==IncaLlama&&!e.livestockHarvesting)&&
                         (!e.livestockHarvesting||e.owner>=0&&saved.orders?.Length==0),"livestock husbandry state");
-                    if(e.Alive&&e.owner>=0)LivestockCommitments(definition.id)[e.owner]++;
+                    if(e.Alive&&e.owner>=0)
+                    {
+                        Require(definition.id!=FulaniGoat||s.hasScenarioDocument||ValidFulaniOwner(s.players[e.owner]),"Fulani goat ownership");
+                        LivestockCommitments(definition.id)[e.owner]++;
+                    }
                 }
                 else Require(!e.livestockHarvesting,"livestock harvest identity");
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==IncaRaft)
@@ -1044,6 +1068,9 @@ namespace Frontier
                         if(SomaliEconomyResearch(job.item))
                             Require((job.item!=BerberaSeaport||!independence)&&
                                 ValidSomaliResearchOwner(rules,s.players[e.owner],job.item,savedLayout.HasWater),"Somali economy research receipt");
+                        if(FulaniResearch(job.item))
+                            Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&
+                                pendingFulaniResearch.Add((e.owner,job.item)),"Fulani research receipt");
                         if(YorubaResearch(job.item))
                             Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&
                                 pendingYorubaResearch.Add((e.owner,job.item)),"Yoruba research receipt");
@@ -1293,7 +1320,11 @@ namespace Frontier
                                 s.players[e.owner].state.revolutionId==CaliforniaRevolt&&
                                 ValidCaliforniaTrainingPayment(rules.Entity(job.item),job))&&
                             DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,job.item)&&
-                            s.players[e.owner].state.age>=rules.Entity(job.item).age,"sheepfold training");
+                            s.players[e.owner].state.age>=rules.Entity(job.item).age,"livestock training");
+                        if(job.item==FulaniGoat)
+                            Require(ValidFulaniOwner(s.players[e.owner])&&job.count==1&&job.population==0&&
+                                job.paid.Equals(rules.Entity(FulaniGoat).cost)&&job.duration==rules.Entity(FulaniGoat).time,
+                                "Fulani goat training receipt");
                         LivestockCommitments(job.item)[e.owner]+=job.count;
                     }
                     if(job.kind=="Train"&&job.item==IncaRaft)
@@ -1488,7 +1519,7 @@ namespace Frontier
                     Require(committedRafts[player]<=limit,"Inca raft fleet limit");
                 }
             if(!s.hasScenarioDocument)
-                foreach(string animal in new[]{Sheep,BeefCattle,IncaLlama})
+                foreach(string animal in new[]{Sheep,BeefCattle,IncaLlama,FulaniGoat})
                 {
                     int limit=rules.Entity(animal)?.trainingLimit??int.MaxValue;
                     var committed=LivestockCommitments(animal);

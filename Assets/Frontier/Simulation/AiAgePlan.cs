@@ -144,6 +144,10 @@ namespace Frontier
                 preferred=world.Players[player].age switch
                 {
                     1=>underAttack?"fulani_alliance":world.Rules.Tech(World.HausaCharter)!=null?"hausa_alliance":"songhai_alliance",
+                    2 when !underAttack&&world.Rules.Tech(World.FulaniCharter)!=null&&
+                        world.UnitCountIncludingProduction(player,World.HausaZebu)>=3&&
+                        world.Entities.Exists(site=>site.owner==player&&site.Alive&&site.Complete&&site.def.id==World.HausaMarket)
+                        =>"fulani_alliance",
                     2=>underAttack&&!rangedRaid?"akan_alliance":"berber_alliance",
                     3 or 4 when !world.HasSonghaiAlliance(player)&&
                         (world.SonghaiPayout(player,World.TimbuktuChronicle)>500||world.SonghaiPayout(player,World.MansaMusaEpic)>400)

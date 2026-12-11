@@ -105,11 +105,14 @@ namespace Frontier
                         return;
                 }
             }
-            if(underAttack||savingForAge||state.age<2||market.queue.Count>0||
-                world.UnitCountIncludingProduction(player,World.HausaZebu)>=DesiredHausaHerd())return;
-            var cattle=world.Rules.Entity(World.HausaZebu);
-            if(CanSpend(world.UnitCost(player,cattle),reserve)&&world.ProductionReason(player,market,cattle.id)=="")
-                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{market.id},item=cattle.id});
+            if(underAttack||savingForAge||state.age<2||market.queue.Count>0)return;
+            if(world.UnitCountIncludingProduction(player,World.HausaZebu)<DesiredHausaHerd()&&TryTrainAnimal(World.HausaZebu))return;
+            if(world.HasFulaniAlliance(player)&&world.UnitCountIncludingProduction(player,World.FulaniGoat)<8)
+                TryTrainAnimal(World.FulaniGoat);
+
+            bool TryTrainAnimal(string id)=>CanSpend(world.UnitCost(player,world.Rules.Entity(id)),reserve)&&
+                world.ProductionReason(player,market,id)==""&&
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{market.id},item=id}).accepted;
         }
 
         private void HerdHausaCattle(List<EntityState> own,EntityState market,List<EntityState> threats)
@@ -117,7 +120,7 @@ namespace Frontier
             int region=world.Layout.LandRegion(market.position);
             foreach(var cow in own)
             {
-                if(!cow.Alive||cow.def.id!=World.HausaZebu||cow.garrisonedIn!=0||
+                if(!cow.Alive||cow.def.id is not (World.HausaZebu or World.FulaniGoat)||cow.garrisonedIn!=0||cow.livestockHarvesting||
                     world.HausaCattleInfluenceRate(cow)>0||world.Layout.LandRegion(cow.position)!=region)continue;
                 if(cow.orders.Count>0&&cow.orders.Peek().kind!=OrderKind.Stop)continue;
                 if(!world.FindSpawnPositions(market,1,cow.def,out var positions))return;

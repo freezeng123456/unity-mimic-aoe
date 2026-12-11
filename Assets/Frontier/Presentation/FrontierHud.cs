@@ -407,6 +407,9 @@ namespace Frontier
                         selected.livestockHarvesting?$"{selected.remaining:0} food left · Gathering":
                         $"{selected.remaining:0}/{matureFood:0} food"+
                             (rate>0?$" · +{rate:0.##}/s":selected.remaining>=matureFood?" · Mature":"");
+                    if(selected.def.id==World.FulaniGoat&&selected.owner==game.LocalPlayerSlot&&!selected.livestockHarvesting)
+                        selectedDetails+=$"\n{w.HausaCattleInfluenceRate(selected):0.##} Influence/s · "+
+                            $"{w.HausaCattleSaleValue(selected,true)}W or {w.HausaCattleSaleValue(selected,false)}C";
                 }
                 else if(selected.def.id==World.PolishFolwark&&selected.owner==game.ObserverPlayer)
                     selectedDetails+="\n"+selected.folwarkCharter+" charter";

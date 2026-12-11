@@ -17,10 +17,19 @@ namespace Frontier
             ProceduralArt.Part(hammer,"Hammer head",PrimitiveType.Cube,new Vector3(0,.31f,0),new Vector3(.38f,.19f,.17f),Steel);
             Show(WorkerTool.None);
         }
+        public void InitializeGathering(UnitRig rig)
+        {
+            AddAxe(rig.RightHand);
+            InitializeSupplyOnly(rig);
+        }
+        private void AddAxe(Transform grip)
+        {
+            var axe=Root(grip,WorkerTool.Axe);Handle(axe,.8f);
+            Extrude(axe,"Axe blade",new[]{new Vector2(-.06f,.46f),new Vector2(-.06f,.65f),new Vector2(.18f,.64f),new Vector2(.47f,.73f),new Vector2(.43f,.37f),new Vector2(.15f,.45f)},.055f,Steel,new[]{0,1,2,0,2,5,2,3,4,2,4,5});
+        }
         public void Initialize(UnitRig rig)
         {
-            var axe=Root(rig.WeaponPivot,WorkerTool.Axe);Handle(axe,.8f);
-            Extrude(axe,"Axe blade",new[]{new Vector2(-.06f,.46f),new Vector2(-.06f,.65f),new Vector2(.18f,.64f),new Vector2(.47f,.73f),new Vector2(.43f,.37f),new Vector2(.15f,.45f)},.055f,Steel,new[]{0,1,2,0,2,5,2,3,4,2,4,5});
+            AddAxe(rig.WeaponPivot);
             AddPick(rig);
             var hammer=Root(rig.WeaponPivot,WorkerTool.Hammer);Handle(hammer,.52f);
             ProceduralArt.Part(hammer,"Hammer head",PrimitiveType.Cube,new Vector3(0,.31f,0),new Vector3(.38f,.19f,.17f),Steel);

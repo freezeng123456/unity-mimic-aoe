@@ -14,11 +14,12 @@ namespace Frontier
         public const float LivestockPaddockRadius=7, SheepMatureFood=260, CattleMatureFood=460;
         private const float LivestockClaimRadius=4.5f;
 
-        public static bool IsEdibleLivestock(string id)=>id is Sheep or BeefCattle or IncaLlama;
+        public static bool IsEdibleLivestock(string id)=>id is Sheep or BeefCattle or IncaLlama or FulaniGoat;
         public static float LivestockMatureFood(string id)=>id switch
         {
             BeefCattle=>CattleMatureFood,
             IncaLlama=>IncaLlamaMatureFood,
+            FulaniGoat=>FulaniGoatMatureFood,
             _=>SheepMatureFood
         };
 
@@ -34,6 +35,9 @@ namespace Frontier
                 var card=Rules.Card(shipment.card);
                 if(card?.unit==animal)count+=ShipmentCargoCount(player,card,shipment);
             }
+            if(animal==FulaniGoat)
+                foreach(var reward in Players[player].rewards)
+                    if(reward.unit==FulaniGoat)count+=reward.count;
             return count;
         }
 
@@ -113,9 +117,16 @@ namespace Frontier
 
         public bool PaddockSupports(EntityState building,string animal)=>animal==IncaLlama?
             building?.def.id=="farm"&&building.Alive&&building.Complete&&P(building.owner)?.civilization==Inca:
-            IsLivestockPaddock(building);
+            animal==FulaniGoat?
+                building?.def.id==HausaMarket&&HausaSite(building.owner,building,HausaMarket):
+                IsLivestockPaddock(building);
 
-        private static string LivestockProducer(string animal)=>animal==IncaLlama?"farm":Sheepfold;
+        private static string LivestockProducer(string animal)=>animal switch
+        {
+            IncaLlama=>"farm",
+            FulaniGoat=>HausaMarket,
+            _=>Sheepfold
+        };
 
         public float LivestockFatteningRate(EntityState animal)
         {
@@ -126,7 +137,7 @@ namespace Frontier
             foreach(var building in Nearby(animal.position,LivestockPaddockRadius))
                 if(building.owner==animal.owner&&PaddockSupports(building,species)&&
                     DryResourceConnection(building.position,animal.position))
-                    return species==IncaLlama?1.4f:
+                    return species==IncaLlama?1.4f:species==FulaniGoat?1f:
                         (species==BeefCattle?2f:1.25f)*(Players[animal.owner].technologies.Contains(MeadowRotation)?1.3f:1);
             return species==BeefCattle?.32f:species==IncaLlama?.29f:.24f;
         }
@@ -138,7 +149,13 @@ namespace Frontier
             animal.orders.Clear();
             InvalidateCommandPath(animal);
             animal.status="Being dressed";
-            string kind=animal.def.id==Sheep?"SheepHarvestStarted":animal.def.id==IncaLlama?"LlamaHarvestStarted":"CattleHarvestStarted";
+            string kind=animal.def.id switch
+            {
+                Sheep=>"SheepHarvestStarted",
+                IncaLlama=>"LlamaHarvestStarted",
+                FulaniGoat=>"GoatHarvestStarted",
+                _=>"CattleHarvestStarted"
+            };
             Emit(kind,animal.owner,animal.id,"Gathering "+animal.def.name,animal.remaining);
         }
 

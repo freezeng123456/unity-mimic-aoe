@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveYorubaRules(RuleCatalog rules)
         {
+            FulaniAllianceTests.RemoveFulaniRules(rules);
             if(rules.Tech(World.YorubaCharter)==null)return;
             rules.entities=rules.entities.Where(unit=>unit.id is not (World.YorubaLegionary or World.YorubaEsoRider)).ToArray();
             var gunner=rules.Entity(World.LeviedGunner);

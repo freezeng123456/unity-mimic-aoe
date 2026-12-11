@@ -59,11 +59,16 @@ namespace Frontier
                 (market.position-cow.position).sqrMagnitude<=HausaMarketRadius*HausaMarketRadius&&
                 DryResourceConnection(cow.position,market.position);
 
+        private static float HausaHerdMaturity(EntityState animal)=>
+            animal.def.id==FulaniGoat?Mathf.InverseLerp(animal.def.amount,FulaniGoatMatureFood,animal.remaining):
+                Mathf.Clamp01(animal.hausaCattleAge/HausaMatureAge);
+
         public float HausaCattleInfluenceRate(EntityState cow)
         {
-            if(cow==null||cow.def.id!=HausaZebu||!cow.Alive||cow.garrisonedIn!=0)return 0;
+            if(cow==null||cow.def.id is not (HausaZebu or FulaniGoat)||!cow.Alive||cow.garrisonedIn!=0||cow.livestockHarvesting)return 0;
             foreach(var market in Nearby(cow.position,HausaMarketRadius))
-                if(HausaMarketCovers(market,cow))return Mathf.Lerp(.08f,.25f,cow.hausaCattleAge/HausaMatureAge);
+                if(HausaMarketCovers(market,cow))return cow.def.id==FulaniGoat?Mathf.Lerp(.035f,.12f,HausaHerdMaturity(cow)):
+                    Mathf.Lerp(.08f,.25f,HausaHerdMaturity(cow));
             return 0;
         }
 
@@ -81,21 +86,28 @@ namespace Frontier
                 e.hausaCattleAge=Mathf.Min(HausaMatureAge,e.hausaCattleAge+dt);
                 ChangeInfluence(e.owner,HausaCattleInfluenceRate(e)*dt);
             }
+            else if(e.def.id==FulaniGoat)ChangeInfluence(e.owner,HausaCattleInfluenceRate(e)*dt);
         }
 
-        public EntityState HausaCattleForSale(int player,EntityState market)
+        public EntityState HausaCattleForSale(int player,EntityState market,string species=HausaZebu)
         {
             if(!HausaSite(player,market,HausaMarket))return null;
             EntityState oldest=null;
             foreach(var cow in Nearby(market.position,HausaMarketRadius))
-                if(cow.Alive&&cow.def.id==HausaZebu&&cow.owner==player&&cow.garrisonedIn==0&&HausaMarketCovers(market,cow)&&
-                    (oldest==null||cow.hausaCattleAge>oldest.hausaCattleAge||cow.hausaCattleAge==oldest.hausaCattleAge&&cow.id<oldest.id))
+                if(cow.Alive&&cow.def.id==species&&cow.owner==player&&cow.garrisonedIn==0&&!cow.livestockHarvesting&&HausaMarketCovers(market,cow)&&
+                    (oldest==null||HausaHerdMaturity(cow)>HausaHerdMaturity(oldest)||
+                        HausaHerdMaturity(cow)==HausaHerdMaturity(oldest)&&cow.id<oldest.id))
                     oldest=cow;
             return oldest;
         }
 
         public int HausaCattleSaleValue(EntityState cow,bool forWood)
-            =>cow?.def.id==HausaZebu?Mathf.RoundToInt(Mathf.Lerp(forWood?35:45,forWood?110:150,cow.hausaCattleAge/HausaMatureAge)):0;
+            =>cow?.def.id switch
+            {
+                HausaZebu=>Mathf.RoundToInt(Mathf.Lerp(forWood?35:45,forWood?110:150,HausaHerdMaturity(cow))),
+                FulaniGoat=>Mathf.RoundToInt(Mathf.Lerp(forWood?20:25,forWood?70:90,HausaHerdMaturity(cow))),
+                _=>0
+            };
 
         private CommandResult SetHausaUniversityMode(GameCommand command)
         {
@@ -117,9 +129,9 @@ namespace Frontier
         {
             var market=command.actors.Length==1?Get(command.actors[0]):null;
             var cow=Get(command.target);
-            if(!HausaSite(command.player,market,HausaMarket)||cow?.def.id!=HausaZebu||!cow.Alive||cow.owner!=command.player||
-                cow.garrisonedIn!=0||!HausaMarketCovers(market,cow)||command.index is not (0 or 1))
-                return CommandResult.Fail("Select your Livestock Market and a nearby Zebu");
+            if(!HausaSite(command.player,market,HausaMarket)||cow?.def.id is not (HausaZebu or FulaniGoat)||!cow.Alive||cow.owner!=command.player||
+                cow.garrisonedIn!=0||cow.livestockHarvesting||!HausaMarketCovers(market,cow)||command.index is not (0 or 1))
+                return CommandResult.Fail("Select your Livestock Market and a nearby animal");
             bool wood=command.index==1;
             int amount=HausaCattleSaleValue(cow,wood);
             var owner=Players[command.player];var before=owner.resources;
@@ -130,8 +142,9 @@ namespace Frontier
             RemoveEntity(cow,-1,true);
             owner.resources=after;
             owner.marketIncome+=proceeds;
-            RecordTransaction("HausaCattleSold",owner,market.id,cow.id,wood?"Sold Zebu for wood":"Sold Zebu for coin",proceeds,before);
-            return CommandResult.Ok("Sold Zebu for "+amount+(wood?" wood":" coin"));
+            string animal=cow.def.id==FulaniGoat?"Goat":"Zebu";
+            RecordTransaction("HausaCattleSold",owner,market.id,cow.id,"Sold "+animal+(wood?" for wood":" for coin"),proceeds,before);
+            return CommandResult.Ok("Sold "+animal+" for "+amount+(wood?" wood":" coin"));
         }
     }
 }
