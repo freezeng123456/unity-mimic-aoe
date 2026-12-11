@@ -57,7 +57,9 @@ namespace Frontier.Tests
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{higherId.id},order=OrderKind.Gather,target=firstResource.id}).accepted);
             world.Tick(.1f);world.Tick(.1f);
             Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=new[]{lowerId.id},order=OrderKind.Gather,target=secondResource.id}).accepted);
-            world.Tick(.1f);world.Tick(.1f);
+            // Allow the approach step and the automatic first receipt before taking a mid-bucket save.
+            for(int i=0;i<5&&lowerId.nextEconomyLog==0;i++)world.Tick(.1f);
+            world.Tick(.1f);
             var snapshot=world.CaptureState();
             Assert.AreEqual(2,snapshot.incomes.Count(i=>i.amount>0&&(i.source==higherId.id||i.source==lowerId.id)),"Both ordinary gatherers must have real unflushed income");
             var restored=World.Restore(world.Rules,JsonUtility.FromJson<WorldSnapshot>(JsonUtility.ToJson(snapshot)));

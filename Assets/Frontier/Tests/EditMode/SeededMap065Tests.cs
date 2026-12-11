@@ -31,7 +31,7 @@ namespace Frontier.Tests
         public void SeededGeographyHasSafeSymmetricOpeningAndRealNavalConnections(string template,int seed)
         {
             var layout=MapLayout.Create(template,seed);Assert.IsTrue(layout.Generated);Assert.AreEqual(seed,layout.Seed);Assert.AreEqual(2,layout.Starts.Length);
-            Assert.AreEqual(template==MapTopology.GeneratedStrait,layout.RequiresTransport);
+            Assert.AreEqual(template is MapTopology.GeneratedStrait or MapTopology.CoralIsles,layout.RequiresTransport);
             var land=Land(layout);var water=Water(layout);
             for(int player=0;player<2;player++)
             {

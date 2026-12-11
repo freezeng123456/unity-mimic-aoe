@@ -37,7 +37,11 @@ namespace Frontier
                 pixels[index]=layout.IsBridge(point)?new Color32(191,157,96,255):land;
             }
             for(int i=1;i<world.TradeRoute.Length;i++)
+            {
                 RouteSegment(pixels,world.TradeRoute[i-1],world.TradeRoute[i]);
+                if(world.MapId==MapTopology.TwinTrails)
+                    RouteSegment(pixels,MapGeneration.Flip(world.TradeRoute[i-1]),MapGeneration.Flip(world.TradeRoute[i]));
+            }
             return pixels;
         }
 

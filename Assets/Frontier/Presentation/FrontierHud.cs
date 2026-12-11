@@ -842,7 +842,9 @@ namespace Frontier
                             InvalidateActions();
                         },delivery+" · "+premium+(reason==""?"":"\n"+reason),reason=="");
                     }
-                if(ResearchChoices(e).Count>0)add("TECHNOLOGIES",()=>ShowTechnologies(e,0),"Research upgrades for current and future units.",true);
+                if(ResearchChoices(e).Count>0)add("TECHNOLOGIES",()=>ShowTechnologies(e,0),
+                    e.def.id=="town"&&world.MaxAge>=3?"Choose an economic or military path at age III. It grows stronger in IV and V.":
+                    "Research upgrades for current and future units.",true);
                 if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":e.def.id==World.IncaPlaza?"RETURN PARTICIPANTS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release occupants at a safe exit.",e.occupants.Count>0);
                 if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
                 add("DEMOLISH",()=>{var box=Modal("DEMOLISH "+e.def.name.ToUpperInvariant(),300);Label(box,"Remove this building and release its footprint. No refund.",new Rect(25,85,800,60),20);Button(box,"DEMOLISH BUILDING",new Rect(25,175,397,70),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Demolish,actors=new[]{e.id}},box,r=>{if(r.accepted)CloseModal();});});Button(box,"KEEP BUILDING",new Rect(443,175,397,70),CloseModal);},"Destroy this completed building without refund.",true);

@@ -130,6 +130,8 @@ namespace Frontier
                 return state==null?e.def.description:(IndependenceActive?"Reward: "+TreasureCrates(state.definition)+" in crates":
                     e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP")+". "+claimant+": right click to claim.";
             }
+            if((e.def.id=="trade_socket"||e.def.id=="trade_post")&&MapTopology.HasRegionalTrade(MapId))
+                return (e.def.id=="trade_post"?TradeDeliveryName(e.tradeMode)+" · ":"")+RegionalTradeRule(MapId);
             if(e.def.id=="trade_socket")return "Trading post site. Select settlers, open Build, place Trading Post here.";
             if(e.def.id=="trade_post")return "Caravan delivery: "+TradeDeliveryName(e.tradeMode)+
                 (IndependenceActive?". Stagecoach unlocks single-resource deliveries.":". Stagecoach or Cargo Ledgers unlocks resource selection.");
@@ -193,6 +195,7 @@ namespace Frontier
                 if(socket.waypoint!=waypoint)continue;var post=TradingPostAt(socket.entity);
                 if(post==null||!post.Complete||!IsPlayerActive(post.owner))continue;
                 var p=Players[post.owner];float factor=p.technologies.Contains("cargo_ledgers")?Rules.landmarks.tradeUpgradeMultiplier:1;
+                factor*=RegionalDelivery(post,socket.entity);
                 factor*=ConsulateCrateMultiplier(post.owner);
                 if(PolishCharteredTrade(post))factor*=1.3f;
                 if(p.technologies.Contains(SomaliCoinage))factor*=1.3f;

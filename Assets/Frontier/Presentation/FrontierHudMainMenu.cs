@@ -103,7 +103,7 @@ namespace Frontier
             bool commerce=World.TryCommerceLeagueRule(game.SelectedObjective,out var leagueRule);
             map.texture=RenderMapPreview(preview,game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||commerce,
                 !preview.HasScenario&&(World.IsTreatyMode(game.SelectedObjective)||commerce));map.raycastTarget=false;
-            var mapButton=MenuButton(setup,"MAP: "+game.MapName,new Rect(970,539,380,44),()=>{game.CycleMap();ShowMenu();},selector:true);
+            var mapButton=MenuButton(setup,"MAP: "+game.MapName,new Rect(970,539,380,44),()=>{game.CycleMap();ShowMenu();},World.RegionalTradeRule(preview.MapId),selector:true);
             if(authored!=null)
                 mapButton.GetComponentInChildren<FrontierInterfaceText>().SetLiteral(
                     FrontierLocale.Translate(interfaceLanguage,"Map: ")+authored.name);

@@ -77,7 +77,7 @@ namespace Frontier
         }
 
         static bool IsTidewayMap(string map) => map is MapTopology.Tropical or MapTopology.Estuary or
-            MapTopology.GeneratedDelta or MapTopology.GeneratedStrait;
+            MapTopology.GeneratedDelta or MapTopology.GeneratedStrait or MapTopology.CoralIsles;
 
         static (string foot, string mounted) LocalRecruits(string producer, string map)
         {

@@ -1,0 +1,214 @@
+{
+  "candidate": 325,
+  "baselineCommit": "37bc54a4ba8c86fd1b3303aa50fff7a266cbb96b",
+  "unity": "6000.6.3f1",
+  "lanProtocol": 62,
+  "rules": {
+    "civs": 26,
+    "entities": 414,
+    "techs": 708,
+    "cards": 683,
+    "ageChoices": 307
+  },
+  "development": {
+    "age": 3,
+    "civilizations": 26,
+    "mutuallyExclusiveResearch": 52,
+    "zhHansNameAndDescription": 52
+  },
+  "resourcesSha256": {
+    "Rules.json": "2f08b4d87573aec1ade141c90dc711ba06a489fee361b4f032b1423e243fa4d3",
+    "Localization/zh-Hans.json": "6a27a95dcd332a2af744547b94a887f21c5132e4cdc6744f67d1d30afe05d83b"
+  },
+  "testRuns": {
+    "EditMode": {
+      "passed": 142,
+      "total": 142,
+      "classes": {
+        "ClassicCivilizationRulesTests": 8,
+        "CombatRulesTests": 5,
+        "ContentExpansionRulesTests": 8,
+        "DevelopmentPathTests": 7,
+        "LanWire068Tests": 4,
+        "MapLayout063Tests": 28,
+        "NavalTransport065Tests": 5,
+        "RegionalSettlementTests": 4,
+        "RegionalShipmentTests": 3,
+        "RegionalTradeTests": 7,
+        "SeededLandMapTests": 9,
+        "SeededMap065Tests": 30,
+        "TradeMonopoly094Tests": 3,
+        "TradeRouteUpgrades096Tests": 5,
+        "WorldSaveTests": 16
+      },
+      "xmlSha256": "d4fcf83fc4d07787d4ccd27c15f8e38c11fd90c781b3e77c36204300bb6c591f"
+    },
+    "PlayMode": {
+      "passed": 34,
+      "total": 34,
+      "classes": {
+        "AztecSkirmishTests": 1,
+        "ExpansionIntegration066Tests": 4,
+        "GroupFormationInputTests": 2,
+        "HaudenosauneeSkirmishTests": 1,
+        "HausaBritishAllianceInputTests": 1,
+        "HausaHomeAllianceInputTests": 1,
+        "IncaSkirmishTests": 4,
+        "InterfaceLanguage262Tests": 1,
+        "LocalizedProgression263Tests": 3,
+        "NavalMissionInputTests": 1,
+        "Replay067IntegrationTests": 6,
+        "ResearchPaletteUiTests": 8,
+        "SavedDeckLibraryUiTests": 1
+      },
+      "xmlSha256": "ff4f9696ad75c0a05427d0a9e611c0c06cf01f507fd50839f051b118caf07cfc"
+    }
+  },
+  "predefinedDecksValidated": 78,
+  "maps": [
+    "frontier",
+    "river",
+    "winding",
+    "tropical",
+    "tributaries",
+    "estuary",
+    "generated_river",
+    "generated_delta",
+    "generated_strait",
+    "ethiopian_highlands",
+    "sahel_caravan_plains",
+    "salt_basin",
+    "twin_trails",
+    "coral_isles"
+  ],
+  "native": {
+    "version": "0.25.0",
+    "build": "325",
+    "signatureVerified": true,
+    "managedSha256": "6ce0d100a349da9f643c14a9ef4223d76bcdb72b07088b1fcd33c415198a1509",
+    "localArt": true,
+    "menu": {
+      "exit": 0,
+      "windows": 1,
+      "errors": []
+    },
+    "native": {
+      "exit": 0,
+      "windows": 1,
+      "errors": [],
+      "mapId": "twin_trails",
+      "seed": 314159,
+      "time": 972.0097045898438,
+      "reason": "quit",
+      "winner": -1,
+      "aiDifficulty": "standard",
+      "eventCount": 35679,
+      "autoplay": true,
+      "players": [
+        {
+          "civilization": "france",
+          "age": 4,
+          "population": 45,
+          "shipments": 9,
+          "kills": 26,
+          "tradeIncome": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          }
+        },
+        {
+          "civilization": "ottoman",
+          "age": 3,
+          "population": 33,
+          "shipments": 6,
+          "kills": 30,
+          "tradeIncome": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          }
+        }
+      ],
+      "tradeDeliveries": 25,
+      "research": [
+        [
+          "prosperity_france"
+        ],
+        []
+      ],
+      "replay": {
+        "completeThroughQuit": true,
+        "anchors": 34,
+        "sha256": "8ef82c9097a4d8110ed596335ea0f579b09b1683138bb4301a6e08b4236de0a0"
+      },
+      "tradeXp": [
+        1000.0,
+        0
+      ],
+      "ageProgression": [
+        [
+          226,
+          1,
+          "Reached age 2"
+        ],
+        [
+          262,
+          0,
+          "Reached age 2"
+        ],
+        [
+          620,
+          0,
+          "Reached age 3"
+        ],
+        [
+          706,
+          1,
+          "Reached age 3"
+        ],
+        [
+          941,
+          0,
+          "Reached age 4"
+        ]
+      ],
+      "developmentEvents": [
+        {
+          "time": 688.8,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Fur Exchanges: 0 F / 180 W / 140 C"
+        },
+        {
+          "time": 741.0,
+          "player": 0,
+          "kind": "ResearchComplete",
+          "message": "Fur Exchanges"
+        }
+      ],
+      "developmentIncome": [
+        31.0,
+        0
+      ]
+    },
+    "replay": {
+      "exit": 0,
+      "windows": 1,
+      "errors": []
+    }
+  },
+  "earlierAiTrial": {
+    "seed": 314159,
+    "map": "twin_trails",
+    "time": 972.7095336914062,
+    "age": [
+      4,
+      3
+    ],
+    "research": [
+      [],
+      []
+    ]
+  }
+}

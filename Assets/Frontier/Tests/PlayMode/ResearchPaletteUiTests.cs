@@ -33,6 +33,24 @@ namespace Frontier.Tests
             Assert.AreEqual(expected.coin,actual.coin,.001f,"coin");
         }
 
+        [UnityTest] public IEnumerator TownOffersBothDevelopmentPathsThenLocksTheAlternative()
+        {
+            var w=game.World;var p=w.Players[0];p.age=3;p.resources=new Cost(2000,2000,2000);
+            var town=w.Entities.First(e=>e.owner==0&&e.def.id=="town");
+            var path=World.DevelopmentFor(p.civilization);
+            yield return Open(town);
+            Assert.IsTrue(Research(path.economy).interactable);
+            Assert.IsTrue(Research(path.military).interactable);
+            StringAssert.Contains("IV/V",Tooltip(Research(path.military)));
+            yield return Click(ButtonCenter(Research(path.economy)));
+            Assert.AreEqual(path.economy,town.queue.Single().item);
+            w.Tick(37);
+            game.Hud.InvalidateActions();yield return Ready();
+            if(!game.Hud.IsResearchPaletteOpen)yield return Open(town);
+            Assert.IsTrue(p.technologies.Contains(path.economy));
+            Assert.IsFalse(Commands().Any(button=>button.name.StartsWith(game.Rules.Tech(path.military).name)));
+        }
+
         [UnityTest] public IEnumerator ChurchReformsUnlockOnlyAfterTheGloriousRevolutionArrives()
         {
             var world=game.World;

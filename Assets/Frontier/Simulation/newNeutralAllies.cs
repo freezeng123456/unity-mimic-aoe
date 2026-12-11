@@ -82,6 +82,8 @@ namespace Frontier
         private static List<NeutralAllyDef> NeutralSettlementsForMap(RuleCatalog rules,string map)
         {
             var definitions=rules.neutralAllies??Array.Empty<NeutralAllyDef>();
+            if(map==MapTopology.SaltBasin)map=MapTopology.Sahel;
+            if(map==MapTopology.TwinTrails)map=MapTopology.Highlands;
             var active=new List<NeutralAllyDef>();
             var sockets=new HashSet<int>();
             foreach(var definition in definitions)

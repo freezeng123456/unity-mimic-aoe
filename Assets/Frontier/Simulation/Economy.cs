@@ -232,6 +232,8 @@ namespace Frontier
                 if(t.requiresRevolution&&RevolutionRetainsSettlers(player))return "Settler sources are already open";
                 if(p.age<t.age)return "Requires age "+t.age;
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
+                if(DevelopmentResearch(item)&&(DevelopmentExcluded(player,t)||TechnologyQueued(player,OtherPath(t))))
+                    return "Other development path completed or queued";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(PapalCrossbowResearch(t.id)&&!HasSpanishPapalGuard(player))return "Requires The Papal Guard";
                 if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
@@ -1335,7 +1337,7 @@ namespace Frontier
                 WeaponBaseDamage(e,IsMeleeMode(e)&&e.def.meleeDamage>0)*AttackFactor(e);
         float AttackFactor(EntityState e,EntityState target=null,bool includeGarrison=true)
         {
-            float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
+            float factor=1+DoctrineAttackBonus(e,target)+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
             if(e.Military&&SupportedByBearFlag(e)||(e.Military||e.def.id==TexasGeneral)&&SupportedByTexasFlag(e))factor+=.10f;
             var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack-MercenaryImperialPenalty(t,e.def);}

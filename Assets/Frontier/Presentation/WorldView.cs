@@ -11,7 +11,7 @@ namespace Frontier
         public SkinnedUnitCatalog SkinnedUnits { get=>skinnedUnits; set=>skinnedUnits=value; }
         private BattlefieldLighting lighting;
         private Transform terrain,entityRoot,effectsRoot,caravan;
-        private Transform tradeRoad,tradeRail;
+        private Transform tradeRoad,tradeRail,secondTrail,secondCarrier,secondRail;
         private readonly Transform[] caravanModels=new Transform[3];
         private int caravanVisualTier=-1;
         private CombatFeedback combatFeedback;
@@ -143,6 +143,8 @@ namespace Frontier
             foreach(var p in pulses)Destroy(p.line.gameObject);pulses.Clear();preview.gameObject.SetActive(false);previewJetty.gameObject.SetActive(false);nextFog=0;
             if(caravan!=null)Destroy(caravan.gameObject);if(tradeRoad!=null)Destroy(tradeRoad.gameObject);
             if(tradeRail!=null)Destroy(tradeRail.gameObject);
+            if(secondTrail!=null)Destroy(secondTrail.gameObject);
+            secondTrail=secondCarrier=secondRail=null;
             caravan=null;tradeRoad=null;tradeRail=null;caravanVisualTier=-1;
             System.Array.Clear(caravanModels,0,caravanModels.Length);
             if(game.World?.Rules.landmarks!=null)CreateTradeViews();
@@ -331,6 +333,14 @@ namespace Frontier
             var roadRenderer=tradeRoad.GetComponent<Renderer>();
             roadRenderer.sharedMaterial=LandscapePresentation.RoadMaterial();
             roadRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            if(world.MapId==MapTopology.TwinTrails)
+            {
+                secondTrail=new GameObject("Returning trade road").transform;
+                secondTrail.SetParent(terrain,false);
+                secondTrail.localPosition=new Vector3(128,0,128);
+                secondTrail.localRotation=Quaternion.Euler(0,180,0);
+                Instantiate(tradeRoad,secondTrail,false);
+            }
             caravan=new GameObject("Neutral caravan").transform;caravan.SetParent(terrain,false);var caravanStart=world.CaravanPosition;
             caravan.position=new Vector3(caravanStart.x,world.SurfaceHeight(caravanStart),caravanStart.y);
             RefreshTradeRouteArt(world);
@@ -351,6 +361,14 @@ namespace Frontier
             SetActive(caravanModels[tier].gameObject,true);
             if(tier==2&&tradeRail==null)tradeRail=BuildTradeRail(world);
             if(tradeRail!=null)SetActive(tradeRail.gameObject,tier==2);
+            if(secondTrail!=null)
+            {
+                if(secondCarrier!=null)Destroy(secondCarrier.gameObject);
+                secondCarrier=Instantiate(caravan,secondTrail,false);
+                secondCarrier.gameObject.SetActive(false);
+                if(tradeRail!=null&&secondRail==null)secondRail=Instantiate(tradeRail,secondTrail,false);
+                if(secondRail!=null)SetActive(secondRail.gameObject,tier==2);
+            }
             caravanVisualTier=tier;
         }
 
@@ -619,6 +637,12 @@ namespace Frontier
                 var delta=position-caravan.position;
                 if(delta.sqrMagnitude>.00001f)caravan.rotation=Quaternion.LookRotation(delta);
                 caravan.position=position;
+                if(secondCarrier!=null)
+                {
+                    secondCarrier.localPosition=caravan.localPosition;
+                    secondCarrier.localRotation=caravan.localRotation;
+                    SetActive(secondCarrier.gameObject,world.Fog.At(game.ObserverPlayer,MapGeneration.Flip(p))==VisibilityState.Visible);
+                }
             }
             for(int i=pulses.Count-1;i>=0;i--)
             {var pulse=pulses[i];float elapsed=Time.unscaledTime-pulse.time;if(elapsed>1){Destroy(pulse.line.gameObject);pulses.RemoveAt(i);continue;}SetRing(pulse.line,pulse.point,.5f+elapsed*1.3f,pulse.waterborne);}

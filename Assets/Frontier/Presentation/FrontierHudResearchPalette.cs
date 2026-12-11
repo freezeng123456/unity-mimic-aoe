@@ -38,7 +38,7 @@ namespace Frontier
             var world=game.World;var player=world.Players[game.LocalPlayerSlot];var choices=new List<TechDef>();
             foreach(var technology in game.Rules.techs)
                 if(technology.levyCount==0&&technology.id!=World.IncaTerraceFestival&&world.ResearchBuilding(technology)==producer.def.id&&
-                    world.ResearchFitsRevolution(player.id,technology)&&
+                    world.ResearchFitsRevolution(player.id,technology)&&!world.DevelopmentExcluded(player.id,technology)&&
                     (technology.id is not (World.BritishArtilleryEngineers or World.BritishArmyResearch)||world.HasHausaBritishAlliance(player.id))&&
                     (technology.id!=World.FactoryMassProduction||!world.HasTexasRobberBarons(player.id))&&
                     (technology.id!=World.EmbassyArmsTrade||World.HasTribalEmbassy(player.civilization))&&
@@ -74,7 +74,7 @@ namespace Frontier
                 int influence=world.InfluenceCost(technology.id);
                 string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology,player));
                 if(string.IsNullOrEmpty(price))price="Free";
-                string summary=name=="Tercio"?"":TechSummary(technology);
+                string summary=name=="Tercio"||World.DevelopmentResearch(technology.id)?"":TechSummary(technology);
                 float seconds=world.ResearchSeconds(technology,player);
                 string tooltip=price+" · "+seconds.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;

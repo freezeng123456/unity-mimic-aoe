@@ -134,6 +134,28 @@ namespace Frontier.Tests
                 if(owned&&Directory.Exists(directory))Directory.Delete(directory,true);
             }
         }
+        [UnityTest] public IEnumerator MapListLaunchesRegionalMapsAndResetsSecondCarrier()
+        {
+            foreach(string id in new[]{MapTopology.SaltBasin,MapTopology.TwinTrails,MapTopology.CoralIsles})
+            {
+                game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
+                yield return Click(ButtonCenter(FindButton("MAP, SEED & OBJECTIVES")));
+                yield return Click(ButtonCenter(FindButton("MAP LIST")));
+                yield return Click(ButtonCenter(FindButton(MapTopology.Name(id))));
+                Assert.AreEqual(id,game.SelectedMap);
+                Assert.IsTrue(session.GetComponentsInChildren<Text>().Any(txt=>txt.text==World.RegionalTradeRule(id)));
+                yield return Click(ButtonCenter(FindButton("DONE")));
+                yield return BeginSkirmishFromMenu();yield return Ready();
+                Assert.AreEqual(id,game.World.MapId);
+                var carriers=session.GetComponentsInChildren<Transform>(true).Where(tr=>tr.name is "Neutral caravan" or "Neutral caravan(Clone)").ToArray();
+                Assert.AreEqual(id==MapTopology.TwinTrails?2:1,carriers.Length);
+                if(carriers.Length!=2)continue;
+                game.World.Tick(2);yield return Ready();
+                var delta=carriers[0].position+carriers[1].position-new Vector3(128,0,128);
+                Assert.Less(new Vector2(delta.x,delta.z).magnitude,.01f);
+            }
+        }
+
         IEnumerator SelectMenuMap(string map)
         {
             game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();

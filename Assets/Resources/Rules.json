@@ -25819,6 +25819,904 @@
         "inca_wall_crew"
       ],
       "health": 0.2
+    },
+    {
+      "id": "prosperity_coast",
+      "name": "Common Pastures",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Manor yields 0.5/0.8 food per second (max 3).",
+      "civilization": "coast",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_coast",
+      "name": "Parish Watch",
+      "description": "Choose one path. Longbowman / Ranger: +8% attack, +12% training speed. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "coast",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "longbow",
+        "ranger"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_river",
+      "name": "Canal Bonds",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Bank yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "river",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_river",
+      "name": "Quay Guards",
+      "description": "Choose one path. Halberdier / Ruyter: +15% health. IV/V: +15/25% attack against cavalry.",
+      "civilization": "river",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "halberdier",
+        "carabineer"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_france",
+      "name": "Fur Exchanges",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Trading Post yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "france",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_france",
+      "name": "Flying Columns",
+      "description": "Choose one path. Cuirassier: +8% health and speed. IV/V: +15/25% attack at least 48 from your starting town site.",
+      "civilization": "france",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "cuirassier"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_ottoman",
+      "name": "Endowment Mills",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Mosque yields 0.5/0.8 food per second (max 3).",
+      "civilization": "ottoman",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_ottoman",
+      "name": "Frontier Corps",
+      "description": "Choose one path. Janissary / Abus Gunner: +8% attack, +12% training speed. IV/V: +15/25% attack against buildings.",
+      "civilization": "ottoman",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "janissary",
+        "abus"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_wayfarer",
+      "name": "Waybills",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Waystation yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "wayfarer",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_wayfarer",
+      "name": "Caravan Patrol",
+      "description": "Choose one path. Caravan Escort / Road Outrider: +8% health and speed. IV/V: +15/25% attack at least 48 from your starting town site.",
+      "civilization": "wayfarer",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "escort",
+        "outrider"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_highland",
+      "name": "Timber Frames",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Guild Workshop yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "highland",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_highland",
+      "name": "Ridge Battery",
+      "description": "Choose one path. Pavise Guard / Guild Culverin: +15% health. IV/V: +15/25% attack against artillery.",
+      "civilization": "highland",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "shield_guard",
+        "culverin"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_portuguese",
+      "name": "Port Granaries",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Town Center yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "portuguese",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_portuguese",
+      "name": "Fortress Network",
+      "description": "Choose one path. Cassador / Organ Gun: +8% attack, +12% training speed. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "portuguese",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "cassador",
+        "organ_gun"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_spanish",
+      "name": "Mission Orchards",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Church yields 0.5/0.8 food per second (max 3).",
+      "civilization": "spanish",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_spanish",
+      "name": "Crown Vanguards",
+      "description": "Choose one path. Rodelero / Lancer: +8% health and speed. IV/V: +15/25% attack against infantry.",
+      "civilization": "spanish",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "rodelero",
+        "lancer"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_german",
+      "name": "Breeders Guild",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Stable yields 0.5/0.8 food per second (max 3).",
+      "civilization": "german",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_german",
+      "name": "Deep Raids",
+      "description": "Choose one path. Uhlan / War Wagon: +15% health. IV/V: +15/25% attack against artillery.",
+      "civilization": "german",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "uhlan",
+        "war_wagon"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_swedish",
+      "name": "Forest Forges",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Torp yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "swedish",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_swedish",
+      "name": "Marching Squares",
+      "description": "Choose one path. Carolean / Leather Cannon: +8% attack, +12% training speed. IV/V: +15/25% attack against cavalry.",
+      "civilization": "swedish",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "carolean",
+        "leather_cannon"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_japanese",
+      "name": "Sacred Groves",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Shrine yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "japanese",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_japanese",
+      "name": "Castle Retainers",
+      "description": "Choose one path. Ashigaru Musketeer / Samurai: +15% health. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "japanese",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "ashigaru",
+        "samurai"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_chinese",
+      "name": "Village Granaries",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Village yields 0.5/0.8 food per second (max 3).",
+      "civilization": "chinese",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_chinese",
+      "name": "Paired Banners",
+      "description": "Choose one path. Changdao Swordsman / Arquebusier: +8% attack, +12% training speed. IV/V: +15/25% attack against infantry.",
+      "civilization": "chinese",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "changdao_swordsman",
+        "arquebusier"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_indian",
+      "name": "Spice Factors",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Caravanserai yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "indian",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_indian",
+      "name": "Hill Columns",
+      "description": "Choose one path. Gurkha / Sepoy: +8% health and speed. IV/V: +15/25% attack at least 48 from your starting town site.",
+      "civilization": "indian",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "gurkha",
+        "sepoy"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_russia",
+      "name": "Frontier Sawmills",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Blockhouse yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "russia",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_russia",
+      "name": "Steppe Patrol",
+      "description": "Choose one path. Strelet / Cossack: +8% health and speed. IV/V: +15/25% attack at least 48 from your starting town site.",
+      "civilization": "russia",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "strelet",
+        "cossack"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_hausa",
+      "name": "Cattle Fair",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Livestock Market yields 0.5/0.8 food per second (max 3).",
+      "civilization": "hausa",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_hausa",
+      "name": "Savanna Screen",
+      "description": "Choose one path. Fulani Archer / Lifidi Knight: +8% health and speed. IV/V: +15/25% attack against cavalry.",
+      "civilization": "hausa",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "fulani_archer",
+        "lifidi_knight"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_ethiopia",
+      "name": "Abbey Workshops",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Mountain Monastery yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "ethiopia",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_ethiopia",
+      "name": "Highland Muster",
+      "description": "Choose one path. Gascenya / Shotel Warrior: +15% health. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "ethiopia",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "gascenya",
+        "shotel_warrior"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_inca",
+      "name": "Andean Storehouses",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Tambo Waystation yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "inca",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_inca",
+      "name": "Pass Breakers",
+      "description": "Choose one path. Terrace Maulguard / Wall Crew: +15% health. IV/V: +15/25% attack against buildings.",
+      "civilization": "inca",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "inca_maulguard",
+        "inca_wall_crew"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_haudenosaunee",
+      "name": "Communal Stores",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Longhouse yields 0.5/0.8 food per second (max 3).",
+      "civilization": "haudenosaunee",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_haudenosaunee",
+      "name": "Woodland Watch",
+      "description": "Choose one path. Forest Archer / Woodland Marksman: +8% health and speed. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "haudenosaunee",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "haud_forest_archer",
+        "haud_woodland_marksman"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_aztec",
+      "name": "Reed Weavers",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Chinampa yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "aztec",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_aztec",
+      "name": "Causeway Sappers",
+      "description": "Choose one path. Causeway Guard / Embankment Sapper: +15% health. IV/V: +15/25% attack against buildings.",
+      "civilization": "aztec",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_embankment_sapper"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_italian",
+      "name": "Timber Contracts",
+      "description": "Choose one path. +15% coin gathering. IV/V: each completed Mercantile Loggia yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "italian",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 3
+    },
+    {
+      "id": "doctrine_italian",
+      "name": "Guild Militia",
+      "description": "Choose one path. Guild Billman: +8% attack, +12% training speed. IV/V: +15/25% attack against cavalry.",
+      "civilization": "italian",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "italian_billman"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_malta",
+      "name": "Hospital Gardens",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Relief Hall yields 0.5/0.8 food per second (max 3).",
+      "civilization": "malta",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_malta",
+      "name": "Bastion Guard",
+      "description": "Choose one path. Harbor Warden: +15% health. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "malta",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "malta_warden"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_lakota",
+      "name": "Hide Exchanges",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Teepee yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "lakota",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_lakota",
+      "name": "Wide Encirclement",
+      "description": "Choose one path. Bow Rider / Axe Rider: +8% health and speed. IV/V: +15/25% attack against artillery.",
+      "civilization": "lakota",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "lakota_bow_rider",
+        "lakota_axe_rider"
+      ],
+      "health": 0.08,
+      "speed": 0.08
+    },
+    {
+      "id": "prosperity_usa",
+      "name": "Federal Workshops",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Federal Armory yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "usa",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_usa",
+      "name": "Frontier Rifles",
+      "description": "Choose one path. Federal Regular / Long Rifleman: +8% attack, +12% training speed. IV/V: +15/25% attack at least 48 from your starting town site.",
+      "civilization": "usa",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "usa_regular",
+        "usa_long_rifle"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_mexico",
+      "name": "Estate Markets",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Hacienda yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "mexico",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_mexico",
+      "name": "Ranch Patrols",
+      "description": "Choose one path. District Guard / Vaquero: +15% health. IV/V: +15/25% attack against infantry.",
+      "civilization": "mexico",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "mx_guard",
+        "mx_vaquero"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "prosperity_denmark",
+      "name": "Sound Tolls",
+      "description": "Choose one path. +15% wood gathering. IV/V: each completed Customs House yields 0.5/0.8 coin per second (max 3).",
+      "civilization": "denmark",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 2
+    },
+    {
+      "id": "doctrine_denmark",
+      "name": "Fjord Watch",
+      "description": "Choose one path. Strait Guard / Fjord Ranger: +8% attack, +12% training speed. IV/V: +15/25% attack within 26 of your starting town site.",
+      "civilization": "denmark",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "dk_strait_guard",
+        "dk_fjord_ranger"
+      ],
+      "attack": 0.08,
+      "trainSpeed": 0.12
+    },
+    {
+      "id": "prosperity_poland",
+      "name": "Mill Privileges",
+      "description": "Choose one path. +15% food gathering. IV/V: each completed Folwark yields 0.5/0.8 wood per second (max 3).",
+      "civilization": "poland",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "wood": 180,
+        "coin": 140
+      },
+      "time": 35,
+      "gather": 0.15,
+      "tags": 128,
+      "resource": 1
+    },
+    {
+      "id": "doctrine_poland",
+      "name": "Border Banners",
+      "description": "Choose one path. Winged Lancer / Border Horse: +8% health and speed. IV/V: +15/25% attack against infantry.",
+      "civilization": "poland",
+      "building": "town",
+      "age": 3,
+      "cost": {
+        "food": 200,
+        "coin": 120
+      },
+      "time": 35,
+      "units": [
+        "pl_winged_lancer",
+        "pl_border_horse"
+      ],
+      "health": 0.08,
+      "speed": 0.08
     }
   ],
   "cards": [

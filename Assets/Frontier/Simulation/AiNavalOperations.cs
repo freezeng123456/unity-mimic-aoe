@@ -65,6 +65,8 @@ namespace Frontier
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return false;
             if(!world.Layout.RequiresTransport)return world.Layout.HasWater&&world.Players[player].age>=2&&bridge!=null&&bridge.Tick(own,visibleEnemies,underAttack);
             if(!NeedsTransport)return false;
+            bool coral=world.MapId==MapTopology.CoralIsles;
+            if(coral&&!underAttack)DevelopIsland(own,visibleEnemies);
             var ship=world.Get(shipId);
             if(!own.Contains(ship)||world.NavalTransportReason(player,ship)!="")
             {
@@ -89,7 +91,8 @@ namespace Frontier
                 foreach(var unit in own)if(unit.Alive&&unit.garrisonedIn==0&&unit.orders.Count>0&&unit.orders.Peek().kind==OrderKind.Embark&&unit.orders.Peek().target==ship.id)
                     Send(new GameCommand{kind=CommandKind.Order,actors=new[]{unit.id},order=OrderKind.Stop});
                 landingPlayer=underAttack||ship.hp<world.MaxHp(ship)*.45f?player:world.FirstEnemyPlayer(player);
-                var shores=world.Layout.LandingSites[landingPlayer];
+                bool island=coral&&landingPlayer!=player&&ship.occupants.Exists(id=>world.Get(id)?.Worker==true);
+                var shores=island?world.Layout.IslandLandingSites:world.Layout.LandingSites[landingPlayer];
                 if(shores.Length==0)return true;
                 if(landingAttempts>=6){landingAttempts=0;retryAt=world.Time+30;return true;}
                 for(int probe=0;probe<Math.Min(3,shores.Length);probe++)
@@ -111,6 +114,12 @@ namespace Frontier
                 foreach(int id in passengers)
                 {
                     var soldier=world.Get(id);if(soldier==null||!soldier.Alive||soldier.garrisonedIn!=0||soldier.owner!=player)continue;
+                    if(coral&&OnTradeIsland(soldier))
+                    {
+                        if(soldier.Military)Send(new GameCommand{kind=CommandKind.Order,actors=new[]{id},order=OrderKind.AttackMove,point=world.Layout.TradeRoute[4]});
+                        continue;
+                    }
+                    if(!soldier.Military)continue;
                     // AttackMove to a public starting region discovers real
                     // targets through normal fog; it does not select hidden IDs.
                     Send(new GameCommand{kind=CommandKind.Order,actors=new[]{id},order=OrderKind.AttackMove,point=destination});
@@ -138,6 +147,14 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Order,actors=new[]{ship.id},order=OrderKind.Stop});phase=0;retryAt=world.Time+8;return true;
             }
             Vector2 home=world.OpeningTownPosition(player);var chosen=new List<int>();int slots=0;
+            // One builder and a guard detail can contest the hub. Later sailings carry the main army.
+            if(coral&&!own.Exists(e=>e.Alive&&(e.def.id=="trade_post"||e.Worker&&e.garrisonedIn==0&&OnTradeIsland(e)))&&
+                own.FindAll(e=>e.Alive&&e.Worker).Count>=5&&CanFundIslandPost())
+            {
+                var builder=own.Find(e=>e.Worker&&world.CanConstruct(e,"trade_post")&&
+                    (e.orders.Count==0||e.orders.Peek().kind==OrderKind.Gather)&&OnHomeLand(e,home));
+                if(builder!=null){chosen.Add(builder.id);slots=world.TransportSlotCost(builder);}
+            }
             bool regicide=world.MapObjective.mode==World.RegicideMode;
             foreach(var soldier in own)
             {
@@ -156,6 +173,29 @@ namespace Frontier
             }
             retryAt=world.Time+5;return true;
         }
+        bool OnTradeIsland(EntityState e)=>world.Layout.LandRegion(e.position)==world.Layout.LandRegion(world.Layout.TradeRoute[4]);
+
+        bool CanFundIslandPost()
+        {
+            var reserve=continuity?.Evaluate().ProtectedReserve(new Cost(),"trade_post")??new Cost();
+            return AiResourceContinuity072.CanSpend(world,player,world.EntityCost(player,world.Rules.Entity("trade_post")),reserve);
+        }
+
+        void DevelopIsland(List<EntityState> own,List<EntityState> enemies)
+        {
+            var builder=own.Find(e=>e.Worker&&world.CanConstruct(e,"trade_post")&&OnTradeIsland(e));
+            if(builder==null||builder.orders.Count>0||!CanFundIslandPost())return;
+            var center=world.Layout.TradeRoute[4];
+            foreach(var site in world.TradeSockets)
+            {
+                var socket=world.Get(site.entity);
+                if(!world.IsVisible(player,socket)||Threatened(socket.position,enemies)||world.CanBuild(player,"trade_post",socket.position)!="")continue;
+                if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item="trade_post",point=socket.position}).accepted)return;
+            }
+            if((builder.position-center).sqrMagnitude>9&&!Threatened(center,enemies))
+                Send(new GameCommand{kind=CommandKind.Order,actors=new[]{builder.id},order=OrderKind.Move,point=center});
+        }
+
         private bool OnHomeLand(EntityState unit,Vector2 home)
         {
             Vector2 anchor=world.Navigation.NearestWalkable(home,unit.def.radius);

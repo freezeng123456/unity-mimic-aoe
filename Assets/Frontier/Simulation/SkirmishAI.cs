@@ -208,6 +208,20 @@ namespace Frontier
                 else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(workerCost,new Cost()))
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id,count=workerBatch});
             }
+            // Invest once before discretionary buildings and military batches consume the surplus.
+            // Keep the next age first if it is already funded or close to payment.
+            var savings=agePlan.Reserve;
+            bool earlySavings=p.age==3&&agePlan.Saving&&p.resources.food<savings.food*.65f&&p.resources.coin<savings.coin*.75f;
+            if(!advancing&&!underAttack&&p.age>=3&&(!saveForAge||earlySavings))
+            {
+                // A steady villager queue would otherwise postpone this choice until the population cap.
+                var council=own.Find(e=>e.def.id=="town"&&e.Alive&&e.Complete&&
+                    (e.queue.Count==0||e.queue.Count==1&&e.queue[0].kind=="Train"&&e.queue[0].item==workerDefinition.id));
+                var path=council==null?null:world.PreferredDevelopment(player,commerce);
+                if(path!=null&&world.ProductionReason(player,council,path.id,true)==""&&
+                    CanSpend(world.ResearchCost(path,player),politicalReserve+(paidWorkers&&investWorkers?workerCost:new Cost()),path.id))
+                    Send(new GameCommand{kind=CommandKind.Research,actors=new[]{council.id},item=path.id});
+            }
             if((portuguese||treaty)&&paidWorkers&&investWorkers&&!saveForAge)
                 RecruitExtraTownWorkers(own,town,workerDefinition,workerGoal);
             if(trainArmy&&world.HasBearFlag(player)&&Find(own,World.MexicanSurveyor) is EntityState general&&
@@ -755,7 +769,7 @@ namespace Frontier
                 if(producer.queue.Count>0||saveForAge||underAttack&&soldierCount<6||medicalPriority&&producer.def.id=="mosque")continue;
                 foreach(var t in world.Rules.techs)
                 {
-                    if(t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
+                    if(World.DevelopmentResearch(t.id)||t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
                     if(t.id==World.IncaTerraceFestival&&(workers.Count<12||underAttack))continue;
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
@@ -1294,7 +1308,10 @@ namespace Frontier
 
         private void InvestInRoute(List<EntityState> own,List<EntityState> workers,List<EntityState> visible,bool monopoly,Cost? expansionReserve=null)
         {
-            if(world.Rules.landmarks==null||!monopoly&&!expansionReserve.HasValue&&Find(own,"trade_post")!=null)return;
+            if(world.Rules.landmarks==null)return;
+            bool link=world.MapId==MapTopology.TwinTrails&&own.Exists(e=>e.def.id=="trade_post"&&e.Complete)&&
+                world.TradeSockets.Exists(site=>world.LinkedTrail(player,site.entity)&&world.IsVisible(player,world.Get(site.entity))&&world.TradingPostAt(site.entity)==null);
+            if(!link&&!monopoly&&!expansionReserve.HasValue&&Find(own,"trade_post")!=null)return;
             if((monopoly||expansionReserve.HasValue)&&TradeCommitments(out _)>=world.TradeMonopolyRequiredPosts)return;
             var plan=continuity.Evaluate();
             var reserve=expansionReserve??(plan.TradeBootstrap?new Cost():agePlan.Reserve+revolution.Reserve);
@@ -1325,7 +1342,9 @@ namespace Frontier
                 // Travel cost breaks ties even when neither site opens an
                 // immediate military option. Real path safety is checked below.
                 float distance=Vector2.Distance(origin,socket.position);
-                candidates.Add((socket,(serviceAffordable?demand*12:0)-distance));
+                float bonus=world.LinkedTrail(player,site.entity)?36:
+                    world.MapId==MapTopology.SaltBasin&&site.entity==world.TradeSockets[1].entity?24:0;
+                candidates.Add((socket,(serviceAffordable?demand*12:0)+bonus-distance));
             }
             candidates.Sort((a,b)=>
             {

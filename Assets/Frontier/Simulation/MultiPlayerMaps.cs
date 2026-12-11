@@ -66,6 +66,7 @@ namespace Frontier
                 starts[player]=new MapStartLayout(player,corners[player],43);
                 FillOpeningResources(starts[player]);
             }
+            if(id is MapTopology.SaltBasin or MapTopology.TwinTrails)return CaravanPlains.Create(id,seed,starts,random.Range(-3f,3f));
             return id==MapTopology.Highlands?HighlandMap.Create(seed,starts):SahelMap.Create(seed,starts);
         }
         private static void FillOpeningResources(MapStartLayout start)

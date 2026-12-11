@@ -37,27 +37,44 @@ namespace Frontier
         }
         private void UpdateExpansionPanels()
         {RefreshTransportCargo079();if(neutralModalSite>=0&&ModalVisible&&!(uiPointer?.IsPressed??false)&&neutralModalSignature!=NeutralSignature(neutralModalSite,neutralModalEmbassy))ShowNeutralSettlement(neutralModalSite,neutralModalEmbassy);}
+        private void ShowMapList()
+        {
+            var box=Modal("MAP LIST",620,ShowMapOptions);
+            for(int i=0;i<MapTopology.All.Length;i++)
+            {
+                string id=MapTopology.All[i];
+                var area=new Rect(25+(i%2)*412,80+(i/2)*73,398,61);
+                Button(box,MapTopology.Name(id),area,()=>
+                {
+                    game.SelectedMap=id;
+                    game.SelectAuthoredScenario(null);
+                    ShowMapOptions();
+                },World.RegionalTradeRule(id));
+            }
+        }
+
         private void ShowMapOptions()
         {
             var authored=game.SelectedScenario;var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
             var box=Modal("MAP & MISSION",880);
             bool beaconAvailable=preview.TryBeaconSite(out Vector2 beacon);
-            var mapButton=Button(box,game.MapName,new Rect(25,75,470,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
+            Button(box,"MAP LIST",new Rect(350,75,145,48),ShowMapList);
+            var mapButton=Button(box,game.MapName,new Rect(25,75,314,48),()=>{game.CycleMap();ShowMapOptions();},"Cycle authored and generated maps.");
             if(authored!=null)mapButton.GetComponentInChildren<FrontierInterfaceText>().SetLiteral(authored.name);
-            Label(box,preview.Layout.HasLandRelief?LandReliefPresentation.Description(preview.MapId):preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
+            Label(box,MapTopology.HasRegionalTrade(preview.MapId)?World.RegionalTradeRule(preview.MapId):preview.Layout.HasLandRelief?LandReliefPresentation.Description(preview.MapId):preview.Layout.Generated?"Generated terrain: this seed changes shores, crossings, spawns and resources.":"Authored terrain: the seed preserves this fixed map.",new Rect(25,138,470,70),18,muted);
             Label(box,"SEED",new Rect(25,220,100,32),20,gold);
             var field=Rect(box,"Map seed",new Rect(130,216,210,46));field.gameObject.AddComponent<Image>().color=background;
             var input=field.gameObject.AddComponent<InputField>();var value=Label(field,"",new Rect(10,6,190,36),22,translate:false);
             input.textComponent=value;input.characterValidation=InputField.CharacterValidation.Integer;input.contentType=InputField.ContentType.IntegerNumber;input.characterLimit=11;input.text=game.MatchSeed.ToString();
             Button(box,"APPLY",new Rect(354,216,140,46),()=>{if(int.TryParse(input.text,out int seed)){game.MatchSeed=seed;ShowMapOptions();}else game.Notify("Enter a signed 32-bit integer seed");});
             bool commerce=World.TryCommerceLeagueRule(game.SelectedObjective,out var leagueRule);
-            bool showTradeSites=game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||commerce;
+            bool showTradeSites=MapTopology.HasRegionalTrade(preview.MapId)||game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||commerce;
             bool showTreatyTerritory=!preview.HasScenario&&(World.IsTreatyMode(game.SelectedObjective)||commerce);
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
             Vector2? beaconMarker=beaconAvailable&&game.SelectedObjective==World.BeaconHoldMode?beacon:null;
             image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory,beaconMarker);image.raycastTarget=false;
             string mapLegend="P1 blue · P2 red · P3 green · P4 purple";
-            mapLegend+=preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
+            mapLegend+=preview.MapId==MapTopology.CoralIsles?"\nWhite: harbor sites":preview.MapId==MapTopology.TwinTrails?"\nGold: outer mines":preview.MapId==MapTopology.SaltBasin?"\nPale ground: salt flats":preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
             if(showTradeSites)mapLegend+="\nOrange: trade route sites";
             if(preview.Layout.HasLandRelief)mapLegend+="\nTeal diamond: regional ally";
             if(showTreatyTerritory)mapLegend+="\nTeal: your team's treaty build area";
@@ -158,6 +175,7 @@ namespace Frontier
         }
         private Texture2D RenderMapPreview(World world,bool showTradeSites,bool showTreatyTerritory,Vector2? beacon=null)
         {
+            showTradeSites|=MapTopology.HasRegionalTrade(world.MapId);
             if(mapPreview==null)mapPreview=MinimapCartography.CreateTexture("Skirmish terrain preview");
             var pixels=MinimapCartography.RenderTerrain(world);
             if(showTreatyTerritory)
@@ -174,7 +192,7 @@ namespace Frontier
                 }
             foreach(var coast in world.Layout.DockSites)foreach(var point in coast)
                 MinimapCartography.Dot(pixels,point,new Color32(235,228,200,255),3);
-            if(world.MapId==MapTopology.Highlands)
+            if(world.MapId is MapTopology.Highlands or MapTopology.TwinTrails)
                 foreach(var anchor in world.Layout.SharedResources)
                     if(anchor.Definition=="mine")MinimapCartography.Diamond(pixels,anchor.Position,new Color32(235,191,90,255),5);
             for(int i=0;i<world.Players.Length;i++)

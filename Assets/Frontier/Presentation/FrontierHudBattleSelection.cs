@@ -226,6 +226,31 @@ namespace Frontier
                         if(unction>0)status+=$" · Unction +{unction*100:0.#}%";
                     }
                 }
+                if(selected.def.id=="town"&&selected.Complete&&selected.owner==game.ObserverPlayer)
+                {
+                    var owner=world.Players[selected.owner];
+                    var path=World.DevelopmentFor(owner.civilization);
+                    if(owner.age>=3&&path!=null&&selected.queue.Count==0)
+                    {
+                        if(owner.technologies.Contains(path.economy))
+                        {
+                            status=world.Rules.Tech(path.economy).name;
+                            if(owner.age>=4)status+=" · "+FrontierLocale.Translate(interfaceLanguage,path.output.ToString())+
+                                $" +{world.DevelopmentRate(owner.id,out _):0.#}/s";
+                        }
+                        else if(owner.technologies.Contains(path.military))status=world.Rules.Tech(path.military).name;
+                        else status="Choose a path in Technologies";
+                    }
+                }
+                if(selected.def.id=="trade_post"&&selected.Complete&&selected.owner==game.ObserverPlayer&&
+                    MapTopology.HasRegionalTrade(world.MapId)&&world.SocketAt(selected.position) is EntityState socket)
+                {
+                    if(world.MapId==MapTopology.TwinTrails)
+                        status=socket.id==world.TradeSockets[1].entity?"Shared hub":
+                            world.LinkedTrail(selected.owner,socket.id)?"Both trails held · +50%":"Hold the other trail for +50%";
+                    if(world.MapId==MapTopology.SaltBasin&&socket.id==world.TradeSockets[1].entity)status="Salt trade · +30 coin";
+                    if(world.MapId==MapTopology.CoralIsles)status="Island trade · +"+world.IslandFood(selected.owner)+" food";
+                }
                 if(selected.def.id==World.NizamFusilier)status=NizamStanceLabel(world,selected)+" · "+status;
                 if(selected.def.id==World.IncaRavineRunner&&selected.owner==game.ObserverPlayer)
                 {

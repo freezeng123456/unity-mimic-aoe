@@ -8,7 +8,7 @@ namespace Frontier.Tests
     {
         internal static void UsePreviousCatalog(RuleCatalog rules)
         {
-            rules.techs=rules.techs.Where(t=>!t.id.StartsWith("routes_",StringComparison.Ordinal)).ToArray();
+            rules.techs=rules.techs.Where(t=>!World.DevelopmentResearch(t.id)&&!t.id.StartsWith("routes_",StringComparison.Ordinal)).ToArray();
             rules.cards=rules.cards.Where(c=>!c.id.StartsWith("routes_",StringComparison.Ordinal)).ToArray();
         }
 

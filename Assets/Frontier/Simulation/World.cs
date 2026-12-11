@@ -497,6 +497,7 @@ namespace Frontier
             {
                 float previousTime=Time;
                 Time+=dt;TickTreaty();ExpireCeasefire(previousTime);ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
+                TickDevelopmentIncome(previousTime);
                 TickWildlife(dt);
                 RebuildSpatial();RefreshBerberNomadGroups();
                 MaintainStealth075();

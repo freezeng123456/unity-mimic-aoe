@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveDevelopmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveRegionalShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaBritishRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMoroccanRules(previous)&&hash==RulesHash(previous))return true;
@@ -262,6 +263,13 @@ namespace Frontier
         {
             static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
+            var developmentOwners=new HashSet<int>();
+            bool ValidDevelopment(int player,string id)
+            {
+                if(player<0||player>=s.players.Length||!developmentOwners.Add(player))return false;
+                var state=s.players[player].state;
+                return state.age>=3&&rules.Tech(id)?.civilization==state.civilization;
+            }
             bool currentRules=s.rulesHash==SnapshotCodec.RulesHash(rules);
             bool beforeFishTraps=false,beforeFieldWorks=false,beforePalisades=false;
             Require(currentRules||SnapshotCodec.MatchesEarlierAdditiveRules(rules,s.rulesHash,out beforeFishTraps,out beforeFieldWorks,out beforePalisades),"rules changed; this save needs its original game version");
@@ -526,6 +534,7 @@ namespace Frontier
                 var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
+                    if(DevelopmentResearch(technology))Require(ValidDevelopment(p.state.id,technology),"development path ownership");
                     if(technology==FulaniCharter||FulaniResearch(technology))
                         Require(rules.Tech(technology)!=null&&ValidFulaniOwner(p),"Fulani technology ownership");
                     if(YorubaAllianceTech(technology)||YorubaResearch(technology))
@@ -1156,6 +1165,9 @@ namespace Frontier
                 foreach(var job in saved.queue)
                 {
                     Require(job!=null&&SnapshotCodec.Finite(job.elapsed)&&job.elapsed>=0&&SnapshotCodec.Finite(job.duration)&&job.duration>=0&&SnapshotCodec.Finite(job.paid)&&job.count>0,"production");
+                    if(DevelopmentResearch(job.item))
+                        Require(job.kind=="Research"&&definition.id=="town"&&e.Complete&&e.Alive&&job.count==1&&
+                            ValidDevelopment(e.owner,job.item),"development path queue");
                     if(job.item==IncaTerraceFestival)
                     {
                         var festival=rules.Tech(IncaTerraceFestival);

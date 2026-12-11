@@ -10,13 +10,15 @@ namespace Frontier
         public const string Frontier="frontier",River="river",Winding="winding",Tropical="tropical",Tributaries="tributaries",Estuary="estuary";
         public const string GeneratedRiver="generated_river",GeneratedDelta="generated_delta",GeneratedStrait="generated_strait";
         public const string Highlands="ethiopian_highlands",Sahel="sahel_caravan_plains";
+        public const string SaltBasin="salt_basin",TwinTrails="twin_trails",CoralIsles="coral_isles";
+        public static bool HasRegionalTrade(string id)=>id is SaltBasin or TwinTrails or CoralIsles;
         public const string Scenario="custom_scenario";
         public static readonly string[] Authored={Frontier,River,Winding,Tropical,Tributaries,Estuary};
-        public static readonly string[] Generated={GeneratedRiver,GeneratedDelta,GeneratedStrait};
-        public static readonly string[] All={Frontier,River,Winding,Tropical,Tributaries,Estuary,GeneratedRiver,GeneratedDelta,GeneratedStrait,Highlands,Sahel};
-        private static bool IsGeneratedRiver(string id)=>id==GeneratedRiver||id==GeneratedDelta||id==GeneratedStrait;
+        public static readonly string[] Generated={GeneratedRiver,GeneratedDelta,GeneratedStrait,CoralIsles};
+        public static readonly string[] All={Frontier,River,Winding,Tropical,Tributaries,Estuary,GeneratedRiver,GeneratedDelta,GeneratedStrait,Highlands,Sahel,SaltBasin,TwinTrails,CoralIsles};
+        private static bool IsGeneratedRiver(string id)=>id==GeneratedRiver||id==GeneratedDelta||id==GeneratedStrait||id==CoralIsles;
         public static bool IsGenerated(string id)=>IsGeneratedRiver(id)||IsSeededLand(id);
-        public static bool IsSeededLand(string id)=>id==Highlands||id==Sahel;
+        public static bool IsSeededLand(string id)=>id==Highlands||id==Sahel||id==SaltBasin||id==TwinTrails;
         public static bool IsValid(string id)=>id==Frontier||IsRiverMap(id)||IsSeededLand(id);
         public static bool IsRiverMap(string id)=>id==River||id==Winding||id==Tropical||id==Tributaries||id==Estuary||IsGeneratedRiver(id);
         public static string Name(string id)
@@ -28,6 +30,7 @@ namespace Frontier
                 case Tributaries:return "Confluence Rivers";case Estuary:return "River Estuary";
                 case GeneratedRiver:return "Seeded River Valley";case GeneratedDelta:return "Seeded Braided Delta";case GeneratedStrait:return "Seeded Island Straits";
                 case Highlands:return "Ethiopian Highlands";case Sahel:return "Sahel Caravan Plains";
+                case SaltBasin:return "Salt Basin";case TwinTrails:return "Twin Caravan Trails";case CoralIsles:return "Coral Isles";
                 default:return id??"";
             }
         }
@@ -98,7 +101,10 @@ namespace Frontier
         {
             if(Layout.Generated)
             {
-                Vector2 point=MapSocketPosition(socket);int closest=0;float distance=float.MaxValue;
+                Vector2 point=MapSocketPosition(socket);
+                // Both carriers reach the same numbered stops simultaneously. The hub pays only once.
+                if(MapId==MapTopology.TwinTrails&&socket==Rules.landmarks.sockets[2])point=MapGeneration.Flip(point);
+                int closest=0;float distance=float.MaxValue;
                 for(int i=0;i<TradeRoute.Length;i++){float candidate=(point-TradeRoute[i]).sqrMagnitude;if(candidate<distance){distance=candidate;closest=i;}}
                 return closest;
             }

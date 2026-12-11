@@ -88,7 +88,7 @@ namespace Frontier
         }
         private static MapLayout Generate(string id,int seed)
         {
-            bool strait=id==MapTopology.GeneratedStrait,delta=id==MapTopology.GeneratedDelta;
+            bool coral=id==MapTopology.CoralIsles,strait=coral||id==MapTopology.GeneratedStrait,delta=id==MapTopology.GeneratedDelta;
             var random=new RandomSequence(seed,strait?0xa341316cu:delta?0xc8013ea4u:0xad90777du);
             Vector2 town=new Vector2(random.Range(20,strait?24:27),random.Range(25,32));
             var starts=new[]{new MapStartLayout(0,town,43),new MapStartLayout(1,Flip(town),43)};
@@ -99,6 +99,11 @@ namespace Frontier
                 main=Meander(random,43,random.Range(2.5f,4.5f),random.Range(7.5f,8.5f));var right=Opposite(main);
                 channels.Add(main);channels.Add(right);
                 var north=Connector(main,right,8,random.Range(5.5f,7f),random.Range(-1.2f,1.2f));channels.Add(north);channels.Add(Opposite(north));
+                if(coral)
+                {
+                    var cut=Connector(main,right,random.Range(34f,36f),5.6f,random.Range(-1f,1f));
+                    channels.Add(cut);channels.Add(Opposite(cut));
+                }
             }
             else
             {
@@ -118,9 +123,17 @@ namespace Frontier
             Vector2[] trade,neutral,objectives;
             if(strait)
             {
-                trade=new Vector2[9];for(int i=0;i<trade.Length;i++){float y=24+i*10;trade[i]=(MapLayout.CenterAt(channels[0],y)+MapLayout.CenterAt(channels[1],y))*.5f;}
+                trade=new Vector2[9];for(int i=0;i<trade.Length;i++){float y=coral?46+i*4.5f:24+i*10;trade[i]=(MapLayout.CenterAt(channels[0],y)+MapLayout.CenterAt(channels[1],y))*.5f;}
                 neutral=new[]{trade[1],trade[4],trade[7]};
-                objectives=new[]{trade[2],trade[6],trade[3],trade[5],trade[1]+new Vector2(6,0),trade[7]-new Vector2(6,0)};
+                if(coral)
+                {
+                    // Treasure off the trade island gives the first transport a choice of destinations.
+                    var cay=new Vector2(64,22);
+                    objectives=new[]{cay,Flip(cay),new Vector2(12,62),new Vector2(116,66),new Vector2(32,89),new Vector2(96,39)};
+                    var shoal=channels[4].Centers[channels[4].Centers.Length/2];
+                    fish.Add(shoal);fish.Add(Flip(shoal));
+                }
+                else objectives=new[]{trade[2],trade[6],trade[3],trade[5],trade[1]+new Vector2(6,0),trade[7]-new Vector2(6,0)};
             }
             else
             {

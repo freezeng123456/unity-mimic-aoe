@@ -65,7 +65,7 @@ namespace Frontier
             {
                 null => scene,
                 MapTopology.Tropical => Tropical,
-                MapTopology.Estuary or MapTopology.GeneratedStrait => Coastal,
+                MapTopology.Estuary or MapTopology.GeneratedStrait or MapTopology.CoralIsles => Coastal,
                 _ => Inland
             };
 

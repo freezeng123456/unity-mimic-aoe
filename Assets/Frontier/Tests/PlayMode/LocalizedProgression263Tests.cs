@@ -122,6 +122,24 @@ namespace Frontier.Tests
             Assert.IsTrue(completed(),description);
         }
 
+        [UnityTest] public IEnumerator ChineseTownShowsLivePathChoiceAndTradeIncome()
+        {
+            game.ReturnToMenu();game.SetRosterCivilization(0,"france");game.SelectedMap=MapTopology.TwinTrails;
+            SelectChinese();yield return Ready();yield return BeginSkirmishFromMenu();
+            var w=game.World;var player=w.Players[0];player.age=3;player.resources=new Cost(2000,2000,2000);
+            var town=w.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            game.Controls.Select(town);yield return Ready();
+            yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
+            var economic=FindButton("Fur Exchanges\nRESEARCH");
+            StringAssert.Contains("皮货集市",Caption(economic));
+            yield return Hover(FindButton("Flying Columns\nRESEARCH"));
+            AssertVisible("距初始城镇中心至少 48 格");
+            yield return Click(ButtonCenter(economic));
+            w.Tick(37);player.age=4;
+            w.Spawn("trade_post",0,w.Get(w.TradeSockets[0].entity).position);
+            yield return Ready();AssertVisible("皮货集市 · 钱币 +0.5/s");
+        }
+
         private void SelectChinese()
         {
             var draft=game.Settings.Current;

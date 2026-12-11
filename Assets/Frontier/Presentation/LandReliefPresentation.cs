@@ -24,10 +24,11 @@ namespace Frontier
             material.SetTexture("_GrassNormals",meadow.GetTexture("_BumpMap"));
             material.SetTexture("_SoilMap",soil.GetTexture("_BaseMap"));
             material.SetTexture("_SoilNormals",soil.GetTexture("_BumpMap"));
-            bool highlands=map==MapTopology.Highlands;
+            bool highlands=map is MapTopology.Highlands or MapTopology.TwinTrails;
             material.SetColor("_TurfTint",highlands?new Color(.94f,.95f,.77f):new Color(1.23f,1.01f,.66f));
             material.SetColor("_MudColor",highlands?new Color(.36f,.34f,.31f):new Color(.40f,.29f,.18f));
             material.SetColor("_SandColor",highlands?new Color(.57f,.49f,.39f):new Color(.78f,.60f,.35f));
+            if(map==MapTopology.SaltBasin)material.SetColor("_SandColor",new Color(.91f,.85f,.69f));
             LandscapeArt085.ApplyRiver(material);
             materials[map]=material;
             return material;
@@ -45,6 +46,12 @@ namespace Frontier
                 float turf=Mathf.Clamp01(1-rock*(.82f+bands*.2f));
                 return new Color(rock*(.8f+bands*.2f),1-turf,turf);
             }
+            if(layout.Id==MapTopology.TwinTrails)return new Color(.06f,.18f+noise*.19f,.82f-noise*.19f);
+            if(layout.Id==MapTopology.SaltBasin)
+            {
+                float flat=CaravanPlains.SaltFlat(point);
+                return new Color(.08f,flat+(1-flat)*noise,.55f*(1-flat)*(1-noise));
+            }
             float wash=SahelMap.WashStrength(layout.Seed,point);
             float grass=Mathf.Clamp01(.12f+noise*.86f+wash*.30f);
             return new Color(wash*.84f,1-grass,grass);
@@ -55,6 +62,8 @@ namespace Frontier
             if(layout.Id==MapTopology.Highlands)
                 return layout.IsTerrainBlocked(point)?new Color32(78,88,95,255):
                     Color.Lerp(new Color32(90,118,77,255),new Color32(172,165,110,255),layout.BankHeight(point)/8.4f);
+            if(layout.Id==MapTopology.SaltBasin)return Color.Lerp(new Color32(167,133,83,255),new Color32(219,208,172,255),CaravanPlains.SaltFlat(point));
+            if(layout.Id==MapTopology.TwinTrails)return Color.Lerp(new Color32(83,111,70,255),new Color32(132,144,86,255),layout.BankHeight(point));
             return Color.Lerp(new Color32(165,142,81,255),new Color32(108,91,59,255),SahelMap.WashStrength(layout.Seed,point));
         }
 
