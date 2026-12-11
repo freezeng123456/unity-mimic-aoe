@@ -95,6 +95,11 @@ namespace Frontier
             if(IsPalisadeGate(id))return "Convert a completed palisade into a gate";
             if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
             if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
+            if(id==HausaMosque)
+            {
+                if(!costCovered)return "Deploy a Mosque Wagon to construct a Mosque";
+                if(UnitCountIncludingProduction(player,HausaMosque)>0)return "Mosque limit reached (1)";
+            }
             if(id==Dojo&&!costCovered)return "Place a Dojo with a delivered Dojo Rickshaw";
             if(id=="trade_post"&&IsTradeMonopolyClaimant(player))return "Your team cannot build trade posts during its monopoly countdown";
             if(!EntityAvailable(player,d))return "Unavailable to this civilization";
@@ -205,6 +210,7 @@ namespace Frontier
             if(research)
             {
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
+                if(IndependenceActive&&t.id is ArganTreePlanting or MoroccanMercantilism)return "Requires Home City shipments";
                 if(t.id==BerberaSeaport&&(!Layout.HasWater||IndependenceActive))return "Requires a water map with Home City shipments";
                 if(t.id==EmbassyArmsTrade&&!HasTribalEmbassy(p.civilization))return "Requires a native civilization";
                 string building=ResearchBuilding(t);
@@ -226,7 +232,7 @@ namespace Frontier
                 if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||HausaHomeResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||HausaHomeResearch(t.id)||MoroccanResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -257,6 +263,8 @@ namespace Frontier
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
+                if(d.id==MoroccanMosqueWagon&&p.rewards.Exists(reward=>reward.unit==MoroccanMosqueWagon))
+                    return "A Mosque Wagon is already on the way";
                 if(d.id==Daimyo&&DaimyoRewardPending(p))return "A Daimyo is already on the way from the Shogunate";
                 int fixedCount=TrainingBatchSize(player,d.id);
                 if(fixedCount>1&&count!=1&&count!=fixedCount)return "Train in groups of "+fixedCount;
@@ -487,7 +495,7 @@ namespace Frontier
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote,paidInfluence=influence,
                     hausaCattle=HausaShipmentCattle(c.player),berberaFishingBoat=BerberaFishingBonus(c.player),
-                    kanoBuilder=HausaShipmentBuilder(c.player)});
+                    kanoBuilder=HausaShipmentBuilder(c.player),arganGoat=HausaArganShipments(c.player)});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
                 return CommandResult.Ok("Shipment requested: "+shipmentName);
             }
@@ -592,6 +600,7 @@ namespace Frontier
                 }
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
+                if(e.Complete&&e.owner>=0&&e.def.id==HausaMosque)AwardXp(e.owner,.8f*dt,e.id,"Mosque study",quiet:true);
                 if(e.Complete&&e.owner>=0&&e.def.id==AsianMonastery)AwardXp(e.owner,.7f*dt,e.id,"Monastery study",quiet:true);
                 if(e.Complete&&e.owner>=0&&e.def.id==ItalianLoggia)TickItalianTradeContract(e,dt);
                 if(e.Complete&&e.queue.Count>0)TickProduction(e,dt);
@@ -633,6 +642,7 @@ namespace Frontier
                 if(b.wagonFoundation&&b.def.id=="dock")speed*=2;
                 if(b.wagonFoundation&&b.def.id==MountainMonastery)speed+=MonasteryBuilderSpeed-1;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
+                if(IsPalisade(b.def.id)&&P(b.owner)?.technologies.Contains(MoroccanCityWalls)==true)speed/=1.8f;
                 speed*=GobarauRate(b,constructing:true)*GriotBuildingRate(b);
                 if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
@@ -697,16 +707,24 @@ namespace Frontier
             bool livestock=IsEdibleLivestock(r.def.id);
             if(livestock)BeginLivestockHarvest(r);
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
-            float influence=r.def.resource==ResourceKind.Influence?amount:amount*MonasteryInfluenceShare(workplace);
-            if(influence>0)ChangeInfluence(worker.owner,influence);
-            if(amount>influence)
+            if(r.def.resource==ResourceKind.Experience)
             {
-                Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
-                if(r.def.id=="mine")RecordSonghaiMining(worker.owner,amount-influence);
+                AwardXp(worker.owner,amount,r.id,"Studying alliance books",quiet:true);
+                worker.status="Studying experience books";
             }
-            AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
-            worker.status=influence>0?(amount==influence?"Gathering Influence":"Gathering Coin and Influence"):"Gathering "+r.def.resource;
-            CreditConsulateExport(worker,r,amount);
+            else
+            {
+                float influence=r.def.resource==ResourceKind.Influence?amount:amount*MonasteryInfluenceShare(workplace);
+                if(influence>0)ChangeInfluence(worker.owner,influence);
+                if(amount>influence)
+                {
+                    Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
+                    if(r.def.id=="mine")RecordSonghaiMining(worker.owner,amount-influence);
+                }
+                AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
+                worker.status=influence>0?(amount==influence?"Gathering Influence":"Gathering Coin and Influence"):"Gathering "+r.def.resource;
+                CreditConsulateExport(worker,r,amount);
+            }
             worker.work=new WorkActivity{kind=WorkKind.Gather,target=r.id,resource=r.def.resource,time=Time};
             if(!Sustainable(r)&&r.remaining<=.0001f){FlushGather(worker.id);Emit("ResourceDepleted",worker.owner,r.id,r.def.name+" exhausted");RemoveEntity(r,-1,livestock);}
         }
@@ -867,7 +885,9 @@ namespace Frontier
                 p.rewards.Add(new RewardJob{unit=MountainMonasteryBuilder,count=1});
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
-            int allianceExperience=AllianceExperienceReward(choice.tech);
+            int bookExperience=MoroccanBookExperience(choice);
+            int allianceExperience=bookExperience>0?0:AllianceExperienceReward(choice.tech);
+            if(bookExperience>0&&!IndependenceActive)p.rewards.Add(new RewardJob{unit=MoroccanBooks,count=choice.age});
             if(allianceExperience>0)AwardXp(p.id,allianceExperience,site.id,choice.name);
             if(AllianceInfluenceReward(choice.tech)>0)p.rewards.Add(new RewardJob{technology=choice.tech});
             if(AkanEmbassyReward(choice))p.rewards.Add(new RewardJob{unit=EmbassyBuilder,technology=HausaAkanAlliance,count=1});
@@ -915,7 +935,7 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];
-            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward)||TryDeliverKanoBuilders(p,reward))return;
+            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward)||TryDeliverKanoBuilders(p,reward)||TryDeliverMoroccanBooks(p,reward))return;
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
@@ -1173,6 +1193,7 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             if(shipment.kanoBuilder)QueueKanoBuilder(p);
+            if(shipment.arganGoat)QueueArganGoat(p);
             if(shipment.berberaFishingBoat)QueueBerberaFishingBoat(p);
             CompleteMexicanCoastalShipment(p,card,shipment);
             RecordSpanishAgeDelivery(p);
@@ -1247,7 +1268,10 @@ namespace Frontier
                 p.rewards.Add(new RewardJob{unit=DockWagon,technology=BerberaSeaport,count=1});
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
             if(id==MississippiSteamers)RefreshWorldVisibility();
-            if(id==MassinaMadrasahs)RefreshWorldVisibility();
+            if(id is MassinaMadrasahs or MoroccanTownWatch or MoroccanGasLighting)RefreshWorldVisibility();
+            if(id==ArmaGarrisons&&HasMoroccanAlliance(player))
+                p.rewards.Add(new RewardJob{unit=MoroccanTowerBuilder,technology=id,count=1});
+            if(id==MoroccanMercantilism&&HasMoroccanAlliance(player))AwardXp(player,2000,0,"Mercantilism");
             if(id==BanzaBakwai)p.rewards.Add(new RewardJob{unit=KingdomBuilder,technology=id,count=BanzaBuilderCount});
             if(id==AkanGoldEconomy&&CanProspectAkanGold(p))p.rewards.Add(new RewardJob{unit=AkanProspector,technology=id,count=1});
             if(id==BayajiddaEpic&&HasHausaHomeAlliance(p.id))

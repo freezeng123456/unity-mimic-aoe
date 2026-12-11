@@ -52,7 +52,8 @@ namespace Frontier
         {
             if(EntityAvailable(player,definition))return true;
             if(definition==null||choice.civilization!=Players[player].civilization)return false;
-            return definition.id==MountedRifleman&&choice.tech==FortressMercenaryContract(choice.civilization)||
+            return definition.id==MoroccanMosqueWagon&&MoroccanBookExperience(choice)>0||
+                definition.id==MountedRifleman&&choice.tech==FortressMercenaryContract(choice.civilization)||
                 definition.id==RoyalHorseman&&choice.tech==ImperialMercenaryContract;
         }
 

@@ -29,7 +29,7 @@ namespace Frontier
             EntityState preferredCoinMine=null,int minimumMineWorkers=0)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return default;
-            available.Clear();resources.Clear();assigned.Clear();var current=new int[(int)ResourceKind.Influence+1];
+            available.Clear();resources.Clear();assigned.Clear();var current=new int[(int)ResourceKind.Experience+1];
             foreach(var worker in workers)
             {
                 if(!worker.Alive||worker.owner!=player||worker.garrisonedIn!=0)continue;
@@ -57,14 +57,15 @@ namespace Frontier
             if(resources.Exists(source=>source.def.resource==ResourceKind.Food&&!World.IsEdibleLivestock(source.def.id)))
                 resources.RemoveAll(source=>World.IsEdibleLivestock(source.def.id)&&!source.livestockHarvesting&&
                     source.remaining<World.LivestockMatureFood(source.def.id)*.80f);
-            if(World.UsesInfluence(world.Players[player].civilization))AssignInfluenceCollector(routes,current);
+            if(World.UsesInfluence(world.Players[player].civilization))AssignCrateCollector(routes,current,ResourceKind.Influence);
+            if(world.HasMoroccanAlliance(player))AssignCrateCollector(routes,current,ResourceKind.Experience);
             if(available.Count==0)return default;
             var rate=new float[4];int coinPlaces=0;float coinPerMinute=0;
             foreach(var resource in resources)
             {
                 // Short-lived crates are collected opportunistically, not used to
                 // predict sustained extraction rates for the whole workforce.
-                if(resource.def.id.StartsWith("crate_"))continue;
+                if(resource.def.id.StartsWith("crate_")||resource.def.resource>ResourceKind.Coin)continue;
                 int kind=(int)resource.def.resource;
                 float gatherRate=world.GatherRate(available[0],resource);
                 rate[kind]=Mathf.Max(rate[kind],gatherRate);
@@ -122,7 +123,7 @@ namespace Frontier
                 bool unsafeOrder=order!=null&&(previous==null||!routes.CanGather(worker,previous));
                 if(!routes.PointSafe(worker.position)&&SeekShelter(worker,visibleEnemies,routes))
                 {if(countedPrevious){current[(int)previous.def.resource]--;if(assigned.ContainsKey(previous.id))assigned[previous.id]--;}continue;}
-                if(order!=null&&!unsafeOrder&&(!rebalance||changes>=limit||previous.def.resource==ResourceKind.Influence))continue;
+                if(order!=null&&!unsafeOrder&&(!rebalance||changes>=limit||previous.def.resource>ResourceKind.Coin))continue;
                 bool fillMine=false;
                 if(mineQuota>0)
                 {
@@ -135,6 +136,7 @@ namespace Frontier
                 EntityState best=fillMine?preferredCoinMine:null;float bestScore=float.MaxValue;
                 if(!fillMine)foreach(var resource in resources)
                 {
+                    if(resource.def.resource==ResourceKind.Experience)continue;
                     assigned.TryGetValue(resource.id,out int count);if(previous==resource)count--;
                     if(count>=WorkersPerSource)continue;
                     float distance=(resource.position-worker.position).sqrMagnitude;
@@ -158,14 +160,16 @@ namespace Frontier
             }
             return (Math.Max(0,wantedCounts[(int)ResourceKind.Coin]-coinPlaces),coinPerMinute);
         }
-        private void AssignInfluenceCollector(AiGatherRoutes074 routes,int[] current)
+        private void AssignCrateCollector(AiGatherRoutes074 routes,int[] current,ResourceKind kind)
         {
-            EntityState crate=resources.Find(resource=>resource.def.resource==ResourceKind.Influence);
-            if(crate==null||resources.Exists(resource=>resource.def.resource==ResourceKind.Influence&&
+            EntityState crate=resources.Find(resource=>resource.def.resource==kind);
+            if(crate==null||resources.Exists(resource=>resource.def.resource==kind&&
                 assigned.TryGetValue(resource.id,out int workers)&&workers>0))return;
             EntityState collector=null;float nearest=float.MaxValue;
             foreach(var worker in available)
             {
+                if(worker.orders.Count>0&&world.Get(worker.orders.Peek().target) is EntityState source&&
+                    source.Alive&&source.def.resource>ResourceKind.Coin&&routes.CanGather(worker,source))continue;
                 float distance=(worker.position-crate.position).sqrMagnitude;
                 if(distance<nearest&&routes.CanGather(worker,crate)){collector=worker;nearest=distance;}
             }

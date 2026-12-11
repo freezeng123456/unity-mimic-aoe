@@ -678,7 +678,12 @@ namespace Frontier
                     DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
                 if(hausa&&producer.def.id=="town"&&workers.Count>=16&&!underAttack&&!saveForAge&&
                     TryTrainKingdomBuilder(producer,own))continue;
-                if(hausa&&producer.def.id=="town"&&!underAttack&&!saveForAge&&TryTrainHausaBuilder(producer,own))continue;
+                if(hausa&&producer.def.id=="town"&&!underAttack&&!saveForAge)
+                {
+                    if(TryTrainHausaBuilder(producer,own))continue;
+                    if(workers.Count>=12&&world.ProductionReason(player,producer,World.MoroccanMosqueWagon)==""&&
+                        Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=World.MoroccanMosqueWagon}).accepted)continue;
+                }
                 if(hausa&&!underAttack&&!saveForAge&&RecruitBerberEconomy(producer,workers.Count,
                     workerReserve+defenseReserve+progressReserve+siegeReserve+waterReserve))continue;
                 if((hausa||ethiopian)&&!underAttack&&ResearchAllianceUpgrade(producer,workers.Count))continue;

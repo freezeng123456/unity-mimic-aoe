@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveMoroccanRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaHomeRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveBerberRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAkanRules(previous)&&hash==RulesHash(previous))return true;
@@ -288,6 +289,7 @@ namespace Frontier
             var committedSheep=new int[count];
             var committedCattle=new int[count];
             var committedGoats=new int[count];
+            var mosqueSlots=new int[count];
             var committedLlamas=new int[count];
             var committedRafts=new int[count];
             int[] LivestockCommitments(string id)=>id switch
@@ -438,6 +440,9 @@ namespace Frontier
                         Array.IndexOf(p.technologies,LoyalWarriors)>=0),"shipment Influence payment");
                     Require(!shipment.hausaCattle||p.state.civilization==Hausa&&rules.Card(ShipLoyalWarriors)!=null,
                         "Hausa shipment livestock");
+                    if(shipment.arganGoat)
+                        Require(!independence&&ValidMoroccanResearch(rules,p,ArganTreePlanting)&&
+                            Array.IndexOf(p.technologies,ArganTreePlanting)>=0,"Argan goat shipment receipt");
                     if(shipment.kanoBuilder)
                         Require(!independence&&ValidHausaHomeResearch(rules,p,KanoChronicle)&&
                             Array.IndexOf(p.technologies,KanoChronicle)>=0,"Kano Chronicle shipment receipt");
@@ -529,6 +534,11 @@ namespace Frontier
                     if(technology==HausaHomeCharter)
                         Require(rules.Tech(technology)!=null&&diplomacy.civilization==Hausa&&diplomacy.age>=3&&
                             Array.IndexOf(p.technologies,HausaCharter)<0,"Hausa homeland alliance");
+                    if(technology==HausaMoroccanAlliance)
+                        Require(diplomacy.civilization==Hausa&&diplomacy.age>=3&&Array.IndexOf(p.technologies,MoroccanCharter)<0,
+                            "Moroccan alliance charter");
+                    if(MoroccanResearch(technology))
+                        Require(ValidMoroccanResearch(rules,p,technology),"Moroccan research ownership");
                     if(HausaHomeResearch(technology))
                         Require(ValidHausaHomeResearch(rules,p,technology),"Hausa homeland technology");
                     if(AkanResearch(technology))
@@ -540,11 +550,11 @@ namespace Frontier
                         Require((technology!=BerberaSeaport||!independence)&&ValidSomaliResearchOwner(rules,p,technology,savedLayout.HasWater),
                             "Somali economy research");
                 }
-                int monasteryRewards=0,fulaniRewards=0;
+                int monasteryRewards=0,fulaniRewards=0,arganRewards=0,bookRewards=0;
                 foreach(var reward in p.rewards)
                 {
                     if(!string.IsNullOrEmpty(reward?.technology))
-                        Require(IsPalaceResearch(reward.technology)||reward.technology is BerberaSeaport or BanzaBakwai or HausaAkanAlliance or AkanGoldEconomy or KanoChronicle or BayajiddaEpic||
+                        Require(IsPalaceResearch(reward.technology)||reward.technology is BerberaSeaport or BanzaBakwai or HausaAkanAlliance or AkanGoldEconomy or KanoChronicle or BayajiddaEpic or ArganTreePlanting or ArmaGarrisons||
                             AllianceInfluenceReward(reward.technology)>0,"technology reward type");
                     if(reward?.technology==KanoChronicle)
                         Require(++kanoRewards==1&&ValidHausaHomeReward(rules,p,reward)&&reward.unit==HausaBuilder&&
@@ -558,12 +568,31 @@ namespace Frontier
                             reward.crates.Equals(new Cost())&&string.IsNullOrEmpty(reward.shipmentSource)&&
                             reward.shipmentSender==0,
                             "Banza Bakwai builder reward");
-                    if(reward?.unit==FulaniGoat)
+                    if(reward?.unit==MoroccanBooks)
+                        Require(rules.Entity(MoroccanBooks)!=null&&!independence&&++bookRewards==1&&ValidMoroccanOwner(p)&&
+                            reward.count<=diplomacy.age&&BooksForAge(reward.count)!=null&&
+                            (reward.count==2)==(Array.IndexOf(p.technologies,MoroccanCharter)>=0)&&
+                            string.IsNullOrEmpty(reward.technology)&&ValidMoroccanReward(reward),"Moroccan experience book reward");
+                    if(reward?.unit==MoroccanMosqueWagon)
+                    {
+                        Require(ValidMoroccanOwner(p)&&string.IsNullOrEmpty(reward.technology)&&
+                            ValidMoroccanReward(reward),"Mosque Wagon age reward");
+                        mosqueSlots[i]++;
+                    }
+                    if(reward?.technology==ArmaGarrisons||reward?.unit==MoroccanTowerBuilder)
+                        Require(ValidMoroccanResearch(rules,p,ArmaGarrisons)&&Array.IndexOf(p.technologies,ArmaGarrisons)>=0&&
+                            reward.unit==MoroccanTowerBuilder&&reward.technology==ArmaGarrisons&&ValidMoroccanReward(reward),
+                            "Arma builder reward");
+                    if(reward?.technology==ArganTreePlanting)
+                        Require(rules.Entity(FulaniGoat)!=null&&!independence&&++arganRewards==1&&
+                            ValidMoroccanResearch(rules,p,ArganTreePlanting)&&Array.IndexOf(p.technologies,ArganTreePlanting)>=0&&
+                            reward.unit==FulaniGoat&&reward.count>0&&reward.count<=p.state.shipsSent-p.shipments.Length&&ValidMoroccanReward(reward),
+                            "Argan goat reward");
+                    if(reward?.unit==FulaniGoat&&reward.technology!=ArganTreePlanting)
                     {
                         Require(rules.Entity(FulaniGoat)!=null&&ValidFulaniReward(p,reward)&&++fulaniRewards==1&&
                             string.IsNullOrEmpty(reward.technology)&&string.IsNullOrEmpty(reward.shipmentSource)&&
                             reward.crates.Equals(new Cost()),"Fulani herd reward");
-                        committedGoats[i]+=reward.count;
                     }
                     if(reward?.unit==KingdomBuilder)Require(reward.technology==BanzaBakwai,"Kingdom Builder reward source");
                     if(reward?.technology==BerberaSeaport)
@@ -584,7 +613,7 @@ namespace Frontier
                             allianceBuilderRewards.Add((reward.unit,reward.technology??""))&&(reward.technology==KanoChronicle||reward.count==1)&&
                             reward.crates.Equals(new Cost()),"African alliance builder reward");
                     if(IsAllianceBuilder(reward?.unit)&&reward.unit!=KingdomBuilder&&!string.IsNullOrEmpty(reward.technology))
-                        Require(reward.technology is HausaAkanAlliance or AkanGoldEconomy or KanoChronicle,"African alliance builder technology");
+                        Require(reward.technology is HausaAkanAlliance or AkanGoldEconomy or KanoChronicle or ArmaGarrisons,"African alliance builder technology");
                     if(reward?.unit==MountainMonasteryBuilder)
                         Require(rules.Entity(MountainMonasteryBuilder)!=null&&diplomacy.civilization==Ethiopian&&
                             ++monasteryRewards<diplomacy.age&&reward.count==1&&string.IsNullOrEmpty(reward.technology)&&
@@ -713,7 +742,9 @@ namespace Frontier
                         (!e.livestockHarvesting||e.owner>=0&&saved.orders?.Length==0),"livestock husbandry state");
                     if(e.Alive&&e.owner>=0)
                     {
-                        Require(definition.id!=FulaniGoat||s.hasScenarioDocument||ValidFulaniOwner(s.players[e.owner]),"Fulani goat ownership");
+                        Require(definition.id!=FulaniGoat||s.hasScenarioDocument||ValidFulaniOwner(s.players[e.owner])||
+                            ValidMoroccanResearch(rules,s.players[e.owner],ArganTreePlanting)&&
+                            Array.IndexOf(s.players[e.owner].technologies,ArganTreePlanting)>=0,"Fulani goat ownership");
                         LivestockCommitments(definition.id)[e.owner]++;
                     }
                 }
@@ -906,6 +937,17 @@ namespace Frontier
                 if(YorubaUnit(definition.id)&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&ValidYorubaTechnology(rules,s.players[e.owner],YorubaCharter)&&
                         Array.IndexOf(s.players[e.owner].technologies,YorubaCharter)>=0,"Yoruba warrior ownership");
+                if(e.Alive&&!s.hasScenarioDocument&&MoroccanAsset(definition.id))
+                {
+                    Require(e.owner>=0&&ValidMoroccanOwner(s.players[e.owner]),"Moroccan alliance asset ownership");
+                    if(definition.id is HausaMosque or MoroccanMosqueWagon)mosqueSlots[e.owner]++;
+                    if(definition.id==HausaMosque)Require(e.Complete||e.wagonFoundation,"Mosque Wagon foundation");
+                    if(definition.id==MoroccanMarksman)
+                        Require(Array.IndexOf(s.players[e.owner].technologies,ArmaGarrisons)>=0,"Arma Marksman ownership");
+                }
+                if(e.Alive&&!s.hasScenarioDocument&&definition.id==MoroccanBooks)
+                    Require(!independence&&e.owner>=0&&ValidMoroccanOwner(s.players[e.owner])&&e.remaining>0&&e.remaining<=500,
+                        "Moroccan experience book state");
                 if(IsAllianceBuilder(definition.id)&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&(definition.id is not (KingdomBuilder or SonghaiCampBuilder)||s.players[e.owner].state.age>=2)&&
                         CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies),
@@ -1371,6 +1413,16 @@ namespace Frontier
                             payment&&job.population==contract.population*job.count&&
                             job.duration==contract.time&&job.elapsed<=job.duration,"contract training receipt");
                     }
+                    if(job.kind=="Train"&&job.item==MoroccanMosqueWagon&&e.owner>=0)mosqueSlots[e.owner]+=job.count;
+                    if(job.kind=="Train"&&job.item is MoroccanImam or MoroccanMarksman)
+                    {
+                        var unit=rules.Entity(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&ValidMoroccanOwner(s.players[e.owner])&&
+                            definition.id==unit.producer&&job.count<=unit.batch&&job.paid.Equals(unit.cost*job.count)&&
+                            job.population==unit.population*job.count&&job.duration==unit.time&&job.elapsed<=job.duration&&
+                            (job.item!=MoroccanMarksman||Array.IndexOf(s.players[e.owner].technologies,ArmaGarrisons)>=0),
+                            "Moroccan alliance training receipt");
+                    }
                     if(job.kind=="Train"&&job.item==PolishPig)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");
                     if(job.kind=="Train"&&IsEdibleLivestock(job.item))
@@ -1561,6 +1613,7 @@ namespace Frontier
                     }
                 }
             }
+            if(!s.hasScenarioDocument)foreach(int slots in mosqueSlots)Require(slots<=1,"Mosque and Wagon limit");
             if(!s.hasScenarioDocument&&rules.Entity(BerberNomad) is EntityDef nomad)
                 for(int player=0;player<count;player++)
                     Require(berberNomads[player]<=nomad.trainingLimit&&berberSaltSlots[player]<=1,"Berber Nomad or Salt Mine limit");

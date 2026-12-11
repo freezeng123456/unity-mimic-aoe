@@ -21,7 +21,8 @@ namespace Frontier
         public bool IsRecovering(int id)=>recovering.Exists(r=>r.id==id);
         public Vector2 Station=>station;
         public bool HasStation=>hasStation;
-        public string UnitId=>world.Players[player].civilization=="ottoman"?"imam":
+        public string UnitId=>world.HasMoroccanAlliance(player)&&world.Rules.Entity(World.MoroccanImam)!=null?World.MoroccanImam:
+            world.Players[player].civilization=="ottoman"?"imam":
             world.Players[player].civilization==World.Spanish?"missionary":
             world.Players[player].civilization=="malta"?"malta_surgeon":Classic?"priest":"";
         bool Classic=>world.Players[player].civilization=="coast"||world.Players[player].civilization=="river"||
@@ -43,7 +44,7 @@ namespace Frontier
             int wanted=Math.Max(EscortDemand(soldiers),Deficit(own)>=100?1:0);
             return DoctorCount()<wanted;
         }
-        public bool NeedsBuilding(List<EntityState> own,int workers,int soldiers)=>HasInvestmentDemand(own,workers,soldiers)&&
+        public bool NeedsBuilding(List<EntityState> own,int workers,int soldiers)=>Building!=World.HausaMosque&&HasInvestmentDemand(own,workers,soldiers)&&
             !own.Exists(e=>e.Alive&&e.def.id==Building);
         public bool YieldNoncriticalMosqueResearch(List<EntityState> own,int workers,int soldiers)=>Building=="mosque"&&
             HasInvestmentDemand(own,workers,soldiers)&&workers<world.WorkerLimit(player)-4;
@@ -72,6 +73,7 @@ namespace Frontier
             var tech=world.Rules.Tech(Building switch
             {
                 "mosque"=>"mission_fervor",
+                World.HausaMosque=>World.MoroccanMissionFervor,
                 "malta_relief_hall"=>"malta_clinic_instruments",
                 _=>"mission_fervor_church"
             });

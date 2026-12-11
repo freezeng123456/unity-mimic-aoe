@@ -34,6 +34,7 @@ namespace Frontier
             if(hausa)
             {
                 yield return Maigadi;
+                if(HasMoroccanAlliance(player))yield return MoroccanZouave;
                 if(HasAlliance(leader.technologies,HausaAkanAlliance))yield return HausaAkanMusketeer;
                 if(HasAlliance(leader.technologies,HausaBerberAlliance))yield return HausaBerberCamel;
                 if(HasYorubaAlliance(player))

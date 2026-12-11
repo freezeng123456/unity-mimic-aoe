@@ -37,7 +37,7 @@ namespace Frontier
             }
             if(animal==FulaniGoat)
                 foreach(var reward in Players[player].rewards)
-                    if(reward.unit==FulaniGoat)count+=reward.count;
+                    if(reward.unit==FulaniGoat&&reward.technology!=ArganTreePlanting)count+=reward.count;
             return count;
         }
 

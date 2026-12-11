@@ -25,7 +25,7 @@ namespace Frontier
             }
 
             AddSale(World.HausaZebu,"Zebu");
-            if(world.HasFulaniAlliance(player))AddSale(World.FulaniGoat,"Goat");
+            if(world.HasFulaniAlliance(player)||world.HausaArganShipments(player))AddSale(World.FulaniGoat,"Goat");
 
             void AddSale(string species,string name)
             {

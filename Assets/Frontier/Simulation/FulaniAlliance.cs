@@ -44,11 +44,16 @@ namespace Frontier
         {
             if(reward.unit!=FulaniGoat)return false;
             var goat=Rules.Entity(FulaniGoat);
+            bool argan=reward.technology==ArganTreePlanting;
+            int count=argan?1:reward.count;
+            int reserved=argan?PendingLivestockCount(owner.id,FulaniGoat,null):0;
+            if(UnitCountIncludingProduction(owner.id,FulaniGoat)+reserved+count>UnitLimit(owner.id,goat))
+            {reward.waiting="Goat limit reached";return true;}
             var receiver=Entities.Find(site=>HausaSite(owner.id,site,HausaMarket));
-            if(receiver==null||!FindLivestockLanding(receiver,reward.count,goat.radius,null,out var positions,out _))
+            if(receiver==null||!FindLivestockLanding(receiver,count,goat.radius,null,out var positions,out _))
             {
                 receiver=FindReceiver(owner.id);
-                if(receiver==null||!FindLivestockLanding(receiver,reward.count,goat.radius,null,out positions,out _))
+                if(receiver==null||!FindLivestockLanding(receiver,count,goat.radius,null,out positions,out _))
                 {
                     reward.waiting="Fulani herd needs a clear land receiver";
                     return true;
@@ -59,8 +64,9 @@ namespace Frontier
                 var animal=Spawn(FulaniGoat,owner.id,point);
                 animal.remaining+=FulaniGoatBonusFood;
             }
-            owner.rewards.Remove(reward);
-            Emit("FulaniHerdArrived",owner.id,receiver.id,"Fulani goats arrived",reward.count);
+            reward.count-=count;
+            if(reward.count==0)owner.rewards.Remove(reward);
+            Emit(argan?"ArganGoatArrived":"FulaniHerdArrived",owner.id,receiver.id,argan?"Argan shipment goat arrived":"Fulani goats arrived",count);
             return true;
         }
 

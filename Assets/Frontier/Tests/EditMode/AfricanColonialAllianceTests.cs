@@ -34,7 +34,7 @@ namespace Frontier.Tests
         [TestCase(World.Hausa,World.HausaCharter,World.HausaBuilder,300,0,0)]
         [TestCase(World.Hausa,World.AkanCharter,World.EmbassyBuilder,0,300,0)]
         [TestCase(World.Hausa,World.BerberCharter,World.EmbassyBuilder,0,300,0)]
-        [TestCase(World.Hausa,World.MoroccanCharter,"",0,0,400)]
+        [TestCase(World.Hausa,World.MoroccanCharter,World.MoroccanMosqueWagon,0,0,0)]
         [TestCase(World.Ethiopian,World.JesuitCharter,World.JesuitBuilder,0,0,400)]
         [TestCase(World.Ethiopian,World.PortugueseCharter,"",300,0,0)]
         [TestCase(World.Ethiopian,World.SomaliCharter,World.EmbassyBuilder,0,300,0)]
@@ -53,6 +53,8 @@ namespace Frontier.Tests
             if(influence>0)CollectionAssert.AreEquivalent(new[]{100f,100f,100f},tokens.Select(e=>e.remaining));
             var experienceGrant=world.Events.Where(e=>e.kind=="Experience"&&e.message==world.Rules.Tech(tech).name).Sum(e=>e.amount);
             Assert.AreEqual(experience,experienceGrant);
+            if(tech==World.MoroccanCharter)
+                Assert.AreEqual(400,world.Entities.Where(e=>e.owner==0&&e.def.id==World.MoroccanBooks).Sum(e=>e.remaining));
             Assert.IsEmpty(world.Players[0].rewards);
             if(civ==World.Ethiopian)Assert.AreEqual(1,world.Entities.Count(e=>e.owner==0&&e.def.id==World.MountainMonasteryBuilder));
         }

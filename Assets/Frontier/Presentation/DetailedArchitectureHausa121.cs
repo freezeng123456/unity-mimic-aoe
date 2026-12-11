@@ -65,6 +65,29 @@ namespace Frontier
                 Flag(hall+new Vector3(-w*.59f,height+.04f,-d*.33f));
             }
 
+            void HausaMosque121()
+            {
+                var hall=new Vector3(0,.22f,.12f*d);
+                const float hallHeight=1.78f;
+                HausaHall121(hall,w*.84f,d*.70f,hallHeight);
+                HausaParapet121(hall+Vector3.up*hallHeight,w*.80f,d*.66f,.20f);
+                HausaGate121(new Vector3(0,.22f,-d*.62f),w*.30f,d*.14f,1.55f,w*.35f,1.15f);
+                for(int side=-1;side<=1;side+=2)
+                    HausaRecess121(new Vector3(side*w*.52f,1.12f,-d*.60f),w*.13f,.48f);
+
+                var minaret=new Vector3(w*.49f,.22f,d*.49f);
+                HausaHall121(minaret,.49f,.50f,3.26f);
+                HausaParapet121(minaret+Vector3.up*3.26f,.44f,.44f,.20f);
+                HausaPinnacle121(minaret+Vector3.up*3.49f,.29f,.52f);
+                HausaRecess121(minaret+new Vector3(0,2.79f,-.459f),.25f,.43f);
+                for(int level=0;level<3;level++)
+                {
+                    var crossbeam=minaret+new Vector3(0,1.80f+level*.40f,-.445f);
+                    detail.Box(crossbeam+new Vector3(-.25f,0,0),new Vector3(.07f,.072f,.39f),HausaRaffia121);
+                    detail.Box(crossbeam+new Vector3(.25f,0,0),new Vector3(.07f,.072f,.39f),HausaRaffia121);
+                }
+            }
+
             void HausaLivestockMarket121()
             {
                 var rear=new Vector3(0,.22f,d*.59f);

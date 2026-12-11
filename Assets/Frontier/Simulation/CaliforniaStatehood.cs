@@ -93,7 +93,8 @@ namespace Frontier
             StateCapitolResearchFitsRevolt(technology.id,P(player)?.revolutionId);
 
         internal string ResearchPrerequisite(int player,TechDef technology) =>
-            SharedCapitolResearch(technology.id) && HasTexasRevolt(player) ? TexasStatehoodPermit : technology.requires;
+            SharedCapitolResearch(technology.id) && HasTexasRevolt(player) ? TexasStatehoodPermit :
+            MoroccanResearch(technology.id)&&!HasMoroccanAlliance(player)?HausaMoroccanAlliance:technology.requires;
 
         internal static bool RemoveTexasStatehoodRules(RuleCatalog rules)
         {

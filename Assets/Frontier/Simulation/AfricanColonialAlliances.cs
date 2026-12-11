@@ -46,6 +46,7 @@ namespace Frontier
             return alliance switch
             {
                 HausaHomeCharter=>technologies.Contains(HausaCharter),
+                HausaMoroccanAlliance=>technologies.Contains(MoroccanCharter),
                 HausaAkanAlliance=>technologies.Contains(AkanCharter),
                 HausaBerberAlliance=>technologies.Contains(BerberCharter),
                 EthiopianJesuitAlliance=>technologies.Contains(JesuitCharter)||technologies.Contains(PortugueseCharter),
@@ -62,7 +63,8 @@ namespace Frontier
             _ when choice?.tech==HausaAkanAlliance=>HasAlliance(technologies,HausaAkanAlliance),
             _ when choice?.tech==HausaBerberAlliance=>HasAlliance(technologies,HausaBerberAlliance),
             _ when choice?.tech==HausaHomeCharter=>HasAlliance(technologies,HausaHomeCharter),
-            "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
+            _ when choice?.tech is MoroccanCharter or HausaMoroccanAlliance||choice?.id=="hausa_moroccan_alliance_4"
+                =>HasAlliance(technologies,HausaMoroccanAlliance),
             "ethiopian_jesuit_alliance_3"=>technologies.Contains(JesuitCharter),
             "ethiopian_somali_alliance_3"=>technologies.Contains(SomaliCharter),
             _=>false
@@ -78,6 +80,8 @@ namespace Frontier
             BerberSaltCamel=>BerberSaltMine,
             HausaBuilder=>HausaUniversity,
             JesuitBuilder=>"church",
+            MoroccanMosqueWagon=>HausaMosque,
+            MoroccanTowerBuilder=>"tower",
             _=>null
         };
 
@@ -124,7 +128,7 @@ namespace Frontier
             if(rules.Entity(HausaBuilder)!=null&&AllianceBuilderCanPlace(HausaBuilder,building)&&
                 CanReceiveAllianceBuilder(HausaBuilder,owner.state.civilization,owner.technologies)&&
                 HausaBuilderMayPlace(owner.technologies,building))return true;
-            string unit=building switch {NativeEmbassy=>EmbassyBuilder,"church"=>JesuitBuilder,_=>null};
+            string unit=building switch {NativeEmbassy=>EmbassyBuilder,"church"=>JesuitBuilder,HausaMosque=>MoroccanMosqueWagon,"tower"=>MoroccanTowerBuilder,_=>null};
             return unit!=null&&rules.Entity(unit)!=null&&CanReceiveAllianceBuilder(unit,owner.state.civilization,owner.technologies);
         }
 
@@ -136,6 +140,8 @@ namespace Frontier
             EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
             HausaBuilder=>civilization==Hausa&&(HasAlliance(technologies,HausaHomeCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
+            MoroccanMosqueWagon=>civilization==Hausa&&HasAlliance(technologies,HausaMoroccanAlliance),
+            MoroccanTowerBuilder=>civilization==Hausa&&HasAlliance(technologies,HausaMoroccanAlliance)&&technologies.Contains(ArmaGarrisons),
             KingdomBuilder=>CanReceiveKingdomBuilder(civilization,technologies),
             SonghaiCampBuilder=>civilization==Hausa&&technologies.Contains(SonghaiCharter),
             _=>false

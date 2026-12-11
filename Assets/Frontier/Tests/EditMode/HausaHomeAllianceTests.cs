@@ -184,6 +184,7 @@ namespace Frontier.Tests
 
         internal static void UsePreviousCatalog(RuleCatalog rules)
         {
+            MoroccanAllianceTests.UsePreviousCatalog(rules);
             if(rules.Tech(World.HausaHomeCharter)==null)return;
             var builder=rules.Entity(World.HausaBuilder);
             builder.description="Carries materials for one free University. Deploy on a clear visible site.";

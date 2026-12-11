@@ -188,6 +188,8 @@ namespace Frontier
                 if(WorkerCountIncludingProduction(player)+count>workers)return definition.name+" limit reached ("+workers+")";
                 if(definition.trainingLimit<=0)return "";
             }
+            if(definition.id==MoroccanMosqueWagon&&UnitCountIncludingProduction(player,HausaMosque)>0)
+                return "Only one active Mosque or Mosque Wagon";
             if(definition.id==BerberSaltCamel&&UnitCountIncludingProduction(player,BerberSaltMine)>0)
                 return "Only one active Salt Camel or Salt Mine";
             if(definition.id==CaliforniaOutpostWagon)

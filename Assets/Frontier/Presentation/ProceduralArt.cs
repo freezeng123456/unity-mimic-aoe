@@ -1795,6 +1795,15 @@ namespace Frontier
                 for(int i=0;i<5;i++)
                 {float z=(i%3-1)*.20f,y=.50f+i/3*.19f;var log=Section(root,"Visible timber log",new Vector3(0,y,z),new Vector2(.20f,.20f),new Vector2(.20f,.20f),.82f,new Color(.31f,.19f,.10f));log.localRotation=Quaternion.Euler(0,0,90);Section(log,"Pale cut end",new Vector3(0,.42f,0),new Vector2(.17f,.17f),new Vector2(.17f,.17f),.018f,new Color(.77f,.59f,.31f));}
             }
+            else if(resource==ResourceKind.Experience)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    float y=.43f+i*.09f;
+                    Part(root,"Bound manuscript",PrimitiveType.Cube,new Vector3(0,y,.03f*i),new Vector3(.63f,.07f,.44f),new Color(.36f,.16f,.10f));
+                    Part(root,"Paper edges",PrimitiveType.Cube,new Vector3(.32f,y,.03f*i),new Vector3(.016f,.035f,.39f),new Color(.86f,.76f,.56f));
+                }
+            }
             else if(resource==ResourceKind.Coin)
             {
                 for(int i=0;i<6;i++)Section(root,"Visible gold ingot",new Vector3((i%3-1)*.26f,.48f+i/3*.13f,(i/3-.5f)*.26f),new Vector2(.24f,.29f),new Vector2(.17f,.23f),.14f,new Color(.88f,.69f,.20f));

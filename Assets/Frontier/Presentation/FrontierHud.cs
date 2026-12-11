@@ -1484,11 +1484,13 @@ namespace Frontier
                 if(world.AkanEmbassyReward(choice))rewards.Add("1 Native Embassy Builder");
                 int influence=World.AllianceInfluenceReward(choice.tech),experience=World.AllianceExperienceReward(choice.tech);
                 if(influence>0)rewards.Add(influence+" Influence in collectible tokens");
-                if(experience>0)rewards.Add(experience+" XP");
+                int books=World.MoroccanBookExperience(choice);
+                if(books>0&&!world.IndependenceActive)rewards.Add(books+" XP in collectible books");
+                else if(books==0&&experience>0)rewards.Add(experience+" XP");
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
-                if(technology!=null&&!World.YorubaAllianceTech(choice.tech)&&p.civilization is not (World.UnitedStates or World.Mexico))
+                if(technology!=null&&books==0&&!World.YorubaAllianceTech(choice.tech)&&p.civilization is not (World.UnitedStates or World.Mexico))
                 {
                     string effect=TechSummary(technology);
                     if(string.IsNullOrEmpty(effect))effect=technology.description;

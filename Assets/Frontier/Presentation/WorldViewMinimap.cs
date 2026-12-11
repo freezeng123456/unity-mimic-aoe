@@ -119,6 +119,7 @@ namespace Frontier
             {
                 ResourceKind.Food=>new Color32(166,171,108,255),
                 ResourceKind.Influence=>new Color32(151,121,197,255),
+                ResourceKind.Experience=>new Color32(216,179,116,255),
                 _=>new Color32(82,112,77,255)
             };
             Dot(mapPixels,entity.position,color,1);

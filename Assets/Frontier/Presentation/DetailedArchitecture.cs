@@ -208,6 +208,7 @@ namespace Frontier
                     case "hausa_livestock_market": HausaLivestockMarket121();break;
                     case "hausa_university": HausaUniversity121();break;
                     case "hausa_palace": HausaPalace121();break;
+                    case World.HausaMosque: HausaMosque121();break;
                     case "mountain_monastery": MountainMonastery122();break;
                     case "ethiopian_palace": EthiopianPalace122();break;
                     case "lakota_teepee": LakotaTipi126(new Vector3(0,.025f,0),Mathf.Min(w,d)*.86f,2.03f,0);break;
