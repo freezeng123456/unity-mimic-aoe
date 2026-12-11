@@ -34,7 +34,7 @@ namespace Frontier
         }
 
         private static bool CanReceiveKingdomBuilder(string civilization,ICollection<string> technologies)
-            =>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(BanzaBakwai));
+            =>civilization==Hausa&&(HasAlliance(technologies,HausaHomeCharter)||technologies.Contains(BanzaBakwai));
 
         private bool TryDeliverKingdomBuilders(PlayerState player,RewardJob reward)
         {

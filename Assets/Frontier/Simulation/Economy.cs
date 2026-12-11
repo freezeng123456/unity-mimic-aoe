@@ -77,6 +77,7 @@ namespace Frontier
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&building.id is not (CaliforniaStandard or TexasInspiringFlag)&&
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
+                (actor.def.id!=HausaBuilder||HausaBuilderMayPlace(P(actor.owner).technologies,building.id))&&
                 (IsSteamer(actor.def.id)?building.id=="dock"&&IsWater(actor.position)&&!IsTrainingTransportRecruiting(actor):
                  building.id==FishTrap?actor.def.id!=FederalSloop&&actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
                     !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.def.id==FieldWorksWagon?IsFieldWorksBuilding(actor.owner,building.id):
@@ -225,7 +226,7 @@ namespace Frontier
                 if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||HausaHomeResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -485,7 +486,8 @@ namespace Frontier
                     card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote,paidInfluence=influence,
-                    hausaCattle=HausaShipmentCattle(c.player),berberaFishingBoat=BerberaFishingBonus(c.player)});
+                    hausaCattle=HausaShipmentCattle(c.player),berberaFishingBoat=BerberaFishingBonus(c.player),
+                    kanoBuilder=HausaShipmentBuilder(c.player)});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
                 return CommandResult.Ok("Shipment requested: "+shipmentName);
             }
@@ -641,7 +643,7 @@ namespace Frontier
                     UniversityDistrictBuildingCompleted(b);
                     if(IsPalisadeGate(b.def.id)&&b.palisadeGatePolicy==PalisadeGatePolicy.Automatic)Navigation.InvalidateRoutes();
                     if(IsIncaRoadBuilding(b))InvalidateIncaRoads();
-                    RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
+                    RecomputePopulationCap(b.owner);AwardBuildingBounty(b);Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
                     GrantMagyarTowerReserve(b);
                     if(b.ageWonderAge>0)CompleteAgeWonder(b);
                     if(b.def.id=="house"&&CivilianWorkersEnabled(b.owner)&&Rules.Civ(Players[b.owner].civilization).houseVillager)b.queue.Add(new ProductionJob{kind="Gift",item=WorkerDefinition(b.owner).id,count=1,duration=0});
@@ -913,7 +915,7 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];
-            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward))return;
+            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward)||TryDeliverKanoBuilders(p,reward))return;
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
@@ -1034,6 +1036,8 @@ namespace Frontier
             float landRadius=d?.radius??0;
             if(universityBuilder!=null)
             {
+                string limit=UnitLimitReason(p.id,universityBuilder,1,shipment);
+                if(limit!=""){shipment.waiting=limit;return;}
                 if(!FindSpawnPositions(receiver,1,universityBuilder.radius,out universityBuilderPositions,landPositions,landRadius,sameDryLand:true))
                 {shipment.waiting="Clear room for the University Builder";return;}
                 landPositions??=new List<Vector2>();
@@ -1168,6 +1172,7 @@ namespace Frontier
             if(card.id==CaliforniaBearFlagCard)CompleteBearFlagMobilization(p,receiver);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
+            if(shipment.kanoBuilder)QueueKanoBuilder(p);
             if(shipment.berberaFishingBoat)QueueBerberaFishingBoat(p);
             CompleteMexicanCoastalShipment(p,card,shipment);
             RecordSpanishAgeDelivery(p);
@@ -1245,6 +1250,8 @@ namespace Frontier
             if(id==MassinaMadrasahs)RefreshWorldVisibility();
             if(id==BanzaBakwai)p.rewards.Add(new RewardJob{unit=KingdomBuilder,technology=id,count=BanzaBuilderCount});
             if(id==AkanGoldEconomy&&CanProspectAkanGold(p))p.rewards.Add(new RewardJob{unit=AkanProspector,technology=id,count=1});
+            if(id==BayajiddaEpic&&HasHausaHomeAlliance(p.id))
+                p.rewards.Add(new RewardJob{unit="explorer",technology=BayajiddaEpic,count=1});
             if(id is TimbuktuChronicle or MansaMusaEpic)DeliverSonghaiPayout(p,id);
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);

@@ -1,0 +1,59 @@
+{
+  "candidate": 321,
+  "baselineCommit": "13137f7c24c710e452ff12111ac40588ed72e0e7",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "52fc7c317ca5579af8fd25e3def150ec21fd568f42d51279469171bd53cb6529",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "01ab907ecf3202bb2a5ff18237b8a4ba7fefcc3cf67e10580b586b7f6f505420",
+    "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs": "0475bf1fff4fbb793c9b43b45f2cbcdf0004709e306ac7f1a204e116f3f407c7",
+    "Assets/Frontier/Simulation/AfricanColonialAlliances.cs": "1064a40c4f291d64f1048120f424dfddb292014718211ac3245a89ef96b7b448",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "216a429d465b25606ba0eafe29eb7ea97af7f38be09873950fe1eaa7230fd081",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "e6352627366bf3385b082c9bc2045b4b37ed273a50c8b57758c253f3289639c9",
+    "Assets/Frontier/Simulation/Economy.cs": "fb73290a9f68f565a4e29624cbeac06c1c734f420d47cc83b0cdca962af746fd",
+    "Assets/Frontier/Simulation/HausaExpansion.cs": "77723ba2174189de0a7bf9c041640387c604acf1a758239301b08c6488907644",
+    "Assets/Frontier/Simulation/HausaHomeAlliance.cs": "68d65132e3506e29c1cc27b54b376be07449488b625023265369f16cdd55e0ed",
+    "Assets/Frontier/Simulation/HausaHomeAlliance.cs.meta": "94f77cc755e95c85d127fb26dd8f85988efa849a23d2bb8e3993ae944d07c37c",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "4222f4ecf0e2569cac11e658e622dff45dbafd80d815ea569ce3d68e50870c6b",
+    "Assets/Frontier/Simulation/InfluenceEconomy122.cs": "359aede04cb1ae27eefba05c49f8b4854c1cf9dc9b58c29db978bb4a6128e461",
+    "Assets/Frontier/Simulation/Model.cs": "6c96b9c928c9ae8bae8b3afc94550bc5106356a0a2fcad4b0da4d9ed13311deb",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "c2e159b8dc8ef94ed1853ef083058851b741be95a81f99b98f39d45b4c4e7db2",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "cb3159d28ef1cf62b0500d66888030a6879018edafc9d310bdb42cbe4b80d730",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "7a5134c1d9f520e882c3193495d1631385fa8054faa921f222d3386d7b12bd51",
+    "Assets/Frontier/Tests/EditMode/BerberAllianceTests.cs": "3ff5759a06f0f299e1bacc9dd3b1fd089a900cdb6f7bf9f568cbea14f7d7397a",
+    "Assets/Frontier/Tests/EditMode/HausaHomeAllianceTests.cs": "e4da891bb070089c9700bbd8d350b2cd73af5f3bf28e5099cc5b7816034ea377",
+    "Assets/Frontier/Tests/EditMode/HausaHomeAllianceTests.cs.meta": "3d53024ff786d55ce9c7556faf2084309fc12dfd002ecc1cd483b170c2439320",
+    "Assets/Frontier/Tests/PlayMode/HausaHomeAllianceInputTests.cs": "9e3df4d00c115d71114ca84baef6365519dfa79c83a2c3c23574d943a897a750",
+    "Assets/Frontier/Tests/PlayMode/HausaHomeAllianceInputTests.cs.meta": "f7a02097d4383b95a067d642317ae9f0df0b79e2174807eb8018eba8236dd085",
+    "Assets/Resources/Rules.json": "d3f6913755148ae7dbd635987008276cc97cf94b3a909d2d779eb35777837b4d"
+  },
+  "editMode": {
+    "passed": 213,
+    "total": 213,
+    "sha256": "9ba5ab00bf9609f7a56677972ca205520f60c359eaf90f1622af6a9c56475a83",
+    "filter": "^Frontier\\.Tests\\.(HausaHomeAllianceTests|BerberAllianceTests|RegionalSettlementTests|AkanAllianceTests|CaliforniaStatehoodTests|Market073Tests|TeamResources245Tests|FulaniAllianceTests|YorubaAllianceTests|SonghaiAllianceTests|HausaExpansionTests|HausaGriotTests|HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|SomaliEconomyTests|WildlifeTests|AttackLifecycleTests|EthiopianMonastery122Tests|LanReplication068Tests|LanWire068Tests|LanQueue068Tests|SavedDeckLibraryTests|TownLevies169Tests|TexasFortifications297Tests|TexasMarines296Tests)\\.",
+    "localPath": "Builds/HausaHome321/edit-final.xml"
+  },
+  "playMode": {
+    "passed": 80,
+    "total": 80,
+    "sha256": "dc807b5694a9dcaf90b72c0476a8211978cee270e4a8a073536f30559e139262",
+    "filter": "^Frontier\\.Tests\\.(HausaHomeAllianceInputTests|BerberAllianceInputTests|AkanAllianceInputTests|CaliforniaStatehoodInputTests|FulaniAllianceInputTests|AnimalWalkingTests|YorubaAllianceInputTests|SonghaiAllianceInputTests|HausaExpansionInputTests|HausaGriotInputTests|HausaUniversityDistrictInputTests|AfricanColonialAllianceInputTests|AfricanRecruitmentInputTests|AfricanShipmentInputTests|SomaliEconomyInputTests|OrderedInputTests|ProductionOverview264Tests|ResearchPaletteUiTests|PlacementFeedback079Tests|CombatPresentationTests|Healing076InputPlayModeTests)\\.",
+    "localPath": "Builds/HausaHome321/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=HAUSA ALLIANCE  ·  110s Receive wood and open new construction and university research. Crates: 700W · Hausa Alliance · Unlocks Hausa Builders, Kingdom Builders and three University technologies. <color=#D1B86E>Train Hausa Builder at Town Center from Age 3</color> world=0.000 frame=1347",
+    "FRONTIER_UI action=Hausa Builder 200 INFLUENCE world=110.300 frame=1353",
+    "FRONTIER_UI action=Kano Chronicle RESEARCH world=112.900 frame=1365",
+    "FRONTIER_UI action=Arewa RESEARCH world=118.000 frame=1371",
+    "FRONTIER_UI action=WOOD CONVOY 2  ·  AGE 2 Collect crates: 600W world=123.100 frame=1379",
+    "FRONTIER_UI action=DEPLOY WATCHTOWER world=158.600 frame=1402"
+  ],
+  "sources": [
+    "https://ageofempires.fandom.com/wiki/Hausa_%28Alliance%29",
+    "https://aoe3database.com/civilizations/hausa",
+    "https://ageofempires.fandom.com/wiki/Hausa_Builder",
+    "https://ageofempires.fandom.com/wiki/Kano_Chronicle",
+    "https://gamewiki365.com/aoe3/entries/arewa/index.html",
+    "https://ageofempires.fandom.com/wiki/Bayajidda_Epic"
+  ]
+}

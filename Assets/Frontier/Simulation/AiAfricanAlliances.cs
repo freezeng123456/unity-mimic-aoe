@@ -15,6 +15,18 @@ namespace Frontier
                 Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=World.KingdomBuilder}).accepted;
         }
 
+        private bool TryTrainHausaBuilder(EntityState town,List<EntityState> own)
+        {
+            var owner=world.Players[player];
+            return world.HasHausaHomeAlliance(player)&&world.Rules.Tech(World.KanoChronicle)!=null&&
+                owner.influence>=world.InfluenceCost(player,World.HausaBuilder)+250&&
+                world.UnitCountIncludingProduction(player,World.HausaBuilder)==0&&
+                (owner.populationCap-owner.usedPopulation-owner.reservedPopulation<6||
+                    !own.Exists(site=>site.def.id==World.HausaMarket))&&
+                world.ProductionReason(player,town,World.HausaBuilder)==""&&
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=World.HausaBuilder}).accepted;
+        }
+
         private bool DeployAllianceBuilder(List<EntityState> own,EntityState town,List<EntityState> threats)
         {
             if(town?.Complete!=true)return false;
@@ -27,6 +39,16 @@ namespace Frontier
                 if(!HasCamp("barracks")&&TryPlace("barracks"))return universityEnRoute;
                 if(!HasCamp("stable")&&TryPlace("stable"))return universityEnRoute;
                 TryPlace("tower");
+                return universityEnRoute;
+            }
+            if(builder.def.id==World.HausaBuilder)
+            {
+                if(!universityEnRoute&&!HasCamp(World.HausaUniversity)&&TryPlace(World.HausaUniversity))return true;
+                if(world.Players[player].populationCap-world.Players[player].usedPopulation<8&&TryPlace("house"))return universityEnRoute;
+                if(!HasCamp(World.HausaMarket)&&TryPlace(World.HausaMarket))return universityEnRoute;
+                if(!HasCamp("barracks")&&TryPlace("barracks"))return universityEnRoute;
+                if(!HasCamp("stable")&&TryPlace("stable"))return universityEnRoute;
+                if(!HasCamp("tower"))TryPlace("tower");
                 return universityEnRoute;
             }
             if(builder.def.id!=World.KingdomBuilder)
@@ -46,6 +68,7 @@ namespace Frontier
             {
                 if(!World.IsAllianceBuilder(unit.def.id)||unit.garrisonedIn!=0)return false;
                 if(unit.orders.Count==0)return true;
+                if(unit.def.id==World.HausaBuilder)return unit.orders.Peek().kind==OrderKind.Move;
                 if(unit.def.id is not (World.AkanProspector or World.BerberSaltCamel))return false;
                 var order=unit.orders.Peek();
                 if(unit.def.id==World.BerberSaltCamel&&order.kind==OrderKind.Move)return true;
@@ -119,6 +142,12 @@ namespace Frontier
                 if(world.SonghaiPayout(player,World.TimbuktuChronicle)>650&&Research(World.TimbuktuChronicle))return true;
                 if(world.SonghaiPayout(player,World.MansaMusaEpic)>500&&leader.resources.coin<1500&&Research(World.MansaMusaEpic))return true;
             }
+            if(producer.def.id==World.HausaUniversity&&world.HasHausaHomeAlliance(player))
+            {
+                if(workers>=14&&Research(World.KanoChronicle))return true;
+                if(workers>=18&&Research(World.BayajiddaEpic))return true;
+                if(world.UnitCountIncludingProduction(player,World.HausaBuilder)>0&&Research(World.Arewa))return true;
+            }
             if(producer.def.id==World.HausaUniversity&&world.HasAkanAlliance(player))
             {
                 if(workers>=10&&Research(World.AkanGoldEconomy))return true;
@@ -147,7 +176,7 @@ namespace Frontier
             if(producer.def.id==World.HausaUniversity&&workers>=14)
             {
                 if(Research(World.BanzaBakwai))return true;
-                if((leader.age>=3||leader.technologies.Contains(World.HausaCharter))&&Research(World.HausaBakwai))return true;
+                if((leader.age>=3||world.HasHausaHomeAlliance(player))&&Research(World.HausaBakwai))return true;
             }
             if(producer.def.id==World.MountainMonastery&&world.HasSomaliAlliance(player))
             {

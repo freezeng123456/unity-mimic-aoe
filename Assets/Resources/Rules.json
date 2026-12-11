@@ -15295,10 +15295,13 @@
     {
       "id": "african_colonial_hausa_builder",
       "name": "Hausa Builder",
-      "description": "Carries materials for one free University. Deploy on a clear visible site.",
+      "description": "Deploy one free civic or military building. Research Arewa to add Watchtowers.",
       "civilization": "hausa",
       "kind": 0,
       "age": 2,
+      "time": 2.5,
+      "trainingLimit": 10,
+      "cost": {},
       "hp": 250,
       "radius": 0.68,
       "speed": 4,
@@ -15307,7 +15310,14 @@
       "civilian": true,
       "canReceiveHealing": false,
       "constructs": [
-        "hausa_university"
+        "hausa_university",
+        "house",
+        "hausa_livestock_market",
+        "barracks",
+        "stable",
+        "dock",
+        "trade_post",
+        "tower"
       ],
       "killXp": 25
     },
@@ -24366,7 +24376,7 @@
     {
       "id": "african_colonial_hausa",
       "name": "Hausa Alliance",
-      "description": "Open Kano Scholarships at the University.",
+      "description": "Unlocks Hausa Builders, Kingdom Builders and three University technologies.",
       "building": "",
       "civilization": "hausa",
       "age": 2
@@ -24488,10 +24498,49 @@
       "cost": {}
     },
     {
+      "id": "hausa_home_charter",
+      "name": "Hausa Alliance",
+      "description": "Unlocks Hausa Builders, Kingdom Builders and three University technologies.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 3
+    },
+    {
+      "id": "hausa_kano_chronicle",
+      "name": "Kano Chronicle",
+      "description": "Every Home City shipment sent after this research adds a Hausa Builder.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 5,
+      "cost": {}
+    },
+    {
+      "id": "hausa_arewa",
+      "name": "Arewa",
+      "description": "Hausa Builders can deploy Watchtowers.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 5,
+      "cost": {},
+      "requires": "hausa_kano_chronicle"
+    },
+    {
+      "id": "hausa_bayajidda_epic",
+      "name": "Bayajidda Epic",
+      "description": "Delivers an Emir and awards Influence for building construction instead of experience.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 30,
+      "cost": {}
+    },
+    {
       "id": "african_colonial_kano_scholarships",
       "name": "Kano Scholarships",
       "description": "Universities generate 20% more Influence or experience.",
-      "building": "hausa_university",
+      "building": "",
       "civilization": "hausa",
       "age": 2,
       "requires": "african_colonial_hausa",
@@ -35507,7 +35556,7 @@
     {
       "id": "african_colonial_hausa_alliance_2",
       "name": "Hausa Alliance",
-      "description": "Establish a University and build up regional influence.",
+      "description": "Receive a Hausa Builder and wood. Open new construction and university research.",
       "civilization": "hausa",
       "age": 2,
       "tech": "african_colonial_hausa",
@@ -35658,6 +35707,32 @@
       "crates": {}
     },
     {
+      "id": "hausa_home_alliance_3",
+      "name": "Hausa Alliance",
+      "description": "Receive wood and open new construction and university research.",
+      "civilization": "hausa",
+      "age": 3,
+      "tech": "hausa_home_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 700
+      }
+    },
+    {
+      "id": "hausa_home_alliance_4",
+      "name": "Hausa Alliance",
+      "description": "Receive wood and open new construction and university research.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "hausa_home_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 1000
+      }
+    },
+    {
       "id": "hausa_berber_alliance_4",
       "name": "Berber Alliance",
       "description": "Receive Berber Camel Riders and open Berber recruitment.",
@@ -35689,6 +35764,19 @@
       "unit": "hausa_fulani_goat",
       "count": 9,
       "crates": {}
+    },
+    {
+      "id": "hausa_home_alliance_5",
+      "name": "Hausa Alliance",
+      "description": "Receive wood and open new construction and university research.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "hausa_home_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 2000
+      }
     },
     {
       "id": "hausa_berber_alliance_5",
@@ -36429,6 +36517,18 @@
       "technology": "mercenary_contractor_poland",
       "unit": "charter_mercenary_gallowglass",
       "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "african_colonial_hausa",
+      "unit": "african_colonial_hausa_builder",
+      "producer": "town",
+      "age": 2
+    },
+    {
+      "technology": "hausa_home_charter",
+      "unit": "african_colonial_hausa_builder",
+      "producer": "town",
       "age": 3
     },
     {

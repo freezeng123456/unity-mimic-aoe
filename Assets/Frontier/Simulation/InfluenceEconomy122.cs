@@ -36,7 +36,11 @@ namespace Frontier
             KanoScholarships=>new InfluenceOrder(Hausa,HausaUniversity,120,HausaCharter,true),
             HausaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,500,research:true),
             BanzaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,3000,HausaBakwai,true),
-            KingdomBuilder=>new InfluenceOrder(Hausa,"town",400,HausaCharter),
+            KingdomBuilder=>new InfluenceOrder(Hausa,"town",400,HausaHomeCharter),
+            HausaBuilder=>new InfluenceOrder(Hausa,"town",200,HausaHomeCharter),
+            KanoChronicle=>new InfluenceOrder(Hausa,HausaUniversity,600,HausaHomeCharter,true),
+            Arewa=>new InfluenceOrder(Hausa,HausaUniversity,250,HausaHomeCharter,true),
+            BayajiddaEpic=>new InfluenceOrder(Hausa,HausaUniversity,750,HausaHomeCharter,true),
             SonghaiRaid=>new InfluenceOrder(Hausa,"town",500,SonghaiCharter,true),
             TimbuktuChronicle=>new InfluenceOrder(Hausa,HausaUniversity,500,SonghaiCharter,true),
             MansaMusaEpic=>new InfluenceOrder(Hausa,HausaUniversity,500,SonghaiCharter,true),
@@ -85,7 +89,11 @@ namespace Frontier
                 !(AllianceEmbassyRecruit(item)&&site.def.id==NativeEmbassy)||quote.Research!=research)
                 return "Requires "+Rules.Entity(quote.Site).name;
             if(quote.Alliance!=""&&!HasAlliance(Players[player].technologies,quote.Alliance))
-                return "Requires "+Rules.Tech(quote.Alliance).name;
+            {
+                string alliance=Rules.Tech(quote.Alliance)?.name;
+                if(alliance==null&&quote.Alliance==HausaHomeCharter)alliance=Rules.Tech(HausaCharter)?.name;
+                return "Requires "+(alliance??quote.Alliance);
+            }
             int total=InfluenceCost(player,item)*count;
             return Players[player].influence<total?"Need "+total+" Influence":"";
         }
@@ -113,13 +121,14 @@ namespace Frontier
             if(job.item==SonghaiRaid)
                 return owner.state.civilization==Hausa&&site.Alive&&site.Complete&&SonghaiRaidProducer(definition.id)&&
                     job.kind=="Research"&&job.paidInfluence==quote.Cost&&HasAlliance(owner.technologies,SonghaiCharter);
-            int age=unit?.id is HausaAkanMusketeer or HausaBerberCamel or BerberNomad or EthiopianPortugueseMusketeer or EthiopianSomaliJavelin?
+            int age=unit?.id is HausaAkanMusketeer or HausaBerberCamel or BerberNomad or HausaBuilder or EthiopianPortugueseMusketeer or EthiopianSomaliJavelin?
                 MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,unit,definition.id):unit?.age??tech?.age??int.MaxValue;
             float duration=unit?.time??tech?.time??-1;
             return owner.state.civilization==quote.Civilization&&owner.state.age>=age&&
                 site.Alive&&site.Complete&&(definition.id==quote.Site||AllianceEmbassyRecruit(job.item)&&definition.id==NativeEmbassy)&&
                 job.kind==(quote.Research?"Research":"Train")&&
                 (quote.Alliance==""||HasAlliance(owner.technologies,quote.Alliance))&&
+                (job.item!=Arewa||Array.IndexOf(owner.technologies,KanoChronicle)>=0)&&
                 job.count<=(unit?.batch??1)&&job.population==(unit?.population??0)*job.count&&
                 job.paid.Equals(IsPublicMercenary(job.item)?new Cost():(unit?.cost??tech?.cost??new Cost())*job.count)&&
                 (job.paidInfluence==quote.Cost*job.count||LoyalPalaceUnit(job.item)&&

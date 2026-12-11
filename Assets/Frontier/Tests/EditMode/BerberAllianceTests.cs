@@ -217,6 +217,7 @@ namespace Frontier.Tests
 
         internal static void UsePreviousCatalog(RuleCatalog rules)
         {
+            HausaHomeAllianceTests.UsePreviousCatalog(rules);
             if(rules.Tech(World.BerberKings)==null)return;
             rules.entities=rules.entities.Where(e=>e.id is not (World.BerberNomad or World.BerberSaltCamel or World.BerberSaltMine)).ToArray();
             var rider=rules.Entity(World.HausaBerberCamel);

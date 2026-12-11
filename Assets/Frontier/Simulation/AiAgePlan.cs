@@ -148,6 +148,8 @@ namespace Frontier
                         world.UnitCountIncludingProduction(player,World.HausaZebu)>=3&&
                         world.Entities.Exists(site=>site.owner==player&&site.Alive&&site.Complete&&site.def.id==World.HausaMarket)
                         =>"fulani_alliance",
+                    2 or 3 or 4 when !underAttack&&!world.HasHausaHomeAlliance(player)&&world.Rules.Tech(World.HausaHomeCharter)!=null&&
+                        world.Players[player].resources.wood<350=>"hausa_home_alliance",
                     2=>underAttack&&!rangedRaid?"akan_alliance":"berber_alliance",
                     3 or 4 when underAttack&&!rangedRaid&&!world.HasAkanAlliance(player)&&world.Rules.Tech(World.AkanGoldEconomy)!=null
                         =>"akan_alliance",

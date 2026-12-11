@@ -143,6 +143,7 @@ namespace Frontier
             text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+(card.travel/game.World.ShipmentTravelRate(game.ObserverPlayer)).ToString("0")+"s transit";
             if(game.World.ExpeditionRushActive)text+=" · Field Works Wagon included";
             if(game.World.HausaShipmentCattle(game.ObserverPlayer))text+="\n+ 1 Zebu Cattle on land";
+            if(game.World.HausaShipmentBuilder(game.ObserverPlayer))text+="\nNew orders include a Hausa Builder.";
             if(game.World.BerberaFishingBonus(game.ObserverPlayer))text+="\nNew orders include 1 fishing boat at a completed harbor.";
             text+="\nCost: 1 shipment opportunity"+ShipmentPriceSuffix(card);
             foreach(var shipment in game.World.Players[game.ObserverPlayer].shipments)

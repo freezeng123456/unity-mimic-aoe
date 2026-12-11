@@ -144,7 +144,7 @@ namespace Frontier
         public int spanishAgeQuote,capitolEnemyUnitQuote;
     }
     [Serializable] public class RewardJob { public Cost crates; public string unit="",technology=""; public int count; public string waiting=""; public string shipmentSource=""; public int shipmentSender; }
-    [Serializable] public class ShipmentJob { public string card; public int quotedUnits,paidInfluence; public bool hausaCattle,berberaFishingBoat; public float elapsed; public string waiting=""; }
+    [Serializable] public class ShipmentJob { public string card; public int quotedUnits,paidInfluence; public bool hausaCattle,berberaFishingBoat,kanoBuilder; public float elapsed; public string waiting=""; }
     public enum WorkKind { None,Gather,Build,Repair,Manufacture,Heal,Convert }
     [Serializable] public struct WorkActivity
     {

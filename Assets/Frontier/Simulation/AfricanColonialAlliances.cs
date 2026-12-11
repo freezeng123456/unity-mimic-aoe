@@ -45,6 +45,7 @@ namespace Frontier
             if(technologies.Contains(alliance))return true;
             return alliance switch
             {
+                HausaHomeCharter=>technologies.Contains(HausaCharter),
                 HausaAkanAlliance=>technologies.Contains(AkanCharter),
                 HausaBerberAlliance=>technologies.Contains(BerberCharter),
                 EthiopianJesuitAlliance=>technologies.Contains(JesuitCharter)||technologies.Contains(PortugueseCharter),
@@ -60,6 +61,7 @@ namespace Frontier
             _ when choice?.tech==FulaniCharter=>technologies.Contains(FulaniCharter),
             _ when choice?.tech==HausaAkanAlliance=>HasAlliance(technologies,HausaAkanAlliance),
             _ when choice?.tech==HausaBerberAlliance=>HasAlliance(technologies,HausaBerberAlliance),
+            _ when choice?.tech==HausaHomeCharter=>HasAlliance(technologies,HausaHomeCharter),
             "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
             "ethiopian_jesuit_alliance_3"=>technologies.Contains(JesuitCharter),
             "ethiopian_somali_alliance_3"=>technologies.Contains(SomaliCharter),
@@ -82,6 +84,7 @@ namespace Frontier
         private static string[] AllianceBuilderProjects(string unit)=>unit switch
         {
             KingdomBuilder=>KingdomProjects,
+            HausaBuilder=>HausaBuilderProjects,
             SonghaiCampBuilder=>SonghaiCampProjects,
             _=>null
         };
@@ -94,13 +97,19 @@ namespace Frontier
             =>building!=null&&(AllianceBuilderProjects(unit) is string[] projects?
                 Array.IndexOf(projects,building)>=0:AllianceBuilderProject(unit)==building);
 
+        // Existing Hausa Builder orders use selection zero for a University.
+        private static int AllianceProjectBase(string unit)=>unit==HausaBuilder?0:1;
+
         private static int AllianceProjectSelection(string unit,string building)
-            =>AllianceBuilderProjects(unit) is string[] projects?Array.IndexOf(projects,building)+1:0;
+            =>AllianceBuilderProjects(unit) is string[] projects?Array.IndexOf(projects,building)+AllianceProjectBase(unit):0;
 
         private static string AllianceOrderProject(string unit,int selection)
-            =>AllianceBuilderProjects(unit) is string[] projects?
-                selection>=1&&selection<=projects.Length?projects[selection-1]:null:
-                selection==0?AllianceBuilderProject(unit):null;
+        {
+            if(AllianceBuilderProjects(unit) is not string[] projects)
+                return selection==0?AllianceBuilderProject(unit):null;
+            int index=selection-AllianceProjectBase(unit);
+            return index>=0&&index<projects.Length?projects[index]:null;
+        }
 
         internal string AllianceDeploymentProject(EntityState builder)
             =>builder.orders.Count>0&&builder.orders.Peek().kind==OrderKind.DeployAlliance?
@@ -112,7 +121,10 @@ namespace Frontier
                 owner.state.age>=2&&CanReceiveKingdomBuilder(owner.state.civilization,owner.technologies))return true;
             if(rules.Entity(SonghaiCampBuilder)!=null&&AllianceBuilderCanPlace(SonghaiCampBuilder,building)&&
                 owner.state.age>=2&&CanReceiveAllianceBuilder(SonghaiCampBuilder,owner.state.civilization,owner.technologies))return true;
-            string unit=building switch {NativeEmbassy=>EmbassyBuilder,HausaUniversity=>HausaBuilder,"church"=>JesuitBuilder,_=>null};
+            if(rules.Entity(HausaBuilder)!=null&&AllianceBuilderCanPlace(HausaBuilder,building)&&
+                CanReceiveAllianceBuilder(HausaBuilder,owner.state.civilization,owner.technologies)&&
+                HausaBuilderMayPlace(owner.technologies,building))return true;
+            string unit=building switch {NativeEmbassy=>EmbassyBuilder,"church"=>JesuitBuilder,_=>null};
             return unit!=null&&rules.Entity(unit)!=null&&CanReceiveAllianceBuilder(unit,owner.state.civilization,owner.technologies);
         }
 
@@ -122,7 +134,7 @@ namespace Frontier
             BerberSaltCamel=>civilization==Hausa&&HasAlliance(technologies,HausaBerberAlliance),
             AkanProspector=>civilization==Hausa&&HasAlliance(technologies,HausaAkanAlliance)&&technologies.Contains(AkanGoldEconomy),
             EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
-            HausaBuilder=>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(TimbuktuUniversity)),
+            HausaBuilder=>civilization==Hausa&&(HasAlliance(technologies,HausaHomeCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
             KingdomBuilder=>CanReceiveKingdomBuilder(civilization,technologies),
             SonghaiCampBuilder=>civilization==Hausa&&technologies.Contains(SonghaiCharter),

@@ -432,7 +432,7 @@ namespace Frontier
                     factory.status="Factory under construction";
                     if(factory.Complete)
                     {
-                        RecomputePopulationCap(factory.owner);AwardXp(factory.owner,factory.def.buildXp,factory.id,"Building completed");
+                        RecomputePopulationCap(factory.owner);AwardBuildingBounty(factory);
                         Emit("BuildingComplete",factory.owner,factory.id,factory.def.name+" ready");factory.status="Factory: "+factory.factoryMode;
                     }
                     // Completion at this tick's end never earns a full tick of
