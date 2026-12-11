@@ -23,6 +23,7 @@ namespace Frontier.Tests
             Assert.IsTrue(world.HausaUniversityHasAnchor(0,university.position));
         }
 
+        [TestCase(2,90,World.LeviedGunner)]
         [TestCase(3,190,World.Maigadi)]
         [TestCase(4,320,World.HausaCannon)]
         public void SpendsInfluenceAtThePalaceWithoutAnOrdinaryResourceBalance(int age,float influence,string expected)

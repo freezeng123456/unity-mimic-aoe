@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveAfricanRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveRegionalContractRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveContractRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMexicanCoastalRules(previous)&&hash==RulesHash(previous))return true;
@@ -885,7 +886,8 @@ namespace Frontier
                             job.paid.Equals(festival.cost)&&job.duration==festival.time&&job.elapsed<=job.duration,"Terrace Festival receipt");
                         incaFestivals[e.owner]=true;
                     }
-                    var quote=InfluenceQuote(job.item);
+                    string producerCivilization=e.owner>=0?s.players[e.owner].state.civilization:null;
+                    var quote=InfluenceQuote(rules,producerCivilization,job.item);
                     if(quote.Cost==0)Require(job.paidInfluence==0,"Unexpected Influence receipt");
                     else
                     {
@@ -1114,12 +1116,11 @@ namespace Frontier
                     if(job.kind=="Train"&&IsContractTroop(job.item))
                     {
                         var contract=rules.Entity(job.item);
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&IsContractHouse(definition.id)&&
-                            ContractHouseFor(s.players[e.owner].state.civilization)==definition.id&&
-                            IsListedContract(job.item,definition.id,s.mapId,savedContracts,
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&ContractProducer(producerCivilization,job.item)==definition.id&&
+                            IsSavedContractOffer(rules,job.item,definition.id,s.mapId,savedContracts,
                                 Array.IndexOf(s.players[e.owner].technologies,EmbassyArmsTrade)>=0)&&
                             s.players[e.owner].state.age>=contract.age&&job.count<=contract.batch&&
-                            job.paid.Equals(contract.cost*job.count)&&job.population==contract.population*job.count&&
+                            job.paid.Equals((quote.Cost>0?new Cost():contract.cost)*job.count)&&job.population==contract.population*job.count&&
                             job.duration==contract.time&&job.elapsed<=job.duration,"contract training receipt");
                     }
                     if(job.kind=="Train"&&job.item==PolishPig)

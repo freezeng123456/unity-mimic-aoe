@@ -113,8 +113,9 @@ namespace Frontier
                     civilization==Russian&&(unit.id=="cossack"||unit.id=="oprichnik"))return 3;
                 return civilization=="ottoman"&&unit.id=="spahi"?4:int.MaxValue;
             }
-            if(IsContractTroop(unit.id))return IsContractHouse(producer)&&ContractHouseFor(civilization)==producer?
+            if(IsContractTroop(unit.id))return ContractProducer(civilization,unit.id)==producer?
                 UnitAge(rules,civilization,unit):int.MaxValue;
+            if(unit.id==LeviedGunner&&UsesInfluence(civilization)&&ContractHouseFor(civilization)==producer)return unit.age;
             int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;
             foreach(var charter in rules.productionCharters??Array.Empty<ProductionCharterDef>())
             {

@@ -15,7 +15,7 @@ namespace Frontier
             {Civilization=civilization;Site=site;Cost=cost;Alliance=alliance;Research=research;}
         }
 
-        private static InfluenceOrder InfluenceQuote(string item)=>item switch
+        private static InfluenceOrder SpecializedInfluenceQuote(string item)=>item switch
         {
             Maigadi=>new InfluenceOrder(Hausa,HausaPalace,190),
             HausaCannon=>new InfluenceOrder(Hausa,HausaPalace,320),
@@ -25,10 +25,22 @@ namespace Frontier
             EthiopianPortugueseMusketeer=>new InfluenceOrder(Ethiopian,EthiopianPalace,140,EthiopianJesuitAlliance),
             EthiopianSomaliJavelin=>new InfluenceOrder(Ethiopian,EthiopianPalace,115,EthiopianSomaliAlliance),
             EthiopianMiningHymns=>new InfluenceOrder(Ethiopian,MountainMonastery,110,research:true),
+            RotaryCamel=>new InfluenceOrder(Ethiopian,EthiopianPalace,450,ArabAlliance),
             _=>default
         };
 
-        public int InfluenceCost(string item)=>InfluenceQuote(item).Cost;
+        static InfluenceOrder InfluenceQuote(RuleCatalog rules,string civilization,string item)
+        {
+            if(UsesInfluence(civilization)&&(item==LeviedGunner||IsPublicMercenary(item))&&AfricanRecruitmentEnabled(rules))
+            {
+                int cost=item==LeviedGunner?90:Mathf.RoundToInt(rules.Entity(item)?.cost.coin??0);
+                return new InfluenceOrder(civilization,ContractHouseFor(civilization),cost);
+            }
+            return SpecializedInfluenceQuote(item);
+        }
+
+        public int InfluenceCost(string item)=>SpecializedInfluenceQuote(item).Cost;
+        public int InfluenceCost(int player,string item)=>InfluenceQuote(Rules,P(player)?.civilization,item).Cost;
 
         public static bool UsesInfluence(string civilization)=>civilization==Hausa||civilization==Ethiopian;
 
@@ -37,18 +49,19 @@ namespace Frontier
 
         private string InfluenceOrderReason(int player,EntityState site,string item,bool research,int count)
         {
-            var quote=InfluenceQuote(item);
+            var quote=InfluenceQuote(Rules,Players[player].civilization,item);
             if(quote.Cost==0)return "";
-            if(quote.Civilization!=Players[player].civilization||quote.Site!=site.def.id||quote.Research!=research||count!=1)
+            if(quote.Civilization!=Players[player].civilization||quote.Site!=site.def.id||quote.Research!=research)
                 return "Requires "+Rules.Entity(quote.Site).name;
             if(quote.Alliance!=""&&!Players[player].technologies.Contains(quote.Alliance))
                 return "Requires "+Rules.Tech(quote.Alliance).name;
-            return Players[player].influence<quote.Cost?"Need "+quote.Cost+" Influence":"";
+            int total=quote.Cost*count;
+            return Players[player].influence<total?"Need "+total+" Influence":"";
         }
 
-        private float PayInfluence(int player,int site,string item)
+        private float PayInfluence(int player,int site,string item,int count=1)
         {
-            int amount=InfluenceCost(item);
+            int amount=InfluenceCost(player,item)*count;
             if(amount>0)ChangePaidInfluence(player,site,item,-amount,"Paid");
             return amount;
         }
@@ -70,8 +83,9 @@ namespace Frontier
             return owner!=null&&owner.state.civilization==quote.Civilization&&owner.state.age>=age&&
                 site.Alive&&site.Complete&&definition.id==quote.Site&&job.kind==(quote.Research?"Research":"Train")&&
                 (quote.Alliance==""||Array.IndexOf(owner.technologies,quote.Alliance)>=0)&&
-                job.count==1&&job.population==(unit?.population??0)&&job.paid.Equals(unit?.cost??tech?.cost??new Cost())&&
-                job.paidInfluence==quote.Cost&&job.duration==duration&&job.elapsed<=job.duration;
+                job.count<=(unit?.batch??1)&&job.population==(unit?.population??0)*job.count&&
+                job.paid.Equals(IsPublicMercenary(job.item)?new Cost():(unit?.cost??tech?.cost??new Cost())*job.count)&&
+                job.paidInfluence==quote.Cost*job.count&&job.duration==duration&&job.elapsed<=job.duration;
         }
     }
 }

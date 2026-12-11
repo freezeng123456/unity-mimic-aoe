@@ -11188,7 +11188,7 @@
       "depth": 6,
       "vision": 23,
       "time": 57,
-      "age": 3,
+      "age": 2,
       "buildXp": 45,
       "killXp": 46,
       "damage": 22,
@@ -11524,7 +11524,7 @@
       "depth": 6,
       "vision": 23,
       "time": 56,
-      "age": 3,
+      "age": 2,
       "buildXp": 45,
       "killXp": 46,
       "civilization": "ethiopia",
@@ -13904,6 +13904,235 @@
       "killXp": 31,
       "canReceiveHealing": true,
       "siegeRange": 35
+    },
+    {
+      "id": "contract_desert_bowman",
+      "name": "Desert Bowman",
+      "description": "A light bowman for screening heavy infantry. It fills three population slots.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 35,
+        "coin": 75
+      },
+      "hp": 112,
+      "radius": 0.4,
+      "speed": 4.4,
+      "vision": 19,
+      "time": 29,
+      "age": 2,
+      "population": 3,
+      "batch": 5,
+      "damage": 22,
+      "meleeDamage": 10,
+      "siegeDamage": 7,
+      "range": 18,
+      "period": 2.15,
+      "windup": 0.32,
+      "projectileSpeed": 28,
+      "damageKind": 1,
+      "rangedResist": 0.2,
+      "trainXp": 6,
+      "killXp": 11,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.65
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "contract_dune_guard",
+      "name": "Dune Guard",
+      "description": "A shield-bearing shot infantryman with a reliable close-range bayonet against cavalry.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 45,
+        "coin": 85
+      },
+      "hp": 180,
+      "radius": 0.42,
+      "speed": 4.15,
+      "vision": 19,
+      "time": 34,
+      "age": 2,
+      "population": 3,
+      "batch": 5,
+      "damage": 23,
+      "meleeDamage": 22,
+      "siegeDamage": 15,
+      "range": 12,
+      "period": 2.8,
+      "projectileSpeed": 33,
+      "damageKind": 1,
+      "meleeResist": 0.13,
+      "rangedResist": 0.14,
+      "trainXp": 12,
+      "killXp": 23,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.5
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "contract_desert_rider",
+      "name": "Desert Rider",
+      "description": "A fast mounted irregular who can chase infantry and attack lightly guarded supply lines.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 50,
+        "coin": 125
+      },
+      "hp": 269,
+      "radius": 0.58,
+      "speed": 6.55,
+      "vision": 20,
+      "time": 34,
+      "age": 2,
+      "population": 3,
+      "batch": 5,
+      "damage": 30,
+      "meleeDamage": 30,
+      "siegeDamage": 21,
+      "range": 1.35,
+      "period": 2.2,
+      "projectileSpeed": 0,
+      "rangedResist": 0.17,
+      "trainXp": 8,
+      "killXp": 15,
+      "meleeBonuses": [
+        {
+          "tags": 128,
+          "multiplier": 1.6
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "contract_sennar_horseman",
+      "name": "Sennar Horseman",
+      "description": "An armored cavalry company with strong resistance and demolition damage.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32792,
+      "cost": {
+        "coin": 355
+      },
+      "hp": 495,
+      "radius": 0.7,
+      "speed": 5.55,
+      "vision": 19,
+      "time": 45,
+      "age": 3,
+      "population": 4,
+      "batch": 5,
+      "damage": 38,
+      "meleeDamage": 38,
+      "siegeDamage": 39,
+      "range": 1.45,
+      "period": 2.3,
+      "projectileSpeed": 0,
+      "meleeResist": 0.16,
+      "rangedResist": 0.22,
+      "trainXp": 13,
+      "killXp": 25,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "african_levied_gunner",
+      "name": "Levied Gunner",
+      "description": "A modest Palace firearm levy for 90 Influence.",
+      "producer": "hausa_palace",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 108,
+      "radius": 0.4,
+      "speed": 4.2,
+      "vision": 18,
+      "time": 27,
+      "age": 2,
+      "population": 1,
+      "batch": 3,
+      "damage": 15,
+      "meleeDamage": 9,
+      "siegeDamage": 7,
+      "range": 12,
+      "period": 2.65,
+      "projectileSpeed": 32,
+      "damageKind": 1,
+      "rangedResist": 0.08,
+      "trainXp": 8,
+      "killXp": 14,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.8
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ethiopian_rotary_camel",
+      "name": "Rotary Camel",
+      "description": "A mobile crew-served anti-infantry gun. The Imperial Arab Alliance opens training at the Palace.",
+      "producer": "ethiopian_palace",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "tags": 32872,
+      "cost": {},
+      "hp": 331,
+      "radius": 0.72,
+      "speed": 5.5,
+      "time": 51,
+      "age": 5,
+      "population": 5,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "damage": 48,
+      "meleeDamage": 12,
+      "siegeDamage": 46,
+      "range": 14,
+      "period": 3.3,
+      "projectileSpeed": 38,
+      "damageKind": 1,
+      "rangedResist": 0.25,
+      "trainXp": 22,
+      "killXp": 34,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.75
+        },
+        {
+          "tags": 8,
+          "multiplier": 0.65
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.35
+        }
+      ],
+      "vision": 23,
+      "minRange": 0,
+      "splash": 1.6,
+      "windup": 0.42,
+      "deploy": false,
+      "meleeResist": 0
     }
   ],
   "techs": [
@@ -22607,6 +22836,16 @@
       "cost": {
         "coin": 700
       }
+    },
+    {
+      "id": "ethiopian_arab_alliance",
+      "name": "Arab Alliance",
+      "description": "The Imperial alliance opens Rotary Camels at the Palace.",
+      "civilization": "ethiopia",
+      "building": "",
+      "age": 5,
+      "cost": {},
+      "time": 1
     }
   ],
   "cards": [
@@ -32788,6 +33027,17 @@
       "age": 5,
       "unit": "pl_winged_lancer",
       "count": 5
+    },
+    {
+      "id": "ethiopian_arab_alliance_5",
+      "name": "Arab Alliance",
+      "description": "Receive four Rotary Camels and open Palace recruitment for 450 Influence.",
+      "civilization": "ethiopia",
+      "age": 5,
+      "tech": "ethiopian_arab_alliance",
+      "unit": "ethiopian_rotary_camel",
+      "count": 4,
+      "crates": {}
     }
   ],
   "neutralAllies": [

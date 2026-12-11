@@ -18,7 +18,7 @@ namespace Frontier
     {
         public string kind,item;
         public Cost paid;
-        public float elapsed,duration;
+        public float elapsed,duration,paidInfluence;
         public int population;
         // Zero keeps the original settlement post as the delivery point.
         public int receiver;
@@ -168,7 +168,7 @@ namespace Frontier
                 if(Players[player].age<UnitAge(player,unit))return "Requires age "+UnitAge(player,unit);
                 if(!EntityAvailable(player,unit))return "Civilization requirement";
                 string limit=UnitLimitReason(player,unit,1);if(limit!="")return limit;
-                if(!CanAfford(player,UnitCost(player,unit)))return "Need "+UnitCost(player,unit);
+                string payment=SettlementPaymentReason(player,UnitCost(player,unit));if(payment!="")return payment;
                 if(Players[player].usedPopulation+Players[player].reservedPopulation+unit.population>Mathf.Min(Players[player].populationCap,Rules.populationLimit))return "Need more housing";
                 return "";
             }
@@ -183,8 +183,7 @@ namespace Frontier
                 foreach(var other in NeutralAllies)if(other.owner==player)foreach(var job in other.jobs)if(job.kind=="Research"&&job.item==tech.id)return "Already completed or queued";
                 if(!string.IsNullOrEmpty(tech.requires)&&!Players[player].technologies.Contains(tech.requires))return "Requires "+tech.requires;
                 if(!string.IsNullOrEmpty(tech.civilization)&&tech.civilization!=Players[player].civilization)return "Civilization requirement";
-                if(!CanAfford(player,tech.cost))return "Need "+tech.cost;
-                return "";
+                return SettlementPaymentReason(player,tech.cost);
             }
             return "Unknown neutral service";
         }
@@ -211,19 +210,44 @@ namespace Frontier
             else if(command.kind==CommandKind.NeutralRecruit)
             {
                 var unit=Rules.Entity(string.IsNullOrEmpty(command.item)?d.unit:command.item);Cost cost=UnitCost(player,unit);
-                Pay(player,cost,embassy==0?state.site:embassy,d.name+" recruitment",state.site);
+                var job=new NeutralJobState{kind="Train",item=unit.id,duration=unit.time,population=unit.population,receiver=embassy};
+                PayForSettlementService(player,embassy==0?state.site:embassy,state.site,d.name+" recruitment",cost,job);
                 Players[player].reservedPopulation+=unit.population;
-                state.jobs.Add(new NeutralJobState{kind="Train",item=unit.id,paid=cost,duration=unit.time,population=unit.population,receiver=embassy});
+                state.jobs.Add(job);
                 var queued=Emit("NeutralRecruitQueued",player,state.site,unit.id,unit.population);queued.hasPopulation=true;queued.population=PopulationSnapshot.From(Players[player]);
             }
             else
             {
-                var tech=Rules.Tech(string.IsNullOrEmpty(command.item)?d.tech:command.item);Pay(player,tech.cost,state.site,d.name+" research");
-                state.jobs.Add(new NeutralJobState{kind="Research",item=tech.id,paid=tech.cost,duration=tech.time});
+                var tech=Rules.Tech(string.IsNullOrEmpty(command.item)?d.tech:command.item);
+                var job=new NeutralJobState{kind="Research",item=tech.id,duration=tech.time};
+                PayForSettlementService(player,state.site,state.site,d.name+" research",tech.cost,job);
+                state.jobs.Add(job);
                 Emit("NeutralResearchQueued",player,state.site,tech.id);
             }
             return CommandResult.Ok("Paid settlement service started");
         }
+        string SettlementPaymentReason(int player,Cost ordinary)
+        {
+            int influence=SettlementInfluenceCost(player,ordinary);
+            if(influence>0)return Players[player].influence>=influence?"":"Need "+influence+" Influence";
+            return CanAfford(player,ordinary)?"":"Need "+ordinary;
+        }
+
+        void PayForSettlementService(int player,int receiver,int settlement,string name,Cost ordinary,NeutralJobState job)
+        {
+            int influence=SettlementInfluenceCost(player,ordinary);
+            if(influence>0)
+            {
+                ChangePaidInfluence(player,receiver,job.item,-influence,"Paid");
+                job.paidInfluence=influence;
+            }
+            else
+            {
+                Pay(player,ordinary,receiver,name,settlement);
+                job.paid=ordinary;
+            }
+        }
+
         private void LoseNeutralAlliance(NeutralAllianceState state,string reason)
         {
             int player=state.owner>=0?state.owner:state.claimant;
@@ -306,13 +330,20 @@ namespace Frontier
                 {
                     Require(job!=null&&state.owner>=0&&SnapshotCodec.Finite(job.elapsed)&&job.elapsed>=0&&SnapshotCodec.Finite(job.duration)&&job.duration>=0&&job.elapsed<=job.duration+.001f&&SnapshotCodec.Finite(job.paid)&&job.paid.food>=0&&job.paid.wood>=0&&job.paid.coin>=0);
                     Require(job.kind=="Train"?NeutralOffers(d,CommandKind.NeutralRecruit,job.item)&&rules.Entity(job.item)!=null&&job.population==rules.Entity(job.item).population:job.kind=="Research"&&NeutralOffers(d,CommandKind.NeutralResearch,job.item)&&rules.Tech(job.item)!=null&&job.population==0);
+                    Require(SnapshotCodec.Finite(job.paidInfluence)&&job.paidInfluence>=0);
+                    if(job.paidInfluence>0)
+                    {
+                        var cost=job.kind=="Train"?rules.Entity(job.item).cost:rules.Tech(job.item).cost;
+                        Require(AfricanRecruitmentEnabled(rules)&&UsesInfluence(players[player].state.civilization)&&
+                            job.paid.Equals(new Cost())&&job.paidInfluence==SettlementInfluenceQuote(cost));
+                    }
                     if(job.receiver!=0)
                     {
                         var embassy=Find(job.receiver);
                         Require(job.kind=="Train"&&embassy?.definition==NativeEmbassy&&
                             embassy.state.owner==player&&embassy.state.Alive&&embassy.state.Complete&&receivers.Add(job.receiver));
                         var unit=rules.Entity(job.item);
-                        Require(job.duration==unit.time&&job.paid.Equals(unit.cost)&&players[player].state.age>=unit.age);
+                        Require(job.duration==unit.time&&(job.paidInfluence>0||job.paid.Equals(unit.cost))&&players[player].state.age>=unit.age);
                     }
                     reserved[player]+=job.population;
                 }

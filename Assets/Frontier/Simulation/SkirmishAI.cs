@@ -253,7 +253,9 @@ namespace Frontier
                 p.civilization==World.Lakota?WorkingLakotaMine(own,workers,economicThreats):null;
             bool investEthiopian=ethiopian&&town?.Complete==true&&(!underAttack||soldierCount>=6);
             var monasterySite=investEthiopian?EthiopianMineForConstruction(own,workingMine,workers,economicThreats):null;
-            bool needPalace=investEthiopian&&p.age>=3&&Find(own,World.EthiopianPalace)==null&&
+            bool earlyEthiopianPalace=p.age==2&&!saveForAge&&workers.Count>=12&&workingMine!=null&&
+                world.Rules.Entity(World.LeviedGunner)!=null&&p.influence>=90;
+            bool needPalace=investEthiopian&&(p.age>=3||earlyEthiopianPalace)&&Find(own,World.EthiopianPalace)==null&&
                 (workingMine!=null||monasterySite==null&&p.influence>=115);
             string ethiopianBuilding=needPalace?World.EthiopianPalace:monasterySite!=null?World.MountainMonastery:"";
             Cost ethiopianReserve=ethiopianBuilding==""?new Cost():world.EntityCost(player,world.Rules.Entity(ethiopianBuilding));
@@ -657,7 +659,8 @@ namespace Frontier
                 }
                 var choices=new List<EntityDef>();foreach(var d in world.Rules.entities)
                     if(d.kind==EntityKind.Unit&&!d.civilian&&!d.scout&&!d.healer&&!d.waterborne&&(d.tags&Tags.Villager)==0&&
-                        world.InfluenceCost(d.id)==0&&world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age)choices.Add(d);
+                        world.EntityAvailable(player,d)&&world.MinimumTrainingAge(player,d,producer.def.id)<=p.age&&
+                        world.InfluenceCost(player,d.id)==0)choices.Add(d);
                 if(artillery&&indian&&planSiege)choices.Sort((a,b)=>(a.id==siegeUnit?0:1).CompareTo(b.id==siegeUnit?0:1));
                 else if(artillery&&!indian&&!portuguese&&!japanese)
                 {
@@ -833,6 +836,13 @@ namespace Frontier
         private void UseNeutralSettlement(List<EntityState> own,Cost reserve)
         {
             var embassy=own.Find(entity=>entity.def.id==World.NativeEmbassy&&entity.Alive&&entity.Complete);
+            var leader=world.Players[player];
+            bool CanFundService(Cost ordinary)
+            {
+                int influence=world.SettlementInfluenceCost(player,ordinary);
+                int palaceReserve=leader.age>=4?200:90;
+                return influence>0?leader.influence>=influence+palaceReserve:CanSpend(ordinary,reserve);
+            }
             foreach(var state in world.NeutralAllies)
             {
                 var site=world.Get(state.site);
@@ -857,7 +867,7 @@ namespace Frontier
                     int beneficiaries=own.FindAll(e=>e.Alive&&e.owner==player&&counts.ContainsKey(e.def.id)&&
                         (tech.units==null||tech.units.Length==0||Array.IndexOf(tech.units,e.def.id)>=0)&&
                         (tech.tags==Tags.None||(tech.tags&e.def.tags)!=0)).Count;
-                    if(beneficiaries>=2&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralResearch,id)==""&&CanSpend(tech.cost,reserve))
+                    if(beneficiaries>=2&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralResearch,id)==""&&CanFundService(tech.cost))
                     {Send(new GameCommand{kind=CommandKind.NeutralResearch,target=state.site,item=id});return;}
                 }
                 if(total>=5)continue;
@@ -866,7 +876,7 @@ namespace Frontier
                 string choice=null;int fewest=int.MaxValue,receiver=0;
                 foreach(string id in units)
                 {
-                    var unit=world.Rules.Entity(id);if(unit==null||counts[id]>=fewest||!CanSpend(world.UnitCost(player,unit),reserve))continue;
+                    var unit=world.Rules.Entity(id);if(unit==null||counts[id]>=fewest||!CanFundService(world.UnitCost(player,unit)))continue;
                     int destination=embassy?.id??0;
                     if(destination!=0&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id,destination)!="")destination=0;
                     if(destination==0&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id)!="")continue;

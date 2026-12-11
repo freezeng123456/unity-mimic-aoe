@@ -132,6 +132,7 @@ namespace Frontier
                 key=unchecked(key*31+(game.World.PalisadeGateConversionReason(p.id,selected)==""?1:0));
             if(selected?.def.id==World.PolishFolwark)key=unchecked(key*31+(int)selected.folwarkCharter);
             if(selected?.def.id is World.PolishSejm or World.IncaHouse)key=unchecked(key*31+(int)selected.tradeMode);
+            if(World.UsesInfluence(p.civilization))key=unchecked(key*31+(int)p.influence);
             if(selected?.def.id==World.NativeEmbassy)
                 foreach(var treaty in game.World.NeutralAllies)
                     key=unchecked(key*31+(game.World.ActiveEmbassyTreaty(p.id,treaty)?treaty.site:0));
@@ -566,7 +567,7 @@ namespace Frontier
                     supportsBatch|=world.TrainingBatchSize(player,d.id)==1&&world.TrainingBatchLimit(player,d)>1;
                     var unit=d;int count=TrainingCount(unit);
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
-                    int influence=world.InfluenceCost(d.id)*count;
+                    int influence=world.InfluenceCost(player,d.id)*count;
                     string cost=influence>0?$"{influence:0} INFLUENCE":ShortCost(world.UnitCost(player,d)*count);
                     add((World.SpanishInfantryRankName(d,world.Players[player])??UnitDisplayName(d,world.Players[player].civilization))+(count>1?" ×"+count:"")+"\n"+cost,()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
@@ -1352,7 +1353,9 @@ namespace Frontier
             float area=w.MeleeAreaRadius(entity);
             if(area>0)text+="\nMelee area radius: "+area.ToString("0.##");
             else if(d.id==World.Brahmin)text+="\nStomp unlocks in Age II.";
-            text+="\n\nCost: "+(entity.owner>=0?w.UnitCost(entity.owner,d).ToString():d.cost.ToString())+"    Time "+d.time+"s    Age "+(entity.owner>=0?w.UnitAge(entity.owner,d):d.age);
+            int influenceCost=entity.owner>=0?w.InfluenceCost(entity.owner,d.id):0;
+            text+="\n\nCost: "+(influenceCost>0?influenceCost+" Influence":
+                entity.owner>=0?w.UnitCost(entity.owner,d).ToString():d.cost.ToString())+"    Time "+d.time+"s    Age "+(entity.owner>=0?w.UnitAge(entity.owner,d):d.age);
             if(entity.owner==game.ObserverPlayer)
             {
                 text+="\nActive matching upgrades: ";

@@ -5,7 +5,7 @@ namespace Frontier
 {
     public sealed partial class SkirmishAI
     {
-        private static string HausaBuildingNeeded(List<EntityState> own,int age,int workers,bool savingForAge)
+        private string HausaBuildingNeeded(List<EntityState> own,int age,int workers,bool savingForAge)
         {
             var market=Find(own,World.HausaMarket);
             if(age==1)return market==null?World.HausaMarket:"";
@@ -13,7 +13,9 @@ namespace Frontier
             var university=Find(own,World.HausaUniversity);
             if(university==null)return World.HausaUniversity;
             var palace=Find(own,World.HausaPalace);
-            if(age>=3&&palace==null)return World.HausaPalace;
+            bool earlyPalace=world.Rules.Entity(World.LeviedGunner)!=null&&workers>=12&&!savingForAge&&
+                university.Complete&&world.Players[player].influence>=90;
+            if(palace==null&&(age>=3||earlyPalace))return World.HausaPalace;
             if(market==null&&!savingForAge)return World.HausaMarket;
             return palace?.Complete==true&&!savingForAge&&workers>=23&&university.Complete&&
                 own.FindAll(site=>site.def.id==World.HausaUniversity).Count<2?World.HausaUniversity:"";
@@ -97,13 +99,14 @@ namespace Frontier
                 if(state.age>=4&&available>=world.Rules.Entity(World.HausaCannon).population&&
                     world.UnitCountIncludingProduction(player,World.HausaCannon)==0)
                     return RecruitHausaInfluence(palace,World.HausaCannon);
-                if(available>=world.Rules.Entity(World.Maigadi).population&&world.UnitCountIncludingProduction(player,World.Maigadi)==0)
+                var royalGuard=world.Rules.Entity(World.Maigadi);
+                if(state.age>=royalGuard.age&&available>=royalGuard.population&&world.UnitCountIncludingProduction(player,World.Maigadi)==0)
                     return RecruitHausaInfluence(palace,World.Maigadi);
             }
 
             string best=null;
             float score=float.MinValue;
-            foreach(string id in new[]{World.Maigadi,World.HausaAkanMusketeer,World.HausaBerberCamel,World.HausaCannon})
+            foreach(string id in world.PalaceRoster(player))
             {
                 if(world.ProductionReason(player,palace,id)!="")continue;
                 var unit=world.Rules.Entity(id);

@@ -23,7 +23,7 @@ namespace Frontier
                 .Append('/').Append(state.contested).Append('/').Append(ownService?state.jobs.Count:0)
                 .Append('/').Append(ownService&&state.jobs.Count>0?(int)state.jobs[0].elapsed:0)
                 .Append('/').Append((int)player.resources.food).Append('/').Append((int)player.resources.wood)
-                .Append('/').Append((int)player.resources.coin).Append('/').Append(player.technologies.Count)
+                .Append('/').Append((int)player.resources.coin).Append('/').Append((int)player.influence).Append('/').Append(player.technologies.Count)
                 .Append('/').Append(player.usedPopulation).Append('/').Append(player.reservedPopulation)
                 .Append('/').Append(player.age).Append('/').Append(game.CanSubmitOrders);
             // Query the same authority that enables each button, so visibility,
@@ -253,6 +253,11 @@ namespace Frontier
             neutralRecruitPage=Mathf.Clamp(neutralRecruitPage,0,unitPages-1);
             neutralResearchPage=Mathf.Clamp(neutralResearchPage,0,techPages-1);
             var box=Modal(d.name.ToUpperInvariant(),560);
+            string Price(Cost ordinary)
+            {
+                int influence=world.SettlementInfluenceCost(game.LocalPlayerSlot,ordinary);
+                return influence>0?influence+" Influence":ShortCost(ordinary);
+            }
             neutralModalSite=site;neutralModalEmbassy=embassy;neutralModalSignature=NeutralSignature(site,embassy);
             string instructions=embassy==0?"Build your trading post and keep a land unit nearby. Enemy troops contest service.":
                 "Recruits arrive at your Native Embassy while the treaty remains active.";
@@ -274,13 +279,13 @@ namespace Frontier
             {
                 int i=neutralRecruitPage*2+row;if(i>=units.Length)break;
                 var unit=world.Rules.Entity(units[i]);if(unit==null)continue;
-                Service(CommandKind.NeutralRecruit,unit.id,unit.name+" · "+ShortCost(world.UnitCost(game.LocalPlayerSlot,unit)),unit.description,new Rect(25,298+row*78,380,62));
+                Service(CommandKind.NeutralRecruit,unit.id,unit.name+" · "+Price(world.UnitCost(game.LocalPlayerSlot,unit)),unit.description,new Rect(25,298+row*78,380,62));
             }
             for(int row=0;row<2;row++)
             {
                 int i=neutralResearchPage*2+row;if(i>=techs.Length)break;
                 var tech=world.Rules.Tech(techs[i]);if(tech==null)continue;
-                Service(CommandKind.NeutralResearch,tech.id,tech.name+" · "+ShortCost(tech.cost),tech.description,new Rect(425,298+row*78,380,62));
+                Service(CommandKind.NeutralResearch,tech.id,tech.name+" · "+Price(tech.cost),tech.description,new Rect(425,298+row*78,380,62));
             }
             if(unitPages>1)
             {

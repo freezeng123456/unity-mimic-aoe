@@ -31,10 +31,13 @@ namespace Frontier
             }
             bool localWorker=civilization=="hausa"&&entity.Worker;
             bool localScout=civilization=="hausa"&&id=="explorer";
-            bool heavy=id=="lifidi_knight",guard=id=="maigadi",camel=id=="hausa_berber_camel"||id=="ally_berber_camel";
-            bool mounted=heavy||camel||id=="hausa_raider";
-            bool archer=id=="fulani_archer";
-            if(!mounted&&!guard&&!archer&&!localWorker&&!localScout&&id!="hausa_akan_musketeer")return false;
+            bool rotary=id==World.RotaryCamel;
+            bool heavy=id is "lifidi_knight" or World.SennarHorseman;
+            bool guard=id is "maigadi" or World.DuneGuard;
+            bool camel=rotary||id is "hausa_berber_camel" or "ally_berber_camel";
+            bool mounted=heavy||camel||id is "hausa_raider" or World.DesertRider;
+            bool archer=id is "fulani_archer" or World.DesertBowman;
+            if(!mounted&&!guard&&!archer&&!localWorker&&!localScout&&id is not ("hausa_akan_musketeer" or World.LeviedGunner))return false;
 
             Color cloth=id switch
             {
@@ -45,6 +48,10 @@ namespace Frontier
                 "hausa_berber_camel"=>HausaLinen121,
                 "ally_berber_camel"=>new Color(.51f,.36f,.26f),
                 "hausa_raider"=>new Color(.30f,.43f,.38f),
+                World.DesertBowman or World.DesertRider=>new Color(.71f,.50f,.28f),
+                World.DuneGuard or World.LeviedGunner=>new Color(.44f,.39f,.31f),
+                World.SennarHorseman=>new Color(.27f,.28f,.38f),
+                World.RotaryCamel=>new Color(.57f,.52f,.36f),
                 _=>new Color(.62f,.55f,.40f)
             };
             float seat=camel?1.39f:mounted?.90f:0;
@@ -93,6 +100,21 @@ namespace Frontier
                 Equip(entity,rig,false);
                 return true;
             }
+            if(rotary)
+            {
+                rig.WeaponPivot=Pivot(root,"Saddle gun mount",new Vector3(.27f,seat+1.09f,.49f));
+                rig.Weapon=Pivot(rig.WeaponPivot,"Rotary gun barrel cluster",Vector3.zero);
+                Beam(rig.Weapon,"Saddle traverse rail",new Vector3(0,-.19f,-.43f),new Vector3(0,-.19f,.40f),.12f,.12f,HausaLeather121);
+                for(int i=0;i<6;i++)
+                {
+                    float angle=i*Mathf.PI/3f;
+                    var offset=new Vector3(Mathf.Cos(angle)*.085f,Mathf.Sin(angle)*.085f,0);
+                    Beam(rig.Weapon,"Steel rotary barrel",offset+Vector3.back*.12f,offset+Vector3.forward*.70f,.041f,.041f,HausaIron121);
+                }
+                Part(rig.Weapon,"Brass breech",PrimitiveType.Cube,new Vector3(0,0,-.18f),new Vector3(.24f,.24f,.23f),HausaBronze121);
+                Tube(rig.Weapon,"Barrel collar",new Vector3(0,0,.59f),.24f,.07f,.02f,HausaBronze121).localRotation=Quaternion.Euler(90,0,0);
+                return true;
+            }
             rig.WeaponPivot=Pivot(rig.RightHand,"Weapon pivot",Vector3.zero);
             rig.Weapon=Pivot(rig.WeaponPivot,guard||id=="hausa_akan_musketeer"?"Long trade musket":
                 heavy?"Mounted lance":camel?"Camel rider's carbine":"Light cavalry sabre",Vector3.zero);
@@ -105,6 +127,13 @@ namespace Frontier
                 rig.MeleeWeapon=Pivot(rig.WeaponPivot,"Sidearm",Vector3.zero);
                 IndiaBlade117(rig.MeleeWeapon,guard?.91f:.66f,true);
                 rig.MeleeWeapon.gameObject.SetActive(false);
+            }
+            if(id==World.DuneGuard)
+            {
+                rig.Shield=Pivot(rig.LeftHand,"Round hide shield",new Vector3(-.04f,.06f,.12f));
+                var face=Part(rig.Shield,"Hide shield face",PrimitiveType.Cylinder,Vector3.zero,new Vector3(.58f,.05f,.58f),HausaLeather121);
+                face.transform.localRotation=Quaternion.Euler(90,0,0);
+                Tube(rig.Shield,"Shield rim",Vector3.zero,.65f,.065f,.045f,HausaBronze121).localRotation=Quaternion.Euler(90,0,0);
             }
             return true;
         }

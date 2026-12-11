@@ -28,7 +28,7 @@ namespace Frontier
             pose.polearm|=pose.melee&&ProceduralArt.EthiopianJavelin122(entity.def.id);
             pose.polearm|=pose.melee&&entity.def.id==World.IncaRunner;
             pose.polearm|=entity.def.id is World.RussianPoleGuard or World.ItalianBillman or World.AztecCausewayGuard or World.AztecSapper or
-                World.HaudGuard or World.IncaGuard or World.IncaWallCrew or World.SwissHalberdier or World.SavoyardLancer or World.PassSpearman;
+                World.HaudGuard or World.IncaGuard or World.IncaWallCrew or World.SwissHalberdier or World.SavoyardLancer or World.PassSpearman or World.SennarHorseman;
             pose.stealth=entity.stealth;
             pose.shielded=entity.shielded;pose.loadedCargo=entity.cargoPaid.food+entity.cargoPaid.wood+entity.cargoPaid.coin>0;
             pose.sweepingMelee=entity.def.meleeSplash>0;

@@ -36,13 +36,15 @@ namespace Frontier
             Japanese or Chinese or Indian => AsianMonastery,
             Lakota or Haudenosaunee or Aztec or Inca => NativeEmbassy,
             Italian => ItalianLoggia,
+            Hausa => HausaPalace,
+            Ethiopian => EthiopianPalace,
             "coast" or "river" or "france" or "ottoman" or Portuguese or Spanish or German or Swedish or Russian or
                 "malta" or Denmark or Poland => BritishTavern,
             _ => null
         };
 
         public static bool IsContractHouse(string id) =>
-            id is BritishTavern or Saloon or AsianMonastery or NativeEmbassy or ItalianLoggia;
+            id is BritishTavern or Saloon or AsianMonastery or NativeEmbassy or ItalianLoggia or HausaPalace or EthiopianPalace;
 
         public static bool HasTribalEmbassy(string civilization) => ContractHouseFor(civilization) == NativeEmbassy;
 
@@ -51,7 +53,7 @@ namespace Frontier
 
         public static bool IsContractTroop(string id) => id is RoadCarbineer or BorderRider or WharfPistolier or
             TidewayScout or SwissHalberdier or ForestRifleman or CarpathianDragoon or SavoyardLancer or RhineFieldGun ||
-            IsRegionalRecruitmentUnit(id);
+            IsRegionalRecruitmentUnit(id) || IsAfricanIrregular(id) || id==SennarHorseman;
 
         static bool IsRegionalRecruitmentUnit(string id) =>
             id is PassSpearman or PassHorseArcher or SeafarerFirelock or CapturedSiegeMortar;
@@ -88,9 +90,27 @@ namespace Frontier
         static bool IsListedContract(string id, string producer, string map, string[] draw, bool embassyArms)
         {
             if (producer == null) return false;
+            if (IsAfricanPalace(producer)) return IsPalaceMercenary(id,map,draw);
+            if (producer == AfricanWatchTower) return IsAfricanIrregular(id);
+            if (MapTopology.IsSeededLand(map) && producer is BritishTavern or AsianMonastery or ItalianLoggia)
+                if(id is DesertBowman or DuneGuard or SennarHorseman)return true;
             var (foot, mounted) = LocalRecruits(producer,map);
             if (producer == NativeEmbassy) return embassyArms && (id == foot || id == mounted || id == CapturedSiegeMortar);
             return id == foot || id == mounted || Array.IndexOf(draw,id) >= 0;
+        }
+
+        static bool IsSavedContractOffer(RuleCatalog rules,string id,string producer,string map,string[] draw,bool embassyArms)
+        {
+            if(!AfricanRecruitmentEnabled(rules))
+            {
+                if(IsAfricanPalace(producer)||producer==AfricanWatchTower)return false;
+                if(MapTopology.IsSeededLand(map)&&producer is BritishTavern or AsianMonastery or ItalianLoggia)
+                {
+                    var (foot,mounted)=LocalRecruits(producer,map);
+                    return id==foot||id==mounted||Array.IndexOf(draw,id)>=0;
+                }
+            }
+            return IsListedContract(id,producer,map,draw,embassyArms);
         }
 
         bool ContractEntityAvailable(int player, EntityDef definition)
@@ -102,16 +122,37 @@ namespace Frontier
                     string.IsNullOrEmpty(definition.civilization) || HasBlackWatch(player));
             if (!IsContractTroop(definition.id)) return true;
             if (house == ItalianLoggia && Rules.Entity(AsianMonastery) == null) return false;
-            return IsListedContract(definition.id,house,MapId,publicContracts,
+            if (IsAfricanPalace(house))
+                return africanRecruitment && (IsAfricanIrregular(definition.id) ||
+                    IsPalaceMercenary(definition.id,MapId,publicContracts));
+            return IsSavedContractOffer(Rules,definition.id,house,MapId,publicContracts,
                 Players[player].technologies.Contains(EmbassyArmsTrade));
         }
 
-        public IEnumerable<EntityDef> ContractRoster(int player)
+        public IEnumerable<EntityDef> ContractRoster(int player,string producer=null)
         {
             var state = P(player);
-            string house = ContractHouseFor(state?.civilization);
+            if(state==null)yield break;
+            string house = ContractHouseFor(state.civilization);
+            if(producer==AfricanWatchTower&&africanRecruitment&&UsesInfluence(state.civilization))
+            {
+                foreach(string id in AfricanIrregulars)if(Rules.Entity(id) is EntityDef unit)yield return unit;
+                yield break;
+            }
             if (house == null || Rules.Entity(house) is not EntityDef building || !EntityAvailable(player, building)) yield break;
+            if(producer!=null&&producer!=house)yield break;
+            if(IsAfricanPalace(house))
+            {
+                foreach(string id in PalaceRoster(player))if(Rules.Entity(id) is EntityDef hire)yield return hire;
+                yield break;
+            }
+            bool desert=africanRecruitment&&MapTopology.IsSeededLand(MapId)&&house is BritishTavern or AsianMonastery or ItalianLoggia;
             var (foot, mounted) = LocalRecruits(house,MapId);
+            if(desert)
+            {
+                yield return Rules.Entity(DesertBowman);
+                yield return Rules.Entity(DuneGuard);
+            }
             if (Rules.Entity(foot) is EntityDef localFoot && EntityAvailable(player,localFoot)) yield return localFoot;
             if (Rules.Entity(mounted) is EntityDef localMounted && EntityAvailable(player,localMounted)) yield return localMounted;
             if (house == NativeEmbassy)
@@ -121,6 +162,7 @@ namespace Frontier
             }
             foreach (string id in publicContracts)
                 if (Rules.Entity(id) is EntityDef contract && EntityAvailable(player,contract)) yield return contract;
+            if(desert&&Rules.Entity(SennarHorseman) is EntityDef horseman)yield return horseman;
             if (HasBlackWatch(player) && Rules.Entity(BlackWatchHighlander) is EntityDef highlander) yield return highlander;
         }
 

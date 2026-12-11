@@ -215,7 +215,7 @@ namespace Frontier
                     case "lakota_corral": LakotaCorral126();break;
                     case "lakota_tribal_marketplace": LakotaTribalMarketplace127();break;
                     case "lakota_community_plaza": LakotaCommunityPlaza127();break;
-                    case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": DutchBank();break;
+                    case "tower": Tower();if(World.UsesInfluence(civ))AfricanWatchTowerDetails();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": DutchBank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
                     case World.BritishTavern: Tavern(false);break;
@@ -747,6 +747,18 @@ namespace Frontier
                 crane.Lathe(p+new Vector3(-.68f,.74f,0),new[]{new Vector2(.09f,0),new Vector2(.09f,.10f)},iron,12);Feature(crane,"Workshop loading crane",1);
                 for(int n=0;n<4;n++)detail.Box(new Vector3(w*.56f,.28f+n*.13f,-d*.63f),new Vector3(.78f,.105f,.30f),wood);
                 Wheel(new Vector3(-w*.58f,.60f,-d*.62f),.32f);Flag(new Vector3(-w*.74f,2.66f,d*.48f));
+            }
+            void AfricanWatchTowerDetails()
+            {
+                float front=-d*.59f;
+                detail.Box(new Vector3(0,.13f,front),new Vector3(w*1.04f,.18f,d*.45f),wood);
+                detail.Box(new Vector3(0,1.82f,front),new Vector3(w*1.08f,.086f,d*.49f),canvas);
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*w*.45f;
+                    detail.Beam(new Vector3(x,.18f,front-d*.20f),new Vector3(x,1.82f,front-d*.20f),.09f,.09f,wood);
+                    detail.Box(new Vector3(x,.14f,front+d*.18f),new Vector3(.25f,.28f,.29f),earth);
+                }
             }
             void RecruitmentMonastery()
             {

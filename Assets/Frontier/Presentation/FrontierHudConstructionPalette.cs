@@ -118,9 +118,13 @@ namespace Frontier
                 string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":deployBank?"Bank Wagon":deployDock?"Dock Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+(deployDock?definition.time*.5f:definition.time)+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
-                if(World.IsContractHouse(definition.id)&&World.ContractHouseFor(world.Players[player].civilization)==definition.id)
-                    foreach(var unit in world.ContractRoster(player))
-                        description+="\n"+unit.name+" · "+ShortCost(world.UnitCost(player,unit))+" · Age "+unit.age;
+                if(World.IsContractHouse(definition.id)||definition.id==World.AfricanWatchTower)
+                    foreach(var unit in world.ContractRoster(player,definition.id))
+                    {
+                        int influence=world.InfluenceCost(player,unit.id);
+                        string price=influence>0?influence+" Influence":ShortCost(world.UnitCost(player,unit));
+                        description+="\n"+unit.name+" · "+price+" · Age "+unit.age;
+                    }
                 string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":deployBank?"DEPLOY BANK":deployDock?"DEPLOY DOCK":definition.name;
                 if(definition.id==World.PalisadeWall)
                     description="Choose a start and end for a straight line. "+ShortCost(cost)+" per segment.";

@@ -40,6 +40,7 @@ namespace Frontier
             for(int i=0;i<Players.Length;i++)Players[i]=new PlayerState{id=i,team=teams[i],civilization=civilizations[i]};
             scenarioDocument=scenario==null?null:ScenarioCodec.Clone(scenario);scenarioHash=scenario==null?"":ScenarioCodec.ContentHash(scenarioDocument);
             MapId=mapId??MapTopology.Frontier;if(!HasScenario&&!MapTopology.IsValid(MapId))throw new ArgumentException("Unknown map: "+MapId);
+            africanRecruitment=AfricanRecruitmentEnabled(rules);
             publicContracts=DrawPublicContracts(Seed,MapId);
             Layout=HasScenario?ScenarioCompiler.Compile(scenarioDocument,rules,Players.Length):MapLayout.Create(MapId,Seed,Players.Length);
             if(HasScenario)foreach(var start in scenarioDocument.starts)if(start.age>MaxAge)throw new ArgumentException("Scenario opening age exceeds the match age limit");

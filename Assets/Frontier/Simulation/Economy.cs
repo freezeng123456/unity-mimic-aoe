@@ -33,8 +33,10 @@ namespace Frontier
         {
             if(CaliforniaCapitolTrainable(d.id))
                 return CaliforniaWagonCost(d,P(player)?.technologies.Contains(CaliforniaTrail)==true);
+            string civilization=P(player)?.civilization;
+            if(africanRecruitment&&UsesInfluence(civilization)&&IsPublicMercenary(d.id))return new Cost();
             var cost=EntityCost(player,d);
-            if(P(player)?.civilization!="ottoman")return cost;
+            if(civilization!="ottoman")return cost;
             var technologies=Players[player].technologies;
             return OttomanTrainingCost(d,cost,technologies.Contains(AcemiOglanTechnology),technologies.Contains("guard_humbaraci"));
         }
@@ -229,7 +231,7 @@ namespace Frontier
                 if(d.id==PolishPig&&b.folwarkCharter!=FolwarkCharter.Pasture)return "Requires Pasture charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 if(d.id==Galleon&&p.civilization==Mexico&&b.def.id=="dock")return "Request Captured Galleons from the Home City";
-                if(IsContractTroop(d.id)&&ContractHouseFor(p.civilization)!=b.def.id)
+                if(IsContractTroop(d.id)&&ContractProducer(p.civilization,d.id)!=b.def.id)
                     return "Contract recruits require your civilization's recruitment house";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
@@ -415,7 +417,7 @@ namespace Frontier
                 else
                 {
                     var d=Rules.Entity(c.item);int count=TrainingCountForRequest(c.player,d,c.count);Cost cost=UnitCost(c.player,d)*count;int pop=PopulationCost(c.player,d)*count;
-                    float influence=PayInfluence(c.player,b.id,d.id);
+                    float influence=PayInfluence(c.player,b.id,d.id,count);
                     Pay(c.player,cost,b.id,d.name+" ×"+count);p.reservedPopulation+=pop;
                     var job=new ProductionJob{item=d.id,kind="Train",paid=cost,paidInfluence=influence,duration=TrainingDuration(c.player,d),count=count,population=pop};
                     int contract=b.def.id==ItalianLoggia?b.queue.FindIndex(order=>order.kind==ItalianContractJob):-1;

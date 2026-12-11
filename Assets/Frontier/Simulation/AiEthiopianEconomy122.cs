@@ -105,7 +105,7 @@ namespace Frontier
 
             string best=null;
             float score=float.MinValue;
-            foreach(var item in new[]{World.EthiopianPortugueseMusketeer,World.EthiopianSomaliJavelin,World.SebastopolMortar})
+            foreach(var item in world.PalaceRoster(player))
             {
                 if(world.ProductionReason(player,palace,item)!="")continue;
                 float candidate=ArmyTrainingScore(world.Rules.Entity(item),visible,focus);

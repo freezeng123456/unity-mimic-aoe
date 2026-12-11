@@ -20,6 +20,7 @@ namespace Frontier
                 (definition.id!=Galleon||TrainingTransportFor(p.civilization)==Galleon)&&
                 (definition.id!=FederalSloop||HasFederalSloops(p.civilization))&&
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&
+                (definition.id!=RotaryCamel||p.technologies.Contains(ArabAlliance))&&
                 (definition.id!=NizamFusilier||HasNewOrderInfantry(player))&&
                 (definition.id!="longbow"||!HasBritishRangers(player))&&
                 (definition.id!=PortugueseCrossbowman||!HasPortugueseOrdenanca(player))&&

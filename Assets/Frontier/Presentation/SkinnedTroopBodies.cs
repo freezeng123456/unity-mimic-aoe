@@ -31,6 +31,11 @@ namespace Frontier
             {
                 World.RoadCarbineer or World.WharfPistolier=> "musketeer",
                 World.ForestRifleman=> "skirmisher",
+                World.DesertBowman=>"fulani_archer",
+                World.DuneGuard or World.LeviedGunner=>"maigadi",
+                World.DesertRider=>"hausa_raider",
+                World.SennarHorseman=>"lifidi_knight",
+                World.RotaryCamel=>World.HausaBerberCamel,
                 World.PassSpearman=>"qiang_pikeman",
                 World.SeafarerFirelock=>"musketeer",
                 World.PassHorseArcher=>World.CavalryArcher,
