@@ -40,7 +40,11 @@ namespace Frontier
         }
 
         public int InfluenceCost(string item)=>SpecializedInfluenceQuote(item).Cost;
-        public int InfluenceCost(int player,string item)=>InfluenceQuote(Rules,P(player)?.civilization,item).Cost;
+        public int InfluenceCost(int player,string item)
+        {
+            int price=InfluenceQuote(Rules,P(player)?.civilization,item).Cost;
+            return LoyalPalaceUnit(item)&&HasLoyalWarriors(player)?LoyalWarriorPrice(price):price;
+        }
 
         public static bool UsesInfluence(string civilization)=>civilization==Hausa||civilization==Ethiopian;
 
@@ -55,7 +59,7 @@ namespace Frontier
                 return "Requires "+Rules.Entity(quote.Site).name;
             if(quote.Alliance!=""&&!Players[player].technologies.Contains(quote.Alliance))
                 return "Requires "+Rules.Tech(quote.Alliance).name;
-            int total=quote.Cost*count;
+            int total=InfluenceCost(player,item)*count;
             return Players[player].influence<total?"Need "+total+" Influence":"";
         }
 
@@ -85,7 +89,9 @@ namespace Frontier
                 (quote.Alliance==""||Array.IndexOf(owner.technologies,quote.Alliance)>=0)&&
                 job.count<=(unit?.batch??1)&&job.population==(unit?.population??0)*job.count&&
                 job.paid.Equals(IsPublicMercenary(job.item)?new Cost():(unit?.cost??tech?.cost??new Cost())*job.count)&&
-                job.paidInfluence==quote.Cost*job.count&&job.duration==duration&&job.elapsed<=job.duration;
+                (job.paidInfluence==quote.Cost*job.count||LoyalPalaceUnit(job.item)&&
+                    Array.IndexOf(owner.technologies,LoyalWarriors)>=0&&job.paidInfluence==LoyalWarriorPrice(quote.Cost)*job.count)&&
+                job.duration==duration&&job.elapsed<=job.duration;
         }
     }
 }

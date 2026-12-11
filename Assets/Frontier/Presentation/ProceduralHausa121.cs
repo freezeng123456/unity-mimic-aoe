@@ -31,7 +31,7 @@ namespace Frontier
             }
             bool localWorker=civilization=="hausa"&&entity.Worker;
             bool localScout=civilization=="hausa"&&id=="explorer";
-            bool rotary=id==World.RotaryCamel;
+            bool rotary=id is World.RotaryCamel or World.GatlingCamel;
             bool heavy=id is "lifidi_knight" or World.SennarHorseman;
             bool guard=id is "maigadi" or World.DuneGuard;
             bool camel=rotary||id is "hausa_berber_camel" or "ally_berber_camel";
@@ -51,7 +51,7 @@ namespace Frontier
                 World.DesertBowman or World.DesertRider=>new Color(.71f,.50f,.28f),
                 World.DuneGuard or World.LeviedGunner=>new Color(.44f,.39f,.31f),
                 World.SennarHorseman=>new Color(.27f,.28f,.38f),
-                World.RotaryCamel=>new Color(.57f,.52f,.36f),
+                World.RotaryCamel or World.GatlingCamel=>new Color(.57f,.52f,.36f),
                 _=>new Color(.62f,.55f,.40f)
             };
             float seat=camel?1.39f:mounted?.90f:0;

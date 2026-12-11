@@ -13,7 +13,8 @@ namespace Frontier
         private readonly List<int> buildWorkers=new List<int>();
         private PlayerState P(int id)=>id>=0&&id<Players.Length?Players[id]:null;
         private static Cost Sub(Cost a,Cost b)=>new Cost(a.food-b.food,a.wood-b.wood,a.coin-b.coin);
-        internal static Cost ResourceCost(ResourceKind k,float amount)=>k==ResourceKind.Food?new Cost(amount,0,0):k==ResourceKind.Wood?new Cost(0,amount,0):new Cost(0,0,amount);
+        internal static Cost ResourceCost(ResourceKind k,float amount)=>k==ResourceKind.Food?new Cost(amount,0,0):
+            k==ResourceKind.Wood?new Cost(0,amount,0):k==ResourceKind.Influence?new Cost():new Cost(0,0,amount);
         public void InitializeEconomy()
         {
             foreach(var p in Players)
@@ -36,6 +37,7 @@ namespace Frontier
             string civilization=P(player)?.civilization;
             if(africanRecruitment&&UsesInfluence(civilization)&&IsPublicMercenary(d.id))return new Cost();
             var cost=EntityCost(player,d);
+            if(IsAfricanIrregular(d.id)&&HasLoyalWarriors(player))return LoyalIrregularCost(cost);
             if(civilization!="ottoman")return cost;
             var technologies=Players[player].technologies;
             return OttomanTrainingCost(d,cost,technologies.Contains(AcemiOglanTechnology),technologies.Contains("guard_humbaraci"));
@@ -452,11 +454,14 @@ namespace Frontier
                 var card=Rules.Card(c.item);
                 var price=ShipmentPrice(c.player,card);
                 if(!price.Equals(default(Cost)))Pay(c.player,price,0,"Shipment "+card.name+" ("+card.id+")");
+                int influence=ShipmentInfluencePrice(c.player,card.id);
+                if(influence>0)ChangePaidInfluence(c.player,0,card.id,-influence,"Paid");
                 string shipmentName=ShipmentName(c.player,card);
                 int quote=card.id==MichoacanFishermen?MichoacanBoatCount(c.player):
                     card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
-                p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote});
+                p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote,paidInfluence=influence,
+                    hausaCattle=HausaShipmentCattle(c.player)});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
                 return CommandResult.Ok("Shipment requested: "+shipmentName);
             }
@@ -499,6 +504,8 @@ namespace Frontier
             if(industrialReason!="")return industrialReason;
             string haciendaReason=TexasHaciendaShipmentReason(player,card);
             if(haciendaReason!="")return haciendaReason;
+            int influence=ShipmentInfluencePrice(player,card.id);
+            if(influence>0&&!(p.influence>=influence))return "Need "+influence+" Influence for this shipment";
             var price=ShipmentPrice(player,card);
             if(price.food<0||price.wood<0||price.coin<0)return "Invalid shipment cost";
             if(price.food>0&&!(p.resources.food>=price.food)||price.wood>0&&!(p.resources.wood>=price.wood)||
@@ -661,7 +668,7 @@ namespace Frontier
             bool livestock=IsEdibleLivestock(r.def.id);
             if(livestock)BeginLivestockHarvest(r);
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
-            float influence=amount*MonasteryInfluenceShare(workplace);
+            float influence=r.def.resource==ResourceKind.Influence?amount:amount*MonasteryInfluenceShare(workplace);
             if(influence>0)ChangeInfluence(worker.owner,influence);
             if(amount>influence)Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
             AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
@@ -972,7 +979,7 @@ namespace Frontier
             }
             if(d!=null&&unitPositions==null&&pairedPositions==null)
             {
-                bool found=d.id==DockWagon||IsPaidMercenaryShipment(card)||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
+                bool found=d.id==DockWagon||IsPaidMercenaryShipment(card)&&!d.waterborne||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
@@ -1039,8 +1046,26 @@ namespace Frontier
                 landPositions.Add(fieldPositions[0]);
                 landRadius=Mathf.Max(landRadius,fieldWagon.radius);
             }
+            var cow=shipment.hausaCattle?Rules.Entity(HausaZebu):null;
+            List<Vector2> cowPositions=null;
+            EntityState cowReceiver=null;
+            if(cow!=null)
+            {
+                cowReceiver=d?.waterborne==true?FindReceiver(p.id):receiver;
+                var reserved=cowReceiver==receiver||cowReceiver==fieldReceiver?landPositions:escortPositions;
+                float clearance=reserved==landPositions?landRadius:escort?.radius??0;
+                if(cowReceiver==null||!FindSpawnPositions(cowReceiver,1,cow.radius,out cowPositions,reserved,clearance,sameDryLand:true))
+                {shipment.waiting="Shipment cattle need a clear land arrival point";return;}
+                if(cowReceiver==receiver)
+                {
+                    landPositions??=new List<Vector2>();
+                    landPositions.AddRange(cowPositions);
+                    landRadius=Mathf.Max(landRadius,cow.radius);
+                }
+            }
+            var tokens=InfluenceTokenCargo(card.id);
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
-                receiver.def.id is Daimyo or HaudRelay or IncaTambo or IncaCourier?receiver:null))
+                tokens.Length>0||receiver.def.id is Daimyo or HaudRelay or IncaTambo or IncaCourier?receiver:null,tokens))
             {shipment.waiting="Crate landing area blocked";return;}
             if(pairedPositions!=null)
             {
@@ -1075,6 +1100,11 @@ namespace Frontier
                 var delivered=Spawn(FieldWorksWagon,p.id,fieldPositions[0]);
                 Emit("FieldWorksShipmentWagonArrived",p.id,fieldReceiver.id,"Shipment delivered a Field Works Wagon",1,delivered.id);
             }
+            if(cowPositions!=null)
+            {
+                var delivered=Spawn(cow.id,p.id,cowPositions[0]);
+                Emit("HausaShipmentCattleArrived",p.id,cowReceiver.id,cow.name,1,delivered.id);
+            }
             if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
             if(card.id is TexasSettlementCard or CaliforniaGoldRush)CompleteCivilianRebuilding(p.id,receiver.id);
             if(card.id==CaliforniaBearFlagCard)CompleteBearFlagMobilization(p,receiver);
@@ -1089,15 +1119,17 @@ namespace Frontier
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
-            EntityState deliveryReceiver=null)
+            EntityState deliveryReceiver=null,int[] influenceTokens=null)
         {
             var definitions=new List<string>();var amounts=new List<float>();
             if(crates.food>0){definitions.Add("crate_food");amounts.Add(crates.food);}if(crates.wood>0){definitions.Add("crate_wood");amounts.Add(crates.wood);}if(crates.coin>0){definitions.Add("crate_coin");amounts.Add(crates.coin);}
             if(extraCoin>0){definitions.Add("crate_coin");amounts.Add(extraCoin);}
+            if(influenceTokens!=null)
+                foreach(int amount in influenceTokens){definitions.Add(InfluenceCrate);amounts.Add(amount);}
             if(definitions.Count==0)return true;
             var receiver=deliveryReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
             if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius,
-                sameDryLand:receiver.def.id is HaudRelay or PolishFolwark or IncaTambo or IncaCourier))return false;
+                sameDryLand:influenceTokens?.Length>0||receiver.def.id is HaudRelay or PolishFolwark or IncaTambo or IncaCourier))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
         public void AwardXp(int player,float amount,int entity,string reason,bool quiet=false)
@@ -1170,7 +1202,7 @@ namespace Frontier
         public float TrainingSeconds(int player,EntityDef unit,float work)=>
             work/TrainingProgressRate(player,unit);
         public bool UnitBenefitsFromTechnology(EntityState unit,TechDef technology)=>
-            technology!=null&&technology.id!=MercenaryLoyalty&&(Applies(technology,unit)||
+            technology!=null&&technology.id is not (MercenaryLoyalty or LoyalWarriors)&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
         {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health-MercenaryImperialPenalty(t,e.def);}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}

@@ -55,8 +55,12 @@ namespace Frontier
         static string ContractProducer(string civilization,string id) =>
             UsesInfluence(civilization)&&IsAfricanIrregular(id)?AfricanWatchTower:ContractHouseFor(civilization);
 
-        public int SettlementInfluenceCost(int player,Cost ordinary) =>
-            africanRecruitment&&UsesInfluence(P(player)?.civilization)?SettlementInfluenceQuote(ordinary):0;
+        public int SettlementInfluenceCost(int player,Cost ordinary,bool recruitment=false)
+        {
+            if(!africanRecruitment||!UsesInfluence(P(player)?.civilization))return 0;
+            int price=SettlementInfluenceQuote(ordinary);
+            return recruitment&&HasLoyalWarriors(player)?LoyalWarriorPrice(price):price;
+        }
 
         // Local recruitment prices are deliberately rounded so different small
         // combinations of resources have one stable, visible Influence quote.

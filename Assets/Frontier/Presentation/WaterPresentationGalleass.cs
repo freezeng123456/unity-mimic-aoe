@@ -5,9 +5,9 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        private static void BuildGalleass(Transform root, Color team, int owner)
+        private static void BuildGalleass(Transform root, Color team, int owner, bool xebec)
         {
-            const float length = 2.98f;
+            float length=xebec?2.72f:2.98f;
             var hull = new ArchitecturalGeometry();
             var fittings = new ArchitecturalGeometry();
             var rigging = new ArchitecturalGeometry();
@@ -17,9 +17,14 @@ namespace Frontier
             var paint = ArchitecturalMaterials.Get(Surface.Wood, Color.Lerp(team, DarkWood.color,.38f));
             var banner = ArchitecturalMaterials.Get(Surface.Cloth, team);
 
-            BuildRiverHull(hull, .83f, length, team, World.Galleass);
-            fittings.Beam(new Vector3(0,.34f,2.51f),new Vector3(0,.14f,3.56f),.19f,.19f,DarkWood);
-            fittings.Beam(new Vector3(0,.17f,3.14f),new Vector3(0,.14f,3.58f),.14f,.14f,bronze);
+            BuildRiverHull(hull,xebec?.73f:.83f,length,team,xebec?World.Xebec:World.Galleass);
+            if(xebec)
+                fittings.Beam(new Vector3(0,.46f,2.36f),new Vector3(0,.72f,3.41f),.08f,.08f,PaleWood);
+            else
+            {
+                fittings.Beam(new Vector3(0,.34f,2.51f),new Vector3(0,.14f,3.56f),.19f,.19f,DarkWood);
+                fittings.Beam(new Vector3(0,.17f,3.14f),new Vector3(0,.14f,3.58f),.14f,.14f,bronze);
+            }
             fittings.Box(new Vector3(0,.52f,2.11f),new Vector3(.72f,.25f,.67f),DarkWood);
             fittings.Cylinder(new Vector3(0,.72f,2.23f),.14f,.93f,Iron,12,Quaternion.Euler(90,0,0));
             fittings.Cylinder(new Vector3(0,.72f,2.67f),.173f,.105f,bronze,12,Quaternion.Euler(90,0,0));
@@ -31,7 +36,7 @@ namespace Frontier
                 // Keep a clear central gangway between the two banks of oars.
                 fittings.Beam(new Vector3(side*.64f,.51f,-1.85f),new Vector3(side*.64f,.47f,1.50f),
                     .105f,.072f,paint);
-                for (int row = 0; row < 8; row++)
+                for (int row = 0; !xebec&&row < 8; row++)
                 {
                     float z = -1.58f + row*.405f;
                     fittings.Box(new Vector3(side*.41f,.46f,z),new Vector3(.36f,.053f,.105f),Wood);
@@ -48,9 +53,18 @@ namespace Frontier
                 }
             }
 
-            Lateen(.88f,3.09f,1.38f,1);
-            Lateen(-1.52f,2.40f,.87f,-1);
-            var peak = new Vector3(0,3.27f,.88f);
+            if(xebec)
+            {
+                Lateen(1.28f,2.78f,1.02f,1);
+                Lateen(-.02f,3.31f,1.27f,-1);
+                Lateen(-1.45f,2.43f,.83f,1);
+            }
+            else
+            {
+                Lateen(.88f,3.09f,1.38f,1);
+                Lateen(-1.52f,2.40f,.87f,-1);
+            }
+            var peak=xebec?new Vector3(0,3.45f,-.02f):new Vector3(0,3.27f,.88f);
             var pennantTip = peak + new Vector3(.49f,-.08f,-.11f);
             rigging.Triangle(peak,peak-Vector3.up*.20f,pennantTip,banner);
             rigging.Triangle(pennantTip,peak-Vector3.up*.20f,peak,banner);
@@ -58,9 +72,9 @@ namespace Frontier
             motion.SetMuzzle(new Vector3(0,.72f,2.73f));
             motion.AddCrew(fittings,new Vector3(.02f,.86f,-2.12f),owner,false);
             motion.AddCrew(fittings,new Vector3(-.30f,.45f,.17f),owner,true);
-            hull.Create(root,"Galleass long oared hull");
-            fittings.CreateBoatFittings(root,"Galleass bronze ram, bow cannon and oar banks",motion,BoatPresentationMotion.FloodingThreshold);
-            rigging.CreateBoatFittings(root,"Galleass lateen rigs",motion,BoatPresentationMotion.DamagedThreshold);
+            hull.Create(root,xebec?"Xebec shallow hull":"Galleass long oared hull");
+            fittings.CreateBoatFittings(root,xebec?"Xebec bowsprit and guns":"Galleass bronze ram, bow cannon and oar banks",motion,BoatPresentationMotion.FloodingThreshold);
+            rigging.CreateBoatFittings(root,xebec?"Xebec three lateen sails":"Galleass lateen rigs",motion,BoatPresentationMotion.DamagedThreshold);
             BuildWake(root,motion,length);
             motion.HullLength=length;
             motion.Capture();

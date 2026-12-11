@@ -168,7 +168,7 @@ namespace Frontier
                 if(Players[player].age<UnitAge(player,unit))return "Requires age "+UnitAge(player,unit);
                 if(!EntityAvailable(player,unit))return "Civilization requirement";
                 string limit=UnitLimitReason(player,unit,1);if(limit!="")return limit;
-                string payment=SettlementPaymentReason(player,UnitCost(player,unit));if(payment!="")return payment;
+                string payment=SettlementPaymentReason(player,UnitCost(player,unit),recruitment:true);if(payment!="")return payment;
                 if(Players[player].usedPopulation+Players[player].reservedPopulation+unit.population>Mathf.Min(Players[player].populationCap,Rules.populationLimit))return "Need more housing";
                 return "";
             }
@@ -226,16 +226,16 @@ namespace Frontier
             }
             return CommandResult.Ok("Paid settlement service started");
         }
-        string SettlementPaymentReason(int player,Cost ordinary)
+        string SettlementPaymentReason(int player,Cost ordinary,bool recruitment=false)
         {
-            int influence=SettlementInfluenceCost(player,ordinary);
+            int influence=SettlementInfluenceCost(player,ordinary,recruitment);
             if(influence>0)return Players[player].influence>=influence?"":"Need "+influence+" Influence";
             return CanAfford(player,ordinary)?"":"Need "+ordinary;
         }
 
         void PayForSettlementService(int player,int receiver,int settlement,string name,Cost ordinary,NeutralJobState job)
         {
-            int influence=SettlementInfluenceCost(player,ordinary);
+            int influence=SettlementInfluenceCost(player,ordinary,job.kind=="Train");
             if(influence>0)
             {
                 ChangePaidInfluence(player,receiver,job.item,-influence,"Paid");
@@ -335,7 +335,8 @@ namespace Frontier
                     {
                         var cost=job.kind=="Train"?rules.Entity(job.item).cost:rules.Tech(job.item).cost;
                         Require(AfricanRecruitmentEnabled(rules)&&UsesInfluence(players[player].state.civilization)&&
-                            job.paid.Equals(new Cost())&&job.paidInfluence==SettlementInfluenceQuote(cost));
+                            job.paid.Equals(new Cost())&&MatchesLoyalInfluenceReceipt(job.paidInfluence,SettlementInfluenceQuote(cost),
+                                job.kind=="Train"&&Array.IndexOf(players[player].technologies,LoyalWarriors)>=0));
                     }
                     if(job.receiver!=0)
                     {

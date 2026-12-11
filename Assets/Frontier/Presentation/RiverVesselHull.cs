@@ -18,6 +18,7 @@ namespace Frontier
                 World.TexasIronclad or World.AmericanIronclad => (.22f, .35f, .08f, .045f, .40f),
                 World.TexasSteamer or World.AmericanSteamer => (.28f, .35f, .11f, .12f, .47f),
                 World.Galleass => (.48f, .12f, .20f, .13f, .42f),
+                World.Xebec => (.58f, .04f, .22f, .16f, .37f),
                 World.Galleon => (.45f, .18f, .35f, .21f, .56f),
                 _ => (.09f, .28f, .022f, .034f, .345f)
             };

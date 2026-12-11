@@ -253,9 +253,9 @@ namespace Frontier
             neutralRecruitPage=Mathf.Clamp(neutralRecruitPage,0,unitPages-1);
             neutralResearchPage=Mathf.Clamp(neutralResearchPage,0,techPages-1);
             var box=Modal(d.name.ToUpperInvariant(),560);
-            string Price(Cost ordinary)
+            string Price(Cost ordinary,bool recruitment=false)
             {
-                int influence=world.SettlementInfluenceCost(game.LocalPlayerSlot,ordinary);
+                int influence=world.SettlementInfluenceCost(game.LocalPlayerSlot,ordinary,recruitment);
                 return influence>0?influence+" Influence":ShortCost(ordinary);
             }
             neutralModalSite=site;neutralModalEmbassy=embassy;neutralModalSignature=NeutralSignature(site,embassy);
@@ -279,7 +279,7 @@ namespace Frontier
             {
                 int i=neutralRecruitPage*2+row;if(i>=units.Length)break;
                 var unit=world.Rules.Entity(units[i]);if(unit==null)continue;
-                Service(CommandKind.NeutralRecruit,unit.id,unit.name+" · "+Price(world.UnitCost(game.LocalPlayerSlot,unit)),unit.description,new Rect(25,298+row*78,380,62));
+                Service(CommandKind.NeutralRecruit,unit.id,unit.name+" · "+Price(world.UnitCost(game.LocalPlayerSlot,unit),recruitment:true),unit.description,new Rect(25,298+row*78,380,62));
             }
             for(int row=0;row<2;row++)
             {

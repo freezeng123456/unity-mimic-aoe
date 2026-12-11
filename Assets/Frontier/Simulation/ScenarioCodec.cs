@@ -287,7 +287,7 @@ namespace Frontier
             }
             foreach(var o in d.objectives)
             {
-                Require(Text(o.title,100,true)&&Text(o.description,2000)&&ObjectiveKinds.Contains(o.kind)&&Owner(o.player,players)&&Enum.IsDefined(typeof(ResourceKind),o.resource),"objective title/kind/player/resource");
+                Require(Text(o.title,100,true)&&Text(o.description,2000)&&ObjectiveKinds.Contains(o.kind)&&Owner(o.player,players)&&(o.resource==ResourceKind.None||Resource(o.resource)),"objective title/kind/player/resource");
                 Require(Number(o.amount,.001f,1000000)&&Number(o.holdSeconds,.1f,86400)&&Number(o.deadline,0,86400)&&o.prerequisites!=null&&o.prerequisites.Length<=MaxObjectives,"objective requirements");
                 Reference(o.objectId,entities,"objective object",o.kind=="destroy_object"||o.kind=="embark_group"||o.kind=="escort_group");Reference(o.regionId,regions,"objective region",o.kind=="hold_region"||o.kind=="reach_region"||o.kind=="escort_group");
                 Reference(o.targetId,entities,"objective target",o.kind=="embark_group"||o.kind=="escort_group");
@@ -303,7 +303,7 @@ namespace Frontier
             {
                 foreach(var c in t.conditions)
                 {
-                    Require(c!=null&&ConditionKinds.Contains(c.kind)&&Owner(c.player,players)&&Enum.IsDefined(typeof(ResourceKind),c.resource)&&Number(c.amount,0,1000000)&&Number(c.time,0,86400),"trigger condition values");
+                    Require(c!=null&&ConditionKinds.Contains(c.kind)&&Owner(c.player,players)&&(c.resource==ResourceKind.None||Resource(c.resource))&&Number(c.amount,0,1000000)&&Number(c.time,0,86400),"trigger condition values");
                     Reference(c.objectId,entities,"condition object",c.kind=="object_dead"||c.kind=="units_embarked"||c.kind=="units_lost");Reference(c.regionId,regions,"condition region",c.kind=="units_in_region");
                     Reference(c.targetId,entities,"condition target",c.kind=="units_embarked");
                     if(c.kind=="units_embarked")TransportGroup(c.objectId,c.targetId,c.amount);
@@ -315,7 +315,7 @@ namespace Frontier
                 }
                 foreach(var a in t.actions)
                 {
-                    Require(Owner(a.player,players)&&a.count>=1&&a.count<=64&&Point(a.point)&&Enum.IsDefined(typeof(ResourceKind),a.resource)&&Number(a.amount,0,1000000)&&Text(a.message,1024),"trigger action values");
+                    Require(Owner(a.player,players)&&a.count>=1&&a.count<=64&&Point(a.point)&&(a.resource==ResourceKind.None||Resource(a.resource))&&Number(a.amount,0,1000000)&&Text(a.message,1024),"trigger action values");
                     Reference(a.objectiveId,objectiveIds,"action objective",a.kind=="complete_objective"||a.kind=="fail_objective");Reference(a.regionId,regions,"action region");
                     Reference(a.objectId,entities,"action object",a.kind=="order_move"||a.kind=="order_attack"||a.kind=="order_attack_move");Reference(a.targetId,entities,"action target",a.kind=="order_attack");
                     Reference(a.triggerId,triggerIds,"action trigger",a.kind=="enable_trigger"||a.kind=="disable_trigger");

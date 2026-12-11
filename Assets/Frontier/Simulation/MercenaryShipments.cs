@@ -39,7 +39,8 @@ namespace Frontier
         static readonly (string unit,int count)[] OttomanReinforcements={ (BarbaryCorsair,6),(CompanyStradiot,4) };
 
         public static bool IsMercenaryShipmentCard(string id)=>id?.StartsWith(MercenaryShipmentPrefix,StringComparison.Ordinal)==true;
-        public static bool IsPaidMercenaryShipment(CardDef card)=>card!=null&&card.coinCost>0&&IsMercenaryShipmentCard(card.id);
+        public static bool IsPaidMercenaryShipment(CardDef card)=>card!=null&&
+            (card.coinCost>0&&IsMercenaryShipmentCard(card.id)||BaseShipmentInfluence(card.id)>0);
 
         public static IReadOnlyList<(string unit,int count)> AdditionalMercenaryCargo(string id)=>id switch
         {
@@ -81,7 +82,7 @@ namespace Frontier
         internal Cost ShipmentPrice(int player,CardDef card)
         {
             var price=ShipmentPrice(card);
-            if(!IsPaidMercenaryShipment(card)||!HasMercenaryLoyalty(player))return price;
+            if(card.coinCost<=0||!IsPaidMercenaryShipment(card)||!HasMercenaryLoyalty(player))return price;
             if(card.id==ShipRoninArmy)return new Cost(0,0,card.coinCost*2/3);
             return new Cost(0,0,card.coinCost*(card.repeatable?90:75)/100);
         }

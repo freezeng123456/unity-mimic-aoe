@@ -1071,6 +1071,7 @@ namespace Frontier
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
             homeFederalAge=p.civilization is World.UnitedStates or World.Mexico?p.age:0;
             homeMercenaryLoyalty=game.World.HasMercenaryLoyalty(p.id);
+            homeLoyalWarriors=game.World.HasLoyalWarriors(p.id);
             homeRegionalRevolt=p.regionalRevolt;
             homeBritishRangers=game.World.HasBritishRangers(p.id);
             homePortugueseOrdenanca=game.World.HasPortugueseOrdenanca(p.id);
@@ -1139,6 +1140,8 @@ namespace Frontier
         }
         private string ShipmentPriceSuffix(CardDef card)
         {
+            int influence=game.InMenu||game.World==null?World.BaseShipmentInfluence(card.id):game.World.ShipmentInfluencePrice(game.ObserverPlayer,card.id);
+            if(influence>0)return " · "+influence+" Influence";
             var price=game.InMenu||game.World==null?World.ShipmentPrice(card):game.World.ShipmentPrice(game.ObserverPlayer,card);
             return price.Equals(default(Cost))?"":" · "+(price.food==0&&price.wood==0?price.coin+" coin":ShortCost(price));
         }
@@ -1146,6 +1149,8 @@ namespace Frontier
         private string CardSummary(CardDef card)
         {
             string price=ShipmentPriceSuffix(card);
+            int tokens=World.ShipmentInfluenceTokens(card.id);
+            if(tokens>0)return "Collect tokens: "+tokens+" Influence";
             var unit=game.Rules.Entity(card.unit);
             if(World.PairedFleetSteamer(card.id) is string secondShip)
                 return "1 Ironclad + 1 Steamer · "+(unit.population+game.Rules.Entity(secondShip).population)+" population";
@@ -1205,7 +1210,7 @@ namespace Frontier
                 int count=HomeCityCargoCount(card);
                 summary=count+" × "+output.name+" · "+(count*game.World.PopulationCost(game.ObserverPlayer,output))+" population"+price;
             }
-            if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
+            if(homeCrateMultiplier112>1&&World.ShipmentInfluenceTokens(card.id)==0&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+price;
             if(card.id==World.SpanishReconquistaCard&&HomeCityCargoCount(card)==0)summary="Unlocks the Recruitment Mission";
             if(card.id==World.MichoacanFishermen)
@@ -1394,7 +1399,8 @@ namespace Frontier
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||homePortugueseOrdenanca!=game.World.HasPortugueseOrdenanca(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
                 homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)||
-                homeMercenaryLoyalty!=game.World.HasMercenaryLoyalty(p.id)){ShowHomeCityPage(0);return;}
+                homeMercenaryLoyalty!=game.World.HasMercenaryLoyalty(p.id)||homeLoyalWarriors!=game.World.HasLoyalWarriors(p.id))
+            {ShowHomeCityPage(0);return;}
             homeTitle.text=ActiveHomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+
                 (game.World.IsShipmentBlockaded(p.id)?" · BLOCKADED":"")+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);

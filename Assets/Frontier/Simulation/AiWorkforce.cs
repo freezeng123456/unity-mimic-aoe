@@ -29,7 +29,7 @@ namespace Frontier
             EntityState preferredCoinMine=null,int minimumMineWorkers=0)
         {
             if(world.Paused||world.IsMatchEnded||!world.IsPlayerActive(player))return default;
-            available.Clear();resources.Clear();assigned.Clear();var current=new int[4];
+            available.Clear();resources.Clear();assigned.Clear();var current=new int[(int)ResourceKind.Influence+1];
             foreach(var worker in workers)
             {
                 if(!worker.Alive||worker.owner!=player||worker.garrisonedIn!=0)continue;
@@ -57,6 +57,8 @@ namespace Frontier
             if(resources.Exists(source=>source.def.resource==ResourceKind.Food&&!World.IsEdibleLivestock(source.def.id)))
                 resources.RemoveAll(source=>World.IsEdibleLivestock(source.def.id)&&!source.livestockHarvesting&&
                     source.remaining<World.LivestockMatureFood(source.def.id)*.80f);
+            if(World.UsesInfluence(world.Players[player].civilization))AssignInfluenceCollector(routes,current);
+            if(available.Count==0)return default;
             var rate=new float[4];int coinPlaces=0;float coinPerMinute=0;
             foreach(var resource in resources)
             {
@@ -120,7 +122,7 @@ namespace Frontier
                 bool unsafeOrder=order!=null&&(previous==null||!routes.CanGather(worker,previous));
                 if(!routes.PointSafe(worker.position)&&SeekShelter(worker,visibleEnemies,routes))
                 {if(countedPrevious){current[(int)previous.def.resource]--;if(assigned.ContainsKey(previous.id))assigned[previous.id]--;}continue;}
-                if(order!=null&&!unsafeOrder&&(!rebalance||changes>=limit))continue;
+                if(order!=null&&!unsafeOrder&&(!rebalance||changes>=limit||previous.def.resource==ResourceKind.Influence))continue;
                 bool fillMine=false;
                 if(mineQuota>0)
                 {
@@ -155,6 +157,30 @@ namespace Frontier
                 current[(int)best.def.resource]++;assigned.TryGetValue(best.id,out int old);assigned[best.id]=old+1;
             }
             return (Math.Max(0,wantedCounts[(int)ResourceKind.Coin]-coinPlaces),coinPerMinute);
+        }
+        private void AssignInfluenceCollector(AiGatherRoutes074 routes,int[] current)
+        {
+            EntityState crate=resources.Find(resource=>resource.def.resource==ResourceKind.Influence);
+            if(crate==null||resources.Exists(resource=>resource.def.resource==ResourceKind.Influence&&
+                assigned.TryGetValue(resource.id,out int workers)&&workers>0))return;
+            EntityState collector=null;float nearest=float.MaxValue;
+            foreach(var worker in available)
+            {
+                float distance=(worker.position-crate.position).sqrMagnitude;
+                if(distance<nearest&&routes.CanGather(worker,crate)){collector=worker;nearest=distance;}
+            }
+            if(collector==null)return;
+            var previous=collector.orders.Count>0&&collector.orders.Peek().kind==OrderKind.Gather?
+                world.Get(collector.orders.Peek().target):null;
+            if(!world.Issue(new GameCommand{player=player,kind=CommandKind.Order,actors=new[]{collector.id},
+                order=OrderKind.Gather,target=crate.id}).accepted)return;
+            available.Remove(collector);
+            assigned[crate.id]=1;
+            if(previous!=null&&previous.Alive)
+            {
+                current[(int)previous.def.resource]--;
+                assigned[previous.id]--;
+            }
         }
         private bool SeekShelter(EntityState worker,List<EntityState> visibleEnemies,AiGatherRoutes074 routes)
         {

@@ -115,8 +115,12 @@ namespace Frontier
                 DrawChartedResource(entity.def.id,entity.position,false);
                 return;
             }
-            Color32 color=entity.def.resource==ResourceKind.Food
-                ?new Color32(166,171,108,255):new Color32(82,112,77,255);
+            Color32 color=entity.def.resource switch
+            {
+                ResourceKind.Food=>new Color32(166,171,108,255),
+                ResourceKind.Influence=>new Color32(151,121,197,255),
+                _=>new Color32(82,112,77,255)
+            };
             Dot(mapPixels,entity.position,color,1);
         }
 

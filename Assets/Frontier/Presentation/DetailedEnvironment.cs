@@ -35,7 +35,7 @@ namespace Frontier
             var id = entity.def.id;
             if (entity.def.kind != EntityKind.Resource && !World.IsEdibleLivestock(id) && id!=World.IncaRidgeworksTrain) return false;
             if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && !World.IsEdibleLivestock(id) && id != "lakota_bison" && id!=World.IncaRidgeworksTrain &&
-                id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != "trade_socket" &&
+                id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != World.InfluenceCrate && id != "trade_socket" &&
                 id != "treasure_coin" && id != "treasure_wood" && id != "treasure_xp") return false;
             if (id == "tree" && AuthoredTrees142.TryBuild(root, entity.id, mapId)) return true;
             if (id == "tree" && AuthoredConifers144.TryBuild(root, entity.id, mapId)) return true;
@@ -320,9 +320,10 @@ namespace Frontier
                     }
                 }
             }
-            else if (id == "crate_coin")
+            else if (id == "crate_coin" || id == World.InfluenceCrate)
             {
-                var gold = m.Layer("Visible gold ingots", new Color(.73f, .52f, .18f));
+                var gold = id==World.InfluenceCrate?m.Layer("Influence tokens",new Color(.54f,.43f,.71f)):
+                    m.Layer("Visible gold ingots", new Color(.73f, .52f, .18f));
                 for (int i = 0; i < 6; i++)
                 {
                     var p = new Vector3((i % 3 - 1) * .245f, .42f + i / 3 * .125f, i / 3 == 0 ? -.14f : .06f);

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Frontier
 {
     public enum EntityKind { Unit, Building, Resource }
-    public enum ResourceKind { None, Food, Wood, Coin }
+    public enum ResourceKind { None, Food, Wood, Coin, Influence }
     public enum DamageKind { Melee, Ranged, Siege }
     public enum MovementFormation { Automatic, Line, Loose, Column, Flank, Square, Ring }
     [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192, SiegeTrooper=16384, Mercenary=32768 }
@@ -144,7 +144,7 @@ namespace Frontier
         public int spanishAgeQuote,capitolEnemyUnitQuote;
     }
     [Serializable] public class RewardJob { public Cost crates; public string unit="",technology=""; public int count; public string waiting=""; public string shipmentSource=""; public int shipmentSender; }
-    [Serializable] public class ShipmentJob { public string card; public int quotedUnits; public float elapsed; public string waiting=""; }
+    [Serializable] public class ShipmentJob { public string card; public int quotedUnits,paidInfluence; public bool hausaCattle; public float elapsed; public string waiting=""; }
     public enum WorkKind { None,Gather,Build,Repair,Manufacture,Heal,Convert }
     [Serializable] public struct WorkActivity
     {

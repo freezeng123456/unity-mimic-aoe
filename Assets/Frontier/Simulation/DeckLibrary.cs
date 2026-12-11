@@ -15,7 +15,7 @@ namespace Frontier
         public static bool CardAllowed(RuleCatalog rules,string civilization,CardDef card)
         {
             if(card==null||card.revolutionOnly||!string.IsNullOrEmpty(card.statehood)||!string.IsNullOrEmpty(card.regionalRevolt)||(!string.IsNullOrEmpty(card.civilization)&&card.civilization!=civilization))return false;
-            if(!World.MercenaryShipmentAllowed(civilization,card.id))return false;
+            if(!World.MercenaryShipmentAllowed(civilization,card.id)||World.IsAfricanShipmentCard(card.id)&&!World.UsesInfluence(civilization))return false;
             foreach(var (unit,_) in World.AdditionalMercenaryCargo(card.id))
                 if(!EntityAllowed(rules,civilization,unit))return false;
             if(card.id==World.TownMilitiaCard&&(!World.HasEuropeanTownLevy(civilization)||civilization=="ottoman"))return false;
@@ -66,7 +66,8 @@ namespace Frontier
             // finite deck. Never mistake its civilian wagon for military aid.
             if(card.unit=="factory_wagon")return -75;
             if(StrategyAnchor(card.id,preset))return -65;
-            if(preset=="military"&&(World.IsPaidMercenaryShipment(card)||card.id==World.ShipMercenaryLoyalty))return -60;
+            if(preset=="military"&&(World.IsPaidMercenaryShipment(card)||card.id is World.ShipMercenaryLoyalty or World.ShipLoyalWarriors))return -60;
+            if(card.id is World.ShipInfluence700 or World.ShipInfluence1000)return -59;
             var unit=string.IsNullOrEmpty(card.unit)?null:rules.Entity(card.unit);
             var tech=string.IsNullOrEmpty(card.tech)?null:rules.Tech(card.tech);
             bool military=unit!=null&&(unit.tags&Tags.Villager)==0&&!unit.civilian;

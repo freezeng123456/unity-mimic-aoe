@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveShipmentRules(RuleCatalog rules)
         {
+            AfricanShipmentTests.RemoveAfricanShipmentRules(rules);
             rules.cards=rules.cards.Where(card=>!World.IsMercenaryShipmentCard(card.id)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.MercenaryLoyalty).ToArray();
             rules.entities=rules.entities.Where(unit=>!World.ShipmentOnlyMercenary(unit.id)).ToArray();
@@ -42,7 +43,7 @@ namespace Frontier.Tests
         public void FifteenCivilizationsHavePaidCompanyCardsAndAllFourteenDiscountsHaveACargo()
         {
             var rules=Catalog.Load();
-            var audiences=rules.civs.Where(civ=>DeckLibrary.Available(rules,civ.id).Any(World.IsPaidMercenaryShipment))
+            var audiences=rules.civs.Where(civ=>DeckLibrary.Available(rules,civ.id).Any(card=>World.IsMercenaryShipmentCard(card.id)&&World.IsPaidMercenaryShipment(card)))
                 .Select(civ=>civ.id).ToArray();
             CollectionAssert.AreEquivalent(new[]{"coast","river","france","ottoman","portuguese","spanish","german","swedish",
                 "japanese","chinese","russia","italian","malta","denmark","poland"},audiences);

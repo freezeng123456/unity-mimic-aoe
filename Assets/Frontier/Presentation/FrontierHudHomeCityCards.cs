@@ -21,7 +21,7 @@ namespace Frontier
         }
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
-        private bool homeBritishRangers,homeNizam,homeTopcu,homePortugueseOrdenanca,homeMercenaryLoyalty;
+        private bool homeBritishRangers,homeNizam,homeTopcu,homePortugueseOrdenanca,homeMercenaryLoyalty,homeLoyalWarriors;
         private int homeFederalAge;
         private RectTransform homeCardDetails;
         private Text homeCardDetailsTitle,homeCardDetailsBody;
@@ -61,9 +61,10 @@ namespace Frontier
             age.SetAsLastSibling();
             bool resource=unit==null&&game.Rules.Tech(card.tech)==null&&
                 (card.crates.food>0||card.crates.wood>0||card.crates.coin>0);
-            if(unit!=null||resource)
+            int tokens=World.ShipmentInfluenceTokens(card.id);
+            if(unit!=null||resource||tokens>0)
             {
-                string amount=World.PairedFleetSteamer(card.id)!=null?"2 SHIPS":
+                string amount=tokens>0?tokens.ToString():World.PairedFleetSteamer(card.id)!=null?"2 SHIPS":
                     unit!=null?"×"+(World.IsPaidMercenaryShipment(card)?World.MercenaryShipmentCount(card):HomeCityCargoCount(card)):
                     ShortCost(card.crates*homeCrateMultiplier112);
                 visual.quantity=Label(button.transform,amount,new Rect(4,height-22,height-8,18),15,ink);
@@ -109,7 +110,8 @@ namespace Frontier
                 }
                 var symbol=Rect(parent,"Shipment resource",glyphBounds).gameObject.AddComponent<BattleEconomyIcon>();
                 symbol.raycastTarget=false;
-                symbol.SetGlyph(crates.food>=crates.wood&&crates.food>=crates.coin?BattleEconomyIcon.Glyph.Food:
+                symbol.SetGlyph(World.ShipmentInfluenceTokens(card.id)>0?BattleEconomyIcon.Glyph.Influence:
+                    crates.food>=crates.wood&&crates.food>=crates.coin?BattleEconomyIcon.Glyph.Food:
                     crates.wood>=crates.coin?BattleEconomyIcon.Glyph.Wood:BattleEconomyIcon.Glyph.Coin,gold);
                 return null;
             }
@@ -139,6 +141,7 @@ namespace Frontier
                 text+="\n"+tech.description;
             text+="\n"+(uses==int.MaxValue?"Repeatable":uses==0?"All uses sent":uses+" use(s) remaining")+" · "+(card.travel/game.World.ShipmentTravelRate(game.ObserverPlayer)).ToString("0")+"s transit";
             if(game.World.ExpeditionRushActive)text+=" · Field Works Wagon included";
+            if(game.World.HausaShipmentCattle(game.ObserverPlayer))text+="\n+ 1 Zebu Cattle on land";
             text+="\nCost: 1 shipment opportunity"+ShipmentPriceSuffix(card);
             foreach(var shipment in game.World.Players[game.ObserverPlayer].shipments)
                 if(shipment.card==card.id){text+="\nIn transit"+(shipment.waiting!=""?": "+shipment.waiting:"");break;}
@@ -155,8 +158,9 @@ namespace Frontier
             string state=transit?(available?"IN TRANSIT · READY":"IN TRANSIT"):uses==0?"SENT":available?"READY":
                 card.age>player.age?"LOCKED · AGE "+HomeCityAge131(card.age):player.shipmentTokens<=0?"LOCKED · EARN XP":"LOCKED";
             var price=game.World.ShipmentPrice(player.id,card);
-            bool paid=!price.Equals(default(Cost));
-            if(available&&paid&&!transit)state+=" · "+ShortCost(price);
+            int influence=game.World.ShipmentInfluencePrice(player.id,card.id);
+            bool paid=influence>0||!price.Equals(default(Cost));
+            if(available&&paid&&!transit)state+=" · "+(influence>0?influence+" Influence":ShortCost(price));
             if(available&&uses==int.MaxValue&&!transit)state+=" · REPEATABLE";
             visual.state.text=state;
             // The header already shows the shared shipment opportunity count.

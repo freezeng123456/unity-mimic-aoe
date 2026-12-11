@@ -27,6 +27,7 @@ namespace Frontier
         {
             if(actor==null||!actor.Alive||actor.owner<0||actor.garrisonedIn!=0||target==null||!target.Alive||target.garrisonedIn!=0||target.def.resource==ResourceKind.None||
                 (target.def.kind!=EntityKind.Resource&&target.owner!=actor.owner))return false;
+            if(target.def.resource==ResourceKind.Influence&&!UsesInfluence(P(actor.owner)?.civilization))return false;
             if(IsSteamer(actor.def.id)&&IsTrainingTransportRecruiting(actor))return false;
             if(actor.def.fishingBoat)return actor.def.waterborne&&FishingTarget(target)&&target.def.waterborne&&IsWater(actor.position)&&IsWater(target.position);
             if(target.def.id=="mine"&&Players[actor.owner].civilization==Lakota)

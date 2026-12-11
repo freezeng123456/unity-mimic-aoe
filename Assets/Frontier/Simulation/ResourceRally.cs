@@ -8,6 +8,7 @@ namespace Frontier
     {
         public bool GatherableResource(int player,EntityState target)=>IsVisible(player,target)&&target.Complete&&
             target.def.resource!=ResourceKind.None&&(target.def.kind==EntityKind.Resource||target.owner==player)&&
+            (target.def.resource!=ResourceKind.Influence||UsesInfluence(P(player)?.civilization))&&
             (target.remaining>0||Sustainable(target))&&
             (target.def.id!="mine"||P(player)?.civilization!=Lakota||TribalMarketplaceCanWork(player,target));
 

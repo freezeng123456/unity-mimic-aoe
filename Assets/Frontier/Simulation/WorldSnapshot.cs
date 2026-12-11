@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveAfricanShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMercenaryShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMercenaryContractorRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAfricanRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
@@ -406,7 +407,13 @@ namespace Frontier
                 {
                     var card=rules.Card(shipment?.card);
                     Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
-                    if(IsMercenaryShipmentCard(card.id))
+                    int baseInfluence=BaseShipmentInfluence(card.id);
+                    Require(MatchesLoyalInfluenceReceipt(shipment.paidInfluence,baseInfluence,
+                        Array.IndexOf(p.technologies,LoyalWarriors)>=0),"shipment Influence payment");
+                    Require(!shipment.hausaCattle||p.state.civilization==Hausa&&rules.Card(ShipLoyalWarriors)!=null,
+                        "Hausa shipment livestock");
+                    if(IsAfricanShipmentCard(card.id))Require(shipment.hausaCattle==(p.state.civilization==Hausa),"African shipment livestock receipt");
+                    if(IsMercenaryShipmentCard(card.id)||IsAfricanShipmentCard(card.id))
                     {
                         pendingMercenaryContracts.TryGetValue(card.id,out int pending);
                         pendingMercenaryContracts[card.id]=++pending;
@@ -442,6 +449,9 @@ namespace Frontier
                         committedRafts[i]+=card.count;
                     }
                 }
+                if(Array.IndexOf(p.technologies,LoyalWarriors)>=0)
+                    Require(p.state.age>=3&&DeckLibrary.CardAllowed(rules,p.state.civilization,rules.Card(ShipLoyalWarriors))&&
+                        PoliticalCardDelivered(p,ShipLoyalWarriors),"loyal warriors delivery");
                 if(Array.IndexOf(p.technologies,MercenaryLoyalty)>=0)
                     Require(p.state.age>=3&&DeckLibrary.CardAllowed(rules,p.state.civilization,rules.Card(ShipMercenaryLoyalty))&&
                         PoliticalCardDelivered(p,ShipMercenaryLoyalty),"mercenary loyalty delivery");
@@ -727,7 +737,7 @@ namespace Frontier
                     daimyos[e.owner]++;
                 }
                 if(independence&&definition.id=="trade_post")
-                    Require(Enum.IsDefined(typeof(ResourceKind),e.tradeMode)&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
+                    Require(e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
                 if(e.prospectedMine)
                     Require(definition.id=="mine"&&e.owner==-1&&e.Complete&&e.remaining>=0&&e.remaining<=ProspectedGold,
                         "prospected gold seam");
@@ -1148,10 +1158,13 @@ namespace Frontier
                         var contract=rules.Entity(job.item);
                         Require(e.owner>=0&&e.Alive&&e.Complete,"contract training owner");
                         var owner=s.players[e.owner];
+                        Cost basePrice=quote.Cost>0?new Cost():contract.cost;
+                        bool payment=job.paid.Equals(basePrice*job.count)||IsAfricanIrregular(job.item)&&
+                            Array.IndexOf(owner.technologies,LoyalWarriors)>=0&&job.paid.Equals(LoyalIrregularCost(basePrice)*job.count);
                         Require(IsContractTrainingOffer(rules,producerCivilization,owner.technologies,job.item,definition.id,s.mapId,savedContracts)&&
                             owner.state.age>=MinimumTrainingAge(rules,producerCivilization,owner.technologies,contract,definition.id,independence)&&
                             job.count<=contract.batch&&
-                            job.paid.Equals((quote.Cost>0?new Cost():contract.cost)*job.count)&&job.population==contract.population*job.count&&
+                            payment&&job.population==contract.population*job.count&&
                             job.duration==contract.time&&job.elapsed<=job.duration,"contract training receipt");
                     }
                     if(job.kind=="Train"&&job.item==PolishPig)

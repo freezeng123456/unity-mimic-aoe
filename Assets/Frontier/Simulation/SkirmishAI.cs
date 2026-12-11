@@ -460,6 +460,12 @@ namespace Frontier
                 foreach(var pending in p.shipments)
                     mercenaryRoom-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
                 if(budgetShipmentPopulation)room=mercenaryRoom;
+                bool african=hausa||ethiopian;
+                float influenceShortfall=african?Math.Max(0,(p.age>=4?1700:p.age>=3?1000:700)-p.influence-
+                    own.FindAll(entity=>entity.def.id==World.InfluenceCrate).Sum(entity=>entity.remaining)):0;
+                bool tokensInTransit=african&&p.shipments.Exists(job=>World.ShipmentInfluenceTokens(job.card)>0);
+                int palaceInfluenceReserve=african&&own.Exists(site=>site.Complete&&site.def.id==(hausa?World.HausaPalace:World.EthiopianPalace))?
+                    (p.age>=4?180:90):0;
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(id==World.IncaRavineCompany&&!incaGunRaid&&p.age<4)continue;
@@ -476,6 +482,10 @@ namespace Frontier
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
                     if(shipmentPopulation>0&&shipmentPopulation>room)continue;
                     bool mercenary=World.IsPaidMercenaryShipment(card);
+                    int influencePrice=world.ShipmentInfluencePrice(player,id);
+                    int tokens=World.ShipmentInfluenceTokens(id);
+                    if(tokens>0&&(tokensInTransit||influenceShortfall<=90))continue;
+                    if(influencePrice>0&&p.influence<influencePrice+palaceInfluenceReserve)continue;
                     if(mercenary&&world.ShipmentPopulation(player,card)>mercenaryRoom)continue;
                     var shipmentPrice=world.ShipmentPrice(player,card);
                     if(!shipmentPrice.Equals(default(Cost)))
@@ -492,6 +502,9 @@ namespace Frontier
                     float score=card.repeatable?0:8;score+=card.age*2;
                     if(card.folwarkBonusCap>0)score+=8*(world.ShipmentCargoCount(player,card)-card.count);
                     if(mercenary&&(underAttack||trainArmy))score+=World.MercenaryShipmentCount(card)*5;
+                    if(influencePrice>0)score-=influencePrice*.02f;
+                    if(tokens>0&&!underAttack)score+=Math.Min(tokens,influenceShortfall)*.045f;
+                    if(id==World.ShipLoyalWarriors&&!underAttack&&p.age>=3)score+=30;
                     if(card.id==World.ShipMercenaryLoyalty&&!underAttack&&p.deck.Exists(candidate=>
                         World.IsPaidMercenaryShipment(world.Rules.Card(candidate))))score+=25;
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-(shipmentPrice.food+shipmentPrice.wood+shipmentPrice.coin)*.025f;
@@ -845,9 +858,9 @@ namespace Frontier
         {
             var embassy=own.Find(entity=>entity.def.id==World.NativeEmbassy&&entity.Alive&&entity.Complete);
             var leader=world.Players[player];
-            bool CanFundService(Cost ordinary)
+            bool CanFundService(Cost ordinary,bool recruitment=false)
             {
-                int influence=world.SettlementInfluenceCost(player,ordinary);
+                int influence=world.SettlementInfluenceCost(player,ordinary,recruitment);
                 int palaceReserve=leader.age>=4?200:90;
                 return influence>0?leader.influence>=influence+palaceReserve:CanSpend(ordinary,reserve);
             }
@@ -884,7 +897,7 @@ namespace Frontier
                 string choice=null;int fewest=int.MaxValue,receiver=0;
                 foreach(string id in units)
                 {
-                    var unit=world.Rules.Entity(id);if(unit==null||counts[id]>=fewest||!CanFundService(world.UnitCost(player,unit)))continue;
+                    var unit=world.Rules.Entity(id);if(unit==null||counts[id]>=fewest||!CanFundService(world.UnitCost(player,unit),recruitment:true))continue;
                     int destination=embassy?.id??0;
                     if(destination!=0&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id,destination)!="")destination=0;
                     if(destination==0&&world.NeutralCommandReason(player,state.site,CommandKind.NeutralRecruit,id)!="")continue;
