@@ -1,0 +1,65 @@
+{
+  "candidate": 317,
+  "baselineCommit": "bf6cd851c578ee7b6641ac5379cca2d3105cf8e3",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "9a62ebaf056f95167b465a30bdf7a2ce1e41274706433e34d8380733f4fb8bb8",
+    "Assets/Frontier/Presentation/DetailedUnitsCavalry132.cs": "378f9d77c1e49f6496af03c7f1e8e2cf273944b71c64b1c8ad74bd86be5c3477",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "65abe0125cb3a2cc0d9dfe755517efa14a90a6ce4544119f1287e0d96dc5fe48",
+    "Assets/Frontier/Presentation/ProceduralHausa121.cs": "82401f2fd11452fcd600e367acfbd553f15963a6d88c58df08ffacdcae2e2b5b",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "e8e272d0d8e86e2342ce883bbe9eae7d791501825de4e2131eb4004bcae64212",
+    "Assets/Frontier/Presentation/WorldView.cs": "59d0c2e4f13419f0b0c27d6bae54a7e82d512c609c1eedbce0f0e87320536aa7",
+    "Assets/Frontier/Simulation/AfricanColonialAlliances.cs": "bf0954725db75c09fcaf170fb83439373ddd477e69cd66c722c0766f2edf9a68",
+    "Assets/Frontier/Simulation/AfricanRecruitment.cs": "3dca91076e2be7853af52d599c3ea17a0f0e41eed38e302613dbdbb4349262dc",
+    "Assets/Frontier/Simulation/AfricanShipments.cs": "853d94ba625174b79abcd03adfe071f540a6ef815c2048486c64aca12b34b91f",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "f1a5317ccc507ea3687542f72df9c23e6f7fb0ddc2615320b8b8e090f4347d30",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "f506fd338a67e0118270223f029ada20e6086b7f2ff5dab7bd268f30f2f631a8",
+    "Assets/Frontier/Simulation/CavalryArchers177.cs": "47d130c552a4181c77a7324813819f8df9fbbc09af86551c4a88e96fc6dfab26",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "7b9b493b8bc7a3869a044880ad7cf1f29266278273266e649a6069ea2e464701",
+    "Assets/Frontier/Simulation/Economy.cs": "916d43aa71f9239ea805ab04f02e7e1a0f6eab5cd50cb0436d26a086f88cbc2b",
+    "Assets/Frontier/Simulation/IncaFortifications.cs": "969fa93b6d7c3a44c0d6606fc8d06c365bafe0e73c1aabb110a85d453b6ce96f",
+    "Assets/Frontier/Simulation/InfluenceEconomy122.cs": "2f23687bf8ed02391eb5d6fb416544af761cea84d28f9fc9721035a9b5fcbbf7",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "3608815cb41386a8f8408ca6076a13cad0be6df7271ae5c7f46edb5cd4c71e47",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "d8a8f8c60d0fa1447100b1e17cdd2a2740ffcba496be21c575b1bc23a562a041",
+    "Assets/Frontier/Simulation/TownLevies.cs": "9bb636e021395f39e57b0cfc7ea37535f442bc11fc5b0c91550afd6aa603f711",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "01eb9f0938900bb0ed5574633fe9281fc491b014448bfa3aff6141c614b8f5e3",
+    "Assets/Frontier/Simulation/YorubaAlliance.cs": "e4c95e5e9887f926fb31d6d916a79fe78176c1dfd0bcb5bb5081ae114b8882cc",
+    "Assets/Frontier/Simulation/YorubaAlliance.cs.meta": "a53d475aa91a2367f60fc1069a409f72a94282dc21bbb32d150432a012785811",
+    "Assets/Frontier/Tests/EditMode/SonghaiAllianceTests.cs": "fa8b331dfc26dc719e2b3386a3b1da05d7b209fafd319ed8e3271bd008787560",
+    "Assets/Frontier/Tests/EditMode/YorubaAllianceTests.cs": "e29de801d7fa35f61362996ad656e8add8aca4f83d1f8d089ed98fb7b6e38ee1",
+    "Assets/Frontier/Tests/EditMode/YorubaAllianceTests.cs.meta": "8e3b7d5e26da618ab92a48e37a5294f7da006c83fef9eaea924450bc2abeb8a2",
+    "Assets/Frontier/Tests/PlayMode/YorubaAllianceInputTests.cs": "5b83c6cb475c311274ae2b5a311d911ef88057638036d390f489ffc5931a3a90",
+    "Assets/Frontier/Tests/PlayMode/YorubaAllianceInputTests.cs.meta": "cd86ef877eca55bd2bca8246225246bf61b07d4a90c55f3fd5043c52ba22c886",
+    "Assets/Resources/Rules.json": "b0b424840386300dbbe202f64fa697ddfc5a02217766db11939d9fd9c7229b9e"
+  },
+  "editMode": {
+    "passed": 133,
+    "total": 133,
+    "sha256": "eb3a21b73886ff47fab0afefe093d841c2b4a920aa003b031594929cd8043382",
+    "filter": "^Frontier\\.Tests\\.(YorubaAllianceTests|SonghaiAllianceTests|HausaExpansionTests|HausaGriotTests|HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|SomaliEconomyTests|EthiopianMonastery122Tests|LanReplication068Tests|LanWire068Tests|LanQueue068Tests|SavedDeckLibraryTests|MonasteryBuilderTests|OttomanPalace167Tests|TradeRouteUpgrades096Tests|TownLevies169Tests|TexasFortifications297Tests|TexasMarines296Tests)\\.",
+    "localPath": "Builds/Yoruba317/edit-final.xml"
+  },
+  "playMode": {
+    "passed": 68,
+    "total": 68,
+    "sha256": "151f1aa81c137db52d964535b6c23ef4c37b48ed207f893f657fdc506017d567",
+    "filter": "^Frontier\\.Tests\\.(YorubaAllianceInputTests|SonghaiAllianceInputTests|HausaExpansionInputTests|HausaGriotInputTests|HausaUniversityDistrictInputTests|AfricanColonialAllianceInputTests|AfricanRecruitmentInputTests|AfricanShipmentInputTests|SomaliEconomyInputTests|OrderedInputTests|ProductionOverview264Tests|ResearchPaletteUiTests|PlacementFeedback079Tests|CombatPresentationTests|Healing076InputPlayModeTests)\\.",
+    "localPath": "Builds/Yoruba317/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=YORUBA ALLIANCE  ·  130s Unlocks Yoruba Twins and Yoruba Wrestling at the University. 1000 Influence in collectible tokens <color=#D1B86E>Oyo Legionaries and Eso Riders at Palace or Native Embassy</color> world=0.000 frame=1643",
+    "FRONTIER_UI action=Eso Rider 160 INFLUENCE world=130.600 frame=1647",
+    "FRONTIER_UI action=Oyo Legionary 160 INFLUENCE world=130.600 frame=1651",
+    "FRONTIER_UI action=Yoruba Wrestling RESEARCH world=180.700 frame=1657"
+  ],
+  "sources": [
+    "https://aoe3database.com/technologies/yoruba",
+    "https://aoe3database.com/technologies/yoruba-deallegianceyoruba5",
+    "https://ageofempires.fandom.com/wiki/Yoruba_%28Alliance%29",
+    "https://ageofempires.fandom.com/wiki/Yoruba_Twins",
+    "https://gamewiki365.com/aoe3/entries/yoruba-oyo-legionary/index.html",
+    "https://gamewiki365.com/aoe3/entries/yoruba-eso-rider/index.html",
+    "https://gamewiki365.com/aoe3/entries/yoruba-wrestling/index.html",
+    "https://aoe3database.com/units/levied-gunner"
+  ]
+}

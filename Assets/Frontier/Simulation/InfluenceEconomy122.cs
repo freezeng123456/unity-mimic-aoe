@@ -35,6 +35,9 @@ namespace Frontier
             SonghaiRaid=>new InfluenceOrder(Hausa,"town",500,SonghaiCharter,true),
             TimbuktuChronicle=>new InfluenceOrder(Hausa,HausaUniversity,500,SonghaiCharter,true),
             MansaMusaEpic=>new InfluenceOrder(Hausa,HausaUniversity,500,SonghaiCharter,true),
+            YorubaLegionary or YorubaEsoRider=>new InfluenceOrder(Hausa,HausaPalace,160,YorubaCharter),
+            YorubaWrestling=>new InfluenceOrder(Hausa,HausaUniversity,540,YorubaCharter,true),
+            YorubaTwins=>new InfluenceOrder(Hausa,HausaUniversity,1500,YorubaCharter,true),
             MoroccanDrill=>new InfluenceOrder(Hausa,HausaUniversity,150,MoroccanCharter,true),
             JesuitSchools=>new InfluenceOrder(Ethiopian,MountainMonastery,150,JesuitCharter,true),
             PortuguesePowder=>new InfluenceOrder(Ethiopian,MountainMonastery,160,PortugueseCharter,true),
@@ -71,7 +74,8 @@ namespace Frontier
             var quote=InfluenceQuote(Rules,Players[player].civilization,item);
             if(quote.Cost==0)return "";
             if(quote.Civilization!=Players[player].civilization||
-                quote.Site!=site.def.id&&!(item==SonghaiRaid&&SonghaiRaidProducer(site.def.id))||quote.Research!=research)
+                quote.Site!=site.def.id&&!(item==SonghaiRaid&&SonghaiRaidProducer(site.def.id))&&
+                !(YorubaUnit(item)&&site.def.id==NativeEmbassy)||quote.Research!=research)
                 return "Requires "+Rules.Entity(quote.Site).name;
             if(quote.Alliance!=""&&!HasAlliance(Players[player].technologies,quote.Alliance))
                 return "Requires "+Rules.Tech(quote.Alliance).name;
@@ -106,7 +110,8 @@ namespace Frontier
                 MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,unit,definition.id):unit?.age??tech?.age??int.MaxValue;
             float duration=unit?.time??tech?.time??-1;
             return owner.state.civilization==quote.Civilization&&owner.state.age>=age&&
-                site.Alive&&site.Complete&&definition.id==quote.Site&&job.kind==(quote.Research?"Research":"Train")&&
+                site.Alive&&site.Complete&&(definition.id==quote.Site||YorubaUnit(job.item)&&definition.id==NativeEmbassy)&&
+                job.kind==(quote.Research?"Research":"Train")&&
                 (quote.Alliance==""||HasAlliance(owner.technologies,quote.Alliance))&&
                 job.count<=(unit?.batch??1)&&job.population==(unit?.population??0)*job.count&&
                 job.paid.Equals(IsPublicMercenary(job.item)?new Cost():(unit?.cost??tech?.cost??new Cost())*job.count)&&

@@ -36,6 +36,11 @@ namespace Frontier
                 yield return Maigadi;
                 if(HasAlliance(leader.technologies,HausaAkanAlliance))yield return HausaAkanMusketeer;
                 if(HasAlliance(leader.technologies,HausaBerberAlliance))yield return HausaBerberCamel;
+                if(HasYorubaAlliance(player))
+                {
+                    yield return YorubaLegionary;
+                    yield return YorubaEsoRider;
+                }
                 yield return HausaCannon;
             }
             else if(leader.civilization==Ethiopian)

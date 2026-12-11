@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveSonghaiRules(RuleCatalog rules)
         {
+            YorubaAllianceTests.RemoveYorubaRules(rules);
             rules.entities=rules.entities.Where(unit=>unit.id!=World.SonghaiCampBuilder).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.SonghaiCharter or World.SonghaiRaid or World.TimbuktuChronicle or World.MansaMusaEpic)).ToArray();
             rules.ageChoices=rules.ageChoices.Where(choice=>choice.tech!=World.SonghaiCharter||choice.age==2).ToArray();

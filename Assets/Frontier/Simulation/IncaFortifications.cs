@@ -90,7 +90,7 @@ namespace Frontier
         }
 
         private static float MinimumWeaponRange(EntityState actor,EntityState target,bool melee)=>
-            actor.def.id==IncaRidgeCitadel&&target.def.waterborne||actor.def.id==Griot&&melee?0:actor.def.minRange;
+            actor.def.id==IncaRidgeCitadel&&target.def.waterborne||melee&&actor.def.id is (Griot or YorubaLegionary)?0:actor.def.minRange;
 
         private float WeaponDistance(EntityState actor,EntityState target)=>
             actor.def.id==IncaRidgeCitadel&&target.def.kind==EntityKind.Unit?EdgeDistance(target,actor):EdgeDistance(actor,target);

@@ -909,7 +909,7 @@ namespace Frontier
                     continue;
                 }
                 bool incendiary=p.incendiary||sourceId=="flaming_arrow"||sourceId=="flying_crow";
-                bool jet=sourceId=="flamethrower",javelin=p.ridgeJavelin||ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
+                bool jet=sourceId=="flamethrower",javelin=p.ridgeJavelin||sourceId==World.YorubaLegionary||ProceduralArt.EthiopianJavelin122(sourceId),stone=sourceId==World.IncaSlinger;
                 bool arrow=ProceduralArt.FiresArrow(sourceId)||incendiary||javelin,bolt=sourceId is World.SpanishCrossbowman or World.PortugueseCrossbowman;
                 bool woundArrow=sourceId==World.IncaBowman&&p.kind==DamageKind.Ranged;
                 float arc=sourceId is "morutaru" or "hand_mortar" or "sebastopol_mortar"?3.4f:p.ridgeJavelin?1.7f:p.galleassRoundel?.45f:stone?1.8f:p.launchedGrenade?1.08f:p.incendiary?.95f:jet?.13f:javelin?.66f:p.splash>0?1.5f:.15f;

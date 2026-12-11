@@ -19,6 +19,7 @@ namespace Frontier
                 return GriotIntimidated(unit)?3/.6f:3;
             float period = AttackInterval(unit.def, melee);
             if(!melee && unit.def.id == "azap" && HasFlightArchery(unit))period-=.25f;
+            if (YorubaUnit(unit.def.id))period=YorubaWeaponPeriod(unit,melee,target,period);
             return !melee&&GriotIntimidated(unit)?period/.6f:period;
         }
     }

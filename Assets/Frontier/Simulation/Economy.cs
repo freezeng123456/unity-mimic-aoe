@@ -217,7 +217,7 @@ namespace Frontier
                 if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(SonghaiResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -792,6 +792,7 @@ namespace Frontier
                 var technology=Rules.Tech(j.item);
                 if(technology.levyCount>0&&!TryDeliverTownLevy(b,j,technology))return;
                 if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
+                if(j.item==YorubaTwins&&!TryDeliverYorubaTwins(b))return;
                 if(j.item!=SonghaiRaid)ApplyTechnology(b.owner,j.item);
                 if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
                 b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));
@@ -1226,6 +1227,7 @@ namespace Frontier
             var ratios=new Dictionary<int,float>();foreach(var e in Entities)if(e.Alive&&e.owner==player)ratios[e.id]=e.hp/MaxHp(e);
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
+            if(id==YorubaImperialCharter)ApplyTechnology(player,YorubaCharter);
             if(id==BerberaSeaport&&BerberaFishingBonus(player))
                 p.rewards.Add(new RewardJob{unit=DockWagon,technology=BerberaSeaport,count=1});
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}

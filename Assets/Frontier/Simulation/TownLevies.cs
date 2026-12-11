@@ -108,7 +108,12 @@ namespace Frontier
         {
             if(unit.def.healthDecay<=0||unit.hp<=1||dt<=0)return;
             if(unit.garrisonedIn!=0&&Get(unit.garrisonedIn)?.def.transportShip==true)return;
-            unit.hp=Mathf.Max(1,unit.hp-MaxHp(unit)*unit.def.healthDecay*dt);
+            float max=MaxHp(unit);
+            bool wrestling=HasYorubaWrestling(unit);
+            float floor=wrestling?max*.25f:1;
+            if(unit.hp<=floor)return;
+            float rate=unit.def.healthDecay*(wrestling?.75f:1);
+            unit.hp=Mathf.Max(floor,unit.hp-max*rate*dt);
         }
     }
 }

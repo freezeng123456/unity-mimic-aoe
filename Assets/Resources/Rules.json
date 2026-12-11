@@ -14054,7 +14054,8 @@
     {
       "id": "african_levied_gunner",
       "name": "Levied Gunner",
-      "description": "A modest Palace firearm levy for 90 Influence.",
+      "description": "A Palace firearm levy for 90 Influence. Loses health over time.",
+      "healthDecay": 0.01,
       "producer": "hausa_palace",
       "civilization": "",
       "kind": 0,
@@ -15314,6 +15315,96 @@
         "tower"
       ],
       "killXp": 25
+    },
+    {
+      "id": "hausa_yoruba_legionary",
+      "name": "Oyo Legionary",
+      "description": "Shielded javelin infantry. Throws faster at close range and counters cavalry in melee.",
+      "producer": "",
+      "civilization": "hausa",
+      "kind": 0,
+      "cost": {},
+      "age": 4,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "tags": 3,
+      "hp": 220,
+      "radius": 0.42,
+      "speed": 4,
+      "vision": 16,
+      "time": 50,
+      "population": 1,
+      "trainingLimit": 8,
+      "damage": 26,
+      "meleeDamage": 16,
+      "siegeDamage": 16,
+      "range": 16,
+      "minRange": 2,
+      "siegeRange": 6,
+      "period": 3,
+      "meleePeriod": 1.5,
+      "projectileSpeed": 24,
+      "damageKind": 1,
+      "rangedResist": 0.25,
+      "trainXp": 18,
+      "killXp": 18,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ]
+    },
+    {
+      "id": "hausa_yoruba_eso_rider",
+      "name": "Eso Rider",
+      "description": "A shock lancer who loses health over time and attacks faster as it falls.",
+      "producer": "",
+      "civilization": "hausa",
+      "kind": 0,
+      "cost": {},
+      "age": 4,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "tags": 24,
+      "hp": 200,
+      "radius": 0.65,
+      "speed": 7.5,
+      "vision": 15,
+      "time": 20,
+      "population": 2,
+      "trainingLimit": 5,
+      "damage": 35,
+      "meleeDamage": 35,
+      "siegeDamage": 15,
+      "range": 1.5,
+      "period": 2,
+      "meleePeriod": 2,
+      "windup": 0.3,
+      "projectileSpeed": 0,
+      "meleeResist": 0.55,
+      "rangedResist": 0.55,
+      "healthDecay": 0.0075,
+      "trainXp": 18,
+      "killXp": 18,
+      "meleeBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 2,
+          "multiplier": 0.67
+        },
+        {
+          "tags": 64,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 128,
+          "multiplier": 0.25
+        }
+      ]
     }
   ],
   "techs": [
@@ -24400,6 +24491,44 @@
       "age": 2,
       "requires": "hausa_songhai_charter",
       "time": 10,
+      "cost": {}
+    },
+    {
+      "id": "hausa_yoruba_charter",
+      "name": "Yoruba Alliance",
+      "description": "Train Oyo Legionaries and Eso Riders. Unlocks Yoruba Twins and Yoruba Wrestling.",
+      "civilization": "hausa",
+      "building": "",
+      "age": 4
+    },
+    {
+      "id": "hausa_yoruba_imperial_charter",
+      "name": "Yoruba Alliance",
+      "description": "Train Oyo Legionaries and Eso Riders. Unlocks Yoruba Twins and Yoruba Wrestling.",
+      "civilization": "hausa",
+      "building": "",
+      "age": 5
+    },
+    {
+      "id": "hausa_yoruba_twins",
+      "name": "Yoruba Twins",
+      "description": "Muster one additional unit for each living Oyo Legionary and Eso Rider. Requires housing and clear ground.",
+      "civilization": "hausa",
+      "building": "hausa_university",
+      "age": 4,
+      "requires": "hausa_yoruba_charter",
+      "time": 60,
+      "cost": {}
+    },
+    {
+      "id": "hausa_yoruba_wrestling",
+      "name": "Yoruba Wrestling",
+      "description": "Eso Riders and Levied Gunners lose health 25% more slowly and their decay stops at 25% health.",
+      "civilization": "hausa",
+      "building": "hausa_university",
+      "age": 4,
+      "requires": "hausa_yoruba_charter",
+      "time": 40,
       "cost": {}
     }
   ],
@@ -35296,6 +35425,28 @@
       "crates": {
         "coin": 2000
       }
+    },
+    {
+      "id": "hausa_yoruba_alliance_4",
+      "name": "Yoruba Alliance",
+      "description": "Unlocks Yoruba Twins and Yoruba Wrestling at the University.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "hausa_yoruba_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {}
+    },
+    {
+      "id": "hausa_yoruba_alliance_5",
+      "name": "Yoruba Alliance",
+      "description": "Unlocks Yoruba Twins and Yoruba Wrestling at the University.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "hausa_yoruba_imperial_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {}
     }
   ],
   "neutralAllies": [
@@ -36028,6 +36179,30 @@
       "unit": "ethiopian_somali_javelin",
       "producer": "ethiopian_palace",
       "age": 2
+    },
+    {
+      "technology": "hausa_yoruba_charter",
+      "unit": "hausa_yoruba_legionary",
+      "producer": "hausa_palace",
+      "age": 4
+    },
+    {
+      "technology": "hausa_yoruba_charter",
+      "unit": "hausa_yoruba_eso_rider",
+      "producer": "hausa_palace",
+      "age": 4
+    },
+    {
+      "technology": "hausa_yoruba_charter",
+      "unit": "hausa_yoruba_legionary",
+      "producer": "native_embassy",
+      "age": 4
+    },
+    {
+      "technology": "hausa_yoruba_charter",
+      "unit": "hausa_yoruba_eso_rider",
+      "producer": "native_embassy",
+      "age": 4
     }
   ]
 }

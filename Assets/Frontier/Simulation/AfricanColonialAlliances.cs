@@ -28,7 +28,8 @@ namespace Frontier
         static readonly int[] AllianceInfluenceTokens={100,100,100};
 
         public static int AllianceInfluenceReward(string technology)
-            =>technology is AkanCharter or BerberCharter or SomaliCharter?300:0;
+            =>YorubaTokens(technology) is int[] tokens?tokens.Length*500:
+                technology is AkanCharter or BerberCharter or SomaliCharter?300:0;
 
         public static int AllianceExperienceReward(string technology)
             =>technology is JesuitCharter or MoroccanCharter?400:0;
@@ -55,6 +56,7 @@ namespace Frontier
         static bool AlreadyChosenAlliance(ICollection<string> technologies,AgeChoiceDef choice)=>choice?.id switch
         {
             string id when SonghaiAgeChoice(id)=>technologies.Contains(SonghaiCharter),
+            _ when YorubaAllianceTech(choice?.tech)=>technologies.Contains(YorubaCharter),
             "hausa_akan_alliance_3"=>technologies.Contains(AkanCharter),
             "hausa_berber_alliance_3"=>technologies.Contains(BerberCharter),
             "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
@@ -64,7 +66,7 @@ namespace Frontier
         };
 
         static bool EmbassyCharter(ICollection<string> technologies)=>technologies.Contains(AkanCharter)||
-            technologies.Contains(BerberCharter)||technologies.Contains(SomaliCharter);
+            technologies.Contains(BerberCharter)||technologies.Contains(SomaliCharter)||technologies.Contains(YorubaCharter);
 
         public static string AllianceBuilderProject(string unit)=>unit switch
         {
@@ -139,7 +141,7 @@ namespace Frontier
             var receiver=FindReceiver(player.id);
             if(receiver==null)
             {reward.waiting="Alliance tokens need a completed land receiver";return true;}
-            if(!SpawnCrates(player.id,receiver.position,default,deliveryReceiver:receiver,influenceTokens:AllianceInfluenceTokens))
+            if(!SpawnCrates(player.id,receiver.position,default,deliveryReceiver:receiver,influenceTokens:YorubaTokens(reward.technology)??AllianceInfluenceTokens))
             {reward.waiting="Alliance token landing area blocked";return true;}
             player.rewards.Remove(reward);
             Emit("AllianceInfluenceDelivered",player.id,receiver.id,reward.technology,AllianceInfluenceReward(reward.technology));

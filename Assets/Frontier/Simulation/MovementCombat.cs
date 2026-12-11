@@ -505,6 +505,7 @@ namespace Frontier
         }
         private static float TargetMultiplier(EntityDef weapon,EntityDef target,bool melee)
         {
+            if(weapon.id==YorubaEsoRider&&melee&&(target.tags&Tags.HeavyInfantry)!=0)return .67f;
             float multiplier=MatchingMultiplier(weapon.bonuses,target.tags);
             if(melee)
                 multiplier=Mathf.Max(multiplier,MatchingMultiplier(weapon.meleeBonuses,target.tags));

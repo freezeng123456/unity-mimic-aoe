@@ -69,7 +69,7 @@ namespace Frontier
             return HasLoyalWarriors(player)?LoyalWarriorPrice(price):price;
         }
 
-        static bool LoyalPalaceUnit(string id)=>IsPublicMercenary(id)||id is HausaAkanMusketeer or HausaBerberCamel or
+        static bool LoyalPalaceUnit(string id)=>IsPublicMercenary(id)||YorubaUnit(id)||id is HausaAkanMusketeer or HausaBerberCamel or
             EthiopianPortugueseMusketeer or EthiopianSomaliJavelin or RotaryCamel;
 
         static Cost LoyalIrregularCost(Cost cost)=>new Cost(

@@ -148,6 +148,8 @@ namespace Frontier
                     3 or 4 when !world.HasSonghaiAlliance(player)&&
                         (world.SonghaiPayout(player,World.TimbuktuChronicle)>500||world.SonghaiPayout(player,World.MansaMusaEpic)>400)
                         =>"songhai_alliance",
+                    3 or 4 when world.Rules.Tech(World.YorubaCharter)!=null&&!world.HasYorubaAlliance(player)
+                        =>"yoruba_alliance",
                     _=>""
                 };
             if(civ==World.Ethiopian)

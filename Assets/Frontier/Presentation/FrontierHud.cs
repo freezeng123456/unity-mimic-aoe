@@ -1476,14 +1476,16 @@ namespace Frontier
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
-                if(technology!=null&&p.civilization is not (World.UnitedStates or World.Mexico))
+                if(technology!=null&&!World.YorubaAllianceTech(choice.tech)&&p.civilization is not (World.UnitedStates or World.Mexico))
                 {
                     string effect=TechSummary(technology);
                     if(string.IsNullOrEmpty(effect))effect=technology.description;
                     rewards.Add(string.IsNullOrEmpty(effect)?technology.name:technology.name+" · "+effect);
                 }
                 string training="";
-                if(!string.IsNullOrEmpty(choice.tech)&&game.Rules.productionCharters!=null)
+                if(World.YorubaAllianceTech(choice.tech))
+                    training="\n<color=#D1B86E>Oyo Legionaries and Eso Riders at Palace or Native Embassy</color>";
+                else if(!string.IsNullOrEmpty(choice.tech)&&game.Rules.productionCharters!=null)
                     foreach(var charter in game.Rules.productionCharters)
                     {
                         if(charter==null||charter.technology!=choice.tech)continue;

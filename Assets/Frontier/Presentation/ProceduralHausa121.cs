@@ -32,12 +32,13 @@ namespace Frontier
             bool localWorker=civilization=="hausa"&&entity.Worker;
             bool localScout=civilization=="hausa"&&id=="explorer";
             bool rotary=id is World.RotaryCamel or World.GatlingCamel;
-            bool heavy=id is "lifidi_knight" or World.SennarHorseman;
+            bool heavy=id is "lifidi_knight" or World.SennarHorseman or World.YorubaEsoRider;
+            bool legionary=id==World.YorubaLegionary;
             bool guard=id is "maigadi" or World.DuneGuard;
             bool camel=rotary||id is "hausa_berber_camel" or "ally_berber_camel";
             bool mounted=heavy||camel||id is "hausa_raider" or World.DesertRider;
             bool archer=id is "fulani_archer" or World.DesertBowman;
-            if(!mounted&&!guard&&!archer&&!localWorker&&!localScout&&id is not ("hausa_akan_musketeer" or World.LeviedGunner))return false;
+            if(!mounted&&!guard&&!archer&&!legionary&&!localWorker&&!localScout&&id is not ("hausa_akan_musketeer" or World.LeviedGunner))return false;
 
             Color cloth=id switch
             {
@@ -51,6 +52,8 @@ namespace Frontier
                 World.DesertBowman or World.DesertRider=>new Color(.71f,.50f,.28f),
                 World.DuneGuard or World.LeviedGunner=>new Color(.44f,.39f,.31f),
                 World.SennarHorseman=>new Color(.27f,.28f,.38f),
+                World.YorubaEsoRider=>new Color(.60f,.27f,.19f),
+                World.YorubaLegionary=>new Color(.29f,.43f,.52f),
                 World.RotaryCamel or World.GatlingCamel=>new Color(.57f,.52f,.36f),
                 _=>new Color(.62f,.55f,.40f)
             };
@@ -116,6 +119,16 @@ namespace Frontier
                 return true;
             }
             rig.WeaponPivot=Pivot(rig.RightHand,"Weapon pivot",Vector3.zero);
+            if(legionary)
+            {
+                rig.JavelinThrow=true;
+                rig.SwordAndShield=true;
+                rig.Weapon=Pivot(rig.WeaponPivot,"Oyo throwing javelin",Vector3.zero);
+                EthiopiaJavelin122(rig.Weapon,team,1.36f);
+                rig.Shield=Pivot(rig.LeftHand,"Oyo hide shield",new Vector3(-.04f,.09f,.11f));
+                EthiopiaShield122(rig.Shield,team,.35f);
+                return true;
+            }
             rig.Weapon=Pivot(rig.WeaponPivot,guard||id=="hausa_akan_musketeer"?"Long trade musket":
                 heavy?"Mounted lance":camel?"Camel rider's carbine":"Light cavalry sabre",Vector3.zero);
             if(heavy)HausaLance121(rig.Weapon,team,2.48f);

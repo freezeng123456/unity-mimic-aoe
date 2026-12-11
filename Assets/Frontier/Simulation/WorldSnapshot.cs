@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveYorubaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSonghaiRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaExpansionRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveGriotRules(previous)&&hash==RulesHash(previous))return true;
@@ -298,6 +299,7 @@ namespace Frontier
             var tribalMarketplaceClaims=new HashSet<int>();
             var pendingConsulateResearch=new HashSet<(int,string)>();
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
+            var pendingYorubaResearch=new HashSet<(int,string)>();
             var pendingSpanishInfantryResearch=new HashSet<(int,string)>();
             var pendingPortugueseInfantryResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
@@ -489,11 +491,14 @@ namespace Frontier
                 var churchRewards=new HashSet<string>();
                 var coastalRewards=new HashSet<(string,int)>();
                 var contractorRewards=new HashSet<string>();
-                int colonialCharters=0,allianceTokenRewards=0,kingdomRewards=0;
+                int colonialCharters=0,kingdomRewards=0;
+                var allianceTokenRewards=new HashSet<string>();
                 var allianceBuilderRewards=new HashSet<string>();
                 var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
+                    if(YorubaAllianceTech(technology)||YorubaResearch(technology))
+                        Require(ValidYorubaTechnology(rules,p,technology),"Yoruba technology ownership");
                     if(IsColonialCharter(technology))
                         Require(rules.Tech(technology)?.civilization==diplomacy.civilization&&diplomacy.age>=2&&++colonialCharters==1,
                             "African colonial alliance charter");
@@ -523,7 +528,10 @@ namespace Frontier
                             (reward.unit==DockWagon&&reward.count==1||reward.unit=="fishing_boat"&&reward.count>0&&
                                 reward.count<=p.state.shipsSent-p.shipments.Length),"Berbera port reward");
                     if(AllianceInfluenceReward(reward?.technology)>0)
-                        Require(Array.IndexOf(p.technologies,reward.technology)>=0&&++allianceTokenRewards==1&&
+                        Require(Array.IndexOf(p.technologies,reward.technology)>=0&&
+                            (!YorubaAllianceTech(reward.technology)||reward.technology==
+                                (Array.IndexOf(p.technologies,YorubaImperialCharter)>=0?YorubaImperialCharter:YorubaCharter))&&
+                            allianceTokenRewards.Add(reward.technology)&&
                             string.IsNullOrEmpty(reward.unit)&&reward.count==0&&reward.crates.Equals(new Cost()),"African alliance tokens");
                     if(IsAllianceBuilder(reward?.unit)&&reward.unit!=KingdomBuilder)
                         Require(rules.Entity(reward.unit)!=null&&CanReceiveAllianceBuilder(reward.unit,diplomacy.civilization,p.technologies)&&
@@ -832,6 +840,9 @@ namespace Frontier
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3,"Ridgeworks ownership");
                 if(definition.id==MountainMonasteryBuilder&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Ethiopian&&s.players[e.owner].state.age>=2,"Monastery Builder ownership");
+                if(YorubaUnit(definition.id)&&e.Alive&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&ValidYorubaTechnology(rules,s.players[e.owner],YorubaCharter)&&
+                        Array.IndexOf(s.players[e.owner].technologies,YorubaCharter)>=0,"Yoruba warrior ownership");
                 if(IsAllianceBuilder(definition.id)&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&(definition.id is not (KingdomBuilder or SonghaiCampBuilder)||s.players[e.owner].state.age>=2)&&
                         CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies),
@@ -1033,6 +1044,9 @@ namespace Frontier
                         if(SomaliEconomyResearch(job.item))
                             Require((job.item!=BerberaSeaport||!independence)&&
                                 ValidSomaliResearchOwner(rules,s.players[e.owner],job.item,savedLayout.HasWater),"Somali economy research receipt");
+                        if(YorubaResearch(job.item))
+                            Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&
+                                pendingYorubaResearch.Add((e.owner,job.item)),"Yoruba research receipt");
                         if(IsHausaExpansionResearch(job.item)||job.item is TimbuktuChronicle or MansaMusaEpic)
                             Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0,"Hausa research receipt");
                         influencePaidPopulation[e.owner]+=job.population;

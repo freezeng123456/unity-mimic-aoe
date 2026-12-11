@@ -93,6 +93,14 @@ namespace Frontier
                 if(world.SonghaiPayout(player,World.TimbuktuChronicle)>650&&Research(World.TimbuktuChronicle))return true;
                 if(world.SonghaiPayout(player,World.MansaMusaEpic)>500&&leader.resources.coin<1500&&Research(World.MansaMusaEpic))return true;
             }
+            if(producer.def.id==World.HausaUniversity&&world.HasYorubaAlliance(player))
+            {
+                int riders=world.UnitCountIncludingProduction(player,World.YorubaEsoRider);
+                int legionaries=world.UnitCountIncludingProduction(player,World.YorubaLegionary);
+                if(riders>=2&&Research(World.YorubaWrestling))return true;
+                if(riders+legionaries>=5&&leader.usedPopulation+leader.reservedPopulation+riders*2+legionaries<=leader.populationCap&&
+                    Research(World.YorubaTwins))return true;
+            }
             if(producer.def.id==World.HausaUniversity&&workers>=14)
             {
                 if(Research(World.BanzaBakwai))return true;
