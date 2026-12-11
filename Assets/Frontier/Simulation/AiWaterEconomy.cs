@@ -275,7 +275,7 @@ namespace Frontier
         {
             foreach(var boat in own)
             {
-                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
+                if(!boat.Alive||!boat.def.fishingBoat||IsAssignedToAllyNavalAttack(boat.id)||boat.def.id==World.TexasSteamer||boat.def.id==World.IncaRaft&&!world.TreatyActive||boat.def.transportShip&&
                     (boat.occupants.Count>0||navalOperations.UsesTransportHull(boat.id)||boat.orders.Count>0&&
                         (boat.orders.Peek().kind==OrderKind.TransportBerth||boat.orders.Peek().kind==OrderKind.Disembark)))continue;
                 AssignFishingUnit(boat,own,enemies);

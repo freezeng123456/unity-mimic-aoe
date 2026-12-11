@@ -85,7 +85,7 @@ namespace Frontier
                 {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||enemy.def.id==World.TexasIronclad||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen||World.IsGalleon(enemy.def.id)||enemy.def.id==World.Galleass;}
                 if(enemy.def.kind==EntityKind.Building&&ReachableShoreTarget(origin,enemy,gunboat,ref budget))shoreTarget=true;
             }
-            string trainingTransport=World.TrainingTransportFor(p.civilization);
+            string trainingTransport=world.HasTexasRevolt(player)?World.TexasSteamer:World.TrainingTransportFor(p.civilization);
             int defenseGunboats=Mathf.Clamp(hostileFleet,0,2);
             if(Available(gunboat.id)&&Count(gunboat.id)<defenseGunboats)result.nextShip=gunboat.id;
             else if((heavyFleet||shoreTarget)&&Available(World.TexasIronclad)&&world.HasTexasRevolt(player)&&

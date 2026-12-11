@@ -4892,6 +4892,60 @@
       "transportCapacity": 24
     },
     {
+      "id": "mx_texas_steamer",
+      "name": "Steamer",
+      "description": "Armed paddle steamer. Carries troops, recruits near visible shores, gathers fish and builds Docks from the water.",
+      "producer": "dock",
+      "civilization": "mexico",
+      "kind": 0,
+      "tags": 2048,
+      "cost": {
+        "wood": 250,
+        "coin": 650
+      },
+      "hp": 1200,
+      "radius": 1.14,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.35,
+      "vision": 24,
+      "damage": 45,
+      "meleeDamage": 0,
+      "siegeDamage": 52,
+      "range": 15.5,
+      "period": 2.55,
+      "windup": 0.5,
+      "projectileSpeed": 25,
+      "splash": 0.9,
+      "damageKind": 1,
+      "rangedResist": 0.35,
+      "siegeResist": 0.16,
+      "time": 43,
+      "population": 4,
+      "age": 4,
+      "batch": 1,
+      "bonuses": [],
+      "gatherMultiplier": 0.85,
+      "buildXp": 0,
+      "trainXp": 54,
+      "killXp": 70,
+      "waterborne": true,
+      "civilian": false,
+      "fishingBoat": true,
+      "constructs": [
+        "dock"
+      ],
+      "repairCost": {
+        "wood": 250,
+        "coin": 650
+      },
+      "canReceiveHealing": false,
+      "requiredRevolution": "rev_mexico_texas",
+      "trainingLimit": 3,
+      "transportShip": true,
+      "transportCapacity": 24
+    },
+    {
       "id": "mx_texas_ironclad",
       "name": "Ironclad",
       "description": "Armored steam warship. Carries land units and bombards a marked coastal building with a long-recharge shell.",
@@ -21754,6 +21808,17 @@
       "revolutionOnly": true
     },
     {
+      "id": "mx_texas_dual_fleet",
+      "name": "1 Ironclad + 1 Steamer",
+      "description": "Sends both ships together to a completed harbor. The Steamer ferries troops, recruits near shore, fishes and builds Docks.",
+      "unit": "mx_texas_ironclad",
+      "count": 1,
+      "travel": 43,
+      "civilization": "mexico",
+      "age": 4,
+      "revolutionOnly": true
+    },
+    {
       "id": "mx_texas_ironclad_shipment",
       "name": "1 Ironclad",
       "description": "Send one Ironclad to a completed harbor. Ship again when a hull slot opens.",
@@ -31897,6 +31962,7 @@
         "mx_texas_gonzales_guns",
         "mx_texas_navy",
         "mx_texas_ironclad_shipment",
+        "mx_texas_dual_fleet",
         "mx_texas_robber_barons",
         "mx_texas_fortified_haciendas",
         "mx_texas_hacienda_wagons",

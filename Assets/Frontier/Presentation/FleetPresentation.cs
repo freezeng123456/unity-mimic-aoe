@@ -42,6 +42,27 @@ namespace Frontier
                 var cannon=new GameObject("Frigate broadside recoil").transform;cannon.SetParent(root,false);cannon.localPosition=new Vector3(.65f,.64f,.2f);
                 var iron=new ArchitecturalGeometry();iron.Cylinder(Vector3.zero,.12f,.61f,Iron,14,Quaternion.Euler(0,0,90));iron.Create(cannon,"Frigate recoil battery");rig.Barrel=cannon;rig.ArtilleryRecoil=.10f;
             }
+            else if(role==World.TexasSteamer)
+            {
+                var ivory=ArchitecturalMaterials.Get(Surface.Wood,new Color(.76f,.68f,.53f));
+                deck.Box(new Vector3(0,.66f,-.56f),new Vector3(1.36f,.56f,1.38f),ivory);
+                deck.Box(new Vector3(0,.99f,-.56f),new Vector3(1.62f,.09f,1.58f),DarkWood);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    for(int i=0;i<3;i++)
+                        deck.Box(new Vector3(side*.69f,.74f,-1.02f+i*.44f),new Vector3(.035f,.24f,.28f),Iron);
+                    var wheel=new Vector3(side*.98f,.36f,-.03f);
+                    deck.Cylinder(wheel,.49f,.28f,DarkWood,16,Quaternion.Euler(0,0,90));
+                    deck.Cylinder(wheel+Vector3.right*side*.145f,.39f,.035f,ivory,16,Quaternion.Euler(0,0,90));
+                    deck.Cylinder(wheel+Vector3.right*side*.17f,.14f,.03f,Iron,12,Quaternion.Euler(0,0,90));
+                }
+                deck.Cylinder(new Vector3(0,1.20f,.47f),.17f,1.12f,Iron,16);
+                deck.Cylinder(new Vector3(0,1.76f,.47f),.22f,.075f,Iron,16);
+                deck.Box(new Vector3(0,.45f,1.31f),new Vector3(.83f,.11f,.81f),PaleWood);
+                deck.Cylinder(new Vector3(0,.60f,1.55f),.10f,.60f,Iron,14,Quaternion.Euler(90,0,0));
+                motion.SetMuzzle(new Vector3(0,.60f,1.85f),false);
+                motion.AddCrew(deck,new Vector3(.39f,.44f,.72f),owner,true);
+            }
             else if(ironclad)
             {
                 var armor=ArchitecturalMaterials.Get(Surface.Metal,new Color(.29f,.30f,.28f));

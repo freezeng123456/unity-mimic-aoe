@@ -81,7 +81,7 @@ namespace Frontier.Tests
 
             yield return Press(Key.H);
             yield return new WaitForSecondsRealtime(.28f);
-            yield return Click(ButtonCenter(FindButton("1 IRONCLAD")));
+            yield return Click(ButtonCenter(FindButton("1 IRONCLAD  ·  AGE")));
             Assert.AreEqual(World.TexasIroncladCard,player.shipments.Single().card);
             world.Tick(world.Rules.Card(World.TexasIroncladCard).travel+.1f);
             yield return Press(Key.Escape);
@@ -107,6 +107,51 @@ namespace Frontier.Tests
             Assert.IsFalse(FindButton("COASTAL BOMBARDMENT").interactable);
             world.Tick(2.1f);
             Assert.AreEqual(world.MaxHp(target)-600,target.hp,.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator PairedFleetCardDeliversBothShipsAndSteamerRecruitsFromTheHud()
+        {
+            game.PlayerCivilization=World.Mexico;
+            game.OpponentCivilization="france";
+            game.MatchSeed=314159;
+            game.SelectedMap=MapTopology.River;
+            game.StartMatch();
+            var world=game.World;
+            var player=world.Players[0];
+            player.age=4;
+            player.resources=new Cost(6500,6500,6500);
+            world.AwardXp(0,3000,0,"Texas fleet input");
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            for(int i=0;i<3;i++)world.Spawn("house",0,town.position+new Vector2(-9,-12+i*7));
+            world.Spawn("dock",0,new Vector2(55,28));
+            var revolt=world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{town.id}});
+            Assert.IsTrue(revolt.accepted,revolt.reason);
+            world.Tick(15.1f);
+
+            yield return Press(Key.H);
+            yield return new WaitForSecondsRealtime(.28f);
+            var card=FindButton("1 IRONCLAD + 1 STEAMER");
+            Assert.IsTrue(card.name.Contains("10 population"));
+            Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(label=>label.text=="2 SHIPS"));
+            yield return Click(ButtonCenter(card));
+            Assert.AreEqual(World.TexasDualFleetCard,player.shipments.Single().card);
+            world.Tick(world.Rules.Card(World.TexasDualFleetCard).travel+.1f);
+            yield return Press(Key.Escape);
+            var ship=world.Entities.Single(e=>e.Alive&&e.def.id==World.TexasSteamer);
+            Assert.IsTrue(world.Entities.Any(e=>e.Alive&&e.def.id==World.TexasIronclad));
+            ship.position=new Vector2(61.8f,34);
+            world.Fog.Tick(world.Entities);
+            game.Controls.Select(ship);
+            yield return Ready();
+            yield return Click(ButtonCenter(FindButton("RECRUIT TROOPS")));
+            var regular=FindButton(world.Rules.Entity(World.TexasRegular).name+" ×");
+            Assert.IsTrue(regular.interactable,regular.name);
+            yield return Click(ButtonCenter(regular));
+            Assert.AreEqual(World.TexasRegular,ship.queue.Single().item);
+            world.Tick(world.Rules.Entity(World.TexasRegular).time+.1f);
+            var recruit=world.Entities.Single(e=>e.owner==0&&e.def.id==World.TexasRegular);
+            Assert.IsFalse(world.IsWater(recruit.position));
         }
 
         [UnityTest]

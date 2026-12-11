@@ -408,7 +408,8 @@ namespace Frontier
                 if(c.order==OrderKind.Scout&&!CanScout(e))continue;
                 if(c.order==OrderKind.SurveyResource&&!CanSurveyResource(e,survey))continue;
                 if(c.order==OrderKind.Gather&&!CanGather(e,target))continue;
-                if(c.order==OrderKind.Build&&!CanConstruct(e,target))continue;
+                if(c.order==OrderKind.Build&&(!CanConstruct(e,target)||
+                    e.def.id==TexasSteamer&&!TrySteamerDockApproach(e,target.def,target.position,out _)))continue;
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Garrison&&!CanUseShelter(e,target))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
@@ -511,6 +512,11 @@ namespace Frontier
         public Vector2 WorkPoint(EntityState target,EntityState worker)
         {
             var delta=worker.position-target.position;if(delta.sqrMagnitude<.01f)delta=Vector2.right;
+            if(target.def.id=="dock"&&worker.def.id==TexasSteamer)
+            {
+                Vector2 direction=DockWaterDirection(target.position);
+                return target.position+direction*(DockQuayLength+worker.def.radius+.7f);
+            }
             if(IsIncaMilitaryShelter(target.def.id)||IsPalisade(target.def.id))
             {
                 Vector2 surface=WorkContactSurface(target,worker.position);

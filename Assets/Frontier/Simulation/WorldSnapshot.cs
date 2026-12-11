@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveTexasSteamerRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasNavyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasEconomyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasFortificationRules(previous)&&hash==RulesHash(previous))return true;
@@ -384,6 +385,10 @@ namespace Frontier
                 {
                     var card=rules.Card(shipment?.card);
                     Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
+                    if(card.id==TexasDualFleetCard)
+                        Require(!independence&&p.state.revolutionId==TexasRevolt&&p.state.politicalPhase!=PoliticalPhase.Empire&&
+                            p.state.age>=card.age&&Array.IndexOf(p.sentCards,card.id)>=0&&shipment.elapsed>=0&&
+                            Array.FindAll(p.shipments,job=>job?.card==card.id).Length==1,"Texas paired fleet shipment");
                     if(IsEdibleLivestock(card.unit))
                     {
                         Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
@@ -1167,7 +1172,7 @@ namespace Frontier
                         var owner=s.players[e.owner];
                         var recruit=rules.Entity(job.item);
                         Require(recruit!=null&&
-                            TrainingTransportFor(owner.state.civilization)==(shipRecruitment?definition.id:job.item)&&
+                            ValidTrainingTransportOwner(owner,shipRecruitment?definition.id:job.item)&&
                             (shipRecruitment?saved.orders.Length==0&&e.fireAt<0:definition.id=="dock")&&
                             ValidTrainingTransportReceipt(rules,owner,definition.id,recruit,job,independence),
                             "Training transport receipt");

@@ -23,7 +23,7 @@ namespace Frontier
 
         internal static bool IsGalleon(string definition) => definition is Galleon or PortugueseGalleon;
 
-        internal static bool IsTrainingTransport(string definition) => definition is Fluyt or Galleass || IsGalleon(definition);
+        internal static bool IsTrainingTransport(string definition) => definition is Fluyt or Galleass or TexasSteamer || IsGalleon(definition);
 
         internal static bool IsTrainingTransportRecruiting(EntityState ship) =>
             ship != null && IsTrainingTransport(ship.def.id) && ship.queue.Count > 0;
@@ -56,9 +56,14 @@ namespace Frontier
                 if (shipment == arriving) continue;
                 var card = Rules.Card(shipment.card);
                 if (card?.unit == definition) count += card.count;
+                if (definition==TexasSteamer&&card?.id==TexasDualFleetCard) count++;
             }
             return count;
         }
+
+        private static bool ValidTrainingTransportOwner(PlayerSnapshot owner,string ship) =>
+            ship==TexasSteamer?owner.state.revolutionId==TexasRevolt&&owner.state.politicalPhase!=PoliticalPhase.Empire:
+                TrainingTransportFor(owner.state.civilization)==ship;
 
         private static bool ValidTrainingTransportReceipt(RuleCatalog rules, PlayerSnapshot player, string producer,
             EntityDef recruit, ProductionJob job, bool independence)

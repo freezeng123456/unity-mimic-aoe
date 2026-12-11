@@ -29,7 +29,7 @@ namespace Frontier
             if(card==null)return 0;
             var cargo=ShipmentUnit(player,card);
             return PopulationCost(player,cargo)*ShipmentCargoCount(player,card,shipment)+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card)+
-                (DelhiShipmentSettler(player,card)?.population??0);
+                (DelhiShipmentSettler(player,card)?.population??0)+PopulationCost(player,AdditionalNavalCargo(card));
         }
         private EntityDef OpeningWorkerDefinition(int player)=>Players[player].civilization==German?Rules.Entity(SettlerWagon):WorkerDefinition(player);
         public float AutoRecruitSeconds(int player)

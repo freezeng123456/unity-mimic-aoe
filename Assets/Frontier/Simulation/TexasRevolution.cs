@@ -32,7 +32,7 @@ namespace Frontier
 
         private static bool TexasInfantryProducer(string unit, string producer) =>
             TexasInfantry(unit) && (producer is "barracks" or IndependenceFort ||
-                (unit == TexasVolunteer ? producer == "town" : producer == Galleon));
+                (unit == TexasVolunteer ? producer is "town" or TexasSteamer : producer is Galleon or TexasSteamer));
 
         public static float TexasMusterSeconds(string unit) => unit switch
         {

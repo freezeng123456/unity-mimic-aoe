@@ -65,7 +65,8 @@ namespace Frontier
                 P(actor.owner)!=null&&IsPlayerActive(actor.owner)&&EntityAvailable(actor.owner,actor.def)&&building!=null&&building.id is not (CaliforniaStandard or TexasInspiringFlag)&&
                 building.kind==EntityKind.Building&&!IsPalisadeGate(building.id)&&(building.id!="factory"||IndependenceActive)&&
                 (building.id!=Dojo||actor.def.id==DojoRickshaw)&&EntityAvailable(actor.owner,building)&&
-                (building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
+                (actor.def.id==TexasSteamer?building.id=="dock"&&IsWater(actor.position)&&!IsTrainingTransportRecruiting(actor):
+                 building.id==FishTrap?actor.def.fishingBoat&&actor.def.waterborne&&IsWater(actor.position):
                     !actor.def.waterborne&&CanOpenConstruction(actor)&&(actor.def.id==FieldWorksWagon?IsFieldWorksBuilding(actor.owner,building.id):
                         actor.Worker||Array.IndexOf(actor.def.constructs??Array.Empty<string>(),building.id)>=0));
         }
@@ -326,6 +327,11 @@ namespace Frontier
                     workers.RemoveAll(boat=>!CanReachFishTrapFoundation(boat,d,c.point));
                     if(workers.Count==0)return CommandResult.Fail("No selected fishing vessel can reach that site");
                 }
+                if(c.item=="dock")
+                {
+                    workers.RemoveAll(ship=>ship.def.id==TexasSteamer&&!TrySteamerDockApproach(ship,d,c.point,out _));
+                    if(workers.Count==0)return CommandResult.Fail("No selected Steamer can reach the quay from the water");
+                }
                 var cost=EntityCost(c.player,d);Pay(c.player,cost,workers[0].id,"Foundation "+d.name);
                 var placed=Spawn(c.item,c.player,c.point,false);placed.paidConstruction=cost;ApplyPrefab(placed);
                 if(c.item==MountainMonastery)
@@ -466,6 +472,8 @@ namespace Frontier
             {
                 string reason=UnitLimitReason(player,shippedUnit,ShipmentCargoCount(player,card));
                 if(reason!="")return reason;
+                var second=AdditionalNavalCargo(card);
+                if(second!=null&&(reason=UnitLimitReason(player,second,1))!="")return reason;
             }
             if(Rules.Entity(card.unit)?.waterborne==true)
             {if(!Layout.HasWater)return "Naval shipment needs water";if(FindNavalReceiver(player)==null)return "Build a completed harbor for this shipment";}
@@ -878,6 +886,8 @@ namespace Frontier
             int cargoCount=ShipmentCargoCount(p.id,card,shipment);
             var d=(card.id is SpanishReconquistaCard or TexasSettlementCard)&&cargoCount==0?null:ShipmentUnit(p.id,card);
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
+            var secondShip=AdditionalNavalCargo(card);
+            List<Vector2> pairedPositions=null;
             var wagon=card.paddockWagon?Rules.Entity(PastureWagon):null;
             bool livestock=IsEdibleLivestock(d?.id);
             EntityState receiver;
@@ -913,11 +923,24 @@ namespace Frontier
                 var limit=UnitLimitReason(p.id,d,cargoCount,shipment);
                 if(limit!=""){shipment.waiting=limit;return;}
             }
+            if(secondShip!=null)
+            {
+                var limit=UnitLimitReason(p.id,secondShip,1,shipment);
+                if(limit!=""){shipment.waiting=limit;return;}
+            }
             int cargoPopulation=ShipmentPopulation(p.id,card,shipment);
             if((d!=null||escorts>0||delhiSettler!=null)&&(!livestock&&d?.id!=IncaRidgeworksTrain||cargoPopulation>0)&&
                 p.usedPopulation+p.reservedPopulation+cargoPopulation>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
-            if(d!=null&&unitPositions==null)
+            if(secondShip!=null)
+            {
+                // Reserve both berths before mutating the world. The Ironclad has the larger hull.
+                var harbor=Entities.Find(site=>site.Alive&&site.Complete&&site.owner==p.id&&site.def.id=="dock"&&
+                    FindSpawnPositions(site,2,d,out pairedPositions));
+                if(harbor==null){shipment.waiting="Two clear harbor berths needed";return;}
+                receiver=harbor;
+            }
+            if(d!=null&&unitPositions==null&&pairedPositions==null)
             {
                 bool found=receiver.def.id is HaudRelay or IncaTambo or IncaCourier
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
@@ -973,6 +996,11 @@ namespace Frontier
             if(!SpawnCrates(p.id,receiver.position,crates,landPositions,landRadius,gold?SpanishGoldCoin:0,
                 receiver.def.id is Daimyo or HaudRelay or IncaTambo or IncaCourier?receiver:null))
             {shipment.waiting="Crate landing area blocked";return;}
+            if(pairedPositions!=null)
+            {
+                Spawn(d.id,p.id,pairedPositions[0]);
+                Spawn(secondShip.id,p.id,pairedPositions[1]);
+            }
             if(unitPositions!=null)foreach(var point in unitPositions)
             {
                 var unit=Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
@@ -1004,7 +1032,7 @@ namespace Frontier
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
             RecordSpanishAgeDelivery(p);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",livestock||gonzales||d?.id==TexasIronclad?cargoCount:shipment.quotedUnits);
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||d?.id==TexasIronclad?cargoCount:shipment.quotedUnits));
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,

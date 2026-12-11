@@ -29,6 +29,7 @@ namespace Frontier
         private static bool CanTrainFromMobileProducer(EntityDef producer,EntityDef recruit,string civilization)=>
             CanTrainFromPathfinder(producer,recruit)||producer.id==Daimyo&&DaimyoCanTrain(recruit)||
             producer.id==Atakebune&&AtakebuneCanTrain(recruit)||
+            producer.id==TexasSteamer&&civilization==Mexico&&TexasInfantry(recruit?.id)||
             IsTrainingTransport(producer.id)&&(TrainingTransportCanTrain(civilization,recruit)||
                 producer.id==Galleon&&civilization==Mexico&&recruit?.id==Californio);
 

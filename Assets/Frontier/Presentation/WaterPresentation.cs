@@ -132,7 +132,7 @@ namespace Frontier
                 case "gunboat":BuildBoat(root,team,entity.owner,true);return true;
                 case World.DanishCutter:BuildBoat(root,team,entity.owner,true,cutter:true);return true;
                 case World.IncaRaft:BuildIncaRaft(root,team,entity.owner);return true;
-                case "transport_ship":case "frigate":case "monitor":case World.TexasIronclad:BuildFleetVessel(root,team,entity.owner,entity.def.id);return true;
+                case "transport_ship":case "frigate":case "monitor":case World.TexasIronclad:case World.TexasSteamer:BuildFleetVessel(root,team,entity.owner,entity.def.id);return true;
                 case World.Fluyt:BuildFluyt(root,team);return true;
                 case World.Galleass:BuildGalleass(root,team,entity.owner);return true;
                 case World.Galleon:case World.PortugueseGalleon:BuildGalleon(root,team,entity.owner);return true;

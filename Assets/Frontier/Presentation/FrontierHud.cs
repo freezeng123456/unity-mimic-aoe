@@ -1119,6 +1119,8 @@ namespace Frontier
         {
             string price=ShipmentPriceSuffix(card);
             var unit=game.Rules.Entity(card.unit);
+            if(card.id==World.TexasDualFleetCard)
+                return "1 Ironclad + 1 Steamer · "+(unit.population+game.Rules.Entity(World.TexasSteamer).population)+" population";
             if(unit!=null)
             {
                 if(card.id==World.SpanishReconquistaCard)return "Up to 10 Conquistadors · Recruitment Mission";

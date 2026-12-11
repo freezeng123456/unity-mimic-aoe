@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveNavyCards(RuleCatalog rules)
         {
+            TexasSteamerTests.RemoveSteamer(rules);
             rules.cards=rules.cards.Where(card=>card.id is not (World.TexasNavyCard or World.TexasIroncladCard)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.TexasNavyPermit or World.TexasImperialFrigates or World.TexasImperialIronclads)).ToArray();
             rules.entities=rules.entities.Where(unit=>unit.id!=World.TexasIronclad).ToArray();
@@ -17,7 +18,7 @@ namespace Frontier.Tests
             route.cards=route.cards.Where(id=>id is not (World.TexasNavyCard or World.TexasIroncladCard)).ToArray();
         }
 
-        static World Revolt(World world)
+        internal static World Revolt(World world)
         {
             Assert.IsFalse(world.Issue(new GameCommand{kind=CommandKind.Ship,item=World.TexasNavyCard}).accepted);
             Accept(world.Issue(new GameCommand{kind=CommandKind.Revolution,choice=World.TexasRevolt,actors=new[]{Town(world).id}}));

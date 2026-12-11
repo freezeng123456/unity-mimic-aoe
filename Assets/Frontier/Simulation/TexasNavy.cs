@@ -10,6 +10,35 @@ namespace Frontier
         public const string TexasNavyPermit="mx_texas_navy_permit";
         public const string TexasIroncladCard="mx_texas_ironclad_shipment";
         public const string TexasIronclad="mx_texas_ironclad";
+        public const string TexasSteamer="mx_texas_steamer";
+        public const string TexasDualFleetCard="mx_texas_dual_fleet";
+
+        internal static bool RemoveTexasSteamerRules(RuleCatalog rules)
+        {
+            if(rules.Entity(TexasSteamer)==null)return false;
+            rules.entities=Array.FindAll(rules.entities,unit=>unit.id!=TexasSteamer);
+            rules.cards=Array.FindAll(rules.cards,card=>card.id!=TexasDualFleetCard);
+            var texas=Array.Find(rules.revolutions,route=>route.id==TexasRevolt);
+            texas.cards=Array.FindAll(texas.cards,id=>id!=TexasDualFleetCard);
+            return true;
+        }
+
+        private EntityDef AdditionalNavalCargo(CardDef card)=>
+            card.id==TexasDualFleetCard?Rules.Entity(TexasSteamer):null;
+
+        private bool TrySteamerDockApproach(EntityState ship,EntityDef dock,Vector2 point,out Vector2 berth)
+        {
+            berth=point;
+            var direction=DockWaterDirection(point);
+            if(direction==Vector2.zero||!IsWater(ship.position))return false;
+            berth=point+direction*(DockQuayLength+ship.def.radius+.7f);
+            if(!WaterNavigation.IsWalkable(berth,ship.def.radius)||
+                BuildingFootprintDistance(dock,point,berth)>ship.def.radius+1.35f)return false;
+            if((ship.position-berth).sqrMagnitude<.01f)return true;
+            bool ClearOfQuay(Vector2 location)=>!BuildingFootprintContains(dock,point,location,ship.def.radius+.35f);
+            var route=WaterNavigation.FindPath(ship.position,berth,ship.def.radius,ClearOfQuay);
+            return route.Count>0&&(route[route.Count-1]-berth).sqrMagnitude<.01f;
+        }
         public const string TexasImperialFrigates="mx_texas_imperial_frigates";
         public const string TexasImperialIronclads="mx_texas_imperial_ironclads";
         public const float IroncladBombardRange=38,IroncladBombardRadius=3,IroncladBombardCooldown=60;
@@ -24,7 +53,7 @@ namespace Frontier
         {
             int count=0;
             foreach(var shipment in P(player).shipments)
-                if(shipment!=arriving&&shipment.card==TexasIroncladCard)count++;
+                if(shipment!=arriving&&shipment.card is TexasIroncladCard or TexasDualFleetCard)count++;
             return count;
         }
 

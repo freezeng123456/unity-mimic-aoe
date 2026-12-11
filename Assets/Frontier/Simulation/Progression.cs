@@ -88,6 +88,10 @@ namespace Frontier
                 return civilization==Japanese&&DaimyoCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
             if(producer==Atakebune)
                 return civilization==Japanese&&AtakebuneCanTrain(unit)?Math.Max(3,UnitAge(rules,civilization,unit)):int.MaxValue;
+            if(producer==TexasSteamer)
+                return civilization==Mexico&&TrainingTransportCanTrain(civilization,unit)
+                    ?Math.Max(4,MinimumTrainingAge(rules,civilization,technologies,unit,unit.producer,independence))
+                    :int.MaxValue;
             if(IsTrainingTransport(producer))
                 return producer==TrainingTransportFor(civilization)&&TrainingTransportCanTrain(civilization,unit)
                     ?Math.Max(2,MinimumTrainingAge(rules,civilization,technologies,unit,unit.producer,independence))
