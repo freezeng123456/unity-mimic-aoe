@@ -21,7 +21,7 @@ namespace Frontier
         }
         public int ShipmentEscortCount(int player,CardDef card)
         {
-            if(IndependenceActive||P(player)?.civilization!=German||card==null||card.age<2)return 0;
+            if(IndependenceActive||P(player)?.civilization!=German||card==null||card.age<2||card.id==ShipLandsknechts)return 0;
             return Mathf.Min(4,card.age);
         }
         public int ShipmentPopulation(int player,CardDef card,ShipmentJob shipment=null)
@@ -30,6 +30,7 @@ namespace Frontier
             var cargo=ShipmentUnit(player,card);
             return PopulationCost(player,cargo)*ShipmentCargoCount(player,card,shipment)+(Rules.Entity(Uhlan)?.population??0)*ShipmentEscortCount(player,card)+
                 (DelhiShipmentSettler(player,card)?.population??0)+PopulationCost(player,AdditionalNavalCargo(card))+
+                AdditionalMercenaryPopulation(player,card)+
                 (card.id==MichoacanFishermen?MichoacanBoatCount(player,shipment)*PopulationCost(player,Rules.Entity("fishing_boat")):0);
         }
         private EntityDef OpeningWorkerDefinition(int player)=>Players[player].civilization==German?Rules.Entity(SettlerWagon):WorkerDefinition(player);

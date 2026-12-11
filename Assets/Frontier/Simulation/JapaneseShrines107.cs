@@ -12,7 +12,7 @@ namespace Frontier
         {
             "japanese_orchard_food_1","japanese_building_wood_1","japanese_ashigaru_company_2","japanese_yumi_detachment_2",
             "japanese_shrine_timber_2","japanese_samurai_company_3","japanese_naginata_company_3",
-            "japanese_imperial_ashigaru_5","japanese_imperial_samurai_5"
+            "japanese_imperial_ashigaru_5","japanese_imperial_samurai_5",ShipRonin,ShipRoninArmy
         };
 
         internal static bool IsShrine(string definition)=>definition==Shrine||definition==Toshogu;

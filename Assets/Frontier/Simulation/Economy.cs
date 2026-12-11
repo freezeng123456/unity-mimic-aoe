@@ -450,7 +450,7 @@ namespace Frontier
             {
                 string reason=ShipmentReason(c.player,c.item);if(reason!="")return CommandResult.Fail(reason);
                 var card=Rules.Card(c.item);
-                var price=ShipmentPrice(card);
+                var price=ShipmentPrice(c.player,card);
                 if(!price.Equals(default(Cost)))Pay(c.player,price,0,"Shipment "+card.name+" ("+card.id+")");
                 string shipmentName=ShipmentName(c.player,card);
                 int quote=card.id==MichoacanFishermen?MichoacanBoatCount(c.player):
@@ -499,7 +499,7 @@ namespace Frontier
             if(industrialReason!="")return industrialReason;
             string haciendaReason=TexasHaciendaShipmentReason(player,card);
             if(haciendaReason!="")return haciendaReason;
-            var price=ShipmentPrice(card);
+            var price=ShipmentPrice(player,card);
             if(price.food<0||price.wood<0||price.coin<0)return "Invalid shipment cost";
             if(price.food>0&&!(p.resources.food>=price.food)||price.wood>0&&!(p.resources.wood>=price.wood)||
                 price.coin>0&&!(p.resources.coin>=price.coin))
@@ -915,6 +915,8 @@ namespace Frontier
             var d=(card.id is SpanishReconquistaCard or TexasSettlementCard)&&cargoCount==0?null:ShipmentUnit(p.id,card);
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
             var secondShip=AdditionalNavalCargo(card);
+            var companies=AdditionalMercenaryCargo(card.id);
+            List<(EntityDef unit,List<Vector2> points)> companyLandings=null;
             List<Vector2> pairedPositions=null;
             var wagon=card.paddockWagon?Rules.Entity(PastureWagon):null;
             bool livestock=IsEdibleLivestock(d?.id);
@@ -957,7 +959,7 @@ namespace Frontier
                 if(limit!=""){shipment.waiting=limit;return;}
             }
             int cargoPopulation=card.id==MichoacanFishermen?0:ShipmentPopulation(p.id,card,shipment);
-            if((d!=null||escorts>0||delhiSettler!=null)&&(!livestock&&d?.id!=IncaRidgeworksTrain||cargoPopulation>0)&&
+            if((d!=null||escorts>0||delhiSettler!=null||companies.Count>0)&&(!livestock&&d?.id!=IncaRidgeworksTrain||cargoPopulation>0)&&
                 p.usedPopulation+p.reservedPopulation+cargoPopulation>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
             if(secondShip!=null)
@@ -970,7 +972,7 @@ namespace Frontier
             }
             if(d!=null&&unitPositions==null&&pairedPositions==null)
             {
-                bool found=d.id==DockWagon||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
+                bool found=d.id==DockWagon||IsPaidMercenaryShipment(card)||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
@@ -981,6 +983,22 @@ namespace Frontier
             {
                 landPositions.AddRange(wagonPositions);
                 landRadius=Mathf.Max(landRadius,wagon.radius);
+            }
+            if(companies.Count>0)
+            {
+                companyLandings=new List<(EntityDef,List<Vector2>)>(companies.Count);
+                foreach(var (id,count) in companies)
+                {
+                    var company=Rules.Entity(id);
+                    string limit=UnitLimitReason(p.id,company,count,shipment);
+                    if(limit!=""){shipment.waiting=limit;return;}
+                    if(!FindSpawnPositions(receiver,count,company.radius,out var points,landPositions,landRadius,sameDryLand:true))
+                    {shipment.waiting="Clear room for the full mercenary company";return;}
+                    companyLandings.Add((company,points));
+                    landPositions??=new List<Vector2>();
+                    landPositions.AddRange(points);
+                    landRadius=Mathf.Max(landRadius,company.radius);
+                }
             }
             if(escorts>0)
             {
@@ -1034,6 +1052,9 @@ namespace Frontier
                 var unit=Spawn(d.id,d.id==LakotaBison?-1:p.id,point);
                 if(d.id==BeefCattle)unit.remaining=260;
             }
+            if(companyLandings!=null)
+                foreach(var (company,points) in companyLandings)
+                    foreach(var point in points)Spawn(company.id,p.id,point);
             if(wagonPositions!=null)
             {
                 var delivered=Spawn(PastureWagon,p.id,wagonPositions[0]);
@@ -1061,7 +1082,10 @@ namespace Frontier
             p.shipments.Remove(shipment);
             CompleteMexicanCoastalShipment(p,card,shipment);
             RecordSpanishAgeDelivery(p);
-            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop?cargoCount:shipment.quotedUnits));
+            int arrived=cargoCount;
+            foreach(var (_,count) in companies)arrived+=count;
+            Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??
+                (livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop||IsPaidMercenaryShipment(card)?arrived:shipment.quotedUnits));
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
@@ -1146,7 +1170,7 @@ namespace Frontier
         public float TrainingSeconds(int player,EntityDef unit,float work)=>
             work/TrainingProgressRate(player,unit);
         public bool UnitBenefitsFromTechnology(EntityState unit,TechDef technology)=>
-            technology!=null&&(Applies(technology,unit)||
+            technology!=null&&technology.id!=MercenaryLoyalty&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
         {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health-MercenaryImperialPenalty(t,e.def);}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}

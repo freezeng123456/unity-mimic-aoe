@@ -456,7 +456,10 @@ namespace Frontier
                 CardDef chosen=null;float best=-10000;var supply=continuity.Evaluate();
                 int room=Math.Min(p.populationCap,world.Rules.populationLimit)-p.usedPopulation-p.reservedPopulation;
                 bool budgetShipmentPopulation=german||indian||russian||hausa||ethiopian||p.civilization==World.Poland||World.IsMexicanIndustrialRevolt(p.revolutionId);
-                if(budgetShipmentPopulation)foreach(var pending in p.shipments)room-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
+                int mercenaryRoom=room;
+                foreach(var pending in p.shipments)
+                    mercenaryRoom-=world.ShipmentPopulation(player,world.Rules.Card(pending.card),pending);
+                if(budgetShipmentPopulation)room=mercenaryRoom;
                 foreach(string id in world.ActiveShipmentCards(player))
                 {
                     if(id==World.IncaRavineCompany&&!incaGunRaid&&p.age<4)continue;
@@ -472,7 +475,9 @@ namespace Frontier
                         !militaryCargo.fishingBoat&&(militaryCargo.tags&Tags.Villager)==0)continue;
                     int shipmentPopulation=budgetShipmentPopulation?world.ShipmentPopulation(player,card):0;
                     if(shipmentPopulation>0&&shipmentPopulation>room)continue;
-                    var shipmentPrice=World.ShipmentPrice(card);
+                    bool mercenary=World.IsPaidMercenaryShipment(card);
+                    if(mercenary&&world.ShipmentPopulation(player,card)>mercenaryRoom)continue;
+                    var shipmentPrice=world.ShipmentPrice(player,card);
                     if(!shipmentPrice.Equals(default(Cost)))
                     {
                         if(!CanSpend(shipmentPrice,workerReserve+bankReserve+specialReserve+civilizationResearchReserve+progressReserve))continue;
@@ -486,6 +491,9 @@ namespace Frontier
                     }
                     float score=card.repeatable?0:8;score+=card.age*2;
                     if(card.folwarkBonusCap>0)score+=8*(world.ShipmentCargoCount(player,card)-card.count);
+                    if(mercenary&&(underAttack||trainArmy))score+=World.MercenaryShipmentCount(card)*5;
+                    if(card.id==World.ShipMercenaryLoyalty&&!underAttack&&p.deck.Exists(candidate=>
+                        World.IsPaidMercenaryShipment(world.Rules.Card(candidate))))score+=25;
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-(shipmentPrice.food+shipmentPrice.wood+shipmentPrice.coin)*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;

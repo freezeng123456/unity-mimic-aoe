@@ -1,0 +1,66 @@
+{
+  "candidate": 308,
+  "baselineCommit": "5328cf2ca999ede65ac3c096d92d8a836092d45e",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "a8e09f2331a24b456b58a8c67a49f0c37c13f6a768377b8ec2639048502fbad5",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "6ea409ed6f5336527089365761e4cf334d103b6ebc52dab688d201f438971277",
+    "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs": "ff0076c69a18f4f026b2aefd5577eb68b66d987f8b05e7ce84b0233cc4cc101b",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "0f839a3304661dc77326b3d8dbe8f88b4da73d8ff8df62b4c65d8294cd4f8727",
+    "Assets/Frontier/Presentation/ProceduralJapanese107.cs": "ecc64babcebfb8f13c622d802dca42a65d8bc84a11e5012d78ac54c6da3bbf29",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "a6f44738efb6b54e71b1b776e8ab7b5546dfd3680d4b008c38a3bcece874e840",
+    "Assets/Frontier/Simulation/ClassicCivilizations.cs": "ebc0b780471e12f027c41982bc7f85452d601efce3fcdb875eb57ebbc0dd4c95",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "05fcb044706479299cf7842418fd9234cf9f086adb71e7133887d4b3b9ce716e",
+    "Assets/Frontier/Simulation/Economy.cs": "4c2f1b1c9edd91e4aac8184e16d3d64bbf28ff2d8778a64b6c0c54c74eb4249e",
+    "Assets/Frontier/Simulation/JapaneseShrines107.cs": "77a8091181191813a3debb0f6cad48294c0aa84b2317a915176e35b37eba4329",
+    "Assets/Frontier/Simulation/MercenaryShipments.cs": "87b1dc896a9ee270b446b38df98366546336898436051ee96e32f61b9c5acd7c",
+    "Assets/Frontier/Simulation/MercenaryShipments.cs.meta": "f4b0ace0db62a0f9c52084b2b5e97ce6b6633e53d26259cc9ef2a2ed85877aec",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "b2280d4fe79aea12fce4e34d5e836c008b4182704c4b769fdd016d4064e63c30",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "b89223f75c20bde303733290436f0a75c39b8c06af576029dd543152f473dd76",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "16327ba95274a31cc88494230a205fe2f34d3a99b80d0d772f827a9f668abb3b",
+    "Assets/Frontier/Tests/EditMode/MercenaryContractorTests.cs": "bd495cd3849d3b5f7e093bbb482f47a77ab219a2fd39b3584d26696b2cbbfa13",
+    "Assets/Frontier/Tests/EditMode/MercenaryShipmentTests.cs": "9da7e9c037e45447ad7fe982898f513cfc4c71a5c50310049297a31594f66dc1",
+    "Assets/Frontier/Tests/EditMode/MercenaryShipmentTests.cs.meta": "4fbece7f03ffaebbbe8f16262a87618803e66da7ceb6e7b6ffd7056f28459b18",
+    "Assets/Frontier/Tests/PlayMode/MercenaryShipmentInputTests.cs": "cb189e7efe7620c308fc55fff1b2904908fa5a7995208b01a9ada11413ab60af",
+    "Assets/Frontier/Tests/PlayMode/MercenaryShipmentInputTests.cs.meta": "c0113eb448da742fcf9f688a9ff755391c18a838db7463acb1099702ae25d250",
+    "Assets/Resources/Rules.json": "630631fa9fdc541f15531388ff21c81834f0b061236986d119c0a61aed3b9cd1"
+  },
+  "editMode": {
+    "passed": 209,
+    "sha256": "978971f361f18bfa55ce37a699dcdd7faa66d71dc8f2d2cb342b87a8c14333af",
+    "localPath": "Builds/MercenaryShipments308/edit.xml",
+    "mercenaryShipmentTests": [
+      "Frontier.Tests.MercenaryShipmentTests.A307SaveRetainsAnExistingPaidFrenchShipment",
+      "Frontier.Tests.MercenaryShipmentTests.AiUsesTheCombinedPopulationBeforeCommittingCoin",
+      "Frontier.Tests.MercenaryShipmentTests.FifteenCivilizationsHavePaidCompanyCardsAndAllFourteenDiscountsHaveACargo",
+      "Frontier.Tests.MercenaryShipmentTests.JapaneseRoninOrdersRetainTwoUsesAndTheArmyReceivesTheLargerDiscount",
+      "Frontier.Tests.MercenaryShipmentTests.LoyaltyActivatesOnArrivalAndPricesLaterOrdersWithoutChangingTheInvoiceAlreadyPaid",
+      "Frontier.Tests.MercenaryShipmentTests.MixedCompanyWaitsIntactAndAllGroupsArriveExactlyOnce(\"chinese\",\"mercenary_shipment_mandarin_army\",17)",
+      "Frontier.Tests.MercenaryShipmentTests.MixedCompanyWaitsIntactAndAllGroupsArriveExactlyOnce(\"coast\",\"mercenary_shipment_highland_army\",18)",
+      "Frontier.Tests.MercenaryShipmentTests.MixedCompanyWaitsIntactAndAllGroupsArriveExactlyOnce(\"italian\",\"mercenary_shipment_mediterranean_army\",8)",
+      "Frontier.Tests.MercenaryShipmentTests.MixedCompanyWaitsIntactAndAllGroupsArriveExactlyOnce(\"ottoman\",\"mercenary_shipment_ottoman_company\",13)"
+    ]
+  },
+  "playMode": {
+    "passed": 108,
+    "sha256": "1363569334dbb6089dee924b01bffc38b140805525b0d05717aea97da436005e",
+    "localPath": "Builds/MercenaryShipments308/play.xml",
+    "mercenaryShipmentTests": [
+      "Frontier.Tests.MercenaryShipmentInputTests.HomeCityShowsFullCargoAndPaysTheDiscountedHighlandArmyPrice",
+      "Frontier.Tests.MercenaryShipmentInputTests.NewShipmentTroopsUseSkinnedBodiesAndMountedArchersUseBowPoses"
+    ]
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=MERCENARY LOYALTY  ·  AGE 3 Future mercenary shipments cost 25% less coin. Repeatable contracts cost 10% less, and the Ronin Army costs one third less. world=0.000 frame=770",
+    "FRONTIER_UI action=HIGHLAND MERCENARY ARMY  ·  AGE 4 6 × Highland Musketeer + 8 × Swiss Halberdier + 4 × Harquebusier · 40 population · 1800 coin world=33.200 frame=776"
+  ],
+  "sources": [
+    "https://aoe3database.com/shipments",
+    "https://aoe3database.com/cards/hire-highland-mercenary-army",
+    "https://aoe3database.com/cards/ottoman-mercenary-army",
+    "https://aoe3database.com/cards/hire-mediterranean-mercenary-army",
+    "https://aoe3database.com/cards/hire-mandarin-mercenary-army",
+    "https://aoe3database.com/cards/mercenary-loyalty",
+    "https://www.ageofempires.com/news/age-of-empires-iii-de-update-13-58326/"
+  ]
+}

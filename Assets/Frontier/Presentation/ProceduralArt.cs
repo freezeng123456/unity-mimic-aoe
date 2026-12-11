@@ -1200,7 +1200,7 @@ namespace Frontier
                 },new[]{0,1,6,1,5,6,1,2,3,1,3,5,3,4,5,6,1,0,6,5,1,3,2,1,5,3,1,5,4,3},
                     new Color(.47f,.52f,.53f));
             }
-            else if(e.def.id is "uhlan" or "doppelsoldner" or World.Gallowglass)GermanWeapon104(e,rig);
+            else if(e.def.id is "uhlan" or "doppelsoldner" or World.Gallowglass or World.CompanyLandsknecht)GermanWeapon104(e,rig);
             else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan or World.SavoyardLancer or World.RoyalHorseman)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
@@ -1224,7 +1224,7 @@ namespace Frontier
             }
             else if(bow)
             {
-                bool compact=e.def.id==World.CavalryArcher||e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow"||
+                bool compact=e.def.id==World.CavalryArcher||e.def.id==World.CompanyManchu||e.def.id=="azap"||e.def.id=="native_scout"||e.def.id=="keshik"||e.def.id=="howdah"||e.def.id=="fulani_archer"||e.def.id=="lakota_bow_rider"||e.def.id=="lakota_cetan_bow"||
                     e.def.id is World.AztecLakeGuide or World.AztecLakeBowman or World.HaudGuide or World.IncaRunner;
                 float height=compact?.63f:.88f,tipBack=compact?-.19f:-.24f;
                 bool yumi=e.def.id=="yumi"||e.def.id=="yabusame";
@@ -1273,7 +1273,7 @@ namespace Frontier
                 Part(rig.Weapon,"Basket sword guard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.31f,.13f,.19f),new Color(.62f,.53f,.31f));
                 Part(rig.Weapon,"Leather sword grip",PrimitiveType.Cylinder,new Vector3(0,-.13f,0),new Vector3(.07f,.15f,.07f),wood);
             }
-            else if(e.def.id is "hussar" or "outrider" or "spahi" or "deli" or World.TexasGeneral)
+            else if(e.def.id is "hussar" or "outrider" or "spahi" or "deli" or World.TexasGeneral or World.CompanyStradiot)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Hussar sabre",Vector3.zero);
                 var outline=new[]{new Vector2(-.055f,.08f),new Vector2(.065f,.08f),new Vector2(.07f,.75f),new Vector2(.20f,1.15f),new Vector2(.07f,1.05f),new Vector2(-.055f,.77f)};

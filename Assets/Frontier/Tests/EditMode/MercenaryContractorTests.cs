@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveContractorRules(RuleCatalog rules)
         {
+            MercenaryShipmentTests.RemoveShipmentRules(rules);
             var additions=rules.ageChoices.Where(choice=>choice.name=="Mercenary Contractor").ToArray();
             var technologies=additions.Select(choice=>choice.tech).ToHashSet();
             rules.entities=rules.entities.Where(unit=>!World.IsCharteredCompany(unit.id)).ToArray();

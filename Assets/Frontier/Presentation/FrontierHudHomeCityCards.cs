@@ -21,7 +21,7 @@ namespace Frontier
         }
 
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
-        private bool homeBritishRangers,homeNizam,homeTopcu,homePortugueseOrdenanca;
+        private bool homeBritishRangers,homeNizam,homeTopcu,homePortugueseOrdenanca,homeMercenaryLoyalty;
         private int homeFederalAge;
         private RectTransform homeCardDetails;
         private Text homeCardDetailsTitle,homeCardDetailsBody;
@@ -64,7 +64,8 @@ namespace Frontier
             if(unit!=null||resource)
             {
                 string amount=World.PairedFleetSteamer(card.id)!=null?"2 SHIPS":
-                    unit!=null?"×"+HomeCityCargoCount(card):ShortCost(card.crates*homeCrateMultiplier112);
+                    unit!=null?"×"+(World.IsPaidMercenaryShipment(card)?World.MercenaryShipmentCount(card):HomeCityCargoCount(card)):
+                    ShortCost(card.crates*homeCrateMultiplier112);
                 visual.quantity=Label(button.transform,amount,new Rect(4,height-22,height-8,18),15,ink);
                 visual.quantity.fontStyle=FontStyle.Bold;visual.quantity.alignment=TextAnchor.LowerRight;
                 visual.quantity.resizeTextForBestFit=true;visual.quantity.resizeTextMinSize=9;visual.quantity.resizeTextMaxSize=15;
@@ -153,7 +154,7 @@ namespace Frontier
             int uses=game.World.ShipmentUsesRemaining(player.id,card);
             string state=transit?(available?"IN TRANSIT · READY":"IN TRANSIT"):uses==0?"SENT":available?"READY":
                 card.age>player.age?"LOCKED · AGE "+HomeCityAge131(card.age):player.shipmentTokens<=0?"LOCKED · EARN XP":"LOCKED";
-            var price=World.ShipmentPrice(card);
+            var price=game.World.ShipmentPrice(player.id,card);
             bool paid=!price.Equals(default(Cost));
             if(available&&paid&&!transit)state+=" · "+ShortCost(price);
             if(available&&uses==int.MaxValue&&!transit)state+=" · REPEATABLE";

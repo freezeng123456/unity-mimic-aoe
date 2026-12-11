@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveMercenaryShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMercenaryContractorRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAfricanRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveRegionalContractRules(previous)&&hash==RulesHash(previous))return true;
@@ -400,10 +401,21 @@ namespace Frontier
                     Require(ValidMercenaryAdvancement(rules,p.state.civilization,p.state.age,id),"mercenary contractor technology");
                 }
                 foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
+                var pendingMercenaryContracts=new Dictionary<string,int>();
                 foreach(var shipment in p.shipments)
                 {
                     var card=rules.Card(shipment?.card);
                     Require(card!=null&&SnapshotCodec.Finite(shipment.elapsed)&&ValidShipmentQuote(p.state,card,shipment),"shipment and cargo quote");
+                    if(IsMercenaryShipmentCard(card.id))
+                    {
+                        pendingMercenaryContracts.TryGetValue(card.id,out int pending);
+                        pendingMercenaryContracts[card.id]=++pending;
+                        int allowed=card.repeatable?p.state.shipsSent:
+                            JapaneseDoubleShipment(p.state.civilization,card)&&Array.IndexOf(p.sentCards,card.id+SecondShipmentSuffix)>=0?2:1;
+                        Require(DeckLibrary.CardAllowed(rules,p.state.civilization,card)&&p.state.age>=card.age&&
+                            Array.IndexOf(p.deck,card.id)>=0&&Array.IndexOf(p.sentCards,card.id)>=0&&
+                            shipment.elapsed>=0&&pending<=allowed,"mercenary shipment receipt");
+                    }
                     if(PairedFleetSteamer(card.id)!=null)
                     {
                         bool route=card.id==TexasDualFleetCard
@@ -430,6 +442,9 @@ namespace Frontier
                         committedRafts[i]+=card.count;
                     }
                 }
+                if(Array.IndexOf(p.technologies,MercenaryLoyalty)>=0)
+                    Require(p.state.age>=3&&DeckLibrary.CardAllowed(rules,p.state.civilization,rules.Card(ShipMercenaryLoyalty))&&
+                        PoliticalCardDelivered(p,ShipMercenaryLoyalty),"mercenary loyalty delivery");
                 if(Array.IndexOf(p.technologies,MississippiSteamers)>=0)
                     Require(!independence&&p.state.civilization==UnitedStates&&p.state.age>=3&&
                         PoliticalCardDelivered(p,MississippiSteamersCard), "Mississippi Steamers charter");

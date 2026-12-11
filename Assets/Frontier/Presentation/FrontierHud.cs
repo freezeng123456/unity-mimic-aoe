@@ -1070,6 +1070,7 @@ namespace Frontier
             if(game.World.IndependenceActive){game.Notify("Home City shipments are disabled in Independence");return;}
             var p=game.World.Players[game.ObserverPlayer];var cards=game.World.ActiveShipmentCards(game.ObserverPlayer);homePoliticalPhase071=p.politicalPhase;homeMeiji111=game.World.HasMeijiRestoration(p.id);
             homeFederalAge=p.civilization is World.UnitedStates or World.Mexico?p.age:0;
+            homeMercenaryLoyalty=game.World.HasMercenaryLoyalty(p.id);
             homeRegionalRevolt=p.regionalRevolt;
             homeBritishRangers=game.World.HasBritishRangers(p.id);
             homePortugueseOrdenanca=game.World.HasPortugueseOrdenanca(p.id);
@@ -1138,7 +1139,7 @@ namespace Frontier
         }
         private string ShipmentPriceSuffix(CardDef card)
         {
-            var price=World.ShipmentPrice(card);
+            var price=game.InMenu||game.World==null?World.ShipmentPrice(card):game.World.ShipmentPrice(game.ObserverPlayer,card);
             return price.Equals(default(Cost))?"":" · "+(price.food==0&&price.wood==0?price.coin+" coin":ShortCost(price));
         }
 
@@ -1150,6 +1151,19 @@ namespace Frontier
                 return "1 Ironclad + 1 Steamer · "+(unit.population+game.Rules.Entity(secondShip).population)+" population";
             if(unit!=null)
             {
+                var companies=World.AdditionalMercenaryCargo(card.id);
+                if(companies.Count>0)
+                {
+                    string manifest=card.count+" × "+unit.name;
+                    int population=card.count*unit.population;
+                    foreach(var (id,count) in companies)
+                    {
+                        var company=game.Rules.Entity(id);
+                        manifest+=" + "+count+" × "+company.name;
+                        population+=count*company.population;
+                    }
+                    return manifest+" · "+population+" population"+price;
+                }
                 if(card.id==World.SpanishReconquistaCard)return "Up to 10 Conquistadors · Recruitment Mission";
                 if(card.id==World.TexasSettlementCard)return "Up to 24 settlers · Opens 70-coin settler training";
                 if(card.id==World.MichoacanFishermen)return "Dock Wagon + fishing boats for shipments already sent";
@@ -1379,7 +1393,8 @@ namespace Frontier
                 homePoliticalPhase071!=p.politicalPhase||homeMeiji111!=game.World.HasMeijiRestoration(p.id)||
                 homeBritishRangers!=game.World.HasBritishRangers(p.id)||homePortugueseOrdenanca!=game.World.HasPortugueseOrdenanca(p.id)||
                 homeNizam!=game.World.HasNewOrderInfantry(p.id)||homeTopcu!=p.technologies.Contains(World.TopcuCorpsTechnology)||
-                homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)){ShowHomeCityPage(0);return;}
+                homeCrateMultiplier112!=game.World.ConsulateCrateMultiplier(p.id)||
+                homeMercenaryLoyalty!=game.World.HasMercenaryLoyalty(p.id)){ShowHomeCityPage(0);return;}
             homeTitle.text=ActiveHomeCityName(p)+"  ·  "+p.shipmentTokens+" OPPORTUNITIES"+
                 (game.World.IsShipmentBlockaded(p.id)?" · BLOCKADED":"")+(game.IsWatching?" · READ-ONLY":"");
             if(homeDestination108!=null)homeDestination108.text=LandShipmentDestination108(game.World,p.id);
