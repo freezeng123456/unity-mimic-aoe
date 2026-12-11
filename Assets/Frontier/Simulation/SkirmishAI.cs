@@ -1671,7 +1671,8 @@ namespace Frontier
             if(!CanSpend(cost,reserve,id))return false;
             var visible=new List<EntityState>();foreach(var enemy in world.Entities)
                 if(AiResourceContinuity072.EconomicThreat(world,player,enemy))visible.Add(enemy);
-            var resourceSites=id is World.Torp or World.Shrine or World.HaudRelay or World.IncaTambo||id==World.AztecChinampa&&world.Layout.HasWater
+            var resourceSites=id is World.Torp or World.Shrine or World.HaudRelay or World.IncaTambo||
+                id==World.AztecChinampa&&world.Layout.HasWater||id==World.HausaUniversity&&world.UniversityDistrictsEnabled
                 ?new List<(Vector2 point,float value)>():null;
             bool recoveryTown=id=="town"&&(plan.TownRecovery||plan.TownAtRisk);
             var threatenedTown=plan.TownAtRisk?Find(own,"town"):null;
@@ -1696,6 +1697,7 @@ namespace Frontier
                         World.Shrine=>world.ShrineSiteValue(player,point),
                         World.HaudRelay=>1+Vector2.Dot(point-home,(enemyStart-home).normalized)/40,
                         World.IncaTambo=>world.PlannedIncaRoadCount(player,point)+Vector2.Dot(point-home,(enemyStart-home).normalized)/40,
+                        World.HausaUniversity=>world.PreviewHausaUniversityLinks(player,point).Income,
                         _=>world.ChinampaTerrainFactor(point)
                     };
                     if(value>=minimumSiteValue)resourceSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
@@ -2025,6 +2027,11 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.GobarauMinaretCard:
+                    return !underAttack&&own.Exists(e=>e.Complete&&e.def.id==World.HausaUniversity)?30:-25;
+                case World.MassinaMadrasahsCard:
+                    return !underAttack&&own.Exists(e=>e.Complete&&e.def.id==World.HausaUniversity)
+                        ?(supply.NeedsCoin||supply.NeedsWood?58:33):-25;
                 case World.IncaRavineCompany:
                     int runners=own.FindAll(e=>e.def.id==World.IncaRavineRunner).Count;
                     bool guns=enemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&!e.def.waterborne);

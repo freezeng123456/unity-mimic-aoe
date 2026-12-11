@@ -7,8 +7,11 @@ namespace Frontier.Tests
 {
     public sealed class SomaliEconomyTests
     {
-        internal static void RemoveSomaliRules(RuleCatalog rules) =>
+        internal static void RemoveSomaliRules(RuleCatalog rules)
+        {
+            HausaUniversityDistrictTests.RemoveDistrictRules(rules);
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.BerberaSeaport or World.SomaliCoinage)).ToArray();
+        }
 
         static World Opening(string map=MapTopology.River,RuleCatalog rules=null,string civilization=World.Ethiopian)
         {

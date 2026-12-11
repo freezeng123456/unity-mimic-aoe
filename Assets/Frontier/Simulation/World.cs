@@ -41,6 +41,7 @@ namespace Frontier
             scenarioDocument=scenario==null?null:ScenarioCodec.Clone(scenario);scenarioHash=scenario==null?"":ScenarioCodec.ContentHash(scenarioDocument);
             MapId=mapId??MapTopology.Frontier;if(!HasScenario&&!MapTopology.IsValid(MapId))throw new ArgumentException("Unknown map: "+MapId);
             africanRecruitment=AfricanRecruitmentEnabled(rules);
+            UniversityDistrictsEnabled=rules.Card(GobarauMinaretCard)!=null;
             publicContracts=DrawPublicContracts(Seed,MapId);
             Layout=HasScenario?ScenarioCompiler.Compile(scenarioDocument,rules,Players.Length):MapLayout.Create(MapId,Seed,Players.Length);
             if(HasScenario)foreach(var start in scenarioDocument.starts)if(start.age>MaxAge)throw new ArgumentException("Scenario opening age exceeds the match age limit");
@@ -135,6 +136,7 @@ namespace Frontier
             var e=new EntityState{id=nextId++,owner=owner,def=d,position=position,previousPosition=position,origin=position,
                 autoHeal=d.healer,hp=complete?d.hp:Mathf.Max(1,d.hp*.05f),construction=complete?1:0,remaining=d.amount,rally=position+new Vector2(0,-d.depth*.5f-3)};
             Entities.Add(e);byId[e.id]=e;
+            if(complete)UniversityDistrictBuildingCompleted(e);
             if(d.kind==EntityKind.Building)SetBuildingObstacle(e,true);
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             OnEntitySpawned(e);e.texasFlagHealth=StartsWithBurnetHealth(e);
@@ -159,6 +161,7 @@ namespace Frontier
             if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;e.texasFlagHealth=false;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
+            InvalidateUniversityLinks(e);
             e.ravineSprintReadyAt=0;
             e.fullSteamReadyAt=e.sloopBroadsideReadyAt=0;
             e.ridgeJavelinReadyAt=0;

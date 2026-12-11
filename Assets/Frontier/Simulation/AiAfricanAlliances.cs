@@ -15,20 +15,40 @@ namespace Frontier
             var definition=world.Rules.Entity(project);
             var routes=new AiGatherRoutes074(world,player,threats);
             float reach=Mathf.Max(definition.width,definition.depth)*.5f+builder.def.radius+1.5f;
+            bool university=project==World.HausaUniversity;
+            var universitySites=university&&world.UniversityDistrictsEnabled?new List<(Vector2 point,float score)>():null;
             for(int ring=0;ring<3;ring++)
                 for(int direction=0;direction<16;direction++)
                 {
                     float angle=direction*Mathf.PI/8;
                     var point=world.BuildPoint(player,project,town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(8+ring*4));
-                    if(project==World.HausaUniversity&&!world.HausaUniversityHasAnchor(player,point))continue;
                     if(!routes.PointSafe(point)||world.AllianceBuilderDeploymentReason(player,point,builder.id)!="")continue;
-                    var towardBuilder=(builder.position-point).normalized;
-                    var approach=world.Navigation.NearestWalkable(point+towardBuilder*reach,builder.def.radius);
-                    if(!routes.OrdinaryPathSafe(builder,approach))continue;
-                    if(Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item=project,point=point}).accepted)
-                        return project==World.HausaUniversity;
+                    if(universitySites!=null)
+                        universitySites.Add((point,world.PreviewHausaUniversityLinks(player,point).Income));
+                    else if((!university||world.HausaUniversityHasAnchor(player,point))&&Deploy(point))
+                        return university;
                 }
+            if(universitySites!=null)
+            {
+                universitySites.Sort((a,b)=>
+                {
+                    int income=b.score.CompareTo(a.score);
+                    if(income!=0)return income;
+                    int distance=(a.point-builder.position).sqrMagnitude.CompareTo((b.point-builder.position).sqrMagnitude);
+                    if(distance!=0)return distance;
+                    return a.point.x!=b.point.x?a.point.x.CompareTo(b.point.x):a.point.y.CompareTo(b.point.y);
+                });
+                foreach(var site in universitySites)if(Deploy(site.point))return true;
+            }
             return false;
+
+            bool Deploy(Vector2 point)
+            {
+                var towardBuilder=(builder.position-point).normalized;
+                var approach=world.Navigation.NearestWalkable(point+towardBuilder*reach,builder.def.radius);
+                return routes.OrdinaryPathSafe(builder,approach)&&
+                    Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item=project,point=point}).accepted;
+            }
         }
 
         private bool ResearchAllianceUpgrade(EntityState producer)

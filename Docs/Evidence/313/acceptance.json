@@ -1,0 +1,73 @@
+{
+  "candidate": 313,
+  "baselineCommit": "375cc083100934fa2801350ce8b522a78fcaf64e",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "8565089be29034264cac575f3211a3ea7a36ab229b7ea78bf5875f884f8a1873",
+    "Assets/Frontier/Presentation/BuildPlacementPreview079.cs": "4267a40af682395c9ddae151f786ee03649c6d6d6631847feea03a49650ffb69",
+    "Assets/Frontier/Presentation/FrontierHudHausa121.cs": "a10a0beb4a44400af2eb96f68e5b606c79ac63cbf92ad28bfe2bca03d5e172f2",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "d72c145766d6828cdb7da8c751a150a91119dac004d840ca2f75aeaf07054948",
+    "Assets/Frontier/Simulation/AiHausaEconomy121.cs": "cc7256546ff544385ec5bb15193860a0a9971b64363a26749b79fbd520d048ad",
+    "Assets/Frontier/Simulation/DeckLibrary.cs": "087066344b3fecf0bbf5d9ff71276b407f1ad542ffbbac82a0f087f71115b8fd",
+    "Assets/Frontier/Simulation/Economy.cs": "b742420b46b8803d4c15456b9184a0c27eef3f4db924d363f69ddd38a65e4938",
+    "Assets/Frontier/Simulation/HausaEconomy121.cs": "1f5f8d2ab43f8b2202589651c942943fa1dc35f89157fc5ae1ef5372073564e2",
+    "Assets/Frontier/Simulation/HausaUniversityDistricts.cs": "97bdd65dc01b2fc19bcafb6388540fc717e09be7e6da14d865bf21655fc1e73e",
+    "Assets/Frontier/Simulation/HausaUniversityDistricts.cs.meta": "aa4df53ef1eaa1a7b5a803bfc84c43b6d2fd65e9e0d964dea964567029670bff",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "9e9132bfe39893890d2c6bdc0ee98cc0605cd2dbecbdb38ba58bf11d7f334d3f",
+    "Assets/Frontier/Simulation/OttomanMilitarySchools.cs": "c21e5f698c6eece3c33462524abf6741120c6514073f59f4f5cc53931ac3f921",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "738144d9b7a6f6edce95853b009fcaad044baf2b0d14ae786e28a60e1a9b27d9",
+    "Assets/Frontier/Simulation/World.cs": "9ef70c64df026d3a7e47293afde1ad327d63fc006a4b48690abfe0e66354f15c",
+    "Assets/Frontier/Simulation/WorldReplica.cs": "5fb023e596c94e1b425392f6451c8543ba5d18a2f51f8ab7242ca8171d303f7e",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "a5f1eb9ba3145f643ae2663a770fee3ed8c9c7ac054ae643df318c7a7eef4ae7",
+    "Assets/Frontier/Tests/EditMode/HausaInfluence121Tests.cs": "8175744d2550f529ca24159e8270b8e97b4f270fc23d5159fb035530d1d87fea",
+    "Assets/Frontier/Tests/EditMode/HausaUniversityDistrictTests.cs": "8ad8c068386b1cfabd1e73af8054f6d3556e9b87329e79f0b84c8909a321c149",
+    "Assets/Frontier/Tests/EditMode/HausaUniversityDistrictTests.cs.meta": "f5de6e89a1ba22e1e7db7168d174809b1b561003beb861421c8b858bef047294",
+    "Assets/Frontier/Tests/EditMode/SomaliEconomyTests.cs": "a96c2d4d4f61bd68f26cda3a4a0f0a7a6e51a40cfb430b68821ac46e53c42a3c",
+    "Assets/Frontier/Tests/PlayMode/HausaUniversityDistrictInputTests.cs": "e3fa28cf38afb29179d0502e7563a514c47ae48860c2b80a3437d50f91730850",
+    "Assets/Frontier/Tests/PlayMode/HausaUniversityDistrictInputTests.cs.meta": "c887a56f51df4e70b10475b84ef2a033c26179d12c4db3b774fa0515d98cfd90",
+    "Assets/Resources/Rules.json": "83dfdd374140cb8f161d9c2db323c4d8dd2ff2bb4d076ac9ca3c3a7f8e976495"
+  },
+  "editMode": {
+    "passed": 158,
+    "failed": 6,
+    "total": 164,
+    "sha256": "b21326c0e68cd8f61074b829ca38f62fbc443e992c4277621fd75eb621deff81",
+    "filter": "^Frontier\\.Tests\\.(HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|SomaliEconomyTests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|MonasteryBuilderTests|EthiopianMonastery122Tests|EthiopianSkirmishAi122Tests|TradeRouteUpgrades096Tests|AiTradeRoute096Tests|LanWire068Tests|LanReplication068Tests|NeutralSaveMigration088Tests|WorldSaveTests|CompressedMatchSave065Tests|SavedDeckLibraryTests|Replay067Tests|ReplayStore067Tests|OttomanPalace167Tests|ClassicCivilizationSystemsTests)\\.",
+    "localPath": "Builds/HausaDistricts313/edit-final.xml"
+  },
+  "playMode": {
+    "passed": 55,
+    "failed": 0,
+    "total": 55,
+    "sha256": "325c442cd9ab3ea29a51e3dc692e739bcd908d1c656fdffd5536fbff11d27bc5",
+    "filter": "^Frontier\\.Tests\\.(HausaUniversityDistrictInputTests|AfricanColonialAllianceInputTests|SomaliEconomyInputTests|AfricanShipmentInputTests|AfricanRecruitmentInputTests|OrderedInputTests|PlacementFeedback079Tests|ProductionOverview264Tests|ResearchPaletteUiTests|MexicanCoastalShipmentInputTests|ClassicCivilizationUiTests)\\.",
+    "localPath": "Builds/HausaDistricts313/play-final.xml"
+  },
+  "baselineRetest": {
+    "passed": 0,
+    "failed": 6,
+    "total": 6,
+    "sha256": "866b8bc119c1fd8c3176a22774f453fe9cfbfbf9ee5b8d93c7ea8391ac78c607",
+    "filter": "^Frontier\\.Tests\\.(NeutralSaveMigration088Tests\\.|WorldSaveTests\\.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder$)",
+    "localPath": "Builds/HausaDistricts313/baseline-312.xml"
+  },
+  "matchingFailuresOnBaseline": {
+    "Frontier.Tests.NeutralSaveMigration088Tests.ExistingDestinationWrongVersionOrWrongLegacyHashNeverChangesFiles": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+    "Frontier.Tests.NeutralSaveMigration088Tests.MigratesCopyOnlyAfterCheckingBothWorldsAndPreservesOriginalBytes": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+    "Frontier.Tests.NeutralSaveMigration088Tests.RejectsChangedPriorRuleAndInvalidOldSnapshot": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+    "Frontier.Tests.NeutralSaveMigration088Tests.RejectsForgedPathOrNoncanonicalMatchIdentityWithoutWritingCopy": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+    "Frontier.Tests.NeutralSaveMigration088Tests.RejectsScenarioAndChallengeWithoutWritingCopy": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+    "Frontier.Tests.WorldSaveTests.ReportFlushAfterColdLoadPreservesTheActualIncomeEventOrder": "  Both ordinary gatherers must have real unflushed income\n  Expected: 2\n  But was:  1\n"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=DEPLOY UNIVERSITY world=90.200 frame=458",
+    "FRONTIER_UI action=XP world=152.900 frame=464",
+    "FRONTIER_UI action=GOBARAU MINARET  ·  AGE 1 Universities speed up nearby construction and building work by 25%. Town Center production increases by 10%. world=152.900 frame=468"
+  ],
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-update-38254/",
+    "https://ageofempires.fandom.com/wiki/University_%28Age_of_Empires_III%29",
+    "https://aoe3database.com/cards/gobarau-minaret",
+    "https://aoe3database.com/cards/massina-madrasahs"
+  ]
+}

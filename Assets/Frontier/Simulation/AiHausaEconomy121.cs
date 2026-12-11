@@ -24,7 +24,8 @@ namespace Frontier
         private bool BuildHausaInfrastructure(List<EntityState> own,List<EntityState> workers,string building,Cost cost,Cost reserve)
         {
             if(!CanSpend(cost,reserve,building))return false;
-            if(building==World.HausaUniversity&&Build(own,workers,building,eligibleSite:point=>world.HausaUniversityHasAnchor(player,point)))
+            if(building==World.HausaUniversity&&!world.UniversityDistrictsEnabled&&
+                Build(own,workers,building,eligibleSite:point=>world.HausaUniversityHasAnchor(player,point)))
                 return true;
             return Build(own,workers,building);
         }

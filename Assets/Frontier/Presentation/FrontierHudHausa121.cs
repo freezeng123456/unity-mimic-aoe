@@ -18,7 +18,8 @@ namespace Frontier
                     add(label,()=>{
                         SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.HausaUniversityMode,actors=new[]{site.id},index=output});
                         InvalidateActions();
-                    },"Choose University output. A nearby completed Town Center, Trading Post or Palace doubles the rate.",game.CanSubmitOrders);
+                    },world.UniversityDistrictsEnabled?"Set the output of all your completed Universities.":
+                        "Choose this University's output. A nearby completed civic building doubles the rate.",game.CanSubmitOrders);
                 }
                 return;
             }
@@ -42,7 +43,8 @@ namespace Frontier
 
         private static string HausaSummary121(World world,EntityState site)=>site.def.id switch
         {
-            World.HausaUniversity=>$"{world.HausaUniversityRate(site):0.##}/s {(site.hausaUniversityXp?"XP":"Influence")} · Civic anchor within 20 doubles output.",
+            World.HausaUniversity=>BuildPlacementPreview079.UniversityIncomeLabel(world.HausaUniversityRate(site),
+                site.hausaUniversityXp,world.HausaUniversityLinks(site)),
             World.HausaMarket=>"Keep Zebu within 12 for Influence or sell the oldest for wood or coin.",
             World.HausaZebu=>$"Maturity {site.hausaCattleAge/World.HausaMatureAge:P0} · {world.HausaCattleInfluenceRate(site):0.##} Influence/s\nSale value {world.HausaCattleSaleValue(site,true)}W or {world.HausaCattleSaleValue(site,false)}C",
             World.HausaPalace=>"Spend Influence on Maigadi, artillery or troops unlocked by your alliances.",

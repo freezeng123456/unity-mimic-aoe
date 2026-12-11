@@ -11154,7 +11154,7 @@
     {
       "id": "hausa_university",
       "name": "University",
-      "description": "Generates Influence or experience. Nearby Town Centers, Trading Posts and Palaces on the same bank increase its output.",
+      "description": "Earns Influence or experience. Link one Town Center, one Palace and one Trading Post on the same bank to increase its output.",
       "cost": {
         "wood": 160
       },
@@ -24223,6 +24223,22 @@
       "age": 2,
       "time": 40,
       "cost": {}
+    },
+    {
+      "id": "hausa_gobarau_minaret",
+      "name": "Gobarau Minaret",
+      "description": "Universities speed up nearby construction and building work by 25%. Town Center production increases by 10%.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 1
+    },
+    {
+      "id": "hausa_massina_madrasahs",
+      "name": "Massina Madrasahs",
+      "description": "Universities gain 10 line of sight. Nearby villagers gather from trees and mines 30% faster.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 3
     }
   ],
   "cards": [
@@ -31091,6 +31107,24 @@
       "age": 3,
       "travel": 36,
       "tech": "african_loyal_warriors"
+    },
+    {
+      "id": "hausa_gobarau_minaret_card",
+      "name": "Gobarau Minaret",
+      "description": "Universities speed up nearby construction and building work by 25%. Town Center production increases by 10%.",
+      "civilization": "hausa",
+      "age": 1,
+      "tech": "hausa_gobarau_minaret",
+      "travel": 34
+    },
+    {
+      "id": "hausa_massina_madrasahs_card",
+      "name": "Massina Madrasahs",
+      "description": "Universities gain 10 line of sight. Nearby villagers gather from trees and mines 30% faster.",
+      "civilization": "hausa",
+      "age": 3,
+      "tech": "hausa_massina_madrasahs",
+      "travel": 36
     }
   ],
   "ages": [

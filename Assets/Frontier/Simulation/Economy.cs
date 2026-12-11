@@ -98,6 +98,8 @@ namespace Frontier
             string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
             if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
             if(id==NativeEmbassy&&!MayFoundNativeEmbassy(player))return "Secure a settlement alliance before building a Native Embassy";
+            if(id==HausaUniversity&&UniversityDistrictsEnabled&&UnitCountIncludingProduction(player,id)>=HausaUniversityLimit)
+                return "University limit reached ("+HausaUniversityLimit+")";
             string contractLimit=ContractHouseLimitReason(player,id);
             if(contractLimit!="")return contractLimit;
             if(!ageWonder&&!fieldWorks&&!(earlyDock&&id=="dock")&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -620,12 +622,14 @@ namespace Frontier
                 if(b.wagonFoundation&&b.def.id=="dock")speed*=2;
                 if(b.wagonFoundation&&b.def.id==MountainMonastery)speed+=MonasteryBuilderSpeed-1;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
+                speed*=GobarauRate(b,constructing:true);
                 if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
                 if(b.Complete)
                 {
                     b.wagonFoundation=false;
+                    UniversityDistrictBuildingCompleted(b);
                     if(IsPalisadeGate(b.def.id)&&b.palisadeGatePolicy==PalisadeGatePolicy.Automatic)Navigation.InvalidateRoutes();
                     if(IsIncaRoadBuilding(b))InvalidateIncaRoads();
                     RecomputePopulationCap(b.owner);AwardXp(b.owner,b.def.buildXp,b.id,"Building completed");Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
@@ -755,6 +759,8 @@ namespace Frontier
                 else b.status="Waiting for room to plant berries";
                 return;
             }
+            if(j.kind is "Train" or "Research" or "Age" or TradeUpgradeJob)
+                dt*=GobarauRate(b,constructing:false);
             if(b.def.id=="workshop"&&(j.kind=="Train"||j.kind=="Manufacture"))
             {
                 int artisans=AssignedArtisans(b);if(artisans==0){b.status="Assign settlers to manufacture";return;}
@@ -1203,6 +1209,7 @@ namespace Frontier
                 p.rewards.Add(new RewardJob{unit=DockWagon,technology=BerberaSeaport,count=1});
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
             if(id==MississippiSteamers)RefreshWorldVisibility();
+            if(id==MassinaMadrasahs)RefreshWorldVisibility();
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
@@ -1279,7 +1286,8 @@ namespace Frontier
             if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
             if(resource.def.id==PolishFolwark)
                 terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,FolwarkCharter.Pasture=>.85f,_=>1f };
-            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*PolishFrontierHarvest(worker.owner,resource);
+            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*
+                PolishFrontierHarvest(worker.owner,resource)*MassinaGatherRate(worker,resource);
         }
     }
 }

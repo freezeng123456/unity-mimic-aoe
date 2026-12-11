@@ -8,7 +8,7 @@ namespace Frontier
             HausaPalace="hausa_palace", HausaZebu="hausa_zebu", Maigadi="maigadi", HausaCannon="hausa_imported_cannon",
             HausaAkanMusketeer="hausa_akan_musketeer", HausaBerberCamel="hausa_berber_camel";
         public const string HausaAkanAlliance="hausa_akan_alliance", HausaBerberAlliance="hausa_berber_alliance";
-        public const float HausaMatureAge=240, HausaMarketRadius=12, HausaUniversityRadius=20;
+        public const float HausaMatureAge=240, HausaMarketRadius=12, HausaUniversityRadius=30;
         private void AddHausaOpeningHerd()
         {
             if(HasScenario)return;
@@ -29,13 +29,25 @@ namespace Frontier
         public float HausaUniversityRate(EntityState university)
         {
             if(university==null||!HausaSite(university.owner,university,HausaUniversity))return 0;
-            float rate=HausaUniversityHasAnchor(university.owner,university.position)?.9f:.45f;
-            return Players[university.owner].technologies.Contains(KanoScholarships)?rate*1.2f:rate;
+            float rate=UniversityDistrictsEnabled?HausaUniversityLinks(university).Income:
+                LegacyUniversityHasAnchor(university.owner,university.position)?.9f:.45f;
+            return rate*HausaUniversityIncomeFactor(university.owner);
         }
+
+        public float HausaUniversityIncomeFactor(int player)
+            =>P(player)?.technologies.Contains(KanoScholarships)==true?1.2f:1;
 
         public bool HausaUniversityHasAnchor(int player,Vector2 point)
         {
-            foreach(var anchor in Nearby(point,HausaUniversityRadius))
+            if(!UniversityDistrictsEnabled)return LegacyUniversityHasAnchor(player,point);
+            EnsureUniversityLinks();
+            var site=districtBuildings.Find(building=>building.owner==player&&building.def.id==HausaUniversity&&building.position==point);
+            return site!=null?HausaUniversityLinks(site).HasAnchor:PreviewHausaUniversityLinks(player,point).HasAnchor;
+        }
+
+        private bool LegacyUniversityHasAnchor(int player,Vector2 point)
+        {
+            foreach(var anchor in Nearby(point,20))
                 if(anchor.Complete&&anchor.owner==player&&
                     (anchor.def.id is "town" or "trade_post" or HausaPalace)&&
                     DryResourceConnection(point,anchor.position))return true;
@@ -90,8 +102,15 @@ namespace Frontier
             var university=command.actors.Length==1?Get(command.actors[0]):null;
             if(!HausaSite(command.player,university,HausaUniversity)||command.index is not (0 or 1))
                 return CommandResult.Fail("Select your completed University and a valid output");
-            university.hausaUniversityXp=command.index==1;
-            return CommandResult.Ok(university.hausaUniversityXp?"University now earns XP":"University now earns Influence");
+            bool scholarship=command.index==1;
+            if(UniversityDistrictsEnabled)
+            {
+                foreach(var site in Entities)
+                    if(site.owner==command.player&&site.def.id==HausaUniversity&&site.Complete)site.hausaUniversityXp=scholarship;
+                return CommandResult.Ok(scholarship?"Universities now earn XP":"Universities now earn Influence");
+            }
+            university.hausaUniversityXp=scholarship;
+            return CommandResult.Ok(scholarship?"University now earns XP":"University now earns Influence");
         }
 
         private CommandResult SellHausaCattle(GameCommand command)

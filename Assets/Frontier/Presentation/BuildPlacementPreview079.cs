@@ -35,7 +35,10 @@ namespace Frontier
                 return new BuildPlacementPreview079(id,name,point,world.CaliforniaWagonDeploymentReason(player,point,wagonId));
             }
             if(World.AllianceBuilderProject(world.Get(wagonId)?.def.id)==id)
-                return new BuildPlacementPreview079(id,definition.name,point,world.AllianceBuilderDeploymentReason(player,point,wagonId),"READY · no resource cost");
+            {
+                string deployment=world.AllianceBuilderDeploymentReason(player,point,wagonId);
+                return new BuildPlacementPreview079(id,definition.name,point,deployment,UniversityReady(deployment,"READY · no resource cost"));
+            }
             string reason=id switch
             {
                 "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),
@@ -59,7 +62,24 @@ namespace Frontier
                 return new BuildPlacementPreview079(id,definition.name,point,reason,
                     $"{links} road {(links==1?"link":"links")} · +25% foot speed");
             }
-            return new BuildPlacementPreview079(id,definition.name,point,reason);
+            return new BuildPlacementPreview079(id,definition.name,point,reason,UniversityReady(reason,"READY · valid footprint"));
+
+            string UniversityReady(string invalid,string fallback)
+            {
+                if(id!=World.HausaUniversity||!world.UniversityDistrictsEnabled||invalid!="")return fallback;
+                var links=world.PreviewHausaUniversityLinks(player,point);
+                float rate=links.Income*world.HausaUniversityIncomeFactor(player);
+                return UniversityIncomeLabel(rate,world.HausaUniversityScholarship(player),links);
+            }
+        }
+
+        internal static string UniversityIncomeLabel(float rate,bool scholarship,UniversityLinks links)
+        {
+            string output=$"{rate:0.##} {(scholarship?"XP":"Influence")}/s";
+            if(links.Town>0)output+=" · Town Center";
+            if(links.Palace>0)output+=" · Palace";
+            if(links.TradingPost>0)output+=" · Trading Post";
+            return output;
         }
         public static BuildPlacementPreview079 EvaluateWonder(World world,int player,string id,int town,string choice,Vector2 hover)
         {

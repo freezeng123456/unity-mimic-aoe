@@ -8,7 +8,7 @@ namespace Frontier.Tests
     public sealed class HausaInfluence121Tests
     {
         [Test]
-        public void UniversityCivicAnchorDoublesIncomeAndScholarshipRedirectsIt()
+        public void TownCenterSupportsOneCampusAndScholarshipChangesTheWholeNetwork()
         {
             var world=Opening();
             var town=Town(world);
@@ -17,19 +17,21 @@ namespace Frontier.Tests
             var cow=world.Entities.Single(e=>e.owner==0&&e.def.id==World.HausaZebu);
             Assert.IsFalse(world.IsWater(cow.position));
             Tick(world,10);
-            Assert.AreEqual(.9f,world.HausaUniversityRate(site));
-            Assert.AreEqual(.45f,world.HausaUniversityRate(remote));
-            Assert.AreEqual(13.5f,world.Players[0].influence,.01f);
+            Assert.AreEqual(1.5f,world.HausaUniversityRate(site));
+            Assert.AreEqual(.75f,world.HausaUniversityRate(remote));
+            Assert.AreEqual(22.5f,world.Players[0].influence,.01f);
             float xp=world.Players[0].xp;
             Accept(world.Issue(new GameCommand{player=0,kind=CommandKind.HausaUniversityMode,actors=new[]{site.id},index=1}));
             Assert.IsFalse(world.Issue(new GameCommand{player=1,kind=CommandKind.HausaUniversityMode,actors=new[]{site.id},index=0}).accepted);
             Tick(world,10);
-            Assert.AreEqual(18,world.Players[0].influence,.01f);
-            Assert.AreEqual(xp+9,world.Players[0].xp,.01f);
+            Assert.AreEqual(22.5f,world.Players[0].influence,.01f);
+            Assert.AreEqual(xp+22.5f,world.Players[0].xp,.01f);
             var cold=World.Restore(world.Rules,world.CaptureState());
             Assert.IsTrue(cold.Get(site.id).hausaUniversityXp);
+            Assert.IsTrue(cold.Get(remote.id).hausaUniversityXp);
             Tick(cold,10);
             Assert.AreEqual(22.5f,cold.Players[0].influence,.01f);
+            Assert.AreEqual(xp+45f,cold.Players[0].xp,.01f);
         }
 
         [Test]

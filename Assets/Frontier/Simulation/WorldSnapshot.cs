@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveUniversityDistrictRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSomaliEconomyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveColonialAllianceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMonasteryBuilderRules(previous)&&hash==RulesHash(previous))return true;
@@ -244,7 +245,7 @@ namespace Frontier
             if(rules.Entity(TexasGeneral)!=null&&Array.Exists(world.Players,p=>world.HasTexasRevolt(p.id))&&
                 s.rulesHash!=SnapshotCodec.RulesHash(rules))
                 foreach(var p in world.Players)if(world.HasTexasRevolt(p.id))world.ConvertTexasGeneral(p.id,false);
-            world.RebuildSpatial();return world;
+            world.InvalidateUniversityLinks();world.RebuildSpatial();return world;
         }
         public static void ValidateSnapshot(RuleCatalog rules,WorldSnapshot s)
         {
@@ -464,6 +465,12 @@ namespace Frontier
                 if(Array.IndexOf(p.technologies,MississippiSteamers)>=0)
                     Require(!independence&&p.state.civilization==UnitedStates&&p.state.age>=3&&
                         PoliticalCardDelivered(p,MississippiSteamersCard), "Mississippi Steamers charter");
+                if(Array.IndexOf(p.technologies,GobarauMinaret)>=0)
+                    Require(p.state.civilization==Hausa&&rules.Card(GobarauMinaretCard)!=null&&
+                        PoliticalCardDelivered(p,GobarauMinaretCard),"Gobarau Minaret delivery");
+                if(Array.IndexOf(p.technologies,MassinaMadrasahs)>=0)
+                    Require(p.state.civilization==Hausa&&p.state.age>=3&&rules.Card(MassinaMadrasahsCard)!=null&&
+                        PoliticalCardDelivered(p,MassinaMadrasahsCard),"Massina Madrasahs delivery");
                 Require(ValidPapalGuardTechnologies(p),"Spanish Papal Guard technology prerequisites");
                 Require(ValidPortugueseOrdenancaPlayer(rules,p),"Portuguese Ordenança prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
