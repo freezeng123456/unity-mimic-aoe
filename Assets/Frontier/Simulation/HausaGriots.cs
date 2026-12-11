@@ -17,7 +17,8 @@ namespace Frontier
         private readonly List<EntityState> intimidatedUnits=new List<EntityState>();
 
         public int UniversityLimit(int player)=>HausaUniversityLimit+
-            (P(player)?.technologies.Contains(TimbuktuUniversity)==true?1:0);
+            (P(player)?.technologies.Contains(TimbuktuUniversity)==true?1:0)+
+            (P(player)?.technologies.Contains(BanzaBakwai)==true?3:0);
 
         public bool CanGriotInspire(EntityState griot,EntityState target)
             =>griot?.def.id==Griot&&griot.Alive&&griot.owner>=0&&griot.garrisonedIn==0&&

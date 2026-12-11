@@ -208,7 +208,7 @@ namespace Frontier
             if(UsesInfluence(player.civilization)&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
             {
                 bool BuilderOrTokens(RewardJob reward)=>reward.unit==MountainMonasteryBuilder||
-                    AllianceBuilderProject(reward.unit)!=null||AllianceInfluenceReward(reward.technology)>0||
+                    IsAllianceBuilder(reward.unit)||AllianceInfluenceReward(reward.technology)>0||
                     reward.technology==BerberaSeaport;
                 var next=player.rewards[1];
                 if(BuilderOrTokens(head)||BuilderOrTokens(next))DeliverReward(player,next);

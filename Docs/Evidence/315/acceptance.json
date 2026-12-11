@@ -1,0 +1,58 @@
+{
+  "candidate": 315,
+  "baselineCommit": "cabe8c7a034feb88bec891258ab2dd2048625384",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "932d574825cf3fb5e66204698ebea03e9c8ed07b2d1b58315df3a7a24a419cc9",
+    "Assets/Frontier/Presentation/BuildPlacementPreview079.cs": "8f9febc6a9f04d9e18bc417f7821d90195b85f724168a0bf3f2a79d1afd717e1",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "24b49ed6a7bb652e41d180a2df75d090bf86d40ab60ddb935a01972149d40ac9",
+    "Assets/Frontier/Presentation/FrontierHudConstructionPalette.cs": "c1675d80a4bf8c2dc99433211d42247e7565f7816b8fc90b73d28b8f54fcdbd7",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "64572b75d6cc997976970204ac3344803e42f87a7d4d1784688f8c0835e3899b",
+    "Assets/Frontier/Presentation/RtsInput.cs": "0c2961d610579aa0cbe8df4afad85829c5f0416f90c79386c78df16a76e5107b",
+    "Assets/Frontier/Simulation/AfricanColonialAlliances.cs": "9209efe5ec530885fe08f05da499fe183f5deb5017d4764e7150f5890cf49afc",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "257961133d70a4ec75ca8674cc674717a9e7ca560f5ff2fd214a98c6838885b2",
+    "Assets/Frontier/Simulation/Economy.cs": "1b8ec56fed8ead28deb1c0a093d98366096e9a96c6aa6ad654b5cf09ece3fc3a",
+    "Assets/Frontier/Simulation/HausaExpansion.cs": "b0b7f79f85c87a6f8ba661eae55c798b17e2699d75c3ff04a2761bdc6b919646",
+    "Assets/Frontier/Simulation/HausaExpansion.cs.meta": "9f64500393446ddd5e88fb464c4d7496b568b68916c3edb75549a81b8e8479b9",
+    "Assets/Frontier/Simulation/HausaGriots.cs": "52f37f72fd35d5195b9b026602e9ff51b0308210b1e4b8023b37c1cd8700a0fd",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "d4494645053a93bee0604b25b369b84632577565a5df83cb66f6a76a597a6b90",
+    "Assets/Frontier/Simulation/InfluenceEconomy122.cs": "57250da97a975b79f8561adeeb216bd1908fb7a37f701758d00cd8760675373d",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "33eaed66114266fe634d1fe6f1756b92947bb353e1fb45d7a51b7ba282745244",
+    "Assets/Frontier/Simulation/Progression.cs": "4b4cece8c81b9347ec0beff4cf5c513235821628f9377eb6fe566f8107961c27",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "cb858a4b9362f0ce3bf5c4f5608d963322f100d824993ee66ab09d3cf2e86397",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "72500d1ef1f388ec2d7579959ab0ddddbf7ae712246c030e94e9240a2ffa8374",
+    "Assets/Frontier/Simulation/World.cs": "c23858dd042c30284a098a4d25157a77064c240c9d49d940683941f26fd670b2",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "0383bc50e632c21fede6883435a83c5836b3fb212cf722397aa825aaf3ec1e29",
+    "Assets/Frontier/Tests/EditMode/HausaExpansionTests.cs": "7481cf3763005495587bc63e0b38f15829a1becd30e15d31a353a5df4ee4da31",
+    "Assets/Frontier/Tests/EditMode/HausaExpansionTests.cs.meta": "7b1922920ac501417302151b1ad9053251094372a4c6c1ae100512a3559d8c12",
+    "Assets/Frontier/Tests/EditMode/HausaGriotTests.cs": "0ba2e5ff0a4a6cf96a7cf29375ec2b9bd4bf16f74f1348cdc24ff93fe00e8c08",
+    "Assets/Frontier/Tests/PlayMode/HausaExpansionInputTests.cs": "18a5ff7fcb01bc59fa472e5a7787d80d4dd9f5f4f7a057e8445417e199694a0b",
+    "Assets/Frontier/Tests/PlayMode/HausaExpansionInputTests.cs.meta": "444e9db906cf4caab8c04bc5cf345e42244e84793ce64955578274af6c867e8d",
+    "Assets/Resources/Rules.json": "ab5cf8c1286715d56c393019030195c06323329f4f7d508ceeb2e6df953ef104"
+  },
+  "editMode": {
+    "passed": 109,
+    "total": 109,
+    "sha256": "f30ddda4bab04bc6a9acb77429c322528530ded87d0fc0f45127474ff288bba9",
+    "filter": "^Frontier\\.Tests\\.(HausaExpansionTests|HausaGriotTests|HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|SomaliEconomyTests|EthiopianMonastery122Tests|LanReplication068Tests|LanWire068Tests|LanQueue068Tests|SavedDeckLibraryTests|MonasteryBuilderTests|OttomanPalace167Tests|TradeRouteUpgrades096Tests)\\.",
+    "localPath": "Builds/HausaExpansion315/edit-final.xml"
+  },
+  "playMode": {
+    "passed": 66,
+    "total": 66,
+    "sha256": "aeb1fff3b74536d597132672b7257ba2069ba0f84aa833ad58527b307ec6c6e5",
+    "filter": "^Frontier\\.Tests\\.(HausaExpansionInputTests|HausaGriotInputTests|HausaUniversityDistrictInputTests|AfricanColonialAllianceInputTests|AfricanRecruitmentInputTests|AfricanShipmentInputTests|SomaliEconomyInputTests|OrderedInputTests|ProductionOverview264Tests|ResearchPaletteUiTests|PlacementFeedback079Tests|CombatPresentationTests|Healing076InputPlayModeTests)\\.",
+    "localPath": "Builds/HausaExpansion315/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=Hausa Bakwai RESEARCH world=0.000 frame=308",
+    "FRONTIER_UI action=Banza Bakwai RESEARCH world=30.100 frame=312",
+    "FRONTIER_UI action=DEPLOY TOWN CENTER world=35.300 frame=332"
+  ],
+  "sources": [
+    "https://aoe3database.com/technologies/hausa-bakwai",
+    "https://aoe3database.com/technologies/banza-bakwai",
+    "https://ageofempires.fandom.com/wiki/Kingdom_Builder",
+    "https://gamewiki365.com/aoe3/entries/town-center/index.html"
+  ]
+}

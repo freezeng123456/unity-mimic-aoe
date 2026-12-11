@@ -192,6 +192,9 @@ namespace Frontier
                 return UnitCountIncludingProduction(player,"tower")+UnitCountIncludingProduction(player,definition.id)+count>CaliforniaOutpostLimit
                     ?"Watchtower and wagon limit reached ("+CaliforniaOutpostLimit+")":"";
             int limit=UnitLimit(player,definition);
+            if(definition.id==KingdomBuilder)
+                foreach(var reward in Players[player].rewards)
+                    if(reward.technology==BanzaBakwai)count+=reward.count;
             if(IsEdibleLivestock(definition.id))count+=PendingLivestockCount(player,definition.id,arriving);
             if(definition.id==IncaRaft)count+=IncaRaftsInTransit(player,arriving);
             if(IsTrainingTransport(definition.id))count+=TrainingShipsInTransit(player,definition.id,arriving);

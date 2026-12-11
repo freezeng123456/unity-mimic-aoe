@@ -54,7 +54,7 @@ namespace Frontier
             CaliforniaWagonCanDeploy(actor,buildingId):!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||AllianceBuilderProject(actor?.def.id)!=null||
+            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||IsAllianceBuilder(actor?.def.id)||
                 foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon or DockWagon or MountainMonasteryBuilder)return false;
             if(IsPalisadeGate(foundation.def.id))
                 return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
@@ -98,8 +98,8 @@ namespace Frontier
             string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
             if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
             if(id==NativeEmbassy&&!MayFoundNativeEmbassy(player))return "Secure a settlement alliance before building a Native Embassy";
-            if(id==HausaUniversity&&UniversityDistrictsEnabled&&UnitCountIncludingProduction(player,id)>=UniversityLimit(player))
-                return "University limit reached ("+UniversityLimit(player)+")";
+            string civicLimit=HausaCivicBuildingLimitReason(player,id);
+            if(civicLimit!="")return civicLimit;
             string contractLimit=ContractHouseLimitReason(player,id);
             if(contractLimit!="")return contractLimit;
             if(!ageWonder&&!fieldWorks&&!(earlyDock&&id=="dock")&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -216,7 +216,7 @@ namespace Frontier
                 if((!texasLevy&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -289,7 +289,7 @@ namespace Frontier
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
                     var builder=Get(actor);
-                    if(builder?.owner==c.player&&AllianceBuilderProject(builder.def.id) is string project&&project==c.item)
+                    if(builder?.owner==c.player&&AllianceBuilderCanPlace(builder.def.id,c.item))
                         return BeginWagonDeployment(c,builder,c.item,OrderKind.DeployAlliance);
                 }
             if(c.kind==CommandKind.Build&&c.item==MountainMonastery)
@@ -897,7 +897,7 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];
-            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward))return;
+            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward))return;
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
@@ -1226,6 +1226,7 @@ namespace Frontier
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
             if(id==MississippiSteamers)RefreshWorldVisibility();
             if(id==MassinaMadrasahs)RefreshWorldVisibility();
+            if(id==BanzaBakwai)p.rewards.Add(new RewardJob{unit=KingdomBuilder,technology=id,count=BanzaBuilderCount});
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);

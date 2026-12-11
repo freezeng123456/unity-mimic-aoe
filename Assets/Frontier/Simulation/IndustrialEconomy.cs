@@ -91,7 +91,7 @@ namespace Frontier
                     }
                     if(kind==OrderKind.DeployAlliance&&order.kind==kind)
                     {
-                        var otherProject=Rules.Entity(AllianceBuilderProject(wagon.def.id));
+                        var otherProject=Rules.Entity(AllianceOrderProject(wagon.def.id,order.target));
                         if(otherProject!=null&&BuildingFootprintsOverlap(definition,point,otherProject,order.point,2))
                             return "Another alliance builder is deploying to this site";
                         continue;
@@ -165,7 +165,7 @@ namespace Frontier
             bool alliance=kind==OrderKind.DeployAlliance;
             command.point=BuildPoint(command.player,building,command.point);
             string reason=field?FieldWorksDeploymentReason(command.player,command.point,wagon.id,building):
-                WagonDeploymentReason(command.player,command.point,wagon.id,kind);
+                WagonDeploymentReason(command.player,command.point,wagon.id,kind,building);
             if(reason!="")return CommandResult.Fail(reason);
             var definition=Rules.Entity(building);Vector2 direction=(wagon.position-command.point).normalized;
             if(direction.sqrMagnitude<.5f)direction=Vector2.right;
@@ -177,7 +177,8 @@ namespace Frontier
                 return CommandResult.Fail(dojo?"No safe Dojo Rickshaw approach":"No safe "+(town?"covered":pasture?"pasture":"factory")+" wagon approach");
             if(!command.append||field||bank||california||dock||monastery||alliance){wagon.orders.Clear();InvalidateCommandPath(wagon);}
             wagon.hold=false;wagon.fireAt=-1;wagon.attackTarget=0;
-            int project=kind==OrderKind.DeployFieldWorks?Array.IndexOf(FieldWorksProjects,building)+1:0;
+            int project=kind==OrderKind.DeployFieldWorks?Array.IndexOf(FieldWorksProjects,building)+1:
+                alliance?AllianceProjectSelection(wagon.def.id,building):0;
             wagon.orders.Enqueue(new UnitOrder(kind,command.point,project){resolvedPoint=approach,hasResolvedPoint=!flexibleApproach||SafeWagonApproach(wagon,command.point,approach,definition)});
             wagon.status="Moving";
             if(alliance)
@@ -216,13 +217,13 @@ namespace Frontier
             return CommandResult.Ok((ridge?wagon.def.name:pasture?"Pasture Wagon":name+(dojo?" Rickshaw":" wagon"))+" moving to construction site");
         }
 
-        private string WagonDeploymentReason(int player,Vector2 point,int wagonId,OrderKind kind)
+        private string WagonDeploymentReason(int player,Vector2 point,int wagonId,OrderKind kind,string building)
         {
             if(kind==OrderKind.DeployCaliforniaWagon)return CaliforniaWagonDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployBank)return BankWagonDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployDock)return DockWagonDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployMonastery)return MonasteryBuilderDeploymentReason(player,point,wagonId);
-            if(kind==OrderKind.DeployAlliance)return AllianceBuilderDeploymentReason(player,point,wagonId);
+            if(kind==OrderKind.DeployAlliance)return AllianceBuilderDeploymentReason(player,point,wagonId,building);
             if(kind==OrderKind.DeployDojo)return DojoRickshawDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployTown)return CoveredWagonDeploymentReason(player,point,wagonId);
             if(kind==OrderKind.DeployPasture)return PastureWagonDeploymentReason(player,point,wagonId);
@@ -240,7 +241,7 @@ namespace Frontier
             bool california=order.kind==OrderKind.DeployCaliforniaWagon,dock=order.kind==OrderKind.DeployDock;
             bool monastery=order.kind==OrderKind.DeployMonastery;
             bool alliance=order.kind==OrderKind.DeployAlliance;
-            string building=alliance?AllianceBuilderProject(wagon.def.id):monastery?MountainMonastery:dock?"dock":california?CaliforniaWagonProject(wagon.def.id):field?FieldWorksProject(P(wagon.owner)?.civilization,order.kind,order.target):bank?"bank":ridge?IncaRidgeCitadel:dojo?Dojo:town?"town":pasture?Sheepfold:"factory";
+            string building=alliance?AllianceOrderProject(wagon.def.id,order.target):monastery?MountainMonastery:dock?"dock":california?CaliforniaWagonProject(wagon.def.id):field?FieldWorksProject(P(wagon.owner)?.civilization,order.kind,order.target):bank?"bank":ridge?IncaRidgeCitadel:dojo?Dojo:town?"town":pasture?Sheepfold:"factory";
             string name=monastery?"Mountain Monastery":dock?"Dock":bank?"Bank":ridge?"Ridge Citadel":dojo?"Dojo":town?"Town center":pasture?"Sheepfold":"Factory";
             if(alliance?!CanConstruct(wagon,building):monastery?wagon.def.id!=MountainMonasteryBuilder||!CanConstruct(wagon,building):dock?wagon.def.id!=DockWagon||!CanConstruct(wagon,building):california?!CaliforniaWagonCanDeploy(wagon,building):wagon.def.id!=(field?FieldWorksWagon:bank?BankWagon:ridge?IncaRidgeworksTrain:dojo?DojoRickshaw:town?CoveredWagon:pasture?PastureWagon:"factory_wagon")||
                 (field?(!ExpeditionRushActive||!CanConstruct(wagon,building)):ridge?!CanConstruct(wagon,building):dojo?P(wagon.owner)?.civilization!=Japanese:town?P(wagon.owner)?.civilization!=Portuguese:
@@ -253,7 +254,7 @@ namespace Frontier
             if(Vector2.Distance(wagon.position,order.resolvedPoint)>.15f){wagon.status="Moving";return;}
             if(Time<order.elapsed)return;
             string reason=field?FieldWorksDeploymentReason(wagon.owner,order.point,wagon.id,building):
-                WagonDeploymentReason(wagon.owner,order.point,wagon.id,order.kind);
+                WagonDeploymentReason(wagon.owner,order.point,wagon.id,order.kind,building);
             var mine=monastery?VisibleMonasteryMine(wagon.owner,order.point,.1f):null;
             if(reason!="")
             {

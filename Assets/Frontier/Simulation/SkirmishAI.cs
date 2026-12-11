@@ -676,7 +676,9 @@ namespace Frontier
                     TryRecruitEthiopianPalace(producer,enemies,underAttack&&soldierCount<8,trainingBias))continue;
                 if(ethiopian&&producer.def.id==World.MountainMonastery&&
                     DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
-                if((hausa||ethiopian)&&!underAttack&&ResearchAllianceUpgrade(producer))continue;
+                if(hausa&&producer.def.id=="town"&&workers.Count>=16&&!underAttack&&!saveForAge&&
+                    TryTrainKingdomBuilder(producer,own))continue;
+                if((hausa||ethiopian)&&!underAttack&&ResearchAllianceUpgrade(producer,workers.Count))continue;
                 if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
                     TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;
                 if(producer.def.id=="barracks"&&world.HasSpanishPapalGuard(player)&&(!underAttack||soldierCount>=8)&&

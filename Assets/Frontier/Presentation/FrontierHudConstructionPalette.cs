@@ -109,7 +109,7 @@ namespace Frontier
                 bool deployDock=definition.id=="dock"&&dockWagon;
                 bool deployMonastery=definition.id==World.MountainMonastery&&monasteryBuilder;
                 bool deployAlliance=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&actor.owner==player&&
-                    World.AllianceBuilderProject(actor.def.id)==definition.id&&world.CanConstruct(actor,definition.id));
+                    World.AllianceBuilderCanPlace(actor.def.id,definition.id)&&world.CanConstruct(actor,definition.id));
                 if(deployDock)age=1;
                 if(deployMonastery)age=2;
                 if(deployField)age=world.FieldWorksAge(player,definition);
@@ -118,10 +118,11 @@ namespace Frontier
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
                 if(reason=="")reason=world.ContractHouseLimitReason(player,definition.id);
+                if(reason=="")reason=world.HausaCivicBuildingLimitReason(player,definition.id);
                 if(reason==""&&definition.id==World.NativeEmbassy&&!world.MayFoundNativeEmbassy(player))
                     reason="Requires an active settlement alliance";
                 if(reason==""&&!free&&!world.CanAfford(player,cost))reason="Need "+ShortCost(cost);
-                string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":deployBank?"Bank Wagon":deployDock?"Dock Wagon":"";
+                string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":deployBank?"Bank Wagon":deployDock?"Dock Wagon":deployAlliance?"Builder":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+(deployDock?definition.time*.5f:definition.time)+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
                 if(deployMonastery)

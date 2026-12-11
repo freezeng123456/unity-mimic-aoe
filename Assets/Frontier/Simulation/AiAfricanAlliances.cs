@@ -5,32 +5,55 @@ namespace Frontier
 {
     public sealed partial class SkirmishAI
     {
+        private bool TryTrainKingdomBuilder(EntityState town,List<EntityState> own)
+        {
+            var leader=world.Players[player];
+            return leader.technologies.Contains(World.HausaBakwai)&&leader.influence>=world.InfluenceCost(player,World.KingdomBuilder)+320&&
+                own.FindAll(site=>site.def.id=="town").Count==1&&world.UnitCountIncludingProduction(player,World.KingdomBuilder)==0&&
+                !leader.rewards.Exists(reward=>reward.technology==World.BanzaBakwai)&&
+                world.ProductionReason(player,town,World.KingdomBuilder)==""&&
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=World.KingdomBuilder}).accepted;
+        }
+
         private bool DeployAllianceBuilder(List<EntityState> own,EntityState town,List<EntityState> threats)
         {
             if(town?.Complete!=true)return false;
-            var builder=own.Find(unit=>World.AllianceBuilderProject(unit.def.id)!=null&&unit.garrisonedIn==0);
-            if(builder==null)return false;
-            string project=World.AllianceBuilderProject(builder.def.id);
-            if(builder.orders.Count>0)return builder.orders.Peek().kind==OrderKind.DeployAlliance&&project==World.HausaUniversity;
-            var definition=world.Rules.Entity(project);
+            bool universityEnRoute=own.Exists(unit=>world.AllianceDeploymentProject(unit)==World.HausaUniversity);
+            var builder=own.Find(unit=>World.IsAllianceBuilder(unit.def.id)&&unit.garrisonedIn==0&&unit.orders.Count==0);
+            if(builder==null)return universityEnRoute;
             var routes=new AiGatherRoutes074(world,player,threats);
-            float reach=Mathf.Max(definition.width,definition.depth)*.5f+builder.def.radius+1.5f;
-            bool university=project==World.HausaUniversity;
-            var universitySites=university&&world.UniversityDistrictsEnabled?new List<(Vector2 point,float score)>():null;
-            for(int ring=0;ring<3;ring++)
+            if(builder.def.id!=World.KingdomBuilder)
+            {
+                string project=World.AllianceBuilderProject(builder.def.id);
+                return TryPlace(project)&&project==World.HausaUniversity||universityEnRoute;
+            }
+
+            if(!universityEnRoute&&!own.Exists(site=>site.def.id==World.HausaUniversity)&&TryPlace(World.HausaUniversity))return true;
+            if(own.FindAll(site=>site.def.id=="town").Count<2&&
+                !own.Exists(unit=>world.AllianceDeploymentProject(unit)=="town")&&TryPlace("town"))return universityEnRoute;
+            if(!own.Exists(site=>site.def.id==World.HausaPalace||world.AllianceDeploymentProject(site)==World.HausaPalace)&&
+                TryPlace(World.HausaPalace))return universityEnRoute;
+            return TryPlace(World.HausaUniversity)||universityEnRoute;
+
+            bool TryPlace(string project)
+            {
+                if(world.HausaCivicBuildingLimitReason(player,project)!="")return false;
+                var definition=world.Rules.Entity(project);
+                float reach=Mathf.Max(definition.width,definition.depth)*.5f+builder.def.radius+1.5f;
+                bool university=project==World.HausaUniversity;
+                var sites=university&&world.UniversityDistrictsEnabled?new List<(Vector2 point,float score)>():null;
+                for(int ring=0;ring<3;ring++)
                 for(int direction=0;direction<16;direction++)
                 {
                     float angle=direction*Mathf.PI/8;
-                    var point=world.BuildPoint(player,project,town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*(8+ring*4));
-                    if(!routes.PointSafe(point)||world.AllianceBuilderDeploymentReason(player,point,builder.id)!="")continue;
-                    if(universitySites!=null)
-                        universitySites.Add((point,world.PreviewHausaUniversityLinks(player,point).Income));
-                    else if((!university||world.HausaUniversityHasAnchor(player,point))&&Deploy(point))
-                        return university;
+                    float distance=project=="town"?14+ring*6:8+ring*4;
+                    var point=world.BuildPoint(player,project,town.position+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*distance);
+                    if(!routes.PointSafe(point)||world.AllianceBuilderDeploymentReason(player,point,builder.id,project)!="")continue;
+                    if(sites!=null)sites.Add((point,world.PreviewHausaUniversityLinks(player,point).Income));
+                    else if((!university||world.HausaUniversityHasAnchor(player,point))&&Deploy(point))return true;
                 }
-            if(universitySites!=null)
-            {
-                universitySites.Sort((a,b)=>
+                if(sites==null)return false;
+                sites.Sort((a,b)=>
                 {
                     int income=b.score.CompareTo(a.score);
                     if(income!=0)return income;
@@ -38,24 +61,29 @@ namespace Frontier
                     if(distance!=0)return distance;
                     return a.point.x!=b.point.x?a.point.x.CompareTo(b.point.x):a.point.y.CompareTo(b.point.y);
                 });
-                foreach(var site in universitySites)if(Deploy(site.point))return true;
-            }
-            return false;
+                foreach(var site in sites)if(Deploy(site.point))return true;
+                return false;
 
-            bool Deploy(Vector2 point)
-            {
-                var towardBuilder=(builder.position-point).normalized;
-                var approach=world.Navigation.NearestWalkable(point+towardBuilder*reach,builder.def.radius);
-                return routes.OrdinaryPathSafe(builder,approach)&&
-                    Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item=project,point=point}).accepted;
+                bool Deploy(Vector2 point)
+                {
+                    var towardBuilder=(builder.position-point).normalized;
+                    var approach=world.Navigation.NearestWalkable(point+towardBuilder*reach,builder.def.radius);
+                    return routes.OrdinaryPathSafe(builder,approach)&&
+                        Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},item=project,point=point}).accepted;
+                }
             }
         }
 
-        private bool ResearchAllianceUpgrade(EntityState producer)
+        private bool ResearchAllianceUpgrade(EntityState producer,int workers)
         {
             if(producer.def.id is not (World.HausaUniversity or World.MountainMonastery))return false;
             var leader=world.Players[player];
             int reserve=leader.age>=3?190:115;
+            if(producer.def.id==World.HausaUniversity&&workers>=14)
+            {
+                if(Research(World.BanzaBakwai))return true;
+                if((leader.age>=3||leader.technologies.Contains(World.HausaCharter))&&Research(World.HausaBakwai))return true;
+            }
             if(producer.def.id==World.MountainMonastery&&world.HasSomaliAlliance(player))
             {
                 if(world.Layout.HasWater&&world.Rules.Tech(World.BerberaSeaport)!=null&&!world.IndependenceActive&&

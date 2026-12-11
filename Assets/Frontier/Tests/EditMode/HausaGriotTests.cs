@@ -8,6 +8,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveGriotRules(RuleCatalog rules)
         {
+            HausaExpansionTests.RemoveExpansionRules(rules);
             rules.entities=rules.entities.Where(unit=>unit.id!=World.Griot).ToArray();
             rules.cards=rules.cards.Where(card=>card.id!=World.TimbuktuUniversityCard).ToArray();
             rules.techs=rules.techs.Where(technology=>technology.id!=World.TimbuktuUniversity).ToArray();

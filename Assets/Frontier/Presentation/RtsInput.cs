@@ -185,7 +185,7 @@ namespace Frontier
             int californiaWagon=Selected.Find(id=>World.CaliforniaWagonProject(world.Get(id)?.def.id)==BuildingToPlace&&
                 world.CanConstruct(world.Get(id),BuildingToPlace));
             if(californiaWagon>0)return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,californiaWagon);
-            int allianceBuilder=Selected.Find(id=>World.AllianceBuilderProject(world.Get(id)?.def.id)==BuildingToPlace&&
+            int allianceBuilder=Selected.Find(id=>World.AllianceBuilderCanPlace(world.Get(id)?.def.id,BuildingToPlace)&&
                 world.CanConstruct(world.Get(id),BuildingToPlace));
             if(allianceBuilder>0)return BuildPlacementPreview079.Evaluate(world,LocalPlayer,BuildingToPlace,hover,allianceBuilder);
             string wagonDefinition=BuildingToPlace switch
@@ -725,7 +725,7 @@ namespace Frontier
                             !(BuildingToPlace=="bank"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.BankWagon))&&
                             !(BuildingToPlace=="dock"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.DockWagon))&&
                             !(BuildingToPlace==World.MountainMonastery&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.MountainMonasteryBuilder))&&
-                            !Selected.Exists(id=>World.AllianceBuilderProject(game.World.Get(id)?.def.id)==BuildingToPlace)&&
+                            !Selected.Exists(id=>World.AllianceBuilderCanPlace(game.World.Get(id)?.def.id,BuildingToPlace))&&
                             !(BuildingToPlace==World.IncaRidgeCitadel&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.IncaRidgeworksTrain));
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     }

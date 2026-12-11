@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveHausaExpansionRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveGriotRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveUniversityDistrictRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSomaliEconomyRules(previous)&&hash==RulesHash(previous))return true;
@@ -475,13 +476,18 @@ namespace Frontier
                 if(Array.IndexOf(p.technologies,TimbuktuUniversity)>=0)
                     Require(p.state.civilization==Hausa&&p.state.age>=2&&rules.Card(TimbuktuUniversityCard)!=null&&
                         PoliticalCardDelivered(p,TimbuktuUniversityCard),"University of Timbuktu delivery");
+                bool hausaBakwai=Array.IndexOf(p.technologies,HausaBakwai)>=0;
+                bool banzaBakwai=Array.IndexOf(p.technologies,BanzaBakwai)>=0;
+                if(hausaBakwai||banzaBakwai)
+                    Require(p.state.civilization==Hausa&&p.state.age>=2&&rules.Tech(HausaBakwai)!=null&&
+                        (!banzaBakwai||hausaBakwai&&rules.Tech(BanzaBakwai)!=null),"Hausa expansion technologies");
                 Require(ValidPapalGuardTechnologies(p),"Spanish Papal Guard technology prerequisites");
                 Require(ValidPortugueseOrdenancaPlayer(rules,p),"Portuguese Ordenança prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
                 var coastalRewards=new HashSet<(string,int)>();
                 var contractorRewards=new HashSet<string>();
-                int colonialCharters=0,allianceTokenRewards=0,allianceBuilderRewards=0;
+                int colonialCharters=0,allianceTokenRewards=0,allianceBuilderRewards=0,kingdomRewards=0;
                 var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
@@ -499,8 +505,15 @@ namespace Frontier
                 foreach(var reward in p.rewards)
                 {
                     if(!string.IsNullOrEmpty(reward?.technology))
-                        Require(IsPalaceResearch(reward.technology)||reward.technology==BerberaSeaport||
+                        Require(IsPalaceResearch(reward.technology)||reward.technology is BerberaSeaport or BanzaBakwai||
                             AllianceInfluenceReward(reward.technology)>0,"technology reward type");
+                    if(reward?.technology==BanzaBakwai)
+                        Require(banzaBakwai&&rules.Entity(KingdomBuilder)!=null&&++kingdomRewards==1&&
+                            reward.unit==KingdomBuilder&&reward.count==BanzaBuilderCount&&
+                            reward.crates.Equals(new Cost())&&string.IsNullOrEmpty(reward.shipmentSource)&&
+                            reward.shipmentSender==0,
+                            "Banza Bakwai builder reward");
+                    if(reward?.unit==KingdomBuilder)Require(reward.technology==BanzaBakwai,"Kingdom Builder reward source");
                     if(reward?.technology==BerberaSeaport)
                         Require(!independence&&savedLayout.HasWater&&Array.IndexOf(p.technologies,BerberaSeaport)>=0&&
                             berberaRewards.Add(reward.unit)&&reward.crates.Equals(new Cost())&&string.IsNullOrEmpty(reward.shipmentSource)&&
@@ -816,8 +829,9 @@ namespace Frontier
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3,"Ridgeworks ownership");
                 if(definition.id==MountainMonasteryBuilder&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Ethiopian&&s.players[e.owner].state.age>=2,"Monastery Builder ownership");
-                if(AllianceBuilderProject(definition.id)!=null&&e.Alive&&!s.hasScenarioDocument)
-                    Require(e.owner>=0&&CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies),
+                if(IsAllianceBuilder(definition.id)&&e.Alive&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&(definition.id!=KingdomBuilder||s.players[e.owner].state.age>=2)&&
+                        CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies),
                         "African alliance builder ownership");
                 Require(!e.wagonFoundation||e.Alive&&!e.Complete&&e.owner>=0&&e.paidConstruction.Equals(new Cost())&&
                     (definition.id=="dock"&&rules.Entity(DockWagon)!=null||
@@ -920,7 +934,8 @@ namespace Frontier
                             s.players[e.owner].state.civilization==Ethiopian&&order.target==0&&SpyglassMapPoint(order.point)&&
                             ReferenceEquals(order,saved.orders[0]),"Mountain Monastery Builder deployment");
                     if(order.kind==OrderKind.DeployAlliance)
-                        Require(e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&order.target==0&&SpyglassMapPoint(order.point)&&
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
+                            AllianceOrderProject(definition.id,order.target)!=null&&SpyglassMapPoint(order.point)&&
                             CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies)&&
                             ReferenceEquals(order,saved.orders[0]),"African alliance builder deployment");
                     if(order.kind==OrderKind.DeployBank)Require(definition.id==BankWagon&&e.Alive&&e.Complete&&e.garrisonedIn==0&&e.owner>=0&&
@@ -1015,6 +1030,8 @@ namespace Frontier
                         if(SomaliEconomyResearch(job.item))
                             Require((job.item!=BerberaSeaport||!independence)&&
                                 ValidSomaliResearchOwner(rules,s.players[e.owner],job.item,savedLayout.HasWater),"Somali economy research receipt");
+                        if(IsHausaExpansionResearch(job.item))
+                            Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0,"Hausa expansion research receipt");
                         influencePaidPopulation[e.owner]+=job.population;
                     }
                     bool known=false;

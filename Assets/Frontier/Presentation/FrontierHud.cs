@@ -528,6 +528,17 @@ namespace Frontier
                     AddCompactCommand(n++,"DEPLOY MONASTERY",()=>game.Controls.BeginBuildFromCommand(World.MountainMonastery),
                         "Choose an unclaimed coin mine in sight. The builder founds a Mountain Monastery at no wood cost.",
                         game.World.CanConstruct(e,World.MountainMonastery),portraitEntity:game.Rules.Entity(World.MountainMonastery));
+                else if(e.def.id==World.KingdomBuilder)
+                {
+                    foreach(string project in e.def.constructs)
+                    {
+                        var building=game.Rules.Entity(project);
+                        string limit=game.World.HausaCivicBuildingLimitReason(e.owner,project);
+                        AddCompactCommand(n++,"DEPLOY "+building.name.ToUpperInvariant(),()=>game.Controls.BeginBuildFromCommand(project),
+                            limit==""?"Choose a visible construction site. The builder provides the materials.":limit,
+                            limit==""&&game.World.CanConstruct(e,project),portraitEntity:building);
+                    }
+                }
                 else if(World.AllianceBuilderProject(e.def.id) is string allianceProject)
                 {
                     var building=game.Rules.Entity(allianceProject);

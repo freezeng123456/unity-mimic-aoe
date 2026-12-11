@@ -169,7 +169,7 @@ namespace Frontier
             e.galleassRamReadyAt=e.galleassRoundelReadyAt=e.ironcladBombardReadyAt=0;
             e.texasMusterUnit="";e.texasMusterElapsed=0;
             if(IsGalleassRamming(e))e.orders.Clear();
-            if(e.def.id==MountainMonasteryBuilder||AllianceBuilderProject(e.def.id)!=null)e.orders.Clear();
+            if(e.def.id==MountainMonasteryBuilder||IsAllianceBuilder(e.def.id))e.orders.Clear();
             e.cordBindUntil=0;
             e.meleeSnareUntil=0;
             e.griotIntimidatedUntil=0;

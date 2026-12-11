@@ -15266,6 +15266,32 @@
       ],
       "trainXp": 15,
       "killXp": 15
+    },
+    {
+      "id": "hausa_kingdom_builder",
+      "name": "Kingdom Builder",
+      "description": "Deploy one Town Center, Palace or University without paying a building cost. The builder becomes the foundation.",
+      "producer": "town",
+      "civilization": "hausa",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 12,
+      "population": 0,
+      "time": 2.5,
+      "trainingLimit": 10,
+      "batch": 1,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "siegeResist": 0.2,
+      "constructs": [
+        "town",
+        "hausa_palace",
+        "hausa_university"
+      ],
+      "killXp": 25
     }
   ],
   "techs": [
@@ -24290,6 +24316,27 @@
       "building": "",
       "civilization": "hausa",
       "age": 2
+    },
+    {
+      "id": "hausa_bakwai",
+      "name": "Hausa Bakwai",
+      "description": "Increases your Town Center build limit by 3.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 30,
+      "cost": {}
+    },
+    {
+      "id": "hausa_banza_bakwai",
+      "name": "Banza Bakwai",
+      "description": "Increases your University build limit by 3 and sends 3 Kingdom Builders. Each can deploy a Town Center, Palace or University.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 5,
+      "cost": {},
+      "requires": "hausa_bakwai"
     }
   ],
   "cards": [

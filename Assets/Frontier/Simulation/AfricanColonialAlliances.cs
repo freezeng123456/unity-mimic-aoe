@@ -73,8 +73,27 @@ namespace Frontier
             _=>null
         };
 
+        public static bool IsAllianceBuilder(string unit)=>unit==KingdomBuilder||AllianceBuilderProject(unit)!=null;
+
+        public static bool AllianceBuilderCanPlace(string unit,string building)
+            =>building!=null&&(unit==KingdomBuilder?Array.IndexOf(KingdomProjects,building)>=0:AllianceBuilderProject(unit)==building);
+
+        private static int AllianceProjectSelection(string unit,string building)
+            =>unit==KingdomBuilder?Array.IndexOf(KingdomProjects,building)+1:0;
+
+        private static string AllianceOrderProject(string unit,int selection)
+            =>unit==KingdomBuilder?
+                selection>=1&&selection<=KingdomProjects.Length?KingdomProjects[selection-1]:null:
+                selection==0?AllianceBuilderProject(unit):null;
+
+        internal string AllianceDeploymentProject(EntityState builder)
+            =>builder.orders.Count>0&&builder.orders.Peek().kind==OrderKind.DeployAlliance?
+                AllianceOrderProject(builder.def.id,builder.orders.Peek().target):null;
+
         static bool ValidAllianceFoundation(RuleCatalog rules,string building,PlayerSnapshot owner)
         {
+            if(rules.Entity(KingdomBuilder)!=null&&AllianceBuilderCanPlace(KingdomBuilder,building)&&
+                owner.state.age>=2&&CanReceiveKingdomBuilder(owner.state.civilization,owner.technologies))return true;
             string unit=building switch {NativeEmbassy=>EmbassyBuilder,HausaUniversity=>HausaBuilder,"church"=>JesuitBuilder,_=>null};
             return unit!=null&&rules.Entity(unit)!=null&&CanReceiveAllianceBuilder(unit,owner.state.civilization,owner.technologies);
         }
@@ -85,17 +104,19 @@ namespace Frontier
             EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
             HausaBuilder=>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
+            KingdomBuilder=>CanReceiveKingdomBuilder(civilization,technologies),
             _=>false
         };
 
-        public string AllianceBuilderDeploymentReason(int player,Vector2 point,int builderId)
+        public string AllianceBuilderDeploymentReason(int player,Vector2 point,int builderId,string building=null)
         {
             var builder=Get(builderId);
             var leader=P(player);
-            string project=AllianceBuilderProject(builder?.def.id);
-            if(builder==null||leader==null||builder.owner!=player||project==null||
+            string project=building??AllianceBuilderProject(builder?.def.id);
+            if(builder==null||leader==null||builder.owner!=player||!AllianceBuilderCanPlace(builder.def.id,project)||
+                builder.def.id==KingdomBuilder&&leader.age<2||
                 !CanReceiveAllianceBuilder(builder.def.id,leader.civilization,leader.technologies)||!CanConstruct(builder,project))
-                return "Select a builder granted by an alliance or shipment";
+                return "Select an eligible builder and construction project";
             string reason=CanBuild(player,project,point,true);
             return reason!=""?reason:WagonSiteReservationReason(player,point,builderId,project,OrderKind.DeployAlliance);
         }
