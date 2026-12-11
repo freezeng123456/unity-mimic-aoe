@@ -398,7 +398,8 @@ namespace Frontier
                 else if(selected.def.id=="workshop")selectedDetails+=$"\nArtisans in place: {w.AssignedArtisans(selected)} · Prefabs: {p.prefabCharges}";
                 else if(selected.def.id==World.Torp&&selected.owner==game.ObserverPlayer)selectedDetails+="\n"+TorpSummary106(w,selected);
                 else if(selected.def.id==World.AztecChinampa&&selected.owner==game.ObserverPlayer)
-                    selectedDetails+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":"\nDry raised beds · standard farming yield";
+                    selectedDetails+=w.ChinampaIrrigated(selected.position)?"\nIrrigated · +30% farming yield":
+                        w.ChinampaTerrainFactor(selected.position,selected.owner)>1?"\nDry raised beds · +25% farming yield":"\nDry raised beds · standard farming yield";
                 else if(World.IsEdibleLivestock(selected.def.id))
                 {
                     float rate=w.LivestockFatteningRate(selected);
@@ -430,7 +431,8 @@ namespace Frontier
                 else if(selected.def.id==World.HaudRelay&&selected.owner==game.ObserverPlayer)
                 {
                     string reason=w.RelayShipmentReason(p.id,selected);
-                    selectedDetails+="\n"+(w.LandShipmentRelay(p.id)==selected?"Receiving land shipments":
+                    selectedDetails+="\n"+(w.LandShipmentRelay(p.id)==selected?
+                        (p.technologies.Contains(World.RelayCouriers)?"Receiving land shipments · +25% transit speed":"Receiving land shipments"):
                         reason==""?"Longhouse connected · Ready for land shipments":reason);
                 }
                 else if(selected.owner==game.ObserverPlayer&&selected.def.id=="town"&&w.PendingAgeWonder(game.ObserverPlayer) is EntityState wonder)
@@ -1175,12 +1177,12 @@ namespace Frontier
             if(t.autoVillagerSecondsSaved>0)parts.Add("Yörük arrival −"+t.autoVillagerSecondsSaved.ToString("0.#")+"s");
             return string.Join(", ",parts);
         }
-        private string ShipmentPriceSuffix(CardDef card)
+        private string ShipmentPriceSuffix(CardDef card,string separator=" · ")
         {
             int influence=game.InMenu||game.World==null?World.BaseShipmentInfluence(card.id):game.World.ShipmentInfluencePrice(game.ObserverPlayer,card.id);
-            if(influence>0)return " · "+influence+" Influence";
+            if(influence>0)return separator+influence+" Influence";
             var price=game.InMenu||game.World==null?World.ShipmentPrice(card):game.World.ShipmentPrice(game.ObserverPlayer,card);
-            return price.Equals(default(Cost))?"":" · "+(price.food==0&&price.wood==0?price.coin+" coin":ShortCost(price));
+            return price.Equals(default(Cost))?"":separator+(price.food==0&&price.wood==0?price.coin+" coin":ShortCost(price));
         }
 
         private string CardSummary(CardDef card)

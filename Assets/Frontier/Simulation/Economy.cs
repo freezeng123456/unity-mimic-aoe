@@ -1368,7 +1368,7 @@ namespace Frontier
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
             if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
-            if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
+            if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position,worker.owner);
             if(resource.def.id==PolishFolwark)
                 terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,FolwarkCharter.Pasture=>.85f,_=>1f };
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*BerberNomadGather(worker,resource)*

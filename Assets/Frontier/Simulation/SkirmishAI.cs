@@ -143,7 +143,7 @@ namespace Frontier
                 Build(own,workers,"town");
             construction.RepairTown(town,workers,economicThreats);
             HerdLivestock(own,town,economicThreats);
-            int workerTarget=p.age==1?12:p.age==2?24:p.age==3?34:42;
+            int workerTarget=p.age==1?agePlan.OpeningWorkforce:p.age==2?24:p.age==3?34:42;
             if(developing&&p.age>=2)workerTarget+=8;
             int workerGoal=Math.Min(world.WorkerLimit(player),workerTarget);
             var combatEnemies=hostilitiesPaused?new List<EntityState>():enemies;
@@ -516,6 +516,25 @@ namespace Frontier
                     if(id==World.ShipLoyalWarriors&&!underAttack&&p.age>=3)score+=30;
                     if(card.id==World.ShipMercenaryLoyalty&&!underAttack&&p.deck.Exists(candidate=>
                         World.IsPaidMercenaryShipment(world.Rules.Card(candidate))))score+=25;
+                    // Route cards influence the first shipments. A town under attack
+                    // can still choose immediate reinforcements over research.
+                    if(card.id.StartsWith("routes_",StringComparison.Ordinal))
+                    {
+                        if(card.age==1&&p.age==1&&!underAttack)score+=36;
+                        if(!string.IsNullOrEmpty(card.unit)&&soldierCount<8)score+=30;
+                        if(p.age>=2&&!underAttack&&card.id.StartsWith("routes_technology_",StringComparison.Ordinal))score+=26;
+                    }
+                    if(card.tech is World.ReservoirGardens or World.RelayCouriers or World.RoadStations)
+                    {
+                        bool active=card.tech switch
+                        {
+                            World.ReservoirGardens=>own.Exists(e=>e.Complete&&e.def.id==World.AztecChinampa&&!world.ChinampaIrrigated(e.position)),
+                            World.RelayCouriers=>world.LandShipmentRelay(player)!=null,
+                            _=>world.IncaRoads.Any(road=>road.Owner==player)
+                        };
+                        if(!active)continue;
+                        score+=30;
+                    }
                     score+=ShipmentStrategyBonus(card,own,enemies,supply,underAttack,rangedRaid,soldierCount,workers.Count)-(shipmentPrice.food+shipmentPrice.wood+shipmentPrice.coin)*.025f;
                     if((card.unit=="cannon"||card.unit=="organ_gun"||card.unit==World.FlamingArrow||card.unit=="flying_crow")&&p.age>=3)score+=40;
                     else if(!string.IsNullOrEmpty(card.unit)&&(world.Rules.Entity(card.unit).tags&Tags.Villager)!=0&&workers.Count<workerGoal)score+=20;
@@ -1711,7 +1730,7 @@ namespace Frontier
                         World.HaudRelay=>1+Vector2.Dot(point-home,(enemyStart-home).normalized)/40,
                         World.IncaTambo=>world.PlannedIncaRoadCount(player,point)+Vector2.Dot(point-home,(enemyStart-home).normalized)/40,
                         World.HausaUniversity=>world.PreviewHausaUniversityLinks(player,point).Income,
-                        _=>world.ChinampaTerrainFactor(point)
+                        _=>world.ChinampaTerrainFactor(point,player)
                     };
                     if(value>=minimumSiteValue)resourceSites.Add((point,value-(point-home).sqrMagnitude*.0001f));
                 }

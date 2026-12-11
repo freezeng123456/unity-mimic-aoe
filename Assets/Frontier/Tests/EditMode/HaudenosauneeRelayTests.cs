@@ -7,6 +7,25 @@ namespace Frontier.Tests
 {
     public sealed class HaudenosauneeRelayTests
     {
+        [Test]
+        public void RelayCouriersNeedAnActiveConnectionThroughoutTransit()
+        {
+            var world=Create(out _,out var house,out var relay);
+            world=RegionalShipmentTests.DeliverEconomyUpgrade(world,"relay_express");
+            Assert.AreEqual(1,world.ShipmentTravelRate(0));
+            Accept(world,Receiver(relay.id));
+            Assert.AreEqual(1.25f,world.ShipmentTravelRate(0));
+            world.Players[0].shipmentTokens=1;
+            Accept(world,new GameCommand{kind=CommandKind.Ship,item="haud_trade_goods_2"});
+            for(int i=0;i<40;i++)world.Tick();
+            Assert.AreEqual(5,world.Players[0].shipments.Single().elapsed,.01f);
+            world.Remove(world.Get(house.id),1);
+            for(int i=0;i<40;i++)world.Tick();
+            Assert.AreEqual(9,world.Players[0].shipments.Single().elapsed,.01f);
+            world.Spawn(World.HaudLonghouse,0,house.position);
+            Assert.AreEqual(1.25f,world.ShipmentTravelRate(0));
+        }
+
         [TestCase("keep")]
         [TestCase("lose_longhouse")]
         [TestCase("lose_relay")]

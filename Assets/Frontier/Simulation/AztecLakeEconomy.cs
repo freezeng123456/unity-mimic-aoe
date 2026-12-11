@@ -25,7 +25,10 @@ namespace Frontier
             return distance>0&&distance<=ChinampaBankReach&&!Layout.IsBridgeApproach(point);
         }
 
-        public float ChinampaTerrainFactor(Vector2 point) =>
-            ChinampaIrrigated(point)?1+ChinampaIrrigationBonus:1;
+        public float ChinampaTerrainFactor(Vector2 point,int player)
+        {
+            if(ChinampaIrrigated(point))return 1+ChinampaIrrigationBonus;
+            return P(player)?.technologies.Contains(ReservoirGardens)==true?1.25f:1;
+        }
     }
 }

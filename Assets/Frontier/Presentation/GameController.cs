@@ -7,6 +7,7 @@ namespace Frontier
 {
     public sealed partial class GameController : MonoBehaviour
     {
+        public const int ClientBuild=324;
         public World World { get; private set; }
         public RuleCatalog Rules { get; private set; }
         public WorldView View { get; private set; }
@@ -221,7 +222,8 @@ namespace Frontier
             if(!objective.accepted){Notify(objective.reason);World=null;InMenu=true;Hud.ShowMenu();return;}
             if(SelectedTeamResources)World.EnableTeamResources();
             MatchId=Guid.NewGuid().ToString("N");
-            for(int player=0;player<World.Players.Length;player++)SetDeck(player,player==0?DeckPreset:"military");
+            for(int player=0;player<World.Players.Length;player++)
+                SetDeck(player,player==0?DeckPreset:DeckLibrary.OpponentPreset(World.Players[player].civilization,MatchSeed,player));
             Simulation=new MatchSimulation(World,AutomatedSlots(World.Players.Length),OpponentDifficulty);
             InMenu=false;QuietNotice=true;Notice=Autoplay?"Spectating":
                 World.IndependenceActive?"Gather, build and claim trade sites to finance your army.":"Explore, gather, build. Earn XP and choose a shipment with H.";noticeUntil=12;

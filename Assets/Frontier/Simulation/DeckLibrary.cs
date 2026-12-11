@@ -35,6 +35,34 @@ namespace Frontier
                 if(CardAllowed(rules,civilization,card))cards.Add(card);
             cards.Sort((a,b)=>a.age!=b.age?a.age.CompareTo(b.age):string.CompareOrdinal(a.id,b.id));return cards;
         }
+        public static string OpponentPreset(string civilization,int seed,int slot)
+        {
+            if(civilization is not (World.Aztec or World.Haudenosaunee or World.Inca))return "military";
+            // Vary the opening without consuming simulation randomness.
+            return (((uint)seed+(uint)slot)%3) switch
+            {
+                0=>"military",
+                1=>"economy",
+                _=>"technology"
+            };
+        }
+
+        internal static string RegionalOpening(PlayerState player)
+        {
+            if(player.civilization is not (World.Aztec or World.Haudenosaunee or World.Inca))return "";
+            int economy=0,military=0,technology=0;
+            foreach(string id in player.deck)
+            {
+                if(id.StartsWith("routes_economy_",StringComparison.Ordinal))economy++;
+                else if(id.StartsWith("routes_military_",StringComparison.Ordinal))military++;
+                else if(id.StartsWith("routes_technology_",StringComparison.Ordinal))technology++;
+            }
+            if(economy>=3&&economy>military&&economy>technology)return "economy";
+            if(military>=3&&military>economy&&military>technology)return "military";
+            if(technology>=3&&technology>economy&&technology>military)return "technology";
+            return "";
+        }
+
         public static List<string> Preset(RuleCatalog rules,string civilization,string preset)
         {
             var cards=Available(rules,civilization);cards.Sort((a,b)=>{
@@ -65,6 +93,17 @@ namespace Frontier
             // Industrial play needs the real, once-only wagon shipment in a
             // finite deck. Never mistake its civilian wagon for military aid.
             if(card.unit=="factory_wagon")return -75;
+            // Keep four distinct route cards in each preset. Custom decks can combine all three routes.
+            if(card.id.StartsWith("routes_",StringComparison.Ordinal))
+            {
+                string prefix=preset switch
+                {
+                    "technology"=>"routes_technology_",
+                    "military"=>"routes_military_",
+                    _=>"routes_economy_"
+                };
+                return card.id.StartsWith(prefix,StringComparison.Ordinal)?-72:80;
+            }
             if(StrategyAnchor(card.id,preset))return -65;
             if((preset is "technology" or "economy")&&
                 (card.id is World.GobarauMinaretCard or World.MassinaMadrasahsCard or World.TimbuktuUniversityCard))return -64;

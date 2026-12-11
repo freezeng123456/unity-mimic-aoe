@@ -57,12 +57,13 @@ namespace Frontier
                 return new BuildPlacementPreview079(id,definition.name,point,reason,"READY · no wood cost");
             if(id==World.AztecChinampa&&reason=="")
                 return new BuildPlacementPreview079(id,definition.name,point,reason,
-                    world.ChinampaIrrigated(point)?"READY · irrigated +30%":"READY · dry raised beds");
+                    world.ChinampaIrrigated(point)?"READY · irrigated +30%":
+                    world.ChinampaTerrainFactor(point,player)>1?"READY · dry raised beds +25%":"READY · dry raised beds");
             if(id==World.IncaTambo&&reason=="")
             {
                 int links=world.PlannedIncaRoadCount(player,point);
                 return new BuildPlacementPreview079(id,definition.name,point,reason,
-                    $"{links} road {(links==1?"link":"links")} · +25% foot speed");
+                    $"{links} road {(links==1?"link":"links")} · +{Mathf.RoundToInt(world.IncaRoadBonusFor(player)*100)}% foot speed");
             }
             return new BuildPlacementPreview079(id,definition.name,point,reason,UniversityReady(reason,"READY · valid footprint"));
 

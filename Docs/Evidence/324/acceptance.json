@@ -1,0 +1,269 @@
+{
+  "candidate": 324,
+  "baselineCommit": "53a6a248d01cbe94eb7d676ccf132e39f6beac64",
+  "unity": "6000.6.3f1",
+  "rules": {
+    "civs": 26,
+    "cards": 683,
+    "techs": 656,
+    "entities": 414,
+    "ageChoices": 307
+  },
+  "resourcesSha256": {
+    "Rules.json": "83fee767bf8fc6f8f721351c98d2af4d8136431eb06c7672a0c2c50298d53f8d",
+    "Localization/zh-Hans.json": "c26421d3c4c9c633eacc9a2fb005c65c03e903bc36f8fce90608bdf222331cb2"
+  },
+  "predefinedDecksValidated": 78,
+  "unchangedCivilizations": 23,
+  "regionalDecks": {
+    "inca": {
+      "before": {
+        "available": 37,
+        "exclusive": 14,
+        "sharedAcrossAllThree": 20
+      },
+      "after": {
+        "available": 49,
+        "exclusive": 26,
+        "sharedAcrossAllThree": 16
+      },
+      "economy": [
+        "routes_economy_terrace_seed",
+        "routes_economy_road_stations",
+        "routes_economy_ridge_quarry",
+        "routes_economy_terrace_stores"
+      ],
+      "military": [
+        "routes_military_trail_rations",
+        "routes_military_hillside_line",
+        "routes_military_cord_company",
+        "routes_military_maul_company"
+      ],
+      "technology": [
+        "routes_technology_ridge_masonry",
+        "routes_technology_valley_training",
+        "routes_technology_cord_runners",
+        "routes_technology_stone_reserve"
+      ]
+    },
+    "haudenosaunee": {
+      "before": {
+        "available": 33,
+        "exclusive": 8,
+        "sharedAcrossAllThree": 20
+      },
+      "after": {
+        "available": 45,
+        "exclusive": 20,
+        "sharedAcrossAllThree": 16
+      },
+      "economy": [
+        "routes_economy_bark_tools",
+        "routes_economy_relay_express",
+        "routes_economy_winter_cache",
+        "routes_economy_fur_fair"
+      ],
+      "military": [
+        "routes_military_border_rations",
+        "routes_military_pine_bows",
+        "routes_military_trail_marksmen",
+        "routes_military_longhouse_watch"
+      ],
+      "technology": [
+        "routes_technology_elm_roofs",
+        "routes_technology_woodland_paths",
+        "routes_technology_relay_drill",
+        "routes_technology_gun_teams"
+      ]
+    },
+    "aztec": {
+      "before": {
+        "available": 33,
+        "exclusive": 8,
+        "sharedAcrossAllThree": 21
+      },
+      "after": {
+        "available": 45,
+        "exclusive": 20,
+        "sharedAcrossAllThree": 16
+      },
+      "economy": [
+        "routes_economy_seed_canoes",
+        "routes_economy_dry_beds",
+        "routes_economy_market_baskets",
+        "routes_economy_granary_fleet"
+      ],
+      "military": [
+        "routes_military_muster_rations",
+        "routes_military_lake_picketers",
+        "routes_military_marsh_archers",
+        "routes_military_canal_sappers"
+      ],
+      "technology": [
+        "routes_technology_earthworks",
+        "routes_technology_drum_calls",
+        "routes_technology_reed_sandals",
+        "routes_technology_cotton_mantles"
+      ]
+    }
+  },
+  "regionalDefinitionsWithChineseTerms": 172,
+  "testRuns": {
+    "edit-324": {
+      "passed": 374,
+      "total": 379,
+      "xmlSha256": "b31823186577a613137fa3cacf443fbb9c7f30a9eb11b4741f8e5a129821856b",
+      "filter": "^Frontier\\.Tests\\.(RegionalShipmentTests|AztecEconomyTests|HaudenosauneeRelayTests|IncaRoadTests|ContentExpansionRulesTests|GroupFormationTests|HausaBritishAllianceTests|HausaBritishAllianceTests|WaterEconomy061Tests|MoroccanAllianceTests|HausaHomeAllianceTests|BerberAllianceTests|RegionalSettlementTests|AkanAllianceTests|CaliforniaStatehoodTests|Market073Tests|TeamResources245Tests|FulaniAllianceTests|YorubaAllianceTests|SonghaiAllianceTests|HausaExpansionTests|HausaGriotTests|HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|SomaliEconomyTests|WildlifeTests|AttackLifecycleTests|EthiopianMonastery122Tests|LanReplication068Tests|LanWire068Tests|LanQueue068Tests|SavedDeckLibraryTests|TownLevies169Tests|TexasFortifications297Tests|TexasMarines296Tests|NavalFormationTests|GroupMovementTests|PatrolOrdersTests|ExpeditionRushTests|NeutralSaveMigration088Tests|FormationBoundary082Tests|Replay067Tests)\\."
+    },
+    "play-324": {
+      "passed": 28,
+      "total": 28,
+      "xmlSha256": "a58606c6cba01a8351b9fa2f5a00d200fba9acb8e951d560d785fc7fd933a9cd",
+      "filter": "^Frontier\\.Tests\\.(HausaBritishAllianceInputTests|MoroccanAllianceInputTests|AfricanColonialAllianceInputTests|HausaHomeAllianceInputTests|FulaniAllianceInputTests|ResearchPaletteUiTests|InterfaceLanguage262Tests|LocalizedProgression263Tests|GroupFormationInputTests|Replay067IntegrationTests|SavedDeckLibraryUiTests|ExpansionIntegration066Tests\\.(TeamRosterColdLoadRetainsFourEconomiesAndShowsVictory|FreeForAllMenuColdLoadAndFinalResultRetainAllFour|GuidedSelectionProgressSurvivesControllerLoad|LoadingAnOlderMatchCannotOverwriteNewerDurable))"
+    },
+    "play-324-local": {
+      "passed": 31,
+      "total": 31,
+      "xmlSha256": "d2961f1252db1a8d4da1018d113b3a778704cf3d4eb3f12006964c6ead9b93b4",
+      "filter": "^Frontier\\.Tests\\.(InterfaceLanguage262Tests|LocalizedProgression263Tests|GroupFormationInputTests|Replay067IntegrationTests|SavedDeckLibraryUiTests|HausaBritishAllianceInputTests|HausaHomeAllianceInputTests|ResearchPaletteUiTests|AztecSkirmishTests|HaudenosauneeSkirmishTests|IncaSkirmishTests\\.(RoadCourierBuildsTheTamboAndTheHomeCityDeliversThere|TerraceHouseBuildsHostsAFestivalAndSwitchesToTimberThroughTheHud|LlamaWalksToAnAssemblyCourtAndReturnsFromTimberDuty|PaysForAWaystationAndMarchesAcrossItsRenderedRoad)|ExpansionIntegration066Tests\\.(TeamRosterColdLoadRetainsFourEconomiesAndShowsVictory|FreeForAllMenuColdLoadAndFinalResultRetainAllFour|GuidedSelectionProgressSurvivesControllerLoad|LoadingAnOlderMatchCannotOverwriteNewerDurable))"
+    }
+  },
+  "aiOpenings": [
+    "aztec economy workers=12 trained=aztec_lake_bowman seconds=420.0 | 146.4 ShipmentSent Seed Canoes | 181.4 ShipmentArrived Seed Canoes arrived | 276.1 AgeRouteChosen aztec_canal_steward_2 | 314.4 ShipmentSent Settler Reserves | 349.4 ShipmentArrived Settler Reserves arrived",
+    "aztec military workers=10 trained=aztec_lake_bowman seconds=420.0 | 189.6 ShipmentSent Causeway Rations | 224.6 ShipmentArrived Causeway Rations arrived | 249.7 AgeRouteChosen aztec_shore_captain_2 | 320.4 ShipmentSent Island Pickets | 355.4 ShipmentArrived Island Pickets arrived",
+    "aztec technology workers=11 trained=aztec_lake_bowman seconds=420.0 | 162.0 ShipmentSent Earthen Embankments | 197.0 ShipmentArrived Earthen Embankments arrived | 264.1 AgeRouteChosen aztec_canal_steward_2 | 312.0 ShipmentSent Drum Signals | 347.0 ShipmentArrived Drum Signals arrived",
+    "haudenosaunee economy workers=12 trained=haud_forest_archer seconds=420.0 | 160.8 ShipmentSent Barkwork Crews | 195.8 ShipmentArrived Barkwork Crews arrived | 312.1 AgeRouteChosen haud_settlement_measures_2 | 352.8 ShipmentSent Settler Reserves | 391.4 ShipmentArrived Settler Reserves arrived",
+    "haudenosaunee military workers=10 trained=haud_forest_archer seconds=420.0 | 210.0 ShipmentSent Border Rations | 245.0 ShipmentArrived Border Rations arrived | 264.1 AgeRouteChosen haud_stockade_captain_2 | 345.6 ShipmentSent Pinewood Watch | 380.6 ShipmentArrived Pinewood Watch arrived",
+    "haudenosaunee technology workers=11 trained=haud_forest_archer seconds=420.0 | 190.8 ShipmentSent Overlapping Bark Roofs | 225.8 ShipmentArrived Overlapping Bark Roofs arrived | 303.7 AgeRouteChosen haud_settlement_measures_2 | 346.8 ShipmentSent Woodland Trails | 381.8 ShipmentArrived Woodland Trails arrived",
+    "inca economy workers=12 trained=inca_ravine_runner seconds=301.3 | 30.0 ShipmentSent Terrace Seed | 65.0 ShipmentArrived Terrace Seed arrived | 208.8 ShipmentSent Terrace Families | 214.9 AgeRouteChosen inca_road_steward_2 | 247.9 ShipmentArrived Terrace Families arrived | 301.2 ShipmentSent Road Stations",
+    "inca military workers=10 trained=inca_ravine_runner seconds=332.5 | 30.0 ShipmentSent Trail Rations | 65.0 ShipmentArrived Trail Rations arrived | 193.3 AgeRouteChosen inca_pass_captain_2 | 194.4 ShipmentSent Hillside Line | 229.4 ShipmentArrived Hillside Line arrived | 332.4 ShipmentSent Mountain Granaries",
+    "inca technology workers=11 trained=inca_ravine_runner seconds=337.3 | 30.0 ShipmentSent Ridge Masonry | 65.0 ShipmentArrived Ridge Masonry arrived | 200.5 AgeRouteChosen inca_dispatch_2 | 201.6 ShipmentSent Valley Training | 236.6 ShipmentArrived Valley Training arrived | 337.2 ShipmentSent Mountain Granaries"
+  ],
+  "formation": [
+    "FORMATION_MARCH depth_after_2.4s paced=0.26 legacy=8.40",
+    "FORMATION_MARCH all_arrived_s=9.20 remaining_steps_from_restore=68",
+    "FORMATION_BRIDGE mixed=False crossed=5 all_arrived_s=11.00",
+    "FORMATION_BRIDGE mixed=True crossed=5 all_arrived_s=19.70",
+    "FORMATION_REGROUP shape=Line lanes=6 arrived=8 seconds=7.4",
+    "FORMATION_REGROUP shape=Loose lanes=4 arrived=8 seconds=6.3"
+  ],
+  "native": {
+    "323": {
+      "build": "323",
+      "exit": 0,
+      "windowCount": 1,
+      "progress": [
+        "FRONTIER_PROGRESS t=1 entities=138 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=61 entities=143 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=122 entities=152 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=183 entities=154 age=1/1 winner=-1"
+      ],
+      "errors": [],
+      "buildGuid": "b027ebbd311e4b2bb98d05ecf1891e9e",
+      "appVersion": "0.25.0",
+      "device": "Apple M3 Pro",
+      "mapId": "winding",
+      "time": 190.90245056152344,
+      "seed": 314159,
+      "eventCount": 4095,
+      "simulationSpeed": 12.0,
+      "autoplay": true,
+      "reason": "quit",
+      "bundleVersion": "0",
+      "bytes": 528716841,
+      "localArt": true,
+      "signatureVerified": true,
+      "players": [
+        "france",
+        "ottoman"
+      ]
+    },
+    "fallback": {
+      "build": "fallback",
+      "exit": 0,
+      "windowCount": 1,
+      "progress": [
+        "FRONTIER_PROGRESS t=1 entities=138 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=61 entities=143 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=122 entities=152 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=183 entities=154 age=1/1 winner=-1"
+      ],
+      "errors": [],
+      "buildGuid": "04a2c072acc944288f799898a6e819e6",
+      "appVersion": "0.25.0",
+      "device": "Apple M3 Pro",
+      "mapId": "winding",
+      "time": 195.70274353027344,
+      "seed": 314159,
+      "eventCount": 4212,
+      "simulationSpeed": 12.0,
+      "autoplay": true,
+      "reason": "quit",
+      "bundleVersion": "324",
+      "bytes": 145243125,
+      "localArt": false,
+      "signatureVerified": true,
+      "players": [
+        "france",
+        "ottoman"
+      ]
+    },
+    "324": {
+      "build": "324",
+      "exit": 0,
+      "windowCount": 1,
+      "progress": [
+        "FRONTIER_PROGRESS t=1 entities=138 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=62 entities=143 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=122 entities=152 age=1/1 winner=-1",
+        "FRONTIER_PROGRESS t=183 entities=154 age=1/1 winner=-1"
+      ],
+      "errors": [],
+      "buildGuid": "ab3cb159d9604b8f8f6d0f174bf3df55",
+      "appVersion": "0.25.0",
+      "device": "Apple M3 Pro",
+      "mapId": "winding",
+      "time": 191.00245666503906,
+      "seed": 314159,
+      "eventCount": 4096,
+      "simulationSpeed": 12.0,
+      "autoplay": true,
+      "reason": "quit",
+      "bundleVersion": "324",
+      "bytes": 528764898,
+      "localArt": true,
+      "signatureVerified": true,
+      "players": [
+        "france",
+        "ottoman"
+      ],
+      "replayReopened": "start=0 end=1910",
+      "replaySha256": "47186dd0e5f7da5b123fcf2821dc40c100b19563d781fb4b389a9dd8fea892e1"
+    }
+  },
+  "legacyMigration088": {
+    "comparison323sha256": "f391cb291cd07e2781764b397a7d59f9181f056c822851d3f4932f8345f86f15",
+    "sameFailuresOn323and324": {
+      "Frontier.Tests.NeutralSaveMigration088Tests.ExistingDestinationWrongVersionOrWrongLegacyHashNeverChangesFiles": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+      "Frontier.Tests.NeutralSaveMigration088Tests.MigratesCopyOnlyAfterCheckingBothWorldsAndPreservesOriginalBytes": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsChangedPriorRuleAndInvalidOldSnapshot": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsForgedPathOrNoncanonicalMatchIdentityWithoutWritingCopy": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability",
+      "Frontier.Tests.NeutralSaveMigration088Tests.RejectsScenarioAndChallengeWithoutWritingCopy": "SetUp : System.IO.InvalidDataException : Neutral migration: unexpected Lakota availability"
+    }
+  },
+  "publicAssetComparison": {
+    "passed": 28,
+    "total": 31,
+    "missingLocalAnimation": [
+      "SkirmishTrainsLakeCompaniesAndGathersFromAnIrrigatedChinampa",
+      "BuildsALinkedRelayAndCallsInTroopsThroughTheHomeCity",
+      "PaysForAWaystationAndMarchesAcrossItsRenderedRoad"
+    ],
+    "xmlSha256": "4fc699689c8321ef1fd0692dde511d2a3610bdb2ed765d4251f478f1fffc1932"
+  },
+  "first180Seconds": {
+    "events": 3790,
+    "sameAs323": true,
+    "sameAsFallback": true
+  }
+}

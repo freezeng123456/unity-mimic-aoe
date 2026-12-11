@@ -7,6 +7,28 @@ namespace Frontier.Tests
 {
     public sealed class AztecEconomyTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReservoirGardensImproveOnlyDryBedsAfterDelivery(bool wet)
+        {
+            var world=new World(Catalog.Load(),42,World.Aztec,World.Italian,5,MapTopology.Winding);
+            world.Players[0].age=2;
+            world.Players[0].resources=new Cost(2000,2000,1000);
+            var site=FindFieldSite(world,wet);
+            Assert.AreEqual(wet?1.30f:1,world.ChinampaTerrainFactor(site,0),.001f);
+            world=RegionalShipmentTests.DeliverEconomyUpgrade(world,"dry_beds");
+            Assert.AreEqual(wet?1.30f:1.25f,world.ChinampaTerrainFactor(site,0),.001f);
+            var field=world.Spawn(World.AztecChinampa,0,site);
+            var worker=world.Entities.First(e=>e.owner==0&&e.Worker);
+            worker.position=world.Navigation.NearestWalkable(site+Vector2.left*4,worker.def.radius);
+            world.Fog.Reveal(0,site,12);
+            Accept(world,new GameCommand{kind=CommandKind.Order,order=OrderKind.Gather,actors=new[]{worker.id},target=field.id});
+            Until(world,()=>worker.work.kind==WorkKind.Gather,25);
+            float food=world.Players[0].gathered.food;
+            for(int i=0;i<100;i++)world.Tick();
+            Assert.AreEqual(wet?6.5f:6.25f,world.Players[0].gathered.food-food,.03f);
+        }
+
         [TestCase(MapTopology.Winding,true)]
         [TestCase(MapTopology.Tributaries,true)]
         [TestCase(MapTopology.Frontier,false)]

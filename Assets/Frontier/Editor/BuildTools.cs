@@ -60,7 +60,7 @@ namespace Frontier.Editor
         {
             if(!File.Exists(ScenePath))Prepare();
             string path=Environment.GetEnvironmentVariable("FRONTIER_BUILD_PATH");
-            if(string.IsNullOrEmpty(path))path=Path.GetFullPath("Builds/macOS/Frontier Reckoning.app");Directory.CreateDirectory(Path.GetDirectoryName(path));
+            if(string.IsNullOrEmpty(path))path=Path.GetFullPath($"Builds/macOS/Frontier-Reckoning-{GameController.ClientBuild}.app");Directory.CreateDirectory(Path.GetDirectoryName(path));
             var options=Environment.GetEnvironmentVariable("FRONTIER_DEVELOPMENT_BUILD")=="1"?BuildOptions.Development:BuildOptions.None;
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{ScenePath},locationPathName=path,target=BuildTarget.StandaloneOSX,options=options});
             Debug.Log("FRONTIER_BUILD "+report.summary.result+" bytes="+report.summary.totalSize+" path="+path);

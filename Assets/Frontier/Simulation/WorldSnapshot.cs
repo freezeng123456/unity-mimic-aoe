@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveRegionalShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaBritishRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMoroccanRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaHomeRules(previous)&&hash==RulesHash(previous))return true;

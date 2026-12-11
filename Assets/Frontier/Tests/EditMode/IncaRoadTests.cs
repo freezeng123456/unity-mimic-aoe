@@ -8,6 +8,25 @@ namespace Frontier.Tests
     public sealed class IncaRoadTests
     {
         [Test]
+        public void RoadStationsImproveFootTrafficOnlyWhileOnAnIntactRoad()
+        {
+            var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);
+            world.Players[0].age=2;
+            var town=world.Entities.Single(e=>e.owner==0&&e.def.id=="town");
+            var station=world.Spawn(World.IncaTambo,0,TamboSite(world,town.position,16,23));
+            var road=world.IncaRoads.Single();
+            var midpoint=(road.Start+road.End)*.5f;
+            var guard=world.Spawn(World.IncaGuard,0,midpoint);
+            Assert.AreEqual(1.25f,world.IncaRoadSpeedFactor(guard));
+            world=RegionalShipmentTests.DeliverEconomyUpgrade(world,"road_stations");
+            guard=world.Get(guard.id);
+            Assert.AreEqual(1.4f,world.IncaRoadSpeedFactor(guard),.001f);
+            Assert.AreEqual(1,world.IncaRoadSpeedFactor(world.Spawn("pike",1,midpoint)));
+            world.Remove(world.Get(station.id),1);
+            Assert.AreEqual(1,world.IncaRoadSpeedFactor(guard));
+        }
+
+        [Test]
         public void HighlandDispatchDeliversFreeCouriersAndReplacementsShareTheEraLimit()
         {
             var world=new World(Catalog.Load(),314159,World.Inca,"france",5,MapTopology.Frontier);

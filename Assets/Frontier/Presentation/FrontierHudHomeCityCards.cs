@@ -145,7 +145,7 @@ namespace Frontier
             if(game.World.HausaShipmentCattle(game.ObserverPlayer))text+="\n+ 1 Zebu Cattle on land";
             if(game.World.HausaShipmentBuilder(game.ObserverPlayer))text+="\nNew orders include a Hausa Builder.";
             if(game.World.BerberaFishingBonus(game.ObserverPlayer))text+="\nNew orders include 1 fishing boat at a completed harbor.";
-            text+="\nCost: 1 shipment opportunity"+ShipmentPriceSuffix(card);
+            text+="\nCost: 1 shipment opportunity"+ShipmentPriceSuffix(card," + ");
             foreach(var shipment in game.World.Players[game.ObserverPlayer].shipments)
                 if(shipment.card==card.id){text+="\nIn transit"+(shipment.waiting!=""?": "+shipment.waiting:"");break;}
             text+="\n"+(game.IsWatching?"Watching this player's deck":reason!=""?reason:"Click to send this shipment");

@@ -127,6 +127,32 @@ namespace Frontier.Tests
             Debug.Log($"FORMATION_SPLASH line={line} loose={loose}");
         }
 
+        [TestCase(MovementFormation.Line)]
+        [TestCase(MovementFormation.Loose)]
+        public void WideFormationsRegroupOnTheRotatedBridgeWithoutOccupyingTheBanks(MovementFormation shape)
+        {
+            var world=OpenField(MapTopology.Winding);
+            var bridge=world.Layout.Bridges[0];
+            var start=bridge.Center-bridge.Direction*(bridge.HalfLength+8);
+            var units=Enumerable.Range(0,8).Select(i=>world.Spawn("pike",0,
+                world.Navigation.NearestWalkable(start-bridge.Direction*(2*i),.5f))).ToArray();
+            Accept(world.Issue(Travel(units,bridge.Center,shape)));
+            var orders=units.Select(unit=>unit.orders.Peek()).ToArray();
+            Assert.Greater(orders[0].formationGroup,0);
+            Assert.IsTrue(orders.All(order=>order.formationGroup==orders[0].formationGroup));
+            Assert.AreEqual(units.Length,orders.Select(order=>order.point).Distinct().Count());
+            Assert.IsTrue(orders.All(order=>bridge.Contains(order.point)));
+            var lanes=orders.Select(order=>Mathf.RoundToInt(bridge.Local(order.point).y*10)).Distinct().Count();
+            Assert.Less(lanes,units.Length);
+            for(int i=0;i<650&&units.Any(unit=>unit.orders.Count>0);i++)
+            {
+                world.Tick();
+                foreach(var unit in units)Assert.IsTrue(world.Navigation.IsWalkable(unit.position,unit.def.radius));
+            }
+            Assert.IsTrue(units.All(unit=>unit.orders.Count==0&&bridge.Contains(unit.position)));
+            Debug.Log($"FORMATION_REGROUP shape={shape} lanes={lanes} arrived={units.Length} seconds={world.Time:F1}");
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void ColumnTakesLandUnitsAcrossTheRotatedWindingBridge(bool mixed)

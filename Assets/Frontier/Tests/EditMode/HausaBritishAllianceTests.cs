@@ -146,6 +146,7 @@ namespace Frontier.Tests
 
         internal static void UsePreviousCatalog(RuleCatalog rules)
         {
+            RegionalShipmentTests.UsePreviousCatalog(rules);
             bool Added(string id)=>id.StartsWith("hausa_british_",System.StringComparison.Ordinal);
             rules.entities=rules.entities.Where(e=>!Added(e.id)).ToArray();
             rules.techs=rules.techs.Where(t=>!Added(t.id)).ToArray();

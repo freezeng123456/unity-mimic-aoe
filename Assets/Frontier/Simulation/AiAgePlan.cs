@@ -10,6 +10,12 @@ namespace Frontier
         private float retryAt,resumeAt,progressAt,bestCoverage;
         private bool saving;
         public int TargetAge { get; private set; }
+        internal int OpeningWorkforce=>DeckLibrary.RegionalOpening(world.Players[player]) switch
+        {
+            "military"=>10,
+            "technology"=>11,
+            _=>12
+        };
         public bool Saving=>TargetAge>0&&saving;
         public Cost Reserve=>Saving?world.AgeCommitmentCost(player,TargetAge):new Cost();
         public AiAgePlan(World world,int player){this.world=world;this.player=player;}
@@ -45,7 +51,7 @@ namespace Frontier
                 if(TargetAge>0)End(town,"Treaty ending; fund the field army",0);
                 return;
             }
-            int required=Math.Min(world.WorkerLimit(player),p.age==1?12:p.age==2?20:p.age==3?30:38);
+            int required=Math.Min(world.WorkerLimit(player),p.age==1?OpeningWorkforce:p.age==2?20:p.age==3?30:38);
             float recoveryFloor=Math.Min(required,Math.Max(6,required*.6f));
             if(TargetAge>0)
             {
@@ -178,6 +184,17 @@ namespace Frontier
                 };
             if(civ==World.Mexico&&world.Players[player].age==1&&world.Layout.HasWater&&!underAttack)
                 preferred="michoacan";
+            string opening=DeckLibrary.RegionalOpening(world.Players[player]);
+            if(world.Players[player].age==1&&opening!="")
+            {
+                bool muster=underAttack||opening=="military";
+                preferred=civ switch
+                {
+                    World.Aztec=>muster?"shore_captain":"canal_steward",
+                    World.Haudenosaunee=>muster?"stockade_captain":"settlement_measures",
+                    _=>muster?"pass_captain":"road_steward"
+                };
+            }
             if(civ==World.Inca)
             {
                 int age=world.Players[player].age;
@@ -216,6 +233,11 @@ namespace Frontier
                 if(choice.id!=World.SpanishPapalGuardAge&&string.IsNullOrEmpty(choice.wonder)&&
                     world.AgeAdvanceSeconds(choice)<world.Rules.Age(choice.age).time)
                 {
+                    if(civ==World.Inca&&choice.age==2&&opening!="")
+                    {
+                        if(opening=="technology"&&!underAttack)return choice.id;
+                        continue;
+                    }
                     if(!underAttack&&CanFundEarlyProduction(civ,choice.age))return choice.id;
                     continue;
                 }

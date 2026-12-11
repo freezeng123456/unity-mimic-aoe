@@ -11,7 +11,13 @@ namespace Frontier
         public const string FieldWorksWagon="field_works_wagon";
 
         public bool ExpeditionRushActive=>MapObjective.mode==ExpeditionRushMode;
-        public float ShipmentTravelRate(int player)=>ConsulateShipmentRate(player)*(ExpeditionRushActive?1.5f:1);
+        public float ShipmentTravelRate(int player)
+        {
+            float rate=ConsulateShipmentRate(player)*(ExpeditionRushActive?1.5f:1);
+            if(P(player)?.technologies.Contains(RelayCouriers)==true&&LandShipmentRelay(player)!=null)
+                rate*=1.25f;
+            return rate;
+        }
         public string FieldWorksDefense(int player)=>FieldWorksDefenseFor(P(player)?.civilization);
         private static string FieldWorksDefenseFor(string civilization)=>civilization==Russian?Blockhouse:"tower";
         // Stored in deployment orders as one-based indexes. Append new projects at the end.

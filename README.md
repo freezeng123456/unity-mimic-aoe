@@ -14,7 +14,7 @@
 
 二十四个历史文明为英国、荷兰、法国、奥斯曼、葡萄牙、西班牙、德国、瑞典、日本、中国、印度、俄罗斯、豪萨、埃塞俄比亚、拉科塔、马耳他、意大利、阿兹特克、豪德诺索尼、印加、美国、墨西哥、丹麦—挪威、波兰—立陶宛；另有原创的远驿盟市与山岭工联。
 
-当前规则目录包含 **293 种实体（单位、建筑和资源等）、516 项科技、543 张卡牌定义、256 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
+当前规则目录包含 **414 种实体（单位、建筑和资源等）、656 项科技、683 张卡牌定义、307 条升代选择**。具体开放内容由文明、时代和模式决定，见[玩法与迭代路线](Docs/AoE3-Gap-Roadmap.md)。
 
 奥斯曼与俄国在第三时代新增骑射手，可从马厩训练或从母城接收增援。奥斯曼的 Akincis 加快招募并加强袭扰，Flight Archery 改善弓兵输出。 [177 骑射与卡牌](Docs/Content-177.md)
 
@@ -139,7 +139,9 @@
 
 ## 下载与运行
 
-**当前开发候选为 247。** GitHub 提供由公开源码和仓库素材构建的 macOS Apple Silicon 客户端。 [下载 247](https://github.com/freezeng123456/unity-mimic-aoe/releases/tag/v0.25.0-candidate.247) · [247 请求 AI 盟友攻守](Docs/Content-247.md)
+**当前开发候选为 324。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-324.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
+
+以下 GitHub 旧版下载对应独立打包的 247。 [下载 247](https://github.com/freezeng123456/unity-mimic-aoe/releases/tag/v0.25.0-candidate.247) · [247 请求 AI 盟友攻守](Docs/Content-247.md)
 
 [148 实景截图](https://drive.google.com/file/d/1dEPaFsn-4yCm8nCjox0egVtyDIjcek84/view?usp=drivesdk)已上传[本轮私有 Google Drive](https://drive.google.com/drive/folders/1vnOzk1MX9KBS0gZflu5QtWdv9MlHOvqC)。28 秒录像保存在 `Builds/AssetResearch148/French-Ottoman-Battle148.mp4`；连接器传输超时，录像与客户端包继续保存在本地。
 

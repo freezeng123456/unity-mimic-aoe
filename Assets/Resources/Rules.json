@@ -25599,6 +25599,226 @@
       "time": 5,
       "requires": "hausa_fulani_charter",
       "cost": {}
+    },
+    {
+      "id": "routes_dry_beds",
+      "name": "Reservoir Gardens",
+      "description": "Unirrigated Chinampas yield 25% more food. Waterfront farms retain their existing irrigation bonus.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 2,
+      "units": [
+        "aztec_chinampa"
+      ]
+    },
+    {
+      "id": "routes_market_baskets",
+      "name": "Market Baskets",
+      "description": "Villagers gather coin 15% faster.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 3,
+      "tags": 128,
+      "resource": 3,
+      "gather": 0.15
+    },
+    {
+      "id": "routes_earthworks",
+      "name": "Earthen Embankments",
+      "description": "Chinampas and Causeway Lodges gain 15% health.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 1,
+      "units": [
+        "aztec_chinampa",
+        "aztec_causeway_lodge"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "routes_drum_calls",
+      "name": "Drum Signals",
+      "description": "Causeway Guards and Lake Bowmen train 18% faster.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 2,
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_lake_bowman"
+      ],
+      "trainSpeed": 0.18
+    },
+    {
+      "id": "routes_reed_sandals",
+      "name": "Reed Sandals",
+      "description": "Lake Bowmen and Sappers move 10% faster.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 3,
+      "units": [
+        "aztec_lake_bowman",
+        "aztec_embankment_sapper"
+      ],
+      "speed": 0.1
+    },
+    {
+      "id": "routes_cotton_mantles",
+      "name": "Quilted Mantles",
+      "description": "Causeway Guards and Sappers gain 18% health.",
+      "civilization": "aztec",
+      "building": "",
+      "age": 4,
+      "units": [
+        "aztec_causeway_guard",
+        "aztec_embankment_sapper"
+      ],
+      "health": 0.18
+    },
+    {
+      "id": "routes_bark_tools",
+      "name": "Barkwork Crews",
+      "description": "Villagers gather wood 10% faster.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 1,
+      "tags": 128,
+      "resource": 2,
+      "gather": 0.1
+    },
+    {
+      "id": "routes_relay_express",
+      "name": "Relay Couriers",
+      "description": "Shipments travel 25% faster while a connected Relay Storehouse is selected as the delivery point.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 2,
+      "units": [
+        "haud_relay"
+      ]
+    },
+    {
+      "id": "routes_elm_roofs",
+      "name": "Overlapping Bark Roofs",
+      "description": "Longhouses and Relay Storehouses gain 20% health.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 1,
+      "units": [
+        "haud_longhouse",
+        "haud_relay"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "routes_woodland_paths",
+      "name": "Woodland Trails",
+      "description": "Stockade Guards and Forest Archers move 10% faster.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 2,
+      "units": [
+        "haud_stockade_guard",
+        "haud_forest_archer"
+      ],
+      "speed": 0.1
+    },
+    {
+      "id": "routes_relay_drill",
+      "name": "Relay Drill",
+      "description": "Woodland Marksmen and Stockade Guards train 20% faster.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 3,
+      "units": [
+        "haud_woodland_marksman",
+        "haud_stockade_guard"
+      ],
+      "trainSpeed": 0.2
+    },
+    {
+      "id": "routes_gun_teams",
+      "name": "Field Crews",
+      "description": "Field Trade Guns move 15% faster and gain 10% health.",
+      "civilization": "haudenosaunee",
+      "building": "",
+      "age": 4,
+      "units": [
+        "haud_trade_gun"
+      ],
+      "speed": 0.15,
+      "health": 0.1
+    },
+    {
+      "id": "routes_road_stations",
+      "name": "Road Stations",
+      "description": "Your eligible units gain another 15 percentage points of movement speed on allied Inca roads.",
+      "civilization": "inca",
+      "building": "",
+      "age": 2,
+      "tags": 129
+    },
+    {
+      "id": "routes_terrace_stores",
+      "name": "Terrace Stores",
+      "description": "Villagers gather food 20% faster.",
+      "civilization": "inca",
+      "building": "",
+      "age": 4,
+      "tags": 128,
+      "resource": 1,
+      "gather": 0.2
+    },
+    {
+      "id": "routes_ridge_masonry",
+      "name": "Ridge Masonry",
+      "description": "Tambos and Terrace Houses gain 15% health.",
+      "civilization": "inca",
+      "building": "",
+      "age": 1,
+      "units": [
+        "inca_tambo",
+        "inca_terrace_house"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "routes_valley_training",
+      "name": "Valley Training",
+      "description": "Pass Guards and Hillside Bowmen train 15% faster.",
+      "civilization": "inca",
+      "building": "",
+      "age": 2,
+      "units": [
+        "inca_pass_guard",
+        "inca_hillside_bow"
+      ],
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "routes_cord_runners",
+      "name": "Braided Slings",
+      "description": "Cord Throwers and Ridgeline Slingers move 10% faster.",
+      "civilization": "inca",
+      "building": "",
+      "age": 3,
+      "units": [
+        "inca_cord_thrower",
+        "inca_ridgeline_slinger"
+      ],
+      "speed": 0.1
+    },
+    {
+      "id": "routes_stone_reserve",
+      "name": "Stone Reserve",
+      "description": "Maulguards and Wall Crews gain 20% health.",
+      "civilization": "inca",
+      "building": "",
+      "age": 4,
+      "units": [
+        "inca_maulguard",
+        "inca_wall_crew"
+      ],
+      "health": 0.2
     }
   ],
   "cards": [
@@ -32496,6 +32716,365 @@
       "count": 1,
       "tech": "hausa_timbuktu_university",
       "travel": 36
+    },
+    {
+      "id": "routes_economy_seed_canoes",
+      "name": "Seed Canoes",
+      "description": "Delivers 165 food and 80 wood in crates.",
+      "civilization": "aztec",
+      "age": 1,
+      "crates": {
+        "food": 165,
+        "wood": 80
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_dry_beds",
+      "name": "Reservoir Gardens",
+      "description": "Unirrigated Chinampas yield 25% more food. Waterfront farms retain their existing irrigation bonus.",
+      "civilization": "aztec",
+      "age": 2,
+      "tech": "routes_dry_beds",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_market_baskets",
+      "name": "Market Baskets",
+      "description": "Villagers gather coin 15% faster.",
+      "civilization": "aztec",
+      "age": 3,
+      "tech": "routes_market_baskets",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_granary_fleet",
+      "name": "Granary Fleet",
+      "description": "Delivers 750 food and 350 wood in crates.",
+      "civilization": "aztec",
+      "age": 4,
+      "crates": {
+        "food": 750,
+        "wood": 350
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_military_muster_rations",
+      "name": "Causeway Rations",
+      "description": "Delivers 230 food in crates.",
+      "civilization": "aztec",
+      "age": 1,
+      "crates": {
+        "food": 230
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_military_lake_picketers",
+      "name": "Island Pickets",
+      "description": "Reinforcements · 4 × Causeway Guard.",
+      "civilization": "aztec",
+      "age": 2,
+      "unit": "aztec_causeway_guard",
+      "count": 4,
+      "travel": 35
+    },
+    {
+      "id": "routes_military_marsh_archers",
+      "name": "Reed Bed Ambush",
+      "description": "Reinforcements · 8 × Lake Bowman.",
+      "civilization": "aztec",
+      "age": 3,
+      "unit": "aztec_lake_bowman",
+      "count": 8,
+      "travel": 35
+    },
+    {
+      "id": "routes_military_canal_sappers",
+      "name": "Canal Engineers",
+      "description": "Reinforcements · 5 × Embankment Sapper.",
+      "civilization": "aztec",
+      "age": 4,
+      "unit": "aztec_embankment_sapper",
+      "count": 5,
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_earthworks",
+      "name": "Earthen Embankments",
+      "description": "Chinampas and Causeway Lodges gain 15% health.",
+      "civilization": "aztec",
+      "age": 1,
+      "tech": "routes_earthworks",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_drum_calls",
+      "name": "Drum Signals",
+      "description": "Causeway Guards and Lake Bowmen train 18% faster.",
+      "civilization": "aztec",
+      "age": 2,
+      "tech": "routes_drum_calls",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_reed_sandals",
+      "name": "Reed Sandals",
+      "description": "Lake Bowmen and Sappers move 10% faster.",
+      "civilization": "aztec",
+      "age": 3,
+      "tech": "routes_reed_sandals",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_cotton_mantles",
+      "name": "Quilted Mantles",
+      "description": "Causeway Guards and Sappers gain 18% health.",
+      "civilization": "aztec",
+      "age": 4,
+      "tech": "routes_cotton_mantles",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_bark_tools",
+      "name": "Barkwork Crews",
+      "description": "Villagers gather wood 10% faster.",
+      "civilization": "haudenosaunee",
+      "age": 1,
+      "tech": "routes_bark_tools",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_relay_express",
+      "name": "Relay Couriers",
+      "description": "Shipments travel 25% faster while a connected Relay Storehouse is selected as the delivery point.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "tech": "routes_relay_express",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_winter_cache",
+      "name": "Winter Cache",
+      "description": "Delivers 460 food and 280 wood in crates.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "crates": {
+        "food": 460,
+        "wood": 280
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_fur_fair",
+      "name": "Forest Fair",
+      "description": "Delivers 550 wood and 550 coin in crates.",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "crates": {
+        "wood": 550,
+        "coin": 550
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_military_border_rations",
+      "name": "Border Rations",
+      "description": "Delivers 160 food and 80 coin in crates.",
+      "civilization": "haudenosaunee",
+      "age": 1,
+      "crates": {
+        "food": 160,
+        "coin": 80
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_military_pine_bows",
+      "name": "Pinewood Watch",
+      "description": "Reinforcements · 4 × Forest Archer.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "unit": "haud_forest_archer",
+      "count": 4,
+      "travel": 35
+    },
+    {
+      "id": "routes_military_trail_marksmen",
+      "name": "Trail Marksmen",
+      "description": "Reinforcements · 5 × Woodland Marksman.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "unit": "haud_woodland_marksman",
+      "count": 5,
+      "travel": 35
+    },
+    {
+      "id": "routes_military_longhouse_watch",
+      "name": "Longhouse Watch",
+      "description": "Reinforcements · 11 × Stockade Guard.",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "unit": "haud_stockade_guard",
+      "count": 11,
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_elm_roofs",
+      "name": "Overlapping Bark Roofs",
+      "description": "Longhouses and Relay Storehouses gain 20% health.",
+      "civilization": "haudenosaunee",
+      "age": 1,
+      "tech": "routes_elm_roofs",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_woodland_paths",
+      "name": "Woodland Trails",
+      "description": "Stockade Guards and Forest Archers move 10% faster.",
+      "civilization": "haudenosaunee",
+      "age": 2,
+      "tech": "routes_woodland_paths",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_relay_drill",
+      "name": "Relay Drill",
+      "description": "Woodland Marksmen and Stockade Guards train 20% faster.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "tech": "routes_relay_drill",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_gun_teams",
+      "name": "Field Crews",
+      "description": "Field Trade Guns move 15% faster and gain 10% health.",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "tech": "routes_gun_teams",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_terrace_seed",
+      "name": "Terrace Seed",
+      "description": "Delivers 140 food and 100 wood in crates.",
+      "civilization": "inca",
+      "age": 1,
+      "crates": {
+        "food": 140,
+        "wood": 100
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_road_stations",
+      "name": "Road Stations",
+      "description": "Your eligible units gain another 15 percentage points of movement speed on allied Inca roads.",
+      "civilization": "inca",
+      "age": 2,
+      "tech": "routes_road_stations",
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_ridge_quarry",
+      "name": "Highland Quarry",
+      "description": "Delivers 420 wood and 320 coin in crates.",
+      "civilization": "inca",
+      "age": 3,
+      "crates": {
+        "wood": 420,
+        "coin": 320
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_economy_terrace_stores",
+      "name": "Terrace Stores",
+      "description": "Villagers gather food 20% faster.",
+      "civilization": "inca",
+      "age": 4,
+      "tech": "routes_terrace_stores",
+      "travel": 35
+    },
+    {
+      "id": "routes_military_trail_rations",
+      "name": "Trail Rations",
+      "description": "Delivers 200 food and 40 wood in crates.",
+      "civilization": "inca",
+      "age": 1,
+      "crates": {
+        "food": 200,
+        "wood": 40
+      },
+      "travel": 35
+    },
+    {
+      "id": "routes_military_hillside_line",
+      "name": "Hillside Line",
+      "description": "Reinforcements · 5 × Hillside Archer.",
+      "civilization": "inca",
+      "age": 2,
+      "unit": "inca_hillside_bow",
+      "count": 5,
+      "travel": 35
+    },
+    {
+      "id": "routes_military_cord_company",
+      "name": "Valley Sling Cords",
+      "description": "Reinforcements · 5 × Cord Thrower.",
+      "civilization": "inca",
+      "age": 3,
+      "unit": "inca_cord_thrower",
+      "count": 5,
+      "travel": 35
+    },
+    {
+      "id": "routes_military_maul_company",
+      "name": "High Pass Guard",
+      "description": "Reinforcements · 6 × Terrace Maulguard.",
+      "civilization": "inca",
+      "age": 4,
+      "unit": "inca_maulguard",
+      "count": 6,
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_ridge_masonry",
+      "name": "Ridge Masonry",
+      "description": "Tambos and Terrace Houses gain 15% health.",
+      "civilization": "inca",
+      "age": 1,
+      "tech": "routes_ridge_masonry",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_valley_training",
+      "name": "Valley Training",
+      "description": "Pass Guards and Hillside Bowmen train 15% faster.",
+      "civilization": "inca",
+      "age": 2,
+      "tech": "routes_valley_training",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_cord_runners",
+      "name": "Braided Slings",
+      "description": "Cord Throwers and Ridgeline Slingers move 10% faster.",
+      "civilization": "inca",
+      "age": 3,
+      "tech": "routes_cord_runners",
+      "travel": 35
+    },
+    {
+      "id": "routes_technology_stone_reserve",
+      "name": "Stone Reserve",
+      "description": "Maulguards and Wall Crews gain 20% health.",
+      "civilization": "inca",
+      "age": 4,
+      "tech": "routes_stone_reserve",
+      "travel": 35
     }
   ],
   "ages": [

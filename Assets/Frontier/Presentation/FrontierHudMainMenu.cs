@@ -63,6 +63,7 @@ namespace Frontier
             Entry("SCENARIO WORKSHOP","Scenario workshop",()=>game.OpenScenarioEditor());
             Entry("MAP, SEED & OBJECTIVES","Maps and objectives",ShowMapOptions);
             Entry("SETTINGS","Options",ShowSettings);
+            Label(rail,$"v{Application.version} · {GameController.ClientBuild}",new Rect(37,694,184,22),14,MenuSoftText);
             MenuButton(rail,"QUIT",new Rect(24,737,202,36),()=>Application.Quit());
         }
 

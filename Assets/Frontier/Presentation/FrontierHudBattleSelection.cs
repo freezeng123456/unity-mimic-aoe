@@ -155,7 +155,7 @@ namespace Frontier
                 string delivery=world.LandShipmentInca(selected.owner)==selected?"Receiving land shipments":
                     world.IncaShipmentReceiverReason(selected.owner,selected);
                 if(delivery=="")delivery="Available as land drop-off";
-                details.text=isStation?$"{world.IncaRoadLinkCount(selected.id)} roads · {selected.occupants.Count}/{selected.def.garrison} sheltered\n"+delivery:
+                details.text=isStation?$"{world.IncaRoadLinkCount(selected.id)} roads +{Mathf.RoundToInt(world.IncaRoadBonusFor(selected.owner)*100)}% · {selected.occupants.Count}/{selected.def.garrison} sheltered\n"+delivery:
                     $"Couriers {world.UnitCountIncludingProduction(selected.owner,World.IncaCourier)}/{World.IncaCourierLimit(world.Players[selected.owner].age)}\n"+delivery;
                 compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text);
                 return;

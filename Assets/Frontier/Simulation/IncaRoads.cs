@@ -150,6 +150,9 @@ namespace Frontier
             return Mathf.Min(x,z);
         }
 
+        public float IncaRoadBonusFor(int player)=>
+            IncaRoadSpeedBonus+(P(player)?.technologies.Contains(RoadStations)==true?.15f:0);
+
         public float IncaRoadSpeedFactor(EntityState unit)
         {
             if(unit==null||unit.owner<0||unit.def.kind!=EntityKind.Unit||unit.def.waterborne||unit.garrisonedIn!=0||
@@ -158,7 +161,7 @@ namespace Frontier
             RefreshIncaRoads();
             foreach(var road in incaRoads)
                 if(AreAllies(unit.owner,road.Owner)&&IsPlayerActive(road.Owner)&&road.Contains(unit.position))
-                    return 1+IncaRoadSpeedBonus;
+                    return 1+IncaRoadBonusFor(unit.owner);
             return 1;
         }
     }

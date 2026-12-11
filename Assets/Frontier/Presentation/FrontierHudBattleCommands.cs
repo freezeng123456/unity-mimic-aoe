@@ -100,6 +100,9 @@ namespace Frontier
 
         private static BattleCommandIcon.Glyph ResearchSymbol(TechDef technology)
         {
+            if(technology.id==World.ReservoirGardens)return BattleCommandIcon.Glyph.Hammer;
+            if(technology.id==World.RelayCouriers)return BattleCommandIcon.Glyph.Group;
+            if(technology.id==World.RoadStations)return BattleCommandIcon.Glyph.Patrol;
             if(technology.id==World.SovnyaDrill)return BattleCommandIcon.Glyph.Sword;
             if(technology.id==World.ServiceRetinues)return BattleCommandIcon.Glyph.Horse;
             if(technology.attack>0)return BattleCommandIcon.Glyph.Sword;

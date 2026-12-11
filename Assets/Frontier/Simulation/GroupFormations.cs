@@ -49,6 +49,29 @@ namespace Frontier
                 fits=true;
                 break;
             }
+            // At a narrow crossing keep ranks facing along the deck. Only shrink a
+            // formation that failed at its requested width; retain automatic slots
+            // for obstructions, oversized groups and non-bridge destinations.
+            if(!fits&&navigation==Navigation&&formation is MovementFormation.Line or MovementFormation.Loose)
+            {
+                foreach(var span in Layout.Bridges)
+                {
+                    if(!span.Approach(center))continue;
+                    forward=Vector2.Dot(forward,span.Direction)<0?-span.Direction:span.Direction;
+                    side=new Vector2(forward.y,-forward.x);
+                    var anchor=span.Point(span.Local(center).x,0);
+                    int maxColumns=Mathf.FloorToInt(2*(span.HalfWidth-radius)/spacing)+1;
+                    for(columns=Mathf.Min(columns,maxColumns);columns>=1;columns--)
+                    {
+                        rows=(indices.Count+columns-1)/columns;
+                        if(!FillFormation(formation,navigation,center,anchor,forward,side,
+                            columns,rows,spacing,radius,layout))continue;
+                        fits=true;
+                        break;
+                    }
+                    break;
+                }
+            }
             if(!fits)return false;
 
             var ordering=new List<int>(indices.Count);
