@@ -209,7 +209,7 @@ namespace Frontier
             {
                 bool BuilderOrTokens(RewardJob reward)=>reward.unit is MountainMonasteryBuilder or FulaniGoat or MoroccanBooks||
                     IsAllianceBuilder(reward.unit)||AllianceInfluenceReward(reward.technology)>0||
-                    reward.technology==BerberaSeaport;
+                    reward.technology is BerberaSeaport or HausaBritishCharter or BritishArmyResearch;
                 var next=player.rewards[1];
                 if(BuilderOrTokens(head)||BuilderOrTokens(next))DeliverReward(player,next);
             }

@@ -33,7 +33,7 @@ namespace Frontier
             if(fishing==null||gunboat==null)return result;
             var transport=world.TransportShipDefinition(player);var bombardment=world.BombardmentShipDefinition(player);
             bool japanese=p.civilization==World.Japanese;
-            string heavy=japanese?bombardment?.id:"frigate";
+            string heavy=japanese?bombardment?.id:world.HasHausaBritishAlliance(player)?World.HausaBritishFrigate:"frigate";
             bool requiredTransport=world.Layout.RequiresTransport&&transport!=null;
             Vector2 origin=Vector2.zero;bool hasOrigin=false,hasFish=false;
             float available=0,trip=float.MaxValue;int budget=MaximumPathQueries;
@@ -87,7 +87,7 @@ namespace Frontier
             {
                 if(!world.AreEnemies(player,enemy.owner)||!world.IsVisible(player,enemy))continue;
                 if(enemy.def.waterborne&&Armed(enemy)&&ThreatensWaterAsset(enemy,own,result.dockPoint))
-                {hostileFleet++;heavyFleet|=enemy.def.id=="frigate"||enemy.def.id=="monitor"||World.IsIronclad(enemy.def.id)||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen||World.IsGalleon(enemy.def.id)||enemy.def.id==World.Galleass;}
+                {hostileFleet++;heavyFleet|=enemy.def.id is "frigate" or World.HausaBritishFrigate||enemy.def.id=="monitor"||World.IsIronclad(enemy.def.id)||enemy.def.id==World.Atakebune||enemy.def.id==World.Tekkousen||World.IsGalleon(enemy.def.id)||enemy.def.id==World.Galleass;}
                 if(enemy.def.kind==EntityKind.Building&&ReachableShoreTarget(origin,enemy,gunboat,ref budget))shoreTarget=true;
             }
             string trainingTransport=world.HasTexasRevolt(player)?World.TexasSteamer:World.TrainingTransportFor(p.civilization);

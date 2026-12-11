@@ -39,7 +39,13 @@ namespace Frontier.Tests
             Assert.IsFalse(world.CanConstruct(paidBuilder,"tower"));
 
             game.Controls.Select(campus);yield return Ready();
-            yield return ClickAction("TECHNOLOGIES");
+            // Exercise a command refresh on the same frame as the click.
+            game.Hud.InvalidateActions();
+            yield return Click(ButtonCenter(FindButton("TECHNOLOGIES")));
+            Assert.IsTrue(game.Hud.IsResearchPaletteOpen);
+            Assert.IsFalse(session.GetComponentsInChildren<UnityEngine.UI.Button>().Any(button=>
+                button.name.StartsWith("British Artillery Engineers")||button.name.StartsWith("British Army")||button.name=="NEXT"),
+                "An unavailable alliance must not displace existing University choices.");
             yield return ClickAction("Kano Chronicle\nRESEARCH");
             Assert.AreEqual(600,campus.queue.Single().paidInfluence);
             world.Tick(5.1f);yield return Ready();
@@ -76,7 +82,10 @@ namespace Frontier.Tests
 
         private IEnumerator ClickAction(string prefix)
         {
-            var button=FindButton(prefix);
+            var buttons=session.GetComponentsInChildren<UnityEngine.UI.Button>();
+            var button=buttons.SingleOrDefault(candidate=>candidate.name.StartsWith(prefix));
+            Assert.IsNotNull(button,$"{prefix} was not visible. Research open: {game.Hud.IsResearchPaletteOpen}. Commands: "+
+                string.Join(", ",buttons.Select(candidate=>candidate.name.Replace('\n',' '))));
             Assert.IsTrue(button.interactable,prefix);
             InputSystem.QueueStateEvent(mouse,new MouseState{position=ButtonCenter(button)});
             yield return Ready();

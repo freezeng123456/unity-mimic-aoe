@@ -95,6 +95,11 @@ namespace Frontier
             if(IsPalisadeGate(id))return "Convert a completed palisade into a gate";
             if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
             if(!ageWonder&&IsAgeWonder(id))return "Choose this wonder from the town center's age routes";
+            if(id==HausaArsenal)
+            {
+                if(!costCovered)return "Deploy an Arsenal Wagon to construct an Arsenal";
+                if(UnitCountIncludingProduction(player,HausaArsenal)>0)return "Arsenal limit reached (1)";
+            }
             if(id==HausaMosque)
             {
                 if(!costCovered)return "Deploy a Mosque Wagon to construct a Mosque";
@@ -232,7 +237,7 @@ namespace Frontier
                 if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||HausaHomeResearch(t.id)||MoroccanResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||HausaHomeResearch(t.id)||MoroccanResearch(t.id)||BritishHausaResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -263,6 +268,8 @@ namespace Frontier
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
+                if(d.id==HausaArsenalWagon&&p.rewards.Exists(reward=>reward.unit==HausaArsenalWagon))
+                    return "An Arsenal Wagon is already on the way";
                 if(d.id==MoroccanMosqueWagon&&p.rewards.Exists(reward=>reward.unit==MoroccanMosqueWagon))
                     return "A Mosque Wagon is already on the way";
                 if(d.id==Daimyo&&DaimyoRewardPending(p))return "A Daimyo is already on the way from the Shogunate";
@@ -641,6 +648,7 @@ namespace Frontier
                 if(b.wagonFoundation&&b.def.id=="trade_post")speed+=2;
                 if(b.wagonFoundation&&b.def.id=="dock")speed*=2;
                 if(b.wagonFoundation&&b.def.id==MountainMonastery)speed+=MonasteryBuilderSpeed-1;
+                if(b.wagonFoundation&&b.def.id==HausaArsenal)speed*=3;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
                 if(IsPalisade(b.def.id)&&P(b.owner)?.technologies.Contains(MoroccanCityWalls)==true)speed/=1.8f;
                 speed*=GobarauRate(b,constructing:true)*GriotBuildingRate(b);
@@ -895,6 +903,8 @@ namespace Frontier
             if(!string.IsNullOrEmpty(choice.unit)&&AgeChoiceRewardAvailable(p.id,choice,ModernizedOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
                 (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
                 p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
+            if(choice.tech==HausaBritishCharter)
+                p.rewards.Add(new RewardJob{unit=HausaHeavyCannon,technology=HausaBritishCharter,count=1});
             Emit("AgeRouteChosen",p.id,site.id,choice.id);
         }
         public bool FindSpawnPositions(EntityState receiver,int count,float radius,out List<Vector2> positions)
@@ -935,7 +945,7 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];
-            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward)||TryDeliverKanoBuilders(p,reward)||TryDeliverMoroccanBooks(p,reward))return;
+            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward)||TryDeliverKingdomBuilders(p,reward)||TryDeliverFulaniHerd(p,reward)||TryDeliverKanoBuilders(p,reward)||TryDeliverMoroccanBooks(p,reward)||TryDeliverBritishArmy(p,reward))return;
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
@@ -1264,6 +1274,9 @@ namespace Frontier
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
             if(id==YorubaImperialCharter)ApplyTechnology(player,YorubaCharter);
+            if(id==BritishArmyResearch&&HasHausaBritishAlliance(player))
+                p.rewards.Add(new RewardJob{unit=HausaRedcoat,technology=BritishArmyResearch,count=BritishArmyInfantry});
+            if(id is HausaGunnersQuadrant or HausaRangedCaracole)RefreshWorldVisibility();
             if(id==BerberaSeaport&&BerberaFishingBonus(player))
                 p.rewards.Add(new RewardJob{unit=DockWagon,technology=BerberaSeaport,count=1});
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}

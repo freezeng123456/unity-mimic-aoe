@@ -71,6 +71,7 @@ namespace Frontier
         private Vector2 lastMouse;
         private float suppressUntil;
         private DiscreteInputBuffer input;
+        public bool HasPendingInput => input!=null && input.TryPeek(out _);
         private bool inputTrace,beganMinimap;
         public void SuppressWorldInput(bool clearPending=true)
         {ResetDoubleClick();suppressUntil=Time.unscaledTime+.22f;beganWorld=false;beganMinimap=false;Dragging=false;if(clearPending)input?.DiscardPointerEdges();game?.Hud?.CancelUiPointer();}

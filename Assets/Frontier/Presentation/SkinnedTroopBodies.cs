@@ -39,7 +39,7 @@ namespace Frontier
                 World.YorubaLegionary=>"hausa_akan_musketeer",
                 World.BerberNomad=>"villager",
                 World.Harquebusier or World.MountedRifleman or World.ArmoredPistoleer=>"dragoon",
-                World.ContractFusilier=>"musketeer",
+                World.ContractFusilier or World.HausaRedcoat=>"musketeer",
                 World.Elmetto or World.Mameluke or World.RoyalHorseman=>"cuirassier",
                 World.BarbaryCorsair=>"rodelero",
                 World.Ronin=>"samurai",

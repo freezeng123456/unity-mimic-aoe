@@ -681,6 +681,8 @@ namespace Frontier
                 if(hausa&&producer.def.id=="town"&&!underAttack&&!saveForAge)
                 {
                     if(TryTrainHausaBuilder(producer,own))continue;
+                    if(world.ProductionReason(player,producer,World.HausaArsenalWagon)==""&&
+                        Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=World.HausaArsenalWagon}).accepted)continue;
                     if(workers.Count>=12&&world.ProductionReason(player,producer,World.MoroccanMosqueWagon)==""&&
                         Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=World.MoroccanMosqueWagon}).accepted)continue;
                 }

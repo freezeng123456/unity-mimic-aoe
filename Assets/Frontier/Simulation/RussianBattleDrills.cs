@@ -29,7 +29,8 @@ namespace Frontier
                         Strelet or RussianPoleGuard=>3,
                         _=>0
                     };
-                return damage;
+                var bayonet=Rules.Tech(HausaSocketBayonet);
+                return bayonet!=null&&P(unit.owner)?.technologies.Contains(bayonet.id)==true&&Applies(bayonet,unit)?damage*1.2f:damage;
             }
             return HasServiceRetinues(unit)?damage*1.25f:damage;
         }

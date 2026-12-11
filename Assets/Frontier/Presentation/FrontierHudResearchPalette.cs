@@ -39,6 +39,7 @@ namespace Frontier
             foreach(var technology in game.Rules.techs)
                 if(technology.levyCount==0&&technology.id!=World.IncaTerraceFestival&&world.ResearchBuilding(technology)==producer.def.id&&
                     world.ResearchFitsRevolution(player.id,technology)&&
+                    (technology.id is not (World.BritishArtilleryEngineers or World.BritishArmyResearch)||world.HasHausaBritishAlliance(player.id))&&
                     (technology.id!=World.FactoryMassProduction||!world.HasTexasRobberBarons(player.id))&&
                     (technology.id!=World.EmbassyArmsTrade||World.HasTribalEmbassy(player.civilization))&&
                     (!technology.requiresRevolution||player.politicalPhase!=PoliticalPhase.Empire&&

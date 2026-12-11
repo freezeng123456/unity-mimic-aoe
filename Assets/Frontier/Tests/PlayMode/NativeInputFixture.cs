@@ -58,7 +58,17 @@ namespace Frontier.Tests
         protected IEnumerator Click(Vector2 point,MouseButton button=MouseButton.Left)
         {
             InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(button));
-            InputSystem.QueueStateEvent(mouse,new MouseState{position=point});yield return Ready();
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=point});
+            yield return Ready();
+            // A layout rebuild can defer an edge until the next LateUpdate.
+            // Observe the actual queue, without sending a duplicate click.
+            if(game.Controls!=null && game.Controls.HasPendingInput)
+            {
+                for(int frame=0;frame<4 && game.Controls.HasPendingInput;frame++)
+                    yield return null;
+                Assert.IsFalse(game.Controls.HasPendingInput,"The click remained queued after the HUD refresh");
+                yield return Ready();
+            }
         }
         protected IEnumerator Press(Key key)
         {InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return Ready();}

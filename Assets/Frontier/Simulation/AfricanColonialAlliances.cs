@@ -63,6 +63,7 @@ namespace Frontier
             _ when choice?.tech==HausaAkanAlliance=>HasAlliance(technologies,HausaAkanAlliance),
             _ when choice?.tech==HausaBerberAlliance=>HasAlliance(technologies,HausaBerberAlliance),
             _ when choice?.tech==HausaHomeCharter=>HasAlliance(technologies,HausaHomeCharter),
+            _ when choice?.tech==HausaBritishCharter=>technologies.Contains(HausaBritishCharter),
             _ when choice?.tech is MoroccanCharter or HausaMoroccanAlliance||choice?.id=="hausa_moroccan_alliance_4"
                 =>HasAlliance(technologies,HausaMoroccanAlliance),
             "ethiopian_jesuit_alliance_3"=>technologies.Contains(JesuitCharter),
@@ -81,6 +82,7 @@ namespace Frontier
             HausaBuilder=>HausaUniversity,
             JesuitBuilder=>"church",
             MoroccanMosqueWagon=>HausaMosque,
+            HausaArsenalWagon=>HausaArsenal,
             MoroccanTowerBuilder=>"tower",
             _=>null
         };
@@ -128,7 +130,7 @@ namespace Frontier
             if(rules.Entity(HausaBuilder)!=null&&AllianceBuilderCanPlace(HausaBuilder,building)&&
                 CanReceiveAllianceBuilder(HausaBuilder,owner.state.civilization,owner.technologies)&&
                 HausaBuilderMayPlace(owner.technologies,building))return true;
-            string unit=building switch {NativeEmbassy=>EmbassyBuilder,"church"=>JesuitBuilder,HausaMosque=>MoroccanMosqueWagon,"tower"=>MoroccanTowerBuilder,_=>null};
+            string unit=building switch {NativeEmbassy=>EmbassyBuilder,"church"=>JesuitBuilder,HausaMosque=>MoroccanMosqueWagon,HausaArsenal=>HausaArsenalWagon,"tower"=>MoroccanTowerBuilder,_=>null};
             return unit!=null&&rules.Entity(unit)!=null&&CanReceiveAllianceBuilder(unit,owner.state.civilization,owner.technologies);
         }
 
@@ -141,6 +143,7 @@ namespace Frontier
             HausaBuilder=>civilization==Hausa&&(HasAlliance(technologies,HausaHomeCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
             MoroccanMosqueWagon=>civilization==Hausa&&HasAlliance(technologies,HausaMoroccanAlliance),
+            HausaArsenalWagon=>civilization==Hausa&&technologies.Contains(HausaBritishCharter),
             MoroccanTowerBuilder=>civilization==Hausa&&HasAlliance(technologies,HausaMoroccanAlliance)&&technologies.Contains(ArmaGarrisons),
             KingdomBuilder=>CanReceiveKingdomBuilder(civilization,technologies),
             SonghaiCampBuilder=>civilization==Hausa&&technologies.Contains(SonghaiCharter),

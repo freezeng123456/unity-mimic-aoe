@@ -77,6 +77,7 @@ namespace Frontier
             if(CaliforniaCapitolTrainable(unit.id))
                 return civilization==Mexico&&producer==CaliforniaCapitol&&
                     (technologies.Contains(CaliforniaStatehoodPermit)||technologies.Contains(TexasStatehoodPermit))?4:int.MaxValue;
+            if(unit.id=="frigate"&&civilization==Hausa&&rules.Tech(HausaBritishCharter)!=null)return int.MaxValue;
             if(unit.id==Californio)return civilization==Mexico&&CalifornioProducer(producer)?unit.age:int.MaxValue;
             if(TexasInfantry(unit.id))return civilization==Mexico&&TexasInfantryProducer(unit.id,producer)?unit.age:int.MaxValue;
             if(civilization==Mexico&&unit.id==Galleon&&producer=="dock")return int.MaxValue;
@@ -188,6 +189,11 @@ namespace Frontier
                 if(WorkerCountIncludingProduction(player)+count>workers)return definition.name+" limit reached ("+workers+")";
                 if(definition.trainingLimit<=0)return "";
             }
+            if(definition.id==HausaArsenalWagon&&UnitCountIncludingProduction(player,HausaArsenal)>0)
+                return "Only one active Arsenal or Arsenal Wagon";
+            if(definition.id==HausaBritishFrigate&&UnitCountIncludingProduction(player,"frigate")>0||
+                definition.id=="frigate"&&UnitCountIncludingProduction(player,HausaBritishFrigate)>0)
+                return "Frigate limit reached (1)";
             if(definition.id==MoroccanMosqueWagon&&UnitCountIncludingProduction(player,HausaMosque)>0)
                 return "Only one active Mosque or Mosque Wagon";
             if(definition.id==BerberSaltCamel&&UnitCountIncludingProduction(player,BerberSaltMine)>0)

@@ -134,7 +134,7 @@ namespace Frontier
 
         private bool ResearchAllianceUpgrade(EntityState producer,int workers)
         {
-            if(producer.def.id is not (World.HausaUniversity or World.MountainMonastery or World.HausaMosque))return false;
+            if(producer.def.id is not (World.HausaUniversity or World.MountainMonastery or World.HausaMosque or World.HausaArsenal))return false;
             var leader=world.Players[player];
             int reserve=leader.age>=3?190:115;
             if(producer.def.id==World.HausaUniversity&&world.HasSonghaiAlliance(player))
@@ -183,6 +183,17 @@ namespace Frontier
                 if(world.Layout.HasWater&&world.Rules.Tech(World.BerberaSeaport)!=null&&!world.IndependenceActive&&
                     !world.BerberaFishingBonus(player))return Research(World.BerberaSeaport);
                 if(Research(World.SomaliCoinage))return true;
+            }
+            if(world.HasHausaBritishAlliance(player))
+            {
+                if(producer.def.id==World.HausaUniversity)
+                {
+                    int room=Mathf.Min(leader.populationCap,world.Rules.populationLimit)-leader.usedPopulation-leader.reservedPopulation;
+                    if(room>=35&&Research(World.BritishArmyResearch))return true;
+                    if(Research(World.BritishArtilleryEngineers))return true;
+                }
+                if(producer.def.id==World.HausaArsenal&&workers>=16&&
+                    (Research(World.HausaInfantryBreastplate)||Research(World.HausaCavalryCuirass)||Research(World.HausaGunnersQuadrant)))return true;
             }
             if(world.HasMoroccanAlliance(player))
             {

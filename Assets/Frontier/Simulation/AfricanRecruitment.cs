@@ -43,6 +43,7 @@ namespace Frontier
                     yield return YorubaEsoRider;
                 }
                 yield return HausaCannon;
+                if(leader.technologies.Contains(BritishArtilleryEngineers))yield return HausaHeavyCannon;
             }
             else if(leader.civilization==Ethiopian)
             {

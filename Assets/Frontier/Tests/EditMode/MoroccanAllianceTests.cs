@@ -206,6 +206,7 @@ namespace Frontier.Tests
 
         internal static void UsePreviousCatalog(RuleCatalog rules)
         {
+            HausaBritishAllianceTests.UsePreviousCatalog(rules);
             if(rules.Tech(World.HausaMoroccanAlliance)==null)return;
             const string prefix="hausa_moroccan_";
             rules.entities=rules.entities.Where(item=>!item.id.StartsWith(prefix,System.StringComparison.Ordinal)).ToArray();

@@ -75,7 +75,7 @@ namespace Frontier
 
         private static bool ValidMoroccanResearch(RuleCatalog rules,PlayerSnapshot owner,string id)
             =>rules.Tech(id) is TechDef tech&&owner.state.age>=tech.age&&ValidMoroccanOwner(owner);
-        private static bool ValidMoroccanReward(RewardJob reward)=>reward.crates.Equals(default(Cost))&&
+        private static bool ValidAllianceLandReward(RewardJob reward)=>reward.crates.Equals(default(Cost))&&
             string.IsNullOrEmpty(reward.shipmentSource)&&reward.shipmentSender==0;
 
         private float MoroccanVision(EntityState entity)
