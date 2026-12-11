@@ -492,6 +492,17 @@ namespace Frontier
                     if(id==World.TexasMarinesCard&&(Find(own,World.TexasMinuteman)!=null||Find(own,"dock")!=null))score+=80;
                     if(id==World.TexasAlamoCard&&underAttack)score+=90;
                     if(id==World.TexasGonzalesCard)score+=28*world.ShipmentCargoCount(player,card);
+                    if(id==World.GulfOfMexico)
+                    {
+                        if(Find(own,"dock")!=null||Find(own,World.DockWagon)!=null)continue;
+                        score+=55;
+                    }
+                    if(id==World.MichoacanFishermen)
+                    {
+                        if(world.MichoacanBoatCount(player)<=1&&Find(own,"dock")!=null)continue;
+                        score+=45;
+                    }
+                    if(id==World.MichoacanCollege)score+=34;
                     if(id==World.TexasNavyCard)
                     {
                         if(Find(own,"dock")==null||!own.Exists(ship=>ship.Alive&&ship.def.id is "frigate" or World.TexasIronclad))continue;

@@ -126,7 +126,7 @@ namespace Frontier
                 rig.CaptureInitialPose();
                 return root;
             }
-            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon)
+            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon or World.DockWagon)
             {
                 if(e.def.id is "covered_wagon" or World.FieldWorksWagon)CoveredWagon098(root,rig,team);
                 else FactoryWagon(root,rig,team,e.def.id);
@@ -946,6 +946,16 @@ namespace Frontier
                 }
                 foreach(float z in new[]{-.53f,.23f})Part(root,"Leather cargo tie",PrimitiveType.Cube,new Vector3(0,1.10f,z),new Vector3(1.03f,.026f,.092f),iron);
                 Part(root,"Pasture Wagon tailboard",PrimitiveType.Cube,new Vector3(0,.86f,-.86f),new Vector3(1.21f,.29f,.065f),team);
+                return;
+            }
+            if(wagon==World.DockWagon)
+            {
+                var plank=new Color(.60f,.43f,.26f);
+                foreach(float x in new[]{-.38f,-.13f,.13f,.38f})
+                    Beam(root,"Quay pilings",new Vector3(x,.84f,-.89f),new Vector3(x,.84f,.95f),.17f,.17f,plank);
+                foreach(float z in new[]{-.52f,.28f})
+                    Beam(root,"Lashed quay crossbeam",new Vector3(-.56f,1.00f,z),new Vector3(.56f,1.00f,z),.07f,.11f,wood);
+                Part(root,"Dock Wagon team plate",PrimitiveType.Cube,new Vector3(0,.84f,-.94f),new Vector3(.73f,.18f,.06f),team);
                 return;
             }
             if(wagon==World.BankWagon)

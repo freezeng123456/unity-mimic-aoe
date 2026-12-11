@@ -50,7 +50,7 @@ namespace Frontier
             CaliforniaWagonCanDeploy(actor,buildingId):!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon)return false;
+            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon or DockWagon)return false;
             if(IsPalisadeGate(foundation.def.id))
                 return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
                     foundation.palisadeGatePolicy==PalisadeGatePolicy.Automatic&&
@@ -72,7 +72,7 @@ namespace Frontier
         }
         public string CanBuild(int player,string id,Vector2 point)=>CanBuild(player,id,point,false);
 
-        internal string CanBuild(int player,string id,Vector2 point,bool costCovered,bool ageWonder=false,bool fieldWorks=false)
+        internal string CanBuild(int player,string id,Vector2 point,bool costCovered,bool ageWonder=false,bool fieldWorks=false,bool earlyDock=false)
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building&&
@@ -94,7 +94,7 @@ namespace Frontier
             if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
             if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
                 return "Tavern limit reached";
-            if(!ageWonder&&!fieldWorks&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
+            if(!ageWonder&&!fieldWorks&&!(earlyDock&&id=="dock")&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
             if(TreatyActive&&id!="dock"&&!(CommerceLeagueActive&&id=="trade_post")&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
             if(!costCovered&&!CanAfford(player,EntityCost(player,d)))return "Need "+EntityCost(player,d);
@@ -272,6 +272,13 @@ namespace Frontier
                         return BeginWagonDeployment(c,wagon,c.item,OrderKind.DeployCaliforniaWagon);
                 }
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
+            if(c.kind==CommandKind.Build&&c.item=="dock")
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var wagon=Get(actor);
+                    if(wagon?.def.id==DockWagon&&wagon.owner==c.player&&CanConstruct(wagon,"dock"))
+                        return BeginWagonDeployment(c,wagon,"dock",OrderKind.DeployDock);
+                }
             if(c.kind==CommandKind.Build&&c.item=="bank")
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
@@ -436,7 +443,8 @@ namespace Frontier
                 var price=ShipmentPrice(card);
                 if(!price.Equals(default(Cost)))Pay(c.player,price,0,"Shipment "+card.name+" ("+card.id+")");
                 string shipmentName=ShipmentName(c.player,card);
-                int quote=card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
+                int quote=card.id==MichoacanFishermen?MichoacanBoatCount(c.player):
+                    card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
@@ -462,7 +470,7 @@ namespace Frontier
                 if(card.age>p.age)return ("Card requires age "+card.age);
                 if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
                 if(id==TexasGonzalesCard&&TexasGunCargoCount(player)==0)return "Need a completed Town Center or Fort";
-                if(id is TexasNavyCard or MississippiSteamersCard&&!Layout.HasWater)return "This naval charter requires a water map";
+                if(id is TexasNavyCard or MississippiSteamersCard or GulfOfMexico or MichoacanFishermen&&!Layout.HasWater)return "This naval charter requires a water map";
                 if(ShipmentUsesRemaining(player,card)==0)return ("Already sent this match");
                 if(id==PortugueseRoadCharterCard&&(HasPortugueseRoadCharter(player)||PortugueseRoadCharterPending(player)))
                     return "Your team already has a road charter active or in transit";
@@ -577,6 +585,7 @@ namespace Frontier
                 float leadRate=normal>0?1:.5f;
                 float speed=.5f*(crewRate+leadRate);
                 if(b.wagonFoundation&&b.def.id=="trade_post")speed+=2;
+                if(b.wagonFoundation&&b.def.id=="dock")speed*=2;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
                 if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
@@ -843,7 +852,9 @@ namespace Frontier
         {foreach(var e in Entities)if(e.Alive&&e.Complete&&e.owner==player&&e.def.id=="dock")return e;return null;}
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
-            reward??=p.rewards[0];var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
+            reward??=p.rewards[0];
+            if(DeliverCoastalReward(p,reward))return;
+            var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
             var receiver=d?.id==IncaCourier?Entities.Find(e=>e.owner==p.id&&e.Alive&&e.Complete&&e.def.id=="town"):
@@ -933,7 +944,7 @@ namespace Frontier
                 var limit=UnitLimitReason(p.id,secondShip,1,shipment);
                 if(limit!=""){shipment.waiting=limit;return;}
             }
-            int cargoPopulation=ShipmentPopulation(p.id,card,shipment);
+            int cargoPopulation=card.id==MichoacanFishermen?0:ShipmentPopulation(p.id,card,shipment);
             if((d!=null||escorts>0||delhiSettler!=null)&&(!livestock&&d?.id!=IncaRidgeworksTrain||cargoPopulation>0)&&
                 p.usedPopulation+p.reservedPopulation+cargoPopulation>Mathf.Min(p.populationCap,Rules.populationLimit))
             {shipment.waiting="Waiting for population capacity";return;}
@@ -947,7 +958,7 @@ namespace Frontier
             }
             if(d!=null&&unitPositions==null&&pairedPositions==null)
             {
-                bool found=receiver.def.id is HaudRelay or IncaTambo or IncaCourier
+                bool found=d.id==DockWagon||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
@@ -1036,6 +1047,7 @@ namespace Frontier
             if(card.id==CaliforniaBearFlagCard)CompleteBearFlagMobilization(p,receiver);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
+            CompleteMexicanCoastalShipment(p,card,shipment);
             RecordSpanishAgeDelivery(p);
             Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??(livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop?cargoCount:shipment.quotedUnits));
             CollectDanishShipmentDuties(p.id);

@@ -163,6 +163,8 @@ namespace Frontier
                     3=>underAttack?"ohio":"louisiana",
                     _=>underAttack?"new_jersey":"maryland"
                 };
+            if(civ==World.Mexico&&world.Players[player].age==1&&world.Layout.HasWater&&!underAttack)
+                preferred="michoacan";
             if(civ==World.Inca)
             {
                 int age=world.Players[player].age;

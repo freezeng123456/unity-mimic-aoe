@@ -188,6 +188,7 @@ namespace Frontier
             string wagonDefinition=BuildingToPlace switch
             {
                 "town"=>World.CoveredWagon,
+                "dock"=>World.DockWagon,
                 World.Dojo=>World.DojoRickshaw,
                 World.Sheepfold=>World.PastureWagon,
                 "bank" when Selected.Exists(id=>world.Get(id)?.def.id==World.BankWagon)=>World.BankWagon,
@@ -718,6 +719,7 @@ namespace Frontier
                             !(game.World.IsFieldWorksBuilding(LocalPlayer,BuildingToPlace)&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.FieldWorksWagon))&&
                             !(BuildingToPlace==World.Sheepfold&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.PastureWagon))&&
                             !(BuildingToPlace=="bank"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.BankWagon))&&
+                            !(BuildingToPlace=="dock"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.DockWagon))&&
                             !(BuildingToPlace==World.IncaRidgeCitadel&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.IncaRidgeworksTrain));
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     }

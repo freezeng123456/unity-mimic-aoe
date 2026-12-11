@@ -9,7 +9,7 @@ namespace Frontier
     public enum DamageKind { Melee, Ranged, Siege }
     public enum MovementFormation { Automatic, Line, Loose, Column, Flank, Square, Ring }
     [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192, SiegeTrooper=16384, Mercenary=32768 }
-    public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo, SurveyResource, DeployPasture, Convert, DeployRidgeCitadel, DeployFieldDefense, DeployFieldMarket, Patrol, PatrolOrigin, DeployFieldWorks, DeployBank, GalleassRam, DeployCaliforniaWagon }
+    public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo, SurveyResource, DeployPasture, Convert, DeployRidgeCitadel, DeployFieldDefense, DeployFieldMarket, Patrol, PatrolOrigin, DeployFieldWorks, DeployBank, GalleassRam, DeployCaliforniaWagon, DeployDock }
     public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract, RegionalRevolt, DanishRequisition, FolwarkCharter, ProcessPolishPig, IncaCeremony, RavineSprint, RidgeJavelin, RansomExplorer, FundCommerceContract, BuildPalisadeLine, ConvertPalisadeGate, TogglePalisadeGate, SendAllyAid, RequestAllyAid, RequestAllyTactic, StartRecurringAllyAid, CancelRecurringAllyAid, SetAllyTrainingFocus, SetAllyStrategy, SetTeamAgeBudget, SetPalisadeGatePolicy, GalleassRam, GalleassRoundel, TexasFortMuster, CaliforniaBearFlag, PlantTexasFlag, IroncladBombardment, FullSteam, SloopBroadside }
     public enum PoliticalPhase { Empire, Revolutionary, CivilianRebuilt }
     [Serializable] public struct Cost
@@ -143,7 +143,7 @@ namespace Frontier
         public string item,kind; public int count=1,population; public Cost paid; public float elapsed,duration,paidInfluence; public string choice="";
         public int spanishAgeQuote,capitolEnemyUnitQuote;
     }
-    [Serializable] public class RewardJob { public Cost crates; public string unit="",technology=""; public int count; public string waiting=""; }
+    [Serializable] public class RewardJob { public Cost crates; public string unit="",technology=""; public int count; public string waiting=""; public string shipmentSource=""; public int shipmentSender; }
     [Serializable] public class ShipmentJob { public string card; public int quotedUnits; public float elapsed; public string waiting=""; }
     public enum WorkKind { None,Gather,Build,Repair,Manufacture,Heal,Convert }
     [Serializable] public struct WorkActivity
@@ -282,7 +282,7 @@ namespace Frontier
         public float influence;
         public string consulateRelation="",consulatePendingRelation="";
         public float consulateRelationReadyAt;
-        public float informersReadyAt;
+        public float informersReadyAt,gulfSurveyUntil,michoacanSurveyUntil;
     }
     [Serializable] public class GameCommand
     {

@@ -4280,6 +4280,23 @@
       "canReceiveHealing": false
     },
     {
+      "id": "dock_wagon",
+      "name": "Dock Wagon",
+      "description": "Deploys one Dock on a clear bank at no resource cost. The foundation builds at twice the normal rate.",
+      "kind": 0,
+      "hp": 250,
+      "radius": 0.72,
+      "speed": 3.8,
+      "vision": 18,
+      "siegeResist": 0.2,
+      "civilian": true,
+      "population": 0,
+      "constructs": [
+        "dock"
+      ],
+      "killXp": 12
+    },
+    {
       "id": "federal_sloop",
       "name": "Sloop",
       "description": "Fast armed scout and transport. Fishes or gathers coin from whales and fires a charged broadside at enemy ships or artillery.",
@@ -21566,6 +21583,20 @@
       "time": 38
     },
     {
+      "id": "mx_state_michoacan",
+      "name": "Michoacán Statehood",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Unlocks Michoacán Fishermen and Colegio de San Nicolás."
+    },
+    {
+      "id": "mx_colegio_sight",
+      "name": "Colegio de San Nicolás",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Units gain 4 vision and buildings 8, except palisades."
+    },
+    {
       "id": "mx_state_durango",
       "name": "Durango Statehood",
       "civilization": "mexico",
@@ -21994,6 +22025,16 @@
       "civilization": "mexico",
       "age": 4,
       "revolutionOnly": true
+    },
+    {
+      "id": "mx_team_gulf_of_mexico",
+      "name": "TEAM Gulf of Mexico",
+      "description": "Sends one Dock Wagon to each active teammate and briefly charts fish, whales, Docks and ships.",
+      "civilization": "mexico",
+      "age": 1,
+      "unit": "dock_wagon",
+      "count": 1,
+      "travel": 31
     },
     {
       "id": "federal_two_sloops",
@@ -27537,6 +27578,27 @@
       "count": 3
     },
     {
+      "id": "mx_michoacan_fishermen",
+      "name": "Michoacán Fishermen",
+      "description": "A Dock Wagon arrives first. One fishing boat for each shipment sent, including this one, launches at a completed Dock.",
+      "civilization": "mexico",
+      "age": 2,
+      "statehood": "mx_state_michoacan",
+      "unit": "dock_wagon",
+      "count": 1,
+      "travel": 37
+    },
+    {
+      "id": "mx_colegio_de_san_nicolas",
+      "name": "Colegio de San Nicolás",
+      "description": "Receive 500 XP and briefly reveal enemy units. Units gain 4 vision and buildings 8, except palisades.",
+      "civilization": "mexico",
+      "age": 2,
+      "statehood": "mx_state_michoacan",
+      "tech": "mx_colegio_sight",
+      "travel": 35
+    },
+    {
       "id": "mx_tlaxcala_watch_2",
       "name": "Tlaxcala Town Watch",
       "civilization": "mexico",
@@ -31778,6 +31840,14 @@
       "crates": {
         "wood": 200
       }
+    },
+    {
+      "id": "mx_michoacan_2",
+      "name": "Michoacán",
+      "civilization": "mexico",
+      "age": 2,
+      "tech": "mx_state_michoacan",
+      "description": "Unlocks Michoacán Fishermen and Colegio de San Nicolás in Mexico City."
     },
     {
       "id": "mx_tlaxcala_2",

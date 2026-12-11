@@ -100,6 +100,7 @@ namespace Frontier
             }
             AssignFishing(own,safety);
             if(!world.TreatyActive)CommandFleet(own,visibleEnemies);
+            if(!underAttack&&TryUseDockWagon(own,safety)){ResetFishingRetirement();return;}
             if(world.Players[player].age<2||saving||underAttack){ResetFishingRetirement();return;}
             var plan=investment.Evaluate(own);var dock=world.Get(plan.dockId);
             if(dock==null)
@@ -218,6 +219,29 @@ namespace Frontier
             if(!world.Layout.HasWater||world.Players[player].age<2||saving)return new Cost();
             return investment.Evaluate(own).cost;
         }
+        private bool TryUseDockWagon(List<EntityState> own,List<EntityState> threats)
+        {
+            var wagon=own.Find(e=>e.Alive&&e.Complete&&e.def.id==World.DockWagon&&e.garrisonedIn==0);
+            if(wagon==null||own.Exists(e=>e.Alive&&e.def.id=="dock"))return false;
+            if(wagon.orders.Count>0&&wagon.orders.Peek().kind==OrderKind.DeployDock)return true;
+            var routes=new AiGatherRoutes074(world,player,threats);
+            foreach(var site in world.Layout.DockSites[player])
+            {
+                if(world.DockPlacementReason(site)!=""||!routes.PointSafe(site))continue;
+                if(world.Fog.At(player,site)==VisibilityState.Visible)
+                {
+                    if(world.DockWagonDeploymentReason(player,site,wagon.id)!="")continue;
+                    return Send(new GameCommand{kind=CommandKind.Build,actors=new[]{wagon.id},item="dock",point=site}).accepted;
+                }
+                Vector2 survey=world.Navigation.NearestWalkable(site-world.DockWaterDirection(site)*4,wagon.def.radius);
+                if(!routes.OrdinaryPathSafe(wagon,survey))continue;
+                if(wagon.orders.Count>0&&wagon.orders.Peek().kind==OrderKind.Move&&
+                    (wagon.orders.Peek().point-survey).sqrMagnitude<1)return true;
+                return Send(new GameCommand{kind=CommandKind.Order,actors=new[]{wagon.id},point=survey,order=OrderKind.Move}).accepted;
+            }
+            return false;
+        }
+
         private void SurveyAndBuild(List<EntityState> workers,List<EntityState> visible,Vector2 site,bool build)
         {
             // Public terrain is known; occupants and construction authority still

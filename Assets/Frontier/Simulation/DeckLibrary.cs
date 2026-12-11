@@ -85,7 +85,7 @@ namespace Frontier
             switch(preset)
             {
                 case "economy": return id=="card_coast_provincial_mints"||id=="river_port_flotilla_2"||id==World.DutchBranchCharterCard||
-                    id==World.PortugueseRoadCharterCard||
+                    id==World.PortugueseRoadCharterCard||id==World.GulfOfMexico||
                     id=="card_river_imperial_exchange"||id=="france_royal_watch_2"||
                     id=="spanish_road_provisions_1"||id=="card_spanish_marvelous_year"||
                     id=="german_frontier_timbers_1"||id=="german_guild_settler_wagons_2"||

@@ -66,6 +66,7 @@ namespace Frontier
             {
                 if(TryGetSpyglass(source,source,out var point))Fog.Reveal(source,point,SpyglassRadius);
                 if(InformersActiveRemaining(source)>0||HasCapitolSpies(source))RevealEnemyVision(source);
+                if(IsPlayerActive(source))RevealMexicanSurveys(source);
             }
             RecordLandmarkDiscoveries();
             RefreshBuildingSightings();
@@ -78,7 +79,10 @@ namespace Frontier
             {
                 if(!IsPlayerActive(source))continue;
                 float spyglass=SpyglassExpiry(Players[source]),informers=InformersExpiry(Players[source]);
-                if(previousTime<spyglass&&Time>=spyglass||previousTime<informers&&Time>=informers)
+                var player=Players[source];
+                if(previousTime<spyglass&&Time>=spyglass||previousTime<informers&&Time>=informers||
+                    previousTime<player.gulfSurveyUntil&&Time>=player.gulfSurveyUntil||
+                    previousTime<player.michoacanSurveyUntil&&Time>=player.michoacanSurveyUntil)
                 {RefreshWorldVisibility();return;}
             }
         }

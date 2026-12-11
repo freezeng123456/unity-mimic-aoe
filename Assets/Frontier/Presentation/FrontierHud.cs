@@ -518,6 +518,8 @@ namespace Frontier
                     "Choose a clear site in current vision. The wagon is consumed when the Town Center is founded, with no resource cost.",game.World.CanConstruct(e,"town"));
                 else if(e.def.id==World.DojoRickshaw)add("DEPLOY DOJO [B]",()=>game.Controls.BeginBuild(World.Dojo),
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
+                else if(e.def.id==World.DockWagon)add("DEPLOY DOCK",()=>game.Controls.BeginBuildFromCommand("dock"),
+                    "Choose a clear shore. The wagon deploys a free Dock at twice the normal build rate.",game.World.Layout.HasWater);
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
                 else if(e.def.id==World.BankWagon)
@@ -1140,6 +1142,8 @@ namespace Frontier
             {
                 if(card.id==World.SpanishReconquistaCard)return "Up to 10 Conquistadors · Recruitment Mission";
                 if(card.id==World.TexasSettlementCard)return "Up to 24 settlers · Opens 70-coin settler training";
+                if(card.id==World.MichoacanFishermen)return "Dock Wagon + fishing boats for shipments already sent";
+                if(card.id==World.GulfOfMexico)return "1 Dock Wagon per teammate · Water survey";
                 if(card.folwarkBonusCap>0)return card.count+"–"+(card.count+card.folwarkBonusCap)+" × "+unit.name+price;
                 return card.count+" × "+unit.name+"  ·  "+(card.count*unit.population)+" population"+price;
             }
@@ -1180,6 +1184,13 @@ namespace Frontier
             if(homeCrateMultiplier112>1&&string.IsNullOrEmpty(card.unit)&&string.IsNullOrEmpty(card.tech))
                 summary="Collect crates: "+ShortCost(card.crates*homeCrateMultiplier112)+price;
             if(card.id==World.SpanishReconquistaCard&&HomeCityCargoCount(card)==0)summary="Unlocks the Recruitment Mission";
+            if(card.id==World.MichoacanFishermen)
+            {
+                int player=game.ObserverPlayer;
+                var pending=game.World.Players[player].shipments.Find(job=>job.card==card.id);
+                int boats=game.World.MichoacanBoatCount(player,pending);
+                summary="1 Dock Wagon + "+boats+" fishing boat"+(boats==1?"":"s");
+            }
             if(card.id==World.TexasSettlementCard)
                 summary=HomeCityCargoCount(card)+" × "+output.name+" · Opens 70-coin settler training";
             if(card.id==World.TexasAlamoCard)

@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveEarlyFleet(RuleCatalog rules)
         {
+            MexicanCoastalShipmentTests.RemoveCoastalRules(rules);
             rules.entities=rules.entities.Where(unit=>unit.id is not (World.FederalSloop or World.HumpbackWhale)).ToArray();
             rules.cards=rules.cards.Where(card=>card.id!=World.FederalSloopsCard).ToArray();
         }

@@ -139,6 +139,8 @@ namespace Frontier
             var fishing=world.FishingShipDefinition(player);
             if(fishing==null)return 0;
             int count=Count(fishing.id);
+            foreach(var reward in world.Players[player].rewards)
+                if(reward.shipmentSource==World.MichoacanFishermen&&reward.unit==fishing.id)count+=reward.count;
             foreach(var shipment in world.Players[player].shipments)
             {
                 var card=world.Rules.Card(shipment.card);

@@ -64,7 +64,7 @@ namespace Frontier
         internal static RuleCatalog ReconstructNeutralExpandedRules(RuleCatalog current)
         {
             var old=SnapshotCodec.Clone(current);
-            if(old!=null){World.RemoveEarlyFederalFleetRules(old);World.RemoveAmericanSteamFleetRules(old);World.RemoveTexasSteamerRules(old);World.RemoveTexasNavyRules(old);World.RemoveTexasEconomyRules(old);World.RemoveTexasFortificationRules(old);World.RemoveTexasMarinesRules(old);World.RemoveTexasFrontlineRules(old);World.RemoveTexasCommandRules(old);World.RemoveTexasStatehoodRules(old);World.RemoveCaliforniaUtilityWagonRules(old);World.RemoveCapitolIntelligenceRules(old);World.RemoveCaliforniaStatehoodRules(old);World.RemoveBearFlagRules(old);World.RemoveCaliforniaRules(old);World.RemoveTexasRules(old);}
+            if(old!=null){World.RemoveMexicanCoastalRules(old);World.RemoveEarlyFederalFleetRules(old);World.RemoveAmericanSteamFleetRules(old);World.RemoveTexasSteamerRules(old);World.RemoveTexasNavyRules(old);World.RemoveTexasEconomyRules(old);World.RemoveTexasFortificationRules(old);World.RemoveTexasMarinesRules(old);World.RemoveTexasFrontlineRules(old);World.RemoveTexasCommandRules(old);World.RemoveTexasStatehoodRules(old);World.RemoveCaliforniaUtilityWagonRules(old);World.RemoveCapitolIntelligenceRules(old);World.RemoveCaliforniaStatehoodRules(old);World.RemoveBearFlagRules(old);World.RemoveCaliforniaRules(old);World.RemoveTexasRules(old);}
             if(old!=null)World.RemoveGalleassRules(old);
             if(old!=null)World.RemoveSharedGalleonRules(old);
             if(old!=null)World.RemovePortugueseGalleonRules(old);

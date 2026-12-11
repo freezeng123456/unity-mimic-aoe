@@ -53,7 +53,7 @@ namespace Frontier
             unit.def.id==Humbaraci&&P(unit.owner)?.technologies.Contains(IncendiaryGrenadesTechnology)==true;
 
         public float VisionRange(EntityState unit)=>unit.def.id==TexasInspiringFlag?TexasFlagSupportRadius(unit.owner):
-            unit.def.vision+(HasGrenadeLaunchers(unit)?2:0)+MississippiSteamerSightBonus(unit);
+            unit.def.vision+(HasGrenadeLaunchers(unit)?2:0)+MississippiSteamerSightBonus(unit)+MichoacanVisionBonus(unit);
 
         public float ProjectileSplash(EntityState unit)=>unit.def.splash+(HasIncendiaryGrenades(unit)?1:0);
 

@@ -200,6 +200,8 @@ namespace Frontier
         private void TickPoliticalRewards(PlayerState player)
         {
             var head=player.rewards[0];DeliverReward(player,head);
+            if(head.shipmentSource==MichoacanFishermen&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
+            {DeliverReward(player,player.rewards[1]);return;}
             if(head.technology==NewOrderInfantryTechnology&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
             {DeliverReward(player,player.rewards[1]);return;}
             if(player.politicalPhase==PoliticalPhase.Empire||!player.rewards.Contains(head)||string.IsNullOrEmpty(head.unit)||string.IsNullOrEmpty(head.waiting))return;

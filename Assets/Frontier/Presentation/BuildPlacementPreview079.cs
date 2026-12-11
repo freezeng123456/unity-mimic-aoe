@@ -37,6 +37,7 @@ namespace Frontier
             string reason=id switch
             {
                 "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),
+                "dock" when wagonId>0=>world.DockWagonDeploymentReason(player,point,wagonId),
                 World.Dojo when wagonId>0=>world.DojoRickshawDeploymentReason(player,point,wagonId),
                 World.Sheepfold when wagonId>0=>world.PastureWagonDeploymentReason(player,point,wagonId),
                 "bank" when world.Get(wagonId)?.def.id==World.BankWagon=>world.BankWagonDeploymentReason(player,point,wagonId),

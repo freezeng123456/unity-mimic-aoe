@@ -71,6 +71,9 @@ namespace Frontier
         {
             if(card.id==TexasSettlementCard)
                 return owner.revolutionId==TexasRevolt&&shipment.quotedUnits>=0&&shipment.quotedUnits<=TexasSettlementCap;
+            if(card.id==MichoacanFishermen)
+                return owner.civilization==Mexico&&shipment.quotedUnits>0&&
+                    shipment.quotedUnits<=Math.Min(MichoacanFleetCap,owner.shipsSent);
             if(card.id==SpanishReconquistaCard)
                 return owner.civilization==Spanish&&shipment.quotedUnits==owner.spanishReconquistaLosses/ReconquistaLossesPerRider;
             return card.folwarkBonusCap>0

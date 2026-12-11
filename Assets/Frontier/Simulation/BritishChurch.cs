@@ -67,7 +67,7 @@ namespace Frontier
         }
 
         public string RewardSourceName(RewardJob reward) =>
-            Rules.Tech(ChurchRewardTechnology(reward) ?? reward.technology)?.name ?? "Governor";
+            Rules.Card(reward.shipmentSource)?.name ?? Rules.Tech(ChurchRewardTechnology(reward) ?? reward.technology)?.name ?? "Governor";
 
         void RegenerateBlackWatch(EntityState unit, float dt)
         {

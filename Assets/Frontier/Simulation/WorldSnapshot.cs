@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveMexicanCoastalRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveEarlyFederalFleetRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAmericanSteamFleetRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveTexasSteamerRules(previous)&&hash==RulesHash(previous))return true;
@@ -329,6 +330,12 @@ namespace Frontier
                 Require(SnapshotCodec.Finite(spyglass)&&spyglass>=0&&spyglass<=s.time+SpyglassCooldown+.01f&&
                     (spyglass==0?p.state.spyglassPoint==Vector2.zero:p.state.civilization==Portuguese&&spyglass>=SpyglassCooldown&&
                     SpyglassMapPoint(p.state.spyglassPoint)),"spyglass cooldown or target");
+                Require(ValidCoastalSurvey(p,p.state.gulfSurveyUntil,s.time,GulfSurveySeconds,GulfOfMexico)&&
+                    ValidCoastalSurvey(p,p.state.michoacanSurveyUntil,s.time,MichoacanSurveySeconds,MichoacanCollege),
+                    "Mexican coastal surveys");
+                if(Array.IndexOf(p.technologies,MichoacanCollegeTech)>=0)
+                    Require(PoliticalCardDelivered(p,MichoacanCollege)&&Array.IndexOf(p.technologies,MichoacanState)>=0,
+                        "Michoacán College authorization");
                 float informers=p.state.informersReadyAt;
                 Require(SnapshotCodec.Finite(informers)&&informers>=0&&informers<=s.time+InformersCooldown+.01f&&
                     (informers==0||p.state.civilization==Japanese&&p.state.age>=2&&informers>=InformersCooldown),"Informers cooldown");
@@ -420,8 +427,11 @@ namespace Frontier
                 Require(ValidPortugueseOrdenancaPlayer(rules,p),"Portuguese Ordenança prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
+                var coastalRewards=new HashSet<(string,int)>();
                 foreach(var reward in p.rewards)
                 {
+                    if(!string.IsNullOrEmpty(reward?.shipmentSource))
+                        Require(ValidMexicanCoastalReward(s,i,reward)&&coastalRewards.Add((reward.shipmentSource,reward.shipmentSender)),"Mexican coastal delivery");
                     if(reward?.unit==FieldWorksWagon)
                         Require(expedition&&diplomacy.age>=2&&reward.count==1&&
                             string.IsNullOrEmpty(reward.technology)&&reward.crates.Equals(new Cost()),"Field Works Wagon age reward");
@@ -698,7 +708,8 @@ namespace Frontier
                 if(definition.id is IncaRidgeworksTrain or IncaRidgeCitadel&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3,"Ridgeworks ownership");
                 Require(!e.wagonFoundation||e.Alive&&!e.Complete&&e.owner>=0&&e.paidConstruction.Equals(new Cost())&&
-                    (definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
+                    (definition.id=="dock"&&rules.Entity(DockWagon)!=null||
+                     definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
                      definition.id==Sheepfold&&DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)||
@@ -787,6 +798,9 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployPasture)Require(definition.id==PastureWagon&&e.owner>=0&&
                         DeckLibrary.EntityAllowed(rules,s.players[e.owner].state.civilization,PastureWagon)&&order.target==0,
                         "Pasture Wagon deployment");
+                    if(order.kind==OrderKind.DeployDock)
+                        Require(definition.id==DockWagon&&e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
+                            order.target==0&&SpyglassMapPoint(order.point),"Dock Wagon deployment");
                     if(order.kind==OrderKind.DeployBank)Require(definition.id==BankWagon&&e.Alive&&e.Complete&&e.garrisonedIn==0&&e.owner>=0&&
                         s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&order.target==0&&SpyglassMapPoint(order.point),
                         "Bank Wagon deployment");
