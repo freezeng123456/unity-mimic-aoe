@@ -264,6 +264,7 @@ namespace Frontier
             }
             if(california){CompleteCaliforniaWagonDeployment(wagon,building,order.point);return;}
             if(alliance&&wagon.def.id==AkanProspector){CompleteGoldProspecting(wagon,order.point);return;}
+            if(alliance&&wagon.def.id==BerberSaltCamel){CompleteBerberSaltMine(wagon,order.point);return;}
             var foundation=Spawn(building,wagon.owner,order.point,false);
             foundation.wagonFoundation=field||town||dojo||pasture||ridge||bank||dock||monastery||alliance;foundation.status=name+" under construction";
             if(monastery)LinkMountainMonastery(foundation,mine);

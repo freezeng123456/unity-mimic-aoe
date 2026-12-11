@@ -174,6 +174,7 @@ namespace Frontier
         public float healingReviewAt,healingBlockedUntil;
         public float autoRecruitElapsed,griotIntimidatedUntil;
         public bool prospectedMine;
+        public int berberNearbyNomads;
         public float bearFlagReadyAt,texasFlagReadyAt,texasSaberReadyAt;
         public bool texasFlagHealth;
         public bool autoRecruitPaused;

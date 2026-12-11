@@ -458,7 +458,8 @@ namespace Frontier
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
             float multiplier=navalVolley?TexasMarineShipBonus:caseShot?TexasNapoleonCaseMultiplier(target.def):
-                TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
+                kind==DamageKind.Melee&&e.def.id==BerberNomad&&P(e.owner)?.technologies.Contains(BerberKings)==true&&
+                    (target.def.tags&Tags.Cavalry)!=0?5:TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
             if(kind==DamageKind.Ranged)
             {
                 if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);

@@ -29,6 +29,19 @@ namespace Frontier
                 Beam(root,"Carriage tiller",new Vector3(0,.60f,-.70f),new Vector3(0,.33f,-1.41f),.12f,.13f,HausaLeather121);
                 return true;
             }
+            if(id==World.BerberSaltCamel)
+            {
+                IndiaQuadruped117(root,rig,team,true);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var pack=Pivot(root,"Woven salt pannier",new Vector3(side*.38f,1.28f,-.16f));
+                    ChinaShape113(pack,"Cloth-wrapped salt",HausaLinen121,
+                        Ring113(-.22f,.14f,.25f),Ring113(-.13f,.20f,.29f),Ring113(.13f,.20f,.30f),Ring113(.22f,.14f,.25f));
+                    ChinaRibbon113(pack,"Leather pack strap",HausaLeather121,.06f,
+                        new Vector3(0,.23f,-.22f),new Vector3(side*.2f,.15f,-.22f),new Vector3(side*.21f,-.16f,-.19f));
+                }
+                return true;
+            }
             bool localWorker=civilization=="hausa"&&entity.Worker;
             bool localScout=civilization=="hausa"&&id=="explorer";
             bool rotary=id is World.RotaryCamel or World.GatlingCamel;
@@ -47,6 +60,7 @@ namespace Frontier
                 "lifidi_knight"=>new Color(.52f,.39f,.26f),
                 "hausa_akan_musketeer"=>new Color(.73f,.45f,.25f),
                 "hausa_berber_camel"=>HausaLinen121,
+                World.BerberNomad=>new Color(.63f,.67f,.71f),
                 "ally_berber_camel"=>new Color(.51f,.36f,.26f),
                 "hausa_raider"=>new Color(.30f,.43f,.38f),
                 World.DesertBowman or World.DesertRider=>new Color(.71f,.50f,.28f),
@@ -136,9 +150,9 @@ namespace Frontier
                 return true;
             }
             rig.Weapon=Pivot(rig.WeaponPivot,guard||id=="hausa_akan_musketeer"?"Long trade musket":
-                heavy?"Mounted lance":camel?"Camel rider's carbine":"Light cavalry sabre",Vector3.zero);
+                heavy?"Mounted lance":camel&&id!=World.HausaBerberCamel?"Camel rider's carbine":"Light cavalry sabre",Vector3.zero);
             if(heavy)HausaLance121(rig.Weapon,team,2.48f);
-            else if(camel)IndiaFirearm117(rig.Weapon,false,false);
+            else if(camel&&id!=World.HausaBerberCamel)IndiaFirearm117(rig.Weapon,false,false);
             else if(mounted)IndiaBlade117(rig.Weapon,1.02f,true);
             else
             {

@@ -53,9 +53,10 @@ namespace Frontier
         public bool CanConstruct(EntityState actor,string buildingId)
         {
             if(CaliforniaWagonProject(actor?.def.id)!=null)return CaliforniaWagonCanDeploy(actor,buildingId);
-            if(actor?.def.id==AkanProspector)
-                return buildingId=="mine"&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&
-                    IsPlayerActive(actor.owner)&&P(actor.owner) is PlayerState owner&&CanProspectAkanGold(owner);
+            if(actor?.def.id is AkanProspector or BerberSaltCamel)
+                return AllianceBuilderCanPlace(actor.def.id,buildingId)&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&
+                    IsPlayerActive(actor.owner)&&P(actor.owner) is PlayerState owner&&
+                    CanReceiveAllianceBuilder(actor.def.id,owner.civilization,owner.technologies);
             return !IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         }
         public bool CanConstruct(EntityState actor,EntityState foundation)
@@ -87,7 +88,8 @@ namespace Frontier
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building&&
-                !(costCovered&&id=="mine"&&(CanProspectAkanGold(p)||HasCaliforniaRevolt(player)&&p.politicalPhase==PoliticalPhase.CivilianRebuilt)))
+                !(costCovered&&(id=="mine"&&(CanProspectAkanGold(p)||HasCaliforniaRevolt(player)&&p.politicalPhase==PoliticalPhase.CivilianRebuilt)||
+                    id==BerberSaltMine&&HasBerberAlliance(player))))
                 return "Unknown building";
             if(IsPalisadeGate(id))return "Convert a completed palisade into a gate";
             if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
@@ -1255,6 +1257,7 @@ namespace Frontier
         private bool Applies(TechDef t,EntityState e)=>Applies(t,e.def);
         private bool Applies(TechDef t,EntityDef definition)
         {
+            if(t.id==BerberKings&&definition.waterborne)return false;
             bool named=TechTargetsUnit(t.units,definition);
             bool tagged=(t.tags&definition.tags)!=0;
             return t.matchTagsOrUnits?tagged||t.units?.Length>0&&named:named&&(t.tags==Tags.None||tagged);
@@ -1271,7 +1274,7 @@ namespace Frontier
             technology!=null&&technology.id is not (MercenaryLoyalty or LoyalWarriors)&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
-        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health-MercenaryImperialPenalty(t,e.def);}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}
+        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+e.berberNearbyNomads*.05f;var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health-MercenaryImperialPenalty(t,e.def);}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}
         public int GarrisonFirepowerCount(EntityState building)
         {
             int count=0;
@@ -1300,9 +1303,9 @@ namespace Frontier
             float factor=1;var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}
             float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
-            return (e.def.speed*factor+burst)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
+            return (e.def.speed*factor+burst+e.berberNearbyNomads*.1f)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
                 CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e)*
-                CombatMovementFactor(e)*(FullSteamActive(e,Time)?FullSteamSpeedFactor:1)*GriotMarchRate(e);
+                CombatMovementFactor(e)*(FullSteamActive(e,Time)?FullSteamSpeedFactor:1)*GriotMarchRate(e)*BerberGhorfasMovement(e);
         }
         public float GatherRate(EntityState worker,EntityState resource)
         {
@@ -1324,7 +1327,7 @@ namespace Frontier
             if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position);
             if(resource.def.id==PolishFolwark)
                 terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,FolwarkCharter.Pasture=>.85f,_=>1f };
-            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*
+            return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*BerberNomadGather(worker,resource)*
                 PolishFrontierHarvest(worker.owner,resource)*MassinaGatherRate(worker,resource);
         }
     }

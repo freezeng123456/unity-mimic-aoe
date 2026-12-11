@@ -193,6 +193,7 @@ namespace Frontier.Tests
 
         internal static void UsePreviousCatalog(RuleCatalog rules)
         {
+            BerberAllianceTests.UsePreviousCatalog(rules);
             if(rules.Tech(World.AkanGoldEconomy)==null)return;
             var infantry=rules.Entity(World.HausaAkanMusketeer);
             infantry.name="Akan Musketeer";

@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveBerberRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAkanRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveFulaniRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveYorubaRules(previous)&&hash==RulesHash(previous))return true;
@@ -311,6 +312,9 @@ namespace Frontier
             var pendingYorubaResearch=new HashSet<(int,string)>();
             var pendingFulaniResearch=new HashSet<(int,string)>();
             var pendingAkanResearch=new HashSet<(int,string)>();
+            var pendingBerberResearch=new HashSet<(int,string)>();
+            var berberNomads=new int[count];
+            var berberSaltSlots=new int[count];
             var pendingSpanishInfantryResearch=new HashSet<(int,string)>();
             var pendingPortugueseInfantryResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
@@ -515,6 +519,8 @@ namespace Frontier
                     if(IsColonialCharter(technology))
                         Require(rules.Tech(technology)?.civilization==diplomacy.civilization&&diplomacy.age>=2&&++colonialCharters==1,
                             "African colonial alliance charter");
+                    if(BerberResearch(technology))
+                        Require(ValidBerberOwner(p)&&rules.Tech(technology)!=null,"Berber technology ownership");
                     if(AkanResearch(technology))
                         Require(ValidAkanOwner(p)&&rules.Tech(technology)!=null,"Akan technology ownership");
                     if(IsColonialResearch(technology))
@@ -852,6 +858,15 @@ namespace Frontier
                 if(definition.id=="trade_post"&&e.tradeMode==ResourceKind.Influence)
                     Require(e.owner>=0&&AllowsTradeInfluence(rules,s.players[e.owner].state.civilization,s.tradeRouteTier,independence),
                         "African trade route Influence delivery");
+                Require(e.berberNearbyNomads>=0&&e.berberNearbyNomads<=BerberGroupLimit&&
+                    (definition.id==BerberNomad||e.berberNearbyNomads==0),"Berber Nomad group size");
+                if(e.Alive&&!s.hasScenarioDocument&&definition.id is BerberNomad or BerberSaltCamel or BerberSaltMine)
+                {
+                    Require(e.owner>=0&&ValidBerberOwner(s.players[e.owner]),"Berber unit or salt mine ownership");
+                    if(definition.id==BerberNomad)berberNomads[e.owner]++;
+                    else berberSaltSlots[e.owner]++;
+                    if(definition.id==BerberSaltMine)Require(e.Complete&&e.remaining>0&&e.remaining<=definition.amount,"Berber Salt Mine deposit");
+                }
                 if(e.prospectedMine)
                     Require(definition.id=="mine"&&e.owner==-1&&e.Complete&&e.remaining>=0&&e.remaining<=ProspectedGold,
                         "prospected gold seam");
@@ -1076,6 +1091,10 @@ namespace Frontier
                         if(SomaliEconomyResearch(job.item))
                             Require((job.item!=BerberaSeaport||!independence)&&
                                 ValidSomaliResearchOwner(rules,s.players[e.owner],job.item,savedLayout.HasWater),"Somali economy research receipt");
+                        if(BerberResearch(job.item))
+                            Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&pendingBerberResearch.Add((e.owner,job.item)),
+                                "Berber research receipt");
+                        if(job.item==BerberNomad)berberNomads[e.owner]+=job.count;
                         if(AkanResearch(job.item))
                             Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&pendingAkanResearch.Add((e.owner,job.item)),
                                 "Akan research receipt");
@@ -1088,6 +1107,15 @@ namespace Frontier
                         if(IsHausaExpansionResearch(job.item)||job.item is TimbuktuChronicle or MansaMusaEpic)
                             Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0,"Hausa research receipt");
                         influencePaidPopulation[e.owner]+=job.population;
+                    }
+                    if(job.item==BerberSaltCamel)
+                    {
+                        var camel=rules.Entity(BerberSaltCamel);
+                        Require(e.owner>=0&&camel!=null&&e.Alive&&e.Complete&&job.kind=="Train"&&
+                            MinimumTrainingAge(rules,s.players[e.owner].state.civilization,s.players[e.owner].technologies,camel,definition.id)<=s.players[e.owner].state.age&&
+                            job.count==1&&job.population==0&&job.paid.Equals(camel.cost)&&job.duration==camel.time,
+                            "Berber Salt Camel training receipt");
+                        berberSaltSlots[e.owner]++;
                     }
                     bool known=false;
                     if(job.kind=="Train"||job.kind=="Gift")known=rules.Entity(job.item)?.kind==EntityKind.Unit;
@@ -1513,6 +1541,9 @@ namespace Frontier
                     }
                 }
             }
+            if(!s.hasScenarioDocument&&rules.Entity(BerberNomad) is EntityDef nomad)
+                for(int player=0;player<count;player++)
+                    Require(berberNomads[player]<=nomad.trainingLimit&&berberSaltSlots[player]<=1,"Berber Nomad or Salt Mine limit");
             var dog=rules.Entity(WarDog);
             if(dog!=null&&!s.hasScenarioDocument)foreach(int dogs in warDogs)Require(dogs<=dog.trainingLimit,"War Dog training limit");
             var wagon=rules.Entity(SettlerWagon);

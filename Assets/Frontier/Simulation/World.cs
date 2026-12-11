@@ -498,7 +498,7 @@ namespace Frontier
                 float previousTime=Time;
                 Time+=dt;TickTreaty();ExpireCeasefire(previousTime);ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
                 TickWildlife(dt);
-                RebuildSpatial();
+                RebuildSpatial();RefreshBerberNomadGroups();
                 MaintainStealth075();
                 var sw=System.Diagnostics.Stopwatch.StartNew();TickMovementCombat(dt);TickAutomaticPalisadeGates();
                 LastCombatMs=Mathf.Max(0,(float)sw.Elapsed.TotalMilliseconds-LastNavigationMs);

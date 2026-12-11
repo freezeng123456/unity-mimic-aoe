@@ -34,7 +34,7 @@ namespace Frontier
             if (root == null || entity == null || entity.def == null) return false;
             var id = entity.def.id;
             if (entity.def.kind != EntityKind.Resource && !World.IsEdibleLivestock(id) && id!=World.IncaRidgeworksTrain) return false;
-            if (id != "tree" && id != "mine" && id != "berry" && id != "deer" && !World.IsEdibleLivestock(id) && id != "lakota_bison" && id!=World.IncaRidgeworksTrain &&
+            if (id != "tree" && id != "mine" && id != World.BerberSaltMine && id != "berry" && id != "deer" && !World.IsEdibleLivestock(id) && id != "lakota_bison" && id!=World.IncaRidgeworksTrain &&
                 id != "crate_food" && id != "crate_wood" && id != "crate_coin" && id != World.InfluenceCrate && id != "trade_socket" &&
                 id != "treasure_coin" && id != "treasure_wood" && id != "treasure_xp") return false;
             if (id == "tree" && AuthoredTrees142.TryBuild(root, entity.id, mapId)) return true;
@@ -46,6 +46,7 @@ namespace Frontier
                     if(UsesSahelModel(entity,mapId))Acacia(model);else Tree(model,entity.id);
                     break;
                 case "mine": Mine(model); break;
+                case World.BerberSaltMine: Mine(model,salt:true); break;
                 case "berry": Berries(model); break;
                 case "deer":
                     if(UsesSahelModel(entity,mapId))Gazelle(model,entity.id);else Deer(model,entity.id);
@@ -65,13 +66,13 @@ namespace Frontier
             return true;
         }
 
-        private static void Mine(Model m)
+        private static void Mine(Model m,bool salt=false)
         {
             m.Mark("Ore", new Vector3(.3f, .55f, .3f));
-            var rock = m.Layer(MineStone, new Color(.37f, .38f, .34f));
-            var dark = m.Layer(MineShadow, new Color(.255f, .28f, .26f));
-            var bright = m.Layer(MineQuartz, new Color(.72f, .70f, .55f));
-            var mineral = m.Layer(MineOre, new Color(.54f, .51f, .34f));
+            var rock = m.Layer(MineStone,salt?new Color(.67f,.61f,.55f):new Color(.37f,.38f,.34f));
+            var dark = m.Layer(MineShadow,salt?new Color(.42f,.38f,.35f):new Color(.255f,.28f,.26f));
+            var bright = m.Layer(MineQuartz,salt?new Color(.92f,.88f,.82f):new Color(.72f,.70f,.55f));
+            var mineral = m.Layer(MineOre,salt?new Color(.84f,.75f,.67f):new Color(.54f,.51f,.34f));
             // The original lower rings retain the selection envelope. Split
             // shoulders and connected seams give the upper faces a quarried profile.
             Stone(rock, dark, new Vector3(-.56f, .02f, .35f), new Vector3(.80f, .97f, .68f), .25f, 0, bright, mineral);

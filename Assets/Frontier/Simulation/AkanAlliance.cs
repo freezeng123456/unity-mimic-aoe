@@ -14,7 +14,6 @@ namespace Frontier
         public bool AkanEmbassyReward(AgeChoiceDef choice)=>choice?.tech==HausaAkanAlliance&&
             choice.unit==HausaAkanMusketeer&&Rules.Tech(AkanGoldEconomy)!=null;
 
-        private static bool AllianceEmbassyRecruit(string unit)=>unit==HausaAkanMusketeer||YorubaUnit(unit);
         private static bool AkanResearch(string tech)=>tech is AkanGoldEconomy or AkanPalmOil;
 
         private static bool CanProspectAkanGold(PlayerState owner)=>owner.age>=2&&

@@ -678,6 +678,8 @@ namespace Frontier
                     DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
                 if(hausa&&producer.def.id=="town"&&workers.Count>=16&&!underAttack&&!saveForAge&&
                     TryTrainKingdomBuilder(producer,own))continue;
+                if(hausa&&!underAttack&&!saveForAge&&RecruitBerberEconomy(producer,workers.Count,
+                    workerReserve+defenseReserve+progressReserve+siegeReserve+waterReserve))continue;
                 if((hausa||ethiopian)&&!underAttack&&ResearchAllianceUpgrade(producer,workers.Count))continue;
                 if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
                     TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;

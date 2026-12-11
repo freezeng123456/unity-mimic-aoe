@@ -545,7 +545,12 @@ namespace Frontier
                 else if(World.AllianceBuilderProject(e.def.id) is string allianceProject)
                 {
                     var building=game.Rules.Entity(allianceProject);
-                    string action=e.def.id==World.AkanProspector?"OPEN GOLD MINE":"DEPLOY "+building.name.ToUpperInvariant();
+                    string action=e.def.id switch
+                    {
+                        World.AkanProspector=>"OPEN GOLD MINE",
+                        World.BerberSaltCamel=>"OPEN SALT MINE",
+                        _=>"DEPLOY "+building.name.ToUpperInvariant()
+                    };
                     AddCompactCommand(n++,action,()=>game.Controls.BeginBuildFromCommand(allianceProject),
                         e.def.id==World.AkanProspector?"Choose clear land in current vision. The new mine contains 5,000 coin.":
                             "Choose a visible construction site. The alliance builder covers the resource cost.",
@@ -1493,6 +1498,8 @@ namespace Frontier
                     training="\n<color=#D1B86E>Oyo Legionaries and Eso Riders at Palace or Native Embassy</color>";
                 else if((choice.tech is World.AkanCharter or World.HausaAkanAlliance)&&game.Rules.Tech(World.AkanGoldEconomy)!=null)
                     training="\n<color=#D1B86E>Train Ankobia at the Palace or Native Embassy</color>";
+                else if((choice.tech is World.BerberCharter or World.HausaBerberAlliance)&&game.Rules.Tech(World.BerberKings)!=null)
+                    training="\n<color=#D1B86E>Train Berber riders, Nomads and Salt Camels</color>";
                 else if(!string.IsNullOrEmpty(choice.tech)&&game.Rules.productionCharters!=null)
                     foreach(var charter in game.Rules.productionCharters)
                     {

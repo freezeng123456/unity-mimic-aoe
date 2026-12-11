@@ -30,6 +30,9 @@ namespace Frontier
             AkanGoldEconomy=>new InfluenceOrder(Hausa,HausaUniversity,585,HausaAkanAlliance,true),
             AkanPalmOil=>new InfluenceOrder(Hausa,HausaUniversity,90,HausaAkanAlliance,true),
             BerberCaravans=>new InfluenceOrder(Hausa,HausaUniversity,120,BerberCharter,true),
+            BerberNomad=>new InfluenceOrder(Hausa,"town",120,HausaBerberAlliance),
+            BerberKings=>new InfluenceOrder(Hausa,HausaUniversity,400,HausaBerberAlliance,true),
+            BerberGhorfas=>new InfluenceOrder(Hausa,HausaUniversity,620,HausaBerberAlliance,true),
             KanoScholarships=>new InfluenceOrder(Hausa,HausaUniversity,120,HausaCharter,true),
             HausaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,500,research:true),
             BanzaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,3000,HausaBakwai,true),
@@ -110,7 +113,7 @@ namespace Frontier
             if(job.item==SonghaiRaid)
                 return owner.state.civilization==Hausa&&site.Alive&&site.Complete&&SonghaiRaidProducer(definition.id)&&
                     job.kind=="Research"&&job.paidInfluence==quote.Cost&&HasAlliance(owner.technologies,SonghaiCharter);
-            int age=unit?.id is HausaAkanMusketeer or HausaBerberCamel or EthiopianPortugueseMusketeer or EthiopianSomaliJavelin?
+            int age=unit?.id is HausaAkanMusketeer or HausaBerberCamel or BerberNomad or EthiopianPortugueseMusketeer or EthiopianSomaliJavelin?
                 MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,unit,definition.id):unit?.age??tech?.age??int.MaxValue;
             float duration=unit?.time??tech?.time??-1;
             return owner.state.civilization==quote.Civilization&&owner.state.age>=age&&

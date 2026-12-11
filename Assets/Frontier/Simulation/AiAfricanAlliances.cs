@@ -46,10 +46,13 @@ namespace Frontier
             {
                 if(!World.IsAllianceBuilder(unit.def.id)||unit.garrisonedIn!=0)return false;
                 if(unit.orders.Count==0)return true;
-                if(unit.def.id!=World.AkanProspector||unit.orders.Peek().kind!=OrderKind.DeployAlliance)return false;
-                var point=unit.orders.Peek().point;
+                if(unit.def.id is not (World.AkanProspector or World.BerberSaltCamel))return false;
+                var order=unit.orders.Peek();
+                if(unit.def.id==World.BerberSaltCamel&&order.kind==OrderKind.Move)return true;
+                if(order.kind!=OrderKind.DeployAlliance)return false;
+                var point=order.point;
                 return world.Fog.At(player,point)==VisibilityState.Visible&&
-                    world.AllianceBuilderDeploymentReason(player,point,unit.id,"mine")!="";
+                    world.AllianceBuilderDeploymentReason(player,point,unit.id)!="";
             }
 
             bool HasCamp(string id)=>own.Exists(site=>site.def.id==id||world.AllianceDeploymentProject(site)==id);
@@ -93,6 +96,19 @@ namespace Frontier
             }
         }
 
+        private bool RecruitBerberEconomy(EntityState producer,int workers,Cost reserve)
+        {
+            if(!world.HasBerberAlliance(player)||producer.def.id is not ("town" or World.NativeEmbassy))return false;
+            var owner=world.Players[player];
+            if(workers>=12&&owner.resources.coin<850&&Train(World.BerberSaltCamel))return true;
+            return owner.influence>=world.InfluenceCost(player,World.BerberNomad)+190&&
+                world.UnitCountIncludingProduction(player,World.BerberNomad)<3&&Train(World.BerberNomad);
+
+            bool Train(string unit)=>world.Rules.Entity(unit) is EntityDef definition&&
+                CanSpend(world.UnitCost(player,definition),reserve)&&world.ProductionReason(player,producer,unit)==""&&
+                Send(new GameCommand{kind=CommandKind.Train,actors=new[]{producer.id},item=unit}).accepted;
+        }
+
         private bool ResearchAllianceUpgrade(EntityState producer,int workers)
         {
             if(producer.def.id is not (World.HausaUniversity or World.MountainMonastery))return false;
@@ -108,6 +124,12 @@ namespace Frontier
                 if(workers>=10&&Research(World.AkanGoldEconomy))return true;
                 if(!world.SharedTeamResources&&leader.resources.food>=800&&leader.resources.wood<200&&leader.resources.coin<200&&
                     Research(World.AkanPalmOil))return true;
+            }
+            if(producer.def.id==World.HausaUniversity&&world.HasBerberAlliance(player))
+            {
+                if(workers>=14&&Research(World.BerberKings))return true;
+                if(world.Entities.FindAll(site=>site.owner==player&&site.Alive&&site.Complete&&site.def.id is "farm" or "estate").Count>=2&&
+                    Research(World.BerberGhorfas))return true;
             }
             if(producer.def.id==World.HausaUniversity&&world.HasFulaniAlliance(player))
             {

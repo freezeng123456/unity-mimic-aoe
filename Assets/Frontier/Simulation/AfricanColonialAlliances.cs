@@ -59,7 +59,7 @@ namespace Frontier
             _ when YorubaAllianceTech(choice?.tech)=>technologies.Contains(YorubaCharter),
             _ when choice?.tech==FulaniCharter=>technologies.Contains(FulaniCharter),
             _ when choice?.tech==HausaAkanAlliance=>HasAlliance(technologies,HausaAkanAlliance),
-            "hausa_berber_alliance_3"=>technologies.Contains(BerberCharter),
+            _ when choice?.tech==HausaBerberAlliance=>HasAlliance(technologies,HausaBerberAlliance),
             "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
             "ethiopian_jesuit_alliance_3"=>technologies.Contains(JesuitCharter),
             "ethiopian_somali_alliance_3"=>technologies.Contains(SomaliCharter),
@@ -67,12 +67,13 @@ namespace Frontier
         };
 
         static bool EmbassyCharter(ICollection<string> technologies)=>HasAlliance(technologies,HausaAkanAlliance)||
-            technologies.Contains(BerberCharter)||technologies.Contains(SomaliCharter)||technologies.Contains(YorubaCharter);
+            HasAlliance(technologies,HausaBerberAlliance)||technologies.Contains(SomaliCharter)||technologies.Contains(YorubaCharter);
 
         public static string AllianceBuilderProject(string unit)=>unit switch
         {
             EmbassyBuilder=>NativeEmbassy,
             AkanProspector=>"mine",
+            BerberSaltCamel=>BerberSaltMine,
             HausaBuilder=>HausaUniversity,
             JesuitBuilder=>"church",
             _=>null
@@ -84,6 +85,8 @@ namespace Frontier
             SonghaiCampBuilder=>SonghaiCampProjects,
             _=>null
         };
+
+        private static bool AllianceEmbassyRecruit(string unit)=>unit is HausaAkanMusketeer or HausaBerberCamel or BerberNomad||YorubaUnit(unit);
 
         public static bool IsAllianceBuilder(string unit)=>AllianceBuilderProjects(unit)!=null||AllianceBuilderProject(unit)!=null;
 
@@ -115,7 +118,8 @@ namespace Frontier
 
         static bool CanReceiveAllianceBuilder(string unit,string civilization,ICollection<string> technologies)=>unit switch
         {
-            EmbassyBuilder when civilization==Hausa=>HasAlliance(technologies,HausaAkanAlliance)||technologies.Contains(BerberCharter),
+            EmbassyBuilder when civilization==Hausa=>HasAlliance(technologies,HausaAkanAlliance)||HasAlliance(technologies,HausaBerberAlliance),
+            BerberSaltCamel=>civilization==Hausa&&HasAlliance(technologies,HausaBerberAlliance),
             AkanProspector=>civilization==Hausa&&HasAlliance(technologies,HausaAkanAlliance)&&technologies.Contains(AkanGoldEconomy),
             EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
             HausaBuilder=>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(TimbuktuUniversity)),

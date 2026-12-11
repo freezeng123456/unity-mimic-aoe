@@ -37,6 +37,7 @@ namespace Frontier
                 World.DesertRider=>"hausa_raider",
                 World.SennarHorseman or World.YorubaEsoRider=>"lifidi_knight",
                 World.YorubaLegionary=>"hausa_akan_musketeer",
+                World.BerberNomad=>"villager",
                 World.Harquebusier or World.MountedRifleman or World.ArmoredPistoleer=>"dragoon",
                 World.ContractFusilier=>"musketeer",
                 World.Elmetto or World.Mameluke or World.RoyalHorseman=>"cuirassier",
