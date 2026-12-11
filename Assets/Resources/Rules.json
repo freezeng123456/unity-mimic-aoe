@@ -14133,6 +14133,456 @@
       "windup": 0.42,
       "deploy": false,
       "meleeResist": 0
+    },
+    {
+      "id": "charter_mercenary_harquebusier",
+      "name": "Harquebusier",
+      "description": "Mounted close-range gunner for breaking infantry formations.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32792,
+      "cost": {
+        "coin": 245
+      },
+      "hp": 355,
+      "radius": 0.65,
+      "speed": 5.8,
+      "vision": 19,
+      "damage": 35,
+      "range": 10,
+      "period": 3,
+      "windup": 0.35,
+      "damageKind": 1,
+      "projectileSpeed": 28,
+      "age": 3,
+      "time": 42,
+      "population": 3,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeDamage": 24,
+      "siegeDamage": 13,
+      "rangedResist": 0.16,
+      "rangedBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.35
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_fusilier",
+      "name": "Fusilier",
+      "description": "Fast musket infantry with a long firing line and an anti-cavalry bayonet.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32771,
+      "cost": {
+        "coin": 230
+      },
+      "hp": 290,
+      "radius": 0.42,
+      "speed": 4.8,
+      "vision": 19,
+      "damage": 40,
+      "range": 16,
+      "period": 3,
+      "windup": 0.35,
+      "damageKind": 1,
+      "projectileSpeed": 28,
+      "age": 3,
+      "time": 39,
+      "population": 2,
+      "batch": 5,
+      "trainXp": 9,
+      "killXp": 16,
+      "canReceiveHealing": true,
+      "meleeDamage": 22,
+      "siegeDamage": 17,
+      "rangedResist": 0.12,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.4
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_elmetto",
+      "name": "Elmetto",
+      "description": "Armored assault cavalry for closing on exposed light infantry.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32792,
+      "cost": {
+        "coin": 375
+      },
+      "hp": 710,
+      "radius": 0.65,
+      "speed": 5.35,
+      "vision": 19,
+      "damage": 49,
+      "range": 1.4,
+      "period": 1.8,
+      "windup": 0.35,
+      "damageKind": 0,
+      "projectileSpeed": 0,
+      "age": 4,
+      "time": 50,
+      "population": 4,
+      "batch": 5,
+      "trainXp": 13,
+      "killXp": 24,
+      "canReceiveHealing": true,
+      "meleeDamage": 49,
+      "siegeDamage": 22,
+      "rangedResist": 0.23,
+      "meleeBonuses": [
+        {
+          "tags": 4,
+          "multiplier": 1.45
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_corsair",
+      "name": "Barbary Corsair",
+      "description": "Fast boarding infantry with a shield, strong against cavalry and unattended guns.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32771,
+      "cost": {
+        "coin": 190
+      },
+      "hp": 257,
+      "radius": 0.42,
+      "speed": 5.25,
+      "vision": 19,
+      "damage": 26,
+      "range": 1.35,
+      "period": 1.8,
+      "windup": 0.35,
+      "damageKind": 0,
+      "projectileSpeed": 0,
+      "age": 3,
+      "time": 34,
+      "population": 2,
+      "batch": 5,
+      "trainXp": 9,
+      "killXp": 16,
+      "canReceiveHealing": true,
+      "meleeDamage": 26,
+      "siegeDamage": 23,
+      "meleeResist": 0.22,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.2
+        },
+        {
+          "tags": 64,
+          "multiplier": 1.5
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_mameluke",
+      "name": "Mameluke",
+      "description": "Armored sword cavalry that can absorb prolonged musket fire.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32792,
+      "cost": {
+        "coin": 415
+      },
+      "hp": 920,
+      "radius": 0.65,
+      "speed": 5.15,
+      "vision": 19,
+      "damage": 39,
+      "range": 1.4,
+      "period": 2,
+      "windup": 0.35,
+      "damageKind": 0,
+      "projectileSpeed": 0,
+      "age": 4,
+      "time": 51,
+      "population": 4,
+      "batch": 5,
+      "trainXp": 13,
+      "killXp": 24,
+      "canReceiveHealing": true,
+      "meleeDamage": 39,
+      "siegeDamage": 21,
+      "rangedResist": 0.35
+    },
+    {
+      "id": "charter_mercenary_ronin",
+      "name": "Ronin",
+      "description": "Armored swordsman with a sweeping strike and strong demolition damage.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32771,
+      "cost": {
+        "coin": 285
+      },
+      "hp": 415,
+      "radius": 0.42,
+      "speed": 4.35,
+      "vision": 19,
+      "damage": 39,
+      "range": 1.5,
+      "period": 1.8,
+      "windup": 0.35,
+      "damageKind": 0,
+      "projectileSpeed": 0,
+      "age": 3,
+      "time": 44,
+      "population": 3,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeDamage": 39,
+      "siegeDamage": 48,
+      "meleeResist": 0.23,
+      "meleeSplash": 1.8,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.8
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_bombard",
+      "name": "Contract Bombard",
+      "description": "Slow mobile siege gun for breaking buildings from beyond small arms range.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32832,
+      "cost": {
+        "coin": 515
+      },
+      "hp": 350,
+      "radius": 0.75,
+      "speed": 2.4,
+      "vision": 19,
+      "damage": 100,
+      "range": 25,
+      "period": 6,
+      "windup": 0.35,
+      "damageKind": 2,
+      "projectileSpeed": 28,
+      "age": 4,
+      "time": 56,
+      "population": 6,
+      "batch": 5,
+      "trainXp": 17,
+      "killXp": 32,
+      "canReceiveHealing": true,
+      "siegeDamage": 205,
+      "minRange": 5,
+      "splash": 2.4,
+      "deploy": true
+    },
+    {
+      "id": "charter_mercenary_mounted_rifleman",
+      "name": "Mounted Rifleman",
+      "description": "A mobile rifle company with long reach against heavy infantry.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32808,
+      "cost": {
+        "coin": 325
+      },
+      "hp": 435,
+      "radius": 0.65,
+      "speed": 5.8,
+      "vision": 19,
+      "damage": 53,
+      "range": 19,
+      "period": 3,
+      "windup": 0.35,
+      "damageKind": 1,
+      "projectileSpeed": 28,
+      "age": 4,
+      "time": 47,
+      "population": 4,
+      "batch": 5,
+      "trainXp": 13,
+      "killXp": 24,
+      "canReceiveHealing": true,
+      "meleeDamage": 28,
+      "siegeDamage": 12,
+      "rangedResist": 0.16,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.75
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_royal_horseman",
+      "name": "Royal Horseman",
+      "description": "Armored lance cavalry that excels at reaching gun crews.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32792,
+      "cost": {
+        "coin": 375
+      },
+      "hp": 620,
+      "radius": 0.65,
+      "speed": 6.25,
+      "vision": 19,
+      "damage": 47,
+      "range": 1.5,
+      "period": 1.8,
+      "windup": 0.35,
+      "damageKind": 0,
+      "projectileSpeed": 0,
+      "age": 4,
+      "time": 48,
+      "population": 4,
+      "batch": 5,
+      "trainXp": 13,
+      "killXp": 24,
+      "canReceiveHealing": true,
+      "meleeDamage": 47,
+      "siegeDamage": 24,
+      "rangedResist": 0.24,
+      "meleeBonuses": [
+        {
+          "tags": 64,
+          "multiplier": 1.6
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_armored_pistoleer",
+      "name": "Armored Pistoleer",
+      "description": "Armored pistol cavalry carries its heaviest volley at close range.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32792,
+      "cost": {
+        "coin": 270
+      },
+      "hp": 445,
+      "radius": 0.65,
+      "speed": 5.5,
+      "vision": 19,
+      "damage": 40,
+      "range": 8.5,
+      "period": 3,
+      "windup": 0.35,
+      "damageKind": 1,
+      "projectileSpeed": 28,
+      "age": 3,
+      "time": 42,
+      "population": 3,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 20,
+      "canReceiveHealing": true,
+      "meleeDamage": 27,
+      "siegeDamage": 12,
+      "meleeResist": 0.16,
+      "rangedResist": 0.18
+    },
+    {
+      "id": "charter_mercenary_cannoneer",
+      "name": "Cannoneer",
+      "description": "A portable heavy musket fires siege shot against armored ranks.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32773,
+      "cost": {
+        "coin": 145
+      },
+      "hp": 157,
+      "radius": 0.42,
+      "speed": 4,
+      "vision": 19,
+      "damage": 28,
+      "range": 16.5,
+      "period": 3,
+      "windup": 0.35,
+      "damageKind": 2,
+      "projectileSpeed": 28,
+      "age": 3,
+      "time": 32,
+      "population": 1,
+      "batch": 5,
+      "trainXp": 7,
+      "killXp": 12,
+      "canReceiveHealing": true,
+      "meleeDamage": 12,
+      "siegeDamage": 18,
+      "rangedResist": 0.15,
+      "rangedBonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.5
+        },
+        {
+          "tags": 32,
+          "multiplier": 1.6
+        }
+      ]
+    },
+    {
+      "id": "charter_mercenary_gallowglass",
+      "name": "Gallowglass",
+      "description": "Durable heavy infantry with a sweeping blade for stopping light cavalry.",
+      "producer": "tavern",
+      "civilization": "",
+      "kind": 0,
+      "tags": 32771,
+      "cost": {
+        "coin": 220
+      },
+      "hp": 350,
+      "radius": 0.42,
+      "speed": 4.1,
+      "vision": 19,
+      "damage": 31,
+      "range": 1.45,
+      "period": 1.8,
+      "windup": 0.35,
+      "damageKind": 0,
+      "projectileSpeed": 0,
+      "age": 3,
+      "time": 39,
+      "population": 2,
+      "batch": 5,
+      "trainXp": 9,
+      "killXp": 16,
+      "canReceiveHealing": true,
+      "meleeDamage": 31,
+      "siegeDamage": 35,
+      "meleeResist": 0.2,
+      "meleeSplash": 1.2,
+      "meleeBonuses": [
+        {
+          "tags": 32,
+          "multiplier": 2.5
+        }
+      ]
     }
   ],
   "techs": [
@@ -22846,6 +23296,100 @@
       "age": 5,
       "cost": {},
       "time": 1
+    },
+    {
+      "id": "mercenary_contractor_coast",
+      "name": "Company Contracts",
+      "civilization": "coast",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_river",
+      "name": "Company Contracts",
+      "civilization": "river",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_france",
+      "name": "Company Contracts",
+      "civilization": "france",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_ottoman",
+      "name": "Company Contracts",
+      "civilization": "ottoman",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_portuguese",
+      "name": "Company Contracts",
+      "civilization": "portuguese",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_swedish",
+      "name": "Company Contracts",
+      "civilization": "swedish",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_italian",
+      "name": "Company Contracts",
+      "civilization": "italian",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_malta",
+      "name": "Company Contracts",
+      "civilization": "malta",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "mercenary_contractor_poland",
+      "name": "Company Contracts",
+      "civilization": "poland",
+      "building": "",
+      "age": 3,
+      "cost": {},
+      "time": 1
+    },
+    {
+      "id": "imperial_mercenary_contract",
+      "name": "Imperial Mercenary Commissions",
+      "description": "Mercenary attack and health +50% (+35% for Industrial companies).",
+      "civilization": "",
+      "building": "",
+      "age": 5,
+      "cost": {},
+      "time": 1,
+      "tags": 32768,
+      "attack": 0.5,
+      "health": 0.5
     }
   ],
   "cards": [
@@ -33038,6 +33582,234 @@
       "unit": "ethiopian_rotary_camel",
       "count": 4,
       "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_coast_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "coast",
+      "age": 3,
+      "tech": "mercenary_contractor_coast",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_river_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "river",
+      "age": 3,
+      "tech": "mercenary_contractor_river",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_france_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign mounted companies for the Industrial Age and receive an advance rider.",
+      "civilization": "france",
+      "age": 3,
+      "tech": "mercenary_contractor_france",
+      "crates": {},
+      "unit": "charter_mercenary_mounted_rifleman",
+      "count": 1
+    },
+    {
+      "id": "mercenary_contractor_ottoman_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "ottoman",
+      "age": 3,
+      "tech": "mercenary_contractor_ottoman",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_portuguese_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "portuguese",
+      "age": 3,
+      "tech": "mercenary_contractor_portuguese",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_swedish_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "swedish",
+      "age": 3,
+      "tech": "mercenary_contractor_swedish",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_italian_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign mounted companies for the Industrial Age and receive an advance rider.",
+      "civilization": "italian",
+      "age": 3,
+      "tech": "mercenary_contractor_italian",
+      "crates": {},
+      "unit": "charter_mercenary_mounted_rifleman",
+      "count": 1
+    },
+    {
+      "id": "mercenary_contractor_malta_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "malta",
+      "age": 3,
+      "tech": "mercenary_contractor_malta",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_poland_3",
+      "name": "Mercenary Contractor",
+      "description": "Sign two permanent company contracts for this match.",
+      "civilization": "poland",
+      "age": 3,
+      "tech": "mercenary_contractor_poland",
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_coast_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "coast",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_river_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "river",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_france_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "france",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_ottoman_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "ottoman",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_portuguese_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "portuguese",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_swedish_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "swedish",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_italian_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "italian",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_malta_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "malta",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_poland_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "poland",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_german_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "german",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_russia_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "russia",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_spanish_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "spanish",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
+    },
+    {
+      "id": "mercenary_contractor_denmark_5",
+      "name": "Mercenary Contractor",
+      "description": "Commission your mercenary companies and receive two Royal Horsemen.",
+      "civilization": "denmark",
+      "age": 5,
+      "tech": "imperial_mercenary_contract",
+      "unit": "charter_mercenary_royal_horseman",
+      "count": 2,
+      "crates": {}
     }
   ],
   "neutralAllies": [
@@ -33638,6 +34410,114 @@
       "unit": "mx_vaquero",
       "producer": "stable",
       "age": 2
+    },
+    {
+      "technology": "mercenary_contractor_coast",
+      "unit": "contract_forest_rifleman",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_coast",
+      "unit": "charter_mercenary_harquebusier",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_river",
+      "unit": "charter_mercenary_fusilier",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_river",
+      "unit": "charter_mercenary_elmetto",
+      "producer": "tavern",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_france",
+      "unit": "charter_mercenary_mounted_rifleman",
+      "producer": "tavern",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_france",
+      "unit": "charter_mercenary_royal_horseman",
+      "producer": "tavern",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_ottoman",
+      "unit": "charter_mercenary_corsair",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_ottoman",
+      "unit": "charter_mercenary_mameluke",
+      "producer": "tavern",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_portuguese",
+      "unit": "charter_mercenary_ronin",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_portuguese",
+      "unit": "charter_mercenary_bombard",
+      "producer": "tavern",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_swedish",
+      "unit": "contract_forest_rifleman",
+      "producer": "barracks",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_swedish",
+      "unit": "contract_carpathian_dragoon",
+      "producer": "stable",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_italian",
+      "unit": "charter_mercenary_mounted_rifleman",
+      "producer": "italian_loggia",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_italian",
+      "unit": "charter_mercenary_royal_horseman",
+      "producer": "italian_loggia",
+      "age": 4
+    },
+    {
+      "technology": "mercenary_contractor_malta",
+      "unit": "charter_mercenary_armored_pistoleer",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_malta",
+      "unit": "charter_mercenary_cannoneer",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_poland",
+      "unit": "charter_mercenary_fusilier",
+      "producer": "tavern",
+      "age": 3
+    },
+    {
+      "technology": "mercenary_contractor_poland",
+      "unit": "charter_mercenary_gallowglass",
+      "producer": "tavern",
+      "age": 3
     }
   ]
 }

@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveMercenaryContractorRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAfricanRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveRegionalContractRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveContractRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
@@ -393,7 +394,12 @@ namespace Frontier
                 if(independence)Require(p.state.xp==0&&p.state.xpLevels==0&&p.state.shipmentTokens==0&&p.state.shipsSent==0&&
                     p.sentCards.Length==0&&p.shipments.Length==0&&p.state.politicalPhase==PoliticalPhase.Empire,
                     "Independence has no Home City or revolution activity");
-                foreach(string id in p.technologies)Require(rules.Tech(id)!=null,"unknown technology");foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
+                foreach(string id in p.technologies)
+                {
+                    Require(rules.Tech(id)!=null,"unknown technology");
+                    Require(ValidMercenaryAdvancement(rules,p.state.civilization,p.state.age,id),"mercenary contractor technology");
+                }
+                foreach(string id in p.deck)Require(rules.Card(id)!=null,"unknown card");
                 foreach(var shipment in p.shipments)
                 {
                     var card=rules.Card(shipment?.card);
@@ -432,6 +438,7 @@ namespace Frontier
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
                 var churchRewards=new HashSet<string>();
                 var coastalRewards=new HashSet<(string,int)>();
+                var contractorRewards=new HashSet<string>();
                 foreach(var reward in p.rewards)
                 {
                     if(!string.IsNullOrEmpty(reward?.shipmentSource))
@@ -451,6 +458,14 @@ namespace Frontier
                         Require(reform!=null&&Array.IndexOf(p.technologies,reform)>=0&&
                             (reward.unit!=BlackWatchHighlander||reward.count==BlackWatchCount)&&
                             reward.crates.Equals(new Cost())&&churchRewards.Add(reform),"British church reinforcement reward");
+                    }
+                    if(reward?.unit is RoyalHorseman or MountedRifleman)
+                    {
+                        string technology=reward.unit==RoyalHorseman?ImperialMercenaryContract:FortressMercenaryContract(p.state.civilization);
+                        Require(Array.IndexOf(p.technologies,technology)>=0&&contractorRewards.Add(reward.unit)&&
+                            Array.Exists(rules.ageChoices,choice=>choice.civilization==p.state.civilization&&choice.tech==technology&&
+                                choice.unit==reward.unit&&choice.count==reward.count)&&
+                            string.IsNullOrEmpty(reward.technology)&&reward.crates.Equals(new Cost()),"mercenary contractor age reward");
                     }
                     if(reward?.unit!=Daimyo)continue;
                     Require(p.state.civilization==Japanese&&p.state.age>=3&&Array.IndexOf(p.technologies,"japanese_shogunate_blessing")>=0&&
@@ -1116,10 +1131,11 @@ namespace Frontier
                     if(job.kind=="Train"&&IsContractTroop(job.item))
                     {
                         var contract=rules.Entity(job.item);
-                        Require(e.owner>=0&&e.Alive&&e.Complete&&ContractProducer(producerCivilization,job.item)==definition.id&&
-                            IsSavedContractOffer(rules,job.item,definition.id,s.mapId,savedContracts,
-                                Array.IndexOf(s.players[e.owner].technologies,EmbassyArmsTrade)>=0)&&
-                            s.players[e.owner].state.age>=contract.age&&job.count<=contract.batch&&
+                        Require(e.owner>=0&&e.Alive&&e.Complete,"contract training owner");
+                        var owner=s.players[e.owner];
+                        Require(IsContractTrainingOffer(rules,producerCivilization,owner.technologies,job.item,definition.id,s.mapId,savedContracts)&&
+                            owner.state.age>=MinimumTrainingAge(rules,producerCivilization,owner.technologies,contract,definition.id,independence)&&
+                            job.count<=contract.batch&&
                             job.paid.Equals((quote.Cost>0?new Cost():contract.cost)*job.count)&&job.population==contract.population*job.count&&
                             job.duration==contract.time&&job.elapsed<=job.duration,"contract training receipt");
                     }
@@ -1163,7 +1179,7 @@ namespace Frontier
                             Require(e.Alive&&e.Complete&&!spanishAgeOrders[e.owner],"Spanish age advancement producer or duplicate order");
                             spanishAgeOrders[e.owner]=true;
                         }
-                        if(timingSensitive||requiresConfiguredRoute||civilization==Spanish||job.spanishAgeQuote>0)
+                        if(timingSensitive||requiresConfiguredRoute||civilization==Spanish||job.spanishAgeQuote>0||IsMercenaryContractAgeChoice(job.choice))
                         {
                             var ageDefinition=rules.Age(targetAge);
                             var choice=FindConfiguredAgeChoice(rules,civilization,targetAge,job.choice);

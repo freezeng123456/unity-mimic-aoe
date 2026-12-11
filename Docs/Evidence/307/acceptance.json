@@ -1,0 +1,69 @@
+{
+  "candidate": 307,
+  "baselineCommit": "7d359a77e4e833a15eba72c1e4a7aa2165313ad2",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "3300c34f93ba75231159a67d89d2a296455d52fa814fb9b11f896d1f20061bf4",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "ae94b4170c8a57d07543e4550f23f06b91a2b092eedab54eb3eb697a83e4b0b4",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "6096900b9cbfb516457e0b93d8bcd7f5edbaeac707de39e2aee0d1340ba50d53",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "a7e4053e2131b0d9ea91e966e9af23962b44dabdfbf851c274613c5423f1d5f3",
+    "Assets/Frontier/Presentation/UnitAnimation.cs": "008ba273aab579d1282e31b85cfd4ded7f7d15e47bac44e2d8365ef7b225e849",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "40116b126efb0c7ff0f55ea2ec1b8a26bdda7582e9dd375d04db88ec767bac93",
+    "Assets/Frontier/Simulation/ContractRecruitment.cs": "bdb96a6e50517e8d207b50cbf5b6f941ef532dfc893b17539b820f127bb9b1b9",
+    "Assets/Frontier/Simulation/Economy.cs": "be498cde3c9281c4b368979b8e5203b3324fb2b8ee8e8183eb6858aa52518dd2",
+    "Assets/Frontier/Simulation/MercenaryContractors.cs": "1a338b17f51fd781b9f3093855c330f4d8fe4bf5e6e11b4b0cba2d4c99025b0b",
+    "Assets/Frontier/Simulation/MercenaryContractors.cs.meta": "ebf722059e438e5948c1fd9ec4f78911dbe5d944551867547bb7be8bda15daf8",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "a01e4d478c9140ddb3e255bef2ac54be3e61f19fa96b60a2b73106ceb84a277f",
+    "Assets/Frontier/Simulation/Progression.cs": "e13ae2f99a1de6f22e0618b761269e1959a0750a840d66a4281458f0e6b9f546",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "a2eb7ec569c60f52d795a4ad16f59496d3de026c549fa82bafe7998dcbaf4a30",
+    "Assets/Frontier/Tests/EditMode/AfricanRecruitmentTests.cs": "1e7884216ac96bc2059d0fe1dada58deeee10d0039cac0bd370f3a9da123a13e",
+    "Assets/Frontier/Tests/EditMode/MercenaryContractorTests.cs": "83e3771d8a741079e43b1a6a92e7ceabb6f1beebd7975f0a3f88c031bb744147",
+    "Assets/Frontier/Tests/EditMode/MercenaryContractorTests.cs.meta": "a2c8aa4c31b65c41ce55fd84eb065c4855dbc6171bdb135a35c9677e60530aa4",
+    "Assets/Frontier/Tests/PlayMode/MercenaryContractorInputTests.cs": "df8ef33a59ae27cd6faa6a0690730c59cbc7043791ccf5564de608e07a2a5179",
+    "Assets/Frontier/Tests/PlayMode/MercenaryContractorInputTests.cs.meta": "660b6ca795b96379afb680e765c29673438c45fd7213eb159afa029f86ec6dad",
+    "Assets/Resources/Rules.json": "cb213313e95d6415c2425b5e44f07b6c8eee9b888087ee964e4793d8b14f6997"
+  },
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-baseline-update/",
+    "https://aoe3database.com/age-up",
+    "https://aoe3database.com/technologies/the-mercenary-contractor",
+    "https://aoe3database.com/technologies/the-mercenary-contractor-depoliticianmerccontractorfortressswedish",
+    "https://aoe3database.com/technologies/the-mercenary-contractor-depoliticianmerccontractorfortressitalian"
+  ],
+  "editMode": {
+    "passed": 167,
+    "sha256": "4f8e3050e365f4b14fc3fa734ad9caa543c690638d393d23bc824b8bf4e3aae7",
+    "localPath": "Builds/MercenaryContractors307/edit-final.xml",
+    "contractorTests": [
+      "Frontier.Tests.MercenaryContractorTests.AiSelectsFortressContractWithATavernAndEnoughCoinForRecruits",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"coast\",\"contract_forest_rifleman\",\"charter_mercenary_harquebusier\",\"tavern\",\"tavern\",3,3)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"france\",\"charter_mercenary_mounted_rifleman\",\"charter_mercenary_royal_horseman\",\"tavern\",\"tavern\",4,4)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"italian\",\"charter_mercenary_mounted_rifleman\",\"charter_mercenary_royal_horseman\",\"italian_loggia\",\"italian_loggia\",4,4)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"malta\",\"charter_mercenary_armored_pistoleer\",\"charter_mercenary_cannoneer\",\"tavern\",\"tavern\",3,3)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"ottoman\",\"charter_mercenary_corsair\",\"charter_mercenary_mameluke\",\"tavern\",\"tavern\",3,4)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"poland\",\"charter_mercenary_fusilier\",\"charter_mercenary_gallowglass\",\"tavern\",\"tavern\",3,3)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"portuguese\",\"charter_mercenary_ronin\",\"charter_mercenary_bombard\",\"tavern\",\"tavern\",3,4)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"river\",\"charter_mercenary_fusilier\",\"charter_mercenary_elmetto\",\"tavern\",\"tavern\",3,4)",
+      "Frontier.Tests.MercenaryContractorTests.FortressRouteSignsTheCivilizationsTwoCompanies(\"swedish\",\"contract_forest_rifleman\",\"contract_carpathian_dragoon\",\"barracks\",\"stable\",3,3)",
+      "Frontier.Tests.MercenaryContractorTests.FrenchAdvancePreservesThePaidRouteAndWaitsUntilIndustrialForReplacements",
+      "Frontier.Tests.MercenaryContractorTests.ImperialRouteBuffsMercenariesByTierWithoutOpeningPaidRoyalHorsemen",
+      "Frontier.Tests.MercenaryContractorTests.ImperialRouteMembershipAnd306SaveCompatibility",
+      "Frontier.Tests.MercenaryContractorTests.SwedishBarracksHonorLicenseAndRejectAnUnlistedTavernQueue"
+    ]
+  },
+  "playMode": {
+    "passed": 106,
+    "sha256": "d54651ac5c192afd4fe9382158c3b9104d0d28ed0b16b3f17f76edd8dea9fa98",
+    "localPath": "Builds/MercenaryContractors307/play-final.xml",
+    "contractorTests": [
+      "Frontier.Tests.MercenaryContractorInputTests.ImperialChoiceShowsAndDeliversItsRoyalHorsemen",
+      "Frontier.Tests.MercenaryContractorInputTests.SwedishFortressChoiceOpensRiflesAtBarracksAndDragoonsAtStable"
+    ]
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=MERCENARY CONTRACTOR  ·  160s Commission your mercenary companies and receive two Royal Horsemen. 2 × Royal Horseman · Imperial Mercenary Commissions · Mercenary attack and health +50% (+35% for Industrial companies). world=0.000 frame=736",
+    "FRONTIER_UI action=MERCENARY CONTRACTOR  ·  110s Sign two permanent company contracts for this match. Company Contracts <color=#D1B86E>Train Forest Rifleman at Barracks from Age 3</color> <color=#D1B86E>Train Carpathian Dragoon at Stable from Age 3</color> world=0.000 frame=748",
+    "FRONTIER_UI action=Forest Rifleman 195C world=110.200 frame=752",
+    "FRONTIER_UI action=Carpathian Dragoon 260C world=110.200 frame=758"
+  ]
+}

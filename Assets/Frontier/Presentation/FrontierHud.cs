@@ -1113,6 +1113,7 @@ namespace Frontier
         {
             if(t==null)return "";var parts=new List<string>();
             if(t.id==World.SiegeArcheryTechnology&&!britishRangers)return "fire arrows · siege range 22";
+            if(t.id==World.ImperialMercenaryContract)return t.description;
             if(t.id=="cargo_ledgers")parts.Add("choose resources; per visit +"+((game.Rules.landmarks.tradeUpgradeMultiplier-1)*100).ToString("0")+"%");
             if(t.attack!=0)parts.Add("attack +"+(t.attack*100).ToString("0")+"%");
             if(t.rangedRange!=0)parts.Add("ranged reach "+t.rangedRange.ToString("+0.##;-0.##"));
@@ -1415,7 +1416,7 @@ namespace Frontier
                     rewards.Add("Crates: "+ShortCost(choice.crates*ageChoicesCrateMultiplier112));
                 if(p.civilization==World.Inca)rewards.Add("1 free Road Courier");
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
-                if(choice.count>0&&world.EntityAvailable(player,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
+                if(choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
                 if(technology!=null&&p.civilization is not (World.UnitedStates or World.Mexico))
                 {

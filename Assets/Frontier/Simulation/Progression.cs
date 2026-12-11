@@ -66,6 +66,7 @@ namespace Frontier
             var state=P(player);
             if(state==null)return int.MaxValue;
             if(HasCaliforniaRevolt(player)&&producer==MexicanHacienda&&unit?.id is "villager" or BeefCattle)return 4;
+            if(IsContractTroop(unit?.id)&&!IsContractTrainingOffer(player,producer,unit.id))return int.MaxValue;
             return MinimumTrainingAge(Rules,state.civilization,state.technologies,unit,producer,IndependenceActive);
         }
 
@@ -113,10 +114,10 @@ namespace Frontier
                     civilization==Russian&&(unit.id=="cossack"||unit.id=="oprichnik"))return 3;
                 return civilization=="ottoman"&&unit.id=="spahi"?4:int.MaxValue;
             }
-            if(IsContractTroop(unit.id))return ContractProducer(civilization,unit.id)==producer?
-                UnitAge(rules,civilization,unit):int.MaxValue;
             if(unit.id==LeviedGunner&&UsesInfluence(civilization)&&ContractHouseFor(civilization)==producer)return unit.age;
-            int minimum=unit.producer==producer?UnitAge(rules,civilization,unit):int.MaxValue;
+            bool baseProduction=IsContractTroop(unit.id)?
+                !IsCharteredCompany(unit.id)&&ContractProducer(civilization,unit.id)==producer:unit.producer==producer;
+            int minimum=baseProduction?UnitAge(rules,civilization,unit):int.MaxValue;
             foreach(var charter in rules.productionCharters??Array.Empty<ProductionCharterDef>())
             {
                 if(charter==null||charter.unit!=unit.id||charter.producer!=producer||charter.age<2||charter.age>=minimum||

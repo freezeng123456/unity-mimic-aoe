@@ -1170,7 +1170,7 @@ namespace Frontier
                 return;
             }
             if(ChineseMelee113(e.def.id,rig,wood,iron))return;
-            if(e.def.id=="samurai"||e.def.id=="naginata"||e.def.id=="consulate_hatamoto"||e.def.id==World.Daimyo)JapaneseMelee107(rig,e.def.id=="naginata");
+            if(e.def.id is "samurai" or "naginata" or "consulate_hatamoto" or World.Daimyo or World.Ronin)JapaneseMelee107(rig,e.def.id=="naginata");
             else if(e.def.id=="chu_ko_nu")ChineseCrossbow113(rig,wood,iron);
             else if(e.def.id=="meiji_grenadier"||e.def.id==World.Humbaraci)
             {
@@ -1200,8 +1200,8 @@ namespace Frontier
                 },new[]{0,1,6,1,5,6,1,2,3,1,3,5,3,4,5,6,1,0,6,5,1,3,2,1,5,3,1,5,4,3},
                     new Color(.47f,.52f,.53f));
             }
-            else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan or World.SavoyardLancer)
+            else if(e.def.id is "uhlan" or "doppelsoldner" or World.Gallowglass)GermanWeapon104(e,rig);
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan or World.SavoyardLancer or World.RoyalHorseman)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);
@@ -1266,7 +1266,7 @@ namespace Frontier
                 }
                 if(e.def.id=="azap")EquipAzapHalberd(rig,wood,iron);
             }
-            else if(e.def.id=="cuirassier"||e.def.id==World.RegentDefinition||e.def.id=="rodelero")
+            else if(e.def.id is "cuirassier" or World.RegentDefinition or "rodelero" or World.Elmetto or World.Mameluke or World.BarbaryCorsair)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,e.def.id==World.RegentDefinition?"Regent sword":e.def.id=="rodelero"?"Rodelero infantry sword":"Cuirassier heavy sword",Vector3.zero);
                 Section(rig.Weapon,"Straight steel blade",new Vector3(0,.73f,0),new Vector2(.13f,.055f),new Vector2(.045f,.035f),1.18f,new Color(.68f,.71f,.68f));
@@ -1284,9 +1284,9 @@ namespace Frontier
                 MeshPart(rig.Weapon,"Curved sabre blade",vertices.ToArray(),faces.ToArray(),new Color(.64f,.68f,.65f));
                 Part(rig.Weapon,"Sabre guard",PrimitiveType.Cube,new Vector3(0,.02f,0),new Vector3(.3f,.06f,.13f),new Color(.6f,.49f,.25f));
             }
-            else if(e.def.id=="abus")
+            else if(e.def.id is "abus" or World.ContractCannoneer)
             {
-                rig.Weapon=Pivot(rig.WeaponPivot,"Abus handheld cannon",Vector3.zero);
+                rig.Weapon=Pivot(rig.WeaponPivot,"Handheld cannon",Vector3.zero);
                 Part(rig.Weapon,"Hand cannon stock",PrimitiveType.Cube,new Vector3(0,0,-.22f),new Vector3(.21f,.20f,.76f),wood);
                 Tube(rig.Weapon,"Heavy hand cannon barrel",new Vector3(0,.105f,.36f),.27f,1.07f,.052f,new Color(.48f,.40f,.25f)).localRotation=Quaternion.Euler(90,0,0);
                 Tube(rig.Weapon,"Reinforced hand cannon muzzle",new Vector3(0,.105f,.88f),.33f,.15f,.052f,iron).localRotation=Quaternion.Euler(90,0,0);

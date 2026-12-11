@@ -53,7 +53,7 @@ namespace Frontier
 
         public static bool IsContractTroop(string id) => id is RoadCarbineer or BorderRider or WharfPistolier or
             TidewayScout or SwissHalberdier or ForestRifleman or CarpathianDragoon or SavoyardLancer or RhineFieldGun ||
-            IsRegionalRecruitmentUnit(id) || IsAfricanIrregular(id) || id==SennarHorseman;
+            IsRegionalRecruitmentUnit(id) || IsAfricanIrregular(id) || id==SennarHorseman || IsCharteredCompany(id);
 
         static bool IsRegionalRecruitmentUnit(string id) =>
             id is PassSpearman or PassHorseArcher or SeafarerFirelock or CapturedSiegeMortar;
@@ -115,7 +115,8 @@ namespace Frontier
 
         bool ContractEntityAvailable(int player, EntityDef definition)
         {
-            string house = ContractHouseFor(Players[player].civilization);
+            var state = Players[player];
+            string house = ContractHouseFor(state.civilization);
             if (definition.id == NativeEmbassy) return true;
             if (IsContractHouse(definition.id))
                 return house == definition.id && (definition.id != BritishTavern ||
@@ -125,8 +126,8 @@ namespace Frontier
             if (IsAfricanPalace(house))
                 return africanRecruitment && (IsAfricanIrregular(definition.id) ||
                     IsPalaceMercenary(definition.id,MapId,publicContracts));
-            return IsSavedContractOffer(Rules,definition.id,house,MapId,publicContracts,
-                Players[player].technologies.Contains(EmbassyArmsTrade));
+            return IsSavedContractOffer(Rules,definition.id,house,MapId,publicContracts,state.technologies.Contains(EmbassyArmsTrade))||
+                HasMercenaryLicense(Rules,state.civilization,state.technologies,definition.id);
         }
 
         public IEnumerable<EntityDef> ContractRoster(int player,string producer=null)
@@ -139,8 +140,14 @@ namespace Frontier
                 foreach(string id in AfricanIrregulars)if(Rules.Entity(id) is EntityDef unit)yield return unit;
                 yield break;
             }
-            if (house == null || Rules.Entity(house) is not EntityDef building || !EntityAvailable(player, building)) yield break;
-            if(producer!=null&&producer!=house)yield break;
+            producer??=house;
+            string license=FortressMercenaryContract(state.civilization);
+            if(state.technologies.Contains(license))
+                foreach(var charter in Rules.productionCharters)
+                    if(charter!=null&&charter.technology==license&&charter.producer==producer&&
+                        !IsSavedContractOffer(Rules,charter.unit,producer==house?house:null,MapId,publicContracts,false)&&
+                        Rules.Entity(charter.unit) is EntityDef hire)yield return hire;
+            if (producer!=house || house == null || Rules.Entity(house) is not EntityDef building || !EntityAvailable(player, building)) yield break;
             if(IsAfricanPalace(house))
             {
                 foreach(string id in PalaceRoster(player))if(Rules.Entity(id) is EntityDef hire)yield return hire;

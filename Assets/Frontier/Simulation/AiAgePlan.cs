@@ -218,9 +218,26 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(choice.tech))score+=8;
                 if(preferred!=""&&id.Contains("_"+preferred+"_"))score+=100;
                 if(preferredWonder!=null&&choice.wonder==preferredWonder)score+=100;
+                score+=MercenaryContractValue(choice,underAttack);
                 if(score>best){best=score;selected=choice.id;}
             }
             return selected;
+        }
+        private float MercenaryContractValue(AgeChoiceDef choice,bool underAttack)
+        {
+            if(choice.tech==World.ImperialMercenaryContract)
+                return world.Entities.FindAll(unit=>unit.owner==player&&unit.Alive&&(unit.def.tags&Tags.Mercenary)!=0).Count>=4?130:0;
+            if(choice.tech!=World.FortressMercenaryContract(world.Players[player].civilization))return 0;
+            var reserve=world.AgeCommitmentCost(player,choice.age);
+            foreach(var charter in world.Rules.productionCharters)
+            {
+                if(charter==null||charter.technology!=choice.tech||charter.age>choice.age)continue;
+                var recruit=world.Rules.Entity(charter.unit);
+                if(recruit!=null&&world.CanAfford(player,reserve+world.UnitCost(player,recruit)*2)&&
+                    world.Entities.Exists(site=>site.owner==player&&site.Alive&&site.Complete&&site.def.id==charter.producer))
+                    return underAttack?160:145;
+            }
+            return 0;
         }
         private bool CanFundEarlyProduction(string civilization,int age)
         {

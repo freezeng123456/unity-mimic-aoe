@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveAfricanRules(RuleCatalog rules)
         {
+            MercenaryContractorTests.RemoveContractorRules(rules);
             rules.entities=rules.entities.Where(unit=>unit.id is not (World.DesertBowman or World.DuneGuard or
                 World.DesertRider or World.SennarHorseman or World.LeviedGunner or World.RotaryCamel)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id!=World.ArabAlliance).ToArray();

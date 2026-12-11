@@ -231,14 +231,13 @@ namespace Frontier
                 if(d.id==PolishPig&&b.folwarkCharter!=FolwarkCharter.Pasture)return "Requires Pasture charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 if(d.id==Galleon&&p.civilization==Mexico&&b.def.id=="dock")return "Request Captured Galleons from the Home City";
-                if(IsContractTroop(d.id)&&ContractProducer(p.civilization,d.id)!=b.def.id)
-                    return "Contract recruits require your civilization's recruitment house";
+                if(IsContractTroop(d.id)&&b.def.id==NativeEmbassy&&ContractHouseFor(p.civilization)==NativeEmbassy&&
+                    !p.technologies.Contains(EmbassyArmsTrade))return "Requires the Arms Trade charter";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
-                if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
+                if(trainingAge==int.MaxValue)return IsContractTroop(d.id)?"Not on this building's contract roster":
+                    string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
-                if(IsContractTroop(d.id)&&b.def.id==NativeEmbassy&&!p.technologies.Contains(EmbassyArmsTrade))
-                    return "Requires the Arms Trade charter";
-                if(!EntityAvailable(player,d))return IsContractTroop(d.id)?"Not on this match's contract roster":"Civilization requirement";
+                if(!EntityAvailable(player,d))return "Civilization requirement";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";
@@ -823,7 +822,7 @@ namespace Frontier
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
-            if(!string.IsNullOrEmpty(choice.unit)&&EntityAvailable(p.id,ModernizedOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
+            if(!string.IsNullOrEmpty(choice.unit)&&AgeChoiceRewardAvailable(p.id,choice,ModernizedOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
                 (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
                 p.rewards.Add(new RewardJob{unit=choice.unit,count=choice.count});
             Emit("AgeRouteChosen",p.id,site.id,choice.id);
@@ -1150,7 +1149,7 @@ namespace Frontier
             technology!=null&&(Applies(technology,unit)||
                 technology.id==SiegeArcheryTechnology&&unit.def.id=="longbow");
         public float MaxHp(EntityState e)
-        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health;}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}
+        {float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e);var p=P(e.owner);if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.health-MercenaryImperialPenalty(t,e.def);}return e.def.hp*factor*(e.texasFlagHealth?TexasBurnetHealthFactor:1);}
         public int GarrisonFirepowerCount(EntityState building)
         {
             int count=0;
@@ -1170,7 +1169,7 @@ namespace Frontier
             float factor=1+NizamAgeBonus(e)+SpanishTercioBonus(e)+DaimyoAttackBonus(e)+ConsulateAttackBonus(e)+IndianAttackBonus(e)+IncaAllianceAttackBonus(e);
             if(e.Military&&SupportedByBearFlag(e)||(e.Military||e.def.id==TexasGeneral)&&SupportedByTexasFlag(e))factor+=.10f;
             var p=P(e.owner);
-            if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack;}
+            if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.attack-MercenaryImperialPenalty(t,e.def);}
             if(e.def.id==IncaRidgeCitadel)return factor*IncaCitadelWeaponFactor(e,target);
             return factor*SpanishUnctionAttackFactor(e)*(includeGarrison&&e.def.garrisonAttackLimit>0?GarrisonFirepowerCount(e):1);
         }
