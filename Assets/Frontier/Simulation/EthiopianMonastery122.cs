@@ -6,10 +6,37 @@ namespace Frontier
     public partial class World
     {
         public const string Ethiopian="ethiopia", MountainMonastery="mountain_monastery", EthiopianPalace="ethiopian_palace";
+        public const string MountainMonasteryBuilder="mountain_monastery_builder";
+        public const float MonasteryBuilderSpeed=3f;
         public const string Abun="abun", Gascenya="gascenya", ShotelWarrior="shotel_warrior", Neftenya="neftenya", OromoWarrior="oromo_warrior";
         public const string SebastopolMortar="sebastopol_mortar", EthiopianMiningHymns="ethiopian_mining_hymns";
         public const string EthiopianPortugueseMusketeer="ethiopian_portuguese_musketeer", EthiopianSomaliJavelin="ethiopian_somali_javelin";
         public const string EthiopianJesuitAlliance="ethiopian_jesuit_alliance", EthiopianSomaliAlliance="ethiopian_somali_alliance";
+
+        public bool GrantsMonasteryBuilder(int player)
+            =>P(player)?.civilization==Ethiopian&&Rules.Entity(MountainMonasteryBuilder)!=null;
+
+        internal static bool RemoveMonasteryBuilderRules(RuleCatalog rules)
+        {
+            if(rules.Entity(MountainMonasteryBuilder)==null)return false;
+            rules.entities=Array.FindAll(rules.entities,unit=>unit.id!=MountainMonasteryBuilder);
+            return true;
+        }
+
+        public string MonasteryBuilderDeploymentReason(int player,Vector2 point,int builderId)
+        {
+            var builder=Get(builderId);
+            if(builder?.def.id!=MountainMonasteryBuilder||builder.owner!=player||!CanConstruct(builder,MountainMonastery))
+                return "Select your available Mountain Monastery Builder";
+            string reason=CanBuild(player,MountainMonastery,point,true);
+            return reason!=""?reason:WagonSiteReservationReason(player,point,builderId,MountainMonastery,OrderKind.DeployMonastery);
+        }
+
+        private void LinkMountainMonastery(EntityState site,EntityState mine)
+        {
+            site.monasteryMine=mine.id;
+            Emit("MonasteryLinked",site.owner,site.id,"Mountain Monastery claims coin mine",mine.remaining,mine.id);
+        }
 
         public EntityState MonasteryMine(EntityState monastery)
             =>monastery?.def.id==MountainMonastery?Get(monastery.monasteryMine):null;

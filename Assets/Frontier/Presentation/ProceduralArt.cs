@@ -126,7 +126,7 @@ namespace Frontier
                 rig.CaptureInitialPose();
                 return root;
             }
-            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon or World.DockWagon)
+            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon or World.DockWagon or World.MountainMonasteryBuilder)
             {
                 if(e.def.id is "covered_wagon" or World.FieldWorksWagon)CoveredWagon098(root,rig,team);
                 else FactoryWagon(root,rig,team,e.def.id);
@@ -956,6 +956,16 @@ namespace Frontier
                 foreach(float z in new[]{-.52f,.28f})
                     Beam(root,"Lashed quay crossbeam",new Vector3(-.56f,1.00f,z),new Vector3(.56f,1.00f,z),.07f,.11f,wood);
                 Part(root,"Dock Wagon team plate",PrimitiveType.Cube,new Vector3(0,.84f,-.94f),new Vector3(.73f,.18f,.06f),team);
+                return;
+            }
+            if(wagon==World.MountainMonasteryBuilder)
+            {
+                var sandstone=new Color(.62f,.45f,.33f);
+                Part(root,"Dressed sandstone blocks",PrimitiveType.Cube,new Vector3(-.15f,.99f,-.26f),new Vector3(.78f,.44f,.95f),sandstone);
+                for(int row=0;row<2;row++)
+                    Part(root,"Masonry layer",PrimitiveType.Cube,new Vector3(-.13f,.82f+row*.22f,.24f),new Vector3(.83f,.19f,.15f),sandstone*.88f);
+                Beam(root,"Monastery tool rack",new Vector3(.41f,.86f,-.79f),new Vector3(.41f,.86f,.66f),.21f,.18f,wood);
+                Part(root,"Monastery Builder team plate",PrimitiveType.Cube,new Vector3(0,.87f,-.93f),new Vector3(.74f,.17f,.06f),team);
                 return;
             }
             if(wagon==World.BankWagon)

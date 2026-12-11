@@ -252,7 +252,8 @@ namespace Frontier
             var workingMine=ethiopian?WorkingEthiopianMine(own,workers,ethiopianRoutes):
                 p.civilization==World.Lakota?WorkingLakotaMine(own,workers,economicThreats):null;
             bool investEthiopian=ethiopian&&town?.Complete==true&&(!underAttack||soldierCount>=6);
-            var monasterySite=investEthiopian?EthiopianMineForConstruction(own,workingMine,workers,economicThreats):null;
+            bool deployingMonastery=investEthiopian&&DeployEthiopianMonasteryBuilder(own,ethiopianRoutes);
+            var monasterySite=investEthiopian&&!deployingMonastery?EthiopianMineForConstruction(own,workingMine,workers,economicThreats):null;
             bool earlyEthiopianPalace=p.age==2&&!saveForAge&&workers.Count>=12&&workingMine!=null&&
                 world.Rules.Entity(World.LeviedGunner)!=null&&p.influence>=90;
             bool needPalace=investEthiopian&&(p.age>=3||earlyEthiopianPalace)&&Find(own,World.EthiopianPalace)==null&&

@@ -204,6 +204,12 @@ namespace Frontier
             {DeliverReward(player,player.rewards[1]);return;}
             if(head.technology==NewOrderInfantryTechnology&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
             {DeliverReward(player,player.rewards[1]);return;}
+            if(player.civilization==Ethiopian&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
+            {
+                var next=head.unit==MountainMonasteryBuilder?player.rewards.Find(reward=>reward.unit!=MountainMonasteryBuilder):
+                    player.rewards.Find(reward=>reward.unit==MountainMonasteryBuilder);
+                if(next!=null)DeliverReward(player,next);
+            }
             if(player.politicalPhase==PoliticalPhase.Empire||!player.rewards.Contains(head)||string.IsNullOrEmpty(head.unit)||string.IsNullOrEmpty(head.waiting))return;
             RewardJob supply=null;
             for(int i=1;i<player.rewards.Count;i++)if(string.IsNullOrEmpty(player.rewards[i].unit)&&

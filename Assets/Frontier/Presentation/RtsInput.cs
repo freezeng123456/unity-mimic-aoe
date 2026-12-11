@@ -189,6 +189,7 @@ namespace Frontier
             {
                 "town"=>World.CoveredWagon,
                 "dock"=>World.DockWagon,
+                World.MountainMonastery=>World.MountainMonasteryBuilder,
                 World.Dojo=>World.DojoRickshaw,
                 World.Sheepfold=>World.PastureWagon,
                 "bank" when Selected.Exists(id=>world.Get(id)?.def.id==World.BankWagon)=>World.BankWagon,
@@ -720,6 +721,7 @@ namespace Frontier
                             !(BuildingToPlace==World.Sheepfold&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.PastureWagon))&&
                             !(BuildingToPlace=="bank"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.BankWagon))&&
                             !(BuildingToPlace=="dock"&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.DockWagon))&&
+                            !(BuildingToPlace==World.MountainMonastery&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.MountainMonasteryBuilder))&&
                             !(BuildingToPlace==World.IncaRidgeCitadel&&Selected.Exists(id=>game.World.Get(id)?.def.id==World.IncaRidgeworksTrain));
                         game.SubmitCommand(new GameCommand{player=LocalPlayer,kind=CommandKind.Build,actors=Selected.ToArray(),item=BuildingToPlace,point=point,append=append},GuardTargetResult(()=>{if(!append)CancelTargetMode();}));
                     }

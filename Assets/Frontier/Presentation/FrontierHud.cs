@@ -524,6 +524,10 @@ namespace Frontier
                     "Choose a clear site in current vision. The rickshaw becomes the Dojo foundation.",game.World.CanConstruct(e,World.Dojo));
                 else if(e.def.id==World.DockWagon)add("DEPLOY DOCK",()=>game.Controls.BeginBuildFromCommand("dock"),
                     "Choose a clear shore. The wagon deploys a free Dock at twice the normal build rate.",game.World.Layout.HasWater);
+                else if(e.def.id==World.MountainMonasteryBuilder)
+                    AddCompactCommand(n++,"DEPLOY MONASTERY",()=>game.Controls.BeginBuildFromCommand(World.MountainMonastery),
+                        "Choose an unclaimed coin mine in sight. The builder founds a Mountain Monastery at no wood cost.",
+                        game.World.CanConstruct(e,World.MountainMonastery),portraitEntity:game.Rules.Entity(World.MountainMonastery));
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
                 else if(e.def.id==World.BankWagon)
@@ -1436,6 +1440,7 @@ namespace Frontier
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)
                     rewards.Add("Crates: "+ShortCost(choice.crates*ageChoicesCrateMultiplier112));
                 if(p.civilization==World.Inca)rewards.Add("1 free Road Courier");
+                if(world.GrantsMonasteryBuilder(player))rewards.Add("1 free Mountain Monastery Builder");
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);

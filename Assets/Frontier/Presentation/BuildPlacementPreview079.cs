@@ -38,6 +38,7 @@ namespace Frontier
             {
                 "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),
                 "dock" when wagonId>0=>world.DockWagonDeploymentReason(player,point,wagonId),
+                World.MountainMonastery when wagonId>0=>world.MonasteryBuilderDeploymentReason(player,point,wagonId),
                 World.Dojo when wagonId>0=>world.DojoRickshawDeploymentReason(player,point,wagonId),
                 World.Sheepfold when wagonId>0=>world.PastureWagonDeploymentReason(player,point,wagonId),
                 "bank" when world.Get(wagonId)?.def.id==World.BankWagon=>world.BankWagonDeploymentReason(player,point,wagonId),
@@ -45,6 +46,8 @@ namespace Frontier
                 _ when wagonId>0&&world.IsFieldWorksBuilding(player,id)=>world.FieldWorksDeploymentReason(player,point,wagonId,id),
                 _=>world.CanBuild(player,id,point)
             };
+            if(id==World.MountainMonastery&&wagonId>0)
+                return new BuildPlacementPreview079(id,definition.name,point,reason,"READY · no wood cost");
             if(id==World.AztecChinampa&&reason=="")
                 return new BuildPlacementPreview079(id,definition.name,point,reason,
                     world.ChinampaIrrigated(point)?"READY · irrigated +30%":"READY · dry raised beds");

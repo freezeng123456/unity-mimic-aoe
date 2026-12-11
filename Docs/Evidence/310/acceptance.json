@@ -1,0 +1,52 @@
+{
+  "candidate": 310,
+  "baselineCommit": "a39cc7ad025eaecf747ad327c345f006b5e05e01",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "fd78eb150fbb24cd446907488ab0fd0f5085106a019bc6ad8cc77b3899157597",
+    "Assets/Frontier/Presentation/BuildPlacementPreview079.cs": "b8505afe4b536eae65a9f5f673e52468ce45827ad28cb60fe2d28090a0f7088d",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "558a1019be3129ff38b8f427e2a224f9c10ad93232f8a092f3de27ebb19d1584",
+    "Assets/Frontier/Presentation/FrontierHudConstructionPalette.cs": "4240d42d2631189f92290871cbd7705eb450137d9771af23068c5494200c85ea",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "b661f1ffabca8f486df7ffb1241333eeacf95cb875d7e6aedf84b4bccb3b09e0",
+    "Assets/Frontier/Presentation/RtsInput.cs": "abaf60166d3ef4f6654e3fa7d6c6cb72a821f02f14f2c9c291e6ff26ab47129d",
+    "Assets/Frontier/Simulation/AiEthiopianEconomy122.cs": "3a53de427bfc07008bf0e26bf8f1c0da37a834161ae3d8165605a0109227af7c",
+    "Assets/Frontier/Simulation/Economy.cs": "a7272788be7d13c5f27fb45d27b628c266bea389de42d45037761e0b09849d1e",
+    "Assets/Frontier/Simulation/EthiopianMonastery122.cs": "c5d896528bb333bd59bf9dddf522a6b7a61dfc1aae664ae8b49f354b1f768a69",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "11496631ac7c371a14276454cbc461bab535bbc59fab811e2584e57bccb20d01",
+    "Assets/Frontier/Simulation/Model.cs": "0447dac6b9aa5146b819e3dacda85854fe0fc3818421d359035638f37d4e4606",
+    "Assets/Frontier/Simulation/MovementCombat.cs": "d9d395a46bb2fae4df265ae4c2b58027322c97d654780c0f03586f73d6eeb0b3",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "5954897906910c82a7d5cfb831c85677b621efd5b6f0f1d19677f7f52266977c",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "5ac14e64dc2924ee4325ec417953802c245906078c5c1863140224d84076a241",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "e9426459fdab75fd278397c6fe1afce0580e61dc36eae311dd569de097dfafae",
+    "Assets/Frontier/Simulation/World.cs": "fd39fe648c3c9ea95065f747746b817072c14b6785f07ecd094af9d6209e2ee2",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "2b3bdb1c641081b35ce0954b0eb6cc78979d7b9fcc42f954de7763c309188649",
+    "Assets/Frontier/Tests/EditMode/AfricanShipmentTests.cs": "31e83738d8b119a3ff25c69b519486a00024a29586886f8b6a08825d90a7902a",
+    "Assets/Frontier/Tests/EditMode/MonasteryBuilderTests.cs": "c6c641e670742865d726b19a1d6a39677ad3218c61c75fdb0feb673c730ca507",
+    "Assets/Frontier/Tests/EditMode/MonasteryBuilderTests.cs.meta": "2ee2da57356d32c6c464ce3355aaeae4294106b45a27fd8b254d22cb65a00457",
+    "Assets/Frontier/Tests/PlayMode/MonasteryBuilderInputTests.cs": "33b607a7a172a030201c46330dd992200eb72bf8f4d9a8fac25597fdef94b00d",
+    "Assets/Frontier/Tests/PlayMode/MonasteryBuilderInputTests.cs.meta": "d3c2c92d1f499fdf3e07f6186ab4d1ce99393d555ed1d901311fcdc3a1bd47f1",
+    "Assets/Resources/Rules.json": "e3205250eefa31aefef6b2bb573050540b612144e5b117558c26db83ba632015"
+  },
+  "editMode": {
+    "passed": 132,
+    "total": 132,
+    "sha256": "22a64967c6d0a31a727a24768a9526fe0fb9539eb281476fb3efe07e6cd564eb",
+    "filter": "^Frontier\\.Tests\\.(MonasteryBuilderTests|AfricanShipmentTests|AfricanRecruitmentTests|EthiopianMonastery122Tests|EthiopianSkirmishAi122Tests|HausaInfluence121Tests|HausaSkirmishAi121Tests|MercenaryShipmentTests|MercenaryContractorTests|DutchBankingTests|ExpeditionRushTests|CaliforniaStatehoodTests|MexicanCoastalShipmentTests|LanWire068Tests|SkirmishSaveTests|ReplayTests|ResourceRallyTests|NeutralAlliesTests)\\.",
+    "localPath": "Builds/MonasteryBuilder310/edit-final.xml"
+  },
+  "playMode": {
+    "passed": 78,
+    "total": 78,
+    "sha256": "9211c2059a78f96b18c0da7e9de0cd4d50cd18bdc7af502d97268e7fec272d6d",
+    "filter": "^Frontier\\.Tests\\.(MonasteryBuilderInputTests|AfricanShipmentInputTests|AfricanRecruitmentInputTests|MercenaryShipmentInputTests|DutchBankWagonInputTests|MexicanCoastalShipmentInputTests|IncaFortificationInputTests|ExpeditionRushInputTests|CaliforniaStatehoodInputTests|ClassicCivilizationUiTests|OrderedInputTests|PlacementFeedback079Tests|SavedDeckLibraryUiTests|ProductionOverview264Tests|ResearchPaletteUiTests|WaterInput061Tests|CurvedMapInput063Tests)\\.",
+    "localPath": "Builds/MonasteryBuilder310/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=HABESHA ALLIANCE  ·  90s Receive 220 wood for highland infrastructure. Crates: 220W · 1 free Mountain Monastery Builder world=0.000 frame=1120",
+    "FRONTIER_UI action=DEPLOY MONASTERY world=90.200 frame=1142"
+  ],
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-update-38254/",
+    "https://gamewiki365.com/aoe3/entries/mountain-monastery-builder/index.html"
+  ]
+}

@@ -89,6 +89,8 @@ namespace Frontier
                 actor.def.id==World.BankWagon&&actor.owner==player&&world.CanConstruct(actor,"bank"));
             bool dockWagon=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
                 actor.def.id==World.DockWagon&&actor.owner==player&&world.CanConstruct(actor,"dock"));
+            bool monasteryBuilder=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&actor.owner==player&&
+                actor.def.id==World.MountainMonasteryBuilder&&world.CanConstruct(actor,World.MountainMonastery));
             bool ridgeTrain=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
                 actor.def.id==World.IncaRidgeworksTrain&&actor.owner==player&&world.CanConstruct(actor,World.IncaRidgeCitadel));
             bool fieldWagon=world.ExpeditionRushActive&&game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&
@@ -105,9 +107,11 @@ namespace Frontier
                 bool deployRidge=definition.id==World.IncaRidgeCitadel&&ridgeTrain;
                 bool deployField=fieldWagon&&world.IsFieldWorksBuilding(player,definition.id);
                 bool deployDock=definition.id=="dock"&&dockWagon;
+                bool deployMonastery=definition.id==World.MountainMonastery&&monasteryBuilder;
                 if(deployDock)age=1;
+                if(deployMonastery)age=2;
                 if(deployField)age=world.FieldWorksAge(player,definition);
-                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployBank||deployRidge||deployField||deployDock;
+                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployBank||deployRidge||deployField||deployDock||deployMonastery;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
@@ -118,6 +122,8 @@ namespace Frontier
                 string deployment=deployField?"Field Works Wagon":deployRidge?"Ridgeworks Pack Train":deployTown?"Covered Wagon":deployDojo?"Dojo Rickshaw":deployFactory?"Factory Wagon":deployPasture?"Pasture Wagon":deployBank?"Bank Wagon":deployDock?"Dock Wagon":"";
                 string description=(free?deployment+" · no resource cost":ShortCost(cost))+"\nAge "+age+" · Construction "+(deployDock?definition.time*.5f:definition.time)+"s\n"+
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
+                if(deployMonastery)
+                    description="No wood cost · Construction "+(definition.time/World.MonasteryBuilderSpeed).ToString("0.#")+"s\nChoose a visible, unclaimed coin mine.";
                 if(World.IsContractHouse(definition.id)||definition.id==World.AfricanWatchTower)
                     foreach(var unit in world.ContractRoster(player,definition.id))
                     {
@@ -126,6 +132,7 @@ namespace Frontier
                         description+="\n"+unit.name+" · "+price+" · Age "+unit.age;
                     }
                 string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":deployBank?"DEPLOY BANK":deployDock?"DEPLOY DOCK":definition.name;
+                if(deployMonastery)title="DEPLOY MONASTERY";
                 if(definition.id==World.PalisadeWall)
                     description="Choose a start and end for a straight line. "+ShortCost(cost)+" per segment.";
                 AddCompactCommand(i,title,()=>

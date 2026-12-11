@@ -15147,6 +15147,25 @@
         "coin": 180
       },
       "canReceiveHealing": false
+    },
+    {
+      "id": "mountain_monastery_builder",
+      "name": "Mountain Monastery Builder",
+      "description": "Arrives with every Ethiopian age advancement. Carries prepared masonry to build a Mountain Monastery on a visible coin mine at no wood cost.",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 13,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "constructs": [
+        "mountain_monastery"
+      ],
+      "killXp": 25
     }
   ],
   "techs": [

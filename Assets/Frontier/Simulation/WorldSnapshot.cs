@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveMonasteryBuilderRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAfricanShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMercenaryShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMercenaryContractorRules(previous)&&hash==RulesHash(previous))return true;
@@ -464,8 +465,13 @@ namespace Frontier
                 var churchRewards=new HashSet<string>();
                 var coastalRewards=new HashSet<(string,int)>();
                 var contractorRewards=new HashSet<string>();
+                int monasteryRewards=0;
                 foreach(var reward in p.rewards)
                 {
+                    if(reward?.unit==MountainMonasteryBuilder)
+                        Require(rules.Entity(MountainMonasteryBuilder)!=null&&diplomacy.civilization==Ethiopian&&
+                            ++monasteryRewards<diplomacy.age&&reward.count==1&&string.IsNullOrEmpty(reward.technology)&&
+                            reward.crates.Equals(new Cost()),"Mountain Monastery Builder age reward");
                     if(!string.IsNullOrEmpty(reward?.shipmentSource))
                         Require(ValidMexicanCoastalReward(s,i,reward)&&coastalRewards.Add((reward.shipmentSource,reward.shipmentSender)),"Mexican coastal delivery");
                     if(reward?.unit==FieldWorksWagon)
@@ -756,8 +762,11 @@ namespace Frontier
                         ++dojos[e.owner]<=DojoLimit&&(e.Complete||e.wagonFoundation),"Dojo ownership, foundation or limit");
                 if(definition.id is IncaRidgeworksTrain or IncaRidgeCitadel&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3,"Ridgeworks ownership");
+                if(definition.id==MountainMonasteryBuilder&&e.Alive&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization==Ethiopian&&s.players[e.owner].state.age>=2,"Monastery Builder ownership");
                 Require(!e.wagonFoundation||e.Alive&&!e.Complete&&e.owner>=0&&e.paidConstruction.Equals(new Cost())&&
                     (definition.id=="dock"&&rules.Entity(DockWagon)!=null||
+                     definition.id==MountainMonastery&&rules.Entity(MountainMonasteryBuilder)!=null&&s.players[e.owner].state.civilization==Ethiopian||
                      definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
                      definition.id==IncaRidgeCitadel&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3||
@@ -850,6 +859,10 @@ namespace Frontier
                     if(order.kind==OrderKind.DeployDock)
                         Require(definition.id==DockWagon&&e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
                             order.target==0&&SpyglassMapPoint(order.point),"Dock Wagon deployment");
+                    if(order.kind==OrderKind.DeployMonastery)
+                        Require(definition.id==MountainMonasteryBuilder&&e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
+                            s.players[e.owner].state.civilization==Ethiopian&&order.target==0&&SpyglassMapPoint(order.point)&&
+                            ReferenceEquals(order,saved.orders[0]),"Mountain Monastery Builder deployment");
                     if(order.kind==OrderKind.DeployBank)Require(definition.id==BankWagon&&e.Alive&&e.Complete&&e.garrisonedIn==0&&e.owner>=0&&
                         s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&order.target==0&&SpyglassMapPoint(order.point),
                         "Bank Wagon deployment");

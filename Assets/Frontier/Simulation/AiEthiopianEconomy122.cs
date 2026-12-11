@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Frontier
 {
@@ -41,6 +42,33 @@ namespace Frontier
                 if(AiResourceContinuity072.TryConstructionWorker(world,player,definition,mine.position,workers,threats,out _))
                     return mine;
             return null;
+        }
+
+        private bool DeployEthiopianMonasteryBuilder(List<EntityState> own,AiGatherRoutes074 routes)
+        {
+            if(Unfinished(own,World.MountainMonastery))return false;
+            var builder=own.Find(unit=>unit.def.id==World.MountainMonasteryBuilder&&unit.orders.Count>0&&
+                unit.orders.Peek().kind==OrderKind.DeployMonastery);
+            if(builder!=null)return true;
+            builder=own.Find(unit=>unit.def.id==World.MountainMonasteryBuilder&&unit.orders.Count==0&&
+                !unit.hold&&world.CanConstruct(unit,World.MountainMonastery));
+            if(builder==null)return false;
+            var definition=world.Rules.Entity(World.MountainMonastery);
+            EntityState site=null;
+            float distance=float.MaxValue;
+            foreach(var mine in world.Entities)
+            {
+                if(mine.def.id!="mine"||mine.remaining<=140||!routes.PointSafe(mine.position))continue;
+                var delta=builder.position-mine.position;
+                if(delta.sqrMagnitude>=distance||world.MonasteryBuilderDeploymentReason(player,mine.position,builder.id)!="")continue;
+                var direction=delta.sqrMagnitude>.01f?delta.normalized:Vector2.right;
+                float reach=Mathf.Max(definition.width,definition.depth)*.5f+builder.def.radius+1.5f;
+                var approach=world.Navigation.NearestWalkable(mine.position+direction*reach,builder.def.radius);
+                if(!routes.OrdinaryPathSafe(builder,approach))continue;
+                distance=delta.sqrMagnitude;site=mine;
+            }
+            return site!=null&&Send(new GameCommand{kind=CommandKind.Build,actors=new[]{builder.id},
+                item=World.MountainMonastery,point=site.position}).accepted;
         }
 
         private bool BuildEthiopianMonastery(List<EntityState> own,List<EntityState> workers,EntityState mine,

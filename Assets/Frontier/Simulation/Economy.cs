@@ -54,7 +54,7 @@ namespace Frontier
             CaliforniaWagonCanDeploy(actor,buildingId):!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon or DockWagon)return false;
+            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon or DockWagon or MountainMonasteryBuilder)return false;
             if(IsPalisadeGate(foundation.def.id))
                 return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
                     foundation.palisadeGatePolicy==PalisadeGatePolicy.Automatic&&
@@ -281,6 +281,13 @@ namespace Frontier
                         return BeginWagonDeployment(c,wagon,c.item,OrderKind.DeployCaliforniaWagon);
                 }
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
+            if(c.kind==CommandKind.Build&&c.item==MountainMonastery)
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var builder=Get(actor);
+                    if(builder?.def.id==MountainMonasteryBuilder&&builder.owner==c.player&&CanConstruct(builder,MountainMonastery))
+                        return BeginWagonDeployment(c,builder,MountainMonastery,OrderKind.DeployMonastery);
+                }
             if(c.kind==CommandKind.Build&&c.item=="dock")
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
@@ -351,11 +358,7 @@ namespace Frontier
                 var cost=EntityCost(c.player,d);Pay(c.player,cost,workers[0].id,"Foundation "+d.name);
                 var placed=Spawn(c.item,c.player,c.point,false);placed.paidConstruction=cost;ApplyPrefab(placed);
                 if(c.item==MountainMonastery)
-                {
-                    var mine=VisibleMonasteryMine(c.player,c.point,.1f);
-                    placed.monasteryMine=mine.id;
-                    Emit("MonasteryLinked",c.player,placed.id,"Mountain Monastery claims coin mine",mine.remaining,mine.id);
-                }
+                    LinkMountainMonastery(placed,VisibleMonasteryMine(c.player,c.point,.1f));
                 if(c.item==LakotaTribalMarketplace)
                 {
                     var mine=VisibleTribalMarketplaceMine(c.player,d,c.point);
@@ -375,7 +378,7 @@ namespace Frontier
             {
                 if(b==null||!b.Alive||b.owner!=c.player||b.def.kind!=EntityKind.Building)return CommandResult.Fail("Select your building");
                 if(b.Complete)return CommandResult.Fail("Only unfinished construction can be refunded");
-                if(b.wagonFoundation&&(b.def.id is IncaRidgeCitadel or "bank"||ExpeditionRushActive&&IsFieldWorksBuilding(b.owner,b.def.id)))
+                if(b.wagonFoundation&&(b.def.id is IncaRidgeCitadel or "bank" or MountainMonastery||ExpeditionRushActive&&IsFieldWorksBuilding(b.owner,b.def.id)))
                 {Remove(b);return CommandResult.Ok(b.def.name+" construction cancelled");}
                 Refund(c.player,b.paidConstruction*Rules.constructionRefund,b.id,"Construction cancellation");Remove(b);return CommandResult.Ok("Construction cancelled; 75% refunded");
             }
@@ -605,6 +608,7 @@ namespace Frontier
                 float speed=.5f*(crewRate+leadRate);
                 if(b.wagonFoundation&&b.def.id=="trade_post")speed+=2;
                 if(b.wagonFoundation&&b.def.id=="dock")speed*=2;
+                if(b.wagonFoundation&&b.def.id==MountainMonastery)speed+=MonasteryBuilderSpeed-1;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
                 if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
@@ -826,6 +830,8 @@ namespace Frontier
                 p.rewards.Add(new RewardJob{unit=CoveredWagon,count=1});
             if(p.civilization==Inca&&Rules.Entity(IncaCourier)!=null)
                 p.rewards.Add(new RewardJob{unit=IncaCourier,count=1});
+            if(GrantsMonasteryBuilder(p.id))
+                p.rewards.Add(new RewardJob{unit=MountainMonasteryBuilder,count=1});
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
@@ -876,9 +882,10 @@ namespace Frontier
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
-            var receiver=d?.id==IncaCourier?Entities.Find(e=>e.owner==p.id&&e.Alive&&e.Complete&&e.def.id=="town"):
+            var receiver=d?.id is IncaCourier or MountainMonasteryBuilder?Entities.Find(e=>e.owner==p.id&&e.Alive&&e.Complete&&e.def.id=="town"):
                 d?.waterborne==true?FindNavalReceiver(p.id):FindReceiver(p.id);
-            if(receiver==null){reward.waiting=d?.waterborne==true?"Naval reward needs a completed harbor":"Age reward needs a town center or watchtower";return;}
+            if(receiver==null){reward.waiting=d?.waterborne==true?"Naval reward needs a completed harbor":
+                d?.id==MountainMonasteryBuilder?"Monastery Builder needs a completed Town Center":"Age reward needs a town center or watchtower";return;}
             if(d?.id==BrazilVolunteer&&reward.unit==BrazilVolunteer&&HasBrazilRevolution(p.id))
             {DeliverBrazilReinforcements(p,reward,receiver,d);return;}
             if(d!=null)
@@ -888,10 +895,10 @@ namespace Frontier
                 string limit=d.id==IncaCourier?IncaCourierLimitReason(p.id,count,reward):
                     UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
                 if(limit!=""){reward.waiting=limit;return;}
-                if(d.id is not (CoveredWagon or IncaRidgeworksTrain or FieldWorksWagon)&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
+                if(d.id is not (CoveredWagon or IncaRidgeworksTrain or FieldWorksWagon or MountainMonasteryBuilder)&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
                 {reward.waiting=palace?"Mosque reinforcements need housing":"Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
-                bool found=d.id==FieldWorksWagon
+                bool found=d.id is FieldWorksWagon or MountainMonasteryBuilder
                     ?FindSpawnPositions(receiver,count,d.radius,out var positions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,count,d,out positions);
                 if(!found){reward.waiting=palace?"Mosque reinforcements landing blocked":"Age reward arrival blocked";return;}
@@ -910,6 +917,7 @@ namespace Frontier
             string churchReform=ChurchRewardTechnology(reward);
             if(d?.id==FieldWorksWagon)Emit("FieldWorksAgeWagonArrived",p.id,receiver.id,"Age advancement delivered a Field Works Wagon",count);
             else if(d?.id==IncaCourier)Emit("IncaAgeCourierArrived",p.id,receiver.id,"Free Road Courier arrived",count);
+            else if(d?.id==MountainMonasteryBuilder)Emit("MonasteryBuilderArrived",p.id,receiver.id,d.name,count);
             else if(churchReform!=null)Emit("BritishChurchReinforcementsArrived",p.id,receiver.id,Rules.Tech(churchReform).name,reward.count);
             else Emit("AgeRewardArrived",p.id,receiver.id,d?.id==CoveredWagon?"Portuguese Covered Wagon arrived":
                 UsesWonderAges(p.id)?"Wonder reward arrived":"Governor reward arrived");
