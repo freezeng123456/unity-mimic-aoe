@@ -797,6 +797,7 @@ namespace Frontier
             var supportingMarch=!hostilitiesPaused&&!underAttack&&armyPlan.Phase==AiArmyPhase072.March&&world.HasSpanishUnction(player)
                 ?armyPlan.WaveMembers:null;
             medicalSupport.ReviewSupport(own,army,economicThreats,home,supportingMarch);
+            if(hausa)ReviewHausaGriots(own,combatEnemies,economicThreats,soldierCount,supportReserve,investMedical);
             // Support scouting spends only after military queues and research,
             // so an Envoy cannot consume the first available skirmisher budget.
             ReviewScouts075(own,workers,economicThreats,progressReserve+workerReserve+bankReserve+specialReserve+civilizationResearchReserve+siegeReserve,!saveForAge&&!underAttack&&workers.Count>=12);
@@ -2027,6 +2028,8 @@ namespace Frontier
             }
             switch(card.id)
             {
+                case World.TimbuktuUniversityCard:
+                    return underAttack?-16:own.Exists(e=>e.Alive&&e.def.id==World.Griot)?26:72;
                 case World.GobarauMinaretCard:
                     return !underAttack&&own.Exists(e=>e.Complete&&e.def.id==World.HausaUniversity)?30:-25;
                 case World.MassinaMadrasahsCard:

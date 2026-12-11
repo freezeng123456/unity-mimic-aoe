@@ -16,9 +16,10 @@ namespace Frontier
         public float WeaponPeriod(EntityState unit, bool melee, EntityState target = null)
         {
             if (unit.def.id == CavalryArcher && target?.def.kind == EntityKind.Building)
-                return 3;
+                return GriotIntimidated(unit)?3/.6f:3;
             float period = AttackInterval(unit.def, melee);
-            return !melee && unit.def.id == "azap" && HasFlightArchery(unit) ? period - .25f : period;
+            if(!melee && unit.def.id == "azap" && HasFlightArchery(unit))period-=.25f;
+            return !melee&&GriotIntimidated(unit)?period/.6f:period;
         }
     }
 }

@@ -15223,6 +15223,49 @@
         "church"
       ],
       "killXp": 25
+    },
+    {
+      "id": "hausa_griot",
+      "name": "Griot",
+      "description": "Heals and inspires nearby troops. Right-click a friendly building to speed up its work. Target enemy troops to disrupt their ranged attacks.",
+      "producer": "hausa_university",
+      "civilization": "hausa",
+      "kind": 0,
+      "tags": 8193,
+      "cost": {
+        "coin": 150
+      },
+      "hp": 260,
+      "radius": 0.4,
+      "speed": 4.5,
+      "vision": 18,
+      "time": 40,
+      "age": 2,
+      "population": 2,
+      "trainingLimit": 5,
+      "batch": 1,
+      "canReceiveHealing": true,
+      "healer": true,
+      "healRate": 10,
+      "healRange": 16,
+      "damage": 2,
+      "damageKind": 2,
+      "range": 16,
+      "minRange": 2,
+      "period": 1,
+      "windup": 0.25,
+      "projectileSpeed": 0,
+      "rangedResist": 0.1,
+      "meleeDamage": 15,
+      "meleePeriod": 1.5,
+      "meleeBonuses": [
+        {
+          "tags": 1024,
+          "multiplier": 3
+        }
+      ],
+      "trainXp": 15,
+      "killXp": 15
     }
   ],
   "techs": [
@@ -24239,6 +24282,14 @@
       "building": "",
       "civilization": "hausa",
       "age": 3
+    },
+    {
+      "id": "hausa_timbuktu_university",
+      "name": "University of Timbuktu",
+      "description": "Ships one Griot and one University Builder. Increases your University build limit by one.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2
     }
   ],
   "cards": [
@@ -31124,6 +31175,17 @@
       "civilization": "hausa",
       "age": 3,
       "tech": "hausa_massina_madrasahs",
+      "travel": 36
+    },
+    {
+      "id": "hausa_timbuktu_university_card",
+      "name": "University of Timbuktu",
+      "description": "Ships one Griot and one University Builder. Increases your University build limit by one.",
+      "civilization": "hausa",
+      "age": 2,
+      "unit": "hausa_griot",
+      "count": 1,
+      "tech": "hausa_timbuktu_university",
       "travel": 36
     }
   ],

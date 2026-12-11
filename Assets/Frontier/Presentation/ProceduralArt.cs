@@ -505,6 +505,8 @@ namespace Frontier
                 rig.WeaponPivot=Pivot(rig.RightHand,"Weapon pivot",Vector3.zero);
                 EthiopianAbunEquipment122(root,rig,rig.HealerBody);
             }
+            else if(entity.def.id==World.Griot)
+                AddGriotDrum(rig.HealerBody,team);
             else
                 AddHealerBook(rig,new Color(.87f,.83f,.69f),new Color(.21f,.12f,.065f));
             if(entity.def.id=="malta_surgeon")
@@ -595,14 +597,16 @@ namespace Frontier
         {
             // Original support silhouettes: long unarmed robes, an Ottoman
             // wrapped turban or a European square cap, and a joint-bound book.
-            bool imam=e.def.id=="imam",missionary=e.def.id=="missionary",priestess=e.def.id==World.IncaPriestess;rig.Unarmed=true;
+            bool imam=e.def.id=="imam",missionary=e.def.id=="missionary",priestess=e.def.id==World.IncaPriestess,
+                griot=e.def.id==World.Griot;rig.Unarmed=true;
             float seat=0;
             if(missionary){seat=rig.RiderSeatHeight=.95f;Horse(root,rig,team,new Color(.54f,.47f,.39f));}
             Color linen=new Color(.87f,.83f,.69f),cloth=imam?new Color(.72f,.72f,.58f):new Color(.16f,.18f,.20f);
             if(missionary)cloth=new Color(.36f,.24f,.15f);
             if(priestess)cloth=new Color(.40f,.19f,.19f);
+            if(griot)cloth=new Color(.34f,.26f,.17f);
             Color skin=new Color(.77f,.59f,.40f),leather=new Color(.21f,.12f,.065f);
-            if(priestess)skin=new Color(.60f,.37f,.24f);
+            if(priestess||griot)skin=new Color(.60f,.37f,.24f);
             rig.HealerBody=Pivot(root,"Medical torso pivot",Vector3.up*seat);var body=rig.HealerBody;
             Section(body,priestess?"Andean woven wrap":missionary?"Missionary riding habit":imam?"Imam long kaftan":"Priest full cassock",new Vector3(0,.79f,0),new Vector2(.74f,.51f),new Vector2(.52f,.37f),1.05f,cloth);
             Section(body,"Medical fitted shoulders",new Vector3(0,1.24f,0),new Vector2(.53f,.38f),new Vector2(.57f,.40f),.23f,cloth);
@@ -691,7 +695,24 @@ namespace Frontier
                 Tube(rig.HealerBook,"Clay medicine bowl",Vector3.zero,.24f,.09f,.025f,new Color(.66f,.34f,.19f));
                 Section(rig.HealerBook,"Medicinal leaves",Vector3.up*.025f,new Vector2(.18f,.18f),new Vector2(.17f,.17f),.035f,new Color(.33f,.43f,.23f));
             }
+            else if(griot)AddGriotDrum(body,team);
             else AddHealerBook(rig,linen,leather);
+        }
+        private static void AddGriotDrum(Transform body,Color team)
+        {
+            var drum=Pivot(body,"Talking drum",new Vector3(-.28f,.97f,.28f));
+            drum.localRotation=Quaternion.Euler(18,0,-55);
+            var wood=new Color(.43f,.25f,.14f);
+            Section(drum,"Upper drum shell",new Vector3(0,.12f,0),new Vector2(.19f,.19f),new Vector2(.31f,.31f),.24f,wood);
+            Section(drum,"Lower drum shell",new Vector3(0,-.12f,0),new Vector2(.31f,.31f),new Vector2(.19f,.19f),.24f,wood);
+            Part(drum,"Drumhead",PrimitiveType.Cylinder,Vector3.up*.25f,new Vector3(.32f,.02f,.32f),new Color(.83f,.71f,.50f));
+            for(int i=0;i<6;i++)
+            {
+                float angle=i*Mathf.PI/3;
+                var rim=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*.15f;
+                Beam(drum,"Tension cord",rim+Vector3.up*.23f,rim-Vector3.up*.23f,.018f,.018f,team);
+            }
+            Beam(body,"Drum shoulder strap",new Vector3(.16f,1.32f,.24f),drum.localPosition,.075f,.032f,wood*.72f);
         }
         private static void AddHealerBook(UnitRig rig,Color linen,Color leather)
         {

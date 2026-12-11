@@ -33,6 +33,7 @@ namespace Frontier
                 World.ForestRifleman=> "skirmisher",
                 World.DesertBowman=>"fulani_archer",
                 World.DuneGuard or World.LeviedGunner=>"maigadi",
+                World.Griot=>World.Abun,
                 World.DesertRider=>"hausa_raider",
                 World.SennarHorseman=>"lifidi_knight",
                 World.Harquebusier or World.MountedRifleman or World.ArmoredPistoleer=>"dragoon",

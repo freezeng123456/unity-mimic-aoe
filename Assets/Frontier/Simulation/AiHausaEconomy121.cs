@@ -32,6 +32,46 @@ namespace Frontier
 
         private int DesiredHausaHerd()=>world.Players[player].age>=3?4:2;
 
+        private void ReviewHausaGriots(List<EntityState> own,List<EntityState> enemies,
+            List<EntityState> threats,int soldiers,Cost reserve,bool invest)
+        {
+            var definition=world.Rules.Entity(World.Griot);
+            if(definition==null)return;
+            var griot=own.Find(unit=>unit.def.id==World.Griot&&unit.garrisonedIn==0);
+            if(griot==null)
+            {
+                if(!invest||soldiers<6||world.UnitCountIncludingProduction(player,World.Griot)>0||
+                    !CanSpend(world.UnitCost(player,definition),reserve))return;
+                var campus=own.Find(site=>site.def.id==World.HausaUniversity&&site.Complete&&site.queue.Count==0&&
+                    world.ProductionReason(player,site,World.Griot)=="");
+                if(campus!=null)Send(new GameCommand{kind=CommandKind.Train,actors=new[]{campus.id},item=World.Griot});
+                return;
+            }
+
+            var order=griot.orders.Count==0?null:griot.orders.Peek();
+            if(griot.healingTarget!=0||order?.kind==OrderKind.Heal||order?.kind==OrderKind.Embark)return;
+            var patient=own.Find(unit=>unit.Military&&unit.hp<world.MaxHp(unit)*.75f&&
+                world.EdgeDistance(griot,unit)<=world.HealRange(griot)&&world.HealingTargetReason(player,griot,unit)=="");
+            if(patient!=null&&Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Heal,
+                actors=new[]{griot.id},target=patient.id}).accepted)return;
+            var enemy=soldiers>=4?enemies.Find(unit=>unit.def.range>4&&world.CanAttackTarget(griot,unit)&&
+                world.EdgeDistance(griot,unit)<=15&&own.Exists(ally=>ally.Military&&!ally.def.waterborne&&
+                    (ally.position-griot.position).sqrMagnitude<12*12)):null;
+            if(enemy!=null)
+            {
+                if(order?.kind!=OrderKind.Attack||order.target!=enemy.id)
+                    Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Attack,actors=new[]{griot.id},target=enemy.id});
+                return;
+            }
+            if(armyPlan.Phase!=AiArmyPhase072.Muster||!AiResourceContinuity072.Safe(world,player,griot.position,threats))return;
+
+            var siteToInspire=own.Find(site=>site.def.kind==EntityKind.Building&&
+                (!site.Complete||site.queue.Count>0||site.def.id==World.HausaUniversity)&&
+                (site.position-griot.position).sqrMagnitude<20*20&&AiResourceContinuity072.Safe(world,player,site.position,threats));
+            if(siteToInspire!=null&&(order?.kind!=OrderKind.Inspire||order.target!=siteToInspire.id))
+                Send(new GameCommand{kind=CommandKind.Order,order=OrderKind.Inspire,actors=new[]{griot.id},target=siteToInspire.id});
+        }
+
         private Cost HausaHerdForecast(List<EntityState> own,bool savingForAge)
             =>!savingForAge&&world.Players[player].age>=2&&
                 own.Exists(site=>site.def.id==World.HausaMarket&&site.Complete)&&

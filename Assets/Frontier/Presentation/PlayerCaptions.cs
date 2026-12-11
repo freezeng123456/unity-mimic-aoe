@@ -40,7 +40,8 @@ namespace Frontier
                 else
                 {
                     var actor=world.Get(ev.entity);bool visibleActor=actor!=null&&world.IsVisible(viewer,actor);
-                    text=visibleActor&&(actor.def.tags&(Tags.Artillery|Tags.Naval))!=0?"[Cannon fire]":"[Gunfire]";
+                    text=visibleActor&&actor.def.id==World.Griot?"[Talking drum]":
+                        visibleActor&&(actor.def.tags&(Tags.Artillery|Tags.Naval))!=0?"[Cannon fire]":"[Gunfire]";
                 }
             }
             if(text==null)return;float now=Time.unscaledTime;

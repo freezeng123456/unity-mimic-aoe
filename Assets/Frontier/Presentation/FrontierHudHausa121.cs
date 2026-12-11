@@ -44,7 +44,8 @@ namespace Frontier
         private static string HausaSummary121(World world,EntityState site)=>site.def.id switch
         {
             World.HausaUniversity=>BuildPlacementPreview079.UniversityIncomeLabel(world.HausaUniversityRate(site),
-                site.hausaUniversityXp,world.HausaUniversityLinks(site)),
+                site.hausaUniversityXp,world.HausaUniversityLinks(site))+
+                (world.GriotInspiring(site)!=null?" · Griot":""),
             World.HausaMarket=>"Keep Zebu within 12 for Influence or sell the oldest for wood or coin.",
             World.HausaZebu=>$"Maturity {site.hausaCattleAge/World.HausaMatureAge:P0} · {world.HausaCattleInfluenceRate(site):0.##} Influence/s\nSale value {world.HausaCattleSaleValue(site,true)}W or {world.HausaCattleSaleValue(site,false)}C",
             World.HausaPalace=>"Spend Influence on Maigadi, artillery or troops unlocked by your alliances.",

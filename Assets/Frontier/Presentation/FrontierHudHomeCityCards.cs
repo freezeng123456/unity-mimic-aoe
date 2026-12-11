@@ -65,6 +65,7 @@ namespace Frontier
             if(unit!=null||resource||tokens>0)
             {
                 string amount=tokens>0?tokens.ToString():World.PairedFleetSteamer(card.id)!=null?"2 SHIPS":
+                    card.id==World.TimbuktuUniversityCard?"×2":
                     unit!=null?"×"+(World.IsPaidMercenaryShipment(card)?World.MercenaryShipmentCount(card):HomeCityCargoCount(card)):
                     ShortCost(card.crates*homeCrateMultiplier112);
                 visual.quantity=Label(button.transform,amount,new Rect(4,height-22,height-8,18),15,ink);

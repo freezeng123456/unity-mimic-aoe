@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveGriotRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveUniversityDistrictRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSomaliEconomyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveColonialAllianceRules(previous)&&hash==RulesHash(previous))return true;
@@ -471,6 +472,9 @@ namespace Frontier
                 if(Array.IndexOf(p.technologies,MassinaMadrasahs)>=0)
                     Require(p.state.civilization==Hausa&&p.state.age>=3&&rules.Card(MassinaMadrasahsCard)!=null&&
                         PoliticalCardDelivered(p,MassinaMadrasahsCard),"Massina Madrasahs delivery");
+                if(Array.IndexOf(p.technologies,TimbuktuUniversity)>=0)
+                    Require(p.state.civilization==Hausa&&p.state.age>=2&&rules.Card(TimbuktuUniversityCard)!=null&&
+                        PoliticalCardDelivered(p,TimbuktuUniversityCard),"University of Timbuktu delivery");
                 Require(ValidPapalGuardTechnologies(p),"Spanish Papal Guard technology prerequisites");
                 Require(ValidPortugueseOrdenancaPlayer(rules,p),"Portuguese Ordenança prerequisites");
                 ValidateOttomanPalacePlayer(rules,p,s.time,Require);
@@ -614,6 +618,10 @@ namespace Frontier
                     (e.cordBindUntil==0||e.Alive&&IsCordBindTarget(definition)),"weighted cord bind");
                 Require(SnapshotCodec.Finite(e.meleeSnareUntil)&&e.meleeSnareUntil>=0&&e.meleeSnareUntil<=s.time+MeleeSnareSeconds+.001f&&
                     (e.meleeSnareUntil==0||e.Alive&&e.owner>=0&&CanBeMeleeSnared(definition)),"melee snare");
+                Require(SnapshotCodec.Finite(e.griotIntimidatedUntil)&&e.griotIntimidatedUntil>=0&&
+                    e.griotIntimidatedUntil<=s.time+GriotIntimidationSeconds+.001f&&
+                    (e.griotIntimidatedUntil==0||rules.Entity(Griot)!=null&&e.Alive&&e.owner>=0&&
+                        definition.kind==EntityKind.Unit&&!definition.waterborne),"Griot intimidation");
                 Require(e.hillsideWound.pulses==0||e.Alive&&e.Complete&&e.garrisonedIn==0&&IsHillsideWoundTarget(definition),
                     "hillside arrow target");
                 if(e.Alive&&definition.id==IncaCourier)
@@ -948,6 +956,13 @@ namespace Frontier
                         e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3&&
                         order.target==0&&SpyglassMapPoint(order.point),"Ridgeworks deployment");
                     if(order.kind==OrderKind.Heal)Require(definition.healer&&e.owner>=0&&order.target>0,"healing order capability");
+                    if(order.kind==OrderKind.Inspire)
+                    {
+                        var inspiration=Array.Find(s.entities,site=>site?.state?.id==order.target);
+                        Require(definition.id==Griot&&e.owner>=0&&e.garrisonedIn==0&&
+                            inspiration?.state.owner==e.owner&&rules.Entity(inspiration.definition)?.kind==EntityKind.Building,
+                            "Griot inspiration order");
+                    }
                     if(order.kind==OrderKind.Convert)Require(definition.id==IncaPriestess&&e.Alive&&e.Complete&&e.garrisonedIn==0&&
                         order.target>0&&order.target<s.nextId&&order.target!=e.id&&order.elapsed>=0&&order.elapsed<=6.6f,
                         "Inca conversion order");

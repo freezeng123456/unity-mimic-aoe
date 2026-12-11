@@ -110,6 +110,7 @@ namespace Frontier
         {
             if(actor==null||target==null||!actor.Alive||!target.Alive||target.def.kind==EntityKind.Resource||actor.def.civilian||actor.def.damage<=0||!IsHostileTarget(actor.owner,target))return false;
             if(actor.def.id==MexicanHacienda&&!HasFirepower(actor))return false;
+            if(actor.def.id==Griot)return target.def.kind==EntityKind.Unit&&!target.def.waterborne;
             if(actor.def.id==Morutaru&&target.def.kind!=EntityKind.Building&&!target.def.waterborne)return false;
             if(actor.def.waterborne==target.def.waterborne)return true;
             // Weapons cannot make a melee contact between the bridge/shore and

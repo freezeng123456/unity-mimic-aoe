@@ -78,6 +78,9 @@ namespace Frontier.Tests
             game.Hud.CloseResearchPalette();
             game.Hud.ShowHomeCity();yield return Ready();
             yield return Click(ButtonCenter(FindButton("PALACE INTRIGUE  ·  AGE 2")));
+            for(int frame=0;frame<12&&!player.shipments.Any(job=>job.card==World.PalaceIntrigueCard);frame++)
+                yield return null;
+            Assert.IsTrue(player.shipments.Any(job=>job.card==World.PalaceIntrigueCard),game.Notice);
             world.Tick(world.Rules.Card(World.PalaceIntrigueCard).travel+.1f);
             yield return Ready();
             Assert.IsTrue(world.HasPalaceIntrigue(0));

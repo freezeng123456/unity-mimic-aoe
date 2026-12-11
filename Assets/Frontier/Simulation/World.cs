@@ -136,6 +136,7 @@ namespace Frontier
             var e=new EntityState{id=nextId++,owner=owner,def=d,position=position,previousPosition=position,origin=position,
                 autoHeal=d.healer,hp=complete?d.hp:Mathf.Max(1,d.hp*.05f),construction=complete?1:0,remaining=d.amount,rally=position+new Vector2(0,-d.depth*.5f-3)};
             Entities.Add(e);byId[e.id]=e;
+            if(d.id==Griot)griots.Add(e);
             if(complete)UniversityDistrictBuildingCompleted(e);
             if(d.kind==EntityKind.Building)SetBuildingObstacle(e,true);
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
@@ -171,6 +172,7 @@ namespace Frontier
             if(e.def.id==MountainMonasteryBuilder||AllianceBuilderProject(e.def.id)!=null)e.orders.Clear();
             e.cordBindUntil=0;
             e.meleeSnareUntil=0;
+            e.griotIntimidatedUntil=0;
             e.hillsideWound=default;
             if(e.owner>=0&&Players[e.owner].LandShipmentReceiverId==e.id)Players[e.owner].LandShipmentReceiverId=0;
             if(e.def.kind==EntityKind.Building&&!GateClearsPublicRoute(e))SetBuildingObstacle(e,false);
@@ -338,7 +340,8 @@ namespace Frontier
                     Fog.At(c.player,survey.position)==VisibilityState.Unexplored))
                 return CommandResult.Fail("Choose a previously scouted resource site");
             var target=c.order==OrderKind.SurveyResource?null:Get(c.target);
-            bool targeted=c.order==OrderKind.Attack||c.order==OrderKind.Gather||c.order==OrderKind.Build||c.order==OrderKind.Repair||c.order==OrderKind.Garrison||c.order==OrderKind.Claim||c.order==OrderKind.Manufacture;
+            bool targeted=c.order is OrderKind.Attack or OrderKind.Gather or OrderKind.Build or OrderKind.Repair or
+                OrderKind.Garrison or OrderKind.Claim or OrderKind.Manufacture or OrderKind.Inspire;
             if(targeted&&(target==null||!IsVisible(c.player,target)))return CommandResult.Fail("Target is not currently visible");
             if(c.order==OrderKind.Gather&&target.def.id==MountainMonastery)
             {
@@ -425,6 +428,7 @@ namespace Frontier
                 if(c.order==OrderKind.Manufacture&&(!e.Worker||e.def.waterborne))continue;
                 if(c.order==OrderKind.Garrison&&!CanUseShelter(e,target))continue;
                 if(c.order==OrderKind.Attack&&!CanAttackTarget(e,target))continue;
+                if(c.order==OrderKind.Inspire&&!CanGriotInspire(e,target))continue;
                 if(c.order==OrderKind.Repair&&!(e.Worker&&target.def.kind==EntityKind.Building||e.def.repairArtillery&&(target.def.tags&Tags.Artillery)!=0))continue;
                 if(e.def.civilian&&(orderKind==OrderKind.Attack||orderKind==OrderKind.AttackMove))continue;
                 if(patrol||orderKind==OrderKind.Attack||orderKind==OrderKind.AttackMove||c.order==OrderKind.Build||c.order==OrderKind.Claim)BreakStealth075(e);
@@ -508,9 +512,15 @@ namespace Frontier
         }
         private void RebuildSpatial()
         {
+            griots.Clear();
             foreach(var bucket in spatial.Values)bucket.Clear();
             foreach(var e in Entities)if(e.Alive&&e.garrisonedIn==0)
-            {int key=Mathf.FloorToInt(e.position.x/8)+Mathf.FloorToInt(e.position.y/8)*32;if(!spatial.TryGetValue(key,out var bucket)){bucket=new List<EntityState>();spatial[key]=bucket;}bucket.Add(e);}
+            {
+                if(e.def.id==Griot)griots.Add(e);
+                int key=Mathf.FloorToInt(e.position.x/8)+Mathf.FloorToInt(e.position.y/8)*32;
+                if(!spatial.TryGetValue(key,out var bucket)){bucket=new List<EntityState>();spatial[key]=bucket;}
+                bucket.Add(e);
+            }
             // Valid saved entity arrays can arrive in a different order. Keep
             // neighbor scans identical to incremental cross-bucket movement.
             foreach(var bucket in spatial.Values)for(int i=1;i<bucket.Count;i++)

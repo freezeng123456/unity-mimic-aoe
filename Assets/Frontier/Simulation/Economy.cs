@@ -98,8 +98,8 @@ namespace Frontier
             string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
             if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
             if(id==NativeEmbassy&&!MayFoundNativeEmbassy(player))return "Secure a settlement alliance before building a Native Embassy";
-            if(id==HausaUniversity&&UniversityDistrictsEnabled&&UnitCountIncludingProduction(player,id)>=HausaUniversityLimit)
-                return "University limit reached ("+HausaUniversityLimit+")";
+            if(id==HausaUniversity&&UniversityDistrictsEnabled&&UnitCountIncludingProduction(player,id)>=UniversityLimit(player))
+                return "University limit reached ("+UniversityLimit(player)+")";
             string contractLimit=ContractHouseLimitReason(player,id);
             if(contractLimit!="")return contractLimit;
             if(!ageWonder&&!fieldWorks&&!(earlyDock&&id=="dock")&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
@@ -622,7 +622,7 @@ namespace Frontier
                 if(b.wagonFoundation&&b.def.id=="dock")speed*=2;
                 if(b.wagonFoundation&&b.def.id==MountainMonastery)speed+=MonasteryBuilderSpeed-1;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
-                speed*=GobarauRate(b,constructing:true);
+                speed*=GobarauRate(b,constructing:true)*GriotBuildingRate(b);
                 if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
                 float delta=dt*speed/Mathf.Max(1,b.def.time);
                 b.construction=Mathf.Min(1,b.construction+delta);b.hp=Mathf.Min(MaxHp(b),b.hp+delta*MaxHp(b)*.95f);
@@ -760,7 +760,7 @@ namespace Frontier
                 return;
             }
             if(j.kind is "Train" or "Research" or "Age" or TradeUpgradeJob)
-                dt*=GobarauRate(b,constructing:false);
+                dt*=GobarauRate(b,constructing:false)*GriotBuildingRate(b,j);
             if(b.def.id=="workshop"&&(j.kind=="Train"||j.kind=="Manufacture"))
             {
                 int artisans=AssignedArtisans(b);if(artisans==0){b.status="Assign settlers to manufacture";return;}
@@ -950,6 +950,8 @@ namespace Frontier
             var d=(card.id is SpanishReconquistaCard or TexasSettlementCard)&&cargoCount==0?null:ShipmentUnit(p.id,card);
             List<Vector2> unitPositions=null,escortPositions=null,settlerPositions=null,wagonPositions=null;
             var secondShip=AdditionalNavalCargo(card);
+            var universityBuilder=card.id==TimbuktuUniversityCard?Rules.Entity(HausaBuilder):null;
+            List<Vector2> universityBuilderPositions=null;
             var companies=AdditionalMercenaryCargo(card.id);
             List<(EntityDef unit,List<Vector2> points)> companyLandings=null;
             List<Vector2> pairedPositions=null;
@@ -1007,13 +1009,20 @@ namespace Frontier
             }
             if(d!=null&&unitPositions==null&&pairedPositions==null)
             {
-                bool found=d.id==DockWagon||IsPaidMercenaryShipment(card)&&!d.waterborne||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
+                bool found=d.id==DockWagon||universityBuilder!=null||IsPaidMercenaryShipment(card)&&!d.waterborne||receiver.def.id is HaudRelay or IncaTambo or IncaCourier
                     ?FindSpawnPositions(receiver,cargoCount,d.radius,out unitPositions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,cargoCount,d,out unitPositions);
                 if(!found){shipment.waiting="Arrival area blocked";return;}
             }
             var landPositions=d?.waterborne==false&&unitPositions!=null?new List<Vector2>(unitPositions):null;
             float landRadius=d?.radius??0;
+            if(universityBuilder!=null)
+            {
+                if(!FindSpawnPositions(receiver,1,universityBuilder.radius,out universityBuilderPositions,landPositions,landRadius,sameDryLand:true))
+                {shipment.waiting="Clear room for the University Builder";return;}
+                landPositions??=new List<Vector2>();
+                landPositions.Add(universityBuilderPositions[0]);landRadius=Mathf.Max(landRadius,universityBuilder.radius);
+            }
             if(wagonPositions!=null)
             {
                 landPositions.AddRange(wagonPositions);
@@ -1108,6 +1117,11 @@ namespace Frontier
             if(companyLandings!=null)
                 foreach(var (company,points) in companyLandings)
                     foreach(var point in points)Spawn(company.id,p.id,point);
+            if(universityBuilderPositions!=null)
+            {
+                var builder=Spawn(HausaBuilder,p.id,universityBuilderPositions[0]);
+                Emit("TimbuktuUniversityBuilder",p.id,receiver.id,"University Builder arrived",1,builder.id);
+            }
             if(wagonPositions!=null)
             {
                 var delivered=Spawn(PastureWagon,p.id,wagonPositions[0]);
@@ -1143,8 +1157,10 @@ namespace Frontier
             RecordSpanishAgeDelivery(p);
             int arrived=cargoCount;
             foreach(var (_,count) in companies)arrived+=count;
+            if(universityBuilderPositions!=null)arrived+=universityBuilderPositions.Count;
             Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??
-                (livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop||IsPaidMercenaryShipment(card)?arrived:shipment.quotedUnits));
+                (livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop||IsPaidMercenaryShipment(card)||
+                    universityBuilderPositions!=null?arrived:shipment.quotedUnits));
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
@@ -1268,7 +1284,7 @@ namespace Frontier
             float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
             return (e.def.speed*factor+burst)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
                 CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e)*
-                CombatMovementFactor(e)*(FullSteamActive(e,Time)?FullSteamSpeedFactor:1);
+                CombatMovementFactor(e)*(FullSteamActive(e,Time)?FullSteamSpeedFactor:1)*GriotMarchRate(e);
         }
         public float GatherRate(EntityState worker,EntityState resource)
         {

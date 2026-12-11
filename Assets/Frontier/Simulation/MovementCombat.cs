@@ -41,6 +41,7 @@ namespace Frontier
                 UnitOrder order=e.orders.Count>0?e.orders.Peek():null;
                 if(order!=null&&(order.kind==OrderKind.Attack||order.kind==OrderKind.AttackMove||order.kind==OrderKind.Build||order.kind==OrderKind.Claim))BreakStealth075(e);
                 if(order!=null&&order.kind==OrderKind.Heal){TickHealApproach076(e,order,dt);continue;}
+                if(order?.kind==OrderKind.Inspire){TickGriotInspiration(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.Convert){TickIncaConversion(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.Scout){TickScoutOrder075(e,order,dt);continue;}
                 if(order!=null&&order.kind==OrderKind.SurveyResource){TickResourceSurvey(e,order,dt);continue;}
@@ -116,7 +117,7 @@ namespace Frontier
                 {
                     float distance=WeaponDistance(e,enemy);bool melee=UsesMelee(e,enemy,distance);
                     float range=melee?1.4f:RangedRange(e,enemy);
-                    float minimum=MinimumWeaponRange(e,enemy);
+                    float minimum=MinimumWeaponRange(e,enemy,melee);
                     if(distance>=minimum&&distance<=range+.1f)
                     {
                         e.path.Clear();e.facing=(enemy.position-e.position).normalized;
@@ -269,7 +270,7 @@ namespace Frontier
             float distance=WeaponDistance(actor,target);
             bool melee=UsesMelee(actor,target,distance);
             float range=melee?1.4f:RangedRange(actor,target);
-            return distance>=MinimumWeaponRange(actor,target)&&distance<=range+.1f;
+            return distance>=MinimumWeaponRange(actor,target,melee)&&distance<=range+.1f;
         }
         private EntityState FindEnemy(EntityState e)
         {
@@ -436,7 +437,7 @@ namespace Frontier
             float distance=WeaponDistance(e,target);
             // A target can cross the inner boundary while the weapon is preparing.
             // Abort only this pending shot; the already committed reload stays spent.
-            if(distance<MinimumWeaponRange(e,target)){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
+            if(distance<MinimumWeaponRange(e,target,melee)){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
             if(distance>range+1)return;
             BlockHealing076(e);
             bool navalVolley=TexasMarineNavalTarget(e,target);
@@ -458,7 +459,8 @@ namespace Frontier
                 multiplier+=RangedBonusAddition(e,target.def.tags);
             }
             damage*=multiplier;
-            if(kind==DamageKind.Melee&&TexasSaberReady(e,target))
+            if(e.def.id==Griot&&!melee)FireGriotIntimidation(e,target,damage);
+            else if(kind==DamageKind.Melee&&TexasSaberReady(e,target))
                 damage=FireTexasSaber(e,target);
             else if(melee||e.def.projectileSpeed<=0)
             {

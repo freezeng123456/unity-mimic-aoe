@@ -1164,6 +1164,7 @@ namespace Frontier
             int tokens=World.ShipmentInfluenceTokens(card.id);
             if(tokens>0)return "Collect tokens: "+tokens+" Influence";
             var unit=game.Rules.Entity(card.unit);
+            if(card.id==World.TimbuktuUniversityCard)return "1 Griot + 1 University Builder · University limit +1";
             if(World.PairedFleetSteamer(card.id) is string secondShip)
                 return "1 Ironclad + 1 Steamer · "+(unit.population+game.Rules.Entity(secondShip).population)+" population";
             if(unit!=null)

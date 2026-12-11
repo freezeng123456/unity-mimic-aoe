@@ -5,7 +5,7 @@ namespace Frontier
 {
     public sealed class EventAudio : MonoBehaviour
     {
-        public enum SoundCategory { Gun,Cannon,Melee,Impact,Notice,Bow,Footstep,Hoof,Wheel,Woodcut,Mine,Handling,Build,Heal }
+        public enum SoundCategory { Gun,Cannon,Melee,Impact,Notice,Bow,GriotDrum,Footstep,Hoof,Wheel,Woodcut,Mine,Handling,Build,Heal }
         private sealed class Channel { public AudioSource source;public bool notice,activity;public float last=-999,until;public int actor;public float baseVolume; }
         private GameController game;
         private PlayerSettingsService settings;
@@ -37,6 +37,7 @@ namespace Frontier
             clips[SoundCategory.Cannon]=Synthesize("Cannon report",70,.3f,.8f);
             clips[SoundCategory.Melee]=Synthesize("Melee contact",320,.075f,.3f);
             clips[SoundCategory.Impact]=Synthesize("Impact",110,.09f,.5f);
+            clips[SoundCategory.GriotDrum]=Synthesize("Talking drum",155,.16f,.18f);
             foreach(NoticeCue cue in System.Enum.GetValues(typeof(NoticeCue)))if(cue!=NoticeCue.None)notices[cue]=NoticeSoundClips.Create(cue);
             foreach(var category in new[]{SoundCategory.Footstep,SoundCategory.Hoof,SoundCategory.Wheel,SoundCategory.Woodcut,SoundCategory.Mine,SoundCategory.Handling,SoundCategory.Build,SoundCategory.Heal})
                 clips[category]=ActivitySoundClips.Create(category);
@@ -51,7 +52,8 @@ namespace Frontier
                 var source=game.World.Get(ev.entity);
                 bool melee=CombatFeedback.IsMeleeFire(ev);
                 if(source?.def.id=="meiji_grenadier"&&!melee)return;
-                category=melee?SoundCategory.Melee:ev.message==World.RidgeJavelinFire||ProceduralArt.FiresArrow(source?.def.id)?SoundCategory.Bow:
+                category=melee?SoundCategory.Melee:source?.def.id==World.Griot?SoundCategory.GriotDrum:
+                    ev.message==World.RidgeJavelinFire||ProceduralArt.FiresArrow(source?.def.id)?SoundCategory.Bow:
                     source!=null&&(source.def.tags&(Tags.Artillery|Tags.Naval))!=0?SoundCategory.Cannon:SoundCategory.Gun;
             }
             else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)

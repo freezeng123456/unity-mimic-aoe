@@ -31,7 +31,7 @@ namespace Frontier
             if(university==null||!HausaSite(university.owner,university,HausaUniversity))return 0;
             float rate=UniversityDistrictsEnabled?HausaUniversityLinks(university).Income:
                 LegacyUniversityHasAnchor(university.owner,university.position)?.9f:.45f;
-            return rate*HausaUniversityIncomeFactor(university.owner);
+            return rate*HausaUniversityIncomeFactor(university.owner)*GriotBuildingRate(university);
         }
 
         public float HausaUniversityIncomeFactor(int player)

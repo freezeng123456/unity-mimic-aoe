@@ -860,6 +860,7 @@ namespace Frontier
                     else if(game.World.AreEnemies(LocalPlayer,target.owner)||World.Guardian(target)){if(!actor.def.civilian&&game.World.CanAttackTarget(actor,target))kind=OrderKind.Attack;}
                     else if(target.owner==LocalPlayer&&target.def.transportShip&&!actor.def.waterborne)kind=OrderKind.Embark;
                     else if(target.owner==LocalPlayer&&target.def.id=="dock"&&actor.def.waterborne&&actor.hp<game.World.MaxHp(actor)-1)kind=OrderKind.DockRepair;
+                    else if(game.World.CanGriotInspire(actor,target))kind=OrderKind.Inspire;
                     else if(target.owner==LocalPlayer&&target.def.kind==EntityKind.Building)
                     {if(!target.Complete&&game.World.CanConstruct(actor,target))kind=OrderKind.Build;else if((target.def.id is World.MountainMonastery or World.LakotaTribalMarketplace or World.MexicanHacienda)&&game.World.CanGather(actor,target))kind=OrderKind.Gather;else if(target.def.id==World.LakotaCommunityPlaza){if(actor.Worker&&target.Complete)kind=OrderKind.Garrison;}else if(target.def.id==World.IncaPlaza){if(game.World.CanAttendIncaCeremony(actor,target))kind=OrderKind.Garrison;}else if(actor.Worker&&target.Complete&&target.def.id=="workshop")kind=OrderKind.Manufacture;else if(actor.Worker&&target.hp<game.World.MaxHp(target)-1)kind=OrderKind.Repair;else if(target.Complete&&target.def.garrison>0)kind=OrderKind.Garrison;}
                     else if(game.World.HealingTargetReason(LocalPlayer,actor,target)=="")kind=OrderKind.Heal;

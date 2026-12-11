@@ -8,6 +8,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveDistrictRules(RuleCatalog rules)
         {
+            HausaGriotTests.RemoveGriotRules(rules);
             rules.cards=rules.cards.Where(card=>card.id is not (World.GobarauMinaretCard or World.MassinaMadrasahsCard)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.GobarauMinaret or World.MassinaMadrasahs)).ToArray();
             rules.Entity(World.HausaUniversity).description=

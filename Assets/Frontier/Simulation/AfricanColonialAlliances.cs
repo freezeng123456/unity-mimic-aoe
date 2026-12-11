@@ -83,7 +83,7 @@ namespace Frontier
         {
             EmbassyBuilder when civilization==Hausa=>technologies.Contains(AkanCharter)||technologies.Contains(BerberCharter),
             EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
-            HausaBuilder=>civilization==Hausa&&technologies.Contains(HausaCharter),
+            HausaBuilder=>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
             _=>false
         };
@@ -95,7 +95,7 @@ namespace Frontier
             string project=AllianceBuilderProject(builder?.def.id);
             if(builder==null||leader==null||builder.owner!=player||project==null||
                 !CanReceiveAllianceBuilder(builder.def.id,leader.civilization,leader.technologies)||!CanConstruct(builder,project))
-                return "Select a builder granted by your alliance";
+                return "Select a builder granted by an alliance or shipment";
             string reason=CanBuild(player,project,point,true);
             return reason!=""?reason:WagonSiteReservationReason(player,point,builderId,project,OrderKind.DeployAlliance);
         }
