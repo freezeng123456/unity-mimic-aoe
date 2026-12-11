@@ -36,15 +36,23 @@ namespace Frontier
             if(producer.def.id is not (World.HausaUniversity or World.MountainMonastery))return false;
             var leader=world.Players[player];
             int reserve=leader.age>=3?190:115;
+            if(producer.def.id==World.MountainMonastery&&world.HasSomaliAlliance(player))
+            {
+                if(world.Layout.HasWater&&world.Rules.Tech(World.BerberaSeaport)!=null&&!world.IndependenceActive&&
+                    !world.BerberaFishingBonus(player))return Research(World.BerberaSeaport);
+                if(Research(World.SomaliCoinage))return true;
+            }
             foreach(var technology in world.Rules.techs)
             {
                 if(technology.building!=producer.def.id||!World.IsColonialResearch(technology.id)||
                     !leader.technologies.Contains(technology.requires))continue;
-                if(leader.influence>=world.InfluenceCost(player,technology.id)+reserve&&
-                    world.ProductionReason(player,producer,technology.id,true)==""&&
-                    Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=technology.id}).accepted)return true;
+                if(Research(technology.id))return true;
             }
             return false;
+
+            bool Research(string item)=>leader.influence>=world.InfluenceCost(player,item)+reserve&&
+                world.ProductionReason(player,producer,item,true)==""&&
+                Send(new GameCommand{kind=CommandKind.Research,actors=new[]{producer.id},item=item}).accepted;
         }
     }
 }

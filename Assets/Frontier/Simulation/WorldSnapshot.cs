@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveSomaliEconomyRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveColonialAllianceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMonasteryBuilderRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAfricanShipmentRules(previous)&&hash==RulesHash(previous))return true;
@@ -414,6 +415,9 @@ namespace Frontier
                         Array.IndexOf(p.technologies,LoyalWarriors)>=0),"shipment Influence payment");
                     Require(!shipment.hausaCattle||p.state.civilization==Hausa&&rules.Card(ShipLoyalWarriors)!=null,
                         "Hausa shipment livestock");
+                    if(shipment.berberaFishingBoat)
+                        Require(!independence&&ValidSomaliResearchOwner(rules,p,BerberaSeaport,savedLayout.HasWater)&&
+                            Array.IndexOf(p.technologies,BerberaSeaport)>=0,"Berbera fishing boat shipment receipt");
                     if(IsAfricanShipmentCard(card.id))Require(shipment.hausaCattle==(p.state.civilization==Hausa),"African shipment livestock receipt");
                     if(IsMercenaryShipmentCard(card.id)||IsAfricanShipmentCard(card.id))
                     {
@@ -467,6 +471,7 @@ namespace Frontier
                 var coastalRewards=new HashSet<(string,int)>();
                 var contractorRewards=new HashSet<string>();
                 int colonialCharters=0,allianceTokenRewards=0,allianceBuilderRewards=0;
+                var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
                     if(IsColonialCharter(technology))
@@ -475,10 +480,21 @@ namespace Frontier
                     if(IsColonialResearch(technology))
                         Require(rules.Tech(technology) is TechDef research&&research.civilization==diplomacy.civilization&&
                             Array.IndexOf(p.technologies,research.requires)>=0,"African alliance research");
+                    if(SomaliEconomyResearch(technology))
+                        Require((technology!=BerberaSeaport||!independence)&&ValidSomaliResearchOwner(rules,p,technology,savedLayout.HasWater),
+                            "Somali economy research");
                 }
                 int monasteryRewards=0;
                 foreach(var reward in p.rewards)
                 {
+                    if(!string.IsNullOrEmpty(reward?.technology))
+                        Require(IsPalaceResearch(reward.technology)||reward.technology==BerberaSeaport||
+                            AllianceInfluenceReward(reward.technology)>0,"technology reward type");
+                    if(reward?.technology==BerberaSeaport)
+                        Require(!independence&&savedLayout.HasWater&&Array.IndexOf(p.technologies,BerberaSeaport)>=0&&
+                            berberaRewards.Add(reward.unit)&&reward.crates.Equals(new Cost())&&string.IsNullOrEmpty(reward.shipmentSource)&&
+                            (reward.unit==DockWagon&&reward.count==1||reward.unit=="fishing_boat"&&reward.count>0&&
+                                reward.count<=p.state.shipsSent-p.shipments.Length),"Berbera port reward");
                     if(AllianceInfluenceReward(reward?.technology)>0)
                         Require(Array.IndexOf(p.technologies,reward.technology)>=0&&++allianceTokenRewards==1&&
                             string.IsNullOrEmpty(reward.unit)&&reward.count==0&&reward.crates.Equals(new Cost()),"African alliance tokens");
@@ -762,6 +778,9 @@ namespace Frontier
                 }
                 if(independence&&definition.id=="trade_post")
                     Require(e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
+                if(definition.id=="trade_post"&&e.tradeMode==ResourceKind.Influence)
+                    Require(e.owner>=0&&AllowsTradeInfluence(rules,s.players[e.owner].state.civilization,s.tradeRouteTier,independence),
+                        "African trade route Influence delivery");
                 if(e.prospectedMine)
                     Require(definition.id=="mine"&&e.owner==-1&&e.Complete&&e.remaining>=0&&e.remaining<=ProspectedGold,
                         "prospected gold seam");
@@ -971,6 +990,9 @@ namespace Frontier
                     else
                     {
                         Require(ValidInfluenceOrder(rules,e.owner>=0?s.players[e.owner]:null,e,definition,job,quote),"Influence production receipt");
+                        if(SomaliEconomyResearch(job.item))
+                            Require((job.item!=BerberaSeaport||!independence)&&
+                                ValidSomaliResearchOwner(rules,s.players[e.owner],job.item,savedLayout.HasWater),"Somali economy research receipt");
                         influencePaidPopulation[e.owner]+=job.population;
                     }
                     bool known=false;

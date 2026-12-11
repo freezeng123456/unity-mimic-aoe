@@ -200,14 +200,16 @@ namespace Frontier
         private void TickPoliticalRewards(PlayerState player)
         {
             var head=player.rewards[0];DeliverReward(player,head);
-            if(head.shipmentSource==MichoacanFishermen&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
+            if((head.shipmentSource==MichoacanFishermen||head.technology==BerberaSeaport)&&
+                player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
             {DeliverReward(player,player.rewards[1]);return;}
             if(head.technology==NewOrderInfantryTechnology&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
             {DeliverReward(player,player.rewards[1]);return;}
             if(UsesInfluence(player.civilization)&&player.rewards.Count>1&&ReferenceEquals(player.rewards[0],head))
             {
                 bool BuilderOrTokens(RewardJob reward)=>reward.unit==MountainMonasteryBuilder||
-                    AllianceBuilderProject(reward.unit)!=null||AllianceInfluenceReward(reward.technology)>0;
+                    AllianceBuilderProject(reward.unit)!=null||AllianceInfluenceReward(reward.technology)>0||
+                    reward.technology==BerberaSeaport;
                 var next=player.rewards[1];
                 if(BuilderOrTokens(head)||BuilderOrTokens(next))DeliverReward(player,next);
             }

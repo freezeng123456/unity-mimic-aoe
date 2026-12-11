@@ -33,6 +33,8 @@ namespace Frontier
             JesuitSchools=>new InfluenceOrder(Ethiopian,MountainMonastery,150,JesuitCharter,true),
             PortuguesePowder=>new InfluenceOrder(Ethiopian,MountainMonastery,160,PortugueseCharter,true),
             SomaliRunners=>new InfluenceOrder(Ethiopian,MountainMonastery,120,SomaliCharter,true),
+            BerberaSeaport=>new InfluenceOrder(Ethiopian,MountainMonastery,500,EthiopianSomaliAlliance,true),
+            SomaliCoinage=>new InfluenceOrder(Ethiopian,MountainMonastery,450,EthiopianSomaliAlliance,true),
             _=>default
         };
 

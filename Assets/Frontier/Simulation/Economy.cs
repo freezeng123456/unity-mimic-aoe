@@ -194,6 +194,7 @@ namespace Frontier
             if(research)
             {
                 var t=Rules.Tech(item);if(t==null)return "Unknown technology";
+                if(t.id==BerberaSeaport&&(!Layout.HasWater||IndependenceActive))return "Requires a water map with Home City shipments";
                 if(t.id==EmbassyArmsTrade&&!HasTribalEmbassy(p.civilization))return "Requires a native civilization";
                 string building=ResearchBuilding(t);
                 bool texasLevy=t.id==TexasLevy;
@@ -473,7 +474,7 @@ namespace Frontier
                     card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote,paidInfluence=influence,
-                    hausaCattle=HausaShipmentCattle(c.player)});
+                    hausaCattle=HausaShipmentCattle(c.player),berberaFishingBoat=BerberaFishingBonus(c.player)});
                 Emit("ShipmentSent",c.player,0,shipmentName,quote);
                 return CommandResult.Ok("Shipment requested: "+shipmentName);
             }
@@ -1131,6 +1132,7 @@ namespace Frontier
             if(card.id==CaliforniaBearFlagCard)CompleteBearFlagMobilization(p,receiver);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
             p.shipments.Remove(shipment);
+            if(shipment.berberaFishingBoat)QueueBerberaFishingBoat(p);
             CompleteMexicanCoastalShipment(p,card,shipment);
             RecordSpanishAgeDelivery(p);
             int arrived=cargoCount;
@@ -1197,6 +1199,8 @@ namespace Frontier
             var ratios=new Dictionary<int,float>();foreach(var e in Entities)if(e.Alive&&e.owner==player)ratios[e.id]=e.hp/MaxHp(e);
             p.technologies.Add(id);foreach(var e in Entities)if(ratios.TryGetValue(e.id,out float ratio))e.hp=MaxHp(e)*ratio;
             Emit("Technology",player,0,id+" applied once to matching current and future entities");
+            if(id==BerberaSeaport&&BerberaFishingBonus(player))
+                p.rewards.Add(new RewardJob{unit=DockWagon,technology=BerberaSeaport,count=1});
             if(id==TexasBurnetPermit){RefreshTexasFlagHealth();RefreshWorldVisibility();}
             if(id==MississippiSteamers)RefreshWorldVisibility();
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
@@ -1263,6 +1267,9 @@ namespace Frontier
         {
             var player=Players[worker.owner];float factor=1;
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
+            if(player.technologies.Contains(SomaliCoinage)&&
+                (resource.def.id=="mine"&&(worker.Worker||worker.def.id==Abun)||resource.def.id==HumpbackWhale&&worker.def.fishingBoat))
+                factor+=.1f;
             float terrainBonus=resource.def.id=="mine"?Rules.Civ(player.civilization).mineGatherMultiplier:1;
             if(player.civilization==Portuguese&&(resource.def.id is "deer" or Sheep or "berry"))terrainBonus=1.05f;
             if(worker.Worker&&!worker.def.waterborne&&resource.def.resource==ResourceKind.Coin&&player.consulateRelation==DutchConsulate)terrainBonus*=1.1f;

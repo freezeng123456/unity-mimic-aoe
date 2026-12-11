@@ -181,7 +181,8 @@ namespace Frontier.Tests
             Assert.AreEqual(54*(1-world.MeleeResistance(horse)),bayonet.amount,.002f);
             Until(world,()=>!world.NizamAssaultActive(wing),9);
             Assert.AreEqual(NizamStance.Stagger,wing.nizamStance);
-            Assert.AreEqual(4.25f,world.Speed(wing),.001f);
+            float snare=world.MeleeSnareRemaining(wing)>0?World.MeleeSnaredSpeed:1;
+            Assert.AreEqual(4.25f*snare,world.Speed(wing),.001f);
             Assert.That(world.NizamAssaultCooldownRemaining(0),Is.InRange(81.8f,82f));
         }
 

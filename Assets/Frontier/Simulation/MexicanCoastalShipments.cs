@@ -74,7 +74,8 @@ namespace Frontier
 
         private bool DeliverCoastalReward(PlayerState player,RewardJob reward)
         {
-            if(reward.shipmentSource==GulfOfMexico)
+            bool berbera=reward.technology==BerberaSeaport;
+            if(reward.shipmentSource==GulfOfMexico||berbera&&reward.unit==DockWagon)
             {
                 var receiver=FindReceiver(player.id);
                 if(receiver==null){reward.waiting="Dock Wagon needs a completed land receiver";return true;}
@@ -83,10 +84,11 @@ namespace Frontier
                 {reward.waiting="Dock Wagon needs a clear exit";return true;}
                 var delivered=Spawn(DockWagon,player.id,sites[0]);
                 player.rewards.Remove(reward);
-                Emit("GulfDockWagonArrived",player.id,receiver.id,"Team Dock Wagon",1,delivered.id);
+                Emit(berbera?"BerberaDockWagonArrived":"GulfDockWagonArrived",player.id,receiver.id,
+                    berbera?"Berbera Dock Wagon":"Team Dock Wagon",1,delivered.id);
                 return true;
             }
-            if(reward.shipmentSource!=MichoacanFishermen)return false;
+            if(reward.shipmentSource!=MichoacanFishermen&&!(berbera&&reward.unit=="fishing_boat"))return false;
             var boat=Rules.Entity("fishing_boat");
             var harbor=FindNavalReceiver(player.id);
             if(harbor==null){reward.waiting="Fishing boats need a completed harbor";return true;}
@@ -105,7 +107,8 @@ namespace Frontier
                 reward.count-=count;
                 if(reward.count==0)player.rewards.Remove(reward);
                 else reward.waiting=reward.count+" fishing boats awaiting launch";
-                Emit("MichoacanBoatsArrived",player.id,available.id,"Michoacán fishing boats launched",count);
+                Emit(berbera?"BerberaBoatsArrived":"MichoacanBoatsArrived",player.id,available.id,
+                    berbera?"Berbera fishing boats launched":"Michoacán fishing boats launched",count);
                 return true;
             }
             reward.waiting="Fishing boats need a clear berth";

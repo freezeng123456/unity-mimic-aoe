@@ -145,8 +145,12 @@ namespace Frontier
             if(e?.def.id==IncaHouse)return SetIncaHouseResource(c,e);
             if(e!=null&&IsShrine(e.def.id))return SetShrineMode(c,e);
             if(e==null||!e.Alive||e.owner!=c.player||e.def.id!="trade_post"||!e.Complete)return CommandResult.Fail("Select your completed trading post");
-            if(c.index<0||c.index>3)return CommandResult.Fail("Unknown trade resource");
-            if(c.index>0&&!CanSelectTradeResources(c.player))return CommandResult.Fail(IndependenceActive?"Requires Stagecoach":"Requires Stagecoach or Cargo Ledgers");
+            if(c.index<(int)ResourceKind.None||c.index>(int)ResourceKind.Influence)return CommandResult.Fail("Unknown trade resource");
+            if(c.index==(int)ResourceKind.Influence)
+            {
+                if(!CanSelectTradeInfluence(c.player))return CommandResult.Fail("Influence delivery requires an African civilization and Stagecoach");
+            }
+            else if(c.index>0&&!CanSelectTradeResources(c.player))return CommandResult.Fail(IndependenceActive?"Requires Stagecoach":"Requires Stagecoach or Cargo Ledgers");
             e.tradeMode=(ResourceKind)c.index;Emit("TradeMode",c.player,e.id,TradeDeliveryName(e.tradeMode));return CommandResult.Ok("Trade delivery mode changed");
         }
         private void TickLandmarks(float dt,float tradeSpeed)
@@ -190,6 +194,7 @@ namespace Frontier
                 var p=Players[post.owner];float factor=p.technologies.Contains("cargo_ledgers")?Rules.landmarks.tradeUpgradeMultiplier:1;
                 factor*=ConsulateCrateMultiplier(post.owner);
                 if(PolishCharteredTrade(post))factor*=1.3f;
+                if(p.technologies.Contains(SomaliCoinage))factor*=1.3f;
                 var values=Rules.landmarks.tradeResources;
                 if(post.tradeMode==ResourceKind.None)
                 {
@@ -214,8 +219,12 @@ namespace Frontier
         }
         private void CreditTrade(EntityState post,int socket,ResourceKind resource,float amount)
         {
-            var player=Players[post.owner];var credit=ResourceCost(resource,amount);
-            player.resources+=credit;player.tradeIncome+=credit;
+            if(resource==ResourceKind.Influence)ChangeInfluence(post.owner,amount);
+            else
+            {
+                var player=Players[post.owner];var credit=ResourceCost(resource,amount);
+                player.resources+=credit;player.tradeIncome+=credit;
+            }
             Emit("TradeDelivery",post.owner,post.id,resource.ToString(),amount,socket);
         }
         private bool Observes(EntityState observer,EntityState target)

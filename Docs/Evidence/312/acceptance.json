@@ -1,0 +1,74 @@
+{
+  "candidate": 312,
+  "baselineCommit": "2eac7db693aa539811a0aa5cce44912768892cae",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "754e452c289b37b33fb34be3b9a0fbc802caf42781b1be0bff575c17df3ec510",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "842f027b8cc7e697da3767434c871e795025b515ea74a1784c86bfcdde5935f8",
+    "Assets/Frontier/Presentation/FrontierHudConsulate109.cs": "7ed0378806f0e3944b6bd9bfaaab385a7dd1ec3cb56309fe1e98bdaf8bc26212",
+    "Assets/Frontier/Presentation/FrontierHudHomeCityCards.cs": "f1acb476dc3213ba587477ebfae09f22bb62fd63f1dc787daef23398556db5a8",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "66bed420cc588dc5c33b3fc2721cbdd36fac243bb92a61de3133f7b3db6cbeaa",
+    "Assets/Frontier/Simulation/Economy.cs": "3240fe66a49adcd3106b0418bd149efdf82e76c499e858e4b5e153d8f81be63b",
+    "Assets/Frontier/Simulation/InfluenceEconomy122.cs": "dc1bd4782dc13dc5cb99ce962856916353b4fc10dbd53098c6b0cff448fba6ef",
+    "Assets/Frontier/Simulation/Landmarks.cs": "a82c7fb4c9e91edb68fb694c5d3759cdc33d403055e56e98b8be8b532dc1ea7e",
+    "Assets/Frontier/Simulation/MexicanCoastalShipments.cs": "f408681b076a3b0895d1a8ef9c379b079464c939522e364fcf4b3939b06ac927",
+    "Assets/Frontier/Simulation/Model.cs": "c3ee53f39a0eca48708122d70030407b830d84a7f8ed82c0cbc4167543b22530",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "f0dd46141ff751aea9e82276e303402742a99ff33733cb772e12fb3005d9f208",
+    "Assets/Frontier/Simulation/OttomanPalace.cs": "4417d1d5bde2ee3d00d4fd070151e42c9dfe8256d94c82a343c0dab701e90578",
+    "Assets/Frontier/Simulation/RevolutionSystems071.cs": "953f4ae0afe4bdc9540b1aad44fbca79149a3c8c707699ad3ef4b5a85748c0e9",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "dda83edf411e221052128bba5c0be1b3de641de27cd5c57f0e77d0c8563758c4",
+    "Assets/Frontier/Simulation/SomaliEconomy.cs": "5aca3a3495940f664f120016e86a58bec92ffe8aac5d169e977aa05ea427aa95",
+    "Assets/Frontier/Simulation/SomaliEconomy.cs.meta": "9252d3ea6381ffefe7380ab144f673fb243bbb9ebc59c721b6a735086fc9950d",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "bb6f8f260c79ea3551b155820b655eb615c35618ec3cb89d84735ab84eda93b6",
+    "Assets/Frontier/Tests/EditMode/AfricanColonialAllianceTests.cs": "a5bb9a0a7da60abb96129b1bc37496d2940c794d4e4cf3135ce526594b5c92bf",
+    "Assets/Frontier/Tests/EditMode/OttomanPalace167Tests.cs": "8cc117c25e28a7b74fbdddd4de94c607c51770cc2cdba8ea5df88e22620ad069",
+    "Assets/Frontier/Tests/EditMode/SomaliEconomyTests.cs": "f6afbd086587be534dc282c15e28e6479330acfed62cd2b0ce4bbd392ec895c1",
+    "Assets/Frontier/Tests/EditMode/SomaliEconomyTests.cs.meta": "82e23ca7f0e35615432f84cfce682bf13d06ebba015923ae64456f907b362e52",
+    "Assets/Frontier/Tests/PlayMode/SomaliEconomyInputTests.cs": "32dae6e4959c05985ff0b3e7e8c18c6f302acb51396f049de537f735288c432b",
+    "Assets/Frontier/Tests/PlayMode/SomaliEconomyInputTests.cs.meta": "2d3663c0b2fea2ceb2f1f19eb1c43ce4dad69a68c55130e7233dfed5f0218ae9",
+    "Assets/Resources/Rules.json": "7a9fe5532ac6ea234e3543e6f6a5ff8c91b7325a801098ab735f867777800c5f"
+  },
+  "editMode": {
+    "uniquePassed": 127,
+    "regression": {
+      "passed": 126,
+      "total": 127,
+      "sha256": "095cb4bf14e87475b7b13141a649e7d357048a8aeec2900e6a947fe33049cc41",
+      "filter": "^Frontier\\.Tests\\.(SomaliEconomyTests|AfricanColonialAllianceTests|MonasteryBuilderTests|AfricanShipmentTests|AfricanRecruitmentTests|EthiopianMonastery122Tests|EthiopianSkirmishAi122Tests|HausaInfluence121Tests|HausaSkirmishAi121Tests|MexicanCoastalShipmentTests|TradeRouteUpgrades096Tests|Independence102Tests|PortugueseCommerceTests|AiResourceContinuity072Tests|EarlyFederalFleetTests|LanWire068Tests|SkirmishSaveTests|ReplayTests|OttomanPalace167Tests)\\.",
+      "localPath": "Builds/SomaliEconomy312/edit-final.xml"
+    },
+    "ottomanRetest": {
+      "passed": 6,
+      "total": 6,
+      "sha256": "dfd9924d77c98a29701759ed93798082069e46111f338091d0178ab05fe95627",
+      "filter": "^Frontier\\.Tests\\.OttomanPalace167Tests\\.",
+      "localPath": "Builds/SomaliEconomy312/edit-ottoman.xml"
+    },
+    "ottomanBaseline": {
+      "passed": 0,
+      "total": 1,
+      "sha256": "3aa5d1129506f48db6a808386acf6f0f8090ea4f47d0070c1fab482ebba07cb2",
+      "filter": "^Frontier\\.Tests\\.OttomanPalace167Tests\\.StandGroundAndSuratAssaultRetainTheirStateAfterRestore$",
+      "localPath": "Builds/SomaliEconomy312/baseline-ottoman.xml"
+    }
+  },
+  "playMode": {
+    "passed": 79,
+    "total": 79,
+    "sha256": "461782f5d02a4a40bf18f32af8a2aa065109334e8f8b15177ffdefb45af0d9f6",
+    "filter": "^Frontier\\.Tests\\.(SomaliEconomyInputTests|AfricanColonialAllianceInputTests|MonasteryBuilderInputTests|AfricanShipmentInputTests|AfricanRecruitmentInputTests|MexicanCoastalShipmentInputTests|EarlyFederalFleetInputTests|WaterInput061Tests|NavalMissionInputTests|ResearchPaletteUiTests|ProductionOverview264Tests|ClassicCivilizationUiTests|OrderedInputTests|PlacementFeedback079Tests|TradeRouteUpgrades096UiTests|PortugueseCommerceInputTests)\\.",
+    "localPath": "Builds/SomaliEconomy312/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=Berbera Seaport RESEARCH world=0.000 frame=1551",
+    "FRONTIER_UI action=DEPLOY DOCK world=35.100 frame=1555",
+    "FRONTIER_UI action=700 INFLUENCE TOKENS  ·  AGE 2 Collect tokens: 700 Influence world=64.200 frame=1563",
+    "FRONTIER_UI action=Influence world=35.100 frame=1577"
+  ],
+  "sources": [
+    "https://ageofempires.fandom.com/wiki/Somalis_%28Alliance%29",
+    "https://aoe3database.com/technologies/somali-berbera-seaport",
+    "https://aoe3database.com/technologies/somali-coinage",
+    "https://www.ageofempires.com/news/ageiii_de-update-13-27885/"
+  ]
+}

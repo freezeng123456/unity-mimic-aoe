@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveColonialRules(RuleCatalog rules)
         {
+            SomaliEconomyTests.RemoveSomaliRules(rules);
             bool Added(string key)=>key.StartsWith("african_colonial_",StringComparison.Ordinal);
             rules.entities=rules.entities.Where(unit=>!Added(unit.id)).ToArray();
             rules.techs=rules.techs.Where(tech=>!Added(tech.id)).ToArray();

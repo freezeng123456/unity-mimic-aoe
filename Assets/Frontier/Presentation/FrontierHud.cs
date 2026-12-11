@@ -972,11 +972,12 @@ namespace Frontier
             }
             if(socket!=null&&world.NeutralAt(socket.id)!=null)
                 add("SETTLEMENT",()=>ShowNeutralSettlement(socket.id),"Negotiate, recruit allies or research their settlement technology.",true);
-            for(int mode=0;mode<4;mode++)
+            int modeCount=world.CanSelectTradeInfluence(player)?5:4;
+            for(int mode=0;mode<modeCount;mode++)
             {
                 int chosen=mode;
                 string label=world.TradeDeliveryName((ResourceKind)mode);
-                bool enabled=mode==0||world.CanSelectTradeResources(player);
+                bool enabled=mode==0||(mode==(int)ResourceKind.Influence?world.CanSelectTradeInfluence(player):world.CanSelectTradeResources(player));
                 string tooltip=enabled?"Choose the reward paid when the caravan reaches this site."
                     :world.IndependenceActive?"Requires Stagecoach on the route.":"Requires Stagecoach on the route or Cargo Ledgers for your civilization.";
                 add((mode==(int)post.tradeMode?"[ACTIVE] ":"")+label,()=>{

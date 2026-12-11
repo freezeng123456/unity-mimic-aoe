@@ -166,7 +166,7 @@ namespace Frontier
             var pending = new HashSet<string>();
             foreach (var reward in snapshot.rewards)
             {
-                if (string.IsNullOrEmpty(reward?.technology)) continue;
+                if (!IsPalaceResearch(reward?.technology)) continue;
                 var expected = PalaceReinforcements(reward.technology);
                 require(ottoman && expected.count > 0 && expected.unit == reward.unit &&
                     (reward.technology == NewOrderInfantryTechnology ? reward.count > 0 && reward.count <= expected.count : reward.count == expected.count) &&

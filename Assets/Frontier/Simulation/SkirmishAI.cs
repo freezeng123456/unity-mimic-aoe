@@ -446,7 +446,13 @@ namespace Frontier
             if(continuity.Evaluate().TradeBootstrap||p.age>=2&&!underAttack&&!saveForAge&&workers.Count>=16)
                 InvestInRoute(own,workers,economicThreats,monopoly);
             foreach(var post in own)if(post.def.id=="trade_post"&&post.Complete&&world.CanSelectTradeResources(player))
-            {var supply=continuity.Evaluate();var wanted=supply.NeedsWood?ResourceKind.Wood:supply.CoinChannelNeeded?ResourceKind.Coin:p.resources.food<500?ResourceKind.Food:p.resources.coin<500?ResourceKind.Coin:ResourceKind.Wood;if(post.tradeMode!=wanted)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{post.id},index=(int)wanted});}
+            {
+                var supply=continuity.Evaluate();
+                var wanted=supply.NeedsWood?ResourceKind.Wood:supply.CoinChannelNeeded?ResourceKind.Coin:
+                    p.resources.food<500?ResourceKind.Food:p.resources.coin<500?ResourceKind.Coin:
+                    world.CanSelectTradeInfluence(player)&&p.influence<700?ResourceKind.Influence:ResourceKind.Wood;
+                if(post.tradeMode!=wanted)Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{post.id},index=(int)wanted});
+            }
             var routeReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve;
             if(monopoly&&!underAttack&&world.TradeMonopolyReason(player)==""&&CanSpend(World.TradeMonopolyCost,routeReserve+advancementReserve)&&
                 Send(new GameCommand{kind=CommandKind.StartTradeMonopoly}).accepted)progressReserve=advancementReserve;

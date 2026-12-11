@@ -24,6 +24,7 @@ namespace Frontier
             var output=world.ShipmentUnit(player,card);
             string name=output!=original&&output!=null?output.name+" ×"+card.count:world.ShipmentName(player,card);
             if(shipment.quotedUnits>0)name+=" ×"+shipment.quotedUnits;
+            if(shipment.berberaFishingBoat)name+=" + Fishing Boat";
             if(world.IsShipmentBlockaded(player))return name+separator+World.BlockadeShipmentReason;
             float remaining=Mathf.Max(0,card.travel-shipment.elapsed)/world.ShipmentTravelRate(player);
             return name+separator+(shipment.waiting!=""?shipment.waiting:remaining.ToString("0")+"s");
