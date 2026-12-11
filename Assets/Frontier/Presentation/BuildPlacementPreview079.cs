@@ -26,15 +26,17 @@ namespace Frontier
         {
             if(world==null||string.IsNullOrEmpty(id)||!SnapshotCodec.Finite(hover))return default;
             var definition=world?.Rules.Entity(id);
-            bool california=World.CaliforniaWagonProject(world.Get(wagonId)?.def.id)==id;
-            if(player<0||player>=world.Players.Length||definition==null||definition.kind!=EntityKind.Building&&!california)return default;
+            string wagon=world.Get(wagonId)?.def.id;
+            bool california=World.CaliforniaWagonProject(wagon)==id;
+            bool alliance=World.AllianceBuilderCanPlace(wagon,id);
+            if(player<0||player>=world.Players.Length||definition==null||definition.kind!=EntityKind.Building&&!california&&!alliance)return default;
             var point=world.BuildPoint(player,id,hover);
             if(california)
             {
                 string name=id=="mine"?"Prospected Gold Mine":definition.name;
                 return new BuildPlacementPreview079(id,name,point,world.CaliforniaWagonDeploymentReason(player,point,wagonId));
             }
-            if(World.AllianceBuilderCanPlace(world.Get(wagonId)?.def.id,id))
+            if(alliance)
             {
                 string deployment=world.AllianceBuilderDeploymentReason(player,point,wagonId,id);
                 return new BuildPlacementPreview079(id,definition.name,point,deployment,UniversityReady(deployment,"READY · no resource cost"));

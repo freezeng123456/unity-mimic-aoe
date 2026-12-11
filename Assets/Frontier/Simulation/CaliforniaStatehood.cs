@@ -143,17 +143,10 @@ namespace Frontier
 
         private void CompleteCaliforniaWagonDeployment(EntityState wagon,string project,Vector2 site)
         {
+            if(project=="mine"){CompleteGoldProspecting(wagon,site);return;}
             int owner=wagon.owner;
             wagon.orders.Clear();
             RemoveEntity(wagon,-1,true);
-            if(project=="mine")
-            {
-                var mine=Spawn("mine",-1,site);
-                mine.remaining=ProspectedGold;
-                mine.prospectedMine=true;
-                Emit("GoldMineProspected",owner,mine.id,"Prospector opened a gold seam",ProspectedGold,wagon.id,site);
-                return;
-            }
             var foundation=Spawn(project,owner,site,false);
             foundation.wagonFoundation=true;
             foundation.status=foundation.def.name+" under construction";

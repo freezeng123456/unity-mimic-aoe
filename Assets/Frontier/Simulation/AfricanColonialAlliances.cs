@@ -58,7 +58,7 @@ namespace Frontier
             string id when SonghaiAgeChoice(id)=>technologies.Contains(SonghaiCharter),
             _ when YorubaAllianceTech(choice?.tech)=>technologies.Contains(YorubaCharter),
             _ when choice?.tech==FulaniCharter=>technologies.Contains(FulaniCharter),
-            "hausa_akan_alliance_3"=>technologies.Contains(AkanCharter),
+            _ when choice?.tech==HausaAkanAlliance=>HasAlliance(technologies,HausaAkanAlliance),
             "hausa_berber_alliance_3"=>technologies.Contains(BerberCharter),
             "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
             "ethiopian_jesuit_alliance_3"=>technologies.Contains(JesuitCharter),
@@ -66,12 +66,13 @@ namespace Frontier
             _=>false
         };
 
-        static bool EmbassyCharter(ICollection<string> technologies)=>technologies.Contains(AkanCharter)||
+        static bool EmbassyCharter(ICollection<string> technologies)=>HasAlliance(technologies,HausaAkanAlliance)||
             technologies.Contains(BerberCharter)||technologies.Contains(SomaliCharter)||technologies.Contains(YorubaCharter);
 
         public static string AllianceBuilderProject(string unit)=>unit switch
         {
             EmbassyBuilder=>NativeEmbassy,
+            AkanProspector=>"mine",
             HausaBuilder=>HausaUniversity,
             JesuitBuilder=>"church",
             _=>null
@@ -114,7 +115,8 @@ namespace Frontier
 
         static bool CanReceiveAllianceBuilder(string unit,string civilization,ICollection<string> technologies)=>unit switch
         {
-            EmbassyBuilder when civilization==Hausa=>technologies.Contains(AkanCharter)||technologies.Contains(BerberCharter),
+            EmbassyBuilder when civilization==Hausa=>HasAlliance(technologies,HausaAkanAlliance)||technologies.Contains(BerberCharter),
+            AkanProspector=>civilization==Hausa&&HasAlliance(technologies,HausaAkanAlliance)&&technologies.Contains(AkanGoldEconomy),
             EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
             HausaBuilder=>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),

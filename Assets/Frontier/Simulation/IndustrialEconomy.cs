@@ -263,6 +263,7 @@ namespace Frontier
                 wagon.status=name+" deployment waiting: "+reason;order.elapsed=Time+.5f;return;
             }
             if(california){CompleteCaliforniaWagonDeployment(wagon,building,order.point);return;}
+            if(alliance&&wagon.def.id==AkanProspector){CompleteGoldProspecting(wagon,order.point);return;}
             var foundation=Spawn(building,wagon.owner,order.point,false);
             foundation.wagonFoundation=field||town||dojo||pasture||ridge||bank||dock||monastery||alliance;foundation.status=name+" under construction";
             if(monastery)LinkMountainMonastery(foundation,mine);
@@ -285,6 +286,17 @@ namespace Frontier
             }
             Emit(ridge?"RidgeFoundationStarted":dojo?"DojoFoundationStarted":town?"TownFoundationStarted":pasture?"PastureFoundationStarted":"FactoryFoundationStarted",foundation.owner,foundation.id,
                 ridge?"Ridgeworks Pack Train deployed":dojo?"Dojo Rickshaw consumed":town?"Covered wagon consumed":pasture?"Pasture Wagon deployed":"Factory wagon consumed",1,wagon.id);
+        }
+
+        private void CompleteGoldProspecting(EntityState wagon,Vector2 site)
+        {
+            int owner=wagon.owner;
+            wagon.orders.Clear();
+            RemoveEntity(wagon,-1,true);
+            var mine=Spawn("mine",-1,site);
+            mine.remaining=ProspectedGold;
+            mine.prospectedMine=true;
+            Emit("GoldMineProspected",owner,mine.id,"Prospector opened a gold seam",ProspectedGold,wagon.id,site);
         }
 
         private bool SafeWagonApproach(EntityState wagon,Vector2 site,Vector2 point,EntityDef definition)

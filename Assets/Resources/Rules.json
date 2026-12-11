@@ -11382,8 +11382,8 @@
     },
     {
       "id": "hausa_akan_musketeer",
-      "name": "Akan Musketeer",
-      "description": "Alliance infantry with effective bayonets against cavalry. Requires the Akan Alliance and 125 Influence.",
+      "name": "Akan Ankobia",
+      "description": "Alliance infantry with a short blast around the target and bayonets effective against cavalry. Costs 125 Influence.",
       "producer": "hausa_palace",
       "civilization": "hausa",
       "kind": 0,
@@ -11401,7 +11401,8 @@
       "meleeDamage": 16,
       "siegeDamage": 12,
       "range": 12,
-      "period": 2.65,
+      "period": 3,
+      "splash": 1,
       "projectileSpeed": 32,
       "damageKind": 1,
       "rangedResist": 0.1,
@@ -15166,6 +15167,25 @@
       "canReceiveHealing": false,
       "constructs": [
         "mountain_monastery"
+      ],
+      "killXp": 25
+    },
+    {
+      "id": "hausa_akan_prospector",
+      "name": "Gold Prospector Wagon",
+      "description": "Open a gold mine containing 5,000 coin on a clear, visible land site.",
+      "civilization": "hausa",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 13,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "constructs": [
+        "mine"
       ],
       "killXp": 25
     },
@@ -22219,7 +22239,7 @@
     {
       "id": "hausa_akan_alliance",
       "name": "Akan Alliance",
-      "description": "Unlocks Akan Musketeers at the Palace.",
+      "description": "Opens Ankobia recruitment and the two Akan university technologies.",
       "building": "",
       "civilization": "hausa",
       "age": 3
@@ -24270,7 +24290,7 @@
     {
       "id": "african_colonial_akan",
       "name": "Akan Alliance",
-      "description": "Open Akan Mining Partnership at the University.",
+      "description": "Opens Ankobia recruitment and the two Akan university technologies.",
       "building": "",
       "civilization": "hausa",
       "age": 2
@@ -24319,7 +24339,7 @@
       "id": "african_colonial_akan_mining",
       "name": "Akan Mining Partnership",
       "description": "Villagers gather coin 10% faster.",
-      "building": "hausa_university",
+      "building": "",
       "civilization": "hausa",
       "age": 2,
       "requires": "african_colonial_akan",
@@ -24328,6 +24348,26 @@
       "tags": 128,
       "gather": 0.1,
       "resource": 3
+    },
+    {
+      "id": "hausa_akan_gold_economy",
+      "name": "Akan Gold Economy",
+      "description": "Delivers a Gold Prospector Wagon and makes workers gather coin from mines 10% faster.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 30,
+      "cost": {}
+    },
+    {
+      "id": "hausa_akan_palm_oil",
+      "name": "Akan Palm Oil Exports",
+      "description": "When research finishes, turn half the food stockpile into wood and half into coin.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "time": 5,
+      "cost": {}
     },
     {
       "id": "african_colonial_berber_caravans",
@@ -34507,15 +34547,13 @@
     {
       "id": "hausa_akan_alliance_3",
       "name": "Akan Alliance",
-      "description": "Unlock Akan Musketeers at the Palace and receive 110 coin.",
+      "description": "Receive a Native Embassy Builder and Akan infantry.",
       "civilization": "hausa",
       "age": 3,
       "tech": "hausa_akan_alliance",
-      "unit": "",
-      "count": 0,
-      "crates": {
-        "coin": 110
-      }
+      "unit": "hausa_akan_musketeer",
+      "count": 6,
+      "crates": {}
     },
     {
       "id": "hausa_berber_alliance_3",
@@ -35516,6 +35554,17 @@
       "crates": {}
     },
     {
+      "id": "hausa_akan_alliance_4",
+      "name": "Akan Alliance",
+      "description": "Receive a Native Embassy Builder and Akan infantry.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "hausa_akan_alliance",
+      "unit": "hausa_akan_musketeer",
+      "count": 8,
+      "crates": {}
+    },
+    {
       "id": "hausa_fulani_alliance_4",
       "name": "Fulani Alliance",
       "description": "Each delivered goat starts with 120 food.",
@@ -35524,6 +35573,17 @@
       "tech": "hausa_fulani_charter",
       "unit": "hausa_fulani_goat",
       "count": 9,
+      "crates": {}
+    },
+    {
+      "id": "hausa_akan_alliance_5",
+      "name": "Akan Alliance",
+      "description": "Receive a Native Embassy Builder and Akan infantry.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "hausa_akan_alliance",
+      "unit": "hausa_akan_musketeer",
+      "count": 16,
       "crates": {}
     },
     {
@@ -36250,6 +36310,18 @@
       "unit": "hausa_akan_musketeer",
       "producer": "hausa_palace",
       "age": 2
+    },
+    {
+      "technology": "african_colonial_akan",
+      "unit": "hausa_akan_musketeer",
+      "producer": "native_embassy",
+      "age": 2
+    },
+    {
+      "technology": "hausa_akan_alliance",
+      "unit": "hausa_akan_musketeer",
+      "producer": "native_embassy",
+      "age": 3
     },
     {
       "technology": "african_colonial_berber",

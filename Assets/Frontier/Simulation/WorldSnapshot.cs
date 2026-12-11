@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveAkanRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveFulaniRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveYorubaRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveSonghaiRules(previous)&&hash==RulesHash(previous))return true;
@@ -309,6 +310,7 @@ namespace Frontier
             var pendingBritishChurchResearch=new HashSet<(int,string)>();
             var pendingYorubaResearch=new HashSet<(int,string)>();
             var pendingFulaniResearch=new HashSet<(int,string)>();
+            var pendingAkanResearch=new HashSet<(int,string)>();
             var pendingSpanishInfantryResearch=new HashSet<(int,string)>();
             var pendingPortugueseInfantryResearch=new HashSet<(int,string)>();
             var pendingOttomanPalaceResearch=new HashSet<(int,string)>();
@@ -502,7 +504,7 @@ namespace Frontier
                 var contractorRewards=new HashSet<string>();
                 int colonialCharters=0,kingdomRewards=0;
                 var allianceTokenRewards=new HashSet<string>();
-                var allianceBuilderRewards=new HashSet<string>();
+                var allianceBuilderRewards=new HashSet<(string unit,string source)>();
                 var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
@@ -513,6 +515,8 @@ namespace Frontier
                     if(IsColonialCharter(technology))
                         Require(rules.Tech(technology)?.civilization==diplomacy.civilization&&diplomacy.age>=2&&++colonialCharters==1,
                             "African colonial alliance charter");
+                    if(AkanResearch(technology))
+                        Require(ValidAkanOwner(p)&&rules.Tech(technology)!=null,"Akan technology ownership");
                     if(IsColonialResearch(technology))
                         Require(rules.Tech(technology) is TechDef research&&research.civilization==diplomacy.civilization&&
                             Array.IndexOf(p.technologies,research.requires)>=0,"African alliance research");
@@ -524,7 +528,7 @@ namespace Frontier
                 foreach(var reward in p.rewards)
                 {
                     if(!string.IsNullOrEmpty(reward?.technology))
-                        Require(IsPalaceResearch(reward.technology)||reward.technology is BerberaSeaport or BanzaBakwai||
+                        Require(IsPalaceResearch(reward.technology)||reward.technology is BerberaSeaport or BanzaBakwai or HausaAkanAlliance or AkanGoldEconomy||
                             AllianceInfluenceReward(reward.technology)>0,"technology reward type");
                     if(reward?.technology==BanzaBakwai)
                         Require(banzaBakwai&&rules.Entity(KingdomBuilder)!=null&&++kingdomRewards==1&&
@@ -551,10 +555,14 @@ namespace Frontier
                                 (Array.IndexOf(p.technologies,YorubaImperialCharter)>=0?YorubaImperialCharter:YorubaCharter))&&
                             allianceTokenRewards.Add(reward.technology)&&
                             string.IsNullOrEmpty(reward.unit)&&reward.count==0&&reward.crates.Equals(new Cost()),"African alliance tokens");
+                    if(reward?.technology is HausaAkanAlliance or AkanGoldEconomy||reward?.unit==AkanProspector)
+                        Require(ValidAkanBuilderReward(rules,p,reward),"Akan builder reward source");
                     if(IsAllianceBuilder(reward?.unit)&&reward.unit!=KingdomBuilder)
                         Require(rules.Entity(reward.unit)!=null&&CanReceiveAllianceBuilder(reward.unit,diplomacy.civilization,p.technologies)&&
-                            allianceBuilderRewards.Add(reward.unit)&&reward.count==1&&string.IsNullOrEmpty(reward.technology)&&
+                            allianceBuilderRewards.Add((reward.unit,reward.technology??""))&&reward.count==1&&
                             reward.crates.Equals(new Cost()),"African alliance builder reward");
+                    if(IsAllianceBuilder(reward?.unit)&&reward.unit!=KingdomBuilder&&!string.IsNullOrEmpty(reward.technology))
+                        Require(reward.technology is HausaAkanAlliance or AkanGoldEconomy,"African alliance builder technology");
                     if(reward?.unit==MountainMonasteryBuilder)
                         Require(rules.Entity(MountainMonasteryBuilder)!=null&&diplomacy.civilization==Ethiopian&&
                             ++monasteryRewards<diplomacy.age&&reward.count==1&&string.IsNullOrEmpty(reward.technology)&&
@@ -1068,6 +1076,9 @@ namespace Frontier
                         if(SomaliEconomyResearch(job.item))
                             Require((job.item!=BerberaSeaport||!independence)&&
                                 ValidSomaliResearchOwner(rules,s.players[e.owner],job.item,savedLayout.HasWater),"Somali economy research receipt");
+                        if(AkanResearch(job.item))
+                            Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&pendingAkanResearch.Add((e.owner,job.item)),
+                                "Akan research receipt");
                         if(FulaniResearch(job.item))
                             Require(Array.IndexOf(s.players[e.owner].technologies,job.item)<0&&
                                 pendingFulaniResearch.Add((e.owner,job.item)),"Fulani research receipt");

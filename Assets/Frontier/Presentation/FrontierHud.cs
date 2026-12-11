@@ -545,8 +545,10 @@ namespace Frontier
                 else if(World.AllianceBuilderProject(e.def.id) is string allianceProject)
                 {
                     var building=game.Rules.Entity(allianceProject);
-                    AddCompactCommand(n++,"DEPLOY "+building.name.ToUpperInvariant(),()=>game.Controls.BeginBuildFromCommand(allianceProject),
-                        "Choose a visible construction site. The alliance builder covers the resource cost.",
+                    string action=e.def.id==World.AkanProspector?"OPEN GOLD MINE":"DEPLOY "+building.name.ToUpperInvariant();
+                    AddCompactCommand(n++,action,()=>game.Controls.BeginBuildFromCommand(allianceProject),
+                        e.def.id==World.AkanProspector?"Choose clear land in current vision. The new mine contains 5,000 coin.":
+                            "Choose a visible construction site. The alliance builder covers the resource cost.",
                         game.World.CanConstruct(e,allianceProject),portraitEntity:building);
                 }
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
@@ -1473,6 +1475,7 @@ namespace Frontier
                     rewards.Add("Crates: "+ShortCost(choice.crates*ageChoicesCrateMultiplier112));
                 if(p.civilization==World.Inca)rewards.Add("1 free Road Courier");
                 if(world.GrantsMonasteryBuilder(player))rewards.Add("1 free Mountain Monastery Builder");
+                if(world.AkanEmbassyReward(choice))rewards.Add("1 Native Embassy Builder");
                 int influence=World.AllianceInfluenceReward(choice.tech),experience=World.AllianceExperienceReward(choice.tech);
                 if(influence>0)rewards.Add(influence+" Influence in collectible tokens");
                 if(experience>0)rewards.Add(experience+" XP");
@@ -1488,6 +1491,8 @@ namespace Frontier
                 string training="";
                 if(World.YorubaAllianceTech(choice.tech))
                     training="\n<color=#D1B86E>Oyo Legionaries and Eso Riders at Palace or Native Embassy</color>";
+                else if((choice.tech is World.AkanCharter or World.HausaAkanAlliance)&&game.Rules.Tech(World.AkanGoldEconomy)!=null)
+                    training="\n<color=#D1B86E>Train Ankobia at the Palace or Native Embassy</color>";
                 else if(!string.IsNullOrEmpty(choice.tech)&&game.Rules.productionCharters!=null)
                     foreach(var charter in game.Rules.productionCharters)
                     {

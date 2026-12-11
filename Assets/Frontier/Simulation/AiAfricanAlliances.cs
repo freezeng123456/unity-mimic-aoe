@@ -19,7 +19,7 @@ namespace Frontier
         {
             if(town?.Complete!=true)return false;
             bool universityEnRoute=own.Exists(unit=>world.AllianceDeploymentProject(unit)==World.HausaUniversity);
-            var builder=own.Find(unit=>World.IsAllianceBuilder(unit.def.id)&&unit.garrisonedIn==0&&unit.orders.Count==0);
+            var builder=own.Find(NeedsSite);
             if(builder==null)return universityEnRoute;
             var routes=new AiGatherRoutes074(world,player,threats);
             if(builder.def.id==World.SonghaiCampBuilder)
@@ -41,6 +41,16 @@ namespace Frontier
             if(!own.Exists(site=>site.def.id==World.HausaPalace||world.AllianceDeploymentProject(site)==World.HausaPalace)&&
                 TryPlace(World.HausaPalace))return universityEnRoute;
             return TryPlace(World.HausaUniversity)||universityEnRoute;
+
+            bool NeedsSite(EntityState unit)
+            {
+                if(!World.IsAllianceBuilder(unit.def.id)||unit.garrisonedIn!=0)return false;
+                if(unit.orders.Count==0)return true;
+                if(unit.def.id!=World.AkanProspector||unit.orders.Peek().kind!=OrderKind.DeployAlliance)return false;
+                var point=unit.orders.Peek().point;
+                return world.Fog.At(player,point)==VisibilityState.Visible&&
+                    world.AllianceBuilderDeploymentReason(player,point,unit.id,"mine")!="";
+            }
 
             bool HasCamp(string id)=>own.Exists(site=>site.def.id==id||world.AllianceDeploymentProject(site)==id);
 
@@ -92,6 +102,12 @@ namespace Frontier
             {
                 if(world.SonghaiPayout(player,World.TimbuktuChronicle)>650&&Research(World.TimbuktuChronicle))return true;
                 if(world.SonghaiPayout(player,World.MansaMusaEpic)>500&&leader.resources.coin<1500&&Research(World.MansaMusaEpic))return true;
+            }
+            if(producer.def.id==World.HausaUniversity&&world.HasAkanAlliance(player))
+            {
+                if(workers>=10&&Research(World.AkanGoldEconomy))return true;
+                if(!world.SharedTeamResources&&leader.resources.food>=800&&leader.resources.wood<200&&leader.resources.coin<200&&
+                    Research(World.AkanPalmOil))return true;
             }
             if(producer.def.id==World.HausaUniversity&&world.HasFulaniAlliance(player))
             {

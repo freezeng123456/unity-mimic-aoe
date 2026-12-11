@@ -97,14 +97,12 @@ namespace Frontier.Tests
             Assert.AreEqual(300,p.influence,.05f);
             Assert.AreEqual(default(Cost),p.resources);
             var university=world.Spawn(World.HausaUniversity,0,Town(world).position+new Vector2(13,2));
-            var mine=world.Entities.First(e=>e.def.id=="mine");
-            var worker=workers[0];
-            float baseRate=world.GatherRate(worker,mine);
-            Accept(world.Issue(new GameCommand{kind=CommandKind.Research,actors=new[]{university.id},item=World.AkanMining}));
-            Assert.AreEqual(160,p.influence,.05f);
-            world=World.Restore(world.Rules,world.CaptureState());world.Tick(29);
-            Assert.IsTrue(world.Players[0].technologies.Contains(World.AkanMining));
-            Assert.AreEqual(baseRate*1.1f,world.GatherRate(world.Get(worker.id),world.Get(mine.id)),.001f);
+            p.resources=new Cost(84,1,2);
+            Accept(world.Issue(new GameCommand{kind=CommandKind.Research,actors=new[]{university.id},item=World.AkanPalmOil}));
+            Assert.AreEqual(210,p.influence,.05f);
+            world=World.Restore(world.Rules,world.CaptureState());world.Tick(5.1f);
+            Assert.IsTrue(world.Players[0].technologies.Contains(World.AkanPalmOil));
+            Assert.AreEqual(new Cost(0,43,44),world.Players[0].resources);
         }
 
         [Test]

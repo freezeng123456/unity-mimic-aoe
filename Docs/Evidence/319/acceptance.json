@@ -1,0 +1,60 @@
+{
+  "candidate": 319,
+  "baselineCommit": "d93b4d53477b5d6a6698472c710f94c3517c5b51",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "d92da90d866ddb928cb3b1d5b3e443f4bd96d72bbd9342fb3d4e6c8eaf293659",
+    "Assets/Frontier/Presentation/BuildPlacementPreview079.cs": "cc5e2616f1eabb7de5b96ceefb732f07dc5833a67a9628c0e89f46e5af85d822",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "affb8a1b3a481f8a9784ce39069e09ac133c1431ffec69245600dbe902d79f54",
+    "Assets/Frontier/Presentation/FrontierHudResearchPalette.cs": "ef3c35cf753bfdca4f4d3f24a2c8e2760a37ba1e42820320ab778d16f244d16f",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "1db4ec09d0bb8a04253cb3aaa4d2e00ed8e009129688f6e7f241b4ed5b83e617",
+    "Assets/Frontier/Simulation/AfricanColonialAlliances.cs": "9d5a31b3b591f7783e22f339f6d0221bd570d834effcebc9cba9a3ab618dbbfd",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "901118bbe8ade0d84441548b9fd589699d65bfe88a10939c902f6c777fb70097",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "95e76b46fb7ad152f1d235b84bf48cda7525ac4a6c19420e22a3c519fa977958",
+    "Assets/Frontier/Simulation/AkanAlliance.cs": "c867b614c70a3fd17af54a9b2d2260e0375e784dea80ecce2893cecd9878c8d5",
+    "Assets/Frontier/Simulation/AkanAlliance.cs.meta": "22313b640a841998c863c31958c208f7039047308884ea8c4eefaed50a473d5a",
+    "Assets/Frontier/Simulation/CaliforniaStatehood.cs": "d7dcc93e7d50c64b1672776b19addf5ca15ef32a057ad5f84b0c624ffca75ad7",
+    "Assets/Frontier/Simulation/Economy.cs": "f023a43a3a112c1856110265cbb4be104305ede12b6b5eb3dbfbb2340ca32d67",
+    "Assets/Frontier/Simulation/IndustrialEconomy.cs": "ba90f0fe1ca6f4f84bfc8466da4e397c62607b68fb3e7a087a7e435a336c109b",
+    "Assets/Frontier/Simulation/InfluenceEconomy122.cs": "3646d34bc99c97e6a08bec9e7bc29ffad4d398ab0aabfd05c381bbb78d03754c",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "cf27a0837c63b8887cc3cd9f18654c4a41ad1bc22b9be678d73b41033642a144",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "b9abb2dc632342a22fb61e00083a3d482c8e53dd42ba6e9b7ec1dd7af97ac27e",
+    "Assets/Frontier/Tests/EditMode/AfricanColonialAllianceTests.cs": "8e06ba770132a4058f1e92d0442a4df7ebf8da44926d85e085292ab887609892",
+    "Assets/Frontier/Tests/EditMode/AkanAllianceTests.cs": "aec18ead73784ef75b0b0ad5ede121629ce70858406c133dd26f5044a50ea813",
+    "Assets/Frontier/Tests/EditMode/AkanAllianceTests.cs.meta": "b91acd411c1eb0357d329524e2d73d01b54123f9eb1432bd8d282ccb63b432e7",
+    "Assets/Frontier/Tests/EditMode/FulaniAllianceTests.cs": "cc00b18437fcaf830ca69e2cc7cf8d02b2e0af1e110be50ad112e1476225c128",
+    "Assets/Frontier/Tests/EditMode/HausaInfluence121Tests.cs": "ca276433923609ea2d29417e61f20968420924bed9d61c6a6549ca405152076a",
+    "Assets/Frontier/Tests/PlayMode/AkanAllianceInputTests.cs": "223593e0c39efbfb00787e147ccf0989d5f64e4969222016aaf630ea5cfd08f8",
+    "Assets/Frontier/Tests/PlayMode/AkanAllianceInputTests.cs.meta": "abe49686ebaec0c689753d1dd483ca232298ccc2c43267fcffa244b96bec0b5e",
+    "Assets/Resources/Rules.json": "b6aed9925f049ffaa1327ad9733b5499f7768f7ab17b1837b7166abd7433e474"
+  },
+  "editMode": {
+    "passed": 187,
+    "total": 187,
+    "sha256": "7217b15db57d1ebbf2491085f3b470ef67a978ed9da1aa792c6c2a9266509ea8",
+    "filter": "^Frontier\\.Tests\\.(AkanAllianceTests|CaliforniaStatehoodTests|Market073Tests|TeamResources245Tests|FulaniAllianceTests|YorubaAllianceTests|SonghaiAllianceTests|HausaExpansionTests|HausaGriotTests|HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|SomaliEconomyTests|WildlifeTests|AttackLifecycleTests|EthiopianMonastery122Tests|LanReplication068Tests|LanWire068Tests|LanQueue068Tests|SavedDeckLibraryTests|TownLevies169Tests|TexasFortifications297Tests|TexasMarines296Tests)\\.",
+    "localPath": "Builds/Akan319/edit-recheck.xml"
+  },
+  "playMode": {
+    "passed": 78,
+    "total": 78,
+    "sha256": "f1838792d3294663fdd5636b64127964f2a06eb6b994ba9591fad165aeebfa70",
+    "filter": "^Frontier\\.Tests\\.(AkanAllianceInputTests|CaliforniaStatehoodInputTests|FulaniAllianceInputTests|AnimalWalkingTests|YorubaAllianceInputTests|SonghaiAllianceInputTests|HausaExpansionInputTests|HausaGriotInputTests|HausaUniversityDistrictInputTests|AfricanColonialAllianceInputTests|AfricanRecruitmentInputTests|AfricanShipmentInputTests|SomaliEconomyInputTests|OrderedInputTests|ProductionOverview264Tests|ResearchPaletteUiTests|PlacementFeedback079Tests|CombatPresentationTests|Healing076InputPlayModeTests)\\.",
+    "localPath": "Builds/Akan319/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=AKAN ALLIANCE  ·  110s Receive a Native Embassy Builder and Akan infantry. 1 Native Embassy Builder · 6 × Akan Ankobia · Akan Alliance · Opens Ankobia recruitment and the two Akan university technologies. <color=#D1B86E>Train Ankobia at the Palace or Native Embassy</color> world=0.000 frame=144",
+    "FRONTIER_UI action=DEPLOY NATIVE EMBASSY world=110.700 frame=164",
+    "FRONTIER_UI action=Akan Ankobia 125 INFLUENCE world=143.000 frame=174",
+    "FRONTIER_UI action=Akan Palm Oil Exports RESEARCH world=170.200 frame=184",
+    "FRONTIER_UI action=Akan Gold Economy RESEARCH world=175.300 frame=188",
+    "FRONTIER_UI action=OPEN GOLD MINE world=205.500 frame=208"
+  ],
+  "sources": [
+    "https://aoe3database.com/technologies/akan",
+    "https://ageofempires.fandom.com/wiki/Akan_%28Alliance%29",
+    "https://ageofempires.fandom.com/wiki/Akan_Ankobia",
+    "https://aoe3database.com/technologies/akan-gold-economy",
+    "https://ageofempires.fandom.com/wiki/Akan_Palm_Oil_Exports"
+  ]
+}

@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveFulaniRules(RuleCatalog rules)
         {
+            AkanAllianceTests.UsePreviousCatalog(rules);
             if(rules.Tech(World.FulaniCharter)==null)return;
             rules.entities=rules.entities.Where(e=>e.id!=World.FulaniGoat).ToArray();
             var archer=rules.Entity(World.FulaniArcher);

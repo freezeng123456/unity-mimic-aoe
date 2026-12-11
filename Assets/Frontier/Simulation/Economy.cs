@@ -50,8 +50,14 @@ namespace Frontier
             actor!=null&&(actor.Worker||actor.def.constructs?.Length>0&&
                 (string.IsNullOrEmpty(actor.def.constructionRequires)||
                     P(actor.owner)?.technologies.Contains(actor.def.constructionRequires)==true));
-        public bool CanConstruct(EntityState actor,string buildingId)=>CaliforniaWagonProject(actor?.def.id)!=null?
-            CaliforniaWagonCanDeploy(actor,buildingId):!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
+        public bool CanConstruct(EntityState actor,string buildingId)
+        {
+            if(CaliforniaWagonProject(actor?.def.id)!=null)return CaliforniaWagonCanDeploy(actor,buildingId);
+            if(actor?.def.id==AkanProspector)
+                return buildingId=="mine"&&actor.Alive&&actor.Complete&&actor.garrisonedIn==0&&
+                    IsPlayerActive(actor.owner)&&P(actor.owner) is PlayerState owner&&CanProspectAkanGold(owner);
+            return !IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
+        }
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
             if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||IsAllianceBuilder(actor?.def.id)||
@@ -81,7 +87,7 @@ namespace Frontier
         {
             var p=P(player);var d=Rules.Entity(id);
             if(p==null||d==null||d.kind!=EntityKind.Building&&
-                !(costCovered&&id=="mine"&&HasCaliforniaRevolt(player)&&p.politicalPhase==PoliticalPhase.CivilianRebuilt))
+                !(costCovered&&id=="mine"&&(CanProspectAkanGold(p)||HasCaliforniaRevolt(player)&&p.politicalPhase==PoliticalPhase.CivilianRebuilt)))
                 return "Unknown building";
             if(IsPalisadeGate(id))return "Convert a completed palisade into a gate";
             if(BeaconBlocksFoundation(d,point))return "The signal beacon's capture ground is reserved";
@@ -793,6 +799,7 @@ namespace Frontier
                 if(technology.levyCount>0&&!TryDeliverTownLevy(b,j,technology))return;
                 if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
                 if(j.item==YorubaTwins&&!TryDeliverYorubaTwins(b))return;
+                if(j.item==AkanPalmOil&&!TryCompleteAkanPalmOil(b))return;
                 if(j.item!=SonghaiRaid)ApplyTechnology(b.owner,j.item);
                 if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
                 b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));
@@ -859,6 +866,7 @@ namespace Frontier
             int allianceExperience=AllianceExperienceReward(choice.tech);
             if(allianceExperience>0)AwardXp(p.id,allianceExperience,site.id,choice.name);
             if(AllianceInfluenceReward(choice.tech)>0)p.rewards.Add(new RewardJob{technology=choice.tech});
+            if(AkanEmbassyReward(choice))p.rewards.Add(new RewardJob{unit=EmbassyBuilder,technology=HausaAkanAlliance,count=1});
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
             if(!string.IsNullOrEmpty(choice.unit)&&AgeChoiceRewardAvailable(p.id,choice,ModernizedOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
                 (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
@@ -1234,6 +1242,7 @@ namespace Frontier
             if(id==MississippiSteamers)RefreshWorldVisibility();
             if(id==MassinaMadrasahs)RefreshWorldVisibility();
             if(id==BanzaBakwai)p.rewards.Add(new RewardJob{unit=KingdomBuilder,technology=id,count=BanzaBuilderCount});
+            if(id==AkanGoldEconomy&&CanProspectAkanGold(p))p.rewards.Add(new RewardJob{unit=AkanProspector,technology=id,count=1});
             if(id is TimbuktuChronicle or MansaMusaEpic)DeliverSonghaiPayout(p,id);
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);
@@ -1303,6 +1312,8 @@ namespace Frontier
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
             if(player.technologies.Contains(SomaliCoinage)&&
                 (resource.def.id=="mine"&&(worker.Worker||worker.def.id==Abun)||resource.def.id==HumpbackWhale&&worker.def.fishingBoat))
+                factor+=.1f;
+            if(resource.def.id=="mine"&&worker.Worker&&CanProspectAkanGold(player)&&!player.technologies.Contains(AkanMining))
                 factor+=.1f;
             float terrainBonus=resource.def.id=="mine"?Rules.Civ(player.civilization).mineGatherMultiplier:1;
             if(player.civilization==Portuguese&&(resource.def.id is "deer" or Sheep or "berry"))terrainBonus=1.05f;

@@ -149,6 +149,8 @@ namespace Frontier
                         world.Entities.Exists(site=>site.owner==player&&site.Alive&&site.Complete&&site.def.id==World.HausaMarket)
                         =>"fulani_alliance",
                     2=>underAttack&&!rangedRaid?"akan_alliance":"berber_alliance",
+                    3 or 4 when underAttack&&!rangedRaid&&!world.HasAkanAlliance(player)&&world.Rules.Tech(World.AkanGoldEconomy)!=null
+                        =>"akan_alliance",
                     3 or 4 when !world.HasSonghaiAlliance(player)&&
                         (world.SonghaiPayout(player,World.TimbuktuChronicle)>500||world.SonghaiPayout(player,World.MansaMusaEpic)>400)
                         =>"songhai_alliance",

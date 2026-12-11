@@ -68,6 +68,8 @@ namespace Frontier
                 string name=world.ResearchName(player,technology);
                 if(name=="Tercio")description="Pikemen gain 40% base health and attack.";
                 else if(world.CanTrainBritishRangers(player)&&name!=technology.name)description="Improves current, queued and future Rangers.";
+                if(technology.id==World.AkanPalmOil&&world.SharedTeamResources)
+                    description+=" This uses your team's shared food stockpile.";
                 int influence=world.InfluenceCost(technology.id);
                 string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(technology,player));
                 if(string.IsNullOrEmpty(price))price="Free";

@@ -27,6 +27,8 @@ namespace Frontier
             EthiopianMiningHymns=>new InfluenceOrder(Ethiopian,MountainMonastery,110,research:true),
             RotaryCamel=>new InfluenceOrder(Ethiopian,EthiopianPalace,450,ArabAlliance),
             AkanMining=>new InfluenceOrder(Hausa,HausaUniversity,140,AkanCharter,true),
+            AkanGoldEconomy=>new InfluenceOrder(Hausa,HausaUniversity,585,HausaAkanAlliance,true),
+            AkanPalmOil=>new InfluenceOrder(Hausa,HausaUniversity,90,HausaAkanAlliance,true),
             BerberCaravans=>new InfluenceOrder(Hausa,HausaUniversity,120,BerberCharter,true),
             KanoScholarships=>new InfluenceOrder(Hausa,HausaUniversity,120,HausaCharter,true),
             HausaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,500,research:true),
@@ -77,7 +79,7 @@ namespace Frontier
             if(quote.Cost==0)return "";
             if(quote.Civilization!=Players[player].civilization||
                 quote.Site!=site.def.id&&!(item==SonghaiRaid&&SonghaiRaidProducer(site.def.id))&&
-                !(YorubaUnit(item)&&site.def.id==NativeEmbassy)||quote.Research!=research)
+                !(AllianceEmbassyRecruit(item)&&site.def.id==NativeEmbassy)||quote.Research!=research)
                 return "Requires "+Rules.Entity(quote.Site).name;
             if(quote.Alliance!=""&&!HasAlliance(Players[player].technologies,quote.Alliance))
                 return "Requires "+Rules.Tech(quote.Alliance).name;
@@ -112,7 +114,7 @@ namespace Frontier
                 MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,unit,definition.id):unit?.age??tech?.age??int.MaxValue;
             float duration=unit?.time??tech?.time??-1;
             return owner.state.civilization==quote.Civilization&&owner.state.age>=age&&
-                site.Alive&&site.Complete&&(definition.id==quote.Site||YorubaUnit(job.item)&&definition.id==NativeEmbassy)&&
+                site.Alive&&site.Complete&&(definition.id==quote.Site||AllianceEmbassyRecruit(job.item)&&definition.id==NativeEmbassy)&&
                 job.kind==(quote.Research?"Research":"Train")&&
                 (quote.Alliance==""||HasAlliance(owner.technologies,quote.Alliance))&&
                 job.count<=(unit?.batch??1)&&job.population==(unit?.population??0)*job.count&&

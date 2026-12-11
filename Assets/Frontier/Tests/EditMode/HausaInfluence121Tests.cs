@@ -73,6 +73,7 @@ namespace Frontier.Tests
             Tick(world,world.Rules.Age(3).time+1);
             Assert.AreEqual(3,owner.age);
             Assert.IsTrue(owner.technologies.Contains(alliance));
+            int alreadyDelivered=world.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==recruit);
             var palace=world.Spawn(World.HausaPalace,0,town.position+new Vector2(11,2));
             Assert.IsFalse(world.Issue(Train(palace,other)).accepted);
             var cash=owner.resources;
@@ -88,7 +89,7 @@ namespace Frontier.Tests
             var restoredPalace=cold.Get(palace.id);
             Assert.AreEqual(400-price,cold.Players[0].influence);
             Tick(cold,restoredPalace.queue[0].duration+1);
-            Assert.AreEqual(1,cold.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==recruit));
+            Assert.AreEqual(alreadyDelivered+1,cold.Entities.Count(e=>e.Alive&&e.owner==0&&e.def.id==recruit));
             Assert.AreEqual(400-price,cold.Players[0].influence);
             Assert.AreEqual(1,cold.Events.Count(e=>e.kind=="HausaInfluencePaid"&&e.message==recruit));
         }
