@@ -25,16 +25,22 @@ namespace Frontier
             civilization is "coast" or "river" or "france" or "ottoman" or Portuguese or Spanish or German or "swedish" or Russian;
 
         private static bool TownLevyAvailable(string civilization,string revolution,TechDef technology)=>
+            technology.id==SonghaiRaid?civilization==Hausa:
             revolution==TexasRevolt?technology.id==TexasLevy:technology.id!=TexasLevy&&HasEuropeanTownLevy(civilization)&&
             (technology.id!=TownConscription||civilization!="ottoman")&&
             (technology.id!=OttomanCityLevy||civilization=="ottoman");
 
-        public EntityDef TownLevyUnit(int player)=>Rules.Entity(HasTexasMarines(player)?TexasMarine:
+        public EntityDef TownLevyUnit(int player,string technology=null)=>Rules.Entity(technology==SonghaiRaid?HausaRaider:HasTexasMarines(player)?TexasMarine:
             HasTexasRevolt(player)?TexasMinuteman:P(player)?.civilization=="ottoman"?Bashibozuk:Militiaman);
 
         public IEnumerable<TechDef> TownLevyOptions(int player)
         {
             var owner=P(player);
+            if(HasSonghaiAlliance(player))
+            {
+                yield return Rules.Tech(SonghaiRaid);
+                yield break;
+            }
             if(HasTexasRevolt(player)){yield return Rules.Tech(TexasLevy);yield break;}
             if(owner==null||!HasEuropeanTownLevy(owner.civilization))yield break;
             yield return Rules.Tech(TownLevy);
@@ -51,7 +57,7 @@ namespace Frontier
                 float remaining=TexasLevyCooldownRemaining(player);
                 if(remaining>0)return $"Levy recharging · {Mathf.CeilToInt(remaining)}s";
             }
-            var unit=TownLevyUnit(player);
+            var unit=TownLevyUnit(player,technology.id);
             if(owner.usedPopulation+owner.reservedPopulation+PopulationCost(player,unit)*technology.levyCount>
                 Mathf.Min(owner.populationCap,Rules.populationLimit))return "Need more housing for the levy";
             return "";
@@ -60,7 +66,7 @@ namespace Frontier
         bool TryDeliverTownLevy(EntityState producer,ProductionJob job,TechDef technology)
         {
             var owner=P(producer.owner);
-            var unit=TownLevyUnit(producer.owner);
+            var unit=TownLevyUnit(producer.owner,technology.id);
             if(owner.usedPopulation+job.population>Mathf.Min(owner.populationCap,Rules.populationLimit))
             {
                 producer.status="Levy waiting for housing";
@@ -90,7 +96,7 @@ namespace Frontier
             var technology=rules.Tech(job.item);
             var civilization=player.state.civilization;
             var revolution=player.state.revolutionId;
-            var unit=rules.Entity(revolution==TexasRevolt?TexasMinuteman:civilization=="ottoman"?Bashibozuk:Militiaman);
+            var unit=rules.Entity(technology.id==SonghaiRaid?HausaRaider:revolution==TexasRevolt?TexasMinuteman:civilization=="ottoman"?Bashibozuk:Militiaman);
             return TownLevyAvailable(civilization,revolution,technology)&&player.state.age>=technology.age&&
                 (technology.id==TexasLevy?player.state.texasLevyReadyAt<=time:Array.IndexOf(player.technologies,technology.id)<0)&&
                 (string.IsNullOrEmpty(technology.requires)||Array.IndexOf(player.technologies,technology.requires)>=0)&&

@@ -225,6 +225,7 @@ namespace Frontier
             {
                 var player=Players[post.owner];var credit=ResourceCost(resource,amount);
                 player.resources+=credit;player.tradeIncome+=credit;
+                RecordSonghaiTrade(player,amount);
             }
             Emit("TradeDelivery",post.owner,post.id,resource.ToString(),amount,socket);
         }

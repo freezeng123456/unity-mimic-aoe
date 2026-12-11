@@ -1,0 +1,55 @@
+{
+  "candidate": 316,
+  "baselineCommit": "763bfd291f75781354aa7452837aa0d3f6993d97",
+  "unity": "6000.6.3f1",
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "0b109e92e7d736070090ca0f679fec8a234f47e3dbed624b6a70d64fbbd2a243",
+    "Assets/Frontier/Presentation/FrontierHud.cs": "3da25cb425fed53e02ed407830a46b6ca554be9c4215c34902e0ad706d55358b",
+    "Assets/Frontier/Presentation/FrontierHudResearchPalette.cs": "a07fe856d40fbcb2deea6cbdc2bba54606c59c3e9e0286701b13e9771f26822f",
+    "Assets/Frontier/Simulation/AfricanColonialAlliances.cs": "b6f8052035a574197acd383318e98f7aca7918143ba29fa3479382da8e6785d3",
+    "Assets/Frontier/Simulation/AiAfricanAlliances.cs": "f0ace68e9d316860107aecc16842df17d5272cdf2db45d9e6bc5bd069fac4c64",
+    "Assets/Frontier/Simulation/AiAgePlan.cs": "d05914159b54cdac35dc0fd863508b4ae4da84a136343a74f73a7f59846e0287",
+    "Assets/Frontier/Simulation/Economy.cs": "79a101f3b3c79680ec2c7709e8f7290f5748b8ed821daffe54987489c4886906",
+    "Assets/Frontier/Simulation/InfluenceEconomy122.cs": "e30673e13ae53814779680c965d96bdf98c862aad0754d2dd6dac9c6411bdc3d",
+    "Assets/Frontier/Simulation/Landmarks.cs": "b0f377f249d811ee1bdacccad7e1f2890c0b194de535f4597e5368a832f54181",
+    "Assets/Frontier/Simulation/Model.cs": "8d28abb75f5a39ba7cb7615f5452b334b39a97eee9ac2f07c42f2bf520bc0b63",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "3bd7588b6a0acd9bdf221a79b69a6fca0b53b358b963f5e077948ab71dc31718",
+    "Assets/Frontier/Simulation/SonghaiAlliance.cs": "135cea0e6e2479ebe1022af3a45a56dc8b955bcd8e976495fa85189ac975468b",
+    "Assets/Frontier/Simulation/SonghaiAlliance.cs.meta": "076773040dfbfab96333f865b0c20c7368bbffc851f973773d3e6bd429af40c3",
+    "Assets/Frontier/Simulation/TownLevies.cs": "49911243588d22deb52372aa799e49d6f06deda8f7171913b0dedb61042765a6",
+    "Assets/Frontier/Simulation/World.cs": "69ac6bec301c22c86c1a811ce6d5f8ebc578ff143b4ffcdc3462db1ddc402c65",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "4add3f383fb95e58b30deee14543df451b327243dcc400c607cbd3cfedb0c2a2",
+    "Assets/Frontier/Tests/EditMode/HausaExpansionTests.cs": "d30cbe0e99c0f51701b60b5a39b0ef0c2fc2c7fc4f99ac7cd583b37f26be801b",
+    "Assets/Frontier/Tests/EditMode/SonghaiAllianceTests.cs": "2b4d6909df99633d8de39179c0bf001550c90010f1956ac894457c1ecbb1504e",
+    "Assets/Frontier/Tests/EditMode/SonghaiAllianceTests.cs.meta": "2b8c5c35649e4037ab15890561e09f92a86c13feb6371c9c2c133e3739f1921d",
+    "Assets/Frontier/Tests/PlayMode/SonghaiAllianceInputTests.cs": "c93da5977da66e784e6df1009487fa44618298018a8e0625d5b17b421d2134c9",
+    "Assets/Frontier/Tests/PlayMode/SonghaiAllianceInputTests.cs.meta": "01a79248bf51569c46adbdbf63456989f77b6377f69a04403d2f906c2c2c8d0f",
+    "Assets/Resources/Rules.json": "890f1ba583cce768dbabe02b5d200e65a755c685d93b40be229b84b40451e294"
+  },
+  "editMode": {
+    "passed": 125,
+    "total": 125,
+    "sha256": "67d66c4f642b9bf7ca1dfbca1ee021670c704496d6c58830e6e1f22822a6ef3c",
+    "filter": "^Frontier\\.Tests\\.(SonghaiAllianceTests|HausaExpansionTests|HausaGriotTests|HausaUniversityDistrictTests|HausaInfluence121Tests|HausaSkirmishAi121Tests|AfricanColonialAllianceTests|AfricanShipmentTests|AfricanRecruitmentTests|SomaliEconomyTests|EthiopianMonastery122Tests|LanReplication068Tests|LanWire068Tests|LanQueue068Tests|SavedDeckLibraryTests|MonasteryBuilderTests|OttomanPalace167Tests|TradeRouteUpgrades096Tests|TownLevies169Tests|TexasFortifications297Tests|TexasMarines296Tests)\\.",
+    "localPath": "Builds/Songhai316/edit-final.xml"
+  },
+  "playMode": {
+    "passed": 67,
+    "total": 67,
+    "sha256": "e814e2fe1b07bdbfc7c8be6c747cc60aa491ba6243668c4ae291d7598e371a20",
+    "filter": "^Frontier\\.Tests\\.(SonghaiAllianceInputTests|HausaExpansionInputTests|HausaGriotInputTests|HausaUniversityDistrictInputTests|AfricanColonialAllianceInputTests|AfricanRecruitmentInputTests|AfricanShipmentInputTests|SomaliEconomyInputTests|OrderedInputTests|ProductionOverview264Tests|ResearchPaletteUiTests|PlacementFeedback079Tests|CombatPresentationTests|Healing076InputPlayModeTests)\\.",
+    "localPath": "Builds/Songhai316/play-final.xml"
+  },
+  "nativeActionTrace": [
+    "FRONTIER_UI action=SONGHAI ALLIANCE  ·  90s Receive a Camp Builder and 200 coin in crates. Unlocks Songhai Raid and two University technologies. Crates: 200C · 1 × Camp Builder · Songhai Alliance · Unlocks Songhai Raid, Timbuktu Chronicle and Mansa Musa Epic. world=0.000 frame=1601",
+    "FRONTIER_UI action=DEPLOY WATCHTOWER world=90.600 frame=1621",
+    "FRONTIER_UI action=Songhai Raid ×5 500 INFLUENCE world=134.400 frame=1627"
+  ],
+  "sources": [
+    "https://aoe3database.com/civilizations/hausa",
+    "https://aoe3database.com/units/camp-builder",
+    "https://gamewiki365.com/aoe3/entries/songhai-raid/index.html",
+    "https://gamewiki365.com/aoe3/entries/timbuktu-chronicle/index.html",
+    "https://gamewiki365.com/aoe3/entries/mansa-musa-epic/index.html"
+  ]
+}

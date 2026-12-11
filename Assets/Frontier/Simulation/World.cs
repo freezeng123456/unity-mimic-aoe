@@ -42,6 +42,7 @@ namespace Frontier
             MapId=mapId??MapTopology.Frontier;if(!HasScenario&&!MapTopology.IsValid(MapId))throw new ArgumentException("Unknown map: "+MapId);
             africanRecruitment=AfricanRecruitmentEnabled(rules);
             UniversityDistrictsEnabled=rules.Card(GobarauMinaretCard)!=null;
+            songhaiRulesEnabled=rules.Tech(SonghaiCharter)!=null;
             publicContracts=DrawPublicContracts(Seed,MapId);
             Layout=HasScenario?ScenarioCompiler.Compile(scenarioDocument,rules,Players.Length):MapLayout.Create(MapId,Seed,Players.Length);
             if(HasScenario)foreach(var start in scenarioDocument.starts)if(start.age>MaxAge)throw new ArgumentException("Scenario opening age exceeds the match age limit");
@@ -189,7 +190,12 @@ namespace Frontier
                 RecordReconquistaLoss(e,killerOwner);
             }
             if(!incapacitated&&killerOwner>=0&&killerOwner<Players.Length&&IsHostileTarget(killerOwner,e)&&e.def.kind!=EntityKind.Resource)
-            {if(Guardian(e))Players[killerOwner].guardiansDefeated++;else Players[killerOwner].kills++;AwardXp(killerOwner,e.def.killXp,e.id,"Combat bounty");}
+            {
+                if(Guardian(e))Players[killerOwner].guardiansDefeated++;
+                else Players[killerOwner].kills++;
+                if(!consumed)RecordSonghaiDefeat(killerOwner,e);
+                AwardXp(killerOwner,e.def.killXp,e.id,"Combat bounty");
+            }
             bool removedTransport=HandleTransportRemoval(e,killerOwner);
             if(e.occupants.Count>0&&!removedTransport)EvacuateDestroyedBuilding(e);
             if(!consumed)

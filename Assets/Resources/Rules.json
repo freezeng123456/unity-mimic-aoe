@@ -15292,6 +15292,28 @@
         "hausa_university"
       ],
       "killXp": 25
+    },
+    {
+      "id": "hausa_songhai_camp_builder",
+      "name": "Camp Builder",
+      "description": "Deploy a Barracks, Stable or Watchtower with materials carried by this wagon.",
+      "civilization": "hausa",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 12,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "siegeResist": 0.2,
+      "constructs": [
+        "barracks",
+        "stable",
+        "tower"
+      ],
+      "killXp": 25
     }
   ],
   "techs": [
@@ -24337,6 +24359,48 @@
       "time": 5,
       "cost": {},
       "requires": "hausa_bakwai"
+    },
+    {
+      "id": "hausa_songhai_charter",
+      "name": "Songhai Alliance",
+      "description": "Unlocks Songhai Raid, Timbuktu Chronicle and Mansa Musa Epic.",
+      "civilization": "hausa",
+      "building": "",
+      "age": 2
+    },
+    {
+      "id": "hausa_songhai_raid",
+      "name": "Songhai Raid",
+      "description": "Muster five Raiders from this Town Center or Watchtower. Repeatable.",
+      "building": "town",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "hausa_songhai_charter",
+      "time": 10,
+      "cost": {},
+      "levyCount": 5
+    },
+    {
+      "id": "hausa_timbuktu_chronicle",
+      "name": "Timbuktu Chronicle",
+      "description": "Gain Influence worth 10% of the base resource cost of enemy units and buildings you defeated. Separate caps apply.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "hausa_songhai_charter",
+      "time": 10,
+      "cost": {}
+    },
+    {
+      "id": "hausa_mansa_musa_epic",
+      "name": "Mansa Musa Epic",
+      "description": "Gain coin worth 10% of the resources you earned from mining and land trade routes. Separate caps apply.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "hausa_songhai_charter",
+      "time": 10,
+      "cost": {}
     }
   ],
   "cards": [
@@ -34234,14 +34298,14 @@
     {
       "id": "hausa_songhai_alliance_2",
       "name": "Songhai Alliance",
-      "description": "Receive 220 wood for civilian infrastructure.",
+      "description": "Receive a Camp Builder and 200 coin in crates. Unlocks Songhai Raid and two University technologies.",
       "civilization": "hausa",
       "age": 2,
-      "tech": "",
-      "unit": "",
-      "count": 0,
+      "tech": "hausa_songhai_charter",
+      "unit": "hausa_songhai_camp_builder",
+      "count": 1,
       "crates": {
-        "wood": 220
+        "coin": 200
       }
     },
     {
@@ -35193,6 +35257,45 @@
       "unit": "african_colonial_embassy_builder",
       "count": 1,
       "crates": {}
+    },
+    {
+      "id": "hausa_songhai_alliance_3",
+      "name": "Songhai Alliance",
+      "description": "Receive 700 coin in crates. Unlocks Songhai Raid and two University technologies.",
+      "civilization": "hausa",
+      "age": 3,
+      "tech": "hausa_songhai_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "coin": 700
+      }
+    },
+    {
+      "id": "hausa_songhai_alliance_4",
+      "name": "Songhai Alliance",
+      "description": "Receive 1,000 coin in crates. Unlocks Songhai Raid and two University technologies.",
+      "civilization": "hausa",
+      "age": 4,
+      "tech": "hausa_songhai_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "coin": 1000
+      }
+    },
+    {
+      "id": "hausa_songhai_alliance_5",
+      "name": "Songhai Alliance",
+      "description": "Receive 2,000 coin in crates. Unlocks Songhai Raid and two University technologies.",
+      "civilization": "hausa",
+      "age": 5,
+      "tech": "hausa_songhai_charter",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "coin": 2000
+      }
     }
   ],
   "neutralAllies": [

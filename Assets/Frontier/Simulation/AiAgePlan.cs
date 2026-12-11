@@ -145,6 +145,9 @@ namespace Frontier
                 {
                     1=>underAttack?"fulani_alliance":world.Rules.Tech(World.HausaCharter)!=null?"hausa_alliance":"songhai_alliance",
                     2=>underAttack&&!rangedRaid?"akan_alliance":"berber_alliance",
+                    3 or 4 when !world.HasSonghaiAlliance(player)&&
+                        (world.SonghaiPayout(player,World.TimbuktuChronicle)>500||world.SonghaiPayout(player,World.MansaMusaEpic)>400)
+                        =>"songhai_alliance",
                     _=>""
                 };
             if(civ==World.Ethiopian)

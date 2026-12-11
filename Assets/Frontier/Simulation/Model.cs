@@ -242,6 +242,7 @@ namespace Frontier
     [Serializable] public class PlayerState : PlayerResourceState
     {
         public float xp; public bool resigned,eliminated;
+        public float songhaiDefeatedUnits,songhaiDefeatedBuildings,songhaiMineIncome,songhaiTradeGoods;
         public int spanishAgeArrivals,spanishReconquistaLosses;
         public bool spanishTrastamaraRedeemed;
         [NonSerialized] private PlayerResourceState teamTreasurer;

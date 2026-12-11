@@ -528,7 +528,7 @@ namespace Frontier
                     AddCompactCommand(n++,"DEPLOY MONASTERY",()=>game.Controls.BeginBuildFromCommand(World.MountainMonastery),
                         "Choose an unclaimed coin mine in sight. The builder founds a Mountain Monastery at no wood cost.",
                         game.World.CanConstruct(e,World.MountainMonastery),portraitEntity:game.Rules.Entity(World.MountainMonastery));
-                else if(e.def.id==World.KingdomBuilder)
+                else if(e.def.id is World.KingdomBuilder or World.SonghaiCampBuilder)
                 {
                     foreach(string project in e.def.constructs)
                     {
@@ -709,13 +709,16 @@ namespace Frontier
                     if(MexicanRevoltMenuAvailable(world,player))
                         add("REGIONAL REVOLT",()=>ShowMexicanRevolts(e),"Choose a regional deck while staying in this age.",game.CanSubmitOrders);
                 }
-                if(e.def.id=="town"||World.TexasLevyProducer(e.def.id)&&world.HasTexasRevolt(player))
+                if(e.def.id=="town"||World.TexasLevyProducer(e.def.id)&&world.HasTexasRevolt(player)||
+                    World.SonghaiRaidProducer(e.def.id)&&world.HasSonghaiAlliance(player))
                 foreach(var levy in world.TownLevyOptions(player))
                 {
-                    var unit=world.TownLevyUnit(player);
+                    var unit=world.TownLevyUnit(player,levy.id);
                     string reason=world.ProductionReason(player,e,levy.id,research:true);
                     string levyName=unit.id==World.TexasMarine?"Levy Marines":levy.name;
-                    add(levyName+" ×"+levy.levyCount+"\n"+ShortCost(world.ResearchCost(levy,player)),()=>{
+                    int influence=world.InfluenceCost(player,levy.id);
+                    string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(levy,player));
+                    add(levyName+" ×"+levy.levyCount+"\n"+price,()=>{
                         SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{e.id},item=levy.id});InvalidateActions();
                     },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="");
                 }
@@ -831,9 +834,9 @@ namespace Frontier
                 if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
                 add("DEMOLISH",()=>{var box=Modal("DEMOLISH "+e.def.name.ToUpperInvariant(),300);Label(box,"Remove this building and release its footprint. No refund.",new Rect(25,85,800,60),20);Button(box,"DEMOLISH BUILDING",new Rect(25,175,397,70),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Demolish,actors=new[]{e.id}},box,r=>{if(r.accepted)CloseModal();});});Button(box,"KEEP BUILDING",new Rect(443,175,397,70),CloseModal);},"Destroy this completed building without refund.",true);
             }
-            // Common squad controls keep their slots when the leading unit dies
-            // and another soldier type becomes the first selected object.
-            if(e.def.kind==EntityKind.Unit)n=5;
+            // Keep squad controls stable without covering commands already added
+            // by a unit with several deployment or movement options.
+            if(e.def.kind==EntityKind.Unit)n=Mathf.Max(n,5);
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);

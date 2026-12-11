@@ -22,6 +22,13 @@ namespace Frontier
             var builder=own.Find(unit=>World.IsAllianceBuilder(unit.def.id)&&unit.garrisonedIn==0&&unit.orders.Count==0);
             if(builder==null)return universityEnRoute;
             var routes=new AiGatherRoutes074(world,player,threats);
+            if(builder.def.id==World.SonghaiCampBuilder)
+            {
+                if(!HasCamp("barracks")&&TryPlace("barracks"))return universityEnRoute;
+                if(!HasCamp("stable")&&TryPlace("stable"))return universityEnRoute;
+                TryPlace("tower");
+                return universityEnRoute;
+            }
             if(builder.def.id!=World.KingdomBuilder)
             {
                 string project=World.AllianceBuilderProject(builder.def.id);
@@ -34,6 +41,8 @@ namespace Frontier
             if(!own.Exists(site=>site.def.id==World.HausaPalace||world.AllianceDeploymentProject(site)==World.HausaPalace)&&
                 TryPlace(World.HausaPalace))return universityEnRoute;
             return TryPlace(World.HausaUniversity)||universityEnRoute;
+
+            bool HasCamp(string id)=>own.Exists(site=>site.def.id==id||world.AllianceDeploymentProject(site)==id);
 
             bool TryPlace(string project)
             {
@@ -79,6 +88,11 @@ namespace Frontier
             if(producer.def.id is not (World.HausaUniversity or World.MountainMonastery))return false;
             var leader=world.Players[player];
             int reserve=leader.age>=3?190:115;
+            if(producer.def.id==World.HausaUniversity&&world.HasSonghaiAlliance(player))
+            {
+                if(world.SonghaiPayout(player,World.TimbuktuChronicle)>650&&Research(World.TimbuktuChronicle))return true;
+                if(world.SonghaiPayout(player,World.MansaMusaEpic)>500&&leader.resources.coin<1500&&Research(World.MansaMusaEpic))return true;
+            }
             if(producer.def.id==World.HausaUniversity&&workers>=14)
             {
                 if(Research(World.BanzaBakwai))return true;

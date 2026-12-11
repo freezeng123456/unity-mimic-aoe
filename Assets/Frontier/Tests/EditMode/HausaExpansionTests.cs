@@ -9,6 +9,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveExpansionRules(RuleCatalog rules)
         {
+            SonghaiAllianceTests.RemoveSonghaiRules(rules);
             rules.entities=rules.entities.Where(unit=>unit.id!=World.KingdomBuilder).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.HausaBakwai or World.BanzaBakwai)).ToArray();
         }

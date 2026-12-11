@@ -32,6 +32,9 @@ namespace Frontier
             HausaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,500,research:true),
             BanzaBakwai=>new InfluenceOrder(Hausa,HausaUniversity,3000,HausaBakwai,true),
             KingdomBuilder=>new InfluenceOrder(Hausa,"town",400,HausaCharter),
+            SonghaiRaid=>new InfluenceOrder(Hausa,"town",500,SonghaiCharter,true),
+            TimbuktuChronicle=>new InfluenceOrder(Hausa,HausaUniversity,500,SonghaiCharter,true),
+            MansaMusaEpic=>new InfluenceOrder(Hausa,HausaUniversity,500,SonghaiCharter,true),
             MoroccanDrill=>new InfluenceOrder(Hausa,HausaUniversity,150,MoroccanCharter,true),
             JesuitSchools=>new InfluenceOrder(Ethiopian,MountainMonastery,150,JesuitCharter,true),
             PortuguesePowder=>new InfluenceOrder(Ethiopian,MountainMonastery,160,PortugueseCharter,true),
@@ -67,7 +70,8 @@ namespace Frontier
         {
             var quote=InfluenceQuote(Rules,Players[player].civilization,item);
             if(quote.Cost==0)return "";
-            if(quote.Civilization!=Players[player].civilization||quote.Site!=site.def.id||quote.Research!=research)
+            if(quote.Civilization!=Players[player].civilization||
+                quote.Site!=site.def.id&&!(item==SonghaiRaid&&SonghaiRaidProducer(site.def.id))||quote.Research!=research)
                 return "Requires "+Rules.Entity(quote.Site).name;
             if(quote.Alliance!=""&&!HasAlliance(Players[player].technologies,quote.Alliance))
                 return "Requires "+Rules.Tech(quote.Alliance).name;
@@ -95,6 +99,9 @@ namespace Frontier
             var unit=quote.Research?null:rules.Entity(job.item);
             var tech=quote.Research?rules.Tech(job.item):null;
             if(owner==null)return false;
+            if(job.item==SonghaiRaid)
+                return owner.state.civilization==Hausa&&site.Alive&&site.Complete&&SonghaiRaidProducer(definition.id)&&
+                    job.kind=="Research"&&job.paidInfluence==quote.Cost&&HasAlliance(owner.technologies,SonghaiCharter);
             int age=unit?.id is HausaAkanMusketeer or HausaBerberCamel or EthiopianPortugueseMusketeer or EthiopianSomaliJavelin?
                 MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,unit,definition.id):unit?.age??tech?.age??int.MaxValue;
             float duration=unit?.time??tech?.time??-1;

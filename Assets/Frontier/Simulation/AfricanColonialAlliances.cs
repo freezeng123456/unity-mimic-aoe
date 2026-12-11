@@ -54,6 +54,7 @@ namespace Frontier
 
         static bool AlreadyChosenAlliance(ICollection<string> technologies,AgeChoiceDef choice)=>choice?.id switch
         {
+            string id when SonghaiAgeChoice(id)=>technologies.Contains(SonghaiCharter),
             "hausa_akan_alliance_3"=>technologies.Contains(AkanCharter),
             "hausa_berber_alliance_3"=>technologies.Contains(BerberCharter),
             "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
@@ -73,17 +74,25 @@ namespace Frontier
             _=>null
         };
 
-        public static bool IsAllianceBuilder(string unit)=>unit==KingdomBuilder||AllianceBuilderProject(unit)!=null;
+        private static string[] AllianceBuilderProjects(string unit)=>unit switch
+        {
+            KingdomBuilder=>KingdomProjects,
+            SonghaiCampBuilder=>SonghaiCampProjects,
+            _=>null
+        };
+
+        public static bool IsAllianceBuilder(string unit)=>AllianceBuilderProjects(unit)!=null||AllianceBuilderProject(unit)!=null;
 
         public static bool AllianceBuilderCanPlace(string unit,string building)
-            =>building!=null&&(unit==KingdomBuilder?Array.IndexOf(KingdomProjects,building)>=0:AllianceBuilderProject(unit)==building);
+            =>building!=null&&(AllianceBuilderProjects(unit) is string[] projects?
+                Array.IndexOf(projects,building)>=0:AllianceBuilderProject(unit)==building);
 
         private static int AllianceProjectSelection(string unit,string building)
-            =>unit==KingdomBuilder?Array.IndexOf(KingdomProjects,building)+1:0;
+            =>AllianceBuilderProjects(unit) is string[] projects?Array.IndexOf(projects,building)+1:0;
 
         private static string AllianceOrderProject(string unit,int selection)
-            =>unit==KingdomBuilder?
-                selection>=1&&selection<=KingdomProjects.Length?KingdomProjects[selection-1]:null:
+            =>AllianceBuilderProjects(unit) is string[] projects?
+                selection>=1&&selection<=projects.Length?projects[selection-1]:null:
                 selection==0?AllianceBuilderProject(unit):null;
 
         internal string AllianceDeploymentProject(EntityState builder)
@@ -94,6 +103,8 @@ namespace Frontier
         {
             if(rules.Entity(KingdomBuilder)!=null&&AllianceBuilderCanPlace(KingdomBuilder,building)&&
                 owner.state.age>=2&&CanReceiveKingdomBuilder(owner.state.civilization,owner.technologies))return true;
+            if(rules.Entity(SonghaiCampBuilder)!=null&&AllianceBuilderCanPlace(SonghaiCampBuilder,building)&&
+                owner.state.age>=2&&CanReceiveAllianceBuilder(SonghaiCampBuilder,owner.state.civilization,owner.technologies))return true;
             string unit=building switch {NativeEmbassy=>EmbassyBuilder,HausaUniversity=>HausaBuilder,"church"=>JesuitBuilder,_=>null};
             return unit!=null&&rules.Entity(unit)!=null&&CanReceiveAllianceBuilder(unit,owner.state.civilization,owner.technologies);
         }
@@ -105,6 +116,7 @@ namespace Frontier
             HausaBuilder=>civilization==Hausa&&(technologies.Contains(HausaCharter)||technologies.Contains(TimbuktuUniversity)),
             JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
             KingdomBuilder=>CanReceiveKingdomBuilder(civilization,technologies),
+            SonghaiCampBuilder=>civilization==Hausa&&technologies.Contains(SonghaiCharter),
             _=>false
         };
 
@@ -114,7 +126,7 @@ namespace Frontier
             var leader=P(player);
             string project=building??AllianceBuilderProject(builder?.def.id);
             if(builder==null||leader==null||builder.owner!=player||!AllianceBuilderCanPlace(builder.def.id,project)||
-                builder.def.id==KingdomBuilder&&leader.age<2||
+                builder.def.id is (KingdomBuilder or SonghaiCampBuilder)&&leader.age<2||
                 !CanReceiveAllianceBuilder(builder.def.id,leader.civilization,leader.technologies)||!CanConstruct(builder,project))
                 return "Select an eligible builder and construction project";
             string reason=CanBuild(player,project,point,true);

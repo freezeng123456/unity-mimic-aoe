@@ -75,6 +75,10 @@ namespace Frontier
                 float seconds=world.ResearchSeconds(technology,player);
                 string tooltip=price+" · "+seconds.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
+                if(world.HasSonghaiAlliance(player)&&technology.id is (World.TimbuktuChronicle or World.MansaMusaEpic)&&
+                    !world.Players[player].technologies.Contains(technology.id))
+                    tooltip+="\nCurrent return · "+world.SonghaiPayout(player,technology.id).ToString("0.#")+
+                        (technology.id==World.TimbuktuChronicle?" Influence":" Coin");
                 string prerequisite=world.ResearchPrerequisite(player,technology);
                 if(!string.IsNullOrEmpty(prerequisite))
                 {

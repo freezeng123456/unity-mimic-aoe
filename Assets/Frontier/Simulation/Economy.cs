@@ -200,7 +200,8 @@ namespace Frontier
                 if(t.id==EmbassyArmsTrade&&!HasTribalEmbassy(p.civilization))return "Requires a native civilization";
                 string building=ResearchBuilding(t);
                 bool texasLevy=t.id==TexasLevy;
-                if(building!=b.def.id&&!(texasLevy&&TexasLevyProducer(b.def.id)))
+                bool songhaiRaid=t.id==SonghaiRaid;
+                if(building!=b.def.id&&!(texasLevy&&TexasLevyProducer(b.def.id))&&!(songhaiRaid&&SonghaiRaidProducer(b.def.id)))
                     return string.IsNullOrEmpty(building)?"This technology is not available for research":"Requires "+building;
                 if(!ResearchFitsRevolution(player,t))return TexasLeadershipResearch(t.id)||TexasNavyResearch(t.id)?"Requires the Texas government":"Requires the California government";
                 if(t.id==FactoryMassProduction&&HasTexasRobberBarons(player))return "This factory produces resources only";
@@ -213,10 +214,10 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(t.civilization)&&t.civilization!=p.civilization)return "Civilization requirement";
                 if(t.units!=null&&t.units.Length>0&&!Array.Exists(t.units,id=>EntityAvailable(player,ModernizedOutputDefinition(player,Rules.Entity(id)))))return "No available units use this technology";
                 if(PapalCrossbowResearch(t.id)&&!HasSpanishPapalGuard(player))return "Requires The Papal Guard";
-                if((!texasLevy&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
+                if((!texasLevy&&!songhaiRaid&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(SonghaiResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -423,7 +424,7 @@ namespace Frontier
                     bool festival=t.id==IncaTerraceFestival;
                     int count=festival?IncaFestivalSettlers:Mathf.Max(1,t.levyCount);
                     int population=festival?PopulationCost(c.player,WorkerDefinition(c.player))*count:
-                        t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player))*count:0;
+                        t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player,t.id))*count:0;
                     p.reservedPopulation+=population;
                     b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=ResearchSeconds(t,c.player),
                         count=count,population=population,capitolEnemyUnitQuote=enemyUnitQuote});
@@ -688,7 +689,11 @@ namespace Frontier
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
             float influence=r.def.resource==ResourceKind.Influence?amount:amount*MonasteryInfluenceShare(workplace);
             if(influence>0)ChangeInfluence(worker.owner,influence);
-            if(amount>influence)Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
+            if(amount>influence)
+            {
+                Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
+                if(r.def.id=="mine")RecordSonghaiMining(worker.owner,amount-influence);
+            }
             AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
             worker.status=influence>0?(amount==influence?"Gathering Influence":"Gathering Coin and Influence"):"Gathering "+r.def.resource;
             CreditConsulateExport(worker,r,amount);
@@ -787,7 +792,7 @@ namespace Frontier
                 var technology=Rules.Tech(j.item);
                 if(technology.levyCount>0&&!TryDeliverTownLevy(b,j,technology))return;
                 if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
-                ApplyTechnology(b.owner,j.item);
+                if(j.item!=SonghaiRaid)ApplyTechnology(b.owner,j.item);
                 if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
                 b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));
                 if(j.item==CaliforniaSpies)RefreshWorldVisibility();
@@ -915,10 +920,10 @@ namespace Frontier
                     UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
                 if(limit!=""){reward.waiting=limit;return;}
                 if(d.id is not (CoveredWagon or IncaRidgeworksTrain or FieldWorksWagon or MountainMonasteryBuilder)&&
-                    AllianceBuilderProject(d.id)==null&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
+                    !IsAllianceBuilder(d.id)&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
                 {reward.waiting=palace?"Mosque reinforcements need housing":"Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
-                bool found=d.id is FieldWorksWagon or MountainMonasteryBuilder||AllianceBuilderProject(d.id)!=null
+                bool found=d.id is FieldWorksWagon or MountainMonasteryBuilder||IsAllianceBuilder(d.id)
                     ?FindSpawnPositions(receiver,count,d.radius,out var positions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,count,d,out positions);
                 if(!found){reward.waiting=palace?"Mosque reinforcements landing blocked":"Age reward arrival blocked";return;}
@@ -1227,6 +1232,7 @@ namespace Frontier
             if(id==MississippiSteamers)RefreshWorldVisibility();
             if(id==MassinaMadrasahs)RefreshWorldVisibility();
             if(id==BanzaBakwai)p.rewards.Add(new RewardJob{unit=KingdomBuilder,technology=id,count=BanzaBuilderCount});
+            if(id is TimbuktuChronicle or MansaMusaEpic)DeliverSonghaiPayout(p,id);
             if(id==TexasMarinesPermit&&HasTexasMarines(player))CompleteTexasMarines(player);
             if(id==TexasRobberBaronsPermit&&HasTexasRobberBarons(player))EnableTexasIndustry(player);
             if(id==BritishRangersTechnology&&HasBritishRangers(player))CompleteBritishRangers(p);
