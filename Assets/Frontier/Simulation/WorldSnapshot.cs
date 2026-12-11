@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveContractRecruitmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMexicanCoastalRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveEarlyFederalFleetRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAmericanSteamFleetRules(previous)&&hash==RulesHash(previous))return true;
@@ -276,6 +277,7 @@ namespace Frontier
             bool activeCeasefire=false;
             var consulates=new int[count];var completedConsulates=new bool[count];var consulatePopulation=new int[count];
             var incaHouses=new int[count];var incaFestivals=new bool[count];
+            var contractHouses=new int[count];var savedContracts=DrawPublicContracts(s.seed,s.mapId);
             var incaTambos=new int[count];var incaCouriers=new int[count];
             var bannerPopulation=new int[count];
             var russianBatchPopulation=new int[count];
@@ -563,9 +565,12 @@ namespace Frontier
                     Require(false,"traditional Japanese troop after restoration");
                 if(!s.hasScenarioDocument&&e.Alive&&definition.id==BritishRanger)
                     Require(e.owner>=0&&CanHaveBritishRangers(s.players[e.owner].technologies),"Ranger before reform");
-                if(!s.hasScenarioDocument&&e.Alive&&definition.id is BlackWatchHighlander or BritishTavern)
-                    Require(e.owner>=0&&Array.IndexOf(s.players[e.owner].technologies,BlackWatchTechnology)>=0,
-                        "Black Watch before reform");
+                if(!s.hasScenarioDocument&&e.Alive&&definition.id==BlackWatchHighlander)
+                    Require(e.owner>=0&&s.players[e.owner].state.civilization=="coast"&&
+                        Array.IndexOf(s.players[e.owner].technologies,BlackWatchTechnology)>=0,"Black Watch before reform");
+                if(!s.hasScenarioDocument&&e.Alive&&IsContractHouse(definition.id))
+                    Require(e.owner>=0&&ContractHouseFor(s.players[e.owner].state.civilization)==definition.id&&
+                        s.players[e.owner].state.age>=definition.age&&++contractHouses[e.owner]<=1,"contract house ownership or limit");
                 if(!s.hasScenarioDocument&&e.Alive&&e.owner>=0&&hasBritishRangers[e.owner])
                     Require(definition.id!="longbow","Longbowman after Rangers shipment");
                 if(definition.id==Consulate&&e.Alive)
@@ -1095,6 +1100,16 @@ namespace Frontier
                                 s.players[e.owner].state.age>=technology.age&&s.players[e.owner].state.civilization==technology.civilization,
                                 "Independence research queue");
                         }
+                    }
+                    if(job.kind=="Train"&&IsContractTroop(job.item))
+                    {
+                        var contract=rules.Entity(job.item);
+                        Require(e.owner>=0&&e.Alive&&e.Complete&&IsContractHouse(definition.id)&&
+                            ContractHouseFor(s.players[e.owner].state.civilization)==definition.id&&
+                            IsListedContract(job.item,definition.id,s.mapId,savedContracts)&&
+                            s.players[e.owner].state.age>=contract.age&&job.count<=contract.batch&&
+                            job.paid.Equals(contract.cost*job.count)&&job.population==contract.population*job.count&&
+                            job.duration==contract.time&&job.elapsed<=job.duration,"contract training receipt");
                     }
                     if(job.kind=="Train"&&job.item==PolishPig)
                         Require(saved.definition==PolishFolwark&&e.folwarkCharter==FolwarkCharter.Pasture,"Pasture training");

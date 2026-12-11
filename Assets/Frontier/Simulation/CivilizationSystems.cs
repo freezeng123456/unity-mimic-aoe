@@ -24,7 +24,7 @@ namespace Frontier
                 (definition.id!="longbow"||!HasBritishRangers(player))&&
                 (definition.id!=PortugueseCrossbowman||!HasPortugueseOrdenanca(player))&&
                 (definition.id!=PortugueseOrdinanceRifleman||HasPortugueseOrdenanca(player))&&
-                (definition.id!=BritishTavern&&definition.id!=BlackWatchHighlander||HasBlackWatch(player))&&
+                (definition.id!=BlackWatchHighlander||HasBlackWatch(player))&&ContractEntityAvailable(player,definition)&&
                 (definition.id is not (SpanishRecruitmentMission or SpanishConquistador)||HasSpanishReconquista(player))&&
                 MeijiUnitAvailable(player,definition)&&
                 (definition.excludedCivilizations==null||Array.IndexOf(definition.excludedCivilizations,p.civilization)<0);

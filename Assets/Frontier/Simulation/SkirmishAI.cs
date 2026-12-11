@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Frontier
@@ -348,10 +349,6 @@ namespace Frontier
             {
                 if(Find(own,"church")==null&&CanSpend(world.EntityCost(player,world.Rules.Entity("church")),workerReserve+progressReserve))
                     Build(own,workers,"church");
-                var tavern=world.Rules.Entity(World.BritishTavern);
-                if(world.EntityAvailable(player,tavern)&&Find(own,tavern.id)==null&&
-                    CanSpend(world.EntityCost(player,tavern),workerReserve+progressReserve))
-                    Build(own,workers,tavern.id);
             }
             if(portuguese&&p.age>=4&&!underAttack&&!saveForAge&&world.HasPortugueseTordesillas(player)&&
                 !world.HasPortugueseOrdenanca(player)&&Find(own,"church")==null&&
@@ -404,6 +401,17 @@ namespace Frontier
             bool planSiege=!chinese&&trainArmy&&(p.age>=3||swedish&&p.age>=2)&&Find(own,artilleryBuilding)!=null&&siegeCount<(indian?1:2)&&
                 (!indian||!saveForAge&&(!underAttack||soldierCount>=8));
             var siegeReserve=planSiege?world.UnitCost(player,world.Rules.Entity(siegeUnit)):new Cost();
+            var contractHouse=world.Rules.Entity(World.ContractHouseFor(p.civilization));
+            if(trainArmy&&!saveForAge&&!underAttack&&workers.Count>=12&&Find(own,infantryBuilding)?.Complete==true&&
+                world.EntityAvailable(player,contractHouse)&&Find(own,contractHouse.id)==null)
+            {
+                var reserve=workerReserve+progressReserve+waterReserve+siegeReserve+independenceReserve;
+                bool britishReform=p.technologies.Contains(World.BlackWatchTechnology);
+                bool canHire=p.age>=3&&world.ContractRoster(player).Any(unit=>unit.age>=3&&unit.age<=p.age&&
+                    CanSpend(world.EntityCost(player,contractHouse)+world.UnitCost(player,unit),reserve));
+                if((canHire||britishReform)&&CanSpend(world.EntityCost(player,contractHouse),reserve))
+                    Build(own,workers,contractHouse.id);
+            }
             var strategyDefense=!saveForAge&&!underAttack&&!advancing?StrategyDefenseNeeded(own,town):null;
             var strategyDefenseCost=strategyDefense==null?new Cost():world.EntityCost(player,strategyDefense);
             var harborDefense=trainArmy&&!saveForAge&&!advancing&&!underAttack&&gatheringWorkforce>=10&&soldierCount>=4

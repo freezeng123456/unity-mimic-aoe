@@ -1201,7 +1201,7 @@ namespace Frontier
                     new Color(.47f,.52f,.53f));
             }
             else if(e.def.id=="uhlan"||e.def.id=="doppelsoldner")GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan)
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan or World.SavoyardLancer)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);
@@ -1210,11 +1210,11 @@ namespace Frontier
                 var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
                 MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
             }
-            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id is World.AztecCausewayGuard or World.HaudGuard or World.IncaGuard or World.PolishOrderFootman)
+            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id is World.AztecCausewayGuard or World.HaudGuard or World.IncaGuard or World.PolishOrderFootman or World.SwissHalberdier)
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
-                if(e.def.id=="halberdier")
+                if(e.def.id is "halberdier" or World.SwissHalberdier)
                 {
                     var edge=new[]{new Vector2(.025f,2.04f),new Vector2(.34f,1.97f),new Vector2(.49f,2.35f),new Vector2(.08f,2.47f)};
                     var vertices=new List<Vector3>();foreach(float z in new[]{-.045f,.045f})foreach(var p in edge)vertices.Add(new Vector3(p.x,p.y,z));

@@ -29,6 +29,11 @@ namespace Frontier
         {
             id=id switch
             {
+                World.RoadCarbineer or World.WharfPistolier=> "musketeer",
+                World.ForestRifleman=> "skirmisher",
+                World.SwissHalberdier=> "halberdier",
+                World.BorderRider or World.SavoyardLancer=> "hussar",
+                World.TidewayScout or World.CarpathianDragoon=> "dragoon",
                 World.RussianPoleGuard=>World.Strelet,
                 "malta_warden"=>"musketeer",
                 "malta_surgeon"=>"priest",

@@ -218,7 +218,8 @@ namespace Frontier
                     case "tower": Tower();break;case "fort": Fort102();break;case "farm": Farm();break;case "bank": DutchBank();break;
                     case "estate": Estate();break;case "trade_post": TradePost();break;
                     case "waystation": Waystation();break;case "workshop": Workshop();break;case "mosque": OttomanMosque();break;case "church": Church076();break;case "factory": Factory();break;
-                    case World.BritishTavern: BritishTavern();break;
+                    case World.BritishTavern: Tavern(false);break;
+                    case World.Saloon: Tavern(true);break;
                     case "malta_relief_hall": MalteseReliefHall();break;
                     case World.ItalianLoggia: ItalianMerchantLoggia();break;
                     case World.AztecChinampa: AztecRaisedBeds();break;
@@ -745,9 +746,20 @@ namespace Frontier
                 for(int n=0;n<4;n++)detail.Box(new Vector3(w*.56f,.28f+n*.13f,-d*.63f),new Vector3(.78f,.105f,.30f),wood);
                 Wheel(new Vector3(-w*.58f,.60f,-d*.62f),.32f);Flag(new Vector3(-w*.74f,2.66f,d*.48f));
             }
-            void BritishTavern()
+            void Tavern(bool saloon)
             {
                 float front=-d*.54f;
+                if(saloon)
+                {
+                    float porch=-d*.68f;
+                    detail.Box(new Vector3(0,.12f,porch),new Vector3(w*1.22f,.19f,d*.52f),wood);
+                    detail.Box(new Vector3(0,1.99f,porch),new Vector3(w*1.24f,.14f,d*.53f),roofMat);
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        detail.Box(new Vector3(side*w*.52f,1.08f,porch-d*.22f),new Vector3(.11f,1.86f,.11f),wood);
+                        detail.Box(new Vector3(side*w*.41f,.51f,porch-d*.24f),new Vector3(w*.23f,.11f,.10f),wood);
+                    }
+                }
                 Hall(new Vector3(0,0,d*.19f),w*.83f,d*.73f,2.20f,true);
                 Cornice(new Vector3(0,1.53f,d*.19f),w*.85f,d*.75f,.10f,wood);
                 Chimney(new Vector3(-w*.51f,2.19f,d*.42f),.32f,1.03f);

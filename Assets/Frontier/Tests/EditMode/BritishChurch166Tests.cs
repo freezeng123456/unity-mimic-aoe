@@ -111,7 +111,8 @@ namespace Frontier.Tests
             var player = world.Players[0];
             player.age = 3;
             var church = Construct(world, "church");
-            Assert.IsFalse(world.EntityAvailable(0, world.Rules.Entity(World.BritishTavern)));
+            Assert.IsTrue(world.EntityAvailable(0, world.Rules.Entity(World.BritishTavern)));
+            Assert.IsFalse(world.EntityAvailable(0, world.Rules.Entity(World.BlackWatchHighlander)));
             Accept(world, new GameCommand { kind = CommandKind.Ship, item = World.GloriousRevolutionCard });
             Until(world, () => world.HasBritishChurchCharter(0), 36);
             float food = player.resources.food;

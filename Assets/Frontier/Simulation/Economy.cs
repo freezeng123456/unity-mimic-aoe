@@ -92,8 +92,8 @@ namespace Frontier
                 return "Terrace House limit reached ("+IncaHouseLimit+")";
             string militaryLimit=IncaMilitaryBuildingLimitReason(player,id);if(militaryLimit!="")return militaryLimit;
             if(id==SpanishRecruitmentMission&&UnitCountIncludingProduction(player,id)>0)return "Recruitment Mission limit reached";
-            if(id==BritishTavern&&Entities.Exists(site=>site.owner==player&&site.Alive&&site.def.id==BritishTavern))
-                return "Tavern limit reached";
+            string contractLimit=ContractHouseLimitReason(player,id);
+            if(contractLimit!="")return contractLimit;
             if(!ageWonder&&!fieldWorks&&!(earlyDock&&id=="dock")&&p.age<UnitAge(player,d))return "Requires age "+UnitAge(player,d);
             var industry=IndustrialBuildingReason(player,id);if(industry!="")return industry;
             if(TreatyActive&&id!="dock"&&!(CommerceLeagueActive&&id=="trade_post")&&!TreatyAllowsFoundation(player,d,point))return "Treaty: build within your team's starting territory";
@@ -227,10 +227,12 @@ namespace Frontier
                 if(d.id==PolishPig&&b.folwarkCharter!=FolwarkCharter.Pasture)return "Requires Pasture charter";
                 if(d.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo retraining";
                 if(d.id==Galleon&&p.civilization==Mexico&&b.def.id=="dock")return "Request Captured Galleons from the Home City";
+                if(IsContractTroop(d.id)&&ContractHouseFor(p.civilization)!=b.def.id)
+                    return "Contract recruits require your civilization's recruitment house";
                 int trainingAge=MinimumTrainingAge(player,d,b.def.id);
                 if(trainingAge==int.MaxValue)return string.IsNullOrEmpty(d.producer)?"This unit cannot be trained here":"Requires "+d.producer;
                 if(p.age<trainingAge)return "Requires age "+trainingAge;
-                if(!EntityAvailable(player,d))return "Civilization requirement";
+                if(!EntityAvailable(player,d))return IsContractTroop(d.id)?"Not on this match’s contract roster":"Civilization requirement";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&WorkerSourcesClosed(player))return "Settler training closed during revolution; rebuild civilian government";
                 if(d.waterborne&&!Layout.HasWater)return "River vessels require a water map";
                 if((d.tags&Tags.Villager)!=0&&!CaliforniaHaciendaSettler(player,b.def.id,item)&&AutoRecruitSeconds(player)>0)return "Settlers are recruited automatically by town centers";

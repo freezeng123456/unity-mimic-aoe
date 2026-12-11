@@ -1,0 +1,122 @@
+{
+  "candidate": 304,
+  "baselineCommit": "2f4b17a800145ab690fe8108c38f95c2ddbb3fb2",
+  "unity": "6000.6.3f1",
+  "sources": [
+    "https://www.ageofempires.com/news/aoe3de-update-23511/",
+    "https://www.ageofempires.com/news/age-of-empires-iii-definitive-edition-update-61213/"
+  ],
+  "verifiedAssetSourceSha256": {
+    "Assets/Frontier/Networking/LanModel.cs": "1cd45fb64f012bf1b110c109f80cc9d546ebc78898f57b3c249d8e49f7110c6b",
+    "Assets/Frontier/Presentation/DetailedArchitecture.cs": "9a7b163e2b2e71a78422a717879aff019892987fec60991c8fba92de83aac850",
+    "Assets/Frontier/Presentation/FrontierHudConstructionPalette.cs": "910fe0768eb9fc5f7c4a09137f62a797feb2f92928584223dcf1afa010d79cf9",
+    "Assets/Frontier/Presentation/ProceduralArt.cs": "9f48f882b1587104dae786b43e5b350af6a74208b53dcf9a9dc9ac3dbc0011ca",
+    "Assets/Frontier/Presentation/SkinnedTroopBodies.cs": "78e54fb8101c08560c30ccd3675e0ee945667e0edc76a973b5e57da82738a7a3",
+    "Assets/Frontier/Presentation/UnitAnimation.cs": "7229ddcb84e69663c9577152a8307f642755370e3a402d5994780aa76fe347fb",
+    "Assets/Frontier/Simulation/CivilizationSystems.cs": "aa97c20042b335750e27234539caa5b9a6764f90fbb960e01ab777bfeafd846b",
+    "Assets/Frontier/Simulation/ContractRecruitment.cs": "904f7a1581100f6023af805a8c88cc0ae0f784aae99361d73d6662d33911ec91",
+    "Assets/Frontier/Simulation/ContractRecruitment.cs.meta": "c796f0066b464b210498d23c8d7315402d195672ef098f1b7791826a2fb9d685",
+    "Assets/Frontier/Simulation/Economy.cs": "c1d6cd92d260826ce1d5bcb55e1c17a4742653ac5bbd86d806c1b63b9774ead7",
+    "Assets/Frontier/Simulation/NeutralSaveMigration088.cs": "34681fdf4bb5eb8a487cda7329d66d723911c999462a4a7643ea347512ef766d",
+    "Assets/Frontier/Simulation/Progression.cs": "0e9bbc57510aaf27bdeb17f0cae92d56332b5910e674f29167d6cc23fe59c93f",
+    "Assets/Frontier/Simulation/SkirmishAI.cs": "04ae93626836154c61ec6002d702b1c9b4edb26ab0e994684ac0942f6d3b4dec",
+    "Assets/Frontier/Simulation/World.cs": "96fcaf65685fa1280f24cde7c64637a57354ad84015931daf4af9ce45c189f02",
+    "Assets/Frontier/Simulation/WorldSnapshot.cs": "562a7d761baeb808844a3696bf86ea063bdf1f03ec963a7bba7900c9f4b453fa",
+    "Assets/Frontier/Tests/EditMode/BritishChurch166Tests.cs": "8d3b707140191442a9c357dc5ca7c53d4ffe6c70ce8ee269cfd3b82e15379e0e",
+    "Assets/Frontier/Tests/EditMode/ContractRecruitmentTests.cs": "c501dc3fe10df07ebd19f47d9ff7f632c3ae4d55ffb626f5fd6bad6ea0e83ff9",
+    "Assets/Frontier/Tests/EditMode/ContractRecruitmentTests.cs.meta": "d30a0c91e27cb71171b41df97579be5dd7fc6ad866b69d933c6f8eb667f161a1",
+    "Assets/Frontier/Tests/EditMode/MexicanCoastalShipmentTests.cs": "514f87cec19e0cce2cd6de1e6efbe97f78bfff41648b411bac90a86b629ee9ba",
+    "Assets/Frontier/Tests/PlayMode/ContractRecruitmentInputTests.cs": "610f72ac506452ead343daf846969d8f0700cb7b8d2fc2089e085fca29cf9798",
+    "Assets/Frontier/Tests/PlayMode/ContractRecruitmentInputTests.cs.meta": "d8181bf1207a321e10ec54ce94e7770d34f61a363ebc0eddc0aca50724e27d04",
+    "Assets/Resources/Rules.json": "eee41470d3e78b32cd172c634d12160467913efb8b7332743f6d4421b38e2c2f"
+  },
+  "editMode": {
+    "count": 262,
+    "passed": 262,
+    "runs": [
+      {
+        "count": 262,
+        "passed": 260,
+        "localReport": "Builds/ContractRecruitment304/edit.xml",
+        "sha256": "b9fa75e1e216f3ef7a371d1d72812b8ca4f47730acdc3ec7c6780800c80ac5b2",
+        "passedByClass": {
+          "AiCivilizationTests": 13,
+          "AiStrategyTests": 7,
+          "AiWaterInvestment084Tests": 23,
+          "AmericanStatehoodTests": 4,
+          "BritishChurch166Tests": 2,
+          "CaliforniaBearFlagTests": 4,
+          "CaliforniaCapitolResearchTests": 4,
+          "CaliforniaRevolutionTests": 6,
+          "CaliforniaStatehoodTests": 3,
+          "CaliforniaUtilityWagonTests": 4,
+          "ContractRecruitmentTests": 2,
+          "EarlyFederalFleetTests": 7,
+          "ExplorerRecoveryTests": 4,
+          "FederalSteamFleetTests": 6,
+          "ItalianGalleassTests": 7,
+          "LanWire068Tests": 4,
+          "MexicanCoastalShipmentTests": 5,
+          "MexicanRevoltsTests": 4,
+          "NavalBoardingQueue082Tests": 3,
+          "NavalDeliveryTests": 6,
+          "NavalFormationTests": 6,
+          "NavalScouting265Tests": 4,
+          "NavalTransport065Tests": 17,
+          "Revolution071Tests": 69,
+          "RevolutionLan071Tests": 1,
+          "RevolutionShipment071Tests": 2,
+          "TexasCommandTests": 5,
+          "TexasEconomyTests": 5,
+          "TexasFortificationsTests": 5,
+          "TexasFrontlineTests": 3,
+          "TexasMarinesTests": 4,
+          "TexasNavyTests": 5,
+          "TexasRevolutionTests": 5,
+          "TexasStatehoodTests": 3,
+          "TexasSteamerTests": 5,
+          "WaterNavigation061Tests": 3
+        }
+      },
+      {
+        "count": 4,
+        "passed": 4,
+        "localReport": "Builds/ContractRecruitment304/edit-focused.xml",
+        "sha256": "3b640bae909bdc66de51bd51e610a9ccaf52e970dc8176d9492bee82dea77178",
+        "passedByClass": {
+          "ContractRecruitmentTests": 4
+        }
+      }
+    ]
+  },
+  "playMode": {
+    "count": 88,
+    "passed": 88,
+    "localReport": "Builds/ContractRecruitment304/play.xml",
+    "sha256": "11ec1da380f501ad753fe96a7acd8f914963dff214c04fb1bf39451c981e7a8f",
+    "passedByClass": {
+      "AllyNavalAttack251InputTests": 2,
+      "AmericanStatehoodUiTests": 2,
+      "CaliforniaBearFlagInputTests": 1,
+      "CaliforniaRevolutionInputTests": 1,
+      "CaliforniaStatehoodInputTests": 3,
+      "ContractRecruitmentInputTests": 1,
+      "DutchBankWagonInputTests": 1,
+      "EarlyFederalFleetInputTests": 2,
+      "ExpeditionRushInputTests": 2,
+      "ItalianGalleassInputTests": 1,
+      "MexicanCoastalShipmentInputTests": 2,
+      "MexicanRevoltsUiTests": 1,
+      "NavalMissionInputTests": 10,
+      "OrderedInputTests": 19,
+      "PlacementFeedback079Tests": 4,
+      "PolishRevolutionsUiTests": 4,
+      "ProductionOverview264Tests": 3,
+      "RevolutionHud071Tests": 6,
+      "SavedDeckLibraryUiTests": 1,
+      "TexasRevolutionInputTests": 10,
+      "TradeMonopoly094UiTests": 1,
+      "WaterPresentation061Tests": 11
+    }
+  }
+}

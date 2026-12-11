@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveCoastalRules(RuleCatalog rules)
         {
+            ContractRecruitmentTests.RemoveCurrentContracts(rules);
             rules.entities=rules.entities.Where(unit=>unit.id!=World.DockWagon).ToArray();
             rules.cards=rules.cards.Where(card=>card.id is not (World.GulfOfMexico or World.MichoacanFishermen or World.MichoacanCollege)).ToArray();
             rules.techs=rules.techs.Where(tech=>tech.id is not (World.MichoacanState or World.MichoacanCollegeTech)).ToArray();
