@@ -8,7 +8,7 @@ namespace Frontier
             state.owner==player&&Get(state.post) is EntityState post&&post.Alive&&post.Complete&&post.owner==player;
 
         public bool MayFoundNativeEmbassy(int player) =>
-            P(player) is PlayerState leader&&(HasTribalEmbassy(leader.civilization)||
+            P(player) is PlayerState leader&&(HasTribalEmbassy(leader.civilization)||EmbassyCharter(leader.technologies)||
                 NeutralAllies.Exists(state=>ActiveEmbassyTreaty(player,state)));
 
         bool ValidRecruitingEmbassy(int player,EntityState embassy) =>

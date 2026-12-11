@@ -125,6 +125,7 @@ namespace Frontier.Tests
         {
             var rules=Catalog.Load();
             var older=SnapshotCodec.Clone(rules);
+            AfricanColonialAllianceTests.RemoveColonialRules(older);
             older.entities=older.entities.Where(unit=>unit.id!=World.MountainMonasteryBuilder).ToArray();
             var world=Opening(older);Advance(world,2);
             world=World.Restore(rules,world.CaptureState());

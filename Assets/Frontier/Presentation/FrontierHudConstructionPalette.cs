@@ -108,10 +108,12 @@ namespace Frontier
                 bool deployField=fieldWagon&&world.IsFieldWorksBuilding(player,definition.id);
                 bool deployDock=definition.id=="dock"&&dockWagon;
                 bool deployMonastery=definition.id==World.MountainMonastery&&monasteryBuilder;
+                bool deployAlliance=game.Controls.Selected.Exists(id=>world.Get(id) is EntityState actor&&actor.owner==player&&
+                    World.AllianceBuilderProject(actor.def.id)==definition.id&&world.CanConstruct(actor,definition.id));
                 if(deployDock)age=1;
                 if(deployMonastery)age=2;
                 if(deployField)age=world.FieldWorksAge(player,definition);
-                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployBank||deployRidge||deployField||deployDock||deployMonastery;
+                bool free=deployTown||deployDojo||deployFactory||deployPasture||deployBank||deployRidge||deployField||deployDock||deployMonastery||deployAlliance;
                 var cost=world.EntityCost(player,definition);
                 string reason=world.Players[player].age<age?"Requires age "+age:world.IndustrialBuildingReason(player,definition.id);
                 if(reason=="")reason=world.IncaMilitaryBuildingLimitReason(player,definition.id);
@@ -124,6 +126,7 @@ namespace Frontier
                     ModeDescription(world,definition,definition.description)+(reason==""?"":"\n"+reason);
                 if(deployMonastery)
                     description="No wood cost · Construction "+(definition.time/World.MonasteryBuilderSpeed).ToString("0.#")+"s\nChoose a visible, unclaimed coin mine.";
+                if(deployAlliance)description="No resource cost · Construction "+definition.time+"s\nChoose a visible construction site.";
                 if(World.IsContractHouse(definition.id)||definition.id==World.AfricanWatchTower)
                     foreach(var unit in world.ContractRoster(player,definition.id))
                     {
@@ -133,6 +136,7 @@ namespace Frontier
                     }
                 string title=definition.id==World.PalisadeWall?"PALISADE LINE":deployField?"DEPLOY "+definition.name.ToUpperInvariant():deployRidge?"DEPLOY RIDGE CITADEL":deployTown?"DEPLOY TOWN CENTER":deployDojo?"DEPLOY DOJO":deployPasture?"DEPLOY SHEEPFOLD":deployBank?"DEPLOY BANK":deployDock?"DEPLOY DOCK":definition.name;
                 if(deployMonastery)title="DEPLOY MONASTERY";
+                if(deployAlliance)title="DEPLOY "+definition.name.ToUpperInvariant();
                 if(definition.id==World.PalisadeWall)
                     description="Choose a start and end for a straight line. "+ShortCost(cost)+" per segment.";
                 AddCompactCommand(i,title,()=>

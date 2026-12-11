@@ -528,6 +528,13 @@ namespace Frontier
                     AddCompactCommand(n++,"DEPLOY MONASTERY",()=>game.Controls.BeginBuildFromCommand(World.MountainMonastery),
                         "Choose an unclaimed coin mine in sight. The builder founds a Mountain Monastery at no wood cost.",
                         game.World.CanConstruct(e,World.MountainMonastery),portraitEntity:game.Rules.Entity(World.MountainMonastery));
+                else if(World.AllianceBuilderProject(e.def.id) is string allianceProject)
+                {
+                    var building=game.Rules.Entity(allianceProject);
+                    AddCompactCommand(n++,"DEPLOY "+building.name.ToUpperInvariant(),()=>game.Controls.BeginBuildFromCommand(allianceProject),
+                        "Choose a visible construction site. The alliance builder covers the resource cost.",
+                        game.World.CanConstruct(e,allianceProject),portraitEntity:building);
+                }
                 else if(e.def.id==World.PastureWagon)add("DEPLOY SHEEPFOLD",()=>game.Controls.BeginBuildFromCommand(World.Sheepfold),
                     "Place on clear land in current vision. The wagon becomes the foundation at no wood cost.",game.World.CanConstruct(e,World.Sheepfold));
                 else if(e.def.id==World.BankWagon)
@@ -1419,13 +1426,19 @@ namespace Frontier
             foreach(var reward in p.rewards)queue+="\n"+game.World.RewardSourceName(reward)+": "+reward.waiting;
             homeTransit.text=queue==""?"":"IN TRANSIT"+queue;
         }
-        public void ShowAgeChoices()
+        public void ShowAgeChoices()=>ShowAgeChoices(0);
+        private void ShowAgeChoices(int page)
         {
             var e=game.Controls.FirstSelected;if(e==null||e.def.id!="town")return;
             var world=game.World;int player=game.LocalPlayerSlot;
             var p=world.Players[player];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=world.MaxAge)return;
             var choices=world.AgeChoices(player,a.age);
-            var box=Modal((world.MexicanRevolt(player)!=null?"REUNIFY AT AGE ":"ADVANCE TO AGE ")+a.age,Mathf.Max(430,195+choices.Count*139));
+            const int pageSize=4;
+            int pages=Mathf.Max(1,Mathf.CeilToInt(choices.Count/(float)pageSize));
+            page=Mathf.Clamp(page,0,pages-1);
+            int last=Mathf.Min(choices.Count,(page+1)*pageSize);
+            int rows=pages>1?pageSize:choices.Count;
+            var box=Modal((world.MexicanRevolt(player)!=null?"REUNIFY AT AGE ":"ADVANCE TO AGE ")+a.age,Mathf.Max(430,195+rows*139));
             ageChoicesBox111=box;ageChoicesMeiji111=world.HasMeijiRestoration(player);
             ageChoicesCrateMultiplier112=world.ConsulateCrateMultiplier(player);
             bool wonder=world.UsesWonderAges(player);
@@ -1435,12 +1448,15 @@ namespace Frontier
                 payment=world.AgeCommitmentCost(player,a.age)+$" · Trastámara shipments: {ageChoicesTrastamaraArrivals}";
             Label(box,payment,new Rect(25,83,800,40),22);
             string unavailable=world.AgeReason(player,e);
-            for(int i=0;i<choices.Count;i++)
+            for(int i=page*pageSize;i<last;i++)
             {
                 var choice=choices[i];var rewards=new List<string>();if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)
                     rewards.Add("Crates: "+ShortCost(choice.crates*ageChoicesCrateMultiplier112));
                 if(p.civilization==World.Inca)rewards.Add("1 free Road Courier");
                 if(world.GrantsMonasteryBuilder(player))rewards.Add("1 free Mountain Monastery Builder");
+                int influence=World.AllianceInfluenceReward(choice.tech),experience=World.AllianceExperienceReward(choice.tech);
+                if(influence>0)rewards.Add(influence+" Influence in collectible tokens");
+                if(experience>0)rewards.Add(experience+" XP");
                 var troopReward=world.ModernizedOutputDefinition(player,game.Rules.Entity(choice.unit));
                 if(choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward))rewards.Add(choice.count+" × "+troopReward.name);
                 var technology=game.Rules.Tech(choice.tech);
@@ -1462,13 +1478,20 @@ namespace Frontier
                 string duration=world.AgeAdvanceSeconds(player,choice).ToString("0.#")+"s";
                 string rewardSummary=rewards.Count==0&&training.Length==0?"No bonus reward":string.Join(" · ",rewards);
                 Button(box,choice.name.ToUpperInvariant()+"  ·  "+(wonder?"PLACE WONDER":duration)+"\n"+choice.description+"\n"+rewardSummary+training,
-                    new Rect(25,145+i*139,815,128),()=>{
+                    new Rect(25,145+(i%pageSize)*139,815,128),()=>{
                         if(wonder){CloseModal();game.Controls.BeginAgeWonder(e.id,choice);}
                         else SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});
                     },
                     (wonder?"Place the foundation in sight. Nearby available settlers are assigned automatically.":"Advances in "+duration+".")+"\n"+
                     (rewards.Count>0||training.Length>0?"Rewards apply when the age completes.":"No bonus reward.")+
                     (unavailable==""?"":"\n"+unavailable),unavailable=="");
+            }
+            if(pages>1)
+            {
+                int footer=145+pageSize*139;
+                if(page>0)Button(box,"PREVIOUS ALLIANCES",new Rect(25,footer,240,34),()=>ShowAgeChoices(page-1));
+                if(page+1<pages)Button(box,"MORE ALLIANCES",new Rect(600,footer,240,34),()=>ShowAgeChoices(page+1));
+                Label(box,(page+1)+" / "+pages,new Rect(403,footer,90,34),18);
             }
         }
         // WorldView also passes its exact outline snapshot after camera/input

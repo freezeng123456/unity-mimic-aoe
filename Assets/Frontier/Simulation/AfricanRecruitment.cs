@@ -34,14 +34,14 @@ namespace Frontier
             if(hausa)
             {
                 yield return Maigadi;
-                if(leader.technologies.Contains(HausaAkanAlliance))yield return HausaAkanMusketeer;
-                if(leader.technologies.Contains(HausaBerberAlliance))yield return HausaBerberCamel;
+                if(HasAlliance(leader.technologies,HausaAkanAlliance))yield return HausaAkanMusketeer;
+                if(HasAlliance(leader.technologies,HausaBerberAlliance))yield return HausaBerberCamel;
                 yield return HausaCannon;
             }
             else if(leader.civilization==Ethiopian)
             {
-                if(leader.technologies.Contains(EthiopianJesuitAlliance))yield return EthiopianPortugueseMusketeer;
-                if(leader.technologies.Contains(EthiopianSomaliAlliance))yield return EthiopianSomaliJavelin;
+                if(HasAlliance(leader.technologies,EthiopianJesuitAlliance))yield return EthiopianPortugueseMusketeer;
+                if(HasAlliance(leader.technologies,EthiopianSomaliAlliance))yield return EthiopianSomaliJavelin;
                 yield return SebastopolMortar;
                 if(leader.technologies.Contains(ArabAlliance))yield return RotaryCamel;
             }

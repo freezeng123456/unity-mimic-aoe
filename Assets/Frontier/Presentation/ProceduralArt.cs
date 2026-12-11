@@ -126,9 +126,10 @@ namespace Frontier
                 rig.CaptureInitialPose();
                 return root;
             }
-            if(e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon or World.DockWagon or World.MountainMonasteryBuilder)
+            if(World.AllianceBuilderProject(e.def.id)!=null||
+                e.def.id is "factory_wagon" or "covered_wagon" or World.PastureWagon or World.FieldWorksWagon or World.BankWagon or World.DockWagon or World.MountainMonasteryBuilder)
             {
-                if(e.def.id is "covered_wagon" or World.FieldWorksWagon)CoveredWagon098(root,rig,team);
+                if(World.AllianceBuilderProject(e.def.id)!=null||e.def.id is "covered_wagon" or World.FieldWorksWagon)CoveredWagon098(root,rig,team);
                 else FactoryWagon(root,rig,team,e.def.id);
                 DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
             }

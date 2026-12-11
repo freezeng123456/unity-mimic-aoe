@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Frontier
+{
+    public partial class World
+    {
+        const string ColonialAlliancePrefix="african_colonial_";
+        public const string AkanCharter=ColonialAlliancePrefix+"akan";
+        public const string BerberCharter=ColonialAlliancePrefix+"berber";
+        public const string HausaCharter=ColonialAlliancePrefix+"hausa";
+        public const string MoroccanCharter=ColonialAlliancePrefix+"moroccan";
+        public const string JesuitCharter=ColonialAlliancePrefix+"jesuit";
+        public const string PortugueseCharter=ColonialAlliancePrefix+"portuguese";
+        public const string SomaliCharter=ColonialAlliancePrefix+"somali";
+        public const string EmbassyBuilder=ColonialAlliancePrefix+"embassy_builder";
+        public const string HausaBuilder=ColonialAlliancePrefix+"hausa_builder";
+        public const string JesuitBuilder=ColonialAlliancePrefix+"jesuit_builder";
+        public const string AkanMining=ColonialAlliancePrefix+"akan_mining";
+        public const string BerberCaravans=ColonialAlliancePrefix+"berber_caravans";
+        public const string KanoScholarships=ColonialAlliancePrefix+"kano_scholarships";
+        public const string MoroccanDrill=ColonialAlliancePrefix+"moroccan_drill";
+        public const string JesuitSchools=ColonialAlliancePrefix+"jesuit_schools";
+        public const string PortuguesePowder=ColonialAlliancePrefix+"portuguese_powder";
+        public const string SomaliRunners=ColonialAlliancePrefix+"somali_runners";
+
+        static readonly int[] AllianceInfluenceTokens={100,100,100};
+
+        public static int AllianceInfluenceReward(string technology)
+            =>technology is AkanCharter or BerberCharter or SomaliCharter?300:0;
+
+        public static int AllianceExperienceReward(string technology)
+            =>technology is JesuitCharter or MoroccanCharter?400:0;
+
+        static bool IsColonialCharter(string technology)=>technology is AkanCharter or BerberCharter or HausaCharter or
+            MoroccanCharter or JesuitCharter or PortugueseCharter or SomaliCharter;
+
+        internal static bool IsColonialResearch(string technology)=>technology is AkanMining or BerberCaravans or KanoScholarships or
+            MoroccanDrill or JesuitSchools or PortuguesePowder or SomaliRunners;
+
+        static bool HasAlliance(ICollection<string> technologies,string alliance)
+        {
+            if(technologies.Contains(alliance))return true;
+            return alliance switch
+            {
+                HausaAkanAlliance=>technologies.Contains(AkanCharter),
+                HausaBerberAlliance=>technologies.Contains(BerberCharter),
+                EthiopianJesuitAlliance=>technologies.Contains(JesuitCharter)||technologies.Contains(PortugueseCharter),
+                EthiopianSomaliAlliance=>technologies.Contains(SomaliCharter),
+                _=>false
+            };
+        }
+
+        static bool AlreadyChosenAlliance(ICollection<string> technologies,AgeChoiceDef choice)=>choice?.id switch
+        {
+            "hausa_akan_alliance_3"=>technologies.Contains(AkanCharter),
+            "hausa_berber_alliance_3"=>technologies.Contains(BerberCharter),
+            "hausa_moroccan_alliance_4"=>technologies.Contains(MoroccanCharter),
+            "ethiopian_jesuit_alliance_3"=>technologies.Contains(JesuitCharter),
+            "ethiopian_somali_alliance_3"=>technologies.Contains(SomaliCharter),
+            _=>false
+        };
+
+        static bool EmbassyCharter(ICollection<string> technologies)=>technologies.Contains(AkanCharter)||
+            technologies.Contains(BerberCharter)||technologies.Contains(SomaliCharter);
+
+        public static string AllianceBuilderProject(string unit)=>unit switch
+        {
+            EmbassyBuilder=>NativeEmbassy,
+            HausaBuilder=>HausaUniversity,
+            JesuitBuilder=>"church",
+            _=>null
+        };
+
+        static bool ValidAllianceFoundation(RuleCatalog rules,string building,PlayerSnapshot owner)
+        {
+            string unit=building switch {NativeEmbassy=>EmbassyBuilder,HausaUniversity=>HausaBuilder,"church"=>JesuitBuilder,_=>null};
+            return unit!=null&&rules.Entity(unit)!=null&&CanReceiveAllianceBuilder(unit,owner.state.civilization,owner.technologies);
+        }
+
+        static bool CanReceiveAllianceBuilder(string unit,string civilization,ICollection<string> technologies)=>unit switch
+        {
+            EmbassyBuilder when civilization==Hausa=>technologies.Contains(AkanCharter)||technologies.Contains(BerberCharter),
+            EmbassyBuilder when civilization==Ethiopian=>technologies.Contains(SomaliCharter),
+            HausaBuilder=>civilization==Hausa&&technologies.Contains(HausaCharter),
+            JesuitBuilder=>civilization==Ethiopian&&technologies.Contains(JesuitCharter),
+            _=>false
+        };
+
+        public string AllianceBuilderDeploymentReason(int player,Vector2 point,int builderId)
+        {
+            var builder=Get(builderId);
+            var leader=P(player);
+            string project=AllianceBuilderProject(builder?.def.id);
+            if(builder==null||leader==null||builder.owner!=player||project==null||
+                !CanReceiveAllianceBuilder(builder.def.id,leader.civilization,leader.technologies)||!CanConstruct(builder,project))
+                return "Select a builder granted by your alliance";
+            string reason=CanBuild(player,project,point,true);
+            return reason!=""?reason:WagonSiteReservationReason(player,point,builderId,project,OrderKind.DeployAlliance);
+        }
+
+        private bool TryDeliverAllianceInfluence(PlayerState player,RewardJob reward)
+        {
+            if(AllianceInfluenceReward(reward.technology)==0)return false;
+            var receiver=FindReceiver(player.id);
+            if(receiver==null)
+            {reward.waiting="Alliance tokens need a completed land receiver";return true;}
+            if(!SpawnCrates(player.id,receiver.position,default,deliveryReceiver:receiver,influenceTokens:AllianceInfluenceTokens))
+            {reward.waiting="Alliance token landing area blocked";return true;}
+            player.rewards.Remove(reward);
+            Emit("AllianceInfluenceDelivered",player.id,receiver.id,reward.technology,AllianceInfluenceReward(reward.technology));
+            return true;
+        }
+
+        internal static bool RemoveColonialAllianceRules(RuleCatalog rules)
+        {
+            if(rules.Tech(AkanCharter)==null)return false;
+            bool Added(string id)=>id?.StartsWith(ColonialAlliancePrefix,StringComparison.Ordinal)==true;
+            rules.entities=Array.FindAll(rules.entities,unit=>!Added(unit.id));
+            rules.techs=Array.FindAll(rules.techs,tech=>!Added(tech.id));
+            rules.ageChoices=Array.FindAll(rules.ageChoices,choice=>!Added(choice.id));
+            rules.productionCharters=Array.FindAll(rules.productionCharters,charter=>!Added(charter.technology));
+            return true;
+        }
+    }
+}

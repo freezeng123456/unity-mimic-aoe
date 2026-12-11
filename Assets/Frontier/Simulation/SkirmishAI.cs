@@ -155,6 +155,7 @@ namespace Frontier
             var trainingBias=trainArmy?ChooseTrainingBias(own,underAttack):AllyTrainingFocus.Balanced;
             if(world.ExpeditionRushActive)DeployFieldWorks(own,town,economicThreats,underAttack);
             if(p.civilization=="river"&&!underAttack)DeployBankWagon(own,town,economicThreats);
+            bool universityBuilder=!underAttack&&World.UsesInfluence(p.civilization)&&DeployAllianceBuilder(own,town,economicThreats);
             if(town?.Complete==true&&(world.HasCaliforniaRevolt(player)||world.HasTexasRevolt(player))&&!underAttack)
                 PlaceCaliforniaWagon(own,town,combatEnemies);
             bool incaGunRaid=p.civilization==World.Inca&&combatEnemies.Exists(e=>(e.def.tags&Tags.Artillery)!=0&&
@@ -247,6 +248,7 @@ namespace Frontier
             Cost progressReserve=advancementReserve+monopolyReserve;
             Cost workerReserve=!world.WorkerSourcesClosed(player)&&paidWorkers&&town!=null&&town.Complete&&town.queue.Count==0&&investWorkers&&!saveForAge?workerCost:new Cost();
             string hausaBuilding=hausa&&town?.Complete==true&&!underAttack?HausaBuildingNeeded(own,p.age,workers.Count,saveForAge):"";
+            if(universityBuilder&&hausaBuilding==World.HausaUniversity)hausaBuilding="";
             Cost hausaReserve=hausaBuilding==""?new Cost():world.EntityCost(player,world.Rules.Entity(hausaBuilding));
             var ethiopianRoutes=ethiopian?new AiGatherRoutes074(world,player,economicThreats):null;
             var workingMine=ethiopian?WorkingEthiopianMine(own,workers,ethiopianRoutes):
@@ -668,6 +670,7 @@ namespace Frontier
                     TryRecruitEthiopianPalace(producer,enemies,underAttack&&soldierCount<8,trainingBias))continue;
                 if(ethiopian&&producer.def.id==World.MountainMonastery&&
                     DevelopEthiopianMonastery(producer,workingMine,soldierCount,defenseReserve,underAttack))continue;
+                if((hausa||ethiopian)&&!underAttack&&ResearchAllianceUpgrade(producer))continue;
                 if(russian&&producer.def.id==World.Blockhouse&&p.age>=3&&!saveForAge&&soldierCount>=8&&
                     TryResearchRussianBlockhouse(producer,defenseReserve+independenceReserve))continue;
                 if(producer.def.id=="barracks"&&world.HasSpanishPapalGuard(player)&&(!underAttack||soldierCount>=8)&&

@@ -45,7 +45,7 @@ namespace Frontier
             World.HausaUniversity=>$"{world.HausaUniversityRate(site):0.##}/s {(site.hausaUniversityXp?"XP":"Influence")} · Civic anchor within 20 doubles output.",
             World.HausaMarket=>"Keep Zebu within 12 for Influence or sell the oldest for wood or coin.",
             World.HausaZebu=>$"Maturity {site.hausaCattleAge/World.HausaMatureAge:P0} · {world.HausaCattleInfluenceRate(site):0.##} Influence/s\nSale value {world.HausaCattleSaleValue(site,true)}W or {world.HausaCattleSaleValue(site,false)}C",
-            World.HausaPalace=>"Spend Influence on Maigadi, artillery or the troops unlocked by your Age III alliance.",
+            World.HausaPalace=>"Spend Influence on Maigadi, artillery or troops unlocked by your alliances.",
             _=>null
         };
     }

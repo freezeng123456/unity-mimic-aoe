@@ -34,6 +34,8 @@ namespace Frontier
                 string name=id=="mine"?"Prospected Gold Mine":definition.name;
                 return new BuildPlacementPreview079(id,name,point,world.CaliforniaWagonDeploymentReason(player,point,wagonId));
             }
+            if(World.AllianceBuilderProject(world.Get(wagonId)?.def.id)==id)
+                return new BuildPlacementPreview079(id,definition.name,point,world.AllianceBuilderDeploymentReason(player,point,wagonId),"READY · no resource cost");
             string reason=id switch
             {
                 "town" when wagonId>0=>world.CoveredWagonDeploymentReason(player,point,wagonId),

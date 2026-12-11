@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveColonialAllianceRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMonasteryBuilderRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveAfricanShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveMercenaryShipmentRules(previous)&&hash==RulesHash(previous))return true;
@@ -465,9 +466,26 @@ namespace Frontier
                 var churchRewards=new HashSet<string>();
                 var coastalRewards=new HashSet<(string,int)>();
                 var contractorRewards=new HashSet<string>();
+                int colonialCharters=0,allianceTokenRewards=0,allianceBuilderRewards=0;
+                foreach(var technology in p.technologies)
+                {
+                    if(IsColonialCharter(technology))
+                        Require(rules.Tech(technology)?.civilization==diplomacy.civilization&&diplomacy.age>=2&&++colonialCharters==1,
+                            "African colonial alliance charter");
+                    if(IsColonialResearch(technology))
+                        Require(rules.Tech(technology) is TechDef research&&research.civilization==diplomacy.civilization&&
+                            Array.IndexOf(p.technologies,research.requires)>=0,"African alliance research");
+                }
                 int monasteryRewards=0;
                 foreach(var reward in p.rewards)
                 {
+                    if(AllianceInfluenceReward(reward?.technology)>0)
+                        Require(Array.IndexOf(p.technologies,reward.technology)>=0&&++allianceTokenRewards==1&&
+                            string.IsNullOrEmpty(reward.unit)&&reward.count==0&&reward.crates.Equals(new Cost()),"African alliance tokens");
+                    if(AllianceBuilderProject(reward?.unit)!=null)
+                        Require(rules.Entity(reward.unit)!=null&&CanReceiveAllianceBuilder(reward.unit,diplomacy.civilization,p.technologies)&&
+                            ++allianceBuilderRewards==1&&reward.count==1&&string.IsNullOrEmpty(reward.technology)&&
+                            reward.crates.Equals(new Cost()),"African alliance builder reward");
                     if(reward?.unit==MountainMonasteryBuilder)
                         Require(rules.Entity(MountainMonasteryBuilder)!=null&&diplomacy.civilization==Ethiopian&&
                             ++monasteryRewards<diplomacy.age&&reward.count==1&&string.IsNullOrEmpty(reward.technology)&&
@@ -764,8 +782,12 @@ namespace Frontier
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Inca&&s.players[e.owner].state.age>=3,"Ridgeworks ownership");
                 if(definition.id==MountainMonasteryBuilder&&e.Alive&&!s.hasScenarioDocument)
                     Require(e.owner>=0&&s.players[e.owner].state.civilization==Ethiopian&&s.players[e.owner].state.age>=2,"Monastery Builder ownership");
+                if(AllianceBuilderProject(definition.id)!=null&&e.Alive&&!s.hasScenarioDocument)
+                    Require(e.owner>=0&&CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies),
+                        "African alliance builder ownership");
                 Require(!e.wagonFoundation||e.Alive&&!e.Complete&&e.owner>=0&&e.paidConstruction.Equals(new Cost())&&
                     (definition.id=="dock"&&rules.Entity(DockWagon)!=null||
+                     ValidAllianceFoundation(rules,definition.id,s.players[e.owner])||
                      definition.id==MountainMonastery&&rules.Entity(MountainMonasteryBuilder)!=null&&s.players[e.owner].state.civilization==Ethiopian||
                      definition.id=="town"&&s.players[e.owner].state.civilization==Portuguese||
                      definition.id==Dojo&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=3||
@@ -863,6 +885,10 @@ namespace Frontier
                         Require(definition.id==MountainMonasteryBuilder&&e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&
                             s.players[e.owner].state.civilization==Ethiopian&&order.target==0&&SpyglassMapPoint(order.point)&&
                             ReferenceEquals(order,saved.orders[0]),"Mountain Monastery Builder deployment");
+                    if(order.kind==OrderKind.DeployAlliance)
+                        Require(e.Alive&&e.Complete&&e.owner>=0&&e.garrisonedIn==0&&order.target==0&&SpyglassMapPoint(order.point)&&
+                            CanReceiveAllianceBuilder(definition.id,s.players[e.owner].state.civilization,s.players[e.owner].technologies)&&
+                            ReferenceEquals(order,saved.orders[0]),"African alliance builder deployment");
                     if(order.kind==OrderKind.DeployBank)Require(definition.id==BankWagon&&e.Alive&&e.Complete&&e.garrisonedIn==0&&e.owner>=0&&
                         s.players[e.owner].state.civilization=="river"&&s.players[e.owner].state.age>=2&&order.target==0&&SpyglassMapPoint(order.point),
                         "Bank Wagon deployment");
@@ -1228,6 +1254,7 @@ namespace Frontier
                                 targetAge==s.players[e.owner].state.age+1&&
                                 (choice!=null||!requiresConfiguredRoute&&(job.choice=="economic"||job.choice=="military")),"age route identity");
                             var owner=s.players[e.owner];
+                            Require(!AlreadyChosenAlliance(owner.technologies,choice),"African alliance reused by a later age");
                             if(job.spanishAgeQuote>0)
                                 Require(civilization==Spanish&&owner.state.age>=2&&!owner.state.spanishTrastamaraRedeemed&&
                                     owner.state.politicalPhase==PoliticalPhase.Empire&&job.spanishAgeQuote<=owner.state.spanishAgeArrivals&&

@@ -143,14 +143,14 @@ namespace Frontier
             if(civ==World.Hausa)
                 preferred=world.Players[player].age switch
                 {
-                    1=>underAttack?"fulani_alliance":"songhai_alliance",
+                    1=>underAttack?"fulani_alliance":world.Rules.Tech(World.HausaCharter)!=null?"hausa_alliance":"songhai_alliance",
                     2=>underAttack&&!rangedRaid?"akan_alliance":"berber_alliance",
                     _=>""
                 };
             if(civ==World.Ethiopian)
                 preferred=world.Players[player].age switch
                 {
-                    1=>underAttack?"sudanese_alliance":"habesha_alliance",
+                    1=>underAttack?"sudanese_alliance":world.Layout.HasWater&&world.Rules.Tech(World.SomaliCharter)!=null?"somali_alliance":"habesha_alliance",
                     2=>underAttack&&!rangedRaid?"jesuit_alliance":"somali_alliance",
                     3=>underAttack?"omani_alliance":"indian_alliance",
                     _=>underAttack?"red_sea_league":"gondar_coalition"

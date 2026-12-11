@@ -54,7 +54,8 @@ namespace Frontier
             CaliforniaWagonCanDeploy(actor,buildingId):!IsAgeWonder(buildingId)&&CanConstructDefinition(actor,Rules.Entity(buildingId));
         public bool CanConstruct(EntityState actor,EntityState foundation)
         {
-            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon or DockWagon or MountainMonasteryBuilder)return false;
+            if(foundation==null||CaliforniaWagonProject(actor?.def.id)!=null||AllianceBuilderProject(actor?.def.id)!=null||
+                foundation.def.id==Dojo||actor?.def.id is PastureWagon or IncaRidgeworksTrain or FieldWorksWagon or BankWagon or DockWagon or MountainMonasteryBuilder)return false;
             if(IsPalisadeGate(foundation.def.id))
                 return foundation.Alive&&!foundation.Complete&&foundation.owner==actor?.owner&&
                     foundation.palisadeGatePolicy==PalisadeGatePolicy.Automatic&&
@@ -212,7 +213,7 @@ namespace Frontier
                 if((!texasLevy&&p.technologies.Contains(item))||TechnologyQueued(player,item))return "Already completed or queued";
                 string prerequisite=ResearchPrerequisite(player,t);
                 if(!string.IsNullOrEmpty(prerequisite)&&!p.technologies.Contains(prerequisite))
-                    return "Requires "+(IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
+                    return "Requires "+(IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
                 if(t.levyCount>0)
@@ -281,6 +282,13 @@ namespace Frontier
                         return BeginWagonDeployment(c,wagon,c.item,OrderKind.DeployCaliforniaWagon);
                 }
             if(c.kind==CommandKind.Build&&c.item==Dojo)return BeginDojoDeployment(c);
+            if(c.kind==CommandKind.Build)
+                foreach(int actor in c.actors??Array.Empty<int>())
+                {
+                    var builder=Get(actor);
+                    if(builder?.owner==c.player&&AllianceBuilderProject(builder.def.id) is string project&&project==c.item)
+                        return BeginWagonDeployment(c,builder,c.item,OrderKind.DeployAlliance);
+                }
             if(c.kind==CommandKind.Build&&c.item==MountainMonastery)
                 foreach(int actor in c.actors??Array.Empty<int>())
                 {
@@ -441,6 +449,7 @@ namespace Frontier
                 string ageReason=AgeReason(c.player,b);if(ageReason!="")return CommandResult.Fail(ageReason);
                 var choice=ResolveAgeChoice(c.player,p.age+1,c.choice);
                 if(choice==null)return CommandResult.Fail("Choose a valid civilization age route");
+                if(AlreadyChosenAlliance(p.technologies,choice))return CommandResult.Fail("This alliance was already chosen");
                 var a=Rules.Age(p.age+1);
                 int quote=SpanishTrastamaraQuote(c.player,a.age);
                 var paid=AgeCommitmentCost(c.player,a.age);
@@ -834,6 +843,9 @@ namespace Frontier
                 p.rewards.Add(new RewardJob{unit=MountainMonasteryBuilder,count=1});
             if(choice==null)return;
             if(!string.IsNullOrEmpty(choice.tech))ApplyTechnology(p.id,choice.tech);
+            int allianceExperience=AllianceExperienceReward(choice.tech);
+            if(allianceExperience>0)AwardXp(p.id,allianceExperience,site.id,choice.name);
+            if(AllianceInfluenceReward(choice.tech)>0)p.rewards.Add(new RewardJob{technology=choice.tech});
             if(choice.crates.food+choice.crates.wood+choice.crates.coin>0)p.rewards.Add(new RewardJob{crates=choice.crates});
             if(!string.IsNullOrEmpty(choice.unit)&&AgeChoiceRewardAvailable(p.id,choice,ModernizedOutputDefinition(p.id,Rules.Entity(choice.unit)))&&
                 (choice.unit!=Daimyo||UnitCountIncludingProduction(p.id,Daimyo)==0&&!DaimyoRewardPending(p)))
@@ -878,7 +890,7 @@ namespace Frontier
         private void DeliverReward(PlayerState p,RewardJob reward=null)
         {
             reward??=p.rewards[0];
-            if(DeliverCoastalReward(p,reward))return;
+            if(DeliverCoastalReward(p,reward)||TryDeliverAllianceInfluence(p,reward))return;
             var d=RevolutionOutputDefinition(p.id,Rules.Entity(reward.unit));
             int count=reward.count;
             bool palace=IsPalaceResearch(reward.technology);
@@ -895,10 +907,11 @@ namespace Frontier
                 string limit=d.id==IncaCourier?IncaCourierLimitReason(p.id,count,reward):
                     UnitLimitReason(p.id,d,palace?Mathf.Max(count,1):count);
                 if(limit!=""){reward.waiting=limit;return;}
-                if(d.id is not (CoveredWagon or IncaRidgeworksTrain or FieldWorksWagon or MountainMonasteryBuilder)&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
+                if(d.id is not (CoveredWagon or IncaRidgeworksTrain or FieldWorksWagon or MountainMonasteryBuilder)&&
+                    AllianceBuilderProject(d.id)==null&&p.usedPopulation+p.reservedPopulation+PopulationCost(p.id,d)*count>Mathf.Min(p.populationCap,Rules.populationLimit))
                 {reward.waiting=palace?"Mosque reinforcements need housing":"Age reward needs housing";return;}
                 if(d.waterborne){receiver=FindNavalReceiver(p.id);if(receiver==null){reward.waiting="Naval reward needs a completed harbor";return;}}
-                bool found=d.id is FieldWorksWagon or MountainMonasteryBuilder
+                bool found=d.id is FieldWorksWagon or MountainMonasteryBuilder||AllianceBuilderProject(d.id)!=null
                     ?FindSpawnPositions(receiver,count,d.radius,out var positions,null,0,sameDryLand:true)
                     :FindSpawnPositions(receiver,count,d,out positions);
                 if(!found){reward.waiting=palace?"Mosque reinforcements landing blocked":"Age reward arrival blocked";return;}

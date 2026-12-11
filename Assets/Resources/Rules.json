@@ -15166,6 +15166,63 @@
         "mountain_monastery"
       ],
       "killXp": 25
+    },
+    {
+      "id": "african_colonial_embassy_builder",
+      "name": "Embassy Builder",
+      "description": "Carries materials for one free Native Embassy. Deploy on a clear visible site.",
+      "civilization": "",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 13,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "constructs": [
+        "native_embassy"
+      ],
+      "killXp": 25
+    },
+    {
+      "id": "african_colonial_hausa_builder",
+      "name": "Hausa Builder",
+      "description": "Carries materials for one free University. Deploy on a clear visible site.",
+      "civilization": "hausa",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 13,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "constructs": [
+        "hausa_university"
+      ],
+      "killXp": 25
+    },
+    {
+      "id": "african_colonial_jesuit_builder",
+      "name": "Jesuit Builder",
+      "description": "Carries materials for one free Church. Deploy on a clear visible site.",
+      "civilization": "ethiopia",
+      "kind": 0,
+      "age": 2,
+      "hp": 250,
+      "radius": 0.68,
+      "speed": 4,
+      "vision": 13,
+      "population": 0,
+      "civilian": true,
+      "canReceiveHealing": false,
+      "constructs": [
+        "church"
+      ],
+      "killXp": 25
     }
   ],
   "techs": [
@@ -23993,6 +24050,159 @@
       "age": 3,
       "cost": {},
       "time": 1
+    },
+    {
+      "id": "african_colonial_hausa",
+      "name": "Hausa Alliance",
+      "description": "Open Kano Scholarships at the University.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_akan",
+      "name": "Akan Alliance",
+      "description": "Open Akan Mining Partnership at the University.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_berber",
+      "name": "Berber Alliance",
+      "description": "Open Berber Caravan Trails at the University.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_moroccan",
+      "name": "Moroccan Alliance",
+      "description": "Open Moroccan Garrison Drill at the University.",
+      "building": "",
+      "civilization": "hausa",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_jesuit",
+      "name": "Jesuit Alliance",
+      "description": "Open Christian Schools at the Mountain Monastery.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_portuguese",
+      "name": "Portuguese Alliance",
+      "description": "Open Portuguese Powder Works at the Mountain Monastery.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_somali",
+      "name": "Somali Alliance",
+      "description": "Open Somali Runner Training at the Mountain Monastery.",
+      "building": "",
+      "civilization": "ethiopia",
+      "age": 2
+    },
+    {
+      "id": "african_colonial_akan_mining",
+      "name": "Akan Mining Partnership",
+      "description": "Villagers gather coin 10% faster.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "african_colonial_akan",
+      "time": 28,
+      "cost": {},
+      "tags": 128,
+      "gather": 0.1,
+      "resource": 3
+    },
+    {
+      "id": "african_colonial_berber_caravans",
+      "name": "Berber Caravan Trails",
+      "description": "Caravans deliver 15% more coin.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "african_colonial_berber",
+      "time": 28,
+      "cost": {},
+      "caravanProfit": 0.15
+    },
+    {
+      "id": "african_colonial_kano_scholarships",
+      "name": "Kano Scholarships",
+      "description": "Universities generate 20% more Influence or experience.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "african_colonial_hausa",
+      "time": 28,
+      "cost": {}
+    },
+    {
+      "id": "african_colonial_moroccan_drill",
+      "name": "Moroccan Garrison Drill",
+      "description": "Desert irregulars gain 10% base hit points.",
+      "building": "hausa_university",
+      "civilization": "hausa",
+      "age": 2,
+      "requires": "african_colonial_moroccan",
+      "time": 28,
+      "cost": {},
+      "units": [
+        "contract_desert_bowman",
+        "contract_dune_guard",
+        "contract_desert_rider"
+      ],
+      "health": 0.1
+    },
+    {
+      "id": "african_colonial_jesuit_schools",
+      "name": "Christian Schools",
+      "description": "Villagers train 15% faster.",
+      "building": "mountain_monastery",
+      "civilization": "ethiopia",
+      "age": 2,
+      "requires": "african_colonial_jesuit",
+      "time": 28,
+      "cost": {},
+      "tags": 128,
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "african_colonial_portuguese_powder",
+      "name": "Portuguese Powder Works",
+      "description": "Portuguese Musketeers gain 10% base attack.",
+      "building": "mountain_monastery",
+      "civilization": "ethiopia",
+      "age": 2,
+      "requires": "african_colonial_portuguese",
+      "time": 28,
+      "cost": {},
+      "units": [
+        "ethiopian_portuguese_musketeer"
+      ],
+      "attack": 0.1
+    },
+    {
+      "id": "african_colonial_somali_runners",
+      "name": "Somali Runner Training",
+      "description": "Somali Javelineers move 10% faster.",
+      "building": "mountain_monastery",
+      "civilization": "ethiopia",
+      "age": 2,
+      "requires": "african_colonial_somali",
+      "time": 28,
+      "cost": {},
+      "units": [
+        "ethiopian_somali_javelin"
+      ],
+      "speed": 0.1
     }
   ],
   "cards": [
@@ -34739,6 +34949,87 @@
       "unit": "charter_mercenary_royal_horseman",
       "count": 2,
       "crates": {}
+    },
+    {
+      "id": "african_colonial_hausa_alliance_2",
+      "name": "Hausa Alliance",
+      "description": "Establish a University and build up regional influence.",
+      "civilization": "hausa",
+      "age": 2,
+      "tech": "african_colonial_hausa",
+      "unit": "african_colonial_hausa_builder",
+      "count": 1,
+      "crates": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "african_colonial_akan_alliance_2",
+      "name": "Akan Alliance",
+      "description": "Establish a Native Embassy and open early Akan infantry.",
+      "civilization": "hausa",
+      "age": 2,
+      "tech": "african_colonial_akan",
+      "unit": "african_colonial_embassy_builder",
+      "count": 1,
+      "crates": {}
+    },
+    {
+      "id": "african_colonial_berber_alliance_2",
+      "name": "Berber Alliance",
+      "description": "Establish a Native Embassy and open early camel cavalry.",
+      "civilization": "hausa",
+      "age": 2,
+      "tech": "african_colonial_berber",
+      "unit": "african_colonial_embassy_builder",
+      "count": 1,
+      "crates": {}
+    },
+    {
+      "id": "african_colonial_moroccan_alliance_2",
+      "name": "Moroccan Alliance",
+      "description": "Gain shipment experience and improve desert garrisons.",
+      "civilization": "hausa",
+      "age": 2,
+      "tech": "african_colonial_moroccan",
+      "unit": "",
+      "count": 0,
+      "crates": {}
+    },
+    {
+      "id": "african_colonial_jesuit_alliance_2",
+      "name": "Jesuit Alliance",
+      "description": "Establish a Church and gain shipment experience.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "tech": "african_colonial_jesuit",
+      "unit": "african_colonial_jesuit_builder",
+      "count": 1,
+      "crates": {}
+    },
+    {
+      "id": "african_colonial_portuguese_alliance_2",
+      "name": "Portuguese Alliance",
+      "description": "Support gunpowder production with timber and early musketeers.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "tech": "african_colonial_portuguese",
+      "unit": "",
+      "count": 0,
+      "crates": {
+        "wood": 300
+      }
+    },
+    {
+      "id": "african_colonial_somali_alliance_2",
+      "name": "Somali Alliance",
+      "description": "Establish a Native Embassy and open early javelineers.",
+      "civilization": "ethiopia",
+      "age": 2,
+      "tech": "african_colonial_somali",
+      "unit": "african_colonial_embassy_builder",
+      "count": 1,
+      "crates": {}
     }
   ],
   "neutralAllies": [
@@ -35447,6 +35738,30 @@
       "unit": "charter_mercenary_gallowglass",
       "producer": "tavern",
       "age": 3
+    },
+    {
+      "technology": "african_colonial_akan",
+      "unit": "hausa_akan_musketeer",
+      "producer": "hausa_palace",
+      "age": 2
+    },
+    {
+      "technology": "african_colonial_berber",
+      "unit": "hausa_berber_camel",
+      "producer": "hausa_palace",
+      "age": 2
+    },
+    {
+      "technology": "african_colonial_portuguese",
+      "unit": "ethiopian_portuguese_musketeer",
+      "producer": "ethiopian_palace",
+      "age": 2
+    },
+    {
+      "technology": "african_colonial_somali",
+      "unit": "ethiopian_somali_javelin",
+      "producer": "ethiopian_palace",
+      "age": 2
     }
   ]
 }

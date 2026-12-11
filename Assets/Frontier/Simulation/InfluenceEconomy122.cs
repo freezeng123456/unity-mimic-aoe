@@ -26,6 +26,13 @@ namespace Frontier
             EthiopianSomaliJavelin=>new InfluenceOrder(Ethiopian,EthiopianPalace,115,EthiopianSomaliAlliance),
             EthiopianMiningHymns=>new InfluenceOrder(Ethiopian,MountainMonastery,110,research:true),
             RotaryCamel=>new InfluenceOrder(Ethiopian,EthiopianPalace,450,ArabAlliance),
+            AkanMining=>new InfluenceOrder(Hausa,HausaUniversity,140,AkanCharter,true),
+            BerberCaravans=>new InfluenceOrder(Hausa,HausaUniversity,120,BerberCharter,true),
+            KanoScholarships=>new InfluenceOrder(Hausa,HausaUniversity,120,HausaCharter,true),
+            MoroccanDrill=>new InfluenceOrder(Hausa,HausaUniversity,150,MoroccanCharter,true),
+            JesuitSchools=>new InfluenceOrder(Ethiopian,MountainMonastery,150,JesuitCharter,true),
+            PortuguesePowder=>new InfluenceOrder(Ethiopian,MountainMonastery,160,PortugueseCharter,true),
+            SomaliRunners=>new InfluenceOrder(Ethiopian,MountainMonastery,120,SomaliCharter,true),
             _=>default
         };
 
@@ -57,7 +64,7 @@ namespace Frontier
             if(quote.Cost==0)return "";
             if(quote.Civilization!=Players[player].civilization||quote.Site!=site.def.id||quote.Research!=research)
                 return "Requires "+Rules.Entity(quote.Site).name;
-            if(quote.Alliance!=""&&!Players[player].technologies.Contains(quote.Alliance))
+            if(quote.Alliance!=""&&!HasAlliance(Players[player].technologies,quote.Alliance))
                 return "Requires "+Rules.Tech(quote.Alliance).name;
             int total=InfluenceCost(player,item)*count;
             return Players[player].influence<total?"Need "+total+" Influence":"";
@@ -82,11 +89,13 @@ namespace Frontier
         {
             var unit=quote.Research?null:rules.Entity(job.item);
             var tech=quote.Research?rules.Tech(job.item):null;
-            int age=unit?.age??tech?.age??int.MaxValue;
+            if(owner==null)return false;
+            int age=unit?.id is HausaAkanMusketeer or HausaBerberCamel or EthiopianPortugueseMusketeer or EthiopianSomaliJavelin?
+                MinimumTrainingAge(rules,owner.state.civilization,owner.technologies,unit,definition.id):unit?.age??tech?.age??int.MaxValue;
             float duration=unit?.time??tech?.time??-1;
-            return owner!=null&&owner.state.civilization==quote.Civilization&&owner.state.age>=age&&
+            return owner.state.civilization==quote.Civilization&&owner.state.age>=age&&
                 site.Alive&&site.Complete&&definition.id==quote.Site&&job.kind==(quote.Research?"Research":"Train")&&
-                (quote.Alliance==""||Array.IndexOf(owner.technologies,quote.Alliance)>=0)&&
+                (quote.Alliance==""||HasAlliance(owner.technologies,quote.Alliance))&&
                 job.count<=(unit?.batch??1)&&job.population==(unit?.population??0)*job.count&&
                 job.paid.Equals(IsPublicMercenary(job.item)?new Cost():(unit?.cost??tech?.cost??new Cost())*job.count)&&
                 (job.paidInfluence==quote.Cost*job.count||LoyalPalaceUnit(job.item)&&

@@ -10,6 +10,7 @@ namespace Frontier.Tests
     {
         internal static void RemoveAfricanShipmentRules(RuleCatalog rules)
         {
+            AfricanColonialAllianceTests.RemoveColonialRules(rules);
             rules.entities=rules.entities.Where(unit=>unit.id!=World.MountainMonasteryBuilder).ToArray();
             rules.entities=rules.entities.Where(unit=>!World.IsAfricanShipmentAsset(unit.id)).ToArray();
             rules.cards=rules.cards.Where(card=>!World.IsAfricanShipmentCard(card.id)).ToArray();

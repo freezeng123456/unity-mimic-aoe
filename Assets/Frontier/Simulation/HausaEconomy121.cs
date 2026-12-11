@@ -29,7 +29,8 @@ namespace Frontier
         public float HausaUniversityRate(EntityState university)
         {
             if(university==null||!HausaSite(university.owner,university,HausaUniversity))return 0;
-            return HausaUniversityHasAnchor(university.owner,university.position)?.9f:.45f;
+            float rate=HausaUniversityHasAnchor(university.owner,university.position)?.9f:.45f;
+            return Players[university.owner].technologies.Contains(KanoScholarships)?rate*1.2f:rate;
         }
 
         public bool HausaUniversityHasAnchor(int player,Vector2 point)
