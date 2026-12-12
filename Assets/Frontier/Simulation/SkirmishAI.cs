@@ -299,6 +299,18 @@ namespace Frontier
                     if(World.IsPalaceResearch(reward.technology))
                         housingMargin=Math.Max(housingMargin,reward.count*world.PopulationCost(player,world.Rules.Entity(reward.unit)));
             var recovery=continuity.Evaluate();
+            // Assign the regular output before considering its loss to pilgrimage.
+            if(japanese)
+            {
+                int shrineIndex=0;
+                foreach(var shrine in own)
+                {
+                    if(!shrine.Complete||!World.IsShrine(shrine.def.id))continue;
+                    var mode=shrine.def.id==World.Toshogu?ResourceKind.Food:(ResourceKind)(1+shrineIndex++%3);
+                    if(world.ShrineOutputResource(shrine)!=mode)
+                        Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{shrine.id},index=(int)mode});
+                }
+            }
             if(p.age>=3&&!recovery.TownRecovery)
                 ReviewTraditions(p,own,workers,economicThreats,workerReserve+progressReserve+specialReserve,
                     underAttack,saveForAge,soldierCount);
@@ -327,17 +339,6 @@ namespace Frontier
                 Build(own,workers,housing,minimumSiteValue:.75f);
             if(japanese&&!saveForAge&&!underAttack&&own.FindAll(e=>e.def.id==housing).Count<Math.Min(5,p.age+1))
                 Build(own,workers,housing,minimumSiteValue:1);
-            if(japanese)
-            {
-                int shrineIndex=0;
-                foreach(var shrine in own)
-                {
-                    if(!shrine.Complete||!World.IsShrine(shrine.def.id))continue;
-                    var mode=shrine.def.id==World.Toshogu?ResourceKind.Food:(ResourceKind)(1+shrineIndex++%3);
-                    if(world.ShrineOutputResource(shrine)!=mode)
-                        Send(new GameCommand{kind=CommandKind.TradeMode,actors=new[]{shrine.id},index=(int)mode});
-                }
-            }
             if(firstSpecial&&p.age<2&&CanSpend(specialReserve,workerReserve))Build(own,workers,specialBuilding);
             if(hausaBuilding!=""&&p.age<2&&BuildHausaInfrastructure(own,workers,hausaBuilding,hausaReserve,workerReserve+progressReserve))
                 hausaReserve=new Cost();

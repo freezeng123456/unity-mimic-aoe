@@ -36,6 +36,34 @@ namespace Frontier.Tests
             Assert.AreEqual("yoruk",w.AutoRecruitUnit(0).id);
         }
 
+        [TestCase(ResourceKind.Food)] [TestCase(ResourceKind.Wood)] [TestCase(ResourceKind.Coin)]
+        public void ShrineConsidersOnlyTheResourceItWouldGiveUp(ResourceKind surplus)
+        {
+            var food=Begin(World.Japanese,new Vector2(40,87));
+            var wood=At(World.Shrine,food,16);
+            var coin=At(World.Shrine,wood,16);
+            // A richer herd must not draw export production to an underfunded resource.
+            At("deer",food,3,0,-1);At("deer",food,4,0,-1);
+            At("deer",wood,4,0,-1);At("deer",coin,4,0,-1);
+            w.Fog.Tick(w.Entities);
+            p.export=65;
+            p.resources=new Cost(surplus==ResourceKind.Food?600:77,
+                surplus==ResourceKind.Wood?600:40,surplus==ResourceKind.Coin?600:50);
+            var ai=new SkirmishAI(w,0);
+            ai.Tick(.1f);
+            var active=w.TraditionSite(0);
+            Assert.IsNotNull(active);
+            Assert.AreEqual(surplus,w.ShrineOutputResource(active));
+            Assert.Greater(w.PilgrimExport(active),0);
+            w.Time=p.tradition.readyAt;
+            p.resources=new Cost(20,20,20);
+            ai.Tick(2);
+            Assert.IsNull(w.TraditionSite(0));
+            Assert.AreEqual(0,w.PilgrimExport(active));
+            w.Time=p.tradition.readyAt;ai.Tick(2);
+            Assert.IsNull(w.TraditionSite(0));
+        }
+
         [Test] public void FrenchAiChoosesThePostClosestToItsWorkers()
         {
             var far=Begin("france",new Vector2(45,92));

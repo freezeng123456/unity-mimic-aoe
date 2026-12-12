@@ -29,6 +29,14 @@ namespace Frontier
                 foreach(var e in own)if(e.def.id==id&&e.Complete&&Near(center,e,radius))n++;
                 return n;
             }
+            // The active shrine redirects only its own resource. Keep the other
+            // two sources available during a shortage, and respect planned spending.
+            float ShrineSurplus(EntityState shrine)=>world.ShrineOutputResource(shrine) switch
+            {
+                ResourceKind.Wood=>p.resources.wood-reserve.wood,
+                ResourceKind.Coin=>p.resources.coin-reserve.coin,
+                _=>p.resources.food-reserve.food
+            };
             bool school=p.civilization=="ottoman";
             bool limitSchool=workers.Count<16||world.CommerceLeagueActive||world.TreatyRemainingSeconds>90;
             if(current!=null)
@@ -36,7 +44,7 @@ namespace Frontier
                 bool close=p.civilization switch
                 {
                     "ottoman"=>limitSchool||!threatened&&workers.Count<24&&soldiers>=10,
-                    World.Japanese=>p.export>=310||world.ShrineAnimalCount(current)==0,
+                    World.Japanese=>p.export>=310||ShrineSurplus(current)<100||world.ShrineAnimalCount(current)==0,
                     World.Indian=>!own.Exists(e=>World.IsIndianWarElephant(e.def.id)&&e.hp<world.MaxHp(e)&&Near(current,e,15)),
                     World.Mexico=>p.resources.food<120,
                     World.Denmark=>p.resources.coin<100,
@@ -115,7 +123,8 @@ namespace Frontier
                         if(!Safe(site))continue;
                         break;
                     case World.Japanese:
-                        if(p.export>=180||p.resources.food<200)return;
+                        if(p.export>=180)return;
+                        if(ShrineSurplus(site)<200)continue;
                         score=world.ShrineAnimalCount(site);
                         break;
                     case World.Chinese:

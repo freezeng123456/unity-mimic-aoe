@@ -1,0 +1,238 @@
+{
+  "candidate": 328,
+  "baselineCommit": "f3d6c503c41571beb3ff54fc2304e970ad337807",
+  "unity": "6000.6.3f1",
+  "lanProtocol": 64,
+  "civilizationActions": 26,
+  "resourcesSha256": {
+    "Rules.json": "6850f37f5557d795ef41188806748541b78d381157b2ffe4128414dbbaaed561",
+    "Localization/zh-Hans.json": "01d4b8679b66ab66d0c4563a54d8030d70f8e75e470f85296e4bfe63ea87c964"
+  },
+  "testRuns": {
+    "EditMode": {
+      "total": 116,
+      "passed": 116,
+      "classes": {
+        "CivilizationProjectTests": 4,
+        "DevelopmentPathTests": 1,
+        "FieldTraditionTests": 5,
+        "JapanCivilization107Tests": 9,
+        "JapaneseConsulate109Tests": 9,
+        "JapaneseConsulateResearch112Tests": 3,
+        "JapaneseDaimyo108Tests": 3,
+        "JapaneseDojo112Tests": 4,
+        "JapaneseLandRoster110Tests": 7,
+        "JapaneseNavy110Tests": 7,
+        "LandTraditionTests": 7,
+        "ProductionTraditionTests": 10,
+        "TradeTraditionTests": 11,
+        "TraditionAiSituationTests": 28,
+        "TraditionAiTests": 6,
+        "TraditionTests": 2
+      },
+      "regression": [
+        "ShrineConsidersOnlyTheResourceItWouldGiveUp(Food)",
+        "ShrineConsidersOnlyTheResourceItWouldGiveUp(Wood)",
+        "ShrineConsidersOnlyTheResourceItWouldGiveUp(Coin)"
+      ],
+      "xmlSha256": "288b201b1237c7d2113f62100e583124ad49115c594df881ce9a882525503155"
+    }
+  },
+  "native": {
+    "version": "0.25.0",
+    "build": 328,
+    "previousBuild": 327,
+    "signatureVerified": true,
+    "managedSha256": "acbb62d1d681c51210a5cff68eb468fe27b719ec3b9f4f3ac70a8535ce15abff",
+    "packageMiB": 504.7,
+    "match": {
+      "tag": "banners",
+      "entry": "Frontier-Reckoning-328.app",
+      "build": 328,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "mapId": "frontier",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 1186.157470703125,
+      "winner": -1,
+      "ages": [
+        4,
+        3
+      ],
+      "events": 67099,
+      "speed": 16.0,
+      "replaySha256": "6aa43f9b2e3062a90d5beb68d51c9891706566a559d766e50e4414c95222389a"
+    },
+    "sharedSourceResourceBytesViaClonefile": 361782592,
+    "menu": {
+      "tag": "menu",
+      "entry": "烽岸纪元.app",
+      "build": 328,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": []
+    },
+    "replay": {
+      "tag": "replay",
+      "entry": "烽岸纪元.app",
+      "build": 328,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "start": 0,
+      "end": 11863
+    },
+    "launcherVerified": true
+  },
+  "comparison": {
+    "mapId": "frontier",
+    "seed": 314159,
+    "difficulty": "standard",
+    "seconds": 1080,
+    "previous": {
+      "build": 327,
+      "recordedSeconds": 1095.9,
+      "replaySha256": "65230b81660a4b89a4977f1e2edfdf0e553e59c29745023d17e9565bf65394e9",
+      "events": 58443,
+      "decksSha256": "c6d633c0295e68a9211f569223f37479a9790a465955efd87b3f72f2055d86f4",
+      "finalAges": [
+        4,
+        3
+      ],
+      "ageIII": [
+        524.9,
+        625.9
+      ],
+      "paths": [
+        [
+          "doctrine_chinese"
+        ],
+        [
+          "prosperity_japanese"
+        ]
+      ],
+      "chinaRotations": [
+        {
+          "time": 684.0,
+          "formation": "Ming Army"
+        },
+        {
+          "time": 918.2,
+          "formation": "Black Flag Army"
+        },
+        {
+          "time": 939.8,
+          "formation": "Ming Army"
+        }
+      ],
+      "grovesResearch": 740.2,
+      "atAnchor": {
+        "time": 750.0,
+        "stocks": {
+          "food": 76.95,
+          "wood": 322.43,
+          "coin": 166.91
+        }
+      },
+      "japanUses": [],
+      "japanStops": [],
+      "japanCredits": 0,
+      "japanEarned": 0,
+      "firstCredit": null
+    },
+    "current": {
+      "build": 328,
+      "recordedSeconds": 1186.2,
+      "replaySha256": "6aa43f9b2e3062a90d5beb68d51c9891706566a559d766e50e4414c95222389a",
+      "events": 67099,
+      "decksSha256": "c6d633c0295e68a9211f569223f37479a9790a465955efd87b3f72f2055d86f4",
+      "finalAges": [
+        4,
+        3
+      ],
+      "ageIII": [
+        524.9,
+        625.9
+      ],
+      "paths": [
+        [
+          "doctrine_chinese"
+        ],
+        [
+          "prosperity_japanese"
+        ]
+      ],
+      "chinaRotations": [
+        {
+          "time": 684.0,
+          "formation": "Ming Army"
+        },
+        {
+          "time": 918.2,
+          "formation": "Black Flag Army"
+        },
+        {
+          "time": 940.6,
+          "formation": "Ming Army"
+        },
+        {
+          "time": 999.2,
+          "formation": "Old Han Army"
+        },
+        {
+          "time": 1027.5,
+          "formation": "Forbidden Army"
+        },
+        {
+          "time": 1037.0,
+          "formation": "Black Flag Army"
+        }
+      ],
+      "grovesResearch": 740.2,
+      "atAnchor": {
+        "time": 750.0,
+        "stocks": {
+          "food": 76.95,
+          "wood": 319.19,
+          "coin": 166.91
+        }
+      },
+      "japanUses": [
+        {
+          "time": 740.4,
+          "site": 142,
+          "output": "Wood"
+        },
+        {
+          "time": 809.9,
+          "site": 142,
+          "output": "Wood"
+        },
+        {
+          "time": 911.9,
+          "site": 164,
+          "output": "Coin"
+        },
+        {
+          "time": 947.9,
+          "site": 142,
+          "output": "Wood"
+        }
+      ],
+      "japanStops": [
+        782.4,
+        891.5,
+        932.3
+      ],
+      "japanCredits": 276,
+      "japanEarned": 47.7,
+      "firstCredit": 740.6
+    }
+  }
+}

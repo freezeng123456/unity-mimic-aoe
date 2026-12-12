@@ -143,7 +143,7 @@
 
 ## 下载与运行
 
-**当前开发候选为 327。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-327.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [327 各文明的中后期打法](Docs/Content-327.md) · [326 文明订单与地图边界](Docs/Content-326.md) · [325 三张地图与文明发展路线](Docs/Content-325.md) · [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
+**当前开发候选为 328。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-328.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [328 神社参拜与资源取舍](Docs/Content-328.md) · [327 各文明的中后期打法](Docs/Content-327.md) · [326 文明订单与地图边界](Docs/Content-326.md) · [325 三张地图与文明发展路线](Docs/Content-325.md) · [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
 
 以下 GitHub 旧版下载对应独立打包的 247。 [下载 247](https://github.com/freezeng123456/unity-mimic-aoe/releases/tag/v0.25.0-candidate.247) · [247 请求 AI 盟友攻守](Docs/Content-247.md)
 
