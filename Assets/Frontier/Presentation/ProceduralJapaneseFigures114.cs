@@ -21,11 +21,12 @@ namespace Frontier
             rig.RiderSeatHeight = .95f;
             float seat = mounted ? rig.RiderSeatHeight : 0;
             if (mounted) ChinaFieldHorse113(root, rig, team, archer, false, false);
-            var body = Pivot(root, "Japanese field uniform", Vector3.up * (skinned && mounted ? seat - .10f : seat));
+            var body = Pivot(root, "Japanese field uniform", Vector3.up * seat);
             Color cloth = JapaneseCloth107(id);
             Color lacquer = armored ? Color.Lerp(JapanLacquer107, cloth, .62f) : JapanLacquer107;
             if (skinned)
             {
+                FitFieldUniform(body, mounted, seat);
                 rig.TorsoKit = body;
                 AddHumanoidJoints(root, rig, mounted, seat, null);
                 if (armored) AddSkinnedJapaneseShoulders(rig, team, lacquer);

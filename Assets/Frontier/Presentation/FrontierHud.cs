@@ -265,11 +265,19 @@ namespace Frontier
                     "Browse this civilization's revolution cards before the match.");
             Label(box,DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck),new Rect(25,100,820,35),18,gold);
             for(int i=0;i<8&&page*8+i<cards.Count;i++)
-            {var c=cards[page*8+i];bool chosen=game.SelectedDeck.Contains(c.id);Button(box,(chosen?"[IN DECK] ":"[ADD] ")+c.name+" · AGE "+c.age+"\n"+CardSummary(c),new Rect(25+(i%2)*414,145+(i/2)*112,400,100),()=>{if(CanConfigureDeck)game.ToggleDeckCard(c.id);ShowDeckEditor(page);},c.description);}
+            {
+                var c=cards[page*8+i];
+                bool chosen=game.SelectedDeck.Contains(c.id);
+                var card=Button(box,(chosen?"[IN DECK] ":"[ADD] ")+c.name+" · AGE "+c.age+"\n"+CardSummary(c),
+                    new Rect(25+(i%2)*414,145+(i/2)*112,400,100),
+                    ()=>{if(CanConfigureDeck)game.ToggleDeckCard(c.id);ShowDeckEditor(page);},c.description);
+                IllustrateDecision(card,c.age,game.Rules.Entity(c.unit),c.crates,game.Rules.Tech(c.tech),false,chosen);
+            }
             Button(box,"PREVIOUS",new Rect(25,610,190,52),()=>ShowDeckEditor(page-1),"",page>0);
             Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(230,610,190,52),()=>ShowDeckEditor(page+1),"",page+1<pages);
             Button(box,"SAVED DECKS",new Rect(435,610,180,52),()=>ShowSavedDecks(page,false),"Save your draft or choose a named deck.");
             Button(box,"DONE",new Rect(630,610,210,52),()=>{CloseModal();ShowMenu();});
+            FinishDecisionSheet(box);
         }
         public void ShowGame()
         {
@@ -1538,7 +1546,7 @@ namespace Frontier
                     }
                 string duration=world.AgeAdvanceSeconds(player,choice).ToString("0.#")+"s";
                 string rewardSummary=rewards.Count==0&&training.Length==0?"No bonus reward":string.Join(" · ",rewards);
-                Button(box,choice.name.ToUpperInvariant()+"  ·  "+(wonder?"PLACE WONDER":duration)+"\n"+choice.description+"\n"+rewardSummary+training,
+                var offer=Button(box,choice.name.ToUpperInvariant()+"  ·  "+(wonder?"PLACE WONDER":duration)+"\n"+choice.description+"\n"+rewardSummary+training,
                     new Rect(25,145+(i%pageSize)*139,815,128),()=>{
                         if(wonder){CloseModal();game.Controls.BeginAgeWonder(e.id,choice);}
                         else SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});
@@ -1546,6 +1554,9 @@ namespace Frontier
                     (wonder?"Place the foundation in sight. Nearby available settlers are assigned automatically.":"Advances in "+duration+".")+"\n"+
                     (rewards.Count>0||training.Length>0?"Rewards apply when the age completes.":"No bonus reward.")+
                     (unavailable==""?"":"\n"+unavailable),unavailable=="");
+                var subject=wonder?game.Rules.Entity(choice.wonder):
+                    choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward)?troopReward:null;
+                IllustrateDecision(offer,a.age,subject,choice.crates,technology,true);
             }
             if(pages>1)
             {
@@ -1554,6 +1565,7 @@ namespace Frontier
                 if(page+1<pages)Button(box,"MORE ALLIANCES",new Rect(600,footer,240,34),()=>ShowAgeChoices(page+1));
                 Label(box,(page+1)+" / "+pages,new Rect(403,footer,90,34),18);
             }
+            FinishDecisionSheet(box);
         }
         // WorldView also passes its exact outline snapshot after camera/input
         // updates, so edge-pan cannot leave the displayed reason a frame behind.

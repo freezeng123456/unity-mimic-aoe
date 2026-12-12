@@ -196,9 +196,13 @@ namespace Frontier
                 foreach (var light in holder.GetComponentsInChildren<Light>(true)) light.enabled = false;
                 foreach (var behaviour in holder.GetComponentsInChildren<MonoBehaviour>(true)) behaviour.enabled = false;
                 var renderers = holder.GetComponentsInChildren<Renderer>(true);
+                int drawOrder = 0;
                 foreach (var renderer in renderers)
                 {
                     if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                    // Resolve equal-depth seams on fitted clothing in hierarchy order.
+                    // Reconstructing the stage can otherwise reverse material instance IDs.
+                    renderer.sortingOrder = drawOrder++;
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
                     renderer.receiveShadows = false;
                     renderer.lightProbeUsage = LightProbeUsage.Off;

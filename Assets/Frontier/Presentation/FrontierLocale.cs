@@ -50,7 +50,7 @@ namespace Frontier
         private static readonly Dictionary<string, string> Chinese = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly List<TextPattern> Patterns = new List<TextPattern>();
         private static bool loaded;
-        private static readonly string[] Separators = { "\n", " · ", " ×", ": ", ", " };
+        private static readonly string[] Separators = { "\n", " · ", " + ", " ×", ": ", ", " };
         private static readonly Regex ResourceCosts = new Regex(@"^\d+(?:[.,]\d+)?\s*[FWC](?:\s+(?:/\s*)?\d+(?:[.,]\d+)?\s*[FWC])*$");
         private static readonly Regex ResourceToken = new Regex(@"(\d+(?:[.,]\d+)?)\s*([FWC])");
         private static readonly Regex Seconds = new Regex(@"^\d+(?:[.,]\d+)?s$");
@@ -80,9 +80,13 @@ namespace Frontier
             source = source.Trim(' ', '\t');
             if (Chinese.TryGetValue(source, out translated)) return translated;
 
-            if (source.StartsWith("<b>", StringComparison.Ordinal) && source.EndsWith("</b>", StringComparison.Ordinal))
+            // Adjacent rich-text lines may each contain their own translated
+            // placeholders. Never move a closing tag into the next argument.
+            if (source.StartsWith("<b>", StringComparison.Ordinal) && source.EndsWith("</b>", StringComparison.Ordinal)
+                && source.IndexOf("</b>", StringComparison.Ordinal) == source.Length - 4)
                 return "<b>" + TranslateParts(source.Substring(3, source.Length - 7)) + "</b>";
-            if (source.StartsWith("<color=", StringComparison.Ordinal) && source.EndsWith("</color>", StringComparison.Ordinal))
+            if (source.StartsWith("<color=", StringComparison.Ordinal) && source.EndsWith("</color>", StringComparison.Ordinal)
+                && source.IndexOf("</color>", StringComparison.Ordinal) == source.Length - 8)
             {
                 int start = source.IndexOf('>') + 1;
                 if (start > 0 && start + 8 <= source.Length)
@@ -112,6 +116,9 @@ namespace Frontier
             {
                 int at = source.IndexOf(separator, StringComparison.Ordinal);
                 if (at < 0) continue;
+                // Only split a manifest of counted units here. Whole card
+                // titles and prices can use a literal plus in their patterns.
+                if (separator == " + " && !source.Contains(" × ")) continue;
                 string before = source.Substring(0, at);
                 string left = TranslateParts(before);
                 string right = TranslateParts(source.Substring(at + separator.Length));

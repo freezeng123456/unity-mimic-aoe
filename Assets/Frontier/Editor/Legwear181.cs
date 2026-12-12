@@ -49,9 +49,11 @@ namespace Frontier.Editor
             return new Color(.68f, .64f, .53f);
         }
 
-        public static bool Apply(Transform root, string id, string civilization)
+        internal static bool CanFit => british?.prefab != null && french?.prefab != null;
+
+        public static bool Apply(Transform root, string id, string civilization, bool separateTunic = false)
         {
-            if (british?.prefab == null || french?.prefab == null || root.GetComponentsInChildren<SkinnedMeshRenderer>()
+            if (!CanFit || root.GetComponentsInChildren<SkinnedMeshRenderer>()
                 .Any(renderer => renderer.name == "Legwear181")) return false;
             // Keep the original authored uniforms. This replaces the shared
             // generated clothing atlas used by villagers and troop variants.
@@ -62,7 +64,9 @@ namespace Frontier.Editor
             if (id.StartsWith("worker-", StringComparison.Ordinal)) civilization = id.Substring(7);
             if (id.StartsWith("deck_", StringComparison.Ordinal)) civilization = id.Substring(5);
             Cut cut = SelectCut(id, civilization);
-            clothing.sharedMesh = RemoveOldLegs(root, clothing);
+            // Tailored coats are already a complete upper garment. Only the
+            // imported, one-piece worker outfits still contain the old legs.
+            if (!separateTunic) clothing.sharedMesh = RemoveOldLegs(root, clothing);
 
             // Retain the imported renderer's mesh frame, root bone and culling
             // configuration, as used by the existing clothing and head fitting.
@@ -109,19 +113,7 @@ namespace Frontier.Editor
                 .Single(renderer => renderer.name.StartsWith(prefix, StringComparison.Ordinal));
 
         static Mesh SaveMesh(Mesh draft, string key)
-        {
-            string path = Generated + "/" + key + ".asset";
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (existing == null)
-            {
-                AssetDatabase.CreateAsset(draft, path);
-                return draft;
-            }
-            EditorUtility.CopySerialized(draft, existing);
-            UnityEngine.Object.DestroyImmediate(draft);
-            EditorUtility.SetDirty(existing);
-            return existing;
-        }
+            => SkinnedTroopBodyImport.SaveMesh(draft, Generated + "/" + key + ".asset");
 
         static Material DyedMaterial(Material source, Color color, bool footwear)
         {
@@ -276,6 +268,14 @@ namespace Frontier.Editor
                         float center = Mathf.Sign(point.x) * Mathf.Lerp(.205f, .095f, Mathf.InverseLerp(.15f, 1.13f, point.y));
                         if (Mathf.Abs(point.x) > .035f) point.x = center + (point.x - center) * fullness;
                         point.z = -.025f + (point.z + .025f) * fullness;
+                    }
+                    // Keep the loose fabric at the knee, with the waistband
+                    // tucked under the sash and coat, including in a stride.
+                    if (!footwear && cut is Cut.Loose or Cut.Trousers)
+                    {
+                        float taper = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.69f, .995f, point.y));
+                        point.x *= 1 - .10f * taper;
+                        point.z = -.035f + (point.z + .035f) * (1 - .32f * taper);
                     }
                     if (footwear && cut == Cut.Riding && point.y > .18f) point.y = .18f + (point.y - .18f) * 1.75f;
                     var local = fromRoot.MultiplyPoint3x4(point);

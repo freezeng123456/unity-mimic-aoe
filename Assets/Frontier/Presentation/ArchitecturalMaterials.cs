@@ -10,6 +10,46 @@ namespace Frontier
         public enum Surface { Plaster,Brick,Stone,Slate,Tile,Wood,Metal,Glass,Cloth,Earth,GlazedTile,Porcelain }
         static readonly Dictionary<Surface,Texture2D[]> Textures=new Dictionary<Surface,Texture2D[]>();
         static readonly Dictionary<string,Material> Materials=new Dictionary<string,Material>();
+        static readonly Dictionary<Material,Material> Finishes=new Dictionary<Material,Material>();
+        static Shader settlement;
+        static Texture2D weathering;
+
+        // Building finishes are separate from boats, resources and equipment
+        // that also use the unmodified base swatches.
+        internal static Material Building(Surface surface,Color tint,bool scanned)
+        {
+            var source=scanned?ScannedBuildingMaterials.Get(surface,tint):Get(surface,tint);
+            if(surface is Surface.Cloth or Surface.Earth or Surface.Metal)return source;
+            if(Finishes.TryGetValue(source,out var result)&&result!=null)return result;
+            if(settlement==null)settlement=Resources.Load<Shader>("SettlementLit");
+            if(settlement==null||!settlement.isSupported)return source;
+            if(weathering==null)
+            {
+                // One packed texture for the entire settlement, independent
+                // of tint, team, footprint and number of copies on the map.
+                const int size=128;
+                var pixels=new Color32[size*size];
+                for(int y=0;y<size;y++)
+                for(int x=0;x<size;x++)
+                {
+                    float u=x/(float)size,v=y/(float)size;
+                    pixels[x+y*size]=new Color(Cloud(u,v,4,11),Cloud(u,v,13,41),Cloud(u,v,47,53),1);
+                }
+                weathering=new Texture2D(size,size,TextureFormat.RGBA32,true,true){
+                    name="Settlement patina",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear};
+                weathering.SetPixels32(pixels);
+                weathering.Apply(true,true);
+            }
+            result=new Material(source){shader=settlement,name=source.name};
+            result.SetTexture("_DetailAlbedoMap",weathering);
+            if(source.IsKeywordEnabled("_METALLICSPECGLOSSMAP"))result.EnableKeyword("_SCANNED_SURFACE");
+            if(surface is Surface.Plaster or Surface.Stone or Surface.Brick)result.EnableKeyword("_STONEWORK");
+            else if(surface is Surface.Slate or Surface.Tile or Surface.GlazedTile)result.EnableKeyword("_ROOFING");
+            else if(surface==Surface.Glass)result.EnableKeyword("_PANES");
+            Finishes[source]=result;
+            return result;
+        }
+
         public static Material Get(Surface surface,Color tint)
         {
             string key=surface+"_"+ColorUtility.ToHtmlStringRGBA(tint);
@@ -118,7 +158,13 @@ namespace Frontier
                 warmth=porcelain?-.019f+wash*.03f:wash*.08f;
             }
             else if(surface==Surface.Cloth)
-            {float weave=Mathf.Sin(x*Mathf.PI*.5f)*Mathf.Sin(y*Mathf.PI*.5f);value=.94f+weave*.035f;height=.5f+weave*.12f;}
+            {
+                float weave=Mathf.Sin(x*Mathf.PI*.5f)*Mathf.Sin(y*Mathf.PI*.5f);
+                float fold=Mathf.Cos(tau*u*7+Mathf.Sin(v*tau*2)*.9f);
+                float nap=Cloud(u,v,13,seed)-.5f;
+                value=.92f+weave*.048f+fold*.046f+nap*.13f;
+                height=.50f+weave*.09f+fold*.17f+nap*.22f;
+            }
             else if(surface==Surface.Earth){value=.82f+grain*.09f+fine*.10f;height=.5f+grain*.12f+fine*.13f;}
             else if(surface==Surface.Glass){value=.82f+v*.12f+Mathf.Sin((u+v)*tau*4)*.025f;height=.5f;}
 

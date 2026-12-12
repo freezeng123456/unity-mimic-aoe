@@ -8,6 +8,15 @@ namespace Frontier
         private static readonly Color BannerLinen113 = new Color(.82f, .72f, .55f);
         private static readonly Color BannerSkin113 = new Color(.75f, .52f, .34f);
 
+        // The garment was drawn around the older 1.30 m shoulder line.
+        // Match the imported rib cage in both the walking and saddle poses.
+        private static void FitFieldUniform(Transform clothing, bool mounted, float seat)
+        {
+            float hip = mounted ? seat + .57f : 1.096f;
+            clothing.localPosition = new Vector3(0, hip - .855f, -.036f);
+            clothing.localScale = new Vector3(.993f, 1, .875f);
+        }
+
         private static bool TryChinaFieldFigure113(Transform root, UnitRig rig, EntityState entity, Color team, bool skinned = false)
         {
             string id = entity.def.id;
@@ -23,7 +32,7 @@ namespace Frontier
 
             rig.RiderSeatHeight = .95f;
             float seat = mounted ? rig.RiderSeatHeight : 0;
-            var figure = Pivot(root, "Banner field uniform", Vector3.up * (skinned && mounted ? seat - .10f : seat));
+            var figure = Pivot(root, "Banner field uniform", Vector3.up * seat);
             Color coat = id switch
             {
                 "qiang_pikeman" => new Color(.44f, .20f, .14f),
@@ -39,6 +48,7 @@ namespace Frontier
 
             if (skinned)
             {
+                FitFieldUniform(figure, mounted, seat);
                 rig.TorsoKit = figure;
                 AddHumanoidJoints(root, rig, mounted, seat, null);
             }

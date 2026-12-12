@@ -140,7 +140,13 @@ namespace Frontier
             }
 
             public Vector3 Grip=>finger!=null?Vector3.Lerp(end.position,finger.position,.66f):end.position;
-            public Transform UpperBone=>upper;
+            public void AttachShoulder(Transform accessory,Transform facing)
+            {
+                Vector3 axis=(lower.position-upper.position).normalized;
+                accessory.position=upper.position+axis*.011f;
+                accessory.rotation=Quaternion.FromToRotation(-facing.up,axis)*facing.rotation;
+                accessory.SetParent(upper,true);
+            }
 
             public void Reset()
             {
@@ -150,8 +156,18 @@ namespace Frontier
             public void AimArm(Transform shoulder,Transform elbow,Transform hand,Transform facing)
             {
                 Vector3 start=upper.position;
-                Solve(start+(hand.position-shoulder.position)*.90f,
-                    start+elbow.position-shoulder.position, facing.forward);
+                var reach=(hand.position-shoulder.position)*.90f;
+                var hint=elbow.position-shoulder.position;
+                // Resting arms need clearance around the coat. Leave directed
+                // hand poses and two-handed actions on the animation targets.
+                if(Vector3.Dot(reach.normalized,facing.up)<-.92f)
+                {
+                    float side=Mathf.Sign(Vector3.Dot(start-facing.position,facing.right));
+                    float width=Vector3.Dot(reach,facing.right);
+                    reach+=facing.right*(side*.055f-width);
+                    hint+=facing.right*side*.035f-facing.forward*.07f;
+                }
+                Solve(start+reach,start+hint,facing.forward);
             }
 
             public void MatchGrip(Vector3 target,Vector3 elbowHint,Vector3 forward)
@@ -159,6 +175,15 @@ namespace Frontier
                 // The visible palm has an offset from the wrist. Refine the
                 // wrist target after each solve as that offset rotates.
                 for(int step=0;step<3;step++)Solve(end.position+target-Grip,elbowHint,forward);
+            }
+
+            public void SitInSaddle(Transform seated,float side)
+            {
+                // The old joint guide was made for short rigid legs. Use the
+                // imported pelvis frame so the knees sit below the saddle rim.
+                Solve(seated.TransformPoint(new Vector3(.355f*side,.411f,.091f)),
+                    seated.TransformPoint(new Vector3(.38f*side,.855f,.355f)),seated.forward);
+                end.rotation=seated.rotation*Quaternion.Euler(4,side*9,0)*footFacing;
             }
 
             public void AimLeg(Transform knee,Transform facing)
@@ -216,7 +241,7 @@ namespace Frontier
 
         internal void AttachToTorso(Transform accessory)=>accessory.SetParent(spine,true);
         internal void AttachToShoulder(Transform accessory,bool left)
-            => accessory.SetParent(left?leftArm.UpperBone:rightArm.UpperBone,true);
+            => (left?leftArm:rightArm).AttachShoulder(accessory,transform);
 
         internal void Initialize(UnitRig rig,SkinnedTroopBodies.Entry entry,int owner,bool rider)
         {
@@ -264,7 +289,12 @@ namespace Frontier
             leftArm.Reset();rightArm.Reset();leftLeg.Reset();rightLeg.Reset();
             leftArm.AimArm(driver.LeftShoulder,driver.LeftElbow,driver.LeftHand,transform);
             rightArm.AimArm(driver.RightShoulder,driver.RightElbow,driver.RightHand,transform);
-            if(driver.RavineStride&&pose.moving)
+            if(mounted&&driver.Mount!=null)
+            {
+                leftLeg.SitInSaddle(body,-1);
+                rightLeg.SitInSaddle(body,1);
+            }
+            else if(driver.RavineStride&&pose.moving)
             {
                 bool sprint=pose.sprintPhaseRate>0;
                 leftLeg.AimRunningFoot(pose.locomotionPhase,sprint,transform);

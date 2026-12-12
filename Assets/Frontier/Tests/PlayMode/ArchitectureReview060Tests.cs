@@ -59,6 +59,11 @@ namespace Frontier.Tests
         [TearDown] public void CleanStage()
         {if(stage!=null)UnityEngine.Object.DestroyImmediate(stage);stage=null;records.Clear();recordedModels.Clear();}
 
+        [TestCase("italian", "town", 3)]
+        [TestCase("usa", "town", 3)]
+        [TestCase("mexico", "town", 3)]
+        [TestCase("denmark", "town", 3)]
+        [TestCase("poland", "town", 3)]
         [TestCase("france", "house", 1)]
         [TestCase("france", "town", 3)]
         [TestCase("france", "barracks", 2)]
@@ -161,6 +166,47 @@ namespace Frontier.Tests
                         var renderer=filter.GetComponent<MeshRenderer>();Assert.IsNotNull(renderer,context);Assert.AreEqual(mesh.subMeshCount,renderer.sharedMaterials.Length,context+" material slots");
                         foreach(var material in renderer.sharedMaterials){Assert.IsNotNull(material,context);Assert.IsNotNull(material.shader,context);Assert.IsTrue(material.shader.isSupported,context);}
                     }
+                }
+                finally {DestroyModelImmediately(model);}
+            }
+        }
+
+        [TestCase("town", 3)]
+        [TestCase("market", 2)]
+        [TestCase("town", 5)]
+        [TestCase("market", 5)]
+        public void EveryCivilizationHasDistinctCompletedGeometryOnTheSameLot(string id, int age)
+        {
+            rules=Catalog.Load();
+            stage=new GameObject("Late settlement landmarks");
+            var names=new Dictionary<string,string>();
+            var def=rules.Entity(id);
+            foreach(var civ in rules.civs)
+            {
+                // Different entity IDs can select different plots and hide a missing regional model.
+                nextId=0;
+                var model=CreateModel(stage.transform,id,Vector3.zero,0,civ.id,age);
+                try
+                {
+                    var architecture=model.GetComponent<ArchitectureModel>();
+                    architecture.SetConstruction(1);
+                    var hash=GeometryHash(model);
+                    if(names.TryGetValue(hash,out var previous))
+                        Assert.Fail($"{civ.id} and {previous} share {id} geometry in age {age}");
+                    names.Add(hash,civ.id);
+                    var context=$"{civ.id}/{id}/{age}";
+                    foreach(var filter in model.GetComponentsInChildren<MeshFilter>())
+                    {
+                        var matrix=model.worldToLocalMatrix*filter.transform.localToWorldMatrix;
+                        foreach(var vertex in filter.sharedMesh.vertices)
+                        {
+                            var p=matrix.MultiplyPoint3x4(vertex);
+                            if(!Finite(p)||Mathf.Abs(p.x)>def.width*.5f+.08f||Mathf.Abs(p.z)>def.depth*.5f+.08f||p.y<-.1f)
+                                Assert.Fail(context+" outside footprint at "+filter.name+": "+p);
+                        }
+                    }
+                    Assert.IsTrue(model.GetComponentsInChildren<MeshRenderer>()
+                        .SelectMany(r=>r.sharedMaterials).Any(m=>m.shader.name=="Frontier/Settlement Lit"&&m.shader.isSupported),context);
                 }
                 finally {DestroyModelImmediately(model);}
             }

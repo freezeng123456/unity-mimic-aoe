@@ -102,6 +102,7 @@ namespace Frontier.Editor
                 ApplyHeadwear(instance.transform,key,headwear,hatColor,skin,garment,cut);
                 Legwear181.Apply(instance.transform,key,null);
                 CharacterComplexion179.Apply(instance.transform,key,null);
+                FinishImportedCloth(instance.transform,key);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
                 if(prefab==null)throw new InvalidOperationException("Unable to save "+key);
 
@@ -208,9 +209,7 @@ namespace Frontier.Editor
                 felt=new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 AssetDatabase.CreateAsset(felt,materialPath);
             }
-            felt.color=color??Color.gray;
-            felt.SetFloat("_Smoothness",.14f);
-            EditorUtility.SetDirty(felt);
+            FabricMaterial(felt,color??Color.gray,false);
             hat.AddComponent<MeshRenderer>().sharedMaterial=felt;
             if(style==HeadwearStyle.BraidedHeadband)AddBraids(hat.transform,bounds.extents,key);
             if(style is HeadwearStyle.Kabuto or HeadwearStyle.BannerHelmet)
@@ -260,11 +259,43 @@ namespace Frontier.Editor
             braids.AddComponent<MeshRenderer>().sharedMaterial=hair;
         }
 
-        static Mesh SaveMesh(Mesh mesh,string path)
+        internal static Mesh SaveMesh(Mesh mesh,string path)
         {
             var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if(existing==null){AssetDatabase.CreateAsset(mesh,path);return mesh;}
-            EditorUtility.CopySerialized(mesh,existing);
+            // A serialized copy can retain the previous vertex stream while
+            // updating just the indices on a reimport. Refill the native mesh
+            // in place to retain the prefab reference and its asset GUID.
+            existing.Clear(false);
+            existing.name=mesh.name;
+            existing.indexFormat=mesh.indexFormat;
+            existing.vertices=mesh.vertices;
+            if(mesh.normals.Length>0)existing.normals=mesh.normals;
+            if(mesh.tangents.Length>0)existing.tangents=mesh.tangents;
+            if(mesh.colors32.Length>0)existing.colors32=mesh.colors32;
+            for(int channel=0;channel<8;channel++)
+            {
+                var attribute=UnityEngine.Rendering.VertexAttribute.TexCoord0+channel;
+                if(!mesh.HasVertexAttribute(attribute))continue;
+                if(mesh.GetVertexAttributeDimension(attribute)==2)
+                {
+                    var coordinates=new List<Vector2>();
+                    mesh.GetUVs(channel,coordinates);
+                    existing.SetUVs(channel,coordinates);
+                }
+                else
+                {
+                    var coordinates=new List<Vector4>();
+                    mesh.GetUVs(channel,coordinates);
+                    existing.SetUVs(channel,coordinates);
+                }
+            }
+            existing.bindposes=mesh.bindposes;
+            if(mesh.boneWeights.Length>0)existing.boneWeights=mesh.boneWeights;
+            existing.subMeshCount=mesh.subMeshCount;
+            for(int slot=0;slot<mesh.subMeshCount;slot++)
+                existing.SetIndices(mesh.GetIndices(slot),mesh.GetTopology(slot),slot,false);
+            existing.bounds=mesh.bounds;
             EditorUtility.SetDirty(existing);
             UnityEngine.Object.DestroyImmediate(mesh);
             return existing;
@@ -302,7 +333,7 @@ namespace Frontier.Editor
                 HeadwearStyle.StrawCone=>new[]{(-.018f,.95f),(-.022f,1.93f),(-.003f,1.98f),(.050f,1.45f),(.115f,.68f),(.17f,0f)},
                 HeadwearStyle.WovenBrim=>new[]{(-.012f,.95f),(-.030f,1.76f),(-.011f,1.78f),(.037f,1.38f),(.082f,.75f),(.102f,0f)},
                 HeadwearStyle.ClothWrap=>new[]{(-.017f,.91f),(-.005f,1.14f),(.020f,1.16f),(.032f,1.09f),(.055f,1.15f),(.073f,1.05f),(.103f,.84f),(.122f,0f)},
-                HeadwearStyle.TallWrap=>new[]{(-.019f,.93f),(.009f,1.12f),(.052f,1.20f),(.087f,1.13f),(.123f,1.03f),(.164f,.79f),(.181f,0f)},
+                HeadwearStyle.TallWrap=>new[]{(-.018f,.92f),(-.01f,1.12f),(.038f,1.17f),(.049f,1.09f),(.067f,1.13f),(.083f,.98f),(.162f,.86f),(.20f,.73f),(.212f,.60f),(.215f,0f)},
                 HeadwearStyle.Headband or HeadwearStyle.BraidedHeadband=>new[]{(-.055f,.95f),(-.050f,1.06f),(-.018f,1.06f),(-.013f,.95f)},
                 HeadwearStyle.WovenCone=>new[]{(-.018f,.95f),(-.023f,1.61f),(-.003f,1.66f),(.039f,1.35f),(.099f,.84f),(.156f,.36f),(.183f,0f)},
                 HeadwearStyle.QuiltedCap=>new[]{(-.029f,.93f),(-.024f,1.11f),(.005f,1.13f),(.024f,1.06f),(.042f,1.09f),(.074f,1.03f),(.119f,.88f),(.145f,.61f),(.151f,0f)},
@@ -328,39 +359,118 @@ namespace Frontier.Editor
                 HeadwearStyle.PatrolCap=>new[]{(-.03f,.92f),(-.018f,1.10f),(.008f,1.1f),(.02f,1.04f),(.056f,1.15f),(.089f,1.07f),(.094f,0f)},
                 _=>new[]{(-.019f,.92f),(-.009f,1.04f),(.038f,1.18f),(.067f,1.15f),(.081f,.94f),(.093f,0f)}
             };
-            const int sides=40;
+            const int sides=36;
             var vertices=new List<Vector3>();
             var uv=new List<Vector2>();
             var faces=new List<int>();
-            for(int row=0;row<profile.Length;row++)
-            for(int side=0;side<sides;side++)
+            var seams=new List<(int,int)>();
+            bool wrapped=style is HeadwearStyle.TallWrap or HeadwearStyle.FoldedTurban or HeadwearStyle.ClothWrap;
+            bool brimmed=style is HeadwearStyle.CockedHat or HeadwearStyle.Explorer or HeadwearStyle.RidingHat
+                or HeadwearStyle.RifleCap or HeadwearStyle.WovenBrim or HeadwearStyle.SunHat or HeadwearStyle.Jingasa
+                or HeadwearStyle.Morion or HeadwearStyle.StrawCone or HeadwearStyle.WovenCone;
+            bool metal=style is HeadwearStyle.Morion or HeadwearStyle.CavalryHelmet or HeadwearStyle.BannerHelmet
+                or HeadwearStyle.Kabuto or HeadwearStyle.Jingasa;
+            bool band=style is HeadwearStyle.Headband or HeadwearStyle.BraidedHeadband;
+            Vector3 Crown(float angle,int row)
             {
-                float angle=side*Mathf.PI*2/sides;
                 var (height,radius)=profile[row];
                 bool squared=style==HeadwearStyle.Biretta||style==HeadwearStyle.Czapka&&row>=4;
                 float squaring=squared?1/Mathf.Max(Mathf.Abs(Mathf.Cos(angle)),Mathf.Abs(Mathf.Sin(angle))):1;
                 float wave=style switch
                 {
-                    HeadwearStyle.Explorer=>.043f*Mathf.Cos(angle*3)*Mathf.Max(0,radius-1),
-                    HeadwearStyle.CockedHat=>.13f*(.5f+.5f*Mathf.Cos(angle*3))*Mathf.Max(0,radius-1),
-                    HeadwearStyle.Morion=>.13f*Mathf.Pow(Mathf.Cos(angle),4)*Mathf.Max(0,radius-1),
+                    HeadwearStyle.Explorer=>.037f*Mathf.Cos(angle*3)*Mathf.Max(0,radius-1),
+                    HeadwearStyle.CockedHat=>.131f*(.5f-.5f*Mathf.Cos(angle*3))*Mathf.Max(0,radius-1),
+                    HeadwearStyle.Morion=>.115f*Mathf.Pow(Mathf.Cos(angle),4)*Mathf.Max(0,radius-1),
                     HeadwearStyle.SlashedBeret=>.012f*Mathf.Sin(angle*6)*radius,
                     HeadwearStyle.Kabuto when row<6=>.055f*Mathf.Max(0,Mathf.Cos(angle)),
-                    HeadwearStyle.FoldedTurban=>.021f*Mathf.Sin(angle+row*.24f)*radius,
-                    HeadwearStyle.Crown when row>=4=>.10f*Mathf.Pow(.5f+.5f*Mathf.Cos(angle*6),4),
-                    HeadwearStyle.PatrolCap when row<3=>-.036f*Mathf.Max(0,Mathf.Cos(angle)),
+                    HeadwearStyle.Crown when row>=4=>.095f*Mathf.Pow(.5f+.5f*Mathf.Cos(angle*6),4),
+                    HeadwearStyle.PatrolCap when row<3=>-.03f*Mathf.Max(0,Mathf.Cos(angle)),
                     _=>0
                 };
-                float folds=style==HeadwearStyle.ClothWrap?.007f*Mathf.Sin(angle+row*.7f)*Mathf.Min(1,radius):0;
-                vertices.Add(new Vector3(Mathf.Sin(angle)*skull.x*radius*squaring,height+wave+folds,
-                    Mathf.Cos(angle)*skull.z*radius*squaring));
-                uv.Add(new Vector2(side/(float)sides,row/(float)(profile.Length-1)));
-                if(row==0)continue;
-                int lower=(row-1)*sides+side, next=(row-1)*sides+(side+1)%sides;
-                faces.AddRange(new[]{lower,next,lower+sides,next,next+sides,lower+sides});
+                if(wrapped)wave+=.017f*Mathf.Sin(angle+row*.38f)*radius;
+                if(style==HeadwearStyle.WorkCap)wave+=.017f*Mathf.Cos(angle+.5f)*radius;
+                float depth=skull.z*(brimmed?.88f:.965f);
+                float offset=style==HeadwearStyle.TallWrap?-.034f*Mathf.Clamp01(height/.195f):0;
+                return new Vector3(Mathf.Sin(angle)*skull.x*radius*squaring,height+wave,
+                    Mathf.Cos(angle)*depth*radius*squaring+offset);
+            }
+
+            // A split UV seam prevents interpolation across atlas swatches.
+            // Merge its two normals after the final pose has been formed.
+            void Strip(ClothPatch fabric,int rows,Func<float,int,Vector3> sample,int count=sides,
+                float from=0,float to=2*Mathf.PI)
+            {
+                int start=vertices.Count;
+                for(int row=0;row<rows;row++)
+                {
+                    for(int col=0;col<=count;col++)
+                    {
+                        float u=col/(float)count;
+                        vertices.Add(sample(Mathf.Lerp(from,to,u),row));
+                        uv.Add(MilitaryGarment.TextureUV(fabric,u,row/(float)(rows-1)));
+                        if(row==0||col==0)continue;
+                        int b=vertices.Count-1,a=b-count-1;
+                        faces.AddRange(new[]{a-1,a,b-1,a,b,b-1});
+                    }
+                    if(count==sides)seams.Add((start+row*(count+1),vertices.Count-1));
+                }
+            }
+
+            var cloth=style==HeadwearStyle.CavalryHelmet?ClothPatch.Steel:ClothPatch.Felt;
+            Strip(cloth,profile.Length,Crown);
+            if(brimmed||metal||band||wrapped||style is HeadwearStyle.Shako or HeadwearStyle.Czapka)
+            {
+                var binding=wrapped?ClothPatch.Madder:metal||band?ClothPatch.Braid:ClothPatch.Piping;
+                Strip(binding,3,(angle,row)=>{
+                    var point=Vector3.Lerp(Crown(angle,1),Crown(angle,2),.13f+row*.35f);
+                    return point+new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle))*(row==1?.0038f:.002f);
+                });
+            }
+            if(!band&&style!=HeadwearStyle.Crown)
+            {
+                int ring=brimmed?3:wrapped?2:1;
+                var ribbon=wrapped||style==HeadwearStyle.Kabuto?ClothPatch.Braid:ClothPatch.Leather;
+                Strip(ribbon,3,(angle,row)=>{
+                    var point=Vector3.Lerp(Crown(angle,ring),Crown(angle,ring+1),.06f+row*.23f);
+                    return point+new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle))*(row==1?.0049f:.003f);
+                });
+            }
+            if(wrapped)
+            {
+                Strip(ClothPatch.Braid,profile.Length-1,(angle,row)=>{
+                    var point=Crown(angle,row+1);
+                    return point+Vector3.forward*.004f;
+                },6,-.109f,.109f);
+            }
+            if(style is HeadwearStyle.CavalryHelmet or HeadwearStyle.Morion)
+            {
+                // A curved ridge from brow to nape, tapered at both ends.
+                Strip(ClothPatch.Braid,5,(angle,row)=>{
+                    float depth=(row-2)*.012f;
+                    float rise=.15f+.048f*Mathf.Sin(row*Mathf.PI/4);
+                    return new Vector3(depth,Mathf.Cos(angle)*rise+.02f,Mathf.Sin(angle)*.139f);
+                },20,-1.43f,1.37f);
+            }
+            if(!wrapped)
+            {
+                // A shallow fringe around the temples follows the skull without
+                // covering the original face or interfering with eye alignment.
+                Strip(ClothPatch.Hair,7,(angle,row)=>{
+                    float t=row/6f;
+                    float nape=Mathf.Clamp01(.45f-.72f*Mathf.Cos(angle));
+                    float curl=Mathf.Cos(19*angle+t*.95f);
+                    float radius=(1+.026f*curl)*Mathf.Lerp(.77f,1.025f,Mathf.Sin(.17f+2.78f*t));
+                    float h=Mathf.Lerp(-(.056f+.118f*nape)+.011f*curl,.072f,t);
+                    return new Vector3(Mathf.Sin(angle)*skull.x*radius,h,
+                        Mathf.Cos(angle)*skull.z*radius-.009f-.027f*nape*(1-t));
+                },34,1.08f,Mathf.PI*2-1.08f);
             }
             var mesh=new Mesh{name=style+" headwear",vertices=vertices.ToArray(),uv=uv.ToArray(),triangles=faces.ToArray()};
             mesh.RecalculateNormals();
+            var normals=mesh.normals;
+            foreach(var (a,b) in seams)normals[a]=normals[b]=(normals[a]+normals[b]).normalized;
+            mesh.normals=normals;
+            mesh.RecalculateTangents();
             return mesh;
         }
 

@@ -10,14 +10,16 @@ namespace Frontier.Editor
     public static partial class SkinnedTroopBodyImport
     {
         enum MilitaryCut { Coat, Wrapped, Overlap, Hide, Quilted }
-        enum ClothPatch { Wool, Linen, Leather, Brass, Team, Iron, Hide, Quilt }
+        enum ClothPatch { Wool, Linen, Leather, Brass, Team, Iron, Hide, Quilt, Braid, Piping, Brocade, Serge, Hair, Felt, Madder, Steel }
 
+        static readonly List<Mesh> sewnPatterns=new List<Mesh>();
         static RuleCatalog wardrobeRules;
         static Texture2D wardrobeColor,wardrobeNormal,wardrobeMask,wardrobeMetal;
         const string WardrobeRoot=Root+"/Wardrobe";
 
         static void PrepareMilitaryTextures()
         {
+            sewnPatterns.Clear();
             wardrobeRules=Catalog.Load();
             Directory.CreateDirectory(WardrobeRoot);
             const int size=512,tile=128;
@@ -27,34 +29,147 @@ namespace Frontier.Editor
             var metals=new Color[size*size];
             var palette=new[]{new Color(.85f,.83f,.78f),new Color(.88f,.83f,.71f),
                 new Color(.23f,.14f,.083f),new Color(.67f,.43f,.17f),new Color(.65f,.63f,.57f),
-                new Color(.32f,.36f,.39f),new Color(.94f,.89f,.78f),new Color(.88f,.85f,.76f)};
+                new Color(.32f,.36f,.39f),new Color(.94f,.89f,.78f),new Color(.88f,.85f,.76f),
+                new Color(.94f,.72f,.36f),new Color(.98f,.90f,.72f),new Color(.90f,.86f,.78f),
+                new Color(.48f,.46f,.43f),new Color(.165f,.105f,.065f),
+                new Color(.90f,.89f,.855f),new Color(.60f,.11f,.065f),new Color(.49f,.51f,.52f)};
             for(int y=0;y<size;y++)
             for(int x=0;x<size;x++)
             {
                 int index=x+y*size,patch=x/tile+(y/tile)*4;
                 int p=Mathf.Min(patch,palette.Length-1);
                 float u=(x%tile)/(float)tile,v=(y%tile)/(float)tile;
+                var fabric=(ClothPatch)p;
                 float grain=Mathf.PerlinNoise(x*.53f,y*.53f)-.5f;
-                float weave=Mathf.Sin(x*Mathf.PI*.5f)*Mathf.Sin(y*Mathf.PI*.5f);
-                float diamond=Mathf.Pow(Mathf.Abs(Mathf.Sin((u+v)*Mathf.PI*5)*
-                    Mathf.Sin((u-v)*Mathf.PI*5)),.12f);
-                float shading=p==(int)ClothPatch.Quilt?.76f+.24f*diamond:1;
-                colors[index]=palette[p]*(shading+grain*.065f+weave*.012f);
+                float nap=Mathf.PerlinNoise(x*.087f,y*.087f)-.5f;
+                float warp=Mathf.Sin(x*2.3f+y*.13f);
+                float weft=Mathf.Sin(y*1.75f+x*.21f);
+                float twill=Mathf.Sin((x+y)*1.55f);
+                float weave=.45f*warp*weft+.55f*twill;
+                float diagonal=Mathf.Cos((u+v)*Mathf.PI*12)*Mathf.Cos((u-v)*Mathf.PI*12);
+                float edge=Mathf.Min(Mathf.Min(u,1-u),Mathf.Min(v,1-v));
+                float roll=Mathf.SmoothStep(0,1,Mathf.Clamp01((edge-.02f)*16));
+                float seam=Mathf.Exp(-Mathf.Pow((edge-.076f)*110,2));
+                float shadow=.85f+.15f*roll;
+                float relief=.055f*weave;
+                float shade=1+grain*.15f+nap*.14f+weave*.046f;
+                bool metal=fabric is ClothPatch.Brass or ClothPatch.Iron or ClothPatch.Steel;
+                switch(fabric)
+                {
+                    case ClothPatch.Quilt:
+                        shade*=.76f+.24f*Mathf.Pow(Mathf.Abs(diagonal),.31f);
+                        relief+=.16f*Mathf.Sin((u+v)*Mathf.PI*12);
+                        break;
+                    case ClothPatch.Wool:
+                    case ClothPatch.Hide:
+                    case ClothPatch.Serge:
+                        // Larger bias folds stay legible after the weave has mipmapped away.
+                        float crease=Mathf.Sin(50*u+2.2f*Mathf.Cos(v*9)+nap*.8f);
+                        float gathering=Mathf.Sin(29*v+3.2f*Mathf.Cos(u*16));
+                        shade*=1+.068f*crease+.051f*gathering-.14f*seam;
+                        relief+=.084f*crease;
+                        break;
+                    case ClothPatch.Hair:
+                        shade*=.88f+.22f*Mathf.Sin(81*u+nap*2)+.54f*grain;
+                        relief+=.11f*Mathf.Sin(93*u+nap*2);
+                        break;
+                    case ClothPatch.Leather:
+                        shade*=1+nap*.32f+grain*.17f+.50f*seam;
+                        break;
+                    case ClothPatch.Brocade:
+                        shade*=.87f+.13f*diagonal+.40f*seam;
+                        break;
+                    case ClothPatch.Braid:
+                    case ClothPatch.Piping:
+                        shade*=.91f+.095f*Mathf.Cos((x+y)*.93f)+.11f*Mathf.Sin((x-y)*.84f);
+                        break;
+                }
+                colors[index]=palette[p]*(shade*shadow);
                 colors[index].a=1;
-                float relief=p==(int)ClothPatch.Quilt?.12f*Mathf.Sin((u+v)*Mathf.PI*10):weave*.035f;
-                normals[index]=new Color(.5f+relief,.5f+grain*.055f,1,1);
-                bool dyed=p is (int)ClothPatch.Wool or (int)ClothPatch.Hide or (int)ClothPatch.Quilt;
-                masks[index]=new Color(p==(int)ClothPatch.Team?1:0,dyed?1:0,0,1);
-                bool metal=p is (int)ClothPatch.Brass or (int)ClothPatch.Iron;
-                metals[index]=new Color(metal?.78f:0,0,0,metal?.41f:.12f);
+                normals[index]=new Color(.5f+relief,.5f+grain*.092f+.034f*weft,1,1);
+                bool dyed=fabric is ClothPatch.Wool or ClothPatch.Hide or ClothPatch.Quilt or ClothPatch.Serge or ClothPatch.Felt;
+                bool team=fabric is ClothPatch.Team or ClothPatch.Brocade;
+                masks[index]=new Color(team?1:0,dyed?1:0,0,1);
+                float shine=fabric switch{
+                    ClothPatch.Braid=>.32f, ClothPatch.Leather=>.28f, ClothPatch.Brocade=>.22f,
+                    _=>metal?.46f:.12f};
+                metals[index]=new Color(metal?.73f:fabric==ClothPatch.Braid?.30f:0,0,0,shine+grain*.05f);
             }
             wardrobeColor=WriteWardrobeTexture("military-fabrics",colors,size,false,false);
             wardrobeNormal=WriteWardrobeTexture("military-weave-normal",normals,size,true,true);
             wardrobeMask=WriteWardrobeTexture("military-dye-mask",masks,size,true,false);
             wardrobeMetal=WriteWardrobeTexture("military-surface",metals,size,true,false);
+            PrepareFoldTextures();
         }
 
-        static Texture2D WriteWardrobeTexture(string name,Color[] pixels,int size,bool linear,bool normal)
+        // Worker and regiment atlases already define the cuts and colours, but
+        // some islands are a single flat fill. A pair of tileable detail maps
+        // covers the imported garments without touching their source textures.
+        static Texture2D foldColor,foldNormal;
+
+        static void PrepareFoldTextures()
+        {
+            const int size=256;
+            const float tau=Mathf.PI*2;
+            var shade=new Color[size*size];
+            var relief=new Color[size*size];
+            var values=new float[size*size];
+            for(int y=0;y<size;y++)
+            for(int x=0;x<size;x++)
+            {
+                float u=tau*x/size,v=tau*y/size;
+                float warp=1.31f*Mathf.Sin(2*u+v)+.86f*Mathf.Cos(3*v-u);
+                float pleat=Mathf.Sin(6*u+2*v+warp);
+                float bias=Mathf.Cos(3*u-11*v+Mathf.Sin(u+5*v)*.77f);
+                float seam=Mathf.Pow(Mathf.Max(0,pleat),6);
+                float grain=Mathf.Sin(47*u+63*v)*Mathf.Cos(85*u-7*v);
+                float fleck=Mathf.Sin(117*u+31*v)*Mathf.Cos(89*v-19*u);
+                float value=.57f*pleat-.90f*seam+.43f*bias+.16f*grain+.13f*fleck;
+                values[x+y*size]=value;
+                float light=.535f+value*.18f;
+                shade[x+y*size]=new Color(light,light,light,1);
+            }
+            for(int y=0;y<size;y++)
+            for(int x=0;x<size;x++)
+            {
+                float dx=values[(x+1)%size+y*size]-values[(x+size-1)%size+y*size];
+                float dy=values[x+(y+1)%size*size]-values[x+(y+size-1)%size*size];
+                var n=new Vector3(-dx*.50f,-dy*.50f,1).normalized;
+                relief[x+y*size]=new Color(n.x*.5f+.5f,n.y*.5f+.5f,n.z*.5f+.5f,1);
+            }
+            foldColor=WriteWardrobeTexture("linen-folds",shade,size,true,false,true);
+            foldNormal=WriteWardrobeTexture("linen-relief",relief,size,true,true,true);
+        }
+
+        internal static void FinishImportedCloth(Transform root,string key)
+        {
+            if(foldColor==null||foldNormal==null)return;
+            foreach(var skin in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if(!skin.name.EndsWith("_Clothing",StringComparison.Ordinal))continue;
+                var materials=skin.sharedMaterials;
+                for(int slot=0;slot<materials.Length;slot++)
+                {
+                    var mat=materials[slot];
+                    if(mat==null||!mat.HasProperty("_DetailAlbedoMap")||mat.name.EndsWith("-tailored",StringComparison.Ordinal))continue;
+                    // Only generated outputs may be updated in place. Copy any
+                    // material belonging to the original animation package.
+                    if(!AssetDatabase.GetAssetPath(mat).StartsWith(Root+"/",StringComparison.Ordinal))
+                        materials[slot]=mat=TintMaterial(mat,WardrobeRoot+"/"+key+"-"+slot+"-linen.mat",mat.color);
+                    mat.SetTexture("_DetailAlbedoMap",foldColor);
+                    mat.SetTexture("_DetailNormalMap",foldNormal);
+                    mat.SetTextureScale("_DetailAlbedoMap",new Vector2(2.8f,2.8f));
+                    mat.SetFloat("_DetailAlbedoMapScale",.84f);
+                    mat.SetFloat("_DetailNormalMapScale",.72f);
+                    mat.DisableKeyword("_DETAIL_MULX2");
+                    mat.EnableKeyword("_DETAIL_SCALED");
+                    EditorUtility.SetDirty(mat);
+                }
+                skin.sharedMaterials=materials;
+            }
+        }
+
+        static Texture2D WriteWardrobeTexture(string name,Color[] pixels,int size,bool linear,bool normal,bool repeat=false)
         {
             string path=WardrobeRoot+"/"+name+".png";
             var texture=new Texture2D(size,size,TextureFormat.RGBA32,false,linear);
@@ -71,7 +186,7 @@ namespace Frontier.Editor
             importer.textureType=normal?TextureImporterType.NormalMap:TextureImporterType.Default;
             importer.sRGBTexture=!linear;
             importer.mipmapEnabled=true;
-            importer.wrapMode=TextureWrapMode.Clamp;
+            importer.wrapMode=repeat?TextureWrapMode.Repeat:TextureWrapMode.Clamp;
             importer.filterMode=FilterMode.Trilinear;
             importer.anisoLevel=2;
             importer.textureCompression=TextureImporterCompression.Uncompressed;
@@ -82,6 +197,7 @@ namespace Frontier.Editor
         static bool TailorMilitaryBody(Transform root,string key,string id,string sourceCloth,
             SkinnedMeshRenderer clothing,Color dye,string civilization,GarmentCut garmentCut)
         {
+            if(!Legwear181.CanFit)return false;
             if(sourceCloth is not ("BritishCloth161" or "DutchCloth160" or "OttomanCloth156"))return false;
             if(id is "villager" or "indian_villager" or "yoruk" or "coureur" or "field_engineer"
                 or "explorer" or "envoy" or "imam" or "priest" or "abun" or "missionary")return false;
@@ -114,8 +230,8 @@ namespace Frontier.Editor
             garment.Tunic(cut,hem);
             garment.Sleeves(cut);
             garment.Fastenings(cut,hem);
-            var mesh=garment.Finish(key,hem);
-            clothing.sharedMesh=SaveMesh(mesh,WardrobeRoot+"/"+key+"-garment.asset");
+            var mesh=garment.Finish(key);
+            clothing.sharedMesh=SaveSewnPattern(mesh,key);
             string path=WardrobeRoot+"/"+key+"-tailored.mat";
             var material=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(material==null)
@@ -123,23 +239,56 @@ namespace Frontier.Editor
                 material=new Material(Shader.Find("Frontier/SkinnedTeamLit"));
                 AssetDatabase.CreateAsset(material,path);
             }
+            // Retain the source hue in dark wool, avoiding a uniform grey wash.
+            float baseValue=(dye.r+dye.g+dye.b)/3;
+            Color clothDye=Color.LerpUnclamped(new Color(baseValue,baseValue,baseValue),dye,1.52f)
+                *(cut==MilitaryCut.Coat?.65f:.71f);
+            clothDye.a=1;
+            if(id=="janissary")clothDye=new Color(.65f,.19f,.115f);
+            else if(id=="musketeer")clothDye=new Color(.16f,.295f,.47f);
+            else if(id=="cuirassier")clothDye=new Color(.155f,.235f,.35f);
+            FabricMaterial(material,clothDye,true);
+            clothing.sharedMaterials=new[]{material};
+            clothing.localBounds=clothing.sharedMesh.bounds;
+            return true;
+        }
+
+        // A cut can occur in several regiments. Share its single-submesh
+        // geometry only when every output stream and the bind pose agree.
+        // Each renderer keeps its original bones, colours and team material.
+        static Mesh SaveSewnPattern(Mesh draft,string key)
+        {
+            foreach(var pattern in sewnPatterns)
+            {
+                if(pattern.vertexCount!=draft.vertexCount||pattern.GetIndexCount(0)!=draft.GetIndexCount(0))continue;
+                if(!pattern.bindposes.SequenceEqual(draft.bindposes)||
+                   !pattern.vertices.SequenceEqual(draft.vertices)||!pattern.boneWeights.SequenceEqual(draft.boneWeights)||
+                   !pattern.uv.SequenceEqual(draft.uv)||!pattern.triangles.SequenceEqual(draft.triangles)||
+                   !pattern.normals.SequenceEqual(draft.normals)||!pattern.tangents.SequenceEqual(draft.tangents))continue;
+                UnityEngine.Object.DestroyImmediate(draft);
+                return pattern;
+            }
+            var saved=SaveMesh(draft,WardrobeRoot+"/"+key+"-garment.asset");
+            sewnPatterns.Add(saved);
+            return saved;
+        }
+
+        static void FabricMaterial(Material material,Color clothDye,bool teamFacings)
+        {
+            material.shader=Shader.Find("Frontier/SkinnedTeamLit");
             material.SetTexture("_BaseMap",wardrobeColor);
             material.SetTexture("_BumpMap",wardrobeNormal);
             material.SetTexture("_TeamMaskMap",wardrobeMask);
             material.SetTexture("_MetallicGlossMap",wardrobeMetal);
             material.SetColor("_BaseColor",Color.white);
-            var clothDye=new Color(dye.r*.52f,dye.g*.52f,dye.b*.52f,1);
             material.SetColor("_WardrobeDye",clothDye);
             material.SetFloat("_WardrobeDyeEnabled",1);
-            material.SetFloat("_TeamMaskEnabled",2);
-            material.SetFloat("_BumpScale",.55f);
+            material.SetFloat("_TeamMaskEnabled",teamFacings?2:0);
+            material.SetFloat("_BumpScale",.84f);
             material.SetFloat("_Smoothness",1);
             material.EnableKeyword("_NORMALMAP");
             material.EnableKeyword("_METALLICSPECGLOSSMAP");
             EditorUtility.SetDirty(material);
-            clothing.sharedMaterials=new[]{clothing.sharedMaterials[0],material};
-            clothing.localBounds=clothing.sharedMesh.bounds;
-            return true;
         }
 
         sealed class MilitaryGarment
@@ -175,7 +324,7 @@ namespace Frontier.Editor
                 return Blend("spine_02","spine_03",Mathf.InverseLerp(1.37f,1.50f,point.y));
             }
 
-            static Vector2 TextureUV(ClothPatch patch,float u,float v)
+            public static Vector2 TextureUV(ClothPatch patch,float u,float v)
             {
                 const float margin=.035f;
                 return new Vector2(((int)patch%4+Mathf.Lerp(margin,1-margin,u))*.25f,
@@ -199,31 +348,100 @@ namespace Frontier.Editor
                 }
             }
 
+            // Dimensions are in the shared adult bind frame. The same section
+            // drives the hem, lining, seams and straps, so they bend together.
+            readonly List<(int a,int b)> seams=new List<(int,int)>();
+            readonly List<(float h,float rx,float rz)> profile=new List<(float,float,float)>();
+            MilitaryCut pattern;
+            const int Sides=36;
+            const float Tau=Mathf.PI*2;
+
+            Vector3 Section(float h,float angle,float allowance=0)
+            {
+                int k=1;
+                while(k<profile.Count-1&&profile[k].h<h)k++;
+                var a=profile[k-1];var b=profile[k];
+                float f=Mathf.InverseLerp(a.h,b.h,h);
+                float waist=Mathf.Clamp01(1-Mathf.Abs(h-1.15f)*8);
+                float skirt=Mathf.Clamp01((1.16f-h)*4);
+                float fold=(.002f+.008f*skirt+.004f*waist)*Mathf.Cos(10*angle+h*4)
+                    +.0045f*waist*Mathf.Cos(49*h+Mathf.Cos(angle*3));
+                float front=Mathf.Cos(angle);
+                float vent=pattern==MilitaryCut.Coat?.051f*Mathf.Pow(Mathf.Abs(front),24)*
+                    Mathf.Clamp01(1-(h-profile[0].h)*6):0;
+                return new Vector3(Mathf.Sin(angle)*(Mathf.Lerp(a.rx,b.rx,f)+fold+allowance),
+                    h+vent,-.036f+front*(Mathf.Lerp(a.rz,b.rz,f)+fold+allowance));
+            }
+
+            void CloseRow(int start,int row,int sides)
+            {
+                int first=start+row*(sides+1);
+                seams.Add((first,first+sides));
+                JoinRings(start,row,sides+1);
+            }
+
             public void Tunic(MilitaryCut cut,float hem)
             {
+                pattern=cut;
                 bool coat=cut==MilitaryCut.Coat;
-                float lowerWidth=cut==MilitaryCut.Quilted?.30f:coat?.255f:.265f;
-                var rows=new[]{
-                    (hem,lowerWidth,.157f),(hem+.025f,lowerWidth,.157f),
-                    (.99f,.235f,.145f),(1.10f,.217f,.134f),(1.18f,.205f,.132f),
-                    (1.28f,.218f,.139f),(1.39f,.245f,.151f),(1.48f,.248f,.146f),
-                    (1.535f,.222f,.123f),(1.575f,.157f,.095f),(1.612f,.074f,.068f)};
-                // Short jackets end above the first two ordinary hip rings.
-                rows=rows.Where((row,index)=>index<2||row.Item1>hem+.025f).ToArray();
+                float width=cut==MilitaryCut.Quilted?.316f:coat?.264f:.286f;
+                profile.Add((hem,width,.17f));
+                profile.Add((hem+.034f,width-.003f,.17f));
+                if(hem<.85f)profile.Add((.914f,.262f,.164f));
+                if(hem<.94f)profile.Add((.998f,.248f,.16f));
+                profile.AddRange(new[]{
+                    (1.084f,.233f,.147f),(1.143f,.229f,.144f),(1.169f,.237f,.154f),
+                    (1.192f,.232f,.15f),(1.235f,.225f,.148f),(1.31f,.232f,.151f),
+                    (1.408f,.252f,.163f),(1.486f,.251f,.151f),(1.536f,.254f,.141f),
+                    (1.58f,.209f,.123f),(1.605f,.143f,.104f),(1.621f,.082f,.074f)});
+                var patch=cut switch{MilitaryCut.Quilted=>ClothPatch.Quilt,MilitaryCut.Hide=>ClothPatch.Hide,_=>ClothPatch.Wool};
                 int start=vertices.Count;
-                const int columns=49;
-                for(int row=0;row<rows.Length;row++)
-                for(int side=0;side<columns;side++)
+                for(int row=0;row<profile.Count;row++)
                 {
-                    float u=side/(float)(columns-1),angle=u*Mathf.PI*2;
-                    var (height,width,depth)=rows[row];
-                    float fold=.004f*Mathf.Sin(angle*7+height*5)*Mathf.Clamp01((1.54f-height)*2);
-                    float vent=coat&&row<2?.045f*Mathf.Pow(Mathf.Max(0,Mathf.Cos(angle)),16):0;
-                    var point=new Vector3(Mathf.Sin(angle)*(width+fold),height+vent,
-                        -.036f+Mathf.Cos(angle)*(depth+fold));
-                    ClothPatch patch=cut==MilitaryCut.Quilted?ClothPatch.Quilt:cut==MilitaryCut.Hide?ClothPatch.Hide:ClothPatch.Wool;
-                    Vertex(point,BodyWeight(point),patch,u,row/(float)(rows.Length-1));
-                    if(side==columns-1)JoinRings(start,row,columns);
+                    for(int i=0;i<=Sides;i++)
+                    {
+                        float u=i/(float)Sides;
+                        var point=Section(profile[row].h,u*Tau);
+                        Vertex(point,BodyWeight(point),patch,u,(point.y-hem)/(1.64f-hem));
+                    }
+                    CloseRow(start,row,Sides);
+                }
+
+                Band(hem,.028f,cut==MilitaryCut.Hide?ClothPatch.Leather:ClothPatch.Serge);
+                if(!coat)Band(hem+.023f,.012f,ClothPatch.Braid);
+                // Double the lip under the skirt. A visible underside matters
+                // when climbing a bank or sitting high in a saddle.
+                start=vertices.Count;
+                for(int row=0;row<2;row++)
+                {
+                    for(int side=0;side<=Sides;side++)
+                    {
+                        float u=side/(float)Sides;
+                        var point=Section(hem,u*Tau,row==0?-.045f:.005f);
+                        Vertex(point,BodyWeight(point),ClothPatch.Serge,u,row);
+                    }
+                    CloseRow(start,row,Sides);
+                }
+                Collar(cut);
+            }
+
+            void Collar(MilitaryCut cut)
+            {
+                bool wrapped=cut==MilitaryCut.Wrapped;
+                var rows=new[]{(1.586f,.139f,.112f),(1.605f,.122f,.101f),
+                    (1.625f,.110f,.094f),(1.651f,.103f,.089f),(1.659f,.098f,.086f),(1.657f,.074f,.068f)};
+                int start=vertices.Count;
+                for(int row=0;row<rows.Length;row++)
+                {
+                    var (h,rx,rz)=rows[row];
+                    for(int i=0;i<=Sides;i++)
+                    {
+                        float u=i/(float)Sides,angle=u*Tau;
+                        float crease=.014f*Mathf.Pow(Mathf.Max(0,Mathf.Cos(angle)),6);
+                        var point=new Vector3(Mathf.Sin(angle)*rx,h-crease,-.034f+Mathf.Cos(angle)*rz);
+                        Vertex(point,BodyWeight(point),wrapped?ClothPatch.Linen:ClothPatch.Brocade,u,row/5f);
+                    }
+                    CloseRow(start,row,Sides);
                 }
             }
 
@@ -231,70 +449,98 @@ namespace Frontier.Editor
             {
                 foreach(string side in new[]{"l","r"})
                 {
-                    var shoulder=Bone("upperarm_"+side);
-                    var elbow=Bone("lowerarm_"+side);
-                    var wrist=Bone("hand_"+side);
-                    Vector3 axis=(wrist-shoulder).normalized;
-                    Vector3 radial=Vector3.Cross(Vector3.forward,axis).normalized;
-                    int start=vertices.Count;
-                    const int rings=19,columns=25;
-                    for(int row=0;row<rings;row++)
-                    for(int col=0;col<columns;col++)
+                    string upper="upperarm_"+side,lower="lowerarm_"+side;
+                    var shoulder=Bone(upper);var elbow=Bone(lower);var wrist=Bone("hand_"+side);
+                    var upperAxis=(elbow-shoulder).normalized;
+                    var lowerAxis=(wrist-elbow).normalized;
+                    var cloth=cut==MilitaryCut.Quilted?ClothPatch.Quilt:cut==MilitaryCut.Hide?ClothPatch.Hide:ClothPatch.Wool;
+                    // Round the sleeve cap back into the shoulder. Keep the first
+                    // rings weighted to the arm so a raised hand never opens a hole.
+                    void Sleeve((float t,float r)[] rings,ClothPatch patch)
                     {
-                        float t=row/(float)(rings-1),u=col/(float)(columns-1),angle=u*Mathf.PI*2;
-                        var center=t<.5f?Vector3.Lerp(shoulder,elbow,t*2):Vector3.Lerp(elbow,wrist,(t-.5f)*2);
-                        float radius=Mathf.Lerp(.101f,.052f,t)+.008f*Mathf.Sin(t*Mathf.PI);
-                        if(cut==MilitaryCut.Overlap)radius+=.022f*Mathf.Sin(t*Mathf.PI);
-                        radius+=.0025f*Mathf.Sin(t*Mathf.PI*12)*Mathf.Pow(Mathf.Sin(t*Mathf.PI),2);
-                        var point=center+(radial*Mathf.Cos(angle)+Vector3.forward*Mathf.Sin(angle))*radius;
-                        var weight=Blend("upperarm_"+side,"lowerarm_"+side,Mathf.Clamp01((t-.33f)*3));
-                        var patch=row>=rings-3?ClothPatch.Team:cut==MilitaryCut.Hide?ClothPatch.Hide:ClothPatch.Wool;
-                        if(cut==MilitaryCut.Quilted&&row<11)patch=ClothPatch.Quilt;
-                        Vertex(point,weight,patch,u,t);
-                        if(col==columns-1)JoinRings(start,row,columns);
+                        int start=vertices.Count;
+                        const int sides=20;
+                        for(int row=0;row<rings.Length;row++)
+                        {
+                            var (t,r)=rings[row];
+                            var axis=Vector3.Slerp(upperAxis,lowerAxis,Mathf.InverseLerp(.36f,.6f,t));
+                            var radiusX=Vector3.Cross(Vector3.forward,axis).normalized;
+                            var radiusZ=Vector3.Cross(axis,radiusX);
+                            var center=t<.5f?Vector3.LerpUnclamped(shoulder,elbow,t*2):Vector3.LerpUnclamped(elbow,wrist,t*2-1);
+                            var weight=Blend(upper,lower,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.33f,.66f,t)));
+                            for(int col=0;col<=sides;col++)
+                            {
+                                float u=col/(float)sides,angle=u*Tau;
+                                float creases=Mathf.Max(0,1-Mathf.Abs(t-.54f)*4);
+                                float fold=Mathf.Sin(angle*6+t*8)*.002f+creases*Mathf.Sin(angle*3+t*50)*.006f;
+                                float width=r+(cut==MilitaryCut.Overlap?.018f*Mathf.Sin(Mathf.Clamp01(t)*Mathf.PI):0);
+                                var point=center+(radiusX*Mathf.Cos(angle)+radiusZ*Mathf.Sin(angle))*(width+fold);
+                                Vertex(point,weight,patch,u,row/(float)(rings.Length-1));
+                            }
+                            CloseRow(start,row,sides);
+                        }
                     }
+                    Sleeve(new[]{(-.114f,.003f),(-.105f,.036f),(-.081f,.061f),(-.048f,.081f),
+                        (.005f,.099f),(.078f,.101f),(.16f,.095f),(.29f,.087f),(.372f,.083f),
+                        (.403f,.089f),(.46f,.077f),(.5f,.081f),(.545f,.074f),(.588f,.079f),
+                        (.639f,.073f),(.701f,.077f),(.79f,.064f),(.838f,.067f),(.915f,.056f),(.975f,.05f)},cloth);
+                    Sleeve(new[]{(.801f,.064f),(.813f,.077f),(.846f,.073f),(.965f,.061f),
+                        (.982f,.058f),(.987f,.034f)},ClothPatch.Brocade);
+                    Sleeve(new[]{(.822f,.078f),(.842f,.076f)},ClothPatch.Piping);
+                    Sleeve(new[]{(.944f,.065f),(.962f,.063f)},ClothPatch.Braid);
+                    if(cut==MilitaryCut.Coat)
+                        Sleeve(new[]{(.051f,.103f),(.073f,.106f),(.105f,.101f)},ClothPatch.Serge);
                 }
             }
 
-            void Ribbon(Vector3[] points,float width,ClothPatch patch)
+            void Band(float y,float height,ClothPatch patch,float lift=.006f)
             {
                 int start=vertices.Count;
-                for(int i=0;i<points.Length;i++)
-                {
-                    Vector3 tangent=points[Mathf.Min(points.Length-1,i+1)]-points[Mathf.Max(0,i-1)];
-                    Vector3 edge=Vector3.Cross(tangent.normalized,Vector3.forward)*width*.5f;
-                    Vertex(points[i]-edge,BodyWeight(points[i]),patch,0,i/(float)(points.Length-1));
-                    Vertex(points[i]+edge,BodyWeight(points[i]),patch,1,i/(float)(points.Length-1));
-                    if(i==0)continue;
-                    int a=start+(i-1)*2;
-                    faces.AddRange(new[]{a,a+1,a+2,a+1,a+3,a+2});
-                }
-            }
-
-            void Belt(float y,float height,ClothPatch patch)
-            {
-                int start=vertices.Count;
-                const int columns=49;
                 for(int row=0;row<3;row++)
-                for(int col=0;col<columns;col++)
                 {
-                    float u=col/(float)(columns-1),v=row*.5f,angle=u*Mathf.PI*2;
-                    var point=new Vector3(Mathf.Sin(angle)*.228f,y+v*height,-.036f+Mathf.Cos(angle)*.145f);
-                    Vertex(point,BodyWeight(point),patch,u,v);
-                    if(col==columns-1)JoinRings(start,row,columns);
+                    for(int i=0;i<=Sides;i++)
+                    {
+                        float u=i/(float)Sides,v=row*.5f;
+                        var point=Section(y+v*height,u*Tau,lift+(row==1?.003f:0));
+                        Vertex(point,BodyWeight(point),patch,u,v);
+                    }
+                    CloseRow(start,row,Sides);
                 }
             }
 
-            void Button(Vector3 center)
+            // Angular coordinates follow the section at each height. A strip
+            // can pass around the shoulder and down the back without hovering.
+            void Facing(float low,float high,float halfWidth,ClothPatch patch,
+                Func<float,float> center,float relief=.009f)
             {
                 int start=vertices.Count;
-                Vertex(center+Vector3.forward*.006f,BodyWeight(center),ClothPatch.Brass,.5f,.5f);
-                const int sides=12;
+                const int segments=16,cross=4;
+                for(int row=0;row<=segments;row++)
+                {
+                    float v=row/(float)segments,h=Mathf.Lerp(low,high,v);
+                    for(int col=0;col<=cross;col++)
+                    {
+                        float u=col/(float)cross;
+                        var point=Section(h,center(v)+halfWidth*(u*2-1),relief+.002f*Mathf.Sin(u*Mathf.PI));
+                        Vertex(point,BodyWeight(point),patch,u,v);
+                    }
+                    JoinRings(start,row,cross+1);
+                }
+            }
+
+            void Button(float y,float angle,float radius,float lift)
+            {
+                int start=vertices.Count;
+                var center=Section(y,angle,lift);
+                var normal=new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle));
+                var right=Vector3.Cross(Vector3.up,normal);
+                Vertex(center+normal*.007f,BodyWeight(center),ClothPatch.Brass,.5f,.5f);
+                const int sides=9;
                 for(int i=0;i<=sides;i++)
                 {
-                    float a=i*Mathf.PI*2/sides;
-                    var point=center+new Vector3(Mathf.Sin(a)*.009f,Mathf.Cos(a)*.009f,0);
-                    Vertex(point,BodyWeight(point),ClothPatch.Brass,(Mathf.Sin(a)+1)*.5f,(Mathf.Cos(a)+1)*.5f);
+                    float a=Tau*i/sides;
+                    var point=center+(right*Mathf.Cos(a)+Vector3.up*Mathf.Sin(a))*radius;
+                    Vertex(point,BodyWeight(point),ClothPatch.Braid,(Mathf.Cos(a)+1)*.5f,(Mathf.Sin(a)+1)*.5f);
                     if(i>0)faces.AddRange(new[]{start,start+i,start+i+1});
                 }
             }
@@ -303,86 +549,76 @@ namespace Frontier.Editor
             {
                 if(cut==MilitaryCut.Coat)
                 {
+                    Facing(hem+.024f,1.607f,.043f,ClothPatch.Serge,v=>0);
                     foreach(float side in new[]{-1f,1f})
                     {
-                        Ribbon(new[]{new Vector3(side*.067f,1.603f,.034f),new Vector3(side*.136f,1.50f,.120f),
-                            new Vector3(side*.084f,1.35f,.125f),new Vector3(side*.041f,1.20f,.108f)},.064f,ClothPatch.Linen);
-                        for(int i=0;i<5;i++)Button(new Vector3(side*.065f,1.19f+i*.062f,.123f));
+                        float Lapel(float t)=>side*(.235f+.48f*t*t);
+                        Facing(1.18f,1.601f,.187f,ClothPatch.Brocade,Lapel);
+                        Facing(1.18f,1.601f,.045f,ClothPatch.Piping,v=>Lapel(v)-.146f*side,.016f);
+                        for(int i=0;i<6;i++)
+                        {
+                            float h=1.207f+i*.061f;
+                            Button(h,Lapel((h-1.18f)/.421f)+.062f*side,.014f,.021f);
+                        }
+                        Facing(hem+.038f,1.065f,.048f,ClothPatch.Braid,v=>Mathf.PI+side*(.54f-.31f*v));
                     }
-                    Belt(1.09f,.052f,ClothPatch.Leather);
+                    Facing(1.10f,1.585f,.167f,ClothPatch.Linen,v=>-.87f+1.84f*v,.029f);
+                    Facing(1.10f,1.585f,.166f,ClothPatch.Linen,v=>Mathf.PI+.87f-1.84f*v,.012f);
+                    Band(1.085f,.071f,ClothPatch.Leather,.031f);
+                    Band(1.093f,.009f,ClothPatch.Braid,.035f);
+                    Button(1.124f,0,.032f,.04f);
                 }
                 else if(cut==MilitaryCut.Hide)
                 {
-                    Ribbon(new[]{new Vector3(-.06f,1.59f,.036f),new Vector3(0,1.46f,.124f),
-                        new Vector3(.06f,1.59f,.036f)},.018f,ClothPatch.Leather);
-                    for(int i=-9;i<=9;i++)
+                    Facing(1.36f,1.6f,.066f,ClothPatch.Piping,v=>.59f*v);
+                    Facing(1.36f,1.6f,.066f,ClothPatch.Piping,v=>-.59f*v);
+                    Facing(1.07f,1.59f,.126f,ClothPatch.Leather,v=>-.85f+v*1.86f,.021f);
+                    for(int i=0;i<48;i++)
                     {
-                        float x=i*.023f,z=-.036f+.16f*Mathf.Sqrt(Mathf.Max(0,1-x*x/(.27f*.27f)));
-                        Ribbon(new[]{new Vector3(x,hem+.018f,z),new Vector3(x+.003f,hem-.09f-Mathf.Abs(i%3)*.009f,z+.008f)},.010f,ClothPatch.Hide);
+                        float angle=Tau*i/48;
+                        int start=vertices.Count;
+                        for(int row=0;row<2;row++)
+                        for(int side=0;side<2;side++)
+                        {
+                            var point=Section(hem,angle+side*.072f,row==0?.012f:.006f);
+                            point.y+=row==0?-.062f-.013f*(i%3):.014f;
+                            Vertex(point,BodyWeight(point),ClothPatch.Hide,side,row);
+                        }
+                        JoinRings(start,1,2);
                     }
-                    Belt(1.085f,.048f,ClothPatch.Team);
+                    Band(1.083f,.063f,ClothPatch.Brocade,.022f);
+                    Band(1.103f,.015f,ClothPatch.Piping,.027f);
                 }
                 else
                 {
                     bool overlap=cut==MilitaryCut.Overlap;
-                    Ribbon(new[]{new Vector3(-.065f,1.603f,.043f),new Vector3(.13f,1.45f,.123f),
-                        new Vector3(.11f,1.29f,.119f),new Vector3(.055f,1.12f,.110f),
-                        new Vector3(.063f,hem+.025f,.135f)},overlap?.032f:.022f,
-                        overlap?ClothPatch.Linen:ClothPatch.Brass);
-                    Ribbon(new[]{new Vector3(.066f,1.60f,.041f),new Vector3(-.078f,1.475f,.122f)},.025f,ClothPatch.Linen);
-                    Belt(1.09f,overlap?.083f:.068f,ClothPatch.Team);
-                    if(cut==MilitaryCut.Quilted)
-                        for(int i=0;i<4;i++)Button(new Vector3(.018f,1.24f+i*.066f,.125f));
+                    float Diagonal(float t)=>.43f-1.025f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,t));
+                    Facing(1.407f,1.602f,.096f,ClothPatch.Linen,v=>-.36f+.965f*v);
+                    Facing(1.099f,1.603f,.16f,ClothPatch.Serge,Diagonal,.014f);
+                    Facing(1.099f,1.603f,.054f,overlap?ClothPatch.Linen:ClothPatch.Braid,Diagonal,.019f);
+                    Facing(hem+.033f,1.1f,.058f,ClothPatch.Serge,v=>.19f+.235f*v);
+                    if(!overlap)for(int i=0;i<5;i++)Button(1.218f+i*.054f,.042f,.014f,.019f);
+                    Band(1.083f,.107f,ClothPatch.Brocade,.021f);
+                    Band(1.087f,.012f,ClothPatch.Braid,.026f);
+                    Band(1.171f,.01f,ClothPatch.Braid,.026f);
                 }
             }
 
-            public Mesh Finish(string key,float hem)
+            public Mesh Finish(string key)
             {
                 var input=source.sharedMesh;
                 var toRoot=root.worldToLocalMatrix*source.transform.localToWorldMatrix;
                 var fromRoot=toRoot.inverse;
-                var oldVertices=input.vertices;
-                var oldUV=input.uv;
-                var oldWeights=input.boneWeights;
-                var lowerFaces=new List<int>();
-                var lowerVertices=new List<Vector3>();
-                var lowerUV=new List<Vector2>();
-                var lowerWeights=new List<BoneWeight>();
-                var remap=new Dictionary<int,int>();
-                var indices=input.triangles;
-                for(int i=0;i<indices.Length;i+=3)
-                {
-                    bool keep=true;
-                    for(int j=0;j<3;j++)
-                    {
-                        var point=toRoot.MultiplyPoint3x4(oldVertices[indices[i+j]]);
-                        keep&=point.y<=Mathf.Min(1.04f,hem+.12f)&&
-                            (point.y<.72f||Mathf.Abs(point.z+.036f)<.155f);
-                    }
-                    if(!keep)continue;
-                    for(int j=0;j<3;j++)
-                    {
-                        int old=indices[i+j];
-                        if(!remap.TryGetValue(old,out int mapped))
-                        {
-                            mapped=lowerVertices.Count;
-                            remap.Add(old,mapped);
-                            lowerVertices.Add(oldVertices[old]);
-                            lowerUV.Add(oldUV[old]);
-                            lowerWeights.Add(oldWeights[old]);
-                        }
-                        lowerFaces.Add(mapped);
-                    }
-                }
-                int offset=lowerVertices.Count;
-                lowerVertices.AddRange(vertices.Select(point=>fromRoot.MultiplyPoint3x4(point)));
-                lowerUV.AddRange(uv);
-                lowerWeights.AddRange(weights);
-                var mesh=new Mesh{name=key+" sewn military clothing",vertices=lowerVertices.ToArray(),
-                    uv=lowerUV.ToArray(),boneWeights=lowerWeights.ToArray(),bindposes=input.bindposes,subMeshCount=2};
-                mesh.SetTriangles(lowerFaces,0);
-                mesh.SetTriangles(faces.Select(index=>index+offset).ToArray(),1);
+                // Do not splice the donor legs or loose scraps of its jacket
+                // into the tunic. Legwear181 supplies the entire lower body.
+                var mesh=new Mesh{name=key+" sewn military clothing",
+                    vertices=vertices.Select(fromRoot.MultiplyPoint3x4).ToArray(),
+                    uv=uv.ToArray(),boneWeights=weights.ToArray(),bindposes=input.bindposes,
+                    triangles=faces.ToArray()};
                 mesh.RecalculateNormals();
+                var normals=mesh.normals;
+                foreach(var (a,b) in seams)normals[a]=normals[b]=(normals[a]+normals[b]).normalized;
+                mesh.normals=normals;
                 mesh.RecalculateTangents();
                 mesh.RecalculateBounds();
                 return mesh;

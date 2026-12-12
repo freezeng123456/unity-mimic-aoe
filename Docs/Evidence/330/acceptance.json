@@ -1,0 +1,1497 @@
+{
+  "candidate": 330,
+  "baselineCommit": "459ddc5ca8ed6bf9b3fe3498911b6796696cd0a5",
+  "unity": "6000.6.3f1",
+  "lanProtocol": 64,
+  "testRuns": {
+    "platform": "PlayMode / Metal",
+    "passed": 270,
+    "total": 270,
+    "fixtures": {
+      "AiDifficultySetupTests": 5,
+      "AnimalWalkingTests": 2,
+      "ArchitectureInput060Tests": 3,
+      "ArchitectureReview060Tests": 41,
+      "BeaconHoldInputTests": 1,
+      "CameraControlInputTests": 7,
+      "CaptureInterface330": 4,
+      "CaptureMaterials330": 3,
+      "CaptureSettlements330": 3,
+      "CivilizationExpansionArtTests": 6,
+      "ClassicCivilizationArtTests": 7,
+      "ClassicCivilizationMenu084Tests": 1,
+      "ClassicCivilizationUiTests": 11,
+      "CombatPresentationTests": 12,
+      "Complexion179Tests": 5,
+      "CurvedMapInput063Tests": 4,
+      "CurvedRiverPresentation063Tests": 9,
+      "DetailedEnvironmentArtTests": 21,
+      "DistrictPresentationTests": 2,
+      "EntityPortrait139Tests": 8,
+      "FogRenderAlignmentTests": 1,
+      "FrenchSettlementStreetsTests": 5,
+      "FrontierTroopArt175Tests": 1,
+      "GroupFormationInputTests": 2,
+      "IncaArrowWoundInputTests": 1,
+      "IncaSkirmishTests": 1,
+      "InterfaceLanguage262Tests": 1,
+      "LandscapeDetail084Tests": 5,
+      "Legwear181Tests": 4,
+      "LocalizedProgression263Tests": 4,
+      "MeleeSnareInputTests": 2,
+      "MilitaryWardrobe176Tests": 2,
+      "ProceduralMeshOwnershipTests": 2,
+      "ProductionCharter092UiTests": 1,
+      "Replay067IntegrationTests": 6,
+      "RiverBankMesh077Tests": 3,
+      "RiverShoreMesh078Tests": 10,
+      "RoadFog088RenderTests": 1,
+      "RosterAudit330": 1,
+      "SavedDeckLibraryUiTests": 1,
+      "ScoutingCoordinationInputTests": 2,
+      "SkinnedUnitAnimation134Tests": 16,
+      "SkinnedUnitTeam139Tests": 3,
+      "SkirmishSetupTests": 4,
+      "SpanishTrastamaraInputTests": 1,
+      "TexasRevolutionInputTests": 2,
+      "TraditionInputTests": 4,
+      "Warhorse178Tests": 7,
+      "WaterInput061Tests": 11,
+      "WaterPresentation061Tests": 11
+    },
+    "batches": [
+      {
+        "run": "complete",
+        "xmlSha256": "4fd7430406e53c7d78e3cb80750d35484a8eb1458ac8cfdfac738599276c8fe1",
+        "total": 270,
+        "passed": 270
+      }
+    ],
+    "roster": {
+      "totalUnitTypes": 304,
+      "typesWithVisiblePeople": 240,
+      "otherTypes": 64,
+      "sha256": "2d44604835622420ea929e0382dbe80e3f97a60466b2d12965ec052c667cd3f8",
+      "portraitSha256": {
+        "leaders": "858a9c648800acc70d681c3516b8a33b57f7479336a000947570e6378c8b9d4a",
+        "leaders-back": "18d15e2ebc7d3ef18142b1e0c149a4e149f1fe2a64427c88bc5651f79870dbc7"
+      }
+    }
+  },
+  "visualReview": {
+    "scope": "Fixed positions in Unity. Town upgrades and combatants are staged. These samples are not a benchmark or full AI matches.",
+    "seed": 314159,
+    "buildings": {
+      "checkedPerCivilization": 3,
+      "scope": "78 building instances. Includes two distinct Portuguese town instances. Readable mesh vertices checked in local space, 0.081 m footprint margin and -0.101 m lower limit.",
+      "civilizations": 26,
+      "verticesOutsideFootprint": 0,
+      "catalogSha256": "31805369e3c3d2c579d6e193c5853b5eeeae0ff06ecfc64cc24054f01b4f641f"
+    },
+    "sameCameraPairs": {
+      "chinese": {
+        "map": "frontier",
+        "player": "chinese",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "cf29566cf497f543824c64dfd98066bb6e96c42e4192766cd8c0e5ea2ebead6a",
+        "afterSha256": "2d9c3aa6b7e72f3504d021ad05b390e063ceac94224d08e1285c63e1e2991437",
+        "renderers": [
+          413,
+          413
+        ],
+        "subMeshes": [
+          592,
+          578
+        ],
+        "triangles": [
+          820299,
+          853895
+        ]
+      },
+      "chinese-wide": {
+        "map": "frontier",
+        "player": "chinese",
+        "age": 4,
+        "focus": [
+          28.0,
+          28.0
+        ],
+        "zoom": 21.0,
+        "beforeSha256": "6090a0f4df46e70d716789250e03379a216bdcabe474ccdf9c038c0fefd24276",
+        "afterSha256": "46501872e6617452832c461429a69946ee8ee5905226e0bfe7a1f6e9b6cc0c9a",
+        "renderers": [
+          531,
+          531
+        ],
+        "subMeshes": [
+          715,
+          699
+        ],
+        "triangles": [
+          976786,
+          1013706
+        ]
+      },
+      "chinese-early": {
+        "map": "frontier",
+        "player": "chinese",
+        "age": 2,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "c7c2b6ef69896c1e2e3aa876c65beff636d81e5c493b49c42e014dac4f3e5260",
+        "afterSha256": "ce4b9bfb59dfd480ff23b3aee8983bfc4ea4dca84aa22f916a836c5d51034a94",
+        "renderers": [
+          412,
+          412
+        ],
+        "subMeshes": [
+          587,
+          573
+        ],
+        "triangles": [
+          812683,
+          846279
+        ]
+      },
+      "japanese": {
+        "map": "frontier",
+        "player": "japanese",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "135d078228d72e4f2f40645c512560f4ec037bfc68cd7c48ac121aaa742a8d26",
+        "afterSha256": "ee045d21de254915ff862944c2ae9f96c4c3835c7e79aacbd3171b0774af6551",
+        "renderers": [
+          422,
+          422
+        ],
+        "subMeshes": [
+          607,
+          593
+        ],
+        "triangles": [
+          783006,
+          821364
+        ]
+      },
+      "france": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "58cfd4f56973f788cb2ad78df4ca295526c8d47d1d36e6892ee645082d6a5adb",
+        "afterSha256": "ad30ca28c46af25c74f0ca4abff3c0e30f75324a4b2b80f185932bdd4f8debef",
+        "renderers": [
+          496,
+          496
+        ],
+        "subMeshes": [
+          822,
+          824
+        ],
+        "triangles": [
+          1124598,
+          1140774
+        ]
+      },
+      "france-wide": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          28.0,
+          28.0
+        ],
+        "zoom": 21.0,
+        "beforeSha256": "44e295802886a2d993367153d92b51c9d41e1c7a426ed2b6a018802100830c39",
+        "afterSha256": "985c4fd65f11b014f866b0ee6da520b9d17c16131ccfde9aac17b3b67a74591f",
+        "renderers": [
+          589,
+          589
+        ],
+        "subMeshes": [
+          926,
+          928
+        ],
+        "triangles": [
+          1249271,
+          1265951
+        ]
+      },
+      "winding": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          57.53639,
+          39.0
+        ],
+        "zoom": 16.0,
+        "beforeSha256": "dd5ba144f4342f009b53e97aac00695867c92084ec07f9b463c7689751b50b11",
+        "afterSha256": "5d8356e7bc574b096fff99567376bb6f55c8bfadbb96312fc18d99fe470834f4",
+        "renderers": [
+          252,
+          252
+        ],
+        "subMeshes": [
+          391,
+          393
+        ],
+        "triangles": [
+          623461,
+          640141
+        ]
+      },
+      "crossing": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          57.53639,
+          39.0
+        ],
+        "zoom": 24.0,
+        "beforeSha256": "683f1d2d4cd9e3a725047d5ed39add9227d058a22760bb422e0915564ae4c4f1",
+        "afterSha256": "3de813c534173e84dce5933a1ebd8a7eda409ae99f3337a17217855c4b98b3af",
+        "renderers": [
+          224,
+          224
+        ],
+        "subMeshes": [
+          355,
+          351
+        ],
+        "triangles": [
+          511288,
+          517936
+        ]
+      },
+      "ottoman": {
+        "map": "winding",
+        "player": "ottoman",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "a5734b82405652948905ce80a227a24c4cf1d7ea8622b9407c51e9f7aebd79b5",
+        "afterSha256": "0b43476654a362b634fc7de2dd72b8a73f277502a2f69dfa7d095d09074b80c3",
+        "renderers": [
+          419,
+          424
+        ],
+        "subMeshes": [
+          648,
+          653
+        ],
+        "triangles": [
+          1093147,
+          1101795
+        ]
+      },
+      "chinese-quay": {
+        "map": "winding",
+        "player": "chinese",
+        "age": 4,
+        "focus": [
+          40.48601,
+          21.11745
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "03c57add9792fe4dd747c5221f9136281a1cf656961c991c31b72105d8091acd",
+        "afterSha256": "541a59ef68f0102c87c549cb6c4f33520987295f40dea1b9a1bb3bc8818e7af5",
+        "renderers": [
+          173,
+          173
+        ],
+        "subMeshes": [
+          311,
+          305
+        ],
+        "triangles": [
+          580994,
+          600522
+        ]
+      },
+      "japanese-quay": {
+        "map": "winding",
+        "player": "japanese",
+        "age": 4,
+        "focus": [
+          40.48601,
+          21.11745
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "dc050b8e340a2844a8df5bdd20ca452d916b01ae799bef4d9f35063a587b892d",
+        "afterSha256": "73cdd31581f182c15eeb95db5d5b56ea51fa30ce54f35d41fd51202526492ccd",
+        "renderers": [
+          171,
+          171
+        ],
+        "subMeshes": [
+          312,
+          307
+        ],
+        "triangles": [
+          560642,
+          576898
+        ]
+      },
+      "france-quay": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          40.48601,
+          21.11745
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "10fefd413099b8732cfdc6c65bd0f1e9f1987f4eb32ab6e9eaf2a6f76e7afe54",
+        "afterSha256": "6acca1fd8e523310797f2de2a7fcce70b22ed3a1b0b4c54ff56a28178ee9b2b3",
+        "renderers": [
+          186,
+          186
+        ],
+        "subMeshes": [
+          350,
+          344
+        ],
+        "triangles": [
+          584798,
+          600526
+        ]
+      },
+      "ottoman-quay": {
+        "map": "winding",
+        "player": "ottoman",
+        "age": 4,
+        "focus": [
+          40.48601,
+          21.11745
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "ff509e24a62b588ea1963819890560a18365c6e3c2d84df1a87a542c110c27bd",
+        "afterSha256": "6c85b07aa3e7032c0d08724d362b67513456b8d5311c02e530cb028fcabd18d6",
+        "renderers": [
+          171,
+          172
+        ],
+        "subMeshes": [
+          322,
+          315
+        ],
+        "triangles": [
+          608401,
+          622541
+        ]
+      }
+    },
+    "counts": "Before, after. Mesh indices for active renderer bounds intersecting the camera frustum. No occlusion test. These are not GPU draw counts or frame rates.",
+    "artAudit": {
+      "scope": "Fixed presentation layouts. The four field rows resolve the game model catalog first. Uniform and back rows inspect the shared rig path in isolation.",
+      "seed": 42,
+      "meshes": {
+        "before": {
+          "meshes": 396,
+          "activeMeshes": 279,
+          "invalid": 40,
+          "invalidReferenced": 40,
+          "prefabsUsingInvalid": 40,
+          "activeGarments": 0,
+          "unusedUppers": 0,
+          "activeUppers": 114,
+          "prefabsWithLocalMesh": 157
+        },
+        "current": {
+          "meshes": 212,
+          "activeMeshes": 193,
+          "invalid": 0,
+          "invalidReferenced": 0,
+          "prefabsUsingInvalid": 0,
+          "activeGarments": 12,
+          "unusedUppers": 0,
+          "activeUppers": 16,
+          "prefabsWithLocalMesh": 157
+        },
+        "beforeSha256": "f5a268b8767753d509e5d8ec8c1bbf5b3cdeac58032d6e07f006a09429b9eca1",
+        "candidateSha256": "266c45f18477889dee227dedf03f911a1ddb0329374a3f9ce453edee6fb57eba",
+        "changed": 723,
+        "new": 28,
+        "parts": 1856,
+        "archivedUnusedUppers": 101,
+        "beforeSharing": {
+          "meshes": 298,
+          "activeMeshes": 279,
+          "invalid": 0,
+          "invalidReferenced": 0,
+          "prefabsUsingInvalid": 0,
+          "activeGarments": 98,
+          "unusedUppers": 0,
+          "activeUppers": 16,
+          "prefabsWithLocalMesh": 157
+        },
+        "beforeSharingSha256": "aae482727fb3c52a6f385d886f3c022fc8b8ad2184c6e4a9571219a8b442d40c",
+        "sharedGeometry": {
+          "outfits": 98,
+          "distinctPatterns": 12,
+          "prefabChanges": 86,
+          "unusedDuplicateMeshes": 86,
+          "identity": "byte equality of serialized meshes after excluding m_Name, identical post-substitution prefab data except the equivalent mesh GUID"
+        },
+        "patternCheck": {
+          "scope": "Two 330 candidate builds, before and after mesh sharing. Fixed camera and lighting, decoded JPEG samples at original resolution. Maximum over RGB channels for per-pixel differences, scale 0 to 255. Not a comparison with 329.",
+          "samples": {
+            "back-east": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0,
+              "nonzero": 0,
+              "over8": 0,
+              "maxChannel": 0
+            },
+            "back-europe": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0,
+              "nonzero": 0,
+              "over8": 0,
+              "maxChannel": 0
+            },
+            "back-horse": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0013600251486053955,
+              "nonzero": 751,
+              "over8": 59,
+              "maxChannel": 45
+            },
+            "back-work": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0,
+              "nonzero": 0,
+              "over8": 0,
+              "maxChannel": 0
+            },
+            "field-civil": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0,
+              "nonzero": 0,
+              "over8": 0,
+              "maxChannel": 0
+            },
+            "field-guard": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0027174782807498857,
+              "nonzero": 1996,
+              "over8": 18,
+              "maxChannel": 96
+            },
+            "field-parade": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.00040666438042981254,
+              "nonzero": 339,
+              "over8": 0,
+              "maxChannel": 5
+            },
+            "field-workshop": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0,
+              "nonzero": 0,
+              "over8": 0,
+              "maxChannel": 0
+            },
+            "uniform-east": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.00022890946502057612,
+              "nonzero": 291,
+              "over8": 0,
+              "maxChannel": 4
+            },
+            "uniform-europe": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 3.943758573388203e-05,
+              "nonzero": 40,
+              "over8": 0,
+              "maxChannel": 2
+            },
+            "uniform-guards": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.00504486739826246,
+              "nonzero": 4171,
+              "over8": 8,
+              "maxChannel": 35
+            },
+            "uniform-horse": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0005481252857796068,
+              "nonzero": 552,
+              "over8": 0,
+              "maxChannel": 8
+            },
+            "uniform-mountains": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 7.458847736625514e-05,
+              "nonzero": 50,
+              "over8": 0,
+              "maxChannel": 4
+            },
+            "uniform-work": {
+              "pixels": 1166400,
+              "meanAbsoluteRGB": 0.0,
+              "nonzero": 0,
+              "over8": 0,
+              "maxChannel": 0
+            }
+          },
+          "firstBuildTestCount": 270,
+          "firstTestResultsSha256": "991e18334d9b84cf5adf02ff09d641f8ac87d4d8d0656f49f56fbc9160e2e853"
+        }
+      },
+      "pairs": {
+        "town-coast": {
+          "before": "c726ae20559948e71afd9c89a7f532d256341dde6521cad3fb4669b6b20624ec",
+          "after": "121b5a05f1f7cbe7357336a8a29953c327edc490cd0a8f3f469751cbdf95f562",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            15,
+            15
+          ],
+          "facade": "bda5aaf2c8ff18532197ebce156120a46127143d954c12935dff2ee29b5984fa"
+        },
+        "town-river": {
+          "before": "d0e09e89e076c5595284eca3acd3138b9bd9a3b2e7a7540732278253772446f9",
+          "after": "39b065c2368277b13bc71b9fa21ed07fac375931e1e1477f0d8b704f3c8a849e",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            16,
+            16
+          ],
+          "facade": "9a48b441f3be07912d6976ab9f52edafbc4870097b8894ea84708d78d539d5af"
+        },
+        "town-france": {
+          "before": "3dc9345021a5a7459749e80ac851a0d21b273885432834a85431401625a7492f",
+          "after": "2e6eee213a03bdf2f1f16ab9fc46162aa31d94ef7ccdad1c958344db15636937",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            13
+          ],
+          "facade": "85e2b15e2b0c2808466a0bcf2e248c4387de3dc253e2b37c3fedeb1105f34ba5"
+        },
+        "town-ottoman": {
+          "before": "24ce34f656efe4f842b8974dfa14351b0479c1cee70c9aab435d152bf55ddc15",
+          "after": "20690889e114ac713187ca8a278269c141faf315f1376d224df91286c5318cb5",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            14
+          ],
+          "facade": "de8e9b25718af4fccb81137ad43c89cf9536bf9c30d58e4d459179e47c86ed6a"
+        },
+        "town-wayfarer": {
+          "before": "78e807bfa84880a1155073187a31eaed9512a48fe8725038ba6ac6917dcf6af8",
+          "after": "842e5310daf3b6fcb8b52959eb6a4adfa96cee6f056ff00537a01e37d9e751ab",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            13
+          ],
+          "facade": "17448f185da1e1626977c36b65bf61debcc00c707fd91bf10c125bd7449ca11a"
+        },
+        "town-highland": {
+          "before": "b14561218cbd5daac36e1b8eb54a66f6bf1c4484bdc1d768cce1f79b8e23362b",
+          "after": "1e5d8a6d7d180bc95b3f6e22d85650e758a6dc336476ca201daf2b330b8ed8f1",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "8cfe084a92c11f6a92df52850fec81ee5193f9596881d915c7bc83379770ae36"
+        },
+        "town-portuguese": {
+          "before": "070c923f39ea307e736254aa130a056a204e7af6365e4486c5e4301756f21595",
+          "after": "dd88e539215b5e515a5f5c9a5b822337980fad38bbf169b3e92b0c8006cf04b0",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "6168e9be864e5044d393fd99ee687192b9745ebc9a2534efa225e8de9a00404f"
+        },
+        "town-spanish": {
+          "before": "b4d5d1ecaa0d9e18142cd0fbc2204661c8fc4fa6697061093bcb874232a9c1dc",
+          "after": "98f0b4cacf751cb8f74a500ae14831898803946aca5ffb9e4058ee566bdf1a6b",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            13
+          ],
+          "facade": "07e316151a483fa1af4961a1da6644fb510703a39a6bf6d95de716b9d56bd1d2"
+        },
+        "town-german": {
+          "before": "96f361671087d363588706512d1b1648219af1436432528927ae1876e6eac0a0",
+          "after": "6a66c61a571352b967a69d88618a649ce703011efa3e60578b44632f50dc8b6b",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            15,
+            15
+          ],
+          "facade": "638d62d5780d6304a9b342c71fb1c882dc3c6072affbeb28e271a9df3c0bdb70"
+        },
+        "town-swedish": {
+          "before": "2ad677adb95bae4cf2ec534f56e278323e7fd6415cb359aaf978ffc564102e47",
+          "after": "3cecf8c32ca6f17b94d6acc78b03b0863b7ede81c3710f8a484f1fbc499e0681",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            17,
+            17
+          ],
+          "facade": "e82c0a3e03a00621bf20b54cc8f5b2f5f8ff89d8d01064b54e29c56115d2339e"
+        },
+        "town-japanese": {
+          "before": "aafb6a9b2586cb39da93feac563b3e7fe903d226cfe2ce9858f39fb9bac57f7f",
+          "after": "f6763b47a650dced37140cd08c17b59a5aaa8d8876b0b049d739b7b31a485ee0",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "ba5caf34ff3f0f7e220e17228e2624da743054df4a893b53f8327153f0dcf7df"
+        },
+        "town-chinese": {
+          "before": "75963f22a7b83336c9b69e7e845f7b957ab1063519ecbcf634554d036a0dad5c",
+          "after": "0cacf5895b4df8b266fed7809e029ea10d968da5575fed574acbc8e737e00c03",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "882906b45fc5b854dfbbe2125b0aeaac96cc2dd05572f493978ac1b6ab31267f"
+        },
+        "town-indian": {
+          "before": "84937f0ab92e3f78a16290396deb62def5c96ddf75d093e07dad208f5dcb010e",
+          "after": "4ebda3667b07de9ac60b4c8356af413dd4d5e6f8bbb80fef96ae932a61e30c71",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "88802b08c8aa6d74b13089a1a2caabf087d254aa3e1ee25ba8c94e2cccc5b08b"
+        },
+        "town-russia": {
+          "before": "77bb114a32b1356afe0e9106c006389f8231654d46b43595611bc347c187d651",
+          "after": "1e7c1b443aee744a70b91873d05384cdbf4cd5d7afd404aad017f118b37b6fe9",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "c8ac9407c9b4d7673fc9fe61a1986f1ab7000622f28bbb0d686594e2b7550115"
+        },
+        "town-hausa": {
+          "before": "d65e861c52daa9206516f8b1cc70c38cf987bc4b69ceac814fc072caf8d9fb57",
+          "after": "2991fb3dd5ee08a73f7a51d3dfbeab3ecb379105259ece6b7f87dd049a09d55d",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "36323a05a8e3dec114bb1e6b6793f422657707b8ce7a9d838bdd23a182d70040"
+        },
+        "town-ethiopia": {
+          "before": "9b64fb73a82a3ecc4302daf83df7b20c17214bed3509345ab0110f5a3038ff8e",
+          "after": "38a557de3eec8dd4faadf7f47e45f7a7212bdb32a9a211b3135a1a2f0fbd7693",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "85b3598f207daa2503e66def14226c46e46aff58a03c7c057d1a3ce5edd0c27c"
+        },
+        "town-inca": {
+          "before": "0b7009f380052ece0406c29695e7940497d590d575eba02999a6740987f491fd",
+          "after": "e0f9c93007d5abd69f34a47d4c8a62b54b831f309a18aa03f9d982ae66dd7973",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            14,
+            15
+          ],
+          "facade": "2c2bffb8de93c1cd63936140dba61430cb8fd0b89b27683e4bea52e230081896"
+        },
+        "town-haudenosaunee": {
+          "before": "635acc6bb269a1d834d32050d4253c2b85cd491020a12c505313c6a497a98905",
+          "after": "a3712fd1fec750055c8ddce4a60584f0a7002dbb9732125ec03bbf13c1cce34e",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "b724f5fb83506102a744339f474b49ae0c1b967b31c6082f9e26b42c9ab567a7"
+        },
+        "town-aztec": {
+          "before": "b40c6fb99d4bff73b46bad7d30d39c34b5b5b74a82574500f3babc95514cd532",
+          "after": "967e806f5419b49de21b5dacdc791ae25bd153287ac7555b92138ff78e5cb40f",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            14,
+            14
+          ],
+          "facade": "ac9e29d6d0444a8d2396c6f14684e8aff43674c4a09408ee797a3389c01a950d"
+        },
+        "town-italian": {
+          "before": "38d92cdad3feb4468eee67beca24c9a9e714e0684b465aad3cafea2fcd27617c",
+          "after": "064cce40d74a4514512e63cddd5bb4fe00cd17003401cca30076619c1c9df137",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            12
+          ],
+          "facade": "fb86ae1b100d75034a82aa8c5ecd5f192d2f9fecc891a1e489adab394f561096"
+        },
+        "town-malta": {
+          "before": "4db6814faf9df4c33b051e8dc79bfb26b22e1ede49abde573b62163cc666d002",
+          "after": "fb5a815790f52694886cc89d771c2bf27def6ab1dffec28f8a98ccb70e88cb4b",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            13
+          ],
+          "facade": "9da957013a23236a67c1805b76c41a26b3350c8650c63136cd679d6a1dafbe45"
+        },
+        "town-lakota": {
+          "before": "1d3f332e0488a6fec258a4cb382c0353384b1fb91cee50b2b6ec6cbbbe56b28a",
+          "after": "bb9e0f3267036cb2821eb0c9a4916910950ef0e17b7201852ffea91301808c5e",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            12,
+            12
+          ],
+          "facade": "cdda6c9b53f1640745370afc34bb33c7ae3a5287dd3dfe54346605b01d7557f1"
+        },
+        "town-usa": {
+          "before": "fae9c60be014feba0d4013cc972df833ec74a396a1917379081d451e9c0e7aa3",
+          "after": "52bb3d5a69a3cd21d130ccd978ede2c8a8e34f037b3598c8f9b18775a4a4ff8a",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            13
+          ],
+          "facade": "84ae8ac854796b7756c1fc99d8ec9f772789ac3aa1d035050d814cb0ee05759e"
+        },
+        "town-mexico": {
+          "before": "1bf4ab765a0b1c3edccd060f01cdd80ae1113165b41003c58feeb5647343e9e2",
+          "after": "33342ef727c524ca8f11278aaee41c3068c8bf47d48559ebfa2048b11fead526",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            14
+          ],
+          "facade": "979fb9937b4c966450903a8fa7ad00f03d2cfd09f2a8da4ddfc6cc7a3a1ba7ce"
+        },
+        "town-denmark": {
+          "before": "fae9c60be014feba0d4013cc972df833ec74a396a1917379081d451e9c0e7aa3",
+          "after": "4092f5e4a3e6fea091af248b08044a88d66281a9398e793c13ed50178bd8a68f",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            12
+          ],
+          "facade": "b7c8b411c9f7ea1c90a96f89156eba5cf041f825de2ba4dd372f452264152f25"
+        },
+        "town-poland": {
+          "before": "fae9c60be014feba0d4013cc972df833ec74a396a1917379081d451e9c0e7aa3",
+          "after": "b2add8f4b5cc8309e71d40e34f52bea42edeccab83ab1cb11cc20c98a8a0e013",
+          "scale": 5.24,
+          "position": [
+            53.537,
+            11.189,
+            19.402
+          ],
+          "renderers": [
+            13,
+            12
+          ],
+          "facade": "ef137d31fcd909af06b1bbe31c02f8aac53225f84026ee6281acc7e167c04437"
+        },
+        "uniform-europe": {
+          "before": "691d8a56300338632b2872ce1119d04eb97a161d304ec8a52ca0712aba7cfc25",
+          "after": "f0ce1dc3b37783407319477c6abba101d0b8e7ca9b0849394772b9afd1ae6bbd",
+          "scale": 1.55,
+          "position": [
+            52.681,
+            6.353,
+            17.629
+          ],
+          "renderers": [
+            36,
+            36
+          ]
+        },
+        "back-europe": {
+          "before": "a248b9c0fb56d4753e679a39c9d0e206cb1e10c49e536645a268ae7f831a2844",
+          "after": "61ea447137029543d3a3f5deaeabbe554edd3b74dfcd4c865ac739ec70b487dc"
+        },
+        "uniform-east": {
+          "before": "35112c95b0f1961d19488c869f45a265d8887e10b7afa62da16c19b561d37bca",
+          "after": "bb63e04eb96cdcdd2ac9427f4948c7f89ade3bd19d88a4b44155e75cb6b42ad7",
+          "scale": 1.6,
+          "position": [
+            52.681,
+            6.353,
+            17.629
+          ],
+          "renderers": [
+            86,
+            86
+          ]
+        },
+        "back-east": {
+          "before": "507219e60fc5761b738e85f1ac3c6c23fe2a1380325824f807b277a883e5b1a2",
+          "after": "445c0b0098de5d802e3cb2129f22bf92ef02c48e872e31c0bf57530fa056ca9a"
+        },
+        "uniform-horse": {
+          "before": "7a3610c71ee53cd2022f5637a8ced0c95224e3ec96077cc4b31aea85829f8a56",
+          "after": "0bf77bd877bb54d237848c8f91bc0e4d4a2ee47287b59a99194d9ac65b9093fa",
+          "scale": 2.14,
+          "position": [
+            52.681,
+            6.473,
+            17.629
+          ],
+          "renderers": [
+            153,
+            154
+          ]
+        },
+        "back-horse": {
+          "before": "478596e853b7d07ae8e2b1b5f16f79f170fe974b39b907de473465450932806f",
+          "after": "c534587dd4ca4db83f4116a5b5181080724a86c03f1c7bd743850c2c6f59e144"
+        },
+        "uniform-work": {
+          "before": "8197fec2b1c8b5e4fcc80001e7f4c22e585d390bce1ed63873f1c90854aefb9d",
+          "after": "0aa2845988ba2d171b5b3bf17d7b303260aac89fb5c145d6f6a4958511584c89",
+          "scale": 1.6,
+          "position": [
+            52.681,
+            6.353,
+            17.629
+          ],
+          "renderers": [
+            24,
+            24
+          ]
+        },
+        "back-work": {
+          "before": "7c8bd86e16a122d235973e5602e45b60b50c8e5b87cdc7d408c371373dd4df2f",
+          "after": "74fbf38697747f65f4cf1741d38ea7d9bce4c5a41483d1b561fd04b5c6c0ef78"
+        },
+        "uniform-mountains": {
+          "before": "4b3224584a8f8a38e84c70b7c5a98445d7ed2313cde8267e36f5893dd747ebc2",
+          "after": "0f99bbc8d32b15e9d1515c309deee02b10b4edc79d0b96a9933d3bc354afbc53",
+          "scale": 1.88,
+          "position": [
+            52.681,
+            6.473,
+            17.629
+          ],
+          "renderers": [
+            80,
+            80
+          ]
+        },
+        "uniform-guards": {
+          "before": "e4731e10e5d752904ef495cb4c4df1cf6f9c3dbdd61c759ac83583d97f945ccd",
+          "after": "e08f98416d4d5b4042ae8c628d6a6af0e593f28ce6cb01410a29be28bd1fbc50",
+          "scale": 1.92,
+          "position": [
+            52.681,
+            6.353,
+            17.629
+          ],
+          "renderers": [
+            99,
+            100
+          ]
+        },
+        "field-guard": {
+          "before": "cdf7335350e2ee9e6a2d99c55e550aaabedfd58236be694a359e8202e9ac3782",
+          "after": "c6bf6720f3d1a27dab9ab8307f600731c6e8538af3e5474fe2717b4a412df6a2",
+          "scale": 1.69,
+          "position": [
+            52.681,
+            6.333,
+            17.629
+          ],
+          "renderers": [
+            42,
+            42
+          ]
+        },
+        "field-civil": {
+          "before": "080271bb10081d0534f0c20bda076b2354d3e46304e5f37af74ff6a7250cbe39",
+          "after": "633b063a70061b6b0afd90c74bbb2a711c9129681734323b9278c7b115f62f51",
+          "scale": 1.69,
+          "position": [
+            52.681,
+            6.333,
+            17.629
+          ],
+          "renderers": [
+            18,
+            18
+          ]
+        },
+        "field-parade": {
+          "before": "41219f69c85e384affad9c5179b237da427e163dbea1eae6d05624b55ca259e1",
+          "after": "880a67b9bf934e7b88b43d6ed3eb643cb41d321dbe0446818330d7b0e51ad8fc",
+          "scale": 1.69,
+          "position": [
+            52.681,
+            6.333,
+            17.629
+          ],
+          "renderers": [
+            33,
+            33
+          ]
+        },
+        "field-workshop": {
+          "before": "541e5be1b07f76ddf7934354a638093db4e6a6318cd38e3907fd9bde3d18517c",
+          "after": "987b3244e029375fb6af89cff52734ebcd0671b9da1f9212d45ffda28eb0de3c",
+          "scale": 1.69,
+          "position": [
+            52.681,
+            6.333,
+            17.629
+          ],
+          "renderers": [
+            20,
+            20
+          ]
+        }
+      }
+    },
+    "localization": {
+      "scope": "Runtime Simplified Chinese lookup of nonempty name and description fields. Counts include repeated entries. HUD review covers selected modals and notices, not all possible live strings.",
+      "records": 4417,
+      "byField": {
+        "entities.name": 414,
+        "entities.description": 414,
+        "cards.name": 683,
+        "cards.description": 682,
+        "techs.name": 760,
+        "techs.description": 741,
+        "ageChoices.name": 307,
+        "ageChoices.description": 307,
+        "regionalRevolts.name": 6,
+        "regionalRevolts.description": 6,
+        "revolutions.name": 12,
+        "revolutions.description": 12,
+        "ages.name": 5,
+        "neutralAllies.name": 5,
+        "manufactureRecipes.name": 1,
+        "manufactureRecipes.description": 1,
+        "mapObjectives.name": 9,
+        "civs.name": 26,
+        "civs.description": 26
+      },
+      "catalogSha256": "1aa8987918f7e93b7e926783973e8ae2003ceab2468481532398659e5c92c570",
+      "missingGlyphs": 0,
+      "inspected": {
+        "cards-locale": {
+          "count": 683,
+          "sha256": "3d31420367546a8a332ab36a9b0a4bb1c27ec1b0eda41d20b45a745138e8dc01"
+        },
+        "localized-options": {
+          "count": 307,
+          "sha256": "c43f8192c306e296b92ae021147947a08f3f9404b9015653392e0612c2a6db2c"
+        },
+        "modals": {
+          "count": 742,
+          "sha256": "a6c787a1e6ce8fa181e114b8e71055b9f1f38d98929382eac26eb0f67ebf2bd4"
+        }
+      },
+      "fit": {
+        "scope": "Chinese skirmish deck rows, including repeats across civilizations, and advancement choices. UGUI fitted and unclipped character counts at 1280 and 1600 logical width equivalents.",
+        "scales": [
+          0.8,
+          1.0
+        ],
+        "cardRows": 1417,
+        "ageRows": 307,
+        "checks": 3448,
+        "clipped": 0,
+        "sha256": "dda1e9decb4d6551ff58053cfbd19e9415ea69b539c24bca18dd3d485cb88afb"
+      },
+      "uniquePreviewNoticesInChineseHUD": 37,
+      "noticeSamples": {
+        "2 Abus Gunners arrived": "2 × 阿巴斯炮兵已送达",
+        "2 Coureurs des Bois arrived": "2 × 森林游侠已送达",
+        "3 Yörüks arrived": "3 × 约吕克村民已送达",
+        "4 Janissaries arrived": "4 × 奥斯曼禁卫军已送达",
+        "Ashigaru Company arrived": "足轻火枪兵队已送达",
+        "Beef Cattle exhausted": "牛肉已采完",
+        "Berry Bush exhausted": "浆果已采完",
+        "Cherry Orchard exhausted": "果园已采完",
+        "Coin Convoy 2 arrived": "钱币运输队 2已送达",
+        "Coin Convoy 3 arrived": "钱币运输队 3已送达",
+        "Coin Convoy 4 arrived": "钱币运输队 4已送达",
+        "Coin Crate exhausted": "钱币箱已收完",
+        "Coin Mine exhausted": "金矿已采空",
+        "Deep Mine Plans arrived": "深井采矿方案已送达",
+        "Deer Herd exhausted": "鹿肉已采完",
+        "Drovers' Passage arrived": "牧羊商道已送达",
+        "Flaming Arrow Battery arrived": "火矢炮队已送达",
+        "Food Convoy 4 arrived": "食物运输队 4已送达",
+        "Food Crate exhausted": "食物箱已收完",
+        "Frontier Settlers arrived": "边疆移民已送达",
+        "Genbukan Dojo arrived": "玄武馆道场已送达",
+        "Heavenly Kami arrived": "天神赐福已送达",
+        "Hunting Parties arrived": "狩猎小队已送达",
+        "Orchard Provisions arrived": "果园补给已送达",
+        "Palace Intrigue arrived": "宫廷改革已送达",
+        "Reached age 2": "已进入第二时代",
+        "Reached age 3": "已进入第三时代",
+        "Reached age 4": "已进入第四时代",
+        "Renpeikan Dojo arrived": "练兵馆道场已送达",
+        "Repeating Crossbow Detachment arrived": "诸葛弩兵分队已送达",
+        "Royal Watch arrived": "皇家守卫已送达",
+        "Settler Reserves arrived": "村民后备队已送达",
+        "Sheep exhausted": "羊肉已采完",
+        "Treasure secured; collect any reward crates": "宝藏已找到，请收取奖励箱",
+        "Valley Cattle Drive arrived": "河谷牛群已送达",
+        "Wood Crate exhausted": "木材箱已收完",
+        "Yumi Detachment arrived": "和弓手分队已送达"
+      },
+      "translationSha256": "6c99da8a3cfe08cfa2b5f3b143607eb5f1a1b7723f08d251b8d2bc23b08f601b"
+    },
+    "ports": [
+      {
+        "civilization": "chinese",
+        "meshFilters": 4,
+        "vertices": 11436,
+        "maxSubMeshes": 7
+      },
+      {
+        "civilization": "japanese",
+        "meshFilters": 4,
+        "vertices": 11436,
+        "maxSubMeshes": 6
+      },
+      {
+        "civilization": "france",
+        "meshFilters": 4,
+        "vertices": 9388,
+        "maxSubMeshes": 6
+      },
+      {
+        "civilization": "ottoman",
+        "meshFilters": 4,
+        "vertices": 10002,
+        "maxSubMeshes": 6
+      }
+    ],
+    "combat": {
+      "civilizations": [
+        "france",
+        "ottoman"
+      ],
+      "stagedTroops": 62,
+      "fireEvents": 50,
+      "damageEvents": 33
+    },
+    "flatFog": {
+      "resolution": 512,
+      "armyA": 1.0,
+      "armyB": 1.0,
+      "villager": 1.0,
+      "villagerVision": 1.0,
+      "villagerOutside": 0.07358823716640472,
+      "unexplored": 0.07358823716640472,
+      "removedLocation": 0.6161333322525024,
+      "remainingArmy": 1.0,
+      "armyAState": "Explored",
+      "armyBState": "Visible",
+      "villagerState": "Visible"
+    },
+    "roadBoundary": {
+      "unknownRoadPixels": 4354,
+      "visibleRoadPixels": 5696,
+      "maxUnknownChannel": 0.0
+    },
+    "roadFog": [
+      {
+        "meanRoadDelta": 0.0,
+        "maxRoadChannelDelta": 0.0,
+        "meanGroundDelta": 0.0
+      },
+      {
+        "meanRoadDelta": 9.96919,
+        "maxRoadChannelDelta": 73.0,
+        "meanGroundDelta": 60.92585
+      },
+      {
+        "meanRoadDelta": 5.9235,
+        "maxRoadChannelDelta": 46.0,
+        "meanGroundDelta": 32.48023
+      }
+    ]
+  },
+  "native": {
+    "build": 330,
+    "previousBuild": 329,
+    "version": "0.25.0",
+    "signatureVerified": true,
+    "packageMiB": 495.01,
+    "fullArt": [
+      "SkinnedUnits",
+      "SkinnedTroopBodies",
+      "Warhorse178",
+      "SkinnedFaces179"
+    ],
+    "artShaders": [
+      "RiverGround",
+      "RiverFlow",
+      "RoadShoulder088",
+      "BoatWake",
+      "Footfall",
+      "SettlementLit",
+      "SkinnedTeamLit"
+    ],
+    "inputs": {
+      "count": 2250,
+      "csharp": 1016,
+      "shaders": 14,
+      "hash": "dc0331a431c3e26243d8b59ac8cf1549f3087c54c2a31b628c266c4bd9656400"
+    },
+    "managedSha256": "401628fe889f8954cfe9223aa8676680ec0b8593b337c7d323b9d57db181109d",
+    "match": {
+      "tag": "banners",
+      "entry": "Frontier-Reckoning-330.app",
+      "build": 330,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "mapId": "frontier",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 1162.0633544921875,
+      "winner": -1,
+      "ages": [
+        4,
+        3
+      ],
+      "events": 65330,
+      "speed": 16.0,
+      "meanFrameMs": 141.7045135498047,
+      "p95FrameMs": 365.8775939941406,
+      "sides": [
+        "chinese",
+        "japanese"
+      ],
+      "replaySha256": "f6299430aa458c672c0947bea2a783719ac432ceebe767dcf4367a1b071249d2"
+    },
+    "replay": {
+      "tag": "replay",
+      "entry": "烽岸纪元.app",
+      "build": 330,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "start": 0,
+      "end": 11622,
+      "stepSeconds": 0.1
+    },
+    "menu": {
+      "tag": "menu",
+      "entry": "烽岸纪元.app",
+      "build": 330,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": []
+    },
+    "launcherVerified": true,
+    "packaging": {
+      "build329Bytes": 529013163,
+      "build330InitialBytes": 543930123,
+      "build330SharedBytes": 518823931,
+      "initialOutfitMeshes": 98,
+      "sharedOutfitMeshes": 12,
+      "distinctMaterials": 98
+    },
+    "thirdMatch": {
+      "tag": "council",
+      "entry": "Frontier-Reckoning-330.app",
+      "build": 330,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "mapId": "frontier",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 1162.0633544921875,
+      "winner": -1,
+      "ages": [
+        3,
+        3
+      ],
+      "events": 47865,
+      "speed": 16.0,
+      "meanFrameMs": 142.66888427734375,
+      "p95FrameMs": 301.9687805175781,
+      "sides": [
+        "italian",
+        "denmark"
+      ],
+      "replaySha256": "d76ccb628343ae534d6c7c0cd996d0fb7487a68679f8a39d777222bfaa0501ef"
+    },
+    "opening": {
+      "scope": "Unfocused separate 1280x720 windows. Same seed, map and sides, 1x autoplay. Startup and background scheduling are included. Short samples only, not a sustained FPS or load benchmark.",
+      "runs": [
+        {
+          "tag": "paced329",
+          "build": 329,
+          "sampleUntilSeconds": 62.999610900878906,
+          "meanFrameMs": 19.16388511657715,
+          "p95FrameMs": 17.311790466308594
+        },
+        {
+          "tag": "paced330",
+          "build": 330,
+          "sampleUntilSeconds": 63.499603271484375,
+          "meanFrameMs": 19.134212493896484,
+          "p95FrameMs": 17.013500213623047
+        }
+      ],
+      "comparison": {
+        "seconds": 60,
+        "events": 1405,
+        "eventsSha256": "397937eb91871c93bc890e1bc4d4c48492bcafbe67b78ef14c14d3abf71bce2e",
+        "eventSequenceIdentical": true
+      },
+      "map": "frontier",
+      "seed": 314159,
+      "sides": [
+        "chinese",
+        "japanese"
+      ]
+    },
+    "secondMap": {
+      "tag": "winding",
+      "entry": "Frontier-Reckoning-330.app",
+      "build": 330,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "mapId": "winding",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 627.3938598632812,
+      "winner": -1,
+      "ages": [
+        2,
+        2
+      ],
+      "events": 21888,
+      "speed": 16.0,
+      "meanFrameMs": 94.88750457763672,
+      "p95FrameMs": 183.72122192382812,
+      "sides": [
+        "france",
+        "ottoman"
+      ],
+      "replaySha256": "a7f77cafa0fbf4b666121f94aa24b1b5ee1152797be37f5207e9f1408a5a9750"
+    },
+    "sharedSourceResourceBytesViaClonefile": 5438176
+  },
+  "resourcesSha256": {
+    "Rules.json": "6850f37f5557d795ef41188806748541b78d381157b2ffe4128414dbbaaed561",
+    "Localization/zh-Hans.json": "7ddb6597f090daf2a1cd6ade6a786073cab65455bdeed829a0c77a6e58227308"
+  },
+  "comparison": {
+    "seconds": 1080,
+    "baseline329": {
+      "events": 58193,
+      "eventsSha256": "47ccc0dd6d65b857b923d0e23cdb2ac3f309c88adb6bdba1458d5ee53351192c",
+      "decksSha256": "5bd87994f40d2ab97fa5c9107efc35bb3585866c99606471a336694ee229cc3f",
+      "chinaRotations": 6,
+      "japanEarned": 47.7
+    },
+    "current330": {
+      "events": 58193,
+      "eventsSha256": "47ccc0dd6d65b857b923d0e23cdb2ac3f309c88adb6bdba1458d5ee53351192c",
+      "decksSha256": "5bd87994f40d2ab97fa5c9107efc35bb3585866c99606471a336694ee229cc3f",
+      "chinaRotations": 6,
+      "japanEarned": 47.7
+    },
+    "eventSequenceIdentical": true
+  },
+  "localGallery": {
+    "file": "烽岸纪元-330-美术对照.html",
+    "scope": "Offline local gallery. Original rendered images remain local.",
+    "sha256": "2c39575da0a1cf419237a4dbd81433e42f7a828034cf99f6b05456c8912a4cc8",
+    "bytes": 34236106,
+    "groups": {
+      "城镇": 26,
+      "近看": 26,
+      "人物": 16,
+      "战场": 16,
+      "界面": 12,
+      "本机": 5
+    },
+    "scenes": 101,
+    "pairedBuilds": 53,
+    "pairedTimes": 3,
+    "verifiedWidths": [
+      1180,
+      390,
+      320
+    ]
+  }
+}

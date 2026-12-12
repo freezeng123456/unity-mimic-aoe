@@ -107,7 +107,7 @@ namespace Frontier
                     trim=M(S.Stone,.76f,.71f,.59f);
                     stone=M(S.Stone,.49f,.48f,.43f);
                 }
-                if(MexicanHaciendaBuilding)
+                if(MexicanHaciendaBuilding || civ=="mexico" && e.def.id is "town" or "house" or "market")
                 {
                     facade=M(S.Plaster,.87f,.77f,.57f);
                     trim=M(S.Stone,.76f,.67f,.54f);
@@ -151,7 +151,7 @@ namespace Frontier
                     roofSurface=S.Wood;
                     roofColor=new Color(.67f,.54f,.31f);
                 }
-                if(MexicanHaciendaBuilding)
+                if(MexicanHaciendaBuilding || civ=="mexico" && e.def.id is "town" or "house" or "market")
                 {
                     roofSurface=S.Tile;
                     roofColor=new Color(.58f,.27f,.16f);
@@ -165,8 +165,8 @@ namespace Frontier
                 shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
                 canvas=M(S.Cloth,.80f,.73f,.54f);earth=M(S.Earth,.40f,.32f,.20f);leaf=M(S.Cloth,.39f,.47f,.22f);
             }
-            Material BuildingMaterial(S surface,Color tint)=>PhasedConstruction?
-                ScannedBuildingMaterials.Get(surface,tint):ArchitecturalMaterials.Get(surface,tint);
+            Material BuildingMaterial(S surface,Color tint)=>
+                ArchitecturalMaterials.Building(surface,tint,PhasedConstruction);
             public void Build()
             {
                 if(LakotaCamp)LakotaGround126();
@@ -290,6 +290,7 @@ namespace Frontier
                 if(Hausa){HausaTown121();return;}
                 if(Ethiopian){EthiopianTown122();return;}
                 if(Lakota){LakotaTown126();return;}
+                if(RegionalSeat){RegionalTown();return;}
                 float mainHeight=2.62f+age*.06f;
                 Hall(new Vector3(0,0,d*.12f),w*.68f,d*.69f,mainHeight,true);
                 foreach(int s in new[]{-1,1})Hall(new Vector3(s*w*.78f,0,d*.22f),w*.16f,d*.52f,1.74f,false);
@@ -474,6 +475,7 @@ namespace Frontier
             }
             void House()
             {
+                if(RegionalHome())return;
                 if(BritishSettlementBuilding){BritishManor();return;}
                 if(DutchSettlementBuilding){DutchHouse();return;}
                 if(ottoman){OttomanHouse();return;}
@@ -580,6 +582,7 @@ namespace Frontier
             }
             void Market()
             {
+                if(TradingStreet())return;
                 if (Chinese || Japanese)
                 {
                     var hall=new Vector3(0,.23f,d*.43f);
@@ -1058,8 +1061,6 @@ namespace Frontier
 
                 void Slope(Vector3 a,Vector3 b,Vector3 c,Vector3 e)
                 {
-                    if(!PhasedConstruction||material!=roofMat)
-                    {geometry.Quad(a,b,c,e,material);return;}
                     // Centre tile rows between the actual eave and ridge. A
                     // rectangular UV on a trapezoid stretches its upper tiles.
                     Vector3 along=(e-a).normalized;
@@ -1075,13 +1076,17 @@ namespace Frontier
             {RoofFrustum(p,hw,hd,Mathf.Min(hw*.34f,ridge),hd*.46f,h,material);roof.Box(p+Vector3.up*(h+.025f),new Vector3(Mathf.Min(hw*.68f,ridge*2)+.04f,.065f,hd*.94f),material);}
             void Window(Vector3 p,float width,float height,float yaw,bool arched)
             {
+                if(arched && Mathf.Abs(yaw)<.01f)
+                {
+                    Fanlight(p,width,height);
+                    return;
+                }
                 var rotation=Quaternion.Euler(0,yaw,0);Vector3 P(float x,float y,float z)=>p+rotation*new Vector3(x,y,z);
                 void B(float x,float y,float z,float sx,float sy,float sz,Material mat)=>detail.Box(P(x,y,z),new Vector3(sx,sy,sz),mat,rotation);
                 B(0,0,0,width+.09f,height+.10f,.075f,dark);B(0,0,-.048f,width,height,.025f,glass);
                 foreach(int side in new[]{-1,1})B(side*(width*.5f+.025f),0,-.066f,.052f,height+.11f,.055f,trim);
                 B(0,-height*.5f-.045f,-.087f,width+.17f,.07f,.13f,trim);B(0,height*.5f+.025f,-.068f,width+.14f,.065f,.06f,trim);
                 B(0,0,-.082f,.025f,height,.023f,wood);B(0,0,-.085f,width,.025f,.023f,wood);
-                if(arched&&Mathf.Abs(yaw)<.01f)detail.Arch(p+new Vector3(0,height*.5f-.08f,-.06f),width,0,height*.24f,.065f,.08f,trim,10);
                 if(age>=2&&!arched)
                 {
                     foreach(int side in new[]{-1,1})

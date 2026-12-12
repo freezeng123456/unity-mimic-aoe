@@ -100,9 +100,7 @@ namespace Frontier
             if(tech==null)
             {
                 var crates=card.crates;
-                int kinds=(crates.food>0?1:0)+(crates.wood>0?1:0)+(crates.coin>0?1:0);
-                string resource=kinds>1?"mixed":crates.food>0?"food":crates.wood>0?"wood":"coin";
-                var texture=kinds>0?Resources.Load<Texture2D>("ShipmentArt187/"+resource):null;
+                var texture=DeliveryPainting(crates);
                 if(texture!=null)
                 {
                     var image=Rect(parent,"Shipment resource artwork",bounds).gameObject.AddComponent<RawImage>();

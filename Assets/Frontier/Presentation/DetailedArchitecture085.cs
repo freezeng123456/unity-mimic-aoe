@@ -22,6 +22,7 @@ namespace Frontier
                 if(Japanese||Indian||Russian||LakotaCamp||IncaSettlementBuilding)return;
                 if(entity.def.id=="town")
                 {
+                    if(RegionalSeat||HaudSettlementBuilding||AztecSettlementBuilding||MaltaSettlementBuilding)return;
                     if(BritishSettlementBuilding||DutchSettlementBuilding||ottoman||wayfarer||highland||portuguese||spanish||german||swedish||Chinese||Hausa||Ethiopian)return;
                     float hallHeight=2.62f+age*.06f;
                     var centre=new Vector3(0,.23f+hallHeight+.045f,d*.12f);

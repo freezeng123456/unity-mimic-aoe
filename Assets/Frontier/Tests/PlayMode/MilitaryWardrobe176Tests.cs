@@ -122,6 +122,7 @@ namespace Frontier.Tests
             var stage=new GameObject("Wardrobe animation coverage");
             var baked=new Mesh();
             int checkedModels=0;
+            var fittings=new HashSet<(Mesh mesh,Material cloth)>();
             try
             {
                 foreach(var entry in catalog.entries.Where(entry=>entry.tailoredUniform))
@@ -134,6 +135,21 @@ namespace Frontier.Tests
                     var clothes=model.GetComponentsInChildren<SkinnedMeshRenderer>()
                         .Where(renderer=>renderer.sharedMaterials.Any(material=>material.name.EndsWith("-tailored"))).ToArray();
                     Assert.IsNotEmpty(clothes,entry.unit);
+                    // Baking the vertex buffer alone misses a truncated upper
+                    // mesh with triangle indices still pointing past its end.
+                    foreach(var clothing in clothes)
+                    {
+                        var mesh=clothing.sharedMesh;
+                        fittings.Add((mesh,clothing.sharedMaterial));
+                        Assert.AreEqual(clothing.sharedMaterials.Length,mesh.subMeshCount,entry.unit);
+                        for(int part=0;part<mesh.subMeshCount;part++)
+                        {
+                            var indices=mesh.GetIndices(part);
+                            Assert.IsNotEmpty(indices,entry.unit);
+                            Assert.Less(indices.Max(),mesh.vertexCount,entry.unit+" has a missing garment vertex");
+                            if(mesh.subMeshCount==1)Assert.AreEqual(mesh.vertexCount,indices.Distinct().Count(),entry.unit+" has stale coat vertices");
+                        }
+                    }
                     var rig=model.GetComponent<UnitRig>();
                     foreach(var (state,phase) in new[]{(UnitPoseState.Idle,0f),(UnitPoseState.Move,1.4f),
                         (UnitPoseState.PreparingAttack,.7f),(UnitPoseState.Fire,.4f),(UnitPoseState.Reloading,.6f)})
@@ -146,7 +162,8 @@ namespace Frontier.Tests
                         UnitAnimation.Apply(rig,pose);
                         foreach(var clothing in clothes)
                         {
-                            clothing.BakeMesh(baked);
+                            // Include renderer scale when measuring metre-sized imported rigs.
+                            clothing.BakeMesh(baked,true);
                             foreach(var point in baked.vertices)
                                 Assert.IsTrue(!float.IsNaN(point.x)&&!float.IsInfinity(point.x)&&
                                     !float.IsNaN(point.y)&&!float.IsInfinity(point.y)&&
@@ -160,6 +177,8 @@ namespace Frontier.Tests
                     Object.DestroyImmediate(model.gameObject);
                 }
                 Assert.GreaterOrEqual(checkedModels,75,"All installed worker-derived military clothing");
+                Assert.IsTrue(fittings.GroupBy(pair=>pair.mesh).Any(group=>group.Count()>1),
+                    "Compatible regiments should reuse geometry without merging their materials");
             }
             finally
             {

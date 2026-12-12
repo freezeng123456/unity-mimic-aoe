@@ -16,7 +16,7 @@ namespace Frontier
             {
                 string kind = entity.def.id;
                 bool town = kind == "town";
-                bool residence = kind is "house" or "shrine" or "village" or "torp";
+                bool residence = kind is "house" or "shrine" or "village" or "torp" or World.IncaHouse or World.HaudLonghouse;
                 bool trade = kind is "market" or "trade_post" or "bank" or "caravanserai";
                 bool civic = kind == World.DevelopmentFor(civ)?.building;
                 if ((!town && !residence && !trade && !civic) || w < 1 || d < 1) return;
@@ -43,8 +43,11 @@ namespace Frontier
                     else if (Japanese) JapaneseFestivalCourt();
                     else if (french) FrenchCornerPavilions();
                     else if (ottoman) OttomanRoofCourt();
-                    else if (TradeCanopy) DistrictAwning(0, w * .45f, 1.54f, true);
+                    else if (!RegionalSeat) DressRegionalCourt();
                 }
+                else if (kind == World.IncaHouse) WovenGable(false);
+                else if (kind == World.HaudLonghouse) WoodlandLodge(false);
+                else if (kind == "house" && civ is "italian" or "mexico") return;
                 else if (residence && Chinese)
                 {
                     // Pale plaster, twin red lamp standards, dark courtyard roofs.

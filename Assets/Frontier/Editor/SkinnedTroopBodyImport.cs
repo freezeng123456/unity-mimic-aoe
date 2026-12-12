@@ -45,6 +45,7 @@ namespace Frontier.Editor
             PrepareEuropeanTroops(sources,settler,merchant,ottomanWorker,bodies);
             PrepareAsianTroops(sources,settler,merchant,ottomanWorker,bodies);
             PrepareFrontierTroops(settler,merchant,ottomanWorker,bodies);
+            sewnPatterns.Clear();
             var catalog=AssetDatabase.LoadAssetAtPath<SkinnedTroopBodies>(CatalogPath);
             if(catalog==null)
             {
@@ -112,8 +113,9 @@ namespace Frontier.Editor
                 ApplyHeadwear(instance.transform,key,headwear,capColor,skinTint,clothing,cut);
                 bool tailored=TailorMilitaryBody(instance.transform,key,id,clothName,clothing,tint,civilization,cut);
                 if(id==World.BlackWatchHighlander)AddHighlandKilt(instance.transform);
-                Legwear181.Apply(instance.transform,id,civilization);
+                Legwear181.Apply(instance.transform,id,civilization,tailored);
                 CharacterComplexion179.Apply(instance.transform,id,civilization);
+                if(!tailored)FinishImportedCloth(instance.transform,key);
                 var prefab=PrefabUtility.SaveAsPrefabAsset(instance,Root+"/"+key+".prefab");
                 if(prefab==null)throw new InvalidOperationException("Unable to save "+id+" body");
                 return new SkinnedTroopBodies.Entry{unit=id,civilization=civilization,variant=variant,prefab=prefab,scale=scale,tailoredUniform=tailored};

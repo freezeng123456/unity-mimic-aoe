@@ -9,6 +9,7 @@ namespace Frontier
         private string language = FrontierLocale.English;
         private Font latinFont, chineseFont;
         private bool translate;
+        private System.Func<string,string> format;
 
         internal void Bind(Font latin, Font chinese, string preferredLanguage, bool translateText)
         {
@@ -36,6 +37,12 @@ namespace Frontier
             Render();
         }
 
+        internal void FormatAfterTranslation(System.Func<string,string> formatter)
+        {
+            format = formatter;
+            Render();
+        }
+
         internal void SetLatinFont(Font value)
         {
             latinFont = value;
@@ -52,6 +59,7 @@ namespace Frontier
         private void Render()
         {
             string displayed = translate ? FrontierLocale.Translate(language, source) : source;
+            if (format != null) displayed = format(displayed);
             bool chinese = false;
             if (displayed != null)
                 foreach (char glyph in displayed)

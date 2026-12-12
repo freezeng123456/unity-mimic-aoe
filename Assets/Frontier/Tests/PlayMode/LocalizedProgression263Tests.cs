@@ -114,6 +114,28 @@ namespace Frontier.Tests
             Assert.AreEqual(4000,player.resources.coin,.01f);
         }
 
+        [UnityTest]
+        public IEnumerator ItalianContractsKeepBothRecruitmentLinesInChinese()
+        {
+            game.ReturnToMenu();
+            game.SetRosterCivilization(0,"italian");
+            SelectChinese();
+            yield return Ready();
+            yield return BeginSkirmishFromMenu();
+            var world=game.World;
+            world.Players[0].age=2;
+            world.Players[0].resources=new Cost(5000,5000,5000);
+            game.Controls.Select(world.Entities.Single(e=>e.owner==0&&e.def.id=="town"));
+            yield return Ready();
+            game.Hud.ShowAgeChoices();
+            yield return Ready();
+            var text=Caption(FindButton("MERCENARY CONTRACTOR"));
+            StringAssert.Contains("佣兵承包商",text);
+            StringAssert.Contains("商业会馆训练骑乘步枪兵</color>",text);
+            StringAssert.Contains("商业会馆训练皇家骑兵</color>",text);
+            StringAssert.DoesNotContain("Train ",text);
+        }
+
         private static IEnumerator WaitForInteraction(System.Func<bool> completed, string description)
         {
             // Pointer edges can wait for newly rebuilt UGUI hit regions.
