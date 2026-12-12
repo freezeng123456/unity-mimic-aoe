@@ -1,0 +1,834 @@
+{
+  "candidate": 327,
+  "baselineCommit": "3d2a17e24af5141c58194f172ca4ae9588a176b6",
+  "unity": "6000.6.3f1",
+  "lanProtocol": 64,
+  "rules": {
+    "civs": 26,
+    "entities": 414,
+    "techs": 760,
+    "cards": 683,
+    "ageChoices": 307
+  },
+  "development": {
+    "age": 3,
+    "civilizations": 26,
+    "mutuallyExclusiveResearch": 52,
+    "zhHansNameAndDescription": 52
+  },
+  "resourcesSha256": {
+    "Rules.json": "6850f37f5557d795ef41188806748541b78d381157b2ffe4128414dbbaaed561",
+    "Localization/zh-Hans.json": "01d4b8679b66ab66d0c4563a54d8030d70f8e75e470f85296e4bfe63ea87c964"
+  },
+  "orders": {
+    "age": 4,
+    "civilizations": 26,
+    "repeatableOrders": 52,
+    "zhHansNameAndDescription": 52
+  },
+  "civilizationActions": {
+    "age": 3,
+    "unique": 26,
+    "zhHansNamesAndDescriptions": 26,
+    "sitesLocalized": 26,
+    "sustained": 16,
+    "actions": [
+      {
+        "civilization": "coast",
+        "id": "parish_bells",
+        "name": "庄园鸣钟",
+        "building": "house",
+        "cooldown": 95,
+        "sustained": false
+      },
+      {
+        "civilization": "river",
+        "id": "bank_advance",
+        "name": "银行预支",
+        "building": "bank",
+        "cooldown": 20,
+        "sustained": false
+      },
+      {
+        "civilization": "france",
+        "id": "forest_exchange",
+        "name": "林地货栈",
+        "building": "trade_post",
+        "cooldown": 10,
+        "sustained": true
+      },
+      {
+        "civilization": "ottoman",
+        "id": "school_intake",
+        "name": "军校轮训",
+        "building": "mosque",
+        "cooldown": 45,
+        "sustained": true
+      },
+      {
+        "civilization": "wayfarer",
+        "id": "return_mail",
+        "name": "回程邮驿",
+        "building": "waystation",
+        "cooldown": 10,
+        "sustained": true
+      },
+      {
+        "civilization": "highland",
+        "id": "field_crews",
+        "name": "派驻工班",
+        "building": "workshop",
+        "cooldown": 85,
+        "sustained": false
+      },
+      {
+        "civilization": "portuguese",
+        "id": "colonial_passage",
+        "name": "殖民迁徙",
+        "building": "town",
+        "cooldown": 15,
+        "sustained": true
+      },
+      {
+        "civilization": "spanish",
+        "id": "royal_dispatch",
+        "name": "王室急递",
+        "building": "church",
+        "cooldown": 60,
+        "sustained": false
+      },
+      {
+        "civilization": "german",
+        "id": "saddlebags",
+        "name": "骑队缴获",
+        "building": "stable",
+        "cooldown": 10,
+        "sustained": true
+      },
+      {
+        "civilization": "swedish",
+        "id": "woodlot",
+        "name": "农庄补林",
+        "building": "torp",
+        "cooldown": 120,
+        "sustained": false
+      },
+      {
+        "civilization": "japanese",
+        "id": "pilgrim_exchange",
+        "name": "神社参拜",
+        "building": "shrine",
+        "cooldown": 15,
+        "sustained": true
+      },
+      {
+        "civilization": "chinese",
+        "id": "banner_rotation",
+        "name": "轮旗操练",
+        "building": "village",
+        "cooldown": 12,
+        "sustained": true
+      },
+      {
+        "civilization": "indian",
+        "id": "elephant_care",
+        "name": "象队疗养",
+        "building": "caravanserai",
+        "cooldown": 12,
+        "sustained": true
+      },
+      {
+        "civilization": "russia",
+        "id": "winter_training",
+        "name": "冬营改训",
+        "building": "blockhouse",
+        "cooldown": 45,
+        "sustained": false
+      },
+      {
+        "civilization": "hausa",
+        "id": "herd_fair",
+        "name": "牧群大集",
+        "building": "hausa_livestock_market",
+        "cooldown": 90,
+        "sustained": false
+      },
+      {
+        "civilization": "ethiopia",
+        "id": "deep_shaft",
+        "name": "深层矿井",
+        "building": "mountain_monastery",
+        "cooldown": 15,
+        "sustained": false
+      },
+      {
+        "civilization": "inca",
+        "id": "road_muster",
+        "name": "驿路调兵",
+        "building": "inca_tambo",
+        "cooldown": 65,
+        "sustained": false
+      },
+      {
+        "civilization": "haudenosaunee",
+        "id": "woodland_watch",
+        "name": "林下伏哨",
+        "building": "haud_longhouse",
+        "cooldown": 10,
+        "sustained": true
+      },
+      {
+        "civilization": "aztec",
+        "id": "canal_pump",
+        "name": "引水渠首",
+        "building": "aztec_chinampa",
+        "cooldown": 12,
+        "sustained": true
+      },
+      {
+        "civilization": "italian",
+        "id": "trade_insurance",
+        "name": "商会承保",
+        "building": "italian_loggia",
+        "cooldown": 15,
+        "sustained": true
+      },
+      {
+        "civilization": "malta",
+        "id": "field_evacuation",
+        "name": "战地转运",
+        "building": "malta_relief_hall",
+        "cooldown": 12,
+        "sustained": true
+      },
+      {
+        "civilization": "lakota",
+        "id": "move_camp",
+        "name": "逐营迁徙",
+        "building": "lakota_teepee",
+        "cooldown": 45,
+        "sustained": false
+      },
+      {
+        "civilization": "usa",
+        "id": "federal_line",
+        "name": "联邦互援线",
+        "building": "usa_federal_armory",
+        "cooldown": 15,
+        "sustained": true
+      },
+      {
+        "civilization": "mexico",
+        "id": "ranch_breeding",
+        "name": "庄园育牛",
+        "building": "mx_hacienda",
+        "cooldown": 12,
+        "sustained": true
+      },
+      {
+        "civilization": "denmark",
+        "id": "cargo_inspection",
+        "name": "海关验货",
+        "building": "dk_customs_house",
+        "cooldown": 15,
+        "sustained": true
+      },
+      {
+        "civilization": "poland",
+        "id": "fresh_mounts",
+        "name": "庄园换马",
+        "building": "pl_folwark",
+        "cooldown": 12,
+        "sustained": true
+      }
+    ]
+  },
+  "testRuns": {
+    "EditMode": {
+      "passed": 506,
+      "total": 506,
+      "classes": {
+        "AmericanStatehoodTests": 4,
+        "AztecEconomyTests": 6,
+        "ChineseBanner113Tests": 5,
+        "CivilizationProjectTests": 4,
+        "CivilizationSystemsTests": 19,
+        "ClassicCivilizationRulesTests": 8,
+        "ClassicCivilizationSystemsTests": 14,
+        "CombatRulesTests": 5,
+        "ContentExpansionRulesTests": 8,
+        "DanishCustomsTests": 4,
+        "DevelopmentPathTests": 9,
+        "EthiopianMonastery122Tests": 5,
+        "FieldTraditionTests": 5,
+        "GarrisonExitTests": 7,
+        "GarrisonFirepowerTests": 8,
+        "HaudenosauneeRelayTests": 7,
+        "HausaInfluence121Tests": 5,
+        "IncaRoadTests": 12,
+        "IndianEconomy117Tests": 6,
+        "IndianElephants118Tests": 5,
+        "ItalianTradeTests": 4,
+        "JapanCivilization107Tests": 9,
+        "JapaneseLandRoster110Tests": 7,
+        "LakotaAuraTests": 4,
+        "LakotaCivilizationTests": 5,
+        "LanAuthority068Tests": 41,
+        "LanReplication068Tests": 8,
+        "LanWire068Tests": 4,
+        "LandTraditionTests": 7,
+        "MapLayout063Tests": 28,
+        "Market073Tests": 32,
+        "MercenaryShipmentTests": 9,
+        "MexicanRevoltsTests": 4,
+        "NavalTransport065Tests": 5,
+        "OttomanPalace167Tests": 6,
+        "OttomanRoster168Tests": 10,
+        "OttomanSchools170Tests": 4,
+        "PolishCommonwealthTests": 3,
+        "PolishEstatesTests": 2,
+        "ProductionTraditionTests": 10,
+        "RegionalSettlementTests": 4,
+        "RegionalShipmentTests": 3,
+        "RegionalTradeTests": 7,
+        "Replay067Tests": 1,
+        "RussianBatches120Tests": 5,
+        "Scouting075Tests": 30,
+        "ScoutingReplication075Tests": 16,
+        "SeededLandMapTests": 9,
+        "SeededMap065Tests": 30,
+        "Swedish106Tests": 13,
+        "TradeMonopoly094Tests": 3,
+        "TradeRouteUpgrades096Tests": 5,
+        "TradeTraditionTests": 11,
+        "TraditionAiTests": 3,
+        "TraditionTests": 2,
+        "WorldSaveTests": 16
+      },
+      "xmlSha256": "5d33b0b8f13f5a124a05070a7a04e48d06ded24fceb019dff6b37ac042f5d261"
+    },
+    "PlayMode": {
+      "passed": 53,
+      "total": 53,
+      "classes": {
+        "AztecSkirmishTests": 1,
+        "CameraControlInputTests": 7,
+        "ExpansionIntegration066Tests": 4,
+        "GroupFormationInputTests": 2,
+        "HaudenosauneeSkirmishTests": 1,
+        "HausaBritishAllianceInputTests": 1,
+        "HausaHomeAllianceInputTests": 1,
+        "IncaSkirmishTests": 4,
+        "InterfaceLanguage262Tests": 1,
+        "LocalizedProgression263Tests": 3,
+        "NavalMissionInputTests": 1,
+        "Replay067IntegrationTests": 6,
+        "ResearchPaletteUiTests": 9,
+        "SaveLoadSessionTests": 1,
+        "SavedDeckLibraryUiTests": 1,
+        "TraditionInputTests": 4,
+        "UnexploredMovementInputTests": 6
+      },
+      "xmlSha256": "b169a5b3f25f9160ac30618109a6a4a87059b57205f02d715d4df4d577543161"
+    },
+    "aiDecisionsEditMode": {
+      "passed": 28,
+      "total": 28,
+      "seed": 314159,
+      "setup": "Directed Age IV fixtures with buildings and resources supplied. One normal AI review per case.",
+      "activated": [
+        "aztec",
+        "chinese",
+        "coast",
+        "denmark",
+        "ethiopia",
+        "france",
+        "german",
+        "haudenosaunee",
+        "hausa",
+        "highland",
+        "inca",
+        "indian",
+        "italian",
+        "japanese",
+        "lakota",
+        "malta",
+        "mexico",
+        "ottoman",
+        "poland",
+        "portuguese",
+        "river",
+        "russia",
+        "spanish",
+        "swedish",
+        "usa",
+        "wayfarer"
+      ],
+      "declinedWhileGuardiansPresent": [
+        "inca",
+        "swedish"
+      ],
+      "xmlSha256": "6d68732de0475a2514a6c00f94c93635b3ccd62d4381fbfc3172e4073d58b2f6"
+    }
+  },
+  "canalRender": {
+    "linkedFarmsBeforeLoss": 2,
+    "linkedFarmsAfterLoss": 1,
+    "radius": 14,
+    "sha256": "6aa0f5fe938c3b57bbe4621212feb945a70b1af6e43c9f41a22d73cf7dc28da7"
+  },
+  "cornerRenderTests": {
+    "renderedFrames": 12,
+    "maps": [
+      "coral_isles",
+      "ethiopian_highlands",
+      "twin_trails"
+    ],
+    "targetVisible": true,
+    "clearPixelsDetected": false
+  },
+  "predefinedDecksValidated": 78,
+  "maps": [
+    "frontier",
+    "river",
+    "winding",
+    "tropical",
+    "tributaries",
+    "estuary",
+    "generated_river",
+    "generated_delta",
+    "generated_strait",
+    "ethiopian_highlands",
+    "sahel_caravan_plains",
+    "salt_basin",
+    "twin_trails",
+    "coral_isles"
+  ],
+  "native": {
+    "version": "0.25.0",
+    "build": "327",
+    "signatureVerified": true,
+    "managedSha256": "9abd6a5ad9b82eee5c235d660174310d10f0e47475a03ede1e530b7b183ea0b1",
+    "localArt": true,
+    "menu": {
+      "exit": 0,
+      "windows": 1,
+      "errors": []
+    },
+    "native": {
+      "exit": 0,
+      "windows": 1,
+      "errors": [],
+      "mapId": "twin_trails",
+      "seed": 314159,
+      "time": 973.6093139648438,
+      "reason": "quit",
+      "winner": -1,
+      "aiDifficulty": "standard",
+      "eventCount": 35977,
+      "autoplay": true,
+      "players": [
+        {
+          "civilization": "france",
+          "age": 3,
+          "population": 44,
+          "shipments": 8,
+          "kills": 31,
+          "tradeIncome": {
+            "food": 1275.0,
+            "wood": 750.0,
+            "coin": 1161.711181640625
+          }
+        },
+        {
+          "civilization": "ottoman",
+          "age": 3,
+          "population": 27,
+          "shipments": 5,
+          "kills": 39,
+          "tradeIncome": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          }
+        }
+      ],
+      "tradeDeliveries": 33,
+      "research": [
+        [
+          "prosperity_france"
+        ],
+        [
+          "prosperity_ottoman"
+        ]
+      ],
+      "replay": {
+        "completeThroughQuit": true,
+        "anchors": 34,
+        "sha256": "e259889ab33922604611eaa573b7a5de1154c36466d3e483ad129230c1f63faa"
+      },
+      "tradeXp": [
+        280.0,
+        0
+      ],
+      "ageProgression": [
+        [
+          226,
+          1,
+          "Reached age 2"
+        ],
+        [
+          262,
+          0,
+          "Reached age 2"
+        ],
+        [
+          620,
+          0,
+          "Reached age 3"
+        ],
+        [
+          706,
+          1,
+          "Reached age 3"
+        ]
+      ],
+      "developmentEvents": [
+        {
+          "time": 626.4,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Fur Exchanges: 0 F / 180 W / 140 C"
+        },
+        {
+          "time": 683.4,
+          "player": 0,
+          "kind": "ResearchComplete",
+          "message": "Fur Exchanges"
+        },
+        {
+          "time": 716.4,
+          "player": 1,
+          "kind": "Payment",
+          "message": "Endowment Mills: 0 F / 180 W / 140 C"
+        },
+        {
+          "time": 751.4,
+          "player": 1,
+          "kind": "ResearchComplete",
+          "message": "Endowment Mills"
+        }
+      ],
+      "developmentIncome": [
+        0,
+        0
+      ],
+      "actions": [
+        {
+          "player": 0,
+          "civilization": "france",
+          "effect": "FurAuction",
+          "start": 684.0,
+          "firstEffect": 686.6,
+          "count": 10,
+          "sum": 1011.71,
+          "unit": "coin",
+          "details": [
+            {
+              "time": 686.6,
+              "amount": 8.08,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 705.0,
+              "amount": 71.4,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 756.2,
+              "amount": 120.0,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 774.6,
+              "amount": 120.0,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 825.7,
+              "amount": 120.0,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 844.1,
+              "amount": 120.0,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 883.3,
+              "amount": 120.0,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 896.4,
+              "amount": 94.76,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 933.0,
+              "amount": 120.0,
+              "message": "Forest exchange"
+            },
+            {
+              "time": 946.1,
+              "amount": 117.46,
+              "message": "Forest exchange"
+            }
+          ]
+        },
+        {
+          "player": 1,
+          "civilization": "ottoman",
+          "effect": "SchoolRecruit",
+          "start": 752.4,
+          "firstEffect": 792.7,
+          "count": 5,
+          "sum": 5.0,
+          "unit": "soldiers",
+          "details": [
+            {
+              "time": 792.7,
+              "amount": 1.0,
+              "message": "azap"
+            },
+            {
+              "time": 835.8,
+              "amount": 1.0,
+              "message": "azap"
+            },
+            {
+              "time": 879.0,
+              "amount": 1.0,
+              "message": "azap"
+            },
+            {
+              "time": 922.2,
+              "amount": 1.0,
+              "message": "azap"
+            },
+            {
+              "time": 965.4,
+              "amount": 1.0,
+              "message": "azap"
+            }
+          ]
+        }
+      ],
+      "timingSeconds": [
+        {
+          "civ": "france",
+          "ageIII": 620.1,
+          "payment": 626.4,
+          "waitToPayment": 6.3,
+          "completed": 683.4,
+          "route": "Fur Exchanges",
+          "waitToCompletion": 63.3
+        },
+        {
+          "civ": "ottoman",
+          "ageIII": 706.5,
+          "payment": 716.4,
+          "waitToPayment": 9.9,
+          "completed": 751.4,
+          "route": "Endowment Mills",
+          "waitToCompletion": 44.9
+        }
+      ]
+    },
+    "replay": {
+      "exit": 0,
+      "windows": 1,
+      "errors": []
+    },
+    "launcherVerified": true,
+    "artCatalogsChecked": [
+      "SkinnedUnits",
+      "Warhorse178",
+      "SkinnedFaces179",
+      "SkinnedTroopBodies"
+    ],
+    "previousBuildRetained": 326,
+    "packageMiB": 504.7
+  },
+  "earlierAiTrial": {
+    "seed": 314159,
+    "map": "twin_trails",
+    "time": 971.0099487304688,
+    "age": [
+      3,
+      3
+    ],
+    "research": [
+      [
+        "prosperity_france"
+      ],
+      [
+        "prosperity_ottoman"
+      ]
+    ],
+    "build": 326,
+    "timingSeconds": [
+      {
+        "civ": "france",
+        "ageIII": 620.1,
+        "payment": 626.4,
+        "waitToPayment": 6.3,
+        "completed": 683.4,
+        "route": "Fur Exchanges",
+        "waitToCompletion": 63.3
+      },
+      {
+        "civ": "ottoman",
+        "ageIII": 706.5,
+        "payment": 716.4,
+        "waitToPayment": 9.9,
+        "completed": 751.4,
+        "route": "Endowment Mills",
+        "waitToCompletion": 44.9
+      }
+    ]
+  },
+  "launcherTrials": [
+    {
+      "entryBuild": 327,
+      "seed": 314159,
+      "mapId": "winding",
+      "duration": 1098.1,
+      "winner": -1,
+      "mode": "standard",
+      "players": [
+        {
+          "civilization": "river",
+          "finalAge": 3,
+          "ageIII": 794.1,
+          "activationTimes": [
+            795.6,
+            869.9,
+            955.1,
+            1011.5,
+            1067.9
+          ],
+          "effect": "BankAdvance",
+          "count": 5,
+          "amount": 1250.0,
+          "firstEffect": 795.6,
+          "research": [
+            "prosperity_river"
+          ],
+          "repaidInFull": 4,
+          "outstanding": 136.92,
+          "repaidFromProduction": 1363.08
+        },
+        {
+          "civilization": "coast",
+          "finalAge": 3,
+          "ageIII": 688.5,
+          "activationTimes": [
+            1078.7
+          ],
+          "effect": "WatchMuster",
+          "count": 1,
+          "amount": 3.0,
+          "firstEffect": 1078.7,
+          "research": [
+            "prosperity_coast"
+          ],
+          "totalFoodCost": 120.0,
+          "musterTimes": [
+            1078.7
+          ],
+          "unitsAtMuster": [
+            "Militiaman",
+            "Militiaman",
+            "Militiaman"
+          ]
+        }
+      ],
+      "windows": 1,
+      "exit": 0,
+      "errors": [],
+      "events": 52568,
+      "replaySha256": "a2f339716168b228f16a22ab7f386a10bedf3da858e784c6167cb58978fe6389"
+    },
+    {
+      "entryBuild": 327,
+      "seed": 314159,
+      "mapId": "frontier",
+      "duration": 1095.9,
+      "winner": -1,
+      "mode": "standard",
+      "players": [
+        {
+          "civilization": "chinese",
+          "finalAge": 4,
+          "ageIII": 524.9,
+          "activationTimes": [
+            670.8
+          ],
+          "effect": "BannerRotation",
+          "count": 4,
+          "amount": 0.0,
+          "firstEffect": 684.0,
+          "research": [
+            "doctrine_chinese"
+          ],
+          "formationChanges": [
+            {
+              "name": "Ming Army",
+              "time": 684.0
+            },
+            {
+              "name": "Black Flag Army",
+              "time": 918.2
+            },
+            {
+              "name": "Ming Army",
+              "time": 939.8
+            },
+            {
+              "name": "Old Han Army",
+              "time": 1091.6
+            }
+          ],
+          "lastBanner": "banner_old_han"
+        },
+        {
+          "civilization": "japanese",
+          "finalAge": 3,
+          "ageIII": 625.9,
+          "activationTimes": [],
+          "effect": "PilgrimExport",
+          "count": 0,
+          "amount": 0,
+          "firstEffect": null,
+          "research": [
+            "prosperity_japanese"
+          ],
+          "exportAtExit": 73.71
+        }
+      ],
+      "windows": 1,
+      "exit": 0,
+      "errors": [],
+      "events": 58443,
+      "replaySha256": "65230b81660a4b89a4977f1e2edfdf0e553e59c29745023d17e9565bf65394e9",
+      "windowCheck": "Background window verified by owner PID across all Spaces at 17:40. On-screen-only check returned zero at quit.",
+      "foregroundOnlyCountAtQuit": 0,
+      "backgroundWindowDimensions": [
+        640,
+        392
+      ],
+      "captureSha256": "9dacf1ad9d1af6112d1a138a7a91a8fb8a69ecdd0af16c0f212f1c729d79d1c3"
+    }
+  ]
+}

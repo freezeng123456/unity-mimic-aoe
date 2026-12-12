@@ -103,6 +103,8 @@ namespace Frontier
         {
             lighting.Apply(game.World?.MapId);
             ResetIncaRoadView();
+            ShowTraditionLinks(0);
+            if(supportRadius!=null)SetActive(supportRadius.gameObject,false);
             RaidAlerts090.Clear();
             HidePreviousVisibility();
             treatyBorderPixels=null;treatyBorderObserver=-1;
@@ -1057,7 +1059,12 @@ namespace Frontier
             bool daimyo=id==World.Daimyo&&game.World.IsDaimyo(selected);
             bool unction=id=="missionary"&&game.World.SpanishUnctionSource(selected);
             bool karni=id==World.KarniMata, sacred=id==World.SacredField, mansabdar=id==World.SepoyMansabdar;
-            if(!shrine&&!daimyo&&!unction&&!karni&&!sacred&&!mansabdar&&id is not (World.Torp or World.CaliforniaStandard or World.TexasInspiringFlag))
+            float reach=game.World.TraditionRadius(game.ObserverPlayer,id,out float support);
+            var origin=placement.Active?placement.Point:selected?.position??default;
+            bool active=reach>0&&!placement.Active&&(game.World.TraditionSite(game.ObserverPlayer)==selected||
+                selected.def.kind==EntityKind.Unit&&game.World.FederalLine(selected));
+            UpdateTraditionLinks(id,origin,placement.Active?0:selected?.id??0,reach,support,active);
+            if(reach==0&&!shrine&&!daimyo&&!unction&&!karni&&!sacred&&!mansabdar&&id is not (World.Torp or World.CaliforniaStandard or World.TexasInspiringFlag))
             {
                 if(selectionRadius!=null)SetActive(selectionRadius.gameObject,false);
                 return;
@@ -1067,7 +1074,7 @@ namespace Frontier
                 selectionRadius=NewLine("Selection radius",.10f);
                 selectionRadius.loop=true;selectionRadius.positionCount=32;
             }
-            string ringName=id switch
+            string ringName=reach>0?"Civilization action radius":id switch
             {
                 World.KarniMata=>"Karni Mata gathering radius",
                 World.SacredField=>"Sacred Field grazing radius",
@@ -1080,7 +1087,8 @@ namespace Frontier
                 _=>"Shrine collection radius"
             };
             if(selectionRadius.name!=ringName)selectionRadius.name=ringName;
-            TintLine(selectionRadius,daimyo||mansabdar||unction?new Color(.79f,.67f,1f):shrine||karni||sacred?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
+            TintLine(selectionRadius,reach>0?(active?new Color(.37f,.91f,.69f):new Color(1,.78f,.37f)):
+                daimyo||mansabdar||unction?new Color(.79f,.67f,1f):shrine||karni||sacred?new Color(1f,.72f,.34f):new Color(.26f,.84f,.96f));
             float radius=id switch
             {
                 World.KarniMata=>World.KarniGatherRadius, World.SacredField=>World.SacredFieldRadius,
@@ -1089,7 +1097,7 @@ namespace Frontier
                 World.Torp=>World.TorpCollectionRadius, World.CaliforniaStandard=>World.BearFlagRadius,
                 World.TexasInspiringFlag=>game.World.TexasFlagSupportRadius(selected?.owner??game.ObserverPlayer), _=>World.ShrineRadius
             };
-            SetRing(selectionRadius,placement.Active?placement.Point:selected.position,radius,false);
+            SetRing(selectionRadius,origin,reach>0?reach:radius,false);
             SetActive(selectionRadius.gameObject,true);
         }
         public void Pulse(Vector2 point,int target,bool attack)

@@ -161,7 +161,8 @@ namespace Frontier
             RefreshIncaRoads();
             foreach(var road in incaRoads)
                 if(AreAllies(unit.owner,road.Owner)&&IsPlayerActive(road.Owner)&&road.Contains(unit.position))
-                    return 1+IncaRoadBonusFor(unit.owner);
+                    return 1+IncaRoadBonusFor(unit.owner)+
+                        (unit.owner==road.Owner&&Players[unit.owner].tradition.until>Time?.4f:0);
             return 1;
         }
     }

@@ -37,11 +37,13 @@ namespace Frontier
             return p?.civilization!=Denmark?0:30+6*p.age+(p.technologies.Contains("dk_audited_manifests")?12:0);
         }
 
-        private void CollectDanishShipmentDuties(int sender)
+        private void CollectDanishShipmentDuties(int sender,EntityState receiver)
         {
             foreach(var state in Players)
             {
                 if(state.civilization!=Denmark||!IsPlayerActive(state.id)||!AreEnemies(state.id,sender))continue;
+                var office=TraditionSite(state.id);
+                if(office!=null){InspectCargo(state,office,receiver);continue;}
                 var customs=Entities.Find(e=>e.owner==state.id&&e.def.id==DanishCustomsHouse&&e.Alive&&e.Complete);
                 if(customs==null)continue;
                 Credit(state.id,ResourceKind.Coin,DanishDutyPerArrival(state.id),customs.id,customs.id,"CustomsDuty");

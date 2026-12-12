@@ -153,6 +153,7 @@ namespace Frontier
         {
             bool automatic=job.kind==SummerPalaceArmyJob;
             if(automatic&&job.choice==PalaceBannerPaused)return;
+            if(!automatic)dt*=BannerRotationRate(site,job.item);
             job.elapsed=Mathf.Min(job.duration,job.elapsed+dt);
             if(job.elapsed<job.duration)return;
             var banner=GetBannerArmy(job.item);
@@ -183,6 +184,11 @@ namespace Frontier
             var produced=new List<EntityState>(firstCount+secondCount);
             SpawnGroup(first,firstPoints);
             SpawnGroup(second,secondPoints);
+            if(!automatic&&BannerDistrict(site))
+            {
+                if(BannerRotationRate(site,banner.id)>1)Emit("BannerRotation",site.owner,site.id,banner.name);
+                state.tradition.lastBanner=banner.id;
+            }
             AssignProducerRally(site,produced);
             site.status=automatic?"Summer Palace training":"Ready";
             Emit(automatic?"SummerPalaceBannerArrived":"BannerArmyTrained",site.owner,site.id,banner.id,produced.Count);

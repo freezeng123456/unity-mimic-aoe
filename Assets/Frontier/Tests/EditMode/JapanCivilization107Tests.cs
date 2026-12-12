@@ -119,7 +119,8 @@ namespace Frontier.Tests
             var player = world.Players[0];
             var twice = new[] { "japanese_orchard_food_1", "japanese_building_wood_1", "japanese_ashigaru_company_2",
                 "japanese_yumi_detachment_2", "japanese_shrine_timber_2", "japanese_samurai_company_3",
-                "japanese_naginata_company_3", "japanese_imperial_ashigaru_5", "japanese_imperial_samurai_5" };
+                "japanese_naginata_company_3", "japanese_imperial_ashigaru_5", "japanese_imperial_samurai_5",
+                World.ShipRonin, World.ShipRoninArmy };
             CollectionAssert.AreEquivalent(twice, DeckLibrary.Available(world.Rules, World.Japanese)
                 .Where(card => world.ShipmentUsesRemaining(0, card) == 2).Select(card => card.id));
             Assert.IsTrue(twice.All(id => !DeckLibrary.CardAllowed(world.Rules, "coast", world.Rules.Card(id))));

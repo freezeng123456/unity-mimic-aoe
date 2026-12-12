@@ -15,6 +15,7 @@ namespace Frontier
         internal void ApplyReplica(WorldSnapshot s)
         {
             LanProjection.Validate(Rules,s);
+            canals.Clear();
             if(s.seed!=Seed||s.mapId!=MapId||s.maxAge!=MaxAge||s.players.Length!=Players.Length||s.hasScenarioDocument!=HasScenario||s.scenarioHash!=ScenarioHash)throw new ArgumentException("Replica world identity changed");
             if(s.sharedTeamResources!=SharedTeamResources)throw new ArgumentException("Replica team resource setting changed");
             for(int i=0;i<Players.Length;i++)if(s.players[i].state.civilization!=Players[i].civilization||s.teams[i]!=Players[i].team)throw new ArgumentException("Replica roster changed");

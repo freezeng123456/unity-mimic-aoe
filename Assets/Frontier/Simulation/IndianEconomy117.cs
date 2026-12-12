@@ -31,6 +31,7 @@ namespace Frontier
                 !IsPlayerActive(cow.owner) || Players[cow.owner].civilization != Indian || IndependenceActive)
                 return 0;
 
+            if(CowAtCaravanserai(cow,TraditionSite(cow.owner)))return 0;
             foreach (var field in Entities)
                 if (field.owner == cow.owner && field.def.id == SacredField && field.Alive && field.Complete &&
                     (field.position - cow.position).sqrMagnitude <= SacredFieldRadius * SacredFieldRadius &&

@@ -91,12 +91,20 @@ namespace Frontier
             var owner=Players[loggia.owner];
             bool bonus=HasItalianTradePost(owner.id);
             var delivery=contract.Delivery+(bonus?contract.TradePostBonus:new Cost());
+            var insured=UnderwriteDelivery(owner,loggia,delivery);
+            float premium=delivery.coin+delivery.wood-insured.coin-insured.wood;
+            delivery=insured;
             var before=owner.resources;
             var after=before+delivery;
             if(!SnapshotCodec.Finite(after)||!ExactMarketDelta(Sub(after,before),delivery))
             {
                 loggia.status="Trade order awaiting treasury space";
                 return;
+            }
+            if(premium>0)
+            {
+                owner.tradition.insurance+=3*premium;
+                Emit("InsuranceWritten",owner.id,loggia.id,"Trade insurance",premium*3);
             }
             owner.resources=after;
             owner.tradeIncome+=delivery;

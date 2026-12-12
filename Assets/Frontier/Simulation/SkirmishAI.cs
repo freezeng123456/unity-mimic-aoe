@@ -299,6 +299,9 @@ namespace Frontier
                     if(World.IsPalaceResearch(reward.technology))
                         housingMargin=Math.Max(housingMargin,reward.count*world.PopulationCost(player,world.Rules.Entity(reward.unit)));
             var recovery=continuity.Evaluate();
+            if(p.age>=3&&!recovery.TownRecovery)
+                ReviewTraditions(p,own,workers,economicThreats,workerReserve+progressReserve+specialReserve,
+                    underAttack,saveForAge,soldierCount);
             if(p.age>=4&&!saveForAge&&!underAttack&&!recovery.TownRecovery&&!recovery.TownAtRisk&&
                 world.CivicOrderFor(player) is TechDef order)
             {
@@ -1582,6 +1585,7 @@ namespace Frontier
                     troops+=member.count;
                 }
                 float score=value/troops+banner.age*3-(palace?banner.palaceSeconds*.025f:banner.seconds*.1f);
+                if(!palace)score+=18*(world.BannerRotationRate(producer,banner.id)-1);
                 if(score>bestScore){best=banner;bestScore=score;}
             }
             return best;

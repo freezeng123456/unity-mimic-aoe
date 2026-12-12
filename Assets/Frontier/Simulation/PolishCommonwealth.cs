@@ -36,6 +36,8 @@ namespace Frontier
             var reason=FolwarkCharterReason(command.player,estate,charter);
             if(reason!="")return CommandResult.Fail(reason);
             Pay(command.player,FolwarkCharterCost,estate.id,"Folwark: "+charter);
+            if(Players[estate.owner].tradition.site==estate.id&&charter!=FolwarkCharter.Remount)
+                ReleaseTraditionSite(Players[estate.owner]);
             estate.folwarkCharter=charter;
             Emit("FolwarkChartered",estate.owner,estate.id,charter.ToString());
             return CommandResult.Ok("Chartered: "+charter);

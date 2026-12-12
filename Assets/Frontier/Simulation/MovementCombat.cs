@@ -232,6 +232,7 @@ namespace Frontier
             float range=actor.def.id==NizamFusilier&&actor.hold?18:actor.def.range;
             if(target?.def.kind==EntityKind.Building&&actor.def.siegeDamage>0)return SiegeRange(actor);
             if(HasGrenadeLaunchers(actor))range+=2;
+            if(actor.def.id==AmericanRifleman&&FederalLine(actor))range+=Tier(Players[actor.owner],2,3,4);
             if(actor.def.damageKind!=DamageKind.Ranged)return range;
             var owner=P(actor.owner);
             if(owner!=null)foreach(var technology in rangedCombatTechnologies)
@@ -446,6 +447,7 @@ namespace Frontier
             if(distance<(longShot?ShortRangedRange(e,target):MinimumWeaponRange(e,target,melee))){Emit("AttackCancelled",e.owner,e.id,"Target inside minimum range",0,target.id);return;}
             if(distance>range+1)return;
             BlockHealing076(e);
+            if(e.def.id is HaudArcher or HaudMarksman)e.revealedUntil=Mathf.Max(Time+6,e.revealedUntil);
             bool navalVolley=TexasMarineNavalTarget(e,target);
             bool caseShot=e.def.id==TexasNapoleonGun&&distance<TexasNapoleonCaseRange;
             bool haciendaVolley=TexasHaciendaNavalTarget(e,target);
@@ -534,12 +536,18 @@ namespace Frontier
         {
             if(target==null||!target.Alive||target.garrisonedIn!=0||owner>=0&&(!IsPlayerActive(owner)||!IsHostileTarget(owner,target)))return;
             float resistance=kind==DamageKind.Melee?MeleeResistance(target):kind==DamageKind.Ranged?target.def.rangedResist:target.def.siegeResist;
+            if(kind==DamageKind.Ranged&&target.def.id==AmericanRegular&&FederalLine(target))
+                resistance+=.01f*Tier(Players[target.owner],10,15,20);
             if(kind==DamageKind.Ranged&&target.shielded&&Time>=target.shieldReadyAt)resistance+=.35f;
             float damage=Mathf.Max(0,raw)*(1-Mathf.Clamp01(resistance));
-            if(damage>0)BlockHealing076(target);
+            if(damage>0)
+            {
+                BlockHealing076(target);
+                if(target.def.id is HaudArcher or HaudMarksman)target.revealedUntil=Mathf.Max(Time+6,target.revealedUntil);
+            }
             RevealHitScout075(target,damage);
             ResolveHealthLoss(target,damage,kind.ToString(),owner,source);
-            if(!target.Alive)return;
+            if(!target.Alive||target.garrisonedIn!=0)return;
             if(contactHit&&damage>0)ApplyMeleeSnare(Get(source),target);
             if(target.Worker&&target.orders.Count>0&&target.orders.Peek().kind==OrderKind.Gather)
             {
@@ -552,7 +560,12 @@ namespace Frontier
         {
             Emit("Damage",owner,source,reason,damage,target.id,target.position);
             if(damage<target.hp)target.hp-=damage;
-            else if(!TryDownExplorer(target))Remove(target,owner);
+            else if(!TryFieldEvacuation(target,owner)&&!TryDownExplorer(target))
+            {
+                var rider=Get(source);
+                if(rider?.owner==owner)CollectSpoils(rider,target);
+                Remove(target,owner);
+            }
         }
     }
 }

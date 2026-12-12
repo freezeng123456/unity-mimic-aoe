@@ -135,7 +135,7 @@ namespace Frontier
         {
             if(cart.routeLeg==0)return;
             if(cart.cargoPaid.food>0)Emit("CaravanCargoLost",cart.owner,cart.id,reason+"; paid cargo is not refunded",cart.cargoPaid.food,cart.routeStation);
-            cart.cargoPaid=new Cost();cart.routeTown=cart.routeStation=cart.routeLeg=0;cart.routeDistance=0;
+            cart.returnPost=0;cart.cargoPaid=new Cost();cart.routeTown=cart.routeStation=cart.routeLeg=0;cart.routeDistance=0;
         }
         private void TickCaravan(EntityState cart,float dt)
         {
@@ -151,9 +151,11 @@ namespace Frontier
                 float coin=(40+cart.routeDistance*1.6f)*CivilizationFactor(cart.owner,t=>t.caravanProfit);
                 var p=Players[cart.owner];var before=p.resources;var income=new Cost(0,0,coin);p.resources+=income;p.tradeIncome+=income;
                 var ev=RecordTransaction("CaravanDelivered",p,cart.id,station.id,"Paid cargo delivered",income,before);ev.amount=coin;
+                LoadPostBags(cart,station);
                 cart.cargoPaid=new Cost();cart.routeLeg=3;cart.status="Returning for cargo";AwardXp(cart.owner,8,cart.id,"Caravan delivered");
                 InvalidateCommandPath(cart);return;
             }
+            DeliverPostBags(cart,home);
             if(!CanAfford(cart.owner,CaravanLoadCost)){cart.status="Caravan needs 60 food for cargo";return;}
             Pay(cart.owner,CaravanLoadCost,cart.id,"Caravan cargo",station.id);cart.cargoPaid=CaravanLoadCost;
             cart.routeLeg=2;cart.status="Cargo loaded";Emit("CaravanLoaded",cart.owner,cart.id,"60 food paid; deliver to earn coin",60,station.id);InvalidateCommandPath(cart);

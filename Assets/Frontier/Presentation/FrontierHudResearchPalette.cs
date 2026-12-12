@@ -82,6 +82,7 @@ namespace Frontier
                 {
                     var path=World.DevelopmentFor(technology.civilization);
                     var order=game.Rules.Tech((technology.id==path.economy?"supply_order_":"company_order_")+technology.civilization);
+                    tooltip+="\n"+TraditionLocation(technology.civilization);
                     if(order!=null)tooltip+="\nIV orders · "+game.Rules.Entity(order.building).name+" · "+order.name;
                 }
                 if(world.HasSonghaiAlliance(player)&&technology.id is (World.TimbuktuChronicle or World.MansaMusaEpic)&&

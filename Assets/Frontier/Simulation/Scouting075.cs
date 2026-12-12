@@ -58,13 +58,16 @@ namespace Frontier
         }
         bool CanObserveStealth075(int player,EntityState target)
         {
-            if(!target.stealth||target.owner==player||AreAllies(player,target.owner)||Time<target.revealedUntil)return true;
+            if(target.owner==player||AreAllies(player,target.owner)||Time<target.revealedUntil)return true;
+            bool woodland=InWoodlandCover(target);
+            if(!target.stealth&&!woodland)return true;
             foreach(var detector in Entities)
             {
                 if(!detector.Alive||!detector.Complete||detector.garrisonedIn!=0||detector.owner<0||!IsPlayerActive(detector.owner)||
-                    !AreAllies(player,detector.owner)||detector.def.detectionRange<=0||
+                    !AreAllies(player,detector.owner)||!woodland&&detector.def.detectionRange<=0||
                     detector.def.kind!=EntityKind.Unit&&detector.def.kind!=EntityKind.Building||Fog.At(player,detector.position)!=VisibilityState.Visible)continue;
-                float range=ScoutDetectionRange075(detector);
+                float range=detector.def.detectionRange>0?ScoutDetectionRange075(detector):0;
+                if(woodland)range=Mathf.Max(range,4);
                 if((detector.position-target.position).sqrMagnitude<=range*range)return true;
             }
             return false;

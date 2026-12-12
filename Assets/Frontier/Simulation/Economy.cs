@@ -612,6 +612,7 @@ namespace Frontier
                     // The pack carries prepared masonry for two additional crews' worth of work.
                     if(e.def.id==IncaRidgeCitadel){AddBuilder(e);AddBuilder(e);}
                 }
+                if(e.Complete&&e.def.id=="workshop")AssignWorksTeams(e);
                 TickAutoRecruitment(e,dt);
                 if(e.Complete&&e.owner>=0&&e.def.id==Consulate)TickConsulateRelation(e);
                 if(e.Complete&&e.owner>=0&&e.def.id==HausaMosque)AwardXp(e.owner,.8f*dt,e.id,"Mosque study",quiet:true);
@@ -630,7 +631,7 @@ namespace Frontier
                     if(income>0)Credit(e.owner,SejmResource(e),income,e.id,e.id,"SejmPolicyIncome");
                 }
                 if(e.Complete&&e.def.id=="bank")
-                {float amount=CountingHouseRate(e.owner)*dt;Credit(e.owner,ResourceKind.Coin,amount,e.id,e.id,"BankIncome");}
+                    SettleBankIncome(e,CountingHouseRate(e.owner)*dt);
                 if(e.def.id=="town")TickFeitoriaIncome(e,dt);
                 if(e.Complete&&e.def.id==Torp&&e.owner>=0)TickTorpIncome(e,dt);
                 if(e.Complete&&IsShrine(e.def.id)&&e.owner>=0)TickShrineIncome(e,dt);
@@ -666,6 +667,7 @@ namespace Frontier
                 {
                     b.wagonFoundation=false;
                     UniversityDistrictBuildingCompleted(b);
+                    InvalidateCanals(b);
                     if(IsPalisadeGate(b.def.id)&&b.palisadeGatePolicy==PalisadeGatePolicy.Automatic)Navigation.InvalidateRoutes();
                     if(IsIncaRoadBuilding(b))InvalidateIncaRoads();
                     RecomputePopulationCap(b.owner);AwardBuildingBounty(b);Emit("BuildingComplete",b.owner,b.id,b.def.name+" ready");
@@ -734,6 +736,8 @@ namespace Frontier
                 if(amount>influence)
                 {
                     Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
+                    RecordForestHarvest(worker,r,amount-influence);
+                    RecordGrainHarvest(worker,r,amount-influence);
                     if(r.def.id=="mine")RecordSonghaiMining(worker.owner,amount-influence);
                 }
                 AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
@@ -749,8 +753,9 @@ namespace Frontier
         private void Credit(int player,Cost delta,float amount,int source,int target,string kind)
         {
             var p=P(player);p.resources+=delta;if(kind=="Gather")p.gathered+=delta;else p.passiveIncome+=delta;
+            if(gatherLogTarget.TryGetValue(source,out int previous)&&
+                (previous!=target||incomeKinds.TryGetValue(source,out var oldKind)&&oldKind!=kind))FlushGather(source);
             incomeKinds[source]=kind;
-            if(gatherLogTarget.TryGetValue(source,out int previous)&&previous!=target)FlushGather(source);
             gatherLogTarget[source]=target;gatherLog.TryGetValue(source,out float current);gatherLog[source]=current+amount;
             var e=Get(source);if(e!=null&&Time>=e.nextEconomyLog){e.nextEconomyLog=Time+1;FlushGather(source);}
         }
@@ -761,11 +766,11 @@ namespace Frontier
             string kind=incomeKinds.TryGetValue(source,out string incomeKind)?incomeKind:"Gather";
             string resource=kind switch
             {
-                "BankIncome" or "CustomsDuty"=>"Coin",
+                "BankIncome" or "CustomsDuty" or "BankAdvance" or "RaidProceeds" or "InsurancePaid"=>"Coin",
                 "HaciendaIncome" or "TerraceFoodIncome"=>"Food",
                 "HaciendaCrateIncome"=>e?.def.resource.ToString()??"Food",
                 "Gather" when Get(target)?.def.id==MexicanHacienda=>"Food",
-                "IncaTimberIncome" or "TerraceWoodIncome"=>"Wood",
+                "IncaTimberIncome" or "TerraceWoodIncome" or "ColonialTimber"=>"Wood",
                 "FeitoriaIncome"=>"Food, wood and coin",
                 "FactoryIncome"=>e?.factoryMode??"Unknown",
                 "SejmPolicyIncome"=>SejmResource(e).ToString(),
@@ -811,6 +816,7 @@ namespace Frontier
                 dt*=GobarauRate(b,constructing:false)*GriotBuildingRate(b,j);
             if(b.def.id=="workshop"&&(j.kind=="Train"||j.kind=="Manufacture"))
             {
+                if(WorksDispatched(b)){b.status="Construction crews dispatched";return;}
                 int artisans=AssignedArtisans(b);if(artisans==0){b.status="Assign settlers to manufacture";return;}
                 dt*=(.5f+.5f*artisans)*CivilizationFactor(b.owner,t=>t.manufactureSpeed);
             }
@@ -863,7 +869,10 @@ namespace Frontier
             {b.status="Production waiting for housing";return;}
             if(j.kind=="Gift"&&UnitLimitReason(b.owner,d,j.count)!=""){b.status=UnitLimitReason(b.owner,d,j.count);return;}
             if(j.kind=="Gift"&&owner.usedPopulation+owner.reservedPopulation+PopulationCost(b.owner,d)*j.count>Mathf.Min(owner.populationCap,Rules.populationLimit)){b.status="Reward waiting for housing";return;}
-            if(!FindSpawnPositions(b,j.count,d,out var points))
+            var exit=EmigrationDestination(b,j,d);
+            bool clear=exit==b?FindSpawnPositions(b,j.count,d,out var points):
+                FindSpawnPositions(exit,j.count,d.radius,out points,null,0,true);
+            if(!clear)
             {
                 b.status=b.def.id switch
                 {
@@ -881,7 +890,8 @@ namespace Frontier
                 if(j.kind=="Gift"&&b.def.id=="house")Emit("ManorWorkerProduced",b.owner,b.id,d.id,1,unit.id);
                 if(j.kind=="Train"){owner.trained++;AwardTrainBounty(b,d);Emit("UnitTrained",b.owner,b.id,d.id,1,unit.id);}
             }
-            if(b.def.id is not (Daimyo or Atakebune)&&!IsTrainingTransport(b.def.id))AssignProducerRally(b,produced);
+            if(exit!=b)SettleColony(exit,produced.Count);
+            if(b.def.id is not (Daimyo or Atakebune)&&!IsTrainingTransport(b.def.id))AssignProducerRally(exit,produced);
             b.status="Ready";
         }
         private void CompleteAgeAdvancement(EntityState site,int age,AgeChoiceDef choice)
@@ -1221,7 +1231,7 @@ namespace Frontier
             Emit("ShipmentArrived",p.id,receiver.id,ShipmentName(p.id,card)+" arrived",pairedPositions?.Count??
                 (livestock||gonzales||IsIronclad(d?.id)||d?.id==FederalSloop||IsPaidMercenaryShipment(card)||
                     universityBuilderPositions!=null?arrived:shipment.quotedUnits));
-            CollectDanishShipmentDuties(p.id);
+            CollectDanishShipmentDuties(p.id,receiver);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
             EntityState deliveryReceiver=null,int[] influenceTokens=null,bool sameLand=false)
@@ -1376,7 +1386,7 @@ namespace Frontier
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
             if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
-            if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position,worker.owner);
+            if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position,worker.owner)*CanalFactor(resource);
             if(resource.def.id==PolishFolwark)
                 terrainBonus*=resource.folwarkCharter switch { FolwarkCharter.Grain=>1.35f,FolwarkCharter.Remount=>.75f,FolwarkCharter.Pasture=>.85f,_=>1f };
             return resource.def.gatherRate*factor*worker.def.gatherMultiplier*terrainBonus*BerberNomadGather(worker,resource)*

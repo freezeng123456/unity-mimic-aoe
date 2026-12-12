@@ -10,7 +10,7 @@ namespace Frontier
         private RectTransform commandFrame;
         private Text commandOverflow;
 
-        private void AddCompactCommand(int index,string title,Action click,string description,bool available,EntityDef portraitEntity=null)
+        private Button AddCompactCommand(int index,string title,Action click,string description,bool available,EntityDef portraitEntity=null)
         {
             string caption=DynamicBindingLabel(title);
             var button=Button(actionPanel,caption,new Rect(index%ActionColumns*CommandPitch,index/ActionColumns*CommandPitch,CommandSize,CommandSize),click,
@@ -40,6 +40,7 @@ namespace Frontier
                 var item=Label(button.transform,initials,new Rect(4,30,27,13),10,available?ink:muted);item.alignment=TextAnchor.LowerLeft;
             }
             ResizeActionContent(index+1);
+            return button;
         }
 
         private BattleCommandIcon.Glyph CommandSymbol(string caption)

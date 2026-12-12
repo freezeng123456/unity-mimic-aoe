@@ -66,6 +66,37 @@ namespace Frontier.Tests
             Assert.AreEqual(JsonUtility.ToJson(document),JsonUtility.ToJson(loaded),"Actual stored event-rich document must round-trip");return loaded;
         }
 
+        [Test] public void BankAdvanceIsReplayedOnceAndDebtUpdatesAcrossLanDeltas()
+        {
+            var rules=Catalog.Load();
+            var identity=Identity(rules);
+            var world=new World(rules,314159,"river","france",5,MapTopology.TwinTrails);
+            world.Players[0].age=4;
+            var bank=world.Spawn("bank",0,new Vector2(40,30));
+            var simulation=new MatchSimulation(world);
+            using var recorder=new ReplayRecorder(simulation,identity,anchorInterval:50);
+            Steps(simulation,5);
+            var before=LanProjection.Full(world,"bank-match","bank-session",1,simulation.StepCount);
+            var replica=new LanReplica(rules);
+            replica.Install(before);
+            var coin=world.Players[0].resources.coin;
+            Accepted(recorder,world.TraditionCommand(0,bank));
+            Steps(simulation,19);
+            var middle=new Expected(simulation);
+            var after=LanProjection.Full(world,"bank-match","bank-session",2,simulation.StepCount);
+            Assert.IsTrue(replica.Apply(LanProjection.Delta(before,after,world.Events)),replica.Error);
+            Assert.AreEqual(coin+400,replica.World.Players[0].resources.coin,.001);
+            Assert.AreEqual(world.Players[0].tradition.debt,replica.World.Players[0].tradition.debt,.001);
+            Assert.That(world.Players[0].tradition.debt,Is.InRange(450f,479.99f));
+            Steps(simulation,50);
+            var final=new Expected(simulation);
+            using var replay=new ReplaySession(rules,Cold(recorder.Finish(),rules,identity),identity);
+            PlayToEnd(replay,11);final.Check(replay);
+            Assert.IsTrue(replay.Seek(24),replay.Error);middle.Check(replay);
+            PlayToEnd(replay,7);final.Check(replay);
+            Assert.AreEqual(1,replay.World.Events.Count(e=>e.kind=="TraditionUsed"));
+        }
+
         [Test] public void EnemyBuildingMemorySurvivesSaveReplaySeekAndLanDeltaUntilRechecked()
         {
             var rules=Catalog.Load();

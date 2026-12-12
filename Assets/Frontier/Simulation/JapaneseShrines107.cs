@@ -89,6 +89,13 @@ namespace Frontier
             if(Time+.0001f<shrine.nextEconomyLog)return;
             float seconds=Mathf.Floor(Time+.0001f-shrine.nextEconomyLog)+1;
             shrine.nextEconomyLog+=seconds;
+            float export=PilgrimExport(shrine);
+            if(export>0)
+            {
+                Players[shrine.owner].export+=export*seconds;
+                Emit("PilgrimExport",shrine.owner,shrine.id,"Pilgrim exchange",export*seconds);
+                return;
+            }
             var resource=ShrineOutputResource(shrine);
             float amount=seconds*ShrineIncomeRate(shrine);
             var income=ResourceCost(resource,amount);

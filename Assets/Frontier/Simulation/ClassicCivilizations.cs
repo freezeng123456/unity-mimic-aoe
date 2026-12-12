@@ -47,9 +47,9 @@ namespace Frontier
         }
 
         public EntityDef AutoRecruitUnit(int player)
-            =>HasBrazilRevolution(player)?Rules.Entity(BrazilVolunteer):AutoRecruitSeconds(player)>0?WorkerDefinition(player):null;
+            =>HasBrazilRevolution(player)?Rules.Entity(BrazilVolunteer):SchoolRecruiting(player)?SchoolRecruit(Players[player]):AutoRecruitSeconds(player)>0?WorkerDefinition(player):null;
 
-        public float AutoRecruitInterval(int player)=>HasBrazilRevolution(player)?BrazilVolunteerSeconds:AutoRecruitSeconds(player);
+        public float AutoRecruitInterval(int player)=>HasBrazilRevolution(player)?BrazilVolunteerSeconds:AutoRecruitSeconds(player)*(SchoolRecruiting(player)?1.35f:1);
 
         public int AutoRecruitBatch(int player)=>HasBrazilRevolution(player)?BrazilVolunteerBatch:1;
 
@@ -88,7 +88,7 @@ namespace Frontier
             AssignProducerRally(town,produced);
             town.autoRecruitElapsed=0;
             town.status=recruit.revolutionary?"Brazilian volunteers mustered":"Automatic "+recruit.name+" recruited";
-            Emit(recruit.revolutionary?"BrazilVolunteersMustered":"AutomaticWorkerProduced",town.owner,town.id,recruit.id,count,produced[0].id);
+            Emit(recruit.revolutionary?"BrazilVolunteersMustered":SchoolRecruiting(town.owner)?"SchoolRecruit":"AutomaticWorkerProduced",town.owner,town.id,recruit.id,count,produced[0].id);
         }
     }
 }

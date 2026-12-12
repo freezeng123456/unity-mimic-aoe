@@ -141,6 +141,7 @@ namespace Frontier
             if(complete)UniversityDistrictBuildingCompleted(e);
             if(d.kind==EntityKind.Building)SetBuildingObstacle(e,true);
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
+            InvalidateCanals(e);
             OnEntitySpawned(e);e.texasFlagHealth=StartsWithBurnetHealth(e);
             e.hp=complete?MaxHp(e):Mathf.Max(1,MaxHp(e)*.05f);
             Emit("Spawn",owner,e.id,d.name);
@@ -160,7 +161,7 @@ namespace Frontier
 
         private void RemoveEntity(EntityState e,int killerOwner,bool consumed,bool incapacitated=false)
         {
-            if(e==null||!e.Alive)return;bool concealed=e.stealth;int observed=0;
+            if(e==null||!e.Alive)return;bool concealed=e.stealth||InWoodlandCover(e);int observed=0;
             if(concealed)for(int player=0;player<Players.Length;player++)if(CanObserveStealth075(player,e))observed|=1<<player;
             e.stealth=false;e.dead=true;e.wagonFoundation=false;e.hp=0;e.texasFlagHealth=false;ClearHealing076(e);e.autoHeal=false;if(e.Healer)e.orders.Clear();ClearPatientHealingLinks076(e);
             InvalidateUniversityLinks(e);
@@ -183,6 +184,7 @@ namespace Frontier
             if(IsIncaRoadBuilding(e))InvalidateIncaRoads();
             if(e.def.id==NativeEmbassy)ReleaseEmbassyRecruitment(e);
             OnEntityRemoved(e);
+            OnTraditionLoss(e,!consumed&&!incapacitated?killerOwner:-1);
             if(e.def.id==TexasInspiringFlag)RefreshTexasFlagHealth();
             if(!consumed&&!incapacitated&&e.owner>=0&&e.def.kind!=EntityKind.Resource)
             {
@@ -226,6 +228,7 @@ namespace Frontier
             if(IsMatchEnded)return CommandResult.Fail("Match has ended");
             if(!IsPlayerActive(c.player))return CommandResult.Fail("Player is eliminated or resigned");
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
+            if(c.kind==CommandKind.CivilizationAction)return UseTradition(c);
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.FundCommerceContract)return FundCommerceContract(c);
             if(c.kind==CommandKind.SendAllyAid)return SendAllyAid(c);
@@ -498,6 +501,7 @@ namespace Frontier
                 float previousTime=Time;
                 Time+=dt;TickTreaty();ExpireCeasefire(previousTime);ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
                 TickDevelopmentIncome(previousTime);
+                TickTraditions(previousTime);
                 TickWildlife(dt);
                 RebuildSpatial();RefreshBerberNomadGroups();
                 MaintainStealth075();

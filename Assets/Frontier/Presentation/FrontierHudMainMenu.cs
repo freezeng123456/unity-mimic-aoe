@@ -83,7 +83,7 @@ namespace Frontier
             MenuCaption(setup,"PLAYER",new Rect(194,169,400,24));
             MenuButton(setup,"YOU: "+game.Rules.Civ(game.PlayerCivilization).name,new Rect(190,204,440,48),
                 ()=>ShowCivilizations(false,0),selector:true);
-            var summary=Label(setup,game.Rules.Civ(game.PlayerCivilization).description,new Rect(194,267,470,77),16,MenuSoftText);
+            var summary=Label(setup,game.Rules.Civ(game.PlayerCivilization).description+"\n"+TraditionLocation(game.PlayerCivilization),new Rect(194,267,470,77),16,MenuSoftText);
             summary.gameObject.name="Civilization summary";
             summary.resizeTextForBestFit=true;summary.resizeTextMinSize=13;summary.resizeTextMaxSize=16;
             summary.horizontalOverflow=HorizontalWrapMode.Wrap;summary.verticalOverflow=VerticalWrapMode.Truncate;

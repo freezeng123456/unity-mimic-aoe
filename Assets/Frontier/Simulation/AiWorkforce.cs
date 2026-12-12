@@ -46,6 +46,7 @@ namespace Frontier
             }
             if(available.Count==0)return default;
             var routes=new AiGatherRoutes074(world,player,visibleEnemies);
+            var exchange=world.Players[player].civilization=="france"?world.TraditionSite(player):null;
             foreach(var resource in world.Entities)
             {
                 if(resource.def.waterborne||!world.GatherableResource(player,resource))continue;
@@ -141,6 +142,10 @@ namespace Frontier
                     if(count>=WorkersPerSource)continue;
                     float distance=(resource.position-worker.position).sqrMagnitude;
                     float score=distance+(resource.def.resource==(ResourceKind)kind?0:4000)+count*25;
+                    // Prefer exchange hinterland over a slightly closer tree,
+                    // never over a missing resource or an unsafe route.
+                    if(exchange!=null&&worker.def.id=="coureur"&&resource.def.id is "tree" or "deer" or "berry"&&
+                        (resource.position-exchange.position).sqrMagnitude<=28*28)score-=360;
                     if(resource.def.id.StartsWith("crate_")&&distance<24*24)score-=4500;
                     if(score<bestScore&&routes.CanGather(worker,resource)){bestScore=score;best=resource;}
                 }

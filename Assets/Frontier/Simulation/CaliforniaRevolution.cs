@@ -86,7 +86,8 @@ namespace Frontier
 
         private void TickMexicanHacienda(EntityState estate, float dt)
         {
-            Credit(estate.owner, ResourceKind.Food, MexicanHaciendaFoodRate(estate) * dt, estate.id, estate.id, "HaciendaIncome");
+            float output=MexicanHaciendaFoodRate(estate)*dt;
+            if(!RaiseCalves(estate,output))Credit(estate.owner,ResourceKind.Food,output,estate.id,estate.id,"HaciendaIncome");
             if (!HasCaliforniaRevolt(estate.owner) || !Players[estate.owner].technologies.Contains(HaciendasPermit)) return;
 
             EntityState crate = null;

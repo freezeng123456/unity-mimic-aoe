@@ -243,7 +243,7 @@ namespace Frontier
             for(int i=0;i<4&&page*4+i<civs.Length;i++)
             {
                 var civ=civs[page*4+i];bool chosen=civ.id==(opponent?game.OpponentCivilization:game.PlayerCivilization);
-                Button(box,(chosen?"[SELECTED] ":"")+civ.name.ToUpperInvariant()+"\n\n"+civ.description,new Rect(25+(i%2)*414,135+(i/2)*198,400,184),()=>{game.SetRosterCivilization(opponent?1:0,civ.id);ShowMenu();},civ.description);
+                Button(box,(chosen?"[SELECTED] ":"")+civ.name.ToUpperInvariant()+"\n\n"+civ.description,new Rect(25+(i%2)*414,135+(i/2)*198,400,184),()=>{game.SetRosterCivilization(opponent?1:0,civ.id);ShowMenu();},TraditionLocation(civ.id)+"\n"+World.TraditionFor(civ.id).description);
             }
             Button(box,"PREVIOUS",new Rect(25,560,210,55),()=>ShowCivilizations(opponent,page-1),"",page>0);
             Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(255,560,210,55),()=>ShowCivilizations(opponent,page+1),"",page+1<pages);
@@ -419,10 +419,12 @@ namespace Frontier
                 else if(selected.def.id==World.PolishSejm&&selected.owner==game.ObserverPlayer&&selected.Complete)
                     selectedDetails+=$"\n{World.SejmResource(selected)} · {w.SejmPolicyRate(selected.owner):0.##} / second";
                 else if(selected.def.id==World.DanishCustomsHouse&&selected.owner==game.ObserverPlayer)
-                    selectedDetails+="\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
+                    selectedDetails+=w.TraditionSite(selected.owner)!=null?"\nCargo inspection · Active":
+                        "\n"+w.DanishDutyPerArrival(selected.owner).ToString("0")+" coin per rival delivery";
                 else if(selected.def.id==World.MexicanHacienda&&selected.owner==game.ObserverPlayer)
                 {
-                    selectedDetails+="\n"+w.MexicanHaciendaFoodRate(selected).ToString("0.##")+" food / second";
+                    selectedDetails+=w.TraditionSite(selected.owner)==selected?
+                        "\n"+w.TraditionStatus(selected,out _):"\n"+w.MexicanHaciendaFoodRate(selected).ToString("0.##")+" food / second";
                     if(w.HasTexasFortifiedHaciendas(selected.owner))
                         selectedDetails+=$"\n{w.GarrisonFirepowerCount(selected)}/{selected.def.garrison} firing crew · {w.Attack(selected):0} land attack";
                 }
@@ -474,6 +476,8 @@ namespace Frontier
                     float wait=w.SpyglassCooldownRemaining(p.id);
                     selectedDetails+="\nSpyglass: "+(wait>0?Mathf.CeilToInt(wait)+"s cooldown":selected.garrisonedIn==0?"READY":"Requires an unsheltered Pathfinder");
                 }
+                if(selected.owner==game.ObserverPlayer&&w.Players[selected.owner].age>=3)
+                    selectedDetails+=TraditionUnitNote(w,selected);
                 int defenders=selected.owner==game.ObserverPlayer?w.TexasAlamoDefenders(selected):0;
                 if(defenders>0)selectedDetails+=$"\nThe Alamo · {defenders} defenders if destroyed";
             }
@@ -592,6 +596,7 @@ namespace Frontier
                 if(!e.Complete){add("CANCEL BUILD",()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.CancelBuilding,actors=new[]{e.id}}),"Refund 75% of the original construction cost.",true);return;}
                 bool supportsBatch=false;
                 var world=game.World;int player=game.LocalPlayerSlot;
+                AddTraditionAction(e,player,ref n);
                 foreach(var d in game.Rules.entities)if(e.def.id!="factory"&&d.kind==EntityKind.Unit&&world.EntityAvailable(player,d))
                 {
                     int trainingAge=world.MinimumTrainingAge(player,d,e.def.id);
@@ -756,8 +761,8 @@ namespace Frontier
                 if(e.def.id=="town"&&world.AutoRecruitInterval(player)>0)
                 {
                     bool volunteers=world.AutoRecruitUnit(player)?.id==World.BrazilVolunteer;
-                    string title=volunteers?"AUTO VOLUNTEERS":world.AutoRecruitUnit(player)?.id==World.Yoruk?"AUTO YÖRÜKS":"AUTO SETTLERS";
-                    string tip=volunteers?"Each completed town center must have population space and safe exits for its volunteers. Toggle to pause or resume muster."
+                    string title=world.SchoolRecruiting(player)?"AUTO TROOPS":volunteers?"AUTO VOLUNTEERS":world.AutoRecruitUnit(player)?.id==World.Yoruk?"AUTO YÖRÜKS":"AUTO SETTLERS";
+                    string tip=world.SchoolRecruiting(player)?World.TraditionFor("ottoman").description:volunteers?"Each completed town center must have population space and safe exits for its volunteers. Toggle to pause or resume muster."
                         :"Free recruitment at each town center. Toggle to pause or resume. Worker limit, housing, safe exits and mosque technologies still apply.";
                     add(title+(e.autoRecruitPaused?": OFF":": ON"),()=>{
                         SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.ToggleRecruitment,actors=new[]{e.id}});InvalidateActions();
@@ -1359,6 +1364,8 @@ namespace Frontier
         {
             if(!shrine.Complete)return "Housing and income begin when construction finishes.";
             int animals=world.ShrineAnimalCount(shrine);
+            float export=world.PilgrimExport(shrine);
+            if(export>0)return $"Housing +{shrine.def.capacity} · Animals nearby {animals}\nExport · {export:0.00}/s";
             return $"Housing +{shrine.def.capacity} · Animals nearby {animals}\n{world.ShrineIncomeRate(shrine):0.##} {world.ShrineOutputResource(shrine).ToString().ToLowerInvariant()} per second";
         }
         private static string ObjectDescription(World world,EntityState entity,string original)
@@ -1570,6 +1577,7 @@ namespace Frontier
             var w=game.World;var unit=w.AutoRecruitUnit(town.owner);
             float seconds=w.AutoRecruitInterval(town.owner);string reason=w.AutoRecruitReason(town);
             string time=Mathf.Min(town.autoRecruitElapsed,seconds).ToString("0.0")+"/"+seconds.ToString("0.0")+"s";
+            if(w.SchoolRecruiting(town.owner))return unit.name+" · "+time+"\n"+(reason==""?"Mustering automatically":reason);
             if(unit?.id==World.BrazilVolunteer)return "Volunteers ×"+w.AutoRecruitBatch(town.owner)+": "+time+"\n"+(reason==""?"Mustering automatically":reason);
             int workers=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==town.owner&&e.Worker)workers++;
             return (unit?.id==World.Yoruk?"Free Yörüks: ":"Free settlers: ")+time+" · Workers "+workers+"/"+w.WorkerLimit(town.owner)+"\n"+(reason==""?"Recruiting automatically":reason);

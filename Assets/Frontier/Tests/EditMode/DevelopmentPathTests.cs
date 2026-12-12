@@ -108,7 +108,8 @@ namespace Frontier.Tests
                 p.deck.Clear();p.deck.AddRange(DeckLibrary.Preset(w.Rules,p.civilization,preset));
             }
             var match=new MatchSimulation(w,0,1);
-            var ages=new float[2];var picks=new float[2];
+            var ages=new float[2];var picks=new float[2];var activation=new float[2];
+            int eventCursor=0;bool sale=false,recruit=false;
             for(int i=0;i<9600&&match.Step();i++)
             {
                 for(int player=0;player<2;player++)
@@ -117,9 +118,19 @@ namespace Frontier.Tests
                     if(ages[player]==0&&p.age>=3)ages[player]=w.Time;
                     if(ages[player]!=0&&picks[player]==0&&p.technologies.Any(World.DevelopmentResearch))picks[player]=w.Time;
                 }
-                if(picks.All(v=>v>0))break;
+                for(;eventCursor<w.Events.Count;eventCursor++)
+                {
+                    var e=w.Events[eventCursor];
+                    if(e.kind=="TraditionUsed"&&activation[e.player]==0)activation[e.player]=w.Time;
+                    if(e.kind=="FurAuction"&&e.player==0)sale=true;
+                    if(e.kind=="SchoolRecruit"&&e.player==1)recruit=true;
+                }
+                if(picks.All(v=>v>0)&&sale&&recruit)break;
             }
-            TestContext.WriteLine("Age III "+string.Join(",",ages)+" route "+string.Join(",",picks));
+            TestContext.WriteLine("Age III "+string.Join(",",ages)+" route "+string.Join(",",picks)+
+                " tradition "+string.Join(",",activation)+" sale "+sale+" intake "+recruit);
+            Assert.IsTrue(sale,"France never sold pelts");
+            Assert.IsTrue(recruit,"Ottoman school never trained a soldier");
             for(int i=0;i<2;i++)
             {
                 Assert.Greater(ages[i],0);

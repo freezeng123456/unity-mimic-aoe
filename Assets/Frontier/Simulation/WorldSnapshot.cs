@@ -349,6 +349,7 @@ namespace Frontier
             for(int i=0;i<count;i++)
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
+                Require(ValidTradition(s,p.state),"civilization action state");
                 Require(ValidBuildingSightings(rules,s,i,teams),"enemy building sightings");
                 Require(ValidResourceSightings(rules,s,p),"resource sightings");
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
@@ -933,6 +934,7 @@ namespace Frontier
                 }
                 if(independence&&definition.id=="trade_post")
                     Require(e.tradeMode>=ResourceKind.None&&e.tradeMode<=ResourceKind.Coin&&(s.tradeRouteTier>0||e.tradeMode==ResourceKind.None),"Independence trade delivery");
+                Require(ValidTraditionEntity(s,e,definition.id),"civilization cargo or mine");
                 if(definition.id=="trade_post"&&e.tradeMode==ResourceKind.Influence)
                     Require(e.owner>=0&&AllowsTradeInfluence(rules,s.players[e.owner].state.civilization,s.tradeRouteTier,independence),
                         "African trade route Influence delivery");
