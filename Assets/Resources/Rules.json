@@ -26717,6 +26717,743 @@
       ],
       "health": 0.08,
       "speed": 0.08
+    },
+    {
+      "id": "supply_order_coast",
+      "name": "Parish Fair",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Market at delivery for 100 more coin.",
+      "civilization": "coast",
+      "building": "house",
+      "age": 4,
+      "requires": "prosperity_coast",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_coast",
+      "name": "Shire Levy",
+      "description": "4 × Longbowman + 2 × Pikeman. Age V orders add 1 × Pikeman. Uses housing and the rally point. Rangers replace modernized Longbows.",
+      "civilization": "coast",
+      "building": "house",
+      "age": 4,
+      "requires": "doctrine_coast",
+      "cost": {
+        "food": 324,
+        "wood": 234
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_river",
+      "name": "Canal Timber",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Trading Post at delivery for 100 more food.",
+      "civilization": "river",
+      "building": "bank",
+      "age": 4,
+      "requires": "prosperity_river",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_river",
+      "name": "Quay Company",
+      "description": "2 × Ruyter + 3 × Halberdier. Age V orders add 1 × Halberdier. Uses housing and the rally point.",
+      "civilization": "river",
+      "building": "bank",
+      "age": 4,
+      "requires": "doctrine_river",
+      "cost": {
+        "food": 207,
+        "coin": 315
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_france",
+      "name": "Fur Auction",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Market at delivery for 100 more wood.",
+      "civilization": "france",
+      "building": "trade_post",
+      "age": 4,
+      "requires": "prosperity_france",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_france",
+      "name": "Vanguard Patrol",
+      "description": "2 × Cuirassier + 3 × Skirmisher. Age V orders add 1 × Skirmisher. Uses housing and the rally point.",
+      "civilization": "france",
+      "building": "trade_post",
+      "age": 4,
+      "requires": "doctrine_france",
+      "cost": {
+        "food": 432,
+        "coin": 432
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_ottoman",
+      "name": "Granary Convoy",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Market at delivery for 100 more coin.",
+      "civilization": "ottoman",
+      "building": "mosque",
+      "age": 4,
+      "requires": "prosperity_ottoman",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_ottoman",
+      "name": "Gate Company",
+      "description": "4 × Janissary + 2 × Abus Gunner. Age V orders add 1 × Abus Gunner. Uses housing and the rally point.",
+      "civilization": "ottoman",
+      "building": "mosque",
+      "age": 4,
+      "requires": "doctrine_ottoman",
+      "cost": {
+        "food": 450,
+        "coin": 270
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_wayfarer",
+      "name": "Relay Fares",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Stable at delivery for 100 more food.",
+      "civilization": "wayfarer",
+      "building": "waystation",
+      "age": 4,
+      "requires": "prosperity_wayfarer",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_wayfarer",
+      "name": "Road Escort",
+      "description": "3 × Road Outrider + 2 × Caravan Escort. Age V orders add 1 × Caravan Escort. Uses housing and the rally point.",
+      "civilization": "wayfarer",
+      "building": "waystation",
+      "age": 4,
+      "requires": "doctrine_wayfarer",
+      "cost": {
+        "food": 346,
+        "wood": 72,
+        "coin": 148
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_highland",
+      "name": "Sawmill Contract",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Trading Post at delivery for 100 more coin.",
+      "civilization": "highland",
+      "building": "workshop",
+      "age": 4,
+      "requires": "prosperity_highland",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_highland",
+      "name": "Ridge Train",
+      "description": "1 × Guild Culverin + 4 × Pavise Guard. Age V orders add 1 × Pavise Guard. Uses housing and the rally point.",
+      "civilization": "highland",
+      "building": "workshop",
+      "age": 4,
+      "requires": "doctrine_highland",
+      "cost": {
+        "food": 270,
+        "wood": 297,
+        "coin": 270
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_portuguese",
+      "name": "Shipyard Timber",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed River Dock at delivery for 100 more coin.",
+      "civilization": "portuguese",
+      "building": "town",
+      "age": 4,
+      "requires": "prosperity_portuguese",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_portuguese",
+      "name": "Harbor Watch",
+      "description": "1 × Organ Gun + 4 × Cassador. Age V orders add 1 × Cassador. Uses housing and the rally point.",
+      "civilization": "portuguese",
+      "building": "town",
+      "age": 4,
+      "requires": "doctrine_portuguese",
+      "cost": {
+        "food": 234,
+        "wood": 90,
+        "coin": 414
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_spanish",
+      "name": "Orchard Harvest",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Trading Post at delivery for 100 more wood.",
+      "civilization": "spanish",
+      "building": "church",
+      "age": 4,
+      "requires": "prosperity_spanish",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_spanish",
+      "name": "Crown Riders",
+      "description": "2 × Lancer + 4 × Rodelero. Age V orders add 1 × Rodelero. Uses housing and the rally point.",
+      "civilization": "spanish",
+      "building": "church",
+      "age": 4,
+      "requires": "doctrine_spanish",
+      "cost": {
+        "food": 432,
+        "coin": 306
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_german",
+      "name": "Stud Farm Stores",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Market at delivery for 100 more wood.",
+      "civilization": "german",
+      "building": "stable",
+      "age": 4,
+      "requires": "prosperity_german",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_german",
+      "name": "Wagon Column",
+      "description": "1 × War Wagon + 3 × Uhlan. Age V orders add 1 × Uhlan. Uses housing and the rally point.",
+      "civilization": "german",
+      "building": "stable",
+      "age": 4,
+      "requires": "doctrine_german",
+      "cost": {
+        "food": 274,
+        "coin": 414
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_swedish",
+      "name": "Iron Auction",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Market at delivery for 100 more food.",
+      "civilization": "swedish",
+      "building": "torp",
+      "age": 4,
+      "requires": "prosperity_swedish",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_swedish",
+      "name": "Foundry Guard",
+      "description": "1 × Leather Cannon + 4 × Carolean. Age V orders add 1 × Carolean. Uses housing and the rally point.",
+      "civilization": "swedish",
+      "building": "torp",
+      "age": 4,
+      "requires": "doctrine_swedish",
+      "cost": {
+        "food": 504,
+        "wood": 90,
+        "coin": 144
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_japanese",
+      "name": "Cedar Offering",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Market at delivery for 100 more food.",
+      "civilization": "japanese",
+      "building": "shrine",
+      "age": 4,
+      "requires": "prosperity_japanese",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_japanese",
+      "name": "Castle Guard",
+      "description": "2 × Samurai + 4 × Ashigaru Musketeer. Age V orders add 1 × Ashigaru Musketeer. Uses housing and the rally point.",
+      "civilization": "japanese",
+      "building": "shrine",
+      "age": 4,
+      "requires": "doctrine_japanese",
+      "cost": {
+        "food": 486,
+        "coin": 306
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_chinese",
+      "name": "Canal Grain",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Trading Post at delivery for 100 more coin.",
+      "civilization": "chinese",
+      "building": "village",
+      "age": 4,
+      "requires": "prosperity_chinese",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_chinese",
+      "name": "Banner Detail",
+      "description": "3 × Changdao Swordsman + 4 × Arquebusier. Age V orders add 1 × Arquebusier. Uses housing and the rally point.",
+      "civilization": "chinese",
+      "building": "village",
+      "age": 4,
+      "requires": "doctrine_chinese",
+      "cost": {
+        "food": 382,
+        "coin": 338
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_indian",
+      "name": "Merchant Caravan",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Market at delivery for 100 more wood.",
+      "civilization": "indian",
+      "building": "caravanserai",
+      "age": 4,
+      "requires": "prosperity_indian",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_indian",
+      "name": "Pass Infantry",
+      "description": "4 × Gurkha + 3 × Sepoy. Age V orders add 1 × Sepoy. Uses housing and the rally point.",
+      "civilization": "indian",
+      "building": "caravanserai",
+      "age": 4,
+      "requires": "doctrine_indian",
+      "cost": {
+        "food": 428,
+        "coin": 328
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_russia",
+      "name": "Frontier Logging",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Stable at delivery for 100 more food.",
+      "civilization": "russia",
+      "building": "blockhouse",
+      "age": 4,
+      "requires": "prosperity_russia",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_russia",
+      "name": "Outpost Patrol",
+      "description": "2 × Cossack + 5 × Strelet. Age V orders add 1 × Strelet. Uses housing and the rally point.",
+      "civilization": "russia",
+      "building": "blockhouse",
+      "age": 4,
+      "requires": "doctrine_russia",
+      "cost": {
+        "food": 288,
+        "wood": 45,
+        "coin": 99
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_hausa",
+      "name": "Cattle Drive",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Trading Post at delivery for 100 more coin.",
+      "civilization": "hausa",
+      "building": "hausa_livestock_market",
+      "age": 4,
+      "requires": "prosperity_hausa",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_hausa",
+      "name": "Savanna Riders",
+      "description": "2 × Lifidi Knight + 3 × Fulani Archer. Age V orders add 1 × Fulani Archer. Uses housing and the rally point.",
+      "civilization": "hausa",
+      "building": "hausa_livestock_market",
+      "age": 4,
+      "requires": "doctrine_hausa",
+      "cost": {
+        "food": 418,
+        "wood": 94,
+        "coin": 171
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_ethiopia",
+      "name": "Upland Forestry",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Market at delivery for 100 more coin.",
+      "civilization": "ethiopia",
+      "building": "mountain_monastery",
+      "age": 4,
+      "requires": "prosperity_ethiopia",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_ethiopia",
+      "name": "Escarpment Guard",
+      "description": "3 × Shotel Warrior + 3 × Gascenya. Age V orders add 1 × Gascenya. Uses housing and the rally point.",
+      "civilization": "ethiopia",
+      "building": "mountain_monastery",
+      "age": 4,
+      "requires": "doctrine_ethiopia",
+      "cost": {
+        "food": 364,
+        "coin": 162
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_inca",
+      "name": "High Road Toll",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Market at delivery for 100 more food.",
+      "civilization": "inca",
+      "building": "inca_tambo",
+      "age": 4,
+      "requires": "prosperity_inca",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_inca",
+      "name": "Pass Company",
+      "description": "2 × Terrace Maulguard + 4 × Cord Thrower. Age V orders add 1 × Cord Thrower. Uses housing and the rally point.",
+      "civilization": "inca",
+      "building": "inca_tambo",
+      "age": 4,
+      "requires": "doctrine_inca",
+      "cost": {
+        "food": 502,
+        "coin": 344
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_haudenosaunee",
+      "name": "Woodland Hunt",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed Trading Post at delivery for 100 more wood.",
+      "civilization": "haudenosaunee",
+      "building": "haud_longhouse",
+      "age": 4,
+      "requires": "prosperity_haudenosaunee",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_haudenosaunee",
+      "name": "Woodland Scouts",
+      "description": "3 × Woodland Marksman + 3 × Forest Archer. Age V orders add 1 × Forest Archer. Uses housing and the rally point.",
+      "civilization": "haudenosaunee",
+      "building": "haud_longhouse",
+      "age": 4,
+      "requires": "doctrine_haudenosaunee",
+      "cost": {
+        "food": 338,
+        "wood": 108,
+        "coin": 148
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_aztec",
+      "name": "Reed Barges",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Market at delivery for 100 more food.",
+      "civilization": "aztec",
+      "building": "aztec_chinampa",
+      "age": 4,
+      "requires": "prosperity_aztec",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_aztec",
+      "name": "Dike Guard",
+      "description": "2 × Embankment Sapper + 4 × Causeway Guard. Age V orders add 1 × Causeway Guard. Uses housing and the rally point.",
+      "civilization": "aztec",
+      "building": "aztec_chinampa",
+      "age": 4,
+      "requires": "doctrine_aztec",
+      "cost": {
+        "food": 432,
+        "wood": 279,
+        "coin": 90
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_italian",
+      "name": "Guild Timber",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Trading Post at delivery for 100 more coin.",
+      "civilization": "italian",
+      "building": "italian_loggia",
+      "age": 4,
+      "requires": "prosperity_italian",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_italian",
+      "name": "Guild Militia",
+      "description": "4 × Guild Billman + 3 × Skirmisher. Age V orders add 1 × Skirmisher. Uses housing and the rally point.",
+      "civilization": "italian",
+      "building": "italian_loggia",
+      "age": 4,
+      "requires": "doctrine_italian",
+      "cost": {
+        "food": 414,
+        "wood": 126,
+        "coin": 216
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_malta",
+      "name": "Harbor Relief",
+      "description": "Collect crates here: 290 food (410 in V). Own a completed River Dock at delivery for 100 more wood.",
+      "civilization": "malta",
+      "building": "malta_relief_hall",
+      "age": 4,
+      "requires": "prosperity_malta",
+      "cost": {
+        "wood": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_malta",
+      "name": "Relief Detail",
+      "description": "4 × Harbor Warden + 1 × Order Surgeon. Age V orders add 1 × Order Surgeon. Uses housing and the rally point.",
+      "civilization": "malta",
+      "building": "malta_relief_hall",
+      "age": 4,
+      "requires": "doctrine_malta",
+      "cost": {
+        "food": 310,
+        "coin": 166
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_lakota",
+      "name": "Camp Supplies",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Trading Post at delivery for 100 more food.",
+      "civilization": "lakota",
+      "building": "lakota_teepee",
+      "age": 4,
+      "requires": "prosperity_lakota",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_lakota",
+      "name": "Prairie Riders",
+      "description": "2 × Axe Rider + 3 × Bow Rider. Age V orders add 1 × Bow Rider. Uses housing and the rally point.",
+      "civilization": "lakota",
+      "building": "lakota_teepee",
+      "age": 4,
+      "requires": "doctrine_lakota",
+      "cost": {
+        "food": 472,
+        "coin": 279
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_usa",
+      "name": "Federal Auction",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Market at delivery for 100 more wood.",
+      "civilization": "usa",
+      "building": "usa_federal_armory",
+      "age": 4,
+      "requires": "prosperity_usa",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_usa",
+      "name": "Rifle Company",
+      "description": "4 × Federal Regular + 2 × Long Rifleman. Age V orders add 1 × Long Rifleman. Uses housing and the rally point.",
+      "civilization": "usa",
+      "building": "usa_federal_armory",
+      "age": 4,
+      "requires": "doctrine_usa",
+      "cost": {
+        "food": 351,
+        "coin": 261
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_mexico",
+      "name": "Ranch Auction",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed Stable at delivery for 100 more food.",
+      "civilization": "mexico",
+      "building": "mx_hacienda",
+      "age": 4,
+      "requires": "prosperity_mexico",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_mexico",
+      "name": "Ranch Patrol",
+      "description": "2 × Vaquero + 4 × District Guard. Age V orders add 1 × District Guard. Uses housing and the rally point.",
+      "civilization": "mexico",
+      "building": "mx_hacienda",
+      "age": 4,
+      "requires": "doctrine_mexico",
+      "cost": {
+        "food": 448,
+        "coin": 268
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_denmark",
+      "name": "Strait Dues",
+      "description": "Collect crates here: 290 coin (410 in V). Own a completed River Dock at delivery for 100 more wood.",
+      "civilization": "denmark",
+      "building": "dk_customs_house",
+      "age": 4,
+      "requires": "prosperity_denmark",
+      "cost": {
+        "food": 110,
+        "wood": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_denmark",
+      "name": "Fjord Patrol",
+      "description": "4 × Strait Guard + 2 × Fjord Ranger. Age V orders add 1 × Fjord Ranger. Uses housing and the rally point.",
+      "civilization": "denmark",
+      "building": "dk_customs_house",
+      "age": 4,
+      "requires": "doctrine_denmark",
+      "cost": {
+        "food": 382,
+        "coin": 225
+      },
+      "time": 55
+    },
+    {
+      "id": "supply_order_poland",
+      "name": "Estate Timber",
+      "description": "Collect crates here: 290 wood (410 in V). Own a completed Stable at delivery for 100 more food.",
+      "civilization": "poland",
+      "building": "pl_folwark",
+      "age": 4,
+      "requires": "prosperity_poland",
+      "cost": {
+        "food": 110,
+        "coin": 70
+      },
+      "time": 70
+    },
+    {
+      "id": "company_order_poland",
+      "name": "Estate Retinue",
+      "description": "2 × Winged Lancer + 3 × County Rifleman. Age V orders add 1 × County Rifleman. Uses housing and the rally point.",
+      "civilization": "poland",
+      "building": "pl_folwark",
+      "age": 4,
+      "requires": "doctrine_poland",
+      "cost": {
+        "food": 454,
+        "coin": 333
+      },
+      "time": 55
     }
   ],
   "cards": [

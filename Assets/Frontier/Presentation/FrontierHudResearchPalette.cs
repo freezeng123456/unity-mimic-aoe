@@ -37,7 +37,7 @@ namespace Frontier
         {
             var world=game.World;var player=world.Players[game.LocalPlayerSlot];var choices=new List<TechDef>();
             foreach(var technology in game.Rules.techs)
-                if(technology.levyCount==0&&technology.id!=World.IncaTerraceFestival&&world.ResearchBuilding(technology)==producer.def.id&&
+                if(!World.IsCivicOrder(technology.id)&&technology.levyCount==0&&technology.id!=World.IncaTerraceFestival&&world.ResearchBuilding(technology)==producer.def.id&&
                     world.ResearchFitsRevolution(player.id,technology)&&!world.DevelopmentExcluded(player.id,technology)&&
                     (technology.id is not (World.BritishArtilleryEngineers or World.BritishArmyResearch)||world.HasHausaBritishAlliance(player.id))&&
                     (technology.id!=World.FactoryMassProduction||!world.HasTexasRobberBarons(player.id))&&
@@ -78,6 +78,12 @@ namespace Frontier
                 float seconds=world.ResearchSeconds(technology,player);
                 string tooltip=price+" · "+seconds.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
+                if(World.DevelopmentResearch(technology.id))
+                {
+                    var path=World.DevelopmentFor(technology.civilization);
+                    var order=game.Rules.Tech((technology.id==path.economy?"supply_order_":"company_order_")+technology.civilization);
+                    if(order!=null)tooltip+="\nIV orders · "+game.Rules.Entity(order.building).name+" · "+order.name;
+                }
                 if(world.HasSonghaiAlliance(player)&&technology.id is (World.TimbuktuChronicle or World.MansaMusaEpic)&&
                     !world.Players[player].technologies.Contains(technology.id))
                     tooltip+="\nCurrent return · "+world.SonghaiPayout(player,technology.id).ToString("0.#")+
@@ -103,7 +109,8 @@ namespace Frontier
 
         private void SubmitResearch(int producerId,string technology)
         {
-            if(!researchPaletteOpen||!game.CanSubmitOrders||game.World==null||researchPaletteProducer!=producerId||game.Controls.FirstSelected?.id!=producerId)return;
+            if(!World.IsCivicOrder(technology)&&(!researchPaletteOpen||researchPaletteProducer!=producerId))return;
+            if(!game.CanSubmitOrders||game.World==null||game.Controls.FirstSelected?.id!=producerId)return;
             int player=game.LocalPlayerSlot;string match=game.MatchId,key=ResearchPendingKey(technology);
             if(pendingResearch.Contains(key))return;
             string reason=game.World.ProductionReason(player,game.World.Get(producerId),technology,true);

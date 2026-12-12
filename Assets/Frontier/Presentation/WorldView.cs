@@ -134,6 +134,7 @@ namespace Frontier
             // their original ground. Never place a flat plane over a carved bank.
             terrain.Find("Ground").GetComponent<MeshRenderer>().enabled=game.World==null||!game.World.Layout.HasScenario&&!game.World.Layout.HasLandRelief&&(!game.World.Layout.HasWater||game.World.MapId==MapTopology.River);
             riverTerrain=WaterPresentation.BuildTerrain(terrain,game.World);
+            RefreshLandscapeEdge(game.World);
             ResetTerrainFog();
             ResetSignalBeacon(game.World);
             ResetMinimap(game.World);

@@ -43,7 +43,7 @@ namespace Frontier
 
         static Cost MosqueResearchCost(TechDef technology, bool hasDiscount)
         {
-            if (!hasDiscount || technology.building != "mosque") return technology.cost;
+            if (!hasDiscount || technology.building != "mosque" || IsCivicOrder(technology.id)) return technology.cost;
             float multiplier = IsPalaceResearch(technology.id) ? .70f : .50f;
             var cost = technology.cost * multiplier;
             return new Cost(Mathf.Round(cost.food), Mathf.Round(cost.wood), Mathf.Round(cost.coin));

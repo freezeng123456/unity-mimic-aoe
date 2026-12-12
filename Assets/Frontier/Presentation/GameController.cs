@@ -7,7 +7,7 @@ namespace Frontier
 {
     public sealed partial class GameController : MonoBehaviour
     {
-        public const int ClientBuild=325;
+        public const int ClientBuild=326;
         public World World { get; private set; }
         public RuleCatalog Rules { get; private set; }
         public WorldView View { get; private set; }

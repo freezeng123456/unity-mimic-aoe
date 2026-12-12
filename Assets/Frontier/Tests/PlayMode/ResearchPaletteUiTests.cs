@@ -33,6 +33,20 @@ namespace Frontier.Tests
             Assert.AreEqual(expected.coin,actual.coin,.001f,"coin");
         }
 
+        [UnityTest] public IEnumerator AgeFourTradePostPlacesPaidOrderFromItsOwnCommandBar()
+        {
+            var w=game.World;var p=w.Players[0];p.civilization="france";p.age=4;
+            p.resources=new Cost(2000,2000,2000);p.technologies.Add("prosperity_france");
+            var site=SpawnHere("trade_post",0);game.Controls.Select(site);yield return Ready();
+            var order=w.CivicOrderFor(0);
+            var button=Commands().Single(b=>Tooltip(b)?.Contains(order.description)==true);
+            Assert.IsTrue(button.interactable);
+            int before=Payments();yield return Click(ButtonCenter(button));
+            Assert.AreEqual(order.id,site.queue.Single().item);
+            Assert.AreEqual(before+1,Payments());
+            Assert.IsFalse(game.Hud.IsResearchPaletteOpen);
+        }
+
         [UnityTest] public IEnumerator TownOffersBothDevelopmentPathsThenLocksTheAlternative()
         {
             var w=game.World;var p=w.Players[0];p.age=3;p.resources=new Cost(2000,2000,2000);

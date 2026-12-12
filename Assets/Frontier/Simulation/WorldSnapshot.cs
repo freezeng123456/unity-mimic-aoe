@@ -59,6 +59,7 @@ namespace Frontier
         {
             beforeFishTraps=beforeFieldWorks=beforePalisades=false;
             var previous=Clone(rules);
+            if(World.RemoveCivicOrders(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveDevelopmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveRegionalShipmentRules(previous)&&hash==RulesHash(previous))return true;
             if(World.RemoveHausaBritishRules(previous)&&hash==RulesHash(previous))return true;
@@ -263,6 +264,7 @@ namespace Frontier
         {
             static void Require(bool valid,string message){if(!valid)throw new ArgumentException("Invalid saved match: "+message);}
             Require(rules!=null&&s!=null,"missing state");Require(s.schema==2||s.schema==3||s.schema==5||s.schema==WorldSnapshot.CurrentSchema,"unsupported schema");
+            var orderOwners=new HashSet<int>();
             var developmentOwners=new HashSet<int>();
             bool ValidDevelopment(int player,string id)
             {
@@ -534,6 +536,7 @@ namespace Frontier
                 var berberaRewards=new HashSet<string>();
                 foreach(var technology in p.technologies)
                 {
+                    Require(!IsCivicOrder(technology),"orders cannot be permanent technologies");
                     if(DevelopmentResearch(technology))Require(ValidDevelopment(p.state.id,technology),"development path ownership");
                     if(technology==FulaniCharter||FulaniResearch(technology))
                         Require(rules.Tech(technology)!=null&&ValidFulaniOwner(p),"Fulani technology ownership");
@@ -1165,6 +1168,21 @@ namespace Frontier
                 foreach(var job in saved.queue)
                 {
                     Require(job!=null&&SnapshotCodec.Finite(job.elapsed)&&job.elapsed>=0&&SnapshotCodec.Finite(job.duration)&&job.duration>=0&&SnapshotCodec.Finite(job.paid)&&job.count>0,"production");
+                    if(IsCivicOrder(job.item))
+                    {
+                        var order=rules.Tech(job.item);
+                        Require(job.kind=="Research"&&order!=null&&e.Alive&&e.Complete&&e.owner>=0&&
+                            definition.id==order.building&&orderOwners.Add(e.owner),"civic order producer");
+                        var owner=s.players[e.owner];var path=DevelopmentFor(owner.state.civilization);
+                        Require(path!=null&&owner.state.civilization==order.civilization&&owner.state.age>=order.age&&
+                            Array.IndexOf(owner.technologies,order.requires)>=0&&job.paid.Equals(order.cost)&&
+                            job.duration==order.time&&job.elapsed<=job.duration,"civic order receipt");
+                        int standard=path.leadCount+path.escortCount;
+                        Require(order.requires==path.economy?job.count==1&&job.population==0:
+                            (job.count==standard||owner.state.age>=5&&job.count==standard+1)&&
+                            job.population==CompanyPopulation(rules,path,job.count,owner.technologies)&&
+                            job.population<=owner.state.reservedPopulation,"civic order strength");
+                    }
                     if(DevelopmentResearch(job.item))
                         Require(job.kind=="Research"&&definition.id=="town"&&e.Complete&&e.Alive&&job.count==1&&
                             ValidDevelopment(e.owner,job.item),"development path queue");

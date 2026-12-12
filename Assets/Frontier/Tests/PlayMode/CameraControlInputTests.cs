@@ -5,11 +5,56 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Frontier.Tests
 {
     public sealed class CameraControlInputTests : NativeInputFixture
     {
+        [UnityTest] public IEnumerator CornersKeepTheirTargetAndNeverExposeTheCameraClearBuffer()
+        {
+            var camera=game.GameCamera;
+            var original=camera.backgroundColor;
+            var previous=RenderTexture.active;
+            var frame=new RenderTexture(360,200,24);
+            var read=new Texture2D(360,200,TextureFormat.RGBA32,false);
+            try
+            {
+                foreach(var map in new[]{MapTopology.TwinTrails,MapTopology.CoralIsles,MapTopology.Highlands})
+                {
+                    game.SelectedMap=map;game.StartMatch();game.enabled=false;
+                    camera.backgroundColor=Color.magenta;
+                    yield return Ready();
+                    for(int corner=0;corner<4;corner++)
+                    {
+                        var focus=new Vector2((corner&1)==0?7:121,(corner&2)==0?7:121);
+                        camera.aspect=corner==2?2.35f:corner==1?4f/3:16f/9;
+                        var orbit=new Vector2(new[]{0,45,134,-71}[corner],corner==3?22:-12);
+                        game.Controls.RestoreCamera(focus,corner==0?26:corner==1?12:47,orbit);
+                        var target=camera.WorldToViewportPoint(new Vector3(focus.x,game.World.SurfaceHeight(focus),focus.y));
+                        Assert.That(target.x,Is.InRange(.16f,.84f),map);
+                        Assert.That(target.y,Is.InRange(.24f,.84f),map);
+                        RenderPipeline.SubmitRenderRequest(camera,new UniversalRenderPipeline.SingleCameraRequest{destination=frame});
+                        yield return null;
+                        RenderTexture.active=frame;read.ReadPixels(new Rect(0,0,360,200),0,0);read.Apply();
+                        RenderTexture.active=previous;
+                        var capture=System.Environment.GetEnvironmentVariable("FRONTIER_EDGE_CAPTURE");
+                        if(!string.IsNullOrEmpty(capture))
+                            System.IO.File.WriteAllBytes(System.IO.Path.Combine(capture,map+"-"+corner+".png"),read.EncodeToPNG());
+                        var pixels=read.GetPixels32();
+                        Assert.IsFalse(pixels.Any(c=>c.r>210&&c.g<50&&c.b>210),map+" clear pixels "+corner);
+                        Assert.IsTrue(pixels.Any(c=>c.g>55&&c.b>30),map+" empty frame "+corner);
+                    }
+                }
+            }
+            finally
+            {
+                camera.ResetAspect();camera.backgroundColor=original;RenderTexture.active=previous;
+                frame.Release();Object.Destroy(frame);Object.Destroy(read);
+            }
+        }
+
         [UnityTest] public IEnumerator EdgeHoverRespectsButtonsAndMinimapButNotPassiveHudPanels()
         {
             yield return Ready();

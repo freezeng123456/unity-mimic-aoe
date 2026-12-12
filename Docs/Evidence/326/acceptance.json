@@ -1,0 +1,287 @@
+{
+  "candidate": 326,
+  "baselineCommit": "85e44771140a54a488a7b8016cee83261544cbe3",
+  "unity": "6000.6.3f1",
+  "lanProtocol": 63,
+  "rules": {
+    "civs": 26,
+    "entities": 414,
+    "techs": 760,
+    "cards": 683,
+    "ageChoices": 307
+  },
+  "development": {
+    "age": 3,
+    "civilizations": 26,
+    "mutuallyExclusiveResearch": 52,
+    "zhHansNameAndDescription": 52
+  },
+  "resourcesSha256": {
+    "Rules.json": "6850f37f5557d795ef41188806748541b78d381157b2ffe4128414dbbaaed561",
+    "Localization/zh-Hans.json": "0cf54df07009961e93fb80dd012e16adea0d066d194f4c38d204da95cf8d264b"
+  },
+  "orders": {
+    "age": 4,
+    "civilizations": 26,
+    "repeatableOrders": 52,
+    "zhHansNameAndDescription": 52
+  },
+  "testRuns": {
+    "EditMode": {
+      "passed": 180,
+      "total": 180,
+      "classes": {
+        "CivilizationProjectTests": 4,
+        "ClassicCivilizationRulesTests": 8,
+        "CombatRulesTests": 5,
+        "ContentExpansionRulesTests": 8,
+        "DevelopmentPathTests": 9,
+        "LanWire068Tests": 4,
+        "MapLayout063Tests": 28,
+        "Market073Tests": 32,
+        "NavalTransport065Tests": 5,
+        "RegionalSettlementTests": 4,
+        "RegionalShipmentTests": 3,
+        "RegionalTradeTests": 7,
+        "SeededLandMapTests": 9,
+        "SeededMap065Tests": 30,
+        "TradeMonopoly094Tests": 3,
+        "TradeRouteUpgrades096Tests": 5,
+        "WorldSaveTests": 16
+      },
+      "xmlSha256": "ca70365709024073fff9d0128903116b97a6bb4efca11679fa65d2e275dac086"
+    },
+    "PlayMode": {
+      "passed": 49,
+      "total": 49,
+      "classes": {
+        "AztecSkirmishTests": 1,
+        "CameraControlInputTests": 7,
+        "ExpansionIntegration066Tests": 4,
+        "GroupFormationInputTests": 2,
+        "HaudenosauneeSkirmishTests": 1,
+        "HausaBritishAllianceInputTests": 1,
+        "HausaHomeAllianceInputTests": 1,
+        "IncaSkirmishTests": 4,
+        "InterfaceLanguage262Tests": 1,
+        "LocalizedProgression263Tests": 3,
+        "NavalMissionInputTests": 1,
+        "Replay067IntegrationTests": 6,
+        "ResearchPaletteUiTests": 9,
+        "SaveLoadSessionTests": 1,
+        "SavedDeckLibraryUiTests": 1,
+        "UnexploredMovementInputTests": 6
+      },
+      "xmlSha256": "8927675e7fc5956ac830d1579c0ec2372a9e73190a04bdb5a9c1b77482cc9878"
+    }
+  },
+  "cornerRenderTests": {
+    "renderedFrames": 12,
+    "maps": [
+      "coral_isles",
+      "ethiopian_highlands",
+      "twin_trails"
+    ],
+    "targetVisible": true,
+    "clearPixelsDetected": false
+  },
+  "predefinedDecksValidated": 78,
+  "maps": [
+    "frontier",
+    "river",
+    "winding",
+    "tropical",
+    "tributaries",
+    "estuary",
+    "generated_river",
+    "generated_delta",
+    "generated_strait",
+    "ethiopian_highlands",
+    "sahel_caravan_plains",
+    "salt_basin",
+    "twin_trails",
+    "coral_isles"
+  ],
+  "native": {
+    "version": "0.25.0",
+    "build": "326",
+    "signatureVerified": true,
+    "managedSha256": "b6c402a9aaf75b363c2902ae10ccecb8653d00223f7fa3af2ea8192c0c66cf33",
+    "localArt": true,
+    "menu": {
+      "exit": 0,
+      "windows": 1,
+      "errors": []
+    },
+    "native": {
+      "exit": 0,
+      "windows": 1,
+      "errors": [],
+      "mapId": "twin_trails",
+      "seed": 314159,
+      "time": 971.0099487304688,
+      "reason": "quit",
+      "winner": -1,
+      "aiDifficulty": "standard",
+      "eventCount": 35605,
+      "autoplay": true,
+      "players": [
+        {
+          "civilization": "france",
+          "age": 3,
+          "population": 53,
+          "shipments": 8,
+          "kills": 28,
+          "tradeIncome": {
+            "food": 900.0,
+            "wood": 750.0,
+            "coin": 0.0
+          }
+        },
+        {
+          "civilization": "ottoman",
+          "age": 3,
+          "population": 32,
+          "shipments": 5,
+          "kills": 32,
+          "tradeIncome": {
+            "food": 0.0,
+            "wood": 0.0,
+            "coin": 0.0
+          }
+        }
+      ],
+      "tradeDeliveries": 28,
+      "research": [
+        [
+          "prosperity_france"
+        ],
+        [
+          "prosperity_ottoman"
+        ]
+      ],
+      "replay": {
+        "completeThroughQuit": true,
+        "anchors": 34,
+        "sha256": "ff7fedc84b8168b83166284d645b50352be4aad966f4d476c31b2e0303e615dc"
+      },
+      "tradeXp": [
+        280.0,
+        0
+      ],
+      "ageProgression": [
+        [
+          226,
+          1,
+          "Reached age 2"
+        ],
+        [
+          262,
+          0,
+          "Reached age 2"
+        ],
+        [
+          620,
+          0,
+          "Reached age 3"
+        ],
+        [
+          706,
+          1,
+          "Reached age 3"
+        ]
+      ],
+      "developmentEvents": [
+        {
+          "time": 626.4,
+          "player": 0,
+          "kind": "Payment",
+          "message": "Fur Exchanges: 0 F / 180 W / 140 C"
+        },
+        {
+          "time": 683.4,
+          "player": 0,
+          "kind": "ResearchComplete",
+          "message": "Fur Exchanges"
+        },
+        {
+          "time": 716.4,
+          "player": 1,
+          "kind": "Payment",
+          "message": "Endowment Mills: 0 F / 180 W / 140 C"
+        },
+        {
+          "time": 751.4,
+          "player": 1,
+          "kind": "ResearchComplete",
+          "message": "Endowment Mills"
+        }
+      ],
+      "developmentIncome": [
+        0,
+        0
+      ],
+      "timingSeconds": [
+        {
+          "civ": "france",
+          "ageIII": 620.1,
+          "payment": 626.4,
+          "waitToPayment": 6.3,
+          "completed": 683.4,
+          "route": "Fur Exchanges",
+          "waitToCompletion": 63.3
+        },
+        {
+          "civ": "ottoman",
+          "ageIII": 706.5,
+          "payment": 716.4,
+          "waitToPayment": 9.9,
+          "completed": 751.4,
+          "route": "Endowment Mills",
+          "waitToCompletion": 44.9
+        }
+      ]
+    },
+    "replay": {
+      "exit": 0,
+      "windows": 1,
+      "errors": []
+    }
+  },
+  "earlierAiTrial": {
+    "seed": 314159,
+    "map": "twin_trails",
+    "time": 972.0097045898438,
+    "age": [
+      4,
+      3
+    ],
+    "research": [
+      [
+        "prosperity_france"
+      ],
+      []
+    ],
+    "build": 325,
+    "timingSeconds": [
+      {
+        "civ": "france",
+        "ageIII": 620.1,
+        "payment": 688.8,
+        "waitToPayment": 68.7,
+        "completed": 741.0,
+        "route": "Fur Exchanges",
+        "waitToCompletion": 120.9
+      },
+      {
+        "civ": "ottoman",
+        "ageIII": 706.5,
+        "payment": null,
+        "waitToPayment": null,
+        "completed": null,
+        "route": null,
+        "waitToCompletion": null
+      }
+    ]
+  }
+}

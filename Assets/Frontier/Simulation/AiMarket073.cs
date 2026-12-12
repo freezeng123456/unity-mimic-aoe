@@ -54,7 +54,22 @@ namespace Frontier
             return Sell(world,player,market,selected,chosen);
         }
 
-        private static bool TryBridgeAge(World world,int player,EntityState market,Cost reserve,float goal)
+        internal static bool FundResearch(World world,int player,List<EntityState> own,Cost price,Cost reserve)
+        {
+            var market=own.Find(e=>e.def.id=="market"&&e.Alive&&e.Complete&&e.owner==player);
+            if(market==null||world.SharedTeamResources)return false;
+            var keep=price+reserve;
+            var stock=world.Players[player].resources;
+            if(stock.wood<keep.wood||stock.food<keep.food||stock.coin>=price.coin)return false;
+            // A sale must still leave food for the workforce and timber for housing.
+            keep.food=Mathf.Max(keep.food,price.food+120);
+            var owner=world.Players[player];
+            if(owner.populationCap<world.Rules.populationLimit&&owner.populationCap-owner.usedPopulation-owner.reservedPopulation<5)
+                keep.wood=Mathf.Max(keep.wood,price.wood+world.EntityCost(player,world.HousingDefinition(player)).wood);
+            return TryBridgeAge(world,player,market,keep,keep.coin,true);
+        }
+
+        private static bool TryBridgeAge(World world,int player,EntityState market,Cost reserve,float goal,bool research=false)
         {
             int max=world.Rules.market?.maxLots??0;
             var food=new MarketQuote[max+1];var wood=new MarketQuote[max+1];
@@ -78,7 +93,7 @@ namespace Frontier
                     if(!AiResourceContinuity072.CanSpend(world,player,sold,reserve)||!world.TeamAgeBudgetAllows(player,sold))continue;
                     if(f>0&&!Sell(world,player,market,ResourceKind.Food,f))return false;
                     if(w>0&&!Sell(world,player,market,ResourceKind.Wood,w))return f>0;
-                    world.Emit("AIStrategy",player,market.id,"Funded age coin with a market surplus");
+                    world.Emit("AIStrategy",player,market.id,research?"Funded development from a market surplus":"Funded age coin with a market surplus");
                     return true;
                 }
             }

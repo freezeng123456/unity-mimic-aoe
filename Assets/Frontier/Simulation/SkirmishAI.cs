@@ -208,19 +208,21 @@ namespace Frontier
                 else if(paidWorkers&&investWorkers&&!world.WorkerSourcesClosed(player)&&!saveForAge&&CanSpend(workerCost,new Cost()))
                     Send(new GameCommand{kind=CommandKind.Train,actors=new[]{town.id},item=workerDefinition.id,count=workerBatch});
             }
-            // Invest once before discretionary buildings and military batches consume the surplus.
-            // Keep the next age first if it is already funded or close to payment.
+            // Forecast the next research during the transition to age III, including wonders.
+            // Release the budget immediately on payment, on emergency or during a late age push.
+            bool enteringThird=p.age==2&&(world.PendingAgeWonder(player)!=null||
+                own.Exists(e=>e.queue.Exists(job=>job.kind=="Age"&&job.item=="3")));
             var savings=agePlan.Reserve;
             bool earlySavings=p.age==3&&agePlan.Saving&&p.resources.food<savings.food*.65f&&p.resources.coin<savings.coin*.75f;
-            if(!advancing&&!underAttack&&p.age>=3&&(!saveForAge||earlySavings))
+            var development=town!=null&&(enteringThird||!advancing&&(!saveForAge||earlySavings))?
+                world.PreferredDevelopment(player,commerce,enteringThird):null;
+            Cost pathReserve=default;
+            if(development!=null)
             {
-                // A steady villager queue would otherwise postpone this choice until the population cap.
-                var council=own.Find(e=>e.def.id=="town"&&e.Alive&&e.Complete&&
-                    (e.queue.Count==0||e.queue.Count==1&&e.queue[0].kind=="Train"&&e.queue[0].item==workerDefinition.id));
-                var path=council==null?null:world.PreferredDevelopment(player,commerce);
-                if(path!=null&&world.ProductionReason(player,council,path.id,true)==""&&
-                    CanSpend(world.ResearchCost(path,player),politicalReserve+(paidWorkers&&investWorkers?workerCost:new Cost()),path.id))
-                    Send(new GameCommand{kind=CommandKind.Research,actors=new[]{council.id},item=path.id});
+                var price=world.ResearchCost(development,player);
+                var reserve=politicalReserve+(paidWorkers&&investWorkers?workerCost:new Cost());
+                if(!enteringThird&&TryDevelopment(own,workerDefinition,development,price,reserve,underAttack))development=null;
+                else if(!underAttack)pathReserve=price;
             }
             if((portuguese||treaty)&&paidWorkers&&investWorkers&&!saveForAge)
                 RecruitExtraTownWorkers(own,town,workerDefinition,workerGoal);
@@ -259,7 +261,7 @@ namespace Frontier
             Cost monopolyReserve=monopoly&&!underAttack&&world.TradeMonopolyReason(player,checkCost:false)==""
                 ?World.TradeMonopolyCost:new Cost();
             Cost advancementReserve=agePlan.Reserve+politicalReserve;
-            Cost progressReserve=advancementReserve+monopolyReserve;
+            Cost progressReserve=advancementReserve+monopolyReserve+pathReserve;
             Cost workerReserve=!world.WorkerSourcesClosed(player)&&paidWorkers&&town!=null&&town.Complete&&town.queue.Count==0&&investWorkers&&!saveForAge?workerCost:new Cost();
             string hausaBuilding=hausa&&town?.Complete==true&&!underAttack?HausaBuildingNeeded(own,p.age,workers.Count,saveForAge):"";
             if(universityBuilder&&hausaBuilding==World.HausaUniversity)hausaBuilding="";
@@ -297,6 +299,17 @@ namespace Frontier
                     if(World.IsPalaceResearch(reward.technology))
                         housingMargin=Math.Max(housingMargin,reward.count*world.PopulationCost(player,world.Rules.Entity(reward.unit)));
             var recovery=continuity.Evaluate();
+            if(p.age>=4&&!saveForAge&&!underAttack&&!recovery.TownRecovery&&!recovery.TownAtRisk&&
+                world.CivicOrderFor(player) is TechDef order)
+            {
+                var site=own.Find(e=>e.Complete&&e.Alive&&e.def.id==order.building&&e.queue.Count==0);
+                var path=World.DevelopmentFor(p.civilization);
+                bool canCollect=workers.Count>=4&&!own.Exists(e=>e.Alive&&e.def.id.StartsWith("crate_",StringComparison.Ordinal));
+                if(site!=null&&(order.requires==path.military||canCollect)&&
+                    CanSpend(world.ResearchCost(order,player),workerReserve+progressReserve+specialReserve)&&
+                    world.ProductionReason(player,site,order.id,true)=="")
+                    Send(new GameCommand{kind=CommandKind.Research,actors=new[]{site.id},item=order.id});
+            }
             Cost readyAge=p.age>=3&&!underAttack&&town?.Complete==true&&town.queue.Count==0?agePlan.Reserve:default;
             if(AiMarket073.TryRelieve(world,player,own,recovery,progressReserve+workerReserve+bankReserve+specialReserve,readyAge))
             {continuity.InvalidateSourceSurvey();recovery=continuity.Evaluate();}
@@ -447,6 +460,7 @@ namespace Frontier
                 continuity.Evaluate().ResourceNeed+monopolyReserve+independenceReserve+hausaReserve+ethiopianReserve+strategyDefenseCost+harborDefenseCost+landDefense.line.Cost+breach.line.Cost+
                 (indian||russian||p.civilization is World.Aztec or World.Haudenosaunee or World.Inca?siegeReserve:new Cost())+
                 (hausa?HausaHerdForecast(own,saveForAge):new Cost())+world.TeamAgeGatheringTarget(player);
+            if(development!=null)economyTarget+=world.ResearchCost(development,player);
             ChooseFactoryProduction(own,army,economyTarget,dt);
             if(world.HasTexasFortDrill(player))
                 foreach(var fort in own)
@@ -769,7 +783,7 @@ namespace Frontier
                 if(producer.queue.Count>0||saveForAge||underAttack&&soldierCount<6||medicalPriority&&producer.def.id=="mosque")continue;
                 foreach(var t in world.Rules.techs)
                 {
-                    if(World.DevelopmentResearch(t.id)||t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
+                    if(World.IsCivicOrder(t.id)||World.DevelopmentResearch(t.id)||t.healing>0||t.healerTrainSpeed>0||world.InfluenceCost(t.id)>0)continue; // Support budgets fund their own research.
                     if(t.id==World.IncaTerraceFestival&&(workers.Count<12||underAttack))continue;
                     if(world.ProductionReason(player,producer,t.id,true)!="")continue;
                     // Unit upgrades need a meaningful existing force; economy can invest sooner.
@@ -2231,6 +2245,35 @@ namespace Frontier
             return transferred.accepted
                 ?CommandResult.Ok($"Player {player+1} sent {World.AllyAidArrival(amount,world.Players[player].age)} {resource.ToString().ToLowerInvariant()}")
                 :transferred;
+        }
+
+        bool TryDevelopment(List<EntityState> own,EntityDef worker,TechDef path,Cost price,Cost reserve,bool underAttack)
+        {
+            var town=own.Find(e=>e.def.id=="town"&&e.Alive&&e.Complete&&
+                (e.queue.Count==0||e.queue.Count==1&&e.queue[0].kind=="Train"&&e.queue[0].item==worker.id));
+            if(town==null)return false;
+            var plan=continuity.Evaluate();
+            if(plan.TownRecovery||plan.TownAtRisk)return false;
+            if(underAttack)reserve+=new Cost(120,0,0);
+            var budget=plan.ProtectedReserve(reserve);
+            // A sheltered workforce cannot build the projected estate or trade route.
+            // Let the town use stock already on hand while keeping repairs, housing
+            // and a defensive unit funded. Never sell from this emergency margin.
+            if(world.CanAfford(player,price)&&own.Exists(e=>e.Worker&&e.garrisonedIn!=0))
+            {
+                int sheltered=0,working=0;
+                foreach(var settler in own)if(settler.Worker)
+                {
+                    if(settler.garrisonedIn!=0)sheltered++;else working++;
+                }
+                if(sheltered>working)
+                    budget=reserve+plan.RepairReserve+new Cost(0,world.EntityCost(player,world.HousingDefinition(player)).wood,60);
+            }
+            // Only sell surplus when the current quote pays for the complete order.
+            if(world.Players[player].resources.coin<price.coin&&world.ProductionReason(player,town,path.id,true).StartsWith("Need ",StringComparison.Ordinal))
+                AiMarket073.FundResearch(world,player,own,price,budget);
+            if(!AiResourceContinuity072.CanSpend(world,player,price,budget)||world.ProductionReason(player,town,path.id,true)!="")return false;
+            return Send(new GameCommand{kind=CommandKind.Research,actors=new[]{town.id},item=path.id}).accepted;
         }
 
         private bool CanSpend(Cost cost,Cost reserve,string consumer="",bool urgentDefense=false)

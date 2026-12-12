@@ -97,10 +97,56 @@ namespace Frontier.Tests
             Assert.Throws<ArgumentException>(()=>World.ValidateSnapshot(w.Rules,state));
         }
 
+        [Test] public void StandardAiUsesItsRouteFromAnUnmodifiedOpening()
+        {
+            var w=new World(Catalog.Load(),314159,"france","ottoman",5,MapTopology.TwinTrails);
+            // Mirror StartMatch: the local preset and the seeded opponent preset
+            // materially change pressure on the second town and its gatherers.
+            foreach(var p in w.Players)
+            {
+                string preset=p.id==0?"economy":DeckLibrary.OpponentPreset(p.civilization,314159,p.id);
+                p.deck.Clear();p.deck.AddRange(DeckLibrary.Preset(w.Rules,p.civilization,preset));
+            }
+            var match=new MatchSimulation(w,0,1);
+            var ages=new float[2];var picks=new float[2];
+            for(int i=0;i<9600&&match.Step();i++)
+            {
+                for(int player=0;player<2;player++)
+                {
+                    var p=w.Players[player];
+                    if(ages[player]==0&&p.age>=3)ages[player]=w.Time;
+                    if(ages[player]!=0&&picks[player]==0&&p.technologies.Any(World.DevelopmentResearch))picks[player]=w.Time;
+                }
+                if(picks.All(v=>v>0))break;
+            }
+            TestContext.WriteLine("Age III "+string.Join(",",ages)+" route "+string.Join(",",picks));
+            for(int i=0;i<2;i++)
+            {
+                Assert.Greater(ages[i],0);
+                Assert.That(picks[i]-ages[i],Is.InRange(30f,180f),"Late route for "+w.Players[i].civilization);
+            }
+        }
+
+        [Test] public void OttomanAiCanCloseAnExactDevelopmentGapWithoutFreeCoin()
+        {
+            var w=new World(Catalog.Load(),314159,"ottoman","france",5,MapTopology.TwinTrails);
+            var p=w.Players[0];p.age=3;p.resources=new Cost(161,475,4);
+            w.Spawn("market",0,new Vector2(37,16));
+            w.Spawn("mosque",0,new Vector2(30,10));
+            var ai=new SkirmishAI(w,0);ai.Tick(.1f);
+            Assert.AreEqual(200,p.marketSold.wood);
+            Assert.AreEqual(137,p.marketIncome.coin);
+            Assert.AreEqual("prosperity_ottoman",Town(w).queue.Single().item);
+            Assert.AreEqual(1,p.resources.coin,.01f);
+            Assert.IsNull(w.PreferredDevelopment(0,false));
+            w.TickEconomy(40);
+            Assert.IsTrue(p.technologies.Contains("prosperity_ottoman"));
+        }
+
         [Test] public void Earlier324MatchRetainsItsState()
         {
             var rules=Catalog.Load();var old=SnapshotCodec.Clone(rules);
-            old.techs=old.techs.Where(t=>!World.DevelopmentResearch(t.id)).ToArray();
+            old.techs=old.techs.Where(t=>!World.IsCivicOrder(t.id)&&!World.DevelopmentResearch(t.id)).ToArray();
             var w=new World(old,42,"france","ottoman",5,MapTopology.Sahel);
             w.Tick(3);
             var copy=World.Restore(rules,SnapshotCodec.Clone(w.CaptureState()));

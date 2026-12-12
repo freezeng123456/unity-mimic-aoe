@@ -242,6 +242,10 @@ namespace Frontier
                     return "Requires "+(SonghaiResearch(t.id)||YorubaResearch(t.id)||FulaniResearch(t.id)||HausaHomeResearch(t.id)||MoroccanResearch(t.id)||BritishHausaResearch(t.id)||IsHausaExpansionResearch(t.id)||IsColonialResearch(t.id)||IsBritishChurchResearch(t.id)||IsPalaceResearch(t.id)||t.id==IncendiaryGrenadesTechnology||PortugueseInfantryResearch(t.id)||SharedCapitolResearch(t.id)?
                         ResearchName(player,Rules.Tech(prerequisite))??prerequisite:prerequisite);
                 string influenceReason=InfluenceOrderReason(player,b,item,true,1);if(influenceReason!="")return influenceReason;
+                if(IsCivicOrder(item))
+                {
+                    string orderReason=CivicOrderReason(player,t);if(orderReason!="")return orderReason;
+                }
                 if(t.levyCount>0)
                 {
                     string levyReason=TownLevyReason(player,t);if(levyReason!="")return levyReason;
@@ -451,6 +455,7 @@ namespace Frontier
                     int count=festival?IncaFestivalSettlers:Mathf.Max(1,t.levyCount);
                     int population=festival?PopulationCost(c.player,WorkerDefinition(c.player))*count:
                         t.levyCount>0?PopulationCost(c.player,TownLevyUnit(c.player,t.id))*count:0;
+                    if(IsCivicOrder(t.id))CivicReceipt(c.player,t,out count,out population);
                     p.reservedPopulation+=population;
                     b.queue.Add(new ProductionJob{item=t.id,kind="Research",paid=cost,paidInfluence=influence,duration=ResearchSeconds(t,c.player),
                         count=count,population=population,capitolEnemyUnitQuote=enemyUnitQuote});
@@ -827,6 +832,7 @@ namespace Frontier
             if(j.kind=="Manufacture"){Players[b.owner].prefabCharges+=j.count;b.queue.RemoveAt(0);Emit("ManufactureComplete",b.owner,b.id,j.item,j.count);b.status="Prefabrication kit ready";return;}
             if(j.kind=="Research")
             {
+                if(IsCivicOrder(j.item)){DeliverCivicOrder(b,j);return;}
                 var technology=Rules.Tech(j.item);
                 if(technology.levyCount>0&&!TryDeliverTownLevy(b,j,technology))return;
                 if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
@@ -1218,7 +1224,7 @@ namespace Frontier
             CollectDanishShipmentDuties(p.id);
         }
         private bool SpawnCrates(int player,Vector2 point,Cost crates,List<Vector2> reserved=null,float reservedRadius=0,float extraCoin=0,
-            EntityState deliveryReceiver=null,int[] influenceTokens=null)
+            EntityState deliveryReceiver=null,int[] influenceTokens=null,bool sameLand=false)
         {
             var definitions=new List<string>();var amounts=new List<float>();
             if(crates.food>0){definitions.Add("crate_food");amounts.Add(crates.food);}if(crates.wood>0){definitions.Add("crate_wood");amounts.Add(crates.wood);}if(crates.coin>0){definitions.Add("crate_coin");amounts.Add(crates.coin);}
@@ -1228,7 +1234,7 @@ namespace Frontier
             if(definitions.Count==0)return true;
             var receiver=deliveryReceiver??new EntityState{position=point,def=new EntityDef{width=5,depth=5}};
             if(!FindSpawnPositions(receiver,definitions.Count,.5f,out var positions,reserved,reservedRadius,
-                sameDryLand:influenceTokens?.Length>0||receiver.def.id is HaudRelay or PolishFolwark or IncaTambo or IncaCourier))return false;
+                sameDryLand:sameLand||influenceTokens?.Length>0||receiver.def.id is HaudRelay or PolishFolwark or IncaTambo or IncaCourier))return false;
             for(int i=0;i<definitions.Count;i++){var crate=Spawn(definitions[i],player,positions[i]);crate.remaining=amounts[i];}return true;
         }
         public void AwardXp(int player,float amount,int entity,string reason,bool quiet=false)

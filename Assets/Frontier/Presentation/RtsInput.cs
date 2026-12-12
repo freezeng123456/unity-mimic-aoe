@@ -112,15 +112,35 @@ namespace Frontier
             foreach(int id in members){var e=game.World.Get(id);if(e!=null&&e.Alive&&e.owner>=-1&&e.owner<game.World.Players.Length&&game.World.IsVisible(Observer,e)&&!Selected.Contains(id))Selected.Add(id);}game.Hud?.InvalidateActions();
         }
         public void ResetSelection(){CancelTargetMode();formation=MovementFormation.Automatic;Selected.Clear();groups.Clear();Dragging=false;beganWorld=false;beganMinimap=false;input?.Clear();game?.Hud?.CancelUiPointer();}
+        private float lastCameraAspect;
         private void UpdateCamera()
         {
             if(game.GameCamera==null)return;
             float ground=game.World?.Layout.HasScenario==true?game.World.SurfaceHeight(CameraFocus):0;
             var pivot=new Vector3(CameraFocus.x,ground,CameraFocus.y);
             var orientation=Quaternion.Euler(50+CameraOrbit.y,CameraOrbit.x,0);
-            var offset=Quaternion.Euler(CameraOrbit.y,CameraOrbit.x,0)*new Vector3(0,50,-42);
-            game.GameCamera.transform.SetPositionAndRotation(pivot+offset,orientation);
-            game.GameCamera.orthographicSize=zoom;
+            var camera=game.GameCamera;
+            lastCameraAspect=camera.aspect;
+            float yaw=CameraOrbit.x*Mathf.Deg2Rad;
+            var right=new Vector3(Mathf.Cos(yaw),0,-Mathf.Sin(yaw));
+            var forward=new Vector3(-right.z,0,right.x);
+            float depth=1/Mathf.Sin((50+CameraOrbit.y)*Mathf.Deg2Rad);
+            float x=Mathf.Abs(right.x)*camera.aspect+Mathf.Abs(forward.x)*depth;
+            float z=Mathf.Abs(right.z)*camera.aspect+Mathf.Abs(forward.z)*depth;
+            float size=Mathf.Min(zoom,76/Mathf.Max(x,z));
+            float Fit(float value,float radius)
+            {
+                float limit=Mathf.Min(64,radius);
+                return Mathf.Clamp(value,limit,128-limit);
+            }
+            var correction=new Vector3(Fit(pivot.x,x*size)-pivot.x,0,Fit(pivot.z,z*size)-pivot.z);
+            // Do not pin the camera when panning along a side or bury a corner target under the HUD.
+            float side=size*camera.aspect*.62f,front=size*depth*.43f;
+            pivot+=right*Mathf.Clamp(Vector3.Dot(correction,right)*.94f,-side,side);
+            pivot+=forward*Mathf.Clamp(Vector3.Dot(correction,forward)*.94f,-front,front);
+            camera.transform.SetPositionAndRotation(pivot-orientation*Vector3.forward*94,orientation);
+            camera.orthographicSize=size;
+            groundCached=false;
         }
         public EntityState FirstSelected
         {
@@ -566,6 +586,7 @@ namespace Frontier
         private void LateUpdate()
         {
             if(game==null||input==null)return;
+            if(game.GameCamera!=null&&!Mathf.Approximately(game.GameCamera.aspect,lastCameraAspect))UpdateCamera();
             if(HasTargetMode&&(game.IsWatching||game.IsLan&&!game.CanSubmitOrders||SpyglassMode&&!Selected.Contains(spyglassExplorer)||
                 RidgeJavelinMode&&!Selected.Contains(ridgeJavelinWarden)||GalleassRamMode&&!Selected.Contains(galleassRamShip)||
                 aimedNavalShip!=0&&!Selected.Contains(aimedNavalShip)||FieldFlagMode&&!Selected.Contains(fieldFlagGeneral)))CancelTargetMode();

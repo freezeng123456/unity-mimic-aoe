@@ -674,6 +674,15 @@ namespace Frontier
                         restored?"Spend Export to commission Gatling guns or research Imperial Meiji Army.":
                             "Spend Export to negotiate a relation, request contingents and fund research. Only one relation provides benefits at a time.",game.CanSubmitOrders);
                 }
+                var civicOrder=world.CivicOrderFor(player);
+                if(civicOrder!=null&&civicOrder.building==e.def.id)
+                {
+                    string reason=pendingResearch.Contains(ResearchPendingKey(civicOrder.id))?"Awaiting host confirmation":
+                        world.ProductionReason(player,e,civicOrder.id,true);
+                    string cost=ShortCost(world.ResearchCost(civicOrder,player));
+                    add(civicOrder.name+"\n"+cost,()=>SubmitResearch(e.id,civicOrder.id),
+                        cost+" · "+civicOrder.time+"s\n"+civicOrder.description+(reason==""?"":"\n"+reason),game.CanSubmitOrders&&reason=="");
+                }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(World.IsPalisadeWall(e.def.id))
                 {
