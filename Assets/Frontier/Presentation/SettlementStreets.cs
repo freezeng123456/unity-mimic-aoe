@@ -19,7 +19,9 @@ namespace Frontier
         readonly List<Site> previousSites = new List<Site>();
         readonly List<(int Id, Rect Area, Vector2 Axis)> previousObstacles = new List<(int, Rect, Vector2)>();
         readonly string civilization, layerName;
-        readonly Color soilTint;
+        readonly int owner;
+        int pavingAge;
+        MeshRenderer surface;
         int previousObserver = -1;
         MeshFilter filter;
         ProceduralMeshLifetime lifetime;
@@ -39,7 +41,7 @@ namespace Frontier
                     : SettlementBuildingGround.Entrance(entity);
             }
             public bool Dock => Kind == "dock";
-            public bool Hub => Kind is "town" or "market" or "mosque" or "bank";
+            public bool Hub => Kind is "town" or "market" or "mosque" or "bank" or "village" or "shrine" or "church" or "trade_post";
             public bool Same(Site other) => Id == other.Id && Owner == other.Owner &&
                 Entrance.Equals(other.Entrance) && Landward.Equals(other.Landward) && Kind == other.Kind;
         }
@@ -65,14 +67,25 @@ namespace Frontier
             }
         }
 
-        public SettlementStreets(string civilization, string layerName, Color soilTint)
+        public SettlementStreets(int owner, string civilization)
         {
+            this.owner = owner;
             this.civilization = civilization;
-            this.layerName = layerName;
-            this.soilTint = soilTint;
+            var title = civilization switch
+            {
+                "france" => "French", "ottoman" => "Ottoman", "coast" => "British", "river" => "Dutch",
+                _ => civilization
+            };
+            layerName = title + " settlement streets";
         }
 
-        public void Reset()
+        public void Dispose()
+        {
+            Reset();
+            if (filter != null) Object.Destroy(filter.gameObject);
+        }
+
+        void Reset()
         {
             previousObserver = -1;
             previousSites.Clear();
@@ -85,21 +98,18 @@ namespace Frontier
             sites.Clear();
             bool dockStreets = !world.Layout.HasScenario && (world.MapId == MapTopology.Winding ||
                 RiverLandingPresentation.HasRegionalBanks(world.Layout));
-            if (System.Array.Exists(world.Players, player => player.civilization == civilization))
-                foreach (var entity in world.Entities)
+            foreach (var entity in world.Entities)
+            {
+                if (entity.def.kind != EntityKind.Building || !entity.Complete ||
+                    entity.owner != owner || !world.IsVisible(observer, entity)) continue;
+                if (SettlementBuildingGround.Supports(civilization, entity.def.id))
+                    sites.Add(new Site(entity, Vector2.down));
+                else if (dockStreets && entity.def.id == "dock")
                 {
-                    if (entity.def.kind != EntityKind.Building || !entity.Complete ||
-                        entity.owner < 0 || entity.owner >= world.Players.Length ||
-                        world.Players[entity.owner].civilization != civilization ||
-                        !world.IsVisible(observer, entity)) continue;
-                    if (SettlementBuildingGround.Supports(civilization, entity.def.id))
-                        sites.Add(new Site(entity, Vector2.down));
-                    else if (dockStreets && entity.def.id == "dock")
-                    {
-                        var direction = world.DockWaterDirection(entity.position);
-                        if (direction != Vector2.zero) sites.Add(new Site(entity, -direction));
-                    }
+                    var direction = world.DockWaterDirection(entity.position);
+                    if (direction != Vector2.zero) sites.Add(new Site(entity, -direction));
                 }
+            }
 
             if (sites.Count < 2)
             {
@@ -138,6 +148,11 @@ namespace Frontier
                 if (NearAnySite(area)) obstacles.Add((-i - 1, area, Vector2.right));
             }
 
+            // Mirrored civilizations can reach different ages. Keep the mesh and
+            // update only the visible player's finish when the town advances.
+            int age = world.Players[owner].age;
+            if (surface != null && pavingAge != age)
+                SettlementBuildingGround.Dress(surface, civilization, pavingAge = age);
             if (SameLayout(observer)) return;
             previousObserver = observer;
             previousSites.Clear();
@@ -152,12 +167,9 @@ namespace Frontier
                 layer.transform.SetParent(terrain, false);
                 filter = layer.AddComponent<MeshFilter>();
                 lifetime = layer.AddComponent<ProceduralMeshLifetime>();
-                var renderer = layer.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = SettlementBuildingGround.SurfaceMaterial(civilization);
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-                var tint = new MaterialPropertyBlock();
-                tint.SetColor("_BaseColor", soilTint);
-                renderer.SetPropertyBlock(tint);
+                surface = layer.AddComponent<MeshRenderer>();
+                surface.shadowCastingMode = ShadowCastingMode.Off;
+                SettlementBuildingGround.Dress(surface, civilization, pavingAge = age);
             }
             ReplaceMesh(mesh);
         }
@@ -230,7 +242,7 @@ namespace Frontier
                 }
                 if (route == null) continue;
                 parent[b] = a;
-                AddRoute(route, width, primary ? .74f : .62f);
+                AddRoute(route, width, primary ? .93f : .79f);
             }
             // A dock joins the nearest reachable door as a spur. It can never
             // serve as a shortcut connecting separate settlement groups.

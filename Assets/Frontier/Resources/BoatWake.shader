@@ -19,9 +19,14 @@ Shader "Frontier/Boat Wake"
             Varyings vert(Attributes v){Varyings o;o.positionCS=TransformObjectToHClip(v.positionOS.xyz);o.uv=v.uv;return o;}
             half4 frag(Varyings i):SV_Target
             {
-                float feather=saturate(1-abs(i.uv.x*2-1));
-                float pulse=.6+.4*sin(i.uv.y*18-_Phase*4);
-                return half4(_BaseColor.rgb,_BaseColor.a*feather*pulse*saturate(1-i.uv.y*.43));
+                float t=i.uv.y*27-_Phase*5.4;
+                float curl=sin(t+i.uv.x*6+sin(t*.36)*2);
+                float side=i.uv.x-.51+.12*sin(t*.54)+.055*curl;
+                half plume=1-smoothstep(.07,.45,abs(side));
+                half streak=1-smoothstep(.012,.095,abs(side-.25));
+                half froth=smoothstep(-.83,.72,curl+sin(t*2.63+i.uv.x*24)*.57);
+                half alpha=(plume*(.43+.69*froth)+streak*.83)*(1-smoothstep(.31,1,i.uv.y));
+                return half4(_BaseColor.rgb*(1+froth*.28),_BaseColor.a*alpha);
             }
             ENDHLSL
         }

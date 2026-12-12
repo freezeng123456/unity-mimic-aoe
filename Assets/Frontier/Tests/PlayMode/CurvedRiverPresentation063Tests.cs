@@ -190,10 +190,24 @@ namespace Frontier.Tests
             var terrain=WaterPresentation.BuildTerrain(stage.transform,world);
             var entity=new EntityState{id=43,def=world.Rules.Entity("fishing_boat"),owner=0,hp=100,construction=1};
             var boat=ProceduralArt.BuildEntity(entity,stage.transform,"coast",3);
-            var meshes=terrain.GetComponentsInChildren<MeshFilter>(true).Concat(boat.GetComponentsInChildren<MeshFilter>(true)).Select(f=>f.sharedMesh).ToArray();
-            foreach(var filter in terrain.GetComponentsInChildren<MeshFilter>(true))Assert.AreSame(filter.sharedMesh,filter.GetComponent<ProceduralMeshLifetime>().OwnedMesh);
+            var terrainFilters=terrain.GetComponentsInChildren<MeshFilter>(true);
+            var vesselFilters=boat.GetComponentsInChildren<MeshFilter>(true);
+            // Crew can carry shared imported headwear. Its asset must outlive
+            // the instance, while every generated piece must be released.
+            var imported=vesselFilters.Where(f=>f.GetComponentInParent<SkinnedTroopPose>()!=null &&
+                f.GetComponent<ProceduralMeshLifetime>()==null).ToArray();
+            var owned=terrainFilters.Concat(vesselFilters.Except(imported)).ToArray();
+            foreach(var filter in owned)
+            {
+                var lifetime=filter.GetComponent<ProceduralMeshLifetime>();
+                Assert.IsNotNull(lifetime,filter.name);
+                Assert.AreSame(filter.sharedMesh,lifetime.OwnedMesh,filter.name);
+            }
+            var meshes=owned.Select(f=>f.sharedMesh).ToArray();
+            var assets=imported.Select(f=>f.sharedMesh).ToArray();
             Object.Destroy(terrain.gameObject);Object.Destroy(boat.gameObject);yield return null;yield return null;
             foreach(var mesh in meshes)Assert.IsTrue(mesh==null,"Deleting/replacing a map must also release ground, current, reeds, deck and gear native meshes");
+            foreach(var asset in assets)Assert.IsTrue(asset!=null,"An imported crew asset must remain available to the next boat");
         }
     }
 }

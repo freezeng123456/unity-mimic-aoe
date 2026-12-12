@@ -79,6 +79,12 @@ Shader "Frontier/River Flow"
                 // phases to keep texture distortion bounded during long matches.
                 float time=_FlowTime*.045,phase=i.unionFlow>.5?frac(time):time;
                 float2 basis=float2(i.uv.x*2.4,i.uv.y),velocity=float2(i.flow.x*2.4,i.flow.y);
+                // Shear the channels unevenly. A regular cross wave produced a
+                // visible matrix of white dots at the overhead camera angle.
+                float2 waterPoint=i.positionWS.xz;
+                float banks=BankNoise(waterPoint*.23);
+                float patch=BankNoise(waterPoint*.73);
+                basis+=float2(banks-.5,patch-.5)*float2(.132,.047);
                 float2 flowing=basis-velocity*phase;
                 half fine=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,flowing).g;
                 float4 current=Current(ChannelFrame(flowing,i.flow,i.unionFlow));
@@ -92,15 +98,15 @@ Shader "Frontier/River Flow"
                 half estuary=saturate((_RiverTheme-.45)/.55);
                 // Broken patches of ripples in world metres keep the bends
                 // from stretching the arc-length ripples into parallel stripes.
-                float2 waterPoint=i.positionWS.xz;
                 half tidalMouth=estuary*smoothstep(79,109,waterPoint.y);
-                float phaseOffset=BankNoise(waterPoint*.23)*7.2;
-                float patch=BankNoise(waterPoint*.73);
+                float phaseOffset=banks*8.3;
                 float distortion=phaseOffset+sin(dot(waterPoint,float2(.62,.37)))*1.4;
                 float roll=_FlowTime*.92;
-                half first=sin(dot(waterPoint,float2(2.13,5.7))+distortion-roll);
-                half second=sin(dot(waterPoint,float2(-4.38,3.21))-distortion-roll*1.36);
-                half third=sin(dot(waterPoint,float2(6.84,.87))+phaseOffset*.6-roll*1.72);
+                // Lengthwise streaks in the channel and shorter wind wrinkles.
+                float riffle=BankNoise(waterPoint*float2(1.71,3.27)+float2(banks,roll*-.38));
+                half first=sin(dot(waterPoint,float2(1.52,7.94))+distortion+riffle*3.4-roll);
+                half second=sin(dot(waterPoint,float2(-2.06,10.5))-distortion+patch*5.1-roll*1.36);
+                half third=sin(dot(waterPoint,float2(3.19,14.37))+phaseOffset*.6+riffle*4.5-roll*1.72);
                 half roughness=smoothstep(.16,.82,patch)*lerp(1,.59,tidalMouth);
                 half shortWave=(first*.45+second*.36+third*.19)*roughness;
                 half3 n=normalize(half3(first*.088*roughness+third*.039,1,second*.093*roughness-first*.024));
@@ -109,7 +115,7 @@ Shader "Frontier/River Flow"
                 half3 view=normalize(GetWorldSpaceViewDir(i.positionWS));
                 half fresnel=.045+pow(1-saturate(dot(n,view)),3)*.52;
                 half specular=saturate(dot(n,normalize(view+sun.direction)));
-                half glint=(pow(specular,14)*.095+pow(specular,60)*.24)*sun.shadowAttenuation;
+                half glint=(pow(specular,20)*.060+pow(specular,94)*.29)*sun.shadowAttenuation;
                 // Depth on curved and merged rivers is supplied by the mesh.
                 // The original crossing is a single quad and uses its width.
                 half depth=saturate(i.color.r);
@@ -121,19 +127,23 @@ Shader "Frontier/River Flow"
                 half3 deep=lerp(half3(.040,.145,.175),half3(.035,.23,.26),tropical);
                 deep=lerp(deep,half3(.047,.135,.18),estuary);
                 deep=lerp(deep,half3(.052,.162,.157),tidalMouth);
-                half3 col=lerp(shallow,deep,smoothstep(.06,.84,depth))*lit;
-                col*=1+current.x*.018+current.y*.012+shortWave*.059+(patch-.5)*.10;
+                half siltDepth=saturate(depth + (patch-.48)*.165 + (banks-.5)*.22 + shortWave*.057);
+                shallow=lerp(shallow,half3(.285,.35,.205),.42*(1-tropical));
+                deep*=lerp(half3(.72,.85,.88),half3(1.17,1.14,1.14),banks);
+                half3 col=lerp(shallow,deep,smoothstep(.035,.81,siltDepth))*lit;
+                col*=1+current.x*.021+current.y*.017+shortWave*.094+(patch-.5)*.135;
                 // A sky-coloured sheen and moving sun glints are evaluated on
                 // the ripple normal, without a second reflection render.
                 half3 sky=lerp(half3(.25,.38,.43),half3(.29,.42,.52),estuary);
                 sky*=.91+shortWave*.09+current.z*.025;
-                col=lerp(col,sky,fresnel*(.55+.45*sun.shadowAttenuation));
+                half reflection=smoothstep(.33,.75,banks*.73+patch*.27+shortWave*.125);
+                col=lerp(col,sky,(fresnel+.17*reflection)*(.55+.45*sun.shadowAttenuation));
                 col+=sun.color*glint*lerp(1,.77,tidalMouth)+(fine-.08)*.038;
                 col+=half3(.13,.22,.22)*current.w*roughness*(.065+.045*tropical);
                 // Short crests break into individual flashes rather than
                 // stretching the larger curved UV bands across the channel.
-                half crest=smoothstep(.21,.61,shortWave);
-                col+=half3(.10,.18,.19)*crest*(.24+.09*tropical)*sun.shadowAttenuation;
+                half crest=smoothstep(.27,.66,shortWave+current.y*.083)*smoothstep(.31,.73,riffle);
+                col+=half3(.56,.65,.66)*crest*(.215+.08*tropical)*sun.shadowAttenuation;
 
                 if(depth<.42)
                 {
@@ -142,10 +152,10 @@ Shader "Frontier/River Flow"
                     half fleck=BankNoise(waterPoint*3.8);
                     half silt=(1-smoothstep(.06,.42,depth))*(patch-.48);
                     col*=1+silt*.34;
-                    half foamCenter=.095+patch*.087+shortWave*.009;
-                    half lace=1-smoothstep(.012,.077,abs(depth-foamCenter));
-                    half breaks=smoothstep(.48,.76,patch*.62+fleck*.38+shortWave*.10);
-                    half foam=lace*breaks*lerp(.23,.43,tropical)*lerp(1,.72,estuary);
+                    half foamCenter=.056+patch*.114+shortWave*.028+(riffle-.5)*.054;
+                    half lace=1-smoothstep(.006,.056,abs(depth-foamCenter));
+                    half breaks=smoothstep(.39,.70,patch*.52+fleck*.48+shortWave*.14);
+                    half foam=lace*breaks*lerp(.43,.59,tropical)*lerp(1,.72,estuary);
                     col=lerp(col,half3(.59,.74,.65)*lit,foam);
                 }
                 return half4(saturate(col*_BaseColor.rgb),1);

@@ -5,7 +5,7 @@ namespace Frontier
 {
     public static partial class WaterPresentation
     {
-        internal enum DockStyle { Shared, French, Ottoman, British, Dutch, Inca }
+        internal enum DockStyle { Shared, French, Ottoman, British, Dutch, Inca, Chinese, Japanese }
         static Material dockLead;
 
         internal static DockStyle DockStyleFor(string civilization) => civilization switch
@@ -15,6 +15,8 @@ namespace Frontier
             "coast" => DockStyle.British,
             "river" => DockStyle.Dutch,
             World.Inca => DockStyle.Inca,
+            "chinese" => DockStyle.Chinese,
+            "japanese" => DockStyle.Japanese,
             _ => DockStyle.Shared
         };
 
@@ -23,12 +25,74 @@ namespace Frontier
         {
             switch (style)
             {
+                case DockStyle.Chinese:
+                case DockStyle.Japanese: BuildTileQuay(floor, walls, roof, fittings, banner, style == DockStyle.Chinese); break;
                 case DockStyle.French: BuildFrenchQuay(floor, walls, roof, fittings, banner); break;
                 case DockStyle.Ottoman: BuildOttomanQuay(floor, walls, roof, fittings, banner); break;
                 case DockStyle.British: BuildBritishQuay(floor, walls, roof, fittings, banner); break;
                 case DockStyle.Dutch: BuildDutchQuay(floor, walls, roof, fittings, banner); break;
                 case DockStyle.Inca: BuildIncaQuay(floor, walls, roof, fittings, banner); break;
                 default: BuildSharedDockWarehouse(floor, walls, roof, fittings, banner); break;
+            }
+        }
+
+        static void BuildTileQuay(ArchitecturalGeometry floor, ArchitecturalGeometry walls,
+            ArchitecturalGeometry roof, ArchitecturalGeometry fittings, Material banner, bool chinese)
+        {
+            var wall = ArchitecturalMaterials.Get(Surface.Plaster, new Color(.84f,.79f,.65f));
+            var lacquer = chinese ? ArchitecturalMaterials.Get(Surface.Wood, new Color(.62f,.19f,.10f)) : DarkWood;
+            var tiles = ArchitecturalMaterials.Get(Surface.Tile,
+                chinese ? new Color(.17f,.42f,.35f) : new Color(.25f,.32f,.36f));
+            BuildQuayStoreRoom(floor,walls,wall,1.83f,1.34f,1.12f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int i=0;i<3;i++)
+                    walls.Box(new Vector3(-1.75f+i*.816f,1.07f,side*1.38f),new Vector3(.14f,1.69f,.15f),lacquer);
+                for(int i=0;i<2;i++)
+                    QuayWindow(walls,new Vector3(-1.33f+i*.796f,1.11f,side*1.45f),lacquer);
+                walls.Box(new Vector3(-.95f,1.55f,side*1.4f),new Vector3(1.85f,.12f,.14f),lacquer);
+                var foot=new Vector3(.43f,.24f,side*1.38f);
+                walls.Cylinder(foot+Vector3.up*.79f,.065f,1.61f,lacquer,8);
+
+                Vector3 Eave(float u,float v)
+                {
+                    float tip = chinese ? .36f : .11f;
+                    float y = 1.87f + tip*u*u*u*u*(1-v)*(1-v) + (.35f*v+.65f*v*v)*(chinese?.98f:.81f);
+                    return new Vector3(-.69f+1.26f*u*(1-.37f*v),y,side*(1.76f*(1-v)));
+                }
+                for(int bay=0;bay<10;bay++)
+                {
+                    float left=bay*.2f-1,right=left+.2f;
+                    roof.Beam(Eave(left,0),Eave(right,0),.085f,.118f,lacquer);
+                    for(int row=0;row<5;row++)
+                    {
+                        float v=row*.2f,top=v+.2f;
+                        var a=Eave(left,v);var b=Eave(right,v);var c=Eave(right,top);var d=Eave(left,top);
+                        if(side>0)roof.Quad(a,b,c,d,tiles);else roof.Quad(d,c,b,a,tiles);
+                        if(bay%2==0)roof.Beam(a,d,.042f,.045f,tiles);
+                    }
+                }
+                var lamp=foot+Vector3.up*1.19f+Vector3.forward*(-side*.22f);
+                fittings.Beam(lamp,lamp+Vector3.up*.50f,.025f,.026f,Rope);
+                fittings.Lathe(lamp,new[]{new Vector2(.074f,-.22f),new Vector2(.161f,-.13f),
+                    new Vector2(.161f,.13f),new Vector2(.074f,.22f)},chinese?lacquer:Rope,9);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    var a=Eave(end,0);var b=Eave(end,1);var c=new Vector3(a.x,a.y,0);
+                    if(side*end>0)roof.Triangle(a,c,b,tiles);else roof.Triangle(a,b,c,tiles);
+                    roof.Beam(a,b,.067f,.076f,lacquer);
+                }
+            }
+            float ridge=chinese?2.87f:2.70f;
+            roof.Beam(new Vector3(-1.72f,ridge,0),new Vector3(.34f,ridge,0),.12f,.14f,lacquer);
+            for (int i=0;i<4;i++)
+            {
+                float z=-.83f+i*.43f;
+                var a=new Vector3(.32f,1.86f,z);
+                var b=a+Vector3.forward*.41f;
+                var fall=new Vector3(.05f,-.49f,0);
+                fittings.Quad(a,a+fall,b+fall,b,banner);
+                fittings.Quad(b,b+fall,a+fall,a,banner);
             }
         }
 

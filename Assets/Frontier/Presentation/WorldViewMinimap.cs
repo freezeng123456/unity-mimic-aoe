@@ -23,7 +23,10 @@ namespace Frontier
             for(int i=0;i<mapTerrain.Length;i++)
             {
                 var color=mapTerrain[i];
-                exploredMapTerrain[i]=Color32.Lerp(Hidden,color,.52f);
+                // Leave a muted chart behind scouts. All actor data continues
+                // to come from sight or an explicit remembered sighting.
+                var muted=Color32.Lerp(color,new Color32(126,115,94,255),.19f);
+                exploredMapTerrain[i]=Color32.Lerp(Hidden,muted,.54f);
             }
         }
 
@@ -135,8 +138,12 @@ namespace Frontier
             else if(entity.def.kind==EntityKind.Building)
             {
                 int x=Pixel(entity.position.x),y=Pixel(entity.position.y);
+                var rim=Color32.Lerp(color,new Color32(255,238,185,255),.44f);
                 for(int dy=-3;dy<=3;dy++)for(int dx=-3;dx<=3;dx++)
-                    Plot(mapPixels,x+dx,y+dy,Mathf.Abs(dx)==3||Mathf.Abs(dy)==3?MarkerOutline:color);
+                {
+                    if(Mathf.Abs(dx)+Mathf.Abs(dy)==6)continue;
+                    Plot(mapPixels,x+dx,y+dy,Mathf.Abs(dx)==3||Mathf.Abs(dy)==3?MarkerOutline:dy==2?rim:color);
+                }
             }
             else if(entity.Military||entity.def.waterborne)
             {

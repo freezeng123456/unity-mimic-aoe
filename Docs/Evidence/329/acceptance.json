@@ -1,0 +1,579 @@
+{
+  "candidate": 329,
+  "baselineCommit": "c3cfcf3bc80dc04abafa7c223fe6420f3736745f",
+  "unity": "6000.6.3f1",
+  "lanProtocol": 64,
+  "testRuns": {
+    "platform": "PlayMode / Metal",
+    "passed": 220,
+    "total": 220,
+    "fixtures": {
+      "AiDifficultySetupTests": 5,
+      "AnimalWalkingTests": 2,
+      "ArchitectureInput060Tests": 3,
+      "ArchitectureReview060Tests": 32,
+      "BeaconHoldInputTests": 1,
+      "CameraControlInputTests": 7,
+      "CaptureInterface329": 3,
+      "CaptureSettlements329": 3,
+      "CivilizationExpansionArtTests": 6,
+      "ClassicCivilizationArtTests": 7,
+      "ClassicCivilizationMenu084Tests": 1,
+      "CombatPresentationTests": 12,
+      "CurvedMapInput063Tests": 4,
+      "CurvedRiverPresentation063Tests": 9,
+      "DetailedEnvironmentArtTests": 21,
+      "DistrictPresentationTests": 2,
+      "FogRenderAlignmentTests": 1,
+      "FrenchSettlementStreetsTests": 5,
+      "FrontierTroopArt175Tests": 1,
+      "GroupFormationInputTests": 2,
+      "IncaArrowWoundInputTests": 1,
+      "IncaSkirmishTests": 1,
+      "InterfaceLanguage262Tests": 1,
+      "LandscapeDetail084Tests": 5,
+      "MeleeSnareInputTests": 2,
+      "ProceduralMeshOwnershipTests": 2,
+      "Replay067IntegrationTests": 6,
+      "RiverBankMesh077Tests": 3,
+      "RiverShoreMesh078Tests": 10,
+      "RoadFog088RenderTests": 1,
+      "RosterAudit329": 1,
+      "ScoutingCoordinationInputTests": 2,
+      "SkinnedUnitAnimation134Tests": 16,
+      "SkinnedUnitTeam139Tests": 3,
+      "SkirmishSetupTests": 4,
+      "TexasRevolutionInputTests": 2,
+      "TraditionInputTests": 4,
+      "Warhorse178Tests": 7,
+      "WaterInput061Tests": 11,
+      "WaterPresentation061Tests": 11
+    },
+    "batches": [
+      {
+        "run": "complete",
+        "xmlSha256": "a729249354a36e7a3d4e997c4ab892d5cf344ddd9e62308199a25f05e28c606c",
+        "total": 215,
+        "passed": 214
+      },
+      {
+        "run": "polish",
+        "xmlSha256": "43d496169cfc5e915c14e717af0c11c263aa1ada64c102c2f3d4f36c6a369c36",
+        "total": 27,
+        "passed": 27
+      },
+      {
+        "run": "tailored",
+        "xmlSha256": "d2d5dcd8903b0dd8803eea879f1e45ff44ba36160ab3a4403666ea6fa939412a",
+        "total": 27,
+        "passed": 27
+      },
+      {
+        "run": "finish",
+        "xmlSha256": "d0454676b6f38ff9024024be5d85d2df09c64d6eb68a6cc81b766154b8d5cf01",
+        "total": 27,
+        "passed": 27
+      },
+      {
+        "run": "finalcoat",
+        "xmlSha256": "9d2f3ffa828f7806ace7d7ac2a041980832e2e0be6a6e56e29f35acbe478087d",
+        "total": 27,
+        "passed": 27
+      },
+      {
+        "run": "localized",
+        "xmlSha256": "a018402aa721e8a6028cd6fe362f4d9a439d6ecd4a09bc460d2c2d27ee98659a",
+        "total": 7,
+        "passed": 7
+      }
+    ],
+    "roster": {
+      "totalUnitTypes": 304,
+      "typesWithVisiblePeople": 240,
+      "otherTypes": 64,
+      "sha256": "2d44604835622420ea929e0382dbe80e3f97a60466b2d12965ec052c667cd3f8",
+      "portraitSha256": {
+        "leaders": "6948c754863cd63b42eb5b613c174739923d72e689314a0d6cd6f0735f00d1e6",
+        "leaders-back": "c7c4d62cc01da184c9d08d7ad5eb83305f370e716c6be43eb2186849877f449d"
+      }
+    }
+  },
+  "visualReview": {
+    "scope": "Fixed positions in Unity. Town upgrades and combatants are staged. These samples are not a benchmark or full AI matches.",
+    "seed": 314159,
+    "buildings": {
+      "checkedPerCivilization": 3,
+      "scope": "78 building instances. Includes two distinct Portuguese town instances. Readable mesh vertices checked in local space, 0.081 m footprint margin and -0.101 m lower limit.",
+      "civilizations": 26,
+      "verticesOutsideFootprint": 0,
+      "catalogSha256": "65bb3586e02dbdbcac1812efbcaf64c991b8ec8fd1fe869ba5ae478787c90af4"
+    },
+    "sameCameraPairs": {
+      "chinese": {
+        "map": "frontier",
+        "player": "chinese",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "a86fde21a126d80fd46b65985f78545b09eae8e04a284687a4d8717d78a8ee68",
+        "afterSha256": "cf29566cf497f543824c64dfd98066bb6e96c42e4192766cd8c0e5ea2ebead6a",
+        "renderers": [
+          404,
+          413
+        ],
+        "subMeshes": [
+          581,
+          592
+        ],
+        "triangles": [
+          803714,
+          820299
+        ]
+      },
+      "chinese-wide": {
+        "map": "frontier",
+        "player": "chinese",
+        "age": 4,
+        "focus": [
+          28.0,
+          28.0
+        ],
+        "zoom": 21.0,
+        "beforeSha256": "5b8f8c68e9d3924fe79856b47794a014cadc9d941faf6ff9f781aa43dad7ee5f",
+        "afterSha256": "6090a0f4df46e70d716789250e03379a216bdcabe474ccdf9c038c0fefd24276",
+        "renderers": [
+          522,
+          531
+        ],
+        "subMeshes": [
+          704,
+          715
+        ],
+        "triangles": [
+          960201,
+          976786
+        ]
+      },
+      "chinese-early": {
+        "map": "frontier",
+        "player": "chinese",
+        "age": 2,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "b5d38c4307d8f287c49502fc1ce33520d8eab0d38be523ee269d95d90604f7ce",
+        "afterSha256": "c7c2b6ef69896c1e2e3aa876c65beff636d81e5c493b49c42e014dac4f3e5260",
+        "renderers": [
+          404,
+          412
+        ],
+        "subMeshes": [
+          580,
+          587
+        ],
+        "triangles": [
+          802626,
+          812683
+        ]
+      },
+      "japanese": {
+        "map": "frontier",
+        "player": "japanese",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "14ba1fd2185b5bf5dec20cd6c50f9e851936791d7a44d4d36aadb5cd205e9ffd",
+        "afterSha256": "135d078228d72e4f2f40645c512560f4ec037bfc68cd7c48ac121aaa742a8d26",
+        "renderers": [
+          423,
+          422
+        ],
+        "subMeshes": [
+          605,
+          607
+        ],
+        "triangles": [
+          771706,
+          783006
+        ]
+      },
+      "france": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "edd7ebaf7035ecb7ae6d8df8b090ac9069bf6395f37870141169894d6e4758b3",
+        "afterSha256": "58cfd4f56973f788cb2ad78df4ca295526c8d47d1d36e6892ee645082d6a5adb",
+        "renderers": [
+          491,
+          496
+        ],
+        "subMeshes": [
+          794,
+          822
+        ],
+        "triangles": [
+          1098610,
+          1124598
+        ]
+      },
+      "france-wide": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          28.0,
+          28.0
+        ],
+        "zoom": 21.0,
+        "beforeSha256": "21ec0e790b9155fdf232f71bf2d9363e86ae35bdc49fbb5800b5a84810b3ba5a",
+        "afterSha256": "44e295802886a2d993367153d92b51c9d41e1c7a426ed2b6a018802100830c39",
+        "renderers": [
+          584,
+          589
+        ],
+        "subMeshes": [
+          898,
+          926
+        ],
+        "triangles": [
+          1223283,
+          1249271
+        ]
+      },
+      "winding": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          57.53639,
+          39.0
+        ],
+        "zoom": 16.0,
+        "beforeSha256": "9c20e62486e4139f6e2930e48b0c618e3834301ae8ffacf92e082ebe7c25b695",
+        "afterSha256": "dd5ba144f4342f009b53e97aac00695867c92084ec07f9b463c7689751b50b11",
+        "renderers": [
+          247,
+          252
+        ],
+        "subMeshes": [
+          371,
+          391
+        ],
+        "triangles": [
+          599611,
+          623461
+        ]
+      },
+      "crossing": {
+        "map": "winding",
+        "player": "france",
+        "age": 4,
+        "focus": [
+          57.53639,
+          39.0
+        ],
+        "zoom": 24.0,
+        "beforeSha256": "61767b4605aaa99ef2133fe989534415b9f2adea20924d0640aae9fdd64be658",
+        "afterSha256": "683f1d2d4cd9e3a725047d5ed39add9227d058a22760bb422e0915564ae4c4f1",
+        "renderers": [
+          219,
+          224
+        ],
+        "subMeshes": [
+          328,
+          355
+        ],
+        "triangles": [
+          485328,
+          511288
+        ]
+      },
+      "ottoman": {
+        "map": "winding",
+        "player": "ottoman",
+        "age": 4,
+        "focus": [
+          24.0,
+          27.2
+        ],
+        "zoom": 12.0,
+        "beforeSha256": "bddb7be86c01464cfe551ef45c32dc8249aad27fa48509079bc984e70a7a75e7",
+        "afterSha256": "a5734b82405652948905ce80a227a24c4cf1d7ea8622b9407c51e9f7aebd79b5",
+        "renderers": [
+          413,
+          419
+        ],
+        "subMeshes": [
+          614,
+          648
+        ],
+        "triangles": [
+          1066426,
+          1093147
+        ]
+      }
+    },
+    "counts": "Before, after. Mesh indices for active renderer bounds intersecting the camera frustum. No occlusion test. These are not GPU draw counts or frame rates.",
+    "localization": {
+      "scope": "Neutral or shared records and records assigned to the four featured civilizations. Name lookup only, excluding descriptions.",
+      "namedRows": {
+        "entities": 186,
+        "cards": 180
+      },
+      "previewNoticeCount": 94,
+      "uniquePreviewNoticesInChineseHUD": 37,
+      "noticeSamples": {
+        "2 Abus Gunners arrived": "2 × 阿巴斯炮兵已送达",
+        "2 Coureurs des Bois arrived": "2 × 森林游侠已送达",
+        "3 Yörüks arrived": "3 × 约吕克村民已送达",
+        "4 Janissaries arrived": "4 × 奥斯曼禁卫军已送达",
+        "Ashigaru Company arrived": "足轻火枪兵队已送达",
+        "Beef Cattle exhausted": "牛肉已采完",
+        "Berry Bush exhausted": "浆果已采完",
+        "Cherry Orchard exhausted": "果园已采完",
+        "Coin Convoy 2 arrived": "钱币运输队 2已送达",
+        "Coin Convoy 3 arrived": "钱币运输队 3已送达",
+        "Coin Convoy 4 arrived": "钱币运输队 4已送达",
+        "Coin Crate exhausted": "钱币箱已收完",
+        "Coin Mine exhausted": "金矿已采空",
+        "Deep Mine Plans arrived": "深井采矿方案已送达",
+        "Deer Herd exhausted": "鹿肉已采完",
+        "Drovers' Passage arrived": "牧羊商道已送达",
+        "Flaming Arrow Battery arrived": "火矢炮队已送达",
+        "Food Convoy 4 arrived": "食物运输队 4已送达",
+        "Food Crate exhausted": "食物箱已收完",
+        "Frontier Settlers arrived": "边疆移民已送达",
+        "Genbukan Dojo arrived": "玄武馆道场已送达",
+        "Heavenly Kami arrived": "天神赐福已送达",
+        "Hunting Parties arrived": "狩猎小队已送达",
+        "Orchard Provisions arrived": "果园补给已送达",
+        "Palace Intrigue arrived": "宫廷改革已送达",
+        "Reached age 2": "已进入第二时代",
+        "Reached age 3": "已进入第三时代",
+        "Reached age 4": "已进入第四时代",
+        "Renpeikan Dojo arrived": "练兵馆道场已送达",
+        "Repeating Crossbow Detachment arrived": "诸葛弩兵分队已送达",
+        "Royal Watch arrived": "皇家守卫已送达",
+        "Settler Reserves arrived": "村民后备队已送达",
+        "Sheep exhausted": "羊肉已采完",
+        "Treasure secured; collect any reward crates": "宝藏已找到，请收取奖励箱",
+        "Valley Cattle Drive arrived": "河谷牛群已送达",
+        "Wood Crate exhausted": "木材箱已收完",
+        "Yumi Detachment arrived": "和弓手分队已送达"
+      },
+      "translationSha256": "6c99da8a3cfe08cfa2b5f3b143607eb5f1a1b7723f08d251b8d2bc23b08f601b"
+    },
+    "ports": [
+      {
+        "civilization": "chinese",
+        "meshFilters": 4,
+        "vertices": 11436,
+        "maxSubMeshes": 7
+      },
+      {
+        "civilization": "japanese",
+        "meshFilters": 4,
+        "vertices": 11436,
+        "maxSubMeshes": 6
+      },
+      {
+        "civilization": "france",
+        "meshFilters": 4,
+        "vertices": 9388,
+        "maxSubMeshes": 6
+      },
+      {
+        "civilization": "ottoman",
+        "meshFilters": 4,
+        "vertices": 10002,
+        "maxSubMeshes": 6
+      }
+    ],
+    "combat": {
+      "civilizations": [
+        "france",
+        "ottoman"
+      ],
+      "stagedTroops": 62,
+      "fireEvents": 50,
+      "damageEvents": 33
+    },
+    "flatFog": {
+      "resolution": 512,
+      "armyA": 1.0,
+      "armyB": 1.0,
+      "villager": 1.0,
+      "villagerVision": 1.0,
+      "villagerOutside": 0.07358823716640472,
+      "unexplored": 0.07358823716640472,
+      "removedLocation": 0.6161333322525024,
+      "remainingArmy": 1.0,
+      "armyAState": "Explored",
+      "armyBState": "Visible",
+      "villagerState": "Visible"
+    },
+    "roadBoundary": {
+      "unknownRoadPixels": 4443,
+      "visibleRoadPixels": 5735,
+      "maxUnknownChannel": 0.0
+    },
+    "roadFog": [
+      {
+        "meanRoadDelta": 0.0,
+        "maxRoadChannelDelta": 0.0,
+        "meanGroundDelta": 0.0
+      },
+      {
+        "meanRoadDelta": 11.92951,
+        "maxRoadChannelDelta": 89.0,
+        "meanGroundDelta": 80.73111
+      },
+      {
+        "meanRoadDelta": 7.21183,
+        "maxRoadChannelDelta": 55.0,
+        "meanGroundDelta": 44.1882
+      }
+    ]
+  },
+  "native": {
+    "build": 329,
+    "previousBuild": 328,
+    "version": "0.25.0",
+    "signatureVerified": true,
+    "packageMiB": 504.73,
+    "fullArt": [
+      "SkinnedUnits",
+      "SkinnedTroopBodies",
+      "Warhorse178",
+      "SkinnedFaces179"
+    ],
+    "artShaders": [
+      "RiverGround",
+      "RiverFlow",
+      "RoadShoulder088",
+      "BoatWake",
+      "Footfall"
+    ],
+    "inputs": {
+      "count": 2240,
+      "csharp": 1012,
+      "shaders": 13,
+      "hash": "f72ab1c5a7a78c6d120e07f3c3f6b10342a3499fcc6c883df2e9ce860c857ed4"
+    },
+    "managedSha256": "fb462a3d619fa71c856e08af8bb4e165ba0d07680354e5b9f7b698e8d5f4f5f7",
+    "match": {
+      "tag": "banners",
+      "entry": "Frontier-Reckoning-329.app",
+      "build": 329,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "mapId": "frontier",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 1099.8785400390625,
+      "winner": -1,
+      "ages": [
+        4,
+        3
+      ],
+      "events": 59984,
+      "speed": 16.0,
+      "replaySha256": "6f886889e2bd6407385e0c5edb2813933e2ab870f5f8e889abcb125bd721198b"
+    },
+    "replay": {
+      "tag": "replay",
+      "entry": "烽岸纪元.app",
+      "build": 329,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "start": 0,
+      "end": 11000,
+      "stepSeconds": 0.1
+    },
+    "menu": {
+      "tag": "menu",
+      "entry": "烽岸纪元.app",
+      "build": 329,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": []
+    },
+    "launcherVerified": true,
+    "nativeNotice": {
+      "observedAt": "09:08",
+      "source": "Sheep exhausted",
+      "label": "羊肉已采完",
+      "frameSha256": "1fd2420183fa1746a850f13d2320459f688a806b665bf2aa864ad001c2731def"
+    },
+    "secondMap": {
+      "tag": "winding",
+      "entry": "Frontier-Reckoning-329.app",
+      "build": 329,
+      "exit": 0,
+      "windowCount": 1,
+      "captured": true,
+      "errors": [],
+      "mapId": "winding",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 622.9949340820312,
+      "winner": -1,
+      "ages": [
+        2,
+        2
+      ],
+      "events": 21681,
+      "speed": 16.0,
+      "replaySha256": "a48e05e830123dadb8b42510ee6d749d1ac3d2b5522c5529f605a7414b17b5d4"
+    },
+    "sharedSourceResourceBytesViaClonefile": 361782592,
+    "sourceAtCommit": {
+      "hash": "a6f4fb414a6963380d502ff61f8d5db5ad89014111d30d3b81233db520e83f3b",
+      "changesAfterBuild": [
+        "Removed trailing spaces after three empty values in Assets/Frontier/Resources/Footfall.shader.meta. The GUID and importer values are unchanged."
+      ]
+    }
+  },
+  "resourcesSha256": {
+    "Rules.json": "6850f37f5557d795ef41188806748541b78d381157b2ffe4128414dbbaaed561",
+    "Localization/zh-Hans.json": "7e1ddbe959ab963f1fec52d6895ebc1f77dd0df4d2290bdf888a638c82c3d776"
+  },
+  "comparison": {
+    "seconds": 1080,
+    "baseline328": {
+      "events": 58193,
+      "eventsSha256": "47ccc0dd6d65b857b923d0e23cdb2ac3f309c88adb6bdba1458d5ee53351192c",
+      "decksSha256": "5bd87994f40d2ab97fa5c9107efc35bb3585866c99606471a336694ee229cc3f",
+      "chinaRotations": 6,
+      "japanEarned": 47.7
+    },
+    "current329": {
+      "events": 58193,
+      "eventsSha256": "47ccc0dd6d65b857b923d0e23cdb2ac3f309c88adb6bdba1458d5ee53351192c",
+      "decksSha256": "5bd87994f40d2ab97fa5c9107efc35bb3585866c99606471a336694ee229cc3f",
+      "chinaRotations": 6,
+      "japanEarned": 47.7
+    },
+    "eventSequenceIdentical": true
+  }
+}

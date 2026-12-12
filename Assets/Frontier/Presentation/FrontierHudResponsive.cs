@@ -99,6 +99,7 @@ namespace Frontier
             var size=CanvasSize;
             float fit=Mathf.Max(.1f,Mathf.Min(1.1f,(size.x-48)/MenuDesignWidth,(size.y-40)/MenuDesignHeight));
             composition.localScale=Vector3.one*fit;
+            LayoutMenuTitles(composition);
         }
     }
 }

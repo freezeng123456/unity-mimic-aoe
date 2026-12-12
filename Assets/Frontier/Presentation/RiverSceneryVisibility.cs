@@ -9,18 +9,25 @@ namespace Frontier
     public sealed class RiverSceneryVisibility:MonoBehaviour
     {
         World world;
+        GameController game;
+        int observer = -1;
         readonly List<MeshRenderer> renderers=new List<MeshRenderer>();
         readonly List<Vector2> centers=new List<Vector2>();
         readonly List<bool> occupied=new List<bool>();
         int landVersion=-1,waterVersion=-1;
         float refreshAt;
         public int ClusterCount=>renderers.Count;
-        public void Initialize(World source){world=source;}
+        public void Initialize(World source)
+        {
+            world=source;
+            game=GetComponentInParent<GameController>();
+        }
         public void Add(MeshRenderer renderer,Vector2 center)
         {renderers.Add(renderer);centers.Add(center);occupied.Add(false);renderer.enabled=false;}
         public void Refresh(bool forceOccupancy=false)
         {
             if(world==null)return;
+            observer=game!=null ? game.ObserverPlayer : 0;
             if(forceOccupancy||landVersion!=world.Navigation.Version||waterVersion!=world.WaterNavigation.Version)
             {
                 landVersion=world.Navigation.Version;waterVersion=world.WaterNavigation.Version;
@@ -33,11 +40,11 @@ namespace Frontier
                 }
             }
             for(int i=0;i<renderers.Count;i++)if(renderers[i]!=null)
-                renderers[i].enabled=!occupied[i]&&world.Fog.At(0,centers[i])==VisibilityState.Visible;
+                renderers[i].enabled=!occupied[i]&&world.Fog.At(observer,centers[i])==VisibilityState.Visible;
         }
         void LateUpdate()
         {
-            if(Time.unscaledTime<refreshAt)return;
+            if(Time.unscaledTime<refreshAt && (game==null || observer==game.ObserverPlayer))return;
             refreshAt=Time.unscaledTime+.25f;Refresh();
         }
     }

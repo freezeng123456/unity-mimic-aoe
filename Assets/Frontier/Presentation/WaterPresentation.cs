@@ -290,8 +290,8 @@ namespace Frontier
             var g=new ArchitecturalGeometry();
             foreach(float side in new[]{-1f,1f})
             {
-                Vector3 a=new Vector3(side*.13f,.026f,-length*.72f),b=new Vector3(side*.58f,.026f,-length-2.1f);
-                g.Quad(a,b,b+new Vector3(side*.12f,0,0),a+new Vector3(side*.07f,0,0),wake,.5f);
+                Vector3 a=new Vector3(side*.08f,.026f,-length*.69f),b=new Vector3(side*.29f,.026f,-length-2.7f);
+                g.Quad(a,b,b+new Vector3(side*.45f,0,0),a+new Vector3(side*.25f,0,0),wake,.5f);
             }
             var t=g.Create(root,"Non-solid trailing boat wake");
             var mesh=t.GetComponent<MeshFilter>().sharedMesh;

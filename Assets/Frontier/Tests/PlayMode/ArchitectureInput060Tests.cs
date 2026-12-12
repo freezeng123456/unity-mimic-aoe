@@ -9,14 +9,39 @@ namespace Frontier.Tests
 {
     public sealed class ArchitectureInput060Tests : NativeInputFixture
     {
-        [UnityTest] public IEnumerator TerrainAndTradeRoadHaveValidTangentFramesForTheirNormalMaps()
+        [UnityTest] public IEnumerator TerrainAndTradeRoadHaveValidTangentFramesAndSurfaceInputs()
         {
             yield return Ready();
             foreach(string name in new[]{"Ground","Caravan road"})
             {
                 var filter=session.GetComponentsInChildren<MeshFilter>().Single(f=>f.name==name);
                 var mesh=filter.sharedMesh;Assert.AreEqual(mesh.vertexCount,mesh.tangents.Length,name);
-                Assert.IsTrue(filter.GetComponent<Renderer>().sharedMaterial.IsKeywordEnabled("_NORMALMAP"),name);
+                var renderer=filter.GetComponent<Renderer>();
+                var material=renderer.sharedMaterial;
+                var block=new MaterialPropertyBlock();
+                renderer.GetPropertyBlock(block);
+                // The terrain shader samples both normals directly. The road
+                // reads its lateral coordinates and the feather from vertices.
+                if(name=="Ground")
+                {
+                    Assert.AreEqual("Frontier/River Ground",material.shader.name);
+                    Assert.IsNotNull(material.GetTexture("_GrassNormals"));
+                    Assert.IsNotNull(material.GetTexture("_SurfaceGrassNormal"));
+                    Assert.IsNotNull(material.GetTexture("_SurfaceSoilNormal"));
+                    Assert.Greater(material.GetFloat("_SurfaceNormalStrength"),0);
+                    Assert.IsNotNull(block.GetTexture("_GroundCover"));
+                }
+                else
+                {
+                    Assert.AreEqual("Frontier/Road Shoulder",material.shader.name);
+                    Assert.IsNotNull(material.GetTexture("_BaseMap"));
+                    Assert.AreEqual(1,block.GetFloat("_WheelTracks"));
+                    var lanes=mesh.colors;
+                    Assert.AreEqual(mesh.vertexCount,lanes.Length);
+                    Assert.IsTrue(lanes.Any(x=>x.r<.2f && x.a>.9f));
+                    Assert.IsTrue(lanes.Any(x=>x.r>.8f && x.a>.9f));
+                    Assert.IsTrue(lanes.Any(x=>x.a==0));
+                }
                 foreach(var t in mesh.tangents)
                 {
                     Assert.That(new Vector3(t.x,t.y,t.z).magnitude,Is.InRange(.99f,1.01f),name);

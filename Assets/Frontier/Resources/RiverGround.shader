@@ -2,6 +2,7 @@ Shader "Frontier/River Ground"
 {
     Properties
     {
+        _GroundCover("Visible canopy, footfall and foundations",2D)="black"{}
         _GrassMap("Meadow texture",2D)="white"{}
         _GrassNormals("Meadow normals",2D)="bump"{}
         _MeadowDetail("Original painted meadow",2D)="white"{}
@@ -40,6 +41,7 @@ Shader "Frontier/River Ground"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_GroundCover); SAMPLER(sampler_GroundCover);
             TEXTURE2D(_GrassMap); SAMPLER(sampler_GrassMap);
             TEXTURE2D(_GrassNormals); SAMPLER(sampler_GrassNormals);
             TEXTURE2D(_MeadowDetail); SAMPLER(sampler_MeadowDetail);
@@ -87,13 +89,24 @@ Shader "Frontier/River Ground"
                 // keeping all terrain vertices and physical shore queries exact.
                 // This only changes a surface's pigment, never the water edge.
                 float2 detail=i.positionWS.xz+_DetailOrigin.xy;
-                half broad=DetailNoise(detail*.095),patch=DetailNoise(detail*.38);
+                // A long, curved grain runs through adjacent meadow patches.
+                // Reuse these two fields for moisture, the loam and the bank.
+                float2 slope=float2(dot(detail,float2(.80,.60)),dot(detail,float2(-.60,.80)));
+                half patch=DetailNoise(detail*.38);
+                half broad=DetailNoise(slope*float2(.068,.115)+patch*.34);
                 // The authored weights still delimit the bank. Restrict the
                 // darkest wet pigment to its water-side part, with broader
                 // sand/meadow fingers within that existing transition zone.
-                half turfBreak=lerp((patch-.48)*1.45,(broad*.65+patch*.35-.44)*3.3,_BrokenShore);
+                half turfBreak=lerp((patch-.48)*1.48,(broad*.58+patch*.42-.425)*3.85,_BrokenShore);
+                half pebbles=0;
+                if(_RiparianDetail>.5 && weights.b<.999)
+                {
+                    pebbles=DetailNoise(detail*3.4)-.5;
+                    turfBreak+=(patch-.48)*.88+pebbles*.84;
+                }
                 half turf=saturate(weights.b+turfBreak*weights.g);
-                half wet=min(1-turf,smoothstep(lerp(.70,.50,_BrokenShore),.98,weights.r));
+                half wetEdge=weights.r+(patch-.5)*weights.r*.4+(broad-.5)*weights.r*.24+pebbles*.16;
+                half wet=min(1-turf,smoothstep(lerp(.66,.52,_BrokenShore),1.17,wetEdge));
                 weights=half3(wet,max(0,1-wet-turf),turf);
                 weights=lerp(weights,half3(0,0,1),saturate(_MeadowOnly));
                 half surfaceStrength=saturate(_SurfaceStrength);
@@ -140,21 +153,32 @@ Shader "Frontier/River Ground"
                     grass*=_SurfaceGrassTint.rgb*_TurfTint.rgb;
                     // Growth and dry ground form patches large enough to read
                     // from the strategy camera, using the same scanned turf.
-                    half growth=smoothstep(.18,.81,broad*.77+patch*.23);
-                    half3 riparian=lerp(half3(.97,.84,.64),half3(.79,1.04,.79),growth);
-                    riparian=lerp(riparian,lerp(half3(1.05,.88,.66),half3(.73,1.08,.71),growth),_BrokenShore);
-                    grass*=lerp(lerp(.96,1.04,broad).xxx,riparian,_RiparianDetail);
+                    half moisture=broad*.73+patch*.27;
+                    half verdure=smoothstep(.30,.75,moisture);
+                    half3 hay=lerp(half3(1.23,1.05,.72),half3(1.24,.99,.69),_RiparianDetail);
+                    half3 clover=lerp(half3(.69,.92,.75),half3(.67,1.00,.82),_RiparianDetail);
+                    grass*=lerp(hay,clover,verdure);
                     half3 soil=lerp(SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilUV).rgb,
                         SAMPLE_TEXTURE2D(_SurfaceSoil,sampler_SurfaceSoil,soilTurn).rgb,.24);
                     // The bank keeps its wet/dry pigment. Photographed grains
                     // add restrained contrast without multiplying two albedos.
                     half3 soilDetail=lerp(half3(1,1,1),soil*2,saturate(_SurfaceSoilDetail));
+                    // Expose small, broken areas of warm earth through the short
+                    // grass. Use the photographed grain to feather their edges.
+                    half bare=1-smoothstep(.08,.26,moisture+(grassValue-.16)*.56+soil.g*.37);
+                    half3 loam=half3(.30,.214,.112)*soilDetail;
+                    grass=lerp(grass,loam,bare*.48);
+                    grass*=1-.09*smoothstep(.64,.78,moisture);
                     // Wet sand nearest the water meets broken patches of high
                     // sediment rather than a single bright strip of sand.
                     half damp=lerp(smoothstep(.38,.80,1-patch)*.28,
                         saturate(weights.r*.57+smoothstep(.32,.77,1-patch)*.27),_RiparianDetail);
-                    half3 sand=lerp(_SandColor.rgb,_MudColor.rgb,damp)*soilDetail;
-                    half3 mud=_MudColor.rgb*soilDetail;
+                    half waterline=saturate(weights.r*1.7+weights.g*.15);
+                    half3 sand=lerp(_SandColor.rgb,_MudColor.rgb,saturate(damp+waterline*.26))*soilDetail;
+                    sand*=.94+.31*(patch-.5)+.21*pebbles;
+                    sand=lerp(sand,grass,weights.g*smoothstep(.53,.81,broad*.46+patch*.54+pebbles*.35)*.64);
+                    half3 mud=lerp(_MudColor.rgb,_SandColor.rgb,.18+.15*patch)*soilDetail;
+                    mud*=.92+soil.g*.55;
                     half3 photographed=grass*weights.b+sand*weights.g+mud*weights.r;
 
                     half3 grassN=DecodeAuthoredNormal(SAMPLE_TEXTURE2D(_SurfaceGrassNormal,sampler_SurfaceGrassNormal,grassUV));
@@ -167,11 +191,24 @@ Shader "Frontier/River Ground"
                     soilTurnN.xy=half2(soilTurnN.y,-soilTurnN.x);
                     grassN=normalize(lerp(grassN,grassTurnN,.26));
                     soilN=normalize(lerp(soilN,soilTurnN,.24));
-                    half3 photographedN=normalize(lerp(soilN,grassN,weights.b));
+                    half3 photographedN=normalize(lerp(soilN,grassN,weights.b*(1-bare*.48)));
                     photographedN.xy*=_SurfaceNormalStrength*lerp(.70,1,weights.b);
                     albedo=lerp(albedo,photographed,surfaceStrength);
                     tangentN=normalize(lerp(tangentN,normalize(photographedN),surfaceStrength));
                 }
+                // Local ground contact belongs to the current observer. Keep
+                // the actual bank pigments and the navigable channel intact.
+                half3 cover=SAMPLE_TEXTURE2D(_GroundCover,sampler_GroundCover,i.positionWS.xz/128).rgb*weights.b;
+                half scrub=saturate(cover.r*(1.14+patch*.66));
+                half grit=dot(albedo,half3(.27,.58,.15));
+                // Only fray the soft perimeter. The immediate foundation keeps
+                // contact even when it sits across a different grain of turf.
+                half rim=cover.g*(1-cover.g);
+                half worn=saturate(cover.g*1.29+rim*((patch-.53)*1.29+(broad-.48)*.86+(grit-.18)*1.43));
+                albedo*=lerp(half3(1,1,1),half3(.40,.55,.44),scrub);
+                half3 yard=half3(1.27,1.00,.68)*clamp(.089+grit*.69,.125,.31);
+                albedo=lerp(albedo,yard,worn*.81);
+                albedo*=1-.46*cover.b;
                 half3 n=normalize(i.tangentWS*tangentN.x+i.bitangentWS*tangentN.y+i.normalWS*tangentN.z);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half3 illumination=SampleSH(n)+sun.color*saturate(dot(n,sun.direction))*sun.shadowAttenuation;

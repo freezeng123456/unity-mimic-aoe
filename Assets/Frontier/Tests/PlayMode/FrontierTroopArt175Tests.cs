@@ -110,17 +110,29 @@ namespace Frontier.Tests
             try
             {
                 var rules=Catalog.Load();
-                var uncrewed=new[]{"war_dog","sacred_cow","hausa_zebu","tekkousen",World.Fluyt};
                 var missing=new System.Collections.Generic.List<string>();
                 foreach(var def in rules.entities.Where(def=>def.kind==EntityKind.Unit))
                 {
-                    if(uncrewed.Contains(def.id)||NoWagonCrew.Contains(def.id)||
-                        (def.tags&Tags.Artillery)!=0&&def.id is not ("war_wagon" or "siege_elephant" or "humbaraci"))continue;
-                    var model=Build(rules,def.id,stage.transform);
-                    var bodies=model.GetComponentsInChildren<SkinnedMeshRenderer>();
-                    if(!bodies.Any(r=>r.enabled&&r.bones.Length>=40))missing.Add(def.id);
+                    string id=def.id;
+                    var model=Build(rules,id,stage.transform);
+                    var people=model.GetComponentsInChildren<SkinnedTroopPose>();
+                    bool animal=World.IsEdibleLivestock(id)||id is "war_dog" or "sacred_cow" or "hausa_zebu"
+                        or World.CaliforniaGrizzly or World.PolishPig or World.IncaRidgeworksTrain or World.BerberSaltCamel;
+                    bool cart=!animal&&(World.CaliforniaWagonProject(id)!=null||World.IsAllianceBuilder(id)||
+                        id is World.PastureWagon or World.FieldWorksWagon or World.BankWagon or World.DockWagon or World.MountainMonasteryBuilder);
+                    bool unmannedArtillery=(def.tags&Tags.Artillery)!=0&&
+                        id is not ("war_wagon" or "siege_elephant" or "humbaraci" or World.RotaryCamel or World.GatlingCamel);
+                    if(animal||cart||unmannedArtillery||NoWagonCrew.Contains(id)||id is "tekkousen" or World.Fluyt)
+                    {
+                        Assert.IsEmpty(people,id);
+                        if(cart)Assert.AreEqual(4,model.GetComponent<UnitRig>().CartWheels.Length,id);
+                        continue;
+                    }
+                    // A mounted unit must have a skinned rider. Counting the horse alone would miss an absent rider.
+                    if(people.Length==0||people.Any(p=>!p.Body.GetComponentsInChildren<SkinnedMeshRenderer>()
+                        .Any(r=>r.enabled&&r.bones.Length>=40&&r.sharedMesh.vertexCount>1000)))missing.Add(id);
                 }
-                Assert.IsEmpty(missing,"Units with missing skinned bodies");
+                Assert.IsEmpty(missing,"Units with missing skinned bodies: "+string.Join(", ",missing));
             }
             finally { Object.Destroy(stage); }
         }

@@ -47,6 +47,9 @@ namespace Frontier.Tests
             {
                 Time.timeScale=0;AudioListener.pause=true;game.SelectedMap=MapTopology.Winding;game.MatchSeed=42;game.PlayerCivilization="coast";game.OpponentCivilization="ottoman";game.StartMatch();
                 game.Controls.enabled=false;var w=game.World;Assert.IsNotNull(w);w.Fog.Tick(w.Entities);
+                // The edge clamp depends on the camera aspect. Use the capture
+                // aspect for the first focus and for the post-boundary restore.
+                camera.aspect=Width/(float)Height;
                 Vector2 point=FindHiddenRoad(w);Assert.AreEqual(VisibilityState.Unexplored,w.Fog.At(0,point));
                 game.Controls.RestoreCamera(point,16);game.Controls.enabled=false;
                 for(int i=0;i<12;i++)yield return null;
@@ -68,6 +71,7 @@ namespace Frontier.Tests
                 Assert.Greater(projected.z,0);
                 int roiX=Mathf.RoundToInt(projected.x*Width)-60,roiY=Mathf.RoundToInt(projected.y*Height)-60;const int size=120;
                 Assert.That(roiX,Is.InRange(0,Width-size));Assert.That(roiY,Is.InRange(0,Height-size));
+                var fixedPosition=camera.transform.position;
                 var frames=new List<Frame>();EntityState scout=null;
                 foreach(string state in new[]{"Unexplored","Visible","Explored"})
                 {
@@ -86,6 +90,8 @@ namespace Frontier.Tests
                         yield return CaptureBoundary(game,camera,rt,road,w,output);
                         game.Controls.RestoreCamera(point,16);game.Controls.enabled=false;
                     }
+                    Assert.Less(Vector3.Distance(fixedPosition,camera.transform.position),.001f,
+                        "An identical world-space road must stay in the measured crop for every visibility state.");
                     // Only one renderer changes between each same-state capture.
                     // Ground-disabled comparison starts with road already disabled.
                     Color32[] original=null,without=null,withoutGround=null;

@@ -17,13 +17,7 @@ namespace Frontier
         private CombatFeedback combatFeedback;
         private int animationEventCursor;
         private readonly Dictionary<int,EntityVisual> visuals=new Dictionary<int,EntityVisual>();
-        private readonly SettlementStreets[] settlementStreets =
-        {
-            new SettlementStreets("france", "French settlement streets", new Color(.57f, .475f, .34f)),
-            new SettlementStreets("ottoman", "Ottoman settlement streets", new Color(.70f, .60f, .44f)),
-            new SettlementStreets("coast", "British settlement streets", new Color(.61f, .545f, .42f)),
-            new SettlementStreets("river", "Dutch settlement streets", new Color(.66f, .47f, .36f))
-        };
+        private readonly List<SettlementStreets> settlementStreets = new List<SettlementStreets>();
         private readonly Dictionary<string,Stack<EntityVisual>> pool=new Dictionary<string,Stack<EntityVisual>>();
         private readonly List<SimEvent> pendingMuzzleEvents=new List<SimEvent>();
         private readonly Dictionary<(int source,float time),MuzzleShot> muzzleShots=new Dictionary<(int,float),MuzzleShot>();
@@ -46,9 +40,10 @@ namespace Frontier
         private static readonly Color32 AlliedRegentColor=new Color32(255,214,108,255);
         private static readonly Color32 RivalRegentColor=new Color32(255,138,102,255);
         private static readonly Color HealthyBarColor=new Color(.3f,.74f,.34f);
+        private static readonly Color RivalBarColor=new Color(.88f,.245f,.17f);
         private static readonly Color WoundBarColor=new Color(.91f,.64f,.21f);
         private static readonly Color SlowedBarColor=new Color(.52f,.71f,.96f);
-        private enum HealthBarStatus { Normal, Wounded, Slowed }
+        private enum HealthBarStatus { Normal, Rival, Wounded, Slowed }
         private static readonly string[] RegentCrownPixels={".o.o.o.","oxoxoxo","oxxxxxo",".oxxxo.",".oxxxo.","..ooo.."};
         private Vector2 spyglassAimCenter;
         private int[] treatyBorderPixels;
@@ -103,6 +98,8 @@ namespace Frontier
         {
             lighting.Apply(game.World?.MapId);
             ResetIncaRoadView();
+            ResetStandard();
+            if(footprintRenderer!=null)footprintRenderer.enabled=false;
             ShowTraditionLinks(0);
             if(supportRadius!=null)SetActive(supportRadius.gameObject,false);
             RaidAlerts090.Clear();
@@ -129,18 +126,23 @@ namespace Frontier
             }
             foreach(string key in oldBuildingKeys)pool.Remove(key);
             ClearRegionalSettlements();
-            foreach(var streets in settlementStreets)streets.Reset();
+            foreach(var streets in settlementStreets)streets.Dispose();
+            settlementStreets.Clear();
+            if(game.World!=null)
+                for(int owner=0;owner<game.World.Players.Length;owner++)
+                    settlementStreets.Add(new SettlementStreets(owner,game.World.Players[owner].civilization));
             ClearOutcrops();
             if(riverTerrain!=null)Destroy(riverTerrain.gameObject);
             // Curved maps own a bank-height terrain mesh; the legacy maps keep
             // their original ground. Never place a flat plane over a carved bank.
             terrain.Find("Ground").GetComponent<MeshRenderer>().enabled=game.World==null||!game.World.Layout.HasScenario&&!game.World.Layout.HasLandRelief&&(!game.World.Layout.HasWater||game.World.MapId==MapTopology.River);
             riverTerrain=WaterPresentation.BuildTerrain(terrain,game.World);
+            ResetCover();
             RefreshLandscapeEdge(game.World);
             ResetTerrainFog();
             ResetSignalBeacon(game.World);
             ResetMinimap(game.World);
-            AddBridgeFog();
+            AddRaisedSceneryFog();
             foreach(var line in projectiles)line.gameObject.SetActive(false);
             foreach(var line in rallyFlags)line.gameObject.SetActive(false);
             foreach(var p in pulses)Destroy(p.line.gameObject);pulses.Clear();preview.gameObject.SetActive(false);previewJetty.gameObject.SetActive(false);nextFog=0;
@@ -206,11 +208,13 @@ namespace Frontier
         private void OnDestroy()
         {
             lighting?.Apply(null);
+            if(groundCover!=null)Destroy(groundCover);
+            if(footprintMaterial!=null)Destroy(footprintMaterial);
             ClearOutcrops();
             if(fogTexture!=null)Destroy(fogTexture);if(Minimap!=null)Destroy(Minimap);
             if(fogMaterial!=null)Destroy(fogMaterial);if(bridgeFogMaterial!=null)Destroy(bridgeFogMaterial);if(lineMaterial!=null)Destroy(lineMaterial);
         }
-        private void AddBridgeFog()
+        private void AddRaisedSceneryFog()
         {
             if(riverTerrain==null)return;
             if(bridgeFogMaterial==null)
@@ -221,15 +225,26 @@ namespace Frontier
             }
             foreach(Transform crossing in riverTerrain)
             {
-                if(!crossing.name.StartsWith("Raised crossing"))continue;
+                // Individual palms and dressing use RiverSceneryVisibility.
+                // The continuous reeds share a mesh across both banks, so
+                // their visibility has to be sampled per fragment.
+                bool shore=crossing.name=="Clustered bank reeds and gravel";
+                if(!shore && !crossing.name.StartsWith("Raised crossing"))continue;
                 foreach(var source in crossing.GetComponentsInChildren<MeshFilter>())
                 {
-                    var overlay=new GameObject("Bridge visibility overlay");overlay.transform.SetParent(source.transform,false);
-                    // Share geometry with its owning bridge; the overlay never owns or destroys the mesh.
+                    var overlay=new GameObject(shore?"Bank visibility overlay":"Bridge visibility overlay");
+                    overlay.transform.SetParent(source.transform,false);
+                    // Share the source geometry. Only the original owns the mesh.
                     overlay.AddComponent<MeshFilter>().sharedMesh=source.sharedMesh;
                     var renderer=overlay.AddComponent<MeshRenderer>();var materials=new Material[source.sharedMesh.subMeshCount];
                     for(int i=0;i<materials.Length;i++)materials[i]=bridgeFogMaterial;renderer.sharedMaterials=materials;
                     renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;
+                    if(shore && source.TryGetComponent<LODGroup>(out var group))
+                    {
+                        var levels=group.GetLODs();
+                        levels[0].renderers=new Renderer[]{source.GetComponent<MeshRenderer>(),renderer};
+                        group.SetLODs(levels);
+                    }
                 }
             }
         }
@@ -299,8 +314,9 @@ namespace Frontier
                 float end=(i==0||i==run.Count-1)?.38f:1f;
                 foreach(var point in new[]{outerLeft,left,right,outerRight})
                     vertices.Add(new Vector3(point.x,world.SurfaceHeight(point)+.025f,point.y));
-                colors.Add(new Color(1,1,1,0));colors.Add(new Color(1,1,1,end));
-                colors.Add(new Color(1,1,1,end));colors.Add(new Color(1,1,1,0));
+                // The red channel follows the cross-section, including both soft shoulders.
+                colors.Add(new Color(0,1,1,0));colors.Add(new Color(.16f,1,1,end));
+                colors.Add(new Color(.84f,1,1,end));colors.Add(new Color(1,1,1,0));
             }
             for(int i=0;i<run.Count-1;i++)
             {
@@ -335,6 +351,9 @@ namespace Frontier
             var roadMesh=tradeRoad.GetComponent<MeshFilter>().sharedMesh;roadMesh.uv=vertices.ConvertAll(v=>new Vector2(v.x,v.z)).ToArray();roadMesh.colors=colors.ToArray();roadMesh.RecalculateTangents();
             var roadRenderer=tradeRoad.GetComponent<Renderer>();
             roadRenderer.sharedMaterial=LandscapePresentation.RoadMaterial();
+            var roadWear=new MaterialPropertyBlock();
+            roadWear.SetFloat("_WheelTracks",1);
+            roadRenderer.SetPropertyBlock(roadWear);
             roadRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             if(world.MapId==MapTopology.TwinTrails)
             {
@@ -438,6 +457,9 @@ namespace Frontier
                 float radius=entity.def.kind==EntityKind.Building?Mathf.Max(entity.def.width,entity.def.depth)*.7f:entity.def.radius+ .35f;
                 for(int i=0;i<32;i++)circle.SetPosition(i,new Vector3(Mathf.Sin(i*Mathf.PI/16)*radius,.12f,Mathf.Cos(i*Mathf.PI/16)*radius));
                 var health=new GameObject("Health").transform;health.SetParent(root,false);health.localPosition=new Vector3(0,architecture!=null?architecture.LocalBounds.max.y+.35f:2.8f,0);
+                if(entity.def.kind==EntityKind.Unit && !entity.def.waterborne &&
+                    (entity.def.tags & (Tags.Cavalry|Tags.Artillery))==0)
+                    health.localScale=new Vector3(.77f,1,1);
                 ProceduralArt.Part(health,"Health backing",PrimitiveType.Cube,Vector3.zero,new Vector3(1.65f,.16f,.035f),new Color(.12f,.15f,.12f));
                 var bar=ProceduralArt.Part(health,"Health remaining",PrimitiveType.Cube,new Vector3(0,0,-.04f),new Vector3(1.55f,.11f,.045f),HealthyBarColor).transform;
                 v=new EntityVisual{key=key,root=root,model=model,circle=circle,health=health,bar=bar,barRenderer=bar.GetComponent<Renderer>(),rig=model.GetComponent<UnitRig>(),skinned=skinned,animalWalk=model.GetComponent<QuadrupedWalk>(),boatMotion=model.GetComponent<BoatPresentationMotion>(),architecture=architecture,roleMarker=BuildRoleMarker(entity,root)};
@@ -472,6 +494,8 @@ namespace Frontier
             if(entity.def.kind!=EntityKind.Building)return key;
             var player=entity.owner>=0&&entity.owner<game.World.Players.Length?game.World.Players[entity.owner]:null;
             if(entity.def.id=="dock")return key+"_"+WaterPresentation.DockStyleFor(player?.civilization);
+            int lot=DetailedArchitecture.Lot(entity);
+            if(lot!=0)key+="_lot"+lot;
             return key+"_"+DetailedArchitecture.CivilizationFor(entity,player?.civilization)+"_"+(player?.age??1);
         }
         private Vector3 EntityPosition(EntityState entity)=>new Vector3(entity.position.x,game.World.SurfaceHeight(entity.position,entity.def.waterborne),entity.position.y);
@@ -490,6 +514,7 @@ namespace Frontier
             UpdateGuidedMarker();
             var world=game.World;if(game.InMenu||world==null)return;ConsumeAnimationEvents(world);
             UpdateRegionalSettlements(world);
+            BeginFootfalls();
             foreach(var entity in world.Entities)
             {
                 bool show=entity.Alive&&world.IsVisible(game.ObserverPlayer,entity)&&
@@ -570,6 +595,10 @@ namespace Frontier
                 float maxHp=world.MaxHp(entity);bool showHealth=selected||healthState!=HealthBarStatus.Normal||entity.hp<maxHp*.97f||!entity.Complete;SetActive(visual.health.gameObject,showHealth);
                 if(showHealth)
                 {
+                    // Relationship changes the existing bar only. A full-health
+                    // rival stays unmarked, and temporary effects take priority.
+                    if(healthState==HealthBarStatus.Normal && world.AreEnemies(game.ObserverPlayer,entity.owner))
+                        healthState=HealthBarStatus.Rival;
                     var cameraRotation=game.GameCamera.transform.rotation;if(!visual.health.rotation.Equals(cameraRotation))visual.health.rotation=cameraRotation;
                     float health=Mathf.Clamp01(entity.hp/maxHp);
                     if(health!=visual.healthFraction){visual.bar.localScale=new Vector3(1.55f*health,.11f,.045f);visual.bar.localPosition=new Vector3((health-1)*.775f,0,-.04f);visual.healthFraction=health;}
@@ -577,6 +606,7 @@ namespace Frontier
                     {
                         Color color=healthState switch
                         {
+                            HealthBarStatus.Rival=>RivalBarColor,
                             HealthBarStatus.Wounded=>WoundBarColor,
                             HealthBarStatus.Slowed=>SlowedBarColor,
                             _=>HealthyBarColor
@@ -609,7 +639,11 @@ namespace Frontier
                     // bones outside a generous camera border is reduced; roots,
                     // orders, visibility and hit geometry still update normally.
                     bool relevant=selected||CameraContainsAnimation(game.GameCamera,visual.root.position+Vector3.up);
-                    if(relevant)LastCameraRelevantUnits++;
+                    if(relevant)
+                    {
+                        LastCameraRelevantUnits++;
+                        AddFootfalls(entity,visual,world);
+                    }
                     if(relevant||!visual.poseSeen||Time.unscaledTime>=visual.nextOffscreenPose)
                     {int count=PoseCount(visual);ApplyPose(visual,entity,world);LastPoseApplications+=PoseCount(visual)-count;visual.poseSeen=true;visual.nextOffscreenPose=Time.unscaledTime+OffscreenPoseInterval;}
                     else LastOffscreenPoseSkips++;
@@ -617,6 +651,8 @@ namespace Frontier
                         combatFeedback.MarkHullDamage(entity.id,visual.model,visual.root.position,visual.boatMotion.HullLength,entity.hp/maxHp);
                 }
             }
+            DrawFootfalls();
+            UpdateStandard(world,game.ObserverPlayer);
             UpdateRememberedBuildings(world,game.ObserverPlayer);
             UpdateRememberedResources(world,game.ObserverPlayer);
             if(Time.unscaledTime>=nextFog)
@@ -625,6 +661,7 @@ namespace Frontier
                 long fogStarted=System.Diagnostics.Stopwatch.GetTimestamp();
                 UpdateFog(world);
                 UpdateIncaRoadView(world,game.ObserverPlayer);
+                RefreshCover(world);
                 LastFogMs=(float)((System.Diagnostics.Stopwatch.GetTimestamp()-fogStarted)*1000.0/System.Diagnostics.Stopwatch.Frequency);
                 foreach(var streets in settlementStreets)streets.Refresh(world,game.ObserverPlayer,terrain);
             }
@@ -664,6 +701,7 @@ namespace Frontier
             for(;animationEventCursor<world.Events.Count;animationEventCursor++)
             {
                 var ev=world.Events[animationEventCursor];if((ev.visibilityMask&(1<<game.ObserverPlayer))==0)continue;
+                if(ev.kind=="TraditionUsed"){RaiseFestival(world,ev);continue;}
                 if(ev.kind=="TexasSaberStrike")
                 {
                     if(world.Time-ev.time<.32f&&world.Fog.At(game.ObserverPlayer,ev.position)==VisibilityState.Visible)

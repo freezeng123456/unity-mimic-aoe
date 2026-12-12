@@ -36,6 +36,16 @@ namespace Frontier
             new Color(.56f, .64f, .72f), new Color(.44f, .50f, .55f),
             new Color(.38f, .36f, .29f), 1.58f, .76f);
 
+        private static readonly Palette Prairie = new Palette(
+            Quaternion.Euler(37, -56, 0), new Color(1f, .938f, .824f),
+            new Color(.58f, .66f, .77f), new Color(.46f, .51f, .58f),
+            new Color(.40f, .37f, .30f), 1.71f, .81f);
+
+        private static readonly Palette Valley = new Palette(
+            Quaternion.Euler(40, -39, 0), new Color(1f, .96f, .87f),
+            new Color(.55f, .66f, .78f), new Color(.43f, .54f, .61f),
+            new Color(.35f, .39f, .31f), 1.63f, .80f);
+
         private static readonly Palette Tropical = new Palette(
             Quaternion.Euler(58, -44, 0), new Color(1f, .95f, .83f),
             new Color(.58f, .70f, .78f), new Color(.47f, .59f, .61f),
@@ -64,6 +74,8 @@ namespace Frontier
             var palette = map switch
             {
                 null => scene,
+                MapTopology.Frontier => Prairie,
+                MapTopology.Winding or MapTopology.Tributaries => Valley,
                 MapTopology.Tropical => Tropical,
                 MapTopology.Estuary or MapTopology.GeneratedStrait or MapTopology.CoralIsles => Coastal,
                 _ => Inland

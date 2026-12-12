@@ -281,12 +281,17 @@ namespace Frontier
             bottom.GetComponent<Image>().raycastTarget=false;
             tacticalConsole=Panel(bottom,"Tactical console",new Rect(0,8,384,200),new Color(.055f,.052f,.038f,.97f));
             DockBattleEconomy(tacticalConsole);
+            MenuLine(tacticalConsole,new Rect(202,8,1,181),MenuStroke);
+            MenuLine(tacticalConsole,new Rect(210,9,161,1),MenuStroke);
+            MenuLine(tacticalConsole,new Rect(210,189,161,1),MenuStroke);
             var mapRim=Panel(tacticalConsole,"Tactical map rim",new Rect(8,9,189,189),new Color(.45f,.39f,.26f));
             mapRim.GetComponent<Image>().raycastTarget=false;
             var mapInset=Panel(tacticalConsole,"Tactical map inset",new Rect(10,11,185,185),new Color(.035f,.065f,.08f));
             mapInset.GetComponent<Image>().raycastTarget=false;
             var mini=Rect(tacticalConsole,"Interactive minimap",new Rect(12,13,181,181));
             var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
+            foreach(float x in new[]{8f,197f})foreach(float y in new[]{9f,198f})
+                MenuLozenge(tacticalConsole,x,y,5,MenuBrass);
             Label(tacticalConsole,"N",new Rect(180,4,13,18),12,gold);
             AddRaidAlertHud090();
             battleSelectionConsole=Panel(bottom,"Selection and commands",new Rect(922,8,658,200),new Color(.055f,.052f,.038f,.97f));

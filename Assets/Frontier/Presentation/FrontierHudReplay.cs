@@ -8,8 +8,9 @@ namespace Frontier
     public sealed partial class FrontierHud
     {
         RectTransform replayPanel;
-        Text replayStatus;
-        Button replayPlay,replaySpeed,replayObserver;
+        Text replayStatus, replayException, playText, speedText, observerText;
+        RectTransform replayProgress;
+        Button replayPlay;
         bool replayLibraryVisible;
         int replayPage,replayLibraryRevision=-1;
 
@@ -17,35 +18,64 @@ namespace Frontier
         {
             replayPanel=null;replayStatus=null;
             if(!game.IsWatching)return;
-            replayPanel=Panel(gamePanel,"Replay controls",new Rect(976,258,592,180),background);
-            replayStatus=Label(replayPanel,"",new Rect(12,10,568,68),16,gold);
-            replayPlay=Button(replayPanel,"PLAY",new Rect(12,82,180,42),()=>game.ToggleReplayPlayback());
-            replaySpeed=Button(replayPanel,"SPEED 1×",new Rect(200,82,180,42),()=>game.CycleReplaySpeed());
-            replayObserver=Button(replayPanel,"VIEW P1",new Rect(388,82,192,42),()=>game.SetObserverPlayer((game.ObserverPlayer+1)%game.World.Players.Length));
-            Button(replayPanel,"−30s",new Rect(12,130,180,40),()=>game.MoveReplayTime(-30));
-            Button(replayPanel,"+30s",new Rect(200,130,180,40),()=>game.MoveReplayTime(30));
-            Button(replayPanel,"TIMELINE / MENU",new Rect(388,130,192,40),ShowReplayOptions);
+            // Leave the battlefield open. The timeline is alongside the match
+            // clock, above the production queue and away from the order panel.
+            replayPanel=Panel(gamePanel,"Replay controls",new Rect(12,3,760,41),new Color(.074f,.061f,.042f,.90f));
+            replayStatus=Label(replayPanel,"",new Rect(14,1,202,36),17,gold);
+            replayStatus.alignment=TextAnchor.MiddleLeft;
+            replayStatus.resizeTextForBestFit=true;replayStatus.resizeTextMaxSize=17;replayStatus.resizeTextMinSize=12;
+            replayException=Label(replayPanel,"",new Rect(8,46,556,28),16,EconomyDanger);
+            replayException.gameObject.AddComponent<Shadow>();
+            Button Control(string key,float x,float width,Action click)
+            {
+                var button=Button(replayPanel,key,new Rect(x,0,width,38),click);
+                var label=button.GetComponentInChildren<Text>();
+                Position(label.rectTransform,3,0,width-6,37);
+                label.fontSize=17;label.alignment=TextAnchor.MiddleCenter;
+                label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=17;
+                button.GetComponent<Image>().color=Color.clear;
+                button.targetGraphic=label;
+                var colors=button.colors;colors.highlightedColor=new Color(1,.84f,.54f);
+                colors.pressedColor=MenuBrass;button.colors=colors;
+                return button;
+            }
+            replayPlay=Control("PLAY",224,92,()=>game.ToggleReplayPlayback());
+            playText=replayPlay.GetComponentInChildren<Text>();
+            playText.color=EconomyGold;playText.fontStyle=FontStyle.Bold;
+            Control("−30s",316,70,()=>game.MoveReplayTime(-30));
+            Control("+30s",386,70,()=>game.MoveReplayTime(30));
+            speedText=Control("SPEED 1×",456,66,()=>game.CycleReplaySpeed()).GetComponentInChildren<Text>();
+            observerText=Control("VIEW P1",522,140,()=>game.SetObserverPlayer((game.ObserverPlayer+1)%game.World.Players.Length))
+                .GetComponentInChildren<Text>();
+            Control("TIMELINE / MENU",662,96,ShowReplayOptions).GetComponentInChildren<Text>().text="Timeline";
+            foreach(float x in new[]{222f,522f,662f})MenuLine(replayPanel,new Rect(x,10,1,18),MenuStroke);
+            MenuLine(replayPanel,new Rect(1,39,758,2),MenuStroke);
+            replayProgress=Panel(replayPanel,"Recorded time",new Rect(1,39,0,2),MenuBrass);
+            replayProgress.GetComponent<Image>().raycastTarget=false;
             RefreshReplayHud();
         }
+
         void LayoutReplayHud(float width)
         {
             if(replayPanel==null)return;
-            float w=width*.37f,step=(w-32)/3;
-            Position(replayPanel,width*.61f,258,w,180);Position(replayStatus.rectTransform,12,10,w-24,68);
-            int i=0;foreach(var button in replayPanel.GetComponentsInChildren<Button>())
-            {Position((RectTransform)button.transform,12+(i%3)*(step+4),i<3?82:130,step,i<3?42:40);button.GetComponentInChildren<Text>().rectTransform.sizeDelta=new Vector2(step-20,30);i++;}
+            replayPanel.localScale=Vector3.one*Mathf.Clamp((width-505)/760,.53f,1);
         }
+
         void RefreshReplayHud()
         {
             if(replayLibraryVisible&&replayLibraryRevision!=game.ReplayCatalogRevision)RenderReplayLibrary(replayPage);
             if(replayStatus==null||!game.IsWatching)return;
             var s=game.Playback;var d=game.WatchingDocument;
-            string state=!string.IsNullOrEmpty(s.Error)?"STOPPED · "+s.Error:s.IsSeeking?"SEEKING "+ReplayTime(s.SeekTargetStep)+" · "+s.LastSeekSimulatedSteps+" steps":s.Verified?"RECORDED SEGMENT VERIFIED":game.ReplayPaused?"PAUSED":"PLAYING";
-            replayStatus.text="REPLAY · "+ReplayTime(s.CurrentStep)+" / "+ReplayTime(s.EndStep)+" · P"+(game.ObserverPlayer+1)+"\n"+state+(d.incomplete?"\nINTERRUPTED RECORDING · "+d.incompleteReason:"");
-            replayPlay.GetComponentInChildren<Text>().text=s.Verified?"REPLAY FROM START":game.ReplayPaused?"PLAY":"PAUSE";
+            string state=!string.IsNullOrEmpty(s.Error)?"Replay stopped":s.IsSeeking?"Seeking":
+                s.Verified?"Verified":game.ReplayPaused?"Paused":"Replay";
+            replayStatus.text=state+" · "+ReplayTime(s.IsSeeking?s.SeekTargetStep:s.CurrentStep)+" / "+ReplayTime(s.EndStep);
+            replayException.text=!string.IsNullOrEmpty(s.Error)?s.Error:
+                d.incomplete?"Interrupted recording · "+d.incompleteReason:"";
+            replayProgress.sizeDelta=new Vector2(758*Mathf.InverseLerp(s.StartStep,s.EndStep,s.CurrentStep),2);
+            playText.text=s.Verified?"Restart":game.ReplayPaused?"Play":"Pause";
             replayPlay.interactable=!s.IsSeeking&&string.IsNullOrEmpty(s.Error);
-            replaySpeed.GetComponentInChildren<Text>().text="SPEED "+game.ReplaySpeed.ToString("0.#",CultureInfo.InvariantCulture)+"×";
-            replayObserver.GetComponentInChildren<Text>().text="VIEW P"+(game.ObserverPlayer+1)+" · "+game.World.Players[game.ObserverPlayer].civilization;
+            speedText.text=game.ReplaySpeed.ToString("0.#",CultureInfo.InvariantCulture)+"×";
+            observerText.text="P"+(game.ObserverPlayer+1)+" · "+game.World.Players[game.ObserverPlayer].civilization;
         }
         static string ReplayTime(int step)
         {int seconds=Mathf.FloorToInt(step*MatchSimulation.StepSeconds);return (seconds/60).ToString("00")+":"+(seconds%60).ToString("00");}
@@ -77,7 +107,7 @@ namespace Frontier
             if(!game.IsWatching)return;
             if(!game.ReplayPaused)game.ToggleReplayPlayback();
             var s=game.Playback;var box=Modal("REPLAY TIMELINE",570,CloseModal);
-            Label(box,"Recorded interval "+ReplayTime(s.StartStep)+"–"+ReplayTime(s.EndStep)+"\nViewing P"+(game.ObserverPlayer+1)+" · "+game.World.Players[game.ObserverPlayer].civilization+"\n"+(game.WatchingDocument.incomplete?"Interrupted: "+game.WatchingDocument.incompleteReason:game.WatchingDocument.finishReason),new Rect(25,78,815,90),18,muted);
+            Label(box,"Recorded interval · "+ReplayTime(s.StartStep)+"–"+ReplayTime(s.EndStep)+"\nP"+(game.ObserverPlayer+1)+" · "+game.World.Players[game.ObserverPlayer].civilization+"\n"+(game.WatchingDocument.incomplete?"Interrupted: "+game.WatchingDocument.incompleteReason:game.WatchingDocument.finishReason),new Rect(25,78,815,90),18,muted);
             var target=Label(box,"JUMP TO "+ReplayTime(s.CurrentStep),new Rect(25,180,815,30),20,gold);
             var track=Panel(box,"Timeline",new Rect(25,230,815,36),panelColor);var slider=track.gameObject.AddComponent<Slider>();slider.minValue=s.StartStep;slider.maxValue=Mathf.Max(s.StartStep+1,s.EndStep);slider.wholeNumbers=true;slider.value=s.CurrentStep;
             // Slider drives child anchors; fixed dimensions belong to the

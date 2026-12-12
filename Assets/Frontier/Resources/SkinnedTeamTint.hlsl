@@ -40,7 +40,9 @@ half3 FrontierApplyTeamTint(half3 linearAlbedo, half4 teamTint,
     // Keep texture shading as a scalar, so a blue team does not multiply the
     // source yellow's near-zero blue channel and turn the facing black.
     half sourceValue = max(sourceLinear.r, max(sourceLinear.g, sourceLinear.b));
-    half3 replacement = tintLinear * sourceValue;
+    // Recover the dye on shaded folds at strategy scale. Preserve the
+    // authored mask so leather, skin and metal keep their original colour.
+    half3 replacement = tintLinear * (sourceValue + .53h * sourceValue * (1.0h - saturate(sourceValue)));
 #if defined(UNITY_COLORSPACE_GAMMA)
     replacement = LinearToSRGB(replacement);
 #endif

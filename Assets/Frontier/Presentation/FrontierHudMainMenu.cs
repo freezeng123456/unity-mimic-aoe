@@ -40,16 +40,25 @@ namespace Frontier
             composition.anchoredPosition=Vector2.zero;
             if(skirmishSetupOpen){BuildSkirmishSetup(composition);return;}
 
-            var rail=Panel(composition,"Main menu rail",new Rect(0,0,250,800),new Color(.07f,.05f,.03f,.99f));
-            rail.GetComponent<Image>().raycastTarget=false;
-            MenuTitle(rail,"FRONTIER",new Rect(24,33,206,49),35,MenuText);
-            MenuTitle(rail,"RECKONING",new Rect(24,78,206,43),27,MenuBrass);
-            MenuLine(rail,new Rect(28,142,194,1),MenuStroke);
+            // Fade the illustration behind the lettering without cropping it
+            // into a separate panel. The composition also works at 4:3.
+            var shade=Rect(composition,"Harbor shade",new Rect(-1600,-1200,2110,3200));
+            shade.gameObject.AddComponent<HarborShade>().raycastTarget=false;
+            var rail=Rect(composition,"Main menu rail",new Rect(0,0,324,800));
+            MenuTitle(rail,"FRONTIER",new Rect(52,30,250,54),41,MenuText);
+            MenuTitle(rail,"RECKONING",new Rect(52,79,250,44),33,MenuBrass);
+            MenuLine(rail,new Rect(53,137,85,1),MenuBrass);
+            MenuLine(rail,new Rect(160,137,85,1),MenuBrass);
+            MenuLozenge(rail,149,137,8,MenuBrass);
             int row=0;
             void Entry(string key,string caption,Action action)
             {
-                var button=MenuButton(rail,key,new Rect(24,166+row*44,202,36),action);
-                button.GetComponentInChildren<Text>().text=caption;
+                float top=157+row*44+(row>=5?18:0)+(row>=8?18:0);
+                if(row==5 || row==8)MenuLine(rail,new Rect(54,top-13,155,1),MenuStroke);
+                var button=MenuButton(rail,key,new Rect(39,top,282,39),action);
+                var label=button.GetComponentInChildren<FrontierInterfaceText>();
+                label.text=caption;
+                if(row==0)label.color=new Color(1f,.87f,.56f);
                 row++;
             }
             Entry("SKIRMISH","Skirmish",ShowSkirmishSetup);
@@ -63,8 +72,8 @@ namespace Frontier
             Entry("SCENARIO WORKSHOP","Scenario workshop",()=>game.OpenScenarioEditor());
             Entry("MAP, SEED & OBJECTIVES","Maps and objectives",ShowMapOptions);
             Entry("SETTINGS","Options",ShowSettings);
-            Label(rail,$"v{Application.version} · {GameController.ClientBuild}",new Rect(37,694,184,22),14,MenuSoftText);
-            MenuButton(rail,"QUIT",new Rect(24,737,202,36),()=>Application.Quit());
+            MenuButton(rail,"QUIT",new Rect(39,699,260,39),()=>Application.Quit());
+            Label(rail,$"v{Application.version} · {GameController.ClientBuild}",new Rect(53,755,235,28),14,MenuSoftText);
         }
 
         private void BuildSkirmishSetup(Transform parent)
@@ -153,6 +162,27 @@ namespace Frontier
             label.fontStyle=FontStyle.Normal;
         }
 
+        private void MenuLozenge(Transform parent,float x,float y,float size,Color color)
+        {
+            var jewel=Panel(parent,"Brass inlay",new Rect(x,y,size,size),color);
+            jewel.GetComponent<Image>().raycastTarget=false;
+            jewel.pivot=Vector2.one*.5f;
+            jewel.localRotation=Quaternion.Euler(0,0,45);
+        }
+
+        private void LayoutMenuTitles(RectTransform composition)
+        {
+            var rail=composition.Find("Main menu rail");
+            if(rail==null)return;
+            bool cn=interfaceLanguage==FrontierLocale.SimplifiedChinese;
+            var first=rail.Find("FRONTIER").GetComponent<Text>();
+            var last=rail.Find("RECKONING").GetComponent<Text>();
+            first.fontSize=cn?49:41;
+            last.fontSize=cn?49:33;
+            Position(first.rectTransform,52,cn?56:30,cn?101:250,cn?65:54);
+            Position(last.rectTransform,cn?151:52,cn?56:79,cn?107:250,cn?65:44);
+        }
+
         private void MenuLine(Transform parent,Rect bounds,Color color)
         {
             Panel(parent,"Decorative rule",bounds,color).GetComponent<Image>().raycastTarget=false;
@@ -179,15 +209,28 @@ namespace Frontier
             if(title.StartsWith("AI",StringComparison.Ordinal))caption="AI"+caption.Substring(2);
             label.text=title=="LAN CO-OP"?"LAN co-op":caption;
             label.fontStyle=primary?FontStyle.Bold:FontStyle.Normal;
-            if(navigation)label.SetLatinFont(menuTitleFont??font);
-            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?16:17;
+            if(navigation)
+            {
+                // The empty hit area remains generous. Only the type changes
+                // colour on hover, so rows do not form a stack of boxes.
+                surface.color=Color.clear;
+                label.SetLatinFont(menuTitleFont??font);
+                label.fontSize=20;
+                label.gameObject.AddComponent<Shadow>().effectColor=new Color(0,0,0,.68f);
+                button.targetGraphic=label;
+                colors.highlightedColor=new Color(1.22f,.93f,.58f);
+                colors.pressedColor=new Color(.85f,.69f,.40f);
+                colors.selectedColor=new Color(1,.95f,.77f);
+                button.colors=colors;
+            }
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?20:17;
             if(selector)
             {
                 label.rectTransform.sizeDelta-=new Vector2(20,0);
                 var arrow=Label(button.transform,"›",new Rect(bounds.width-27,4,17,bounds.height-8),20,MenuBrass);
                 arrow.alignment=TextAnchor.MiddleCenter;
             }
-            if(surface.sprite==null)MenuLine(button.transform,new Rect(0,bounds.height-1,bounds.width,1),MenuStroke);
+            if(!navigation&&surface.sprite==null)MenuLine(button.transform,new Rect(0,bounds.height-1,bounds.width,1),MenuStroke);
             return button;
         }
 
@@ -234,6 +277,30 @@ namespace Frontier
             menuLandscape.SetPixels32(pixels);
             menuLandscape.Apply(false,true);
             return menuLandscape;
+        }
+    }
+
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class HarborShade : MaskableGraphic
+    {
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            var r=rectTransform.rect;
+            for(int i=-1;i<=16;i++)
+            {
+                float t=Mathf.Max(0,i/16f);
+                float x=i<0?r.xMin:r.xMax-510+510*t;
+                float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,1,t));
+                Color32 low=new Color(.062f,.050f,.04f,.94f*opacity);
+                Color32 high=new Color(.058f,.065f,.071f,.88f*opacity);
+                int k=mesh.currentVertCount;
+                mesh.AddVert(new Vector3(x,r.yMin),low,Vector2.zero);
+                mesh.AddVert(new Vector3(x,r.yMax),high,Vector2.up);
+                if(k==0)continue;
+                mesh.AddTriangle(k-2,k-1,k+1);
+                mesh.AddTriangle(k-2,k+1,k);
+            }
         }
     }
 }

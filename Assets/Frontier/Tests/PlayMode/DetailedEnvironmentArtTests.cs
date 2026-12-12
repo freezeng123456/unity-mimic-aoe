@@ -36,7 +36,23 @@ namespace Frontier.Tests
             Assert.IsEmpty(model.GetComponentsInChildren<Collider>(), "Art must not alter navigation or picking by adding physics.");
             Assert.IsEmpty(model.GetComponentsInChildren<UnitRig>());
             var filters = model.GetComponentsInChildren<MeshFilter>();
-            Assert.That(filters.Length, Is.InRange(2, 6), "Static surface details share material batches instead of individual renderers.");
+            if (id == "deer")
+            {
+                // A hip, knee and hoof per leg move independently of the
+                // batched torso. Keep the same total vertex and physics caps.
+                var walk = model.GetComponent<QuadrupedWalk>();
+                Assert.IsNotNull(walk);
+                var knees = walk.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" knee")).ToArray();
+                Assert.AreEqual(4, knees.Length);
+                foreach (var knee in knees)
+                {
+                    Assert.IsTrue(knee.parent.name.EndsWith(" hip"));
+                    Assert.IsNotNull(knee.Find(knee.name.Replace(" knee", " hoof")));
+                    Assert.AreEqual(3, knee.parent.GetComponentsInChildren<MeshFilter>().Length);
+                }
+                Assert.That(filters.Length - 3 * knees.Length, Is.InRange(2, 6));
+            }
+            else Assert.That(filters.Length, Is.InRange(2, 6), "Static surface details share material batches instead of individual renderers.");
             var conifer = id == "tree" ? Resources.LoadAll<Mesh>("Environment144/FirSapling144") : null;
             if (conifer != null)
             {

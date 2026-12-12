@@ -28,8 +28,10 @@ namespace Frontier
             cached.SetTexture("_SoilMap",soil.GetTexture("_BaseMap"));cached.SetTexture("_SoilNormals",soil.GetTexture("_BumpMap"));
             cached.SetColor("_TurfTint",tropical?new Color(.80f,1.05f,.74f):new Color(.86f,.96f,.82f));
             cached.SetColor("_MudColor",tropical?new Color(.43f,.335f,.22f):tributaries?new Color(.37f,.355f,.28f):new Color(.39f,.352f,.265f));
-            cached.SetColor("_SandColor",tropical?new Color(.79f,.69f,.46f):winding?new Color(.75f,.665f,.46f):
-                tributaries?new Color(.63f,.60f,.49f):new Color(.68f,.62f,.45f));
+            // Keep a muted dry base. The per-map shore mix and wet silt add
+            // the remaining colour without a bright strip around every bend.
+            cached.SetColor("_SandColor",tropical?new Color(.66f,.57f,.38f):
+                winding?new Color(.74f,.67f,.48f):new Color(.62f,.555f,.37f));
             LandscapeArt085.ApplyRiver(cached);
             cached.SetFloat("_RiparianDetail",1);
             cached.SetFloat("_BrokenShore",winding?1:tropical?.84f:tributaries?.64f:estuary?.75f:0);
@@ -49,6 +51,7 @@ namespace Frontier
             if(world.Layout.HasWater)BuildBankDetail084(root,world);
             RiverLandingPresentation.Build(root,world.Layout);
             index=0;foreach(var bridge in world.Layout.Bridges)BuildBridge(root,bridge,index++);
+            BridgeApproaches(root,world.Layout);
             return root;
         }
 
@@ -190,6 +193,12 @@ namespace Frontier
                             float y=world.Layout.BankHeight(q),h=.35f+(n%3)*.13f;
                             if(grouped)h*=Mathf.Lerp(.95f,tropical?1.82f:1.62f,growth)*(1-.38f*marsh);
                             var foot=new Vector3(q.x,y,q.y);
+                            if(grouped&&n%3==0)
+                            {
+                                SettlementPlanting.Spray(g,foot,.54f,h*.91f,sample+n,9);
+                                Vector3 ear=foot+new Vector3(.04f,h,.025f);
+                                g.Beam(ear-Vector3.up*.11f,ear+Vector3.up*.18f,.063f,.053f,stalk);
+                            }
                             g.Beam(foot,foot+new Vector3(.04f,h,.025f),.023f,.023f,stalk);
                             for(int leaf=0;leaf<2;leaf++)
                             {
@@ -341,18 +350,39 @@ namespace Frontier
                     if(part==2)g.Triangle(from-edge,to,from+edge,lightLeaves);
                     else g.Quad(from-edge,to-edge,to+edge,from+edge,lightLeaves);
                 }
-                for(int side=-1;side<=1;side+=2)
-                for(int leaf=0;leaf<5;leaf++)
+                // Ten pointed leaflets meet at six midrib vertices. Share the
+                // spine on each face and retain separate normals underneath.
+                const int faceSize=16;
+                var blades=new Vector3[faceSize*2];
+                var facing=new Vector3[blades.Length];
+                var tex=new Vector2[blades.Length];
+                var tris=new int[60];
+                for(int joint=0;joint<=5;joint++)
                 {
-                    float t=.13f+leaf*.148f+(side>0?.027f:0);
-                    float width=(.075f+.17f*Mathf.Sin(t*Mathf.PI))*(1-.21f*t);
-                    var start=Spine(t);
-                    var next=Spine(t+.13f);
-                    var tip=Spine(t+.16f)+cross*(width*side)-Vector3.up*(.05f+.12f*t);
-                    var material=(frond+leaf)%4==0?lightLeaves:leaves;
-                    g.Triangle(start,tip,next,material);
-                    g.Triangle(next,tip,start,material);
+                    float t=.13f+joint*.148f;
+                    blades[joint]=Spine(t);
+                    facing[joint]=(Vector3.up+direction*(t-.42f)).normalized;
+                    tex[joint]=new Vector2(.5f,t);
                 }
+                for(int leaf=0;leaf<10;leaf++)
+                {
+                    int joint=leaf/2, tip=6+leaf, side=(leaf&1)*2-1;
+                    float t=.13f+joint*.148f+(side>0?.027f:0);
+                    float width=(.075f+.17f*Mathf.Sin(t*Mathf.PI))*(1-.21f*t);
+                    blades[tip]=Spine(t+.16f)+cross*(width*side)-Vector3.up*(.05f+.12f*t);
+                    facing[tip]=(facing[joint]+cross*(side*.42f)).normalized;
+                    tex[tip]=new Vector2(.5f+side*width,t+.16f);
+                    int n=leaf*6;
+                    tris[n]=joint;tris[n+1]=side>0?joint+1:tip;tris[n+2]=side>0?tip:joint+1;
+                    for(int j=0;j<3;j++)tris[n+3+j]=tris[n+2-j]+faceSize;
+                }
+                for(int j=0;j<faceSize;j++)
+                {
+                    blades[j+faceSize]=blades[j];
+                    facing[j+faceSize]=-facing[j];
+                    tex[j+faceSize]=tex[j];
+                }
+                g.AddSurface(blades,facing,tex,tris,frond%4==0?lightLeaves:leaves);
             }
         }
 
@@ -367,7 +397,9 @@ namespace Frontier
             var greyPlanks=ArchitecturalMaterials.Get(Surface.Wood,new Color(.51f,.45f,.34f));
             var timberIron=ArchitecturalMaterials.Get(Surface.Metal,new Color(.24f,.25f,.23f));
             var capstone=ArchitecturalMaterials.Get(Surface.Stone,new Color(.59f,.57f,.50f));
-            var deckFinishes=new[]{Wood,greyPlanks,PaleWood};
+            var deckFinishes=new[]{ArchitecturalMaterials.Get(Surface.Wood,new Color(.436f,.321f,.224f)),
+                ArchitecturalMaterials.Get(Surface.Wood,new Color(.462f,.377f,.274f)),
+                ArchitecturalMaterials.Get(Surface.Wood,new Color(.487f,.368f,.244f))};
 
             // The masonry stops behind the ends of the navigable span.
             foreach(int bank in new[]{-1,1})
@@ -411,6 +443,7 @@ namespace Frontier
                 AddBridgeRailing(g,span,-deck,deck,z,trussed,timberIron);
                 AddBridgeRailing(g,span,deck,end,z,false,timberIron);
             }
+            BridgeJoinery(g,span,timberIron,capstone,greyPlanks);
             g.Create(bridge,"Batched valley crossing with clear water channel");
         }
 
@@ -429,6 +462,7 @@ namespace Frontier
                 if(bay==bays-1)geometry.Beam(Point(right,-.10f),Point(right,top+.104f),postWidth,postWidth,DarkWood);
                 if(trussed)
                 {
+                    geometry.Beam(Point(left,top*.53f),Point(right,top*.53f),.102f,.112f,DarkWood);
                     bool ascending=bay<bays*.5f;
                     float low=ascending?left:right,high=ascending?right:left;
                     geometry.Beam(Point(low,.12f),Point(high,top-.09f),.18f,.18f,Wood);

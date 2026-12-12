@@ -158,6 +158,8 @@ namespace Frontier
                 }
                 if(DanishCoastalBuilding)roofColor=new Color(.27f,.32f,.35f);
                 if(AmericanArmoryBuilding)roofColor=new Color(.27f,.30f,.33f);
+                if(e.def.id=="house")
+                    roofColor*=Lot(e) switch { 1=>new Color(.85f,.90f,.95f),2=>new Color(1.12f,1.06f,1.01f),_=>Color.white };
                 roofMat=BuildingMaterial(roofSurface,roofColor);iron=M(S.Metal,.18f,.22f,.23f);brass=M(S.Metal,.67f,.50f,.22f);
                 dark=M(S.Wood,.065f,.071f,.064f);glass=M(S.Glass,.19f,.30f,.33f);team=ArchitecturalMaterials.Get(S.Cloth,teamColor);
                 shutter=PhasedFrenchConstruction?BuildingMaterial(S.Wood,teamColor):team;
@@ -252,6 +254,7 @@ namespace Frontier
                     default: House();break;
                 }
                 RefineArchitecture085();
+                DressDistrict();
                 var model=root.gameObject.AddComponent<ArchitectureModel>();model.Civilization=civ;model.Age=age;
                 ground.Create(root,"Foundation and ground dressing");model.Walls=wall.Create(root,"Masonry and structural joinery");
                 model.Roofs=roof.Create(root,"Crafted roof silhouette");model.Details=detail.Create(root,"Doors windows ironwork and livelihood");
@@ -577,8 +580,37 @@ namespace Frontier
             }
             void Market()
             {
-                Hall(new Vector3(0,0,d*.50f),w*.75f,d*.40f,1.72f,false);
-                Awning(new Vector3(0,1.62f,-d*.29f),w*.89f,d*.59f);
+                if (Chinese || Japanese)
+                {
+                    var hall=new Vector3(0,.23f,d*.43f);
+                    if(Chinese) ChinaHall113(hall,w*.70f,d*.34f,1.63f,ChinaWhite113,ChinaJade113,ChinaRed113);
+                    else
+                    {
+                        JapaneseHall107(hall,w*.70f,d*.34f,1.71f,WhitePlaster107,wood);
+                        JapaneseRoof107(hall+Vector3.up*1.74f,w*.89f,d*.48f,.95f,IndigoTile107,wood);
+                    }
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        var post=new Vector3(side*w*.81f,.23f,-d*.79f);
+                        wall.Cylinder(post+Vector3.up*.72f,.056f,1.44f,Chinese?ChinaOxide113:wood,8);
+                        if(Chinese)ChinaLantern113(post+new Vector3(-side*.25f,1.10f,-.12f));
+                    }
+                    var counter=new Vector3(0,1.65f,-d*.42f);
+                    if(Chinese)ChinaEaves113(counter,w*.96f,d*.50f,.49f,ChinaSlate113,ChinaJade113);
+                    else JapaneseRoof107(counter,w*.92f,d*.51f,.62f,IndigoTile107,wood);
+                    // Split shop curtains hang in front of the counter.
+                    for(int i=0;i<6;i++)
+                    {
+                        var panel=counter+new Vector3((i-2.5f)*w*.18f,-.19f,-d*.47f);
+                        detail.Box(panel,new Vector3(w*.172f,.39f,.034f),Chinese?ChinaRed113:team);
+                        detail.Box(panel+Vector3.back*.022f,new Vector3(.055f,.17f,.016f),canvas);
+                    }
+                }
+                else
+                {
+                    Hall(new Vector3(0,0,d*.50f),w*.75f,d*.40f,1.72f,false);
+                    Awning(new Vector3(0,1.62f,-d*.29f),w*.89f,d*.59f);
+                }
                 detail.Box(new Vector3(0,.75f,-d*.64f),new Vector3(w*1.72f,.14f,.44f),wood);
                 for(int i=-2;i<=2;i++)
                 {
@@ -1134,7 +1166,8 @@ namespace Frontier
             }
             void Flag(Vector3 p)
             {
-                float width=Mathf.Min(.45f,entity.def.width*.15f),height=.30f;
+                float scale=age>=4?1.34f:age==3?1.17f:1;
+                float width=Mathf.Min(.45f*scale,entity.def.width*.18f),height=.30f*scale;
                 // Place the cloth toward the center when a flag is near the edge.
                 float direction=p.x>0?-1:1;detail.Cylinder(p+Vector3.up*.36f,.022f,.86f,wood,10);
                 Vector3 a=p+new Vector3(0,.71f,0),b=p+new Vector3(direction*width*.53f,.67f,.055f),c=p+new Vector3(direction*width,.70f,.005f);
@@ -1186,12 +1219,18 @@ namespace Frontier
                     wall.Beam(foot,new Vector3(foot.x,p.y+(z==1?.09f:-.09f),foot.z),.055f,.055f,wood);
                 }
                 const int strips=8;
+                var dyed=ottoman?BuildingMaterial(S.Cloth,new Color(.085f,.39f,.35f)):team;
                 for(int i=0;i<strips;i++)
                 {
                     float a=Mathf.Lerp(-halfWidth,halfWidth,i/(float)strips),b=Mathf.Lerp(-halfWidth,halfWidth,(i+1)/(float)strips);
                     Vector3 aa=p+new Vector3(a,-.09f,-halfDepth),bb=p+new Vector3(a,.09f,halfDepth),cc=p+new Vector3(b,.09f,halfDepth),dd=p+new Vector3(b,-.09f,-halfDepth);
-                    var cloth=i%3==0?team:canvas;roof.Quad(aa,bb,cc,dd,cloth);roof.Quad(dd,cc,bb,aa,cloth);
+                    var cloth=i%3==0?dyed:canvas;
+                    var middle=Vector3.up*(.15f*Mathf.Sin((i+.5f)*Mathf.PI/strips));
+                    var left=(aa+bb)*.5f-middle;var right=(cc+dd)*.5f-middle;
+                    roof.Quad(aa,left,right,dd,cloth);roof.Quad(left,bb,cc,right,cloth);
+                    roof.Quad(dd,right,left,aa,cloth);roof.Quad(right,cc,bb,left,cloth);
                     roof.Box(p+new Vector3((a+b)*.5f,-.16f,-halfDepth),new Vector3(b-a,.15f,.025f),cloth);
+                    if(ottoman)roof.Triangle(aa-Vector3.up*.14f,dd-Vector3.up*.14f,(aa+dd)*.5f-Vector3.up*.33f,cloth);
                 }
                 wall.Beam(p+new Vector3(-halfWidth,-.07f,-halfDepth),p+new Vector3(halfWidth,-.07f,-halfDepth),.045f,.045f,wood);
             }

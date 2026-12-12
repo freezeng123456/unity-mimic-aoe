@@ -273,6 +273,7 @@ namespace Frontier
             {
                 if(e.def.id is "deli" or "spahi" or "hussar")rig.Weapon.localScale=Vector3.one*.79f;
                 if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY,true);
+                if(e.def.id=="janissary")AddJanissaryMeleePose(rig);
                 if(e.def.id==World.PolishLancer)WingedLancerHarness(root,rig,riderY);
                 PrepareSkinnedEuropeanKit(root,rig,e,team,riderY);
                 if(e.def.id==World.CavalryArcher)
@@ -411,6 +412,27 @@ namespace Frontier
         private static void PrepareSkinnedEuropeanKit(Transform root,UnitRig rig,EntityState entity,Color team,float seat)
         {
             string unit=entity.def.id;
+            if(unit==World.TexasGeneral)
+            {
+                var kit=rig.TorsoKit=Pivot(root,"Texas command sash",Vector3.zero);
+                var braid=new Color(.89f,.67f,.29f);
+                var navy=new Color(.085f,.18f,.32f);
+                var shoulder=new Vector3(-.172f,seat+1.075f,-.019f);
+                var chest=new Vector3(-.056f,seat+.951f,.091f);
+                var waist=new Vector3(.154f,seat+.706f,.056f);
+                Beam(kit,"Officer sash",shoulder,chest,.091f,.039f,navy);
+                Beam(kit,"Officer sash",chest,waist,.091f,.039f,navy);
+                Beam(kit,"Officer braid",shoulder+Vector3.forward*.02f,chest+Vector3.forward*.02f,.020f,.015f,braid);
+                Beam(kit,"Officer braid",chest+Vector3.forward*.02f,waist+Vector3.forward*.02f,.020f,.015f,braid);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    var cap=Pivot(kit,"Gold epaulette",new Vector3(.19f*side,seat+1.066f,-.083f));
+                    ChinaShape113(cap,"Braided shoulder knot",braid,Ring113(-.060f,.111f,.105f),
+                        Ring113(.003f,.103f,.10f),Ring113(.023f,.078f,.076f),Ring113(.030f,.043f,.042f));
+                }
+                rig.Weapon.localRotation=Quaternion.Euler(6,0,-26);
+                rig.Weapon.localScale=Vector3.one*.76f;
+            }
             if(unit is World.AztecLakeGuide or World.AztecLakeBowman or World.AztecCausewayGuard or World.AztecSapper)
                 AddAztecFieldKit(root,rig,unit,team);
             if(unit is World.HaudGuide or World.HaudArcher or World.HaudGuard or World.HaudMarksman)
@@ -505,6 +527,38 @@ namespace Frontier
             {
                 rig.WeaponPivot=Pivot(rig.RightHand,"Weapon pivot",Vector3.zero);
                 EthiopianAbunEquipment122(root,rig,rig.HealerBody);
+            }
+            else if(entity.def.id==World.IncaPriestess)
+            {
+                var wrap=rig.TorsoKit=Pivot(root,"Andean court mantle",Vector3.zero);
+                var gold=new Color(.91f,.69f,.30f);
+                var red=Color.Lerp(new Color(.57f,.10f,.058f),team,.32f);
+                var hair=new Color(.105f,.066f,.049f);
+                ChinaShape113(wrap,"Woven shoulder mantle",red,
+                    Ring113(1.274f,.335f,.205f,-.039f),Ring113(1.42f,.326f,.201f,-.044f),
+                    Ring113(1.506f,.286f,.165f,-.052f),Ring113(1.54f,.213f,.144f,-.046f),
+                    Ring113(1.56f,.096f,.101f,-.032f));
+                ChinaShape113(wrap,"Gold woven border",gold,
+                    Ring113(1.266f,.338f,.208f,-.039f),Ring113(1.295f,.338f,.208f,-.039f));
+                Beam(wrap,"Mantle pin",new Vector3(0,1.519f,.109f),new Vector3(0,1.388f,.169f),.032f,.018f,gold);
+                var medallion=Pivot(wrap,"Sun pendant",new Vector3(0,1.403f,.17f));
+                medallion.localRotation=Quaternion.Euler(67f,0,0);
+                ChinaShape113(medallion,"Sun disc",gold,Ring113(-.012f,.051f,.051f),
+                    Ring113(.012f,.052f,.052f),Ring113(.026f,.032f,.032f));
+                ChinaShape113(wrap,"Braids at the nape",hair,
+                    Ring113(1.493f,.077f,.044f,-.116f),Ring113(1.64f,.106f,.087f,-.097f),
+                    Ring113(1.743f,.108f,.094f,-.073f));
+                ChinaShape113(wrap,"Centre parted hair",hair,
+                    Ring113(1.706f,.113f,.137f,-.032f),Ring113(1.766f,.113f,.133f,-.032f),
+                    Ring113(1.812f,.081f,.102f,-.033f),Ring113(1.834f,.034f,.047f,-.05f));
+                ChinaShape113(wrap,"Court diadem",gold,
+                    Ring113(1.711f,.119f,.142f,-.032f),Ring113(1.739f,.12f,.14f,-.032f));
+                // Leave the lower tunic on its original skin so the hem follows the legs.
+                ChinaShape113(wrap,"Indigo sash",new Color(.114f,.211f,.261f),
+                    Ring113(1.057f,.224f,.176f,-.03f),Ring113(1.132f,.209f,.163f,-.03f));
+                ChinaShape113(wrap,"Sash piping",gold,
+                    Ring113(1.055f,.225f,.178f,-.03f),Ring113(1.068f,.224f,.178f,-.03f));
+                AddMedicineBowl(rig);
             }
             else if(entity.def.id==World.Griot)
                 AddGriotDrum(rig.HealerBody,team);
@@ -690,15 +744,17 @@ namespace Frontier
                 Section(knee,"Medical shoe",new Vector3(0,-.22f,.07f),new Vector2(.20f,.35f),new Vector2(.20f,.30f),.17f,leather);
                 if(side<0){rig.LeftLeg=leg;rig.LeftKnee=knee;}else{rig.RightLeg=leg;rig.RightKnee=knee;}
             }
-            if(priestess)
-            {
-                rig.HealerBook=Pivot(rig.LeftHand,"Medicine bowl pivot",new Vector3(0,.04f,0));
-                Tube(rig.HealerBook,"Clay medicine bowl",Vector3.zero,.24f,.09f,.025f,new Color(.66f,.34f,.19f));
-                Section(rig.HealerBook,"Medicinal leaves",Vector3.up*.025f,new Vector2(.18f,.18f),new Vector2(.17f,.17f),.035f,new Color(.33f,.43f,.23f));
-            }
+            if(priestess)AddMedicineBowl(rig);
             else if(griot)AddGriotDrum(body,team);
             else AddHealerBook(rig,linen,leather);
         }
+        private static void AddMedicineBowl(UnitRig rig)
+        {
+            rig.HealerBook=Pivot(rig.LeftHand,"Medicine bowl pivot",new Vector3(0,.04f,0));
+            Tube(rig.HealerBook,"Clay medicine bowl",Vector3.zero,.24f,.09f,.025f,new Color(.66f,.34f,.19f));
+            Section(rig.HealerBook,"Medicinal leaves",Vector3.up*.025f,new Vector2(.18f,.18f),new Vector2(.17f,.17f),.035f,new Color(.33f,.43f,.23f));
+        }
+
         private static void AddGriotDrum(Transform body,Color team)
         {
             var drum=Pivot(body,"Talking drum",new Vector3(-.28f,.97f,.28f));
@@ -1519,12 +1575,7 @@ namespace Frontier
                 Part(root,"Janissary broad waist belt",PrimitiveType.Cube,new Vector3(0,.87f,.25f),new Vector3(.55f,.17f,.055f),new Color(.52f,.24f,.17f));
                 foreach(float x in new[]{-.20f,.20f})Part(root,"Janissary coat braid",PrimitiveType.Cube,new Vector3(x,1.08f,.235f),new Vector3(.055f,.36f,.04f),brass);
                 Part(root,"Janissary cartridge pouch",PrimitiveType.Cube,new Vector3(-.39f,.86f,.08f),new Vector3(.24f,.28f,.19f),leather);
-                rig.MeleeWeapon=Pivot(rig.WeaponPivot,"Janissary scimitar",Vector3.zero);
-                var edge=new[]{new Vector2(-.06f,.10f),new Vector2(.075f,.10f),new Vector2(.10f,.60f),new Vector2(.27f,1.10f),new Vector2(.10f,.94f),new Vector2(-.06f,.63f)};
-                var vertices=new List<Vector3>();var faces=new List<int>();foreach(float z in new[]{-.03f,.03f})foreach(var p in edge)vertices.Add(new Vector3(p.x,p.y,z));
-                for(int i=1;i<5;i++)faces.AddRange(new[]{0,i+1,i,6,i+6,i+7});for(int i=0;i<6;i++){int j=(i+1)%6;faces.AddRange(new[]{i,j,i+6,j,j+6,i+6});}
-                MeshPart(rig.MeleeWeapon,"Curved scimitar blade",vertices.ToArray(),faces.ToArray(),steel);
-                Part(rig.MeleeWeapon,"Scimitar brass crossguard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.30f,.08f,.13f),brass);rig.MeleeWeapon.gameObject.SetActive(false);
+                AddJanissaryMeleePose(rig);
             }
             if(e.def.id=="abus")
             {
@@ -1533,6 +1584,19 @@ namespace Frontier
             }
             if(e.def.id=="spahi")SpahiGear(root,rig,team,riderY);
         }
+        // Both the tailored and the fallback uniform share the same pose
+        // attachment. UnitAnimation switches it when the attack state changes.
+        private static void AddJanissaryMeleePose(UnitRig rig)
+        {
+            Color steel=new Color(.52f,.56f,.55f),brass=new Color(.65f,.53f,.29f);
+            rig.MeleeWeapon=Pivot(rig.WeaponPivot,"Janissary scimitar",Vector3.zero);
+            var edge=new[]{new Vector2(-.06f,.10f),new Vector2(.075f,.10f),new Vector2(.10f,.60f),new Vector2(.27f,1.10f),new Vector2(.10f,.94f),new Vector2(-.06f,.63f)};
+            var vertices=new List<Vector3>();var faces=new List<int>();foreach(float z in new[]{-.03f,.03f})foreach(var p in edge)vertices.Add(new Vector3(p.x,p.y,z));
+            for(int i=1;i<5;i++)faces.AddRange(new[]{0,i+1,i,6,i+6,i+7});for(int i=0;i<6;i++){int j=(i+1)%6;faces.AddRange(new[]{i,j,i+6,j,j+6,i+6});}
+            MeshPart(rig.MeleeWeapon,"Curved scimitar blade",vertices.ToArray(),faces.ToArray(),steel);
+            Part(rig.MeleeWeapon,"Scimitar brass crossguard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.30f,.08f,.13f),brass);rig.MeleeWeapon.gameObject.SetActive(false);
+        }
+
         private static void SpahiGear(Transform root,UnitRig rig,Color team,float riderY,bool skinned=false)
         {
             Color steel=new Color(.52f,.56f,.55f),brass=new Color(.65f,.53f,.29f);

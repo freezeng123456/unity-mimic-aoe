@@ -11,6 +11,38 @@ namespace Frontier.Tests
     public sealed class MeleeSnareInputTests : NativeInputFixture
     {
         [UnityTest]
+        public IEnumerator OnlyExistingHealthBarsShowTheRelationshipToTheObserver()
+        {
+            var world=game.World;
+            var ally=SpawnHere("musketeer",0,site);
+            var rival=SpawnHere("musketeer",1,site+Vector2.right*3);
+            world.Fog.Reveal(0,site,12);
+            yield return Ready();
+            Transform Bar(EntityState unit)=>session.transform.Find(
+                "Simulation Entity Views/Entity "+unit.id+"/Health/Health remaining");
+            var enemyBar=Bar(rival);
+            Assert.IsFalse(enemyBar.gameObject.activeInHierarchy);
+            ally.hp=world.MaxHp(ally)*.67f;
+            rival.hp=world.MaxHp(rival)*.67f;
+            yield return Ready();
+            Color Ink(Transform bar)
+            {
+                Assert.IsTrue(bar.gameObject.activeInHierarchy);
+                var properties=new MaterialPropertyBlock();
+                bar.GetComponent<Renderer>().GetPropertyBlock(properties);
+                return properties.GetColor("_BaseColor");
+            }
+            var friend=Ink(Bar(ally));
+            var other=Ink(enemyBar);
+            Assert.Greater(friend.g,friend.r);
+            Assert.Greater(other.r,other.g);
+            Assert.AreEqual(Bar(ally).localScale.x,enemyBar.localScale.x,.001f);
+            rival.hp=world.MaxHp(rival);
+            yield return Ready();
+            Assert.IsFalse(enemyBar.gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
         public IEnumerator SelectedUnitShowsTheSlowAndAcceptsARetreatThroughTheNormalInput()
         {
             var world=game.World;

@@ -130,24 +130,25 @@ namespace Frontier
 
         private static void CherryOrchard107(Transform root)
         {
-            var bark=new Color(.31f,.20f,.13f);
-            var blossoms=new[]{new Color(.68f,.38f,.43f),new Color(.83f,.53f,.57f),new Color(.89f,.65f,.67f)};
-            var leaf=new Color(.43f,.50f,.29f);
+            var bark=Mat(new Color(.31f,.20f,.13f));
             var crown=new ArchitecturalGeometry();
-            Vector2[] profile={new Vector2(0,-.34f),new Vector2(.35f,-.24f),new Vector2(.54f,0),new Vector2(.43f,.25f),new Vector2(.20f,.39f),new Vector2(0,.41f)};
             for(int tree=0;tree<3;tree++)
             {
                 var point=new Vector3((tree-1)*.72f,0,tree==1?.55f:-.36f);
-                Beam(root,"Cherry trunk",point,point+new Vector3(.05f,1.46f,0),.19f,.18f,bark);
-                for(int limb=0;limb<3;limb++)
+                var fork=point+new Vector3(.09f,1.03f+tree*.08f,-.07f);
+                crown.Beam(point,fork,.15f,.135f,bark);
+                for(int limb=0;limb<5;limb++)
                 {
-                    float angle=limb*2.094f+tree*.43f;
-                    var reach=point+new Vector3(Mathf.Sin(angle)*.48f,1.52f+(limb%2)*.22f,Mathf.Cos(angle)*.42f);
-                    Beam(root,"Cherry bough",point+Vector3.up*.90f,reach,.115f,.10f,bark);
-                    crown.Lathe(reach+Vector3.up*.15f,profile,Mat(blossoms[(tree+limb)%3]),8,Quaternion.Euler(6+limb*6,angle*52,12-limb*8));
-                    crown.Lathe(reach+new Vector3(.19f,-.12f,.14f),
-                        new[]{new Vector2(0,-.12f),new Vector2(.18f,0),new Vector2(.10f,.13f),new Vector2(0,.16f)},Mat(leaf),7);
+                    float angle=limb*2.39f+tree*.73f;
+                    var side=new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle));
+                    var reach=fork+side*(limb==4?.15f:.49f)+Vector3.up*(.28f+limb*.116f);
+                    var elbow=Vector3.Lerp(fork,reach,.56f)+side*.137f;
+                    crown.Beam(fork,elbow,.084f,.082f,bark);
+                    crown.Beam(elbow,reach,.056f,.055f,bark);
+                    SettlementPlanting.Spray(crown,elbow,.50f,.55f,tree*13+limb,8);
+                    SettlementPlanting.Spray(crown,reach,.65f,.69f,tree*19+limb,20,true);
                 }
+                SettlementPlanting.Spray(crown,point,.59f,.54f,tree*7,9);
             }
             crown.Create(root,"Cherry blossom crown");
         }

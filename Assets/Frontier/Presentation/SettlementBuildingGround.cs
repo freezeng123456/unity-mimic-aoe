@@ -25,17 +25,8 @@ namespace Frontier
                 go.AddComponent<MeshFilter>();
                 go.AddComponent<ProceduralMeshLifetime>();
                 var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = SurfaceMaterial(architecture.Civilization);
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
-                var tint = new MaterialPropertyBlock();
-                tint.SetColor("_BaseColor", architecture.Civilization switch
-                {
-                    "ottoman" => new Color(.70f, .59f, .43f),
-                    "coast" => new Color(.60f, .53f, .41f),
-                    "river" => new Color(.66f, .47f, .36f),
-                    _ => new Color(.56f, .465f, .33f)
-                });
-                renderer.SetPropertyBlock(tint);
+                Dress(renderer, architecture.Civilization, architecture.Age);
             }
 
             var lifetime = patch.GetComponent<ProceduralMeshLifetime>();
@@ -45,17 +36,45 @@ namespace Frontier
             patch.gameObject.SetActive(mesh != null);
         }
 
-        public static bool Supports(string civilization, string id) => civilization switch
+        public static bool Supports(string civilization, string id)
         {
-            "france" => id is "house" or "town" or "barracks" or "market" or "stable" or "foundry",
-            "ottoman" => id is "house" or "town" or "barracks" or "mosque",
-            "coast" => id is "house" or "town" or "market",
-            "river" => id is "house" or "town" or "market" or "bank",
-            _ => false
-        };
+            if (id is "town" or "house" or "barracks" or "market" or "stable" or "foundry" or
+                "church" or "trade_post" or World.Consulate or World.Dojo or "toshogu_shrine" or "war_academy" or
+                World.IncaHouse or World.IncaPlaza or World.DanishRoundChurch) return true;
+            return World.DevelopmentFor(civilization)?.building == id;
+        }
 
-        public static Material SurfaceMaterial(string civilization) => civilization == "river"
-            ? LandscapePresentation.DutchPavingMaterial() : LandscapePresentation.RoadMaterial();
+        public static void Dress(MeshRenderer renderer, string civilization, int age)
+        {
+            // At a distance the important difference is the value of the paving.
+            // Joint spacing and stagger are visible when zooming in.
+            var (pigment, length, width, masonry) = civilization switch
+            {
+                "river" => (new Color(.73f,.51f,.39f), .38f,.18f,.10f),
+                "inca" => (new Color(.64f,.59f,.49f), .82f,.51f,.15f),
+                "chinese" => (new Color(.62f,.60f,.54f), .70f,.36f,1f),
+                "japanese" => (new Color(.68f,.62f,.50f), .91f,.48f,.78f),
+                "ottoman" or "indian" or "wayfarer" => (new Color(.80f,.68f,.49f), .49f,.32f,.89f),
+                "hausa" or "ethiopia" or "mexico" => (new Color(.75f,.52f,.35f), .62f,.39f,.45f),
+                "lakota" or "haudenosaunee" => (new Color(.66f,.49f,.32f), .5f,.31f,0f),
+                "german" or "swedish" or "russia" or "poland" or "denmark" or "highland" =>
+                    (new Color(.59f,.51f,.42f), .46f,.31f,.71f),
+                "italian" or "malta" or "portuguese" or "spanish" or "aztec" =>
+                    (new Color(.77f,.65f,.52f), .67f,.43f,1f),
+                _ => (new Color(.69f,.59f,.47f), .42f,.27f,.91f)
+            };
+            float finish = age >= 4 ? 1f : age == 3 ? .62f : .08f;
+            renderer.sharedMaterial = civilization switch
+            {
+                "river" => LandscapePresentation.DutchPavingMaterial(),
+                "inca" => LandscapePresentation.IncaPavingMaterial(),
+                _ => LandscapePresentation.RoadMaterial()
+            };
+            var tint = new MaterialPropertyBlock();
+            tint.SetColor("_BaseColor", Color.Lerp(new Color(.61f,.466f,.305f), pigment, .32f + finish * .68f));
+            tint.SetVector("_Paving", new Vector4(1 / length, 1 / width, finish * masonry, 0));
+            renderer.SetPropertyBlock(tint);
+        }
 
         public static Vector2 Entrance(EntityState entity) =>
             entity.position - Vector2.up * (entity.def.depth * .46f + 1.14f);
@@ -87,8 +106,8 @@ namespace Frontier
             var edge = new Vector2(Mathf.Abs(local.x), Mathf.Abs(local.y)) - plinth;
             float distance = Vector2.Max(edge, Vector2.zero).magnitude + Mathf.Min(0, Mathf.Max(edge.x, edge.y));
             float brokenEdge = Mathf.PerlinNoise(point.x * 1.22f, point.y * 1.22f) - .5f;
-            float shade = Mathf.Lerp(.26f, .49f, Mathf.InverseLerp(plinth.y, -plinth.y, local.y));
-            float wallWear = shade * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.01f, .74f, distance + brokenEdge * .38f)));
+            float shade = Mathf.Lerp(.53f, .77f, Mathf.InverseLerp(plinth.y, -plinth.y, local.y));
+            float wallWear = shade * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.14f, .97f, distance + brokenEdge * .51f)));
 
             // These entrances face local -Z. The track widens slightly
             // away from the threshold and fades into the surrounding turf.
@@ -99,7 +118,7 @@ namespace Frontier
             float acrossFade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(width * .43f, width, lateral));
             float endFade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(pathLength * .46f, pathLength, along + brokenEdge * .26f));
             float entry = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.36f, .02f, along));
-            return Mathf.Max(wallWear, .70f * acrossFade * endFade * entry);
+            return Mathf.Max(wallWear, .95f * acrossFade * endFade * entry);
         }
     }
 }

@@ -59,6 +59,21 @@ namespace Frontier.Tests
             game.Controls.Select(unit);
             yield return Ready();
             Assert.AreEqual("攻击移动 [A]", Caption("ATTACK MOVE [A]"));
+            // Match events remain in their recorded language. Only the visible notice is translated.
+            var feedback=session.GetComponentsInChildren<Text>(true).Single(t=>t.name=="Command feedback");
+            foreach(var (message,translated) in new[]{
+                ("Sheep exhausted","羊肉已采完"),("Reached age 3","已进入第三时代"),
+                ("Ashigaru Company arrived","足轻火枪兵队已送达"),
+                ("Repeating Crossbow Detachment arrived","诸葛弩兵分队已送达"),
+                ("Treasure secured; collect any reward crates","宝藏已找到，请收取奖励箱")})
+            {
+                game.Notify(message);
+                yield return Ready();
+                Assert.AreEqual(message,game.Notice);
+                Assert.IsTrue(feedback.isActiveAndEnabled);
+                Assert.AreEqual(translated,feedback.text);
+                Assert.AreSame(chineseFont,feedback.font);
+            }
             var attack=FindButton("ATTACK MOVE [A]");
             InputSystem.QueueStateEvent(mouse,new MouseState{position=ButtonCenter(attack)});
             yield return Ready();
@@ -87,6 +102,9 @@ namespace Frontier.Tests
             yield return Click(ButtonCenter(FindButton("RESUME")));
             yield return Ready();
             Assert.AreEqual("ATTACK MOVE [A]", Caption("ATTACK MOVE [A]"));
+            game.Notify("Sheep exhausted");
+            yield return Ready();
+            Assert.AreEqual("Sheep exhausted",session.GetComponentsInChildren<Text>().Single(t=>t.name=="Command feedback").text);
         }
 
         private IEnumerator HoverReadout(string title)

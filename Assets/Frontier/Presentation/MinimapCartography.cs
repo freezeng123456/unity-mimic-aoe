@@ -30,11 +30,23 @@ namespace Frontier
                 Color32 land=LandColor(layout,point);
                 if(layout.HasWater&&bank<2)
                 {
-                    Color32 deep=new Color32(36,70,94,255),shallows=new Color32(72,124,135,255);
-                    if(river)land=Color32.Lerp(deep,shallows,Mathf.Clamp01(1+bank*.30f));
-                    else land=Color32.Lerp(new Color32(132,130,91,255),land,bank*.5f);
+                    bool warm=layout.Id==MapTopology.Tropical;
+                    var deep=warm?new Color32(28,86,100,255):new Color32(29,65,88,255);
+                    var shallows=warm?new Color32(81,165,158,255):new Color32(84,141,148,255);
+                    if(river)
+                    {
+                        land=Color32.Lerp(deep,shallows,Mathf.SmoothStep(0,1,Mathf.Clamp01(1+bank*.22f)));
+                        if(bank>-.54f)land=Color32.Lerp(land,new Color32(157,195,179,255),.58f);
+                    }
+                    else land=Color32.Lerp(new Color32(196,167,112,255),land,Mathf.Sqrt(bank*.5f));
                 }
-                pixels[index]=layout.IsBridge(point)?new Color32(191,157,96,255):land;
+                if(layout.IsBridge(point))
+                {
+                    bool rim=!layout.IsBridge(point+Vector2.right*.62f)||!layout.IsBridge(point-Vector2.right*.62f)||
+                        !layout.IsBridge(point+Vector2.up*.62f)||!layout.IsBridge(point-Vector2.up*.62f);
+                    land=rim?new Color32(81,63,45,255):new Color32(211,167,98,255);
+                }
+                pixels[index]=land;
             }
             for(int i=1;i<world.TradeRoute.Length;i++)
             {
@@ -58,9 +70,10 @@ namespace Frontier
                 };
             float pasture=Mathf.PerlinNoise(point.x*.044f+17,point.y*.044f+30);
             float grain=Mathf.PerlinNoise(point.x*.107f+8,point.y*.107f+6);
-            var low=new Color32(77,97,72,255);
-            var high=layout.Id==MapTopology.Tropical?new Color32(124,154,92,255):new Color32(142,151,99,255);
-            return Color32.Lerp(low,high,pasture*.76f+grain*.24f);
+            bool tropical=layout.Id==MapTopology.Tropical;
+            var low=tropical?new Color32(52,96,73,255):new Color32(64,92,71,255);
+            var high=tropical?new Color32(139,164,98,255):new Color32(164,154,99,255);
+            return Color32.Lerp(low,high,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.19f,.82f,pasture*.72f+grain*.28f)));
         }
 
         private static void RouteSegment(Color32[] pixels,Vector2 from,Vector2 to)
@@ -82,7 +95,7 @@ namespace Frontier
                 if(distance<width)
                 {
                     int index=y*MapResolution+x;
-                    pixels[index]=Color32.Lerp(pixels[index],ink,.47f*(1-distance/width));
+                    pixels[index]=Color32.Lerp(pixels[index],ink,.76f*(1-distance/width));
                 }
             }
         }
@@ -91,7 +104,15 @@ namespace Frontier
         {
             int x=Pixel(point.x),y=Pixel(point.y);
             for(int dy=-radius;dy<=radius;dy++)for(int dx=-radius;dx<=radius;dx++)
-                if(dx*dx+dy*dy<=radius*radius)Plot(pixels,x+dx,y+dy,color);
+            {
+                int px=x+dx,py=y+dy;
+                if((uint)px>=MapResolution||(uint)py>=MapResolution)continue;
+                int distance=dx*dx+dy*dy;
+                int at=py*MapResolution+px;
+                if(distance<radius*radius)pixels[at]=color;
+                else if(distance<=radius*radius+radius)
+                    pixels[at]=Color32.Lerp(pixels[at],color,distance==radius*radius?.77f:.32f);
+            }
         }
 
         internal static void Diamond(Color32[] pixels,Vector2 point,Color32 color,int radius)
@@ -108,15 +129,20 @@ namespace Frontier
         internal static void Town(Color32[] pixels,Vector2 point,Color32 color)
         {
             int x=Pixel(point.x),y=Pixel(point.y);
-            var roof=Color32.Lerp(color,new Color32(255,242,194,255),.43f);
-            for(int dy=-5;dy<=5;dy++)
+            var roof=Color32.Lerp(color,new Color32(255,242,194,255),.38f);
+            var stone=new Color32(248,222,154,255);
+            for(int dy=-6;dy<=7;dy++)
             {
-                int width=dy>1?6-dy:5;
+                int width=dy>1?8-dy:dy==1?7:6;
                 for(int dx=-width;dx<=width;dx++)
-                    Plot(pixels,x+dx,y+dy,dy==-5||Mathf.Abs(dx)==width?MarkerOutline:dy>0?roof:color);
+                {
+                    int edge=width-Mathf.Abs(dx);
+                    bool gate=dy<0&&Mathf.Abs(dx)<=1;
+                    var ink=dy==-6||edge==0||gate?MarkerOutline:
+                        edge==1||dy==1||dy==-5?stone:dy>1?roof:color;
+                    Plot(pixels,x+dx,y+dy,ink);
+                }
             }
-            Plot(pixels,x,y-3,MarkerOutline);
-            Plot(pixels,x,y-2,MarkerOutline);
         }
 
         internal static int Pixel(float coordinate)=>Mathf.FloorToInt(coordinate*SamplesPerTile+.5f);

@@ -31,10 +31,11 @@ namespace Frontier
                     Hall(new Vector3(side * w * .77f, 0, d * .17f), w * .19f, d * .51f, 1.58f, false, false);
 
                 var cupola = new Vector3(0, height + .275f + halfWidth * .45f + .15f, z);
-                float radius = w * .267f;
+                float radius = w * (age >= 4 ? .416f : .267f);
+                float crown = age >= 5 ? 1.12f : age >= 4 ? .88f : .34f;
                 roof.Cylinder(cupola - Vector3.up * .14f, radius * .90f, .27f, trim, 20);
-                Dome(cupola, radius, .34f, "Civic roof lantern", OttomanLead());
-                Finial(cupola + Vector3.up * .34f);
+                Dome(cupola, radius, crown, "Civic roof lantern", OttomanLead());
+                Finial(cupola + Vector3.up * crown);
                 OttomanPortico(new Vector3(0, .23f, -d * .59f), w * 1.67f, d * .43f, 1.39f);
                 Flag(new Vector3(w * .74f, 2.31f, -d * .40f));
             }
