@@ -259,6 +259,7 @@ namespace Frontier
                 lanAwaitingState.RemoveAt(i);
                 if(!lanRequests.TryGetValue(ack.sequence,out var request))continue;
                 lanRequests.Remove(ack.sequence);lanUnconfirmed.TryGetValue(ack.sequence,out var sent);lanUnconfirmed.Remove(ack.sequence);lanConfirmedSequence=Math.Max(lanConfirmedSequence,ack.sequence);
+                if(sent?.operation==LanOperation.Command)Audio.OnCommand(sent.command,ack.accepted);
                 if(ack.accepted&&sent?.operation==LanOperation.Command&&ShowsMapOrderPulse(sent.command.kind))
                     View.Pulse(sent.command.point,sent.command.target,sent.command.order==OrderKind.Attack||sent.command.order==OrderKind.AttackMove);
                 Notify(ack.reason);request.Resolve(new CommandResult{accepted=ack.accepted,reason=ack.reason});LanCommandResolved?.Invoke(ack);

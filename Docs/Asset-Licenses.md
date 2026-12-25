@@ -1,5 +1,9 @@
 # 素材来源与许可
 
+## 331 战场音效与河岸环境声
+
+[FieldSounds](../Assets/Frontier/Resources/FieldSounds) 中的 67 个 WAV 由本项目使用 OpenAI Sound 生成原始音效后，经过剪辑、分层混音、滤波及循环衔接制作。没有采集商业游戏的声音。仓库提供游戏直接使用的音频和 Unity 导入设置。原始生成文件、试听片段和录音存放在本地。背景音乐沿用项目既有的合成主题。
+
 ## 183 界面背景与字体
 
 主菜单河港背景使用内置 image_gen 为本项目生成原创画作，没有使用《帝国时代》的图片。标题字体 Cinzel 来自 Google Fonts，按 SIL Open Font License 1.1 使用并随客户端附带许可；没有购买素材。 [素材、处理和提示词](../SourceAssets/Interface183/README.md) · [字体许可原文](https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/OFL.txt)

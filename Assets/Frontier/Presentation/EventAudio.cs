@@ -5,179 +5,484 @@ namespace Frontier
 {
     public sealed class EventAudio : MonoBehaviour
     {
-        public enum SoundCategory { Gun,Cannon,Melee,Impact,Notice,Bow,GriotDrum,Footstep,Hoof,Wheel,Woodcut,Mine,Handling,Build,Heal }
-        private sealed class Channel { public AudioSource source;public bool notice,activity;public float last=-999,until;public int actor;public float baseVolume; }
+        public enum SoundCategory
+        {
+            Gun, Cannon, Melee, Impact, Notice, Bow, GriotDrum, Footstep, Hoof, Wheel,
+            Woodcut, Mine, Handling, Build, Heal, Wake, Splash, Shell, Timber, Foundering,
+            Collapse, Fuse, Volley, Salvo, Confirm, Attack, Commission, Denied
+        }
+
+        private const int CombatSlots = 8, ActivitySlots = 2, TotalSlots = 12;
+        private const int Sectors = 4; // Left/right, with separate distant reports.
+        private sealed class Channel
+        {
+            public AudioSource source;
+            public AudioLowPassFilter filter;
+            public float baseVolume, gain = 1, priority;
+            public double started, until;
+            public int actor;
+            public Vector2 point;
+        }
+
+        private struct Perspective
+        {
+            public float pan, gain, cutoff;
+            public int sector;
+        }
+
+        private struct Report
+        {
+            public SoundCategory category;
+            public int count;
+            public Vector2 point;
+            public Perspective perspective;
+        }
+
         private GameController game;
         private PlayerSettingsService settings;
-        private PlayerSettings options=PlayerSettings.Defaults();
-        public float EffectiveSfxVolume=>options.muted?0:options.masterVolume*options.sfxVolume;
-        private readonly List<Channel> channels=new List<Channel>();
-        private readonly Dictionary<SoundCategory,float> lastByCategory=new Dictionary<SoundCategory,float>();
-        private readonly Dictionary<int,float> lastHealingEvent=new Dictionary<int,float>();
-        private readonly Dictionary<SoundCategory,AudioClip> clips=new Dictionary<SoundCategory,AudioClip>();
-        private readonly Dictionary<NoticeCue,AudioClip> notices=new Dictionary<NoticeCue,AudioClip>();
-        private readonly UnitActivityAudio activity=new UnitActivityAudio();
-        private float lastActivity=-999;
+        private PlayerSettings options = PlayerSettings.Defaults();
+        private FieldSoundBank bank;
+        private readonly List<Channel> channels = new List<Channel>(TotalSlots);
+        private readonly UnitActivityAudio activity = new UnitActivityAudio();
+        private readonly Dictionary<int,float> lastHealingEvent = new Dictionary<int,float>();
+        private readonly Report[] groups = new Report[System.Enum.GetValues(typeof(SoundCategory)).Length * Sectors];
+        private readonly int[] active = new int[System.Enum.GetValues(typeof(SoundCategory)).Length * Sectors];
+        private readonly double[] nextReport = new double[System.Enum.GetValues(typeof(SoundCategory)).Length * Sectors];
+        private readonly double[] nextNotice = new double[System.Enum.GetValues(typeof(NoticeCue)).Length];
+        private int groupCount;
+        private bool grouping;
+        // Use the mixer clock for voice lifetimes. Render stalls and offline
+        // capture can make wall time diverge significantly from played samples.
+        private double nextActivity, nextOrder, pausedAt = -1, lastNearbyBattle = -10;
         public int PlayedCount { get; private set; }
         public int ActivityPlayedCount { get; private set; }
         public SoundCategory LastCategory { get; private set; }
         public NoticeCue LastNotice { get; private set; }
-        public int SourceCount=>channels.Count;
+        public int SourceCount => channels.Count;
+        public float EffectiveSfxVolume => options.muted ? 0 : options.masterVolume * options.sfxVolume;
+        private bool CanPlay => game != null && game.World != null && !game.IsPaused && EffectiveSfxVolume > 0;
+
         public void Initialize(GameController controller)
         {
-            DisposeAudio();game=controller;settings=game.Settings;options=settings.Current;settings.Changed+=ApplySettings;
-            for(int i=0;i<12;i++)
+            DisposeAudio();
+            game = controller;
+            settings = game.Settings;
+            options = settings.Current;
+            settings.Changed += ApplySettings;
+            bank = new FieldSoundBank();
+            for (int i = 0; i < TotalSlots; i++)
             {
-                var child=new GameObject("Event audio "+i);child.transform.SetParent(transform,false);
-                var source=child.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;source.mute=options.muted;source.volume=(i>=10?.3f:i>=8?.1f:.22f)*EffectiveSfxVolume;
-                channels.Add(new Channel{source=source,notice=i>=10,activity=i>=8&&i<10,baseVolume=i>=10?.3f:i>=8?.1f:.22f});
+                var child = new GameObject("Event audio " + i);
+                child.transform.SetParent(transform,false);
+                var source = child.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 0;
+                float volume = i < CombatSlots ? .22f : i < CombatSlots + ActivitySlots ? .1f : .3f;
+                var channel = new Channel { source = source, baseVolume = volume };
+                if (i < CombatSlots)
+                {
+                    channel.filter = child.AddComponent<AudioLowPassFilter>();
+                    channel.filter.lowpassResonanceQ = 1;
+                }
+                channels.Add(channel);
             }
-            clips[SoundCategory.Gun]=Synthesize("Musket report",180,.12f,.7f);
-            clips[SoundCategory.Bow]=Synthesize("Bowstring release",420,.082f,.21f);
-            clips[SoundCategory.Cannon]=Synthesize("Cannon report",70,.3f,.8f);
-            clips[SoundCategory.Melee]=Synthesize("Melee contact",320,.075f,.3f);
-            clips[SoundCategory.Impact]=Synthesize("Impact",110,.09f,.5f);
-            clips[SoundCategory.GriotDrum]=Synthesize("Talking drum",155,.16f,.18f);
-            foreach(NoticeCue cue in System.Enum.GetValues(typeof(NoticeCue)))if(cue!=NoticeCue.None)notices[cue]=NoticeSoundClips.Create(cue);
-            foreach(var category in new[]{SoundCategory.Footstep,SoundCategory.Hoof,SoundCategory.Wheel,SoundCategory.Woodcut,SoundCategory.Mine,SoundCategory.Handling,SoundCategory.Build,SoundCategory.Heal})
-                clips[category]=ActivitySoundClips.Create(category);
+            ApplySettings();
         }
+
+        // Batch only this render update. Isolated event consumers play immediately.
+        // Visibility and freshness are decided before a shot can enlarge a volley.
+        internal void BeginFrame() { grouping = true; }
+
+        internal void EndFrame()
+        {
+            grouping = false;
+            for (int i = 0; i < groupCount; i++)
+            {
+                int key = active[i];
+                PlayReport(groups[key],key);
+                groups[key] = default;
+            }
+            groupCount = 0;
+        }
+
         public void OnEvent(SimEvent ev)
         {
-            if(game==null||ev==null||EffectiveSfxVolume<=0||game.World==null||game.IsPaused)return;
+            if (ev == null || !CanPlay) return;
+            if (NoticeSoundClips.TryClassify(ev.kind,out var notice))
+            {
+                if (ev.player == game.ObserverPlayer) PlayNotice(notice);
+                return;
+            }
+            if (!(ev.kind is "Fire" or "Impact" or "RidgeJavelinImpact" or "Death" or "Heal")) return;
+            var world = game.World;
+            int observer = game.ObserverPlayer;
+            if (world.Time - ev.time > .4f || !CombatFeedback.CanDisplay(world,observer,ev)) return;
+            if (!Project(ev.position,out var perspective)) return;
+            var source = world.Get(ev.entity);
             SoundCategory category;
-            NoticeCue noticeCue=NoticeCue.None;
-            if(ev.kind=="Fire")
+            switch (ev.kind)
             {
-                var source=game.World.Get(ev.entity);
-                bool melee=CombatFeedback.IsMeleeFire(ev);
-                if(source?.def.id=="meiji_grenadier"&&!melee)return;
-                category=melee?SoundCategory.Melee:source?.def.id==World.Griot?SoundCategory.GriotDrum:
-                    ev.message==World.RidgeJavelinFire||ProceduralArt.FiresArrow(source?.def.id)?SoundCategory.Bow:
-                    source!=null&&(source.def.tags&(Tags.Artillery|Tags.Naval))!=0?SoundCategory.Cannon:SoundCategory.Gun;
+                case "Fire":
+                    if (source != null && source.Alive && !world.IsVisible(observer,source)) return;
+                    if (CombatFeedback.IsMeleeFire(ev)) category = SoundCategory.Melee;
+                    else if (source?.def.id == World.Griot) category = SoundCategory.GriotDrum;
+                    else if (ev.message == World.RidgeJavelinFire || ProceduralArt.FiresArrow(source?.def.id) ||
+                             ProceduralArt.EthiopianJavelin122(source?.def.id)) category = SoundCategory.Bow;
+                    else if (ThrownCharge(world,source)) category = SoundCategory.Fuse;
+                    else category = Heavy(source) ? SoundCategory.Cannon : SoundCategory.Gun;
+                    break;
+                case "Heal":
+                    if (!ev.hasHealing || ev.healing == null || ev.healing.actual <= 0 ||
+                        !world.IsVisible(observer,source) || !world.IsVisible(observer,world.Get(ev.target))) return;
+                    if (lastHealingEvent.TryGetValue(ev.entity,out float latest) && ev.time <= latest) return;
+                    lastHealingEvent[ev.entity] = ev.time;
+                    category = SoundCategory.Heal;
+                    break;
+                case "Death":
+                    if (CombatFeedback.IsNavalCombatDeath(world,ev)) category = SoundCategory.Foundering;
+                    else if (source?.def.kind == EntityKind.Building && ev.target >= 0) category = SoundCategory.Collapse;
+                    else return;
+                    break;
+                default:
+                    var target = world.Get(ev.target);
+                    // A visible impact cannot identify a hidden firer or target.
+                    if (!world.IsVisible(observer,target)) target = null;
+                    if (!world.IsVisible(observer,source)) source = null;
+                    if (world.IsWater(ev.position) && (target?.def.waterborne == true ||
+                        target == null && !world.Layout.IsBridge(ev.position))) category = SoundCategory.Splash;
+                    else if (Heavy(source) || ThrownCharge(world,source)) category = SoundCategory.Shell;
+                    else if (target?.def.kind == EntityKind.Building) category = SoundCategory.Timber;
+                    else category = SoundCategory.Impact;
+                    break;
             }
-            else if(ev.kind=="Heal"&&ev.hasHealing&&ev.healing!=null&&ev.healing.actual>0)
+            int key = (int)category * Sectors + (category == SoundCategory.Heal ? 0 : perspective.sector);
+            if (AudioSettings.dspTime < nextReport[key]) return;
+            ref var report = ref groups[key];
+            if (report.count == 0)
             {
-                if(lastHealingEvent.TryGetValue(ev.entity,out float latest)&&ev.time<=latest)return;
-                lastHealingEvent[ev.entity]=ev.time;
-                if(!game.World.IsVisible(game.ObserverPlayer,game.World.Get(ev.entity))||!game.World.IsVisible(game.ObserverPlayer,game.World.Get(ev.target)))return;
-                category=SoundCategory.Heal;
+                if (grouping) active[groupCount++] = key;
+                report.category = category;
             }
-            else if(ev.kind=="Impact")category=SoundCategory.Impact;
-            else if(NoticeSoundClips.TryClassify(ev.kind,out noticeCue))category=SoundCategory.Notice;
-            else return;
-            bool notice=category==SoundCategory.Notice;
-            if(notice){if(ev.player!=game.ObserverPlayer)return;}
+            // Use an actual visible location, never the unobserved midpoint
+            // between two formations on opposite sides of a fog boundary.
+            if (report.count++ == 0 || perspective.gain > report.perspective.gain)
+            {
+                report.point = ev.position;
+                report.perspective = perspective;
+            }
+            if (!grouping)
+            {
+                PlayReport(report,key);
+                report = default;
+            }
+        }
+
+        private static bool ThrownCharge(World world, EntityState source) =>
+            source?.def.id == "meiji_grenadier" || source?.def.id == World.Humbaraci && !world.HasGrenadeLaunchers(source);
+
+        private static bool Heavy(EntityState unit) =>
+            unit != null && (unit.def.tags & (Tags.Artillery | Tags.Naval)) != 0 && !ProceduralArt.FiresArrow(unit.def.id);
+
+        // The orthographic camera is suspended high behind the battlefield.
+        // Project onto its current axes, independent of boom length and yaw.
+        private bool Project(Vector2 point, out Perspective p)
+        {
+            p = default;
+            var camera = game.GameCamera;
+            var screen = camera.WorldToViewportPoint(new Vector3(point.x, game.World.SurfaceHeight(point) + 1, point.y));
+            if (screen.z <= 0) return false;
+            float x = 2 * screen.x - 1, y = 2 * screen.y - 1;
+            float edge = Mathf.Max(Mathf.Abs(x),Mathf.Abs(y));
+            float beyond = Mathf.Max(0, Mathf.Abs(x) - 1) * camera.aspect + Mathf.Max(0, Mathf.Abs(y) - 1);
+            float distance = beyond * camera.orthographicSize;
+            if (distance >= 27) return false;
+            float inside = Mathf.Clamp01(edge);
+            p.pan = Mathf.Clamp(x * .88f,-.85f,.85f);
+            p.gain = (1 - .44f * inside * inside) * Mathf.Exp(-distance * .105f) * Mathf.Clamp01((27 - distance) / 8);
+            p.cutoff = Mathf.Max(1350, (17400 - 8700 * inside * inside) / (1 + .30f * distance));
+            p.sector = (x < 0 ? 0 : 1) + (edge > 1 ? 2 : 0);
+            return true;
+        }
+
+        private static float Priority(SoundCategory category) => category switch
+        {
+            SoundCategory.Salvo or SoundCategory.Cannon or SoundCategory.Collapse or SoundCategory.Foundering => 5,
+            SoundCategory.Volley or SoundCategory.Shell => 4,
+            SoundCategory.Impact or SoundCategory.Timber => 1,
+            _ => 2
+        };
+
+        private static float Interval(SoundCategory category) => category switch
+        {
+            SoundCategory.Heal => .8f,
+            SoundCategory.Collapse or SoundCategory.Foundering => .45f,
+            SoundCategory.Cannon or SoundCategory.Salvo => .24f,
+            SoundCategory.Volley => .22f,
+            SoundCategory.Shell or SoundCategory.Splash => .16f,
+            SoundCategory.Gun or SoundCategory.Bow => .125f,
+            SoundCategory.Impact or SoundCategory.Timber => .14f,
+            SoundCategory.Melee => .145f,
+            _ => .085f
+        };
+
+        private void PlayReport(Report report,int key)
+        {
+            var sound = report.category;
+            if (report.count >= 3 && sound == SoundCategory.Gun) sound = SoundCategory.Volley;
+            if (report.count >= 2 && sound == SoundCategory.Cannon) sound = SoundCategory.Salvo;
+            float weight = Priority(sound) * report.perspective.gain;
+            var channel = FindChannel(0,CombatSlots,weight);
+            if (channel == null) return;
+            var clip = bank.Next(sound,out float pitch);
+            float gain = sound switch
+            {
+                SoundCategory.Impact or SoundCategory.Timber => .53f,
+                SoundCategory.Melee => .78f,
+                SoundCategory.Collapse or SoundCategory.Foundering or SoundCategory.Shell or SoundCategory.Splash => .74f,
+                SoundCategory.Salvo or SoundCategory.Volley => .91f,
+                SoundCategory.Gun => 1.12f,
+                _ => .91f
+            };
+            channel.point = report.point;
+            StartVoice(channel,clip,pitch,weight,gain,report.perspective);
+            if (report.perspective.gain >= .45f && sound is not (SoundCategory.Heal or SoundCategory.Impact or SoundCategory.Timber))
+                lastNearbyBattle = channel.started;
+            nextReport[key] = channel.started + Interval(sound);
+            LastCategory = report.category;
+            LastNotice = NoticeCue.None;
+            PlayedCount++;
+        }
+
+        // A channel always owns precisely one playing clip. A distant impact
+        // can yield an old tail, but can't cut the attack off a nearby cannon.
+        private Channel FindChannel(int first, int end, float priority)
+        {
+            double now = AudioSettings.dspTime;
+            Channel chosen = null;
+            float weakest = priority;
+            for (int i = first; i < end; i++)
+            {
+                var channel = channels[i];
+                if (now >= channel.until) return channel;
+                double elapsed = now - channel.started;
+                float remaining = channel.priority * Mathf.Clamp01(1 - (float)(elapsed / (channel.until - channel.started)));
+                if (remaining < weakest && (elapsed > .09f || priority > channel.priority))
+                {
+                    chosen = channel;
+                    weakest = remaining;
+                }
+            }
+            return chosen;
+        }
+
+        private void StartVoice(Channel channel, AudioClip clip, float pitch, float priority, float gain,
+            Perspective? location = null, int actor = 0)
+        {
+            var source = channel.source;
+            source.Stop();
+            channel.actor = actor;
+            channel.gain = gain;
+            channel.priority = priority;
+            channel.started = AudioSettings.dspTime;
+            channel.until = channel.started + clip.length / pitch;
+            source.pitch = pitch;
+            source.clip = clip;
+            if (location.HasValue) PositionVoice(channel,location.Value);
             else
             {
-                if(!CombatFeedback.CanDisplay(game.World,game.ObserverPlayer,ev)||game.World.Time-ev.time>.4f)return;
-                var camera=game.GameCamera.transform.position;
-                if(Vector2.Distance(new Vector2(camera.x,camera.z),ev.position)>65)return;
+                source.volume = channel.baseVolume * gain * EffectiveSfxVolume;
+                source.panStereo = 0;
             }
-            PlayEvent(category,noticeCue,ev.position);
+            source.Play();
+        }
+
+        private void PositionVoice(Channel channel, Perspective location)
+        {
+            float gain = channel.baseVolume * channel.gain * EffectiveSfxVolume * location.gain;
+            if (channel.actor != 0)
+            {
+                float elapsed = (float)(AudioSettings.dspTime - lastNearbyBattle);
+                gain *= Mathf.SmoothStep(.48f,1,(elapsed - .18f) / .85f);
+            }
+            channel.source.volume = gain;
+            channel.source.panStereo = location.pan;
+            if (channel.filter != null) channel.filter.cutoffFrequency = location.cutoff;
         }
 
         internal void OnRaidAlert(Vector2 point)
         {
-            if(game==null||game.World==null||game.IsPaused||EffectiveSfxVolume<=0)return;
-            PlayEvent(SoundCategory.Notice,NoticeCue.Raid,point);
+            if (CanPlay) PlayNotice(NoticeCue.Raid);
         }
 
-        private void PlayEvent(SoundCategory category,NoticeCue noticeCue,Vector2 point)
+        private void PlayNotice(NoticeCue cue)
         {
-            bool notice=category==SoundCategory.Notice;
-            float now=Time.unscaledTime;
-            float interval=category==SoundCategory.Heal?.8f:category==SoundCategory.Impact?.035f:notice?.08f:.06f;
-            if(lastByCategory.TryGetValue(category,out float last)&&now-last<interval)return;
-            Channel chosen=null;
-            foreach(var channel in channels)
-            {
-                if(channel.activity||channel.notice!=notice)continue;
-                if(!channel.source.isPlaying){chosen=channel;break;}
-                if((notice||category==SoundCategory.Cannon)&&(chosen==null||channel.last<chosen.last))chosen=channel;
-            }
-            if(chosen==null)return;
-            // PlayOneShot can overlap multiple voices on a single source. Stop the
-            // replaced voice first so twelve sources also means twelve voice slots.
-            chosen.source.Stop();chosen.last=now;chosen.source.volume=chosen.baseVolume*EffectiveSfxVolume;
-            chosen.source.transform.position=new Vector3(point.x,0,point.y);
-            chosen.source.PlayOneShot(notice?notices[noticeCue]:clips[category]);lastByCategory[category]=now;
-            LastCategory=category;LastNotice=noticeCue;PlayedCount++;
+            double now = AudioSettings.dspTime;
+            if (now < nextNotice[(int)cue]) return;
+            float priority = cue == NoticeCue.Raid ? 10 : cue == NoticeCue.AgeAdvanced ? 7 : 3;
+            var channel = FindChannel(CombatSlots + ActivitySlots,TotalSlots,priority);
+            if (channel == null) return;
+            StartVoice(channel,bank.Notice(cue),1,priority,cue == NoticeCue.Raid ? .88f : .82f);
+            nextNotice[(int)cue] = now + (cue == NoticeCue.Raid ? 1.35f : .55f);
+            LastCategory = SoundCategory.Notice;
+            LastNotice = cue;
+            PlayedCount++;
         }
+
+        // A quiet response to a resolved local order. It never claims that
+        // movement, work or damage occurred, and never interrupts a notice.
+        internal void OnCommand(GameCommand command, bool accepted)
+        {
+            if (!CanPlay || game.IsWatching || game.Autoplay || command == null ||
+                command.player != game.ObserverPlayer || AudioSettings.dspTime < nextOrder) return;
+            var channel = FindChannel(CombatSlots + ActivitySlots,TotalSlots,0);
+            if (channel == null) return;
+            var kind = !accepted ? SoundCategory.Denied :
+                command.kind != CommandKind.Order ? SoundCategory.Commission :
+                command.order is OrderKind.Attack or OrderKind.AttackMove ? SoundCategory.Attack : SoundCategory.Confirm;
+            var clip = bank.Next(kind,out float pitch);
+            StartVoice(channel,clip,pitch,.3f,.45f);
+            nextOrder = AudioSettings.dspTime + .13f;
+        }
+
+        internal static bool IsActivity(SoundCategory category) =>
+            category is SoundCategory.Footstep or SoundCategory.Hoof or SoundCategory.Wheel or SoundCategory.Wake
+                or SoundCategory.Woodcut or SoundCategory.Mine or SoundCategory.Handling or SoundCategory.Build;
+
         public void TickActivity()
         {
-            if(game==null)return;
-            // A short active cue is silenced too when its current unit leaves
-            // visibility or the viewport; a later reveal cannot resume it.
-            foreach(var channel in channels)if(channel.activity&&channel.actor!=0)
+            if (!CanPlay) return;
+            double now = AudioSettings.dspTime;
+            for (int i = 0; i < CombatSlots + ActivitySlots; i++)
             {
-                if(game.World==null||EffectiveSfxVolume<=0||game.IsPaused||game.World.Winner>=0||!UnitActivityAudio.OnScreen(game,game.World.Get(channel.actor),out _))
-                {channel.source.Stop();channel.actor=0;channel.until=0;}
+                var channel = channels[i];
+                if (now >= channel.until) continue;
+                var actor = game.World.Get(channel.actor);
+                if (channel.actor != 0 && !UnitActivityAudio.OnScreen(game,actor,out _) ||
+                    channel.actor == 0 && game.World.Fog.At(game.ObserverPlayer,channel.point) != VisibilityState.Visible)
+                {
+                    StopVoice(channel);
+                    continue;
+                }
+                if (channel.actor != 0) channel.point = actor.position;
+                if (Project(channel.point,out var location)) PositionVoice(channel,location);
+                else StopVoice(channel);
             }
             activity.Tick(game,this);
         }
-        public bool TryPlayActivity(EntityState actor,SoundCategory category)
+
+        public bool TryPlayActivity(EntityState actor, SoundCategory category)
         {
-            if(game==null||game.World==null||EffectiveSfxVolume<=0||game.IsPaused||game.World.Winner>=0||category<SoundCategory.Footstep
-                ||!UnitActivityAudio.OnScreen(game,actor,out var screen))return false;
-            float now=Time.unscaledTime;if(now-lastActivity<.085f)return false;
-            Channel chosen=null;foreach(var channel in channels)if(channel.activity&&now>=channel.until){chosen=channel;break;}
-            if(chosen==null)return false;
-            var clip=clips[category];chosen.source.Stop();chosen.source.clip=clip;chosen.source.volume=chosen.baseVolume*EffectiveSfxVolume;
-            chosen.source.panStereo=Mathf.Clamp((screen.x-.5f)*1.5f,-.75f,.75f);
-            chosen.source.transform.position=new Vector3(actor.position.x,0,actor.position.y);chosen.source.Play();
-            chosen.actor=actor.id;chosen.last=now;chosen.until=now+clip.length;lastActivity=now;
-            LastCategory=category;LastNotice=NoticeCue.None;PlayedCount++;ActivityPlayedCount++;
+            if (!CanPlay || game.World.Winner >= 0 || !IsActivity(category) || AudioSettings.dspTime < nextActivity ||
+                !UnitActivityAudio.OnScreen(game,actor,out _) || !Project(actor.position,out var location)) return false;
+            var channel = FindChannel(CombatSlots,CombatSlots + ActivitySlots,0);
+            if (channel == null) return false;
+            var clip = bank.Next(category,out float pitch);
+            channel.point = actor.position;
+            float gain = category switch
+            {
+                SoundCategory.Footstep => .59f,
+                SoundCategory.Hoof or SoundCategory.Wheel => .76f,
+                SoundCategory.Build => .8f,
+                _ => .94f
+            };
+            StartVoice(channel,clip,pitch,1,gain,location,actor.id);
+            nextActivity = channel.started + (category == SoundCategory.Footstep ? .16f : .09f);
+            LastCategory = category;
+            LastNotice = NoticeCue.None;
+            PlayedCount++;
+            ActivityPlayedCount++;
             return true;
         }
+
+        private static void StopVoice(Channel channel)
+        {
+            channel.source.Stop();
+            channel.source.clip = null;
+            channel.actor = 0;
+            channel.until = 0;
+            channel.gain = 1;
+            channel.source.pitch = 1;
+            channel.source.panStereo = 0;
+        }
+
         private void ApplySettings()
         {
-            options=settings.Current;
-            foreach(var channel in channels)
+            options = settings.Current;
+            if (EffectiveSfxVolume <= 0) StopAll();
+            foreach (var channel in channels)
             {
-                channel.source.volume=channel.baseVolume*EffectiveSfxVolume;channel.source.mute=options.muted;
-                if(EffectiveSfxVolume<=0){channel.source.Stop();channel.actor=0;channel.until=0;}
+                channel.source.mute = options.muted;
+                if (channel.until > AudioSettings.dspTime && (channel.actor != 0 || channel.filter != null) &&
+                    game.World != null && Project(channel.point,out var location)) PositionVoice(channel,location);
+                else channel.source.volume = channel.baseVolume * EffectiveSfxVolume * (channel.until > AudioSettings.dspTime ? channel.gain : 1);
             }
-            if(EffectiveSfxVolume<=0){activity.Reset(game?.World);lastActivity=-999;lastByCategory.Clear();}
         }
+
+        private void StopAll()
+        {
+            foreach (var channel in channels) if (channel.source != null) StopVoice(channel);
+            activity.Reset(game?.World);
+            grouping = false;
+            groupCount = 0;
+            System.Array.Clear(groups,0,groups.Length);
+            System.Array.Clear(nextReport,0,nextReport.Length);
+            System.Array.Clear(nextNotice,0,nextNotice.Length);
+            nextOrder = nextActivity = 0;
+            lastNearbyBattle = -10;
+        }
+
         public void SetMuted(bool muted)
         {
-            foreach(var channel in channels)
-            {channel.source.Stop();channel.source.mute=muted;channel.actor=0;channel.until=0;}
-            activity.Reset(game?.World);lastActivity=-999;lastByCategory.Clear();
+            StopAll();
+            foreach (var channel in channels) channel.source.mute = muted;
             game?.Ambience?.SetMuted(muted);
         }
+
         public void ResetMatch()
         {
-            foreach(var channel in channels)if(channel.source!=null){channel.source.Stop();channel.last=-999;channel.actor=0;channel.until=0;}
-            lastByCategory.Clear();lastHealingEvent.Clear();activity.Reset(game?.World);lastActivity=-999;PlayedCount=0;ActivityPlayedCount=0;LastNotice=NoticeCue.None;
+            StopAll();
+            lastHealingEvent.Clear();
+            bank?.Reset();
+            pausedAt = -1;
+            PlayedCount = ActivityPlayedCount = 0;
+            LastCategory = default;
+            LastNotice = NoticeCue.None;
             game?.Ambience?.ResetMatch();
         }
+
         public void PauseAll(bool paused)
         {
             activity.Reset(game?.World);
-            foreach(var channel in channels)if(paused)channel.source.Pause();else if(EffectiveSfxVolume<=0)channel.source.Stop();else channel.source.UnPause();
+            double now = AudioSettings.dspTime;
+            if (paused && pausedAt < 0) pausedAt = now;
+            foreach (var channel in channels)
+            {
+                if (paused) channel.source.Pause();
+                else if (EffectiveSfxVolume <= 0) StopVoice(channel);
+                else
+                {
+                    if (pausedAt >= 0 && channel.until > pausedAt)
+                    {
+                        channel.started += now - pausedAt;
+                        channel.until += now - pausedAt;
+                    }
+                    channel.source.UnPause();
+                }
+            }
+            if (!paused) pausedAt = -1;
             game?.Ambience?.SetPaused(paused);
         }
-        private AudioClip Synthesize(string name,float frequency,float seconds,float noiseMix)
-        {
-            const int rate=22050;int count=Mathf.CeilToInt(rate*seconds);var samples=new float[count];
-            var random=new System.Random(731);float tail=0;
-            for(int i=0;i<count;i++)
-            {
-                float envelope=Mathf.Exp(-7f*i/count);float noise=(float)random.NextDouble()*2-1;
-                tail=Mathf.Lerp(tail,noise,.4f);
-                samples[i]=(Mathf.Sin(2*Mathf.PI*frequency*i/rate)*(1-noiseMix)+tail*noiseMix)*envelope*.6f;
-            }
-            var clip=AudioClip.Create(name,count,1,rate,false);clip.SetData(samples,0);return clip;
-        }
+
         public void DisposeAudio()
         {
-            if(settings!=null)settings.Changed-=ApplySettings;settings=null;
-            ResetMatch();foreach(var channel in channels)if(channel.source!=null)Destroy(channel.source.gameObject);channels.Clear();
-            foreach(var clip in clips.Values)if(clip!=null)Destroy(clip);clips.Clear();
-            foreach(var clip in notices.Values)if(clip!=null)Destroy(clip);notices.Clear();game=null;
+            if (settings != null) settings.Changed -= ApplySettings;
+            settings = null;
+            ResetMatch();
+            foreach (var channel in channels) if (channel.source != null) Destroy(channel.source.gameObject);
+            channels.Clear();
+            bank = null;
+            game = null;
         }
-        private void OnDestroy(){DisposeAudio();}
+        private void OnDestroy() { DisposeAudio(); }
     }
 }

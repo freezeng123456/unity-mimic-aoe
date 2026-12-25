@@ -91,8 +91,8 @@ namespace Frontier
         public NativeAudioState[] stateChanges;
     }
 
-    // Attach to the existing listener, never to an AudioSource. Reading data does
-    // not clear, replace, normalize or otherwise change the listener's output.
+    // F10 reads the existing listener without modifying playback. The explicit
+    // isolated autoplay review suppresses only its own post-capture output.
     public sealed class NativeAudioCapture : MonoBehaviour
     {
         public const int MaximumSeconds = 20;
@@ -103,6 +103,8 @@ namespace Frontier
         private readonly List<NativeAudioState> states = new List<NativeAudioState>(128);
         private double deadline;
         private volatile bool audioConfigurationChanged;
+        private volatile bool silentReview;
+        private string reviewDirectory;
         private bool observedState, lastPaused, lastMuted, lastFocused, lastInMenu, lastMusic, lastEnvironment;
         public bool Recording => buffer != null;
         public string LastReceiptPath { get; private set; }
@@ -111,6 +113,16 @@ namespace Frontier
         {
             if (Recording) Finish("reinitialized", false);
             game = controller;
+            silentReview = false;
+            reviewDirectory = null;
+        }
+
+        internal void StartAutoplayReview(string dataRoot)
+        {
+            if (game == null || !game.Autoplay || game.InMenu || string.IsNullOrEmpty(dataRoot)) return;
+            silentReview = true;
+            reviewDirectory = Path.Combine(dataRoot, "AudioCaptures");
+            Begin();
         }
 
         public bool Begin()
@@ -142,7 +154,7 @@ namespace Frontier
                 };
                 states.Clear(); observedState = false; RecordState(); deadline = receipt.realtimeStart + MaximumSeconds; audioConfigurationChanged = false;
                 buffer = pending;
-                game.Notify("Audio capture started (20 seconds). Press F10 to stop.");
+                if (!silentReview) game.Notify("Audio capture started (20 seconds). Press F10 to stop.");
                 return true;
             }
             catch (Exception ex)
@@ -153,11 +165,12 @@ namespace Frontier
         {
             var target = buffer;
             if (target != null) target.Append(data, channels);
+            if (silentReview) Array.Clear(data, 0, data.Length);
         }
 
         private void Update()
         {
-            bool pressed = Application.isFocused && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame;
+            bool pressed = !silentReview && Application.isFocused && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame;
             if (pressed) { if (Recording) Finish("f10"); else Begin(); }
             if (Recording)
             {
@@ -202,7 +215,7 @@ namespace Frontier
                 receipt.singleSession = game != null && game.MatchId == receipt.matchId && ReferenceEquals(capturedWorld, game.World) && reason != "reinitialized";
                 PopulatePcmReceipt(pcm, receipt, !audioConfigurationChanged && reason != "sample_rate_changed");
                 receipt.stateChanges = states.ToArray();
-                string directory = Path.Combine(Application.persistentDataPath, "AudioCaptures"); Directory.CreateDirectory(directory);
+                string directory = reviewDirectory ?? Path.Combine(Application.persistentDataPath, "AudioCaptures"); Directory.CreateDirectory(directory);
                 string stem = "Frontier-Audio-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-" + Guid.NewGuid().ToString("N");
                 receipt.wavFile = stem + ".wav";
                 string path = Path.Combine(directory, stem);
@@ -214,12 +227,12 @@ namespace Frontier
                 File.WriteAllText(path + ".json", JsonUtility.ToJson(receipt, true)); LastReceiptPath = path + ".json";
                 string status = !receipt.hasDspData ? "EMPTY" : !receipt.singleSession ? "SESSION_CHANGED" : !receipt.validFormat ? "FORMAT_CHANGED" : !receipt.validSignal ? "SIGNAL_INVALID" : "OK";
                 Debug.Log("FRONTIER_AUDIO_CAPTURE_" + status + " " + LastReceiptPath);
-                if (notify && game != null) game.Notify(receipt.hasDspData ? "Audio saved to AudioCaptures." : "No native audio samples were received.");
+                if (notify && !silentReview && game != null) game.Notify(receipt.hasDspData ? "Audio saved to AudioCaptures." : "No native audio samples were received.");
             }
             catch (Exception ex)
             {
                 Debug.LogError("FRONTIER_AUDIO_CAPTURE_FAILED " + ex.GetType().Name + ": " + ex.Message);
-                if (notify && game != null) game.Notify("Audio capture could not be saved.");
+                if (notify && !silentReview && game != null) game.Notify("Audio capture could not be saved.");
             }
             finally { receipt = null; capturedWorld = null; states.Clear(); }
         }

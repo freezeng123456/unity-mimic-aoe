@@ -34,7 +34,7 @@ namespace Frontier
                 if(!OnScreen(game,unit,out var screen)){rhythms.Remove(unit.id);continue;}
                 if(!rhythms.TryGetValue(unit.id,out var rhythm)){rhythm=new Rhythm();rhythms.Add(unit.id,rhythm);}
                 float moved=Vector2.Distance(unit.position,unit.previousPosition);
-                float stride=(unit.def.tags&Tags.Artillery)!=0?1.8f:(unit.def.tags&Tags.Cavalry)!=0?2.2f:1.4f;
+                float stride=unit.def.waterborne?3.4f:(unit.def.tags&Tags.Artillery)!=0?1.8f:(unit.def.tags&Tags.Cavalry)!=0?2.2f:1.4f;
                 if(unit.status=="Moving"&&moved>.001f&&moved<=Mathf.Max(1,unit.def.speed*.3f))rhythm.distance=Mathf.Min(stride,rhythm.distance+moved);
                 else rhythm.distance=0;
                 bool work=unit.IsWorkingAt(world.Time);
@@ -53,7 +53,8 @@ namespace Frontier
                 else
                 {
                     if(rhythm.distance<stride)continue;
-                    category=(unit.def.tags&Tags.Artillery)!=0?EventAudio.SoundCategory.Wheel:
+                    category=unit.def.waterborne?EventAudio.SoundCategory.Wake:
+                        (unit.def.tags&Tags.Artillery)!=0?EventAudio.SoundCategory.Wheel:
                         (unit.def.tags&Tags.Cavalry)!=0?EventAudio.SoundCategory.Hoof:EventAudio.SoundCategory.Footstep;
                 }
                 float score=(screen.x-.5f)*(screen.x-.5f)+(screen.y-.5f)*(screen.y-.5f);

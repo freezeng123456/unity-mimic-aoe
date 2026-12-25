@@ -7,7 +7,7 @@ namespace Frontier
 {
     public sealed partial class GameController : MonoBehaviour
     {
-        public const int ClientBuild=330;
+        public const int ClientBuild=331;
         public World World { get; private set; }
         public RuleCatalog Rules { get; private set; }
         public WorldView View { get; private set; }
@@ -199,7 +199,14 @@ namespace Frontier
             else if(int.TryParse(Arg("-frontierLanHost"),out int lanPort)){HostLan(lanPort);}
             else if(Arg("-frontierLanJoin")!=null){JoinLan(Arg("-frontierLanJoin"),int.TryParse(Arg("-frontierLanPort"),out int joinPort)?joinPort:47621);}
             else if(Arg("-frontierReplay")!=null){Hud.ShowMenu();OpenReplayAsync(Path.GetFullPath(Arg("-frontierReplay")));}
-            else if(Array.IndexOf(args,"-frontierAutoplay")>=0) {Autoplay=true;int index=Array.IndexOf(args,"-frontierAutoSpeed");if(index>=0&&index+1<args.Length&&float.TryParse(args[index+1],out float speed))SimulationSpeed=Mathf.Clamp(speed,1,16);StartMatch();}
+            else if(Array.IndexOf(args,"-frontierAutoplay")>=0)
+            {
+                Autoplay=true;
+                if(float.TryParse(Arg("-frontierAutoSpeed"),out float speed))SimulationSpeed=Mathf.Clamp(speed,1,16);
+                StartMatch();
+                if(Array.IndexOf(args,"-frontierAudioReview")>=0)
+                    GameCamera.GetComponent<NativeAudioCapture>().StartAutoplayReview(dataDirectoryOverride);
+            }
             else if(GuidedPlayCatalog.Find(Arg("-frontierLesson"))!=null)StartGuided(Arg("-frontierLesson"));
             else Hud.ShowMenu();
             int benchmarkIndex=Array.IndexOf(args,"-frontierBenchmark");
@@ -252,6 +259,7 @@ namespace Frontier
             if(IsWatching)return CommandResult.Fail("Viewing a recording does not issue game orders");
             if(Autoplay){const string reason="Autoplay is an AI observation. Start a skirmish to command your army";Notify(reason);return CommandResult.Fail(reason);}
             var r=Recorder!=null?Recorder.Issue(c):Guided==null?Simulation.Issue(c):Guided.Issue(c);
+            Audio.OnCommand(c,r.accepted);
             Notify(r.reason);QuietNotice=r.accepted&&c.kind==CommandKind.Order;
             if(r.accepted&&c.kind==CommandKind.RequestAllyTactic)
                 View.Pulse(c.point,0,c.index==(int)AllyTactic.Attack||c.index==(int)AllyTactic.NavalAttack);
@@ -339,6 +347,7 @@ namespace Frontier
                 frameTimes.Add(Time.unscaledDeltaTime*1000);
             }
             PublishLan();
+            Audio.BeginFrame();
             while(audioCursor<World.Events.Count)
             {
                 var ev=World.Events[audioCursor++];Settings.Captions.OnEvent(World,ObserverPlayer,ev);Audio.OnEvent(ev);
@@ -346,6 +355,7 @@ namespace Frontier
                 if(ev.player==ObserverPlayer && (ev.kind=="ShipmentArrived"||ev.kind=="AgeAdvanced"||ev.kind=="ResourceDepleted"||
                     ev.kind=="TreasureClaimed"||ev.kind=="AllyAidReceived"||ev.kind=="AllyTacticEnded"||ev.kind=="AllyNavalAttackEnded"))Notify(ev.message);
             }
+            Audio.EndFrame();
             Audio.TickActivity();
             if(!IsWatching&&Guided!=null)
             {

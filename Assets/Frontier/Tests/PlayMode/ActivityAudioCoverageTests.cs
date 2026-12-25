@@ -40,7 +40,15 @@ namespace Frontier.Tests
             {
                 var resource=game.World.Spawn(type,-1,new Vector2(50,50));var worker=game.World.Spawn("villager",0,new Vector2(47.8f,50));
                 game.Controls.Focus(resource.position);game.World.Fog.Tick(game.World.Entities);game.Audio.ResetMatch();Order(worker,OrderKind.Gather,resource.id);
-                var before=game.World.Players[0].gathered;Step(2);var after=game.World.Players[0].gathered;
+                var before=game.World.Players[0].gathered;
+                for(int step=0;step<12;step++)
+                {
+                    Step();
+                    if(worker.IsWorkingAt(game.World.Time))break;
+                    Assert.AreEqual(0,game.Audio.ActivityPlayedCount,"No gathering sound while approaching the work position");
+                }
+                Assert.IsTrue(worker.IsWorkingAt(game.World.Time),worker.status);
+                var after=game.World.Players[0].gathered;
                 Assert.Greater(after.food+after.wood+after.coin,before.food+before.wood+before.coin);
                 Assert.Greater(game.Audio.ActivityPlayedCount,0);Assert.AreEqual(type=="mine"?"Mine":"Handling",game.Audio.LastCategory.ToString());
                 var balance=game.World.Players[0].resources;int events=game.World.Events.Count;
@@ -59,7 +67,9 @@ namespace Frontier.Tests
             }
             for(int i=0;i<8;i++){Step();yield return new WaitForSecondsRealtime(.1f);}
             Assert.Greater(game.Audio.ActivityPlayedCount,2);Assert.AreEqual(12,game.Audio.SourceCount);
-            Assert.LessOrEqual(game.Audio.GetComponentsInChildren<AudioSource>().Count(s=>s.clip!=null&&s.clip.name.StartsWith("Activity ")),2);
+            var workers=game.Audio.GetComponentsInChildren<AudioSource>().Where(s=>s.clip!=null&&s.clip.name.StartsWith("Woodcut_")).ToArray();
+            Assert.That(workers.Length,Is.InRange(1,2));
+            Assert.IsTrue(workers.All(s=>s.name=="Event audio 8"||s.name=="Event audio 9"));
             int played=game.Audio.PlayedCount;
             w.Emit("Fire",0,0,"Ranged",0,0,tree.position);game.Audio.OnEvent(w.Events.Last());Assert.AreEqual("Gun",game.Audio.LastCategory.ToString());
             w.Emit("ShipmentArrived",0,0,"Delivery");game.Audio.OnEvent(w.Events.Last());Assert.AreEqual("Notice",game.Audio.LastCategory.ToString());

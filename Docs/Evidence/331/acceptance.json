@@ -1,0 +1,179 @@
+{
+  "candidate": 331,
+  "baselineCommit": "7d8b18f273aab239e26c145d4fa6175379f761c9",
+  "unity": "6000.6.3f1",
+  "fieldSounds": {
+    "byDirectory": {
+      "Actions": 58,
+      "Environment": 2,
+      "Notices": 7
+    },
+    "pcmBits": 16,
+    "rateHz": 22050,
+    "wavBytes": 4973756
+  },
+  "publicSourceCheck": {
+    "scope": "Fresh checkout of Assets, Packages and ProjectSettings from the staged Git index, without Assets/LocalArt. Targeted audio and settings tests.",
+    "editMode": {
+      "passed": 20,
+      "byClass": {
+        "AmbientSoundTests": 1,
+        "AudioCaptureBufferTests": 6,
+        "FieldSoundBankTests": 2,
+        "NoticeSoundTests": 1,
+        "PlayerSettings066Tests": 10
+      },
+      "testNamesSha256": "8099a317dd049df55226dddf28a87f3d1e70460947cbd951efd4651443cdfd35"
+    },
+    "playMode": {
+      "passed": 22,
+      "byClass": {
+        "ActivityAudioCoverageTests": 3,
+        "ActivityAudioTests": 5,
+        "AmbientAudioTests": 1,
+        "BattleSoundTests": 3,
+        "CombatPresentationTests": 1,
+        "HausaGriotInputTests": 1,
+        "Healing076InputPlayModeTests": 1,
+        "NoticeAudioRoutingTests": 2,
+        "PauseAudioSettingsTests": 2,
+        "PlayerSettingsInput066Tests": 1,
+        "RaidAlert090Tests": 2
+      },
+      "testNamesSha256": "66c8053ba4900f5cff6b0f608acadc9a35030916bb9ead1bd5401f53b4e3078f"
+    }
+  },
+  "localArtCheck": {
+    "scope": "Original Mac candidate tests with local art. PlayMode includes two local-only mixing fixtures. Suites overlap with the public source checks.",
+    "editMode": {
+      "passed": 20,
+      "byClass": {
+        "AmbientSoundTests": 1,
+        "AudioCaptureBufferTests": 6,
+        "FieldSoundBankTests": 2,
+        "NoticeSoundTests": 1,
+        "PlayerSettings066Tests": 10
+      },
+      "testNamesSha256": "8099a317dd049df55226dddf28a87f3d1e70460947cbd951efd4651443cdfd35"
+    },
+    "playMode": {
+      "passed": 29,
+      "byClass": {
+        "ActivityAudioCoverageTests": 3,
+        "ActivityAudioTests": 5,
+        "AmbientAudioTests": 1,
+        "BattleSoundTests": 3,
+        "CombatPresentationTests": 1,
+        "HausaGriotInputTests": 1,
+        "Healing076InputPlayModeTests": 1,
+        "Hear331": 1,
+        "MixBattle331": 1,
+        "NoticeAudioRoutingTests": 2,
+        "PauseAudioSettingsTests": 2,
+        "PlayerSettingsInput066Tests": 1,
+        "RaidAlert090Tests": 2,
+        "SkinnedUnitMuzzle134Tests": 5
+      },
+      "testNamesSha256": "e0cc4222583125210edcbb167a7fcbe0daa8fb51632c0b1979b382646cce7eb1"
+    }
+  },
+  "native": {
+    "scope": "Local macOS player with optional character art. Two AI scenarios with music disabled. Raw stereo AudioListener samples before preview gain. Event counters refer to the simulation interval reported by the client.",
+    "controlledOpenings": [
+      {
+        "build": 331,
+        "exit": 0,
+        "errors": [],
+        "channels": 2,
+        "sampleRate": 48000,
+        "audioSeconds": 20.0,
+        "singleSession": true,
+        "validFormat": true,
+        "validSignal": true,
+        "eventAudioPlayedStart": 0,
+        "eventAudioPlayedEnd": 280,
+        "worldTimeStart": 0.0,
+        "worldTimeEnd": 23.20005226135254,
+        "peak": 0.24670015275478363,
+        "rms": 0.02801727247614345,
+        "clippedSamples": 0,
+        "nonfiniteSamples": 0,
+        "formatErrors": 0,
+        "wavSha256": "8b8d0b183398498773088eff97f1a1d3e7569425f2a7fd18875678fae0139298",
+        "autoplay": true,
+        "simulationSpeed": 1.0,
+        "visibleFire": 234,
+        "visibleImpact": 166,
+        "sides": [
+          "france",
+          "ottoman"
+        ]
+      },
+      {
+        "build": 331,
+        "exit": 0,
+        "errors": [],
+        "channels": 2,
+        "sampleRate": 48000,
+        "audioSeconds": 20.0,
+        "singleSession": true,
+        "validFormat": true,
+        "validSignal": true,
+        "eventAudioPlayedStart": 0,
+        "eventAudioPlayedEnd": 236,
+        "worldTimeStart": 0.0,
+        "worldTimeEnd": 23.100051879882812,
+        "peak": 0.2897258698940277,
+        "rms": 0.029199969756519884,
+        "clippedSamples": 0,
+        "nonfiniteSamples": 0,
+        "formatErrors": 0,
+        "wavSha256": "f485f5f6d54a90407d7069aa05a78321c67adf46002e9d8d0c558a479469a7d9",
+        "autoplay": true,
+        "simulationSpeed": 1.0,
+        "visibleFire": 206,
+        "visibleImpact": 130,
+        "sides": [
+          "france",
+          "ottoman"
+        ]
+      }
+    ],
+    "menu": {
+      "build": 331,
+      "exit": 0,
+      "errors": []
+    },
+    "sameBuildReplayOpen": {
+      "build": 331,
+      "exit": 0,
+      "errors": [],
+      "start": 0,
+      "end": 259
+    },
+    "limitedWindingRun": {
+      "build": 331,
+      "exit": 0,
+      "errors": [],
+      "mapId": "winding",
+      "autoplay": true,
+      "difficulty": "standard",
+      "seed": 314159,
+      "time": 617.5962524414062,
+      "winner": -1,
+      "ages": [
+        2,
+        2
+      ],
+      "events": 21418,
+      "speed": 16.0,
+      "meanFrameMs": 103.52052307128906,
+      "p95FrameMs": 293.3882141113281,
+      "sides": [
+        "france",
+        "ottoman"
+      ],
+      "replaySha256": "e9fa873dd0755a908016287a6b4188fdeee9af462df3b450d415e4648d594689"
+    }
+  }
+}

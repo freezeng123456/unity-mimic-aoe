@@ -24,7 +24,9 @@
 
 河流 AI 会为下一笔码头或船只投资保留资金；海峡图的首次集结出发会实际下达普通攻击移动命令。 [180 河流玩法与验收](Docs/Content-180.md)
 
-## 最近的画面变化
+## 最近的画面与声音变化
+
+[331 战场音效与河岸环境声](Docs/Content-331.md) 区分火枪单发、齐射、火炮与近战。旋转镜头能听到左右声场变化，移到河岸能听到水流和船行声。67 个游戏音效随源码提供。
 
 [330 城镇立面、衣装与中文选择页](Docs/Content-330.md) 为意大利、丹麦–挪威、墨西哥、波兰–立陶宛和美国制作了新的中后期城镇中心，增加 20 个文明的市集样式。人物衣装、骑姿和中英文卡组界面同步更新。
 
@@ -147,7 +149,7 @@
 
 ## 下载与运行
 
-**当前开发候选为 330。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-330.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [330 城镇立面、衣装与中文选择页](Docs/Content-330.md) · [329 城镇、河岸和战场辨识](Docs/Content-329.md) · [328 神社参拜与资源取舍](Docs/Content-328.md) · [327 各文明的中后期打法](Docs/Content-327.md) · [326 文明订单与地图边界](Docs/Content-326.md) · [325 三张地图与文明发展路线](Docs/Content-325.md) · [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
+**当前源码为 331 开发候选。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-331.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [331 战场音效](Docs/Content-331.md) · [330 城镇立面、衣装与中文选择页](Docs/Content-330.md) · [329 城镇、河岸和战场辨识](Docs/Content-329.md) · [328 神社参拜与资源取舍](Docs/Content-328.md) · [327 各文明的中后期打法](Docs/Content-327.md) · [326 文明订单与地图边界](Docs/Content-326.md) · [325 三张地图与文明发展路线](Docs/Content-325.md) · [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
 
 以下 GitHub 旧版下载对应独立打包的 247。 [下载 247](https://github.com/freezeng123456/unity-mimic-aoe/releases/tag/v0.25.0-candidate.247) · [247 请求 AI 盟友攻守](Docs/Content-247.md)
 

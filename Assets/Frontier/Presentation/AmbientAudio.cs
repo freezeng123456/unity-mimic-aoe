@@ -64,6 +64,9 @@ namespace Frontier
         private World observedWorld;
         private AudioSource wind, music;
         private AudioClip windClip, musicClip;
+        private EnvironmentSoundscape environment;
+        private float nextTerrainSample;
+        public float ShoreLevel => WindPlaying ? environment.ShoreLevel : 0;
         private bool paused;
         public float EffectiveEnvironmentVolume=>options.muted||!options.environmentEnabled?0:options.masterVolume*options.environmentVolume;
         public float EffectiveMusicVolume=>options.muted||!options.musicEnabled?0:options.masterVolume*options.musicVolume;
@@ -74,7 +77,9 @@ namespace Frontier
         public void Initialize(GameController controller)
         {
             Dispose(); game = controller;settings=game.Settings;options=settings.Current;settings.Changed+=ApplySettings;
-            windClip = AmbientSoundClips.Create(AmbientCue.Wind); musicClip = AmbientSoundClips.Create(AmbientCue.FrontierTheme);
+            environment = new EnvironmentSoundscape();
+            windClip = environment.CreateLoop();
+            musicClip = AmbientSoundClips.Create(AmbientCue.FrontierTheme);
             wind = CreateSource(AmbientCue.Wind, windClip, .065f); music = CreateSource(AmbientCue.FrontierTheme, musicClip, .045f);
             ApplySettings();
         }
@@ -97,7 +102,14 @@ namespace Frontier
             // Ambient wind describes only the viewed, currently visible terrain;
             // it never follows or reveals a hidden enemy source or location.
             bool visibleGround = game.World.Fog.At(game.ObserverPlayer, game.Controls.CameraFocus) == VisibilityState.Visible;
-            PlayLoop(wind, EffectiveEnvironmentVolume>0 && visibleGround);
+            bool audible = EffectiveEnvironmentVolume > 0 && visibleGround;
+            if (audible && (!wind.isPlaying || Time.unscaledTime >= nextTerrainSample))
+            {
+                environment.Follow(game.World, game.ObserverPlayer, game.Controls.CameraFocus, !wind.isPlaying);
+                nextTerrainSample = Time.unscaledTime + .10f;
+            }
+            else if (!audible && wind.isPlaying) environment.Silence();
+            PlayLoop(wind, audible);
             PlayLoop(music, EffectiveMusicVolume>0);
         }
 
@@ -127,7 +139,7 @@ namespace Frontier
         }
 
         public void ResetMatch()
-        { wind?.Stop(); music?.Stop(); paused = false; observedWorld = null; }
+        { wind?.Stop(); music?.Stop(); environment?.Silence(); paused = false; observedWorld = null; }
 
         public void Dispose()
         {
@@ -136,7 +148,7 @@ namespace Frontier
             foreach (var source in new[] { wind, music }) if (source != null)
                 Destroy(source.gameObject);
             if (windClip != null) Destroy(windClip); if (musicClip != null) Destroy(musicClip);
-            wind = music = null; windClip = musicClip = null; game = null;
+            wind = music = null; windClip = musicClip = null; environment = null; game = null;
         }
         private void OnDisable() { ResetMatch(); }
         private void OnDestroy() { Dispose(); }
