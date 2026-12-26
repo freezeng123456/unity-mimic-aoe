@@ -309,12 +309,22 @@ namespace Frontier
 
         private static string ProductionSeconds(float remaining)=>Mathf.CeilToInt(remaining)+"s";
 
+        private static EntityDef OrderPortrait(World world,int player,TechDef order)
+        {
+            if(order==null)return null;
+            if(order.levyCount>0)return world.TownLevyUnit(player,order.id);
+            if(!World.IsCivicOrder(order.id))return null;
+            var path=World.DevelopmentFor(world.Players[player].civilization);
+            return path!=null&&order.requires==path.military
+                ?world.ModernizedOutputDefinition(player,world.Rules.Entity(path.lead)):null;
+        }
+
         private (string name,string caption,EntityDef output,BannerArmyDef banner,float remaining) DescribeProduction(World world,
             EntityState producer,ProductionJob job)
         {
             int player=producer.owner;
             var original=world.Rules.Entity(job.item);
-            var output=job.kind=="Train"&&original?.id=="longbow"?world.TrainingOutputDefinition(player,original):
+            var output=job.kind=="Train"?world.TrainingOutputDefinition(player,original,producer.def.id):
                 world.ModernizedOutputDefinition(player,original);
             var banner=World.GetBannerArmy(job.item);
             bool consulate=job.kind==World.ConsulateContingentJob||job.kind==World.MeijiRestorationJob||job.kind==World.MeijiImperialJob||
@@ -333,6 +343,9 @@ namespace Frontier
             }
             float remaining=Mathf.Max(0,job.duration-job.elapsed);
             if(job.kind=="Train"&&original!=null)remaining=world.TrainingSeconds(player,original,remaining);
+            // Multi-unit orders retain their own name and composition in the tooltip.
+            if(banner!=null)output=world.Rules.Entity(banner.units[0].unit);
+            else if(job.kind=="Research")output=OrderPortrait(world,player,world.Rules.Tech(job.item));
             return (name,caption,output,banner,remaining);
         }
     }

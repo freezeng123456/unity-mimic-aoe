@@ -212,7 +212,9 @@ namespace Frontier.Tests
         static readonly string[] Routes={ClassicCivilizationRoutes084.British,ClassicCivilizationRoutes084.Dutch,ClassicCivilizationRoutes084.French,ClassicCivilizationRoutes084.Ottoman};
         [Test] public void AdditionsKeepAllThirteenLegacyIdsDefaultCivilizationAndCatalogRevision()
         {
-            var legacy=GuidedPlayCatalog.Definitions.Where(d=>d.Id!=PowderSiege097.Id&&!ClassicCivilizationTactics084.Contains(d.Id)).ToArray();
+            var legacy=GuidedPlayCatalog.Definitions.Where(d=>d.Id!=PowderSiege097.Id&&
+                d.Id!=HistoricalMonongahela119.Id&&d.Id!=HistoricalYorktown119.Id&&
+                !ClassicCivilizationTactics084.Contains(d.Id)).ToArray();
             Assert.AreEqual(1,GuidedPlayCatalog.Revision);Assert.AreEqual(17,legacy.Length);
             Assert.AreEqual(7,legacy.Count(d=>d.Kind==GuidedPlayKind.Lesson&&!ClassicCivilizationRoutes084.Contains(d.Id)));
             Assert.AreEqual(6,legacy.Count(d=>d.Kind==GuidedPlayKind.Campaign));

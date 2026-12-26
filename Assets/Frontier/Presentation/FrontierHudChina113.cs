@@ -13,8 +13,7 @@ namespace Frontier
         private int bannerSite113;
         private Text bannerStatus113, bannerToggleCaption113;
         private Button bannerToggle113;
-        private readonly List<(Button button,Text label,string id)> bannerButtons113=
-            new List<(Button,Text,string)>();
+        private readonly List<(Button button,Text label,string id,EntityPortraitBinding[] portraits)> bannerButtons113=new();
 
         private static bool IsBannerSite113(string id)=>id==World.WarAcademy||id==World.ChineseCastle||id==World.SummerPalace;
 
@@ -66,7 +65,7 @@ namespace Frontier
         {
             var banner=World.GetBannerArmy(id);
             return banner==null?"":string.Join(" + ",banner.units.Select(member=>
-                member.count+" "+(world.Rules.Entity(member.unit)?.name??member.unit)));
+                (world.Rules.Entity(member.unit)?.name??member.unit)+" × "+member.count));
         }
 
         private static string BannerSiteSummary113(World world,EntityState site)
@@ -124,9 +123,11 @@ namespace Frontier
                 string id=banner.id;
                 var button=Button(box,banner.name,new Rect(25+(i%2)*414,188+(i/2)*91,400,83),()=>Choose(id),"",false);
                 var label=button.GetComponentInChildren<Text>();
-                label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=15;
-                label.verticalOverflow=VerticalWrapMode.Truncate;
-                bannerButtons113.Add((button,label,id));
+                var portraits=new EntityPortraitBinding[banner.units.Count];
+                for(int j=0;j<portraits.Length;j++)
+                    portraits[j]=AddRecruitmentPortrait(button,new Rect(9+j*49,18,46,46));
+                FitRecruitmentLabel(label,16+portraits.Length*49);
+                bannerButtons113.Add((button,label,id,portraits));
                 i++;
             }
             if(palace)
@@ -178,6 +179,8 @@ namespace Frontier
                     $"\n{price} · {world.BannerArmyPopulation(banner.id)} POP · {(palace?banner.palaceSeconds:banner.seconds):0}s";
                 if(reason!="")title+=" · "+reason;
                 option.button.interactable=game.CanSubmitOrders&&reason=="";
+                for(int j=0;j<option.portraits.Length;j++)
+                    BindEntityPortrait(option.portraits[j],world.Rules.Entity(banner.units[j].unit),player,option.button.interactable);
                 if(option.label.text!=title)option.label.text=title;
                 var hover=option.button.GetComponent<FrontierHover>();
                 if(hover!=null)hover.SetMessage(title+(palace?"\nChanging armies restarts progress.":""));

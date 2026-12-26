@@ -634,11 +634,12 @@ namespace Frontier
                     var producer=TrainingProducer(e,unit,count);string reason=world.ProductionReason(player,producer,unit.id,false,count);
                     int influence=world.InfluenceCost(player,d.id)*count;
                     string cost=influence>0?$"{influence:0} INFLUENCE":ShortCost(world.UnitCost(player,d)*count);
-                    add((World.SpanishInfantryRankName(d,world.Players[player])??UnitDisplayName(d,world.Players[player].civilization))+(count>1?" ×"+count:"")+"\n"+cost,()=>{
+                    AddCompactCommand(n++,(World.SpanishInfantryRankName(d,world.Players[player])??UnitDisplayName(d,world.Players[player].civilization))+(count>1?" ×"+count:"")+"\n"+cost,()=>{
                         int requested=TrainingCount(unit);var chosen=TrainingProducer(e,unit,requested);
                         SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Train,actors=new[]{chosen.id},item=unit.id,count=requested});InvalidateActions();
                     },ModeDescription(world,d,d.description)+"\nAge "+trainingAge+" · "+count+" unit(s), "+(count*d.population)+" population, "+world.TrainingSeconds(player,d,world.TrainingDuration(player,d)).ToString("0.#")+"s."+
-                        (world.IndependenceActive?"\n":"\n"+(count*d.trainXp).ToString("0.#")+" base XP on completed training. ")+reason,reason=="");
+                        (world.IndependenceActive?"\n":"\n"+(count*d.trainXp).ToString("0.#")+" base XP on completed training. ")+reason,reason=="",
+                        portraitEntity:world.TrainingOutputDefinition(player,unit,e.def.id));
                 }
                 if(supportsBatch)add(batchTraining?"TRAIN: BATCH":"TRAIN: SINGLE",()=>{batchTraining=!batchTraining;InvalidateActions();},"Choose one unit or the allowed batch per click. Shift also requests a batch. Costs and population are paid for the whole batch.",true);
                 if(e.def.id=="factory")foreach(string mode in new[]{"food","wood","coin","artillery"})
@@ -649,7 +650,7 @@ namespace Frontier
                     string tip=artillery==null?"Produce "+chosen+". Research pauses production.":
                         artillery.name+" · "+world.FactoryArtillerySeconds(player).ToString("0.#")+"s · "+
                         world.PopulationCost(player,artillery)+" population. Switching modes resets progress.";
-                    add((e.factoryMode==mode?"[ACTIVE] ":"")+mode.ToUpperInvariant(),()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FactoryMode,actors=new[]{e.id},item=chosen});InvalidateActions();},tip,true);
+                    AddCompactCommand(n++,(e.factoryMode==mode?"[ACTIVE] ":"")+mode.ToUpperInvariant(),()=>{SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.FactoryMode,actors=new[]{e.id},item=chosen});InvalidateActions();},tip,true,portraitEntity:artillery);
                 }
                 if(World.IsShrine(e.def.id))foreach(var mode in new[]{ResourceKind.Food,ResourceKind.Wood,ResourceKind.Coin})
                 {
@@ -710,8 +711,9 @@ namespace Frontier
                     string reason=pendingResearch.Contains(ResearchPendingKey(civicOrder.id))?"Awaiting host confirmation":
                         world.ProductionReason(player,e,civicOrder.id,true);
                     string cost=ShortCost(world.ResearchCost(civicOrder,player));
-                    add(civicOrder.name+"\n"+cost,()=>SubmitResearch(e.id,civicOrder.id),
-                        cost+" · "+civicOrder.time+"s\n"+civicOrder.description+(reason==""?"":"\n"+reason),game.CanSubmitOrders&&reason=="");
+                    AddCompactCommand(n++,civicOrder.name+"\n"+cost,()=>SubmitResearch(e.id,civicOrder.id),
+                        cost+" · "+civicOrder.time+"s\n"+civicOrder.description+(reason==""?"":"\n"+reason),game.CanSubmitOrders&&reason=="",
+                        portraitEntity:OrderPortrait(world,player,civicOrder));
                 }
                 if(e.def.id=="trade_post")AddTradePostActions(e,add);
                 if(World.IsPalisadeWall(e.def.id))
@@ -770,9 +772,9 @@ namespace Frontier
                     string levyName=unit.id==World.TexasMarine?"Levy Marines":levy.name;
                     int influence=world.InfluenceCost(player,levy.id);
                     string price=influence>0?influence+" INFLUENCE":ShortCost(world.ResearchCost(levy,player));
-                    add(levyName+" ×"+levy.levyCount+"\n"+price,()=>{
+                    AddCompactCommand(n++,levyName+" ×"+levy.levyCount+"\n"+price,()=>{
                         SubmitUiCommand(new GameCommand{player=player,kind=CommandKind.Research,actors=new[]{e.id},item=levy.id});InvalidateActions();
-                    },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="");
+                    },unit.name+" ×"+levy.levyCount+" · "+levy.time+"s · "+unit.description+" "+reason,reason=="",portraitEntity:unit);
                 }
                 if(e.def.id==World.IndependenceFort&&world.HasTexasFortDrill(player))
                     add("FORT MUSTER",()=>ShowTexasMuster(e),"Assign a company to muster between paid orders.",game.CanSubmitOrders);
@@ -885,7 +887,8 @@ namespace Frontier
                     e.def.id=="town"&&world.MaxAge>=3?"Choose an economic or military path at age III. It grows stronger in IV and V.":
                     "Research upgrades for current and future units.",true);
                 if(e.def.garrison>0)add((e.def.id==World.LakotaCommunityPlaza?"RETURN VILLAGERS ":e.def.id==World.IncaPlaza?"RETURN PARTICIPANTS ":"UNGARRISON ")+e.occupants.Count,()=>SubmitUiCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Ungarrison,actors=new[]{e.id}}),"Release occupants at a safe exit.",e.occupants.Count>0);
-                if(!world.IndependenceActive)add("HOME CITY [H]",ShowHomeCity,"Request a shipment from your chosen deck.",true);
+                if(!world.IndependenceActive)AddCompactCommand(n++,"HOME CITY [H]",ShowHomeCity,
+                    "Request a shipment from your chosen deck.",true,portraitEntity:game.Rules.Entity("town"));
                 add("DEMOLISH",()=>{var box=Modal("DEMOLISH "+e.def.name.ToUpperInvariant(),300);Label(box,"Remove this building and release its footprint. No refund.",new Rect(25,85,800,60),20);Button(box,"DEMOLISH BUILDING",new Rect(25,175,397,70),()=>{SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=CommandKind.Demolish,actors=new[]{e.id}},box,r=>{if(r.accepted)CloseModal();});});Button(box,"KEEP BUILDING",new Rect(443,175,397,70),CloseModal);},"Destroy this completed building without refund.",true);
             }
             // Keep squad controls stable without covering commands already added

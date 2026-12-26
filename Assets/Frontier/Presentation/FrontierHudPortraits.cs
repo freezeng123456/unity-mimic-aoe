@@ -68,7 +68,9 @@ namespace Frontier
             {
                 // The musketeer and the field gun carry French colours in the plate.
                 bool foreignColours=civ!="france"&&(next?.id is "musketeer" or "cannon");
-                painted=!foreignColours&&FieldArt.Paint(illustration!=null?illustration:image,FieldArt.Subject(next?.id));
+                var target=illustration!=null?illustration:image;
+                painted=CivilizationArt.Paint(target,civ,next?.id)||
+                    (!foreignColours&&FieldArt.Paint(target,FieldArt.Subject(next?.id)));
                 if(illustration==null&&!painted)image.uvRect=new Rect(0,0,1,1);
             }
             definition=next;civilization=civ;age=era;owner=player;mapId=map;

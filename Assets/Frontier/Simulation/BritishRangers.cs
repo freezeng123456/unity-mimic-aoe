@@ -17,6 +17,10 @@ namespace Frontier
         public bool CanTrainBritishRangers(int player) =>
             HasBritishRangers(player) || P(player)?.technologies.Contains(QueensRangersTechnology) == true;
 
+        // The command, its queue and the completed unit must show the same identity.
+        public EntityDef TrainingOutputDefinition(int player, EntityDef original, string producer) =>
+            CaliforniaHaciendaSettler(player,producer,original?.id) ? original : TrainingOutputDefinition(player,original);
+
         public EntityDef TrainingOutputDefinition(int player, EntityDef original) =>
             original?.id == "longbow" && CanTrainBritishRangers(player)
                 ? Rules.Entity(BritishRanger)

@@ -50,6 +50,23 @@ namespace Frontier.Tests
                     for (int i = 0;i < 1024;i+=2)
                         energy += data[c+i]*data[c+i] + data[last-i]*data[last-i];
                     Assert.Greater(energy,.01,name);
+
+                    // A seamless bed can still buzz. Average aligned 100 ms blocks
+                    // to isolate the fixed 10 Hz comb from the moving background.
+                    int period=clip.frequency/10;
+                    int blocks=clip.samples/period;
+                    double coherent=0,total=0;
+                    for(int k=0;k<period;k++)
+                    {
+                        double sum=0;
+                        for(int block=0;block<blocks;block++)
+                        {
+                            double sample=data[(block*period+k)*2+c];
+                            sum+=sample;total+=sample*sample;
+                        }
+                        coherent+=sum*sum/blocks;
+                    }
+                    Assert.Less(coherent/total,.015,name+" has a repeating 100 ms buzz");
                 }
             }
         }

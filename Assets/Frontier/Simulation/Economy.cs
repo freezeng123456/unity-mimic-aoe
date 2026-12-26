@@ -861,7 +861,7 @@ namespace Frontier
                 CompleteAgeAdvancement(b,age,ResolveAgeChoice(b.owner,age,j.choice));return;
             }
             var original=Rules.Entity(j.item);
-            var d=CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)?original:TrainingOutputDefinition(b.owner,original);
+            var d=TrainingOutputDefinition(b.owner,original,b.def.id);
             if(d==null){b.queue.RemoveAt(0);return;}
             var owner=P(b.owner);
             if(j.kind=="Train"&&(owner.civilization==Inca||TexasInfantry(j.item)||j.item==Californio||CaliforniaHaciendaSettler(b.owner,b.def.id,j.item)||IsContractTroop(j.item)||TrainingBatchSize(b.owner,j.item)>1||j.paidInfluence>0||IsTrainingTransport(b.def.id))&&

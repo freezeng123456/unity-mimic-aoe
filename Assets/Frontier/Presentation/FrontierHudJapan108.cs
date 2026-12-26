@@ -88,6 +88,23 @@ namespace Frontier
             },tooltip+"\n"+reason,active||reason=="");
         }
 
+        // Recruitment rows keep the original localized label and button hit area.
+        private EntityPortraitBinding AddRecruitmentPortrait(Button button,Rect art)
+        {
+            var fallback=DecisionGlyph(button.transform,art,BattleCommandIcon.Glyph.Group);
+            var portrait=AddEntityPortrait(button.transform,art,fallback);
+            Gilt((RectTransform)portrait.transform,true);
+            return portrait;
+        }
+
+        private static void FitRecruitmentLabel(Text label,float left)
+        {
+            var bounds=((RectTransform)label.transform.parent).rect;
+            Position(label.rectTransform,left,3,bounds.width-left-10,bounds.height-6);
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=15;
+            label.verticalOverflow=VerticalWrapMode.Truncate;
+        }
+
         private void ShowMobileRecruitment(EntityState producer)
         {
             var world=game.World;
@@ -123,11 +140,16 @@ namespace Frontier
                         item=unit.id,count=count},box,_=>RefreshRows());
                 },unit.description,reason=="");
                 var label=button.GetComponentInChildren<FrontierInterfaceText>();
+                var portrait=AddRecruitmentPortrait(button,new Rect(9,18,68,68));
+                FitRecruitmentLabel(label,87);
+                var output=world.TrainingOutputDefinition(player,unit,producer.def.id);
+                BindEntityPortrait(portrait,output,player,button.interactable);
                 refreshRows.Add(current=>
                 {
                     string availability=world.ProductionReason(player,current,unit.id,false,count);
                     string caption=Caption(availability);
                     button.interactable=availability=="";
+                    BindEntityPortrait(portrait,output,player,button.interactable);
                     button.name=caption;
                     label.text=caption;
                 });

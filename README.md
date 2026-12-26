@@ -26,6 +26,8 @@
 
 ## 最近的画面与声音变化
 
+[334 文明插画与环境音](Docs/Atlas334.md) 为 26 个文明增加 320 幅单位和建筑插画，更新旗军、道场、随军招募及生产队列的显示，用疏林鸟声与浅水拍岸声替换两条带有周期性嗡鸣的环境录音。
+
 [333 战场操作台与小地图](Docs/Field333.md) 增加了小地图放大键、编组头像、军令和科技插画。训练队列从上方展开，连续训练时按钮位置保持不变。主菜单增加水面与题字光效。
 
 [332 界面与菜单](Docs/Interface332.md) 整理了开局、文明、卡组、母城和战场操作的入口与布局。
@@ -153,7 +155,7 @@
 
 ## 下载与运行
 
-**当前源码为 333 开发候选。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-333.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [331 战场音效](Docs/Content-331.md) · [330 城镇立面、衣装与中文选择页](Docs/Content-330.md) · [329 城镇、河岸和战场辨识](Docs/Content-329.md) · [328 神社参拜与资源取舍](Docs/Content-328.md) · [327 各文明的中后期打法](Docs/Content-327.md) · [326 文明订单与地图边界](Docs/Content-326.md) · [325 三张地图与文明发展路线](Docs/Content-325.md) · [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
+**当前源码为 334 开发候选。** 主菜单下方显示构建号，macOS 默认输出到 `Builds/macOS/Frontier-Reckoning-334.app`。本机版包含本地角色素材，仓库版使用可分发的替代外观。 [331 战场音效](Docs/Content-331.md) · [330 城镇立面、衣装与中文选择页](Docs/Content-330.md) · [329 城镇、河岸和战场辨识](Docs/Content-329.md) · [328 神社参拜与资源取舍](Docs/Content-328.md) · [327 各文明的中后期打法](Docs/Content-327.md) · [326 文明订单与地图边界](Docs/Content-326.md) · [325 三张地图与文明发展路线](Docs/Content-325.md) · [324 三国船运与桥上重组](Docs/Content-324.md) · [323 豪萨英国盟约](Docs/Content-323.md)
 
 以下 GitHub 旧版下载对应独立打包的 247。 [下载 247](https://github.com/freezeng123456/unity-mimic-aoe/releases/tag/v0.25.0-candidate.247) · [247 请求 AI 盟友攻守](Docs/Content-247.md)
 

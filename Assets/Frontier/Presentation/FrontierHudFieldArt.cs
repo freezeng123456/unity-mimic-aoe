@@ -56,7 +56,6 @@ namespace Frontier
 
         internal static int Order(Glyph symbol,string title)
         {
-            if(title.StartsWith("HOME CITY",System.StringComparison.Ordinal))return Settlement;
             if(title.StartsWith("FORMATION:",System.StringComparison.Ordinal)&&symbol==Glyph.Group)
                 return Orders+15;
             int tile=symbol switch
@@ -75,8 +74,12 @@ namespace Frontier
             if(index<0)return false;
             var atlas=index>=Orders?Load(ref orders,"Orders"):index>=Workshop?Load(ref studies,"Workshop"):
                 index>=Settlement?Load(ref buildings,"Settlement"):Load(ref soldiers,"Soldiers");
+            return PaintCell(target,atlas,index%16);
+        }
+
+        internal static bool PaintCell(RawImage target,Texture2D atlas,int cell)
+        {
             if(atlas==null)return false;
-            int cell=index%16;
             target.texture=atlas;
             // Leave a guard band so mip levels of small icons cannot sample a neighbour.
             target.uvRect=new Rect((cell%4)*.25f+.009f,(3-cell/4)*.25f+.009f,.232f,.232f);

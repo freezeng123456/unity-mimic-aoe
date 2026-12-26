@@ -12,8 +12,7 @@ namespace Frontier
         private int dojoSite112;
         private Text dojoStatus112,dojoToggleCaption112;
         private Button dojoToggle112;
-        private readonly List<(Button button,Text label,string unit,int count,float seconds)> dojoButtons112
-            =new List<(Button,Text,string,int,float)>();
+        private readonly List<(Button button,Text label,string unit,int count,float seconds,EntityPortraitBinding portrait)> dojoButtons112=new();
 
         private static string DojoSummary112(World world,EntityState site)
         {
@@ -57,7 +56,10 @@ namespace Frontier
             {
                 string unit=drill.unit;
                 var button=Button(box,unit,new Rect(25+(i%2)*414,200+(i/2)*86,400,77),()=>Choose(unit),"",false);
-                dojoButtons112.Add((button,button.GetComponentInChildren<Text>(),unit,drill.count,drill.seconds));
+                var label=button.GetComponentInChildren<Text>();
+                var portrait=AddRecruitmentPortrait(button,new Rect(9,8,61,61));
+                FitRecruitmentLabel(label,80);
+                dojoButtons112.Add((button,label,unit,drill.count,drill.seconds,portrait));
                 i++;
             }
             dojoToggle112=Button(box,"PAUSE DRILL",new Rect(25,482,397,53),()=>Choose(""),"Pause or resume the selected drill while keeping progress.",false);
@@ -98,6 +100,7 @@ namespace Frontier
                 string title=(active?"[SELECTED] ":"")+output.name.ToUpperInvariant()+$" ×{option.count}\n{option.seconds:0}s · {output.population*option.count} POP";
                 if(reason!="")title+="\n"+reason;
                 option.button.interactable=game.CanSubmitOrders&&reason=="";
+                BindEntityPortrait(option.portrait,output,player,option.button.interactable);
                 if(option.label.text!=title)option.label.text=title;
                 var hover=option.button.GetComponent<FrontierHover>();
                 if(hover!=null)hover.SetMessage(title+(active?"\nReselecting keeps progress.":"\nChanging drills starts a new batch."));
