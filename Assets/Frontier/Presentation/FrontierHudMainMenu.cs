@@ -47,8 +47,15 @@ namespace Frontier
             shade.gameObject.AddComponent<HarborShade>().raycastTarget=false;
             var rail=Rect(composition,"Main menu rail",new Rect(0,0,356,800));
             Engraving(rail,"Compass",new Rect(99,0,158,63));
-            MenuTitle(rail,"FRONTIER",new Rect(52,30,250,54),41,MenuText);
-            MenuTitle(rail,"RECKONING",new Rect(52,79,250,44),33,MenuBrass);
+            var first=MenuTitle(rail,"FRONTIER",new Rect(52,30,250,54),41,MenuText);
+            var last=MenuTitle(rail,"RECKONING",new Rect(52,79,250,44),33,MenuBrass);
+            if(backdrop.texture!=null)
+            {
+                // Keep light under the shaded menu rail and outside the input path.
+                var light=Rect(landscape,"Harbor light",new Rect());
+                Fill(light);
+                light.gameObject.AddComponent<HarborLight>().Bind(this,backdrop,first,last);
+            }
             TitleRule(rail,0,166,356);
             MenuLozenge(rail,178,166,7,MenuBrass);
             int row=0;
@@ -198,15 +205,16 @@ namespace Frontier
             label.fontStyle=FontStyle.Bold;
         }
 
-        private void MenuTitle(Transform parent,string text,Rect bounds,int size,Color color)
+        private TitleLeaf MenuTitle(Transform parent,string text,Rect bounds,int size,Color color)
         {
             var label=Label(parent,text,bounds,size,color);
             label.SetLatinFont(menuTitleFont??font);
             label.fontStyle=FontStyle.Normal;
             label.alignment=TextAnchor.MiddleCenter;
-            label.gameObject.AddComponent<TitleLeaf>();
+            var leaf=label.gameObject.AddComponent<TitleLeaf>();
             var relief=label.gameObject.AddComponent<Shadow>();
             relief.effectColor=new Color(.13f,.05f,.01f,.97f);relief.effectDistance=new Vector2(1.5f,-2);
+            return leaf;
         }
 
         private void MenuLozenge(Transform parent,float x,float y,float size,Color color)
@@ -350,8 +358,107 @@ namespace Frontier
         }
     }
 
+    // Coordinates are in the uncropped 800 x 450 design view of Headland.
+    // The reflection breaks at each ship, pier and headland in the painting.
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class HarborLight : MaskableGraphic
+    {
+        static readonly Vector2[] Water={
+            new Vector2(502,163),new Vector2(497,168),new Vector2(506,171),
+            new Vector2(491,176),new Vector2(502,180),new Vector2(493,184),
+            new Vector2(480,200),new Vector2(468,204),new Vector2(478,207),
+            new Vector2(464,212),new Vector2(473,217),new Vector2(467,222),
+            new Vector2(477,240),new Vector2(463,244),new Vector2(471,248),
+            new Vector2(462,252),new Vector2(469,256),new Vector2(456,261),
+            new Vector2(449,310),new Vector2(440,315),new Vector2(450,318)
+        };
+        FrontierHud hud;
+        RawImage painting;
+        TitleLeaf first,last;
+        float elapsed;
+        int tick;
+        Vector2 origin,scale;
+
+        public void Bind(FrontierHud owner,RawImage image,TitleLeaf a,TitleLeaf b)
+        {
+            raycastTarget=false;
+            hud=owner;painting=image;first=a;last=b;
+        }
+
+        void Update()
+        {
+            if(hud==null||hud.ModalVisible)return;
+            elapsed+=Mathf.Min(Time.unscaledDeltaTime,.1f);
+            int frame=(int)(elapsed*30);
+            if(tick==frame)return;
+            tick=frame;
+            SetVerticesDirty();
+            // A brief shared reflection every thirteen seconds, in rail coordinates.
+            float x=Mathf.Repeat(elapsed,13)*155-126;
+            first.Glint(x);last.Glint(x);
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            if(painting==null)return;
+            var uv=painting.uvRect;
+            if(uv.width<=0||uv.height<=0)return;
+            var r=rectTransform.rect;
+            scale=new Vector2(r.width/(800*uv.width),r.height/(450*uv.height));
+            origin=new Vector2(r.xMin-800*uv.x*scale.x,r.yMax+450*(1-uv.yMax)*scale.y);
+            for(int i=0;i<Water.Length;i++)
+            {
+                var p=Water[i];
+                float phase=i*2.4f+elapsed*(1.8f+.37f*(i%5));
+                float crest=.5f+.5f*Mathf.Sin(phase);
+                float intensity=crest*crest;
+                float width=(3.2f+1.35f*(i%4))*(.65f+.6f*crest);
+                p.x+=1.55f*Mathf.Cos(phase*.63f);
+                p.y+=.52f*Mathf.Sin(phase*.74f);
+                Glow(mesh,p,width*1.6f,2.3f,new Color(1,.78f,.32f,.28f*intensity));
+                Glow(mesh,p,width,.82f,new Color(1,.98f,.76f,.89f*intensity));
+            }
+
+            // A few windborne cinders rise through the foreground, then cool.
+            for(int i=0;i<7;i++)
+            {
+                float t=Mathf.Repeat(elapsed/(5.4f+.47f*i)+i*.618f,1);
+                float heat=Mathf.Sin(Mathf.PI*t);
+                float drift=t*8+i*5.2f;
+                var p=new Vector2(289+i*47-27*t+4*Mathf.Sin(drift),455-(67+i%3*19)*t+2*Mathf.Cos(drift));
+                float radius=.7f+(i%3)*.19f;
+                Glow(mesh,p,3*radius,3*radius,new Color(1,.43f,.12f,.23f*heat));
+                Glow(mesh,p,radius,radius*1.3f,new Color(1,.83f-.3f*t,.32f,.86f*heat));
+            }
+        }
+
+        void Glow(VertexHelper mesh,Vector2 at,float w,float h,Color light)
+        {
+            if(light.a<.01f)return;
+            Vector2 p=origin+new Vector2(at.x*scale.x,-at.y*scale.y);
+            int k=mesh.currentVertCount;
+            mesh.AddVert(p,light,Vector2.zero);
+            light.a=0;
+            mesh.AddVert(p+Vector2.left*(w*scale.x),light,Vector2.zero);
+            mesh.AddVert(p+Vector2.up*(h*scale.y),light,Vector2.zero);
+            mesh.AddVert(p+Vector2.right*(w*scale.x),light,Vector2.zero);
+            mesh.AddVert(p+Vector2.down*(h*scale.y),light,Vector2.zero);
+            mesh.AddTriangle(k,k+1,k+2);mesh.AddTriangle(k,k+2,k+3);
+            mesh.AddTriangle(k,k+3,k+4);mesh.AddTriangle(k,k+4,k+1);
+        }
+    }
+
     internal sealed class TitleLeaf : BaseMeshEffect
     {
+        float glint=-126;
+        public void Glint(float x)
+        {
+            if(x>470 && glint>470)return;
+            glint=x;
+            graphic.SetVerticesDirty();
+        }
+
         public override void ModifyMesh(VertexHelper mesh)
         {
             if(!IsActive())return;
@@ -361,7 +468,10 @@ namespace Frontier
             {
                 mesh.PopulateUIVertex(ref vertex,i);
                 float t=Mathf.InverseLerp(rect.yMin+rect.height*.16f,rect.yMax,vertex.position.y);
-                vertex.color=Color.Lerp(new Color(.78f,.47f,.18f),new Color(1,.98f,.80f),t);
+                Color gold=Color.Lerp(new Color(.78f,.47f,.18f),new Color(1,.98f,.80f),t);
+                float x=graphic.rectTransform.anchoredPosition.x+vertex.position.x-vertex.position.y*.28f;
+                float shine=Mathf.SmoothStep(0,1,1-Mathf.Abs(x-glint)/70);
+                vertex.color=Color.Lerp(gold,new Color(1,.98f,.78f),.42f*shine);
                 mesh.SetUIVertex(vertex,i);
             }
         }

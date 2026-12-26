@@ -21,10 +21,6 @@ namespace Frontier
 
         private void BuildBattleTooltip()
         {
-            // The map exists now. Extend its bezel out over the old four-pixel rim
-            // without scaling, masking or intercepting the interactive map.
-            var bezel=Rect(minimapRect,"Chart bezel",new Rect(-4,-4,minimapRect.sizeDelta.x+8,minimapRect.sizeDelta.y+8));
-            Gilt(bezel);
             battleTooltip=Panel(gamePanel,"Tooltips",new Rect(1130,220,450,85),BattleEnamel,true);
             battleTooltip.GetComponent<Image>().raycastTarget=false;
             Gilt(battleTooltip,true);

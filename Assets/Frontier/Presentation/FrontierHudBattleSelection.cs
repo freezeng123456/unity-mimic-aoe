@@ -5,7 +5,7 @@ namespace Frontier
 {
     public sealed partial class FrontierHud
     {
-        private RectTransform compactSelection;
+        private RectTransform compactSelection,queueStrip;
         private RectTransform compactSelectionHealthFill;
         private Text compactSelectionOwner,compactSelectionHealth,compactSelectionBadge;
         private Image compactSelectionOwnerStripe;
@@ -15,56 +15,57 @@ namespace Frontier
         private void BuildCompactSelection(Transform bottom)
         {
             bottom.GetComponent<Image>().color=BattleEnamel;
-            Gilt((RectTransform)bottom,true);
+            BindCover((RectTransform)bottom,true);
             compactSelection=Panel(bottom,"Selected object",new Rect(0,0,330,164),Color.clear);
-
             compactSelection.GetComponent<Image>().raycastTarget=false;
-            // Keep these details with the selection so the feedback-only strip stays clear.
-            PassiveEconomyPanel(compactSelection,"Selection inset",new Rect(5,5,323,154),new Color(.14f,.24f,.32f,.18f));
-            MenuLine(compactSelection,new Rect(336,11,1,144),MenuStroke);
-            MenuLozenge(compactSelection,336,83,5,MenuBrass);
-            MenuLine(compactSelection,new Rect(12,163,634,1),MenuStroke);
-
             // The hover target is confined to the information above the queue.
-            var hoverArea=Panel(compactSelection,"Selection details hover",new Rect(12,11,70,70),Color.clear);
+            var hoverArea=Panel(compactSelection,"Selection details hover",new Rect(13,12,102,102),Color.clear);
             compactSelectionHover=hoverArea.gameObject.AddComponent<FrontierHover>();
             compactSelectionHover.hud=this;
             compactSelectionHover.message="";
 
-            var badge=Panel(compactSelection,"Object badge",new Rect(12,11,70,70),new Color(.065f,.13f,.18f));
+            var badge=Panel(compactSelection,"Object badge",new Rect(13,12,102,102),new Color(.065f,.13f,.18f));
             badge.GetComponent<Image>().raycastTarget=false;
-            compactSelectionOwnerStripe=Panel(badge,"Owner color",new Rect(1,1,4,68),gold).GetComponent<Image>();
+            compactSelectionOwnerStripe=Panel(badge,"Owner color",new Rect(3,3,96,96),gold).GetComponent<Image>();
             compactSelectionOwnerStripe.raycastTarget=false;
             compactSelectionBadge=Label(badge,"",new Rect(3,0,33,36),17,gold);
             compactSelectionBadge.alignment=TextAnchor.MiddleCenter;compactSelectionBadge.enabled=false;
-            compactSelectionIcon=Rect(badge,"Unit pictogram",new Rect(18,16,38,38)).gameObject.AddComponent<BattleCommandIcon>();
+            compactSelectionIcon=Rect(badge,"Unit pictogram",new Rect(25,25,52,52)).gameObject.AddComponent<BattleCommandIcon>();
             compactSelectionIcon.raycastTarget=false;compactSelectionIcon.color=gold;
-            selectionPortrait=AddEntityPortrait(badge,new Rect(5,3,64,64),compactSelectionIcon);
-            Gilt(badge,true);
+            var face=new Rect(5,5,92,92);
+            PassiveEconomyPanel(badge,"Portrait backing",face,BattleEnamel).SetSiblingIndex(1);
+            selectionPortrait=AddEntityPortrait(badge,face,compactSelectionIcon);
+            var painted=Rect(badge,"Field portrait",face).gameObject.AddComponent<RawImage>();
+            painted.raycastTarget=false;
+            selectionPortrait.InspectOnHover(compactSelectionHover,painted);
+            Gilt(badge);
 
-            selection=Label(compactSelection,"",new Rect(92,10,226,25),18,EconomyGold);
+            selection=Label(compactSelection,"",new Rect(126,9,195,27),20,EconomyGold);
             selection.font=cjkFont??font;
             selection.resizeTextForBestFit=true;
             selection.resizeTextMinSize=13;
-            selection.resizeTextMaxSize=18;
+            selection.resizeTextMaxSize=20;
             selection.verticalOverflow=VerticalWrapMode.Truncate;
-            compactSelectionOwner=Label(compactSelection,"",new Rect(92,35,226,17),12,EconomySilver);
+            compactSelectionOwner=Label(compactSelection,"",new Rect(126,36,195,18),13,EconomySilver);
             compactSelectionOwner.verticalOverflow=VerticalWrapMode.Truncate;
-            compactSelectionHealth=Label(compactSelection,"",new Rect(92,51,226,17),13,ink);
+            compactSelectionOwner.resizeTextForBestFit=true;
+            compactSelectionOwner.resizeTextMinSize=10;compactSelectionOwner.resizeTextMaxSize=13;
+            compactSelectionHealth=Label(compactSelection,"",new Rect(126,54,195,18),13,ink);
             compactSelectionHealth.alignment=TextAnchor.MiddleRight;
 
-            var healthTrack=Panel(compactSelection,"Health track",new Rect(92,71,226,6),new Color(.015f,.029f,.042f));
+            var healthTrack=Panel(compactSelection,"Health track",new Rect(126,74,195,6),new Color(.015f,.029f,.042f));
             healthTrack.GetComponent<Image>().raycastTarget=false;
-            compactSelectionHealthFill=Panel(healthTrack,"Health remaining",new Rect(0,0,226,6),new Color(.36f,.73f,.54f));
+            compactSelectionHealthFill=Panel(healthTrack,"Health remaining",new Rect(0,0,195,6),new Color(.36f,.73f,.54f));
             compactSelectionHealthFill.GetComponent<Image>().raycastTarget=false;
-            MenuLine(healthTrack,new Rect(0,0,226,1),new Color(1,.98f,.81f,.32f));
+            MenuLine(healthTrack,new Rect(0,0,195,1),new Color(1,.98f,.81f,.32f));
             for(int i=1;i<4;i++)
-                MenuLine(healthTrack,new Rect(Mathf.Round(226*i*.25f),0,1,6),new Color(.01f,.03f,.04f,.52f));
-            details=Label(compactSelection,"",new Rect(12,82,306,38),14,ink);
+                MenuLine(healthTrack,new Rect(Mathf.Round(195*i*.25f),0,1,6),new Color(.01f,.03f,.04f,.52f));
+            details=Label(compactSelection,"",new Rect(126,82,195,38),14,ink);
             details.font=cjkFont??font;
             details.verticalOverflow=VerticalWrapMode.Truncate;
-            Panel(compactSelection,"Queue divider",new Rect(12,120,306,1),MenuStroke).GetComponent<Image>().raycastTarget=false;
-            queuePanel=Rect(compactSelection,"Production queue",new Rect(12,125,306,31));
+            queueStrip=Panel(compactSelection,"Queue strip",new Rect(0,-42,320,40),BattleEnamel);
+            Gilt(queueStrip,true);
+            queuePanel=Rect(queueStrip,"Production queue",new Rect(8,4,306,31));
             queuePanel.localScale=Vector3.one;
             queuePanel.gameObject.SetActive(false);
             BuildSelectionRoster();
@@ -75,7 +76,6 @@ namespace Frontier
         {
             if(compactSelection==null)return;
             Position(compactSelection,0,0,330,164);
-            Position((RectTransform)queuePanel,12,125,306,31);
             queuePanel.localScale=Vector3.one;
         }
 
@@ -84,6 +84,7 @@ namespace Frontier
         {
             if(compactSelection==null)return;
             RefreshSelectionRoster();
+            details.enabled=!InlineGroups;
             bool visible=selected!=null;
             compactSelection.gameObject.SetActive(visible);
             if(!visible)
@@ -117,11 +118,12 @@ namespace Frontier
             float maxHp=count>1?selectionRosterMaxHp:world.MaxHp(selected);
             float fraction=maxHp>0?Mathf.Clamp01(hp/maxHp):0;
             compactSelectionHealth.text=$"HP {hp:0} / {maxHp:0}";
-            compactSelectionHealthFill.sizeDelta=new Vector2(226*fraction,6);
+            compactSelectionHealthFill.sizeDelta=new Vector2(195*fraction,6);
             compactSelectionHealthFill.GetComponent<Image>().color=fraction>.5f?new Color(.36f,.73f,.54f):
                 fraction>.25f?new Color(.92f,.68f,.29f):new Color(.90f,.32f,.22f);
 
-            details.resizeTextForBestFit=false;
+            details.resizeTextForBestFit=true;
+            details.resizeTextMinSize=10;details.resizeTextMaxSize=14;
             details.fontSize=14;
             if(count>1&&selectionRoster.gameObject.activeSelf)
             {
@@ -132,6 +134,8 @@ namespace Frontier
                     rosterSummary+=(i==0?"":" · ")+ObjectName(world,world.Get(group.firstId))+" ×"+group.count;
                 }
                 if(selectionRosterGroups.Count>2)rosterSummary+=" · +"+(selectionRosterGroups.Count-2)+" groups";
+                if(InlineGroups&&mixed&&selectionRosterOwners.Count==1&&selectionRosterGroups.Count<=2)
+                    compactSelectionOwner.text=rosterSummary;
                 details.text=rosterSummary;
                 details.resizeTextForBestFit=true;details.resizeTextMinSize=11;details.resizeTextMaxSize=13;
                 compactSelectionHover.SetMessage(selection.text+"\n"+compactSelectionHealth.text+"\n"+details.text+

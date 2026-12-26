@@ -32,31 +32,59 @@ namespace Frontier
         {
             var pixels=new Color32[resolution*resolution];
             float spacing=WorldSize/(float)resolution;
+            // One scanline is enough for a directional light across the actual
+            // height field. Authored scenario swatches keep their exact colours.
+            var heights=layout.HasLandRelief&&!layout.HasScenario?new float[resolution]:null;
+            bool tropical=layout.Id==MapTopology.Tropical;
+            var deep=tropical?new Color32(23,80,99,255):new Color32(24,61,85,255);
+            var shallows=tropical?new Color32(77,170,159,255):new Color32(72,145,158,255);
+            var wetSand=new Color32(227,199,137,255);
+            var surf=new Color32(183,216,193,255);
             for(int y=0;y<resolution;y++)for(int x=0;x<resolution;x++)
             {
                 int index=y*resolution+x;
                 var point=new Vector2(x*spacing,y*spacing);
                 float bank=layout.SignedBankDistance(point);
                 bool river=layout.HasWater&&bank<=0;
-                if(water!=null)water[index]=river;
-                Color32 land=LandColor(layout,point);
-                if(layout.HasWater&&bank<2)
+
+                Color32 land;
+                if(river)
                 {
-                    bool warm=layout.Id==MapTopology.Tropical;
-                    var deep=warm?new Color32(28,86,100,255):new Color32(29,65,88,255);
-                    var shallows=warm?new Color32(81,165,158,255):new Color32(84,141,148,255);
-                    if(river)
-                    {
-                        land=Color32.Lerp(deep,shallows,Mathf.SmoothStep(0,1,Mathf.Clamp01(1+bank*.22f)));
-                        if(bank>-.54f)land=Color32.Lerp(land,new Color32(157,195,179,255),.58f);
-                    }
-                    else land=Color32.Lerp(new Color32(196,167,112,255),land,Mathf.Sqrt(bank*.5f));
+                    // A narrow glint follows the signed shoreline, with a
+                    // second, much quieter shelf separating deep navigable water.
+                    float shelf=Mathf.Clamp01(1+bank*.18f);
+                    land=Color32.Lerp(deep,shallows,Mathf.SmoothStep(0,1,shelf));
+                    float edge=Mathf.Clamp01(1+bank/.87f);
+                    float shoal=Mathf.Clamp01(1-Mathf.Abs(bank+1.75f)*1.6f);
+                    land=Color32.Lerp(land,surf,.87f*edge+.16f*shoal);
                 }
-                if(layout.IsBridge(point))
+                else
+                {
+                    land=LandColor(layout,point);
+                    if(layout.HasWater&&bank<3.6f)
+                    {
+                        land=Color32.Lerp(land,new Color32(142,119,72,255),.55f*(1-bank/3.6f));
+                        land=Color32.Lerp(land,wetSand,1-Mathf.SmoothStep(0,1,bank/1.7f));
+                    }
+                }
+                if(heights!=null)
+                {
+                    float height=layout.BankHeight(point);
+                    if(x>0&&y>0&&!river)
+                    {
+                        float slope=(heights[x]-heights[x-1])/spacing;
+                        var light=slope>0?new Color32(252,226,163,255):new Color32(36,44,48,255);
+                        land=Color32.Lerp(land,light,Mathf.Min(.36f,Mathf.Abs(slope)*.33f));
+                    }
+                    heights[x]=height;
+                }
+                bool bridge=layout.IsBridge(point);
+                if(water!=null)water[index]=river&&!bridge;
+                if(bridge)
                 {
                     bool rim=!layout.IsBridge(point+Vector2.right*.62f)||!layout.IsBridge(point-Vector2.right*.62f)||
                         !layout.IsBridge(point+Vector2.up*.62f)||!layout.IsBridge(point-Vector2.up*.62f);
-                    land=rim?new Color32(81,63,45,255):new Color32(211,167,98,255);
+                    land=rim?new Color32(62,45,32,255):new Color32(222,176,105,255);
                 }
                 pixels[index]=land;
             }
@@ -77,8 +105,8 @@ namespace Frontier
             float pasture=Mathf.PerlinNoise(point.x*.044f+17,point.y*.044f+30);
             float grain=Mathf.PerlinNoise(point.x*.107f+8,point.y*.107f+6);
             bool tropical=layout.Id==MapTopology.Tropical;
-            var low=tropical?new Color32(52,96,73,255):new Color32(64,92,71,255);
-            var high=tropical?new Color32(139,164,98,255):new Color32(164,154,99,255);
+            var low=tropical?new Color32(43,94,68,255):new Color32(64,91,62,255);
+            var high=tropical?new Color32(159,175,101,255):new Color32(187,165,104,255);
             return Color32.Lerp(low,high,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.19f,.82f,pasture*.72f+grain*.28f)));
         }
 
@@ -92,7 +120,8 @@ namespace Frontier
             int maxX=Mathf.Min(MapResolution-1,Mathf.CeilToInt((Mathf.Max(from.x,to.x)+width)*SamplesPerTile));
             int minY=Mathf.Max(0,Mathf.FloorToInt((Mathf.Min(from.y,to.y)-width)*SamplesPerTile));
             int maxY=Mathf.Min(MapResolution-1,Mathf.CeilToInt((Mathf.Max(from.y,to.y)+width)*SamplesPerTile));
-            var ink=new Color32(209,178,117,255);
+            var ink=new Color32(237,203,131,255);
+            var verge=new Color32(84,63,42,255);
             for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++)
             {
                 var point=new Vector2(x/(float)SamplesPerTile,y/(float)SamplesPerTile);
@@ -101,7 +130,8 @@ namespace Frontier
                 if(distance<width)
                 {
                     int index=y*MapResolution+x;
-                    pixels[index]=Color32.Lerp(pixels[index],ink,.76f*(1-distance/width));
+                    var edged=Color32.Lerp(pixels[index],verge,.53f*(1-distance/width));
+                    pixels[index]=Color32.Lerp(edged,ink,.89f*(1-Mathf.SmoothStep(0,1,distance/.70f)));
                 }
             }
         }
@@ -135,8 +165,14 @@ namespace Frontier
         internal static void Town(Color32[] pixels,Vector2 point,Color32 color)
         {
             int x=Pixel(point.x),y=Pixel(point.y);
-            var roof=Color32.Lerp(color,new Color32(255,242,194,255),.38f);
+            var roof=Color32.Lerp(color,new Color32(255,242,194,255),.26f);
             var stone=new Color32(248,222,154,255);
+            // A small pennant and split roof catch the light even when the
+            // chart is scaled down to the corner of the battle screen.
+            for(int dy=6;dy<=11;dy++)
+                Plot(pixels,x,y+dy,stone);
+            for(int dy=8;dy<=11;dy++)for(int dx=1;dx<=6-Mathf.Abs(10-dy);dx++)
+                Plot(pixels,x+dx,y+dy,dy==8?MarkerOutline:dy==11?roof:color);
             for(int dy=-6;dy<=7;dy++)
             {
                 int width=dy>1?8-dy:dy==1?7:6;
@@ -145,7 +181,7 @@ namespace Frontier
                     int edge=width-Mathf.Abs(dx);
                     bool gate=dy<0&&Mathf.Abs(dx)<=1;
                     var ink=dy==-6||edge==0||gate?MarkerOutline:
-                        edge==1||dy==1||dy==-5?stone:dy>1?roof:color;
+                        edge==1||dy==1||dy==-5?stone:dy>1&&dx<=0?roof:color;
                     Plot(pixels,x+dx,y+dy,ink);
                 }
             }

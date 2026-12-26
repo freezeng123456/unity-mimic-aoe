@@ -57,7 +57,12 @@ namespace Frontier
                 fallback.Symbol=CommandSymbol(unit.name+"\n");fallback.color=gold;fallback.raycastTarget=false;
                 visual.portrait=AddEntityPortrait(button.transform,artBounds,fallback);
             }
-            else visual.artwork=AddHomeCityCardSymbol131(button.transform,card,artBounds);
+            else
+            {
+                var study=game.Rules.Tech(card.tech);
+                if(study!=null)visual.artwork=PaintStudy(button.transform,artBounds,study,true);
+                if(visual.artwork==null)visual.artwork=AddHomeCityCardSymbol131(button.transform,card,artBounds);
+            }
             age.SetAsLastSibling();
             bool resource=unit==null&&game.Rules.Tech(card.tech)==null&&
                 (card.crates.food>0||card.crates.wood>0||card.crates.coin>0);

@@ -129,7 +129,7 @@ namespace Frontier.Tests
             // Choose actual empty ground and verify the rendered command pick,
             // so a legal Claim cannot masquerade as this movement fixture.
             var travelPoint=explorer.position+new Vector2(7,-10);var travelScreen=ScreenPoint(travelPoint,game.World.SurfaceHeight(travelPoint));AssertWorldPoint(travelScreen);
-            var picked=typeof(RtsInput).GetMethod("Pick",PrivateInstance).Invoke(game.Controls,new object[]{travelScreen,true,false,false});
+            var picked=typeof(RtsInput).GetMethod("Pick",PrivateInstance).Invoke(game.Controls,new object[]{travelScreen,true,false,false,null});
             Assert.IsNull(picked,"Initial travel fixture must hit terrain without an entity target");
             yield return RightTerrain(travelPoint);var travel=explorer.orders.Single();var position=explorer.position;
             Assert.AreEqual(OrderKind.Move,travel.kind);Assert.AreEqual(0,travel.target);Assert.Less(Vector2.Distance(travelPoint,travel.point),.1f);

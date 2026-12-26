@@ -48,18 +48,41 @@ namespace Frontier
         private EntityDef definition;
         private string civilization,mapId;
         private int age,owner;
+        private bool painted;
+        private FrontierHover inspect;
+        private RawImage illustration;
+
+        public void InspectOnHover(FrontierHover trigger,RawImage artwork)
+        {
+            inspect=trigger;
+            illustration=artwork;
+        }
 
         public void Initialize(EntityPortraits service,RawImage target,Graphic placeholder,GameController controller)
         {source=service;image=target;fallback=placeholder;game=controller;}
 
         public void Bind(EntityDef next,string civ,int era,int player,string map,bool available)
         {
+            // Only the large badge needs both the painting and the inspectable model.
+            if(next!=definition||civ!=civilization||next==null)
+            {
+                // The musketeer and the field gun carry French colours in the plate.
+                bool foreignColours=civ!="france"&&(next?.id is "musketeer" or "cannon");
+                painted=!foreignColours&&FieldArt.Paint(illustration!=null?illustration:image,FieldArt.Subject(next?.id));
+                if(illustration==null&&!painted)image.uvRect=new Rect(0,0,1,1);
+            }
             definition=next;civilization=civ;age=era;owner=player;mapId=map;
-            image.color=available?Color.white:new Color(.40f,.40f,.40f,.72f);
+            image.color=available?Color.white:new Color(.52f,.51f,.49f,.85f);
+            if(painted&&illustration==null)
+            {
+                image.enabled=true;
+                if(fallback!=null)fallback.enabled=false;
+                return;
+            }
             Refresh();
         }
 
-        private void Update()=>Refresh();
+        private void Update(){if(!painted||illustration!=null)Refresh();}
         private void Refresh()
         {
             if(source==null||image==null)return;
@@ -68,6 +91,7 @@ namespace Frontier
             var variant=SkinnedTroopBodies.VariantFor(definition?.id,player);
             var texture=source.Request(definition,civilization,age,owner,mapId,game?.View?.SkinnedUnits,variant);
             image.texture=texture;image.enabled=texture!=null;
+            if(illustration!=null)illustration.enabled=painted&&(texture==null||!inspect.Hovering);
             if(fallback!=null)fallback.enabled=texture==null;
         }
     }

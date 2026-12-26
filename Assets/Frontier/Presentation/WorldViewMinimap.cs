@@ -10,6 +10,7 @@ namespace Frontier
         private readonly Color32[] exploredMapTerrain=new Color32[MapResolution*MapResolution];
         private readonly bool[] mapWater=new bool[MapResolution*MapResolution];
         private Color32[] mapTerrain;
+        private readonly List<EntityState> mapFormations=new List<EntityState>(128);
         private static readonly Color32 ContrastVisibleWater=new Color32(30,91,122,255);
         private static readonly Color32 ContrastVisibleLand=new Color32(83,105,65,255);
         private static readonly Color32 ContrastExploredWater=new Color32(19,51,77,255);
@@ -62,17 +63,23 @@ namespace Frontier
             }
 
             if(world.TreatyActive)DrawTreatyBorder(world,observer);
+            // Only current sight can contribute trees. Never bake resources
+            // into the terrain plate, even for the starting forest.
+            foreach(var entity in world.Entities)
+                if(entity.def.kind==EntityKind.Resource&&entity.def.id=="tree"&&world.IsVisible(observer,entity))
+                    DrawMapCanopy(entity.position,contrast);
             foreach(var sighting in world.ResourcesLastSeenBy(observer))
                 DrawChartedResource(sighting.definition,sighting.position,true);
             foreach(var sighting in world.BuildingsLastSeenBy(observer))DrawRememberedBuilding(sighting);
             foreach(var entity in world.Entities)
-                if(entity.def.kind==EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapResource(entity);
+                if(entity.def.kind==EntityKind.Resource&&entity.def.id!="tree"&&world.IsVisible(observer,entity))DrawMapResource(entity);
             foreach(var entity in world.Entities)
             {
                 if(entity.def.kind!=EntityKind.Resource&&world.IsVisible(observer,entity))DrawMapActor(entity);
                 else if(entity.ExplorerDowned&&entity.owner==observer)
                     Diamond(mapPixels,entity.position,new Color32(235,183,101,255),4);
             }
+            DrawFormations(world,observer);
             for(int source=0;source<world.Players.Length;source++)
                 if(world.TryGetSpyglass(observer,source,out var point))
                     for(int i=0;i<96;i++)
@@ -111,20 +118,44 @@ namespace Frontier
         private Color32 TerrainPixel(Color32[] terrain,int index,bool contrast,Color32 land,Color32 water)
             =>contrast?(mapWater[index]?water:land):terrain[index];
 
+        private void DrawMapCanopy(Vector2 point,bool contrast)
+        {
+            int x=Pixel(point.x),y=Pixel(point.y);
+            var shade=new Color32(22,52,42,255);
+            var foliage=contrast?new Color32(33,72,45,255):
+                ((x+y)&2)==0?new Color32(47,93,53,255):new Color32(42,80,48,255);
+            Dot(mapPixels,point,shade,3);
+            for(int row=-1;row<=2;row++)
+            {
+                int width=row==2?1:2;
+                for(int dx=-width;dx<=width;dx++)
+                    Plot(mapPixels,x+dx,y+row,dx<0&&row>0?new Color32(106,141,76,255):foliage);
+            }
+        }
+
         private void DrawMapResource(EntityState entity)
         {
             if(World.ChartedResource(entity.def.id))
             {
-                DrawChartedResource(entity.def.id,entity.position,false);
+                // Preserve the traditional diamond and its remembered version.
+                // A gilt facet indicates a mine currently in sight.
+                if(entity.def.id=="mine")
+                {
+                    Diamond(mapPixels,entity.position,new Color32(255,226,142,255),5);
+                    DrawChartedResource(entity.def.id,entity.position,false);
+                    Plot(mapPixels,Pixel(entity.position.x)-1,Pixel(entity.position.y)+1,new Color32(255,248,208,255));
+                }
+                else DrawChartedResource(entity.def.id,entity.position,false);
                 return;
             }
             Color32 color=entity.def.resource switch
             {
-                ResourceKind.Food=>new Color32(166,171,108,255),
+                ResourceKind.Food=>new Color32(237,201,143,255),
                 ResourceKind.Influence=>new Color32(151,121,197,255),
                 ResourceKind.Experience=>new Color32(216,179,116,255),
                 _=>new Color32(82,112,77,255)
             };
+            Dot(mapPixels,entity.position,new Color32(78,63,40,255),2);
             Dot(mapPixels,entity.position,color,1);
         }
 
@@ -147,11 +178,36 @@ namespace Frontier
             }
             else if(entity.Military||entity.def.waterborne)
             {
-                Dot(mapPixels,entity.position,MarkerOutline,3);
-                Dot(mapPixels,entity.position,Color32.Lerp(color,new Color32(237,242,237,255),.27f),2);
+                mapFormations.Add(entity);
+                return;
             }
             else Dot(mapPixels,entity.position,color,2);
             if(game.Options.friendEnemyPatterns&&entity.owner>=0)MarkPlayerPattern(entity);
+        }
+
+        private void DrawFormations(World world,int observer)
+        {
+            // Stroke the outside of a formation once. Repeated dark per-unit
+            // outlines would otherwise break up its owner colour at HUD scale.
+            foreach(var entity in mapFormations)Dot(mapPixels,entity.position,MarkerOutline,3);
+            foreach(int id in game.Controls.Selected)
+            {
+                var selected=world.Get(id);
+                if(selected==null||selected.owner!=observer||selected.def.kind!=EntityKind.Unit||
+                    !(selected.Military||selected.def.waterborne)||!world.IsVisible(observer,selected))continue;
+                Dot(mapPixels,selected.position,new Color32(250,228,156,255),3);
+            }
+            foreach(var entity in mapFormations)
+            {
+                Color32 color=ProceduralArt.OwnerColor(entity.owner);
+                var lit=Color32.Lerp(color,new Color32(236,243,255,255),.23f);
+                Dot(mapPixels,entity.position,lit,2);
+                Plot(mapPixels,Pixel(entity.position.x),Pixel(entity.position.y)-1,color);
+            }
+            if(game.Options.friendEnemyPatterns)
+                foreach(var entity in mapFormations)
+                    if(entity.owner>=0)MarkPlayerPattern(entity);
+            mapFormations.Clear();
         }
 
         private void DrawCameraWindow()

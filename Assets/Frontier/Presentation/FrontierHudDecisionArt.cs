@@ -85,6 +85,7 @@ namespace Frontier
                     era,owner,game.InMenu?game.SelectedMap:game.World.MapId,true);
                 return;
             }
+            if(study!=null&&PaintStudy(row,art,study,button.interactable)!=null)return;
             var resource=DeliveryPainting(crates);
             if(resource==null&&study!=null&&(study.gather>0||study.factoryIncome>0||study.bankIncome>0))
                 resource=ResourcePainting(study.bankIncome>0?ResourceKind.Coin:study.resource);

@@ -39,7 +39,7 @@ namespace Frontier
         }
 
         static Sprite cover;
-        void BindCover(RectTransform box)
+        void BindCover(RectTransform box,bool field=false)
         {
             if(cover==null)
             {
@@ -48,10 +48,12 @@ namespace Frontier
                     100,0,SpriteMeshType.FullRect,new Vector4(144,144,144,144));
                 cover.hideFlags=HideFlags.DontSave;
             }
-            var bounds=new Rect(-8,-8,box.rect.width+16,box.rect.height+16);
+            var bounds=field?new Rect(0,0,box.rect.width,box.rect.height):
+                new Rect(-8,-8,box.rect.width+16,box.rect.height+16);
             var leather=Panel(box,"Binding",bounds,new Color(.91f,.93f,.98f)).GetComponent<Image>();
             leather.raycastTarget=false;leather.sprite=cover;leather.type=Image.Type.Sliced;
-            leather.pixelsPerUnitMultiplier=box.rect.width>1000?2.75f:3.65f;
+            leather.pixelsPerUnitMultiplier=field?5.1f:box.rect.width>1000?2.75f:3.65f;
+            if(field)Fill(leather.rectTransform);
             leather.transform.SetAsFirstSibling();
             var shadow=leather.gameObject.AddComponent<Shadow>();
             shadow.effectDistance=new Vector2(3,-6);

@@ -37,7 +37,7 @@ namespace Frontier
 
         private void BuildSelectionRoster()
         {
-            selectionRoster=Rect(compactSelection,"Selection roster",new Rect(12,125,306,31));
+            selectionRoster=Rect(compactSelection,"Selection roster",new Rect(12,130,306,31));
             selectionRosterMembers.Clear();selectionRosterGroups.Clear();selectionRosterIndices.Clear();selectionRosterOwners.Clear();
             selectionRosterPage=selectionRosterLastUnit=0;
             selectionRosterSlots=new SelectionRosterSlot[SelectionRosterPageSize];
@@ -53,9 +53,9 @@ namespace Frontier
                 slot.icon.color=gold;slot.icon.raycastTarget=false;
                 slot.portrait=AddEntityPortrait(slot.button.transform,new Rect(3,0,31,31),slot.icon);
                 Panel(slot.button.transform,"Count backing",new Rect(19,17,21,14),new Color(.04f,.04f,.03f,.88f)).GetComponent<Image>().raycastTarget=false;
-                slot.count=Label(slot.button.transform,"",new Rect(19,16,20,14),10,ink);
+                slot.count=Label(slot.button.transform,"",new Rect(19,15,20,16),13,ink);
                 slot.count.alignment=TextAnchor.MiddleRight;slot.count.resizeTextForBestFit=true;
-                slot.count.resizeTextMinSize=8;slot.count.resizeTextMaxSize=10;
+                slot.count.resizeTextMinSize=8;slot.count.resizeTextMaxSize=13;
                 slot.button.gameObject.SetActive(false);
             }
             selectionRosterPrevious=Button(selectionRoster,"<",new Rect(0,0,18,31),()=>ChangeSelectionRosterPage(-1),"Previous selection groups");
@@ -119,15 +119,23 @@ namespace Frontier
                     BindEntityPortrait(slot.portrait,selectionRosterGroups[index].definition,slot.owner);
         }
 
+        private bool InlineGroups=>selectionRoster.gameObject.activeSelf&&selectionRosterMembers.Count>1&&selectionRosterGroups.Count<=4;
+
         private void RenderSelectionRoster()
         {
+            // With at most four stacks the portraits fit under the health bar.
+            // Larger rosters retain the dedicated paged strip and its arrow targets.
+            if(InlineGroups)Position(selectionRoster,126,84,195,31);
+            else Position(selectionRoster,12,130,306,31);
             int pages=Mathf.Max(1,(selectionRosterGroups.Count+SelectionRosterPageSize-1)/SelectionRosterPageSize);
             selectionRosterPage=Mathf.Clamp(selectionRosterPage,0,pages-1);
             selectionRosterPrevious.gameObject.SetActive(pages>1);selectionRosterNext.gameObject.SetActive(pages>1);
             selectionRosterPrevious.interactable=selectionRosterPage>0;selectionRosterNext.interactable=selectionRosterPage+1<pages;
             for(int i=0;i<selectionRosterSlots.Length;i++)
             {
-                var slot=selectionRosterSlots[i];int index=selectionRosterPage*SelectionRosterPageSize+i;
+                var slot=selectionRosterSlots[i];
+                Position((RectTransform)slot.button.transform,InlineGroups?i*48:22+i*44,0,40,31);
+                int index=selectionRosterPage*SelectionRosterPageSize+i;
                 bool visible=index<selectionRosterGroups.Count;slot.button.gameObject.SetActive(visible);if(!visible)continue;
                 var group=selectionRosterGroups[index];slot.definition=group.definition.id;slot.owner=group.owner;
                 string name=ObjectName(game.World,game.World.Get(group.firstId));

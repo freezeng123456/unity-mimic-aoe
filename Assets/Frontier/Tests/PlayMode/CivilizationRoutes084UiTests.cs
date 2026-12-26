@@ -63,7 +63,12 @@ namespace Frontier.Tests
                 receipt.status=TestContext.CurrentContext.Result.Outcome.Status.ToString();receipt.error=TestContext.CurrentContext.Result.Message;
                 File.WriteAllText(Path.Combine(evidence,receipt.test+".json"),JsonUtility.ToJson(receipt,true));
             }
-            if(game!=null)game.enabled=false;
+            if(game!=null)
+            {
+                game.enabled=false;
+                // A menu exit can still be writing its replay when this fixture tears down.
+                typeof(GameController).GetMethod("FinishReplayFileWrites",Private).Invoke(game,null);
+            }
             if(!string.IsNullOrEmpty(storage)&&Directory.Exists(storage))Directory.Delete(storage,true);
             yield return null;
         }

@@ -291,25 +291,15 @@ namespace Frontier
             BuildProductionOverview();
             var bottom=Panel(gamePanel,"Orders and economy",new Rect(10,10,1580,208),Color.clear,true);
             bottom.GetComponent<Image>().raycastTarget=false;
-            tacticalConsole=Panel(bottom,"Tactical console",new Rect(0,8,384,200),new Color(.055f,.052f,.038f,.97f));
-            DockBattleEconomy(tacticalConsole);
-            MenuLine(tacticalConsole,new Rect(202,8,1,181),MenuStroke);
-            MenuLine(tacticalConsole,new Rect(210,9,161,1),MenuStroke);
-            MenuLine(tacticalConsole,new Rect(210,189,161,1),MenuStroke);
-            var mapRim=Panel(tacticalConsole,"Tactical map rim",new Rect(8,9,189,189),new Color(.45f,.39f,.26f));
-            mapRim.GetComponent<Image>().raycastTarget=false;
-            var mapInset=Panel(tacticalConsole,"Tactical map inset",new Rect(10,11,185,185),new Color(.035f,.065f,.08f));
-            mapInset.GetComponent<Image>().raycastTarget=false;
-            var mini=Rect(tacticalConsole,"Interactive minimap",new Rect(12,13,181,181));
-            var image=mini.gameObject.AddComponent<RawImage>();image.texture=game.View.Minimap;minimapRect=mini;
-            foreach(float x in new[]{8f,197f})foreach(float y in new[]{9f,198f})
-                MenuLozenge(tacticalConsole,x,y,5,MenuBrass);
-            Label(tacticalConsole,"N",new Rect(180,4,13,18),12,gold);
+            var mini=BuildFieldChart(bottom);
             AddRaidAlertHud090();
             battleSelectionConsole=Panel(bottom,"Selection and commands",new Rect(922,8,658,200),new Color(.055f,.052f,.038f,.97f));
             BuildCompactSelection(battleSelectionConsole);
             CreateActionViewport(battleSelectionConsole);
-            orders=Label(battleSelectionConsole,"",new Rect(12,166,634,32),13,ink);
+            fieldFeedback=Panel(bottom,"Field orders",new Rect(0,0,658,32),BattleEnamel);
+            fieldFeedback.GetComponent<Image>().raycastTarget=false;
+            Gilt(fieldFeedback,true);
+            orders=Label(fieldFeedback,"",new Rect(14,1,630,30),14,ink);
             orders.verticalOverflow=VerticalWrapMode.Truncate;
             if(game.World.MapObjective?.mode==World.RegicideMode||game.World.IndependenceActive)
                 Panel(gamePanel,"Objective status background",new Rect(14,115,525,55),panelColor).GetComponent<Image>().raycastTarget=false;
@@ -318,7 +308,8 @@ namespace Frontier
             AddTradeMonopolyHud();
             AddCommerceChallengesHud();
             var cameraHelp=Label(gamePanel,"",new Rect(840,80,735,54),15,muted);cameraHelp.gameObject.name="Camera help";
-            notice=Label(battleSelectionConsole,"",new Rect(12,166,634,32),13,gold);
+            notice=Label(fieldFeedback,"",new Rect(14,1,630,30),14,gold);
+            orders.alignment=notice.alignment=TextAnchor.MiddleCenter;
             notice.gameObject.name="Command feedback";
             notice.verticalOverflow=VerticalWrapMode.Truncate;
             BuildBattleTooltip();
@@ -512,6 +503,23 @@ namespace Frontier
         private void ClearChildren(Transform parent){MarkUiLayoutDirty();for(int i=parent.childCount-1;i>=0;i--){var child=parent.GetChild(i).gameObject;child.SetActive(false);Destroy(child);}}
         private void RebuildActions(EntityState e)
         {
+            PopulateActions(e);
+            // Keep the primary two rows at the same screen coordinates when a
+            // specialist adds extra orders. Paged palettes retain reading order.
+            if(commandCount<=2*ActionColumns||commandCount>3*ActionColumns||
+                constructionPaletteOpen||researchPaletteOpen)return;
+            foreach(RectTransform tile in actionPanel)
+            {
+                if(!tile.gameObject.activeSelf)continue;
+                var at=tile.anchoredPosition;
+                int row=Mathf.RoundToInt(-at.y/CommandPitch);
+                tile.anchoredPosition=new Vector2(at.x,-((row+1)%3)*CommandPitch);
+            }
+        }
+
+        private void PopulateActions(EntityState e)
+        {
+            commandCount=0;attackLamp=patrolLamp=null;
             ClearChildren(actionPanel);ClearChildren(queuePanel);commandFrame.gameObject.SetActive(e!=null);if(e==null)return;RebuildQueue(e);int n=0;
             Action<string,Action,string,bool> add=(title,click,tooltip,enabled)=>AddCompactCommand(n++,title,click,tooltip,enabled);
             if(game.IsWatching||game.Autoplay||game.IsLan&&!game.CanSubmitOrders){add("DETAILS",()=>ShowObjectDetails(e),"Inspect attributes without issuing orders.",true);add("FOCUS",()=>game.Controls.Focus(e.position),"Center the viewing camera.",true);if(e.def.transportShip)add("PASSENGERS",()=>ShowTransportCargo(e),"Inspect the current passengers.",true);return;}
@@ -1735,10 +1743,11 @@ namespace Frontier
     public sealed class FrontierHover : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler
     {
         public FrontierHud hud;public string message;private bool hovering;
+        internal bool Hovering=>hovering;
         public void OnPointerEnter(PointerEventData data){hovering=true;hud.Help=message;}
         public void OnPointerExit(PointerEventData data){hovering=false;hud.Help="";}
         internal void SetMessage(string value){if(hovering&&hud.Help==message)hud.Help=value;message=value;}
-        private void OnDisable(){if(hovering&&hud!=null&&hud.Help==message)hud.Help="";}
+        private void OnDisable(){if(hovering&&hud!=null&&hud.Help==message)hud.Help="";hovering=false;}
     }
     public sealed class FrontierUiTrace : MonoBehaviour,IPointerDownHandler,IPointerUpHandler,IPointerClickHandler
     {

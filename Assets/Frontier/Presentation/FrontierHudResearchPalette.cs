@@ -97,9 +97,9 @@ namespace Frontier
                     if(reason!=""&&reason!=requirement&&reason!="Requires "+prerequisite)tooltip+="\n"+reason;
                 }
                 else if(reason!="")tooltip+="\n"+reason;
-                AddCompactCommand(i,name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="");
+                AddCompactCommand(i,name+"\nRESEARCH",()=>SubmitResearch(producer.id,technology.id),tooltip,reason=="",study:technology);
             }
-            AddCompactCommand(pages==1?17:15,"BACK [Esc]",()=>CloseResearchPalette(),"Return to building commands.",true);
+            AddCompactCommand(pages==1?choices.Count:15,"BACK [Esc]",()=>CloseResearchPalette(),"Return to building commands.",true);
             if(pages>1)
             {
                 AddCompactCommand(16,"PREVIOUS",()=>ChangeResearchPage(-1),"Research page "+(researchPalettePage+1)+" / "+pages,researchPalettePage>0);

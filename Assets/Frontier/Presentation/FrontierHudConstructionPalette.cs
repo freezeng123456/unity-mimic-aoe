@@ -143,7 +143,7 @@ namespace Frontier
                 AddCompactCommand(i,title,()=>
                 {CloseConstructionPalette();game.Controls.BeginBuildFromCommand(definition.id);},description,reason=="",portraitEntity:definition);
             }
-            AddCompactCommand(pages==1?17:15,"BACK [Esc]",()=>CloseConstructionPalette(),"Return to unit commands.",true);
+            AddCompactCommand(pages==1?buildings.Length:15,"BACK [Esc]",()=>CloseConstructionPalette(),"Return to unit commands.",true);
             if(pages>1)
             {
                 AddCompactCommand(16,"PREVIOUS",()=>ChangeConstructionPage(-1),"Construction page "+(constructionPalettePage+1)+" / "+pages,constructionPalettePage>0);

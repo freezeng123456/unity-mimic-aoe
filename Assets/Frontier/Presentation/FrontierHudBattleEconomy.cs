@@ -135,15 +135,13 @@ namespace Frontier
 
         private void DockBattleEconomy(Transform tactical)
         {
-            tactical.GetComponent<Image>().color=BattleEnamel;
-            Gilt((RectTransform)tactical,true);
             battleEconomyRail.SetParent(tactical,false);
             foreach(var chip in new[]{battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleExperience})
             {
                 chip.title.gameObject.SetActive(true);
                 chip.title.alignment=TextAnchor.MiddleLeft;
                 chip.title.resizeTextForBestFit=true;
-                chip.title.resizeTextMinSize=10;chip.title.resizeTextMaxSize=12;
+                chip.title.resizeTextMinSize=10;chip.title.resizeTextMaxSize=13;
                 chip.title.fontStyle=FontStyle.Normal;
                 chip.value.alignment=TextAnchor.MiddleRight;
                 chip.value.fontSize=17;chip.value.resizeTextMaxSize=17;
@@ -157,7 +155,7 @@ namespace Frontier
         {
             if(battleEconomyRail==null)return;
             int rows=4+(battleSpecial.root.gameObject.activeSelf?1:0)+(battleExperience.root.gameObject.activeSelf?1:0);
-            float pitch=Mathf.Floor(174f/rows);
+            float pitch=Mathf.Floor(182f/rows);
             float row=0;
             foreach(var chip in new[]{battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleExperience})
             {
@@ -165,14 +163,14 @@ namespace Frontier
                 float center=Mathf.Floor(pitch*.5f);
                 float labelWidth=chip.track==null?59:34;
                 Position(chip.root,0,row,166,pitch);
-                Position(chip.icon.rectTransform,1,center-12,23,23);
+                Position(chip.icon.rectTransform,0,center-13,25,25);
                 Position(chip.title.rectTransform,28,center-11,labelWidth,21);
                 Position(chip.value.rectTransform,28+labelWidth,center-13,134-labelWidth,24);
                 if(chip.track!=null)Position(chip.track,28,center+10,134,2);
                 row+=pitch;
             }
             battleEconomyRail.localScale=Vector3.one;
-            Position(battleEconomyRail,208,12,166,row);
+            Position(battleEconomyRail,11,47,166,row);
             float x=0;
             foreach(var chip in new[]{battleAge,battleClock,battleIdle})
             {
@@ -198,6 +196,7 @@ namespace Frontier
 
         private void RefreshBattleEconomy(ResourceDisplay display,bool independence)
         {
+            RefreshFieldColours();
             if(lastResourceRail==battleEconomyRail&&display.Same(lastResources))return;
             string gap=display.export>=0||display.influence>=0?"   ":"     ";
             string food=display.amount.food.ToString("0"),wood=display.amount.wood.ToString("0"),coin=display.amount.coin.ToString("0");

@@ -6,12 +6,15 @@ namespace Frontier
 {
     public sealed partial class FrontierHud
     {
-        private const float CommandSize=45,CommandPitch=50;
+        private const float CommandSize=47,CommandPitch=52;
+        private int commandCount;
+        private GameObject attackLamp,patrolLamp;
         private RectTransform commandFrame;
         private Text commandOverflow;
 
-        private Button AddCompactCommand(int index,string title,Action click,string description,bool available,EntityDef portraitEntity=null)
+        private Button AddCompactCommand(int index,string title,Action click,string description,bool available,EntityDef portraitEntity=null,TechDef study=null)
         {
+            commandCount=index+1;
             string caption=DynamicBindingLabel(title);
             var button=Button(actionPanel,caption,new Rect(index%ActionColumns*CommandPitch,index/ActionColumns*CommandPitch,CommandSize,CommandSize),click,
                 caption+(string.IsNullOrEmpty(description)?"":"\n"+description),available);
@@ -19,39 +22,66 @@ namespace Frontier
             button.targetGraphic=surface;
             surface.color=Color.white;
             var colors=button.colors;
-            colors.normalColor=new Color(.087f,.155f,.204f);
-            colors.highlightedColor=new Color(.30f,.25f,.15f);
+            colors.normalColor=new Color(.118f,.197f,.245f);
+            colors.highlightedColor=new Color(.45f,.32f,.16f);
             colors.selectedColor=colors.normalColor;
             colors.pressedColor=new Color(.049f,.096f,.136f);
             colors.disabledColor=new Color(.042f,.084f,.115f);
             colors.fadeDuration=.075f;
             button.colors=colors;
-            MenuLine(button.transform,new Rect(0,0,45,1),available?MenuBrass:MenuStroke);
-            MenuLine(button.transform,new Rect(0,44,45,1),new Color(.008f,.019f,.027f,.8f));
+            Gilt((RectTransform)button.transform,true);
+            if(title.StartsWith("ATTACK MOVE",StringComparison.Ordinal)||title.StartsWith("PATROL [",StringComparison.Ordinal))
+            {
+                bool attack=title.StartsWith("ATTACK",StringComparison.Ordinal);
+                var lamp=PassiveEconomyPanel(button.transform,"Active order",new Rect(1,1,45,45),
+                    attack?new Color(.65f,.17f,.064f):new Color(.04f,.44f,.42f));
+                Gilt(lamp);
+                lamp.gameObject.SetActive(false);
+                if(attack)attackLamp=lamp.gameObject;else patrolLamp=lamp.gameObject;
+            }
             // Retain the accessible action name for UI inspection; only the icon is drawn.
             button.GetComponentInChildren<Text>().enabled=false;
             int left=caption.IndexOf('['),right=caption.IndexOf(']');
             string key=left>=0&&right>left?caption.Substring(left+1,right-left-1):"";
             bool showKey=key.Length>0&&key.Length<=5&&key!="ON"&&key!="OFF";
             bool hasDetail=caption.Contains("\n");
-            var glyph=Rect(button.transform,"Command icon",showKey||hasDetail?new Rect(7,3,30,30):new Rect(6,6,33,33)).gameObject.AddComponent<BattleCommandIcon>();
+            var glyph=Rect(button.transform,"Command icon",showKey||hasDetail?new Rect(7,3,32,32):new Rect(6,6,35,35)).gameObject.AddComponent<BattleCommandIcon>();
             glyph.raycastTarget=false;glyph.Symbol=CommandSymbol(caption);
             glyph.color=!available?new Color(.38f,.43f,.45f):
                 glyph.Symbol==BattleCommandIcon.Glyph.Attack?new Color(1,.74f,.48f):
                 glyph.Symbol==BattleCommandIcon.Glyph.Cancel?new Color(.89f,.51f,.39f):new Color(.94f,.85f,.65f);
-            portraitEntity=portraitEntity??ProductionPortrait(caption);
+            if(study!=null)
+            {
+                if(PaintStudy(button.transform,new Rect(2,2,43,43),study,available)!=null)glyph.enabled=false;
+            }
+            else portraitEntity=portraitEntity??ProductionPortrait(caption);
             if(portraitEntity!=null)
-                BindEntityPortrait(AddEntityPortrait(button.transform,new Rect(2,2,41,41),glyph),portraitEntity,game.ObserverPlayer,available);
+                BindEntityPortrait(AddEntityPortrait(button.transform,new Rect(2,2,43,43),glyph),portraitEntity,game.ObserverPlayer,available);
+            else if(study==null)
+            {
+                int indexArt=FieldArt.Order(glyph.Symbol,title);
+                if(indexArt>=0)
+                {
+                    var emblem=Rect(button.transform,"Order emblem",new Rect(4,4,39,39)).gameObject.AddComponent<RawImage>();
+                    emblem.raycastTarget=false;
+                    emblem.color=available?new Color(.94f,.92f,.90f):new Color(.43f,.43f,.43f);
+                    glyph.enabled=!FieldArt.Paint(emblem,indexArt);
+                    emblem.enabled=!glyph.enabled;
+                }
+            }
             if(showKey)
             {
-                var keyLabel=Label(button.transform,key,new Rect(3,28,39,15),11,available?ink:muted);
+                float keyWidth=Mathf.Min(43,key.Length*8+6);
+                PassiveEconomyPanel(button.transform,"Key backing",new Rect(46-keyWidth,30,keyWidth,16),
+                    new Color(.015f,.027f,.041f,.88f));
+                var keyLabel=Label(button.transform,key,new Rect(2,30,41,15),12,available?ink:muted);
                 keyLabel.alignment=TextAnchor.LowerRight;
-                keyLabel.resizeTextForBestFit=true;keyLabel.resizeTextMinSize=9;keyLabel.resizeTextMaxSize=11;
+                keyLabel.resizeTextForBestFit=true;keyLabel.resizeTextMinSize=9;keyLabel.resizeTextMaxSize=12;
                 var shadow=keyLabel.gameObject.AddComponent<Shadow>();
                 shadow.effectColor=new Color(0,.01f,.02f,.94f);
                 shadow.effectDistance=new Vector2(1,-1);
             }
-            if(hasDetail&&portraitEntity==null)
+            if(hasDetail&&portraitEntity==null&&glyph.enabled)
             {
                 string name=caption.Split('\n')[0];
                 string initials="";
@@ -90,7 +120,7 @@ namespace Frontier
             if(text.StartsWith("HOLD")||text.Contains("SHIELD"))return BattleCommandIcon.Glyph.Shield;
             if(text.StartsWith("FOCUS")||text.Contains("SCOUT")||text.Contains("SPYGLASS"))return BattleCommandIcon.Glyph.Focus;
             if(text.StartsWith("BUILD")||text.StartsWith("DEPLOY")||text.StartsWith("REPAIR"))return BattleCommandIcon.Glyph.Hammer;
-            if(text.Contains("DISBAND")||text.Contains("RETIRE")||text.Contains("CANCEL"))return BattleCommandIcon.Glyph.Cancel;
+            if(text=="DEMOLISH"||text.Contains("DISBAND")||text.Contains("RETIRE")||text.Contains("CANCEL"))return BattleCommandIcon.Glyph.Cancel;
             if(text.Contains("GARRISON")||text.Contains("SETTLEMENT"))return BattleCommandIcon.Glyph.Fort;
             if(text=="RAM")return BattleCommandIcon.Glyph.Attack;
             if(text=="ROUNDEL"||text=="COASTAL BOMBARDMENT"||text=="BROADSIDE")return BattleCommandIcon.Glyph.Cannon;

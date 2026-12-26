@@ -178,7 +178,9 @@ namespace Frontier.Tests
             var world = Bind(Document(10000));
             var target = new Vector2(64, 64);
             game.Controls.Focus(target);
-            Assert.AreEqual(150, camera.transform.position.y, .0001f,
+            // The default orbit is 94 metres from its pivot at a 50-degree elevation.
+            float clearance = 94f * Mathf.Sin(50f * Mathf.Deg2Rad);
+            Assert.AreEqual(100 + clearance, camera.transform.position.y, .0001f,
                 "Normal playtest focus must place the camera above the authored plateau");
             var point = new Vector3(target.x, world.SurfaceHeight(target), target.y);
             var viewport = camera.WorldToViewportPoint(point);
@@ -191,7 +193,7 @@ namespace Frontier.Tests
             SetProperty(game, "World", new World(game.Rules, 314159, "coast", "river"));
             game.View.ResetWorld();
             game.Controls.Focus(target);
-            Assert.AreEqual(50, camera.transform.position.y, .0001f, "Built-in maps retain their original camera baseline");
+            Assert.AreEqual(clearance, camera.transform.position.y, .0001f, "Built-in maps retain their original camera baseline");
             Near(game.Controls.GroundPoint(Screen(new Vector3(64, 0, 64))), target, "Built-in ground picking remains unchanged");
             yield return null;
         }
@@ -212,7 +214,7 @@ namespace Frontier.Tests
             Assert.IsTrue(game.View.TryGetPickBounds(resource.id, out var bounds));
             Assert.Greater(bounds.max.y, 102, "The resource crown is above its elevated ground");
             Assert.GreaterOrEqual(bounds.min.y, 99.9f);
-            var selected = (EntityState)Invoke(game.Controls, "Pick", Screen(bounds.center), false, false, false);
+            var selected = (EntityState)Invoke(game.Controls, "Pick", Screen(bounds.center), false, false, false, null);
             Assert.AreEqual(resource.id, selected?.id, "The actual visible resource envelope can be selected at 100m elevation");
             yield return null;
         }

@@ -45,6 +45,35 @@ namespace Frontier.Tests
             yield return Click(q,MouseButton.Right);Assert.IsTrue(unit.orders.Any(o=>o.kind==OrderKind.Move));
         }
 
+        [UnityTest] public IEnumerator ExpandedMapKeepsOrdersAndFocusAlignedAtLargeHudScale()
+        {
+            var settings=game.Settings.Current;
+            settings.uiScale=1.3f;
+            Assert.IsTrue(game.Settings.TryUpdate(settings,out var error),error);
+            // Saving preferences clears transient input for 220 ms. Exercise a
+            // fresh gesture after that barrier, with no pause after pressing zoom.
+            yield return new WaitForSecondsRealtime(.25f);
+            var unit=Worker();unit.position=new Vector2(76,25);
+            game.World.Fog.Tick(game.World.Entities);game.Controls.Select(unit);
+            yield return Ready();
+            var map=session.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Interactive minimap");
+            var toggle=session.GetComponentsInChildren<UnityEngine.UI.Button>().Single(b=>b.name=="Chart scale");
+            Vector2 OnChart(float u,float v)=>RectTransformUtility.WorldToScreenPoint(null,
+                map.TransformPoint(Rect.NormalizedToPoint(map.rect,new Vector2(u,v))));
+            var corner=OnChart(1,1);
+            yield return Click(ButtonCenter(toggle));
+            Assert.Greater(OnChart(1,1).x,corner.x+1);
+            Assert.IsTrue(game.Hud.BlocksCameraEdgePan(OnChart(.5f,.5f)));
+            Assert.IsFalse(game.Hud.TryMinimapPoint(ButtonCenter(toggle),out _));
+            yield return Click(OnChart(.25f,.75f));
+            Assert.Less(Vector2.Distance(game.Controls.CameraFocus,new Vector2(32,96)),.1f);
+            var target=Unexplored(108,25);
+            yield return Click(OnChart(target.x/128,target.y/128),MouseButton.Right);
+            Assert.IsTrue(unit.orders.Any(o=>o.kind==OrderKind.Move&&Vector2.Distance(o.point,target)<.2f));
+            yield return Click(ButtonCenter(toggle));
+            Assert.Less(Vector2.Distance(OnChart(1,1),corner),.1f);
+        }
+
         [UnityTest] public IEnumerator ScoutRouteStaysChartedWithoutKeepingEnemyUnitsVisible()
         {
             var world=game.World;
