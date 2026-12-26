@@ -12,33 +12,24 @@ namespace Frontier
         private void FinishDecisionSheet(Transform box)
         {
             var bounds=((RectTransform)box).rect;
-            float width=bounds.width,height=bounds.height;
+            float width=bounds.width;
             var title=box.GetComponentInChildren<FrontierInterfaceText>();
             title.SetLatinFont(menuTitleFont??font);
             title.color=new Color(.97f,.84f,.59f);
             title.alignment=TextAnchor.MiddleLeft;
-            box.GetComponent<Image>().color=new Color(.062f,.064f,.058f,.99f);
-            var landscape=Rect(box,"Harbor frieze",new Rect(6,6,width-12,114)).gameObject.AddComponent<RawImage>();
+            var landscape=Rect(box,"Harbor frieze",new Rect(12,10,width-24,109)).gameObject.AddComponent<RawImage>();
             landscape.texture=MainMenuLandscape();
             landscape.uvRect=new Rect(.035f,.372f,.93f,.22f);
-            landscape.color=new Color(.58f,.55f,.47f,.58f);
+            landscape.color=new Color(.62f,.64f,.71f,.53f);
             landscape.raycastTarget=false;
-            landscape.transform.SetAsFirstSibling();
-            MenuLine(box,new Rect(6,119,width-12,1),MenuStroke);
-            foreach(float y in new[]{4,height-5})
-            {
-                MenuLine(box,new Rect(9,y,width-18,1),MenuBrass);
-                MenuLozenge(box,6,y,5,MenuBrass);
-                MenuLozenge(box,width-6,y,5,MenuBrass);
-            }
-            foreach(float x in new[]{5,width-6})MenuLine(box,new Rect(x,7,1,height-14),MenuStroke);
-
+            landscape.transform.SetSiblingIndex(1);
+            TitleRule(box,12,119,width-24);
             foreach(var button in box.GetComponentsInChildren<Button>())
             {
-                if(button.name.Contains("\n"))continue;
+                if(button.name=="X"||button.name.Contains("\n"))continue;
                 bool primary=button.name=="DONE";
                 button.targetGraphic=button.image;
-                button.image.color=primary?new Color(.35f,.254f,.125f):new Color(.12f,.116f,.09f,.84f);
+                button.image.color=primary?new Color(.53f,.119f,.065f):new Color(.14f,.21f,.27f,.6f);
                 var caption=button.GetComponentInChildren<Text>();
                 caption.alignment=TextAnchor.MiddleCenter;
                 caption.color=primary?new Color(1,.91f,.73f):MenuText;
@@ -57,7 +48,7 @@ namespace Frontier
             float top=(height-side)*.5f;
             var art=new Rect(13,top,side,side);
             button.targetGraphic=button.image;
-            button.image.color=chosen?new Color(.127f,.156f,.145f):new Color(.113f,.111f,.092f);
+            button.image.color=chosen?new Color(.12f,.26f,.29f,.84f):new Color(.11f,.17f,.23f,.78f);
             var tint=button.colors;
             tint.highlightedColor=new Color(1.64f,1.55f,1.28f);
             tint.selectedColor=new Color(1.25f,1.19f,1.08f);

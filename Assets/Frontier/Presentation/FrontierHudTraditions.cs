@@ -50,7 +50,8 @@ namespace Frontier
         {
             var gold=new Color(.94f,.76f,.39f);
             var trim=active?new Color(.36f,.90f,.72f):gold;
-            button.GetComponent<Outline>().effectColor=trim;
+            var rim=button.gameObject.AddComponent<Outline>();
+            rim.effectColor=trim;rim.effectDistance=new Vector2(1,-1);
             var mark=Panel(button.transform,"Tradition seal",new Rect(4,4,8,8),trim);
             mark.localRotation=Quaternion.Euler(0,0,45);mark.GetComponent<Image>().raycastTarget=false;
             if(!local||string.IsNullOrEmpty(value))return;

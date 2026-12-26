@@ -15,24 +15,43 @@ namespace Frontier
             string caption=DynamicBindingLabel(title);
             var button=Button(actionPanel,caption,new Rect(index%ActionColumns*CommandPitch,index/ActionColumns*CommandPitch,CommandSize,CommandSize),click,
                 caption+(string.IsNullOrEmpty(description)?"":"\n"+description),available);
-            button.GetComponent<Image>().color=new Color(.19f,.16f,.105f);
-            var edge=button.gameObject.AddComponent<Outline>();edge.effectDistance=new Vector2(1,-1);
-            edge.effectColor=available?new Color(.55f,.45f,.26f,.75f):new Color(.28f,.26f,.22f,.6f);
+            var surface=button.GetComponent<Image>();
+            button.targetGraphic=surface;
+            surface.color=Color.white;
+            var colors=button.colors;
+            colors.normalColor=new Color(.087f,.155f,.204f);
+            colors.highlightedColor=new Color(.30f,.25f,.15f);
+            colors.selectedColor=colors.normalColor;
+            colors.pressedColor=new Color(.049f,.096f,.136f);
+            colors.disabledColor=new Color(.042f,.084f,.115f);
+            colors.fadeDuration=.075f;
+            button.colors=colors;
+            MenuLine(button.transform,new Rect(0,0,45,1),available?MenuBrass:MenuStroke);
+            MenuLine(button.transform,new Rect(0,44,45,1),new Color(.008f,.019f,.027f,.8f));
             // Retain the accessible action name for UI inspection; only the icon is drawn.
             button.GetComponentInChildren<Text>().enabled=false;
-            var glyph=Rect(button.transform,"Command icon",new Rect(8,5,29,29)).gameObject.AddComponent<BattleCommandIcon>();
-            glyph.raycastTarget=false;glyph.Symbol=CommandSymbol(caption);glyph.color=available?new Color(.88f,.79f,.57f):new Color(.41f,.40f,.34f);
+            int left=caption.IndexOf('['),right=caption.IndexOf(']');
+            string key=left>=0&&right>left?caption.Substring(left+1,right-left-1):"";
+            bool showKey=key.Length>0&&key.Length<=5&&key!="ON"&&key!="OFF";
+            bool hasDetail=caption.Contains("\n");
+            var glyph=Rect(button.transform,"Command icon",showKey||hasDetail?new Rect(7,3,30,30):new Rect(6,6,33,33)).gameObject.AddComponent<BattleCommandIcon>();
+            glyph.raycastTarget=false;glyph.Symbol=CommandSymbol(caption);
+            glyph.color=!available?new Color(.38f,.43f,.45f):
+                glyph.Symbol==BattleCommandIcon.Glyph.Attack?new Color(1,.74f,.48f):
+                glyph.Symbol==BattleCommandIcon.Glyph.Cancel?new Color(.89f,.51f,.39f):new Color(.94f,.85f,.65f);
             portraitEntity=portraitEntity??ProductionPortrait(caption);
             if(portraitEntity!=null)
                 BindEntityPortrait(AddEntityPortrait(button.transform,new Rect(2,2,41,41),glyph),portraitEntity,game.ObserverPlayer,available);
-            int left=caption.IndexOf('['),right=caption.IndexOf(']');
-            string key=left>=0&&right>left?caption.Substring(left+1,right-left-1):"";
-            if(key.Length>0&&key.Length<=5&&key!="ON"&&key!="OFF")
+            if(showKey)
             {
-                var keyLabel=Label(button.transform,key,new Rect(4,30,37,13),10,available?ink:muted);
+                var keyLabel=Label(button.transform,key,new Rect(3,28,39,15),11,available?ink:muted);
                 keyLabel.alignment=TextAnchor.LowerRight;
+                keyLabel.resizeTextForBestFit=true;keyLabel.resizeTextMinSize=9;keyLabel.resizeTextMaxSize=11;
+                var shadow=keyLabel.gameObject.AddComponent<Shadow>();
+                shadow.effectColor=new Color(0,.01f,.02f,.94f);
+                shadow.effectDistance=new Vector2(1,-1);
             }
-            if(caption.Contains("\n"))
+            if(hasDetail&&portraitEntity==null)
             {
                 string name=caption.Split('\n')[0];
                 string initials="";
@@ -131,12 +150,27 @@ namespace Frontier
             {
                 case Glyph.Back: Line(5,16,28,16,3);Line(5,16,15,26,3);Line(5,16,15,6,3);break;
                 case Glyph.Next: Line(4,16,27,16,3);Line(27,16,17,26,3);Line(27,16,17,6,3);break;
-                case Glyph.Attack: Line(4,5,27,27,3);Line(16,27,27,27,3);Line(27,16,27,27,3);Ring(10,12,7,1.8f);break;
+                case Glyph.Attack:
+                    // Two crossed blades, with a contrasting fuller down the lead blade.
+                    Poly(3,29,9,27,24,11,21,8,5,23);
+                    Line(17,7,25,15,2.5f);Line(22,10,28,4,3);
+                    Line(9,9,25,25,6,new Color(.075f,.12f,.15f));
+                    Poly(7,11,23,27,29,29,27,23,11,7);
+                    Line(11,10,25,24,1.35f,new Color(.47f,.28f,.13f));
+                    Line(6,15,17,4,2.8f);Line(4,4,10,10,3);
+                    break;
                 case Glyph.Patrol:
-                    Line(6,11,6,23,2.5f);Line(6,23,23,23,2.5f);Line(23,23,18,28,2.5f);Line(23,23,18,18,2.5f);
-                    Line(26,21,26,9,2.5f);Line(26,9,9,9,2.5f);Line(9,9,14,14,2.5f);Line(9,9,14,4,2.5f);break;
-                case Glyph.Stop: Quad(7,7,18,18);break;
-                case Glyph.Shield: Poly(6,26,16,29,26,26,24,13,16,4,8,13);Line(16,24,16,11,2,new Color(.20f,.16f,.09f));break;
+                    Line(4,13,4,19,2.5f);Line(4,19,9,24,2.5f);Line(9,24,20,24,2.5f);
+                    Poly(18,29,27,24,18,19);
+                    Line(28,19,28,13,2.5f);Line(28,13,23,8,2.5f);Line(23,8,12,8,2.5f);
+                    Poly(14,13,5,8,14,3);break;
+                case Glyph.Stop:
+                    Poly(5,11,11,5,21,5,27,11,27,21,21,27,11,27,5,21);
+                    Quad(9,14,14,4,new Color(.08f,.13f,.16f));break;
+                case Glyph.Shield:
+                    Poly(5,26,16,29,27,26,25,13,16,3,7,13);
+                    Line(16,25,16,9,2,new Color(.08f,.13f,.16f));
+                    Line(10,19,22,19,2,new Color(.08f,.13f,.16f));break;
                 case Glyph.Focus: Ring(16,16,8,2);Line(16,3,16,10,2);Line(16,22,16,29,2);Line(3,16,10,16,2);Line(22,16,29,16,2);break;
                 case Glyph.Hammer: Line(9,5,23,25,5);Poly(10,25,15,30,28,21,24,16);break;
                 case Glyph.Cancel: Line(7,7,25,25,3);Line(7,25,25,7,3);break;
@@ -178,7 +212,14 @@ namespace Frontier
         private void Poly(params float[] points)
         {
             int start=mesh.currentVertCount;
-            for(int i=0;i<points.Length;i+=2)mesh.AddVert(P(points[i],points[i+1]),drawingTint??color,Vector2.zero);
+            for(int i=0;i<points.Length;i+=2)
+            {
+                float y=points[i+1];
+                var tint=drawingTint??color;
+                var lit=tint*(.76f+.016f*y);
+                lit.a=tint.a;
+                mesh.AddVert(P(points[i],y),lit,Vector2.zero);
+            }
             for(int i=1;i<points.Length/2-1;i++)mesh.AddTriangle(start,start+i,start+i+1);
         }
         private void Quad(float x,float y,float w,float h,Color? tint=null)

@@ -23,7 +23,7 @@ namespace Frontier
         private readonly List<HomeCityCardVisual131> homeCardVisuals131=new List<HomeCityCardVisual131>();
         private bool homeBritishRangers,homeNizam,homeTopcu,homePortugueseOrdenanca,homeMercenaryLoyalty,homeLoyalWarriors;
         private int homeFederalAge;
-        private RectTransform homeCardDetails;
+        private RectTransform homeCardDetails,homePort;
         private Text homeCardDetailsTitle,homeCardDetailsBody;
         private string displayedHomeCardDetails;
         private static readonly Color HomeReady131=new Color(.72f,.81f,.46f);
@@ -196,6 +196,12 @@ namespace Frontier
         private void BuildHomeCityCardDetails(Transform box)
         {
             homeCardDetails=Rect(box,"Home city card details",new Rect(515,145,330,370));
+            homePort=Rect(homeCardDetails,"Home port",new Rect(0,0,330,370));
+            var harbor=Rect(homePort,"Harbor",new Rect(0,0,330,370)).gameObject.AddComponent<RawImage>();
+            harbor.texture=MainMenuLandscape();harbor.uvRect=new Rect(.45f,0,.50f,1);
+            harbor.color=new Color(.88f,.87f,.82f);harbor.raycastTarget=false;
+            Gilt(harbor.rectTransform);
+            Insignia(homePort,new Rect(119,295,92,92),game.World.Players[game.ObserverPlayer].civilization);
             displayedHomeCardDetails=null;
             homeCardDetailsTitle=Label(homeCardDetails,"",new Rect(0,0,330,58),22,gold);
             homeCardDetailsTitle.resizeTextForBestFit=true;homeCardDetailsTitle.resizeTextMinSize=16;homeCardDetailsTitle.resizeTextMaxSize=22;
@@ -210,6 +216,7 @@ namespace Frontier
             if(homeCardDetails==null||!homeCardDetails.gameObject.activeInHierarchy)return false;
             if(displayedHomeCardDetails==Help)return true;
             displayedHomeCardDetails=Help;
+            homePort.gameObject.SetActive(string.IsNullOrEmpty(Help));
             int newline=Help.IndexOf('\n');
             homeCardDetailsTitle.text=newline<0?Help:Help.Substring(0,newline);
             homeCardDetailsBody.text=newline<0?"":Help.Substring(newline+1);

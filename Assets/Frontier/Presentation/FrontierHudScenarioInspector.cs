@@ -31,11 +31,31 @@ namespace Frontier
             editorScrollContent069.sizeDelta=new Vector2(598,Mathf.Max(662,y+20));Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=oldScroll;
         }
         void InspectorTitle069(string title,ref float y)
-        {Label(editorScrollContent069,title,new Rect(12,y,572,34),22,gold);y+=42;}
+        {
+            var heading=Label(editorScrollContent069,title,new Rect(12,y,572,34),22,MenuText);
+            heading.SetLatinFont(menuTitleFont??font);
+            heading.resizeTextForBestFit=true;heading.resizeTextMinSize=13;heading.resizeTextMaxSize=22;
+            heading.verticalOverflow=VerticalWrapMode.Truncate;
+            MenuLine(editorScrollContent069,new Rect(12,y+35,572,1),MenuStroke);
+            MenuLine(editorScrollContent069,new Rect(12,y+35,47,1),MenuBrass);
+            y+=42;
+        }
         void InspectorNote069(string text,ref float y,int lines=2)
         {Label(editorScrollContent069,text,new Rect(12,y,572,lines*23),16,muted);y+=lines*23+8;}
         void InspectorButton069(string title,Action action,ref float y,bool enabled=true)
-        {Button(editorScrollContent069,title,new Rect(12,y,572,40),action,"",enabled);y+=48;}
+        {
+            var button=Button(editorScrollContent069,title,new Rect(12,y,572,40),action,"",enabled);
+            DressCommand(button,new Rect(12,y,572,40));
+            var caption=button.GetComponentInChildren<Text>();
+            caption.resizeTextForBestFit=true;caption.resizeTextMinSize=11;caption.resizeTextMaxSize=16;
+            caption.verticalOverflow=VerticalWrapMode.Truncate;
+            if(title.StartsWith("[SELECTED] ",StringComparison.Ordinal))
+            {
+                caption.color=MenuText;
+                MenuLine(button.transform,new Rect(2,5,3,30),MenuBrass);
+            }
+            y+=48;
+        }
         void InspectorField069(string title,string value,Action<string> apply,ref float y,int limit=100)
         {
             Label(editorScrollContent069,title,new Rect(12,y+9,205,36),16,muted);

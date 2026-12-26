@@ -18,12 +18,24 @@ namespace Frontier
         // with the existing vision grid and draw actors actually visible to the observer.
         internal static Color32[] RenderTerrain(World world,bool[] water=null)
         {
-            var pixels=new Color32[MapResolution*MapResolution];
-            var layout=world.Layout;
-            for(int y=0;y<MapResolution;y++)for(int x=0;x<MapResolution;x++)
+            var pixels=TerrainPlate(world.Layout,MapResolution,water);
+            for(int i=1;i<world.TradeRoute.Length;i++)
             {
-                int index=y*MapResolution+x;
-                var point=new Vector2(x/(float)SamplesPerTile,y/(float)SamplesPerTile);
+                RouteSegment(pixels,world.TradeRoute[i-1],world.TradeRoute[i]);
+                if(world.MapId==MapTopology.TwinTrails)
+                    RouteSegment(pixels,MapGeneration.Flip(world.TradeRoute[i-1]),MapGeneration.Flip(world.TradeRoute[i]));
+            }
+            return pixels;
+        }
+
+        internal static Color32[] TerrainPlate(MapLayout layout,int resolution,bool[] water=null)
+        {
+            var pixels=new Color32[resolution*resolution];
+            float spacing=WorldSize/(float)resolution;
+            for(int y=0;y<resolution;y++)for(int x=0;x<resolution;x++)
+            {
+                int index=y*resolution+x;
+                var point=new Vector2(x*spacing,y*spacing);
                 float bank=layout.SignedBankDistance(point);
                 bool river=layout.HasWater&&bank<=0;
                 if(water!=null)water[index]=river;
@@ -47,12 +59,6 @@ namespace Frontier
                     land=rim?new Color32(81,63,45,255):new Color32(211,167,98,255);
                 }
                 pixels[index]=land;
-            }
-            for(int i=1;i<world.TradeRoute.Length;i++)
-            {
-                RouteSegment(pixels,world.TradeRoute[i-1],world.TradeRoute[i]);
-                if(world.MapId==MapTopology.TwinTrails)
-                    RouteSegment(pixels,MapGeneration.Flip(world.TradeRoute[i-1]),MapGeneration.Flip(world.TradeRoute[i]));
             }
             return pixels;
         }

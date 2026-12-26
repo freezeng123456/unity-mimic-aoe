@@ -24,7 +24,7 @@ namespace Frontier.Tests
         }
         [UnityTest] public IEnumerator CivilizationMenuSelectsEveryCatalogEntryAndKeepsLegalDecks()
         {
-            game.ReturnToMenu();yield return Ready();
+            game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
             foreach(var civ in game.Rules.civs)
             {
                 yield return SelectMenuCivilization(civ);
@@ -38,7 +38,7 @@ namespace Frontier.Tests
         }
         [UnityTest] public IEnumerator TechnologyPresetAndLaterDeckPagesAreReachableWithoutChangingCards()
         {
-            game.ReturnToMenu();game.PlayerCivilization="highland";game.DeckPreset="economy";game.ResetDeckPreset();game.Hud.ShowMenu();yield return Ready();
+            game.ReturnToMenu();game.PlayerCivilization="highland";game.DeckPreset="economy";game.ResetDeckPreset();game.Hud.ShowMenu();yield return Ready();yield return OpenSkirmishSetup();
             yield return Click(ButtonCenter(FindButton("PRESET:")));yield return Click(ButtonCenter(FindButton("PRESET:")));
             Assert.AreEqual("technology",game.DeckPreset);Assert.AreEqual(25,game.SelectedDeck.Count);
             var deck=game.SelectedDeck.ToArray();yield return Click(ButtonCenter(FindButton("EDIT DECK")));

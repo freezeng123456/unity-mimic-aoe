@@ -37,20 +37,62 @@ namespace Frontier
         }
         private void UpdateExpansionPanels()
         {RefreshTransportCargo079();if(neutralModalSite>=0&&ModalVisible&&!(uiPointer?.IsPressed??false)&&neutralModalSignature!=NeutralSignature(neutralModalSite,neutralModalEmbassy))ShowNeutralSettlement(neutralModalSite,neutralModalEmbassy);}
+        readonly Texture2D[] mapPlates=new Texture2D[MapTopology.All.Length];
+        int plateSeed,platePlayers;
+        // Keep the picker interactive while the seeded terrain is being prepared.
+        System.Collections.IEnumerator DrawMapPlates(RawImage[] slots,int seed,int players)
+        {
+            bool refresh=plateSeed!=seed||platePlayers!=players;
+            if(refresh)
+            {
+                foreach(var old in mapPlates)if(old!=null)Destroy(old);
+                Array.Clear(mapPlates,0,mapPlates.Length);
+                plateSeed=seed;platePlayers=players;
+            }
+            for(int i=0;i<slots.Length;i++)
+            {
+                if(mapPlates[i]==null)
+                {
+                    yield return null;
+                    if(slots[i]==null||!slots[i].gameObject.activeInHierarchy)yield break;
+                    const int side=64;
+                    var layout=MapLayout.Create(MapTopology.All[i],seed,players);
+                    var plate=new Texture2D(side,side,TextureFormat.RGBA32,false)
+                        {name=layout.Id+" chart",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
+                    plate.SetPixels32(MinimapCartography.TerrainPlate(layout,side));
+                    plate.Apply(false,true);mapPlates[i]=plate;
+                }
+                slots[i].texture=mapPlates[i];
+                slots[i].enabled=true;
+            }
+        }
+
         private void ShowMapList()
         {
             var box=Modal("MAP LIST",620,ShowMapOptions);
+            var slots=new RawImage[MapTopology.All.Length];
             for(int i=0;i<MapTopology.All.Length;i++)
             {
                 string id=MapTopology.All[i];
                 var area=new Rect(25+(i%2)*412,80+(i/2)*73,398,61);
-                Button(box,MapTopology.Name(id),area,()=>
+                var option=Button(box,MapTopology.Name(id),area,()=>
                 {
                     game.SelectedMap=id;
                     game.SelectAuthoredScenario(null);
                     ShowMapOptions();
                 },World.RegionalTradeRule(id));
+                var title=option.GetComponentInChildren<Text>();
+                Position(title.rectTransform,77,3,310,55);
+                title.fontSize=18;
+                if(id==game.SelectedMap&&game.SelectedScenario==null)
+                {
+                    title.color=gold;
+                    Gilt((RectTransform)option.transform,true);
+                }
+                slots[i]=Rect(option.transform,"Coastline",new Rect(7,4,53,53)).gameObject.AddComponent<RawImage>();
+                slots[i].raycastTarget=false;slots[i].enabled=false;
             }
+            StartCoroutine(DrawMapPlates(slots,game.MatchSeed,game.RosterCivilizations().Length));
         }
 
         private void ShowMapOptions()
@@ -73,6 +115,7 @@ namespace Frontier
             var terrain=Rect(box,"Terrain preview",new Rect(530,75,280,280));var image=terrain.gameObject.AddComponent<RawImage>();
             Vector2? beaconMarker=beaconAvailable&&game.SelectedObjective==World.BeaconHoldMode?beacon:null;
             image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory,beaconMarker);image.raycastTarget=false;
+            Gilt(image.rectTransform);
             string mapLegend="P1 blue · P2 red · P3 green · P4 purple";
             mapLegend+=preview.MapId==MapTopology.CoralIsles?"\nWhite: harbor sites":preview.MapId==MapTopology.TwinTrails?"\nGold: outer mines":preview.MapId==MapTopology.SaltBasin?"\nPale ground: salt flats":preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
             if(showTradeSites)mapLegend+="\nOrange: trade route sites";
@@ -343,6 +386,11 @@ namespace Frontier
             }
             transportCargoPassengers079.text=names==""?"No passengers aboard":names;
         }
-        private void OnDestroy(){if(mapPreview!=null)Destroy(mapPreview);if(editorMap069!=null)Destroy(editorMap069);}
+        private void OnDestroy()
+        {
+            if(mapPreview!=null)Destroy(mapPreview);
+            if(editorMap069!=null)Destroy(editorMap069);
+            foreach(var plate in mapPlates)if(plate!=null)Destroy(plate);
+        }
     }
 }

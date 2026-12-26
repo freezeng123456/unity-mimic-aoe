@@ -36,7 +36,7 @@ namespace Frontier
         void CenterModal(RectTransform box,float height)
         {
             var size=CanvasSize;float fit=Mathf.Min(1,(size.x-40)/870,(size.y-35)/height);
-            box.anchorMin=box.anchorMax=box.pivot=new Vector2(.5f,1);box.anchoredPosition=new Vector2(0,-Mathf.Min(95,Mathf.Max(17.5f,(size.y-height*fit)*.5f)));box.sizeDelta=new Vector2(870,height);box.localScale=Vector3.one*fit;
+            box.anchorMin=box.anchorMax=box.pivot=new Vector2(.5f,.5f);box.anchoredPosition=Vector2.zero;box.sizeDelta=new Vector2(870,height);box.localScale=Vector3.one*fit;
         }
         void CreateActionViewport(Transform bottom)
         {
@@ -100,6 +100,13 @@ namespace Frontier
             float fit=Mathf.Max(.1f,Mathf.Min(1.1f,(size.x-48)/MenuDesignWidth,(size.y-40)/MenuDesignHeight));
             composition.localScale=Vector3.one*fit;
             LayoutMenuTitles(composition);
+            var painting=menuPanel.Find("Painted frontier map")?.GetComponent<RawImage>();
+            if(painting!=null && painting.texture!=null)
+            {
+                float ratio=size.x*painting.texture.height/(size.y*painting.texture.width);
+                painting.uvRect=ratio>1 ? new Rect(0,(1-1/ratio)*.88f,1,1/ratio)
+                    : new Rect((1-ratio)*.84f,0,ratio,1);
+            }
         }
     }
 }

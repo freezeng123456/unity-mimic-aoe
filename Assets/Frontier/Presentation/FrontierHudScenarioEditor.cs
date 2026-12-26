@@ -26,6 +26,10 @@ namespace Frontier
         string savedEditorHash069="";
         static readonly string[] editorPages069={"terrain","rivers","bridges","objects","players","regions","trade","objectives","triggers"};
         static readonly string[] editorPageTitles069={"TERRAIN","RIVERS","BRIDGES","OBJECTS & RESOURCES","PLAYERS & STARTS","REGIONS","TRADE & TREASURES","OBJECTIVES","TRIGGERS"};
+        static readonly BattleCommandIcon.Glyph[] editorPageGlyphs069={
+            BattleCommandIcon.Glyph.Age,BattleCommandIcon.Glyph.Ship,BattleCommandIcon.Glyph.Hammer,
+            BattleCommandIcon.Glyph.Fort,BattleCommandIcon.Glyph.Group,BattleCommandIcon.Glyph.SquareFormation,
+            BattleCommandIcon.Glyph.Patrol,BattleCommandIcon.Glyph.Focus,BattleCommandIcon.Glyph.Book};
         public bool ScenarioCanvasVisible=>game.ScenarioEditorOpen&&menuPanel!=null&&menuPanel.name=="Scenario workshop"&&shownEditor069==game.ScenarioEditor;
         ScenarioDocument EditorDocument069=>gestureDocument069??game.ScenarioEditor.Document;
 
@@ -36,23 +40,56 @@ namespace Frontier
             CloseModal();ResultVisible=false;CancelUiPointer();
             if(gamePanel!=null){gamePanel.gameObject.SetActive(false);Destroy(gamePanel.gameObject);gamePanel=null;}
             if(menuPanel!=null){menuPanel.gameObject.SetActive(false);Destroy(menuPanel.gameObject);}
-            menuPanel=Panel(root,"Scenario workshop",new Rect(0,0,1600,900),background);Fill(menuPanel);
-            editorTitle069=Label(menuPanel,"",new Rect(20,14,1000,34),26,gold);
+            menuPanel=Panel(root,"Scenario workshop",new Rect(0,0,1600,900),new Color(.026f,.055f,.081f));Fill(menuPanel);
+            var harbor=Rect(menuPanel,"Workshop harbor",new Rect(0,0,1600,113)).gameObject.AddComponent<RawImage>();
+            harbor.texture=MainMenuLandscape();harbor.uvRect=new Rect(0,.38f,1,.14f);
+            harbor.color=new Color(.50f,.63f,.68f,.45f);harbor.raycastTarget=false;
+            MenuLine(menuPanel,new Rect(0,56,1600,57),new Color(.025f,.071f,.11f,.76f));
+            MenuLine(menuPanel,new Rect(0,112,1600,1),MenuBrass);
+            var title=Label(menuPanel,"",new Rect(20,14,1000,34),26,MenuText);
+            title.SetLatinFont(menuTitleFont??font);
+            title.resizeTextForBestFit=true;title.resizeTextMinSize=15;title.resizeTextMaxSize=26;
+            title.verticalOverflow=VerticalWrapMode.Truncate;
+            editorTitle069=title;
             Label(menuPanel,"128 m · authored terrain and scenario",new Rect(1130,19,450,30),16,muted);
             string[] titles={"NEW","OPEN","SAVE","SAVE AS","IMPORT","EXPORT","UNDO","REDO","VALIDATE","PLAYTEST","PREV DRAFT","CLOSE"};
             Action[] actions={ShowScenarioNew069,()=>ShowScenarioLibrary069(0),()=>SaveEditor069(false),()=>SaveEditor069(true),()=>ShowScenarioPath069(false),()=>ShowScenarioPath069(true),()=>UndoEditor069(false),()=>UndoEditor069(true),()=>{game.ValidateScenarioDraft();RefreshEditorStatus069();},()=>game.PlaytestScenario(),()=>game.RestorePreviousScenarioDraft(),()=>game.CloseScenarioEditor()};
-            for(int i=0;i<titles.Length;i++)Button(menuPanel,titles[i],new Rect(20+i*130,62,120,46),actions[i]);
+            for(int i=0;i<titles.Length;i++)
+            {
+                var tool=Button(menuPanel,titles[i],new Rect(20+i*130,62,120,46),actions[i]);
+                if(titles[i]=="EXPORT")tool.GetComponentInChildren<Text>().text="Export map";
+                bool play=titles[i]=="PLAYTEST";
+                EnamelCaption(tool,play);
+                if(play)MenuLine(tool.transform,new Rect(16,43,88,2),MenuBrass);
+                if(i==4||i==6||i==8||i==10)MenuLine(menuPanel,new Rect(15+i*130,74,1,22),MenuStroke);
+            }
+            MenuLine(menuPanel,new Rect(268,150,1,515),MenuStroke);
             for(int i=0;i<editorPages069.Length;i++)
             {
-                string page=editorPages069[i];Button(menuPanel,(page==editorPage069?"▸ ":"")+editorPageTitles069[i],new Rect(16,151+i*53,248,44),()=>{editorPage069=page;editorSelected069="";editorPoint069=-1;ShowScenarioEditor();});
+                string page=editorPages069[i];bool selected=page==editorPage069;
+                var entry=Button(menuPanel,(selected?"▸ ":"")+editorPageTitles069[i],new Rect(16,151+i*53,248,44),()=>{editorPage069=page;editorSelected069="";editorPoint069=-1;ShowScenarioEditor();});
+                var caption=EnamelCaption(entry,selected,40);
+                caption.text=editorPageTitles069[i];
+                var emblem=DecisionGlyph(entry.transform,new Rect(3,2,40,40),editorPageGlyphs069[i]);
+                emblem.color=selected?MenuText:MenuBrass;
+                if(selected)
+                {
+                    entry.GetComponent<Image>().color=new Color(.09f,.18f,.23f);
+                    MenuLine(entry.transform,new Rect(0,2,2,40),MenuBrass);
+                }
             }
-            Button(menuPanel,"DRAFT HISTORY",new Rect(22,626,236,40),ShowEditorDraftHistory069);
+            MenuLine(menuPanel,new Rect(22,620,236,1),MenuStroke);
+            EnamelCaption(Button(menuPanel,"DRAFT HISTORY",new Rect(22,626,236,40),ShowEditorDraftHistory069),false);
             Label(menuPanel,"VIEW FROM ABOVE\nNorth is up. Click to select; drag\nto paint or move the selected item.\n\nUNDO: Ctrl/Cmd+Z\nREDO: Ctrl/Cmd+Y\nSAVE: Ctrl/Cmd+S\n\nPlaytest runs an owned copy.\nReturn to editor keeps this draft.",new Rect(22,675,235,215),15,muted);
             Label(menuPanel,"MAP CANVAS · "+editorPageTitles069[Array.IndexOf(editorPages069,editorPage069)],new Rect(284,122,640,30),18,gold);
+            var chart=Panel(menuPanel,"Chart mounting",new Rect(278,154,652,652),new Color(.06f,.11f,.14f));
+            chart.GetComponent<Image>().raycastTarget=false;Gilt(chart);
             var map=Rect(menuPanel,"Editable map canvas",new Rect(284,160,640,640));
             editorMapImage069=map.gameObject.AddComponent<RawImage>();editorMapImage069.color=Color.white;
             var input=map.gameObject.AddComponent<ScenarioEditorInput>();input.Begin=BeginEditorGesture069;input.Move=MoveEditorGesture069;input.End=EndEditorGesture069;
-            editorInspector069=Panel(menuPanel,"Workshop inspector",new Rect(944,122,636,678),panelColor);
+            editorInspector069=Panel(menuPanel,"Workshop inspector",new Rect(944,122,636,678),new Color(.043f,.09f,.128f));
+            MenuLine(menuPanel,new Rect(944,122,636,1),MenuStroke);
+            MenuLine(menuPanel,new Rect(944,799,636,1),MenuStroke);
             editorStatus069=Label(menuPanel,"",new Rect(284,812,1296,72),16,muted);editorStatus069.supportRichText=false;
             RenderEditorMap069();RefreshEditorInspector069();RefreshEditorStatus069();ApplyPreferences();
         }
@@ -60,8 +97,8 @@ namespace Frontier
         {
             if(menuPanel==null||!game.ScenarioEditorOpen)return;
             var size=CanvasSize;float fit=Mathf.Min(1,size.x/1600,size.y/900);
-            var panel=(RectTransform)menuPanel;panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(.5f,1);
-            panel.sizeDelta=new Vector2(1600,900);panel.anchoredPosition=new Vector2(0,-Mathf.Max(0,(size.y-900*fit)*.5f));panel.localScale=Vector3.one*fit;
+            var panel=(RectTransform)menuPanel;panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(.5f,.5f);
+            panel.sizeDelta=new Vector2(1600,900);panel.anchoredPosition=Vector2.zero;panel.localScale=Vector3.one*fit;
         }
         void RefreshEditorStatus069()
         {
@@ -130,9 +167,13 @@ namespace Frontier
         }
         InputField EditorInput069(Transform parent,string title,string text,Rect rect,int limit=100)
         {
-            var pane=Rect(parent,title,rect);pane.gameObject.AddComponent<Image>().color=background;
+            var pane=Rect(parent,title,rect);var surface=pane.gameObject.AddComponent<Image>();
+            surface.color=new Color(.025f,.061f,.089f);
             var input=pane.gameObject.AddComponent<InputField>();var label=Label(pane,"",new Rect(9,7,rect.width-18,rect.height-12),17,translate:false);label.supportRichText=false;
-            input.textComponent=label;input.characterLimit=limit;input.text=text??"";input.selectionColor=new Color(.6f,.7f,.45f,.5f);
+            input.targetGraphic=surface;input.textComponent=label;input.characterLimit=limit;input.text=text??"";
+            input.selectionColor=new Color(.77f,.59f,.29f,.45f);
+            input.customCaretColor=true;input.caretColor=MenuBrass;
+            MenuLine(pane,new Rect(0,rect.height-1,rect.width,1),MenuStroke);
             return input;
         }
         void BeginEditorGesture069(Vector2 point)
@@ -186,23 +227,69 @@ namespace Frontier
                 d.heightsCm[i]=Mathf.Clamp(height,-2000,10000);editorGestureChanged069|=d.heightsCm[i]!=gestureBase069.heightsCm[i];
             }
         }
+        // Draw at three samples per metre while retaining the original 128 m
+        // editing grid. Reuse the backing store across brush gestures.
+        const int WorkshopSamples=3,WorkshopPixels=128*WorkshopSamples;
+        Color32[] chartPixels;
         void RenderEditorMap069()
         {
             if(editorMapImage069==null||game.ScenarioEditor==null)return;
-            if(editorMap069==null)editorMap069=new Texture2D(128,128,TextureFormat.RGBA32,false){name="Workshop terrain preview",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
-            var doc=EditorDocument069;var pixels=new Color32[128*128];
+            if(editorMap069==null)
+            {
+                editorMap069=new Texture2D(WorkshopPixels,WorkshopPixels,TextureFormat.RGBA32,false)
+                    {name="Workshop terrain preview",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
+                chartPixels=new Color32[WorkshopPixels*WorkshopPixels];
+            }
+            var doc=EditorDocument069;var pixels=chartPixels;
             for(int y=0;y<128;y++)for(int x=0;x<128;x++)
             {
-                int i=x+y*128;float level=doc.heightsCm[x+y*129]*.01f;Color baseColor=doc.surfaces[i]==1?new Color(.65f,.56f,.38f):doc.surfaces[i]==2?new Color(.38f,.31f,.23f):doc.surfaces[i]==3?new Color(.40f,.43f,.44f):new Color(.35f,.46f,.26f);
-                float shade=Mathf.Clamp(1+level*.014f+(doc.heightsCm[x+1+y*129]-doc.heightsCm[x+y*129])*.0008f,.45f,1.55f);pixels[i]=baseColor*shade;
+                int i=x+y*128,at=x+y*129;
+                var ground=doc.surfaces[i] switch
+                {
+                    1=>new Color(.71f,.6f,.38f),2=>new Color(.49f,.38f,.26f),
+                    3=>new Color(.42f,.45f,.45f),_=>new Color(.35f,.46f,.30f)
+                };
+                float slope=doc.heightsCm[at+1]-doc.heightsCm[at+129];
+                float shade=Mathf.Clamp(.91f+doc.heightsCm[at]*.00014f+slope*.0009f,.46f,1.36f);
+                Color32 terrain=ground*(shade+.18f*Mathf.PerlinNoise(x*.08f+5,y*.08f+7));
+                terrain.a=255;
+                for(int dy=0;dy<WorkshopSamples;dy++)
+                {
+                    int start=(y*WorkshopSamples+dy)*WorkshopPixels+x*WorkshopSamples;
+                    for(int dx=0;dx<WorkshopSamples;dx++)pixels[start+dx]=terrain;
+                }
             }
-            void Dot(Vector2 p,Color32 color,int radius=1){int cx=Mathf.RoundToInt(p.x),cy=Mathf.RoundToInt(p.y);for(int y=Mathf.Max(0,cy-radius);y<=Mathf.Min(127,cy+radius);y++)for(int x=Mathf.Max(0,cx-radius);x<=Mathf.Min(127,cx+radius);x++)if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=radius*radius)pixels[x+y*128]=color;}
-            void Line(Vector2 a,Vector2 b,Color32 color,int radius=0){int n=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(a,b)*2));for(int i=0;i<=n;i++)Dot(Vector2.Lerp(a,b,i/(float)n),color,radius);}
+            void Dot(Vector2 point,Color32 color,float size=1)
+            {
+                int cx=Mathf.RoundToInt(point.x*WorkshopSamples-.5f),cy=Mathf.RoundToInt(point.y*WorkshopSamples-.5f);
+                int radius=Mathf.Max(1,Mathf.RoundToInt(size*WorkshopSamples));
+                for(int y=Mathf.Max(0,cy-radius);y<=Mathf.Min(WorkshopPixels-1,cy+radius);y++)
+                for(int x=Mathf.Max(0,cx-radius);x<=Mathf.Min(WorkshopPixels-1,cx+radius);x++)
+                    if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=radius*radius)pixels[x+y*WorkshopPixels]=color;
+            }
+            void Line(Vector2 a,Vector2 b,Color32 color,int radius=0)
+            {
+                int n=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(a,b)*(radius==0?WorkshopSamples:2)));
+                for(int i=0;i<=n;i++)Dot(Vector2.Lerp(a,b,i/(float)n),color,radius);
+            }
             foreach(var r in doc.rivers)
             {
                 var channel=r.smooth?MapLayout.Sample(r.points,r.halfWidths):new RiverChannel(r.points,r.halfWidths);
+                for(int pass=0;pass<3;pass++)
                 for(int i=1;i<channel.Centers.Length;i++)
-                {int n=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(channel.Centers[i-1],channel.Centers[i])*2));for(int j=0;j<=n;j++){float t=j/(float)n;Dot(Vector2.Lerp(channel.Centers[i-1],channel.Centers[i],t),new Color32(36,99,135,255),Mathf.CeilToInt(Mathf.Lerp(channel.HalfWidths[i-1],channel.HalfWidths[i],t)));}}
+                {
+                    int n=Mathf.Max(1,Mathf.CeilToInt(Vector2.Distance(channel.Centers[i-1],channel.Centers[i])*2));
+                    for(int j=0;j<=n;j++)
+                    {
+                        float t=j/(float)n;
+                        float width=Mathf.Lerp(channel.HalfWidths[i-1],channel.HalfWidths[i],t);
+                        float radius=pass==0?width+.45f:pass==1?width:width-.82f;
+                        if(radius<=0)continue;
+                        var tint=pass==0?new Color32(200,182,132,255):
+                            pass==1?new Color32(78,148,153,255):new Color32(34,83,112,255);
+                        Dot(Vector2.Lerp(channel.Centers[i-1],channel.Centers[i],t),tint,radius);
+                    }
+                }
             }
             foreach(var b in doc.bridges){var normal=new Vector2(-b.direction.y,b.direction.x);Line(b.center-b.direction*(b.halfLength+b.rampLength),b.center+b.direction*(b.halfLength+b.rampLength),new Color32(195,164,89,255),Mathf.CeilToInt(b.halfWidth));Line(b.center-normal*b.halfWidth,b.center+normal*b.halfWidth,Color.white);}
             for(int i=1;i<doc.tradeRoute.Length;i++)Line(doc.tradeRoute[i-1],doc.tradeRoute[i],new Color32(203,176,130,255),0);

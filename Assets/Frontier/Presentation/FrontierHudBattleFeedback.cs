@@ -21,8 +21,13 @@ namespace Frontier
 
         private void BuildBattleTooltip()
         {
-            battleTooltip=Panel(gamePanel,"Tooltips",new Rect(1130,220,450,85),new Color(.075f,.067f,.048f,.97f),true);
+            // The map exists now. Extend its bezel out over the old four-pixel rim
+            // without scaling, masking or intercepting the interactive map.
+            var bezel=Rect(minimapRect,"Chart bezel",new Rect(-4,-4,minimapRect.sizeDelta.x+8,minimapRect.sizeDelta.y+8));
+            Gilt(bezel);
+            battleTooltip=Panel(gamePanel,"Tooltips",new Rect(1130,220,450,85),BattleEnamel,true);
             battleTooltip.GetComponent<Image>().raycastTarget=false;
+            Gilt(battleTooltip,true);
             help=Label(battleTooltip,"",new Rect(14,11,422,63),15,ink);
             help.font=cjkFont??font;
             help.verticalOverflow=VerticalWrapMode.Truncate;
@@ -82,8 +87,9 @@ namespace Frontier
                 // A passive overlay cannot change any interactive hit target.
                 // Preserve pending layout state so hovering does not delay a click.
                 bool layoutWasDirty=uiLayoutDirty;int layoutFrame=uiLayoutFrame;
-                modalTooltip=Panel(modal,"Card tooltip",new Rect(0,0,420,100),new Color(.075f,.067f,.048f,.98f),true);
+                modalTooltip=Panel(modal,"Card tooltip",new Rect(0,0,420,100),BattleEnamel,true);
                 modalTooltip.GetComponent<Image>().raycastTarget=false;
+                Gilt(modalTooltip,true);
                 modalTooltipText=Label(modalTooltip,"",new Rect(14,11,392,78),15,ink);
                 modalTooltipText.font=cjkFont??font;modalTooltipText.raycastTarget=false;
                 modalTooltipText.verticalOverflow=VerticalWrapMode.Truncate;
@@ -109,7 +115,7 @@ namespace Frontier
         {
             int newline=text.IndexOf('\n');
             if(newline<=0||newline>80)return text;
-            return "<b><color=#D7BC82>"+text.Substring(0,newline)+"</color></b>"+text.Substring(newline);
+            return "<b><color=#EAC685>"+text.Substring(0,newline)+"</color></b>"+text.Substring(newline);
         }
     }
 }

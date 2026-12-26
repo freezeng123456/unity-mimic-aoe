@@ -11,6 +11,36 @@ namespace Frontier
         Button briefingOptional;
         float nextGuideRefresh;
         int guideRevision=-1,captionRevision=-1;
+        static int MissionIllustration(GuidedPlayDefinition mission)
+        {
+            switch(mission.Id)
+            {
+                case "campaign_estuary": case RiverContent070.Convoy: case RiverContent070.Retreat:
+                case "lesson_shipments": case "lesson_transport": case ClassicCivilizationTactics084.Dutch: return 0;
+                case "campaign_supply": case "lesson_economy": case "lesson_allies":
+                case ClassicCivilizationRoutes084.Dutch: case ClassicCivilizationTactics084.British: return 2;
+                case RiverContent070.Scout: case HistoricalMonongahela119.Id: case "lesson_selection":
+                case "lesson_targeting": case ClassicCivilizationRoutes084.French: case ClassicCivilizationTactics084.French: return 3;
+                default:return 1;
+            }
+        }
+
+        void MissionEntry(Transform box,int row,GuidedPlayDefinition mission,string key,bool unlocked=true)
+        {
+            // Preserve the original input identifier independently of the two visible lines.
+            var entry=Button(box,key,new Rect(25,144+row*120,815,108),()=>game.StartGuided(mission.Id),mission.StartingSetupDescription,unlocked);
+            var heading=entry.GetComponentInChildren<FrontierInterfaceText>();
+            int split=key.IndexOf('\n');
+            heading.text=key.Substring(0,split);
+            Position(heading.rectTransform,118,9,682,36);
+            heading.fontSize=22;heading.alignment=TextAnchor.MiddleLeft;
+            heading.color=unlocked?gold:MenuSoftText;
+            Chronicle(entry.transform,new Rect(10,9,90,90),MissionIllustration(mission));
+            var body=Label(entry.transform,key.Substring(split+1),new Rect(118,45,678,55),17,unlocked?MenuText:MenuSoftText);
+            body.resizeTextForBestFit=true;body.resizeTextMinSize=14;body.resizeTextMaxSize=17;
+            body.verticalOverflow=VerticalWrapMode.Truncate;
+        }
+
         public void ShowClassicCivilizations()
         {
             if(game.IsLan){game.Notify("Leave LAN play before opening civilization practice");return;}
@@ -23,7 +53,7 @@ namespace Frontier
             {
                 var d=GuidedPlayCatalog.Find(routes[i]);bool unlocked=game.Progress.IsUnlocked(d.Id);
                 string status=game.Progress.IsCompleted(d.Id)?"[已完成] ":unlocked?"":"[未解锁] ";
-                Button(box,status+titles[i]+"\n"+descriptions[i],new Rect(25,144+i*120,815,108),()=>game.StartGuided(d.Id),d.StartingSetupDescription,unlocked);
+                MissionEntry(box,i,d,status+titles[i]+"\n"+descriptions[i],unlocked);
             }
             Button(box,"战术遭遇 / 受控兵力",new Rect(25,648,535,48),ShowClassicTactics084,"独立受控时代与原始兵力，不替代正常发展路线。");
             Button(box,"BACK / 返回主菜单",new Rect(590,648,250,48),()=>{CloseModal();ShowMenu();});
@@ -36,7 +66,7 @@ namespace Frontier
             int i=0;foreach(var d in ClassicCivilizationTactics084.Definitions())
             {
                 string status=game.Progress.IsCompleted(d.Id)?"[已完成] ":"";
-                Button(box,status+d.Title+"\n"+d.Description,new Rect(25,144+i*120,815,108),()=>game.StartGuided(d.Id),d.StartingSetupDescription);i++;
+                MissionEntry(box,i++,d,status+d.Title+"\n"+d.Description);
             }
             Button(box,"发展练习 / 正常时代 I 开局",new Rect(25,648,535,48),ShowClassicCivilizations);
             Button(box,"BACK / 返回主菜单",new Rect(590,648,250,48),()=>{CloseModal();ShowMenu();});
@@ -60,21 +90,23 @@ namespace Frontier
                 default:
                     title="GUIDED LESSONS";description="七项操作课程与四国付费发展路线。新路线从真实时代 I 经营起步。";break;
             }
-            var box=Modal(title,720);
+            int rows=Mathf.Clamp(items.Count-page*4,1,4);
+            int footer=168+120*rows;
+            var box=Modal(title,footer+72);
             Label(box,description,new Rect(25,76,820,55),18,muted);
             for(int i=0;i<4&&page*4+i<items.Count;i++)
             {
                 var d=items[page*4+i];bool unlocked=game.Progress.IsUnlocked(d.Id);
                 var label=(game.Progress.IsCompleted(d.Id)?"[COMPLETED] ":unlocked?"":"[LOCKED] ")+d.Title+"\n"+d.Description;
                 if(!unlocked)label+="\nRequires: "+GuidedPlayCatalog.Find(d.UnlockAfterId)?.Title;
-                Button(box,label,new Rect(25,144+i*120,815,108),()=>game.StartGuided(d.Id),d.StartingSetupDescription,unlocked);
+                MissionEntry(box,i,d,label,unlocked);
             }
             if(pages>1)
             {
-                Button(box,"PREVIOUS",new Rect(25,648,200,48),()=>ShowGuidedLibrary(kind,page-1),"",page>0);
-                Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(245,648,200,48),()=>ShowGuidedLibrary(kind,page+1),"",page+1<pages);
+                Button(box,"PREVIOUS",new Rect(25,footer,200,48),()=>ShowGuidedLibrary(kind,page-1),"",page>0);
+                Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(245,footer,200,48),()=>ShowGuidedLibrary(kind,page+1),"",page+1<pages);
             }
-            Button(box,"MENU",new Rect(645,648,195,48),()=>{CloseModal();ShowMenu();});
+            Button(box,"MENU",new Rect(645,footer,195,48),()=>{CloseModal();ShowMenu();});
         }
         void AddGuidedHud()
         {
@@ -115,11 +147,17 @@ namespace Frontier
         public void ShowGuidedBriefing()
         {
             var s=game.Guided;if(s==null)return;var box=Modal(s.Definition.Title,720);
-            Label(box,s.StartingSetupDescription,new Rect(25,77,820,100),19,muted);
-            briefingChecklist=Label(box,GuidedChecklistText(s,out var optionalPoint),new Rect(25,188,820,350),s.Checklist.Count>9?15:19,gold);
+            Chronicle(box,new Rect(29,83,140,140),MissionIllustration(s.Definition));
+            var setup=Label(box,s.StartingSetupDescription,new Rect(190,78,651,151),s.StartingSetupDescription.Length>150?15:17,MenuText);
+            setup.alignment=TextAnchor.MiddleLeft;
+            Label(box,"Objectives",new Rect(30,237,170,34),21,gold);
+            MenuLine(box,new Rect(185,254,655,1),MenuStroke);
+            briefingChecklist=Label(box,GuidedChecklistText(s,out var optionalPoint),new Rect(31,273,808,278),s.Checklist.Count>9?15:19,MenuText);
             briefingChecklist.supportRichText=false;
             briefingOptional=null;
-            Label(box,"Use your normal unit and building controls. Save/Load preserves this attempt and checklist. Retry creates a new attempt on the same seed.",new Rect(25,550,815,60),18,muted);
+            MenuLine(box,new Rect(30,553,810,1),MenuStroke);
+            var hint=Label(box,"Save to keep this attempt and its objectives. Retry starts again on the same map.",new Rect(30,565,810,52),17,muted);
+            hint.alignment=TextAnchor.MiddleLeft;
             Button(box,"LOCATE",new Rect(25,640,250,52),()=>{CloseModal();game.Controls.Focus(s.ObjectivePoint);});
             if(optionalPoint.HasValue)
                 briefingOptional=Button(box,"LOCATE OPTIONAL",new Rect(310,640,245,52),()=>
@@ -161,8 +199,13 @@ namespace Frontier
             var box=Modal(s.Status==GuidedPlayStatus.Completed?"CHALLENGE COMPLETED":"CHALLENGE FAILED",640);
             var result=new StringBuilder(s.Definition.Title).Append('\n').Append(s.Reason);
             AppendGuidedSideGoals(result,false);
-            Label(box,result.ToString(),new Rect(25,90,820,130),23,gold);
-            Label(box,s.StartingSetupDescription+"\nThis result belongs to this authored challenge and its stated starting conditions.",new Rect(25,245,820,100),18,muted);
+            Chronicle(box,new Rect(29,88,164,164),MissionIllustration(s.Definition));
+            var report=Label(box,result.ToString(),new Rect(215,82,625,174),22,gold);
+            report.alignment=TextAnchor.MiddleLeft;
+            report.resizeTextForBestFit=true;report.resizeTextMinSize=15;report.resizeTextMaxSize=22;
+            MenuLine(box,new Rect(30,267,810,1),MenuStroke);
+            var setup=Label(box,s.StartingSetupDescription,new Rect(30,277,810,96),s.StartingSetupDescription.Length>150?15:16,muted);
+            setup.alignment=TextAnchor.MiddleLeft;
             bool next=s.Status==GuidedPlayStatus.Completed&&!string.IsNullOrEmpty(s.NextId)&&game.Progress.IsUnlocked(s.NextId);
             Button(box,"RETRY",new Rect(25,385,397,60),()=>game.StartGuided(s.Definition.Id));
             Button(box,"NEXT",new Rect(443,385,397,60),()=>game.StartGuided(s.NextId),"",next);
@@ -173,16 +216,19 @@ namespace Frontier
         public void ShowRoster()
         {
             if(game.IsLan){ShowLanLobby();return;}
-            var box=Modal("LOCAL PLAYERS & TEAMS",660);
+            var roster=game.RosterCivilizations();var teams=game.RosterTeams();
+            int height=348+roster.Length*78;
+            var box=Modal("LOCAL PLAYERS & TEAMS",height);
             Button(box,game.SkirmishModeLabel,new Rect(25,82,815,54),()=>{game.CycleSkirmishMode();ShowRoster();});
             Label(box,"You control your local slot. Other slots use the selected AI difficulty. Allies share sight; economies and unit control remain separate.",new Rect(25,148,815,70),18,muted);
-            var roster=game.RosterCivilizations();var teams=game.RosterTeams();
             for(int i=0;i<roster.Length;i++)
             {
                 int slot=i;string role=i==game.LocalPlayerSlot?"YOU":teams[i]==teams[game.LocalPlayerSlot]?"ALLY AI":"ENEMY AI";
-                Button(box,"SLOT "+(i+1)+" · TEAM "+(teams[i]+1)+" · "+role+"\n"+(game.Rules.Civ(roster[i])?.name??"CHOOSE CIVILIZATION"),new Rect(25,233+i*78,815,66),()=>ShowRosterCivilizations(slot,0));
+                var row=Button(box,"SLOT "+(i+1)+" · TEAM "+(teams[i]+1)+" · "+role+"\n"+(game.Rules.Civ(roster[i])?.name??"CHOOSE CIVILIZATION"),new Rect(25,233+i*78,815,66),()=>ShowRosterCivilizations(slot,0));
+                Position(row.GetComponentInChildren<Text>().rectTransform,80,3,720,60);
+                Insignia(row.transform,new Rect(8,6,54,54),roster[i]);
             }
-            Button(box,"DONE",new Rect(25,575,815,55),()=>{CloseModal();ShowMenu();});
+            Button(box,"DONE",new Rect(25,height-85,815,55),()=>{CloseModal();ShowMenu();});
         }
         void ShowRosterCivilizations(int slot,int page)
         {
@@ -190,7 +236,8 @@ namespace Frontier
             var box=Modal("CIVILIZATION FOR SLOT "+(slot+1),650);
             for(int i=0;i<4&&page*4+i<civs.Length;i++)
             {
-                var d=civs[page*4+i];Button(box,d.name+"\n"+d.description,new Rect(25+(i%2)*414,100+(i/2)*208,400,190),()=>{game.SetRosterCivilization(slot,d.id);ShowRoster();});
+                var d=civs[page*4+i];var choice=Button(box,d.name+"\n"+d.description,new Rect(25+(i%2)*414,100+(i/2)*208,400,190),()=>{game.SetRosterCivilization(slot,d.id);ShowRoster();});
+                DescribeCivilization(choice,d,false);
             }
             Button(box,"PREVIOUS",new Rect(25,548,240,55),()=>ShowRosterCivilizations(slot,page-1),"",page>0);
             Button(box,"NEXT",new Rect(280,548,240,55),()=>ShowRosterCivilizations(slot,page+1),"",page+1<pages);

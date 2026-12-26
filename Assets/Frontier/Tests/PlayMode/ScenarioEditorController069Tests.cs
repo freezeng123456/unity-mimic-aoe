@@ -458,9 +458,9 @@ namespace Frontier.Tests
             {
                 var settings=game.Settings.Current;settings.uiScale=scale;Assert.IsTrue(game.Settings.TryUpdate(settings,out string reason),reason);
                 game.Hud.ShowMenu();yield return ReadyUi();
-                var menu=(RectTransform)UiButton("LOAD SAVED MATCH","Main menu").transform.parent;
+                var menu=(RectTransform)UiButton("LOAD SAVED MATCH","Main menu rail").transform.parent;
                 var buttons=menu.GetComponentsInChildren<Button>().Where(b=>b.isActiveAndEnabled).ToArray();
-                Assert.AreEqual(9,buttons.Count(b=>b.transform.parent==menu),"All nine main menu entries must remain present");
+                Assert.AreEqual(12,buttons.Count(b=>b.transform.parent==menu),"All eleven entries and Quit must remain present");
                 var bounds=buttons.Select(b=>MainMenuScreenBounds069((RectTransform)b.transform)).ToArray();
                 for(int i=0;i<buttons.Length;i++)
                 {
@@ -472,14 +472,14 @@ namespace Frontier.Tests
                     Assert.GreaterOrEqual(label.yMin,bounds[i].yMin-.1f,buttons[i].name);Assert.LessOrEqual(label.yMax,bounds[i].yMax+.1f,buttons[i].name);
                     for(int j=i+1;j<buttons.Length;j++)Assert.IsFalse(bounds[i].Overlaps(bounds[j]),buttons[i].name+" overlaps "+buttons[j].name+" at UI scale "+scale);
                 }
-                var load=MainMenuScreenBounds069((RectTransform)UiButton("LOAD SAVED MATCH","Main menu").transform);
-                var workshop=MainMenuScreenBounds069((RectTransform)UiButton("SCENARIO WORKSHOP","Main menu").transform);
-                Assert.AreEqual(load.width,workshop.width,.1f);Assert.AreEqual(load.yMin,workshop.yMin,.1f);Assert.Less(load.xMax,workshop.xMin);
-                yield return ClickUiButton("LOAD SAVED MATCH","Main menu");
+                var load=MainMenuScreenBounds069((RectTransform)UiButton("LOAD SAVED MATCH","Main menu rail").transform);
+                var workshop=MainMenuScreenBounds069((RectTransform)UiButton("SCENARIO WORKSHOP","Main menu rail").transform);
+                Assert.AreEqual(load.width,workshop.width,.1f);Assert.AreEqual(load.xMin,workshop.xMin,.1f);Assert.Greater(load.yMin,workshop.yMax);
+                yield return ClickUiButton("LOAD SAVED MATCH","Main menu rail");
                 Assert.IsTrue(game.Hud.ModalVisible);Assert.IsFalse(game.ScenarioEditorOpen);Assert.IsNull(game.World);
                 Assert.IsNotNull(UiButton("BACK","LOAD MATCH"),"The load hitbox must open the actual checkpoint picker");
                 yield return ClickUiButton("BACK","LOAD MATCH");
-                yield return ClickUiButton("SCENARIO WORKSHOP","Main menu");
+                yield return ClickUiButton("SCENARIO WORKSHOP","Main menu rail");
                 Assert.IsTrue(game.ScenarioEditorOpen);Assert.IsTrue(game.Hud.ScenarioCanvasVisible);Assert.IsFalse(game.Hud.ModalVisible);Assert.IsNull(game.World);
                 yield return ClickUiButton("CLOSE","Scenario workshop");Assert.IsFalse(game.ScenarioEditorOpen);yield return ReadyUi();
             }

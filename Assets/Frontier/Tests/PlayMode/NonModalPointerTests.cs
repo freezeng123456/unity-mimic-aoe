@@ -42,7 +42,7 @@ namespace Frontier.Tests
             var point=ScreenPoint(worker.position,1);AssertWorldPoint(point);
             yield return Click(point);AssertFresh();
             Assert.AreEqual(worker.id,game.Controls.FirstSelected?.id,"A distinct ground click after training must select the worker immediately");
-            yield return Press(Key.B);Assert.IsTrue(game.Hud.ModalVisible);
+            yield return Press(Key.B);Assert.IsTrue(game.Hud.IsConstructionPaletteOpen);Assert.IsFalse(game.Hud.ModalVisible);
             Assert.AreEqual(before+1,Payments());Assert.AreEqual(1,town.queue.Count);
         }
 

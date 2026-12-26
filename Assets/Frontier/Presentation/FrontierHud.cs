@@ -62,7 +62,7 @@ namespace Frontier
         public string Help="";
         private RectTransform captionRail,tacticalConsole,battleSelectionConsole;
         private bool contextLineVisible;
-        private readonly Color background=new Color(.055f,.045f,.032f,.98f),panelColor=new Color(.12f,.10f,.073f,.97f),gold=new Color(.79f,.68f,.45f),ink=new Color(.91f,.88f,.79f),muted=new Color(.66f,.63f,.55f);
+        private readonly Color background=new Color(.042f,.072f,.104f,.99f),panelColor=new Color(.082f,.13f,.17f,.96f),gold=new Color(.94f,.79f,.51f),ink=new Color(.95f,.93f,.86f),muted=new Color(.76f,.78f,.77f);
         public void Initialize(GameController controller)
         {
             game=controller;traceInput=Array.IndexOf(Environment.GetCommandLineArgs(),"-frontierInputTrace")>=0;font=Resources.Load<Font>("Fonts/NotoSans-Regular");cjkFont=Resources.Load<Font>("Fonts/NotoSansCJKsc-Regular");
@@ -211,6 +211,8 @@ namespace Frontier
             var t=Panel(parent,text,r,new Color(.20f,.16f,.105f));var button=t.gameObject.AddComponent<Button>();button.interactable=enabled;
             var colors=button.colors;colors.normalColor=Color.white;colors.highlightedColor=new Color(1.35f,1.28f,.95f);colors.pressedColor=gold;colors.disabledColor=new Color(.45f,.42f,.35f);button.colors=colors;
             var label=Label(t,text,new Rect(10,8,r.width-20,r.height-12),15);label.alignment=TextAnchor.MiddleLeft;
+            if(modal!=null && parent.IsChildOf(modal) && r.width>=82 && !(parent.name=="PLAYER SETTINGS" && r.y==78))
+                DressCommand(button,r,text=="CONTINUE"||text=="RESUME"||text=="DONE"||text=="SAVE SETTINGS"||text=="START");
             if(traceInput){var trace=t.gameObject.AddComponent<FrontierUiTrace>();trace.game=game;}
             button.onClick.AddListener(()=>
             {
@@ -238,15 +240,17 @@ namespace Frontier
         private void ShowCivilizations(bool opponent,int page)
         {
             var civs=game.Rules.civs;int pages=Mathf.Max(1,Mathf.CeilToInt(civs.Length/4f));page=Mathf.Clamp(page,0,pages-1);
-            var box=Modal(opponent?"CHOOSE OPPONENT CIVILIZATION":"CHOOSE YOUR CIVILIZATION",650);
+            int height=civs.Length-page*4<=2?452:650;
+            var box=Modal(opponent?"CHOOSE OPPONENT CIVILIZATION":"CHOOSE YOUR CIVILIZATION",height);
             Label(box,"Each civilization has its own economy, units, cards and age choices.",new Rect(25,75,820,45),18,muted);
             for(int i=0;i<4&&page*4+i<civs.Length;i++)
             {
                 var civ=civs[page*4+i];bool chosen=civ.id==(opponent?game.OpponentCivilization:game.PlayerCivilization);
-                Button(box,(chosen?"[SELECTED] ":"")+civ.name.ToUpperInvariant()+"\n\n"+civ.description,new Rect(25+(i%2)*414,135+(i/2)*198,400,184),()=>{game.SetRosterCivilization(opponent?1:0,civ.id);ShowMenu();},TraditionLocation(civ.id)+"\n"+World.TraditionFor(civ.id).description);
+                var entry=Button(box,(chosen?"[SELECTED] ":"")+civ.name.ToUpperInvariant()+"\n\n"+civ.description,new Rect(25+(i%2)*414,135+(i/2)*198,400,184),()=>{game.SetRosterCivilization(opponent?1:0,civ.id);ShowMenu();},TraditionLocation(civ.id)+"\n"+World.TraditionFor(civ.id).description);
+                DescribeCivilization(entry,civ,chosen);
             }
-            Button(box,"PREVIOUS",new Rect(25,560,210,55),()=>ShowCivilizations(opponent,page-1),"",page>0);
-            Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(255,560,210,55),()=>ShowCivilizations(opponent,page+1),"",page+1<pages);
+            Button(box,"PREVIOUS",new Rect(25,height-90,210,55),()=>ShowCivilizations(opponent,page-1),"",page>0);
+            Button(box,"NEXT "+(page+1)+"/"+pages,new Rect(255,height-90,210,55),()=>ShowCivilizations(opponent,page+1),"",page+1<pages);
         }
         private void ShowDeckEditor(int page)
         {
@@ -878,7 +882,9 @@ namespace Frontier
             }
             // Keep squad controls stable without covering commands already added
             // by a unit with several deployment or movement options.
-            if(e.def.kind==EntityKind.Unit)n=Mathf.Max(n,5);
+            // A combat selection can gain or lose Formation and Melee Mode
+            // when the lead unit changes. Leave room for both in the first slots.
+            if(e.def.kind==EntityKind.Unit)n=Mathf.Max(n,!e.Worker&&game.Controls.HasCombatSelection?7:5);
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
@@ -1116,8 +1122,26 @@ namespace Frontier
             // Results may open before this component's next Update. Their
             // background objective summary must show this very terminal state.
             if(!game.InMenu&&game.World!=null)RefreshObjectiveSummary(game.World);
-            CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.025f,.05f,.06f,.78f));Fill(dim);modal=dim;
-            var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);Label(box,title,new Rect(25,22,740,40),29,gold);Button(box,"X",new Rect(798,15,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});return box;
+            CloseModal();var dim=Panel(root,"Modal dim",new Rect(0,0,1600,900),new Color(.014f,.026f,.054f,.70f));Fill(dim);modal=dim;
+            var box=Panel(dim,title,new Rect(365,95,870,height),background);CenterModal(box,height);
+            BindCover(box);
+            var heading=Label(box,title,new Rect(48,17,726,46),29,gold);
+            heading.SetLatinFont(menuTitleFont??font);
+            heading.alignment=TextAnchor.MiddleLeft;
+            heading.resizeTextForBestFit=true;heading.resizeTextMinSize=16;heading.resizeTextMaxSize=29;
+            heading.horizontalOverflow=HorizontalWrapMode.Wrap;heading.verticalOverflow=VerticalWrapMode.Truncate;
+            TitleRule(box,20,67,830);
+            var close=Button(box,"X",new Rect(777,18,48,43),()=>{if(onClose!=null)onClose();else{CloseModal();if(game.InMenu)ShowMenu();}});
+            var cross=close.GetComponentInChildren<FrontierInterfaceText>();
+            Position(cross.rectTransform,0,0,48,43);cross.alignment=TextAnchor.MiddleCenter;
+            cross.SetLiteral("×");cross.color=gold;cross.fontSize=31;
+            close.GetComponent<Image>().color=Color.clear;
+            close.targetGraphic=cross;
+            var colors=close.colors;
+            colors.highlightedColor=new Color(1,.69f,.4f);
+            colors.pressedColor=new Color(.82f,.44f,.28f);
+            close.colors=colors;
+            return box;
         }
         public void CloseModal(){modalGeneration++;briefingChecklist=null;briefingOptional=null;deckSetupBack=null;CloseLanModal();CloseMarket073();CloseCommercePanels();CloseConsulate109();CloseDojo112();CloseBannerArmies113();mobileRecruitmentBox111=null;ageChoicesBox111=null;replayLibraryVisible=false;waitingBinding=PlayerAction.None;bindingPrompt=null;neutralModalSite=-1;neutralModalEmbassy=0;neutralModalSignature="";MarkUiLayoutDirty();homeTransit=null;homeTitle=null;homeDestination108=null;homeButtons.Clear();homeCards.Clear();homeReasons.Clear();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}Help="";}
         public void ShowGroups()
@@ -1634,14 +1658,35 @@ namespace Frontier
             if(game.IsWatching){if(paused)ShowReplayOptions();else CloseModal();return;}
             if(!paused){CloseModal();return;}var box=Modal("MATCH PAUSED",700,()=>game.TogglePause());
             string reason=game.PausedForFocusLoss?"Paused when you left the game window. Resume when ready.":"Simulation time is stopped. The cursor is free.";
-            Label(box,reason,new Rect(25,83,800,50),20);
-            Button(box,"RESUME",new Rect(25,150,397,65),()=>game.TogglePause());Button(box,"RESTART",new Rect(443,150,397,65),()=>game.RetryCurrentMatch());
-            Button(box,game.Muted?"SOUND: OFF":"SOUND: ON",new Rect(25,240,397,65),()=>{game.Muted=!game.Muted;ShowPause(true);});Button(box,"RESIGN",new Rect(443,240,397,65),()=>{CloseModal();game.Resign();});
-            Button(box,game.EnvironmentSoundEnabled?"ENVIRONMENT: ON":"ENVIRONMENT: OFF",new Rect(25,330,397,65),()=>{game.EnvironmentSoundEnabled=!game.EnvironmentSoundEnabled;ShowPause(true);},"Enable or disable environmental sounds. SOUND controls all audio.");
-            Button(box,game.MusicEnabled?"MUSIC: ON":"MUSIC: OFF",new Rect(443,330,397,65),()=>{game.MusicEnabled=!game.MusicEnabled;ShowPause(true);},"Enable or disable music. SOUND controls all audio.");
-            Button(box,"SAVE MATCH",new Rect(25,421,397,65),()=>ShowSaveSlots(true));Button(box,"LOAD MATCH",new Rect(443,421,397,65),()=>ShowSaveSlots(false));
-            Button(box,game.IsScenarioPlaytest?"RETURN TO EDITOR":"RETURN TO MENU",new Rect(25,511,397,65),()=>game.ReturnToMenu());Button(box,"SETTINGS",new Rect(443,511,397,65),()=>ShowSettings());
-            Button(box,"SAVE REPLAY",new Rect(25,601,397,65),()=>game.SaveReplayAsync());Button(box,"RECORDING LIBRARY",new Rect(443,601,397,65),ShowReplayLibrary);
+            var plate=Engraving(box,"Headland",new Rect(33,91,329,433));
+            plate.uvRect=new Rect(.557f,0,.43f,1);
+            Gilt(plate.rectTransform);
+            var detail=Label(box,reason,new Rect(37,536,325,60),16,muted);
+            detail.alignment=TextAnchor.MiddleCenter;
+            var resume=Button(box,"RESUME",new Rect(33,603,329,58),()=>game.TogglePause());
+            resume.GetComponentInChildren<Text>().fontSize=21;
+            int slot=0;
+            void Item(string key,Action callback,string help="")
+            {
+                float y=87+slot*49+(slot>=4?18:0)+(slot>=8?18:0);
+                if(slot==4||slot==8)TitleRule(box,401,y-11,423);
+                var choice=Button(box,key,new Rect(401,y,423,44),callback,help);
+                choice.image.color=new Color(.14f,.25f,.33f,.18f);
+                var text=choice.GetComponentInChildren<Text>();text.fontSize=17;
+                text.alignment=TextAnchor.MiddleCenter;
+                slot++;
+            }
+            Item("SAVE MATCH",()=>ShowSaveSlots(true));
+            Item("LOAD MATCH",()=>ShowSaveSlots(false));
+            Item("SAVE REPLAY",()=>game.SaveReplayAsync());
+            Item("RECORDING LIBRARY",ShowReplayLibrary);
+            Item(game.Muted?"SOUND: OFF":"SOUND: ON",()=>{game.Muted=!game.Muted;ShowPause(true);});
+            Item(game.EnvironmentSoundEnabled?"ENVIRONMENT: ON":"ENVIRONMENT: OFF",()=>{game.EnvironmentSoundEnabled=!game.EnvironmentSoundEnabled;ShowPause(true);},"Enable or disable environmental sounds. SOUND controls all audio.");
+            Item(game.MusicEnabled?"MUSIC: ON":"MUSIC: OFF",()=>{game.MusicEnabled=!game.MusicEnabled;ShowPause(true);},"Enable or disable music. SOUND controls all audio.");
+            Item("SETTINGS",ShowSettings);
+            Item("RESTART",()=>game.RetryCurrentMatch());
+            Item("RESIGN",()=>{CloseModal();game.Resign();});
+            Item(game.IsScenarioPlaytest?"RETURN TO EDITOR":"RETURN TO MENU",()=>game.ReturnToMenu());
         }
         public void ShowSaveSlots(bool saving)
         {

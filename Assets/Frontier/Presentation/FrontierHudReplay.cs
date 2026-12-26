@@ -20,7 +20,8 @@ namespace Frontier
             if(!game.IsWatching)return;
             // Leave the battlefield open. The timeline is alongside the match
             // clock, above the production queue and away from the order panel.
-            replayPanel=Panel(gamePanel,"Replay controls",new Rect(12,3,760,41),new Color(.074f,.061f,.042f,.90f));
+            replayPanel=Panel(gamePanel,"Replay controls",new Rect(12,3,760,41),new Color(.033f,.085f,.13f,.96f));
+            Gilt(replayPanel,true);
             replayStatus=Label(replayPanel,"",new Rect(14,1,202,36),17,gold);
             replayStatus.alignment=TextAnchor.MiddleLeft;
             replayStatus.resizeTextForBestFit=true;replayStatus.resizeTextMaxSize=17;replayStatus.resizeTextMinSize=12;
@@ -29,14 +30,10 @@ namespace Frontier
             Button Control(string key,float x,float width,Action click)
             {
                 var button=Button(replayPanel,key,new Rect(x,0,width,38),click);
-                var label=button.GetComponentInChildren<Text>();
+                var label=EnamelCaption(button,false);
                 Position(label.rectTransform,3,0,width-6,37);
                 label.fontSize=17;label.alignment=TextAnchor.MiddleCenter;
                 label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=17;
-                button.GetComponent<Image>().color=Color.clear;
-                button.targetGraphic=label;
-                var colors=button.colors;colors.highlightedColor=new Color(1,.84f,.54f);
-                colors.pressedColor=MenuBrass;button.colors=colors;
                 return button;
             }
             replayPlay=Control("PLAY",224,92,()=>game.ToggleReplayPlayback());
@@ -52,6 +49,11 @@ namespace Frontier
             MenuLine(replayPanel,new Rect(1,39,758,2),MenuStroke);
             replayProgress=Panel(replayPanel,"Recorded time",new Rect(1,39,0,2),MenuBrass);
             replayProgress.GetComponent<Image>().raycastTarget=false;
+            var pointer=Panel(replayProgress,"Playback position",new Rect(0,0,5,5),MenuText);
+            pointer.anchorMin=pointer.anchorMax=new Vector2(1,.5f);
+            pointer.pivot=new Vector2(.5f,.5f);
+            pointer.localRotation=Quaternion.Euler(0,0,45);
+            pointer.GetComponent<Image>().raycastTarget=false;
             RefreshReplayHud();
         }
 
@@ -89,6 +91,12 @@ namespace Frontier
             var entries=game.ReplayEntries;int pages=Mathf.Max(1,Mathf.CeilToInt(entries.Count/4f));replayPage=Mathf.Clamp(requestedPage,0,pages-1);
             var box=Modal("RECORDING LIBRARY",720,ReplayLibraryBack);replayLibraryVisible=true;replayLibraryRevision=game.ReplayCatalogRevision;
             Label(box,game.ReplayCatalogLoading?"Reading recordings…":game.ReplayLibraryError!=""?"Library unavailable: "+game.ReplayLibraryError:entries.Count==0?"No recordings yet. Matches are recorded automatically. SAVE REPLAY exports the current segment.":"Select a recording to watch. Checkpoints and account progress remain separate.",new Rect(25,76,815,60),17,muted);
+            if(entries.Count==0&&game.ReplayLibraryError=="")
+            {
+                var harbor=Engraving(box,"Headland",new Rect(25,144,815,453));
+                harbor.color=new Color(.92f,.9f,.83f,.78f);
+                Gilt(harbor.rectTransform);
+            }
             for(int i=0;i<4&&replayPage*4+i<entries.Count;i++)
             {
                 var e=entries[replayPage*4+i];string status=e.CanOpen?(e.Incomplete?"INTERRUPTED · "+e.IncompleteReason:e.MatchEnded?"MATCH ENDED":"RECORDED SEGMENT"):e.Status+" · "+e.Error;
@@ -110,13 +118,8 @@ namespace Frontier
             Label(box,"Recorded interval · "+ReplayTime(s.StartStep)+"–"+ReplayTime(s.EndStep)+"\nP"+(game.ObserverPlayer+1)+" · "+game.World.Players[game.ObserverPlayer].civilization+"\n"+(game.WatchingDocument.incomplete?"Interrupted: "+game.WatchingDocument.incompleteReason:game.WatchingDocument.finishReason),new Rect(25,78,815,90),18,muted);
             var target=Label(box,"JUMP TO "+ReplayTime(s.CurrentStep),new Rect(25,180,815,30),20,gold);
             var track=Panel(box,"Timeline",new Rect(25,230,815,36),panelColor);var slider=track.gameObject.AddComponent<Slider>();slider.minValue=s.StartStep;slider.maxValue=Mathf.Max(s.StartStep+1,s.EndStep);slider.wholeNumbers=true;slider.value=s.CurrentStep;
-            // Slider drives child anchors; fixed dimensions belong to the
-            // containing areas so stretch does not add another track's width/height.
-            var fillArea=Rect(track,"Fill area",new Rect(11,12,793,12));
-            var handleArea=Rect(track,"Handle area",new Rect(11,0,793,36));
-            var fill=Panel(fillArea,"Track",new Rect(0,0,0,0),muted);fill.sizeDelta=Vector2.zero;fill.anchoredPosition=Vector2.zero;
-            var handle=Panel(handleArea,"Handle",new Rect(0,0,22,0),gold);handle.pivot=new Vector2(.5f,.5f);handle.sizeDelta=new Vector2(22,0);handle.anchoredPosition=Vector2.zero;
-            slider.fillRect=fill;slider.handleRect=handle;slider.targetGraphic=handle.GetComponent<Image>();slider.interactable=s.EndStep>s.StartStep;
+            FitBrassScale(slider);
+            slider.interactable=s.EndStep>s.StartStep;
             slider.onValueChanged.AddListener(v=>target.text="JUMP TO "+ReplayTime((int)v));
             Button(box,"JUMP",new Rect(25,290,397,56),()=>{game.BeginReplaySeek((int)slider.value);CloseModal();},"Seeking runs in bounded steps while the camera remains responsive.",string.IsNullOrEmpty(s.Error));
             Button(box,"FROM START",new Rect(443,290,397,56),()=>{game.BeginReplaySeek(s.StartStep);CloseModal();});

@@ -56,7 +56,11 @@ namespace Frontier
             if(initialMessage=="")initialMessage=game.SavedDecks.LoadError??"";
             var error=DeckPlanLabel(box,initialMessage,new Rect(25,568,815,72),17,gold);
             if(plans.Count==0)
-                DeckPlanLabel(box,"No saved decks for "+civilizationName+".",new Rect(25,151,815,35),20,muted);
+            {
+                Insignia(box,new Rect(363,156,144,144),game.PlayerCivilization);
+                var empty=DeckPlanLabel(box,"No saved decks for "+civilizationName+".",new Rect(25,317,815,40),20,muted);
+                empty.alignment=TextAnchor.MiddleCenter;
+            }
             for(int i=0;i<plans.Count;i++)
             {
                 var plan=plans[i];

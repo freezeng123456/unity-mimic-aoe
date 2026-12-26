@@ -201,7 +201,30 @@ namespace Frontier.Tests
             var worker=game.World.Entities.First(e=>e.Alive&&e.owner==0&&e.Worker);game.Controls.Select(worker);yield return Ready();
             var scroll=session.GetComponentsInChildren<ScrollRect>().Single(s=>s.name=="Context action viewport");
             var viewport=ScreenBounds(scroll.viewport);OnScreen(viewport,scroll.name);var actions=scroll.content.GetComponentsInChildren<Button>();
-            Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height,"Enlarged worker actions must have actual overflow to exercise scrolling");
+            var board=FindButton("BOARD SHIP");
+            if(scroll.content.rect.height<=scroll.viewport.rect.height+.1f)
+            {
+                // Compact commands fit at this scale. Verify the shipped layout
+                // before exercising drag and clipping with a one-row viewport.
+                var initial=ScreenBounds((RectTransform)board.transform);
+                Assert.GreaterOrEqual(initial.yMin,viewport.yMin-1);
+                Assert.LessOrEqual(initial.yMax,viewport.yMax+1);
+                float row=actions[0].GetComponent<RectTransform>().rect.height;
+                // Remove the vacant third row of the normal tray so the last
+                // command rests at the end of the scroll range.
+                float occupied=actions.Max(action=>
+                {
+                    var rect=(RectTransform)action.transform;
+                    return -rect.anchoredPosition.y+rect.rect.height;
+                });
+                scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,occupied);
+                scroll.viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,row);
+                scroll.verticalNormalizedPosition=1;
+                yield return Ready();
+                viewport=ScreenBounds(scroll.viewport);
+            }
+            Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height);
+            Assert.Less(ScreenBounds((RectTransform)board.transform).yMin,viewport.yMin);
             foreach(var button in actions)
             {
                 var bounds=ScreenBounds((RectTransform)button.transform);
@@ -211,7 +234,7 @@ namespace Frontier.Tests
                 Assert.IsFalse(ScreenBounds((RectTransform)actions[i].transform).Overlaps(ScreenBounds((RectTransform)actions[j].transform)),"Distinct action hitboxes must not overlap");
             float top=scroll.verticalNormalizedPosition;var first=FindButton("ATTACK MOVE");var from=ButtonCenter(first);
             yield return Drag(from,from+Vector2.up*130);Assert.Less(scroll.verticalNormalizedPosition,top-.1f,"Pointer drag must scroll the real masked action area");
-            var board=FindButton("BOARD SHIP");var boardBounds=ScreenBounds((RectTransform)board.transform);
+            var boardBounds=ScreenBounds((RectTransform)board.transform);
             Assert.GreaterOrEqual(boardBounds.yMin,viewport.yMin-1);Assert.LessOrEqual(boardBounds.yMax,viewport.yMax+1);
             yield return Click(ButtonCenter(board));Assert.IsTrue(game.Controls.EmbarkMode,"A formerly clipped action must remain clickable after scrolling");
         }

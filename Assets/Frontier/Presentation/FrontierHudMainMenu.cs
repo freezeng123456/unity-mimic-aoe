@@ -8,13 +8,14 @@ namespace Frontier
     {
         private const float MenuDesignWidth=1440;
         private const float MenuDesignHeight=800;
-        private static readonly Color MenuBrass=new Color(.79f,.66f,.43f);
+        private static readonly Color MenuBrass=new Color(.95f,.77f,.45f);
         private static readonly Color MenuText=new Color(.94f,.91f,.82f);
-        private static readonly Color MenuSoftText=new Color(.72f,.68f,.59f);
+        private static readonly Color MenuSoftText=new Color(.78f,.79f,.76f);
         private static readonly Color MenuStroke=new Color(.54f,.45f,.30f,.32f);
         private static Texture2D menuLandscape;
         private bool skirmishSetupOpen;
         private Font menuTitleFont;
+        private static Font displaySong;
 
         public void ShowMainMenu()
         {
@@ -33,7 +34,7 @@ namespace Frontier
             var landscape=Rect(parent,"Painted frontier map",new Rect());
             Fill(landscape);
             var backdrop=landscape.gameObject.AddComponent<RawImage>();
-            backdrop.texture=MainMenuLandscape();backdrop.raycastTarget=false;
+            backdrop.texture=skirmishSetupOpen?MainMenuLandscape():Resources.Load<Texture2D>("Interface332/Headland");backdrop.raycastTarget=false;
             menuTitleFont=Resources.Load<Font>("Interface183/Cinzel-Regular")??font;
             var composition=Rect(parent,"Main menu composition",new Rect(0,0,MenuDesignWidth,MenuDesignHeight));
             composition.anchorMin=composition.anchorMax=composition.pivot=new Vector2(.5f,.5f);
@@ -44,18 +45,18 @@ namespace Frontier
             // into a separate panel. The composition also works at 4:3.
             var shade=Rect(composition,"Harbor shade",new Rect(-1600,-1200,2110,3200));
             shade.gameObject.AddComponent<HarborShade>().raycastTarget=false;
-            var rail=Rect(composition,"Main menu rail",new Rect(0,0,324,800));
+            var rail=Rect(composition,"Main menu rail",new Rect(0,0,356,800));
+            Engraving(rail,"Compass",new Rect(99,0,158,63));
             MenuTitle(rail,"FRONTIER",new Rect(52,30,250,54),41,MenuText);
             MenuTitle(rail,"RECKONING",new Rect(52,79,250,44),33,MenuBrass);
-            MenuLine(rail,new Rect(53,137,85,1),MenuBrass);
-            MenuLine(rail,new Rect(160,137,85,1),MenuBrass);
-            MenuLozenge(rail,149,137,8,MenuBrass);
+            TitleRule(rail,0,166,356);
+            MenuLozenge(rail,178,166,7,MenuBrass);
             int row=0;
             void Entry(string key,string caption,Action action)
             {
-                float top=157+row*44+(row>=5?18:0)+(row>=8?18:0);
-                if(row==5 || row==8)MenuLine(rail,new Rect(54,top-13,155,1),MenuStroke);
-                var button=MenuButton(rail,key,new Rect(39,top,282,39),action);
+                float top=188+row*42+(row>=5?19:0)+(row>=8?19:0);
+                if(row==5 || row==8)TitleRule(rail,71,top-10,214);
+                var button=MenuButton(rail,key,new Rect(8,top,340,41),action);
                 var label=button.GetComponentInChildren<FrontierInterfaceText>();
                 label.text=caption;
                 if(row==0)label.color=new Color(1f,.87f,.56f);
@@ -72,15 +73,21 @@ namespace Frontier
             Entry("SCENARIO WORKSHOP","Scenario workshop",()=>game.OpenScenarioEditor());
             Entry("MAP, SEED & OBJECTIVES","Maps and objectives",ShowMapOptions);
             Entry("SETTINGS","Options",ShowSettings);
-            MenuButton(rail,"QUIT",new Rect(39,699,260,39),()=>Application.Quit());
-            Label(rail,$"v{Application.version} · {GameController.ClientBuild}",new Rect(53,755,235,28),14,MenuSoftText);
+            MenuButton(rail,"QUIT",new Rect(8,702,340,40),()=>Application.Quit());
+            Label(rail,$"v{Application.version} · {GameController.ClientBuild}",new Rect(0,758,356,28),14,MenuSoftText).alignment=TextAnchor.MiddleCenter;
         }
 
         private void BuildSkirmishSetup(Transform parent)
         {
-            var setup=Panel(parent,"Skirmish configuration",new Rect(18,16,1404,766),new Color(.07f,.05f,.03f,.99f));
+            var setup=Panel(parent,"Skirmish configuration",new Rect(18,16,1404,766),background);
             setup.GetComponent<Image>().raycastTarget=false;
-            MenuTitle(setup,"Skirmish",new Rect(42,29,860,52),38,MenuText);
+            BindCover(setup);
+            var vista=Engraving(setup,"Headland",new Rect(18,16,1368,75));
+            vista.uvRect=new Rect(.035f,.567f,.93f,.094f);
+            vista.color=new Color(.81f,.84f,.87f,.52f);
+            Engraving(setup,"Compass",new Rect(634,21,136,55));
+            MenuTitle(setup,"Skirmish",new Rect(78,19,506,64),36,MenuText);
+            TitleRule(setup,25,92,1354);
             MenuButton(setup,game.SkirmishModeLabel+" / ROSTER",new Rect(45,99,640,44),ShowRoster,selector:true);
             MenuButton(setup,$"ERA LIMIT: {game.AgeLimit} / {game.Rules.ages.Length}",new Rect(705,99,230,44),
                 ()=>{game.AgeLimit=game.AgeLimit==3?game.Rules.ages.Length:3;ShowMenu();},selector:true);
@@ -88,27 +95,28 @@ namespace Frontier
                 ()=>{game.SelectedTeamResources=!game.SelectedTeamResources;ShowMenu();},
                 "Allies share food, wood and coin. Population and special currencies remain individual.",selector:true);
 
-            AddSetupPortrait(setup,new Rect(48,174,128,128),game.PlayerCivilization,0);
-            MenuCaption(setup,"PLAYER",new Rect(194,169,400,24));
-            MenuButton(setup,"YOU: "+game.Rules.Civ(game.PlayerCivilization).name,new Rect(190,204,440,48),
+            Insignia(setup,new Rect(48,171,160,160),game.PlayerCivilization);
+            MenuCaption(setup,"PLAYER",new Rect(232,169,400,24));
+            MenuButton(setup,"YOU: "+game.Rules.Civ(game.PlayerCivilization).name,new Rect(226,204,658,48),
                 ()=>ShowCivilizations(false,0),selector:true);
-            var summary=Label(setup,TraditionLocation(game.PlayerCivilization)+"\n"+game.Rules.Civ(game.PlayerCivilization).description,new Rect(194,261,610,92),16,MenuSoftText);
+            var summary=Label(setup,TraditionLocation(game.PlayerCivilization)+"\n"+game.Rules.Civ(game.PlayerCivilization).description,new Rect(232,261,660,92),16,MenuSoftText);
             summary.gameObject.name="Civilization summary";
             summary.resizeTextForBestFit=true;summary.resizeTextMinSize=14;summary.resizeTextMaxSize=16;
             summary.horizontalOverflow=HorizontalWrapMode.Wrap;summary.verticalOverflow=VerticalWrapMode.Truncate;
 
-            AddSetupPortrait(setup,new Rect(48,372,128,128),game.OpponentCivilization,1);
-            MenuCaption(setup,"OPPONENT",new Rect(194,367,400,24));
-            MenuButton(setup,"AI: "+game.Rules.Civ(game.OpponentCivilization).name,new Rect(190,402,440,48),
+            Insignia(setup,new Rect(48,369,160,160),game.OpponentCivilization);
+            MenuCaption(setup,"OPPONENT",new Rect(232,367,400,24));
+            MenuButton(setup,"AI: "+game.Rules.Civ(game.OpponentCivilization).name,new Rect(226,402,658,48),
                 ()=>ShowCivilizations(true,0),selector:true);
             var difficulty=game.Rules.Difficulty(game.OpponentDifficulty);
-            MenuButton(setup,"AI DIFFICULTY: "+(difficulty?.name?.ToUpperInvariant()??"INVALID"),new Rect(190,462,440,44),
+            MenuButton(setup,"AI DIFFICULTY: "+(difficulty?.name?.ToUpperInvariant()??"INVALID"),new Rect(226,462,658,44),
                 ()=>{game.CycleDifficulty();ShowMenu();},difficulty?.description??game.DifficultyReason,selector:true);
 
             var authored=game.SelectedScenario;
             var preview=authored==null?new World(game.Rules,game.MatchSeed,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit,game.SelectedMap):
                 new World(game.Rules,authored,game.RosterCivilizations(),game.RosterTeams(),game.AgeLimit);
             var map=Rect(setup,"Setup terrain preview",new Rect(980,166,360,360)).gameObject.AddComponent<RawImage>();
+            Gilt(map.rectTransform);
             bool commerce=World.TryCommerceLeagueRule(game.SelectedObjective,out var leagueRule);
             map.texture=RenderMapPreview(preview,game.SelectedObjective==World.TradeMonopolyMode||game.SelectedObjective==World.IndependenceMode||commerce,
                 !preview.HasScenario&&(World.IsTreatyMode(game.SelectedObjective)||commerce));map.raycastTarget=false;
@@ -120,7 +128,7 @@ namespace Frontier
             Label(setup,mapSummary,new Rect(980,593,360,24),14,MenuSoftText);
             MenuButton(setup,"MAP, SEED & OBJECTIVES",new Rect(970,627,380,44),ShowMapOptions);
 
-            MenuLine(setup,new Rect(48,555,780,1),MenuStroke);
+            TitleRule(setup,35,552,860);
             MenuCaption(setup,"HOME CITY DECK",new Rect(50,573,740,24));
             MenuButton(setup,"PRESET: "+game.DeckPreset.ToUpperInvariant(),new Rect(45,611,206,46),()=>
             {
@@ -140,13 +148,48 @@ namespace Frontier
             MenuButton(setup,"MAIN MENU",new Rect(45,695,220,54),ShowMainMenu);
         }
 
-        private void AddSetupPortrait(Transform parent,Rect bounds,string civilization,int player)
+        private static readonly string[] Emblems=
         {
-            var frame=Panel(parent,"Civilization model frame",bounds,new Color(.09f,.07f,.04f));
-            frame.GetComponent<Image>().raycastTarget=false;
-            var fallback=Label(frame,"",new Rect(10,10,bounds.width-20,bounds.height-20),18,MenuText);
-            var portrait=AddEntityPortrait(frame,new Rect(12,12,bounds.width-24,bounds.height-24),fallback);
-            portrait.Bind(game.Rules.Entity(game.Rules.Civ(civilization).workerUnit),civilization,1,player,game.SelectedMap,true);
+            "coast","river","france","ottoman","wayfarer","highland","portuguese","spanish","german",
+            "swedish","japanese","chinese","indian","russia","hausa","ethiopia","inca","haudenosaunee",
+            "aztec","italian","malta","lakota","usa","mexico","denmark","poland"
+        };
+
+        void Insignia(Transform parent,Rect bounds,string civilization)
+        {
+            int index=Array.IndexOf(Emblems,civilization);
+            if(index<0)index=26; // Reserve the anchor for unassigned seats.
+            int sheet=index/9,column=index%3,row=index/3%3;
+            // Each hand-painted sheet has its own spacing and rim diameter.
+            var center=sheet==0?new Vector2(216+405*column,212+402*row):
+                sheet==1?new Vector2(209+415*column,208+408*row):new Vector2(219+404*column,210+398*row);
+            float radius=sheet==0?194:sheet==1?191:187;
+            var seal=Rect(parent,"Enamel seal",bounds).gameObject.AddComponent<EnamelSeal>();
+            seal.raycastTarget=false;
+            seal.texture=Resources.Load<Texture2D>("Interface332/Insignia"+sheet);
+            seal.uvRect=new Rect((center.x-radius)/1254f,1-(center.y+radius)/1254f,2*radius/1254f,2*radius/1254f);
+            var shadow=seal.gameObject.AddComponent<Shadow>();
+            shadow.effectColor=new Color(0,0,0,.63f);
+            shadow.effectDistance=new Vector2(1,-3);
+        }
+
+        void DescribeCivilization(Button entry,CivDef civ,bool chosen)
+        {
+            var label=entry.GetComponentInChildren<FrontierInterfaceText>();
+            label.text=(chosen?"[SELECTED] ":"")+civ.name.ToUpperInvariant();
+            Position(label.rectTransform,126,19,260,43);
+            label.color=gold;label.fontSize=22;
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=15;label.resizeTextMaxSize=22;
+            label.verticalOverflow=VerticalWrapMode.Truncate;
+            Insignia(entry.transform,new Rect(14,40,99,99),civ.id);
+            var details=Label(entry.transform,civ.description,new Rect(126,64,259,112),16,MenuText);
+            details.resizeTextForBestFit=true;details.resizeTextMinSize=12;details.resizeTextMaxSize=16;
+            details.verticalOverflow=VerticalWrapMode.Truncate;
+            if(chosen)
+            {
+                entry.image.color=new Color(.43f,.17f,.10f,.74f);
+                Gilt((RectTransform)entry.transform,true);
+            }
         }
 
         private void MenuCaption(Transform parent,string text,Rect bounds)
@@ -160,6 +203,10 @@ namespace Frontier
             var label=Label(parent,text,bounds,size,color);
             label.SetLatinFont(menuTitleFont??font);
             label.fontStyle=FontStyle.Normal;
+            label.alignment=TextAnchor.MiddleCenter;
+            label.gameObject.AddComponent<TitleLeaf>();
+            var relief=label.gameObject.AddComponent<Shadow>();
+            relief.effectColor=new Color(.13f,.05f,.01f,.97f);relief.effectDistance=new Vector2(1.5f,-2);
         }
 
         private void MenuLozenge(Transform parent,float x,float y,float size,Color color)
@@ -177,10 +224,17 @@ namespace Frontier
             bool cn=interfaceLanguage==FrontierLocale.SimplifiedChinese;
             var first=rail.Find("FRONTIER").GetComponent<Text>();
             var last=rail.Find("RECKONING").GetComponent<Text>();
-            first.fontSize=cn?49:41;
-            last.fontSize=cn?49:33;
-            Position(first.rectTransform,52,cn?56:30,cn?101:250,cn?65:54);
-            Position(last.rectTransform,cn?151:52,cn?56:79,cn?107:250,cn?65:44);
+            first.fontSize=cn?66:42;
+            last.fontSize=cn?66:35;
+            if(cn && (Application.platform==RuntimePlatform.OSXPlayer||Application.platform==RuntimePlatform.OSXEditor))
+            {
+                if(displaySong==null)
+                    displaySong=Font.CreateDynamicFontFromOSFont("Songti SC",66);
+                if(displaySong!=null&&displaySong.HasCharacter('烽')&&displaySong.HasCharacter('纪')&&displaySong.HasCharacter('岸')&&displaySong.HasCharacter('元'))
+                    first.font=last.font=displaySong;
+            }
+            Position(first.rectTransform,cn?31:0,cn?64:63,cn?154:356,cn?93:55);
+            Position(last.rectTransform,cn?171:0,cn?64:108,cn?154:356,cn?93:48);
         }
 
         private void MenuLine(Transform parent,Rect bounds,Color color)
@@ -194,13 +248,7 @@ namespace Frontier
             var surface=button.GetComponent<Image>();
             button.targetGraphic=surface;
             bool navigation=parent.name=="Main menu rail";
-            surface.color=surface.sprite!=null?(primary?new Color(1f,.94f,.76f):Color.white):
-                primary?new Color(.38f,.28f,.13f,.96f):new Color(.10f,.075f,.046f,.96f);
-            var colors=button.colors;
-            colors.normalColor=Color.white;colors.highlightedColor=new Color(1.22f,1.16f,1.05f);
-            colors.selectedColor=new Color(1.12f,1.1f,1.02f);colors.pressedColor=new Color(.78f,.8f,.8f);
-            colors.disabledColor=new Color(.46f,.43f,.37f,.82f);colors.fadeDuration=.12f;
-            button.colors=colors;
+            if(!navigation)DressCommand(button,bounds,primary);
             var label=button.GetComponentInChildren<FrontierInterfaceText>();
             Position(label.rectTransform,primary?10:13,4,bounds.width-(primary?20:24),bounds.height-8);
             label.alignment=primary?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;
@@ -211,26 +259,30 @@ namespace Frontier
             label.fontStyle=primary?FontStyle.Bold:FontStyle.Normal;
             if(navigation)
             {
-                // The empty hit area remains generous. Only the type changes
-                // colour on hover, so rows do not form a stack of boxes.
                 surface.color=Color.clear;
                 label.SetLatinFont(menuTitleFont??font);
-                label.fontSize=20;
-                label.gameObject.AddComponent<Shadow>().effectColor=new Color(0,0,0,.68f);
-                button.targetGraphic=label;
-                colors.highlightedColor=new Color(1.22f,.93f,.58f);
-                colors.pressedColor=new Color(.85f,.69f,.40f);
-                colors.selectedColor=new Color(1,.95f,.77f);
+                label.fontSize=22;
+                label.alignment=TextAnchor.MiddleCenter;
+                label.gameObject.AddComponent<Shadow>().effectColor=new Color(0,0,0,.82f);
+                var ribbon=Mount((RectTransform)button.transform,Metalwork.Style.Ribbon);
+                ribbon.transform.SetAsFirstSibling();
+                button.targetGraphic=ribbon;
+                var colors=button.colors;
+                colors.normalColor=new Color(1,1,1,title=="SKIRMISH"?.72f:0);
+                colors.highlightedColor=Color.white;
+                colors.selectedColor=new Color(1,1,1,.67f);
+                colors.pressedColor=new Color(.73f,.7f,.65f);
+                colors.fadeDuration=.14f;
                 button.colors=colors;
+                ribbon.canvasRenderer.SetColor(colors.normalColor);
             }
-            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?20:17;
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=primary?23:navigation?22:18;
             if(selector)
             {
                 label.rectTransform.sizeDelta-=new Vector2(20,0);
                 var arrow=Label(button.transform,"›",new Rect(bounds.width-27,4,17,bounds.height-8),20,MenuBrass);
                 arrow.alignment=TextAnchor.MiddleCenter;
             }
-            if(!navigation&&surface.sprite==null)MenuLine(button.transform,new Rect(0,bounds.height-1,bounds.width,1),MenuStroke);
             return button;
         }
 
@@ -280,6 +332,41 @@ namespace Frontier
         }
     }
 
+    internal sealed class EnamelSeal : RawImage
+    {
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            var bounds=rectTransform.rect;
+            mesh.AddVert(bounds.center,color,uvRect.center);
+            const int steps=64;
+            for(int i=0;i<steps;i++)
+            {
+                float angle=i*(2*Mathf.PI/steps);
+                Vector2 ray=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*.5f;
+                mesh.AddVert(bounds.center+Vector2.Scale(bounds.size,ray),color,uvRect.center+Vector2.Scale(uvRect.size,ray));
+                mesh.AddTriangle(0,(i+1)%steps+1,i+1);
+            }
+        }
+    }
+
+    internal sealed class TitleLeaf : BaseMeshEffect
+    {
+        public override void ModifyMesh(VertexHelper mesh)
+        {
+            if(!IsActive())return;
+            var rect=graphic.rectTransform.rect;
+            UIVertex vertex=default;
+            for(int i=0;i<mesh.currentVertCount;i++)
+            {
+                mesh.PopulateUIVertex(ref vertex,i);
+                float t=Mathf.InverseLerp(rect.yMin+rect.height*.16f,rect.yMax,vertex.position.y);
+                vertex.color=Color.Lerp(new Color(.78f,.47f,.18f),new Color(1,.98f,.80f),t);
+                mesh.SetUIVertex(vertex,i);
+            }
+        }
+    }
+
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class HarborShade : MaskableGraphic
     {
@@ -291,9 +378,9 @@ namespace Frontier
             {
                 float t=Mathf.Max(0,i/16f);
                 float x=i<0?r.xMin:r.xMax-510+510*t;
-                float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,1,t));
-                Color32 low=new Color(.062f,.050f,.04f,.94f*opacity);
-                Color32 high=new Color(.058f,.065f,.071f,.88f*opacity);
+                float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.49f,1,t));
+                Color32 low=new Color(.013f,.031f,.049f,.92f*opacity);
+                Color32 high=new Color(.022f,.044f,.066f,.84f*opacity);
                 int k=mesh.currentVertCount;
                 mesh.AddVert(new Vector3(x,r.yMin),low,Vector2.zero);
                 mesh.AddVert(new Vector3(x,r.yMax),high,Vector2.up);

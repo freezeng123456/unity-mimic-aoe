@@ -14,6 +14,7 @@ namespace Frontier
             public float width;
         }
 
+        private static readonly Color BattleEnamel=new Color(.027f,.066f,.102f,.965f);
         private static readonly Color EconomyGold=new Color(.90f,.75f,.45f);
         private static readonly Color EconomySilver=new Color(.72f,.79f,.80f);
         private static readonly Color EconomyDanger=new Color(1,.59f,.42f);
@@ -49,7 +50,9 @@ namespace Frontier
             battleExperience.root.gameObject.SetActive(!game.World.IndependenceActive);
 
             battleStatusRail=Rect(top,"Match readouts and controls",new Rect(1224,4,362,36));
-            battleStatusBackdrop=PassiveEconomyPanel(battleStatusRail,"Status strip",new Rect(-8,-2,460,40),new Color(.08f,.065f,.043f,.96f));
+            battleStatusBackdrop=PassiveEconomyPanel(battleStatusRail,"Status strip",new Rect(-8,-2,460,40),BattleEnamel);
+            Gilt(battleStatusBackdrop,true);
+            battleAge.value.color=EconomyGold;
             battleAge.root.SetParent(battleStatusRail,false);
             battleClock=CreateEconomyChip(battleStatusRail,"MATCH TIME",100,BattleEconomyIcon.Glyph.None,EconomySilver);
             clockLabel=battleClock.value;
@@ -76,7 +79,7 @@ namespace Frontier
             var pauseLabel=battlePauseButton.GetComponentInChildren<Text>();
             Position(pauseLabel.rectTransform,0,0,32,34);
             pauseLabel.alignment=TextAnchor.MiddleCenter;pauseLabel.fontStyle=FontStyle.Bold;pauseLabel.fontSize=18;
-            foreach(var button in new[]{battleHomeButton,battlePauseButton})
+            foreach(var button in new[]{battleHomeButton,battleAllyAidButton,battlePauseButton})
             {
                 if(button==null)continue;
                 button.GetComponent<Image>().color=Color.white;
@@ -102,7 +105,9 @@ namespace Frontier
                 icon.raycastTarget=false;
                 icon.SetGlyph(glyph,accent);
             }
-            var caption=Label(card,title,new Rect(left,0,width-left-2,12),9,accent);
+            var caption=Label(card,title,new Rect(left,0,width-left-2,13),10,accent);
+            // Short Latin captions leave space for queued population and long XP totals.
+            if(bar)caption.FormatAfterTranslation(text=>text=="POPULATION"?"POP":text=="EXPERIENCE"?"XP":text);
             caption.fontStyle=FontStyle.Bold;
             caption.gameObject.SetActive(!hasIcon);
             var value=Label(card,"",new Rect(left,hasIcon?2:12,width-left-2,hasIcon?30:23),hasIcon?18:16);
@@ -113,7 +118,7 @@ namespace Frontier
             var result=new EconomyChip{root=card,width=width,title=caption,value=value,icon=icon,hover=hover};
             if(bar)
             {
-                result.track=PassiveEconomyPanel(card,"Progress track",new Rect(left,32,width-left-2,2),new Color(.27f,.23f,.16f));
+                result.track=PassiveEconomyPanel(card,"Progress track",new Rect(left,32,width-left-2,2),new Color(.19f,.25f,.29f));
                 result.used=PassiveEconomyPanel(result.track,"Progress fill",new Rect(0,0,0,2),accent);
                 if(title=="POPULATION")
                     result.reserved=PassiveEconomyPanel(result.track,"Reserved capacity",new Rect(0,0,0,2),EconomyGold);
@@ -130,22 +135,41 @@ namespace Frontier
 
         private void DockBattleEconomy(Transform tactical)
         {
+            tactical.GetComponent<Image>().color=BattleEnamel;
+            Gilt((RectTransform)tactical,true);
             battleEconomyRail.SetParent(tactical,false);
+            foreach(var chip in new[]{battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleExperience})
+            {
+                chip.title.gameObject.SetActive(true);
+                chip.title.alignment=TextAnchor.MiddleLeft;
+                chip.title.resizeTextForBestFit=true;
+                chip.title.resizeTextMinSize=10;chip.title.resizeTextMaxSize=12;
+                chip.title.fontStyle=FontStyle.Normal;
+                chip.value.alignment=TextAnchor.MiddleRight;
+                chip.value.fontSize=17;chip.value.resizeTextMaxSize=17;
+            }
+            foreach(var chip in new[]{battleClock,battleIdle})
+                MenuLine(chip.root,new Rect(-6,8,1,20),MenuStroke);
+            MenuLine(battlePauseButton.transform,new Rect(-6,7,1,20),MenuStroke);
         }
 
         private void LayoutBattleEconomy(float width)
         {
             if(battleEconomyRail==null)return;
+            int rows=4+(battleSpecial.root.gameObject.activeSelf?1:0)+(battleExperience.root.gameObject.activeSelf?1:0);
+            float pitch=Mathf.Floor(174f/rows);
             float row=0;
             foreach(var chip in new[]{battleFood,battleWood,battleCoin,battleSpecial,battlePopulation,battleExperience})
             {
                 if(!chip.root.gameObject.activeSelf)continue;
-                Position(chip.root,0,row,166,24);
-                Position(chip.icon.rectTransform,1,2,18,18);
-                Position(chip.value.rectTransform,26,0,138,22);
-                chip.value.fontSize=16;chip.value.resizeTextMaxSize=16;
-                if(chip.track!=null)Position(chip.track,26,22,138,2);
-                row+=26;
+                float center=Mathf.Floor(pitch*.5f);
+                float labelWidth=chip.track==null?59:34;
+                Position(chip.root,0,row,166,pitch);
+                Position(chip.icon.rectTransform,1,center-12,23,23);
+                Position(chip.title.rectTransform,28,center-11,labelWidth,21);
+                Position(chip.value.rectTransform,28+labelWidth,center-13,134-labelWidth,24);
+                if(chip.track!=null)Position(chip.track,28,center+10,134,2);
+                row+=pitch;
             }
             battleEconomyRail.localScale=Vector3.one;
             Position(battleEconomyRail,208,12,166,row);
@@ -270,13 +294,20 @@ namespace Frontier
                     }
                     break;
                 case Glyph.Wood:
-                    Stroke(mesh,3,6,19,6,4);Disk(mesh,19,6,2.8f);
-                    Stroke(mesh,4,12,16,12,4);Disk(mesh,16,12,2.8f);
-                    Stroke(mesh,7,18,20,18,4);Disk(mesh,20,18,2.8f);
+                    for(int i=0;i<3;i++)
+                    {
+                        float x=i==1?2:5,y=4+6*i;
+                        Stroke(mesh,x,y,x+13,y+2,4);
+                        Disk(mesh,x+13,y+2,2.6f);
+                        Disk(mesh,x+13,y+2,1.35f,.38f);
+                    }
                     break;
                 case Glyph.Coin:
-                    Ring(mesh,12,12,9,2);
-                    Stroke(mesh,12,7,12,17,1.6f);Stroke(mesh,9,15,15,15,1.4f);Stroke(mesh,9,9,15,9,1.4f);
+                    Disk(mesh,12,11,10,.5f);
+                    Ring(mesh,12,12,9.6f,1.7f);
+                    Disk(mesh,12,12,6.8f);
+                    Stroke(mesh,12,7.8f,12,16.2f,1.8f,.46f);
+                    Stroke(mesh,9,12,15,12,1.8f,.46f);
                     break;
                 case Glyph.Influence:
                     Disk(mesh,12,12,4);
@@ -317,24 +348,24 @@ namespace Frontier
             }
         }
 
-        private void Stroke(VertexHelper mesh,float x,float y,float toX,float toY,float width)
+        private void Stroke(VertexHelper mesh,float x,float y,float toX,float toY,float width,float shade=1)
         {
             var from=new Vector2(x,y);var to=new Vector2(toX,toY);
             var delta=to-from;
             var normal=new Vector2(-delta.y,delta.x).normalized*(width*.5f);
-            Quad(mesh,from-normal,to-normal,to+normal,from+normal);
+            Quad(mesh,from-normal,to-normal,to+normal,from+normal,shade);
         }
 
-        private void Disk(VertexHelper mesh,float x,float y,float radius)
+        private void Disk(VertexHelper mesh,float x,float y,float radius,float shade=1)
         {
             var center=new Vector2(x,y);
             const int segments=12;
             int first=mesh.currentVertCount;
-            Vertex(mesh,center);
+            Vertex(mesh,center,shade);
             for(int i=0;i<segments;i++)
             {
                 float angle=i*2*Mathf.PI/segments;
-                Vertex(mesh,center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius);
+                Vertex(mesh,center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius,shade);
             }
             for(int i=0;i<segments;i++)mesh.AddTriangle(first,first+1+i,first+1+(i+1)%segments);
         }
@@ -351,15 +382,19 @@ namespace Frontier
             }
         }
 
-        private void Quad(VertexHelper mesh,Vector2 a,Vector2 b,Vector2 c,Vector2 d)
+        private void Quad(VertexHelper mesh,Vector2 a,Vector2 b,Vector2 c,Vector2 d,float shade=1)
         {
             int first=mesh.currentVertCount;
-            Vertex(mesh,a);Vertex(mesh,b);Vertex(mesh,c);Vertex(mesh,d);
+            Vertex(mesh,a,shade);Vertex(mesh,b,shade);Vertex(mesh,c,shade);Vertex(mesh,d,shade);
             mesh.AddTriangle(first,first+1,first+2);
             mesh.AddTriangle(first,first+2,first+3);
         }
 
-        private void Vertex(VertexHelper mesh,Vector2 point)
-            =>mesh.AddVert(origin+Vector2.Scale(point,scale),color,Vector2.zero);
+        private void Vertex(VertexHelper mesh,Vector2 point,float shade=1)
+        {
+            var tint=color*(shade*(.80f+point.y*.017f));
+            tint.a=color.a;
+            mesh.AddVert(origin+Vector2.Scale(point,scale),tint,Vector2.zero);
+        }
     }
 }
