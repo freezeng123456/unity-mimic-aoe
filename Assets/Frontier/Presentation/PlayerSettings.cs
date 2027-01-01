@@ -7,7 +7,7 @@ namespace Frontier
     {
         None, AttackMove, Stop, Hold, Garrison, Repair, HomeCity, BuildMenu,
         IdleWorker, TownCenter, Army, FocusSelection, Embark, Disembark, DockRepair,
-        CameraLeft, CameraRight, CameraUp, CameraDown, ZoomIn, ZoomOut, Patrol
+        CameraLeft, CameraRight, CameraUp, CameraDown, ZoomIn, ZoomOut, Patrol, FireDiscipline
     }
     [Serializable] public sealed class HotkeyBinding
     {
@@ -34,7 +34,7 @@ namespace Frontier
             new HotkeyBinding(PlayerAction.CameraLeft,Key.LeftArrow),new HotkeyBinding(PlayerAction.CameraRight,Key.RightArrow),
             new HotkeyBinding(PlayerAction.CameraUp,Key.UpArrow),new HotkeyBinding(PlayerAction.CameraDown,Key.DownArrow),
             new HotkeyBinding(PlayerAction.ZoomIn,Key.Equals),new HotkeyBinding(PlayerAction.ZoomOut,Key.Minus),
-            new HotkeyBinding(PlayerAction.Patrol,Key.P)}};
+            new HotkeyBinding(PlayerAction.Patrol,Key.P),new HotkeyBinding(PlayerAction.FireDiscipline,Key.X)}};
         public PlayerSettings Clone()
         {
             var copy=(PlayerSettings)MemberwiseClone();
@@ -72,7 +72,7 @@ namespace Frontier
         }
         public static string ActionLabel(PlayerAction action)
         {
-            switch(action){case PlayerAction.AttackMove:return "Attack move";case PlayerAction.HomeCity:return "Home city";case PlayerAction.BuildMenu:return "Build menu";case PlayerAction.IdleWorker:return "Idle worker";case PlayerAction.TownCenter:return "Town center";case PlayerAction.FocusSelection:return "Focus selection";case PlayerAction.DockRepair:return "Harbor repair";case PlayerAction.CameraLeft:return "Camera left";case PlayerAction.CameraRight:return "Camera right";case PlayerAction.CameraUp:return "Camera up";case PlayerAction.CameraDown:return "Camera down";case PlayerAction.ZoomIn:return "Zoom in";case PlayerAction.ZoomOut:return "Zoom out";default:return action.ToString();}
+            switch(action){case PlayerAction.FireDiscipline:return "Fire discipline";case PlayerAction.AttackMove:return "Attack move";case PlayerAction.HomeCity:return "Home city";case PlayerAction.BuildMenu:return "Build menu";case PlayerAction.IdleWorker:return "Idle worker";case PlayerAction.TownCenter:return "Town center";case PlayerAction.FocusSelection:return "Focus selection";case PlayerAction.DockRepair:return "Harbor repair";case PlayerAction.CameraLeft:return "Camera left";case PlayerAction.CameraRight:return "Camera right";case PlayerAction.CameraUp:return "Camera up";case PlayerAction.CameraDown:return "Camera down";case PlayerAction.ZoomIn:return "Zoom in";case PlayerAction.ZoomOut:return "Zoom out";default:return action.ToString();}
         }
     }
 }

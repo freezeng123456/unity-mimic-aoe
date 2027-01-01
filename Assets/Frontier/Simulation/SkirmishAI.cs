@@ -100,7 +100,12 @@ namespace Frontier
                 if(regicide&&e.owner>=0&&!world.IsPlayerActive(e.owner))
                 {removedMemory|=memory.Remove(e.id);continue;}
                 if(!e.Alive)continue;
-                if(e.owner==player){own.Add(e);if(e.Worker)workers.Add(e);else if(e!=regent&&e.Military&&!e.def.waterborne)army.Add(e);}
+                if(e.owner==player)
+                {
+                    own.Add(e);
+                    if(e.Worker)workers.Add(e);
+                    else if(e!=regent&&e.Military&&!e.def.waterborne&&!world.HasAssaultOrder(e))army.Add(e);
+                }
                 else if(world.AreEnemies(player,e.owner)&&e.def.kind!=EntityKind.Resource&&world.IsVisible(player,e))
                 {
                     enemies.Add(e);
@@ -165,7 +170,12 @@ namespace Frontier
             bool fundOpeningInfantry=russian&&p.age==2&&workers.Count>=12&&soldierCount<5&&trainArmy&&
                 Find(own,infantryBuilding)?.Complete==true&&world.UnitCountIncludingProduction(player,World.Strelet)+
                 world.UnitCountIncludingProduction(player,World.RussianMusketeer)<5;
-            bool investWorkers=!world.WorkerSourcesClosed(player)&&world.CivilianWorkersEnabled(player)&&workers.Count<workerGoal&&
+            // The first lodge is often under construction when local hunts run out.
+            // Keep one defender affordable until it opens, without holding market wood.
+            bool guardLodge=p.civilization==World.Haudenosaunee&&p.age==2&&trainArmy&&soldierCount==0&&
+                workers.Count>=11&&Find(own,World.HaudLodge) is EntityState lodge&&lodge.queue.Count==0&&
+                p.resources.food<workerCost.food+world.UnitCost(player,world.Rules.Entity(World.HaudGuard)).food;
+            bool investWorkers=!guardLodge&&!world.WorkerSourcesClosed(player)&&world.CivilianWorkersEnabled(player)&&workers.Count<workerGoal&&
                 !fundOpeningInfantry&&(!underAttack||soldierCount>=6||workers.Count<12);
             int raiders=combatEnemies.FindAll(e=>(e.Military||(e.Scout||e.def.healer)&&(e.def.damage>0||e.def.meleeDamage>0||e.def.siegeDamage>0))&&(e.def.tags&Tags.Explorer)==0&&(e.position-home).sqrMagnitude<34*34).Count;
             int gatheringWorkforce=workers.Count+(german?Mathf.FloorToInt(workers.FindAll(e=>e.def.id==World.SettlerWagon).Count*.8f):0);
@@ -379,7 +389,7 @@ namespace Frontier
                 if(!commerce&&NeedsArtillery(p,artilleryBuilding)&&Find(own,artilleryBuilding)==null&&
                     (hausaBuilding==""||hausaReserve.wood==0)&&ethiopianReserve.wood==0)Build(own,workers,artilleryBuilding);
             }
-            if(japanese&&p.age>=2)
+            if(World.UsesExport(p.civilization)&&p.age>=2)
                 DevelopConsulate(p,own,workers,combatEnemies,recovery,underAttack,saveForAge);
             if(p.civilization=="coast"&&world.HasBritishChurchCharter(player)&&!underAttack&&!saveForAge&&workers.Count>=12)
             {
@@ -488,6 +498,12 @@ namespace Frontier
             var routeReserve=workerReserve+bankReserve+specialReserve+civilizationResearchReserve;
             if(monopoly&&!underAttack&&world.TradeMonopolyReason(player)==""&&CanSpend(World.TradeMonopolyCost,routeReserve+advancementReserve)&&
                 Send(new GameCommand{kind=CommandKind.StartTradeMonopoly}).accepted)progressReserve=advancementReserve;
+            // Emergency medical and repair support must not wait for a peacetime shopping decision.
+            if(p.age>=3)
+                foreach(var state in world.NeutralAllies)
+                    if(state.owner==player&&world.Time>=state.supportReadyAt&&
+                        world.NeutralCommandReason(player,state.site,CommandKind.SettlementSupport)=="")
+                        Send(new GameCommand{kind=CommandKind.SettlementSupport,target=state.site});
             if(p.age>=2&&!underAttack&&!saveForAge)UseNeutralSettlement(own,routeReserve+progressReserve);
             if(japanese&&p.shipments.Count>0)
                 SetJapaneseShipmentDestination(p,own,army,economicThreats,world.Rules.Card(p.shipments[0].card));
@@ -541,6 +557,13 @@ namespace Frontier
                         }
                     }
                     float score=card.repeatable?0:8;score+=card.age*2;
+                    if(card.musterCap>0)
+                    {
+                        int extra=world.ShipmentCargoCount(player,card)-card.count;
+                        score+=(extra==card.musterCap?24:underAttack?12:extra>0?4:-18);
+                    }
+                    if(card.teamTech&&!underAttack&&Array.Exists(world.Players,ally=>ally.id!=player&&
+                        world.AreAllies(player,ally.id)&&world.IsPlayerActive(ally.id)))score+=32;
                     if(card.folwarkBonusCap>0)score+=8*(world.ShipmentCargoCount(player,card)-card.count);
                     if(mercenary&&(underAttack||trainArmy))score+=World.MercenaryShipmentCount(card)*5;
                     if(influencePrice>0)score-=influencePrice*.02f;
@@ -694,6 +717,7 @@ namespace Frontier
                 AllyTrainingFocus.Infantry=>infantryBuilding,
                 AllyTrainingFocus.Cavalry=>chinese?infantryBuilding:cavalryBuilding,
                 AllyTrainingFocus.Artillery=>artilleryBuilding,
+                _ when world.ExpeditionRushActive&&soldierCount==0&&!underAttack=>infantryBuilding,
                 _=>null
             };
             int Priority(EntityState e)=>e.def.id==focusedProducer?-1:
@@ -796,7 +820,8 @@ namespace Frontier
                         int units=t.id==World.PalisadeMasonry?own.FindAll(e=>e.Alive&&World.IsPalisade(e.def.id)).Count:
                             world.UnitCountIncludingProduction(player,t.units[0]);
                         if(t.units[0]=="longbow")units+=world.UnitCountIncludingProduction(player,World.BritishRanger);
-                        if(units<4)continue;
+                        int threshold=p.civilization==World.Italian&&workers.Count<30&&world.AttractsApprentice(player,t)?2:4;
+                        if(units<threshold)continue;
                     }
                     var techReserve=defenseReserve+independenceReserve;
                     if(t.id=="cargo_ledgers"&&continuity.Evaluate().LedgerBootstrap)techReserve=new Cost();
@@ -1161,7 +1186,12 @@ namespace Frontier
                 if(localOnly&&(treasure.position-home).sqrMagnitude>34*34)continue;
                 bool guarded=state.guards.Exists(id=>world.IsVisible(player,world.Get(id)));
                 if(guarded&&unit.hp<world.MaxHp(unit)*(localOnly ? .52f : .35f))continue;
-                float d=(treasure.position-unit.position).sqrMagnitude;if(d<nearest){nearest=d;chosen=state;}
+                float d=(treasure.position-unit.position).sqrMagnitude;
+                var find=world.TreasureFind(player,state);
+                if(find==ExpeditionFind.Rescue)d*=.48f;
+                else if(find!=ExpeditionFind.None&&find!=ExpeditionFind.Provisions)d*=.70f;
+                if(guarded)d+=unit.hp<world.MaxHp(unit)*.7f?100:25;
+                if(d<nearest){nearest=d;chosen=state;}
             }
             if(chosen!=null)
             {
@@ -1481,7 +1511,8 @@ namespace Frontier
             var consulate=Find(own,World.Consulate);
             if(consulate==null)
             {
-                if(!underAttack&&!savingForAge&&state.export>=100&&Find(own,"barracks")?.Complete==true)
+                string militarySite=state.civilization==World.Chinese?World.WarAcademy:"barracks";
+                if(!underAttack&&!savingForAge&&state.export>=100&&Find(own,militarySite)?.Complete==true)
                     Build(own,workers,World.Consulate);
                 return;
             }
@@ -1496,7 +1527,7 @@ namespace Frontier
                     Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=World.MeijiGatlingOffer.id});
                 return;
             }
-            bool saveForRestoration=world.MaxAge>=4&&state.age>=3&&!underAttack;
+            bool saveForRestoration=state.civilization==World.Japanese&&world.MaxAge>=4&&state.age>=3&&!underAttack;
             if(saveForRestoration&&world.MeijiRestorationReason(player,consulate)=="")
             {
                 Send(new GameCommand{kind=CommandKind.ConsulateRecruit,actors=new[]{consulate.id},item=World.MeijiRestorationTechnology});
@@ -1505,6 +1536,17 @@ namespace Frontier
             string active=world.ActiveConsulateRelation(player);
             string desired=underAttack||saveForRestoration&&state.age>=4?"isolation":state.age==2?"portuguese":
                 supply.NeedsCoin?"dutch":state.shipments.Count>=2?"spanish":"isolation";
+            if(state.civilization is World.Chinese or World.Indian)
+            {
+                bool foreign=state.intensiveExport;
+                if(underAttack||state.resources.wood<130||state.export>210)foreign=false;
+                else if(state.export<90&&state.resources.wood>350&&workers.Count>=16)foreign=true;
+                if(foreign!=state.intensiveExport)Send(new GameCommand{kind=CommandKind.ExportPolicy,
+                    actors=new[]{consulate.id},item=foreign?"foreign":"domestic"});
+                desired=underAttack?World.MissionBritain:supply.NeedsWood?World.MissionFrance:
+                    state.civilization==World.Chinese?(state.age>=3?World.MissionRussia:World.MissionGermany):
+                    own.Exists(e=>e.Military&&(e.def.tags&Tags.Cavalry)!=0)?World.MissionOttomans:World.MissionPortugal;
+            }
             if(active!=desired&&(string.IsNullOrEmpty(active)||state.export>=225&&consulate.queue.Count==0)&&
                 world.ConsulateRelationReason(player,consulate,desired)=="")
                 Send(new GameCommand{kind=CommandKind.ConsulateRelation,actors=new[]{consulate.id},item=desired});
@@ -1731,6 +1773,9 @@ namespace Frontier
             Func<Vector2,bool> eligibleSite=null,IEnumerable<Vector2> plannedSites=null)
         {
             if(Unfinished(own,id)||workers.Count==0)return false;
+            // A wagon in transit already funds this project, even before the foundation spawns.
+            if(world.ExpeditionRushActive&&own.Exists(e=>e.def.id==World.FieldWorksWagon&&
+                e.orders.Any(o=>World.FieldWorksProject(world.Players[player].civilization,o.kind,o.target)==id)))return false;
             var definition=world.Rules.Entity(id);var cost=world.EntityCost(player,definition);
             if(!world.CanAfford(player,cost))return false;
             var plan=continuity.Evaluate();

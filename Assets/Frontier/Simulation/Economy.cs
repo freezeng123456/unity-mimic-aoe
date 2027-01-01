@@ -505,7 +505,7 @@ namespace Frontier
                 if(influence>0)ChangePaidInfluence(c.player,0,card.id,-influence,"Paid");
                 string shipmentName=ShipmentName(c.player,card);
                 int quote=card.id==MichoacanFishermen?MichoacanBoatCount(c.player):
-                    card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
+                    card.musterCap>0||card.folwarkBonusCap>0||card.id is SpanishReconquistaCard or TexasSettlementCard?ShipmentCargoCount(c.player,card):0;
                 p.shipmentTokens--;p.shipsSent++;RecordShipment(p,card);
                 p.shipments.Add(new ShipmentJob{card=card.id,quotedUnits=quote,paidInfluence=influence,
                     hausaCattle=HausaShipmentCattle(c.player),berberaFishingBoat=BerberaFishingBonus(c.player),
@@ -531,6 +531,7 @@ namespace Frontier
                 if(shippedUnit?.id==Daimyo&&HasMeijiRestoration(player))return "Meiji Restoration closes Daimyo recruitment";
                 if(id!=TexasSettlementCard&&shippedUnit!=null&&(shippedUnit.tags&Tags.Villager)!=0&&!shippedUnit.waterborne&&WorkerSourcesClosed(player))return "New settler shipments closed during revolution; accepted shipments still arrive";
                 if(card.age>p.age)return ("Card requires age "+card.age);
+                if(card.teamTech&&AlliedShipmentQueued(player,card))return "An ally is already sending this technology";
                 if(id==SpanishTrastamaraCard&&p.age>=MaxAge)return "Maximum era reached";
                 if(id==TexasGonzalesCard&&TexasGunCargoCount(player)==0)return "Need a completed Town Center or Fort";
                 if(id is TexasNavyCard or MississippiSteamersCard or GulfOfMexico or MichoacanFishermen&&!Layout.HasWater)return "This naval charter requires a water map";
@@ -658,6 +659,7 @@ namespace Frontier
                 if(b.wagonFoundation&&b.def.id==MountainMonastery)speed+=MonasteryBuilderSpeed-1;
                 if(b.wagonFoundation&&b.def.id==HausaArsenal)speed*=3;
                 speed*=CivilizationFactor(b.owner,t=>t.buildSpeed);
+                if(ActiveConsulateRelation(b.owner)==MissionGermany)speed*=1.15f;
                 if(IsPalisade(b.def.id)&&P(b.owner)?.technologies.Contains(MoroccanCityWalls)==true)speed/=1.8f;
                 speed*=GobarauRate(b,constructing:true)*GriotBuildingRate(b);
                 if(SupportedByBearFlag(b)||SupportedByTexasFlag(b))speed*=1.5f;
@@ -721,6 +723,7 @@ namespace Frontier
             }
             float amount=GatherRate(worker,r)*dt;if(!Sustainable(r))amount=Mathf.Min(r.remaining,amount);
             if(amount<=0)return;
+            if(r.remaining==r.def.amount&&IsHuntableHerd(r))DriveHerd(worker,r);
             bool livestock=IsEdibleLivestock(r.def.id);
             if(livestock)BeginLivestockHarvest(r);
             if(!Sustainable(r))r.remaining=Mathf.Max(0,r.remaining-amount);
@@ -738,6 +741,8 @@ namespace Frontier
                     Credit(worker.owner,r.def.resource,amount-influence,worker.id,r.id,"Gather");
                     RecordForestHarvest(worker,r,amount-influence);
                     RecordGrainHarvest(worker,r,amount-influence);
+                    if(MapId==MapTopology.BisonRange&&IsHuntableHerd(r))
+                        Players[worker.owner].rangePelts=Mathf.Min(60,Players[worker.owner].rangePelts+amount*.2f);
                     if(r.def.id=="mine")RecordSonghaiMining(worker.owner,amount-influence);
                 }
                 AwardXp(worker.owner,amount*.1f,worker.id,"Gathering");
@@ -844,6 +849,7 @@ namespace Frontier
                 if(j.item==IncaTerraceFestival&&!TryDeliverIncaFestival(b,j))return;
                 if(j.item==YorubaTwins&&!TryDeliverYorubaTwins(b))return;
                 if(j.item==AkanPalmOil&&!TryCompleteAkanPalmOil(b))return;
+                InviteApprentice(b,j,technology);
                 if(j.item!=SonghaiRaid)ApplyTechnology(b.owner,j.item);
                 if(j.item==CivilianRebuildingTechnology)CompleteCivilianRebuilding(b.owner,b.id);
                 b.queue.RemoveAt(0);Emit("ResearchComplete",b.owner,b.id,ResearchName(b.owner,technology));
@@ -1215,7 +1221,7 @@ namespace Frontier
                 var delivered=Spawn(cow.id,p.id,cowPositions[0]);
                 Emit("HausaShipmentCattleArrived",p.id,cowReceiver.id,cow.name,1,delivered.id);
             }
-            if(!string.IsNullOrEmpty(card.tech))ApplyTechnology(p.id,card.tech);
+            if(!string.IsNullOrEmpty(card.tech))DeliverShipmentTech(p.id,card);
             if(card.id is TexasSettlementCard or CaliforniaGoldRush)CompleteCivilianRebuilding(p.id,receiver.id);
             if(card.id==CaliforniaBearFlagCard)CompleteBearFlagMobilization(p,receiver);
             if(gold)Emit("SpanishGoldDelivered",p.id,receiver.id,"Spanish Gold delivered in a coin crate",SpanishGoldCoin);
@@ -1364,6 +1370,8 @@ namespace Frontier
         {
             float factor=1;var p=P(e.owner);
             if(p!=null)foreach(var id in p.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,e))factor+=t.speed;}
+            if(ExplorerFind(e,ExpeditionFind.TrailRations))factor+=.12f;
+            if(p?.consulateRelation==MissionOttomans&&(e.def.tags&Tags.Cavalry)!=0&&!e.def.waterborne)factor+=.12f;
             float burst=NizamAssaultActive(e)?1:RavineSprintActive(e,Time)?RavineSprintSpeed:0;
             return (e.def.speed*factor+burst+e.berberNearbyNomads*.1f)*(e.stealth&&e.def.canStealth?e.def.stealthSpeedMultiplier:1)*
                 CeasefireSpeedFactor(e)*LakotaChiefMovementFactor(e)*IncaRoadSpeedFactor(e)*
@@ -1373,7 +1381,7 @@ namespace Frontier
         {
             if(worker.def.id==FulaniArcher&&resource.def.id=="tree")
                 return HasFulaniMigrations(worker)?.125f:0;
-            var player=Players[worker.owner];float factor=1;
+            var player=Players[worker.owner];float factor=1+ExpeditionGatherBonus(player,worker,resource);
             foreach(var id in player.technologies){var t=Rules.Tech(id);if(t!=null&&Applies(t,worker)&&(t.resource==ResourceKind.None||t.resource==resource.def.resource))factor+=t.gather;}
             if(player.technologies.Contains(SomaliCoinage)&&
                 (resource.def.id=="mine"&&(worker.Worker||worker.def.id==Abun)||resource.def.id==HumpbackWhale&&worker.def.fishingBoat))
@@ -1384,6 +1392,8 @@ namespace Frontier
             if(player.civilization==Portuguese&&(resource.def.id is "deer" or Sheep or "berry"))terrainBonus=1.05f;
             if(worker.Worker&&!worker.def.waterborne&&resource.def.resource==ResourceKind.Coin&&player.consulateRelation==DutchConsulate)terrainBonus*=1.1f;
             if(IndependenceActive&&worker.Worker&&!worker.def.waterborne)terrainBonus*=1.1f;
+            if(player.intensiveExport&&ExportWork(worker,resource))terrainBonus*=.92f;
+            if(player.consulateRelation==MissionFrance&&worker.Worker&&resource.def.id=="tree")terrainBonus*=1.12f;
             if(player.civilization==Indian)terrainBonus*=KarniGatherFactor(worker,resource);
             if(player.civilization==Lakota&&IsPlayerActive(worker.owner))terrainBonus*=LakotaTeepeeGatherFactor(worker,resource);
             if(resource.def.id==AztecChinampa)terrainBonus*=ChinampaTerrainFactor(resource.position,worker.owner)*CanalFactor(resource);

@@ -37,14 +37,16 @@ namespace Frontier.Tests
             }
             Assert.Fail("No body-safe fixture land point near "+center);return Vector2.zero;
         }
-        [Test] public void CoralExpeditionPaysForTransportLandsABuilderAndTrades()
+        [TestCase(MapTopology.CoralIsles)]
+        [TestCase(MapTopology.PearlSound)]
+        public void IslandExpeditionPaysForTransportLandsABuilderAndTrades(string map)
         {
-            var world=Prepared(MapTopology.CoralIsles);
+            var world=Prepared(map);
             var ship=PaidTransport(world,out _);
             var shore=Shore(world,ship);
             for(int i=0;i<4;i++)Soldier(world,shore);
             var plan=new AiNavalOperations(world,0);var enemies=new List<EntityState>();
-            for(int i=0;i<2400&&world.Players[0].tradeIncome.food==0;i++)
+            for(int i=0;i<2400&&!world.Events.Exists(e=>e.kind=="TradeDelivery"&&e.player==0);i++)
             {
                 if(i%10==0)plan.Tick(world.Entities.Where(e=>e.Alive&&e.owner==0).ToList(),enemies,false);
                 world.Tick();
@@ -53,7 +55,8 @@ namespace Frontier.Tests
             var state=plan.CaptureState();
             Assert.NotNull(post,"phase "+state.phase+" "+ship.position+" "+ship.status+" "+string.Join(" / ",world.Entities.Where(e=>e.owner==0&&e.Worker).Select(e=>e.status+e.position)));
             Assert.AreEqual(world.Layout.LandRegion(world.TradeRoute[4]),world.Layout.LandRegion(post.position));
-            Assert.GreaterOrEqual(world.Players[0].tradeIncome.food,15);
+            Assert.IsTrue(world.Events.Exists(e=>e.kind=="TradeDelivery"&&e.player==0));
+            if(map==MapTopology.CoralIsles)Assert.GreaterOrEqual(world.Players[0].tradeIncome.food,15);
         }
 
         private static EntityState PaidTransport(World world,out EntityState dock)

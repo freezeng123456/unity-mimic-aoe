@@ -32,6 +32,7 @@ namespace Frontier
         {
             if(TryCommerceLeagueRule(id,out var league))return new MapObjectiveDef{id=id,name=CommerceLeagueName,
                 deadline=league.Minutes*60,holdSeconds=CommerceLeadSeconds};
+            if(id==GrandMobilizationMode)return new MapObjectiveDef{id=id,name=GrandMobilizationName};
             if(id==ExpeditionRushMode)return new MapObjectiveDef{id=id,name=ExpeditionRushName};
             if(id==BeaconHoldMode)return new MapObjectiveDef{id=id,name=BeaconHoldName,holdSeconds=BeaconHoldSeconds,radius=BeaconRadius};
             return Array.Find(rules.mapObjectives??Array.Empty<MapObjectiveDef>(),d=>d.id==id);
@@ -152,6 +153,7 @@ namespace Frontier
             var definition=ObjectiveDefinition(id);if(definition==null)return "Unknown map objective";
             if(id==BeaconHoldMode)return TryBeaconSite(out _)?"":"No open beacon site with a land route from every start";
             if(TryCommerceLeagueRule(id,out _))return HasScenario?"Commerce League is available on standard maps":MaxAge<2?"Commerce League requires an age cap of II or higher":"";
+            if(id==GrandMobilizationMode)return PlanMobilization(out _);
             if(id==ExpeditionRushMode)return ExpeditionOpeningReason();
             if(id==IndependenceMode)return HasScenario?"Independence is available on standard maps":"";
             if(id==RegicideMode)return HasScenario?"Regicide is available on standard maps":TryRegentStarts(out _)?"":"No legal Regent start for each player";
@@ -201,6 +203,13 @@ namespace Frontier
                 state.player=-1;state.nextProgressAt=0;
                 state.commerceLedgers=Array.ConvertAll(Players,_=>new CommerceLedger());
                 state.commerceMilestoneTimes=new float[Players.Length*CommerceResources.Length];
+            }
+            else if(id==GrandMobilizationMode)
+            {
+                string reason=PlanMobilization(out var troops);
+                if(reason!="")return CommandResult.Fail(reason);
+                state.player=-1;state.nextProgressAt=0;
+                Mobilize(troops);
             }
             else if(id==ExpeditionRushMode)
             {
@@ -283,7 +292,7 @@ namespace Frontier
                 MapObjective.player=-1;MapObjective.progress=0;
                 PublicObjectiveEvent("MapObjectiveEnded",Winner,MapObjective.reason);return;
             }
-            if(IndependenceActive||ExpeditionRushActive)
+            if(IndependenceActive||ExpeditionRushActive||MobilizationActive)
             {
                 if(MapObjective.status!="active")return;
                 MapObjective.status="ended";MapObjective.reason="Elimination or resignation";
@@ -308,7 +317,7 @@ namespace Frontier
         {
             destination=Vector2.zero;var state=MapObjective;
             if(player<0||player>=Players.Length||IsMatchEnded||!IsPlayerActive(player)||state.mode=="elimination"||state.status!="active")return false;
-            if(IsTreatyMode(state.mode)||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive||CommerceLeagueActive)return false;
+            if(IsTreatyMode(state.mode)||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive||MobilizationActive||CommerceLeagueActive)return false;
             if(state.mode==TradeMonopolyMode)return TryAiTradeMonopolyDestination(player,out destination);
             if(state.mode!="escort_caravan"){destination=state.center;return true;}
             var cart=Get(state.escort);if(cart==null||!cart.Alive)return false;
@@ -323,7 +332,7 @@ namespace Frontier
         }
         private void TickMapObjectives(float dt)
         {
-            var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
+            var state=MapObjective;if(state.mode=="elimination"||state.mode==RegicideMode||IndependenceActive||ExpeditionRushActive||MobilizationActive||state.status!="active"||IsMatchEnded||IsTreatyMode(state.mode))return;
             if(CommerceLeagueActive){TickCommerceLeague(dt);return;}
             state.elapsed+=dt;
             if(state.mode==BeaconHoldMode){TickBeaconHold(dt);return;}
@@ -399,7 +408,7 @@ namespace Frontier
             if(TryCommerceLeagueRule(state.mode,out var league)){Require(ValidCommerceObjective(state,teams.Length,winner,league));return;}
             Require((state.commerceLedgers==null||state.commerceLedgers.Length==0)&&
                 (state.commerceMilestoneTimes==null||state.commerceMilestoneTimes.Length==0));
-            if(state.mode==RegicideMode||state.mode==IndependenceMode||state.mode==ExpeditionRushMode)
+            if(state.mode==RegicideMode||state.mode==IndependenceMode||state.mode==ExpeditionRushMode||state.mode==GrandMobilizationMode)
             {
                 Require(ObjectiveDefinition(rules,state.mode)!=null&&
                     state.status==(winner==-1?"active":"ended")&&state.player==-1&&state.enemyPlayer==-1&&

@@ -9,6 +9,10 @@ namespace Frontier.Tests
         [TestCase(MapTopology.TwinTrails)]
         [TestCase(MapTopology.SaltBasin)]
         [TestCase(MapTopology.CoralIsles)]
+        [TestCase(MapTopology.CedarPass)]
+        [TestCase(MapTopology.BisonRange)]
+        [TestCase(MapTopology.ThreeBridges)]
+        [TestCase(MapTopology.PearlSound)]
         public void SeededOpeningsAndTradeSurviveRestore(string map)
         {
             var rules=Catalog.Load();
@@ -17,13 +21,20 @@ namespace Frontier.Tests
             {
                 var world=new World(rules,seed,Enumerable.Repeat("france",players).ToArray(),new[]{0,1,0,1}.Take(players).ToArray(),5,map);
                 var layout=world.Layout;
-                Assert.AreEqual(3,world.TradeSockets.Count);
+                Assert.AreEqual(map==MapTopology.ThreeBridges?4:3,world.TradeSockets.Count);
                 foreach(var site in world.TradeSockets)
                 {
                     var point=world.Get(site.entity).position;
                     world.Fog.Reveal(0,point,15);
                     Assert.AreEqual("",world.CanBuild(0,"trade_post",point),map+" "+seed+" "+players+" "+point);
                 }
+                if(players==2)
+                    foreach(var award in world.Treasures.GroupBy(t=>t.definition.entity))
+                    {
+                        var points=award.Select(t=>world.Get(t.entity).position).ToArray();
+                        Assert.AreEqual(2,points.Length);
+                        Assert.Less((points[0]+points[1]-new Vector2(128,128)).sqrMagnitude,.01f,map+" "+award.Key);
+                    }
                 if(map==MapTopology.CoralIsles)
                 {
                     var regions=new[]{layout.Starts[0].Town,layout.Starts[1].Town,layout.TradeRoute[4],layout.ObjectiveSites[0],layout.ObjectiveSites[1]};

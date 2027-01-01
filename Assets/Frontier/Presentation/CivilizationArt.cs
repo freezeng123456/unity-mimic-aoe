@@ -49,6 +49,41 @@ namespace Frontier
 
         static CivilizationArt()
         {
+            Register("Allies335",
+                "ally_cedar_warden","ally_cedar_pioneer","ally_prairie_lancer","ally_prairie_outrider",
+                "ally_pontoon_pike","ally_pontoon_arquebus","ally_sound_guard","ally_sound_marine",
+                "ally_ferry_runner","ally_ferry_sharpshooter","ally_river_guard","ally_river_pike",
+                "ally_highland_guard","ally_highland_rifle","ally_coastal_guard","ally_coastal_marine");
+            Register("Missions335",
+                "consulate_mission_redcoat","consulate_mission_horse_gun","consulate_mission_chasseur","consulate_mission_cuirass",
+                "consulate_mission_pioneer","consulate_mission_reiters","consulate_mission_line","consulate_mission_cossack",
+                "consulate_mission_terco","consulate_mission_culverin","consulate_mission_lancers","consulate_mission_fusil",
+                "ally_somali_javelineer","ally_berber_camel","native_embassy","asian_recruitment_monastery");
+            Register("TradeVista0335",
+                "coast:port","river:port","france:port","ottoman:port",
+                "wayfarer:port","highland:port","portuguese:port","spanish:port",
+                "german:port","swedish:port","japanese:port","chinese:port",
+                "indian:port","russia:port","hausa:port","ethiopia:port");
+            Register("TradeVista1335",
+                "inca:port","haudenosaunee:port","aztec:port","italian:port",
+                "malta:port","lakota:port","usa:port","mexico:port",
+                "denmark:port","poland:port","treaty_yield","treaty_mobile",
+                "treaty_horse","treaty_foot","treaty_gun","treaty_fort");
+            Register("Districts335",
+                "usa_state_new_york","usa_state_virginia","usa_state_massachusetts","usa_state_connecticut",
+                "usa_state_new_hampshire","usa_state_pennsylvania","usa_state_kentucky","usa_state_georgia",
+                "usa_state_delaware","usa_state_south_carolina","usa_state_louisiana","usa_state_ohio",
+                "usa_state_michigan","usa_state_missouri","usa_state_indiana","usa_state_maryland");
+            Register("Provinces335",
+                "usa_state_new_jersey","usa_state_illinois","usa_state_wisconsin","usa_state_tennessee",
+                "mx_state_durango","mx_state_michoacan","mx_state_tlaxcala","mx_state_yucatan",
+                "mx_state_queretaro","mx_state_sonora","mx_state_tabasco","mx_state_oaxaca",
+                "mx_state_zacatecas","mx_state_guerrero","mx_state_tamaulipas","mx_state_chihuahua");
+            Register("Crossings335",
+                "mx_state_guanajuato","mx_state_sinaloa","mx_state_hidalgo","mx_state_veracruz",
+                "mx_state_puebla","mx_state_jalisco","mx_state_nuevo_leon","mx_state_chiapas",
+                "ports_pelts","ports_pass","ports_bridge","ports_sound",
+                "twin_watch","campaign_supply","campaign_bridge","campaign_estuary");
             Register("Civic0",
                 "coast:town","river:town","france:town","ottoman:town",
                 "wayfarer:town","highland:town","portuguese:town","spanish:town",

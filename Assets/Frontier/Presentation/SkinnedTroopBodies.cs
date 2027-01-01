@@ -29,6 +29,26 @@ namespace Frontier
         {
             id=id switch
             {
+                // Reuse the existing rig and wardrobe. Equipment, team colors and
+                // animation still come from the actual contingent's weapon and tags.
+                "ally_cedar_warden"=>"ally_highland_rifle",
+                "ally_cedar_pioneer"=>"ally_highland_guard",
+                "ally_prairie_lancer" or "consulate_mission_lancers"=>"lancer",
+                "ally_prairie_outrider"=>"dragoon",
+                "ally_pontoon_pike"=>"ally_river_pike",
+                "ally_pontoon_arquebus"=>"arquebusier",
+                "ally_sound_guard"=>"ally_coastal_guard",
+                "ally_sound_marine"=>"ally_coastal_marine",
+                "ally_ferry_runner"=>"ally_river_guard",
+                "ally_ferry_sharpshooter" or "consulate_mission_chasseur"=>"skirmisher",
+                "consulate_mission_redcoat"=>"musketeer",
+                "consulate_mission_cuirass"=>"cuirassier",
+                "consulate_mission_pioneer"=>"rodelero",
+                "consulate_mission_reiters"=>"consulate_ruyter",
+                "consulate_mission_line"=>"russian_musketeer",
+                "consulate_mission_cossack"=>"cossack",
+                "consulate_mission_terco"=>"consulate_tercio",
+                "consulate_mission_fusil"=>"janissary",
                 World.RoadCarbineer or World.WharfPistolier=> "musketeer",
                 World.ForestRifleman=> "skirmisher",
                 World.DesertBowman=>"fulani_archer",

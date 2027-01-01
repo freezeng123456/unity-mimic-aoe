@@ -107,7 +107,7 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(previous)&&!ids.Contains(previous))throw new IOException("Campaign completion lacks preceding chapter");
             }
         }
-        static string ReadBounded(string file)
+        internal static string ReadBounded(string file)
         {
             using(var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read))
             using(var bytes=new MemoryStream())
@@ -121,6 +121,10 @@ namespace Frontier
         static void WriteAtomic(string file,GuidedAccountData saved)
         {
             string payload=JsonUtility.ToJson(saved);var bytes=Utf8.GetBytes(JsonUtility.ToJson(new GuidedAccountEnvelope{payload=payload,sha256=SnapshotCodec.Hash(payload)}));
+            WriteBytesAtomic(file,bytes);
+        }
+        internal static void WriteBytesAtomic(string file,byte[] bytes)
+        {
             if(bytes.Length>MaxBytes)throw new IOException("Account history exceeds limit");
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));string temporary=file+".tmp-"+Guid.NewGuid().ToString("N");
             try

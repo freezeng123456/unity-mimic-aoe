@@ -65,24 +65,32 @@ namespace Frontier
         static double LanNow=>Time.realtimeSinceStartupAsDouble;
         static string ResumeToken()
         {var bytes=new byte[32];using(var rng=RandomNumberGenerator.Create())rng.GetBytes(bytes);return Convert.ToBase64String(bytes);}
-        public void HostLan(int port=47621)
+        public void HostLan(int port=47621,bool duel=false)
         {
             var authored=SelectedScenario;
             if(authored!=null)
-            {string invalid=ScenarioCompiler.Validate(authored,Rules,4,new[]{0,1,0,1});if(invalid!=""){Notify("Cooperative scenarios require four authored player slots: "+invalid);return;}}
+            {
+                string invalid=ScenarioCompiler.Validate(authored,Rules,duel?2:4,duel?new[]{0,1}:new[]{0,1,0,1});
+                if(invalid!=""){Notify((duel?"Duel scenarios require two opposing starts: ":"Cooperative scenarios require four authored player slots: ")+invalid);return;}
+            }
             LanTcpServer server;
-            try{server=new LanTcpServer(port);}
+            try{server=new LanTcpServer(port,localOnly:port==0&&Application.isBatchMode);}
             catch(Exception error){Notify("Could not host: "+error.Message);return;}
             ReturnToMenu();lanServer=server;lanRole=GameSessionRole.LanHost;LocalPlayerSlot=0;ObserverPlayer=0;
             lanPeerId=Guid.NewGuid().ToString("N");lanGeneration=1;lanMatchId=Guid.NewGuid().ToString("N");lanEpoch=Guid.NewGuid().ToString("N");
-            SkirmishMode="teams";var civs=RosterCivilizations();
+            SkirmishMode=duel?"duel":"teams";var civs=RosterCivilizations();
             LanLobby=new LanLobbyState{mapId=SelectedMap,seed=MatchSeed,difficulty=OpponentDifficulty,maxAge=AgeLimit,objective=SelectedObjective,
-                sharedTeamResources=SelectedTeamResources,slots=new LanLobbySlot[4]};
-            for(int i=0;i<4;i++)LanLobby.slots[i]=new LanLobbySlot{player=i,human=i==0||i==2,civilization=civs[i],ready=i==1||i==3,deck=DeckLibrary.Preset(Rules,civs[i],i==0?DeckPreset:"military").ToArray(),peerId=i==0?lanPeerId:""};
+                sharedTeamResources=!duel&&SelectedTeamResources,slots=new LanLobbySlot[civs.Length]};
+            for(int i=0;i<civs.Length;i++)
+            {
+                bool human=i==0||i==LanLobby.Guest;
+                LanLobby.slots[i]=new LanLobbySlot{player=i,human=human,civilization=civs[i],ready=!human,
+                    deck=DeckLibrary.Preset(Rules,civs[i],i==0?DeckPreset:"military").ToArray(),peerId=i==0?lanPeerId:""};
+            }
             if (civs[0] == PlayerCivilization && DeckLibrary.Validate(Rules, civs[0], SelectedDeck) == "")
                 LanLobby.slots[0].deck = SelectedDeck.ToArray();
             ApplyLanScenarioConfiguration(authored);
-            LanConnectionText="Hosting · port "+server.Port+" · waiting for your ally";lanLastPing=LanNow;Hud.ShowLanLobby();
+            LanConnectionText="Hosting · port "+server.Port+(duel?" · waiting for your opponent":" · waiting for your ally");lanLastPing=LanNow;Hud.ShowLanLobby();
         }
         public void JoinLan(string address,int port=47621)
         {
@@ -98,13 +106,13 @@ namespace Frontier
         }
         public void SetLanReady(bool ready)
         {
-            if(!IsLan||LanLobby?.started==true)return;
+            if(!IsLan||LanLobby==null||LanLobby.started)return;
             string reason=DeckLibrary.Validate(Rules,PlayerCivilization,SelectedDeck);
             if(ready&&reason!=""){Notify(reason);return;}
             if(IsLanHost)
             {
-                var selected=SelectedScenario;string invalid=selected==null?"":ScenarioCompiler.Validate(selected,Rules,4,new[]{0,1,0,1});
-                if(invalid!=""){Notify("Cooperative scenarios require four authored player slots: "+invalid);return;}
+                var selected=SelectedScenario;string invalid=selected==null?"":ScenarioCompiler.Validate(selected,Rules,LanLobby.slots.Length,LanLobby.Teams);
+                if(invalid!=""){Notify((LanLobby.Duel?"Duel scenarios require two opposing starts: ":"Cooperative scenarios require four authored player slots: ")+invalid);return;}
                 ApplyLanScenarioConfiguration(selected);
             }
             var state=new LanReady{ready=ready,civilization=PlayerCivilization,deck=SelectedDeck.ToArray(),scenarioHash=LanLobby.scenarioHash,
@@ -126,6 +134,7 @@ namespace Frontier
         public void ToggleLanTeamResources()
         {
             if(!IsLanHost||LanLobby==null||LanLobby.started)return;
+            if(LanLobby.Duel)return;
             LanLobby.sharedTeamResources=!LanLobby.sharedTeamResources;
             foreach(var slot in LanLobby.slots)if(slot.human){slot.ready=false;slot.scenarioHash="";}
             BroadcastLanLobby();
@@ -134,8 +143,8 @@ namespace Frontier
         {
             if(!IsLanHost||LanLobby==null||LanLobby.started)return;
             foreach(var slot in LanLobby.slots)if(slot.human){slot.ready=false;slot.scenarioHash="";}
-            var selected=SelectedScenario;string invalid=selected==null?"":ScenarioCompiler.Validate(selected,Rules,4,new[]{0,1,0,1});
-            if(invalid!=""){Notify("Choose a scenario with four legal player slots for cooperation: "+invalid);BroadcastLanLobby();return;}
+            var selected=SelectedScenario;string invalid=selected==null?"":ScenarioCompiler.Validate(selected,Rules,LanLobby.slots.Length,LanLobby.Teams);
+            if(invalid!=""){Notify((LanLobby.Duel?"Duel scenarios require two opposing starts: ":"Choose a scenario with four legal player slots for cooperation: ")+invalid);BroadcastLanLobby();return;}
             ApplyLanScenarioConfiguration(selected);BroadcastLanLobby();
         }
         void ApplyLanScenarioConfiguration(ScenarioDocument authored)
@@ -150,10 +159,16 @@ namespace Frontier
         }
         void ValidateLanLobbyScenario(LanLobbyState lobby)
         {
-            if(lobby?.slots?.Length!=4)throw new ArgumentException("Invalid cooperative player slots");
+            if(lobby?.slots?.Length is not (2 or 4)||lobby.Duel&&lobby.sharedTeamResources)
+                throw new ArgumentException("Invalid LAN roster");
+            for(int i=0;i<lobby.slots.Length;i++)
+            {
+                var slot=lobby.slots[i];
+                if(slot?.player!=i||slot.human!=(i==0||i==lobby.Guest))throw new ArgumentException("Invalid LAN seat");
+            }
             if(lobby.hasScenarioDocument)
             {
-                string invalid=ScenarioCompiler.Validate(lobby.scenarioDocument,Rules,4,new[]{0,1,0,1});
+                string invalid=ScenarioCompiler.Validate(lobby.scenarioDocument,Rules,lobby.slots.Length,lobby.Teams);
                 if(invalid!=""||lobby.mapId!=MapTopology.Scenario||lobby.scenarioHash!=ScenarioCodec.ContentHash(lobby.scenarioDocument)||lobby.seed!=lobby.scenarioDocument.seed)
                     throw new ArgumentException("Invalid cooperative scenario: "+invalid);
             }
@@ -162,21 +177,27 @@ namespace Frontier
         void InstallReceivedLanLobby(LanLobbyState lobby)
         {
             ValidateLanLobbyScenario(lobby);
+            if(lobby.Guest!=LocalPlayerSlot)throw new ArgumentException("Host changed the guest seat");
             if(World!=null&&lobby.started&&(World.HasScenario!=lobby.hasScenarioDocument||World.ScenarioHash!=lobby.scenarioHash||
                 World.SharedTeamResources!=lobby.sharedTeamResources||World.MapObjective.mode!=lobby.objective))
                 throw new ArgumentException("Host changed the running match settings");
+            if(InMenu&&restoreBeforeWatch==null&&lobby.hasScenarioDocument&&TwinWatch.IsMission(lobby.scenarioDocument))
+            {
+                restoreBeforeWatch=BeforeWatch();
+                PlayerCivilization=lobby.slots[LocalPlayerSlot].civilization;
+            }
             LanLobby=SnapshotCodec.Clone(lobby);selectedScenario069=lobby.hasScenarioDocument?ScenarioCodec.Clone(lobby.scenarioDocument):null;
-            SelectedMap=lobby.mapId;MatchSeed=lobby.seed;
+            SelectedMap=lobby.mapId;MatchSeed=lobby.seed;SkirmishMode=lobby.Duel?"duel":"teams";
+            AgeLimit=lobby.maxAge;SelectedObjective=lobby.objective;
         }
         void RefreshLanLobbyConnectionText()
         {
             if(LanLobby==null||!IsLanConnected)return;
             if(LanLobby.started)
             {if(IsLanClient&&(World==null||lanAwaitingFull))LanConnectionText="Synchronizing with host";return;}
-            if(LanLobby.slots?.Length!=4)return;
-            int partner=IsLanHost?2:0;bool localReady=LanLobby.slots[LocalPlayerSlot]?.ready==true,partnerReady=LanLobby.slots[partner]?.ready==true;
+            int partner=IsLanHost?LanLobby.Guest:0;bool localReady=LanLobby.slots[LocalPlayerSlot]?.ready==true,partnerReady=LanLobby.slots[partner]?.ready==true;
             LanConnectionText=localReady&&partnerReady
-                ?IsLanHost?"Both players ready · start co-op":"Both players ready · waiting for host to start"
+                ?IsLanHost?LanLobby.Duel?"Both players ready · start duel":"Both players ready · start co-op":"Both players ready · waiting for host to start"
                 :localReady?"Ready · waiting for P"+(partner+1)
                 :partnerReady?"P"+(partner+1)+" ready · choose your civilization and ready up"
                 :"Connected · choose your civilization and ready up";
@@ -185,18 +206,18 @@ namespace Frontier
         public void StartLanMatch()
         {
             if(!IsLanHost||LanLobby==null||LanLobby.started)return;
-            if(lanRemote?.connection?.Connected!=true||!LanLobby.slots[0].ready||!LanLobby.slots[2].ready){Notify("Both players must be ready");return;}
+            if(lanRemote?.connection?.Connected!=true||!LanLobby.slots[0].ready||!LanLobby.slots[LanLobby.Guest].ready){Notify("Both players must be ready");return;}
             if(Rules.Difficulty(LanLobby.difficulty)==null||LanLobby.maxAge<1||LanLobby.maxAge>Rules.ages.Length){Notify("Invalid map, difficulty or age cap");return;}
             try
             {
                 ValidateLanLobbyScenario(LanLobby);
                 if((SelectedScenario==null?"":ScenarioCodec.ContentHash(SelectedScenario))!=LanLobby.scenarioHash)throw new ArgumentException("Scenario changed; review the map and ready again");
-                var civs=new string[4];for(int i=0;i<4;i++){civs[i]=LanLobby.slots[i].civilization;InstallLanReady(LanLobby.slots[i],new LanReady{ready=LanLobby.slots[i].ready,civilization=civs[i],deck=LanLobby.slots[i].deck,scenarioHash=LanLobby.slots[i].human?LanLobby.slots[i].scenarioHash:LanLobby.scenarioHash,sharedTeamResources=LanLobby.sharedTeamResources,objective=LanLobby.objective});}
-                var next=LanLobby.hasScenarioDocument?new World(Rules,LanLobby.scenarioDocument,civs,new[]{0,1,0,1},LanLobby.maxAge):new World(Rules,LanLobby.seed,civs,new[]{0,1,0,1},LanLobby.maxAge,LanLobby.mapId);
+                var civs=new string[LanLobby.slots.Length];for(int i=0;i<civs.Length;i++){civs[i]=LanLobby.slots[i].civilization;InstallLanReady(LanLobby.slots[i],new LanReady{ready=LanLobby.slots[i].ready,civilization=civs[i],deck=LanLobby.slots[i].deck,scenarioHash=LanLobby.slots[i].human?LanLobby.slots[i].scenarioHash:LanLobby.scenarioHash,sharedTeamResources=LanLobby.sharedTeamResources,objective=LanLobby.objective});}
+                var next=LanLobby.hasScenarioDocument?new World(Rules,LanLobby.scenarioDocument,civs,LanLobby.Teams,LanLobby.maxAge):new World(Rules,LanLobby.seed,civs,LanLobby.Teams,LanLobby.maxAge,LanLobby.mapId);
                 var objective=next.ConfigureMapObjective(LanLobby.objective);if(!objective.accepted)throw new ArgumentException(objective.reason);
                 if(LanLobby.sharedTeamResources)next.EnableTeamResources();
-                for(int i=0;i<4;i++){next.Players[i].deck.Clear();next.Players[i].deck.AddRange(LanLobby.slots[i].deck);}
-                Guided?.Dispose();Guided=null;ReleasePlayback();ClearBenchmark();World=next;Simulation=new MatchSimulation(next,new[]{1,3},LanLobby.difficulty);MatchId=lanMatchId;
+                for(int i=0;i<civs.Length;i++){next.Players[i].deck.Clear();next.Players[i].deck.AddRange(LanLobby.slots[i].deck);}
+                Guided?.Dispose();Guided=null;ReleasePlayback();ClearBenchmark();World=next;Simulation=new MatchSimulation(next,LanLobby.Duel?Array.Empty<int>():new[]{1,3},LanLobby.difficulty);MatchId=lanMatchId;
                 LanLobby=SnapshotCodec.Clone(LanLobby);LanLobby.started=true;Autoplay=false;SimulationSpeed=1;InMenu=false;LocalMenuPaused=false;PausedForFocusLoss=false;
                 BeginRecording("lan_host");ObserverPlayer=LocalPlayerSlot;
                 lanAuthority=new LanAuthority(World,lanMatchId,lanEpoch,c=>Recorder!=null?Recorder.Issue(c):Simulation.Issue(c),(paused,reason)=>{if(Recorder!=null)Recorder.Pause(paused,reason);else World.Paused=paused;},(c,id)=>
@@ -204,9 +225,9 @@ namespace Frontier
                     try{var cancel=lanQueues.ResolveCancel(World,c,id);return Recorder!=null?Recorder.Issue(cancel):World.Issue(cancel);}
                     catch(InvalidOperationException error){return CommandResult.Fail(error.Message);}
                 });
-                lanAuthority.BindPeer(lanPeerId,0,lanGeneration);lanAuthority.BindPeer(lanRemote.id,2,lanRemote.generation);
+                lanAuthority.BindPeer(lanPeerId,0,lanGeneration);lanAuthority.BindPeer(lanRemote.id,LanLobby.Guest,lanRemote.generation);
                 Simulation.BeforeStep+=DrainLanAuthority;
-                ResetLanPresentation(true);lanForceFull=true;lanDirty=true;LanConnectionText="Cooperating with P3";
+                ResetLanPresentation(true);lanForceFull=true;lanDirty=true;LanConnectionText=LanLobby.Duel?"Duel · playing as P1":"Cooperating with P3";
                 SendLan(lanRemote.connection,"lobby",LanLobby);PublishLan();
             }
             catch(Exception error){Notify("Could not start cooperation: "+error.Message);}
@@ -331,10 +352,10 @@ namespace Frontier
                         lanRemote.connection?.Dispose();peer.id=lanRemote.id;peer.token=lanRemote.token;peer.generation=lanRemote.generation+1;
                     }
                     else{peer.id=Guid.NewGuid().ToString("N");peer.token=ResumeToken();peer.generation=1;}
-                    lanRemote=peer;lanCandidates.Remove(peer);peer.heard=LanNow;LanLobby.slots[2].peerId=peer.id;
-                    lanAuthority?.BindPeer(peer.id,2,peer.generation);
-                    SendLan(peer.connection,"welcome",new LanWelcome{peerId=peer.id,resumeToken=peer.token,player=2,generation=peer.generation,matchId=lanMatchId,epoch=lanEpoch,identity=CurrentReplayIdentity(),lobby=LanLobby});
-                    if(LanLobby.started){lanForceFull=true;LanConnectionText="Cooperating with P3";}else BroadcastLanLobby();
+                    lanRemote=peer;lanCandidates.Remove(peer);peer.heard=LanNow;LanLobby.slots[LanLobby.Guest].peerId=peer.id;
+                    lanAuthority?.BindPeer(peer.id,LanLobby.Guest,peer.generation);
+                    SendLan(peer.connection,"welcome",new LanWelcome{peerId=peer.id,resumeToken=peer.token,player=LanLobby.Guest,generation=peer.generation,matchId=lanMatchId,epoch=lanEpoch,identity=CurrentReplayIdentity(),lobby=LanLobby});
+                    if(LanLobby.started){lanForceFull=true;LanConnectionText=LanLobby.Duel?"Duel · playing as P1":"Cooperating with P3";}else BroadcastLanLobby();
                 }
                 catch(Exception error){SendLan(peer.connection,"error",new LanReady(),error:error.Message);peer.connection.CloseAfterFlush("Handshake rejected");lanCandidates.Remove(peer);}
             }
@@ -349,7 +370,7 @@ namespace Frontier
                     if(packet.kind=="ping")SendLan(lanRemote.connection,"pong",new LanReady(),packet.nonce);
                     else if(packet.kind=="pong"){if(packet.nonce==lanPingNonce)LanRttMilliseconds=(LanNow-lanPingSent)*1000;}
                     else if(packet.kind=="ready")
-                    {if(LanLobby.started)throw new ArgumentException("The match roster is frozen");InstallLanReady(LanLobby.slots[2],LanWire.Body<LanReady>(packet));BroadcastLanLobby();}
+                    {if(LanLobby.started)throw new ArgumentException("The match roster is frozen");InstallLanReady(LanLobby.slots[LanLobby.Guest],LanWire.Body<LanReady>(packet));BroadcastLanLobby();}
                     else if(packet.kind=="command")
                     {
                         if(lanAuthority==null)throw new ArgumentException("Match has not started");
@@ -374,7 +395,8 @@ namespace Frontier
                 if(lanRemote.disconnectedAt<0)lanRemote.disconnectedAt=LanNow;
                 if(!lanRemote.retired&&LanNow-lanRemote.disconnectedAt>=LanProtocol.ReconnectSeconds)
                     RetireLanAlly();
-                LanConnectionText=lanRemote.retired?"Ally left the cooperative session":"Ally disconnected · waiting to reconnect";
+                LanConnectionText=LanLobby.Duel?(lanRemote.retired?"Opponent left the duel":"Opponent disconnected · waiting to reconnect"):
+                    lanRemote.retired?"Ally left the cooperative session":"Ally disconnected · waiting to reconnect";
             }
             else if(LanNow-lanLastPing>=LanProtocol.HeartbeatSeconds)
             {lanLastPing=LanNow;lanPingSent=LanNow;lanPingNonce++;SendLan(lanRemote.connection,"ping",new LanReady(),lanPingNonce);}
@@ -382,10 +404,10 @@ namespace Frontier
         void RetireLanAlly()
         {
             lanRemote.retired=true;
-            LanLobby.slots[2].ready=false;
+            LanLobby.slots[LanLobby.Guest].ready=false;
             if(lanAuthority==null)return;
             if(World.Paused)lanAuthority.SubmitSystem(LanOperation.Resume);
-            lanAuthority.SubmitSystem(LanOperation.Command,new GameCommand{player=2,kind=CommandKind.Resign});
+            lanAuthority.SubmitSystem(LanOperation.Command,new GameCommand{player=LanLobby.Guest,kind=CommandKind.Resign});
             lanDirty=true;
         }
         void PumpLanClient()
@@ -409,10 +431,11 @@ namespace Frontier
                     if(packet.kind=="welcome")
                     {
                         var welcome=LanWire.Body<LanWelcome>(packet);ReplayValidation.ValidateIdentity(Rules,welcome.identity,CurrentReplayIdentity());
-                        if(welcome.player!=2||welcome.generation<1||string.IsNullOrEmpty(welcome.peerId)||string.IsNullOrEmpty(welcome.resumeToken)||welcome.resumeToken.Length>128||string.IsNullOrEmpty(welcome.matchId)||string.IsNullOrEmpty(welcome.epoch)||welcome.lobby?.slots?.Length!=4)
+                        if(welcome.lobby==null||welcome.player!=welcome.lobby.Guest||welcome.generation<1||string.IsNullOrEmpty(welcome.peerId)||string.IsNullOrEmpty(welcome.resumeToken)||welcome.resumeToken.Length>128||string.IsNullOrEmpty(welcome.matchId)||string.IsNullOrEmpty(welcome.epoch)||welcome.lobby.slots?.Length is not (2 or 4))
                             throw new ArgumentException("Invalid cooperative welcome");
-                        if(lanPeerId!=""&&(lanPeerId!=welcome.peerId||lanMatchId!=welcome.matchId||lanEpoch!=welcome.epoch))throw new ArgumentException("Host changed the cooperative session");
+                        if(lanPeerId!=""&&(lanPeerId!=welcome.peerId||lanMatchId!=welcome.matchId||lanEpoch!=welcome.epoch||LocalPlayerSlot!=welcome.player))throw new ArgumentException("Host changed the cooperative session");
                         lanPeerId=welcome.peerId;lanResumeToken=welcome.resumeToken;lanGeneration=welcome.generation;lanMatchId=welcome.matchId;lanEpoch=welcome.epoch;
+                        LocalPlayerSlot=ObserverPlayer=welcome.player;
                         InstallReceivedLanLobby(welcome.lobby);lanWelcomeReceived=true;lanAwaitingFull=LanLobby.started;lanDisconnectedAt=-1;LanConnectionText=LanLobby.started?"Synchronizing with host":"Connected · choose your civilization and ready up";RefreshLanLobbyConnectionText();
                         var retries=new List<LanCommandRequest>(lanUnconfirmed.Values);retries.Sort((a,b)=>a.sequence.CompareTo(b.sequence));
                         foreach(var request in retries){request.generation=lanGeneration;SendLan(lanClient,"command",request);}if(InMenu)Hud.ShowLanLobby();
@@ -426,12 +449,12 @@ namespace Frontier
                     else if(packet.kind=="full")
                     {
                         var state=LanWire.Body<LanFullState>(packet);if(state.matchId!=lanMatchId||state.epoch!=lanEpoch)throw new ArgumentException("Full state changed session");
-                        if(state.world==null||state.world.hasScenarioDocument!=LanLobby.hasScenarioDocument||state.world.scenarioHash!=LanLobby.scenarioHash||
+                        if(state.world?.players?.Length!=LanLobby.slots.Length||state.world.hasScenarioDocument!=LanLobby.hasScenarioDocument||state.world.scenarioHash!=LanLobby.scenarioHash||
                             state.world.sharedTeamResources!=LanLobby.sharedTeamResources)throw new ArgumentException("Full state changed the cooperative match settings");
                         if(lanReplica!=null&&!lanReplica.NeedsFullState&&!lanAwaitingFull&&state.revision==lanReplica.Revision)continue;
                         var oldWorld=World;lanReplica??=new LanReplica(Rules);lanReplica.Install(state);lanAwaitingFull=false;World=lanReplica.World;Simulation=null;Guided=null;Recorder?.Dispose();Recorder=null;
                         MatchId=lanMatchId;ObserverPlayer=LocalPlayerSlot;InMenu=false;LanStateRevision=lanReplica.Revision;if(oldWorld==null){LocalMenuPaused=false;PausedForFocusLoss=false;}
-                        ResetLanPresentation(!ReferenceEquals(oldWorld,World));LanConnectionText="Cooperating as P3";ResolveLanAcks();
+                        ResetLanPresentation(!ReferenceEquals(oldWorld,World));LanConnectionText=LanLobby.Duel?"Duel · playing as P2":"Cooperating as P3";ResolveLanAcks();
                     }
                     else if(packet.kind=="delta")
                     {

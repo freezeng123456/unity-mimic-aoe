@@ -8,6 +8,7 @@ namespace Frontier
     {
         public PlayerSettingsService Settings {get;private set;}
         public PlayerSettings Options {get;private set;}
+        public HomeCityCollection CityCollection {get;private set;}
         public AccountProgressStore Progress {get;private set;}
         public GuidedPlaySession Guided {get;private set;}
         public string SkirmishMode="duel",AllyCivilization="coast",ThirdCivilization="france",FourthCivilization="ottoman";
@@ -52,6 +53,11 @@ namespace Frontier
             if(SkirmishMode=="teams"){AllyCivilization=World.Players[2].civilization;ThirdCivilization=World.Players[3].civilization;}
             else {ThirdCivilization=World.Players[2].civilization;if(World.Players.Length>3)FourthCivilization=World.Players[3].civilization;}
         }
+        internal void RecordCityPlates()
+        {
+            if(!Autoplay&&!IsWatching&&!BenchmarkMode&&Guided==null)
+                CityCollection.RecordMatch(World,LocalPlayerSlot);
+        }
         void InitializeExpansionPreferences()
         {
             var args=Environment.GetCommandLineArgs();int ownedPath=Array.IndexOf(args,"-frontierDataDirectory");
@@ -63,7 +69,10 @@ namespace Frontier
                 reportDirectoryOverride=System.IO.Path.Combine(dataDirectoryOverride,"Reports");
             }
             Settings=PlayerSettingsService.Load(dataDirectoryOverride==null?null:System.IO.Path.Combine(dataDirectoryOverride,"Preferences"));Options=Settings.Current;muted=Options.muted;
-            Settings.Changed+=PreferencesChanged;Progress=AccountProgressStore.Load(dataDirectoryOverride==null?null:System.IO.Path.Combine(dataDirectoryOverride,"Account"));
+            Settings.Changed+=PreferencesChanged;
+            string accountDirectory=dataDirectoryOverride==null?null:System.IO.Path.Combine(dataDirectoryOverride,"Account");
+            Progress=AccountProgressStore.Load(accountDirectory);
+            CityCollection=HomeCityCollection.Load(Rules,accountDirectory);
             string deckDirectory = dataDirectoryOverride ?? (Application.isBatchMode ? null : Application.persistentDataPath);
             SavedDecks = SavedDeckLibrary.Load(Rules, deckDirectory == null ? null : System.IO.Path.Combine(deckDirectory, "Preferences"));
         }
@@ -93,9 +102,9 @@ namespace Frontier
             SelectedMap=World.MapId;MatchSeed=World.Seed;AgeLimit=World.MaxAge;SelectedObjective=World.MapObjective.mode;
             Autoplay=false;SimulationSpeed=1;InMenu=false;PausedForFocusLoss=false;audioCursor=World.Events.Count;
             frameTimes.Clear();nextTelemetry=World.Time+60;LastSimulationFrameMs=0;
-            View.ResetWorld();Controls.ResetSelection();Controls.FocusOpeningView(World.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
+            View.ResetWorld();Controls.ResetSelection();Controls.FocusOpeningView(FourPortsCampaign.Contains(next.Definition.Id)?next.ObjectivePoint:World.OpeningTownPosition(0));Controls.ClearTransientInput();Hud.ShowGame();
             BeginRecording("guided_scenario");
-            Notify(next.Definition.Title+" · "+next.StartingSetupDescription);return true;
+            Notify(FourPortsCampaign.Contains(id)?next.Definition.Title:next.Definition.Title+" · "+next.StartingSetupDescription);return true;
         }
         public void RetryCurrentMatch(){if(IsLan){Notify("Return to the lobby to start another cooperative match");return;}if(Guided!=null)StartGuided(Guided.Definition.Id);else StartMatch();}
         public bool SaveLearningProgress()

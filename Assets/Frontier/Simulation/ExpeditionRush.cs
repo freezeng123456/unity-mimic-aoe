@@ -43,7 +43,7 @@ namespace Frontier
         internal static bool IsFieldWorksOrder(OrderKind kind)
             =>kind is OrderKind.DeployFieldDefense or OrderKind.DeployFieldMarket or OrderKind.DeployFieldWorks;
 
-        private static string FieldWorksProject(string civilization,OrderKind kind,int index)=>kind switch
+        internal static string FieldWorksProject(string civilization,OrderKind kind,int index)=>kind switch
         {
             OrderKind.DeployFieldDefense when index==0=>FieldWorksDefenseFor(civilization),
             OrderKind.DeployFieldMarket when index==0=>"market",

@@ -62,6 +62,7 @@ namespace Frontier.Tests
             Assert.IsTrue(peer.SaveDirectory.StartsWith(owned+Path.DirectorySeparatorChar,StringComparison.Ordinal));
             Assert.IsTrue(peer.ReplayDirectory.StartsWith(owned+Path.DirectorySeparatorChar,StringComparison.Ordinal));
             Assert.IsTrue(peer.Progress.FilePath.StartsWith(owned+Path.DirectorySeparatorChar,StringComparison.Ordinal));
+            foreach(var listener in root.GetComponentsInChildren<AudioListener>())listener.enabled=false;
             foreach(var camera in root.GetComponentsInChildren<Camera>())camera.enabled=false;
             var cameraRoot=new GameObject("Owned lifecycle "+name+" camera");cameraRoot.transform.SetParent(root.transform,false);
             var ownedCamera=cameraRoot.AddComponent<Camera>();ownedCamera.enabled=visible;ownedCamera.orthographic=true;ownedCamera.orthographicSize=26;ownedCamera.nearClipPlane=.2f;ownedCamera.farClipPlane=260;
@@ -150,6 +151,93 @@ namespace Frontier.Tests
             host.World.Players[RemotePlayer].resources=new Cost(3000,3000,3000);
             yield return PumpUntil(()=>client.World.Players[RemotePlayer].resources.food==3000&&client.LanStateRevision==host.LanStateRevision,"Opening funds and revision did not synchronize");
         }
+        [UnityTest] public IEnumerator TwinWatchSendsOneScenarioAndBothPlayersLoseWhenTheGuestTownFalls()
+        {
+            string hostMap=host.SelectedMap;
+            client.PlayerCivilization="chinese";client.ResetDeckPreset();
+            Assert.IsTrue(host.StartTwinWatch(true,0),host.Notice);
+            Assert.IsTrue(host.LanLobby.hasScenarioDocument);
+            client.JoinLan("127.0.0.1",host.LanPort);
+            yield return PumpUntil(()=>client.IsLanConnected&&client.LanLobby?.hasScenarioDocument==true,"No joint defense lobby");
+            Assert.AreEqual("france",client.PlayerCivilization);
+            Assert.AreEqual(host.LanLobby.scenarioHash,client.LanLobby.scenarioHash);
+            client.SetLanReady(true);host.SetLanReady(true);
+            yield return PumpUntil(()=>host.LanLobby.slots.All(s=>s.ready),"Mission setup not accepted");
+            host.StartLanMatch();
+            yield return PumpUntil(()=>client.World!=null&&client.IsLanConnected,"No guest battlefield");
+            Assert.AreEqual(2,client.ObserverPlayer);
+            Assert.IsTrue(client.World.AreAllies(0,2));
+            Assert.AreEqual(2,host.Simulation.CaptureState().controllers.Length);
+            host.Simulation.Step();
+            yield return PumpUntil(()=>client.World.ScenarioEntities("west-shot").Length==3,"No allied escort");
+            Assert.AreEqual(host.World.ScenarioHash,client.World.ScenarioHash);
+            CollectionAssert.AreEqual(host.World.ScenarioEntities("west-shot"),client.World.ScenarioEntities("west-shot"));
+            var command=client.SubmitCommand(new GameCommand{player=2,kind=CommandKind.FireDiscipline,
+                actors=client.World.ScenarioEntities("west-shot"),index=(int)FireDiscipline.Counter});
+            yield return PumpUntil(()=>command.IsTerminal&&host.LanStateRevision==client.LanStateRevision,"Missing escort command");
+            Assert.IsTrue(command.Result.accepted,command.Result.reason);
+            var town=host.World.ScenarioEntity(ScenarioCodec.StartTownId(2));
+            host.World.ApplyDamage(town,99999,DamageKind.Siege,1);host.Simulation.Step();
+            yield return PumpUntil(()=>client.World.IsMatchEnded,"Town loss not synchronized");
+            Assert.IsTrue(host.World.IsPlayerWinner(1)&&client.World.IsPlayerWinner(3));
+            Assert.AreEqual(host.LanProjectedDigest,client.LanProjectedDigest);
+            client.LeaveLan();host.LeaveLan();
+            Assert.AreEqual(hostMap,host.SelectedMap);
+            Assert.AreEqual("chinese",client.PlayerCivilization);
+            Assert.IsNull(host.SelectedScenario);Assert.IsNull(client.SelectedScenario);
+        }
+
+        [UnityTest] public IEnumerator DuelUsesOpposingHumanSeatsAndReplicatesOrdersAndResult()
+        {
+            host.PlayerCivilization="france";host.ResetDeckPreset();
+            client.PlayerCivilization="ottoman";client.ResetDeckPreset();
+            host.SelectedMap=MapTopology.ThreeBridges;host.SelectedObjective=World.GrandMobilizationMode;
+            host.SelectedTeamResources=true;
+            host.HostLan(0,duel:true);
+            Assert.Greater(host.LanPort,0);
+            host.ToggleLanTeamResources();
+            Assert.IsFalse(host.LanLobby.sharedTeamResources);
+            client.JoinLan("127.0.0.1",host.LanPort);
+            yield return PumpUntil(()=>client.IsLanConnected&&client.LocalPlayerSlot==1,"No duel seat");
+            Assert.IsTrue(client.LanLobby.Duel);
+            host.SetLanReady(true);client.SetLanReady(true);
+            yield return PumpUntil(()=>host.LanLobby.slots.All(slot=>slot.ready),"Duel never became ready");
+            host.StartLanMatch();
+            yield return PumpUntil(()=>client.World!=null&&client.IsLanConnected,"No duel simulation");
+            Assert.AreEqual(1,client.ObserverPlayer);
+            Assert.IsEmpty(host.Simulation.CaptureState().controllers);
+            foreach(var peer in new[]{host,client})
+            {
+                Assert.IsTrue(peer.World.MobilizationActive);
+                Assert.IsFalse(peer.World.SharedTeamResources);
+                Assert.AreEqual(2,peer.World.Players.Length);
+                Assert.IsTrue(peer.World.AreEnemies(0,1));
+                Assert.AreEqual("ottoman",peer.World.Players[1].civilization);
+                var town=peer.World.Entities.Single(e=>e.owner==1-peer.LocalPlayerSlot&&e.def.id=="town");
+                Assert.IsFalse(peer.World.IsVisible(peer.ObserverPlayer,town));
+            }
+            var troop=client.World.Entities.First(e=>e.owner==1&&World.CanSetFireDiscipline(e));
+            var other=host.World.Entities.First(e=>e.owner==0&&World.CanSetFireDiscipline(e));
+            var order=client.SubmitCommand(new GameCommand{player=1,kind=CommandKind.FireDiscipline,
+                actors=new[]{troop.id},index=(int)FireDiscipline.Silent});
+            yield return PumpUntil(()=>order.IsTerminal&&client.LanStateRevision==host.LanStateRevision,"Duel order not acknowledged");
+            Assert.IsTrue(order.Result.accepted,order.Result.reason);
+            Assert.AreEqual(FireDiscipline.Silent,host.World.Get(troop.id).fireDiscipline);
+            Assert.AreEqual(FireDiscipline.Silent,client.World.Get(troop.id).fireDiscipline);
+            var denied=client.SubmitCommand(new GameCommand{player=1,kind=CommandKind.FireDiscipline,
+                actors=new[]{other.id},index=(int)FireDiscipline.Silent});
+            yield return PumpUntil(()=>denied.IsTerminal,"Invalid duel order was not resolved");
+            Assert.IsFalse(denied.Result.accepted);
+            Assert.AreEqual(FireDiscipline.Automatic,other.fireDiscipline);
+            for(int i=0;i<215;i++)host.Simulation.Step();
+            var resign=client.SubmitCommand(new GameCommand{player=1,kind=CommandKind.Resign});
+            yield return PumpUntil(()=>resign.IsTerminal&&client.World.IsMatchEnded,"Remote surrender missing");
+            Assert.AreEqual(0,host.World.Winner);
+            Assert.AreEqual(0,client.World.Winner);
+            Assert.AreEqual(host.LanProjectedDigest,client.LanProjectedDigest);
+            CollectionAssert.AreEqual(host.World.BattleHistory(),client.World.BattleHistory());
+        }
+
         [UnityTest] public IEnumerator AuthoritativeCommerceRuleAndScoreVictoryReachTheRemoteClient()
         {
             const string mode="commerce_score_10000";

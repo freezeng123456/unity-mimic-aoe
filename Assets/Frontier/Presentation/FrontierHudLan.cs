@@ -53,8 +53,8 @@ namespace Frontier
         public void ShowLanOptions()
         {
             if(game.IsLan){ShowLanLobby();return;}
-            var box=Modal("LAN CO-OP",545);
-            Label(box,"Two players cooperate against two AI armies.\nUse the same game build on both Macs and connect to the host's LAN address.",new Rect(25,78,815,90),19,muted);
+            var box=Modal("LAN MULTIPLAYER",545);
+            Label(box,"Two players can duel or team up against two AI armies.\nUse the same build on a trusted local network. Both computers receive the full simulation.",new Rect(25,78,815,90),19,muted);
             Label(box,"HOST ADDRESS",new Rect(25,190,540,30),19,gold);
             Label(box,"PORT",new Rect(600,190,240,30),19,gold);
             var address=LanInput(box,"Host IP address",lanAddress,new Rect(25,230,550,48));
@@ -65,21 +65,24 @@ namespace Frontier
                 if(int.TryParse(port.text,out value)&&value>0&&value<=65535)return true;
                 game.Notify("Choose a port between 1 and 65535");return false;
             }
-            Button(box,"HOST CO-OP",new Rect(25,310,397,60),()=>
+            Button(box,"HOST DUEL",new Rect(25,310,259,60),()=>
+            {if(!Port(out int value))return;game.HostLan(value,duel:true);if(game.IsLan)ShowLanLobby();});
+            Button(box,"HOST CO-OP",new Rect(303,310,259,60),()=>
             {if(!Port(out int value))return;game.HostLan(value);if(game.IsLan)ShowLanLobby();});
-            Button(box,"JOIN HOST",new Rect(443,310,397,60),()=>
+            Button(box,"JOIN HOST",new Rect(581,310,259,60),()=>
             {
                 if(string.IsNullOrWhiteSpace(address.text)){game.Notify("Enter the host's LAN address");return;}
                 if(!Port(out int value))return;game.JoinLan(address.text.Trim(),value);if(game.IsLan)ShowLanLobby();
             });
             lanOptionsStatus=Label(box,"Choose your civilization and deck before READY. The host chooses the map and starts when both players are ready.",new Rect(25,391,815,62),17,muted);
-            Button(box,"BACK",new Rect(25,472,815,48),()=>{CloseModal();ShowMenu();});
+            Button(box,"TWIN WATCH",new Rect(25,472,397,48),()=>ShowTwinWatch(true));
+            Button(box,"BACK",new Rect(443,472,397,48),()=>{CloseModal();ShowMenu();});
         }
 
         public void ShowLanLobby()
         {
             if(!game.IsLan){ShowLanOptions();return;}
-            var box=Modal("LAN CO-OP ROOM",735,()=>game.LeaveLan());lanLobbyVisible=true;
+            var box=Modal(game.LanLobby?.Duel==true?"LAN DUEL":"LAN CO-OP ROOM",735,()=>game.LeaveLan());lanLobbyVisible=true;
             lanLobbyStatus=Label(box,"Connecting…",new Rect(25,77,815,60),18,gold);
             lanConfiguration=Label(box,"",new Rect(25,142,815,70),18,muted);
             lanRoster=Label(box,"",new Rect(25,222,815,215),19);
@@ -100,7 +103,7 @@ namespace Frontier
                 game.ResetDeckPreset();RefreshLanHud();
             });
             lanReady=Button(box,"READY",new Rect(25,591,397,60),()=>game.SetLanReady(!(LocalLobbySlot()?.ready??false)));
-            lanStart=Button(box,"START CO-OP",new Rect(443,591,397,60),()=>game.StartLanMatch());
+            lanStart=Button(box,game.LanLobby?.Duel==true?"START DUEL":"START CO-OP",new Rect(443,591,397,60),()=>game.StartLanMatch());
             Button(box,"LEAVE ROOM",new Rect(25,674,815,40),()=>game.LeaveLan());RefreshLanHud();
         }
         public void RefreshLanLobbyState()
@@ -147,13 +150,16 @@ namespace Frontier
                 string mode=World.ObjectiveDefinition(game.Rules,lobby.objective)?.name;
                 if(lobby.objective==World.IndependenceMode)mode+=" · Shipments disabled";
                 if(World.TryCommerceLeagueRule(lobby.objective,out var league))mode+=" · "+CommerceRuleLabel(league);
-                lanConfiguration.text=MapTopology.Name(lobby.mapId)+" · seed "+lobby.seed+" · age limit "+lobby.maxAge+"\nAI: "+(game.Rules.Difficulty(lobby.difficulty)?.name??lobby.difficulty)+" · P1 and P3 cooperate"+
+                lanConfiguration.text=MapTopology.Name(lobby.mapId)+" · seed "+lobby.seed+" · age limit "+lobby.maxAge+
+                    (lobby.Duel?"\nP1 vs P2":"\nAI: "+(game.Rules.Difficulty(lobby.difficulty)?.name??lobby.difficulty)+" · P1 and P3 cooperate")+
                     (string.IsNullOrEmpty(mode)?"":"\n"+mode);
+                if(TwinWatch.IsMission(lobby.scenarioDocument))
+                    lanConfiguration.text="TWIN WATCH\nKeep both towns for 6 minutes or destroy both enemy towns.";
                 var roster=new StringBuilder();
                 for(int i=0;i<lobby.slots.Length;i++)
                 {
                     var slot=lobby.slots[i];if(slot==null)continue;
-                    roster.Append("P").Append(i+1).Append(i==game.LocalPlayerSlot?" · YOU":slot.human?" · PARTNER":" · AI")
+                    roster.Append("P").Append(i+1).Append(i==game.LocalPlayerSlot?" · YOU":slot.human?lobby.Duel?" · OPPONENT":" · PARTNER":" · AI")
                         .Append(" · ").Append(game.Rules.Civ(slot.civilization)?.name??"Choosing civilization")
                         .Append(slot.human?slot.ready?" · READY":" · NOT READY":"")
                         .Append("\n");
@@ -161,14 +167,16 @@ namespace Frontier
                 lanRoster.text=roster.ToString();
                 lanCivilization.interactable=configuring;lanDeck.interactable=configuring;lanSavedDecks.interactable=configuring;lanMap.interactable=configuring&&game.IsLanHost;
                 lanTeamResources.GetComponentInChildren<Text>().text=lobby.sharedTeamResources?"TEAM RESOURCES: ON":"TEAM RESOURCES: OFF";
-                lanTeamResources.interactable=game.IsLanHost&&!lobby.started;
+                lanTeamResources.gameObject.SetActive(!lobby.Duel);
+                lanTeamResources.interactable=!lobby.Duel&&game.IsLanHost&&!lobby.started;
+                Position((RectTransform)lanMap.transform,25,520,lobby.Duel?538:261,52);
                 lanCivilization.GetComponentInChildren<Text>().text="YOU: "+(game.Rules.Civ(game.PlayerCivilization)?.name??"Choose civilization");
                 string deckName=game.SelectedSavedDeckName;
                 lanDeck.GetComponentInChildren<Text>().text="DECK: "+game.SelectedDeck.Count+" / "+game.Rules.deckCapacity+
                     " · "+(string.IsNullOrEmpty(deckName)?game.DeckPreset.ToUpperInvariant():deckName);
                 lanReady.GetComponentInChildren<Text>().text=local?.ready==true?"NOT READY":"READY";
                 lanReady.interactable=game.IsLanConnected&&!lobby.started&&DeckLibrary.Validate(game.Rules,game.PlayerCivilization,game.SelectedDeck)=="";
-                bool bothReady=lobby.slots.Length==4&&lobby.slots[0]?.ready==true&&lobby.slots[2]?.ready==true;
+                bool bothReady=lobby.slots[0]?.ready==true&&lobby.slots[lobby.Guest]?.ready==true;
                 lanStart.interactable=game.IsLanHost&&game.IsLanConnected&&bothReady&&!lobby.started;
             }
             if(lanMatchPanel!=null&&game.IsLan)

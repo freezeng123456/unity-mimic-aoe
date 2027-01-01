@@ -27,17 +27,24 @@ namespace Frontier
         {
             if(HasScenario){InitializeScenarioLandmarks();return;}
             var rules=Rules.landmarks;if(rules==null)return;
-            for(int i=0;i<rules.sockets.Length;i++)
+            int stops=openingTradeSites?.Length??rules.sockets.Length;
+            for(int i=0;i<stops;i++)
             {
-                var socket=rules.sockets[i];int waypoint=MapSocketWaypoint(socket);
-                var position=openingTradeSites==null?MapSocketPosition(socket):openingTradeSites[i].position;
+                int waypoint=MapSocketWaypoint(i);
+                var position=openingTradeSites==null?MapSocketPosition(i):openingTradeSites[i].position;
                 var e=Spawn("trade_socket",-1,position);TradeSockets.Add(new TradeSocketState{entity=e.id,waypoint=waypoint});
                 Emit("TradeSocket",-1,e.id,"Route waypoint "+waypoint);
             }
-            int treasureIndex=0;
-            foreach(var definition in rules.treasures)
+            for(int site=0;site<rules.treasures.Length;site++)
             {
-                Vector2 desired=Layout.Generated&&Layout.ObjectiveSites.Length>0?Layout.ObjectiveSites[treasureIndex%Layout.ObjectiveSites.Length]:definition.position;treasureIndex++;
+                // Generated waters and caravan terrain store mirror pairs next to each other.
+                // Pair the prizes while keeping the public site order intact.
+                int prize=site;
+                if(Layout.Generated&&Layout.ObjectiveSites.Length==6&&rules.treasures.Length==6&&
+                    (Layout.HasWater||MapId is MapTopology.TwinTrails or MapTopology.SaltBasin))
+                    prize=site/2+(site%2)*3;
+                var definition=rules.treasures[prize];
+                Vector2 desired=Layout.Generated&&Layout.ObjectiveSites.Length>0?Layout.ObjectiveSites[site%Layout.ObjectiveSites.Length]:definition.position;
                 var e=Spawn(definition.entity,-1,MapLandPosition(definition.entity,desired));var treasure=new TreasureState{entity=e.id,definition=definition};Treasures.Add(treasure);
                 for(int i=0;i<definition.guards;i++)
                 {
@@ -127,9 +134,17 @@ namespace Frontier
                 var state=Treasures.Find(t=>t.entity==e.id);
                 string claimant=P(player)?.civilization switch {German=>"Pathfinder or Settler Wagon",Inca=>"Pathfinder or Road Courier",
                     Hausa when Rules.Entity(Griot)!=null=>"Pathfinder or Griot",_=>"Pathfinder"};
+                if(state!=null&&!HasScenario&&IsVisible(player,e))
+                {
+                    string find=ExpeditionPrize(TreasureFind(player,state));
+                    string reward=state.definition.xp>0&&!IndependenceActive?state.definition.xp+" XP":TreasureCrates(state.definition).ToString();
+                    string action=state.guards.Exists(id=>IsVisible(player,Get(id)))?"Clear the camp first":"Right-click with a Pathfinder";
+                    return reward+(find.Length>0?"\n"+find:"")+"\n"+action;
+                }
                 return state==null?e.def.description:(IndependenceActive?"Reward: "+TreasureCrates(state.definition)+" in crates":
                     e.def.description+"\nReward: "+state.definition.crates+" in crates / "+state.definition.xp+" XP")+". "+claimant+": right click to claim.";
             }
+            if(!HasScenario&&IsHuntableHerd(e))return "Hunt from the far side to drive the herd toward your town.";
             if((e.def.id=="trade_socket"||e.def.id=="trade_post")&&MapTopology.HasRegionalTrade(MapId))
                 return (e.def.id=="trade_post"?TradeDeliveryName(e.tradeMode)+" · ":"")+RegionalTradeRule(MapId);
             if(e.def.id=="trade_socket")return "Trading post site. Select settlers, open Build, place Trading Post here.";
@@ -171,10 +186,10 @@ namespace Frontier
                 if(EdgeDistance(explorer,treasure)>1.5f){order.elapsed=0;continue;}
                 order.elapsed+=dt;explorer.status="Claiming treasure";if(order.elapsed<Rules.landmarks.claimTime)continue;
                 var state=Treasures.Find(t=>t.entity==treasure.id);
-                if(!SpawnCrates(explorer.owner,treasure.position,TreasureCrates(state.definition))){explorer.status="Treasure reward landing blocked";continue;}
+                if(!DeliverExpeditionPrize(explorer.owner,state,treasure,out var notice)){explorer.status="Treasure reward landing blocked";continue;}
                 float xp=IndependenceActive?0:state.definition.xp;
                 AwardXp(explorer.owner,xp,treasure.id,"Treasure reward");Players[explorer.owner].treasuresClaimed++;
-                Emit("TreasureClaimed",explorer.owner,treasure.id,"Treasure secured; collect any reward crates",xp,explorer.id);
+                Emit("TreasureClaimed",explorer.owner,treasure.id,notice,xp,explorer.id);
                 Remove(treasure);explorer.orders.Dequeue();explorer.status="Idle";
             }
             var route=TradeRoute;if(route.Length<2)return;
@@ -190,9 +205,14 @@ namespace Frontier
         }
         private void DeliverTrade(int waypoint)
         {
+            // An editor expansion keeps the route geometry but loses the
+            // original template ID. Only a closed route shares its turnarounds.
+            bool sameStop=waypoint==TradeRoute.Length-1&&TradeRoute[0]==TradeRoute[waypoint]&&
+                (MapTopology.HasPairedBanks(MapId)||HasScenario);
             foreach(var socket in TradeSockets)
             {
-                if(socket.waypoint!=waypoint)continue;var post=TradingPostAt(socket.entity);
+                if(socket.waypoint!=waypoint&&!(sameStop&&socket.waypoint==0))continue;
+                var post=TradingPostAt(socket.entity);
                 if(post==null||!post.Complete||!IsPlayerActive(post.owner))continue;
                 var p=Players[post.owner];float factor=p.technologies.Contains("cargo_ledgers")?Rules.landmarks.tradeUpgradeMultiplier:1;
                 SellPelts(p,post);

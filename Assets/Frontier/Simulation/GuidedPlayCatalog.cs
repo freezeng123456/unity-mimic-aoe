@@ -5,7 +5,7 @@ namespace Frontier
 {
     public enum GuidedPlayKind { Lesson, Campaign, TacticalEncounter084, HistoricalBattle }
     public enum GuidedPlayStatus { Running, Completed, Failed }
-    public enum GuidedPlayGoal { Selection, Move, GatherWood, House, Age, Barracks, Train, SendShipment, ShipmentArrival, DestroyFirst, DestroySecond, Contact, TradingPost, Alliance, Recruit, Embark, Land, HoldLanding, Defend, ScenarioObjective, PaidBuilding084, PaidTrain084, PaidResearch084, PaidAge084, CivilizationEconomy084, PaidDamage084 }
+    public enum GuidedPlayGoal { Selection, Move, GatherWood, House, Age, Barracks, Train, SendShipment, ShipmentArrival, DestroyFirst, DestroySecond, Contact, TradingPost, Alliance, Recruit, Embark, Land, HoldLanding, Defend, ScenarioObjective, PaidBuilding084, PaidTrain084, PaidResearch084, PaidAge084, CivilizationEconomy084, PaidDamage084, FrontierContract }
     public sealed class GuidedPlayStage
     {
         public string Id {get; internal set;}
@@ -107,6 +107,7 @@ namespace Frontier
             var all=new List<GuidedPlayDefinition>(a);all.AddRange(additions);all.Add(PowderSiege097.Definition());all.AddRange(ClassicCivilizationRoutes084.Definitions());all.AddRange(ClassicCivilizationTactics084.Definitions());
             all.Add(HistoricalMonongahela119.Definition());
             all.Add(HistoricalYorktown119.Definition());
+            all.AddRange(FourPortsCampaign.Chapters());
             return all.ToArray();
         }
     }

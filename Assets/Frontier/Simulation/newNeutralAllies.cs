@@ -27,7 +27,7 @@ namespace Frontier
     {
         public string id;
         public int site,post,owner=-1,claimant=-1;
-        public float claimProgress,lossProgress;
+        public float claimProgress,lossProgress,supportReadyAt;
         public bool contested;
         public List<NeutralJobState> jobs=new List<NeutralJobState>();
     }
@@ -161,6 +161,7 @@ namespace Frontier
                 return "";
             }
             if(state.owner!=player)return "Complete a paid alliance first";
+            if(kind==CommandKind.SettlementSupport)return SettlementSupportReason(state,post);
             if(state.jobs.Count>0)return "Settlement service is already in progress";
             if(kind==CommandKind.NeutralRecruit)
             {
@@ -192,7 +193,7 @@ namespace Frontier
         public CommandResult IssueNeutralCommand(GameCommand command)
         {
             if(command==null)return CommandResult.Fail("Missing command");
-            if(command.kind!=CommandKind.NeutralAlliance&&command.kind!=CommandKind.NeutralRecruit&&command.kind!=CommandKind.NeutralResearch)return CommandResult.Fail("Unknown neutral service");
+            if(command.kind!=CommandKind.NeutralAlliance&&command.kind!=CommandKind.NeutralRecruit&&command.kind!=CommandKind.NeutralResearch&&command.kind!=CommandKind.SettlementSupport)return CommandResult.Fail("Unknown neutral service");
             if(command.count!=1)return CommandResult.Fail("Recruit one allied unit at a time");
             int embassy=0;
             if(command.kind==CommandKind.NeutralRecruit&&command.actors?.Length>0)
@@ -203,6 +204,7 @@ namespace Frontier
             string reason=NeutralCommandReason(command.player,command.target,command.kind,command.item,embassy);
             if(reason!="")return CommandResult.Fail(reason);
             var state=NeutralAt(command.target);var d=NeutralDefinition(state.id);var post=TradingPostAt(state.site);int player=command.player;
+            if(command.kind==CommandKind.SettlementSupport)return CallSettlementSupport(state,post);
             if(command.kind==CommandKind.NeutralAlliance)
             {
                 Pay(player,d.allianceCost,state.site,d.name+" alliance");

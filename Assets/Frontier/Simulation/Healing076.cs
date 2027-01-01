@@ -283,7 +283,8 @@ namespace Frontier
                 foreach(var job in saved.queue)if(job.kind=="Train"&&rules.Entity(job.item)?.healer==true)
                 {
                     var unit=rules.Entity(job.item);Require(actor.owner>=0,"healer producer owner");var owner=snapshot.players[actor.owner].state;
-                    Require(actor.owner>=0&&definition.id==unit.producer&&job.count==1&&job.population==unit.population&&
+                    int minimum=MinimumTrainingAge(rules,owner.civilization,snapshot.players[actor.owner].technologies,unit,definition.id);
+                    Require(owner.age>=minimum&&job.count==1&&job.population==unit.population&&
                         (string.IsNullOrEmpty(unit.civilization)||owner.civilization==unit.civilization)&&
                         (unit.excludedCivilizations==null||Array.IndexOf(unit.excludedCivilizations,owner.civilization)<0)&&owner.age>=unit.age&&
                         Mathf.Abs(job.paid.food-unit.cost.food)<=.001f&&Mathf.Abs(job.paid.wood-unit.cost.wood)<=.001f&&Mathf.Abs(job.paid.coin-unit.cost.coin)<=.001f&&

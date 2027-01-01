@@ -45,6 +45,21 @@ namespace Frontier
         [Serializable] sealed class BindingRows {public ScenarioBindingState[] rows;}
         ScenarioBindingState Binding(string id)=>Array.Find(state.bindings,b=>b.objectId==id);
         public int[] BoundEntities(string id){var binding=Binding(id);return binding==null?Array.Empty<int>():(int[])binding.entityIds.Clone();}
+        // Named assault columns remain under mission control for this march.
+        // Bindings are restored with the world, so this does not need a
+        // second list of unit IDs or a separate save format.
+        internal bool HasAssaultOrder(EntityState unit)
+        {
+            if(!TwinWatch.IsMission(document)||unit.orders.Count==0||unit.orders.Peek().kind!=OrderKind.AttackMove)
+                return false;
+            for(int i=state.bindings.Length-1;i>=0;i--)
+            {
+                var row=state.bindings[i];
+                if(row.objectId.StartsWith("column-",StringComparison.Ordinal)&&Array.IndexOf(row.entityIds,unit.id)>=0)
+                    return true;
+            }
+            return false;
+        }
         void AddBinding(string id,int[] ids)
         {
             var existing=Binding(id);

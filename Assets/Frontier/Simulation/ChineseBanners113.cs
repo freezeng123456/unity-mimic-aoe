@@ -153,7 +153,7 @@ namespace Frontier
         {
             bool automatic=job.kind==SummerPalaceArmyJob;
             if(automatic&&job.choice==PalaceBannerPaused)return;
-            if(!automatic)dt*=BannerRotationRate(site,job.item);
+            if(!automatic)dt*=BannerRotationRate(site,job.item)*(ActiveConsulateRelation(site.owner)==MissionRussia?1.15f:1);
             job.elapsed=Mathf.Min(job.duration,job.elapsed+dt);
             if(job.elapsed<job.duration)return;
             var banner=GetBannerArmy(job.item);

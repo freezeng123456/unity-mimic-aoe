@@ -44,6 +44,7 @@ namespace Frontier
         {
             get
             {
+                if(IsFourPorts)return ContractPoint;
                 if(IsTactic084)return TacticObjectivePoint084;
                 if(IsAuthored)return AuthoredObjectivePoint;
                 if(IsCivilizationRoute084)return CivilizationObjectivePoint084;
@@ -64,6 +65,7 @@ namespace Frontier
         {
             get
             {
+                if(IsFourPorts)return ContractTarget;
                 if(IsTactic084)return TacticSuggestedTarget084;
                 if(IsAuthored)return AuthoredSuggestedTarget;
                 if(IsCivilizationRoute084)return Stage?.Goal==GuidedPlayGoal.PaidDamage084&&World.IsVisible(0,World.Get(state.firstTarget))?state.firstTarget:0;
@@ -81,6 +83,7 @@ namespace Frontier
         {
             get
             {
+                if(IsFourPorts)return ContractActors();
                 if(IsTactic084)return TacticSuggestedActors084;
                 if(IsAuthored)return AuthoredSuggestedActors;
                 if(IsCivilizationRoute084)return CivilizationSuggestedActors084;
@@ -161,6 +164,7 @@ namespace Frontier
             if(saved.status!=GuidedPlayStatus.Running)Require(world.Paused&&saved.resultEventIndex>previous&&EventIs(world,saved.resultEventIndex,saved.status==GuidedPlayStatus.Completed?"GuidedCompleted":"GuidedFailed",ResultMarker(saved)),"result witness");
             else Require(saved.resultEventIndex==-1&&saved.completedSeconds==0&&saved.reason=="","running result");
             Require(!saved.raidIssued||world.Events.Any(e=>e.kind=="GuidedRaid"&&e.player==1&&e.message==saved.attemptId),"raid witness");
+            if(FourPortsCampaign.Contains(definition.Id))ValidatePortsProgress(world,definition,saved);
             if(ClassicCivilizationTactics084.Contains(definition.Id))ValidateTacticProgress084(world,simulation,definition,saved);
             else if(definition.AuthoredScenarioId!="")ValidateAuthoredProgress(world,definition,saved);
             if(ClassicCivilizationRoutes084.Contains(definition.Id))ValidateCivilizationProgress084(world,simulation,definition,saved);
@@ -212,7 +216,8 @@ namespace Frontier
             {
                 int index=World.Events.Count;World.Emit("GuidedStageCompleted",0,0,StageMarker(state,Stage.Id));stageEvents.Add(index);state.stageIndex++;state.revision++;
                 if(state.stageIndex==Definition.Stages.Count){Finish(GuidedPlayStatus.Completed,"目标全部完成；已暂停场景，可继续下一关或重玩。");return;}
-                if(Definition.Id=="campaign_supply"&&Stage.Goal==GuidedPlayGoal.Defend&&!state.raidIssued)StartRaid();
+                if(!state.raidIssued&&(Definition.Id=="campaign_supply"&&Stage.Goal==GuidedPlayGoal.Defend||
+                    IsFourPorts&&Definition.Stages[state.stageIndex-1].Id=="treaty"))StartRaid();
                 RefreshChecklist();
             }
             if(World.IsMatchEnded&&Status==GuidedPlayStatus.Running)Finish(GuidedPlayStatus.Failed,"战局在场景目标完成前结束；请按目标顺序重试。");
@@ -221,7 +226,9 @@ namespace Frontier
         {
             foreach(int target in new[]{state.firstTarget,state.secondTarget})
             {
-                var result=World.Issue(new GameCommand{player=1,kind=CommandKind.Order,actors=new[]{target},order=OrderKind.AttackMove,point=World.Get(state.town).position});
+                if(IsFourPorts&&World.Get(target)?.Alive!=true)continue;
+                var result=World.Issue(new GameCommand{player=1,kind=CommandKind.Order,actors=new[]{target},order=OrderKind.AttackMove,
+                    point=IsFourPorts?state.contactPoint:World.Get(state.town).position});
                 if(!result.accepted){Finish(GuidedPlayStatus.Failed,"突袭单位无法接到命令；请重试场景。");return;}
             }
             state.raidIssued=true;World.Emit("GuidedRaid",1,state.firstTarget,state.attemptId);state.revision++;
@@ -260,6 +267,7 @@ namespace Frontier
         }
         float Progress(GuidedPlayStage stage)
         {
+            if(IsFourPorts)return ContractProgress(stage);
             if(IsTactic084)return TacticProgress084(stage);
             if(IsAuthored)return AuthoredProgress(stage);
             if(IsCivilizationRoute084)return CivilizationProgress084(stage);
@@ -338,6 +346,7 @@ namespace Frontier
             var grant=d.ScenarioGrant;
             if(grant.food+grant.wood+grant.coin>0){w.Players[0].resources+=grant;w.Emit("GuidedScenarioGrant",0,0,d.StartingSetupDescription,grant.food+grant.wood+grant.coin);}
             if(d.StartingAge>1)w.Emit("GuidedScenarioEra",0,s.town,"Scenario initial era "+d.StartingAge,d.StartingAge);
+            if(FourPortsCampaign.Contains(d.Id)){ConfigureFourPorts(w,d,s);return;}
             s.movePoint=SafeLand(w,w.Get(s.scout).position+new Vector2(9,5),w.Get(s.scout).def.radius);
             w.Fog.Tick(w.Entities);s.buildPoint=BuildSite(w,"house",w.OpeningTownPosition(0)+new Vector2(13,6));
             s.barracksPoint=SafeLand(w,w.OpeningTownPosition(0)+new Vector2(12,11),Mathf.Max(w.Rules.Entity("barracks").width,w.Rules.Entity("barracks").depth)*.5f+1);

@@ -23,14 +23,14 @@ namespace Frontier
         public int ReplayCatalogRevision {get;private set;}
         public bool ReplayCatalogLoading=>replayCatalogTask!=null;
         public bool ReplayOpening=>replayOpenTask!=null;
-        public bool ReplaySaving=>replayPendingWrites>0;
+        public bool ReplaySaving=>replayWriteNotices.Count>0;
         public string ReplayDirectory=>replayDirectoryOverride??Path.Combine(Application.persistentDataPath,"Replays");
         string replayDirectoryOverride;
         Task<IReadOnlyList<ReplayCatalogEntry>> replayCatalogTask;
         Task<ReplayDocument> replayOpenTask;
         Task replayWriteTask;
         string replayOpenPath="",reportedReplayError="";
-        int replayPendingWrites,replayEpoch,replayOpenEpoch;
+        int replayEpoch,replayOpenEpoch;
         float replayFrameDebt;
         ReplayDocument lastRecording;
         readonly List<ReplayWriteNotice> replayWriteNotices=new List<ReplayWriteNotice>();
@@ -98,10 +98,13 @@ namespace Frontier
         }
         void QueueReplayWrite(ReplayDocument document)
         {
-            if(replayPendingWrites>=4)throw new IOException("Previous recordings are still saving; the last recording remains available in memory");
+            // Menu transitions can close several games between two controller updates.
+            // Reap only finished writes. Keep the bound on genuinely outstanding work.
+            PollReplayWrites();
+            if(replayWriteNotices.Count>=4)throw new IOException("Previous recordings are still saving; the last recording remains available in memory");
             string path=ReplayStore.PathFor(ReplayDirectory,document.segmentId);
             var identity=CurrentReplayIdentity();var rules=SnapshotCodec.Clone(Rules);var previous=replayWriteTask;
-            replayPendingWrites++;ReplayFileError="";
+            ReplayFileError="";
             var task=Task.Run(()=>
             {
                 if(previous!=null)try{previous.GetAwaiter().GetResult();}catch(Exception){}
@@ -132,7 +135,34 @@ namespace Frontier
             try{return InstallReplay(ReplayStore.Read(path,Rules,CurrentReplayIdentity()),path);}
             catch(Exception error){ReplayFileError=error.Message;Notify("Recording could not open: "+error.Message);Debug.LogWarning("FRONTIER_REPLAY_OPEN_FAILED "+error.Message);return false;}
         }
-        bool InstallReplay(ReplayDocument document,string path)
+        // Review the just-finished recording directly. Disk writes may still be in flight.
+        ReplayDocument ReviewDocument=>IsWatching?WatchingDocument:lastRecording;
+        public bool CanReviewBattleAt(float second)
+        {
+            var doc=ReviewDocument;
+            return !IsLan&&World?.IsMatchEnded==true&&doc!=null&&doc.matchId==MatchId&&
+                !doc.incomplete&&doc.anchors.Length>0&&doc.anchors[0].world.time<=second&&
+                doc.anchors[doc.anchors.Length-1].world.winner!=-1;
+        }
+        public void ReviewBattleAt(float second)
+        {
+            if(!CanReviewBattleAt(second))return;
+            var doc=ReviewDocument;
+            // Use recorded clock values to avoid cumulative floating-point drift.
+            var low=doc.anchors[0];float time=Mathf.Max(low.world.time,second-10);
+            int step=low.completedStep;
+            foreach(var high in doc.anchors)
+            {
+                if(high.world.time<=time){low=high;step=high.completedStep;continue;}
+                step=Mathf.RoundToInt(Mathf.Lerp(low.completedStep,high.completedStep,
+                    Mathf.InverseLerp(low.world.time,high.world.time,time)));
+                break;
+            }
+            if(!IsWatching&&!InstallReplay(doc,ReplayStore.PathFor(ReplayDirectory,doc.segmentId),true))return;
+            BeginReplaySeek(step);
+        }
+
+        bool InstallReplay(ReplayDocument document,string path,bool reviewing=false)
         {
             if(IsLan){Notify("Leave the cooperative session before opening a recording");return false;}
             ReplaySession next=null;
@@ -142,7 +172,7 @@ namespace Frontier
                 if(!string.IsNullOrEmpty(next.Error))throw new InvalidDataException(next.Error);
                 // Full file validation and initial reconstruction precede any
                 // replacement of the current game or writing of its report.
-                if(World!=null&&!IsWatching)SaveReport("replay_exit");
+                if(World!=null&&!IsWatching&&!reviewing)SaveReport("replay_exit");
                 Guided?.Dispose();Recorder?.Dispose();Recorder=null;ReleasePlayback();
                 Playback=next;next=null;WatchingDocument=document;ReplayFile=path;ReplayPaused=true;
                 World=Playback.World;Simulation=Playback.Simulation;Guided=Playback.Guided;MatchId=document.matchId;SyncScenarioSelectionFromWorld();
@@ -209,15 +239,19 @@ namespace Frontier
             else if(Playback.Verified&&!ReplayPaused)
             {ReplayPaused=true;Audio.PauseAll(true);Notify(WatchingDocument.incomplete?"Recorded prefix verified · recording was interrupted":"Recorded segment verified");}
         }
-        void PollReplayOperations()
+        void PollReplayWrites()
         {
             for(int i=0;i<replayWriteNotices.Count;)
             {
                 var item=replayWriteNotices[i];if(!item.task.IsCompleted){i++;continue;}
-                replayWriteNotices.RemoveAt(i);replayPendingWrites--;
+                replayWriteNotices.RemoveAt(i);
                 if(item.task.IsFaulted){ReplayFileError=item.task.Exception.GetBaseException().Message;Notify("Recording save failed: "+ReplayFileError);Debug.LogWarning("FRONTIER_REPLAY_SAVE_FAILED "+ReplayFileError);}
                 else {LastReplayFile=item.path;Notify("Recording saved");Debug.Log("FRONTIER_REPLAY_SAVED file="+item.path);}
             }
+        }
+        void PollReplayOperations()
+        {
+            PollReplayWrites();
             if(replayCatalogTask?.IsCompleted==true)
             {
                 if(replayCatalogTask.IsFaulted)ReplayLibraryError=replayCatalogTask.Exception.GetBaseException().Message;

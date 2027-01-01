@@ -48,7 +48,9 @@ namespace Frontier
         {
             RequireThread();RequireIdentifier(peerId,nameof(peerId));
             if(peerId=="server")throw new ArgumentException("The server identity is reserved",nameof(peerId));
-            if((player!=0&&player!=2)||player>=world.Players.Length)throw new ArgumentOutOfRangeException(nameof(player),"This LAN mode binds human slots 0 and 2");
+            int guest=world.Players.Length==2?1:2;
+            if((player!=0&&player!=guest)||player>=world.Players.Length)
+                throw new ArgumentOutOfRangeException(nameof(player),"This slot does not belong to a LAN player");
             if(generation<1)throw new ArgumentOutOfRangeException(nameof(generation));
             if(peers.TryGetValue(peerId,out var existing))
             {
@@ -111,7 +113,7 @@ namespace Frontier
         }
 
         // Trusted host controls (timeout/Leave, etc.) use the same FIFO and
-        // Recorder delegate, without pretending that peer 0 owns player 2.
+        // Recorder delegate, without pretending that the host owns the guest army.
         // This entry point is never dispatched from a received wire packet.
         public LanCommandAck SubmitSystem(LanOperation operation,GameCommand command=null)
         {

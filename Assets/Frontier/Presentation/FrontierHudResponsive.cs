@@ -75,7 +75,7 @@ namespace Frontier
             cameraHelp.gameObject.SetActive(false);
             LayoutBattleTooltip(width);
             LayoutReplayHud(width);
-            if(guideLabel!=null)
+            if(guideLabel!=null&&portClock==null)
             {
                 float guideWidth=Mathf.Min(710,width*.57f);((RectTransform)guideLabel.transform.parent).sizeDelta=new Vector2(guideWidth,116);guideLabel.rectTransform.sizeDelta=new Vector2(guideWidth-25,96);
             }

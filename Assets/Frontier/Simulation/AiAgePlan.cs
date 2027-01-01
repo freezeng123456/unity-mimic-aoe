@@ -52,6 +52,7 @@ namespace Frontier
                 return;
             }
             int required=Math.Min(world.WorkerLimit(player),p.age==1?OpeningWorkforce:p.age==2?20:p.age==3?30:38);
+            if(world.MobilizationActive&&world.Time>=60)required=Math.Min(required,p.age==3?16:22);
             float recoveryFloor=Math.Min(required,Math.Max(6,required*.6f));
             if(TargetAge>0)
             {
@@ -89,6 +90,8 @@ namespace Frontier
             var choices=world.AgeChoices(player,world.Players[player].age+1);
             string selected=underAttack?"military":"economic";float best=float.MinValue;
             string civ=world.Players[player].civilization;
+            string opportunity=FrontierOpportunity(civ,underAttack,rangedRaid,enemyHeavyInfantry);
+            if(opportunity!=null&&choices.Exists(c=>c.id==opportunity))return opportunity;
             string preferred=civ=="coast"?(underAttack?"militia":"homestead"):
                 civ=="river"?(underAttack?"contracts":"banking"):
                 civ=="france"?(underAttack?"cavalry":"homesteads"):
@@ -257,6 +260,64 @@ namespace Frontier
                 if(score>best){best=score;selected=choice.id;}
             }
             return selected;
+        }
+        // Prefer a new charter only where it opens an existing second mustering
+        // point or supports the force in the field. No enemy state beyond sight.
+        private string FrontierOpportunity(string civ,bool danger,bool raid,bool heavyFoot)
+        {
+            var owner=world.Players[player];
+            bool Has(string id,int minimum=1)
+            {
+                foreach(var e in world.Entities)
+                    if(e.owner==player&&e.Alive&&e.Complete&&e.def.id==id&&--minimum==0)return true;
+                return false;
+            }
+            return (civ,owner.age+1) switch
+            {
+                (World.German,3) when Has("doppelsoldner",3)&&danger=>"german_free_companies_3",
+                (World.German,4) when Has("foundry")&&(raid||Has("war_wagon",2))=>"german_mobile_arsenal_4",
+                (World.Russian,3) when Has("blockhouse")&&raid=>"russia_steppe_garrisons_3",
+                (World.Russian,4) when Has("stable")&&danger&&!raid=>"russia_frontier_staves_4",
+                (World.Denmark,3) when Has("dk_customs_house")&&(Has("trade_post")||Has("dock"))=>"denmark_sound_patrol_3",
+                (World.Denmark,4) when Has("dk_round_church")&&(heavyFoot||Has("dk_fjord_ranger",3))=>"denmark_island_garrisons_4",
+                (World.Portuguese,4) when Has("tower")&&(heavyFoot||Has("cassador",3))=>"portuguese_lookout_chain_4",
+                (World.Swedish,4) when Has("torp",3)&&(danger||Has("carolean",5))=>"swedish_farm_rotations_4",
+                (World.Italian,4) when Has("italian_loggia")&&(danger||Has("italian_billman",3))=>"italian_guild_fellowship_4",
+                ("malta",4) when Has("malta_surgeon",2)&&!danger=>"malta_field_hospices_4",
+                (World.Poland,4) when Has("pl_sejm")&&!heavyFoot&&(raid||Has("pl_winged_lancer",3))=>"poland_district_banners_4",
+                (World.Ethiopian,3) when Has("mountain_monastery",2)&&Has("gascenya",4)=>"ethiopia_highland_wards_3",
+                (World.Ethiopian,4) when Has("ethiopian_palace")&&raid=>"ethiopia_royal_remounts_4",
+                (World.Haudenosaunee,3) when Has("haud_relay")&&(heavyFoot||Has("trade_post"))=>"haudenosaunee_relay_sentries_3",
+                (World.Haudenosaunee,4) when Has("haud_woodland_lodge")&&(heavyFoot||Has("haud_trade_gun"))=>"haudenosaunee_timber_carriages_4",
+                (World.Aztec,3) when Has("aztec_chinampa")&&(heavyFoot||Has("aztec_lake_bowman",3))=>"aztec_floating_muster_3",
+                (World.Aztec,4) when !danger&&Has("aztec_causeway_lodge")&&Has("aztec_embankment_sapper")=>"aztec_stone_crews_4",
+                (World.Lakota,3) when Has("lakota_war_hut")&&Has("lakota_bow_rider",3)=>"lakota_prairie_remounts_3",
+                (World.Lakota,4) when Has("lakota_teepee")&&(raid||Has("lakota_rifle_rider",2))=>"lakota_roving_outposts_4",
+                (World.UnitedStates,2) when danger&&Has("house",2)=>"usa_connecticut_2",
+                (World.UnitedStates,2) when !danger&&owner.treasuresClaimed>=2=>"usa_new_hampshire_2",
+                (World.UnitedStates,2) when !danger&&(world.MapId is MapTopology.PearlSound or MapTopology.CoralIsles or MapTopology.GeneratedStrait)=>"usa_massachusetts_2",
+                (World.UnitedStates,3) when raid&&Has("stable")=>"usa_georgia_3",
+                (World.UnitedStates,4) when !danger&&Has("dock")&&Has("fishing_boat",2)=>"usa_michigan_4",
+                (World.UnitedStates,5) when Has("foundry")&&Has("cannon",2)=>"usa_illinois_5",
+                (World.UnitedStates,3) when Has("dock")&&Has("tower")=>"usa_delaware_3",
+                (World.UnitedStates,3) when !heavyFoot&&Has("farm",2)&&Has("market")=>"usa_south_carolina_3",
+                (World.UnitedStates,4) when Has("trade_post",2)=>"usa_missouri_4",
+                (World.UnitedStates,4) when Has("usa_federal_armory")&&owner.technologies.Count>=10=>"usa_indiana_4",
+                (World.UnitedStates,5) when heavyFoot&&Has("fort")=>"usa_tennessee_5",
+                (World.UnitedStates,5) when !danger&&owner.gathered.food>=10500=>"usa_wisconsin_5",
+                (World.Mexico,2) when danger&&Has("trade_post")=>"mx_queretaro_2",
+                (World.Mexico,2) when !danger&&!world.Layout.HasWater&&owner.treasuresClaimed>=1=>"mx_yucatan_2",
+                (World.Mexico,3) when Has("tower",2)=>"mx_guerrero_3",
+                (World.Mexico,3) when !danger&&Has("market")&&owner.shipsSent>=4=>"mx_zacatecas_3",
+                (World.Mexico,3) when heavyFoot&&Has("barracks")=>"mx_oaxaca_3",
+                (World.Mexico,4) when !danger&&Has("mx_hacienda",2)=>"mx_guanajuato_4",
+                (World.Mexico,4) when Has("mx_hacienda")&&Has("dock")=>"mx_sinaloa_4",
+                (World.Mexico,4) when danger&&Has("mx_guard",6)=>"mx_hidalgo_4",
+                (World.Mexico,5) when Has("foundry")&&Has("fort")=>"mx_nuevo_leon_5",
+                (World.Mexico,5) when heavyFoot&&Has("mx_rifle",4)=>"mx_chiapas_5",
+                (World.Mexico,5) when !heavyFoot&&Has("mx_vaquero",4)=>"mx_jalisco_5",
+                _=>null
+            };
         }
         private float MercenaryContractValue(AgeChoiceDef choice,bool underAttack)
         {

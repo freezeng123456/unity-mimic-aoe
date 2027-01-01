@@ -49,9 +49,24 @@ namespace Frontier.Tests
                     var entity=world.Spawn(id,owner,position);var model=ProceduralArt.BuildEntity(entity,stage.transform);
                     model.localPosition=new Vector3(position.x-50,0,position.y-50);model.localRotation=Quaternion.Euler(0,180,0);
                     var rig=model.GetComponent<UnitRig>();Assert.IsNotNull(rig);Assert.IsNotNull(rig.Weapon);
-                    var parts=model.GetComponentsInChildren<Transform>(true);Assert.IsTrue(parts.Any(t=>t.name==headwear[faction]),id+" must have its faction silhouette");
-                    string teamPart=faction==0?"River trader team band":faction==1?"Highland team band":"Coastal team ribbon";
-                    Assert.IsTrue(parts.Any(t=>t.name==teamPart),id+" must retain team colour");
+                    UnitAnimation.Apply(rig,UnitAnimation.Evaluate(entity,world.Time),world.Time);
+                    var parts=model.GetComponentsInChildren<Transform>(true);
+                    if(model.TryGetComponent<SkinnedTroopPose>(out var skin))
+                    {
+                        // Local fitted uniforms bake the team marking into the material.
+                        // The public procedural fallback uses a separate ribbon instead.
+                        string hat=faction==0?"WovenBrim":faction==1?"FurCap":row==0?"RifleCap":"CockedHat";
+                        Assert.IsTrue(skin.Body.GetComponentsInChildren<MeshFilter>().Any(m=>
+                            m.name==hat&&m.sharedMesh!=null&&m.sharedMesh.vertexCount>0&&
+                            m.TryGetComponent<Renderer>(out var renderer)&&renderer.enabled),id+" must wear "+hat);
+                        Assert.IsTrue(HasTeamUniform(skin,owner),id+" must wear its team colour");
+                    }
+                    else
+                    {
+                        Assert.IsTrue(parts.Any(t=>t.name==headwear[faction]),id+" must have its faction silhouette");
+                        string teamPart=faction==0?"River trader team band":faction==1?"Highland team band":"Coastal team ribbon";
+                        Assert.IsTrue(parts.Any(t=>t.name==teamPart),id+" must retain team colour");
+                    }
                     if(id=="ally_highland_guard"||id=="ally_river_pike"||id=="ally_coastal_marine")
                     {Assert.IsTrue(parts.Any(t=>t.name=="Pike shaft"),id+" must carry its actual pike");Assert.IsTrue(UnitAnimation.Evaluate(entity,world.Time).polearm);}
                     subjects.Add(new Item{unit=id,owner=owner,x=position.x,z=position.y,weapon=true,teamColour=true});
@@ -87,6 +102,24 @@ namespace Frontier.Tests
                 UnityEngine.Object.Destroy(stage);
             }
             yield return null;
+        }
+        static bool HasTeamUniform(SkinnedTroopPose skin,int owner)
+        {
+            var block=new MaterialPropertyBlock();
+            foreach(var renderer in skin.Body.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if(!renderer.enabled||renderer.sharedMesh==null||renderer.bones.Length<40)continue;
+                var slots=renderer.sharedMaterials;
+                for(int i=0;i<slots.Length;i++)
+                {
+                    var m=slots[i];
+                    if(m==null||!m.HasProperty("_TeamMaskEnabled")||m.GetFloat("_TeamMaskEnabled")<.5f)continue;
+                    renderer.GetPropertyBlock(block,i);
+                    if(block.GetFloat("_TeamTintEnabled")>.5f&&block.GetColor("_TeamTint")==ProceduralArt.OwnerColor(owner))
+                        return true;
+                }
+            }
+            return false;
         }
         static SourceEntry[] Sources()
         {

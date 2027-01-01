@@ -126,7 +126,7 @@ namespace Frontier
             }
             int actionCount=Enum.GetValues(typeof(PlayerAction)).Length-1;
             if(!fields.TryGetValue("hotkeys",out var keys)||!(keys is List<object> array)||
-                (array.Count!=actionCount&&array.Count!=actionCount-1))throw new FormatException("Hotkey list is invalid");
+                (array.Count>actionCount||array.Count<actionCount-2))throw new FormatException("Hotkey list is invalid");
             value.hotkeys=new HotkeyBinding[array.Count];
             for(int i=0;i<array.Count;i++)
             {
@@ -135,14 +135,20 @@ namespace Frontier
                 if(action!=Math.Truncate(action)||key!=Math.Truncate(key)||action<0||action>int.MaxValue||key<0||key>int.MaxValue)throw new FormatException("Hotkey numbers are invalid");
                 value.hotkeys[i]=new HotkeyBinding((PlayerAction)(int)action,(Key)(int)key);
             }
-            if(value.hotkeys.Length==actionCount-1&&Array.TrueForAll(value.hotkeys,binding=>binding.action!=PlayerAction.Patrol))
+            // Preserve custom bindings and the rest of an older profile, including mute.
+            // Only the two actions introduced since the original schema may be missing.
+            void Migrate(PlayerAction action,Key preferred)
             {
+                if(value.hotkeys.Length>=actionCount||Array.Exists(value.hotkeys,b=>b.action==action))return;
                 bool Available(Key candidate)=>!PlayerBindings.Reserved(candidate)&&
-                    Array.TrueForAll(value.hotkeys,binding=>binding.key!=candidate);
-                Key key=Available(Key.P)?Key.P:Array.Find((Key[])Enum.GetValues(typeof(Key)),Available);
-                Array.Resize(ref value.hotkeys,actionCount);
-                value.hotkeys[actionCount-1]=new HotkeyBinding(PlayerAction.Patrol,key);
+                    Array.TrueForAll(value.hotkeys,b=>b.key!=candidate);
+                Key key=Available(preferred)?preferred:Array.Find((Key[])Enum.GetValues(typeof(Key)),Available);
+                int length=value.hotkeys.Length;
+                Array.Resize(ref value.hotkeys,length+1);
+                value.hotkeys[length]=new HotkeyBinding(action,key);
             }
+            Migrate(PlayerAction.Patrol,Key.P);
+            Migrate(PlayerAction.FireDiscipline,Key.X);
             if(!Validate(value,out string reason))throw new FormatException(reason);return value;
         }
         private static double Number(Dictionary<string,object> fields,string name)

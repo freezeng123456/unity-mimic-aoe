@@ -77,7 +77,7 @@ namespace Frontier
                 MapTopology.Frontier => Prairie,
                 MapTopology.Winding or MapTopology.Tributaries => Valley,
                 MapTopology.Tropical => Tropical,
-                MapTopology.Estuary or MapTopology.GeneratedStrait or MapTopology.CoralIsles => Coastal,
+                MapTopology.Estuary or MapTopology.GeneratedStrait or MapTopology.CoralIsles or MapTopology.PearlSound => Coastal,
                 _ => Inland
             };
 

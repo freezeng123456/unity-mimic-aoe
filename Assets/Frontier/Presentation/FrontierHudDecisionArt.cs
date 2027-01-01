@@ -39,6 +39,32 @@ namespace Frontier
             }
         }
 
+        private bool IllustrateState(Button button,AgeChoiceDef choice,string time,string reward)
+        {
+            var cards=System.Array.FindAll(game.Rules.cards,c=>c.civilization==choice.civilization&&c.statehood==choice.tech);
+            if(cards.Length!=2)return false;
+            var row=button.transform;
+            var art=Rect(row,"State landscape",new Rect(10,8,87,87)).gameObject.AddComponent<RawImage>();
+            art.raycastTarget=false;
+            if(!CivilizationArt.Paint(art,null,choice.tech)){Destroy(art.gameObject);return false;}
+            Gilt(art.rectTransform,true);
+            var title=button.GetComponentInChildren<FrontierInterfaceText>();
+            title.text=choice.name;title.fontSize=21;title.color=gold;
+            Position(title.rectTransform,113,7,310,29);
+            var payment=Label(row,time+" · "+reward,new Rect(411,6,386,31),16,ink);
+            payment.alignment=TextAnchor.MiddleRight;
+            payment.resizeTextForBestFit=true;payment.resizeTextMinSize=12;payment.resizeTextMaxSize=16;
+            for(int i=0;i<cards.Length;i++)
+            {
+                int top=39+27*i;
+                MenuLine(row,new Rect(114,top+10,4,4),MenuBrass);
+                var effect=Label(row,cards[i].description,new Rect(128,top,668,26),16,MenuText);
+                effect.alignment=TextAnchor.MiddleLeft;effect.resizeTextForBestFit=true;
+                effect.resizeTextMinSize=11;effect.resizeTextMaxSize=16;effect.verticalOverflow=VerticalWrapMode.Truncate;
+            }
+            return true;
+        }
+
         private void IllustrateDecision(Button button,int era,EntityDef subject,Cost crates,TechDef study,
             bool ageChoice,bool chosen=false)
         {

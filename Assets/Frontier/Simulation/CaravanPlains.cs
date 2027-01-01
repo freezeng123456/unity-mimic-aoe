@@ -64,7 +64,9 @@ namespace Frontier
         public const string CoralTrade="Land on the middle island to trade. Each working dock adds 15 food per visit, up to two docks.";
         public static string RegionalTradeRule(string map)=>map switch
         {
-            MapTopology.SaltBasin=>SaltTrade,MapTopology.TwinTrails=>TwinTrade,MapTopology.CoralIsles=>CoralTrade,_=>""
+            MapTopology.SaltBasin=>SaltTrade,MapTopology.TwinTrails=>TwinTrade,MapTopology.CoralIsles=>CoralTrade,
+            MapTopology.CedarPass=>CedarTrade,MapTopology.BisonRange=>RangeTrade,
+            MapTopology.ThreeBridges=>BridgeTrade,MapTopology.PearlSound=>PearlTrade,_=>""
         };
 
         public bool LinkedTrail(int owner,int site)
@@ -86,6 +88,7 @@ namespace Frontier
 
         private float RegionalDelivery(EntityState post,int site)
         {
+            FrontierDelivery(post,site);
             if(MapId==MapTopology.SaltBasin&&site==TradeSockets[1].entity)
                 CreditTrade(post,site,ResourceKind.Coin,30);
             if(MapId==MapTopology.CoralIsles)

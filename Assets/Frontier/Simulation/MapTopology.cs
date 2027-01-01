@@ -11,14 +11,19 @@ namespace Frontier
         public const string GeneratedRiver="generated_river",GeneratedDelta="generated_delta",GeneratedStrait="generated_strait";
         public const string Highlands="ethiopian_highlands",Sahel="sahel_caravan_plains";
         public const string SaltBasin="salt_basin",TwinTrails="twin_trails",CoralIsles="coral_isles";
-        public static bool HasRegionalTrade(string id)=>id is SaltBasin or TwinTrails or CoralIsles;
+        public const string CedarPass="cedar_pass",BisonRange="bison_range",ThreeBridges="three_bridges",PearlSound="pearl_sound";
+        // The two bank loops have two mirror pairs of stops. The single island
+        // track and all authored maps keep the three rule-defined sites.
+        public static bool HasPairedBanks(string id)=>id is ThreeBridges or GeneratedRiver or GeneratedDelta;
+        public static bool HasRegionalTrade(string id)=>id is SaltBasin or TwinTrails or CoralIsles or CedarPass or BisonRange or ThreeBridges or PearlSound;
         public const string Scenario="custom_scenario";
         public static readonly string[] Authored={Frontier,River,Winding,Tropical,Tributaries,Estuary};
-        public static readonly string[] Generated={GeneratedRiver,GeneratedDelta,GeneratedStrait,CoralIsles};
-        public static readonly string[] All={Frontier,River,Winding,Tropical,Tributaries,Estuary,GeneratedRiver,GeneratedDelta,GeneratedStrait,Highlands,Sahel,SaltBasin,TwinTrails,CoralIsles};
-        private static bool IsGeneratedRiver(string id)=>id==GeneratedRiver||id==GeneratedDelta||id==GeneratedStrait||id==CoralIsles;
+        public static readonly string[] Generated={GeneratedRiver,GeneratedDelta,GeneratedStrait,CoralIsles,ThreeBridges,PearlSound};
+        public static readonly string[] All={Frontier,River,Winding,Tropical,Tributaries,Estuary,GeneratedRiver,GeneratedDelta,GeneratedStrait,Highlands,Sahel,SaltBasin,TwinTrails,CoralIsles,CedarPass,BisonRange,ThreeBridges,PearlSound};
+        private static bool IsGeneratedRiver(string id)=>id==GeneratedRiver||id==GeneratedDelta||id==GeneratedStrait||id==CoralIsles||id==ThreeBridges||id==PearlSound;
         public static bool IsGenerated(string id)=>IsGeneratedRiver(id)||IsSeededLand(id);
-        public static bool IsSeededLand(string id)=>id==Highlands||id==Sahel||id==SaltBasin||id==TwinTrails;
+        public static bool IsSeededLand(string id)=>IsCaravanRegion(id)||id==CedarPass||id==BisonRange;
+        public static bool IsCaravanRegion(string id)=>id==Highlands||id==Sahel||id==SaltBasin||id==TwinTrails;
         public static bool IsValid(string id)=>id==Frontier||IsRiverMap(id)||IsSeededLand(id);
         public static bool IsRiverMap(string id)=>id==River||id==Winding||id==Tropical||id==Tributaries||id==Estuary||IsGeneratedRiver(id);
         public static string Name(string id)
@@ -31,6 +36,8 @@ namespace Frontier
                 case GeneratedRiver:return "Seeded River Valley";case GeneratedDelta:return "Seeded Braided Delta";case GeneratedStrait:return "Seeded Island Straits";
                 case Highlands:return "Ethiopian Highlands";case Sahel:return "Sahel Caravan Plains";
                 case SaltBasin:return "Salt Basin";case TwinTrails:return "Twin Caravan Trails";case CoralIsles:return "Coral Isles";
+                case CedarPass:return "Cedar Pass";case BisonRange:return "Bison Range";
+                case ThreeBridges:return "Three Bridges";case PearlSound:return "Pearl Sound";
                 default:return id??"";
             }
         }
@@ -80,34 +87,32 @@ namespace Frontier
             Navigation.ConfigureTerrain(point=>IsWater(point)&&!IsBridge(point)||Layout.IsBridgeSideBarrierCell(point)||Layout.IsTerrainBlocked(point));
             WaterNavigation.ConfigureTerrain(point=>!IsWater(point));
         }
-        private static Vector2[] TradeRouteFor(RuleCatalog rules,MapLayout layout)
+        internal static Vector2[] TradeRouteFor(RuleCatalog rules,MapLayout layout)
         {
             if(layout.HasScenario||layout.HasWater||layout.HasLandRelief)return layout.TradeRoute;
             return rules.landmarks?.route??Array.Empty<Vector2>();
         }
-        private Vector2 MapSocketPosition(TradeSocketDef socket)
+        private Vector2 MapSocketPosition(int index)
         {
-            if(Layout.Generated)
-            {
-                int index=Array.IndexOf(Rules.landmarks.sockets,socket);
-                return Layout.NeutralSites[Mathf.Clamp(index,0,Layout.NeutralSites.Length-1)];
-            }
+            if(Layout.Generated)return Layout.NeutralSites[index];
+            var socket=Rules.landmarks.sockets[index];
             if(MapId==MapTopology.River)return socket.waypoint==2?new Vector2(81,67):socket.position;
             if(!Layout.HasWater)return socket.position;
             // Three sockets remain on bank stretches, beyond either ramp mouth.
-            int waypoint=MapSocketWaypoint(socket);return TradeRoute[waypoint]+new Vector2(0,3);
+            int waypoint=MapSocketWaypoint(index);return TradeRoute[waypoint]+new Vector2(0,3);
         }
-        private int MapSocketWaypoint(TradeSocketDef socket)
+        private int MapSocketWaypoint(int index)
         {
             if(Layout.Generated)
             {
-                Vector2 point=MapSocketPosition(socket);
+                Vector2 point=MapSocketPosition(index);
                 // Both carriers reach the same numbered stops simultaneously. The hub pays only once.
-                if(MapId==MapTopology.TwinTrails&&socket==Rules.landmarks.sockets[2])point=MapGeneration.Flip(point);
+                if(MapId==MapTopology.TwinTrails&&index==2)point=MapGeneration.Flip(point);
                 int closest=0;float distance=float.MaxValue;
                 for(int i=0;i<TradeRoute.Length;i++){float candidate=(point-TradeRoute[i]).sqrMagnitude;if(candidate<distance){distance=candidate;closest=i;}}
                 return closest;
             }
+            var socket=Rules.landmarks.sockets[index];
             return MapId==MapTopology.River?(socket.waypoint==2?4:socket.waypoint==3?5:socket.waypoint):Layout.HasWater?(socket.waypoint<=1?1:socket.waypoint==2?TradeRoute.Length-3:TradeRoute.Length-1):socket.waypoint;
         }
         public const string Yabusame="yabusame", FlamingArrow="flaming_arrow", Morutaru="morutaru", JapaneseCastle="japanese_castle";

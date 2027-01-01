@@ -51,6 +51,7 @@ namespace Frontier
             if(!game.CanSubmitOrders||site==null||!site.Alive||!site.Complete||site.owner!=player||site.def.id!=World.Consulate)return;
             var active=World.GetConsulateRelation(world.ActiveConsulateRelation(player));
             bool restored=world.HasMeijiRestoration(player);
+            bool japanese=world.Players[player].civilization==World.Japanese;
             int offers=active?.offers.Count??0,offerRows=Mathf.Max(1,(offers+1)/2);
             var research=new List<ConsulateResearchOrderDef>();
             if(active!=null)foreach(var order in World.ConsulateResearchOrders)
@@ -63,6 +64,7 @@ namespace Frontier
             consulateRelation109=active?.id??"";consulateMeiji111=restored;
             consulateWallet109=Label(box,"",new Rect(25,77,816,29),20,gold);
             Label(box,restored?$"+{World.MeijiExportPerSecond:0.#} Export per second. Experience earned is reduced by half.":
+                !japanese?"Settlers earn Export when gathering food, wood or coin. Crates do not count.":
                 $"Gain {World.ConsulateExportPerGatheredResource:P0} Export from settler gathering, except crates. Toshogu can grant Export.",
                 new Rect(25,107,815,29),16,muted);
             consulateStatus109=Label(box,"",new Rect(25,136,815,27),17);
@@ -81,9 +83,10 @@ namespace Frontier
             }
             else
             {
-                for(int i=0;i<World.ConsulateRelations.Count;i++)
+                var relations=World.RelationsFor(world.Players[player].civilization);
+                for(int i=0;i<relations.Count;i++)
                 {
-                    var relation=World.ConsulateRelations[i];
+                    var relation=relations[i];
                     AddConsulateButton109("RELATION: "+relation.name,new Rect(25+(i%2)*414,173+(i/2)*85,400,77),
                         CommandKind.ConsulateRelation,relation.id,reason=>
                         {
@@ -104,7 +107,7 @@ namespace Frontier
                     AddConsulateButton109("ORDER: "+offer.name,new Rect(25+(i%2)*414,387+(i/2)*96,400,89),
                         CommandKind.ConsulateRecruit,offer.id,reason=>
                             $"{offer.name} ×{offer.count} · AGE {offer.age}\n{offer.exportCost:0} Export · {offer.seconds:0}s · {(unit?.population??0)*offer.count} POP\n"+(reason==""?unit?.description:reason),
-                        ()=>world.ConsulateRecruitReason(player,site,offer.id));
+                        ()=>world.ConsulateRecruitReason(player,site,offer.id),unit);
                 }
                 if(researchRows>0)
                 {
@@ -118,7 +121,20 @@ namespace Frontier
                             ()=>world.ConsulateResearchReason(player,site,order.id));
                     }
                 }
-                AddConsulateButton109("MEIJI RESTORATION",new Rect(25,footer-102,814,91),CommandKind.ConsulateRecruit,"meiji_restoration",reason=>
+                if(!japanese)
+                {
+                    void Policy(bool foreign)
+                    {
+                        bool Current()=>world.Players[player].intensiveExport==foreign;
+                        AddConsulateButton109(foreign?"EXPORT PRIORITY":"DOMESTIC PRIORITY",
+                            new Rect(foreign?439:25,footer-102,400,88),CommandKind.ExportPolicy,foreign?"foreign":"domestic",
+                            reason=>(Current()?"[ACTIVE] ":"")+(foreign?"Export priority":"Domestic priority")+"\n"+
+                                (foreign?"10 Export per 100 gathered · gathering −8%":"5 Export per 100 gathered · normal speed"),
+                            ()=>Current()?"Already active":world.ExportPolicyReason(player,site));
+                    }
+                    Policy(false);Policy(true);
+                }
+                else AddConsulateButton109("MEIJI RESTORATION",new Rect(25,footer-102,814,91),CommandKind.ConsulateRecruit,"meiji_restoration",reason=>
                     $"MEIJI RESTORATION · AGE IV · {World.MeijiRestorationCost:0} Export · {World.MeijiRestorationSeconds:0}s\n"+
                     "Permanently modernize troops. End diplomacy and Daimyo retraining. Gain passive Export and halve XP earned."+
                     (reason==""?"":"\n"+reason),()=>world.MeijiRestorationReason(player,site));
@@ -127,7 +143,7 @@ namespace Frontier
             Button(box,"BACK TO FIELD",new Rect(25,footer+95,815,48),CloseModal);
             RefreshConsulate109();
 
-            void AddConsulateButton109(string title,Rect rect,CommandKind kind,string id,Func<string,string> caption,Func<string> reason)
+            void AddConsulateButton109(string title,Rect rect,CommandKind kind,string id,Func<string,string> caption,Func<string> reason,EntityDef unit=null)
             {
                 var button=Button(box,title,rect,()=>{
                     var unavailable=reason();
@@ -136,6 +152,7 @@ namespace Frontier
                         InvalidateActions();RefreshConsulate109();
                     });
                 },"",false);
+                AddRecruitmentPortrait(button,rect,unit);
                 consulateButtons109.Add((button,button.GetComponentInChildren<Text>(),caption,reason));
             }
         }

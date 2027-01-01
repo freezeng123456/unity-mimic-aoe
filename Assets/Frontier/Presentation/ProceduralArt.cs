@@ -170,7 +170,7 @@ namespace Frontier
                     else IndustrialArtillery(root,rig,e.def.id,team);
                     DetailedUnits.BakeAuthored(root,rig);rig.CaptureInitialPose();return root;
                 }
-                Artillery(root,rig,e.def.id is "mortar" or World.CapturedSiegeMortar,team,e.def.id=="culverin");
+                Artillery(root,rig,e.def.id is "mortar" or World.CapturedSiegeMortar,team,e.def.id is "culverin" or "consulate_mission_culverin");
                 DetailedUnits.Refine(root,rig,e,team);rig.CaptureInitialPose();return root;
             }
             if(e.def.id=="musketeer"&&troopBody==null)
@@ -234,6 +234,11 @@ namespace Frontier
             if(e.def.id=="ally_river_guard"||e.def.id=="ally_river_pike")coat=new Color(.25f,.43f,.38f);
             else if(e.def.id=="ally_highland_guard"||e.def.id=="ally_highland_rifle")coat=new Color(.42f,.35f,.24f);
             else if(e.def.id=="ally_coastal_guard"||e.def.id=="ally_coastal_marine")coat=new Color(.22f,.30f,.42f);
+            if(e.def.id is "ally_cedar_warden" or "ally_cedar_pioneer")coat=new Color(.18f,.34f,.22f);
+            if(e.def.id is "ally_prairie_lancer" or "ally_prairie_outrider")coat=new Color(.61f,.39f,.23f);
+            if(e.def.id is "ally_pontoon_pike" or "ally_pontoon_arquebus")coat=new Color(.35f,.37f,.45f);
+            if(e.def.id is "ally_ferry_runner" or "ally_ferry_sharpshooter")coat=new Color(.24f,.33f,.44f);
+            if(e.def.id is "ally_sound_guard" or "ally_sound_marine")coat=new Color(.18f,.45f,.52f);
             if((e.def.tags&Tags.Explorer)!=0)coat=new Color(.33f,.39f,.25f);
             if(chinese)coat=ChineseCoat113(e.def.id,e.Worker);
             if(troopBody==null)
@@ -884,9 +889,9 @@ namespace Frontier
         // and retains an explicit player-colour band at ordinary strategy scale.
         private static bool NeutralAllyHeadwear089(Transform root,EntityState e,float y,Color team)
         {
-            string id=e.def.id;bool river=id=="ally_river_guard"||id=="ally_river_pike";
-            bool highland=id=="ally_highland_guard"||id=="ally_highland_rifle";
-            bool coastal=id=="ally_coastal_guard"||id=="ally_coastal_marine";
+            string id=e.def.id;bool river=id is "ally_river_guard" or "ally_river_pike" or "ally_cedar_warden" or "ally_prairie_lancer" or "ally_prairie_outrider" or "ally_ferry_runner" or "ally_ferry_sharpshooter";
+            bool highland=id is "ally_highland_guard" or "ally_highland_rifle" or "ally_pontoon_pike" or "ally_pontoon_arquebus" or "ally_cedar_pioneer";
+            bool coastal=id is "ally_coastal_guard" or "ally_coastal_marine" or "ally_sound_guard" or "ally_sound_marine";
             if(!river&&!highland&&!coastal)return false;
             Color leather=new Color(.30f,.23f,.16f),felt=new Color(.19f,.21f,.20f),iron=new Color(.43f,.47f,.47f);
             if(river)
@@ -911,9 +916,9 @@ namespace Frontier
         }
         private static void NeutralAllyEquipment089(Transform root,EntityState e,Color team,float y)
         {
-            string id=e.def.id;bool river=id=="ally_river_guard"||id=="ally_river_pike";
-            bool highland=id=="ally_highland_guard"||id=="ally_highland_rifle";
-            bool coastal=id=="ally_coastal_guard"||id=="ally_coastal_marine";
+            string id=e.def.id;bool river=id is "ally_river_guard" or "ally_river_pike" or "ally_cedar_warden" or "ally_prairie_lancer" or "ally_prairie_outrider" or "ally_ferry_runner" or "ally_ferry_sharpshooter";
+            bool highland=id is "ally_highland_guard" or "ally_highland_rifle" or "ally_pontoon_pike" or "ally_pontoon_arquebus" or "ally_cedar_pioneer";
+            bool coastal=id is "ally_coastal_guard" or "ally_coastal_marine" or "ally_sound_guard" or "ally_sound_marine";
             Color leather=new Color(.29f,.20f,.12f),linen=new Color(.78f,.74f,.61f);
             if(river)
             {
@@ -1290,7 +1295,7 @@ namespace Frontier
                     new Color(.47f,.52f,.53f));
             }
             else if(e.def.id is "uhlan" or "doppelsoldner" or World.Gallowglass or World.CompanyLandsknecht)GermanWeapon104(e,rig);
-            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan or World.SavoyardLancer or World.RoyalHorseman)
+            else if(e.def.id=="lancer"||e.def.id=="consulate_garrochista"||e.def.id=="ally_prairie_lancer"||e.def.id=="consulate_mission_lancers"||e.def.id=="meiji_uhlan"||e.def.id is World.MexicanVaquero or World.PolishLancer or World.PolishPulaskiUhlan or World.SavoyardLancer or World.RoyalHorseman)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Lancer garrocha",Vector3.zero);
                 Beam(rig.Weapon,"Lance ashwood shaft",new Vector3(0,-.43f,0),new Vector3(0,2.42f,0),.057f,.057f,wood);
@@ -1299,11 +1304,11 @@ namespace Frontier
                 var flag=new[]{new Vector3(.01f,2.35f,0),new Vector3(.01f,1.97f,0),new Vector3(.60f,2.09f,-.08f),new Vector3(.42f,2.20f,-.10f),new Vector3(.64f,2.33f,-.04f)};
                 MeshPart(rig.Weapon,"Lance split team pennant",flag,new[]{0,1,3,1,2,3,0,3,4,0,3,1,1,3,2,0,4,3},OwnerColor(e.owner));
             }
-            else if(e.def.id=="pike"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id is World.AztecCausewayGuard or World.HaudGuard or World.IncaGuard or World.PolishOrderFootman or World.SwissHalberdier or World.PassSpearman)
+            else if(e.def.id=="pike"||e.def.id=="ally_pontoon_pike"||e.def.id=="consulate_mission_terco"||e.def.id=="escort"||e.def.id=="shield_guard"||e.def.id=="halberdier"||e.def.id=="ally_highland_guard"||e.def.id=="ally_river_pike"||e.def.id=="ally_coastal_marine"||e.def.id=="consulate_yamabushi"||e.def.id=="consulate_tercio"||e.def.id=="qiang_pikeman"||e.def.id is World.AztecCausewayGuard or World.HaudGuard or World.IncaGuard or World.PolishOrderFootman or World.SwissHalberdier or World.PassSpearman)
             {
                 rig.Weapon=Part(rig.WeaponPivot,"Pike shaft",PrimitiveType.Cylinder,new Vector3(0,.9f,0),new Vector3(.055f,1.5f,.055f),wood).transform;
                 MeshPart(rig.WeaponPivot,"Pike steel head",new[]{new Vector3(-.08f,2.35f,0),new Vector3(.08f,2.35f,0),new Vector3(0,2.8f,0),new Vector3(0,2.4f,.07f)},new[]{0,2,1,0,3,2,1,2,3,0,1,3},iron);
-                if(e.def.id is "halberdier" or World.SwissHalberdier)
+                if(e.def.id is "halberdier" or "ally_pontoon_pike" or World.SwissHalberdier)
                 {
                     var edge=new[]{new Vector2(.025f,2.04f),new Vector2(.34f,1.97f),new Vector2(.49f,2.35f),new Vector2(.08f,2.47f)};
                     var vertices=new List<Vector3>();foreach(float z in new[]{-.045f,.045f})foreach(var p in edge)vertices.Add(new Vector3(p.x,p.y,z));
@@ -1355,14 +1360,15 @@ namespace Frontier
                 }
                 if(e.def.id=="azap")EquipAzapHalberd(rig,wood,iron);
             }
-            else if(e.def.id is "cuirassier" or World.RegentDefinition or "rodelero" or World.Elmetto or World.Mameluke or World.BarbaryCorsair)
+            else if(e.def.id is "ally_cedar_pioneer" or "ally_sound_marine" or "consulate_mission_cuirass" or
+                "consulate_mission_pioneer" or "cuirassier" or World.RegentDefinition or "rodelero" or World.Elmetto or World.Mameluke or World.BarbaryCorsair)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,e.def.id==World.RegentDefinition?"Regent sword":e.def.id=="rodelero"?"Rodelero infantry sword":"Cuirassier heavy sword",Vector3.zero);
                 Section(rig.Weapon,"Straight steel blade",new Vector3(0,.73f,0),new Vector2(.13f,.055f),new Vector2(.045f,.035f),1.18f,new Color(.68f,.71f,.68f));
                 Part(rig.Weapon,"Basket sword guard",PrimitiveType.Cube,new Vector3(0,.045f,0),new Vector3(.31f,.13f,.19f),new Color(.62f,.53f,.31f));
                 Part(rig.Weapon,"Leather sword grip",PrimitiveType.Cylinder,new Vector3(0,-.13f,0),new Vector3(.07f,.15f,.07f),wood);
             }
-            else if(e.def.id is "hussar" or "outrider" or "spahi" or "deli" or World.TexasGeneral or World.CompanyStradiot)
+            else if(e.def.id is "consulate_mission_cossack" or "hussar" or "outrider" or "spahi" or "deli" or World.TexasGeneral or World.CompanyStradiot)
             {
                 rig.Weapon=Pivot(rig.WeaponPivot,"Hussar sabre",Vector3.zero);
                 var outline=new[]{new Vector2(-.055f,.08f),new Vector2(.065f,.08f),new Vector2(.07f,.75f),new Vector2(.20f,1.15f),new Vector2(.07f,1.05f),new Vector2(-.055f,.77f)};
@@ -1383,7 +1389,7 @@ namespace Frontier
             }
             else if(!e.Worker||e.def.id=="coureur")
             {
-                bool carbine=e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon"||e.def.id=="lakota_rifle_rider";
+                bool carbine=e.def.id is "consulate_mission_reiters" or "ally_prairie_outrider"||e.def.id=="carabineer"||e.def.id=="consulate_ruyter"||e.def.id=="meiji_dragoon"||e.def.id=="lakota_rifle_rider";
                 bool longRifle=e.def.id==World.AmericanRifleman;
                 bool ordinance=e.def.id==World.PortugueseOrdinanceRifleman;
                 string firearm=horse?(carbine?"Short carbine":"Dragoon musket"):longRifle?"Long rifle":ordinance?"Ordenança flintlock":e.def.id==World.BritishRanger?"Rifle":"Musket";

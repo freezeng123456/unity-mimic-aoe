@@ -104,6 +104,11 @@ namespace Frontier
             if(text.StartsWith("BACK")||text.StartsWith("PREVIOUS"))return BattleCommandIcon.Glyph.Back;
             if(text.StartsWith("NEXT"))return BattleCommandIcon.Glyph.Next;
             if(text.StartsWith("ATTACK MOVE"))return BattleCommandIcon.Glyph.Attack;
+            if(text.StartsWith("FREE FIRE"))return BattleCommandIcon.Glyph.FreeFire;
+            if(text.StartsWith("COUNTER FIRE"))return BattleCommandIcon.Glyph.CounterFire;
+            if(text.StartsWith("GUNS FIRST"))return BattleCommandIcon.Glyph.GunsFirst;
+            if(text.StartsWith("HOLD FIRE"))return BattleCommandIcon.Glyph.HoldFire;
+            if(text.StartsWith("MIXED FIRE"))return BattleCommandIcon.Glyph.MixedFire;
             if(text.StartsWith("PATROL"))return BattleCommandIcon.Glyph.Patrol;
             if(text.StartsWith("STOP"))return BattleCommandIcon.Glyph.Stop;
             if(text.StartsWith("FORMATION:"))
@@ -169,7 +174,7 @@ namespace Frontier
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class BattleCommandIcon : MaskableGraphic
     {
-        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next,LineFormation,LooseFormation,ColumnFormation,Patrol,FlankFormation,SquareFormation,RingFormation }
+        public enum Glyph { Attack,Stop,Shield,Focus,Hammer,Cancel,Fort,Ship,Group,Info,Sword,Rifle,Heal,Age,Book,Person,Horse,Cannon,Back,Next,LineFormation,LooseFormation,ColumnFormation,Patrol,FlankFormation,SquareFormation,RingFormation,FreeFire,CounterFire,GunsFirst,HoldFire,MixedFire }
         public Glyph Symbol;
         private VertexHelper mesh;
         private Color? drawingTint;
@@ -188,6 +193,27 @@ namespace Frontier
                     Poly(7,11,23,27,29,29,27,23,11,7);
                     Line(11,10,25,24,1.35f,new Color(.47f,.28f,.13f));
                     Line(6,15,17,4,2.8f);Line(4,4,10,10,3);
+                    break;
+                case Glyph.FreeFire:
+                case Glyph.CounterFire:
+                case Glyph.GunsFirst:
+                case Glyph.HoldFire:
+                case Glyph.MixedFire:
+                    Ring(16,16,11,1.8f);
+                    Line(16,2,16,9,2);Line(16,23,16,30,2);Line(2,16,9,16,2);Line(23,16,30,16,2);
+                    if(Symbol==Glyph.FreeFire)Ring(16,16,2,3);
+                    else if(Symbol==Glyph.CounterFire)
+                    {
+                        Poly(9,12,16,18,23,12,23,16,16,22,9,16);
+                        Poly(12,9,16,12,20,9,20,12,16,15,12,12);
+                    }
+                    else if(Symbol==Glyph.GunsFirst){Ring(13,13,4,2.5f);Line(11,17,23,22,4.5f);}
+                    else if(Symbol==Glyph.HoldFire)
+                    {
+                        Line(5,27,27,5,6,new Color(.10f,.08f,.055f));
+                        Line(5,27,27,5,3.7f,new Color(1,.34f,.15f));
+                    }
+                    else{Line(11,18,21,18,2);Line(11,14,21,14,2);}
                     break;
                 case Glyph.Patrol:
                     Line(4,13,4,19,2.5f);Line(4,19,9,24,2.5f);Line(9,24,20,24,2.5f);

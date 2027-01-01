@@ -28,7 +28,8 @@ namespace Frontier
                 .Append('/').Append(player.age).Append('/').Append(game.CanSubmitOrders);
             // Query the same authority that enables each button, so visibility,
             // contact, post destruction, contest and other eligibility changes refresh it.
-            if(embassy==0)signature.Append('|').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,CommandKind.NeutralAlliance));
+            if(embassy==0)signature.Append('|').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,
+                ownService?CommandKind.SettlementSupport:CommandKind.NeutralAlliance));
             foreach(var id in World.NeutralOptions(definition,CommandKind.NeutralRecruit))
                 signature.Append('|').Append(id).Append(':').Append(world.NeutralCommandReason(game.LocalPlayerSlot,site,CommandKind.NeutralRecruit,id,embassy));
             if(embassy==0)foreach(var id in World.NeutralOptions(definition,CommandKind.NeutralResearch))
@@ -49,17 +50,19 @@ namespace Frontier
                 Array.Clear(mapPlates,0,mapPlates.Length);
                 plateSeed=seed;platePlayers=players;
             }
-            for(int i=0;i<slots.Length;i++)
+            int first=Math.Max(0,Array.IndexOf(MapTopology.All,game.SelectedMap));
+            for(int n=0;n<slots.Length;n++)
             {
+                int i=n==0?first:n<=first?n-1:n;
                 if(mapPlates[i]==null)
                 {
                     yield return null;
                     if(slots[i]==null||!slots[i].gameObject.activeInHierarchy)yield break;
-                    const int side=64;
+                    const int side=96;
                     var layout=MapLayout.Create(MapTopology.All[i],seed,players);
                     var plate=new Texture2D(side,side,TextureFormat.RGBA32,false)
                         {name=layout.Id+" chart",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
-                    plate.SetPixels32(MinimapCartography.TerrainPlate(layout,side));
+                    plate.SetPixels32(MinimapCartography.Overview(layout,game.Rules,side));
                     plate.Apply(false,true);mapPlates[i]=plate;
                 }
                 slots[i].texture=mapPlates[i];
@@ -74,7 +77,7 @@ namespace Frontier
             for(int i=0;i<MapTopology.All.Length;i++)
             {
                 string id=MapTopology.All[i];
-                var area=new Rect(25+(i%2)*412,80+(i/2)*73,398,61);
+                var area=new Rect(22+(i%3)*274,78+(i/3)*87,263,77);
                 var option=Button(box,MapTopology.Name(id),area,()=>
                 {
                     game.SelectedMap=id;
@@ -82,14 +85,14 @@ namespace Frontier
                     ShowMapOptions();
                 },World.RegionalTradeRule(id));
                 var title=option.GetComponentInChildren<Text>();
-                Position(title.rectTransform,77,3,310,55);
-                title.fontSize=18;
+                Position(title.rectTransform,79,4,178,69);
+                title.fontSize=17;
                 if(id==game.SelectedMap&&game.SelectedScenario==null)
                 {
                     title.color=gold;
                     Gilt((RectTransform)option.transform,true);
                 }
-                slots[i]=Rect(option.transform,"Coastline",new Rect(7,4,53,53)).gameObject.AddComponent<RawImage>();
+                slots[i]=Rect(option.transform,"Coastline",new Rect(6,5,67,67)).gameObject.AddComponent<RawImage>();
                 slots[i].raycastTarget=false;slots[i].enabled=false;
             }
             StartCoroutine(DrawMapPlates(slots,game.MatchSeed,game.RosterCivilizations().Length));
@@ -117,14 +120,16 @@ namespace Frontier
             image.texture=RenderMapPreview(preview,showTradeSites,showTreatyTerritory,beaconMarker);image.raycastTarget=false;
             Gilt(image.rectTransform);
             string mapLegend="P1 blue · P2 red · P3 green · P4 purple";
-            mapLegend+=preview.MapId==MapTopology.CoralIsles?"\nWhite: harbor sites":preview.MapId==MapTopology.TwinTrails?"\nGold: outer mines":preview.MapId==MapTopology.SaltBasin?"\nPale ground: salt flats":preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
+            mapLegend+=preview.MapId==MapTopology.CedarPass?"\nSlate: steep paths · Gold: ore":
+                preview.MapId==MapTopology.BisonRange?"\nIvory: bison herds":
+                preview.MapId is MapTopology.PearlSound or MapTopology.CoralIsles?"\nWhite: harbor sites":preview.MapId==MapTopology.TwinTrails?"\nGold: outer mines":preview.MapId==MapTopology.SaltBasin?"\nPale ground: salt flats":preview.MapId==MapTopology.Highlands?"\nSlate: cliffs · Gold: summit ore":preview.MapId==MapTopology.Sahel?"\nDark earth: seasonal washes":"\nGold: bridges · White: harbor sites";
             if(showTradeSites)mapLegend+="\nOrange: trade route sites";
-            if(preview.Layout.HasLandRelief)mapLegend+="\nTeal diamond: regional ally";
+            if(preview.NeutralAllies.Exists(state=>preview.NeutralDefinition(state.id)?.maps?.Length>0))mapLegend+="\nTeal diamond: regional ally";
             if(showTreatyTerritory)mapLegend+="\nTeal: your team's treaty build area";
             Label(box,mapLegend,new Rect(530,365,280,68),preview.Layout.HasLandRelief||showTradeSites||showTreatyTerritory?14:17,muted);
             Label(box,preview.Layout.RequiresTransport?"Two separated shores: an army needs a transport to cross.":"Land routes and shores are checked when the match is created.",new Rect(25,279,470,70),18,gold);
             Button(box,"RIVER EXPEDITIONS",new Rect(25,365,470,58),ShowRiverContent070,"Choose Traders' Bend or three linked original missions; each can also be edited in the workshop.");
-            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode,World.BeaconHoldMode,World.ExpeditionRushMode,World.CommerceLeagueMode};
+            string[] modes={"elimination","capture_harbor","defend_bridge","escort_caravan",World.TradeMonopolyMode,"treaty_10","treaty_20","treaty_40",World.RegicideMode,World.IndependenceMode,World.BeaconHoldMode,World.ExpeditionRushMode,World.CommerceLeagueMode,World.GrandMobilizationMode};
             for(int i=0;i<modes.Length;i++)
             {
                 string id=modes[i];var definition=preview.ObjectiveDefinition(id);string reason=preview.HasScenario&&(authored.objectives.Length>0||!authored.enableElimination)&&id!="elimination"?
@@ -135,6 +140,7 @@ namespace Frontier
                     :id==World.RegicideMode?"Protect your Regent. A player falls when their Regent dies. The last team with a Regent wins."
                     :id==World.IndependenceMode?"Build an economy without Home City shipments. Settlers gather faster, and trade routes provide food, wood and coin from the start."
                     :id==World.CommerceLeagueMode?"Earn points through production, milestones and market contracts. The truce lasts for the full match."
+                    :id==World.GrandMobilizationMode?"Start in age III with a national company, extra workers, two shipments and 10,000 of each resource."
                     :id==World.ExpeditionRushMode?"Start with extra workers and supplies for your civilization. Faster shipments and age-ups deliver construction wagons."
                     :id==World.BeaconHoldMode?"Hold the beacon for five minutes with land troops. Enemy troops contest the clock."
                     :"Use this mission at match start. Progress and failure conditions appear in the game HUD.";
@@ -155,6 +161,7 @@ namespace Frontier
                 ?"Protect your Regent. The last team with a surviving Regent wins."
                 :game.SelectedObjective==World.IndependenceMode?"Faster gathering and resource deliveries replace Home City support."
                 :commerce?CommerceRuleLabel(leagueRule)
+                :game.SelectedObjective==World.GrandMobilizationMode?"Age III · 10,000 of each resource · two shipments · eliminate rivals"
                 :game.SelectedObjective==World.ExpeditionRushMode?"Faster shipments · Field Works Wagons · Elimination victory"
                 :game.SelectedObjective==World.BeaconHoldMode?"Hold the marked ground with land troops for five minutes."
                 :"Mission: "+(preview.ObjectiveDefinition(game.SelectedObjective)?.name??"Elimination");
@@ -235,7 +242,10 @@ namespace Frontier
                 }
             foreach(var coast in world.Layout.DockSites)foreach(var point in coast)
                 MinimapCartography.Dot(pixels,point,new Color32(235,228,200,255),3);
-            if(world.MapId is MapTopology.Highlands or MapTopology.TwinTrails)
+            if(world.MapId==MapTopology.BisonRange)
+                foreach(var anchor in world.Layout.SharedResources)
+                    if(anchor.Definition==World.LakotaBison)MinimapCartography.Dot(pixels,anchor.Position,new Color32(235,225,190,255),2);
+            if(world.MapId is MapTopology.Highlands or MapTopology.TwinTrails or MapTopology.CedarPass)
                 foreach(var anchor in world.Layout.SharedResources)
                     if(anchor.Definition=="mine")MinimapCartography.Diamond(pixels,anchor.Position,new Color32(235,191,90,255),5);
             for(int i=0;i<world.Players.Length;i++)
@@ -260,6 +270,7 @@ namespace Frontier
             if(game.World.IndependenceActive)
                 return "INDEPENDENCE · Faster settler gathering\nTrade routes pay resources · Win by eliminating rivals";
             if(game.World.CommerceLeagueActive)return CommerceObjectiveSummary();
+            if(state.mode==World.GrandMobilizationMode)return "GRAND MOBILIZATION · Eliminate rival teams";
             if(state.mode==World.ExpeditionRushMode)
                 return "EXPEDITION RUSH · "+(game.World.IsMatchEnded?"Match ended":"Field Works Wagons arrive with shipments and age-ups");
             if(state.mode==World.RegicideMode)return RegicideSummary();
@@ -322,17 +333,25 @@ namespace Frontier
             neutralModalSite=site;neutralModalEmbassy=embassy;neutralModalSignature=NeutralSignature(site,embassy);
             string instructions=embassy==0?"Build your trading post and keep a land unit nearby. Enemy troops contest service.":
                 "Recruits arrive at your Native Embassy while the treaty remains active.";
-            Label(box,"Treaty: "+(state.owner<0?state.claimant<0?"unclaimed":"negotiating":"player "+(state.owner+1))+" · "+(state.contested?"contested":"open")+
+            Label(box,"Treaty: "+(state.owner<0?state.claimant<0?"unclaimed":"negotiating":"player "+(state.owner+1))+" · "+(state.contested?"contested":"unopposed")+
                 (state.owner==game.ObserverPlayer&&state.jobs.Count>0?" · Service "+Mathf.Max(0,state.jobs[0].duration-state.jobs[0].elapsed).ToString("0")+"s":"")+
                 "\n"+instructions,new Rect(25,82,780,90),18,muted);
             void Service(CommandKind kind,string item,string title,string description,Rect bounds)
             {
                 string reason=world.NeutralCommandReason(game.LocalPlayerSlot,site,kind,item,embassy);
-                Button(box,title,bounds,()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=kind,target=site,item=item,
+                var button=Button(box,title,bounds,()=>SubmitModalCommand(new GameCommand{player=game.LocalPlayerSlot,kind=kind,target=site,item=item,
                     actors=embassy==0?Array.Empty<int>():new[]{embassy}},box,r=>ShowNeutralSettlement(site,embassy)),
                     description+"\n"+reason,game.CanSubmitOrders&&reason=="");
+                if(kind==CommandKind.NeutralRecruit)AddRecruitmentPortrait(button,bounds,world.Rules.Entity(item));
             }
-            if(embassy==0)Service(CommandKind.NeutralAlliance,"","NEGOTIATE · "+ShortCost(d.allianceCost),
+            if(embassy==0&&state.owner==game.ObserverPlayer&&World.SupportName(state.id)!="")
+            {
+                int left=Mathf.CeilToInt(state.supportReadyAt-world.Time);
+                string clock=left>0?" · "+left+"s":" · III";
+                Service(CommandKind.SettlementSupport,"",World.SupportName(state.id)+clock,
+                    World.SupportDescription(state.id)+"\nSettlement support recharges in 180s.",new Rect(25,185,780,60));
+            }
+            else if(embassy==0)Service(CommandKind.NeutralAlliance,"","NEGOTIATE · "+ShortCost(d.allianceCost),
                 "Paid treaty; enemy presence pauses or disrupts service.",new Rect(25,185,780,60));
             Label(box,"RECRUIT "+(neutralRecruitPage+1)+"/"+unitPages,new Rect(25,260,380,30),18,gold);
             if(embassy==0)Label(box,"RESEARCH "+(neutralResearchPage+1)+"/"+techPages,new Rect(425,260,380,30),18,gold);

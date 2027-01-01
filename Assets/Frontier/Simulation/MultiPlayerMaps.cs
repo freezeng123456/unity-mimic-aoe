@@ -66,6 +66,7 @@ namespace Frontier
                 starts[player]=new MapStartLayout(player,corners[player],43);
                 FillOpeningResources(starts[player]);
             }
+            if(id is MapTopology.CedarPass or MapTopology.BisonRange)return FrontierRegions.Overland(id,seed,starts);
             if(id is MapTopology.SaltBasin or MapTopology.TwinTrails)return CaravanPlains.Create(id,seed,starts,random.Range(-3f,3f));
             return id==MapTopology.Highlands?HighlandMap.Create(seed,starts):SahelMap.Create(seed,starts);
         }
@@ -118,6 +119,14 @@ namespace Frontier
                         if(score>=best)continue;point=p;best=score;
                     }
                     if(best<float.MaxValue)chosen.Add(point);
+                }
+                // A third bridge can leave a quarter of the map with just two usable
+                // stretches of coast. Reserve the farther quay for unloading rather
+                // than let the second, optional dock crowd out every valid beach.
+                if(landing&&chosen.Count==0&&DockSites[player].Length>1)
+                {
+                    chosen.Add(DockSites[player][1]);
+                    DockSites[player]=new[]{DockSites[player][0]};
                 }
                 if(chosen.Count==0)throw new InvalidOperationException("No usable "+(landing?"landing":"harbor")+" on "+Id+" for player "+player);
                 sites[player]=chosen.ToArray();

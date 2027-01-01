@@ -1,0 +1,657 @@
+{
+  "candidate": 335,
+  "baselineCommit": "6a2c396ed74d550d69fa3c7d6255ae580af98ef1",
+  "unity": "6000.6.3f1",
+  "catalog": {
+    "catalog334": {
+      "civs": 26,
+      "entities": 414,
+      "techs": 760,
+      "cards": 683,
+      "ageChoices": 307,
+      "productionCharters": 48,
+      "neutralAllies": 5,
+      "revolutions": 12,
+      "regionalRevolts": 6
+    },
+    "catalog335": {
+      "civs": 26,
+      "entities": 436,
+      "techs": 861,
+      "cards": 781,
+      "ageChoices": 349,
+      "productionCharters": 77,
+      "neutralAllies": 10,
+      "revolutions": 12,
+      "regionalRevolts": 6
+    },
+    "mapTemplates334": 14,
+    "mapTemplates335": 18,
+    "stateChoices335": 40,
+    "rulesSha256": "0dabb5a8d36248c5bcbb79f62859af863b0e9eae6531f547447661a5a570e24b",
+    "illustratedAtlases": {
+      "Allies335.jpg": {
+        "bytes": 661149,
+        "sha256": "a157256585e1af598d9cf7489ef8cac9ced5f557ed3f542fb9ccd1c2adff470e"
+      },
+      "Crossings335.jpg": {
+        "bytes": 740350,
+        "sha256": "92d03efff0f5482aebf6d9a64653590694c59227c0b6795bb7cefa11f7232722"
+      },
+      "Districts335.jpg": {
+        "bytes": 737439,
+        "sha256": "e9488cabd5d681ab2efc86e5a23c0f7203f2893dddb10cdebd0818837acf60a0"
+      },
+      "Missions335.jpg": {
+        "bytes": 666114,
+        "sha256": "836c4eb3dbeec4fbbd4c459a2b777307e472db1093520ade3c667092437d731a"
+      },
+      "Provinces335.jpg": {
+        "bytes": 729559,
+        "sha256": "a8a19f895a1d4ae2df1188081708433824e74395192ab316652cd274b3654e61"
+      },
+      "TradeVista0335.jpg": {
+        "bytes": 816497,
+        "sha256": "e03bac2dcea3ea9c4304f92faabadf3da709bcf06b6b8c97ee22097925d7d17d"
+      },
+      "TradeVista1335.jpg": {
+        "bytes": 774980,
+        "sha256": "8425105b1b45a1680ae025d4a9a1fe9421b6f90b0487e084a2fddcd5a7a7d3c6"
+      }
+    },
+    "atlasBytes": 5126088,
+    "illustratedCells": 112
+  },
+  "localEditor": {
+    "editMode": {
+      "passed": 1365,
+      "byClass": {
+        "AfricanColonialAllianceTests": 14,
+        "AfricanShipmentTests": 8,
+        "AiAgePlanTests": 9,
+        "AiArmyHome074Tests": 17,
+        "AiArmyPlan072Tests": 24,
+        "AiArmyStage073Tests": 8,
+        "AiDifficultyTests": 7,
+        "AiTradeRoute096Tests": 2,
+        "AiTradeSiteStrategyTests": 11,
+        "AmericanStatehoodTests": 4,
+        "BattleHistoryTests": 3,
+        "ChineseBanner113Tests": 5,
+        "ChineseWonders113Tests": 5,
+        "CivilizationRoutes084Tests": 18,
+        "CivilizationSystemsTests": 19,
+        "ClassicCivilizationRulesTests": 8,
+        "ClassicShipment091Tests": 16,
+        "CombatEventTests": 1,
+        "CombatRulesTests": 5,
+        "ContentExpansionRulesTests": 8,
+        "EconomyTests": 5,
+        "EthiopianMonastery122Tests": 5,
+        "ExpeditionFindTests": 9,
+        "ExpeditionRushTests": 19,
+        "FireDisciplineTests": 10,
+        "ForeignMissionTests": 10,
+        "FormationBoundary082Tests": 26,
+        "FourPortsCampaignTests": 5,
+        "FrontierAgeTests": 43,
+        "FrontierRegionTests": 11,
+        "FrontierShipmentTests": 53,
+        "German104Tests": 11,
+        "GrandMobilizationTests": 2,
+        "GuidedPlay066Tests": 29,
+        "Healing076AiTests": 19,
+        "Healing076CoreTests": 28,
+        "Healing076ReplicationTests": 9,
+        "Healing076RiverLifecycleTests": 8,
+        "HomeCityCollectionTests": 2,
+        "Independence102Tests": 16,
+        "IndianEconomy117Tests": 6,
+        "ItalianApprenticeTests": 1,
+        "ItalianGalleassTests": 7,
+        "ItalianTradeTests": 4,
+        "JapaneseConsulate109Tests": 9,
+        "JapaneseConsulateResearch112Tests": 3,
+        "JapaneseLandRoster110Tests": 7,
+        "LanAuthority068Tests": 41,
+        "LanBoundary068Tests": 2,
+        "LandmarkLifecycleTests": 5,
+        "LandmarkTests": 9,
+        "LanQueue068Tests": 10,
+        "LanReplication068Tests": 8,
+        "LanTransport068Tests": 12,
+        "LanWire068Tests": 4,
+        "MalteseRulesTests": 2,
+        "MapLayout063Tests": 28,
+        "MexicanCoastalShipmentTests": 5,
+        "MexicanRevoltsTests": 4,
+        "NavalTransport065Tests": 19,
+        "NeutralAlliesTests": 28,
+        "NeutralAllyAi090Tests": 5,
+        "OptionalGuidedSave066Tests": 5,
+        "PatrolOrdersTests": 6,
+        "PlayerSettings066Tests": 12,
+        "Portuguese098Tests": 3,
+        "ProductionCharter092Tests": 4,
+        "ProgressionTests": 6,
+        "RegionalRecruitmentTests": 6,
+        "RegionalSettlementTests": 4,
+        "RegionalShipmentTests": 12,
+        "RegionalTradeTests": 11,
+        "Replay067Tests": 12,
+        "ReplayStore067Tests": 21,
+        "SavedDeckLibraryTests": 3,
+        "ScenarioDocument069Tests": 53,
+        "ScenarioGroups070Tests": 27,
+        "ScenarioRevolutionBinding071Tests": 35,
+        "ScenarioRuntime069Tests": 53,
+        "ScoutingReplication075Tests": 16,
+        "ScoutingThreat075Tests": 6,
+        "SeededLandMapTests": 9,
+        "SeededMap065Tests": 195,
+        "SettlementSupportTests": 14,
+        "ShipmentTests": 4,
+        "Swedish106Tests": 13,
+        "TeamMatch066Tests": 77,
+        "TradeMonopoly094Tests": 3,
+        "TradeRouteUpgrades096Tests": 5,
+        "TradeSiteOpening095Tests": 6,
+        "TwinWatchTests": 7,
+        "WildlifeTests": 6
+      },
+      "initial": {
+        "passed": 1363,
+        "timeLimitSeconds": 180,
+        "timedOut": 2,
+        "finishedUtc": "2026-12-26 22:43:42Z",
+        "reportSha256": "d0f5b6174f30fb10431d6f00f2048a8280399d3c017f2464206a4b5bad9901f2"
+      },
+      "sameLimitRetry": {
+        "timedOut": 2,
+        "timeLimitSeconds": 180,
+        "reportSha256": "164de5cfc681bf17989a159eec731244f654bcf7af06e0f9e9fa95940e957158"
+      },
+      "longRetry": {
+        "passed": 2,
+        "byClass": {
+          "Healing076RiverLifecycleTests": 2
+        },
+        "finishedUtc": "2027-01-01 14:40:32Z",
+        "reportSha256": "ef271e12e0be06396d5dda37906f7876744b058f0e86c4ba200a57a219ab20c1"
+      },
+      "testsRetried": [
+        {
+          "name": "Frontier.Tests.Healing076RiverLifecycleTests.PaidWindingTransportCleansHealingAndColdDisembarkRestoresEligibility(False)",
+          "firstSeconds": 254.29,
+          "soloSeconds": 212.63,
+          "retrySeconds": 208.7
+        },
+        {
+          "name": "Frontier.Tests.Healing076RiverLifecycleTests.PaidWindingTransportCleansHealingAndColdDisembarkRestoresEligibility(True)",
+          "firstSeconds": 261.24,
+          "soloSeconds": 212.35,
+          "retrySeconds": 202.16
+        }
+      ],
+      "longRetryNote": "Only the per-case NUnit wall time on an isolated copy was increased from 180 to 420 seconds for two river medical save/transport tests. Both original tests exceeded the ordinary limit. No step or assertion removed."
+    },
+    "playMode": {
+      "passed": 109,
+      "byClass": {
+        "AmericanStatehoodUiTests": 2,
+        "BeaconHoldInputTests": 1,
+        "CaptureFrontiers335": 6,
+        "CavalryArcher177PlayTests": 2,
+        "CivilizationArt334Tests": 2,
+        "ClassicCivilizationArtTests": 7,
+        "CommerceLeagueInputTests": 4,
+        "CurvedMapInput063Tests": 4,
+        "EntityPortrait139Tests": 8,
+        "ExpansionIntegration066Tests": 6,
+        "ExpeditionRushInputTests": 2,
+        "FrontierCommands335Tests": 7,
+        "FrontierTroopArt175Tests": 4,
+        "HomeCityUiTests": 19,
+        "InterfaceLanguage262Tests": 1,
+        "LanLifecycle068Tests": 12,
+        "LanPresentation068Tests": 5,
+        "MexicanCoastalShipmentInputTests": 2,
+        "MexicanRevoltsUiTests": 1,
+        "NeutralAlly089RenderTests": 1,
+        "PatrolInputTests": 1,
+        "Replay067IntegrationTests": 6,
+        "TerminalObjectiveHud071Tests": 2,
+        "UnitRigTests": 4
+      },
+      "finishedUtc": "2026-12-26 22:05:01Z",
+      "reportSha256": "cee8737a36f3834dcc9107b442d9b71d218a047531d0e11444a68d55b500e049"
+    },
+    "scope": "Selected regression classes. PlayMode includes six temporary independent screen capture cases. Updated the neutral wardrobe capture pose after this run and verified it in controlledUnitTests.",
+    "controlledUnitTests": {
+      "passed": 2,
+      "byClass": {
+        "InspectContingents335": 1,
+        "NeutralAlly089RenderTests": 1
+      },
+      "finishedUtc": "2026-12-26 22:05:30Z",
+      "reportSha256": "f2e28bdc104fb7775fc01cdc5b11b5317c75b28f82c5e7b7de023d4776188e01"
+    },
+    "rapidMapSwitches": {
+      "case": "CurvedMapInput063Tests plus neutral render, explicit private replay directory",
+      "maps": 18,
+      "reports": 22,
+      "recordings": 22,
+      "matchAndFinishReasonEqual": true,
+      "allPayloadsVerified": true,
+      "writeQueueLimit": 4
+    },
+    "rigs": {
+      "newHumanUnitSkins": 20,
+      "artillery": 2,
+      "checkedDefinitions": 22,
+      "neutralWardrobeSubjects": 12,
+      "simStable": true,
+      "sourceStable": true,
+      "scope": "Controlled poses from catalog entries, existing local body and garment meshes plus weapon rigs. No claim of new unique 3D assets."
+    }
+  },
+  "publicSourceCheck": {
+    "gitPaths": 2584,
+    "gitBytes": 130588813,
+    "inputHashBeforeSilencing": "c8a189b949ed66da6b9c4d978fc903a35f387bc04774c58950eb98b92ef8b73f",
+    "untrackedPrivateAssets": false,
+    "changedSettings": [
+      "AudioManager.m_Volume=0 (isolated test only)"
+    ],
+    "scope": "Clean source tree from a temporary Git index. Private LocalArt absent. No public binary was released.",
+    "edit": {
+      "passed": 153,
+      "byClass": {
+        "CombatNavigationTests": 6,
+        "BattleHistoryTests": 3,
+        "ExpeditionFindTests": 9,
+        "FireDisciplineTests": 10,
+        "ForeignMissionTests": 10,
+        "FrontierAgeTests": 43,
+        "FrontierShipmentTests": 53,
+        "GrandMobilizationTests": 2,
+        "HomeCityCollectionTests": 2,
+        "ItalianApprenticeTests": 1,
+        "SettlementSupportTests": 14
+      },
+      "finishedUtc": "2026-12-26 22:45:46Z",
+      "reportSha256": "d66641b342c92fc6b4a2811ae685c6938d7f3f031fe31a1caaa5eaa6b763f993"
+    },
+    "play": {
+      "passed": 23,
+      "byClass": {
+        "CivilizationArt334Tests": 2,
+        "CurvedMapInput063Tests": 4,
+        "FrontierCommands335Tests": 7,
+        "LanPresentation068Tests": 5,
+        "NeutralAlly089RenderTests": 1,
+        "UnitRigTests": 4
+      },
+      "finishedUtc": "2026-12-26 22:48:30Z",
+      "reportSha256": "a21601d7185ad3a0431ac112caa4a0bf91e8fc5851b9e09570fcc8233261bb2d"
+    },
+    "playModeFirstAttempt": {
+      "passed": 17,
+      "failed": 6,
+      "reason": "Configured a shared temporary profile. Five fixtures require no persisted preferences. Another checked the English wave caption after a test had persisted zh-Hans. Retried the same 23 cases with normal batch mode in-memory settings. No code changes.",
+      "reportSha256": "657092e453192041643b1bd9fdf1aa3821053c6a2f8b244ded6eab04a1e1de52"
+    }
+  },
+  "cooperativeTest": {
+    "scope": "Twin Watch simulation during development. Standard difficulty, seed 314159. Other three seats use the same AI policy.",
+    "runs": [
+      {
+        "england": "AI",
+        "winner": 0,
+        "seconds": 360.0,
+        "events": 25520,
+        "townHealth240": 3500,
+        "townHealthFinal": 3850,
+        "traceSha256": "2be3cb419a48d66ed0ebe49539495a88b4732194a0c87e9f266828b4840c746a"
+      },
+      {
+        "england": "no commands",
+        "winner": 1,
+        "seconds": 245.9,
+        "events": 12310,
+        "townHealth240": 278,
+        "townHealthFinal": 0,
+        "traceSha256": "4494ecbbab40c1b4c8a959e7bb758287e2a79c7ae44604071e655f5eed68811d"
+      }
+    ]
+  },
+  "developmentMapTrials": {
+    "cedar_pass": {
+      "setup": "Seed 314159; map cedar_pass; age cap 5; coast vs italian",
+      "traceSha256": "9f2d482b4e675502919113109bffd57f4e8be29b23c746471386d64563197ead",
+      "events": [
+        {
+          "time": 437.4,
+          "player": 0,
+          "kind": "RegionalDividend",
+          "item": "cedar_pass",
+          "amount": 35
+        },
+        {
+          "time": 692.5,
+          "player": 1,
+          "kind": "NeutralAllianceComplete",
+          "item": "cedar",
+          "amount": 0
+        }
+      ]
+    },
+    "bison_range": {
+      "setup": "Seed 314159; map bison_range; age cap 5; france vs lakota",
+      "traceSha256": "7ee2946c8caf3369d92cd75498ed88c74ef1e67701dcd47deb5ca4c7afb6bbe0",
+      "events": [
+        {
+          "time": 314,
+          "player": 1,
+          "kind": "RegionalDividend",
+          "item": "bison_range",
+          "amount": 60
+        },
+        {
+          "time": 343.9,
+          "player": 1,
+          "kind": "RegionalDividend",
+          "item": "bison_range",
+          "amount": 16
+        }
+      ]
+    },
+    "three_bridges": {
+      "setup": "Seed 314159; map three_bridges; age cap 5; chinese vs indian",
+      "traceSha256": "6f5fe95f2848172802c141ac184b9bf3e58095fd29eea30cc579599fe4838781",
+      "events": [
+        {
+          "time": 351.6,
+          "player": 0,
+          "kind": "ConsulateRelationChanged",
+          "item": "mission_germany",
+          "amount": 0
+        },
+        {
+          "time": 397.2,
+          "player": 1,
+          "kind": "ConsulateRelationChanged",
+          "item": "mission_britain",
+          "amount": 0
+        },
+        {
+          "time": 568.7,
+          "player": 0,
+          "kind": "TradeDelivery",
+          "item": "XP",
+          "amount": 40
+        }
+      ]
+    },
+    "pearl_sound": {
+      "setup": "Seed 314159; map pearl_sound; age cap 5; portuguese vs denmark",
+      "traceSha256": "4a981dd1d535746715436dc75cdf406696da7263a039fcf9dff862a2724cab8e",
+      "events": [
+        {
+          "time": 559.2,
+          "player": 0,
+          "kind": "NavalLandingCompleted",
+          "item": "Transport expedition landed",
+          "amount": 13
+        },
+        {
+          "time": 632.7,
+          "player": 0,
+          "kind": "RegionalDividend",
+          "item": "pearl_sound",
+          "amount": 18
+        },
+        {
+          "time": 649.6,
+          "player": 0,
+          "kind": "NeutralAllianceComplete",
+          "item": "sound",
+          "amount": 0
+        },
+        {
+          "time": 650.1,
+          "player": 0,
+          "kind": "RegionalDividend",
+          "item": "pearl_sound",
+          "amount": 24
+        }
+      ]
+    }
+  },
+  "native": {
+    "standalone": 335,
+    "previousClient": 334,
+    "verifiedSignatures": [
+      335,
+      334
+    ],
+    "playerBytes": 585685639,
+    "exeSha256": "79f92b009008ba20793632b17d4f956826d6a5b1e578602c039901e8424b87aa",
+    "buildInputs": {
+      "count": 2552,
+      "csharp": 1058,
+      "shaders": 14,
+      "hash": "c8a189b949ed66da6b9c4d978fc903a35f387bc04774c58950eb98b92ef8b73f"
+    },
+    "mode": "macOS, production, local character assets, muted isolated test profiles. Accelerated AI play is not a frame-rate test.",
+    "checks": {
+      "candidate-menu": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true
+      },
+      "candidate-winding": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true,
+        "objective": "elimination",
+        "samples": 0,
+        "mapId": "winding",
+        "autoplay": true,
+        "difficulty": "standard",
+        "seed": 314159,
+        "time": 157.6004180908203,
+        "winner": -1,
+        "ages": [
+          1,
+          1
+        ],
+        "events": 3449,
+        "speed": 16.0,
+        "sides": [
+          "france",
+          "ottoman"
+        ],
+        "replaySha256": "a9262ddebe5bfab9236813a90e34c0ecd60f4b9ce39f2b9ea862163e127844ba"
+      },
+      "candidate-grand": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true,
+        "objective": "grand_mobilization",
+        "samples": 0,
+        "mapId": "three_bridges",
+        "autoplay": true,
+        "difficulty": "standard",
+        "seed": 314159,
+        "time": 136.99916076660156,
+        "winner": -1,
+        "ages": [
+          3,
+          3
+        ],
+        "events": 4870,
+        "speed": 16.0,
+        "sides": [
+          "chinese",
+          "indian"
+        ],
+        "replaySha256": "9b70b227474b3bcfe335bdef8a7986d51a67a5834aec139410eec6861ce66eb5"
+      },
+      "menu": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true
+      },
+      "replay": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true,
+        "start": 0,
+        "end": 1576
+      },
+      "finale": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true,
+        "objective": "grand_mobilization",
+        "samples": 160,
+        "mapId": "three_bridges",
+        "autoplay": true,
+        "difficulty": "hard",
+        "seed": 314159,
+        "time": 1578.461669921875,
+        "winner": 1,
+        "ages": [
+          4,
+          5
+        ],
+        "events": 106780,
+        "speed": 16.0,
+        "sides": [
+          "france",
+          "ottoman"
+        ],
+        "replaySha256": "0f01e089b85ef091f08cafc37e202eb753a31be6acde8e09b3b1972495cece84",
+        "deathsBySide": [
+          299,
+          251
+        ],
+        "killsBySide": [
+          249,
+          297
+        ],
+        "shipmentsBySide": [
+          15,
+          18
+        ],
+        "winnerCiv": "ottoman",
+        "samplesPerSide": 80,
+        "matchReportSha256": "d677244dea387785a128190dcd375fc0ed8a7c3d40e8aad02db27d291f2f39eb",
+        "eventLogSha256": "5719e0cf957d58d19697c039b4b69f5e7bc746382ed4ac391e7949d740b07087"
+      },
+      "finalreplay": {
+        "exit": 0,
+        "windowCount": 1,
+        "captured": true,
+        "start": 0,
+        "end": 15787,
+        "replaySha256": "0f01e089b85ef091f08cafc37e202eb753a31be6acde8e09b3b1972495cece84"
+      }
+    },
+    "buildGuid": "f67d7e63e892420f8d07cfe8c98a4601",
+    "appVersion": "0.25.0",
+    "unitTimeResolution": 0.1
+  },
+  "nativeReplay": {
+    "playerOpen": true,
+    "independentEditorReconstruction": {
+      "passed": 1,
+      "byClass": {
+        "Verify335Playback": 1
+      },
+      "finishedUtc": "2026-12-26 23:17:08Z",
+      "reportSha256": "19fbe067af735465f8ab1f8f7c0fe6a39b86475cced8702b06a63444cbcfdd1d"
+    },
+    "reconstruction": {
+      "checkedAllTicks": 15787,
+      "winner": 1,
+      "events": 106780,
+      "anchors": 54,
+      "matchedHistory": 160,
+      "rewoundToStep": 7896,
+      "replayedAfterRewind": 450,
+      "finalSeekVerified": true
+    },
+    "stepTimings": {
+      "scope": "Separate Unity editor replay, no graphics. Between BeforeStep and StepCompleted only. Fixed 100 ms simulation interval. Phase means measured in milliseconds per simulation step. Timings exclude rendering and event verification. Other includes AI and visibility. Not a player frame time.",
+      "logSha256": "bd68e094e275c77b74956344586d642e722daa5ab8db290bf2044108503e05f7",
+      "all": {
+        "first": 1,
+        "last": 15787,
+        "count": 15787,
+        "meanMs": 66.983,
+        "navMs": 8.933,
+        "combatMs": 5.365,
+        "economyMs": 2.3,
+        "otherMs": 50.385,
+        "p50Ms": 22.705,
+        "p95Ms": 361.622,
+        "over100ms": 2173
+      },
+      "first300Seconds": {
+        "first": 1,
+        "last": 3000,
+        "count": 3000,
+        "meanMs": 21.353,
+        "navMs": 3.337,
+        "combatMs": 1.176,
+        "economyMs": 0.712,
+        "otherMs": 16.128,
+        "p50Ms": 2.974,
+        "p95Ms": 133.846,
+        "over100ms": 250
+      },
+      "middle": {
+        "first": 3001,
+        "last": 9000,
+        "count": 6000,
+        "meanMs": 85.364,
+        "navMs": 15.366,
+        "combatMs": 5.727,
+        "economyMs": 2.819,
+        "otherMs": 61.452,
+        "p50Ms": 26.623,
+        "p95Ms": 409.3,
+        "over100ms": 929
+      },
+      "after900Seconds": {
+        "first": 9001,
+        "last": 15787,
+        "count": 6787,
+        "meanMs": 70.903,
+        "navMs": 5.719,
+        "combatMs": 6.896,
+        "economyMs": 2.544,
+        "otherMs": 55.744,
+        "p50Ms": 24.374,
+        "p95Ms": 352.195,
+        "over100ms": 994
+      }
+    },
+    "editorCameraReview": {
+      "passed": 1,
+      "byClass": {
+        "WatchNative335": 1
+      },
+      "finishedUtc": "2026-12-26 22:49:50Z",
+      "reportSha256": "5d37277426706ceaa3fb6a750bbe3fc51e18c425e7619064e8f4ae4e908022b1"
+    }
+  },
+  "scopeNotes": [
+    "Tests are not added across overlapping runs. Not a complete historical suite.",
+    "LAN check used host and client over loopback on a single Mac. No internet service or balance claim.",
+    "No 400-unit stress trial. No long-term win-rate estimate.",
+    "The 334 baseline failed setup in all five NeutralSaveMigration088Tests with unexpected Lakota availability. No older-save migration claim."
+  ]
+}

@@ -17,7 +17,7 @@
     {
       "id": "easy",
       "name": "Easy",
-      "description": "Slower reactions and army orders. Same resources, sight and combat rules.",
+      "description": "Larger musters and slower reinforcements. Same resources, sight and combat rules.",
       "decisionSeconds": 2.4,
       "armySeconds": 14
     },
@@ -31,7 +31,7 @@
     {
       "id": "hard",
       "name": "Hard",
-      "description": "Faster reactions and army orders. Same resources, sight and combat rules.",
+      "description": "Earlier attacks, counter fire and cavalry raids on exposed workers. Same resources, sight and combat rules.",
       "decisionSeconds": 0.6,
       "armySeconds": 3.5
     }
@@ -16110,6 +16110,1064 @@
       "amount": 50,
       "gatherRate": 1.15,
       "trainingLimit": 30
+    },
+    {
+      "id": "ally_cedar_warden",
+      "name": "Timber Warden",
+      "description": "Fast woodland rifleman who counters heavy infantry and spots incoming raids.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "wood": 55,
+        "coin": 55
+      },
+      "hp": 125,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.65,
+      "vision": 24,
+      "damage": 15,
+      "meleeDamage": 0,
+      "siegeDamage": 10,
+      "range": 17,
+      "minRange": 0,
+      "period": 2.7,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 23,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 7,
+      "killXp": 14,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_cedar_pioneer",
+      "name": "Pass Sapper",
+      "description": "Armoured assault infantry. Carries demolition charges against buildings.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 16387,
+      "cost": {
+        "food": 90,
+        "wood": 40,
+        "coin": 40
+      },
+      "hp": 265,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.7,
+      "vision": 18,
+      "damage": 22,
+      "meleeDamage": 22,
+      "siegeDamage": 65,
+      "range": 1,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0.24,
+      "siegeResist": 0,
+      "time": 32,
+      "population": 2,
+      "capacity": 0,
+      "age": 3,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 11,
+      "killXp": 22,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_prairie_lancer",
+      "name": "Range Lancer",
+      "description": "Mobile riders chase down light infantry and exposed guns.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 24,
+      "cost": {
+        "food": 95,
+        "coin": 55
+      },
+      "hp": 225,
+      "radius": 0.56,
+      "width": 1,
+      "depth": 1,
+      "speed": 7.1,
+      "vision": 18,
+      "damage": 20,
+      "meleeDamage": 20,
+      "siegeDamage": 14,
+      "range": 1.6,
+      "minRange": 0,
+      "period": 1.6,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 27,
+      "population": 2,
+      "capacity": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 4,
+          "multiplier": 2
+        },
+        {
+          "tags": 64,
+          "multiplier": 1.8
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 7,
+      "killXp": 14,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_prairie_outrider",
+      "name": "Bison Outrider",
+      "description": "Mounted carbine patrol. Deals extra damage to heavy cavalry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 40,
+      "cost": {
+        "food": 85,
+        "coin": 90
+      },
+      "hp": 203,
+      "radius": 0.56,
+      "width": 1,
+      "depth": 1,
+      "speed": 7.4,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 8,
+      "siegeDamage": 10,
+      "range": 14,
+      "minRange": 1,
+      "period": 2.4,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 32,
+      "population": 2,
+      "capacity": 0,
+      "age": 3,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 2.7
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 11,
+      "killXp": 22,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_pontoon_pike",
+      "name": "Bridge Halberdier",
+      "description": "Heavy pikemen who absorb charges and hold a crossing.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 60,
+        "wood": 55
+      },
+      "hp": 215,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.8,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 18,
+      "siegeDamage": 10,
+      "range": 1.9,
+      "minRange": 0,
+      "period": 2.1,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0.2,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 22,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 7,
+      "killXp": 14,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_pontoon_arquebus",
+      "name": "Rampart Arquebusier",
+      "description": "Long ranged infantry with strong volleys and slow reloads. Keep a screen in front.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 70,
+        "coin": 90
+      },
+      "hp": 176,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 3.7,
+      "vision": 23,
+      "damage": 34,
+      "meleeDamage": 0,
+      "siegeDamage": 10,
+      "range": 21,
+      "minRange": 0,
+      "period": 3.9,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 33,
+      "population": 1,
+      "capacity": 0,
+      "age": 3,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 1.7
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 11,
+      "killXp": 22,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_sound_guard",
+      "name": "Pearl Guard",
+      "description": "Fast musketeers for landing parties, with bonus damage against ships.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "wood": 40,
+        "coin": 35
+      },
+      "hp": 165,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.8,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 11,
+      "siegeDamage": 10,
+      "range": 15,
+      "minRange": 0,
+      "period": 2.6,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 2048,
+          "multiplier": 3
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 7,
+      "killXp": 14,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_sound_marine",
+      "name": "Reef Raider",
+      "description": "Tough boarding infantry. Excels at storming shore defences.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {
+        "food": 85,
+        "coin": 60
+      },
+      "hp": 220,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.5,
+      "vision": 18,
+      "damage": 24,
+      "meleeDamage": 24,
+      "siegeDamage": 39,
+      "range": 1.5,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0.22,
+      "siegeResist": 0,
+      "time": 29,
+      "population": 1,
+      "capacity": 0,
+      "age": 3,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.45
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 11,
+      "killXp": 22,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_redcoat",
+      "name": "Treaty Redcoats",
+      "description": "Disciplined musketeers with bayonets against cavalry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 159,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 24,
+      "meleeDamage": 13,
+      "siegeDamage": 10,
+      "range": 12,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 2.6
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_horse_gun",
+      "name": "Horse Battery",
+      "description": "Fast guns to break lines of infantry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 64,
+      "cost": {},
+      "hp": 175,
+      "radius": 0.7,
+      "speed": 3.5,
+      "vision": 24,
+      "damage": 52,
+      "siegeDamage": 55,
+      "range": 21,
+      "minRange": 3,
+      "period": 3.2,
+      "windup": 0.45,
+      "projectileSpeed": 29,
+      "splash": 2.6,
+      "damageKind": 2,
+      "time": 40,
+      "population": 4,
+      "age": 4,
+      "batch": 5,
+      "deploy": true,
+      "bonuses": [
+        {
+          "tags": 1,
+          "multiplier": 1.55
+        }
+      ],
+      "trainXp": 18,
+      "killXp": 35,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_chasseur",
+      "name": "Chasseurs",
+      "description": "Long-range riflemen against heavy infantry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {},
+      "hp": 125,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.1,
+      "vision": 21,
+      "damage": 18,
+      "meleeDamage": 0,
+      "siegeDamage": 10,
+      "range": 18,
+      "minRange": 0,
+      "period": 3.1,
+      "windup": 0.45,
+      "projectileSpeed": 25,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 2,
+          "multiplier": 2
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 6,
+      "killXp": 11,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_cuirass",
+      "name": "Armoured Horse",
+      "description": "Heavy cavalry with strong ranged armour.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 24,
+      "cost": {},
+      "hp": 380,
+      "radius": 0.65,
+      "speed": 5.9,
+      "vision": 19,
+      "damage": 27,
+      "meleeDamage": 27,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "period": 2,
+      "projectileSpeed": 0,
+      "time": 37,
+      "population": 3,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 22,
+      "canReceiveHealing": true,
+      "rangedResist": 0.28,
+      "meleeBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2.5
+        }
+      ]
+    },
+    {
+      "id": "consulate_mission_pioneer",
+      "name": "Sapper Company",
+      "description": "Heavy foot with axes for demolishing buildings.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 181,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 19,
+      "meleeDamage": 19,
+      "siegeDamage": 48,
+      "range": 1,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 22,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_reiters",
+      "name": "Mounted Pistoliers",
+      "description": "Mounted pistoliers that pick off heavy cavalry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 40,
+      "cost": {},
+      "hp": 214,
+      "radius": 0.65,
+      "width": 1,
+      "depth": 1,
+      "speed": 7.0,
+      "vision": 18,
+      "damage": 18,
+      "meleeDamage": 0,
+      "siegeDamage": 10,
+      "range": 14,
+      "minRange": 0,
+      "period": 2.5,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 28,
+      "population": 2,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 16,
+          "multiplier": 3
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 6,
+      "killXp": 11,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_line",
+      "name": "Frontier Levy",
+      "description": "A large detachment of inexpensive musketeers.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 118,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 16,
+      "meleeDamage": 9,
+      "siegeDamage": 13,
+      "range": 12,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_cossack",
+      "name": "Cossack Patrol",
+      "description": "Swift riders for raids and flanking.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 24,
+      "cost": {},
+      "hp": 199,
+      "radius": 0.65,
+      "speed": 7.6,
+      "vision": 19,
+      "damage": 20,
+      "meleeDamage": 20,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "period": 2,
+      "projectileSpeed": 0,
+      "time": 37,
+      "population": 1,
+      "age": 3,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 22,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "meleeBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2.5
+        }
+      ]
+    },
+    {
+      "id": "consulate_mission_terco",
+      "name": "Portuguese Pikes",
+      "description": "Pikemen who hold a narrow approach against horsemen.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 155,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 16,
+      "meleeDamage": 16,
+      "siegeDamage": 10,
+      "range": 1,
+      "minRange": 0,
+      "period": 2,
+      "windup": 0.35,
+      "projectileSpeed": 0,
+      "splash": 0,
+      "damageKind": 0,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 22,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_culverin",
+      "name": "Long Culverin",
+      "description": "Long-range counterbattery gun against artillery and ships.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 64,
+      "cost": {},
+      "hp": 175,
+      "radius": 0.7,
+      "speed": 2.4,
+      "vision": 29,
+      "damage": 34,
+      "siegeDamage": 55,
+      "range": 26,
+      "minRange": 3,
+      "period": 3.2,
+      "windup": 0.45,
+      "projectileSpeed": 29,
+      "splash": 0,
+      "damageKind": 2,
+      "time": 40,
+      "population": 4,
+      "age": 3,
+      "batch": 5,
+      "deploy": true,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 4
+        },
+        {
+          "tags": 2048,
+          "multiplier": 3
+        }
+      ],
+      "trainXp": 18,
+      "killXp": 35,
+      "canReceiveHealing": true
+    },
+    {
+      "id": "consulate_mission_lancers",
+      "name": "Frontier Lancers",
+      "description": "Quick cavalry with a bonus against light infantry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 24,
+      "cost": {},
+      "hp": 244,
+      "radius": 0.65,
+      "speed": 6.8,
+      "vision": 19,
+      "damage": 21,
+      "meleeDamage": 21,
+      "siegeDamage": 12,
+      "range": 1.4,
+      "period": 2,
+      "projectileSpeed": 0,
+      "time": 37,
+      "population": 2,
+      "age": 2,
+      "batch": 5,
+      "trainXp": 11,
+      "killXp": 22,
+      "canReceiveHealing": true,
+      "rangedResist": 0.2,
+      "meleeBonuses": [
+        {
+          "tags": 1,
+          "multiplier": 2.5
+        }
+      ],
+      "bonuses": [
+        {
+          "tags": 4,
+          "multiplier": 2
+        }
+      ]
+    },
+    {
+      "id": "consulate_mission_fusil",
+      "name": "Palace Fusiliers",
+      "description": "Durable infantry with a heavy volley.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 3,
+      "cost": {},
+      "hp": 204,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4,
+      "vision": 18,
+      "damage": 27,
+      "meleeDamage": 14,
+      "siegeDamage": 10,
+      "range": 12,
+      "minRange": 0,
+      "period": 3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0.16,
+      "siegeResist": 0,
+      "time": 26,
+      "population": 1,
+      "capacity": 0,
+      "age": 3,
+      "batch": 5,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 5,
+      "killXp": 10,
+      "meleeBonuses": [
+        {
+          "tags": 8,
+          "multiplier": 3
+        }
+      ],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_ferry_runner",
+      "name": "Ferry Runner",
+      "description": "A mobile patrol with extra damage against raiding cavalry.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 60,
+        "coin": 45
+      },
+      "hp": 133,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 5.3,
+      "vision": 22,
+      "damage": 13,
+      "meleeDamage": 9,
+      "siegeDamage": 10,
+      "range": 13,
+      "minRange": 0,
+      "period": 2.8,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 23,
+      "population": 1,
+      "capacity": 0,
+      "age": 2,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 8,
+          "multiplier": 1.8
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 7,
+      "killXp": 14,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
+    },
+    {
+      "id": "ally_ferry_sharpshooter",
+      "name": "Bank Marksman",
+      "description": "A long rifle for silencing artillery on the far bank.",
+      "producer": "",
+      "civilization": "",
+      "kind": 0,
+      "tags": 5,
+      "cost": {
+        "food": 70,
+        "coin": 100
+      },
+      "hp": 110,
+      "radius": 0.4,
+      "width": 1,
+      "depth": 1,
+      "speed": 4.45,
+      "vision": 24,
+      "damage": 17,
+      "meleeDamage": 0,
+      "siegeDamage": 10,
+      "range": 21,
+      "minRange": 0,
+      "period": 3.3,
+      "windup": 0.35,
+      "projectileSpeed": 30,
+      "splash": 0,
+      "damageKind": 1,
+      "meleeResist": 0,
+      "rangedResist": 0,
+      "siegeResist": 0,
+      "time": 32,
+      "population": 1,
+      "capacity": 0,
+      "age": 3,
+      "batch": 1,
+      "garrison": 0,
+      "deploy": false,
+      "bonuses": [
+        {
+          "tags": 64,
+          "multiplier": 3
+        }
+      ],
+      "resource": 0,
+      "amount": 0,
+      "gatherRate": 0,
+      "buildXp": 0,
+      "trainXp": 7,
+      "killXp": 14,
+      "excludedCivilizations": [],
+      "canReceiveHealing": true
     }
   ],
   "techs": [
@@ -27454,6 +28512,1166 @@
         "coin": 333
       },
       "time": 55
+    },
+    {
+      "id": "ally_cedar_stride",
+      "name": "Forest Trails",
+      "description": "Timber Wardens and Pass Sappers move 15% faster.",
+      "building": "",
+      "age": 3,
+      "cost": {
+        "food": 130,
+        "coin": 130
+      },
+      "time": 30,
+      "units": [
+        "ally_cedar_warden",
+        "ally_cedar_pioneer"
+      ],
+      "speed": 0.15
+    },
+    {
+      "id": "ally_cedar_trusses",
+      "name": "Cedar Trusses",
+      "description": "Construction speed increases by 15% across the settlement.",
+      "building": "",
+      "age": 4,
+      "cost": {
+        "wood": 180,
+        "coin": 200
+      },
+      "time": 38,
+      "units": [],
+      "buildSpeed": 0.15
+    },
+    {
+      "id": "ally_prairie_hide",
+      "name": "Rawhide Vests",
+      "description": "Range Lancers and Bison Outriders gain 20% health.",
+      "building": "",
+      "age": 3,
+      "cost": {
+        "food": 130,
+        "coin": 130
+      },
+      "time": 30,
+      "units": [
+        "ally_prairie_lancer",
+        "ally_prairie_outrider"
+      ],
+      "health": 0.2
+    },
+    {
+      "id": "ally_prairie_remount",
+      "name": "Remount Herds",
+      "description": "All cavalry gain 8% movement speed.",
+      "building": "",
+      "age": 4,
+      "cost": {
+        "wood": 180,
+        "coin": 200
+      },
+      "time": 38,
+      "units": [],
+      "tags": 8,
+      "speed": 0.08
+    },
+    {
+      "id": "ally_pontoon_salvo",
+      "name": "Bridge Drills",
+      "description": "Bridge Halberdiers and Rampart Arquebusiers deal 18% more damage.",
+      "building": "",
+      "age": 3,
+      "cost": {
+        "food": 130,
+        "coin": 130
+      },
+      "time": 30,
+      "units": [
+        "ally_pontoon_pike",
+        "ally_pontoon_arquebus"
+      ],
+      "attack": 0.18
+    },
+    {
+      "id": "ally_pontoon_bastion",
+      "name": "Masonry Piers",
+      "description": "All buildings gain 12% health.",
+      "building": "",
+      "age": 4,
+      "cost": {
+        "wood": 180,
+        "coin": 200
+      },
+      "time": 38,
+      "units": [],
+      "tags": 256,
+      "health": 0.12
+    },
+    {
+      "id": "ally_sound_breastplate",
+      "name": "Shell Armour",
+      "description": "Pearl Guard and Reef Raiders gain 16% health.",
+      "building": "",
+      "age": 3,
+      "cost": {
+        "food": 130,
+        "coin": 130
+      },
+      "time": 30,
+      "units": [
+        "ally_sound_guard",
+        "ally_sound_marine"
+      ],
+      "health": 0.16
+    },
+    {
+      "id": "ally_sound_slip",
+      "name": "Island Shipwrights",
+      "description": "All ships gain 15% health.",
+      "building": "",
+      "age": 4,
+      "cost": {
+        "wood": 180,
+        "coin": 200
+      },
+      "time": 38,
+      "units": [],
+      "tags": 2048,
+      "health": 0.15
+    },
+    {
+      "id": "ally_ferry_watch",
+      "name": "River Pickets",
+      "description": "Ferry Runners and Bank Marksmen gain 20% health.",
+      "building": "",
+      "age": 3,
+      "cost": {
+        "food": 130,
+        "coin": 130
+      },
+      "time": 30,
+      "units": [
+        "ally_ferry_runner",
+        "ally_ferry_sharpshooter"
+      ],
+      "attack": 0,
+      "health": 0.2
+    },
+    {
+      "id": "ally_ferry_supply",
+      "name": "Barge Trains",
+      "description": "All artillery gains 12% health.",
+      "building": "",
+      "age": 4,
+      "cost": {
+        "wood": 180,
+        "coin": 200
+      },
+      "time": 38,
+      "units": [],
+      "tags": 64,
+      "health": 0.12
+    },
+    {
+      "id": "pact_coast",
+      "name": "Team · Royal Timber Survey",
+      "description": "All allies including you. Wood gathering +12%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 128,
+      "gather": 0.12,
+      "resource": 2
+    },
+    {
+      "id": "pact_river",
+      "name": "Team · Joint Mint",
+      "description": "All allies including you. Coin gathering +12%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 128,
+      "gather": 0.12,
+      "resource": 3
+    },
+    {
+      "id": "pact_france",
+      "name": "Team · Border Studs",
+      "description": "All allies including you. Heavy cavalry health +12%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 16,
+      "health": 0.12
+    },
+    {
+      "id": "pact_ottoman",
+      "name": "Team · Powder Measures",
+      "description": "All allies including you. Artillery attack +10%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 64,
+      "attack": 0.1
+    },
+    {
+      "id": "pact_wayfarer",
+      "name": "Team · Relay Canteens",
+      "description": "All allies including you. Worker movement speed +9%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 128,
+      "speed": 0.09
+    },
+    {
+      "id": "pact_highland",
+      "name": "Team · Socketed Axles",
+      "description": "All allies including you. Artillery movement speed +14%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 64,
+      "speed": 0.14
+    },
+    {
+      "id": "pact_portuguese",
+      "name": "Team · Timber Braces",
+      "description": "All allies including you. Ships and artillery gain 10% health.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 2112,
+      "health": 0.1
+    },
+    {
+      "id": "pact_spanish",
+      "name": "Team · Cavalry Lances",
+      "description": "All allies including you. Heavy cavalry attack +10%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 16,
+      "attack": 0.1
+    },
+    {
+      "id": "pact_german",
+      "name": "Team · Mounted Cadres",
+      "description": "All allies including you. Cavalry training rate +15%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 8,
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "pact_swedish",
+      "name": "Team · Pike Sleeves",
+      "description": "All allies including you. Heavy infantry attack +9%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 2,
+      "attack": 0.09
+    },
+    {
+      "id": "pact_japanese",
+      "name": "Team · Watchtowers of the Bay",
+      "description": "All allies including you. Armed buildings deal 12% more damage.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 256,
+      "attack": 0.12
+    },
+    {
+      "id": "pact_chinese",
+      "name": "Team · Timber Frames",
+      "description": "All allies including you. Construction rate +15%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "buildSpeed": 0.15
+    },
+    {
+      "id": "pact_indian",
+      "name": "Team · Harvest Calendars",
+      "description": "All allies including you. Food gathering +10%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 128,
+      "gather": 0.1,
+      "resource": 1
+    },
+    {
+      "id": "pact_russia",
+      "name": "Team · Reserve Squads",
+      "description": "All allies including you. Infantry training rate +15%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 1,
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "pact_hausa",
+      "name": "Team · Saddle Reinforcement",
+      "description": "All allies including you. Light cavalry health +12%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 32,
+      "health": 0.12
+    },
+    {
+      "id": "pact_ethiopia",
+      "name": "Team · Stone Emplacements",
+      "description": "All allies including you. Artillery health +13%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 64,
+      "health": 0.13
+    },
+    {
+      "id": "pact_inca",
+      "name": "Team · Mountain Footpaths",
+      "description": "All allies including you. Infantry movement speed +7%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 1,
+      "speed": 0.07
+    },
+    {
+      "id": "pact_haudenosaunee",
+      "name": "Team · Ridge Marksmen",
+      "description": "All allies including you. Light infantry attack +9%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 4,
+      "attack": 0.09
+    },
+    {
+      "id": "pact_aztec",
+      "name": "Team · Reed Armor",
+      "description": "All allies including you. Heavy infantry health +12%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 2,
+      "health": 0.12
+    },
+    {
+      "id": "pact_italian",
+      "name": "Team · Bonded Masonry",
+      "description": "All allies including you. Building health +11%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 256,
+      "health": 0.11
+    },
+    {
+      "id": "pact_malta",
+      "name": "Team · Field Dressings",
+      "description": "All allies including you. Healing rate +20%. Healers and workers gain 12% health.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 8320,
+      "healing": 0.2,
+      "health": 0.12
+    },
+    {
+      "id": "pact_lakota",
+      "name": "Team · Remount Trails",
+      "description": "All allies including you. Cavalry movement speed +8%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 8,
+      "speed": 0.08
+    },
+    {
+      "id": "pact_usa",
+      "name": "Team · Field Fortification",
+      "description": "All allies including you. Light infantry health +12%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 4,
+      "health": 0.12
+    },
+    {
+      "id": "pact_mexico",
+      "name": "Team · Ranch Patrols",
+      "description": "All allies including you. Light cavalry attack +10%.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 32,
+      "attack": 0.1
+    },
+    {
+      "id": "pact_denmark",
+      "name": "Team · Sound Pilotage",
+      "description": "All allies including you. Ships and light infantry move 8% faster.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 2052,
+      "speed": 0.08
+    },
+    {
+      "id": "pact_poland",
+      "name": "Team · Camp Wagons",
+      "description": "All allies including you. Workers gain 18% health and 5% speed.",
+      "age": 4,
+      "building": "",
+      "cost": {},
+      "time": 38,
+      "units": [],
+      "tags": 128,
+      "health": 0.18,
+      "speed": 0.05
+    },
+    {
+      "id": "levy_german_free_companies_3",
+      "name": "Free City Companies",
+      "civilization": "german",
+      "age": 3,
+      "description": "Doppelsoldners train 18% faster.",
+      "building": "",
+      "units": [
+        "doppelsoldner"
+      ],
+      "trainSpeed": 0.18
+    },
+    {
+      "id": "levy_german_mobile_arsenal_4",
+      "name": "Wagon Arsenal",
+      "civilization": "german",
+      "age": 4,
+      "description": "War Wagons move 11% faster.",
+      "building": "",
+      "units": [
+        "war_wagon"
+      ],
+      "speed": 0.11
+    },
+    {
+      "id": "levy_russia_steppe_garrisons_3",
+      "name": "Steppe Garrisons",
+      "civilization": "russia",
+      "age": 3,
+      "description": "Cossacks train 15% faster.",
+      "building": "",
+      "units": [
+        "cossack"
+      ],
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "levy_russia_frontier_staves_4",
+      "name": "Frontier Watch",
+      "civilization": "russia",
+      "age": 4,
+      "description": "Frontier Pole Guards gain 14% health.",
+      "building": "",
+      "units": [
+        "russian_pole_guard"
+      ],
+      "health": 0.14
+    },
+    {
+      "id": "levy_denmark_sound_patrol_3",
+      "name": "Sound Patrol",
+      "civilization": "denmark",
+      "age": 3,
+      "description": "Strait Guards move 12% faster.",
+      "building": "",
+      "units": [
+        "dk_strait_guard"
+      ],
+      "speed": 0.12
+    },
+    {
+      "id": "levy_denmark_island_garrisons_4",
+      "name": "Island Garrisons",
+      "civilization": "denmark",
+      "age": 4,
+      "description": "Fjord Rangers gain 1.5 range.",
+      "building": "",
+      "units": [
+        "dk_fjord_ranger"
+      ],
+      "rangedRange": 1.5
+    },
+    {
+      "id": "levy_portuguese_lookout_chain_4",
+      "name": "Coastal Lookouts",
+      "civilization": "portuguese",
+      "age": 4,
+      "description": "Cassadores gain 1.5 range.",
+      "building": "",
+      "units": [
+        "cassador"
+      ],
+      "rangedRange": 1.5
+    },
+    {
+      "id": "levy_swedish_farm_rotations_4",
+      "name": "Farm Rotations",
+      "civilization": "swedish",
+      "age": 4,
+      "description": "Caroleans train 15% faster.",
+      "building": "",
+      "units": [
+        "carolean"
+      ],
+      "trainSpeed": 0.15
+    },
+    {
+      "id": "levy_italian_guild_fellowship_4",
+      "name": "Guild Fellowship",
+      "civilization": "italian",
+      "age": 4,
+      "description": "Guild Billmen gain 15% health.",
+      "building": "",
+      "units": [
+        "italian_billman"
+      ],
+      "health": 0.15
+    },
+    {
+      "id": "levy_malta_field_hospices_4",
+      "name": "Field Hospices",
+      "civilization": "malta",
+      "age": 4,
+      "description": "Order Surgeons heal 22% faster.",
+      "building": "",
+      "units": [
+        "malta_surgeon"
+      ],
+      "healing": 0.22
+    },
+    {
+      "id": "levy_poland_district_banners_4",
+      "name": "District Banners",
+      "civilization": "poland",
+      "age": 4,
+      "description": "Winged Lancers gain 12% attack.",
+      "building": "",
+      "units": [
+        "pl_winged_lancer"
+      ],
+      "attack": 0.12
+    },
+    {
+      "id": "levy_ethiopia_highland_wards_3",
+      "name": "Mountain Wards",
+      "civilization": "ethiopia",
+      "age": 3,
+      "description": "Gascenya gain 12% health.",
+      "building": "",
+      "units": [
+        "gascenya"
+      ],
+      "health": 0.12
+    },
+    {
+      "id": "levy_ethiopia_royal_remounts_4",
+      "name": "Palace Remounts",
+      "civilization": "ethiopia",
+      "age": 4,
+      "description": "Oromo Warriors move 10% faster.",
+      "building": "",
+      "units": [
+        "oromo_warrior"
+      ],
+      "speed": 0.1
+    },
+    {
+      "id": "levy_haudenosaunee_relay_sentries_3",
+      "name": "Relay Sentries",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "description": "Woodland Marksmen move 12% faster.",
+      "building": "",
+      "units": [
+        "haud_woodland_marksman"
+      ],
+      "speed": 0.12
+    },
+    {
+      "id": "levy_haudenosaunee_timber_carriages_4",
+      "name": "Forest Gun Carriages",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "description": "Field Trade Guns move 19% faster.",
+      "building": "",
+      "units": [
+        "haud_trade_gun"
+      ],
+      "speed": 0.19
+    },
+    {
+      "id": "levy_aztec_floating_muster_3",
+      "name": "Lake Districts",
+      "civilization": "aztec",
+      "age": 3,
+      "description": "Lake Bowmen gain 12% health.",
+      "building": "",
+      "units": [
+        "aztec_lake_bowman"
+      ],
+      "health": 0.12
+    },
+    {
+      "id": "levy_aztec_stone_crews_4",
+      "name": "Stoneworking Crews",
+      "civilization": "aztec",
+      "age": 4,
+      "description": "Embankment Sappers train 20% faster.",
+      "building": "",
+      "units": [
+        "aztec_embankment_sapper"
+      ],
+      "trainSpeed": 0.2
+    },
+    {
+      "id": "levy_lakota_prairie_remounts_3",
+      "name": "Roving Camps",
+      "civilization": "lakota",
+      "age": 3,
+      "description": "Bow Riders train 18% faster.",
+      "building": "",
+      "units": [
+        "lakota_bow_rider"
+      ],
+      "trainSpeed": 0.18
+    },
+    {
+      "id": "levy_lakota_roving_outposts_4",
+      "name": "Rifle Companies",
+      "civilization": "lakota",
+      "age": 4,
+      "description": "Rifle Riders gain 11% attack.",
+      "building": "",
+      "units": [
+        "lakota_rifle_rider"
+      ],
+      "attack": 0.11
+    },
+    {
+      "id": "usa_state_massachusetts",
+      "name": "Massachusetts Statehood",
+      "description": "Unlocks two Massachusetts shipments.",
+      "civilization": "usa",
+      "age": 2,
+      "building": ""
+    },
+    {
+      "id": "usa_massachusetts_charter",
+      "name": "Boston Carpenters",
+      "description": "Build 14% faster.",
+      "civilization": "usa",
+      "age": 2,
+      "building": "",
+      "buildSpeed": 0.14
+    },
+    {
+      "id": "usa_state_georgia",
+      "name": "Georgia Statehood",
+      "description": "Unlocks two Georgia shipments.",
+      "civilization": "usa",
+      "age": 3,
+      "building": ""
+    },
+    {
+      "id": "usa_georgia_charter",
+      "name": "Piedmont Saddles",
+      "description": "Volunteer Dragoons move 12% faster.",
+      "civilization": "usa",
+      "age": 3,
+      "building": "",
+      "units": [
+        "usa_volunteer_dragoon"
+      ],
+      "speed": 0.12
+    },
+    {
+      "id": "usa_state_michigan",
+      "name": "Michigan Statehood",
+      "description": "Unlocks two Michigan shipments.",
+      "civilization": "usa",
+      "age": 4,
+      "building": ""
+    },
+    {
+      "id": "usa_michigan_charter",
+      "name": "Lake Shipyards",
+      "description": "Ships train 25% faster and gain 12% health.",
+      "civilization": "usa",
+      "age": 4,
+      "building": "",
+      "tags": 2048,
+      "trainSpeed": 0.25,
+      "health": 0.12
+    },
+    {
+      "id": "usa_state_illinois",
+      "name": "Illinois Statehood",
+      "description": "Unlocks two Illinois shipments.",
+      "civilization": "usa",
+      "age": 5,
+      "building": ""
+    },
+    {
+      "id": "usa_illinois_charter",
+      "name": "Chicago Foundries",
+      "description": "Artillery trains 22% faster and moves 8% faster.",
+      "civilization": "usa",
+      "age": 5,
+      "building": "",
+      "tags": 64,
+      "trainSpeed": 0.22,
+      "speed": 0.08
+    },
+    {
+      "id": "mx_state_oaxaca",
+      "name": "Oaxaca Statehood",
+      "description": "Unlocks two Oaxaca shipments.",
+      "civilization": "mexico",
+      "age": 3,
+      "building": ""
+    },
+    {
+      "id": "mx_oaxaca_charter",
+      "name": "Mountain Scouts",
+      "description": "Hill Riflemen gain 1.5 range.",
+      "civilization": "mexico",
+      "age": 3,
+      "building": "",
+      "units": [
+        "mx_rifle"
+      ],
+      "rangedRange": 1.5
+    },
+    {
+      "id": "mx_state_guanajuato",
+      "name": "Guanajuato Statehood",
+      "description": "Unlocks two Guanajuato shipments.",
+      "civilization": "mexico",
+      "age": 4,
+      "building": ""
+    },
+    {
+      "id": "mx_guanajuato_charter",
+      "name": "Bajío Mints",
+      "description": "Workers gather coin 15% faster.",
+      "civilization": "mexico",
+      "age": 4,
+      "building": "",
+      "tags": 128,
+      "resource": 3,
+      "gather": 0.15
+    },
+    {
+      "id": "mx_state_jalisco",
+      "name": "Jalisco Statehood",
+      "description": "Unlocks two Jalisco shipments.",
+      "civilization": "mexico",
+      "age": 5,
+      "building": ""
+    },
+    {
+      "id": "mx_jalisco_charter",
+      "name": "Highland Remounts",
+      "description": "Vaqueros train 20% faster and gain 15% health.",
+      "civilization": "mexico",
+      "age": 5,
+      "building": "",
+      "units": [
+        "mx_vaquero"
+      ],
+      "trainSpeed": 0.2,
+      "health": 0.15
+    },
+    {
+      "id": "usa_state_connecticut",
+      "name": "Connecticut Statehood",
+      "description": "Unlocks two Connecticut shipments.",
+      "civilization": "usa",
+      "age": 2,
+      "building": ""
+    },
+    {
+      "id": "usa_connecticut_charter",
+      "name": "Militia Towers",
+      "description": "Train Federal Regular units at the Watchtower. Federal Regular health +7%.",
+      "civilization": "usa",
+      "age": 2,
+      "building": "",
+      "health": 0.07,
+      "units": [
+        "usa_regular"
+      ]
+    },
+    {
+      "id": "usa_state_new_hampshire",
+      "name": "New Hampshire Statehood",
+      "description": "Unlocks two New Hampshire shipments.",
+      "civilization": "usa",
+      "age": 2,
+      "building": ""
+    },
+    {
+      "id": "usa_new_hampshire_charter",
+      "name": "Pine Cutters",
+      "description": "Workers gather wood 14% faster.",
+      "civilization": "usa",
+      "age": 2,
+      "building": "",
+      "tags": 128,
+      "resource": 2,
+      "gather": 0.14
+    },
+    {
+      "id": "usa_state_delaware",
+      "name": "Delaware Statehood",
+      "description": "Unlocks two Delaware shipments.",
+      "civilization": "usa",
+      "age": 3,
+      "building": ""
+    },
+    {
+      "id": "usa_delaware_charter",
+      "name": "Harbor Guns",
+      "description": "Docks and watchtowers gain 14% health. Armed towers gain 2 range.",
+      "civilization": "usa",
+      "age": 3,
+      "building": "",
+      "units": [
+        "dock",
+        "tower"
+      ],
+      "rangedRange": 2,
+      "health": 0.14
+    },
+    {
+      "id": "usa_state_south_carolina",
+      "name": "South Carolina Statehood",
+      "description": "Unlocks two South Carolina shipments.",
+      "civilization": "usa",
+      "age": 3,
+      "building": ""
+    },
+    {
+      "id": "usa_south_carolina_charter",
+      "name": "Market Stables",
+      "description": "Train Volunteer Dragoon units at the Market. Volunteer Dragoon training speed +13%.",
+      "civilization": "usa",
+      "age": 3,
+      "building": "",
+      "trainSpeed": 0.13,
+      "units": [
+        "usa_volunteer_dragoon"
+      ]
+    },
+    {
+      "id": "usa_state_missouri",
+      "name": "Missouri Statehood",
+      "description": "Unlocks two Missouri shipments.",
+      "civilization": "usa",
+      "age": 4,
+      "building": ""
+    },
+    {
+      "id": "usa_missouri_charter",
+      "name": "River Companies",
+      "description": "Train Long Rifleman units at the Town Center. Long Rifleman movement speed +9%.",
+      "civilization": "usa",
+      "age": 4,
+      "building": "",
+      "speed": 0.09,
+      "units": [
+        "usa_long_rifle"
+      ]
+    },
+    {
+      "id": "usa_state_indiana",
+      "name": "Indiana Statehood",
+      "description": "Unlocks two Indiana shipments.",
+      "civilization": "usa",
+      "age": 4,
+      "building": ""
+    },
+    {
+      "id": "usa_indiana_charter",
+      "name": "Federal Gun Works",
+      "description": "Train Cannon units at the Federal Armory. Cannon health +10%.",
+      "civilization": "usa",
+      "age": 4,
+      "building": "",
+      "health": 0.1,
+      "units": [
+        "cannon"
+      ]
+    },
+    {
+      "id": "usa_state_wisconsin",
+      "name": "Wisconsin Statehood",
+      "description": "Unlocks two Wisconsin shipments.",
+      "civilization": "usa",
+      "age": 5,
+      "building": ""
+    },
+    {
+      "id": "usa_wisconsin_charter",
+      "name": "Dairy Cooperatives",
+      "description": "Workers gather food 18% faster and move 8% faster.",
+      "civilization": "usa",
+      "age": 5,
+      "building": "",
+      "tags": 128,
+      "resource": 1,
+      "gather": 0.18,
+      "speed": 0.08
+    },
+    {
+      "id": "usa_state_tennessee",
+      "name": "Tennessee Statehood",
+      "description": "Unlocks two Tennessee shipments.",
+      "civilization": "usa",
+      "age": 5,
+      "building": ""
+    },
+    {
+      "id": "usa_tennessee_charter",
+      "name": "Watchtower Rifle School",
+      "description": "Train Long Rifleman units at the Watchtower. Long Rifleman attack +12%.",
+      "civilization": "usa",
+      "age": 5,
+      "building": "",
+      "attack": 0.12,
+      "units": [
+        "usa_long_rifle"
+      ]
+    },
+    {
+      "id": "mx_state_yucatan",
+      "name": "Yucatán Statehood",
+      "description": "Unlocks two Yucatán shipments.",
+      "civilization": "mexico",
+      "age": 2,
+      "building": ""
+    },
+    {
+      "id": "mx_yucatan_charter",
+      "name": "Orchard Terraces",
+      "description": "Workers gather food 13% faster.",
+      "civilization": "mexico",
+      "age": 2,
+      "building": "",
+      "tags": 128,
+      "resource": 1,
+      "gather": 0.13
+    },
+    {
+      "id": "mx_state_queretaro",
+      "name": "Querétaro Statehood",
+      "description": "Unlocks two Querétaro shipments.",
+      "civilization": "mexico",
+      "age": 2,
+      "building": ""
+    },
+    {
+      "id": "mx_queretaro_charter",
+      "name": "District Drill",
+      "description": "Train District Guard units at the Town Center. District Guard training speed +12%.",
+      "civilization": "mexico",
+      "age": 2,
+      "building": "",
+      "trainSpeed": 0.12,
+      "units": [
+        "mx_guard"
+      ]
+    },
+    {
+      "id": "mx_state_zacatecas",
+      "name": "Zacatecas Statehood",
+      "description": "Unlocks two Zacatecas shipments.",
+      "civilization": "mexico",
+      "age": 3,
+      "building": ""
+    },
+    {
+      "id": "mx_zacatecas_charter",
+      "name": "Caravan Posts",
+      "description": "Train District Guard units at the Market. District Guard movement speed +10%.",
+      "civilization": "mexico",
+      "age": 3,
+      "building": "",
+      "speed": 0.1,
+      "units": [
+        "mx_guard"
+      ]
+    },
+    {
+      "id": "mx_state_guerrero",
+      "name": "Guerrero Statehood",
+      "description": "Unlocks two Guerrero shipments.",
+      "civilization": "mexico",
+      "age": 3,
+      "building": ""
+    },
+    {
+      "id": "mx_guerrero_charter",
+      "name": "Ridge Watch",
+      "description": "Train Hill Rifleman units at the Watchtower. Hill Rifleman health +9%.",
+      "civilization": "mexico",
+      "age": 3,
+      "building": "",
+      "health": 0.09,
+      "units": [
+        "mx_rifle"
+      ]
+    },
+    {
+      "id": "mx_state_sinaloa",
+      "name": "Sinaloa Statehood",
+      "description": "Unlocks two Sinaloa shipments.",
+      "civilization": "mexico",
+      "age": 4,
+      "building": ""
+    },
+    {
+      "id": "mx_sinaloa_charter",
+      "name": "Ranch Stables",
+      "description": "Train Vaquero units at the Hacienda. Vaquero movement speed +10%.",
+      "civilization": "mexico",
+      "age": 4,
+      "building": "",
+      "speed": 0.1,
+      "units": [
+        "mx_vaquero"
+      ]
+    },
+    {
+      "id": "mx_state_hidalgo",
+      "name": "Hidalgo Statehood",
+      "description": "Unlocks two Hidalgo shipments.",
+      "civilization": "mexico",
+      "age": 4,
+      "building": ""
+    },
+    {
+      "id": "mx_hidalgo_charter",
+      "name": "Hillside Engineers",
+      "description": "Build 22% faster. Buildings gain 12% health.",
+      "civilization": "mexico",
+      "age": 4,
+      "building": "",
+      "buildSpeed": 0.22,
+      "tags": 256,
+      "health": 0.12
+    },
+    {
+      "id": "mx_state_nuevo_leon",
+      "name": "Nuevo León Statehood",
+      "description": "Unlocks two Nuevo León shipments.",
+      "civilization": "mexico",
+      "age": 5,
+      "building": ""
+    },
+    {
+      "id": "mx_nuevo_leon_charter",
+      "name": "Cast Iron Batteries",
+      "description": "Train Cannon units at the Hacienda. Cannon attack +10%.",
+      "civilization": "mexico",
+      "age": 5,
+      "building": "",
+      "attack": 0.1,
+      "units": [
+        "cannon"
+      ]
+    },
+    {
+      "id": "mx_state_chiapas",
+      "name": "Chiapas Statehood",
+      "description": "Unlocks two Chiapas shipments.",
+      "civilization": "mexico",
+      "age": 5,
+      "building": ""
+    },
+    {
+      "id": "mx_chiapas_charter",
+      "name": "Forest Runners",
+      "description": "Hill Riflemen and District Guards move 15% faster and train 12% faster.",
+      "civilization": "mexico",
+      "age": 5,
+      "building": "",
+      "units": [
+        "mx_rifle",
+        "mx_guard"
+      ],
+      "speed": 0.15,
+      "trainSpeed": 0.12
     }
   ],
   "cards": [
@@ -34710,6 +36928,1141 @@
       "age": 4,
       "tech": "routes_stone_reserve",
       "travel": 35
+    },
+    {
+      "id": "muster_coast",
+      "name": "Shire Bows",
+      "description": "5 base. +1 per 2 Manors, up to 9. Count fixed on dispatch.",
+      "civilization": "coast",
+      "age": 3,
+      "unit": "longbow",
+      "count": 5,
+      "musterCap": 4,
+      "musterBasis": "house",
+      "musterStep": 2,
+      "travel": 35
+    },
+    {
+      "id": "muster_river",
+      "name": "Counting House Guard",
+      "description": "4 base. +1 per Bank, up to 8. Count fixed on dispatch.",
+      "civilization": "river",
+      "age": 3,
+      "unit": "halberdier",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "bank",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_france",
+      "name": "Outpost Riders",
+      "description": "2 base. +1 per Trading Post, up to 3. Count fixed on dispatch.",
+      "civilization": "france",
+      "age": 3,
+      "unit": "cuirassier",
+      "count": 2,
+      "musterCap": 1,
+      "musterBasis": "trade_post",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_ottoman",
+      "name": "Courtyard Fusiliers",
+      "description": "4 base. +1 per 7 living workers, up to 8. Count fixed on dispatch.",
+      "civilization": "ottoman",
+      "age": 3,
+      "unit": "janissary",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "workers",
+      "musterStep": 7,
+      "travel": 35
+    },
+    {
+      "id": "muster_wayfarer",
+      "name": "North Road Patrol",
+      "description": "3 base. +1 per Waystation, up to 6. Count fixed on dispatch.",
+      "civilization": "wayfarer",
+      "age": 3,
+      "unit": "outrider",
+      "count": 3,
+      "musterCap": 3,
+      "musterBasis": "waystation",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_highland",
+      "name": "Forge Watches",
+      "description": "4 base. +1 per Workshop, up to 7. Count fixed on dispatch.",
+      "civilization": "highland",
+      "age": 3,
+      "unit": "shield_guard",
+      "count": 4,
+      "musterCap": 3,
+      "musterBasis": "workshop",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_portuguese",
+      "name": "Overseas Scouts",
+      "description": "4 base. +1 per Town Center, up to 8. Count fixed on dispatch.",
+      "civilization": "portuguese",
+      "age": 3,
+      "unit": "cassador",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "town",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_spanish",
+      "name": "Explorers’ Retinue",
+      "description": "3 base. +1 per treasure claimed, up to 5. Count fixed on dispatch.",
+      "civilization": "spanish",
+      "age": 3,
+      "unit": "lancer",
+      "count": 3,
+      "musterCap": 2,
+      "musterBasis": "treasures",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_german",
+      "name": "Wagon Brothers",
+      "description": "3 base. +1 per 2 Settler Wagons, up to 5. Count fixed on dispatch.",
+      "civilization": "german",
+      "age": 3,
+      "unit": "doppelsoldner",
+      "count": 3,
+      "musterCap": 2,
+      "musterBasis": "settler_wagon",
+      "musterStep": 2,
+      "travel": 35
+    },
+    {
+      "id": "muster_swedish",
+      "name": "Forest Companies",
+      "description": "4 base. +1 per 2 Torps, up to 8. Count fixed on dispatch.",
+      "civilization": "swedish",
+      "age": 3,
+      "unit": "carolean",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "torp",
+      "musterStep": 2,
+      "travel": 35
+    },
+    {
+      "id": "muster_japanese",
+      "name": "Valley Horse Guards",
+      "description": "3 base. +1 per 3 Shrines, up to 5. Count fixed on dispatch.",
+      "civilization": "japanese",
+      "age": 3,
+      "unit": "naginata",
+      "count": 3,
+      "musterCap": 2,
+      "musterBasis": "shrine",
+      "musterStep": 3,
+      "travel": 35
+    },
+    {
+      "id": "muster_chinese",
+      "name": "Village Matchlocks",
+      "description": "4 base. +1 per Village, up to 8. Count fixed on dispatch.",
+      "civilization": "chinese",
+      "age": 3,
+      "unit": "arquebusier",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "village",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_indian",
+      "name": "Caravan Defenders",
+      "description": "1 base. +1 per Caravanserai, up to 2. Count fixed on dispatch.",
+      "civilization": "indian",
+      "age": 3,
+      "unit": "howdah",
+      "count": 1,
+      "musterCap": 1,
+      "musterBasis": "caravanserai",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_russia",
+      "name": "Frontier Hosts",
+      "description": "4 base. +1 per Blockhouse, up to 8. Count fixed on dispatch.",
+      "civilization": "russia",
+      "age": 3,
+      "unit": "cossack",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "blockhouse",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_hausa",
+      "name": "Cattle Road Knights",
+      "description": "2 base. +1 per 3 Zebu, up to 3. Count fixed on dispatch.",
+      "civilization": "hausa",
+      "age": 3,
+      "unit": "lifidi_knight",
+      "count": 2,
+      "musterCap": 1,
+      "musterBasis": "hausa_zebu",
+      "musterStep": 3,
+      "travel": 35
+    },
+    {
+      "id": "muster_ethiopia",
+      "name": "Highland Levies",
+      "description": "4 base. +1 per Mountain Monastery, up to 8. Count fixed on dispatch.",
+      "civilization": "ethiopia",
+      "age": 3,
+      "unit": "neftenya",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "mountain_monastery",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_inca",
+      "name": "Terrace Bands",
+      "description": "3 base. +1 per 2 Terrace Houses, up to 6. Count fixed on dispatch.",
+      "civilization": "inca",
+      "age": 3,
+      "unit": "inca_cord_thrower",
+      "count": 3,
+      "musterCap": 3,
+      "musterBasis": "inca_terrace_house",
+      "musterStep": 2,
+      "travel": 35
+    },
+    {
+      "id": "muster_haudenosaunee",
+      "name": "Relay Scouts",
+      "description": "4 base. +1 per Relay, up to 8. Count fixed on dispatch.",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "unit": "haud_woodland_marksman",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "haud_relay",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_aztec",
+      "name": "Garden Guard",
+      "description": "5 base. +1 per Chinampa, up to 9. Count fixed on dispatch.",
+      "civilization": "aztec",
+      "age": 3,
+      "unit": "aztec_lake_bowman",
+      "count": 5,
+      "musterCap": 4,
+      "musterBasis": "aztec_chinampa",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_italian",
+      "name": "Guild Companies",
+      "description": "4 base. +1 per 3 technologies in use, up to 8. Count fixed on dispatch.",
+      "civilization": "italian",
+      "age": 3,
+      "unit": "italian_billman",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "research",
+      "musterStep": 3,
+      "travel": 35
+    },
+    {
+      "id": "muster_malta",
+      "name": "Harbor Relief Shift",
+      "description": "4 base. +1 per Tower or Fort, up to 8. Count fixed on dispatch.",
+      "civilization": "malta",
+      "age": 3,
+      "unit": "malta_warden",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "defenses",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_lakota",
+      "name": "Roaming Herds",
+      "description": "3 base. +1 per 1,200 food gathered, up to 5. Count fixed on dispatch.",
+      "civilization": "lakota",
+      "age": 3,
+      "unit": "lakota_rifle_rider",
+      "count": 3,
+      "musterCap": 2,
+      "musterBasis": "gathered_food",
+      "musterStep": 1200,
+      "travel": 35
+    },
+    {
+      "id": "muster_usa",
+      "name": "State Volunteers",
+      "description": "3 base. +1 per 2 earlier shipments dispatched, up to 6. Count fixed on dispatch.",
+      "civilization": "usa",
+      "age": 3,
+      "unit": "usa_volunteer_dragoon",
+      "count": 3,
+      "musterCap": 3,
+      "musterBasis": "shipments",
+      "musterStep": 2,
+      "travel": 35
+    },
+    {
+      "id": "muster_mexico",
+      "name": "Hacienda Sharpshooters",
+      "description": "4 base. +1 per Hacienda, up to 8. Count fixed on dispatch.",
+      "civilization": "mexico",
+      "age": 3,
+      "unit": "mx_rifle",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "mx_hacienda",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_denmark",
+      "name": "Sound Customs Watch",
+      "description": "4 base. +1 per Dock or Customs House, up to 8. Count fixed on dispatch.",
+      "civilization": "denmark",
+      "age": 3,
+      "unit": "dk_fjord_ranger",
+      "count": 4,
+      "musterCap": 4,
+      "musterBasis": "harbors",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "muster_poland",
+      "name": "Estate Horse Patrols",
+      "description": "3 base. +1 per Folwark, up to 6. Count fixed on dispatch.",
+      "civilization": "poland",
+      "age": 3,
+      "unit": "pl_border_horse",
+      "count": 3,
+      "musterCap": 3,
+      "musterBasis": "pl_folwark",
+      "musterStep": 1,
+      "travel": 35
+    },
+    {
+      "id": "team_pact_coast",
+      "name": "Team · Royal Timber Survey",
+      "description": "All allies including you. Wood gathering +12%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "coast",
+      "tech": "pact_coast",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_river",
+      "name": "Team · Joint Mint",
+      "description": "All allies including you. Coin gathering +12%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "river",
+      "tech": "pact_river",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_france",
+      "name": "Team · Border Studs",
+      "description": "All allies including you. Heavy cavalry health +12%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "france",
+      "tech": "pact_france",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_ottoman",
+      "name": "Team · Powder Measures",
+      "description": "All allies including you. Artillery attack +10%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "ottoman",
+      "tech": "pact_ottoman",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_wayfarer",
+      "name": "Team · Relay Canteens",
+      "description": "All allies including you. Worker movement speed +9%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "wayfarer",
+      "tech": "pact_wayfarer",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_highland",
+      "name": "Team · Socketed Axles",
+      "description": "All allies including you. Artillery movement speed +14%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "highland",
+      "tech": "pact_highland",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_portuguese",
+      "name": "Team · Timber Braces",
+      "description": "All allies including you. Ships and artillery gain 10% health.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "portuguese",
+      "tech": "pact_portuguese",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_spanish",
+      "name": "Team · Cavalry Lances",
+      "description": "All allies including you. Heavy cavalry attack +10%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "spanish",
+      "tech": "pact_spanish",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_german",
+      "name": "Team · Mounted Cadres",
+      "description": "All allies including you. Cavalry training rate +15%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "german",
+      "tech": "pact_german",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_swedish",
+      "name": "Team · Pike Sleeves",
+      "description": "All allies including you. Heavy infantry attack +9%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "swedish",
+      "tech": "pact_swedish",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_japanese",
+      "name": "Team · Watchtowers of the Bay",
+      "description": "All allies including you. Armed buildings deal 12% more damage.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "japanese",
+      "tech": "pact_japanese",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_chinese",
+      "name": "Team · Timber Frames",
+      "description": "All allies including you. Construction rate +15%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "chinese",
+      "tech": "pact_chinese",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_indian",
+      "name": "Team · Harvest Calendars",
+      "description": "All allies including you. Food gathering +10%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "indian",
+      "tech": "pact_indian",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_russia",
+      "name": "Team · Reserve Squads",
+      "description": "All allies including you. Infantry training rate +15%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "russia",
+      "tech": "pact_russia",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_hausa",
+      "name": "Team · Saddle Reinforcement",
+      "description": "All allies including you. Light cavalry health +12%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "hausa",
+      "tech": "pact_hausa",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_ethiopia",
+      "name": "Team · Stone Emplacements",
+      "description": "All allies including you. Artillery health +13%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "ethiopia",
+      "tech": "pact_ethiopia",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_inca",
+      "name": "Team · Mountain Footpaths",
+      "description": "All allies including you. Infantry movement speed +7%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "inca",
+      "tech": "pact_inca",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_haudenosaunee",
+      "name": "Team · Ridge Marksmen",
+      "description": "All allies including you. Light infantry attack +9%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "haudenosaunee",
+      "tech": "pact_haudenosaunee",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_aztec",
+      "name": "Team · Reed Armor",
+      "description": "All allies including you. Heavy infantry health +12%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "aztec",
+      "tech": "pact_aztec",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_italian",
+      "name": "Team · Bonded Masonry",
+      "description": "All allies including you. Building health +11%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "italian",
+      "tech": "pact_italian",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_malta",
+      "name": "Team · Field Dressings",
+      "description": "All allies including you. Healing rate +20%. Healers and workers gain 12% health.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "malta",
+      "tech": "pact_malta",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_lakota",
+      "name": "Team · Remount Trails",
+      "description": "All allies including you. Cavalry movement speed +8%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "lakota",
+      "tech": "pact_lakota",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_usa",
+      "name": "Team · Field Fortification",
+      "description": "All allies including you. Light infantry health +12%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "usa",
+      "tech": "pact_usa",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_mexico",
+      "name": "Team · Ranch Patrols",
+      "description": "All allies including you. Light cavalry attack +10%.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "mexico",
+      "tech": "pact_mexico",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_denmark",
+      "name": "Team · Sound Pilotage",
+      "description": "All allies including you. Ships and light infantry move 8% faster.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "denmark",
+      "tech": "pact_denmark",
+      "teamTech": true
+    },
+    {
+      "id": "team_pact_poland",
+      "name": "Team · Camp Wagons",
+      "description": "All allies including you. Workers gain 18% health and 5% speed.",
+      "age": 4,
+      "travel": 38,
+      "civilization": "poland",
+      "tech": "pact_poland",
+      "teamTech": true
+    },
+    {
+      "id": "usa_massachusetts_aid_2",
+      "name": "Cape Fishery",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Receive 330 food and 160 wood.",
+      "travel": 36,
+      "statehood": "usa_state_massachusetts",
+      "crates": {
+        "food": 330,
+        "wood": 160
+      }
+    },
+    {
+      "id": "usa_massachusetts_works_2",
+      "name": "Boston Carpenters",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Build 14% faster.",
+      "travel": 36,
+      "statehood": "usa_state_massachusetts",
+      "tech": "usa_massachusetts_charter"
+    },
+    {
+      "id": "usa_georgia_aid_3",
+      "name": "Savannah Dragoons",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Receive four Volunteer Dragoons.",
+      "travel": 36,
+      "statehood": "usa_state_georgia",
+      "unit": "usa_volunteer_dragoon",
+      "count": 4
+    },
+    {
+      "id": "usa_georgia_works_3",
+      "name": "Piedmont Saddles",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Volunteer Dragoons move 12% faster.",
+      "travel": 36,
+      "statehood": "usa_state_georgia",
+      "tech": "usa_georgia_charter"
+    },
+    {
+      "id": "usa_michigan_aid_4",
+      "name": "Great Lakes Timber",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Receive 900 wood and 220 coin.",
+      "travel": 36,
+      "statehood": "usa_state_michigan",
+      "crates": {
+        "wood": 900,
+        "coin": 220
+      }
+    },
+    {
+      "id": "usa_michigan_works_4",
+      "name": "Lake Shipyards",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Ships train 25% faster and gain 12% health.",
+      "travel": 36,
+      "statehood": "usa_state_michigan",
+      "tech": "usa_michigan_charter"
+    },
+    {
+      "id": "usa_illinois_aid_5",
+      "name": "Prairie Arsenal",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Receive two cannons.",
+      "travel": 36,
+      "statehood": "usa_state_illinois",
+      "unit": "cannon",
+      "count": 2
+    },
+    {
+      "id": "usa_illinois_works_5",
+      "name": "Chicago Foundries",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Artillery trains 22% faster and moves 8% faster.",
+      "travel": 36,
+      "statehood": "usa_state_illinois",
+      "tech": "usa_illinois_charter"
+    },
+    {
+      "id": "mx_oaxaca_aid_3",
+      "name": "Sierra Watch",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Receive six District Guards.",
+      "travel": 36,
+      "statehood": "mx_state_oaxaca",
+      "unit": "mx_guard",
+      "count": 6
+    },
+    {
+      "id": "mx_oaxaca_works_3",
+      "name": "Mountain Scouts",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Hill Riflemen gain 1.5 range.",
+      "travel": 36,
+      "statehood": "mx_state_oaxaca",
+      "tech": "mx_oaxaca_charter"
+    },
+    {
+      "id": "mx_guanajuato_aid_4",
+      "name": "Silver Convoy",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Receive 850 coin and 250 food.",
+      "travel": 36,
+      "statehood": "mx_state_guanajuato",
+      "crates": {
+        "coin": 850,
+        "food": 250
+      }
+    },
+    {
+      "id": "mx_guanajuato_works_4",
+      "name": "Bajío Mints",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Workers gather coin 15% faster.",
+      "travel": 36,
+      "statehood": "mx_state_guanajuato",
+      "tech": "mx_guanajuato_charter"
+    },
+    {
+      "id": "mx_jalisco_aid_5",
+      "name": "Western Riders",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Receive seven Vaqueros.",
+      "travel": 36,
+      "statehood": "mx_state_jalisco",
+      "unit": "mx_vaquero",
+      "count": 7
+    },
+    {
+      "id": "mx_jalisco_works_5",
+      "name": "Highland Remounts",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Vaqueros train 20% faster and gain 15% health.",
+      "travel": 36,
+      "statehood": "mx_state_jalisco",
+      "tech": "mx_jalisco_charter"
+    },
+    {
+      "id": "usa_connecticut_aid_2",
+      "name": "Milford Watch",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Federal Regular ×3. +1 per 9 workers, up to +3.",
+      "travel": 36,
+      "statehood": "usa_state_connecticut",
+      "unit": "usa_regular",
+      "count": 3,
+      "musterBasis": "workers",
+      "musterStep": 9,
+      "musterCap": 3
+    },
+    {
+      "id": "usa_connecticut_works_2",
+      "name": "Militia Towers",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Train Federal Regular units at the Watchtower. Federal Regular health +7%.",
+      "travel": 36,
+      "statehood": "usa_state_connecticut",
+      "tech": "usa_connecticut_charter"
+    },
+    {
+      "id": "usa_new_hampshire_aid_2",
+      "name": "Merrimack Patrol",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Federal Regular ×3. +1 per treasure claimed, up to +3.",
+      "travel": 36,
+      "statehood": "usa_state_new_hampshire",
+      "unit": "usa_regular",
+      "count": 3,
+      "musterBasis": "treasures",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "usa_new_hampshire_works_2",
+      "name": "Pine Cutters",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Workers gather wood 14% faster.",
+      "travel": 36,
+      "statehood": "usa_state_new_hampshire",
+      "tech": "usa_new_hampshire_charter"
+    },
+    {
+      "id": "usa_delaware_aid_3",
+      "name": "Delaware Ferrymen",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Long Rifleman ×4. +1 per dock, up to +3.",
+      "travel": 36,
+      "statehood": "usa_state_delaware",
+      "unit": "usa_long_rifle",
+      "count": 4,
+      "musterBasis": "harbors",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "usa_delaware_works_3",
+      "name": "Harbor Guns",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Docks and watchtowers gain 14% health. Armed towers gain 2 range.",
+      "travel": 36,
+      "statehood": "usa_state_delaware",
+      "tech": "usa_delaware_charter"
+    },
+    {
+      "id": "usa_south_carolina_aid_3",
+      "name": "Lowcountry Horse",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Volunteer Dragoon ×2. +1 per farm, up to +3.",
+      "travel": 36,
+      "statehood": "usa_state_south_carolina",
+      "unit": "usa_volunteer_dragoon",
+      "count": 2,
+      "musterBasis": "farm",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "usa_south_carolina_works_3",
+      "name": "Market Stables",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Train Volunteer Dragoon units at the Market. Volunteer Dragoon training speed +13%.",
+      "travel": 36,
+      "statehood": "usa_state_south_carolina",
+      "tech": "usa_south_carolina_charter"
+    },
+    {
+      "id": "usa_missouri_aid_4",
+      "name": "Missouri Couriers",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Volunteer Dragoon ×3. +1 per trading post, up to +3.",
+      "travel": 36,
+      "statehood": "usa_state_missouri",
+      "unit": "usa_volunteer_dragoon",
+      "count": 3,
+      "musterBasis": "trade_post",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "usa_missouri_works_4",
+      "name": "River Companies",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Train Long Rifleman units at the Town Center. Long Rifleman movement speed +9%.",
+      "travel": 36,
+      "statehood": "usa_state_missouri",
+      "tech": "usa_missouri_charter"
+    },
+    {
+      "id": "usa_indiana_aid_4",
+      "name": "Wabash Battery",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Cannon ×1. +1 per 10 technologies, up to +2.",
+      "travel": 36,
+      "statehood": "usa_state_indiana",
+      "unit": "cannon",
+      "count": 1,
+      "musterBasis": "research",
+      "musterStep": 10,
+      "musterCap": 2
+    },
+    {
+      "id": "usa_indiana_works_4",
+      "name": "Federal Gun Works",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Train Cannon units at the Federal Armory. Cannon health +10%.",
+      "travel": 36,
+      "statehood": "usa_state_indiana",
+      "tech": "usa_indiana_charter"
+    },
+    {
+      "id": "usa_wisconsin_aid_5",
+      "name": "Lakeshore Regiment",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Federal Regular ×7. +1 per 3500 food gathered, up to +5.",
+      "travel": 36,
+      "statehood": "usa_state_wisconsin",
+      "unit": "usa_regular",
+      "count": 7,
+      "musterBasis": "gathered_food",
+      "musterStep": 3500,
+      "musterCap": 5
+    },
+    {
+      "id": "usa_wisconsin_works_5",
+      "name": "Dairy Cooperatives",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Workers gather food 18% faster and move 8% faster.",
+      "travel": 36,
+      "statehood": "usa_state_wisconsin",
+      "tech": "usa_wisconsin_charter"
+    },
+    {
+      "id": "usa_tennessee_aid_5",
+      "name": "Volunteer Mountain Rifles",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Long Rifleman ×6. +1 per watchtower or fort, up to +5.",
+      "travel": 36,
+      "statehood": "usa_state_tennessee",
+      "unit": "usa_long_rifle",
+      "count": 6,
+      "musterBasis": "defenses",
+      "musterStep": 1,
+      "musterCap": 5
+    },
+    {
+      "id": "usa_tennessee_works_5",
+      "name": "Watchtower Rifle School",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Train Long Rifleman units at the Watchtower. Long Rifleman attack +12%.",
+      "travel": 36,
+      "statehood": "usa_state_tennessee",
+      "tech": "usa_tennessee_charter"
+    },
+    {
+      "id": "mx_yucatan_aid_2",
+      "name": "Peninsula Guard",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "District Guard ×3. +1 per hacienda, up to +3.",
+      "travel": 36,
+      "statehood": "mx_state_yucatan",
+      "unit": "mx_guard",
+      "count": 3,
+      "musterBasis": "mx_hacienda",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "mx_yucatan_works_2",
+      "name": "Orchard Terraces",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Workers gather food 13% faster.",
+      "travel": 36,
+      "statehood": "mx_state_yucatan",
+      "tech": "mx_yucatan_charter"
+    },
+    {
+      "id": "mx_queretaro_aid_2",
+      "name": "Highway Cadets",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "District Guard ×3. +1 per trading post, up to +3.",
+      "travel": 36,
+      "statehood": "mx_state_queretaro",
+      "unit": "mx_guard",
+      "count": 3,
+      "musterBasis": "trade_post",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "mx_queretaro_works_2",
+      "name": "District Drill",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Train District Guard units at the Town Center. District Guard training speed +12%.",
+      "travel": 36,
+      "statehood": "mx_state_queretaro",
+      "tech": "mx_queretaro_charter"
+    },
+    {
+      "id": "mx_zacatecas_aid_3",
+      "name": "Silver Pass Escort",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Hill Rifleman ×4. +1 per 3 shipments sent, up to +3.",
+      "travel": 36,
+      "statehood": "mx_state_zacatecas",
+      "unit": "mx_rifle",
+      "count": 4,
+      "musterBasis": "shipments",
+      "musterStep": 3,
+      "musterCap": 3
+    },
+    {
+      "id": "mx_zacatecas_works_3",
+      "name": "Caravan Posts",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Train District Guard units at the Market. District Guard movement speed +10%.",
+      "travel": 36,
+      "statehood": "mx_state_zacatecas",
+      "tech": "mx_zacatecas_charter"
+    },
+    {
+      "id": "mx_guerrero_aid_3",
+      "name": "Sierra Ambush",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Hill Rifleman ×4. +1 per watchtower or fort, up to +3.",
+      "travel": 36,
+      "statehood": "mx_state_guerrero",
+      "unit": "mx_rifle",
+      "count": 4,
+      "musterBasis": "defenses",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "mx_guerrero_works_3",
+      "name": "Ridge Watch",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Train Hill Rifleman units at the Watchtower. Hill Rifleman health +9%.",
+      "travel": 36,
+      "statehood": "mx_state_guerrero",
+      "tech": "mx_guerrero_charter"
+    },
+    {
+      "id": "mx_sinaloa_aid_4",
+      "name": "Coastal Riders",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Vaquero ×3. +1 per dock, up to +3.",
+      "travel": 36,
+      "statehood": "mx_state_sinaloa",
+      "unit": "mx_vaquero",
+      "count": 3,
+      "musterBasis": "harbors",
+      "musterStep": 1,
+      "musterCap": 3
+    },
+    {
+      "id": "mx_sinaloa_works_4",
+      "name": "Ranch Stables",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Train Vaquero units at the Hacienda. Vaquero movement speed +10%.",
+      "travel": 36,
+      "statehood": "mx_state_sinaloa",
+      "tech": "mx_sinaloa_charter"
+    },
+    {
+      "id": "mx_hidalgo_aid_4",
+      "name": "Hidalgo Watchmen",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "District Guard ×6. +1 per 9 workers, up to +4.",
+      "travel": 36,
+      "statehood": "mx_state_hidalgo",
+      "unit": "mx_guard",
+      "count": 6,
+      "musterBasis": "workers",
+      "musterStep": 9,
+      "musterCap": 4
+    },
+    {
+      "id": "mx_hidalgo_works_4",
+      "name": "Hillside Engineers",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Build 22% faster. Buildings gain 12% health.",
+      "travel": 36,
+      "statehood": "mx_state_hidalgo",
+      "tech": "mx_hidalgo_charter"
+    },
+    {
+      "id": "mx_nuevo_leon_aid_5",
+      "name": "Monterrey Guns",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Cannon ×2. +1 per foundry, up to +2.",
+      "travel": 36,
+      "statehood": "mx_state_nuevo_leon",
+      "unit": "cannon",
+      "count": 2,
+      "musterBasis": "foundry",
+      "musterStep": 1,
+      "musterCap": 2
+    },
+    {
+      "id": "mx_nuevo_leon_works_5",
+      "name": "Cast Iron Batteries",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Train Cannon units at the Hacienda. Cannon attack +10%.",
+      "travel": 36,
+      "statehood": "mx_state_nuevo_leon",
+      "tech": "mx_nuevo_leon_charter"
+    },
+    {
+      "id": "mx_chiapas_aid_5",
+      "name": "Rainforest Sharpshooters",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Hill Rifleman ×6. +1 per 6 technologies, up to +5.",
+      "travel": 36,
+      "statehood": "mx_state_chiapas",
+      "unit": "mx_rifle",
+      "count": 6,
+      "musterBasis": "research",
+      "musterStep": 6,
+      "musterCap": 5
+    },
+    {
+      "id": "mx_chiapas_works_5",
+      "name": "Forest Runners",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Hill Riflemen and District Guards move 15% faster and train 12% faster.",
+      "travel": 36,
+      "statehood": "mx_state_chiapas",
+      "tech": "mx_chiapas_charter"
     }
   ],
   "ages": [
@@ -35104,7 +38457,7 @@
     {
       "id": "italian",
       "name": "Italians",
-      "description": "Build a Mercantile Loggia to fill paid commodity contracts. Hold a Trading Post to earn an extra delivery, and screen your markets with stout Guild Billmen.",
+      "description": "Paid technologies attract settlers to your Town Center. Sign Loggia contracts and hold a Trading Post for extra goods.",
       "workerUnit": "villager",
       "startingWorkers": 6,
       "villagerLimit": 99,
@@ -38872,6 +42225,471 @@
       "unit": "hausa_british_arsenal_wagon",
       "count": 1,
       "crates": {}
+    },
+    {
+      "id": "german_free_companies_3",
+      "name": "Free City Companies",
+      "civilization": "german",
+      "age": 3,
+      "description": "Doppelsoldners train 18% faster.",
+      "tech": "levy_german_free_companies_3",
+      "unit": "doppelsoldner",
+      "count": 2
+    },
+    {
+      "id": "german_mobile_arsenal_4",
+      "name": "Wagon Arsenal",
+      "civilization": "german",
+      "age": 4,
+      "description": "War Wagons move 11% faster.",
+      "tech": "levy_german_mobile_arsenal_4",
+      "unit": "war_wagon",
+      "count": 2
+    },
+    {
+      "id": "russia_steppe_garrisons_3",
+      "name": "Steppe Garrisons",
+      "civilization": "russia",
+      "age": 3,
+      "description": "Cossacks train 15% faster.",
+      "tech": "levy_russia_steppe_garrisons_3",
+      "unit": "cossack",
+      "count": 3
+    },
+    {
+      "id": "russia_frontier_staves_4",
+      "name": "Frontier Watch",
+      "civilization": "russia",
+      "age": 4,
+      "description": "Frontier Pole Guards gain 14% health.",
+      "tech": "levy_russia_frontier_staves_4",
+      "unit": "russian_pole_guard",
+      "count": 6
+    },
+    {
+      "id": "denmark_sound_patrol_3",
+      "name": "Sound Patrol",
+      "civilization": "denmark",
+      "age": 3,
+      "description": "Strait Guards move 12% faster.",
+      "tech": "levy_denmark_sound_patrol_3",
+      "unit": "dk_strait_guard",
+      "count": 4
+    },
+    {
+      "id": "denmark_island_garrisons_4",
+      "name": "Island Garrisons",
+      "civilization": "denmark",
+      "age": 4,
+      "description": "Fjord Rangers gain 1.5 range.",
+      "tech": "levy_denmark_island_garrisons_4",
+      "unit": "dk_fjord_ranger",
+      "count": 6
+    },
+    {
+      "id": "portuguese_lookout_chain_4",
+      "name": "Coastal Lookouts",
+      "civilization": "portuguese",
+      "age": 4,
+      "description": "Cassadores gain 1.5 range.",
+      "tech": "levy_portuguese_lookout_chain_4",
+      "unit": "cassador",
+      "count": 6
+    },
+    {
+      "id": "swedish_farm_rotations_4",
+      "name": "Farm Rotations",
+      "civilization": "swedish",
+      "age": 4,
+      "description": "Caroleans train 15% faster.",
+      "tech": "levy_swedish_farm_rotations_4",
+      "unit": "carolean",
+      "count": 6
+    },
+    {
+      "id": "italian_guild_fellowship_4",
+      "name": "Guild Fellowship",
+      "civilization": "italian",
+      "age": 4,
+      "description": "Guild Billmen gain 15% health.",
+      "tech": "levy_italian_guild_fellowship_4",
+      "unit": "italian_billman",
+      "count": 7
+    },
+    {
+      "id": "malta_field_hospices_4",
+      "name": "Field Hospices",
+      "civilization": "malta",
+      "age": 4,
+      "description": "Order Surgeons heal 22% faster.",
+      "tech": "levy_malta_field_hospices_4",
+      "unit": "malta_surgeon",
+      "count": 3
+    },
+    {
+      "id": "poland_district_banners_4",
+      "name": "District Banners",
+      "civilization": "poland",
+      "age": 4,
+      "description": "Winged Lancers gain 12% attack.",
+      "tech": "levy_poland_district_banners_4",
+      "unit": "pl_winged_lancer",
+      "count": 4
+    },
+    {
+      "id": "ethiopia_highland_wards_3",
+      "name": "Mountain Wards",
+      "civilization": "ethiopia",
+      "age": 3,
+      "description": "Gascenya gain 12% health.",
+      "tech": "levy_ethiopia_highland_wards_3",
+      "unit": "gascenya",
+      "count": 4
+    },
+    {
+      "id": "ethiopia_royal_remounts_4",
+      "name": "Palace Remounts",
+      "civilization": "ethiopia",
+      "age": 4,
+      "description": "Oromo Warriors move 10% faster.",
+      "tech": "levy_ethiopia_royal_remounts_4",
+      "unit": "oromo_warrior",
+      "count": 3
+    },
+    {
+      "id": "haudenosaunee_relay_sentries_3",
+      "name": "Relay Sentries",
+      "civilization": "haudenosaunee",
+      "age": 3,
+      "description": "Woodland Marksmen move 12% faster.",
+      "tech": "levy_haudenosaunee_relay_sentries_3",
+      "unit": "haud_woodland_marksman",
+      "count": 3
+    },
+    {
+      "id": "haudenosaunee_timber_carriages_4",
+      "name": "Forest Gun Carriages",
+      "civilization": "haudenosaunee",
+      "age": 4,
+      "description": "Field Trade Guns move 19% faster.",
+      "tech": "levy_haudenosaunee_timber_carriages_4",
+      "unit": "haud_trade_gun",
+      "count": 1
+    },
+    {
+      "id": "aztec_floating_muster_3",
+      "name": "Lake Districts",
+      "civilization": "aztec",
+      "age": 3,
+      "description": "Lake Bowmen gain 12% health.",
+      "tech": "levy_aztec_floating_muster_3",
+      "unit": "aztec_lake_bowman",
+      "count": 4
+    },
+    {
+      "id": "aztec_stone_crews_4",
+      "name": "Stoneworking Crews",
+      "civilization": "aztec",
+      "age": 4,
+      "description": "Embankment Sappers train 20% faster.",
+      "tech": "levy_aztec_stone_crews_4",
+      "unit": "aztec_embankment_sapper",
+      "count": 3
+    },
+    {
+      "id": "lakota_prairie_remounts_3",
+      "name": "Roving Camps",
+      "civilization": "lakota",
+      "age": 3,
+      "description": "Bow Riders train 18% faster.",
+      "tech": "levy_lakota_prairie_remounts_3",
+      "unit": "lakota_bow_rider",
+      "count": 3
+    },
+    {
+      "id": "lakota_roving_outposts_4",
+      "name": "Rifle Companies",
+      "civilization": "lakota",
+      "age": 4,
+      "description": "Rifle Riders gain 11% attack.",
+      "tech": "levy_lakota_roving_outposts_4",
+      "unit": "lakota_rifle_rider",
+      "count": 4
+    },
+    {
+      "id": "usa_massachusetts_2",
+      "name": "Massachusetts",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Unlock Cape Fishery and Boston Carpenters.",
+      "tech": "usa_state_massachusetts",
+      "crates": {
+        "wood": 145,
+        "food": 90
+      }
+    },
+    {
+      "id": "usa_georgia_3",
+      "name": "Georgia",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Unlock Savannah Dragoons and Piedmont Saddles.",
+      "tech": "usa_state_georgia",
+      "crates": {
+        "food": 250,
+        "wood": 180
+      }
+    },
+    {
+      "id": "usa_michigan_4",
+      "name": "Michigan",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Unlock Great Lakes Timber and Lake Shipyards.",
+      "tech": "usa_state_michigan",
+      "crates": {
+        "wood": 420,
+        "coin": 220
+      }
+    },
+    {
+      "id": "usa_illinois_5",
+      "name": "Illinois",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Unlock Prairie Arsenal and Chicago Foundries.",
+      "tech": "usa_state_illinois",
+      "crates": {
+        "wood": 500,
+        "coin": 540
+      }
+    },
+    {
+      "id": "mx_oaxaca_3",
+      "name": "Oaxaca",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Unlock Sierra Watch and Mountain Scouts.",
+      "tech": "mx_state_oaxaca",
+      "crates": {
+        "wood": 180,
+        "coin": 240
+      }
+    },
+    {
+      "id": "mx_guanajuato_4",
+      "name": "Guanajuato",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Unlock Silver Convoy and Bajío Mints.",
+      "tech": "mx_state_guanajuato",
+      "crates": {
+        "coin": 600
+      }
+    },
+    {
+      "id": "mx_jalisco_5",
+      "name": "Jalisco",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Unlock Western Riders and Highland Remounts.",
+      "tech": "mx_state_jalisco",
+      "crates": {
+        "food": 540,
+        "wood": 480
+      }
+    },
+    {
+      "id": "usa_connecticut_2",
+      "name": "Connecticut",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Unlock Milford Watch and Militia Towers.",
+      "tech": "usa_state_connecticut",
+      "crates": {
+        "wood": 120,
+        "coin": 90
+      }
+    },
+    {
+      "id": "usa_new_hampshire_2",
+      "name": "New Hampshire",
+      "civilization": "usa",
+      "age": 2,
+      "description": "Unlock Merrimack Patrol and Pine Cutters.",
+      "tech": "usa_state_new_hampshire",
+      "crates": {
+        "wood": 175,
+        "food": 70
+      }
+    },
+    {
+      "id": "usa_delaware_3",
+      "name": "Delaware",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Unlock Delaware Ferrymen and Harbor Guns.",
+      "tech": "usa_state_delaware",
+      "crates": {
+        "wood": 270,
+        "food": 150
+      }
+    },
+    {
+      "id": "usa_south_carolina_3",
+      "name": "South Carolina",
+      "civilization": "usa",
+      "age": 3,
+      "description": "Unlock Lowcountry Horse and Market Stables.",
+      "tech": "usa_state_south_carolina",
+      "crates": {
+        "food": 260,
+        "coin": 170
+      }
+    },
+    {
+      "id": "usa_missouri_4",
+      "name": "Missouri",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Unlock Missouri Couriers and River Companies.",
+      "tech": "usa_state_missouri",
+      "crates": {
+        "wood": 300,
+        "coin": 330
+      }
+    },
+    {
+      "id": "usa_indiana_4",
+      "name": "Indiana",
+      "civilization": "usa",
+      "age": 4,
+      "description": "Unlock Wabash Battery and Federal Gun Works.",
+      "tech": "usa_state_indiana",
+      "crates": {
+        "food": 380,
+        "wood": 250
+      }
+    },
+    {
+      "id": "usa_wisconsin_5",
+      "name": "Wisconsin",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Unlock Lakeshore Regiment and Dairy Cooperatives.",
+      "tech": "usa_state_wisconsin",
+      "crates": {
+        "food": 560,
+        "coin": 470
+      }
+    },
+    {
+      "id": "usa_tennessee_5",
+      "name": "Tennessee",
+      "civilization": "usa",
+      "age": 5,
+      "description": "Unlock Volunteer Mountain Rifles and Watchtower Rifle School.",
+      "tech": "usa_state_tennessee",
+      "crates": {
+        "food": 500,
+        "coin": 520
+      }
+    },
+    {
+      "id": "mx_yucatan_2",
+      "name": "Yucatán",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Unlock Peninsula Guard and Orchard Terraces.",
+      "tech": "mx_state_yucatan",
+      "crates": {
+        "food": 160,
+        "wood": 75
+      }
+    },
+    {
+      "id": "mx_queretaro_2",
+      "name": "Querétaro",
+      "civilization": "mexico",
+      "age": 2,
+      "description": "Unlock Highway Cadets and District Drill.",
+      "tech": "mx_state_queretaro",
+      "crates": {
+        "food": 120,
+        "coin": 115
+      }
+    },
+    {
+      "id": "mx_zacatecas_3",
+      "name": "Zacatecas",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Unlock Silver Pass Escort and Caravan Posts.",
+      "tech": "mx_state_zacatecas",
+      "crates": {
+        "coin": 250,
+        "wood": 180
+      }
+    },
+    {
+      "id": "mx_guerrero_3",
+      "name": "Guerrero",
+      "civilization": "mexico",
+      "age": 3,
+      "description": "Unlock Sierra Ambush and Ridge Watch.",
+      "tech": "mx_state_guerrero",
+      "crates": {
+        "food": 300,
+        "wood": 145
+      }
+    },
+    {
+      "id": "mx_sinaloa_4",
+      "name": "Sinaloa",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Unlock Coastal Riders and Ranch Stables.",
+      "tech": "mx_state_sinaloa",
+      "crates": {
+        "food": 300,
+        "coin": 320
+      }
+    },
+    {
+      "id": "mx_hidalgo_4",
+      "name": "Hidalgo",
+      "civilization": "mexico",
+      "age": 4,
+      "description": "Unlock Hidalgo Watchmen and Hillside Engineers.",
+      "tech": "mx_state_hidalgo",
+      "crates": {
+        "wood": 360,
+        "food": 270
+      }
+    },
+    {
+      "id": "mx_nuevo_leon_5",
+      "name": "Nuevo León",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Unlock Monterrey Guns and Cast Iron Batteries.",
+      "tech": "mx_state_nuevo_leon",
+      "crates": {
+        "wood": 510,
+        "coin": 500
+      }
+    },
+    {
+      "id": "mx_chiapas_5",
+      "name": "Chiapas",
+      "civilization": "mexico",
+      "age": 5,
+      "description": "Unlock Rainforest Sharpshooters and Forest Runners.",
+      "tech": "mx_state_chiapas",
+      "crates": {
+        "food": 430,
+        "wood": 600
+      }
     }
   ],
   "neutralAllies": [
@@ -38952,6 +42770,126 @@
       "allianceCost": {
         "food": 120,
         "coin": 110
+      },
+      "allianceSeconds": 10,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "cedar",
+      "name": "Cedar Rangers",
+      "maps": [
+        "cedar_pass"
+      ],
+      "socketIndex": 1,
+      "unit": "ally_cedar_warden",
+      "tech": "ally_cedar_stride",
+      "additionalUnits": [
+        "ally_cedar_pioneer"
+      ],
+      "additionalTechs": [
+        "ally_cedar_trusses"
+      ],
+      "allianceCost": {
+        "wood": 100,
+        "coin": 95
+      },
+      "allianceSeconds": 10,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "prairie",
+      "name": "Prairie Horse Traders",
+      "maps": [
+        "bison_range"
+      ],
+      "socketIndex": 1,
+      "unit": "ally_prairie_lancer",
+      "tech": "ally_prairie_hide",
+      "additionalUnits": [
+        "ally_prairie_outrider"
+      ],
+      "additionalTechs": [
+        "ally_prairie_remount"
+      ],
+      "allianceCost": {
+        "food": 125,
+        "coin": 80
+      },
+      "allianceSeconds": 10,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "pontoon",
+      "name": "Bridge Engineers",
+      "maps": [
+        "three_bridges",
+        "generated_river"
+      ],
+      "socketIndex": 1,
+      "unit": "ally_pontoon_pike",
+      "tech": "ally_pontoon_salvo",
+      "additionalUnits": [
+        "ally_pontoon_arquebus"
+      ],
+      "additionalTechs": [
+        "ally_pontoon_bastion"
+      ],
+      "allianceCost": {
+        "wood": 140,
+        "coin": 80
+      },
+      "allianceSeconds": 10,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "sound",
+      "name": "Pearl Divers",
+      "maps": [
+        "pearl_sound",
+        "generated_strait",
+        "generated_delta"
+      ],
+      "socketIndex": 1,
+      "unit": "ally_sound_guard",
+      "tech": "ally_sound_breastplate",
+      "additionalUnits": [
+        "ally_sound_marine"
+      ],
+      "additionalTechs": [
+        "ally_sound_slip"
+      ],
+      "allianceCost": {
+        "wood": 110,
+        "coin": 115
+      },
+      "allianceSeconds": 10,
+      "controlRadius": 9,
+      "lossSeconds": 15
+    },
+    {
+      "id": "ferry",
+      "name": "Ferrymen’s Guild",
+      "maps": [
+        "three_bridges",
+        "generated_river",
+        "generated_delta"
+      ],
+      "socketIndex": 3,
+      "unit": "ally_ferry_runner",
+      "tech": "ally_ferry_watch",
+      "additionalUnits": [
+        "ally_ferry_sharpshooter"
+      ],
+      "additionalTechs": [
+        "ally_ferry_supply"
+      ],
+      "allianceCost": {
+        "wood": 140,
+        "coin": 80
       },
       "allianceSeconds": 10,
       "controlRadius": 9,
@@ -39712,6 +43650,180 @@
       "unit": "hausa_yoruba_eso_rider",
       "producer": "native_embassy",
       "age": 4
+    },
+    {
+      "technology": "levy_german_free_companies_3",
+      "unit": "doppelsoldner",
+      "producer": "town",
+      "age": 3
+    },
+    {
+      "technology": "levy_german_mobile_arsenal_4",
+      "unit": "war_wagon",
+      "producer": "foundry",
+      "age": 4
+    },
+    {
+      "technology": "levy_russia_steppe_garrisons_3",
+      "unit": "cossack",
+      "producer": "blockhouse",
+      "age": 3
+    },
+    {
+      "technology": "levy_russia_frontier_staves_4",
+      "unit": "russian_pole_guard",
+      "producer": "stable",
+      "age": 4
+    },
+    {
+      "technology": "levy_denmark_sound_patrol_3",
+      "unit": "dk_strait_guard",
+      "producer": "dk_customs_house",
+      "age": 3
+    },
+    {
+      "technology": "levy_denmark_island_garrisons_4",
+      "unit": "dk_fjord_ranger",
+      "producer": "dk_round_church",
+      "age": 4
+    },
+    {
+      "technology": "levy_portuguese_lookout_chain_4",
+      "unit": "cassador",
+      "producer": "tower",
+      "age": 4
+    },
+    {
+      "technology": "levy_swedish_farm_rotations_4",
+      "unit": "carolean",
+      "producer": "torp",
+      "age": 4
+    },
+    {
+      "technology": "levy_italian_guild_fellowship_4",
+      "unit": "italian_billman",
+      "producer": "italian_loggia",
+      "age": 4
+    },
+    {
+      "technology": "levy_malta_field_hospices_4",
+      "unit": "malta_surgeon",
+      "producer": "town",
+      "age": 4
+    },
+    {
+      "technology": "levy_poland_district_banners_4",
+      "unit": "pl_winged_lancer",
+      "producer": "pl_sejm",
+      "age": 4
+    },
+    {
+      "technology": "levy_ethiopia_highland_wards_3",
+      "unit": "gascenya",
+      "producer": "mountain_monastery",
+      "age": 3
+    },
+    {
+      "technology": "levy_ethiopia_royal_remounts_4",
+      "unit": "oromo_warrior",
+      "producer": "ethiopian_palace",
+      "age": 4
+    },
+    {
+      "technology": "levy_haudenosaunee_relay_sentries_3",
+      "unit": "haud_woodland_marksman",
+      "producer": "haud_relay",
+      "age": 3
+    },
+    {
+      "technology": "levy_haudenosaunee_timber_carriages_4",
+      "unit": "haud_trade_gun",
+      "producer": "haud_woodland_lodge",
+      "age": 4
+    },
+    {
+      "technology": "levy_aztec_floating_muster_3",
+      "unit": "aztec_lake_bowman",
+      "producer": "aztec_chinampa",
+      "age": 3
+    },
+    {
+      "technology": "levy_aztec_stone_crews_4",
+      "unit": "aztec_embankment_sapper",
+      "producer": "aztec_causeway_lodge",
+      "age": 4
+    },
+    {
+      "technology": "levy_lakota_prairie_remounts_3",
+      "unit": "lakota_bow_rider",
+      "producer": "lakota_war_hut",
+      "age": 3
+    },
+    {
+      "technology": "levy_lakota_roving_outposts_4",
+      "unit": "lakota_rifle_rider",
+      "producer": "lakota_teepee",
+      "age": 4
+    },
+    {
+      "technology": "usa_connecticut_charter",
+      "unit": "usa_regular",
+      "producer": "tower",
+      "age": 2
+    },
+    {
+      "technology": "usa_south_carolina_charter",
+      "unit": "usa_volunteer_dragoon",
+      "producer": "market",
+      "age": 3
+    },
+    {
+      "technology": "usa_missouri_charter",
+      "unit": "usa_long_rifle",
+      "producer": "town",
+      "age": 4
+    },
+    {
+      "technology": "usa_indiana_charter",
+      "unit": "cannon",
+      "producer": "usa_federal_armory",
+      "age": 4
+    },
+    {
+      "technology": "usa_tennessee_charter",
+      "unit": "usa_long_rifle",
+      "producer": "tower",
+      "age": 5
+    },
+    {
+      "technology": "mx_queretaro_charter",
+      "unit": "mx_guard",
+      "producer": "town",
+      "age": 2
+    },
+    {
+      "technology": "mx_zacatecas_charter",
+      "unit": "mx_guard",
+      "producer": "market",
+      "age": 3
+    },
+    {
+      "technology": "mx_guerrero_charter",
+      "unit": "mx_rifle",
+      "producer": "tower",
+      "age": 3
+    },
+    {
+      "technology": "mx_sinaloa_charter",
+      "unit": "mx_vaquero",
+      "producer": "mx_hacienda",
+      "age": 4
+    },
+    {
+      "technology": "mx_nuevo_leon_charter",
+      "unit": "cannon",
+      "producer": "mx_hacienda",
+      "age": 5
     }
   ]
 }

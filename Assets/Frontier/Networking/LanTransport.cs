@@ -265,11 +265,11 @@ namespace Frontier
         public bool WorkersTerminated=>Volatile.Read(ref acceptCompleted)!=0;
         public int ActiveConnectionCount {get{lock(gate)return connections.Count;}}
         public int PendingAcceptCount {get{lock(gate)return pending.Count;}}
-        public LanTcpServer(int port,int maxConnections=DefaultMaxConnections)
+        public LanTcpServer(int port,int maxConnections=DefaultMaxConnections,bool localOnly=false)
         {
             if(port<0||port>65535)throw new ArgumentOutOfRangeException(nameof(port));
             if(maxConnections<1||maxConnections>16)throw new ArgumentOutOfRangeException(nameof(maxConnections));
-            this.maxConnections=maxConnections;listener=new TcpListener(IPAddress.Any,port);
+            this.maxConnections=maxConnections;listener=new TcpListener(localOnly?IPAddress.Loopback:IPAddress.Any,port);
             listener.Start(maxConnections*2);Port=((IPEndPoint)listener.LocalEndpoint).Port;
             accepting=new Thread(AcceptLoop){IsBackground=true,Name="Frontier LAN accept "+Port};
             try{accepting.Start();}catch{listener.Stop();Volatile.Write(ref acceptCompleted,1);throw;}

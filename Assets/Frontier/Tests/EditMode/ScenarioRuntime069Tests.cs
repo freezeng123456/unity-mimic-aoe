@@ -29,6 +29,12 @@ namespace Frontier.Tests
         [TestCase("generated_river",2)][TestCase("generated_delta",2)][TestCase("generated_strait",2)]
         [TestCase("frontier",4)][TestCase("river",4)][TestCase("winding",4)][TestCase("tropical",4)][TestCase("tributaries",4)][TestCase("estuary",4)]
         [TestCase("generated_river",4)][TestCase("generated_delta",4)][TestCase("generated_strait",4)]
+        [TestCase(MapTopology.Sahel,2)][TestCase(MapTopology.Highlands,2)][TestCase(MapTopology.SaltBasin,2)]
+        [TestCase(MapTopology.TwinTrails,2)][TestCase(MapTopology.CoralIsles,2)][TestCase(MapTopology.CedarPass,2)]
+        [TestCase(MapTopology.BisonRange,2)][TestCase(MapTopology.ThreeBridges,2)][TestCase(MapTopology.PearlSound,2)]
+        [TestCase(MapTopology.Sahel,4)][TestCase(MapTopology.Highlands,4)][TestCase(MapTopology.SaltBasin,4)]
+        [TestCase(MapTopology.TwinTrails,4)][TestCase(MapTopology.CoralIsles,4)][TestCase(MapTopology.CedarPass,4)]
+        [TestCase(MapTopology.BisonRange,4)][TestCase(MapTopology.ThreeBridges,4)][TestCase(MapTopology.PearlSound,4)]
         public void ActualTemplateExpansionPlaysAtEveryAuthoredPlacement(string map,int players)
         {
             var rules=Catalog.Load();var doc=ScenarioEditorSession.FromMap(rules,map,314159,players);

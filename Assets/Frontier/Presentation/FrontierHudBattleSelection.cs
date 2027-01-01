@@ -256,6 +256,8 @@ namespace Frontier
                         else status="Choose a path in Technologies";
                     }
                 }
+                if(selected.def.id=="town"&&selected.owner==game.ObserverPlayer&&world.Players[selected.owner].apprenticesWaiting>0)
+                    status="Guild apprentices waiting · "+world.Players[selected.owner].apprenticesWaiting;
                 if(selected.def.id=="trade_post"&&selected.Complete&&selected.owner==game.ObserverPlayer&&
                     MapTopology.HasRegionalTrade(world.MapId)&&world.SocketAt(selected.position) is EntityState socket)
                 {
@@ -263,6 +265,14 @@ namespace Frontier
                         status=socket.id==world.TradeSockets[1].entity?"Shared hub":
                             world.LinkedTrail(selected.owner,socket.id)?"Both trails held · +50%":"Hold the other trail for +50%";
                     if(world.MapId==MapTopology.SaltBasin&&socket.id==world.TradeSockets[1].entity)status="Salt trade · +30 coin";
+                    if(world.MapId==MapTopology.CedarPass)status=world.CedarEscort(selected)?"Escorted · +35 coin":"Bring two soldiers within 10";
+                    if(world.MapId==MapTopology.BisonRange)status="Stored pelts · "+Mathf.FloorToInt(world.Players[selected.owner].rangePelts)+"/60";
+                    if(world.MapId==MapTopology.ThreeBridges)
+                    {
+                        float left=world.Players[selected.owner].bridgeWatchUntil-world.Time;
+                        status=left>0?"Bridge watch · "+Mathf.CeilToInt(left)+"s":"Next caravan scouts the bridge";
+                    }
+                    if(world.MapId==MapTopology.PearlSound)status="Pearl trade · +"+world.PearlCatch(selected.owner)+" coin";
                     if(world.MapId==MapTopology.CoralIsles)status="Island trade · +"+world.IslandFood(selected.owner)+" food";
                 }
                 if(selected.def.id==World.NizamFusilier)status=NizamStanceLabel(world,selected)+" · "+status;

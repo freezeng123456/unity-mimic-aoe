@@ -61,6 +61,9 @@ namespace Frontier
         public string scenarioHash="";
         public ScenarioDocument scenarioDocument;
         public LanLobbySlot[] slots=Array.Empty<LanLobbySlot>();
+        public bool Duel=>slots?.Length==2;
+        public int Guest=>Duel?1:2;
+        public int[] Teams=>Duel?new[]{0,1}:new[]{0,1,0,1};
     }
     [Serializable] public sealed class LanHello
     {

@@ -362,7 +362,7 @@ namespace Frontier
             RefreshProgressionHud();
             EnsureActionContextCurrent();
             var w=game.World;var p=w.Players[game.ObserverPlayer];int idle=0;foreach(var e in w.Entities)if(e.Alive&&e.owner==game.ObserverPlayer&&e.Worker&&e.garrisonedIn==0&&e.orders.Count==0)idle++;
-            var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.ShipmentXpThreshold(p.id),used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens,export=p.civilization==World.Japanese?Mathf.FloorToInt(p.export):-1,influence=World.UsesInfluence(p.civilization)?Mathf.FloorToInt(p.influence):-1};
+            var display=new ResourceDisplay{amount=p.resources,xp=p.xp,threshold=w.ShipmentXpThreshold(p.id),used=p.usedPopulation,reserved=p.reservedPopulation,capacity=p.populationCap,age=p.age,shipments=p.shipmentTokens,export=World.UsesExport(p.civilization)?Mathf.FloorToInt(p.export):-1,influence=World.UsesInfluence(p.civilization)?Mathf.FloorToInt(p.influence):-1};
             RefreshBattleEconomy(display,w.IndependenceActive);
             ResourceSummaryFrame=Time.frameCount;ResourceSummaryTime=w.Time;ResourceSummaryMatchId=game.MatchId;
             UpdateHomeCity();
@@ -541,6 +541,24 @@ namespace Frontier
                     add("PATROL [P]",game.Controls.BeginPatrol,"Patrol a loop and engage nearby threats. Shift-click adds waypoints.",true);
                 add("STOP [S]",()=>game.Controls.IssueOrder(OrderKind.Stop,Vector2.zero),"Stop orders. Attack cooldown continues.",true);
                 add("HOLD [J]",()=>game.Controls.IssueOrder(OrderKind.Hold,Vector2.zero),"Defend this position without chasing.",true);
+                if(game.Controls.TryFireDiscipline(out var policy,out bool mixed))
+                {
+                    string title=mixed?"MIXED FIRE [X]":policy switch
+                    {
+                        FireDiscipline.Counter=>"COUNTER FIRE [X]",
+                        FireDiscipline.ArtilleryFirst=>"GUNS FIRST [X]",
+                        FireDiscipline.Silent=>"HOLD FIRE [X]",
+                        _=>"FREE FIRE [X]"
+                    };
+                    string detail=mixed?"Set the whole group to free fire.":policy switch
+                    {
+                        FireDiscipline.Counter=>"Favour targets in range that take bonus damage. Next, target artillery first.",
+                        FireDiscipline.ArtilleryFirst=>"Prioritise artillery in range. Next, hold fire.",
+                        FireDiscipline.Silent=>"Stay silent until ordered to attack or attack move. Next, free fire.",
+                        _=>"Engage nearby enemies. Next, favour targets your troops counter."
+                    };
+                    add(title,game.Controls.CycleFireDiscipline,detail,true);
+                }
                 if(game.Controls.HasFormationSelection)
                     add("FORMATION: "+game.Controls.Formation.ToString().ToUpperInvariant(),game.Controls.CycleFormation,
                         game.Controls.CanChooseNavalFormation?"Fleet options include Flank, Square and Ring. Ring keeps support ships on course during attack-move.":
@@ -894,8 +912,8 @@ namespace Frontier
             // Keep squad controls stable without covering commands already added
             // by a unit with several deployment or movement options.
             // A combat selection can gain or lose Formation and Melee Mode
-            // when the lead unit changes. Leave room for both in the first slots.
-            if(e.def.kind==EntityKind.Unit)n=Mathf.Max(n,!e.Worker&&game.Controls.HasCombatSelection?7:5);
+            // when the lead unit changes. Include the discipline tile in that allowance.
+            if(e.def.kind==EntityKind.Unit)n=Mathf.Max(n,!e.Worker&&game.Controls.HasCombatSelection?8:5);
             add("DETAILS",()=>ShowObjectDetails(e),"Read attributes, resistances and counters.",true);
             add("GROUPS",ShowGroups,"Save and recall selected objects. Ctrl / Command + number also saves.",true);
             if(e.def.id==World.Daimyo)AddDaimyoActions108(e,add);
@@ -1207,6 +1225,7 @@ namespace Frontier
             if(p.civilization is World.Japanese or World.Haudenosaunee or World.Inca)
                 homeDestination108=Label(box,LandShipmentDestination108(game.World,p.id),new Rect(25,115,825,25),17,gold);
             int rows=Mathf.Max(1,Mathf.CeilToInt(cards.Count/5f));
+            game.RecordCityPlates();
             BuildHomeCityCardDetails(box);
             for(int i=0;i<cards.Count;i++)AddHomeCityCard131(box,game.Rules.Card(cards[i]),i,rows);
             homeTransit=Label(box,"",new Rect(515,540,330,130),14,gold);
@@ -1295,7 +1314,7 @@ namespace Frontier
         {
             int player=game.ObserverPlayer;
             var world=game.World;
-            if(card.folwarkBonusCap<=0&&card.id is not (World.SpanishReconquistaCard or World.TexasSettlementCard or World.TexasGonzalesCard))return card.count;
+            if(card.musterCap<=0&&card.folwarkBonusCap<=0&&card.id is not (World.SpanishReconquistaCard or World.TexasSettlementCard or World.TexasGonzalesCard))return card.count;
             return world.ShipmentCargoCount(player,card,world.Players[player].shipments.Find(job=>job.card==card.id));
         }
 
@@ -1308,7 +1327,7 @@ namespace Frontier
             var output=game.World.ShipmentUnit(game.ObserverPlayer,card);
             if(homeBritishRangers&&card.id==World.SiegeArcheryCard)summary="Rangers gain 15% base attack and health.";
             if(homeBritishRangers&&card.id=="card_coast_yeomen")summary="Rangers gain 4 range and +0.25× against Heavy Infantry.";
-            if(output!=null&&(output!=original||card.folwarkBonusCap>0||card.id==World.SpanishReconquistaCard||
+            if(output!=null&&(output!=original||card.musterCap>0||card.folwarkBonusCap>0||card.id==World.SpanishReconquistaCard||
                 game.World.PopulationCost(game.ObserverPlayer,output)!=output.population))
             {
                 int count=HomeCityCargoCount(card);
@@ -1361,6 +1380,13 @@ namespace Frontier
 
         private static string HomeCityName(PlayerState player)=>player.civilization switch
         {
+            "coast"=>"HOME CITY · LONDON",
+            "river"=>"HOME CITY · AMSTERDAM",
+            "france"=>"HOME CITY · PARIS",
+            "ottoman"=>"HOME CITY · ISTANBUL",
+            "wayfarer"=>"HOME CITY · AZURE GATE",
+            "highland"=>"HOME CITY · HIGH PASS",
+            "portuguese"=>"HOME CITY · LISBON",
             "spanish"=>"HOME CITY · SEVILLE",
             "german"=>"HOME CITY · BERLIN",
             "swedish"=>"HOME CITY · STOCKHOLM",
@@ -1447,7 +1473,7 @@ namespace Frontier
         private void ShowObjectDetails(EntityState entity)
         {
             var d=entity.def;var w=game.World;var box=Modal(ObjectName(w,entity).ToUpperInvariant()+" · DETAILS",610);
-            string description=ObjectDescription(w,entity,w.IndependenceActive?w.LandmarkDescription(game.ObserverPlayer,entity):ModeDescription(w,d,d.description));
+            string description=ObjectDescription(w,entity,w.IndependenceActive||World.Treasure(entity)||d.id is "deer" or World.LakotaBison?w.LandmarkDescription(game.ObserverPlayer,entity):ModeDescription(w,d,d.description));
             string text=description+"\n\nTags: "+d.tags+"\n";
             if(d.id==World.Torp&&entity.owner==game.ObserverPlayer)text+=TorpSummary106(w,entity)+"\n";
             if(World.IsShrine(entity.def.id)&&entity.owner==game.ObserverPlayer)text+=ShrineSummary107(w,entity)+"\n";
@@ -1519,6 +1545,7 @@ namespace Frontier
             }
             string queue="";foreach(var s in p.shipments)queue+="\n"+ShipmentEta109(game.World,p.id,s," · ");
             foreach(var reward in p.rewards)queue+="\n"+game.World.RewardSourceName(reward)+": "+reward.waiting;
+            RefreshCityPlates(p);
             homeTransit.text=queue==""?"":"IN TRANSIT"+queue;
         }
         public void ShowAgeChoices()=>ShowAgeChoices(0);
@@ -1528,12 +1555,13 @@ namespace Frontier
             var world=game.World;int player=game.LocalPlayerSlot;
             var p=world.Players[player];var a=game.Rules.Age(p.age+1);if(a==null||p.age>=world.MaxAge)return;
             var choices=world.AgeChoices(player,a.age);
-            const int pageSize=4;
+            bool federal=(p.civilization is World.UnitedStates or World.Mexico)&&choices.Count==5;
+            int pageSize=federal?5:4,spacing=federal?114:139;
             int pages=Mathf.Max(1,Mathf.CeilToInt(choices.Count/(float)pageSize));
             page=Mathf.Clamp(page,0,pages-1);
             int last=Mathf.Min(choices.Count,(page+1)*pageSize);
             int rows=pages>1?pageSize:choices.Count;
-            var box=Modal((world.MexicanRevolt(player)!=null?"REUNIFY AT AGE ":"ADVANCE TO AGE ")+a.age,Mathf.Max(430,195+rows*139));
+            var box=Modal((world.MexicanRevolt(player)!=null?"REUNIFY AT AGE ":"ADVANCE TO AGE ")+a.age,Mathf.Max(430,195+rows*spacing));
             ageChoicesBox111=box;ageChoicesMeiji111=world.HasMeijiRestoration(player);
             ageChoicesCrateMultiplier112=world.ConsulateCrateMultiplier(player);
             bool wonder=world.UsesWonderAges(player);
@@ -1582,7 +1610,7 @@ namespace Frontier
                 string duration=world.AgeAdvanceSeconds(player,choice).ToString("0.#")+"s";
                 string rewardSummary=rewards.Count==0&&training.Length==0?"No bonus reward":string.Join(" · ",rewards);
                 var offer=Button(box,choice.name.ToUpperInvariant()+"  ·  "+(wonder?"PLACE WONDER":duration)+"\n"+choice.description+"\n"+rewardSummary+training,
-                    new Rect(25,145+(i%pageSize)*139,815,128),()=>{
+                    new Rect(25,145+(i%pageSize)*spacing,815,spacing-11),()=>{
                         if(wonder){CloseModal();game.Controls.BeginAgeWonder(e.id,choice);}
                         else SubmitModalCommand(new GameCommand{player=player,kind=CommandKind.AdvanceAge,actors=new[]{e.id},choice=choice.id},box,r=>{if(r.accepted)CloseModal();});
                     },
@@ -1591,11 +1619,12 @@ namespace Frontier
                     (unavailable==""?"":"\n"+unavailable),unavailable=="");
                 var subject=wonder?game.Rules.Entity(choice.wonder):
                     choice.count>0&&world.AgeChoiceRewardAvailable(player,choice,troopReward)?troopReward:null;
-                IllustrateDecision(offer,a.age,subject,choice.crates,technology,true);
+                if(!federal||!IllustrateState(offer,choice,duration,rewardSummary))
+                    IllustrateDecision(offer,a.age,subject,choice.crates,technology,true);
             }
             if(pages>1)
             {
-                int footer=145+pageSize*139;
+                int footer=145+pageSize*spacing;
                 if(page>0)Button(box,"PREVIOUS ALLIANCES",new Rect(25,footer,240,34),()=>ShowAgeChoices(page-1));
                 if(page+1<pages)Button(box,"MORE ALLIANCES",new Rect(600,footer,240,34),()=>ShowAgeChoices(page+1));
                 Label(box,(page+1)+" / "+pages,new Rect(403,footer,90,34),18);
@@ -1731,16 +1760,6 @@ namespace Frontier
                 failure.resizeTextMinSize=13;failure.resizeTextMaxSize=18;
             }
             Button(box,"BACK",new Rect(25,485,815,60),()=>ShowSaveSlots(false));
-        }
-        public void ShowResult()
-        {
-            ResultVisible=true;var w=game.World;var box=Modal(w.Winner==-2?"DRAW":w.IsPlayerWinner(game.LocalPlayerSlot)?"VICTORY":"DEFEAT",610);
-            string resultReason=w.MapObjective.mode!="elimination"&&w.MapObjective.reason!=""?w.MapObjective.reason:"Elimination or resignation";
-            if(w.HasScenario){string authoredReason=w.ScenarioState?.reason;if(!string.IsNullOrEmpty(authoredReason))resultReason=authoredReason;}
-            Label(box,resultReason+" · "+((int)w.Time/60)+"m "+((int)w.Time%60)+"s\nStatistics below are accumulated from this match's simulation.",new Rect(25,84,825,65),19,muted);
-            AddRosterResult(box,w);
-            if(game.IsLan)Button(box,"LEAVE MATCH",new Rect(25,514,815,64),()=>game.LeaveLan());
-            else {Button(box,"PLAY AGAIN",new Rect(25,514,397,64),()=>game.StartMatch());Button(box,game.IsScenarioPlaytest?"RETURN TO EDITOR":"MAIN MENU",new Rect(443,514,397,64),()=>game.ReturnToMenu());}
         }
     }
     public sealed class FrontierHover : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler

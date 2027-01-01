@@ -126,7 +126,12 @@ namespace Frontier
             Button(box,"PLAY",new Rect(25,365,397,56),()=>{CloseModal();game.ToggleReplayPlayback();},"",!s.IsSeeking&&string.IsNullOrEmpty(s.Error));
             Button(box,"BACK TO VIEW",new Rect(443,365,397,56),CloseModal);
             Button(box,"RECORDING LIBRARY",new Rect(25,445,397,56),ShowReplayLibrary);
-            Button(box,"MAIN MENU",new Rect(443,445,397,56),()=>game.ReturnToMenu());
+            if(game.World.IsMatchEnded)
+            {
+                Button(box,"BATTLE RECORD",new Rect(443,445,193,56),ShowResult);
+                Button(box,"MAIN MENU",new Rect(648,445,192,56),()=>game.ReturnToMenu());
+            }
+            else Button(box,"MAIN MENU",new Rect(443,445,397,56),()=>game.ReturnToMenu());
         }
         public void ShowReplayOutcome()
         {

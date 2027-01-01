@@ -88,6 +88,8 @@ namespace Frontier.Tests
             game.Controls.Select(town);
             yield return Ready();
             yield return Click(ButtonCenter(FindButton("ADVANCE AGE")));
+            Assert.AreEqual(5,session.GetComponentsInChildren<RawImage>().Count(i=>i.name=="State landscape"&&i.texture!=null));
+            Assert.IsTrue(FindButton("NEW HAMPSHIRE").interactable);
             yield return Click(ButtonCenter(FindButton("NEW YORK")));
             Assert.AreEqual("usa_new_york_2",town.queue.Single().choice);
             game.Hud.ShowHomeCity();

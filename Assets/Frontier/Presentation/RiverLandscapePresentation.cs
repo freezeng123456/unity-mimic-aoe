@@ -64,6 +64,17 @@ namespace Frontier
             return go.transform;
         }
 
+        // The editor stores ordinary shore material as whole metres of sand
+        // and silt. Blend those cells through the continuous bank weights while
+        // preserving painted inland paths, soil patches and rock obstacles.
+        internal static int PaintedSurface(MapLayout layout,Vector2 point)
+        {
+            int kind=layout.SurfaceKind(point);
+            if(!layout.HasWater||kind==0||kind==3)return kind;
+            float shore=layout.SignedBankDistance(point);
+            return kind==1&&shore>=0&&shore<3.05f||kind==2&&shore<=.05f?0:kind;
+        }
+
         static void BuildGround(Transform root,MapLayout layout,int visualSeed)
         {
             // The 1m triangle planes can occlude the narrow outer Winding shore
@@ -89,7 +100,7 @@ namespace Frontier
             for(int z=0;z<count-1;z++)for(int x=0;x<count-1;x++)
             {
                 int a=x+z*count,b=a+count,c=b+1,d=a+1;
-                if(authored!=null)authored[layout.SurfaceKind(new Vector2((x+.5f)*cell,(z+.5f)*cell))].AddRange(new[]{a,b,c,a,c,d});
+                if(authored!=null)authored[PaintedSurface(layout,new Vector2((x+.5f)*cell,(z+.5f)*cell))].AddRange(new[]{a,b,c,a,c,d});
                 else if(ConfluenceContent082.Applies(layout))
                 {
                     // At a curved bank, a fixed diagonal can cross a submerged
@@ -108,7 +119,7 @@ namespace Frontier
             if(authored!=null){mesh.subMeshCount=4;for(int i=0;i<4;i++)mesh.SetTriangles(authored[i],i);}
             else mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
-            var materials=authored==null?new[]{layout.HasLandRelief?LandReliefPresentation.Material(layout.Id):GroundMaterial(layout.Id)}:new[]{LandscapeArt085.GroundMaterial(),
+            var materials=authored==null?new[]{layout.HasLandRelief?LandReliefPresentation.Material(layout.Id):GroundMaterial(layout.Id)}:new[]{layout.HasWater?GroundMaterial(layout.Id):LandscapeArt085.GroundMaterial(),
                 ArchitecturalMaterials.Get(Surface.Earth,new Color(.62f,.555f,.37f)),
                 ArchitecturalMaterials.Get(Surface.Earth,new Color(.39f,.335f,.225f)),
                 ArchitecturalMaterials.Get(Surface.Stone,new Color(.42f,.45f,.43f))};

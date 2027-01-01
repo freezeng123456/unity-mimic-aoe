@@ -77,7 +77,7 @@ namespace Frontier
         }
 
         static bool IsTidewayMap(string map) => map is MapTopology.Tropical or MapTopology.Estuary or
-            MapTopology.GeneratedDelta or MapTopology.GeneratedStrait or MapTopology.CoralIsles;
+            MapTopology.GeneratedDelta or MapTopology.GeneratedStrait or MapTopology.CoralIsles or MapTopology.PearlSound;
 
         static (string foot, string mounted) LocalRecruits(string producer, string map)
         {
@@ -92,7 +92,7 @@ namespace Frontier
             if (producer == null) return false;
             if (IsAfricanPalace(producer)) return IsPalaceMercenary(id,map,draw);
             if (producer == AfricanWatchTower) return IsAfricanIrregular(id);
-            if (MapTopology.IsSeededLand(map) && producer is BritishTavern or AsianMonastery or ItalianLoggia)
+            if (MapTopology.IsCaravanRegion(map) && producer is BritishTavern or AsianMonastery or ItalianLoggia)
                 if(id is DesertBowman or DuneGuard or SennarHorseman)return true;
             var (foot, mounted) = LocalRecruits(producer,map);
             if (producer == NativeEmbassy) return embassyArms && (id == foot || id == mounted || id == CapturedSiegeMortar);
@@ -104,7 +104,7 @@ namespace Frontier
             if(!AfricanRecruitmentEnabled(rules))
             {
                 if(IsAfricanPalace(producer)||producer==AfricanWatchTower)return false;
-                if(MapTopology.IsSeededLand(map)&&producer is BritishTavern or AsianMonastery or ItalianLoggia)
+                if(MapTopology.IsCaravanRegion(map)&&producer is BritishTavern or AsianMonastery or ItalianLoggia)
                 {
                     var (foot,mounted)=LocalRecruits(producer,map);
                     return id==foot||id==mounted||Array.IndexOf(draw,id)>=0;
@@ -153,7 +153,7 @@ namespace Frontier
                 foreach(string id in PalaceRoster(player))if(Rules.Entity(id) is EntityDef hire)yield return hire;
                 yield break;
             }
-            bool desert=africanRecruitment&&MapTopology.IsSeededLand(MapId)&&house is BritishTavern or AsianMonastery or ItalianLoggia;
+            bool desert=africanRecruitment&&MapTopology.IsCaravanRegion(MapId)&&house is BritishTavern or AsianMonastery or ItalianLoggia;
             var (foot, mounted) = LocalRecruits(house,MapId);
             if(desert)
             {

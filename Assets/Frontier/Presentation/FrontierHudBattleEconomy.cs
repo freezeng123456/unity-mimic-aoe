@@ -43,7 +43,7 @@ namespace Frontier
             }
             battleSpecial=CreateEconomyChip(battleEconomyRail,"INFLUENCE",105,BattleEconomyIcon.Glyph.Influence,new Color(.79f,.67f,.88f));
             string civilization=game.World.Players[game.ObserverPlayer].civilization;
-            battleSpecial.root.gameObject.SetActive(civilization==World.Japanese||World.UsesInfluence(civilization));
+            battleSpecial.root.gameObject.SetActive(World.UsesExport(civilization)||World.UsesInfluence(civilization));
             battlePopulation=CreateEconomyChip(battleEconomyRail,"POPULATION",116,BattleEconomyIcon.Glyph.Population,EconomySilver,bar:true);
             battleAge=CreateEconomyChip(battleEconomyRail,"AGE",62,BattleEconomyIcon.Glyph.Age,EconomyGold);
             battleExperience=CreateEconomyChip(battleEconomyRail,"EXPERIENCE",120,BattleEconomyIcon.Glyph.Experience,EconomyGold,bar:true);

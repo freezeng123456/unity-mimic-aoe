@@ -46,6 +46,27 @@ namespace Frontier.Tests
             Assert.AreEqual(original,File.ReadAllText(path));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OlderProfilesKeepTheirSoundAndBindingsWhenAddingFireDiscipline(bool beforePatrol)
+        {
+            var old=PlayerSettings.Defaults();
+            old.muted=true;
+            old.masterVolume=0;
+            old.hotkeys=old.hotkeys.Where(b=>b.action!=PlayerAction.FireDiscipline&&
+                (!beforePatrol||b.action!=PlayerAction.Patrol)).ToArray();
+            old.hotkeys.Single(b=>b.action==PlayerAction.AttackMove).key=Key.X;
+            Raw(Envelope(old));
+            var service=PlayerSettingsService.Load(directory);
+            Assert.IsEmpty(service.LoadError);
+            Assert.IsTrue(service.Current.muted);
+            Assert.AreEqual(0,service.Current.masterVolume);
+            Assert.AreEqual(Key.X,service.Bindings.KeyFor(PlayerAction.AttackMove));
+            Assert.AreEqual(Key.P,service.Bindings.KeyFor(PlayerAction.Patrol));
+            Assert.AreNotEqual(Key.X,service.Bindings.KeyFor(PlayerAction.FireDiscipline));
+            Assert.AreNotEqual(Key.None,service.Bindings.KeyFor(PlayerAction.FireDiscipline));
+        }
+
         [Test] public void ReservedKeysConflictsAndInvalidRangesLeaveBytesAndRevisionUntouched()
         {
             var service=PlayerSettingsService.Load(directory);Assert.IsTrue(service.TryRebind(PlayerAction.AttackMove,Key.Q,out _));byte[] original=File.ReadAllBytes(path);int revision=service.Revision;

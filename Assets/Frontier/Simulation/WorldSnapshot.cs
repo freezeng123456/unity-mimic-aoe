@@ -35,6 +35,7 @@ namespace Frontier
         public int nextFormationGroup;
         public string rulesHash,mapId;public float time,fogAt,nextEvacuation;public bool paused;
         public PlayerSnapshot[] players;public EntitySnapshot[] entities;
+        public BattleSample[] battleHistory=Array.Empty<BattleSample>();
         public SimEvent[] events;public ProjectileState[] projectiles;public Vector3[] terrainObstacles;
         public BurningArrowState[] burningArrows=Array.Empty<BurningArrowState>();
         public NavigationSnapshot landNavigation,waterNavigation;public int[] visibility;
@@ -165,7 +166,7 @@ namespace Frontier
             var snapshot=new WorldSnapshot{rulesHash=SnapshotCodec.RulesHash(Rules),seed=Seed,maxAge=MaxAge,mapId=MapId,
                 hasScenarioDocument=HasScenario,scenarioHash=ScenarioHash,scenarioDocument=HasScenario?scenarioDocument:null,scenarioState=ScenarioState,
                 winner=Winner,time=Time,paused=Paused,nextId=nextId,nextFormationGroup=nextFormationGroup,fogAt=fogAt,nextEvacuation=nextEvacuation,sharedTeamResources=SharedTeamResources,
-                players=new PlayerSnapshot[Players.Length],entities=new EntitySnapshot[Entities.Count],events=includeEvents?Events.ToArray():Array.Empty<SimEvent>(),
+                battleHistory=battleHistory.ToArray(),players=new PlayerSnapshot[Players.Length],entities=new EntitySnapshot[Entities.Count],events=includeEvents?Events.ToArray():Array.Empty<SimEvent>(),
                 projectiles=Projectiles.ToArray(),terrainObstacles=TerrainObstacles.ToArray(),landNavigation=Navigation.CaptureState(),
                 waterNavigation=WaterNavigation.CaptureState(),visibility=Fog.CaptureState(),caravanPosition=CaravanPosition,
                 caravanWaypoint=caravanWaypoint,caravanDirection=caravanDirection,tradeRouteTier=TradeRouteTier,neutralAllies=CaptureNeutralAllies(),mapObjective=CaptureMapObjective()};
@@ -241,6 +242,7 @@ namespace Frontier
             world.Navigation.RestoreState(s.landNavigation);world.WaterNavigation.RestoreState(s.waterNavigation);world.Fog.RestoreState(s.visibility);
             world.Time=s.time;world.Paused=s.paused;world.Winner=s.winner;world.nextId=s.nextId;world.fogAt=s.fogAt;
             world.nextFormationGroup=s.nextFormationGroup;
+            if(s.battleHistory!=null)world.battleHistory.AddRange(s.battleHistory);
             world.Events.AddRange(s.events);world.Projectiles.AddRange(s.projectiles);
             world.burningArrows.AddRange(s.burningArrows??Array.Empty<BurningArrowState>());
             foreach(var item in s.sockets)world.TradeSockets.Add(new TradeSocketState{entity=item.entity,waypoint=item.waypoint});
@@ -285,12 +287,16 @@ namespace Frontier
             Require(s.nextFormationGroup>=0,"formation group sequence");
             int count=s.players?.Length??0;
             Require(count>=2&&count<=4&&(s.schema!=2||count==2)&&s.winner>=-2&&s.winner<count&&s.entities!=null&&s.entities.Length<100000,"players or entities");
+            Require(ValidBattleHistory(s,count),"battle history");
             MapLayout savedLayout=s.hasScenarioDocument?ScenarioCompiler.Compile(s.scenarioDocument,rules,count):MapLayout.Create(s.mapId,s.seed,count);
             int[] teams=s.schema==2?new[]{0,1}:s.teams;
             Require(teams!=null&&teams.Length==count,"team roster");var factions=new HashSet<int>();
             for(int i=0;i<count;i++){Require(teams[i]>=0&&teams[i]<=3,"team identity");factions.Add(teams[i]);}
             Require(factions.Count>=2,"at least two factions");
             bool expedition=s.mapObjective?.mode==ExpeditionRushMode;
+            if(s.mapObjective?.mode==GrandMobilizationMode)
+                Require(!s.hasScenarioDocument&&s.maxAge>=3&&Array.TrueForAll(s.players,
+                    entry=>entry?.state!=null&&entry.state.age>=3),"mobilization opening");
             if(expedition)Require(!beforeFieldWorks&&!s.hasScenarioDocument&&s.schema==WorldSnapshot.CurrentSchema&&
                 rules.Entity(FieldWorksWagon)!=null,"Expedition Rush requires a supported standard map");
             bool independence=s.mapObjective?.mode==IndependenceMode;
@@ -350,9 +356,17 @@ namespace Frontier
             {
                 var p=s.players[i];Require(p?.state!=null&&p.state.id==i&&rules.Civ(p.state.civilization)!=null,"civilization");
                 Require(ValidTradition(s,p.state),"civilization action state");
+                Require(p.state.apprenticesWaiting==0||p.state.civilization==Italian&&p.state.apprenticesWaiting>0&&
+                    p.technologies!=null&&p.state.apprenticesWaiting<=p.technologies.Length,"Italian apprentices");
                 Require(ValidBuildingSightings(rules,s,i,teams),"enemy building sightings");
                 Require(ValidResourceSightings(rules,s,p),"resource sightings");
                 Require(s.schema==2||p.state.team==teams[i],"player team mismatch");
+                Require(p.state.routeWatchUntil>=0&&p.state.routeWatchUntil<=s.time+35.01f,"route watch");
+                Require(p.state.rangePelts>=0&&p.state.rangePelts<=60&&(p.state.rangePelts==0||s.mapId==MapTopology.BisonRange),"range pelts");
+                Require(p.state.bridgeWatchUntil==0||(s.mapId==MapTopology.ThreeBridges&&p.state.bridgeWatchUntil>0&&
+                    p.state.bridgeWatchUntil<=s.time+18.01f),"bridge watch");
+                Require(p.state.expeditionFind==ExpeditionFind.None||(!s.hasScenarioDocument&&p.state.treasuresClaimed>0&&
+                    p.state.expeditionFind==RegionalFind(s.mapId,s.seed)),"expedition prize");
                 Require(s.schema==2||!p.state.resigned||p.state.eliminated,"resigned player state");
                 Require(p.state.age>=1&&p.state.age<=s.maxAge&&SnapshotCodec.Finite(p.state.resources)&&SnapshotCodec.Finite(p.state.xp),"player economy");
                 if(s.sharedTeamResources)
@@ -369,10 +383,10 @@ namespace Frontier
                 bool pendingRelation=!string.IsNullOrEmpty(diplomacy.consulatePendingRelation);
                 float relationTime=diplomacy.consulateRelationReadyAt;
                 Require(SnapshotCodec.Finite(diplomacy.export)&&diplomacy.export>=0&&
-                    (diplomacy.civilization==Japanese||diplomacy.export==0&&!activeRelation&&!pendingRelation)&&
-                    (!activeRelation||diplomacy.age>=2&&GetConsulateRelation(diplomacy.consulateRelation)!=null)&&
+                    (UsesExport(diplomacy.civilization)||diplomacy.export==0&&!activeRelation&&!pendingRelation)&&
+                    (!activeRelation||diplomacy.age>=2&&PermitsRelation(diplomacy.civilization,diplomacy.consulateRelation))&&
                     SnapshotCodec.Finite(relationTime)&&(pendingRelation?
-                        diplomacy.age>=2&&GetConsulateRelation(diplomacy.consulatePendingRelation)!=null&&
+                        diplomacy.age>=2&&PermitsRelation(diplomacy.civilization,diplomacy.consulatePendingRelation)&&
                         diplomacy.consulatePendingRelation!=diplomacy.consulateRelation&&relationTime>=ConsulateNegotiationSeconds&&
                         (diplomacy.eliminated||relationTime>s.time)&&relationTime<=s.time+ConsulateNegotiationSeconds+.01f:
                         relationTime==0),"Consulate economy or negotiation");
@@ -694,6 +708,10 @@ namespace Frontier
                 var e=saved?.state;Require(e!=null&&e.id>0&&ids.Add(e.id)&&e.owner>=-1&&e.owner<count&&rules.Entity(saved.definition)!=null,"entity identity");max=Math.Max(max,e.id);
                 Require(SnapshotCodec.Finite(e.position)&&SnapshotCodec.Finite(e.hp)&&SnapshotCodec.Finite(e.construction)&&SnapshotCodec.Finite(e.remaining),"entity values");
                 var definition=rules.Entity(saved.definition);
+                Require(e.fireDiscipline==FireDiscipline.Automatic||e.owner>=0&&UsesFireDiscipline(definition)&&
+                    (uint)e.fireDiscipline<=(uint)FireDiscipline.Silent,"fire discipline");
+                Require(e.herdRunUntil==0||(!s.hasScenarioDocument&&e.owner<0&&definition.id is "deer" or LakotaBison&&
+                    e.herdRunUntil>0&&e.herdRunUntil<=s.time+1.66f&&SnapshotCodec.Finite(e.facing)&&e.facing.sqrMagnitude<=1.01f),"herd flight");
                 bool gate=IsPalisadeGate(definition.id);
                 Require(!e.palisadeBreached||e.dead&&e.Complete&&e.owner>=0&&IsPalisade(definition.id),"breached palisade");
                 if(IsPalisade(definition.id))
@@ -816,7 +834,7 @@ namespace Frontier
                 if(definition.id==Consulate&&e.Alive)
                 {
                     if(!s.hasScenarioDocument)
-                        Require(e.owner>=0&&s.players[e.owner].state.civilization==Japanese&&s.players[e.owner].state.age>=2&&
+                        Require(e.owner>=0&&UsesExport(s.players[e.owner].state.civilization)&&s.players[e.owner].state.age>=2&&
                             ++consulates[e.owner]<=1,"Consulate ownership or limit");
                     if(e.owner>=0&&e.Complete)completedConsulates[e.owner]=true;
                 }
@@ -1252,7 +1270,7 @@ namespace Frontier
                         var offer=GetConsulateOffer(job.item);
                         var recruit=offer==null?null:rules.Entity(offer.unit);
                         Require(definition.id==Consulate&&e.Alive&&e.Complete&&e.owner>=0&&
-                            s.players[e.owner].state.civilization==Japanese&&recruit?.civilization==Japanese&&
+                            recruit!=null&&PermitsContingent(s.players[e.owner].state.civilization,recruit.id)&&
                             s.players[e.owner].state.age>=offer.age&&job.count==offer.count&&
                             job.population==recruit.population*offer.count&&job.duration==offer.seconds&&
                             job.elapsed<=job.duration&&job.paid.Equals(new Cost())&&saved.queue.Length<=ConsulateQueueLimit&&
@@ -1716,6 +1734,8 @@ namespace Frontier
             ValidateTransportSnapshot(rules,s);
             ValidateLakotaCeremonyRoster(s,rules,lakotaPlazas);
             ValidateNeutralAlliesSnapshot(rules,s.neutralAllies,s.entities,s.players,s.mapId,s.sockets,s.hasScenarioDocument?s.scenarioDocument:null,s.hasScenarioDocument?s.scenarioState:null);
+            foreach(var settlement in s.neutralAllies)
+                Require(settlement.supportReadyAt>=0&&settlement.supportReadyAt<=s.time+SettlementRecovery+.01f,"settlement support");
             ValidateRevolutionSnapshot(rules,s);
             ValidateBearFlagSnapshot(s);
             ValidateTexasCommandSnapshot(rules,s,savedLayout,Require);
@@ -1725,6 +1745,7 @@ namespace Frontier
                 var p=s.players[i].state;
                 Require(incaCouriers[i]<=IncaCourierLimit(p.age),"Inca Road Courier commitments");
                 if(spanishRiders[i]>0)Require(spanishRiders[i]<=rules.Entity(SpanishConquistador).trainingLimit,"Spanish Reconquista unit limit");
+                Require(!p.intensiveExport||completedConsulates[i]&&p.civilization is Chinese or Indian,"intensive export contract");
                 Require((completedConsulates[i]||string.IsNullOrEmpty(p.consulateRelation)&&string.IsNullOrEmpty(p.consulatePendingRelation))&&
                     (consulatePopulation[i]==0||consulatePopulation[i]<=p.reservedPopulation),"Consulate site or reserved housing");
                 Require(bannerPopulation[i]==0||bannerPopulation[i]<=p.reservedPopulation,"Banner Army reserved housing");
@@ -1788,7 +1809,7 @@ namespace Frontier
             if(objective.mode==TradeMonopolyMode)
             {
                 Require(!s.hasScenarioDocument&&s.maxAge>=TradeMonopolyAge&&!savedLayout.RequiresTransport&&
-                    s.sockets?.Length>=2&&s.sockets.Length==rules.landmarks?.sockets?.Length,"trade monopoly map eligibility");
+                    s.sockets?.Length>=2&&s.sockets.Length==(MapTopology.HasPairedBanks(s.mapId)?savedLayout.NeutralSites.Length:rules.landmarks?.sockets?.Length),"trade monopoly map eligibility");
                 var sites=new HashSet<Vector2>();
                 foreach(var socket in s.sockets)
                 {

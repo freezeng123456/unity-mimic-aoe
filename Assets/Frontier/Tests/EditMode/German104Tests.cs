@@ -264,7 +264,13 @@ namespace Frontier.Tests
             var world = Start();
             var p = world.Players[0];
             var rules = world.Rules;
-            for (int age = 2; age <= 5; age++) Assert.AreEqual(2, world.AgeChoices(0, age).Count);
+            Assert.AreEqual(2,world.AgeChoices(0,2).Count);
+            Assert.AreEqual(3,world.AgeChoices(0,3).Count);
+            Assert.AreEqual(3,world.AgeChoices(0,4).Count);
+            Assert.IsTrue(world.AgeChoices(0,3).Any(choice=>choice.id=="german_free_companies_3"));
+            Assert.IsTrue(world.AgeChoices(0,4).Any(choice=>choice.id=="german_mobile_arsenal_4"));
+            CollectionAssert.AreEquivalent(new[] { "german_treasurer_5", "german_general_5", "mercenary_contractor_german_5" },
+                world.AgeChoices(0, 5).Select(choice => choice.id));
             Assert.GreaterOrEqual(DeckLibrary.Available(rules, Germany).Count(c => c.civilization == Germany), 12);
             foreach (string preset in new[] { "economy", "military", "technology" })
             {

@@ -229,6 +229,8 @@ namespace Frontier
             if(!IsPlayerActive(c.player))return CommandResult.Fail("Player is eliminated or resigned");
             if(Paused)return CommandResult.Fail("Resume before issuing orders");
             if(c.kind==CommandKind.CivilizationAction)return UseTradition(c);
+            if(c.kind==CommandKind.ExportPolicy)return SetExportPolicy(c);
+            if(c.kind==CommandKind.FireDiscipline)return SetFireDiscipline(c);
             if(c.kind==CommandKind.StartTradeMonopoly)return StartTradeMonopoly(c.player);
             if(c.kind==CommandKind.FundCommerceContract)return FundCommerceContract(c);
             if(c.kind==CommandKind.SendAllyAid)return SendAllyAid(c);
@@ -285,7 +287,7 @@ namespace Frontier
             if(c.kind==CommandKind.ToggleStealth)return ToggleStealth075(c);
             if(c.kind==CommandKind.ToggleAutoHeal)return ToggleAutoHeal076(c);
             if(TryHandleNavalTransportCommand(c,out var navalResult))return navalResult;
-            if(c.kind==CommandKind.NeutralAlliance||c.kind==CommandKind.NeutralRecruit||c.kind==CommandKind.NeutralResearch)return IssueNeutralCommand(c);
+            if(c.kind==CommandKind.NeutralAlliance||c.kind==CommandKind.NeutralRecruit||c.kind==CommandKind.NeutralResearch||c.kind==CommandKind.SettlementSupport)return IssueNeutralCommand(c);
             if(c.kind==CommandKind.Order)return IssueOrders(c);
             if(c.kind==CommandKind.Rally)return SetRally(c);
             if(c.kind==CommandKind.Ungarrison)
@@ -495,12 +497,15 @@ namespace Frontier
         public void Tick(float dt=.1f)
         {
             if(Paused||IsMatchEnded||dt<=0)return;
+            float previousTime=Time;
             resolvingTick=true;
             try
             {
-                float previousTime=Time;
+                if(Time==0&&battleHistory.Count==0)CaptureBattlePoint(battleHistory);
                 Time+=dt;TickTreaty();ExpireCeasefire(previousTime);ExpireTemporaryVision(previousTime);foreach(var e in Entities)e.previousPosition=e.position;TickEvacuations();
                 TickDevelopmentIncome(previousTime);
+                if((int)previousTime!=(int)Time)
+                    foreach(var p in Players)if(p.apprenticesWaiting>0&&IsPlayerActive(p.id))SettleApprentice(p);
                 TickTraditions(previousTime);
                 TickWildlife(dt);
                 RebuildSpatial();RefreshBerberNomadGroups();
@@ -520,6 +525,7 @@ namespace Frontier
             }
             finally{resolvingTick=false;}
             if(!IsMatchEnded)EvaluateElimination();
+            RecordBattleInterval(previousTime);
         }
         private void RebuildSpatial()
         {

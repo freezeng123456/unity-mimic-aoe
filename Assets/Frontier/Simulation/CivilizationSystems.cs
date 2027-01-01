@@ -16,7 +16,9 @@ namespace Frontier
                 (!StateCapitolAsset(definition.id)||HasRevolutionStatehood(player))&&
                 (definition.id!=IndependenceFort||IsMexicanIndustrialRevolt(p.revolutionId)||IndependenceActive&&ClassicIndustryAvailable(player))&&
                 (!HasTexasRevolt(player)||definition.id is not (MexicanGuard or MexicanRifleman))&&
-                (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization)&&
+                (string.IsNullOrEmpty(definition.civilization)||definition.civilization==p.civilization||
+                    definition.id==Consulate&&UsesExport(p.civilization))&&
+                (!MissionUnit(definition.id)||PermitsContingent(p.civilization,definition.id))&&
                 (definition.id!=Galleon||TrainingTransportFor(p.civilization)==Galleon)&&
                 (definition.id!=FederalSloop||HasFederalSloops(p.civilization))&&
                 (definition.id!=BritishRanger||CanTrainBritishRangers(player))&&

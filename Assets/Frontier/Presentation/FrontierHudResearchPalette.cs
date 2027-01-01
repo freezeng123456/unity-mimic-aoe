@@ -78,6 +78,7 @@ namespace Frontier
                 float seconds=world.ResearchSeconds(technology,player);
                 string tooltip=price+" · "+seconds.ToString("0.#")+"s research\nAge "+technology.age+
                     (string.IsNullOrEmpty(summary)?"":"\n"+summary)+"\n"+description;
+                if(world.AttractsApprentice(player,technology))tooltip+="\nGuilds · one settler at the Town Center on completion";
                 if(World.DevelopmentResearch(technology.id))
                 {
                     var path=World.DevelopmentFor(technology.civilization);

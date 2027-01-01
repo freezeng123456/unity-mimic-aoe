@@ -297,7 +297,7 @@ namespace Frontier
                 e.def.id=="factory"&&e.factoryMode=="artillery")&&
                 (e.rallyTarget!=0||(e.rally-point).sqrMagnitude>.01f))Send(new GameCommand{kind=CommandKind.Rally,actors=new[]{e.id},point=point});
         }
-        void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false,bool forceCommand=false)
+        void Dispatch(List<EntityState> group,OrderKind kind,Vector2 point,AiWaterEconomy water,bool holdAtStage=false,bool forceCommand=false,MovementFormation formation=MovementFormation.Automatic)
         {
             var ids=new List<int>();var parked=new List<int>();
             foreach(var e in group)
@@ -317,7 +317,7 @@ namespace Frontier
                 }
                 if(forceCommand||e.orders.Count==0||e.orders.Peek().kind!=kind||(e.orders.Peek().point-point).sqrMagnitude>18*18)ids.Add(e.id);
             }
-            if(ids.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=ids.ToArray(),order=kind,point=point});
+            if(ids.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=ids.ToArray(),order=kind,point=point,formation=formation});
             if(parked.Count>0)Send(new GameCommand{kind=CommandKind.Order,actors=parked.ToArray(),order=OrderKind.Hold,point=stage});
         }
         bool CanPursueTarget(EntityState unit,EntityState target)
@@ -513,6 +513,7 @@ namespace Frontier
                 }
                 return;
             }
+            bool sightedGuns=ReviewFireOrders(soldiers,visibleEnemies);
             Predicate<EntityState> canIntercept=(Regicide||world.Layout.RequiresTransport)&&soldiers.Count>0
                 ?enemy=>soldiers.Exists(unit=>CanPursueTarget(unit,enemy)):null;
             var threat=ChooseThreat(own,visibleEnemies,out bool protecting,out bool coreThreat,canIntercept);
@@ -569,8 +570,12 @@ namespace Frontier
             if(localDefense?.Count>0)DispatchTarget(localDefense,threat,water);
             int age=world.Players[player].age;
             var strategy=ActiveStrategy;
-            int muster=RequiredMuster(age);
+            int muster=MusterSize(age);
             if(strategy==AllyStrategy.Rush)muster-=age<=2?2:age==3?3:4;
+            // In a mobilized opening the national company can sortie immediately,
+            // but a defensive strategy still waits for its full garrison.
+            if(world.MobilizationActive&&world.Time<100&&strategy!=AllyStrategy.Turtle)
+                muster=Math.Min(muster,strategy==AllyStrategy.Rush?4:6);
             int guardTarget=strategy==AllyStrategy.Turtle?4:2;
             int firstMuster=muster+(strategy==AllyStrategy.Turtle?guardTarget:0);
             if(guards.Count>guardTarget)guards.RemoveRange(guardTarget,guards.Count-guardTarget);
@@ -615,7 +620,7 @@ namespace Frontier
             waiting.RemoveAll(e=>guards.Contains(e.id));var ready=waiting.FindAll(AtStage);
             bool siegeReinforcement=UsesLocalDefense&&ready.Count>=3&&ready.Exists(AiArmySiege105.IsSiegeGun)&&
                 !wave.Exists(id=>world.Get(id) is EntityState unit&&AiArmySiege105.IsSiegeGun(unit));
-            int reinforcementTarget=strategy==AllyStrategy.Rush?3:strategy==AllyStrategy.Turtle?5:4;
+            int reinforcementTarget=ReinforcementSize(strategy);
             if(ready.Count>=reinforcementTarget||siegeReinforcement)
             {
                 foreach(var e in ready)wave.Add(e.id);initialWaveSize=Math.Max(initialWaveSize,wave.Count);
@@ -654,8 +659,10 @@ namespace Frontier
                 else
                 {
                     ClearSiegeBreach();
-                    // The first departure must issue a real command even on an island.
-                    Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch);
+                    ScreenExposedWorkers(marching,visibleEnemies);
+                    // Do not reset an ongoing attack for a formation change.
+                    Dispatch(marching,OrderKind.AttackMove,destination,water,forceCommand:firstMarch,
+                        formation:sightedGuns?MovementFormation.Loose:MovementFormation.Automatic);
                 }
             }
             if(stageReady)

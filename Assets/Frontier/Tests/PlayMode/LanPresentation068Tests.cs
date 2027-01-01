@@ -81,6 +81,7 @@ namespace Frontier.Tests
 
             // Each controller owns its camera; the hidden host never consumes
             // this fixture's mouse stream or overlaps the client's HUD.
+            foreach(var listener in root.GetComponentsInChildren<AudioListener>())listener.enabled=false;
             foreach(var camera in root.GetComponentsInChildren<Camera>())camera.enabled=false;
             var cameraRoot=new GameObject("Owned "+name+" camera");cameraRoot.transform.SetParent(root.transform,false);
             var ownedCamera=cameraRoot.AddComponent<Camera>();ownedCamera.enabled=visible;

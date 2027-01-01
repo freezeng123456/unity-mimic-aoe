@@ -106,11 +106,11 @@ namespace Frontier
                     {e.status="Waiting for ceasefire to end";continue;}
                     if(enemy==null||!enemy.Alive||!Observes075(e,enemy)||!CanAttackTarget(e,enemy)){e.orders.Dequeue();e.attackTarget=0;e.status="Target lost";continue;}
                 }
-                else if(!e.Healer||order!=null&&order.kind==OrderKind.AttackMove)
+                else if(order?.kind==OrderKind.AttackMove||!e.Healer&&e.fireDiscipline!=FireDiscipline.Silent)
                 {
                     var remembered=Get(e.attackTarget);
                     if(remembered!=null&&remembered.Alive&&IsHostileTarget(e.owner,remembered)&&Observes075(e,remembered)&&WeaponDistance(e,remembered)<MobileAttackScanRange(e)&&CanStationaryAutoTarget(e,remembered))enemy=remembered;
-                    if(enemy==null&&Time>=e.scanAt&&HasFirepower(e))
+                    if((enemy==null||e.fireDiscipline is FireDiscipline.Counter or FireDiscipline.ArtilleryFirst)&&Time>=e.scanAt&&HasFirepower(e))
                     {e.scanAt=Time+.55f+(e.id%5)*.025f;enemy=FindEnemy(e);e.attackTarget=enemy?.id??0;}
                 }
                 if(enemy!=null&&HasFirepower(e))
@@ -278,7 +278,7 @@ namespace Frontier
         }
         private EntityState FindEnemy(EntityState e)
         {
-            EntityState result=null;float best=float.MaxValue;
+            EntityState result=null;float best=float.MaxValue,bestPriority=0;
             float vision=e.Worker?2:e.hold||e.def.kind==EntityKind.Building?StationaryAttackScanRange(e):MobileAttackScanRange(e);
             foreach(var target in Nearby(e.position,vision))
             {
@@ -290,7 +290,9 @@ namespace Frontier
                 if(!CanStationaryAutoTarget(e,target))continue;
                 float score=distance+(target.def.kind==EntityKind.Building?8:0);
                 if(e.def.id==IncaCordThrower&&IsCordBindTarget(target.def)&&distance<=RangedRange(e,target))score-=4;
-                if(score<best){best=score;result=target;}
+                float priority=TargetPreference(e,target,distance);
+                if(priority>bestPriority||priority==bestPriority&&score<best)
+                {best=score;bestPriority=priority;result=target;}
             }
             return result;
         }
@@ -459,14 +461,7 @@ namespace Frontier
             float baseDamage=damage;DamageKind baseKind=kind;
             float siege=e.def.siegeDamage*factor*SiegeAttackFactor(e);
             if(target.def.kind==EntityKind.Building&&siege>0){damage=siege;kind=DamageKind.Siege;}
-            float multiplier=navalVolley?TexasMarineShipBonus:caseShot?TexasNapoleonCaseMultiplier(target.def):
-                kind==DamageKind.Melee&&e.def.id==BerberNomad&&P(e.owner)?.technologies.Contains(BerberKings)==true&&
-                    (target.def.tags&Tags.Cavalry)!=0?5:TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
-            if(kind==DamageKind.Ranged)
-            {
-                if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);
-                multiplier+=RangedBonusAddition(e,target.def.tags);
-            }
+            float multiplier=HitMultiplier(e,target,kind,navalVolley,caseShot);
             damage*=multiplier;
             if(e.def.id==Griot&&!melee)FireGriotIntimidation(e,target,damage);
             else if(kind==DamageKind.Melee&&TexasSaberReady(e,target))
@@ -511,6 +506,18 @@ namespace Frontier
             ObserveTacticShot084(e,target,kind,distance);
             var fired=Emit("Fire",e.owner,e.id,kind.ToString(),damage,target.id);
             fired.hasFireMode=true;fired.fireMelee=baseKind==DamageKind.Melee;e.status="Reloading";
+        }
+        private float HitMultiplier(EntityState e,EntityState target,DamageKind kind,bool navalVolley,bool caseShot)
+        {
+            float multiplier=navalVolley?TexasMarineShipBonus:caseShot?TexasNapoleonCaseMultiplier(target.def):
+                kind==DamageKind.Melee&&e.def.id==BerberNomad&&P(e.owner)?.technologies.Contains(BerberKings)==true&&
+                    (target.def.tags&Tags.Cavalry)!=0?5:TargetMultiplier(e.def,target.def,kind==DamageKind.Melee);
+            if(kind==DamageKind.Ranged)
+            {
+                if(e.def.id==NizamFusilier)multiplier=NizamRangedMultiplier(e,target.def.tags);
+                multiplier+=RangedBonusAddition(e,target.def.tags);
+            }
+            return multiplier;
         }
         private static float TargetMultiplier(EntityDef weapon,EntityDef target,bool melee)
         {

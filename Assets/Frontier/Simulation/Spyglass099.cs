@@ -67,6 +67,9 @@ namespace Frontier
                 if(TryGetSpyglass(source,source,out var point))Fog.Reveal(source,point,SpyglassRadius);
                 if(InformersActiveRemaining(source)>0||HasCapitolSpies(source))RevealEnemyVision(source);
                 if(IsPlayerActive(source))RevealMexicanSurveys(source);
+                if(Time<Players[source].routeWatchUntil&&IsPlayerActive(source))
+                    foreach(var stop in TradeSockets)Fog.Reveal(source,Get(stop.entity).position,13);
+                if(Time<Players[source].bridgeWatchUntil&&IsPlayerActive(source))Fog.Reveal(source,Layout.Bridges[2].Center,19);
                 var customs=Players[source].tradition;
                 if(Time<customs.inspectionUntil&&IsPlayerActive(source))Fog.Reveal(source,customs.inspection,12);
             }
@@ -82,7 +85,9 @@ namespace Frontier
                 if(!IsPlayerActive(source))continue;
                 float spyglass=SpyglassExpiry(Players[source]),informers=InformersExpiry(Players[source]);
                 var player=Players[source];
-                if(previousTime<player.tradition.inspectionUntil&&Time>=player.tradition.inspectionUntil||
+                if(previousTime<player.routeWatchUntil&&Time>=player.routeWatchUntil||
+                    previousTime<player.bridgeWatchUntil&&Time>=player.bridgeWatchUntil||
+                    previousTime<player.tradition.inspectionUntil&&Time>=player.tradition.inspectionUntil||
                     previousTime<spyglass&&Time>=spyglass||previousTime<informers&&Time>=informers||
                     previousTime<player.gulfSurveyUntil&&Time>=player.gulfSurveyUntil||
                     previousTime<player.michoacanSurveyUntil&&Time>=player.michoacanSurveyUntil)

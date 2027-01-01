@@ -100,6 +100,19 @@ namespace Frontier
             var image=Rect(parent,"Study illustration",area).gameObject.AddComponent<RawImage>();
             image.raycastTarget=false;
             image.color=available?Color.white:new Color(.55f,.54f,.51f);
+            if(technology.id.StartsWith("pact_",System.StringComparison.Ordinal))
+            {
+                string motif=technology.id switch
+                {
+                    "pact_coast" or "pact_river" or "pact_indian"=>"yield",
+                    "pact_france" or "pact_spanish" or "pact_german" or "pact_hausa" or "pact_lakota" or "pact_mexico"=>"horse",
+                    "pact_highland" or "pact_ottoman" or "pact_ethiopia" or "pact_portuguese"=>"gun",
+                    "pact_chinese" or "pact_japanese" or "pact_italian" or "pact_usa"=>"fort",
+                    "pact_swedish" or "pact_russia" or "pact_haudenosaunee" or "pact_aztec"=>"foot",
+                    _=>"mobile"
+                };
+                if(CivilizationArt.Paint(image,null,"treaty_"+motif))return image;
+            }
             if(FieldArt.Paint(image,FieldArt.Study(technology)))return image;
             Destroy(image.gameObject);
             return null;

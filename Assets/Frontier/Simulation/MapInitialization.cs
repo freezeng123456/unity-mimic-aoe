@@ -12,10 +12,11 @@ namespace Frontier
             var sockets=Rules.landmarks?.sockets;
             var post=Rules.Entity("trade_post");
             if(HasScenario||sockets==null||post==null)return;
-            openingTradeSites=new (Vector2,List<Vector2>)[sockets.Length];
-            for(int i=0;i<sockets.Length;i++)
+            int count=MapTopology.HasPairedBanks(MapId)?Layout.NeutralSites.Length:sockets.Length;
+            openingTradeSites=new (Vector2,List<Vector2>)[count];
+            for(int i=0;i<count;i++)
             {
-                var nominal=MapSocketPosition(sockets[i]);
+                var nominal=MapSocketPosition(i);
                 var point=OpeningTradeFoundation(post,nominal);
                 openingTradeSites[i]=(point,new List<Vector2>(BuildingFootprintCells(post,point)));
             }
@@ -101,6 +102,11 @@ namespace Frontier
             {
                 if(p.x-width*.5f<2||p.y-depth*.5f<2||p.x+width*.5f>126||p.y+depth*.5f>126)return false;
                 if(Layout.BridgeFootprintOverlaps(p,width+1,depth+1))return false;
+                // The legacy straight river has thin railings. A four-seat
+                // expansion must also clear the full corner cells reserved by
+                // its editable BridgeSpan, including the resource radius.
+                if(MapId==MapTopology.River&&Players.Length>2&&d.kind==EntityKind.Resource)
+                    foreach(var span in Layout.Bridges)if(span.SideBarrier(p,d.radius+1))return false;
                 if((Layout.Generated||Players.Length>2)&&homePlayer>=0&&!Layout.InStartingRegion(homePlayer,p))return false;
                 if(Players.Length>2&&homePlayer>=0&&!Layout.InOpeningTerritory(homePlayer,p))return false;
                 if((Layout.Generated||Players.Length>2)&&d.id!="town"&&MapGeneration.ProtectedShore(Layout,p,d.radius+4))return false;

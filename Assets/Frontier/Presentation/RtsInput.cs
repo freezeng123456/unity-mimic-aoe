@@ -278,6 +278,29 @@ namespace Frontier
             }
             return ships>=2;
         }
+        public bool TryFireDiscipline(out FireDiscipline policy,out bool mixed)
+        {
+            policy=FireDiscipline.Automatic;
+            mixed=false;
+            bool found=false;
+            foreach(int id in Selected)
+            {
+                var unit=game.World.Get(id);
+                if(unit?.owner!=LocalPlayer||!World.CanSetFireDiscipline(unit))continue;
+                if(found&&unit.fireDiscipline!=policy){mixed=true;break;}
+                policy=unit.fireDiscipline;
+                found=true;
+            }
+            return found;
+        }
+
+        public void CycleFireDiscipline()
+        {
+            if(!game.CanSubmitOrders||!TryFireDiscipline(out var current,out bool mixed))return;
+            int next=mixed||current==FireDiscipline.Silent?0:(int)current+1;
+            game.SubmitCommand(new GameCommand{kind=CommandKind.FireDiscipline,player=LocalPlayer,
+                actors=Selected.ToArray(),index=next},result=>{if(result.accepted&&game?.Hud!=null)game.Hud.InvalidateActions();});
+        }
         public void CycleFormation()
         {
             if(!game.CanSubmitOrders||!HasFormationSelection)return;
@@ -690,6 +713,7 @@ namespace Frontier
             {
                 case PlayerAction.AttackMove:BeginAttackMove();break;
                 case PlayerAction.Patrol:BeginPatrol();break;
+                case PlayerAction.FireDiscipline:CycleFireDiscipline();break;
                 case PlayerAction.Garrison:BeginGarrison();break;
                 case PlayerAction.Repair:BeginRepair();break;
                 case PlayerAction.Embark:BeginEmbark();break;

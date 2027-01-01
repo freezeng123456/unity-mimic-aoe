@@ -25,6 +25,20 @@ namespace Frontier
             portrait.Bind(definition,player?.civilization,player?.age??1,owner,world.MapId,available);
         }
 
+        private void AddRecruitmentPortrait(Button button,Rect bounds,EntityDef definition)
+        {
+            if(definition==null)return;
+            float side=bounds.height-12;
+            var text=button.GetComponentInChildren<FrontierInterfaceText>();
+            Position(text.rectTransform,side+17,3,bounds.width-side-25,bounds.height-6);
+            text.resizeTextForBestFit=true;
+            text.resizeTextMinSize=12;
+            text.resizeTextMaxSize=15;
+            text.verticalOverflow=VerticalWrapMode.Truncate;
+            var portrait=AddEntityPortrait(button.transform,new Rect(6,6,side,side),null);
+            BindEntityPortrait(portrait,definition,game.LocalPlayerSlot);
+        }
+
         private EntityDef ProductionPortrait(string caption)
         {
             if(!caption.Contains("\n"))return null;

@@ -47,6 +47,12 @@ namespace Frontier
             var removed=new List<int>(old.Keys);removed.Sort();var globals=SnapshotCodec.Clone(next.world);globals.entities=Array.Empty<EntitySnapshot>();
             bool land=!Equal(previous.world.landNavigation,globals.landNavigation),water=!Equal(previous.world.waterNavigation,globals.waterNavigation);
             bool visibility=!ArraysEqual(previous.world.visibility,globals.visibility),terrain=!ArraysEqual(previous.world.terrainObstacles,globals.terrainObstacles);
+            // History is append-only between compactions. A combat tick without a
+            // sample must not resend the whole chart to the other player.
+            var history=next.world.battleHistory;
+            if(history.Length>0&&history.Length==previous.world.battleHistory.Length&&
+                history[history.Length-1].time==previous.world.battleHistory[history.Length-1].time)
+                globals.battleHistory=Array.Empty<BattleSample>();
             if(!land)globals.landNavigation=null;if(!water)globals.waterNavigation=null;
             if(!visibility)globals.visibility=Array.Empty<int>();if(!terrain)globals.terrainObstacles=Array.Empty<Vector3>();
             if(previous.world.hasScenarioDocument!=next.world.hasScenarioDocument||previous.world.scenarioHash!=next.world.scenarioHash)throw new InvalidOperationException("Scenario identity changed during the match");
@@ -104,6 +110,7 @@ namespace Frontier
                 next.entities=new EntitySnapshot[delta.entityOrder.Length];var seen=new HashSet<int>();
                 for(int i=0;i<next.entities.Length;i++)if(!seen.Add(delta.entityOrder[i])||!entities.TryGetValue(delta.entityOrder[i],out next.entities[i]))throw new ArgumentException("Invalid network entity order");
                 if(seen.Count!=entities.Count)throw new ArgumentException("Missing network entity");
+                if(next.battleHistory==null||next.battleHistory.Length==0)next.battleHistory=baseline.battleHistory;
                 if(!delta.hasLandNavigation)next.landNavigation=baseline.landNavigation;
                 if(!delta.hasWaterNavigation)next.waterNavigation=baseline.waterNavigation;
                 if(!delta.hasVisibility)next.visibility=baseline.visibility;

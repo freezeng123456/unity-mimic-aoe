@@ -14,7 +14,7 @@ namespace Frontier.Tests
         {
             public World world;public AiArmyPlan072 plan;public EntityState barracks;
             AiSearchPlan search;AiWaterEconomy water;AiRevolution071 revolution;AiCivilizationEconomy civilization;
-            public Arena(string map="frontier",int openingSoldiers=6,int age=2,bool artillery=false,string objective="")
+            public Arena(string map="frontier",int openingSoldiers=6,int age=2,bool artillery=false,string objective="",string difficulty="standard",int riders=0)
             {
                 world=new World(Catalog.Load(),4702,"coast","coast",5,map);world.Players[0].age=age;
                 if(objective!="")
@@ -24,10 +24,10 @@ namespace Frontier.Tests
                 // An existing barracks and opening force are declared fixture inputs.
                 barracks=world.Spawn("barracks",0,FindBuilding("barracks",home));
                 var d=world.Rules.Entity("musketeer");world.Players[0].resources=world.UnitCost(0,d)*6;
-                Initialize();Review();Assert.IsTrue(plan.CaptureState().hasStage,"The real map must provide a legal reachable stage");
+                Initialize(difficulty);Review();Assert.IsTrue(plan.CaptureState().hasStage,"The real map must provide a legal reachable stage");
                 var slots=world.Navigation.FormationSlots(plan.RallyPoint,openingSoldiers,artillery?world.Rules.Entity("cannon").radius*4+.3f:2.1f);
                 Assert.AreEqual(openingSoldiers,slots.Count);
-                var soldiers=slots.Select((p,i)=>world.Spawn(artillery&&i==slots.Count-1?"cannon":"musketeer",0,p)).ToArray();
+                var soldiers=slots.Select((p,i)=>world.Spawn(i<riders?"hussar":artillery&&i==slots.Count-1?"cannon":"musketeer",0,p)).ToArray();
                 if(soldiers.Length>0)Assert.IsTrue(world.Issue(new GameCommand{player=0,kind=CommandKind.Order,actors=soldiers.Select(e=>e.id).ToArray(),order=OrderKind.Hold}).accepted);
                 world.Fog.Tick(world.Entities);Step(9);
             }
@@ -42,9 +42,9 @@ namespace Frontier.Tests
                 }
                 Assert.Fail("No valid fixture foundation for "+definition);return Vector2.zero;
             }
-            public void Initialize()
+            public void Initialize(string difficulty="standard")
             {
-                var profile=AiDifficultyProfile.From(world.Rules,"standard");plan=new AiArmyPlan072(world,0,profile);
+                var profile=AiDifficultyProfile.From(world.Rules,difficulty);plan=new AiArmyPlan072(world,0,profile);
                 search=new AiSearchPlan(world,0,world.OpeningTownPosition(1));water=new AiWaterEconomy(world,0);
                 revolution=new AiRevolution071(world,0,profile);civilization=new AiCivilizationEconomy(world,0);
             }
@@ -57,6 +57,61 @@ namespace Frontier.Tests
             }
             public void Step(float seconds)
             {for(int i=0;i<Mathf.CeilToInt(seconds/.1f);i++){Review();world.Tick(.1f);}}
+        }
+
+        [TestCase("hard",5,5)]
+        [TestCase("standard",5,0)]
+        [TestCase("standard",6,6)]
+        [TestCase("easy",6,0)]
+        [TestCase("easy",8,8)]
+        public void ARealFirstWaveDependsOnDifficulty(string level,int available,int leaving)
+        {
+            var a=new Arena(openingSoldiers:available,difficulty:level);
+            a.Step(6);
+            Assert.AreEqual(leaving,a.plan.WaveMembers.Length);
+            foreach(int id in a.plan.WaveMembers)Assert.AreEqual(OrderKind.AttackMove,a.world.Get(id).orders.Peek().kind);
+        }
+
+        [TestCase(false,false,2)]
+        [TestCase(true,false,0)]
+        [TestCase(false,true,0)]
+        public void HardPursuitUsesVisibleUnguardedWorkers(bool guarded,bool hidden,int expected)
+        {
+            var a=new Arena(openingSoldiers:10,age:3,difficulty:"hard",riders:2);
+            var w=a.world;
+            Assert.AreEqual(10,a.plan.WaveMembers.Length);
+            while(w.Time<a.plan.CaptureState().reviewAt+.01f)w.Tick();
+            var cavalry=a.plan.WaveMembers.Select(w.Get).Where(e=>(e.def.tags&Tags.Cavalry)!=0).ToArray();
+            var point=w.Navigation.NearestWalkable(cavalry[0].position+Vector2.up*8,.4f);
+            var worker=w.Spawn("villager",1,hidden?new Vector2(112,112):point);
+            if(guarded)w.Spawn("pike",1,point+Vector2.right);
+            w.Fog.Tick(w.Entities);
+            Assert.AreEqual(!hidden,w.IsVisible(0,worker));
+            a.Review();
+            Assert.AreEqual(expected,cavalry.Count(e=>e.orders.Count>0&&e.orders.Peek().kind==OrderKind.Attack&&e.orders.Peek().target==worker.id));
+            if(expected==0)return;
+            Assert.IsTrue(w.Events.Exists(e=>e.kind=="AIRaidingParty"&&e.target==worker.id));
+            Assert.GreaterOrEqual(a.plan.WaveMembers.Select(w.Get).Count(e=>e.orders.Count>0&&e.orders.Peek().kind==OrderKind.AttackMove),4);
+            worker.position=new Vector2(112,112);
+            a.Step(4);
+            Assert.IsFalse(w.IsVisible(0,worker));
+            Assert.IsFalse(cavalry.Any(r=>r.orders.Any(o=>o.target==worker.id)));
+        }
+
+        [Test] public void HardGunPriorityEndsWhenTheBatteryLeavesSight()
+        {
+            var a=new Arena(openingSoldiers:10,age:3,difficulty:"hard",riders:2);
+            var w=a.world;
+            var cavalry=a.plan.WaveMembers.Select(w.Get).Where(e=>(e.def.tags&Tags.Cavalry)!=0).ToArray();
+            var gun=w.Spawn("cannon",1,new Vector2(112,112));
+            Assert.IsTrue(cavalry.All(e=>e.fireDiscipline==FireDiscipline.Counter));
+            while(w.Time<a.plan.CaptureState().reviewAt+.01f)w.Tick();
+            w.Fog.Reveal(0,gun.position,4);a.Review();
+            Assert.IsTrue(cavalry.All(e=>e.fireDiscipline==FireDiscipline.ArtilleryFirst));
+            w.Fog.Tick(w.Entities);
+            a.Step(4);
+            Assert.IsFalse(w.IsVisible(0,gun));
+            Assert.IsTrue(cavalry.All(e=>e.fireDiscipline==FireDiscipline.Counter));
         }
 
         [Test] public void FirstCohortUsesNormalGroupCommandAndProducersRallyToActualSafeStage()

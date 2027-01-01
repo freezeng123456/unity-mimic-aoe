@@ -94,8 +94,9 @@ namespace Frontier
         private static Color32 LandColor(MapLayout layout,Vector2 point)
         {
             if(layout.HasLandRelief)return LandReliefPresentation.MinimapColor(layout,point);
-            if(layout.HasScenario)
-                return layout.SurfaceKind(point) switch
+            int painted=layout.HasScenario?RiverLandscapePresentation.PaintedSurface(layout,point):0;
+            if(layout.HasScenario&&(!layout.HasWater||painted!=0))
+                return painted switch
                 {
                     1=>new Color32(166,148,98,255),
                     2=>new Color32(99,82,59,255),
@@ -110,28 +111,64 @@ namespace Frontier
             return Color32.Lerp(low,high,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.19f,.82f,pasture*.72f+grain*.28f)));
         }
 
-        private static void RouteSegment(Color32[] pixels,Vector2 from,Vector2 to)
+        // Menu-only intelligence. This map key is never used under fog of war.
+        internal static Color32[] Overview(MapLayout layout,RuleCatalog rules,int side)
+        {
+            var pixels=TerrainPlate(layout,side);
+            var track=World.TradeRouteFor(rules,layout);
+            for(int i=1;i<track.Length;i++)
+            {
+                RouteSegment(pixels,track[i-1],track[i],side);
+                if(layout.Id==MapTopology.TwinTrails)
+                    RouteSegment(pixels,MapGeneration.Flip(track[i-1]),MapGeneration.Flip(track[i]),side);
+            }
+            void Stamp(Vector2 point,Color32 ink,int radius)
+            {
+                int x=Mathf.RoundToInt(point.x*side/WorldSize),y=Mathf.RoundToInt(point.y*side/WorldSize);
+                for(int dx=-radius;dx<=radius;dx++)
+                    for(int dy=-radius;dy<=radius;dy++)
+                    {
+                        if((uint)(x+dx)>=side||(uint)(y+dy)>=side)continue;
+                        int distance=Mathf.Abs(dx)+Mathf.Abs(dy);
+                        if(distance<=radius)pixels[(y+dy)*side+x+dx]=distance==radius?MarkerOutline:ink;
+                    }
+            }
+            foreach(var item in layout.SharedResources)
+            {
+                if(item.Definition=="mine")Stamp(item.Position,new Color32(255,198,90,255),3);
+                if(item.Definition=="tree")Stamp(item.Position,new Color32(42,86,49,255),1);
+            }
+            foreach(var slot in layout.Starts)
+            {
+                Stamp(slot.Town,new Color32(255,243,197,255),6);
+                Stamp(slot.Town,ProceduralArt.OwnerColor(slot.Player),4);
+            }
+            return pixels;
+        }
+
+        private static void RouteSegment(Color32[] pixels,Vector2 from,Vector2 to,int resolution=MapResolution)
         {
             Vector2 delta=to-from;
             float length=delta.sqrMagnitude;
             if(length<.0001f)return;
-            const float width=.95f;
-            int minX=Mathf.Max(0,Mathf.FloorToInt((Mathf.Min(from.x,to.x)-width)*SamplesPerTile));
-            int maxX=Mathf.Min(MapResolution-1,Mathf.CeilToInt((Mathf.Max(from.x,to.x)+width)*SamplesPerTile));
-            int minY=Mathf.Max(0,Mathf.FloorToInt((Mathf.Min(from.y,to.y)-width)*SamplesPerTile));
-            int maxY=Mathf.Min(MapResolution-1,Mathf.CeilToInt((Mathf.Max(from.y,to.y)+width)*SamplesPerTile));
+            float scale=resolution/(float)WorldSize;
+            float width=resolution==MapResolution?.95f:1.85f;
+            int minX=Mathf.Max(0,Mathf.FloorToInt((Mathf.Min(from.x,to.x)-width)*scale));
+            int maxX=Mathf.Min(resolution-1,Mathf.CeilToInt((Mathf.Max(from.x,to.x)+width)*scale));
+            int minY=Mathf.Max(0,Mathf.FloorToInt((Mathf.Min(from.y,to.y)-width)*scale));
+            int maxY=Mathf.Min(resolution-1,Mathf.CeilToInt((Mathf.Max(from.y,to.y)+width)*scale));
             var ink=new Color32(237,203,131,255);
             var verge=new Color32(84,63,42,255);
             for(int y=minY;y<=maxY;y++)for(int x=minX;x<=maxX;x++)
             {
-                var point=new Vector2(x/(float)SamplesPerTile,y/(float)SamplesPerTile);
+                var point=new Vector2(x/(float)scale,y/(float)scale);
                 float along=Mathf.Clamp01(Vector2.Dot(point-from,delta)/length);
                 float distance=Vector2.Distance(point,from+delta*along);
                 if(distance<width)
                 {
-                    int index=y*MapResolution+x;
+                    int index=y*resolution+x;
                     var edged=Color32.Lerp(pixels[index],verge,.53f*(1-distance/width));
-                    pixels[index]=Color32.Lerp(edged,ink,.89f*(1-Mathf.SmoothStep(0,1,distance/.70f)));
+                    pixels[index]=Color32.Lerp(edged,ink,.89f*(1-Mathf.SmoothStep(0,1,distance/(resolution==MapResolution?.70f:1.5f))));
                 }
             }
         }

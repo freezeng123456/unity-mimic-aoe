@@ -38,6 +38,7 @@ namespace Frontier
             }
             Navigation.RestoreState(s.landNavigation);WaterNavigation.RestoreState(s.waterNavigation);Fog.RestoreState(s.visibility);
             InvalidateIncaRoads();InvalidateUniversityLinks();
+            battleHistory.Clear();if(s.battleHistory!=null)battleHistory.AddRange(s.battleHistory);
             Time=s.time;Paused=s.paused;Winner=s.winner;nextId=s.nextId;fogAt=s.fogAt;nextEvacuation=s.nextEvacuation;
             nextFormationGroup=s.nextFormationGroup;
             Projectiles.Clear();foreach(var projectile in s.projectiles)Projectiles.Add(SnapshotCodec.Clone(projectile));

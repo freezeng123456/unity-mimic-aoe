@@ -42,7 +42,8 @@ namespace Frontier.Tests
             {
                 string state=branches[age-2],other=choicesRejected[age-2];
                 var choices=world.AgeChoices(0,age);
-                Assert.AreEqual(2,choices.Count);
+                Assert.AreEqual(5,choices.Count);
+                Assert.IsTrue(choices.Any(c=>c.id=="usa_"+new[]{"massachusetts","georgia","michigan","illinois"}[age-2]+"_"+age));
                 var preferred=choices.Single(c=>c.id=="usa_"+state+"_"+age);
                 var rejected=choices.Single(c=>c.id=="usa_"+other+"_"+age);
                 Assert.AreEqual(preferred.id,plan.ChooseBranch(military));

@@ -263,7 +263,7 @@ namespace Frontier
             label.color=primary?new Color(.98f,.89f,.68f):MenuText;
             string caption=System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(title.ToLowerInvariant());
             if(title.StartsWith("AI",StringComparison.Ordinal))caption="AI"+caption.Substring(2);
-            label.text=title=="LAN CO-OP"?"LAN co-op":caption;
+            label.text=title=="LAN CO-OP"?"LAN multiplayer":caption;
             label.fontStyle=primary?FontStyle.Bold:FontStyle.Normal;
             if(navigation)
             {

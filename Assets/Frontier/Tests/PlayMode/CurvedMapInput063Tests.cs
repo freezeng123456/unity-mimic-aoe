@@ -19,7 +19,9 @@ namespace Frontier.Tests
                 yield return BeginSkirmishFromMenu();yield return Ready();
                 Assert.AreEqual(id,game.World.MapId);Assert.AreEqual(id,game.World.Layout.Id);
                 Assert.AreEqual(id==MapTopology.Frontier||id==MapTopology.River,session.transform.Find("Authored Frontier Terrain/Ground").GetComponent<MeshRenderer>().enabled);
-                game.ReturnToMenu();yield return Ready();yield return OpenSkirmishSetup();
+                game.ReturnToMenu();yield return Ready();
+                Assert.That(game.ReplayFileError,Is.Empty,id+" should close without losing a recording");
+                yield return OpenSkirmishSetup();
             }
         }
 

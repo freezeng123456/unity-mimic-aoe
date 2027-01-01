@@ -7,6 +7,8 @@ namespace Frontier
         public static bool EntityAllowed(RuleCatalog rules,string civilization,string id)
         {
             var entity=rules.Entity(id);if(entity==null)return false;
+            if(id==World.Consulate)return World.UsesExport(civilization);
+            if(World.MissionUnit(id))return World.PermitsContingent(civilization,id);
             if(!string.IsNullOrEmpty(entity.civilization)&&entity.civilization!=civilization)return false;
             if(id==World.Galleon&&World.TrainingTransportFor(civilization)!=World.Galleon)return false;
             if(id==World.FederalSloop&&!World.HasFederalSloops(civilization))return false;
@@ -90,6 +92,8 @@ namespace Frontier
         {
             // Every preset includes the defining economic mechanism and one specialist force.
             if(CoreCard(card.id,civilization))return -100;
+            if(card.musterCap>0)return preset=="military"?-74:45;
+            if(card.teamTech)return -73;
             // Industrial play needs the real, once-only wagon shipment in a
             // finite deck. Never mistake its civilian wagon for military aid.
             if(card.unit=="factory_wagon")return -75;

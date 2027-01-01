@@ -7,7 +7,7 @@ namespace Frontier
 {
     public sealed partial class GameController : MonoBehaviour
     {
-        public const int ClientBuild=334;
+        public const int ClientBuild=335;
         public World World { get; private set; }
         public RuleCatalog Rules { get; private set; }
         public WorldView View { get; private set; }
@@ -202,6 +202,10 @@ namespace Frontier
             else if(Array.IndexOf(args,"-frontierAutoplay")>=0)
             {
                 Autoplay=true;
+                if(Arg("-frontierDifficulty") is string difficulty&&AiDifficultyProfile.InvalidReason(Rules.Difficulty(difficulty))=="")
+                    OpponentDifficulty=difficulty;
+                var preset=Arg("-frontierPreset");
+                if(preset is "economy" or "military" or "technology"){DeckPreset=preset;ResetDeckPreset();}
                 if(float.TryParse(Arg("-frontierAutoSpeed"),out float speed))SimulationSpeed=Mathf.Clamp(speed,1,16);
                 StartMatch();
                 if(Array.IndexOf(args,"-frontierAudioReview")>=0)
@@ -315,11 +319,12 @@ namespace Frontier
         public void ReturnToMenu()
         {
             bool reopenEditor=RestoreScenarioEditorAfterPlaytest();
-            if(World!=null)SaveReport("menu_exit");
+            if(World!=null){RecordCityPlates();SaveReport("menu_exit");}
             Controls.CancelTargetMode();Controls.ClearTransientInput();Hud.InvalidateActions();
             Guided?.Dispose();Guided=null;ReleasePlayback();Recorder?.Dispose();Recorder=null;Settings.Captions.Clear();ClearBenchmark();Audio.ResetMatch();World=null;Simulation=null;InMenu=true;Autoplay=false;SimulationSpeed=1;LastSimulationFrameMs=0;
             MatchId="";
             CloseLanNetwork();
+            restoreBeforeWatch?.Invoke();restoreBeforeWatch=null;
             PausedForFocusLoss=false;Controls.ResetSelection();View.ResetWorld();if(reopenEditor)Hud.ShowScenarioEditor();else Hud.ShowMainMenu();Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
         }
         private void ClearBenchmark()
@@ -352,8 +357,9 @@ namespace Frontier
             {
                 var ev=World.Events[audioCursor++];Settings.Captions.OnEvent(World,ObserverPlayer,ev);Audio.OnEvent(ev);
                 if(ev.kind=="Damage")View.ObserveRaidDamage090(ev);
+                if(ev.kind=="ShipmentArrived"&&ev.player==LocalPlayerSlot)RecordCityPlates();
                 if(ev.player==ObserverPlayer && (ev.kind=="ShipmentArrived"||ev.kind=="AgeAdvanced"||ev.kind=="ResourceDepleted"||
-                    ev.kind=="TreasureClaimed"||ev.kind=="AllyAidReceived"||ev.kind=="AllyTacticEnded"||ev.kind=="AllyNavalAttackEnded"))Notify(ev.message);
+                    ev.kind=="SettlementSupport"||ev.kind=="TreasureClaimed"||ev.kind=="AllyAidReceived"||ev.kind=="AllyTacticEnded"||ev.kind=="AllyNavalAttackEnded"))Notify(ev.message);
             }
             Audio.EndFrame();
             Audio.TickActivity();
@@ -362,7 +368,7 @@ namespace Frontier
                 if(World.IsMatchEnded&&Guided.Status==GuidedPlayStatus.Running)Guided.Tick();
                 if(Guided.Status!=GuidedPlayStatus.Running&&!Hud.ResultVisible){SaveLearningProgress();SaveReport("guided_finished");Hud.ShowGuidedResult();}
             }
-            else if(!IsWatching&&World.IsMatchEnded&&!Hud.ResultVisible){SaveReport("match_finished");Hud.ShowResult();}
+            else if(!IsWatching&&World.IsMatchEnded&&!Hud.ResultVisible){RecordCityPlates();SaveReport("match_finished");Hud.ShowResult();}
             if(Time.unscaledTime>noticeUntil)Notice="";
             if(Autoplay&&World.Time>=nextTelemetry)
             {nextTelemetry=World.Time+60;Debug.Log($"FRONTIER_PROGRESS t={World.Time:0} entities={World.Entities.Count} age={World.Players[0].age}/{World.Players[1].age} winner={World.Winner}");}
@@ -382,7 +388,7 @@ namespace Frontier
             lastReport=Path.Combine(dir,stem+".json");
             var samples=new List<float>(frameTimes);samples.Sort();
             float mean=0;foreach(float f in samples)mean+=f;if(samples.Count>0)mean/=samples.Count;
-            var report=new MatchReport{mapId=World.MapId,aiDifficulty=Simulation?.Difficulty.Id,aiDecisionSeconds=Simulation?.Difficulty.DecisionSeconds??0,aiArmySeconds=Simulation?.Difficulty.ArmySeconds??0,matchId=MatchId,eventSchemaVersion=SimEvent.CurrentSchemaVersion,appVersion=Application.version,buildGuid=Application.buildGUID,maxAge=World.MaxAge,version=Application.unityVersion,platform=Application.platform.ToString(),device=SystemInfo.processorType,gpu=SystemInfo.graphicsDeviceName,resolution=Screen.width+"x"+Screen.height,reason=reason,seed=World.Seed,time=World.Time,winner=World.Winner,autoplay=Autoplay,simulationSpeed=Autoplay?SimulationSpeed:1,meanFrameMs=mean,p95FrameMs=samples.Count>0?samples[(int)((samples.Count-1)*.95f)]:0,managedBytes=GC.GetTotalMemory(false),eventCount=World.Events.Count,players=new PlayerReport[World.Players.Length],guided=Guided?.CaptureState()};
+            var report=new MatchReport{mapId=World.MapId,objective=World.MapObjective.mode,aiDifficulty=Simulation?.Difficulty.Id,aiDecisionSeconds=Simulation?.Difficulty.DecisionSeconds??0,aiArmySeconds=Simulation?.Difficulty.ArmySeconds??0,matchId=MatchId,eventSchemaVersion=SimEvent.CurrentSchemaVersion,appVersion=Application.version,buildGuid=Application.buildGUID,maxAge=World.MaxAge,version=Application.unityVersion,platform=Application.platform.ToString(),device=SystemInfo.processorType,gpu=SystemInfo.graphicsDeviceName,resolution=Screen.width+"x"+Screen.height,reason=reason,seed=World.Seed,time=World.Time,winner=World.Winner,autoplay=Autoplay,simulationSpeed=Autoplay?SimulationSpeed:1,meanFrameMs=mean,p95FrameMs=samples.Count>0?samples[(int)((samples.Count-1)*.95f)]:0,managedBytes=GC.GetTotalMemory(false),eventCount=World.Events.Count,battleHistory=World.BattleHistory(),players=new PlayerReport[World.Players.Length],guided=Guided?.CaptureState()};
             for(int i=0;i<World.Players.Length;i++){var p=World.Players[i];report.players[i]=new PlayerReport{player=i,team=p.team,eliminated=p.eliminated,resigned=p.resigned,civilization=p.civilization,age=p.age,gathered=p.gathered,spent=p.spent,kills=p.kills,losses=p.losses,shipments=p.shipsSent,population=p.usedPopulation,passiveIncome=p.passiveIncome,tradeIncome=p.tradeIncome,marketIncome=p.marketIncome,marketSold=p.marketSold,marketBought=p.marketBought,marketFoodPressure=p.marketFoodPressure,marketWoodPressure=p.marketWoodPressure,treasures=p.treasuresClaimed,guardians=p.guardiansDefeated,resources=p.resources,refunded=p.refunded,ageHistory=p.ageHistory.ToArray()};}
             File.WriteAllText(lastReport,JsonUtility.ToJson(report,true));
             using(var writer=new StreamWriter(Path.Combine(dir,stem+"-events.jsonl")))foreach(var ev in World.Events)writer.WriteLine(JsonUtility.ToJson(ev));
@@ -393,7 +399,7 @@ namespace Frontier
             Captures.Request();
         }
         private void OnApplicationQuit(){try{if(!PersistScenarioDraft())Debug.LogWarning("FRONTIER_SCENARIO_DRAFT_SAVE_FAILED");SaveReport("quit");}catch(Exception error){Debug.LogWarning("FRONTIER_REPORT_FAILED "+error.Message);}finally{FinishReplayFileWrites();CloseLanNetwork();}}
-        [Serializable]private class MatchReport {public string mapId,aiDifficulty;public float aiDecisionSeconds,aiArmySeconds;public int eventSchemaVersion;public string matchId,appVersion,buildGuid,version,platform,device,gpu,resolution,reason;public int seed,winner,eventCount,maxAge;public float time,meanFrameMs,p95FrameMs,simulationSpeed;public bool autoplay;public long managedBytes;public PlayerReport[] players;public GuidedPlaySnapshot guided;}
+        [Serializable]private class MatchReport {public string mapId,objective,aiDifficulty;public float aiDecisionSeconds,aiArmySeconds;public int eventSchemaVersion;public string matchId,appVersion,buildGuid,version,platform,device,gpu,resolution,reason;public int seed,winner,eventCount,maxAge;public float time,meanFrameMs,p95FrameMs,simulationSpeed;public bool autoplay;public long managedBytes;public PlayerReport[] players;public BattleSample[] battleHistory;public GuidedPlaySnapshot guided;}
         [Serializable]private class PlayerReport {public string civilization;public int player,team,age,kills,losses,shipments,population,treasures,guardians,marketFoodPressure,marketWoodPressure;public bool eliminated,resigned;public Cost gathered,spent,passiveIncome,tradeIncome,marketIncome,marketSold,marketBought,resources,refunded;public string[] ageHistory;}
     }
 }

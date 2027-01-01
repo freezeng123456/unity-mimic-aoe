@@ -36,6 +36,7 @@ namespace Frontier
 
         public string ShipmentName(int player, CardDef card)
         {
+            if (card.musterCap>0) return card.name;
             if (card.unit == "janissary" && !card.revolutionOnly && HasNewOrderInfantry(player))
                 return card.count + " Nizam Fusiliers";
             if (card.id == PortugueseCrossbowShipment && HasPortugueseOrdenanca(player)) return "8 Ordinance Riflemen";

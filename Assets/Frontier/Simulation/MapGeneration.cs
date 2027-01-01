@@ -88,15 +88,16 @@ namespace Frontier
         }
         private static MapLayout Generate(string id,int seed)
         {
-            bool coral=id==MapTopology.CoralIsles,strait=coral||id==MapTopology.GeneratedStrait,delta=id==MapTopology.GeneratedDelta;
-            var random=new RandomSequence(seed,strait?0xa341316cu:delta?0xc8013ea4u:0xad90777du);
+            bool pearl=id==MapTopology.PearlSound,three=id==MapTopology.ThreeBridges;
+            bool coral=id==MapTopology.CoralIsles,strait=pearl||coral||id==MapTopology.GeneratedStrait,delta=id==MapTopology.GeneratedDelta;
+            var random=new RandomSequence(seed,three?0x41c64e6du:pearl?0x3193f937u:strait?0xa341316cu:delta?0xc8013ea4u:0xad90777du);
             Vector2 town=new Vector2(random.Range(20,strait?24:27),random.Range(25,32));
             var starts=new[]{new MapStartLayout(0,town,43),new MapStartLayout(1,Flip(town),43)};
             var channels=new List<RiverChannel>();var bridges=new List<BridgeSpan>();
             RiverChannel main;
             if(strait)
             {
-                main=Meander(random,43,random.Range(2.5f,4.5f),random.Range(7.5f,8.5f));var right=Opposite(main);
+                main=pearl?FrontierRegions.Lagoon(random):Meander(random,43,random.Range(2.5f,4.5f),random.Range(7.5f,8.5f));var right=Opposite(main);
                 channels.Add(main);channels.Add(right);
                 var north=Connector(main,right,8,random.Range(5.5f,7f),random.Range(-1.2f,1.2f));channels.Add(north);channels.Add(Opposite(north));
                 if(coral)
@@ -108,7 +109,8 @@ namespace Frontier
             else
             {
                 main=Meander(random,64,random.Range(7f,14f),random.Range(5.5f,7f));channels.Add(main);
-                float south=random.Range(26f,31f);bridges.Add(MapLayout.BridgeAt(main,south));bridges.Add(MapLayout.BridgeAt(main,128-south));
+                float south=three?random.Range(24f,29f):random.Range(26f,31f);bridges.Add(MapLayout.BridgeAt(main,south));bridges.Add(MapLayout.BridgeAt(main,128-south));
+                if(three)bridges.Add(MapLayout.BridgeAt(main,64f));
                 if(delta)
                 {
                     float reach=random.Range(26f,31f),spread=random.Range(14f,18f),branchWidth=random.Range(4.5f,5.3f);
@@ -119,11 +121,21 @@ namespace Frontier
             var fish=new List<Vector2>();
             foreach(float y in new[]{17f,51,77,111})
             {fish.Add(MapLayout.CenterAt(main,y));if(strait)fish.Add(MapLayout.CenterAt(channels[1],y));}
+            if(pearl)
+            {
+                foreach(float y in new[]{30f,64f,98f})
+                {
+                    var bed=MapLayout.CenterAt(main,y);
+                    fish.Add(bed);fish.Add(Flip(bed));
+                }
+            }
             if(delta){fish.Add(MapLayout.CenterAt(channels[1],64));fish.Add(MapLayout.CenterAt(channels[2],64));}
             Vector2[] trade,neutral,objectives;
             if(strait)
             {
-                trade=new Vector2[9];for(int i=0;i<trade.Length;i++){float y=coral?46+i*4.5f:24+i*10;trade[i]=(MapLayout.CenterAt(channels[0],y)+MapLayout.CenterAt(channels[1],y))*.5f;}
+                trade=new Vector2[9];for(int i=0;i<trade.Length;i++){float y=coral?46+i*4.5f:pearl?32+i*8:24+i*10;trade[i]=(MapLayout.CenterAt(channels[0],y)+MapLayout.CenterAt(channels[1],y))*.5f;}
+                if(pearl)
+                    for(int i=0;i<trade.Length;i++)trade[i]+=Vector2.right*(4*Mathf.Sin((i-4)*Mathf.PI*.25f));
                 neutral=new[]{trade[1],trade[4],trade[7]};
                 if(coral)
                 {

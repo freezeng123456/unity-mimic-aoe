@@ -10,7 +10,7 @@ namespace Frontier
     public enum MovementFormation { Automatic, Line, Loose, Column, Flank, Square, Ring }
     [Flags] public enum Tags { None=0, Infantry=1, HeavyInfantry=2, LightInfantry=4, Cavalry=8, HeavyCavalry=16, LightCavalry=32, Artillery=64, Villager=128, Building=256, Explorer=512, Guardian=1024, Naval=2048, Scout=4096, Healer=8192, SiegeTrooper=16384, Mercenary=32768 }
     public enum OrderKind { Move, Attack, AttackMove, Gather, Build, Repair, Garrison, Stop, Hold, Claim, Manufacture, DeployFactory, Embark, Disembark, TransportBerth, DockRepair, Scout, Heal, DeployTown, DeployDojo, SurveyResource, DeployPasture, Convert, DeployRidgeCitadel, DeployFieldDefense, DeployFieldMarket, Patrol, PatrolOrigin, DeployFieldWorks, DeployBank, GalleassRam, DeployCaliforniaWagon, DeployDock, DeployMonastery, DeployAlliance, Inspire }
-    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract, RegionalRevolt, DanishRequisition, FolwarkCharter, ProcessPolishPig, IncaCeremony, RavineSprint, RidgeJavelin, RansomExplorer, FundCommerceContract, BuildPalisadeLine, ConvertPalisadeGate, TogglePalisadeGate, SendAllyAid, RequestAllyAid, RequestAllyTactic, StartRecurringAllyAid, CancelRecurringAllyAid, SetAllyTrainingFocus, SetAllyStrategy, SetTeamAgeBudget, SetPalisadeGatePolicy, GalleassRam, GalleassRoundel, TexasFortMuster, CaliforniaBearFlag, PlantTexasFlag, IroncladBombardment, FullSteam, SloopBroadside, CivilizationAction }
+    public enum CommandKind { Order, Build, Train, CancelQueue, CancelBuilding, Research, AdvanceAge, Ship, Rally, Ungarrison, ToggleMode, Demolish, Resign, TradeMode, TradeRoute, Manufacture, ToggleShield, ToggleRecruitment, FactoryMode, Embark, Disembark, DockRepair, NeutralAlliance, NeutralRecruit, NeutralResearch, Revolution, Disband, Market, ToggleStealth, ToggleAutoHeal, StartTradeMonopoly, UpgradeTradeRoute, Spyglass, Informers, SetShipmentReceiver, ConsulateRelation, ConsulateRecruit, DojoMode, SummerPalaceMode, TempleTranscendence, IndianInspiration, IndianCeasefire, HausaUniversityMode, HausaSellCattle, EthiopianMonasteryMode, LakotaCeremony, NizamStance, NizamAssault, ItalianTradeContract, RegionalRevolt, DanishRequisition, FolwarkCharter, ProcessPolishPig, IncaCeremony, RavineSprint, RidgeJavelin, RansomExplorer, FundCommerceContract, BuildPalisadeLine, ConvertPalisadeGate, TogglePalisadeGate, SendAllyAid, RequestAllyAid, RequestAllyTactic, StartRecurringAllyAid, CancelRecurringAllyAid, SetAllyTrainingFocus, SetAllyStrategy, SetTeamAgeBudget, SetPalisadeGatePolicy, GalleassRam, GalleassRoundel, TexasFortMuster, CaliforniaBearFlag, PlantTexasFlag, IroncladBombardment, FullSteam, SloopBroadside, CivilizationAction, SettlementSupport, ExportPolicy, FireDiscipline }
     public enum PoliticalPhase { Empire, Revolutionary, CivilianRebuilt }
     [Serializable] public struct Cost
     {
@@ -65,6 +65,9 @@ namespace Frontier
     {
         public string id,name,description,civilization="",unit="",tech=""; public int age=1,count=0; public bool repeatable=false,revolutionOnly; public Cost crates; public float travel=35;
         public int coinCost,folwarkBonusCap;
+        public int musterStep,musterCap;
+        public string musterBasis="";
+        public bool teamTech;
         public bool paddockWagon;
         public string statehood,regionalRevolt;
     }
@@ -160,8 +163,10 @@ namespace Frontier
         public Vector2 pathGoal; public bool isDeployed,shotMelee,fulaniLongShot; public float nextEconomyLog; public Cost paidConstruction;
         public int ageWonderAge;
         public bool livestockHarvesting;
+        public float herdRunUntil;
         public string ageWonderChoice="";
         public int attackTarget,garrisonedIn,rallyTarget,pathVersion=-1; public bool hold,dead,forceMelee;
+        public FireDiscipline fireDiscipline;
         public NizamStance nizamStance;
         public int routeTown,routeStation,routeLeg;
         public float routeDistance,shieldReadyAt;
@@ -245,6 +250,8 @@ namespace Frontier
     [Serializable] public class PlayerState : PlayerResourceState
     {
         public TraditionState tradition;
+        public ExpeditionFind expeditionFind;
+        public float rangePelts,bridgeWatchUntil,routeWatchUntil;
         public float xp; public bool resigned,eliminated;
         public float songhaiDefeatedUnits,songhaiDefeatedBuildings,songhaiMineIncome,songhaiTradeGoods;
         public int spanishAgeArrivals,spanishReconquistaLosses;
@@ -284,6 +291,8 @@ namespace Frontier
         public int landShipmentDaimyo;
         public int LandShipmentReceiverId { get=>landShipmentDaimyo; set=>landShipmentDaimyo=value; }
         public float export;
+        public bool intensiveExport;
+        public int apprenticesWaiting;
         public float influence;
         public string consulateRelation="",consulatePendingRelation="";
         public float consulateRelationReadyAt;

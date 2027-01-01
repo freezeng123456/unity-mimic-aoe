@@ -139,7 +139,7 @@ namespace Frontier
             var originalUnit=game.Rules.Entity(card.unit);
             bool cargoChanged=originalUnit!=game.World.ShipmentUnit(game.ObserverPlayer,card)||
                 originalUnit==null&&tech==null&&homeCrateMultiplier112!=1;
-            if(!upgradedArchers&&!cargoChanged&&!string.IsNullOrEmpty(card.description)&&!text.Contains(card.description))
+            if((card.musterCap>0||!upgradedArchers&&!cargoChanged)&&!string.IsNullOrEmpty(card.description)&&!text.Contains(card.description))
                 text+="\n"+card.description;
             if(tech!=null&&!upgradedArchers&&!string.IsNullOrEmpty(tech.description)&&!text.Contains(tech.description))
                 text+="\n"+tech.description;
@@ -176,7 +176,7 @@ namespace Frontier
             visual.stateBand.gameObject.SetActive(!sharedXpLock&&!ordinaryReady);
             if(visual.quantity!=null)
             {
-                if(card.folwarkBonusCap>0||card.id is World.SpanishReconquistaCard or World.TexasSettlementCard)
+                if(card.musterCap>0||card.folwarkBonusCap>0||card.id is World.SpanishReconquistaCard or World.TexasSettlementCard)
                 {
                     int cargo=HomeCityCargoCount(card);
                     visual.quantity.text=cargo>0?"×"+cargo:"";
@@ -202,11 +202,29 @@ namespace Frontier
         {
             homeCardDetails=Rect(box,"Home city card details",new Rect(515,145,330,370));
             homePort=Rect(homeCardDetails,"Home port",new Rect(0,0,330,370));
-            var harbor=Rect(homePort,"Harbor",new Rect(0,0,330,370)).gameObject.AddComponent<RawImage>();
-            harbor.texture=MainMenuLandscape();harbor.uvRect=new Rect(.45f,0,.50f,1);
-            harbor.color=new Color(.88f,.87f,.82f);harbor.raycastTarget=false;
-            Gilt(harbor.rectTransform);
-            Insignia(homePort,new Rect(119,295,92,92),game.World.Players[game.ObserverPlayer].civilization);
+            cityPainting=Rect(homePort,"City painting",new Rect(3,0,324,324)).gameObject.AddComponent<RawImage>();
+            cityPainting.raycastTarget=false;
+            Gilt(cityPainting.rectTransform);
+            var player=game.World.Players[game.ObserverPlayer];
+            Insignia(homePort,new Rect(249,246,72,72),player.civilization);
+            cityPlateKey=-1;
+            for(int i=0;i<3;i++)
+            {
+                var plate=(CityPlate)i;
+                var button=Button(homePort,"City plate "+plate,new Rect(i*111,334,108,36),()=>
+                {
+                    if(game.CityCollection.Select(player.civilization,plate))
+                    {
+                        RefreshCityPlates(player);
+                        if(!game.CityCollection.CanSave)game.Notify("City art will last this session only");
+                    }
+                });
+                var label=button.GetComponentInChildren<Text>();
+                Position(label.rectTransform,2,2,104,32);
+                label.alignment=TextAnchor.MiddleCenter;label.fontSize=15;
+                label.resizeTextForBestFit=true;label.resizeTextMinSize=11;label.resizeTextMaxSize=15;
+                cityPlates[i]=button;cityPlateTitles[i]=label;
+            }
             displayedHomeCardDetails=null;
             homeCardDetailsTitle=Label(homeCardDetails,"",new Rect(0,0,330,58),22,gold);
             homeCardDetailsTitle.resizeTextForBestFit=true;homeCardDetailsTitle.resizeTextMinSize=16;homeCardDetailsTitle.resizeTextMaxSize=22;
@@ -214,6 +232,38 @@ namespace Frontier
             homeCardDetailsBody=Label(homeCardDetails,"",new Rect(0,66,330,304),14,ink);
             homeCardDetailsBody.resizeTextForBestFit=true;homeCardDetailsBody.resizeTextMinSize=11;homeCardDetailsBody.resizeTextMaxSize=14;
             homeCardDetailsBody.verticalOverflow=VerticalWrapMode.Truncate;
+        }
+
+        readonly Button[] cityPlates=new Button[3];
+        readonly Text[] cityPlateTitles=new Text[3];
+        RawImage cityPainting;
+        int cityPlateKey;
+
+        void RefreshCityPlates(PlayerState player)
+        {
+            string civ=player.civilization;
+            var gallery=game.CityCollection;
+            var current=gallery.Selected(civ);
+            bool trade=gallery.Owns(civ,CityPlate.Trade),guard=gallery.Owns(civ,CityPlate.Guard);
+            int key=(int)current+(trade?4:0)+(guard?8:0);
+            if(key==cityPlateKey)return;
+            cityPlateKey=key;
+            string subject=current switch
+            {
+                CityPlate.Trade=>"port",
+                CityPlate.Guard=>game.Rules.Card("muster_"+civ)?.unit,
+                _=>"town"
+            };
+            if(!CivilizationArt.Paint(cityPainting,civ,subject))CivilizationArt.Paint(cityPainting,civ,"town");
+            for(int i=0;i<3;i++)
+            {
+                bool selected=i==(int)current;
+                bool unlocked=i==0||(i==1?trade:guard);
+                cityPlateTitles[i].text=i==0?"Old Town":i==1?(trade?"Market Day":"3 arrivals"):(guard?"Honor Guard":"1 victory");
+                cityPlateTitles[i].color=selected?gold:unlocked?ink:muted;
+                cityPlates[i].interactable=unlocked&&!game.IsWatching&&!game.Autoplay;
+                cityPlates[i].image.color=selected?new Color(.52f,.16f,.06f,.94f):new Color(.13f,.2f,.27f,.52f);
+            }
         }
 
         private bool RefreshHomeCityCardDetails()

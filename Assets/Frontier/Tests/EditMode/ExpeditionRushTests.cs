@@ -180,6 +180,8 @@ namespace Frontier.Tests
             {
                 var built=world.Events.First(e=>e.kind=="FieldWorksFoundationStarted"&&e.player==player);
                 Assert.AreEqual("barracks",world.Get(built.entity)?.def.id);
+                Assert.LessOrEqual(world.Entities.Count(e=>e.owner==player&&e.def.id=="foundry"&&e.Alive),1,
+                    "Do not spend wood on a duplicate foundry while the Commerce wagon is en route");
                 var trained=world.Events.First(e=>e.kind=="UnitTrained"&&e.player==player&&e.entity==built.entity);
                 Debug.Log($"RUSH_AI civ={world.Players[player].civilization} foundation={built.time:F1} trained={trained.time:F1} unit={trained.message}");
             }

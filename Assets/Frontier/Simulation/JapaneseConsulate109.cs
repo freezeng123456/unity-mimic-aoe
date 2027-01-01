@@ -56,12 +56,17 @@ namespace Frontier
         {
             foreach(var relation in ConsulateRelations)
                 if(relation.id==id)return relation;
+            foreach(var relation in ForeignMissions)
+                if(relation.id==id)return relation;
             return null;
         }
 
         public static ConsulateOfferDef GetConsulateOffer(string id)
         {
             if(id==MeijiGatling)return MeijiGatlingOffer;
+            if(MissionUnit(id))
+                foreach(var relation in ForeignMissions)
+                    foreach(var offer in relation.offers)if(offer.id==id)return offer;
             foreach(var relation in ConsulateRelations)
                 foreach(var offer in relation.offers)
                     if(offer.id==id)return offer;
@@ -72,13 +77,13 @@ namespace Frontier
         public string PendingConsulateRelation(int player)=>P(player)?.consulatePendingRelation??"";
         public float ConsulateRelationSecondsRemaining(int player)=>Mathf.Max(0,(P(player)?.consulateRelationReadyAt??0)-Time);
         public float ConsulateRelationCost(int player)=>ActiveConsulateRelation(player)==""?50:75;
-        public float ConsulateShipmentRate(int player)=>1+(ActiveConsulateRelation(player)==Spanish?.2f:0)+
+        public float ConsulateShipmentRate(int player)=>1+(ActiveConsulateRelation(player) is Spanish or MissionPortugal?.2f:0)+
             (HasConsulateResearch(player,MerchantMarine)?.15f:0);
 
         private string ConsulateSiteReason(int player,EntityState site)
         {
-            if(!IsPlayerActive(player)||Players[player].civilization!=Japanese||Players[player].age<2)
-                return "Requires Japanese Commerce Age";
+            if(!IsPlayerActive(player)||!UsesExport(Players[player].civilization)||Players[player].age<2)
+                return "Requires Commerce Age and a Consulate civilization";
             return site!=null&&site.owner==player&&site.Alive&&site.Complete&&site.def.id==Consulate?"":"Select your completed Consulate";
         }
 
@@ -87,7 +92,7 @@ namespace Frontier
             string reason=ConsulateSiteReason(player,site);
             if(reason!="")return reason;
             if(HasMeijiRestoration(player)||MeijiResearchQueued(player,MeijiRestorationJob))return "Meiji Restoration closes traditional relations";
-            if(GetConsulateRelation(relation)==null)return "Unknown Consulate relation";
+            if(!PermitsRelation(Players[player].civilization,relation))return "Unknown Consulate relation";
             var state=Players[player];
             if(!string.IsNullOrEmpty(state.consulatePendingRelation))return "A negotiation is in progress";
             if(state.consulateRelation==relation)return "This relation is already active";
@@ -175,6 +180,7 @@ namespace Frontier
         private void ClearConsulateRelations(EntityState site,string reason)
         {
             var state=Players[site.owner];
+            state.intensiveExport=false;
             if(string.IsNullOrEmpty(state.consulateRelation)&&string.IsNullOrEmpty(state.consulatePendingRelation))return;
             state.consulatePendingRelation="";
             state.consulateRelationReadyAt=0;
@@ -183,14 +189,19 @@ namespace Frontier
         }
 
         private float ConsulateAttackBonus(EntityState unit)=>
-            ActiveConsulateRelation(unit.owner)==IsolationConsulate&&unit.Military&&!unit.def.waterborne&&
-            (unit.def.tags&Tags.Explorer)==0 ? .07f : 0;
+            unit.Military&&!unit.def.waterborne&&(unit.def.tags&Tags.Explorer)==0?
+                ActiveConsulateRelation(unit.owner) switch
+                {
+                    IsolationConsulate=>.07f,
+                    MissionBritain when (unit.def.tags&Tags.Infantry)!=0=>.1f,
+                    _=>0
+                }:0;
 
         private void CreditConsulateExport(EntityState worker,EntityState resource,float amount)
         {
-            if(worker.Worker&&!worker.def.waterborne&&Players[worker.owner].civilization==Japanese&&
-                !resource.def.id.StartsWith("crate_",StringComparison.Ordinal))
-                Players[worker.owner].export+=amount*ConsulateExportPerGatheredResource;
+            var p=Players[worker.owner];
+            if(UsesExport(p.civilization)&&ExportWork(worker,resource))
+                p.export+=amount*ConsulateExportPerGatheredResource*(p.intensiveExport?2:1);
         }
 
         private void GrantToshoguExport(EntityState site,int age)

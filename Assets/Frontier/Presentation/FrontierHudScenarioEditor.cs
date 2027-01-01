@@ -137,7 +137,7 @@ namespace Frontier
         {
             var box=Modal("NEW MAP FROM TEMPLATE",625);
             Label(box,"Templates are expanded into editable terrain, rivers, actors and resources.\nCreating a draft does not save over a library file.",new Rect(25,75,800,70),18,muted);
-            for(int i=0;i<MapTopology.All.Length;i++){string id=MapTopology.All[i];Button(box,MapTopology.Name(id),new Rect(25+(i%2)*410,155+(i/2)*65,395,55),()=>{CancelEditorGesture069();game.OpenScenarioEditor(id);});}
+            for(int i=0;i<MapTopology.All.Length;i++){string id=MapTopology.All[i];Button(box,MapTopology.Name(id),new Rect(25+(i%3)*273,155+(i/3)*75,260,65),()=>{CancelEditorGesture069();game.OpenScenarioEditor(id);});}
         }
         void ShowScenarioLibrary069(int page)
         {

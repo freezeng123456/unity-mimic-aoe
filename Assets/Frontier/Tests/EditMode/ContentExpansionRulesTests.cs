@@ -101,15 +101,15 @@ namespace Frontier.Tests
                     "coast"=>new[]{3,4,3,4},
                     "river" or "france" or "ottoman"=>new[]{3,5,3,4},
                     "wayfarer" or "highland" or World.Japanese=>new[]{3,3,3,3},
-                    "portuguese" or "swedish" or World.Italian or "malta" or World.Poland=>new[]{2,3,2,3},
-                    "spanish" or World.Indian=>new[]{2,3,3,3},
-                    "german" or World.Russian or World.Denmark=>new[]{2,2,2,3},
+                    "portuguese" or "swedish" or World.Italian or "malta" or World.Poland or
+                    "spanish" or World.Indian or "german" or World.Russian or World.Denmark=>new[]{2,3,3,3},
                     World.Chinese=>new[]{4,4,4,4},
                     World.Hausa=>new[]{6,6,8,10},
-                    World.Ethiopian=>new[]{5,2,2,3},
+                    World.Ethiopian=>new[]{5,3,3,3},
                     World.Inca=>new[]{3,4,4,3},
-                    World.Mexico=>new[]{3,2,2,2},
-                    _=>new[]{2,2,2,2}
+                    World.UnitedStates or World.Mexico=>new[]{5,5,5,5},
+                    World.Haudenosaunee or World.Aztec or World.Lakota=>new[]{2,3,3,2},
+                    _=>throw new System.ArgumentException("Missing age choice counts for "+civ.id)
                 };
                 Assert.AreEqual(counts[age-2],choices.Length,civ.id+age);
                 if(japan)CollectionAssert.AreEquivalent(japanWonders[age-2],choices.Select(choice=>choice.wonder));

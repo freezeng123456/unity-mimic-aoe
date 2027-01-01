@@ -55,6 +55,7 @@ namespace Frontier
         public int ShipmentCargoCount(int player,CardDef card,ShipmentJob shipment=null)
         {
             if(card==null)return 0;
+            if(card.musterCap>0)return shipment?.quotedUnits??MusterCargo(player,card);
             if(card.id==TexasSettlementCard)return shipment?.quotedUnits??TexasSettlementQuote(player);
             if(card.id==TexasGonzalesCard)return TexasGunCargoCount(player);
             if(card.id==SpanishReconquistaCard)return shipment?.quotedUnits??ReconquistaCargo(player);
@@ -69,6 +70,8 @@ namespace Frontier
 
         private static bool ValidShipmentQuote(PlayerState owner,CardDef card,ShipmentJob shipment)
         {
+            if(card.musterCap>0)return owner.civilization==card.civilization&&
+                shipment.quotedUnits>=card.count&&shipment.quotedUnits<=card.count+card.musterCap;
             if(card.id==TexasSettlementCard)
                 return owner.revolutionId==TexasRevolt&&shipment.quotedUnits>=0&&shipment.quotedUnits<=TexasSettlementCap;
             if(card.id==MichoacanFishermen)

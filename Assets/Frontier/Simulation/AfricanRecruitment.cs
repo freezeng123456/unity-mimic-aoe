@@ -25,7 +25,7 @@ namespace Frontier
             id is SwissHalberdier or ForestRifleman or CarpathianDragoon or SavoyardLancer or RhineFieldGun or SennarHorseman;
 
         static bool IsPalaceMercenary(string id,string map,string[] draw) =>
-            id==SennarHorseman?MapTopology.IsSeededLand(map):Array.IndexOf(draw,id)>=0;
+            id==SennarHorseman?MapTopology.IsCaravanRegion(map):Array.IndexOf(draw,id)>=0;
 
         internal IEnumerable<string> PalaceRoster(int player)
         {
@@ -56,7 +56,7 @@ namespace Frontier
             if(!africanRecruitment)yield break;
             yield return LeviedGunner;
             foreach(string hire in publicContracts)yield return hire;
-            if(MapTopology.IsSeededLand(MapId))yield return SennarHorseman;
+            if(MapTopology.IsCaravanRegion(MapId))yield return SennarHorseman;
         }
 
         static string ContractProducer(string civilization,string id) =>

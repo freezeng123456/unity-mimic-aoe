@@ -78,7 +78,7 @@ namespace Frontier
                     float width=d.kind==EntityKind.Building?d.width:Mathf.Max(.8f,d.radius*2),depth=d.kind==EntityKind.Building?d.depth:Mathf.Max(.8f,d.radius*2);
                     if(d.kind==EntityKind.Building?
                         !land.IsAreaFree(p,width,depth)||layout.BridgeFootprintOverlaps(p,width,depth)||layout.FoundationHeightRange(p,width,depth)>.25f:
-                        !land.IsWalkable(p,d.radius))throw new ArgumentException("Scenario object has a blocked, steep or submerged placement: "+id);
+                        !land.IsWalkable(p,d.radius))throw new ArgumentException("Scenario object has a blocked, steep or submerged placement: "+id+" ["+d.id+" at "+p+"]");
                 }
                 foreach(var existing in placed)
                 {

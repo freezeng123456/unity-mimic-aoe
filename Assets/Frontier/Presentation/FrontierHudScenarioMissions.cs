@@ -247,6 +247,7 @@ namespace Frontier
         string ScenarioObjectiveSummary069(ScenarioDocument doc)
         {
             var world=game.World;var states=world.ScenarioObjectiveStates;var text=new StringBuilder();int count=0;
+            if(TwinWatch.IsMission(doc))return TwinWatchSummary(world,states);
             // Active goals and the side-goal result stay visible when a
             // completed phase gives way to a new objective.
             const int maxVisibleGoals=3;
@@ -254,7 +255,7 @@ namespace Frontier
             for(int i=0;i<states.Length&&count<maxVisibleGoals;i++)
             {
                 var definition=doc.objectives[i];var state=states[i];
-                if(definition.player!=game.ObserverPlayer||state.status=="locked")continue;
+                if(!world.AreAllies(definition.player,game.ObserverPlayer)||state.status=="locked")continue;
                 int order=definition.required?(state.status=="active"?0:2):1;
                 if(order!=priority)continue;
                 if(count++>0)text.Append('\n');

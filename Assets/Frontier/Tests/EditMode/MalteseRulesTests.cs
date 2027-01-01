@@ -30,7 +30,10 @@ namespace Frontier.Tests
             for(int age=2;age<=5;age++)
             {
                 var choice=world.AgeChoices(0,age).Single(option=>option.id==names[age-2]);
-                Assert.AreEqual(2,world.AgeChoices(0,age).Count);
+                var options=world.AgeChoices(0,age);
+                Assert.AreEqual(age==2?2:3,options.Count);
+                if(age==4)Assert.IsTrue(options.Any(c=>c.id=="malta_field_hospices_4"));
+                if(age is 3 or 5)Assert.IsTrue(options.Any(c=>c.id=="mercenary_contractor_malta_"+age));
                 Assert.IsTrue(world.EntityAvailable(0,rules.Entity(choice.unit)),choice.id);
                 int initial=world.Entities.Count(entity=>entity.owner==0&&entity.def.id==choice.unit);
                 Accept(world,new GameCommand{kind=CommandKind.AdvanceAge,actors=new[]{town.id},choice=choice.id});
